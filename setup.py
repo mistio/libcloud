@@ -6,11 +6,7 @@ here = os.path.abspath(os.path.dirname(__file__))
 README = open(os.path.join(here, 'README.txt')).read()
 CHANGES = open(os.path.join(here, 'CHANGES.txt')).read()
 
-requires = [
-    'pyramid',
-    'pyramid_debugtoolbar',
-    'waitress',
-    ]
+requires = ['pyramid', 'pyramid_debugtoolbar','waitress']
 
 setup(name='mist.core',
       version='0.1',
@@ -36,7 +32,6 @@ setup(name='mist.core',
       test_suite="",
       entry_points = """\
       [paste.app_factory]
-      main = :main
+      main = mist.core:main
       """,
       )
-
