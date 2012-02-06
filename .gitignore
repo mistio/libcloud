@@ -9,4 +9,6 @@ lib
 *.pyc
 *.pyo
 *.egg-info
+src/libcloud
+src/mist.io
 .DS_Store
