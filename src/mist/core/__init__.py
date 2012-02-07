@@ -1,33 +1,51 @@
 from pyramid.config import Configurator
 from mist.io import main as iomain
 from webob import Request, Response
+from beaker.middleware import SessionMiddleware
+import libcloud.security
+
+
+#libcloud.security.VERIFY_SSL_CERT = True
+#libcloud.security.CA_CERTS_PATH.append("cacert.txt")
+
 
 class MistMiddleware(object):
     """ Mist middleware that selects where to route requests 
     """
     def __init__(self, app):
+        #mist.core app
         self.app_core = app
+        #mist.io app
         self.app_io = iomain({})
 
     def __call__(self, environ, start_response):
         req = Request(environ)
-        if self.app_core.routes_mapper(req)['match'] is not None:
-            return self.app_core(environ, start_response) 
-        elif self.app_io.routes_mapper(req)['match'] is not None:
-            # enhance environ
-            return self.app_io(environ, start_response)
+        session = environ['beaker.session']
+    
+        # Check to see if a value is in the session
+        logged_in = 'userid' in session
+            
+        # check if logged in and request in mist.io valid paths
+        if logged_in and self.app_io.routes_mapper(req)['match'] is not None:
+            # TODO: enhance environ
+            return self.app_io(environ, start_response) 
         else:
-            # 404
-            response_headers = []
-            start_response('404 Not Found', response_headers)
-            return
+            return self.app_core(environ, start_response)
+
+session_opts = {
+    'session.type': 'memory',
+    'session.cookie_expires': True,
+}
 
 def main(global_config, **settings):
-    """ This function returns a Pyramid WSGI application.
+    """ This function returns the mist.io WSGI application wrapper by the
+        MistMiddleware.
     """
     config = Configurator(settings=settings)
     config.add_static_view('static', 'static', cache_max_age=3600)
     config.add_route('home', '/')
+    config.add_route('login', '/login')
+    config.add_route('logout', '/logout')
     config.scan()
-    app = MistMiddleWare(config.make_wsgi_app())
+    app = SessionMiddleware(MistMiddleware(config.make_wsgi_app()), session_opts)
     return app

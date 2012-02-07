@@ -6,11 +6,11 @@ here = os.path.abspath(os.path.dirname(__file__))
 README = open(os.path.join(here, 'README.txt')).read()
 CHANGES = open(os.path.join(here, 'CHANGES.txt')).read()
 
-requires = ['pyramid', 'pyramid_debugtoolbar','waitress']
+requires = ['mist.io', 'beaker', 'waitress']
 
 setup(name='mist.core',
       version='0.1',
-      description='',
+      description='cloud management web app',
       long_description=README + '\n\n' +  CHANGES,
       classifiers=[
         "Programming Language :: Python",
@@ -29,7 +29,7 @@ setup(name='mist.core',
       zip_safe=False,
       install_requires=requires,
       tests_require=requires,
-      test_suite="",
+      test_suite="mist.core",
       entry_points = """\
       [paste.app_factory]
       main = mist.core:main
