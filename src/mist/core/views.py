@@ -1,5 +1,5 @@
 from pyramid.view import view_config
-from pyramid.response import Response
+from pyramid.httpexceptions import HTTPFound
 
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
@@ -9,12 +9,12 @@ def home(request):
 def login(request):
     # TODO: authenticate
     session = request.environ['beaker.session']
-    session['userid'] = request.params.get('userid','guest')
+    session['userid'] = request.params.get('userid', 'guest')
     session.save()
-    return Response('OK',200)
+    return HTTPFound('/', 301)
 
 @view_config(route_name='logout')
 def logout(request):
     session = request.environ['beaker.session']
     session.delete()
-    return Response('OK',200)
+    return HTTPFound('/', 301)

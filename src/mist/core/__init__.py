@@ -4,10 +4,14 @@ from webob import Request, Response
 from beaker.middleware import SessionMiddleware
 import libcloud.security
 
+# TODO: change this to true after finding a way to validate EC2 certificate
+libcloud.security.VERIFY_SSL_CERT = False
+libcloud.security.CA_CERTS_PATH.append("/Users/dimo/cacert.pem")
 
-#libcloud.security.VERIFY_SSL_CERT = True
-#libcloud.security.CA_CERTS_PATH.append("cacert.txt")
-
+session_opts = {
+    'session.type': 'memory',
+    'session.cookie_expires': True,
+}
 
 class MistMiddleware(object):
     """ Mist middleware that selects where to route requests 
@@ -32,11 +36,6 @@ class MistMiddleware(object):
         else:
             return self.app_core(environ, start_response)
 
-session_opts = {
-    'session.type': 'memory',
-    'session.cookie_expires': True,
-}
-
 def main(global_config, **settings):
     """ This function returns the mist.io WSGI application wrapper by the
         MistMiddleware.
@@ -47,5 +46,6 @@ def main(global_config, **settings):
     config.add_route('login', '/login')
     config.add_route('logout', '/logout')
     config.scan()
-    app = SessionMiddleware(MistMiddleware(config.make_wsgi_app()), session_opts)
+    app = MistMiddleware(config.make_wsgi_app())
+    app = SessionMiddleware(app, session_opts)
     return app
