@@ -14,7 +14,7 @@ session_opts = {
 }
 
 class MistMiddleware(object):
-    """ Mist middleware that selects where to route requests 
+    """ Mist middleware that selects where to route requests
     """
     def __init__(self, app):
         #mist.core app
@@ -25,14 +25,14 @@ class MistMiddleware(object):
     def __call__(self, environ, start_response):
         req = Request(environ)
         session = environ['beaker.session']
-    
+
         # Check to see if a value is in the session
         logged_in = 'userid' in session
-            
+
         # check if logged in and request in mist.io valid paths
         if logged_in and self.app_io.routes_mapper(req)['match'] is not None:
             # TODO: enhance environ
-            return self.app_io(environ, start_response) 
+            return self.app_io(environ, start_response)
         else:
             return self.app_core(environ, start_response)
 
@@ -41,10 +41,14 @@ def main(global_config, **settings):
         MistMiddleware.
     """
     config = Configurator(settings=settings)
+
     config.add_static_view('static', 'static', cache_max_age=3600)
     config.add_route('home', '/')
     config.add_route('login', '/login')
     config.add_route('logout', '/logout')
+    config.add_route('alerts', '/backends/{backend}/machines/{machine}/alerts')
+    config.add_route('alert_settings', '/backends/{backend}/machines/{machine}/alerts/settings')
+
     config.scan()
     app = MistMiddleware(config.make_wsgi_app())
     app = SessionMiddleware(app, session_opts)

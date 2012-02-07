@@ -4,7 +4,7 @@ from pyramid.httpexceptions import HTTPFound
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
     return {'project' : 'mist.core'}
-    
+
 @view_config(route_name='login')
 def login(request):
     # TODO: authenticate
@@ -18,3 +18,27 @@ def logout(request):
     session = request.environ['beaker.session']
     session.delete()
     return HTTPFound('/', 301)
+
+@view_config(route_name='alerts', request_method='GET')
+def list_alerts(request):
+    '''View alert history'''
+    #TODO: populate this
+    return True
+
+@view_config(route_name='alerts', request_method='POST')
+def send_alert(request):
+    '''Forwards an alert event'''
+    #TODO: populate this
+    return True
+
+@view_config(route_name='alert_settings', request_method='GET')
+def list_alert_settings(request):
+    '''List all the alert rules'''
+    #TODO: populate this
+    return True
+
+@view_config(route_name='alert_settings', request_method='POST')
+def update_alert(request):
+    '''Update/set and alert rule'''
+    #TODO: populate this
+    return True
