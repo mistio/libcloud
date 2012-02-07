@@ -5,8 +5,12 @@ from beaker.middleware import SessionMiddleware
 import libcloud.security
 
 # TODO: change this to true after finding a way to validate EC2 certificate
+#       the problem appears in MacOSX, but not in Ubuntu 10.04
 libcloud.security.VERIFY_SSL_CERT = False
-libcloud.security.CA_CERTS_PATH.append("cacert.pem")
+# Libcloud checks only the first available cert,
+# check out libcloud/httplib_ssl.py line 71, so the following has still problems.
+# When tested only with the Ubuntu certs under MacOSX, no effect.
+#libcloud.security.CA_CERTS_PATH.append("cacert.pem")
 
 session_opts = {
     'session.type': 'memory',
