@@ -6,7 +6,7 @@ import libcloud.security
 
 # TODO: change this to true after finding a way to validate EC2 certificate
 libcloud.security.VERIFY_SSL_CERT = False
-libcloud.security.CA_CERTS_PATH.append("/Users/dimo/cacert.pem")
+libcloud.security.CA_CERTS_PATH.append("cacert.pem")
 
 session_opts = {
     'session.type': 'memory',

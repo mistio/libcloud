@@ -1,5 +1,6 @@
 from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
+from mist.io.config import BACKENDS
 
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
@@ -10,6 +11,8 @@ def login(request):
     # TODO: authenticate
     session = request.environ['beaker.session']
     session['userid'] = request.params.get('userid', 'guest')
+    session['backends'] = BACKENDS
+    # TODO: add alerts and keys to the session
     session.save()
     return HTTPFound('/', 301)
 
