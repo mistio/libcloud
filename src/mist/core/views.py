@@ -1,5 +1,6 @@
 from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
+from pyramid.response import Response
 from mist.io.config import BACKENDS
 
 @view_config(route_name='home', renderer='templates/home.pt')
@@ -26,22 +27,26 @@ def logout(request):
 def list_alerts(request):
     '''View alert history'''
     #TODO: populate this
-    return True
+    ret = {}
+    return Response(json.dumps(ret))
 
 @view_config(route_name='alerts', request_method='POST')
 def send_alert(request):
     '''Forwards an alert event'''
     #TODO: populate this
-    return True
+    ret = {}
+    return Response(json.dumps(ret))
 
 @view_config(route_name='alert_settings', request_method='GET')
 def list_alert_settings(request):
     '''List all the alert rules'''
     #TODO: populate this
-    return True
+    ret = {}
+    return Response(json.dumps(ret))
 
 @view_config(route_name='alert_settings', request_method='POST')
 def update_alert(request):
     '''Update/set and alert rule'''
     #TODO: populate this
-    return True
+    ret = {}
+    return Response(json.dumps(ret))

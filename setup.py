@@ -6,7 +6,7 @@ here = os.path.abspath(os.path.dirname(__file__))
 README = open(os.path.join(here, 'README.txt')).read()
 CHANGES = open(os.path.join(here, 'CHANGES.txt')).read()
 
-requires = ['mist.io', 'beaker', 'waitress', 'pymongo']
+requires = ['mist.io', 'beaker', 'python-memcached', 'waitress', 'pymongo']
 
 setup(name='mist.core',
       version='0.1',
