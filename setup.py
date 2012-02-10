@@ -6,7 +6,8 @@ here = os.path.abspath(os.path.dirname(__file__))
 README = open(os.path.join(here, 'README.txt')).read()
 CHANGES = open(os.path.join(here, 'CHANGES.txt')).read()
 
-requires = ['mist.io', 'beaker', 'python-memcached', 'waitress', 'pymongo']
+requires = ['mist.io', 'beaker', 'python-memcached',
+            'pymongo', 'cython', 'gevent==1.0b1']
 
 setup(name='mist.core',
       version='0.1',
@@ -30,8 +31,12 @@ setup(name='mist.core',
       install_requires=requires,
       tests_require=requires,
       test_suite="mist.core",
-      entry_points = """\
-      [paste.app_factory]
-      main = mist.core:main
-      """,
+      dependency_links=[
+        'http://gevent.googlecode.com/files/gevent-1.0b1.tar.gz',
+      ],
+      entry_points={
+         'console_scripts': [
+            'mister = mist.core:run',
+         ],
+      }
       )

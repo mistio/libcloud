@@ -1,8 +1,16 @@
+import memcache
+
+from logging import getLogger
 from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from mist.io.config import BACKENDS
+from mist.io import views as ioviews
+from mist.core.config import MEMCACHED_HOST
 
+log = getLogger('mist.core')
+
+    
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
     return {'project' : 'mist.core'}
