@@ -37,6 +37,10 @@ setup(name='mist.core',
       entry_points={
          'console_scripts': [
             'mister = mist.core:run',
+            'cacher = mist.core.cache:run',
+         ],
+        'paste.app_factory': [
+            'main = mist.io:main',
          ],
       }
       )

@@ -5,19 +5,16 @@
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/>
   <meta name="keywords" content="mobile cloud management" />
   <meta name="description" content="mobile friendly web service that helps you manage and monitor your virtual machines, across a multitude of public and private computing cloud providers" />
-  <link rel="shortcut icon" href="/static/favicon.ico" />
-  <link rel="stylesheet" href="/static/pylons.css" type="text/css" media="screen" charset="utf-8" />
+  <link rel="shortcut icon" href="/core/favicon.ico" />
+  <link rel="stylesheet" href="/core/pylons.css" type="text/css" media="screen" charset="utf-8" />
   <link rel="stylesheet" href="http://static.pylonsproject.org/fonts/nobile/stylesheet.css" media="screen" />
   <link rel="stylesheet" href="http://static.pylonsproject.org/fonts/neuton/stylesheet.css" media="screen" />
-  <!--[if lte IE 6]>
-  <link rel="stylesheet" href="/static/ie6.css" type="text/css" media="screen" charset="utf-8" />
-  <![endif]-->
 </head>
 <body>
   <div id="wrap">
     <div id="top">
       <div class="top align-center">
-        <div><img src="/static/logo.png" /></div>
+        <div><img src="/core/logo.png" /></div>
       </div>
     </div>
     <div id="middle">
