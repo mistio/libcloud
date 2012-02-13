@@ -1,0 +1,246 @@
+/*	Resets
+	------	*/
+
+html, body, div, span, object, iframe, h1, h2, h3, h4, h5, h6, 
+p, blockquote, pre, a, abbr, address, cite, code, del, dfn, em, 
+img, ins, kbd, q, samp, small, strong, sub, sup, var, b, i, hr, 
+dl, dt, dd, ol, ul, li, fieldset, form, label, legend, 
+table, caption, tbody, tfoot, thead, tr, th, td,
+article, aside, canvas, details, figure, figcaption, hgroup, 
+menu, footer, header, nav, section, summary, time, mark, audio, video {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+article, aside, canvas, figure, figure img, figcaption, hgroup,
+footer, header, nav, section, audio, video {
+	display: block;
+}
+
+a img {border: 0;}
+
+body {
+	-webkit-text-size-adjust: 100%; /* Stops Mobile Safari from auto-adjusting font-sizes */
+	background: #333;
+}
+
+
+/*	Typography presets
+	------------------	*/
+
+.gigantic {
+	font-size: 110px;
+	line-height: 120px;
+	letter-spacing: -2px;
+}
+
+.huge, h1 {
+	font-size: 68px;
+	line-height: 72px;
+	letter-spacing: -1px;
+}
+
+.large, h2 {
+	font-size: 42px;
+	line-height: 48px;
+}
+
+.bigger, h3 {
+	font-size: 18px;
+	line-height: 22px;
+}
+
+.big, h4 {
+	font-size: 22px;
+	line-height: 30px;
+}
+
+body {
+	font: 16px/24px Helvetica, sans-serif;
+}
+
+.small, small {
+	font-size: 13px;
+	line-height: 18px;
+}
+
+/*		Default Layout: 992px. 
+		Gutters: 24px.
+		Outer margins: 48px.
+		Leftover space for scrollbars @1024px: 32px.
+-------------------------------------------------------------------------------
+cols    1     2      3      4      5      6      7      8      9      10
+px      68    160    252    344    436    528    620    712    804    896    */
+
+#upper, #lower, #metastuff, #footer {
+	width: 960px;
+	margin: 0 auto;
+	overflow: auto;
+}
+
+#wrap-upper {
+	background: #cacaca;
+}
+
+#upper {
+	background: #fff url('bg_splash.png') right top;
+	height: 500px;
+}
+
+#upper-left {
+	width: 35%;
+	padding: 2% 5%;
+}
+
+#title {
+	background: url('logo_alt.png') center no-repeat;
+	width: 239px;
+	height: 122px;
+	padding: 30px 0;
+}
+
+#description {
+	padding-left: 14px;
+}
+
+#wrap-lower {
+	background: #fdfdfd;
+	padding: 30px 0;
+	border-top: 1px solid #bbb;
+}
+
+.feature {
+	width: 300px;
+	margin: 20px 10px;
+	float: left;
+}
+
+.feature h3 {
+	padding: 14px 0;
+	margin: 14px 0;
+	border-bottom: solid 1px #ccc;
+}
+
+.feature p {
+	font-size: 14px;
+}
+
+#wrap-metastuff {
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#111), to(#333)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#111, #333); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#111, #333); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#111, #333); /* IE10 */
+	background-image:      -o-linear-gradient(#111, #333); /* Opera 11.10+ */
+	background-image:         linear-gradient(#111, #333);
+}
+
+#subscribe, #login {
+	width: 440px;
+	height: 146px;
+	color: #222;
+	padding: 20px 0;
+	margin: 40px 20px;
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#eee), to(#ddd)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#eee, #ddd); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#eee, #ddd); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#eee, #ddd); /* IE10 */
+	background-image:      -o-linear-gradient(#eee, #ddd); /* Opera 11.10+ */
+	background-image:         linear-gradient(#eee, #ddd);
+}
+
+#subscribe {
+	float: left;
+}
+
+.box h4 {
+	padding: 0 20px 14px 20px;
+	margin: 0 0 14px 0;
+	border-bottom: 1px solid #bbb;
+}
+
+.box p, .box form {
+	padding: 0 20px;
+}
+
+.box form {
+	padding-top: 12px;
+}
+
+#login {
+	float: right;
+}
+
+#footer {
+	font-size: 12px;
+	text-align: center;
+	color: #eee;
+	padding: 20px 0;
+}
+
+#footer a {
+	color: #fff;
+}
+
+.box-round {
+  -webkit-border-radius: 4px; /* Saf3-4, iOS 1-3.2, Android ≤1.6 */
+     -moz-border-radius: 4px; /* FF1-3.6 */
+          border-radius: 4px; /* Opera 10.5, IE9, Saf5, Chrome, FF4, iOS 4, Android 2.1+ */
+
+  /* useful if you don't want a bg color from leaking outside the border: */
+  -moz-background-clip: padding; -webkit-background-clip: padding-box; background-clip: padding-box;
+}
+
+/*		Tablet Layout: 768px.
+		Gutters: 24px.
+		Outer margins: 28px.
+		Inherits styles from: Default Layout.
+-----------------------------------------------------------------
+cols    1     2      3      4      5      6      7      8
+px      68    160    252    344    436    528    620    712    */
+
+@media only screen and (min-width: 768px) and (max-width: 991px) {
+	
+	body {
+		width: 712px;
+		padding: 48px 28px 60px;
+	}
+}
+
+
+
+/*		Mobile Layout: 320px.
+		Gutters: 24px.
+		Outer margins: 34px.
+		Inherits styles from: Default Layout.
+---------------------------------------------
+cols    1     2      3
+px      68    160    252    */
+
+@media only screen and (max-width: 767px) {
+	
+	body {
+		width: 252px;
+		padding: 48px 34px 60px;
+	}
+	
+}
+
+
+
+/*		Wide Mobile Layout: 480px.
+		Gutters: 24px.
+		Outer margins: 22px.
+		Inherits styles from: Default Layout, Mobile Layout.
+------------------------------------------------------------
+cols    1     2      3      4      5
+px      68    160    252    344    436    */
+
+@media only screen and (min-width: 480px) and (max-width: 767px) {
+	
+	body {
+		width: 436px;
+		padding: 36px 22px 48px;
+	}
+	
+}
