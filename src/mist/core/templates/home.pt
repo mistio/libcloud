@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" xmlns:tal="http://xml.zope.org/namespaces/tal">
 <head>
@@ -21,25 +22,93 @@
       <div class="middle align-center">
         <p class="app-welcome">
           <strong>mist.io</strong> is a mobile friendly web service that helps you manage and monitor your virtual machines, across a multitude of public and private computing cloud providers
+=======
+<!doctype html>
+<!--[if lt IE 9]><html class="ie"><![endif]-->
+<!--[if gte IE 9]><!--><html><!--<![endif]-->
 
-        </p>
-      </div>
-    </div>
-    <div id="bottom">
-      <div class="bottom">
+  <head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
 
-        <div class="middle align-center">
-          <h2>Login</h2>
-          <form method="get" action="login" method="post">
-                <input type="text" id="userid" name="userid" value="me@email.com" />
-                <input type="submit" id="x" value="Go" />
-            </form>
+    <title>mist.io - down to earth cloud computing</title>
+>>>>>>> Stashed changes
+
+    <link rel="stylesheet" href="static/splash.css"/>
+
+    <!--[if lt IE 9]>
+      <script src="//html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+  </head>
+
+  <body lang="en">
+
+    <div id="wrap-upper">
+      <div id="upper">
+        <div id="upper-left">
+          <div id="title">
+          </div>
+          <div id="description" class="big">
+            <strong>mist.io</strong> is a mobile friendly web service that helps you manage and monitor your virtual machines, across a multitude of public and private computing cloud providers.
+          </div>
+        </div>
+        <div id="upper-right">
         </div>
       </div>
     </div>
-  </div>
-  <div id="footer">
-    <div class="footer">Created by <a href="https://unweb.me">unweb.me</a></div>
-  </div>
-</body>
+    <div id="wrap-lower">
+        <div id="lower">
+            <div id="features">
+              <div class="feature">
+                <h3>Flexible & Mobile friendly UI</h3>
+                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                consequat. </p>
+              </div>
+              <div class="feature">
+                <h3>Seamless management across providers</h3>
+                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                consequat. </p>
+              </div>
+              <div class="feature">
+                <h3>Advanced Status monitoring</h3>
+                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                consequat. </p>
+              </div>
+            </div>
+        </div>
+    </div>
+    <div id="wrap-metastuff">
+        <div id="metastuff">
+            <div id="subscribe" class="box box-round">
+                <h4>Subscribe</h4>
+                <p> Stay up to date on mist.io development! <br />Enter your e-mail address below.</p>
+                  <form method="get" action="login" method="post">
+                      <input type="text" id="userid" name="userid" value="me@email.com" />
+                      <input type="submit" id="" value="Go" />
+                  </form>
+            </div>
+            <div id="login" class="box box-round">
+                <h4>Login</h4>
+                <p> Login to your mist.io account below.</p>
+                  <form method="get" action="login" method="post">
+                      <input type="text" id="userid" name="userid" value="me@email.com" />
+                      <input type="submit" id="x" value="Go" />
+                  </form>
+            </div>
+        </div>
+
+        <div id="footer">
+            <div id="createdby">Created by <a href="https://unweb.me">unweb.me</a></div>
+        </div>
+    </div>
+        
+  </body>
+
 </html>
