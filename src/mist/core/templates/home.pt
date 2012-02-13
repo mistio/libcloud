@@ -1,41 +1,13 @@
-<<<<<<< Updated upstream
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" xmlns:tal="http://xml.zope.org/namespaces/tal">
-<head>
-  <title>mist.io - down to earth cloud computing</title>
-  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/>
-  <meta name="keywords" content="mobile cloud management" />
-  <meta name="description" content="mobile friendly web service that helps you manage and monitor your virtual machines, across a multitude of public and private computing cloud providers" />
-  <link rel="shortcut icon" href="/core/favicon.ico" />
-  <link rel="stylesheet" href="/core/pylons.css" type="text/css" media="screen" charset="utf-8" />
-  <link rel="stylesheet" href="http://static.pylonsproject.org/fonts/nobile/stylesheet.css" media="screen" />
-  <link rel="stylesheet" href="http://static.pylonsproject.org/fonts/neuton/stylesheet.css" media="screen" />
-</head>
-<body>
-  <div id="wrap">
-    <div id="top">
-      <div class="top align-center">
-        <div><img src="/core/logo.png" /></div>
-      </div>
-    </div>
-    <div id="middle">
-      <div class="middle align-center">
-        <p class="app-welcome">
-          <strong>mist.io</strong> is a mobile friendly web service that helps you manage and monitor your virtual machines, across a multitude of public and private computing cloud providers
-=======
 <!doctype html>
 <!--[if lt IE 9]><html class="ie"><![endif]-->
 <!--[if gte IE 9]><!--><html><!--<![endif]-->
-
   <head>
     <meta charset="utf-8"/>
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
 
     <title>mist.io - down to earth cloud computing</title>
->>>>>>> Stashed changes
-
-    <link rel="stylesheet" href="static/splash.css"/>
+    <link rel="stylesheet" href="core/splash.css"/>
 
     <!--[if lt IE 9]>
       <script src="//html5shim.googlecode.com/svn/trunk/html5.js"></script>
