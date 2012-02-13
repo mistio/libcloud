@@ -5,6 +5,7 @@ downloads
 eggs
 include
 lib
+var
 .mr.developer.cfg
 .installed.cfg
 *.pyc
