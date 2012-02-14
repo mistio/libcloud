@@ -73,10 +73,44 @@ body {
 cols    1     2      3      4      5      6      7      8      9      10
 px      68    160    252    344    436    528    620    712    804    896    */
 
-#upper, #lower, #metastuff, #footer {
+
+#header, #upper, .section, #metastuff, #footer {
 	width: 960px;
 	margin: 0 auto;
 	overflow: auto;
+}
+
+#wrap-header {
+	background: #888;
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#999), to(#888)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#999, #888); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#999, #888); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#999, #888); /* IE10 */
+	background-image:      -o-linear-gradient(#999, #888); /* Opera 11.10+ */
+	background-image:         linear-gradient(#999, #888);
+	border-bottom: 1px solid #ddd;
+}
+
+#header {
+	color: #fff;
+	padding: 10px;
+}
+
+#header-title {
+	display: block;
+	float: left;
+	background: url('logo_header.png') center no-repeat;
+	width: 60px;
+	height: 16px;
+	position: relative;
+	top: 2px;
+	padding: 0px 30px 0 0;
+}
+
+.header-item {
+	display: block;
+	float: left;
+	padding: 0px 30px;
 }
 
 #wrap-upper {
@@ -104,20 +138,44 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	padding-left: 14px;
 }
 
-#wrap-lower {
-	background: #fdfdfd;
-	padding: 30px 0;
+.wrap-section {
+	background: #fdfdfd url('project-bg.jpg') top left repeat;
 	border-top: 1px solid #bbb;
+	padding-bottom: 36px;
+}
+
+.section-title {
+	margin-left: 10px;
+	margin-right: 10px;
+	padding-bottom: 36px;
+	padding-top: 36px;
+	border-bottom: 1px solid #ddd;
+}
+
+#howitworks-title {
+	padding-left: 60px;
+	background: url('howit.png') left no-repeat;
+}
+
+#features-title {
+	padding-left: 60px;
+	background: url('features.png') left no-repeat;
+}
+
+#pricing-title {
+	padding-left: 60px;
+	background: url('pricing.png') left no-repeat;
 }
 
 .feature {
 	width: 300px;
-	margin: 20px 10px;
+	margin: 0 10px 20px 10px;
 	float: left;
 }
 
 .feature h3 {
-	padding: 14px 0;
+	font-weight: normal;
+	padding: 0 0 14px 0;
 	margin: 14px 0;
 	border-bottom: solid 1px #ccc;
 }

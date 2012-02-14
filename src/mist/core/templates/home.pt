@@ -16,6 +16,15 @@
 
   <body lang="en">
 
+    <div id="wrap-header">
+      <div id="header">
+        <span id="header-title"></span>
+        <span class="header-item">How it works</span>
+        <span class="header-item">Features</span>
+        <span class="header-item">Pricing</span>
+        <span class="header-item">Sign Up!</span>
+      </div>
+    </div>
     <div id="wrap-upper">
       <div id="upper">
         <div id="upper-left">
@@ -29,9 +38,36 @@
         </div>
       </div>
     </div>
-    <div id="wrap-lower">
-        <div id="lower">
-            <div id="features">
+    <div class="wrap-section">
+        <div class="section">
+              <h3 id="howitworks-title" class="section-title">How it works</h3>
+              <div class="feature">
+                <h3>Step1</h3>
+                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                consequat. </p>
+              </div>
+              <div class="feature">
+                <h3>Step2</h3>
+                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                consequat. </p>
+              </div>
+              <div class="feature">
+                <h3>Step3</h3>
+                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                consequat. </p>
+              </div>
+
+        </div>
+    </div>
+    <div class="wrap-section">
+        <div class="section">
+              <h3 id="features-title" class="section-title">Features</h3>
               <div class="feature">
                 <h3>Flexible & Mobile friendly UI</h3>
                 <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
@@ -53,7 +89,34 @@
                 quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
                 consequat. </p>
               </div>
-            </div>
+
+        </div>
+    </div>
+    <div class="wrap-section">
+        <div class="section">
+              <h3 id="pricing-title" class="section-title">Pricing</h3>
+              <div class="feature">
+                <h3>Plan 1</h3>
+                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                consequat. </p>
+              </div>
+              <div class="feature">
+                <h3>Plan 2</h3>
+                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                consequat. </p>
+              </div>
+              <div class="feature">
+                <h3>Plan 3</h3>
+                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                consequat. </p>
+              </div>
+
         </div>
     </div>
     <div id="wrap-metastuff">
