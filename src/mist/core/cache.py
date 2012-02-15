@@ -4,7 +4,7 @@ import logging
 import memcache
 
 from pyramid.request import Request
-from gevent import spawn, spawn_later
+from gevent import Greenlet
 from mist.core.config import MEMCACHED_HOST, JOBQUEUE_LIMIT
 from mist.io import main as iomain
 
@@ -18,9 +18,7 @@ class CacheMiddleware(object):
         self.app = app
         self.routes_mapper = app.routes_mapper
         self.cache = memcache.Client(MEMCACHED_HOST)
-        self.cache.delete('test')
-        self.cache.set('test','success')
-        if self.cache.get('test') != 'success':
+        if not self.check_cache():
             log.warn('memcached not running on %s. API results will not be cached' % MEMCACHED_HOST)
             self.cache = False
         else:
@@ -36,6 +34,12 @@ class CacheMiddleware(object):
             userid = environ['beaker.session']['userid']
             key = userid + environ['PATH_INFO']
             key = key.encode('utf-8')
+            
+            # delete uncachable objects from environment
+            env = environ.copy()
+            env['beaker.get_session'] = env['bfg.routes.route'] = env['wsgi.errors'] = env['wsgi.input'] = ''
+            env['beaker.session'] = dict(env['beaker.session'])
+            job = ['update_cache', env, time.time() + 60]
             try:
                 cached_response = self.cache.get(key)
             except:
@@ -47,22 +51,23 @@ class CacheMiddleware(object):
                 if len(jobs) > JOBQUEUE_LIMIT:
                     log.warn('Too many pending jobs in the queue. Cache updating disabled!')
                 else:
-                    env = environ.copy()
-                    env['beaker.get_session'] = env['bfg.routes.route'] = env['wsgi.errors'] = env['wsgi.input'] = ''
-                    env['beaker.session'] = dict(env['beaker.session'])
-                    jobs.append(['update_cache', userid, env, time.time() + 60])
-                    if not self.cache.set('jobs', jobs):
+                    jobs.append(job)
+                    if not self.cache.cas('jobs', jobs):
                         log.warn('failed to update job queue for %s' % key)
-                    else:
-                        pass #task = spawn_later(2, self.update_cache)
+
                 start_response('200 OK', [('Content-type', 'application/json'),])
                 return cached_response
             else:
                 log.info("cache miss %s" % key)
-                result = self.app(environ, start_response)
-                
-                if not self.cache.set(key, result):
+                task = MistGreenlet(self.app, job)
+                task.start()
+                result = task.get() #self.app(environ, start_response)
+
+                if (result.__class__ != list and result.status_int not in [200, 202]) or not self.cache.set(key, result):
+                    import pdb;pdb.set_trace()
                     log.warn("failed to update the cache for key %s" % key)
+                else:
+                    start_response('200 OK', [('Content-type', 'application/json'),])
                 return result
 
     def check_cache(self):
@@ -70,8 +75,9 @@ class CacheMiddleware(object):
         self.cache.set(testkey,'success')
         if self.cache.get(testkey) != 'success':
             log.error('memcache client is down!')
-            return
+            return False
         self.cache.delete(testkey)
+        return True
         
     def update_cache(self):
         log.debug("updating cache")
@@ -82,34 +88,53 @@ class CacheMiddleware(object):
             log.error('failed to remove job from queue')
             return False
         else:
+            task = MistGreenlet(self.app, jobs[0])
+            task.start_later(1)
             log.info('job sucessfully removed. %d jobs left' % len(jobs[1:]))        
-        action, userid, environ, expiry = jobs[0]
-        userid = environ['beaker.session']['userid']
-        key = userid + environ['PATH_INFO']
-        key = key.encode('utf-8')
-        if time.time() > expiry:
+            
+        return True
+
+class MistGreenlet(Greenlet):
+    def __init__(self, app, job):
+        Greenlet.__init__(self)
+        self.action, self.environ, self.expiry = job
+        self.userid = self.environ['beaker.session']['userid']
+        key = self.userid + self.environ['PATH_INFO']
+        self.key = key.encode('utf-8')
+        self.app = app
+        self.cache = memcache.Client(MEMCACHED_HOST)
+
+    def _run(self):
+        if time.time() > self.expiry:
             log.info('job expired')
-        else:
-            log.debug('running action %s for %s' % (action, key))        
-            request = Request(environ)        
-            if self.app.routes_mapper(request)['match'] is not None:
-                def no_response(a,b):
-                    return
-                result = self.app(environ, no_response)
-                if not self.cache.set(key, result):
-                    log.warn("failed to update the cache for key %s" % key)
-                else:
-                    log.debug("cache update succesful for key %s" % key)
-            else:
-                log.error('invalid mist cache request %s' % environ)
-        return self.update_cache()
+            return
         
-def run():
+        log.info('running action %s for %s' % (self.action, self.key))        
+        request = Request(self.environ)
+        if self.app.routes_mapper(request)['match'] is not None:
+            def no_response(a,b):
+                return
+            result = self.app(self.environ, no_response)
+            if not self.cache.set(self.key, result):
+                log.warn("failed to update the cache for key %s" % self.key)
+            else:
+                log.debug("cache update succesful for key %s" % self.key)
+        else:
+            log.error('invalid mist cache request %s' % self.environ)
+        return result
+
+    def __str__(self):
+        return 'MistGreenlet(%s)' % self.key    
+
+def run():    
     # Set logging level
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(msg)s")
+    from gevent import monkey
+    monkey.patch_all()
+    log.info("patched")    
     app = CacheMiddleware(iomain({}))
     while True:
         if not app.update_cache():
-            time.sleep(1)
+            time.sleep(.1)
             
         
