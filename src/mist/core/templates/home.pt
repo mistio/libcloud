@@ -132,7 +132,7 @@
             <div id="login" class="box box-round">
                 <h4>Login</h4>
                 <p> Login to your mist.io account below.</p>
-                  <form method="get" action="login" method="post">
+                  <form action="login" method="post">
                       <input type="text" id="userid" name="userid" value="me@email.com" />
                       <input type="submit" id="x" value="Go" />
                   </form>

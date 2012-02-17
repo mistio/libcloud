@@ -4,9 +4,11 @@ from logging import getLogger
 from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
-from mist.io.config import BACKENDS
+
+from pymongo import Connection
+
 from mist.io import views as ioviews
-from mist.core.config import MEMCACHED_HOST
+from mist.core.config import BACKENDS, MEMCACHED_HOST
 
 log = getLogger('mist.core')
 
@@ -15,12 +17,19 @@ log = getLogger('mist.core')
 def home(request):
     return {'project' : 'mist.core'}
 
-@view_config(route_name='login')
+@view_config(route_name='login', request_method='POST')
 def login(request):
-    # TODO: authenticate
+    userid = request.params.get('userid', '')
     session = request.environ['beaker.session']
-    session['userid'] = request.params.get('userid', 'guest')
-    session['backends'] = BACKENDS
+    connection = Connection()
+    users = connection['mist'].users
+    user = users.find_one({'userid': userid})
+    #if not user:
+    #    session['statusmessage'] = 'Unauthorized'
+    #    return HTTPFound('/', 301)
+
+    session['userid'] = userid
+    session['backends'] = BACKENDS #user.backends
     # TODO: add alerts and keys to the session
     session.save()
     return HTTPFound('/', 301)
@@ -31,6 +40,17 @@ def logout(request):
     session.delete()
     return HTTPFound('/', 301)
 
+@view_config(route_name='backends', request_method='POST')
+def add_backend(request):
+    connection = Connection()
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'userid': userid})
+    if not user:
+        return Response('Unauthorized', 401)
+    user['backends'].append
+    users.insert
+    
 @view_config(route_name='alerts', request_method='GET')
 def list_alerts(request):
     '''View alert history'''
