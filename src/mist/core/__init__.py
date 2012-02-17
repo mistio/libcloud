@@ -8,10 +8,12 @@ from pyramid.config import Configurator
 from pyramid.request import Request
 from pyramid.response import Response
 
+from pymongo import Connection
+
 from beaker.middleware import SessionMiddleware
 
 from mist.io import main as iomain
-from mist.core.config import LISTEN_HOST, SESSION_OPTS
+from mist.core.config import BACKENDS, LISTEN_HOST, SESSION_OPTS
 from mist.core.cache import CacheMiddleware
 
 log = logging.getLogger('mist.core')
@@ -65,6 +67,19 @@ def main(global_config, **settings):
     return app
 
 
+def dbinit():
+    """ Load fixtures in mongodb
+    """
+    conn = Connection()
+    if not conn:
+        print "Can't connect to mongodb"
+    users = conn.mist.users
+    users.remove({'userid':'me@email.com'})
+    user = {'userid'    : 'me@email.com',
+            'backends'  : BACKENDS}
+    if users.save(user, safe=True):
+        print "OK"
+    
 def run():
     """ Start async WSGI server
     """

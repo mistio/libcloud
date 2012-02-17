@@ -18,6 +18,7 @@ PUBLIC_KEYS['user'] = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDM4ptvXl9/+15Tq4grt
 
 from libcloud.compute.types import Provider
 
+DEFAULT_POLL_INTERVAL = 10000
 BACKENDS = [
     {'provider' : Provider.EC2,
      'title' : 'EC2',

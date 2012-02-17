@@ -24,12 +24,12 @@ def login(request):
     connection = Connection()
     users = connection['mist'].users
     user = users.find_one({'userid': userid})
-    #if not user:
-    #    session['statusmessage'] = 'Unauthorized'
-    #    return HTTPFound('/', 301)
+    if not user:
+        session['statusmessage'] = 'Unauthorized'
+        return HTTPFound('/', 301)
 
     session['userid'] = userid
-    session['backends'] = BACKENDS #user.backends
+    session['backends'] = user['backends']
     # TODO: add alerts and keys to the session
     session.save()
     return HTTPFound('/', 301)
@@ -40,41 +40,50 @@ def logout(request):
     session.delete()
     return HTTPFound('/', 301)
 
-@view_config(route_name='backends', request_method='POST')
-def add_backend(request):
+@view_config(route_name='backends', request_method='POST', renderer='json')
+def add_backend(request, renderer='json'):
     connection = Connection()
     db = connection['mist']
     users = db.users
     user = users.find_one({'userid': userid})
     if not user:
         return Response('Unauthorized', 401)
-    user['backends'].append
-    users.insert
+    backend = {'provider'       : request.params.get('provider', ''),
+               'apikey'         : request.params.get('apikey', ''),
+               'apisecret'      : request.params.get('apisecret', ''),
+               'poll_interval'  : DEFAULT_POLL_INTERVAL,
+               'enabled'        : True,
+               }
     
-@view_config(route_name='alerts', request_method='GET')
-def list_alerts(request):
+    user['backends'].append(backend)
+    users.save(user, safe=True)
+    return {}
+    
+    
+@view_config(route_name='alerts', request_method='GET', renderer='json')
+def list_alerts(request, renderer='json'):
     '''View alert history'''
     #TODO: populate this
     ret = {}
-    return Response(json.dumps(ret))
+    return ret
 
-@view_config(route_name='alerts', request_method='POST')
-def send_alert(request):
+@view_config(route_name='alerts', request_method='POST', renderer='json')
+def send_alert(request, renderer='json'):
     '''Forwards an alert event'''
     #TODO: populate this
     ret = {}
-    return Response(json.dumps(ret))
+    return ret
 
-@view_config(route_name='alert_settings', request_method='GET')
-def list_alert_settings(request):
+@view_config(route_name='alert_settings', request_method='GET', renderer='json')
+def list_alert_settings(request, renderer='json'):
     '''List all the alert rules'''
     #TODO: populate this
     ret = {}
-    return Response(json.dumps(ret))
+    return ret
 
-@view_config(route_name='alert_settings', request_method='POST')
-def update_alert(request):
+@view_config(route_name='alert_settings', request_method='POST', renderer='json')
+def update_alert(request, renderer='json'):
     '''Update/set and alert rule'''
     #TODO: populate this
     ret = {}
-    return Response(json.dumps(ret))
+    return ret
