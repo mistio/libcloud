@@ -55,9 +55,9 @@ def main(global_config, **settings):
     
     # make the core app
     app_core = config.make_wsgi_app()
-    
+
     # mist.io app should be wrapped by CacheMiddleware
-    app_io = CacheMiddleware(iomain(global_config))
+    app_io = CacheMiddleware(iomain(settings))
     
     # mist middleware bridges the core and io apps
     app_mist = MistMiddleware(app_core, app_io)
