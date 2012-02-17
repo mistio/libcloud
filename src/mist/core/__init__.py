@@ -74,12 +74,13 @@ def dbinit():
     if not conn:
         print "Can't connect to mongodb"
     users = conn.mist.users
-    users.remove({'userid':'me@email.com'})
-    user = {'userid'    : 'me@email.com',
+    users.remove({'email':'me@email.com'})
+    user = {'email'    : 'me@email.com',
             'backends'  : BACKENDS}
     if users.save(user, safe=True):
         print "OK"
-    
+
+
 def run():
     """ Start async WSGI server
     """
@@ -104,7 +105,7 @@ class MistMiddleware(object):
         session = environ['beaker.session']
 
         # Check to see if a value is in the session
-        logged_in = 'userid' in session
+        logged_in = 'email' in session
 
         # check if logged in and request in mist.io valid paths
         if logged_in and self.app_io.routes_mapper(req)['match'] is not None:

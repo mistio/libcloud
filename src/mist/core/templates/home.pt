@@ -124,8 +124,8 @@
             <div id="subscribe" class="box box-round">
                 <h4>Subscribe</h4>
                 <p> Stay up to date on mist.io development! <br />Enter your e-mail address below.</p>
-                  <form method="get" action="login" method="post">
-                      <input type="text" id="userid" name="userid" value="me@email.com" />
+                  <form action="register" method="post">
+                      <input type="text" id="email" name="email" value="me@email.com" />
                       <input type="submit" id="" value="Go" />
                   </form>
             </div>
@@ -133,7 +133,7 @@
                 <h4>Login</h4>
                 <p> Login to your mist.io account below.</p>
                   <form action="login" method="post">
-                      <input type="text" id="userid" name="userid" value="me@email.com" />
+                      <input type="text" id="email" name="email" value="me@email.com" />
                       <input type="submit" id="x" value="Go" />
                   </form>
             </div>

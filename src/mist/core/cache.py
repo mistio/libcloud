@@ -31,8 +31,8 @@ class CacheMiddleware(object):
             return self.app(environ, start_response)
         else:
             # calculate cache key
-            userid = environ['beaker.session']['userid']
-            key = userid + environ['PATH_INFO']
+            email = environ['beaker.session']['email']
+            key = email + environ['PATH_INFO']
             key = key.encode('utf-8')
             
             # delete uncachable objects from environment
@@ -99,8 +99,8 @@ class MistGreenlet(Greenlet):
     def __init__(self, app, job):
         Greenlet.__init__(self)
         self.action, self.environ, self.expiry = job
-        self.userid = self.environ['beaker.session']['userid']
-        key = self.userid + self.environ['PATH_INFO']
+        self.email = self.environ['beaker.session']['email']
+        key = self.email + self.environ['PATH_INFO']
         self.key = key.encode('utf-8')
         self.app = app
         self.cache = memcache.Client(MEMCACHED_HOST)

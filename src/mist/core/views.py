@@ -19,16 +19,16 @@ def home(request):
 
 @view_config(route_name='login', request_method='POST')
 def login(request):
-    userid = request.params.get('userid', '')
+    email = request.params.get('email', '')
     session = request.environ['beaker.session']
     connection = Connection()
     users = connection['mist'].users
-    user = users.find_one({'userid': userid})
+    user = users.find_one({'email': email})
     if not user:
         session['statusmessage'] = 'Unauthorized'
         return HTTPFound('/', 301)
 
-    session['userid'] = userid
+    session['email'] = email
     session['backends'] = user['backends']
     # TODO: add alerts and keys to the session
     session.save()
@@ -42,10 +42,11 @@ def logout(request):
 
 @view_config(route_name='backends', request_method='POST', renderer='json')
 def add_backend(request, renderer='json'):
+    session = request.environ['beaker.session']
     connection = Connection()
     db = connection['mist']
     users = db.users
-    user = users.find_one({'userid': userid})
+    user = users.find_one({'email': session['email']})
     if not user:
         return Response('Unauthorized', 401)
     backend = {'provider'       : request.params.get('provider', ''),
