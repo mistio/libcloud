@@ -27,7 +27,7 @@ class CacheMiddleware(object):
     def __call__(self, environ, start_response):
         if environ['REQUEST_METHOD'] != "GET" or environ['PATH_INFO'] == '/' \
             or environ['PATH_INFO'].startswith('/static') or not self.cache:
-            # don't ever cache /, /static* and non-GETs
+            # don't ever cache /, /static and non-GETs
             return self.app(environ, start_response)
         else:
             # calculate cache key
@@ -37,7 +37,9 @@ class CacheMiddleware(object):
             
             # delete uncachable objects from environment
             env = environ.copy()
-            env['beaker.get_session'] = env['bfg.routes.route'] = env['wsgi.errors'] = env['wsgi.input'] = ''
+            env['beaker.get_session'] = env['bfg.routes.route'] = \
+                env['wsgi.errors'] = env['wsgi.input'] = \
+                env['wsgi.file_wrapper'] = env['gunicorn.socket'] = ''
             env['beaker.session'] = dict(env['beaker.session'])
             job = ['update_cache', env, time.time() + 60]
             try:
@@ -64,7 +66,6 @@ class CacheMiddleware(object):
                 result = task.get() #self.app(environ, start_response)
 
                 if (result.__class__ != list and result.status_int not in [200, 202]) or not self.cache.set(key, result):
-                    import pdb;pdb.set_trace()
                     log.warn("failed to update the cache for key %s" % key)
                 else:
                     start_response('200 OK', [('Content-type', 'application/json'),])

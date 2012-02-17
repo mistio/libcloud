@@ -31,11 +31,10 @@ def main(global_config, **settings):
     MemcachedNamespaceManager.__init__old = MemcachedNamespaceManager.__init__
     MemcachedNamespaceManager.__init__ = __beaker_memcached_patch
     log.info("monkey patched beaker's memcached module")
-    
     # Libcloud checks only the first available cert,
     # check out libcloud/httplib_ssl.py line 71, so the following has still problems.
     # When tested only with the Ubuntu certs under MacOSX, no effect.
-    #libcloud.security.CA_CERTS_PATH.append("cacert.pem")
+    #libcloud.security.CA_CERTS_PATH.append("cacert.pem") 
     config = Configurator(settings=settings)
 
     # core app routes
@@ -68,7 +67,6 @@ def main(global_config, **settings):
 def run():
     """ Start async WSGI server
     """
-    
     # start pyramid app
     app = main({'__file__': os.getcwd() + '/development.ini', 'here': os.getcwd()})
     
