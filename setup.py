@@ -40,7 +40,7 @@ setup(name='mist.core',
             'cacher = mist.core.cache:run',
          ],
         'paste.app_factory': [
-            'main = mist.io:main',
+            'main = mist.core:main',
          ],
       }
       )
