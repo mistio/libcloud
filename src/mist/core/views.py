@@ -40,6 +40,17 @@ def logout(request):
     session.delete()
     return HTTPFound('/', 301)
 
+@view_config(route_name='register', request_method='POST')
+def register(request):
+    email = request.params.get('email', '')
+    connection = Connection()
+    users = connection['mist'].users
+    user = users.find_one({'email': email})
+    if not user:
+        users.save({'email':email, 'backends': []})
+        
+    return HTTPFound('/', 301)
+
 @view_config(route_name='backends', request_method='POST', renderer='json')
 def add_backend(request, renderer='json'):
     session = request.environ['beaker.session']
