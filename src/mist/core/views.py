@@ -51,6 +51,14 @@ def register(request):
         
     return HTTPFound('/', 301)
 
+def provider_title(id):
+    if id == 1: return "EC2-US-EAST"
+    if id == 10: return "EC2-US-WEST"
+    if id == 2: return "EC2-EU-WEST"
+    if id == 3: return "RACKSPACE"
+    if id == 23: return "RACKSPACE-UK"
+    if id == 41: return "OPENSTACK"
+    
 @view_config(route_name='backends', request_method='POST', renderer='json')
 def add_backend(request, renderer='json'):
     session = request.environ['beaker.session']
@@ -58,17 +66,23 @@ def add_backend(request, renderer='json'):
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})
+
     if not user:
         return Response('Unauthorized', 401)
-    backend = {'provider'       : request.params.get('provider', ''),
-               'apikey'         : request.params.get('apikey', ''),
-               'apisecret'      : request.params.get('apisecret', ''),
+    params = request.json_body        
+        
+    backend = {'provider'       : params.get('provider', ''),
+               'id'             : params.get('apikey', ''),
+               'title'          : provider_title[int(params.get('provider', '0'))],
+               'secret'         : params.get('apisecret', ''),
                'poll_interval'  : DEFAULT_POLL_INTERVAL,
                'enabled'        : True,
                }
     
     user['backends'].append(backend)
+    session['backends'] = user['backends']
     users.save(user, safe=True)
+    print "ok"
     return {}
     
     
