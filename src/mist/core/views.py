@@ -8,7 +8,7 @@ from pyramid.response import Response
 from pymongo import Connection
 
 from mist.io import views as ioviews
-from mist.core.config import BACKENDS, MEMCACHED_HOST
+from mist.core.config import BACKENDS, MEMCACHED_HOST, DEFAULT_POLL_INTERVAL
 
 log = getLogger('mist.core')
 
