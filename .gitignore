@@ -11,6 +11,7 @@ var
 *.pyc
 *.pyo
 *.egg-info
+docs/build
 src/libcloud
 src/mist.io
 .DS_Store
