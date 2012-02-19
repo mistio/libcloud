@@ -17,7 +17,7 @@ To bring it up with waitress do::
 
     ./bin/pserve development.ini --reload
 
-This way, whenever there are changes in python code and templates the server   will automatically reload to show the new version. Changes in css and javascript don't need a restart to show up. For the moment this only works for changes in mist.core and not in mist.io. For the latter case you'll need to manually restart the server, with CTRL+C and then the last command, for changes to take effect.  
+This way, whenever there are changes in python code and templates the server will automatically reload to show the new version. Changes in css and javascript don't need a restart to show up. For the moment this only works for changes in mist.core and not in mist.io. For the latter case you'll need to manually restart the server, with CTRL+C and then the last command, for changes to take effect.
 
 To shutdown supervisor do::
 
