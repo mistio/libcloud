@@ -142,6 +142,14 @@
     </div>
     <div id="wrap-metastuff">
         <div class="section">
+          <div id="login" class="box box-round">
+                <h4>Login</h4>
+                <p> Login to your mist.io account below.</p>
+                  <form action="login" method="post">
+                      <input type="text" id="email" name="email" value="me@email.com" />
+                      <input type="submit" id="x" value="Go" />
+                  </form>
+            </div>
         </div>
 
         <div id="footer">
