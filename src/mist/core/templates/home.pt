@@ -22,7 +22,7 @@
         <a class="header-item" href="#howitworks">How it works</a>
         <a class="header-item" href="#features">Features</a>
         <a class="header-item" href="#pricing">Pricing</a>
-        <a class="header-item" href="#signup">Sign Up!</a>
+        <a class="header-item">Sign Up!</a>
       </div>
     </div>
     <div id="wrap-upper">
@@ -34,7 +34,7 @@
             <strong>mist.io</strong> is a mobile friendly web service that helps you manage and monitor your virtual machines, across a multitude of public and private computing cloud providers.
           </div>
           <div id="signup-div">
-            <span id="signup-button" class="button">Signup</span>
+            <a class="button signup-button" data-toggle="modal" href="#signup">Sign Up!</a>
             <p>Public Beta coming soon!</p>
           </div>
         </div>
@@ -112,9 +112,17 @@
                 tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
                 quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
                 consequat. </p>
+                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                consequat. </p>
               </div>
               <div class="feature">
                 <h3>Plan 3</h3>
+                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                consequat. </p>
                 <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
                 tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
                 quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
@@ -123,31 +131,39 @@
 
         </div>
     </div>
+    <div id="bottom-signup" class="wrap-section">
+        <div class="section">
+              <h3 id="bottom-signup-title" class="section-title"></h3>
+              <div class="inner-section">
+                <p>Public Beta coming soon!</p>
+                <a class="button signup-button" data-toggle="modal" href="#signup" id="bottom-signup-button">Sign Up!</a>
+              </div>
+        </div>
+    </div>
     <div id="wrap-metastuff">
-        <div id="signup" class="section">
-            <div id="subscribe" class="box box-round">
-                <h4>Subscribe</h4>
-                <p> Stay up to date on mist.io development! <br />Enter your e-mail address below.</p>
-                  <form action="register" method="post">
-                      <input type="text" id="email" name="email" value="me@email.com" />
-                      <input type="submit" id="" value="Go" />
-                  </form>
-            </div>
-            <div id="login" class="box box-round">
-                <h4>Login</h4>
-                <p> Login to your mist.io account below.</p>
-                  <form action="login" method="post">
-                      <input type="text" id="email" name="email" value="me@email.com" />
-                      <input type="submit" id="x" value="Go" />
-                  </form>
-            </div>
+        <div class="section">
         </div>
 
         <div id="footer">
             <div id="createdby">Created by <a href="https://unweb.me">unweb.me</a></div>
         </div>
     </div>
+    <div class="modal fade" id="signup">
+      <div class="modal-header">
+        <a class="close" data-dismiss="modal">×</a>
+        <h4>Subscribe</h4>
+      </div>
+      <div class="modal-body">
+        <p> Stay up to date for the mist.io public beta launch! <br />Enter your e-mail address below.</p>
+            <input type="text" id="email" name="email" value="me@email.com" />
+      </div>
+      <div class="modal-footer">
+        <a href="#" class="btn btn-primary">Go!</a>
+        <a href="#" class="btn">Back</a>
+      </div>
+    </div>
     <script src="core/jquery-1.7.1.min.js"></script>
+    <script src="core/bootstrap-modal.js"></script>
     <script src="core/splash.js"></script>
   </body>
 

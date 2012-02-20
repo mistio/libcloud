@@ -1,20 +1,24 @@
 $(document).ready(function() {
+
+
 	var headerHeight = $('#header').outerHeight(true),
 		focusOffset = headerHeight + $(window).height() / 5;
 
+	// Scrollspy-like behavior.
 	$(window).scroll(function() {
 		$('.header-item').add('#header-title').each(function(i) {
 			var $this = $(this),
 				section = $($(this).attr('href')),
 				tp = $(document).scrollTop();
 
-			if (section && tp >= section.offset().top - focusOffset) {
+			if (section.offset() && tp >= section.offset().top - focusOffset) {
 				$('.header-item').add('#header-title').removeClass('active')
 				$this.addClass('active');
 			}
 		});
 	});
 
+	// Scrollto behavior.
 	$('.header-item').add('#header-title').click(function(e) {
 		var item = $($(this).attr('href'));
 		if (item) {
@@ -26,4 +30,5 @@ $(document).ready(function() {
 	        return false;
 		}
 	});
+
 });
