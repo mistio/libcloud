@@ -18,11 +18,11 @@
 
     <div id="wrap-header">
       <div id="header">
-        <span id="header-title"></span>
-        <span class="header-item">How it works</span>
-        <span class="header-item">Features</span>
-        <span class="header-item">Pricing</span>
-        <span class="header-item">Sign Up!</span>
+        <a id="header-title" class="active" href="#wrap-upper"></a>
+        <a class="header-item" href="#howitworks">How it works</a>
+        <a class="header-item" href="#features">Features</a>
+        <a class="header-item" href="#pricing">Pricing</a>
+        <a class="header-item" href="#signup">Sign Up!</a>
       </div>
     </div>
     <div id="wrap-upper">
@@ -33,13 +33,17 @@
           <div id="description" class="big">
             <strong>mist.io</strong> is a mobile friendly web service that helps you manage and monitor your virtual machines, across a multitude of public and private computing cloud providers.
           </div>
+          <div id="signup-div">
+            <span id="signup-button" class="button">Signup</span>
+            <p>Public Beta coming soon!</p>
+          </div>
         </div>
         <div id="upper-right">
         </div>
       </div>
     </div>
     <div class="wrap-section">
-        <div class="section">
+        <div id="howitworks" class="section">
               <h3 id="howitworks-title" class="section-title">How it works</h3>
               <div class="feature">
                 <h3>Step1</h3>
@@ -65,7 +69,7 @@
 
         </div>
     </div>
-    <div class="wrap-section">
+    <div id="features" class="wrap-section">
         <div class="section">
               <h3 id="features-title" class="section-title">Features</h3>
               <div class="feature">
@@ -92,7 +96,7 @@
 
         </div>
     </div>
-    <div class="wrap-section">
+    <div id="pricing" class="wrap-section">
         <div class="section">
               <h3 id="pricing-title" class="section-title">Pricing</h3>
               <div class="feature">
@@ -120,7 +124,7 @@
         </div>
     </div>
     <div id="wrap-metastuff">
-        <div id="metastuff">
+        <div id="signup" class="section">
             <div id="subscribe" class="box box-round">
                 <h4>Subscribe</h4>
                 <p> Stay up to date on mist.io development! <br />Enter your e-mail address below.</p>
@@ -143,7 +147,8 @@
             <div id="createdby">Created by <a href="https://unweb.me">unweb.me</a></div>
         </div>
     </div>
-        
+    <script src="core/jquery-1.7.1.min.js"></script>
+    <script src="core/splash.js"></script>
   </body>
 
 </html>

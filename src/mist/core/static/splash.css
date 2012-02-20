@@ -47,13 +47,13 @@ body {
 }
 
 .bigger, h3 {
-	font-size: 18px;
+	font-size: 16px;
 	line-height: 22px;
 }
 
 .big, h4 {
-	font-size: 22px;
-	line-height: 30px;
+	font-size: 20px;
+	line-height: 26px;
 }
 
 body {
@@ -74,7 +74,7 @@ cols    1     2      3      4      5      6      7      8      9      10
 px      68    160    252    344    436    528    620    712    804    896    */
 
 
-#header, #upper, .section, #metastuff, #footer {
+#header, #upper, .section, #footer {
 	width: 960px;
 	margin: 0 auto;
 	overflow: auto;
@@ -82,35 +82,48 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #wrap-header {
 	background: #888;
-	background-image: -webkit-gradient(linear, left top, left 30px, from(#999), to(#888)); /* Saf4+, Chrome */
-	background-image: -webkit-linear-gradient(#999, #888); /* Chrome 10+, Saf5.1+ */
-	background-image:    -moz-linear-gradient(#999, #888); /* FF3.6 */
-	background-image:     -ms-linear-gradient(#999, #888); /* IE10 */
-	background-image:      -o-linear-gradient(#999, #888); /* Opera 11.10+ */
-	background-image:         linear-gradient(#999, #888);
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#28c), to(#07b)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#28c, #07b); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#28c, #07b); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#28c, #07b); /* IE10 */
+	background-image:      -o-linear-gradient(#28c, #07b); /* Opera 11.10+ */
+	background-image:         linear-gradient(#28c, #07b);
 	border-bottom: 1px solid #ddd;
+	position: fixed;
+	width: 100%;
 }
 
 #header {
 	color: #fff;
-	padding: 10px;
+	padding: 10px 10px 0 10px;
 }
 
 #header-title {
 	display: block;
 	float: left;
-	background: url('logo_header.png') center no-repeat;
+	background: url('logo_header.png') top center no-repeat;
 	width: 60px;
 	height: 16px;
 	position: relative;
-	top: 2px;
-	padding: 0px 30px 0 0;
+	top: 5px;
+	padding: 0px 30px 10px 0;
+	border-bottom: 4px solid #07b;
 }
 
 .header-item {
 	display: block;
 	float: left;
-	padding: 0px 30px;
+	padding: 0px 30px 7px 30px;
+	border-bottom: 4px solid #07b;
+}
+
+#header-title.active, .header-item.active {
+	border-bottom: 4px solid #fff;
+}
+
+#header a {
+	text-decoration: none;
+	color: #fff;
 }
 
 #wrap-upper {
@@ -118,8 +131,9 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #upper {
-	background: #fff url('bg_splash.png') right top;
+	background: #fff url('bg_splash.png') right 40px;
 	height: 500px;
+	padding-top: 40px;
 }
 
 #upper-left {
@@ -131,16 +145,27 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	background: url('logo_alt.png') center no-repeat;
 	width: 239px;
 	height: 122px;
-	padding: 30px 0;
+	padding: 28px 0;
 }
 
 #description {
 	padding-left: 14px;
 }
 
+#signup-button {
+	margin-top: 54px !important;
+	font-size: 18px;
+}
+
+#signup-div p {
+	display: block;
+	padding: 0 14px;
+	color: #06a;
+	font-size: 18px;
+}
+
 .wrap-section {
 	background: #fdfdfd url('project-bg.jpg') top left repeat;
-	border-top: 1px solid #bbb;
 	padding-bottom: 36px;
 }
 
@@ -148,8 +173,9 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	margin-left: 10px;
 	margin-right: 10px;
 	padding-bottom: 36px;
-	padding-top: 36px;
-	border-bottom: 1px solid #ddd;
+	padding-top: 39px;
+	border-bottom: solid 2px #07b;
+	color: #07b;
 }
 
 #howitworks-title {
@@ -167,6 +193,10 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	background: url('pricing.png') left no-repeat;
 }
 
+#features {
+	background: #f5f5f5;
+}
+
 .feature {
 	width: 300px;
 	margin: 0 10px 20px 10px;
@@ -176,8 +206,9 @@ px      68    160    252    344    436    528    620    712    804    896    */
 .feature h3 {
 	font-weight: normal;
 	padding: 0 0 14px 0;
-	margin: 14px 0;
+	margin: 18px 0;
 	border-bottom: solid 1px #ccc;
+	color: #555;
 }
 
 .feature p {
@@ -247,6 +278,38 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
   /* useful if you don't want a bg color from leaking outside the border: */
   -moz-background-clip: padding; -webkit-background-clip: padding-box; background-clip: padding-box;
+}
+
+.button {
+	display: block;
+	text-decoration: none;
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#28c), to(#07b)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#28c, #07b); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#28c, #07b); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#28c, #07b); /* IE10 */
+	background-image:      -o-linear-gradient(#28c, #07b); /* Opera 11.10+ */
+	background-image:         linear-gradient(#28c, #07b);
+    border: 1px solid #fff;
+    -moz-border-radius: 4px;
+    -webkit-border-radius: 4px;
+    border-radius: 4px;
+
+    /* useful if you don't want a bg color from leaking outside the border: */
+  	-moz-background-clip: padding; -webkit-background-clip: padding-box; background-clip: padding-box;
+    -moz-box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 1px 1px rgba(255, 255, 255, .8) inset;
+    -webkit-box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 1px 1px rgba(255, 255, 255, .8) inset;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .18), 0 4px 8px rgba(255, 255, 255, .4) inset;
+    color: #fff;
+    font-family: 'Helvetica Neue', Helvetica, Arial, Geneva, sans-serif;
+    font-size: 12px;
+    -webkit-font-smoothing: antialiased;
+    font-weight: bold;
+    margin: 20px 14px 8px 14px;
+    outline: none;
+    padding: 10px 16px;
+    text-align: center;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, .5);
+    cursor: pointer;
 }
 
 /*		Tablet Layout: 768px.
