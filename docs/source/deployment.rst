@@ -1,5 +1,5 @@
 Deployment
-==========
+**********
 
 To start mist.core first have to do bring online the database and caching. These are controled by supervisor. To start supervisor run::
 
