@@ -2,7 +2,7 @@ $(document).ready(function() {
 
 
 	var headerHeight = $('#header').outerHeight(true),
-		focusOffset = headerHeight + $(window).height() / 5;
+		focusOffset = headerHeight + $(window).height() / 4;
 
 	// Scrollspy-like behavior.
 	$(window).scroll(function() {
