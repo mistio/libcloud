@@ -18,11 +18,11 @@
 
     <div id="wrap-header">
       <div id="header">
-        <a id="header-title" class="active" href="#wrap-upper"></a>
+        <a id="header-title" class="active" href="#wrap-upper"><span id="header-logo"></span></a>
         <a class="header-item" href="#howitworks">How it works</a>
         <a class="header-item" href="#features">Features</a>
         <a class="header-item" href="#pricing">Pricing</a>
-        <a class="header-item">Sign Up!</a>
+        <a class="header-item" id="signup-header-link">Sign Up!</a>
       </div>
     </div>
     <div id="wrap-upper">

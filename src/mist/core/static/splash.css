@@ -96,30 +96,41 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #header {
 	color: #fff;
-	padding: 10px 10px 0 10px;
+	padding: 0 10px 0 10px;
 }
 
 #header-title {
 	display: block;
 	float: left;
-	background: url('logo_header.png') top center no-repeat;
+	padding: 10px 20px;
+	overflow: auto;
+}
+
+#header-title #header-logo {
+	display: block;
+	margin: 0 auto;
 	width: 60px;
-	height: 16px;
-	position: relative;
-	top: 5px;
-	padding: 0px 30px 10px 0;
-	border-bottom: 4px solid #07b;
+	height: 19px;
+	background: url('logo_header.png') center no-repeat;
 }
 
 .header-item {
 	display: block;
 	float: left;
-	padding: 0px 30px 7px 30px;
-	border-bottom: 4px solid #07b;
+	padding: 10px 30px 7px 30px;
+	cursor: pointer;
 }
 
-#header-title.active, .header-item.active {
-	border-bottom: 4px solid #fff;
+#header-title.active, .header-item.active, #header-title:active, .header-item:active {
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#059), to(#06a)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#059, #06a); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#059, #06a); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#059, #06a); /* IE10 */
+	background-image:      -o-linear-gradient(#059, #06a); /* Opera 11.10+ */
+	background-image:         linear-gradient(#059, #06a);
+	-moz-box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.1);
+	-webkit-box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.1);
+	box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.1);
 }
 
 #header a {
@@ -323,7 +334,11 @@ px      68    160    252    344    436    528    620    712    804    896    */
 /* Modal */
 
 #signup {
-	display: none;
+  -webkit-transition: opacity .3s linear;
+  -moz-transition: opacity .3s linear;
+  -ms-transition: opacity .3s linear;
+  -o-transition: opacity .3s linear;
+  transition: opacity .3s linear;
 }
 
 .modal-header {
@@ -383,12 +398,12 @@ a.btn {
 .button {
 	display: block;
 	text-decoration: none;
-	background-image: -webkit-gradient(linear, left top, left 30px, from(#59d), to(#27b)); /* Saf4+, Chrome */
-	background-image: -webkit-linear-gradient(#59d, #27b); /* Chrome 10+, Saf5.1+ */
-	background-image:    -moz-linear-gradient(#59d, #27b); /* FF3.6 */
-	background-image:     -ms-linear-gradient(#59d, #27b); /* IE10 */
-	background-image:      -o-linear-gradient(#59d, #27b); /* Opera 11.10+ */
-	background-image:         linear-gradient(#59d, #27b);
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#58e), to(#26a)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#58e, #26a); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#58e, #26a); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#58e, #26a); /* IE10 */
+	background-image:      -o-linear-gradient(#58e, #26a); /* Opera 11.10+ */
+	background-image:         linear-gradient(#58e, #26a);
     -moz-border-radius: 6px;
     -webkit-border-radius: 6px;
     border-radius: 6px;

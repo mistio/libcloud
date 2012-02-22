@@ -19,11 +19,11 @@ $(document).ready(function() {
 	});
 
 	// Scrollto behavior.
-	$('.header-item').add('#header-title').click(function(e) {
+	$('.header-item').add('#header-title').filter(':not(#signup-header-link)').click(function(e) {
 		var item = $($(this).attr('href'));
 		if (item) {
 			$('html, body').animate({
-	            scrollTop: item.offset().top - headerHeight
+	            scrollTop: item.offset() ? item.offset().top - headerHeight : -1
 	        },
 	        300);
 	        e.preventDefault();
@@ -31,4 +31,7 @@ $(document).ready(function() {
 		}
 	});
 
+	$('#signup-header-link').click(function() {
+		$('#signup').modal();
+	});
 });
