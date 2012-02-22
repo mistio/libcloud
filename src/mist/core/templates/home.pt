@@ -162,12 +162,11 @@
         <h4>Subscribe</h4>
       </div>
       <div class="modal-body">
-        <p> Stay up to date for the mist.io public beta launch! <br />Enter your e-mail address below.</p>
+        <p> Stay up to date for the <strong>mist.io</strong> public beta launch! </p>
             <input type="text" id="email" name="email" value="me@email.com" />
       </div>
       <div class="modal-footer">
         <a href="#" class="btn btn-primary">Go!</a>
-        <a href="#" class="btn">Back</a>
       </div>
     </div>
     <script src="core/jquery-1.7.1.min.js"></script>
