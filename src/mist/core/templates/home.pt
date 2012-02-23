@@ -163,8 +163,10 @@
       </div>
       <div class="modal-body">
         <p> Stay up to date for the <strong>mist.io</strong> public beta launch! </p>
-            <input type="text" id="email" name="email" value="me@email.com" />
-      </div>
+                  <form action="register" method="post">
+                      <input type="text" id="email" name="email" value="me@email.com" />
+                      <input type="submit" id="x" value="Go" />
+                  </form>      </div>
       <div class="modal-footer">
         <a href="#" class="btn btn-primary">Go!</a>
       </div>
