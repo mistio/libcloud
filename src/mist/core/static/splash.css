@@ -110,7 +110,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	display: block;
 	margin: 0 auto;
 	width: 60px;
-	height: 19px;
+	height: 22px;
 	background: url('logo_header.png') center no-repeat;
 }
 
@@ -149,8 +149,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #upper-left {
-	width: 35%;
-	padding: 2% 5% 0 5%;
+	width: 330px;
+	padding: 19px 48px 0 48px;
 }
 
 #title {
@@ -457,10 +457,31 @@ cols    1     2      3      4      5      6      7      8
 px      68    160    252    344    436    528    620    712    */
 
 @media only screen and (min-width: 768px) and (max-width: 991px) {
+
+	#header, #upper, .section, #footer {
+		width: 768px;
+	}
+
+	#upper {
+		background: #fff url('bg_splash.png') -130px 40px;
+	}
+
+	#upper-left {
+		width: 280px;
+		padding: 30px 20px;
+	}
+
+	#title {
+		padding: 10px 0;
+	}
 	
-	body {
-		width: 712px;
-		padding: 48px 28px 60px;
+	#description {
+		font-size: 18px;
+		line-height: 22px;
+	}
+
+	.feature {
+		width: 236px;
 	}
 }
 
@@ -475,12 +496,45 @@ cols    1     2      3
 px      68    160    252    */
 
 @media only screen and (max-width: 767px) {
-	
-	body {
-		width: 252px;
-		padding: 48px 34px 60px;
+	#header, #upper, .section, #footer {
+		width: 320px;
+	}
+
+	#header .header-item, #header #header-title {
+		font-size: 11px;
+		padding-left: 7px;
+		padding-right: 7px;
+	}
+	#upper {
+		background: #fff url('bg_splash.png') -200px 40px;
+		height: 420px;
+	}
+
+	#upper-left {
+		width: 288px;
+		padding: 10px 16px 0px 16px;
+	}
+
+	#title {
+		padding: 10px 0;
 	}
 	
+	#description {
+		font-size: 16px;
+		line-height: 20px;
+	}
+	.feature {
+		width: 300px;
+	}
+
+	#bottom-signup p {
+		font-size: 18px;
+	}
+
+	.button {
+		font-size: 16px;
+		padding: 8px 10px;
+	}
 }
 
 
@@ -495,11 +549,53 @@ px      68    160    252    344    436    */
 
 @media only screen and (min-width: 480px) and (max-width: 767px) {
 	
-	body {
-		width: 436px;
-		padding: 36px 22px 48px;
+	#header, #upper, .section, #footer {
+		width: 480px;
+	}
+
+	#header .header-item, #header #header-title {
+		padding-left: 18px;
+		padding-right: 18px;
+	}
+	#upper {
+		background: #fff url('bg_splash.png') -260px 40px;
+		height: 500px;
+	}
+
+	#upper-left {
+		width: 240px;
+		padding: 30px 16px;
+	}
+
+	#title {
+		padding: 10px 0;
 	}
 	
+	#description {
+		font-size: 16px;
+		line-height: 20px;
+	}
+
+	.feature {
+		width: 220px;
+	}
+
+	.signup-button {
+		margin: 10px 5px;
+	}
+
+	#signup-div p {
+		font-size: 14px;
+	}
+
+	#bottom-signup p {
+		font-size: 18px;
+	}
+
+	.button {
+		font-size: 16px;
+		padding: 8px 10px;
+	}
 }
 
 
