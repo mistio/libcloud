@@ -64,8 +64,7 @@ class CacheMiddleware(object):
                 task = MistGreenlet(self.app, job)
                 task.start()
                 result = task.get() #self.app(environ, start_response)
-
-                if (result.__class__ != list and result.status_int not in [200, 202]) or not self.cache.set(key, result):
+                if result == ['Backend unavailable']  or not self.cache.set(key, result):
                     log.warn("failed to update the cache for key %s" % key)
                 else:
                     start_response('200 OK', [('Content-type', 'application/json'),])
@@ -116,12 +115,15 @@ class MistGreenlet(Greenlet):
             def no_response(a,b):
                 return
             result = self.app(self.environ, no_response)
-            if not self.cache.set(self.key, result):
+            #if result.__class__ != list:
+            if result == ['Backend unavailable'] or not self.cache.set(self.key, result):
                 log.warn("failed to update the cache for key %s" % self.key)
+                log.info(result)                
             else:
-                log.debug("cache update succesful for key %s" % self.key)
+                log.info("cache update succesful for key %s" % self.key)
         else:
             log.error('invalid mist cache request %s' % self.environ)
+            return
         return result
 
     def __str__(self):
