@@ -42,4 +42,8 @@ $(document).ready(function() {
 	$('#signup-header-link').click(function() {
 		$('#signup').modal();
 	});
+
+	$('#login-header-link').click(function() {
+		$('#login').modal();
+	});
 });

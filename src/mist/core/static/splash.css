@@ -121,6 +121,10 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	cursor: pointer;
 }
 
+#login-header-link {
+    float: right;
+}
+
 #header-title.active, .header-item.active, #header-title:active, .header-item:active {
 	background-image: -webkit-gradient(linear, left top, left 30px, from(#059), to(#06a)); /* Saf4+, Chrome */
 	background-image: -webkit-linear-gradient(#059, #06a); /* Chrome 10+, Saf5.1+ */
@@ -258,48 +262,6 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 /* footer div */
-
-#wrap-metastuff {
-	background-image: -webkit-gradient(linear, left top, left 30px, from(#111), to(#333)); /* Saf4+, Chrome */
-	background-image: -webkit-linear-gradient(#111, #333); /* Chrome 10+, Saf5.1+ */
-	background-image:    -moz-linear-gradient(#111, #333); /* FF3.6 */
-	background-image:     -ms-linear-gradient(#111, #333); /* IE10 */
-	background-image:      -o-linear-gradient(#111, #333); /* Opera 11.10+ */
-	background-image:         linear-gradient(#111, #333);
-}
-
-#subscribe, #login {
-	width: 440px;
-	height: 146px;
-	color: #222;
-	padding: 20px 0;
-	margin: 40px 20px;
-	background-image: -webkit-gradient(linear, left top, left 30px, from(#eee), to(#ddd)); /* Saf4+, Chrome */
-	background-image: -webkit-linear-gradient(#eee, #ddd); /* Chrome 10+, Saf5.1+ */
-	background-image:    -moz-linear-gradient(#eee, #ddd); /* FF3.6 */
-	background-image:     -ms-linear-gradient(#eee, #ddd); /* IE10 */
-	background-image:      -o-linear-gradient(#eee, #ddd); /* Opera 11.10+ */
-	background-image:         linear-gradient(#eee, #ddd);
-}
-
-.box h4 {
-	padding: 0 20px 14px 20px;
-	margin: 0 0 14px 0;
-	border-bottom: 1px solid #bbb;
-}
-
-.box p, .box form {
-	padding: 0 20px;
-}
-
-.box form {
-	padding-top: 12px;
-}
-
-#login {
-	float: right;
-}
-
 #footer {
 	font-size: 12px;
 	color: #ddd;
@@ -312,8 +274,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 /* Modal */
-
-#signup {
+#signup, #login {
   -webkit-transition: opacity .3s linear;
   -moz-transition: opacity .3s linear;
   -ms-transition: opacity .3s linear;
