@@ -1,12 +1,12 @@
 /*	Resets
 	------	*/
 
-html, body, div, span, object, iframe, h1, h2, h3, h4, h5, h6, 
-p, blockquote, pre, a, abbr, address, cite, code, del, dfn, em, 
-img, ins, kbd, q, samp, small, strong, sub, sup, var, b, i, hr, 
-dl, dt, dd, ol, ul, li, fieldset, form, label, legend, 
+html, body, div, span, object, iframe, h1, h2, h3, h4, h5, h6,
+p, blockquote, pre, a, abbr, address, cite, code, del, dfn, em,
+img, ins, kbd, q, samp, small, strong, sub, sup, var, b, i, hr,
+dl, dt, dd, ol, ul, li, fieldset, form, label, legend,
 table, caption, tbody, tfoot, thead, tr, th, td,
-article, aside, canvas, details, figure, figcaption, hgroup, 
+article, aside, canvas, details, figure, figcaption, hgroup,
 menu, footer, header, nav, section, summary, time, mark, audio, video {
 	margin: 0;
 	padding: 0;
@@ -65,7 +65,7 @@ body {
 	line-height: 18px;
 }
 
-/*		Default Layout: 992px. 
+/*		Default Layout: 992px.
 		Gutters: 24px.
 		Outer margins: 48px.
 		Leftover space for scrollbars @1024px: 32px.
@@ -250,34 +250,14 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	font-size: 14px;
 }
 
-/* Bottom Signup div */
-
-#bottom-signup {
-	padding-bottom: 10px;
-	margin-bottom: 0;
-}
-#bottom-signup-title {
-	padding: 0;
-}
-
+/* Bottom Signup button */
 #bottom-signup-button {
 	float: right;
 	width: 200px;
 	margin: 10px 0 0 0;
 }
 
-#bottom-signup p {
-	float: left;
-	font-size: 24px;
-	font-weight: 300;
-	margin: 20px 0 0 10px;
-}
-
-#bottom-signup .button {
-	margin-right: 10px;
-}
-
-/* /Bottom Signup div */
+/* footer div */
 
 #wrap-metastuff {
 	background-image: -webkit-gradient(linear, left top, left 30px, from(#111), to(#333)); /* Saf4+, Chrome */
@@ -474,7 +454,7 @@ px      68    160    252    344    436    528    620    712    */
 	#title {
 		padding: 10px 0;
 	}
-	
+
 	#description {
 		font-size: 18px;
 		line-height: 22px;
@@ -518,7 +498,7 @@ px      68    160    252    */
 	#title {
 		padding: 10px 0;
 	}
-	
+
 	#description {
 		font-size: 16px;
 		line-height: 20px;
@@ -548,7 +528,7 @@ cols    1     2      3      4      5
 px      68    160    252    344    436    */
 
 @media only screen and (min-width: 480px) and (max-width: 767px) {
-	
+
 	#header, #upper, .section, #footer {
 		width: 480px;
 	}
@@ -570,7 +550,7 @@ px      68    160    252    344    436    */
 	#title {
 		padding: 10px 0;
 	}
-	
+
 	#description {
 		font-size: 16px;
 		line-height: 20px;
@@ -1701,4 +1681,3 @@ a.thumbnail:hover {
 .invisible {
   visibility: hidden;
 }
-

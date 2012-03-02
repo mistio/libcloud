@@ -21,7 +21,6 @@
         <a id="header-title" class="active" href="#wrap-upper"><span id="header-logo"></span></a>
         <a class="header-item" href="#howitworks">How it works</a>
         <a class="header-item" href="#features">Features</a>
-        <a class="header-item" href="#pricing">Pricing</a>
         <a class="header-item" id="signup-header-link">Sign Up!</a>
       </div>
     </div>
@@ -93,51 +92,7 @@
                 quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
                 consequat. </p>
               </div>
-
-        </div>
-    </div>
-    <div id="pricing" class="wrap-section">
-        <div class="section">
-              <h3 id="pricing-title" class="section-title">Pricing</h3>
-              <div class="feature">
-                <h3>Plan 1</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
-                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-                consequat. </p>
-              </div>
-              <div class="feature">
-                <h3>Plan 2</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
-                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-                consequat. </p>
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
-                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-                consequat. </p>
-              </div>
-              <div class="feature">
-                <h3>Plan 3</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
-                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-                consequat. </p>
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
-                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-                consequat. </p>
-              </div>
-
-        </div>
-    </div>
-    <div id="bottom-signup" class="wrap-section">
-        <div class="section">
-              <h3 id="bottom-signup-title" class="section-title"></h3>
-              <div class="inner-section">
-                <p>Public Beta coming soon!</p>
-                <a class="button signup-button" data-toggle="modal" href="#signup" id="bottom-signup-button">Sign Up!</a>
-              </div>
+              <a class="button signup-button" data-toggle="modal" href="#signup" id="bottom-signup-button">Sign Up!</a>
         </div>
     </div>
     <div id="wrap-metastuff">
