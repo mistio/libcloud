@@ -20,6 +20,7 @@
       <div id="header">
         <a id="header-title" class="active" href="#wrap-upper"><span id="header-logo"></span></a>
         <a class="header-item" href="#howitworks">How it works</a>
+        <a class="header-item" href="#providers">Supported Providers</a>
         <a class="header-item" href="#features">Features</a>
         <a class="header-item" id="signup-header-link">Sign Up!</a>
         <a class="header-item" id="login-header-link">Login</a>
@@ -56,10 +57,28 @@
       			</p>
               </div>
               <div class="feature">
+<<<<<<< Updated upstream
                 <h3>Step 3: Lay back and relax</h3>
                 <p>Enable monitoring & alerting. You'll know right away if anything goes wrong. 
                 	You'll be able to address most issues from your smartphone or pad. 
+=======
+                <h3>Step3</h3>
+                <p>Enable monitoring & alerting. You can now lay back and relax.
+                	You'll know right away if anything ever goes wrong
+                	and you'll be able to address most issues from your smartphone or pad.
+>>>>>>> Stashed changes
                 </p>
+              </div>
+        </div>
+    </div>
+    <div class="wrap-section">
+        <div id="providers" class="section">
+              <h3 id="howitworks-title" class="section-title">Supported providers</h3>
+              <div>
+                <p>Amazon EC2</p>
+                <p>Rackspace Cloud</p>
+                <p>Openstack</p>
+                <p>Linode</p>
               </div>
         </div>
     </div>
