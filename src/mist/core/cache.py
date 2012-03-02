@@ -13,7 +13,7 @@ log = logging.getLogger('mist.core.cache')
 class CacheMiddleware(object):
     """ Middleware that retrieves cached responses from memached
     """
-    
+
     def __init__(self, app = None):
         self.app = app
         self.routes_mapper = app.routes_mapper
@@ -23,7 +23,7 @@ class CacheMiddleware(object):
             self.cache = False
         else:
             log.info('memcached up and running. API results will be cached')
-        
+
     def __call__(self, environ, start_response):
         if environ['REQUEST_METHOD'] != "GET" or environ['PATH_INFO'] == '/' \
             or environ['PATH_INFO'].startswith('/static') or not self.cache:
@@ -34,7 +34,7 @@ class CacheMiddleware(object):
             email = environ['beaker.session']['email']
             key = email + environ['PATH_INFO']
             key = key.encode('utf-8')
-            
+
             # delete uncachable objects from environment
             env = environ.copy()
             env['beaker.get_session'] = env['bfg.routes.route'] = \
@@ -78,7 +78,7 @@ class CacheMiddleware(object):
             return False
         self.cache.delete(testkey)
         return True
-        
+
     def update_cache(self):
         log.debug("updating cache")
         jobs = self.cache.get('jobs') or []
@@ -108,7 +108,7 @@ class MistGreenlet(Greenlet):
         if time.time() > self.expiry:
             log.info('job expired')
             return
-        
+
         log.info('running action %s for %s' % (self.action, self.key))        
         request = Request(self.environ)
         if self.app.routes_mapper(request)['match'] is not None:
@@ -133,7 +133,7 @@ def run():
     # Set logging level
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(msg)s")
     import libcloud.security
-    
+
     # TODO: change this to true after finding a way to validate EC2 cert on OS X
     libcloud.security.VERIFY_SSL_CERT = False    
     from gevent import monkey
@@ -143,5 +143,3 @@ def run():
     while True:
         if not app.update_cache():
             time.sleep(.1)
-            
-        
