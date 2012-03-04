@@ -323,7 +323,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
     border-radius: 6px;
 }
 
-a.btn {
+input.btn {
 	text-decoration: none;
 	font-size: 18px;
 	padding: 8px 19px;

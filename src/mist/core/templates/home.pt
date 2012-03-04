@@ -21,8 +21,8 @@
         <a id="header-title" class="active" href="#wrap-upper"><span id="header-logo"></span></a>
         <a class="header-item" href="#howitworks">How it works</a>
         <a class="header-item" href="#features">Features</a>
-        <a class="header-item" id="signup-header-link">Sign Up!</a>
-        <a class="header-item" id="login-header-link">Login</a>
+        <a class="header-item noscroll" id="signup-header-link">Sign Up!</a>
+        <a class="header-item noscroll" id="login-header-link">Login</a>
       </div>
     </div>
     <div id="wrap-upper">
@@ -114,16 +114,15 @@
         <a class="close" data-dismiss="modal">×</a>
         <h4>Subscribe</h4>
       </div>
-      <div class="modal-body">
-        <p> Stay up to date for the <strong>mist.io</strong> public beta launch! </p>
-          <form action="register" method="post">
-              <input type="text" id="email" name="email" value="me@email.com" />
-              <input type="submit" id="x" value="Go" />
-          </form>
-      </div>
-      <div class="modal-footer">
-        <a href="#" class="btn btn-primary">Go!</a>
-      </div>
+      <form action="register" method="post">
+          <div class="modal-body">
+            <p> Stay up to date for the <strong>mist.io</strong> public beta launch! </p>
+                  <input type="text" id="email" name="email" value="me@email.com" />
+          </div>
+          <div class="modal-footer">
+                <input type="submit" id="x" class="btn btn-primary" value="Go" />
+          </div>
+      </form>
     </div>
 
     <!--modal login -->
@@ -132,19 +131,16 @@
         <a class="close" data-dismiss="modal">×</a>
         <h4>Login</h4>
       </div>
-      <div class="modal-body">
-        <h4>Login</h4>
-        <p>Login to your mist.io account below.</p>
-          <form action="login" method="post">
-              <input type="text" id="email" name="email" value="me@email.com" />
-              <input type="submit" id="x" value="Go" />
-          </form>
-      </div>
-      <div class="modal-footer">
-        <a href="#" class="btn btn-primary">Go!</a>
-      </div>
-    </div>
-
+      <form action="login" method="post">
+          <div class="modal-body">
+            <h4>Login</h4>
+            <p>Login to your mist.io account below.</p>
+                  <input type="text" id="email" name="email" value="me@email.com" />
+          </div>
+          <div class="modal-footer">
+            <input type="submit" id="x" class="btn btn-primary" value="Go" />
+          </div>
+    </form>
     <script src="core/jquery-1.7.1.min.js"></script>
     <script src="core/bootstrap-modal.js"></script>
     <script src="core/splash.js"></script>

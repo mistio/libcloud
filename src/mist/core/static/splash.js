@@ -6,7 +6,7 @@ $(document).ready(function() {
 
 	// Scrollspy-like behavior.
 	$(window).scroll(function() {
-		$('.header-item').add('#header-title').each(function(i) {
+		$('.header-item:not(.noscroll)').add('#header-title').each(function(i) {
 			var $this = $(this),
 				section = $($(this).attr('href')),
 				tp = $(document).scrollTop();
@@ -19,7 +19,7 @@ $(document).ready(function() {
 	});
 
 	// Scrollto behavior.
-	$('.header-item').add('#header-title').filter(':not(#signup-header-link)').click(function(e) {
+	$('.header-item:not(.noscroll)').add('#header-title').click(function(e) {
 		var item = $($(this).attr('href'));
 		if (item) {
 			$('html, body').animate({
