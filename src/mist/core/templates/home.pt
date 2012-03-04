@@ -96,7 +96,12 @@
                     <p>Linode</p>
                   </div>
               </div>
-              <a class="button signup-button" data-toggle="modal" href="#signup" id="bottom-signup-button">Sign Up!</a>
+              
+        </div>
+    </div>
+    <div class="wrap-section">
+        <div id="bottom-signup-div" class="section">
+            <a class="button signup-button" data-toggle="modal" href="#signup" id="bottom-signup-button">Sign Up!</a>
         </div>
     </div>
     <div id="footer">
