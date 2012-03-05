@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
 
     <title>mist.io - down to earth cloud computing</title>
-    <link rel="stylesheet" href="core/splash.css"/>
+    <link rel="stylesheet" href="core/mist_colours1.css"/>
 
     <!--[if lt IE 9]>
       <script src="//html5shim.googlecode.com/svn/trunk/html5.js"></script>
@@ -99,7 +99,7 @@
                     <p>Linode</p>
                   </div>
               </div>
-              
+
         </div>
     </div>
     <div class="wrap-section">

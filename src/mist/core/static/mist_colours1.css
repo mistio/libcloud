@@ -84,12 +84,12 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #wrap-header {
 	background: #49566a;
-	background-image: -webkit-gradient(linear, left top, left 30px, from(#49566a), to(#164852)); /* Saf4+, Chrome */
-	background-image: -webkit-linear-gradient(#49566a, #164852); /* Chrome 10+, Saf5.1+ */
-	background-image:    -moz-linear-gradient(#49566a, #164852); /* FF3.6 */
-	background-image:     -ms-linear-gradient(#49566a, #164852); /* IE10 */
-	background-image:      -o-linear-gradient(#49566a, #164852); /* Opera 11.10+ */
-	background-image:         linear-gradient(#49566a, #164852);
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#333333), to(#222222)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#333333, #222222); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#333333, #222222); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#333333, #222222); /* IE10 */
+	background-image:      -o-linear-gradient(#333333, #222222); /* Opera 11.10+ */
+	background-image:         linear-gradient(#333333, #222222);
 	border-bottom: 1px solid #ddd;
 	position: fixed;
 	width: 100%;
@@ -128,12 +128,12 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #header-title.active, .header-item.active, #header-title:active, .header-item:active {
-	background-image: -webkit-gradient(linear, left top, left 30px, from(#283e33), to(#25373a)); /* Saf4+, Chrome */
-	background-image: -webkit-linear-gradient(#283e33, #25373a); /* Chrome 10+, Saf5.1+ */
-	background-image:    -moz-linear-gradient(#283e33, #25373a); /* FF3.6 */
-	background-image:     -ms-linear-gradient(#283e33, #25373a); /* IE10 */
-	background-image:      -o-linear-gradient(#283e33, #25373a); /* Opera 11.10+ */
-	background-image:         linear-gradient(#283e33, #25373a);
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#222222), to(#111111)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#222222, #111111); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#222222, #111111); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#222222, #111111); /* IE10 */
+	background-image:      -o-linear-gradient(#222222, #111111); /* Opera 11.10+ */
+	background-image:         linear-gradient(#222222, #111111);
 	-moz-box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.1);
 	-webkit-box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.1);
 	box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.1);
@@ -346,16 +346,16 @@ a.btn {
 .button {
 	display: block;
 	text-decoration: none;
-	background-image: -webkit-gradient(linear, left top, left 30px, from(#DF283E), to(#B01830)); /* Saf4+, Chrome */
-	background-image: -webkit-linear-gradient(#DF283E, #B01830); /* Chrome 10+, Saf5.1+ */
-	background-image:    -moz-linear-gradient(#DF283E, #B01830); /* FF3.6 */
-	background-image:     -ms-linear-gradient(#DF283E, #B01830); /* IE10 */
-	background-image:      -o-linear-gradient(#DF283E, #B01830); /* Opera 11.10+ */
-	background-image:         linear-gradient(#DF283E, #B01830);
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#5BB75B), to(#099509)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#5BB75B, #099509); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#5BB75B, #099509); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#5BB75B, #099509); /* IE10 */
+	background-image:      -o-linear-gradient(#5BB75B, #099509); /* Opera 11.10+ */
+	background-image:         linear-gradient(#5BB75B, #099509);
     -moz-border-radius: 6px;
     -webkit-border-radius: 6px;
     border-radius: 6px;
-    border: 1px solid #a23;
+    border: 1px solid #099509;
 
     /* useful if you don't want a bg color from leaking outside the border: */
   	-moz-background-clip: padding; -webkit-background-clip: padding-box; background-clip: padding-box;
@@ -376,21 +376,21 @@ a.btn {
 }
 
 .button:hover {
-	background-image: -webkit-gradient(linear, left top, left 30px, from(#F55), to(#d34)); /* Saf4+, Chrome */
-	background-image: -webkit-linear-gradient(#F45, #e24); /* Chrome 10+, Saf5.1+ */
-	background-image:    -moz-linear-gradient(#F45, #e24); /* FF3.6 */
-	background-image:     -ms-linear-gradient(#F45, #e24); /* IE10 */
-	background-image:      -o-linear-gradient(#F45, #e24); /* Opera 11.10+ */
-	background-image:         linear-gradient(#F45, #e24);
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#51A351), to(#35a335)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#51A351, #35a335); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#51A351, #35a335); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#51A351, #35a335); /* IE10 */
+	background-image:      -o-linear-gradient(#51A351, #35a335); /* Opera 11.10+ */
+	background-image:         linear-gradient(#51A351, #35a335);
 }
 
 .button:active {
-	background-image: -webkit-gradient(linear, left top, left 30px, from(#c27), to(#b16)); /* Saf4+, Chrome */
-	background-image: -webkit-linear-gradient(#c23, #b12); /* Chrome 10+, Saf5.1+ */
-	background-image:    -moz-linear-gradient(#c23, #b12); /* FF3.6 */
-	background-image:     -ms-linear-gradient(#c23, #b12); /* IE10 */
-	background-image:      -o-linear-gradient(#c23, #b12); /* Opera 11.10+ */
-	background-image:         linear-gradient(#c23, #b12);
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#51A351), to(#35a335)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#51A351, #35a335); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#51A351, #35a335); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#51A351, #35a335); /* IE10 */
+	background-image:      -o-linear-gradient(#51A351, #35a335); /* Opera 11.10+ */
+	background-image:         linear-gradient(#51A351, #35a335);
 	-moz-box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.35), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 	-webkit-box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.35), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 	box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.35), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
