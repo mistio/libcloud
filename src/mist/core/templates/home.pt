@@ -46,17 +46,20 @@
         <div id="howitworks" class="section">
               <h3 id="howitworks-title" class="section-title">How it works</h3>
               <div class="feature">
-                <h3>Step 1: Configure</h3>
+                <h3><span class="step-h3id">Step 1:</span> Configure</h3>
+                <div id="howitworks-step1" class="howitworks-step"></div>
                 <p>Register to <strong>mist.io</strong> and add the API keys of the cloud backends that you want to manage & monitor. </p>
 
               </div>
               <div class="feature">
-                <h3>Step 2: Manage</h3>
+                <h3><span class="step-h3id">Step 2:</span> Manage</h3>
+                <div id="howitworks-step2" class="howitworks-step"></div>
                 <p>Create, reboot or destroy virtual machines. Send batch ssh commands through the web.
       			</p>
               </div>
               <div class="feature">
-                <h3>Step 3: Lay back and relax</h3>
+                <h3><span class="step-h3id">Step 3:</span> Lay back and relax</h3>
+                <div id="howitworks-step3" class="howitworks-step"></div>
                 <p>Enable monitoring & alerting. You'll know right away if anything goes wrong.
                 	You'll be able to address most issues from your smartphone or pad.
                 </p>
