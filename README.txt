@@ -21,7 +21,7 @@ In MacOS ........
 
 Installation is done in the following steps:
 
-    git clone gitsosis@1of2.unweb.me:mist.core.git
+    git clone gitosis@1of2.unweb.me:mist.core.git
     cd mist.core
     virtualenv --no-site-packages --python=python2.6
     ./bin/python bootstrap.py

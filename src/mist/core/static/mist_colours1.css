@@ -200,6 +200,37 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	padding-bottom: 36px;
 }
 
+#howitworks-title {
+	padding-left: 60px;
+	background: url('howit.png') left no-repeat;
+}
+
+.howitworks-step {
+	margin: 0 0 14px 0;
+	padding: 26px 0 20px 0;
+	width: 300px;
+	height: 150px;
+	-moz-border-radius: 5px;
+    -webkit-border-radius: 5px;
+    border-radius: 5px;
+}
+
+.step-h3id {
+	font-weight: 300;
+}
+
+#howitworks-step1 {
+	background: #f2f3f3 url('steps/mist_step1.png')  center no-repeat;
+}
+
+#howitworks-step2 {
+	background: #f2f3f3 url('steps/mist_step2.png')  center no-repeat;
+}
+
+#howitworks-step3 {
+	background: #f2f3f3 url('steps/mist_step3.png')  center no-repeat;
+}
+
 .section {
 	min-height: 30px;
 }
@@ -246,9 +277,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 .feature h3 {
 	font-weight: normal;
-	padding: 0 0 14px 0;
 	margin: 18px 0;
-	border-bottom: solid 1px #ccc;
 	color: #555;
 }
 
