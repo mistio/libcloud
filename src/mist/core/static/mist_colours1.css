@@ -220,15 +220,15 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #howitworks-step1 {
-	background: #f2f3f3 url('steps/mist_step1.png')  center no-repeat;
+	background: #f4f5f5 url('steps/mist_step1.png')  center no-repeat;
 }
 
 #howitworks-step2 {
-	background: #f2f3f3 url('steps/mist_step2.png')  center no-repeat;
+	background: #f4f5f5 url('steps/mist_step2.png')  center no-repeat;
 }
 
 #howitworks-step3 {
-	background: #f2f3f3 url('steps/mist_step3.png')  center no-repeat;
+	background: #f4f5f5 url('steps/mist_step3.png')  center no-repeat;
 }
 
 .section {
