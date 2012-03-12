@@ -119,6 +119,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
 .header-item {
 	display: block;
 	float: left;
+	position: relative;
+	top: 2px;
 	vertical-align: center;
 	padding: 10px 30px 7px 30px;
 	cursor: pointer;
@@ -201,6 +203,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #animation {
+	border-top: 5px solid #3b3e3e;
+	border-bottom: 5px solid #3b3e3e;
 	display: block;
 	background: #3b3e3e;
 	margin: 64px 0 0 10px;
@@ -260,11 +264,6 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	padding-bottom: 36px;
 }
 
-#howitworks-title {
-	padding-left: 60px;
-	background: url('howit.png') left no-repeat;
-}
-
 .howitworks-step {
 	margin: 0 0 14px 0;
 	padding: 26px 0 20px 0;
@@ -297,27 +296,14 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 .section-title {
 	margin-left: 10px;
+	font-size: 24px;
 	margin-right: 10px;
-	padding-bottom: 36px;
-	padding-top: 39px;
-	border-bottom: solid 2px #49566a;
-	color: #49566a;
+	padding-bottom: 32px;
+	padding-top: 35px;
+	border-bottom: solid 2px #393a3a;
+	color: #393a3a;
 }
 
-#howitworks-title {
-	padding-left: 60px;
-	background: url('howit.png') left no-repeat;
-}
-
-#features-title {
-	padding-left: 60px;
-	background: url('features.png') left no-repeat;
-}
-
-#pricing-title {
-	padding-left: 60px;
-	background: url('pricing.png') left no-repeat;
-}
 
 #features {
 	background: #f5f5f5;
@@ -345,16 +331,52 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	font-size: 14px;
 }
 
+/* Supported Providers */
+
+#providers {
+	padding-bottom: 5px;
+}
+
+.provider-icon {
+	display: block;
+	float: left;
+	margin: 10px 30px 0 30px;
+}
+
+#prov-amazon {
+	background: url('providers/amazon.png') center no-repeat;
+	height: 110px;
+	width: 200px;
+}
+
+#prov-rackspace {
+	background: url('providers/rackspace.png')  center no-repeat;
+	height: 110px;
+	width: 200px;
+}
+
+#prov-openstack {
+	background: url('providers/openstack.png')  center no-repeat;
+	height: 110px;
+	width: 110px;
+}
+
+#prov-linode {
+	background: url('providers/linode.png')  center no-repeat;
+	height: 110px;
+	width: 200px;
+}
+
 /* Bottom Signup button */
 
 #bottom-signup-div {
-	border-top: solid 1px #aaa;
-	padding-top: 22px;
+	background: url(divider.png) center top no-repeat;
+	padding-top: 28px;
 }
 
 #bottom-signup-button {
-	float: right;
-	width: 200px;
+	margin: 29px auto 10px auto;
+	width: 320px;
 }
 
 /* footer div */
@@ -435,12 +457,12 @@ a.btn {
 .button {
 	display: block;
 	text-decoration: none;
-	background-image: -webkit-gradient(linear, left top, left 30px, from(#5BB75B), to(#099509)); /* Saf4+, Chrome */
-	background-image: -webkit-linear-gradient(#5BB75B, #099509); /* Chrome 10+, Saf5.1+ */
-	background-image:    -moz-linear-gradient(#5BB75B, #099509); /* FF3.6 */
-	background-image:     -ms-linear-gradient(#5BB75B, #099509); /* IE10 */
-	background-image:      -o-linear-gradient(#5BB75B, #099509); /* Opera 11.10+ */
-	background-image:         linear-gradient(#5BB75B, #099509);
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#6ab42d), to(#099509)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#6ab42d, #099509); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#6ab42d, #099509); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#6ab42d, #099509); /* IE10 */
+	background-image:      -o-linear-gradient(#6ab42d, #099509); /* Opera 11.10+ */
+	background-image:         linear-gradient(#6ab42d, #099509);
     -moz-border-radius: 6px;
     -webkit-border-radius: 6px;
     border-radius: 6px;
@@ -465,21 +487,21 @@ a.btn {
 }
 
 .button:hover {
-	background-image: -webkit-gradient(linear, left top, left 30px, from(#51A351), to(#35a335)); /* Saf4+, Chrome */
-	background-image: -webkit-linear-gradient(#51A351, #35a335); /* Chrome 10+, Saf5.1+ */
-	background-image:    -moz-linear-gradient(#51A351, #35a335); /* FF3.6 */
-	background-image:     -ms-linear-gradient(#51A351, #35a335); /* IE10 */
-	background-image:      -o-linear-gradient(#51A351, #35a335); /* Opera 11.10+ */
-	background-image:         linear-gradient(#51A351, #35a335);
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#70d71c), to(#1fc516)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#70d71c, #1fc516); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#70d71c, #1fc516); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#70d71c, #1fc516); /* IE10 */
+	background-image:      -o-linear-gradient(#70d71c, #1fc516); /* Opera 11.10+ */
+	background-image:         linear-gradient(#70d71c, #1fc516);
 }
 
 .button:active {
-	background-image: -webkit-gradient(linear, left top, left 30px, from(#51A351), to(#35a335)); /* Saf4+, Chrome */
-	background-image: -webkit-linear-gradient(#51A351, #35a335); /* Chrome 10+, Saf5.1+ */
-	background-image:    -moz-linear-gradient(#51A351, #35a335); /* FF3.6 */
-	background-image:     -ms-linear-gradient(#51A351, #35a335); /* IE10 */
-	background-image:      -o-linear-gradient(#51A351, #35a335); /* Opera 11.10+ */
-	background-image:         linear-gradient(#51A351, #35a335);
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#1fc516), to(#35a335)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#1fc516, #35a335); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#1fc516, #35a335); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#1fc516, #35a335); /* IE10 */
+	background-image:      -o-linear-gradient(#1fc516, #35a335); /* Opera 11.10+ */
+	background-image:         linear-gradient(#1fc516, #35a335);
 	-moz-box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.35), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 	-webkit-box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.35), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 	box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.35), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);

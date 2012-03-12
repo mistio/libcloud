@@ -97,23 +97,25 @@
                 <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
                 tempor incididunt ut labore et dolore magna aliqua.</p>
               </div>
-
-              <div id="providers">
-                  <h3>Supported providers</h3>
-                  <div>
-                    <p>Amazon EC2</p>
-                    <p>Rackspace Cloud</p>
-                    <p>Openstack</p>
-                    <p>Linode</p>
-                  </div>
-              </div>
-
         </div>
     </div>
+    <div id="providers" class="wrap-section">
+      <div class="section">
+        <h3 class="section-title">Supported providers</h3>
+        <div>
+          <span id="prov-amazon" class="provider-icon"></span>
+          <span id="prov-rackspace" class="provider-icon"></span>
+          <span id="prov-openstack" class="provider-icon"></span>
+          <span id="prov-linode" class="provider-icon"></span>
+        </div>
+      </div>
+    </div>
     <div class="wrap-section">
+      <div class="section">
         <div id="bottom-signup-div" class="section">
             <a class="button signup-button" data-toggle="modal" href="#signup" id="bottom-signup-button">Sign Up!</a>
         </div>
+      </div>
     </div>
     <div id="footer">
         <div id="createdby">Created by <a href="https://unweb.me">unweb.me</a></div>

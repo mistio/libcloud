@@ -47,7 +47,7 @@ $(document).ready(function() {
 		$('#login').modal();
 	});
 
-	$('#upper-right').initializeAni();
+	//$('#upper-right').initializeAni();
 });
 
 // Initialize animation
