@@ -104,7 +104,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 #header-title {
 	display: block;
 	float: left;
-	padding: 10px 20px;
+	padding: 8px 20px;
 	overflow: auto;
 }
 
@@ -122,7 +122,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	position: relative;
 	top: 2px;
 	vertical-align: center;
-	padding: 10px 30px 7px 30px;
+	padding: 8px 30px 7px 30px;
 	cursor: pointer;
 }
 
@@ -322,13 +322,44 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 .feature h3 {
-	font-weight: normal;
-	margin: 18px 0;
+	font-weight: bold;
+	font-size: 20px;
+	padding: 9px 0 15px 0;
+	margin: 9px 0 15px 0;
+	border-bottom: 1px solid #ddd;
 	color: #555;
+}
+
+#features .feature h3 {
+	padding-top: 100px;
 }
 
 .feature p {
 	font-size: 14px;
+}
+
+#feature-secure {
+	background: url(features/secure.png) 140px bottom no-repeat;
+}
+
+#feature-friendly {
+	background: url(features/friendly.png) 140px bottom no-repeat;
+}
+
+#feature-open {
+	background: url(features/open.png) 140px bottom no-repeat;
+}
+
+#feature-interop {
+	background: url(features/interop.png) 140px bottom no-repeat;
+}
+
+#feature-alert {
+	background: url(features/alert.png) 140px bottom no-repeat;
+}
+
+#feature-bce {
+	background: url(features/prompt.png) 140px bottom no-repeat;
 }
 
 /* Supported Providers */
@@ -405,13 +436,13 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 .social-element {
 	float: right;
-	margin: 30px 0 0 8px;
+	margin: 25px 0 0 8px;
 }
 
 #footer-tweet {
 	float: right;
 	position: relative;
-	margin-top: 4px;
+	margin-top: 10px;
 	margin-right: 10px;
 }
 
@@ -443,7 +474,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #lower-footer div {
 	float: right;
-	margin: 0 10px;
+	margin: 0  0 0 20px;
 }
 #lower-footer a {
 	color: #fff;

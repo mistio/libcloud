@@ -69,31 +69,31 @@
               <h3 id="features-title" class="section-title">Features</h3>
 
               <div class="feature">
-                <h3>Secure</h3>
+                <h3 id="feature-secure">Secure</h3>
                 <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
                 tempor incididunt ut labore et dolore magna aliqua.</p>
               </div>
               <div class="feature">
-                <h3>Friendly</h3>
-                <p>Works on any device to help you connect from everywhere, any time.</p>
+                <h3 id="feature-friendly">Friendly</h3>
+                <p>mist.io is compatible with a wide range of devices, enabling you to connect from anywhere, at any time.</p>
               </div>
               <div class="feature">
-                <h3>Open</h3>
+                <h3 id="feature-open">Open</h3>
                 <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
                 tempor incididunt ut labore et dolore magna aliqua.</p>
               </div>
               <div class="feature">
-                <h3>Interoperable</h3>
+                <h3 id="feature-interop">Interoperable</h3>
                 <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
                 tempor incididunt ut labore et dolore magna aliqua.</p>
               </div>
               <div class="feature">
-                <h3>Alert</h3>
+                <h3 id="feature-alert">Alert</h3>
                 <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
                 tempor incididunt ut labore et dolore magna aliqua.</p>
               </div>
               <div class="feature">
-                <h3>Batch command execution</h3>
+                <h3 id="feature-bce">BCE</h3>
                 <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
                 tempor incididunt ut labore et dolore magna aliqua.</p>
               </div>
@@ -174,7 +174,7 @@
         </div>
         <div id="lower-footer">
           <div>
-            Created by <a href="https://unweb.me">unweb.me</a>
+            An <a href="https://unweb.me">unweb.me</a> product
           </div>
           <div>
             Privacy Policy
