@@ -118,7 +118,71 @@
       </div>
     </div>
     <div id="footer">
-        <div id="createdby">Created by <a href="https://unweb.me">unweb.me</a></div>
+        <div id="upper-footer">
+            <div id="footer-logo">
+            </div>
+            <div id="footer-tweet">
+                <script charset="utf-8" src="http://widgets.twimg.com/j/2/widget.js"></script>
+                <script>
+                new TWTR.Widget({
+                  version: 2,
+                  type: 'profile',
+                  rpp: 1,
+                  interval: 30000,
+                  width: 280,
+                  height: 300,
+                  theme: {
+                    shell: {
+                      background: '#333333',
+                      color: '#ffffff'
+                    },
+                    tweets: {
+                      background: '#000000',
+                      color: '#ffffff',
+                      links: '#4aed05'
+                    }
+                  },
+                  features: {
+                    scrollbar: false,
+                    loop: false,
+                    live: false,
+                    behavior: 'all'
+                  }
+                }).render().setUser('unwebme').start();
+                </script>
+                <div id="tweet-icon"></div>
+            </div>
+            <div id="footer-social">
+                <div class="social-element">
+                    <iframe src="//www.facebook.com/plugins/like.php?href=http%3A%2F%2Fmist.io&amp;send=false&amp;layout=button_count&amp;width=60&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:60px; height:21px;" allowTransparency="true"></iframe>
+                </div>
+                <div class="social-element">
+
+                    <!-- Place this tag where you want the +1 button to render -->
+                    <g:plusone size="medium" annotation="none"></g:plusone>
+
+                    <!-- Place this render call where appropriate -->
+                    <script type="text/javascript">
+                      (function() {
+                        var po = document.createElement('script'); po.type = 'text/javascript'; po.async = true;
+                        po.src = 'https://apis.google.com/js/plusone.js';
+                        var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(po, s);
+                      })();
+                    </script>
+                </div>
+            </div>
+        </div>
+        <div id="lower-footer">
+          <div>
+            Created by <a href="https://unweb.me">unweb.me</a>
+          </div>
+          <div>
+            Privacy Policy
+          </div>
+          <div>
+            Contact
+          </div>
+        </div>
     </div>
 
     <!--modal signup -->
