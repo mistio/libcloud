@@ -60,4 +60,4 @@ To shutdown supervisor do:
     ./bin/supervisorctl shutdown
 
 To visit the service, launch your browser and go to http://127.0.0.1:6543 were you 
-should see the landing page. Login as we@email.com.
+should see the landing page. Login as we@email.com or we@unweb.me!
