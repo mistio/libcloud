@@ -153,8 +153,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #upper {
 	position: relative;
-	background: #e8e8e8 url('bg_splash.png') right bottom no-repeat;
-	height: 520px;
+	background: #e8e8e8 url('bg_splash2.png') 250px 100px no-repeat;
+	height: 480px;
 	padding-top: 40px;
 }
 
@@ -173,7 +173,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #description {
 	position: absolute;
-	top: 120px;
+	top: 110px;
 	left: 40px;
 	width: 330px;
 	font-weight: 800;
@@ -183,7 +183,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #signup-div {
 	position: absolute;
-	bottom: 50px;
+	bottom: 30px;
 	left: 30px;
 	width: 330px;
 }
