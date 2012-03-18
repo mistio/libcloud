@@ -82,7 +82,12 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	overflow: auto;
 }
 
+#upper {
+	width: 940px;
+}
+
 #wrap-header {
+	overflow: auto;
 	background: #49566a;
 	background-image: -webkit-gradient(linear, left top, left 30px, from(#333333), to(#222222)); /* Saf4+, Chrome */
 	background-image: -webkit-linear-gradient(#333333, #222222); /* Chrome 10+, Saf5.1+ */
@@ -90,7 +95,6 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	background-image:     -ms-linear-gradient(#333333, #222222); /* IE10 */
 	background-image:      -o-linear-gradient(#333333, #222222); /* Opera 11.10+ */
 	background-image:         linear-gradient(#333333, #222222);
-	border-bottom: 1px solid #ddd;
 	position: fixed;
 	width: 100%;
 	z-index: 1000;
@@ -131,137 +135,98 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #header-title.active, .header-item.active, #header-title:active, .header-item:active {
-	background-image: -webkit-gradient(linear, left top, left 30px, from(#222222), to(#111111)); /* Saf4+, Chrome */
-	background-image: -webkit-linear-gradient(#222222, #111111); /* Chrome 10+, Saf5.1+ */
-	background-image:    -moz-linear-gradient(#222222, #111111); /* FF3.6 */
-	background-image:     -ms-linear-gradient(#222222, #111111); /* IE10 */
-	background-image:      -o-linear-gradient(#222222, #111111); /* Opera 11.10+ */
-	background-image:         linear-gradient(#222222, #111111);
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#282a2a), to(#141717)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#282a2a, #141717); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#282a2a, #141717); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#282a2a, #141717); /* IE10 */
+	background-image:      -o-linear-gradient(#282a2a, #141717); /* Opera 11.10+ */
+	background-image:         linear-gradient(#282a2a, #141717);
 	-moz-box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.1);
 	-webkit-box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.1);
 	box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.1);
 }
 
-#header a {
+#header .header-item {
 	text-decoration: none;
+	color: #ddd;
+}
+
+#header .header-item.active {
 	color: #fff;
 }
 
 #wrap-upper {
-	background: #e8e8e8;
+	
+	background: #f5f5f5;
 }
 
 #upper {
+	padding-top: 96px;
 	position: relative;
-	background: #e8e8e8 url('bg_splash2.png') 250px 100px no-repeat;
-	height: 480px;
-	padding-top: 40px;
+	overflow: auto;
+	background: #f9f9f9;
 }
 
 #upper-left {
-	float: left;
+	position: absolute;
+	left: 60px;
+	top: 120px;
 }
 
-#title {
-	background: url('logo_alt.png') top no-repeat;
-	width: 239px;
-	height: 122px;
-	margin: 18px 0 32px 0;
-	position: relative;
-	left: -16px;
+#upper-right {
+	float: right;
+	width: 700px;
+	height: 410px;
+	background: url('bg_splash2.png') 34px 20px no-repeat;
 }
 
 #description {
-	position: absolute;
-	top: 110px;
-	left: 40px;
+	float: left;
 	width: 330px;
 	font-weight: 800;
 	font-size: 32px;
 	line-height: 38px;
 }
 
+.wrap-signup {
+	width: 100%;
+	clear: both;
+	overflow: auto;
+	background: #dadddd;
+	border-top: 1px solid #bbb;
+	-moz-box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.09);
+	-webkit-box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.09);
+	box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.09);
+
+}
+
 #signup-div {
-	position: absolute;
-	bottom: 30px;
-	left: 30px;
-	width: 330px;
+	overflow: auto;
+	margin: 0 auto;
+	width: 960px;
+	padding: 32px 0;
+}
+
+#signup-div .signup-button {
+	width: 260px;
+	float: right;
+	margin: 0 10px;
 }
 
 #signup-div p {
-	display: block;
-	padding: 5px 14px;
-	color: #49566a;
-	font-size: 18px;
-	font-weight: 300;
-	text-align: center;
-}
-
-#upper-right {
-	width: 460px;
-	float: right;
-}
-
-#animation {
-	border-top: 5px solid #3b3e3e;
-	border-bottom: 5px solid #3b3e3e;
-	display: block;
-	background: #3b3e3e;
-	margin: 64px 0 0 10px;
-    height: 402px;
-    width: 357px;
-    -webkit-transform: perspective(520px) rotateY(-16deg);
-    -moz-transform: perspective(520px) rotateY(-16deg);
-    transform: perspective(520px) rotateY(-16deg);
-}
-
-#animation div {
-	display: none;
-	position: relative;
 	float: left;
-	width: 118px;
-	height: 17px;
-	background: #f9fbfb;
-	border-right: 1px solid #d5d7d7;
-	border-bottom: 1px solid #d5d7d7;
-}
-
-#animation div span {
-	display: block;
-	position: absolute;
-	top: 0px;
-	left: 0px;
-	width: 100%;
-	height: 100%;
-}
-
-/* Table types */
-
-#animation div span {
-	background:  url('ani/normal.png') 5px center no-repeat;
-}
-
-#animation div span.type-0 {
-	background: #b34646 url('ani/error.png') 5px center no-repeat;
-}
-
-#animation div span.type-1 {
-	background: #f9ebbb url('ani/warning.png') 5px center no-repeat;
-}
-
-#animation div span.type-2, #animation div span.type-3 {
-	background: #edefef url('ani/info.png') 5px center no-repeat;
-}
-#animation div span.empty {
-	border: 1px solid #3b3e3e !important;
-	background: #3b3e3e !important;
+	color: #323535;
+	font-size: 24px;
+	font-weight: 300;
+	padding: 13px 0 0 12px;
 }
 
 /* Main Content */
 
 .wrap-section {
+	overflow: auto;
 	background: #fdfdfd url('project-bg.jpg') top left repeat;
-	padding-bottom: 16px;
+	padding-bottom: 30px;
 }
 
 .howitworks-step {
@@ -296,12 +261,13 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 .section-title {
 	margin-left: 10px;
-	font-size: 24px;
+	font-size: 20px;
+	font-weight: normal;
 	margin-right: 10px;
-	padding-bottom: 32px;
-	padding-top: 35px;
-	border-bottom: solid 2px #393a3a;
+	padding: 32px 0 28px 0;
 	color: #393a3a;
+	border-top: 9px solid #363939;
+	border-bottom: 1px solid #ddd;
 }
 
 
@@ -323,43 +289,45 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 .feature h3 {
 	font-weight: bold;
-	font-size: 20px;
+	font-size: 18px;
 	padding: 9px 0 15px 0;
 	margin: 9px 0 15px 0;
 	border-bottom: 1px solid #ddd;
-	color: #555;
+	color: #333;
 }
 
 #features .feature h3 {
-	padding-top: 100px;
+	padding: 38px 0 8px 52px;
+	margin: 9px 0 15px 0;
 }
 
 .feature p {
 	font-size: 14px;
+	line-height: 20px;
 }
 
 #feature-secure {
-	background: url(features/secure.png) 140px bottom no-repeat;
+	background: url(features/secure.png) left bottom no-repeat;
 }
 
 #feature-friendly {
-	background: url(features/friendly.png) 140px bottom no-repeat;
+	background: url(features/friendly.png) left bottom no-repeat;
 }
 
 #feature-open {
-	background: url(features/open.png) 140px bottom no-repeat;
+	background: url(features/open.png) left bottom no-repeat;
 }
 
 #feature-interop {
-	background: url(features/interop.png) 140px bottom no-repeat;
+	background: url(features/interop.png) left bottom no-repeat;
 }
 
 #feature-alert {
-	background: url(features/alert.png) 140px bottom no-repeat;
+	background: url(features/alert.png) left bottom no-repeat;
 }
 
 #feature-bce {
-	background: url(features/prompt.png) 140px bottom no-repeat;
+	background: url(features/prompt.png) left bottom no-repeat;
 }
 
 /* Supported Providers */
@@ -403,7 +371,6 @@ px      68    160    252    344    436    528    620    712    804    896    */
 #bottom-signup-div {
 	background: url(divider.png) center top no-repeat;
 	padding-top: 28px;
-	padding-bottom: 16px;
 }
 
 #bottom-signup-button {

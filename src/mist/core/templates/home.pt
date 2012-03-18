@@ -25,21 +25,29 @@
         <a class="header-item noscroll" id="login-header-link">Login</a>
       </div>
     </div>
+
     <div id="wrap-upper">
       <div id="upper">
+
         <div id="upper-left">
           <div id="description" class="big">
             Mobile-friendly VM management & monitoring across multiple cloud providers.
           </div>
-          <div id="signup-div">
-            <a class="button signup-button" data-toggle="modal" href="#signup">Sign Up!</a>
-            <p>Public Beta coming soon!</p>
-          </div>
         </div>
+
         <div id="upper-right">
         </div>
+
       </div>
     </div>
+
+    <div class="wrap-signup">
+      <div id="signup-div">
+        <a class="button signup-button" data-toggle="modal" href="#signup">Sign Up!</a>
+        <p>Public Beta coming soon!</p>
+      </div>
+    </div>
+
     <div class="wrap-section">
         <div id="howitworks" class="section">
               <h3 id="howitworks-title" class="section-title">How it works</h3>
