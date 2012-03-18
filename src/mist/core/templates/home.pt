@@ -30,8 +30,11 @@
       <div id="upper">
 
         <div id="upper-left">
-          <div id="description" class="big">
-            Mobile-friendly VM management & monitoring across multiple cloud providers.
+          <div id="title" class="big">
+            Down to earth cloud computing
+          </div>
+          <div id="description" class="medium">
+            Manage and monitor your virtual machines on multiple cloud computing providers from any device.
           </div>
         </div>
 
