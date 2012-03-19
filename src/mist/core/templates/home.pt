@@ -81,32 +81,27 @@
 
               <div class="feature">
                 <h3 id="feature-secure">Secure</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                tempor incididunt ut labore et dolore magna aliqua.</p>
+                <p>SSL protection, sandboxing and database encryption.</p>
               </div>
               <div class="feature">
                 <h3 id="feature-friendly">Friendly</h3>
-                <p>mist.io is compatible with a wide range of devices, enabling you to connect from anywhere, at any time.</p>
+                <p>Clean and simple user interface to help you focus on what really matters. Compatible with a wide range of devices, enabling you to connect from anywhere, at any time.</p>
               </div>
               <div class="feature">
                 <h3 id="feature-open">Open</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                tempor incididunt ut labore et dolore magna aliqua.</p>
+                <p>No closed source agents to know exactly what your servers are running. You can participate in the development / Giving back to the community (Github link). [Public API to integrate your own tools.]</p>
               </div>
               <div class="feature">
                 <h3 id="feature-interop">Interoperable</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                tempor incididunt ut labore et dolore magna aliqua.</p>
+                <p>Supports all popular private and public cloud computing providers. Choose your own and get started right away.[Public API to integrate your own tools.]</p>
               </div>
               <div class="feature">
-                <h3 id="feature-alert">Alert</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                tempor incididunt ut labore et dolore magna aliqua.</p>
+                <h3 id="feature-alert">Alert [Monitoring and Alerting]</h3>
+                <p>View in real time what your virtual machines are doing. Configurable email and SMS alerts with sensible defaults to get started.</p>
               </div>
               <div class="feature">
-                <h3 id="feature-bce">BCE</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                tempor incididunt ut labore et dolore magna aliqua.</p>
+                <h3 id="feature-bce">Batch command execution</h3>
+                <p>Send commands to multiple virtual machines at once over ssh, through the web. Out of office and your apache has just crashed? Login and send 'apache restart'.</p>
               </div>
         </div>
     </div>
