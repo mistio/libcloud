@@ -157,7 +157,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #wrap-upper {
-	
+
 	background: #f2f2f2;
 }
 
@@ -180,7 +180,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	float: right;
 	width: 700px;
 	height: 410px;
-	background: url('bg_splash2.png') 34px 20px no-repeat;
+	background: url('bg_splash.png') 34px 20px no-repeat;
 }
 
 #description {
