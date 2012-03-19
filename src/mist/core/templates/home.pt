@@ -53,7 +53,7 @@
               <div class="feature">
                 <h3><span class="step-h3id">Step 1:</span> Configure</h3>
                 <div id="howitworks-step1" class="howitworks-step"></div>
-                <p>Register to <strong>mist.io</strong> and add the API keys [authorization credentials] of the cloud [providers] (backends that) you want to manage & monitor. All your virtual machines in those accounts will be available in a unified interface.</p>
+                <p>Register to <strong>mist.io</strong> and add the API keys [authorization credentials] of the cloud backends [providers] [that] you want to manage & monitor. Virtual machines in these accounts will be available in a unified interface.</p>
               </div>
               <div class="feature">
                 <h3><span class="step-h3id">Step 2:</span> Manage</h3>
@@ -64,8 +64,8 @@
               <div class="feature">
                 <h3><span class="step-h3id">Step 3:</span> Lay back and relax</h3>
                 <div id="howitworks-step3" class="howitworks-step"></div>
-                <p>Enable monitoring & alerting. You'll know right away if anything goes wrong.
-                    You'll be able to address most issues from your smartphone or pad.
+                <p>Enable monitoring & alerting. You'll know right away if anything goes wrong [via email or SMS].
+                    You'll be able to address most issues from your smartphone or pad [through BCE?].
                 </p>
               </div>
         </div>
@@ -76,7 +76,7 @@
 
               <div class="feature">
                 <h3 id="feature-secure">Secure</h3>
-                <p>SSL protection, isolation and database encryption.</p>
+                <p>SSL protection, csrf?, isolation and database encryption.</p>
               </div>
               <div class="feature">
                 <h3 id="feature-friendly">Friendly</h3>
