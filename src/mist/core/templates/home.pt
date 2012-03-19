@@ -30,8 +30,16 @@
       <div id="upper">
 
         <div id="upper-left">
-          <div id="title" class="big">Down to earth cloud computing</div>
-          <div id="description" class="medium">Manage and monitor your virtual machines from a mobile friendly web app across multiple cloud computing providers</div>
+          <div id="title">
+            <h1>
+              Down to earth cloud computing.
+            </h1>
+          </div>
+          <div id="description" class="medium">
+            <h2>
+              Manage and monitor your virtual machines from a mobile friendly web app across multiple cloud computing providers.
+            </h2>
+          </div>
         </div>
 
         <div id="upper-right">
@@ -52,14 +60,12 @@
               <h2 id="howitworks-title" class="section-title">How it works</h2>
               <div class="feature">
                 
-                <div id="howitworks-step1" class="howitworks-step"></div>
                 <h3><span class="step-h3id">Step 1:</span> Configure</h3>
                 <div id="howitworks-step1" class="howitworks-step"></div>
                 <p>Register to <strong>mist.io</strong> and add the API keys of the cloud providers you want to manage & monitor. Virtual machines in these accounts will be available in a unified interface.</p>
               </div>
               <div class="feature">
                 
-                <div id="howitworks-step2" class="howitworks-step"></div>
                 <h3><span class="step-h3id">Step 2:</span> Manage</h3>
                 <div id="howitworks-step2" class="howitworks-step"></div>
                 <p>Create, reboot or destroy virtual machines. View their metadata, tag and search them. Assign keys and send batch SSH commands through the web.
@@ -67,7 +73,6 @@
               </div>
               <div class="feature">
                 
-                <div id="howitworks-step3" class="howitworks-step"></div>
                 <h3><span class="step-h3id">Step 3:</span> Lay back and relax</h3>
                 <div id="howitworks-step3" class="howitworks-step"></div>
                 <p>Enable monitoring & alerting. You'll know right away if anything goes wrong. You'll be able to address most issues from your smartphone or pad.
