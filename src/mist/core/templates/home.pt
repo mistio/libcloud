@@ -30,12 +30,8 @@
       <div id="upper">
 
         <div id="upper-left">
-          <div id="title" class="big">
-            Down to earth cloud computing
-          </div>
-          <div id="description" class="medium">
-            Manage and monitor your virtual machines on multiple private and public cloud computing providers, from any device.
-          </div>
+          <div id="title" class="big">Down to earth cloud computing</div>
+          <div id="description" class="medium"> Manage and monitor your virtual machines on multiple private and public cloud computing providers, from any device.</div>
         </div>
 
         <div id="upper-right">
@@ -57,20 +53,19 @@
               <div class="feature">
                 <h3><span class="step-h3id">Step 1:</span> Configure</h3>
                 <div id="howitworks-step1" class="howitworks-step"></div>
-                <p>Register to <strong>mist.io</strong> and add the API keys of the cloud backends that you want to manage & monitor. </p>
-
+                <p>Register to <strong>mist.io</strong> and add the API keys [authorization credentials] of the cloud [providers] (backends that) you want to manage & monitor. All your virtual machines in those accounts will be available in a unified interface.</p>
               </div>
               <div class="feature">
                 <h3><span class="step-h3id">Step 2:</span> Manage</h3>
                 <div id="howitworks-step2" class="howitworks-step"></div>
-                <p>Create, reboot or destroy virtual machines. Send batch ssh commands through the web.
-      			</p>
+                <p>Create, reboot or destroy virtual machines. View their metadata, tag them [and search based on these]. Create and assign SSH keys. Send batch SSH commands through the web.
+                </p>
               </div>
               <div class="feature">
                 <h3><span class="step-h3id">Step 3:</span> Lay back and relax</h3>
                 <div id="howitworks-step3" class="howitworks-step"></div>
                 <p>Enable monitoring & alerting. You'll know right away if anything goes wrong.
-                	You'll be able to address most issues from your smartphone or pad.
+                    You'll be able to address most issues from your smartphone or pad.
                 </p>
               </div>
         </div>
@@ -81,7 +76,7 @@
 
               <div class="feature">
                 <h3 id="feature-secure">Secure</h3>
-                <p>SSL protection, sandboxing and database encryption.</p>
+                <p>SSL protection, isolation and database encryption.</p>
               </div>
               <div class="feature">
                 <h3 id="feature-friendly">Friendly</h3>
@@ -184,15 +179,9 @@
             </div>
         </div>
         <div id="lower-footer">
-          <div>
-            An <a href="https://unweb.me">unweb.me</a> product
-          </div>
-          <div>
-            Privacy Policy
-          </div>
-          <div>
-            Contact
-          </div>
+          <div>An <a href="https://unweb.me">unweb.me</a> product</div>
+          <div>Privacy Policy </div>
+          <div>Contact</div>
         </div>
     </div>
 
