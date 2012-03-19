@@ -74,12 +74,12 @@
               <h3 id="features-title" class="section-title">Features</h3>
 
               <div class="feature">
-                <h3 id="feature-secure">Secure</h3>
-                <p>All traffic is encrypted using SSL. Every line of code is regularely audited to ensure that nobody else can access your data.</p>
+                <h3 id="feature-friendly">Friendly</h3>
+                <p>Adapts to each device and provides the best possible user experience. Enables you to connect from anywhere, any time.</p>
               </div>
               <div class="feature">
-                <h3 id="feature-friendly">Friendly</h3>
-                <p>Adapts to each device and provides the best possible user experience. Enables you to connect from anywhere, at any time.</p>
+                <h3 id="feature-secure">Secure</h3>
+                <p>All traffic is encrypted using SSL. Every line of code is regularely audited to ensure that nobody else can access your data.</p>
               </div>
               <div class="feature">
                 <h3 id="feature-open">Open</h3>
@@ -91,7 +91,7 @@
               </div>
               <div class="feature">
                 <h3 id="feature-alert">Alert</h3>
-                <p>Detects issues in real time and notifies you by email or SMS. Highly configurable with sensible defaults. </p>
+                <p>Detects issues in real time and notifies you by email or SMS. Highly configurable with reasonable default.</p>
               </div>
               <div class="feature">
                 <h3 id="feature-bce">Obedient</h3>
