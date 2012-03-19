@@ -31,7 +31,7 @@
 
         <div id="upper-left">
           <div id="title" class="big">Down to earth cloud computing</div>
-          <div id="description" class="medium"> Manage and monitor your virtual machines on multiple private and public cloud computing providers, from any device.</div>
+          <div id="description" class="medium">Manage and monitor your virtual machines from a mobile friendly web app across multiple cloud computing providers</div>
         </div>
 
         <div id="upper-right">
@@ -75,27 +75,27 @@
 
               <div class="feature">
                 <h3 id="feature-secure">Secure</h3>
-                <p>SSL protection, csrf?, isolation and database encryption.</p>
+                <p>All traffic is encrypted using SSL. Every line of code is regularely audited to ensure that nobody else can access your data.</p>
               </div>
               <div class="feature">
                 <h3 id="feature-friendly">Friendly</h3>
-                <p>Clean and simple user interface to help you focus on what really matters. Compatible with a wide range of devices, enabling you to connect from anywhere, at any time.</p>
+                <p>Adapts to each device and provides the best possible user experience. Enables you to connect from anywhere, at any time.</p>
               </div>
               <div class="feature">
                 <h3 id="feature-open">Open</h3>
-                <p>No closed source agents to know exactly what your servers are running. You can participate in the development / Giving back to the community (Github link). [Public API to integrate your own tools.]</p>
+                <p>Both the core service and the monitoring agent are Free &amp; Open Source Software. Take a look at the <a href="">source</a> and stay in control!</p>
               </div>
               <div class="feature">
                 <h3 id="feature-interop">Interoperable</h3>
-                <p>Supports all popular private and public cloud computing providers. Choose your own and get started right away.[Public API to integrate your own tools.]</p>
+                <p>Unifies popular public and private cloud computing providers, to help you make the most out of each one.</p>
               </div>
               <div class="feature">
-                <h3 id="feature-alert">Alert [Monitoring and Alerting]</h3>
-                <p>View in real time what your virtual machines are doing. Configurable email and SMS alerts with sensible defaults to get started.</p>
+                <h3 id="feature-alert">Alert</h3>
+                <p>Detects issues in real time and notifies you by email or SMS. Highly configurable with sensible defaults. </p>
               </div>
               <div class="feature">
-                <h3 id="feature-bce">Batch command execution</h3>
-                <p>Send commands to multiple virtual machines at once over ssh, through the web. Out of office and your apache has just crashed? Login and send 'apache restart'.</p>
+                <h3 id="feature-bce">Obedient</h3>
+                <p>Listens to your commands through the web and forwards them over SSH, to one or more virtual machines. </p>
               </div>
         </div>
     </div>
