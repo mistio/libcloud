@@ -30,12 +30,8 @@
       <div id="upper">
 
         <div id="upper-left">
-          <div id="title">
-            <h1>Down to earth cloud computing.</h1>
-          </div>
-          <div id="description">
-            <h2>Manage and monitor your virtual machines on multiple cloud computing providers from any device.</h2>
-          </div>
+          <div id="title" class="big">Down to earth cloud computing</div>
+          <div id="description" class="medium">Manage and monitor your virtual machines from a mobile friendly web app across multiple cloud computing providers</div>
         </div>
 
         <div id="upper-right">
@@ -58,22 +54,23 @@
                 
                 <div id="howitworks-step1" class="howitworks-step"></div>
                 <h3><span class="step-h3id">Step 1:</span> Configure</h3>
-                <p>Register to <strong>mist.io</strong> and add the API keys of the cloud backends that you want to manage & monitor. </p>
-
+                <div id="howitworks-step1" class="howitworks-step"></div>
+                <p>Register to <strong>mist.io</strong> and add the API keys of the cloud providers you want to manage & monitor. Virtual machines in these accounts will be available in a unified interface.</p>
               </div>
               <div class="feature">
                 
                 <div id="howitworks-step2" class="howitworks-step"></div>
                 <h3><span class="step-h3id">Step 2:</span> Manage</h3>
-                <p>Create, reboot or destroy virtual machines. Send batch ssh commands through the web.
-      			</p>
+                <div id="howitworks-step2" class="howitworks-step"></div>
+                <p>Create, reboot or destroy virtual machines. View their metadata, tag and search them. Assign keys and send batch SSH commands through the web.
+                </p>
               </div>
               <div class="feature">
                 
                 <div id="howitworks-step3" class="howitworks-step"></div>
                 <h3><span class="step-h3id">Step 3:</span> Lay back and relax</h3>
-                <p>Enable monitoring & alerting. You'll know right away if anything goes wrong.
-                	You'll be able to address most issues from your smartphone or pad.
+                <div id="howitworks-step3" class="howitworks-step"></div>
+                <p>Enable monitoring & alerting. You'll know right away if anything goes wrong. You'll be able to address most issues from your smartphone or pad.
                 </p>
               </div>
         </div>
@@ -84,32 +81,27 @@
 
               <div class="feature">
                 <h3 id="feature-secure">Secure</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                tempor incididunt ut labore et dolore magna aliqua.</p>
+                <p>All traffic is encrypted using SSL. Every line of code is regularely audited to ensure that nobody else can access your data.</p>
               </div>
               <div class="feature">
                 <h3 id="feature-friendly">Friendly</h3>
-                <p>mist.io is compatible with a wide range of devices, enabling you to connect from anywhere, at any time.</p>
+                <p>Adapts to each device and provides the best possible user experience. Enables you to connect from anywhere, at any time.</p>
               </div>
               <div class="feature">
                 <h3 id="feature-open">Open</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                tempor incididunt ut labore et dolore magna aliqua.</p>
+                <p>Both the core service and the monitoring agent are Free &amp; Open Source Software. Take a look at the <a href="">source</a> and stay in control!</p>
               </div>
               <div class="feature">
                 <h3 id="feature-interop">Interoperable</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                tempor incididunt ut labore et dolore magna aliqua.</p>
+                <p>Unifies popular public and private cloud computing providers, to help you make the most out of each one.</p>
               </div>
               <div class="feature">
                 <h3 id="feature-alert">Alert</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                tempor incididunt ut labore et dolore magna aliqua.</p>
+                <p>Detects issues in real time and notifies you by email or SMS. Highly configurable with sensible defaults. </p>
               </div>
               <div class="feature">
-                <h3 id="feature-bce">BCE</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                tempor incididunt ut labore et dolore magna aliqua.</p>
+                <h3 id="feature-bce">Obedient</h3>
+                <p>Listens to your commands through the web and forwards them over SSH, to one or more virtual machines. </p>
               </div>
         </div>
     </div>
@@ -192,15 +184,9 @@
             </div>
         </div>
         <div id="lower-footer">
-          <div>
-            An <a href="https://unweb.me">unweb.me</a> product
-          </div>
-          <div>
-            Privacy Policy
-          </div>
-          <div>
-            Contact
-          </div>
+          <div>An <a href="https://unweb.me">unweb.me</a> product</div>
+          <div>Privacy Policy </div>
+          <div>Contact</div>
         </div>
     </div>
 

@@ -183,6 +183,14 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	background: url('bg_splash2.png') 34px 20px no-repeat;
 }
 
+#description {
+	float: left;
+	width: 330px;
+	font-weight: 800;
+	font-size: 26px;
+	line-height: 38px;
+}
+
 .wrap-signup {
 	width: 100%;
 	clear: both;
