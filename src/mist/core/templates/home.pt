@@ -30,11 +30,11 @@
       <div id="upper">
 
         <div id="upper-left">
-          <div id="title" class="big">
-            Down to earth cloud computing
+          <div id="title">
+            <h1>Down to earth cloud computing.</h1>
           </div>
-          <div id="description" class="medium">
-            Manage and monitor your virtual machines on multiple cloud computing providers from any device.
+          <div id="description">
+            <h2>Manage and monitor your virtual machines on multiple cloud computing providers from any device.</h2>
           </div>
         </div>
 
@@ -47,28 +47,31 @@
     <div class="wrap-signup">
       <div id="signup-div">
         <a class="button signup-button" data-toggle="modal" href="#signup">Sign Up!</a>
-        <p>Public Beta coming soon!</p>
+        <h2>Public Beta coming soon!</h2>
       </div>
     </div>
 
     <div class="wrap-section">
         <div id="howitworks" class="section">
-              <h3 id="howitworks-title" class="section-title">How it works</h3>
+              <h2 id="howitworks-title" class="section-title">How it works</h2>
               <div class="feature">
-                <h3><span class="step-h3id">Step 1:</span> Configure</h3>
+                
                 <div id="howitworks-step1" class="howitworks-step"></div>
+                <h3><span class="step-h3id">Step 1:</span> Configure</h3>
                 <p>Register to <strong>mist.io</strong> and add the API keys of the cloud backends that you want to manage & monitor. </p>
 
               </div>
               <div class="feature">
-                <h3><span class="step-h3id">Step 2:</span> Manage</h3>
+                
                 <div id="howitworks-step2" class="howitworks-step"></div>
+                <h3><span class="step-h3id">Step 2:</span> Manage</h3>
                 <p>Create, reboot or destroy virtual machines. Send batch ssh commands through the web.
       			</p>
               </div>
               <div class="feature">
-                <h3><span class="step-h3id">Step 3:</span> Lay back and relax</h3>
+                
                 <div id="howitworks-step3" class="howitworks-step"></div>
+                <h3><span class="step-h3id">Step 3:</span> Lay back and relax</h3>
                 <p>Enable monitoring & alerting. You'll know right away if anything goes wrong.
                 	You'll be able to address most issues from your smartphone or pad.
                 </p>
@@ -77,7 +80,7 @@
     </div>
     <div id="features" class="wrap-section">
         <div class="section">
-              <h3 id="features-title" class="section-title">Features</h3>
+              <h2 id="features-title" class="section-title">Features</h2>
 
               <div class="feature">
                 <h3 id="feature-secure">Secure</h3>
@@ -112,7 +115,7 @@
     </div>
     <div id="providers" class="wrap-section">
       <div class="section">
-        <h3 class="section-title">Supported providers</h3>
+        <h2 class="section-title">Supported providers</h2>
         <div>
           <span id="prov-amazon" class="provider-icon"></span>
           <span id="prov-rackspace" class="provider-icon"></span>
