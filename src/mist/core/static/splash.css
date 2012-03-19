@@ -39,19 +39,19 @@ body {
 
 .huge, h1 {
 	font-size: 30px;
-	line-height: 38px;
+	line-height: 36px;
 	letter-spacing: -1px;
 }
 
 .large, h2 {
 	font-size: 24px;
 	font-weight: 300;
-	line-height: 34px;
+	line-height: 32px;
 }
 
 .bigger, h3 {
-	font-size: 16px;
-	line-height: 22px;
+	font-size: 20px;
+	line-height: 24px;
 }
 
 .big, h4 {
@@ -60,7 +60,7 @@ body {
 }
 
 body {
-	font: 14px/20px Helvetica, sans-serif;
+	font: 16px/22px Helvetica, Arial, sans-serif;
 }
 
 .small, small {
@@ -102,6 +102,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #header {
+	font-size: 14px;
+	font-weight: bold;
 	color: #fff;
 	padding: 0 5px 0 5px;
 }
@@ -125,7 +127,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	display: block;
 	float: left;
 	position: relative;
-	top: 2px;
+	top: 4px;
 	vertical-align: center;
 	padding: 8px 20px 7px 20px;
 	cursor: pointer;
@@ -157,7 +159,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #wrap-upper {
-
+	
 	background: #f2f2f2;
 }
 
@@ -171,7 +173,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 #upper-left {
 	position: absolute;
 	left: 50px;
-	top: 120px;
+	top: 110px;
 	width: 330px;
 	color: #333;
 }
@@ -179,8 +181,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
 #upper-right {
 	float: right;
 	width: 700px;
-	height: 410px;
-	background: url('bg_splash.png') 34px 20px no-repeat;
+	height: 450px;
+	background: url('bg_splash2.png') 34px 20px no-repeat;
 }
 
 #description {
@@ -195,32 +197,31 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	width: 100%;
 	clear: both;
 	overflow: auto;
-	background: #dadddd;
-	border-top: 1px solid #bbb;
-	border-bottom: 1px solid #bbb;
-	-moz-box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.09);
-	-webkit-box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.09);
-	box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.09);
+	border-top: 2px solid #545757;
+
 
 }
 
 #signup-div {
 	overflow: auto;
-	margin: 0 auto;
-	width: 960px;
-	padding: 32px 0;
+	display: block;
+	position: absolute;
+	width: 360px;
+	bottom: 30px;
+	left: 40px;
 }
 
 #signup-div .signup-button {
 	width: 260px;
-	float: right;
-	margin: 0 38px;
+	float: left;
+
 }
 
 #signup-div h2 {
-	float: left;
+	display: block;
 	color: #323535;
-	padding: 8px 0 0 64px;
+	float: left;
+	margin: 6px 14px;
 }
 
 /* Main Content */
@@ -232,8 +233,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 .howitworks-step {
-	margin: 0 0 4px 0;
-	padding: 16px 0 10px 0;
+	margin: 0 0 8px 0;
+	padding: 12px 0;
 	width: 300px;
 	height: 150px;
 	-moz-border-radius: 5px;
@@ -264,9 +265,9 @@ px      68    160    252    344    436    528    620    712    804    896    */
 .section-title {
 	margin-left: 10px;
 	margin-right: 10px;
-	padding: 32px 0 28px 0;
+	padding: 22px 0 18px 0;
 	color: #393a3a;
-	border-bottom: 1px solid #ddd;
+	border-bottom: 1px solid #c4c8c8;
 }
 
 
@@ -281,8 +282,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 .feature {
-	width: 300px;
-	margin: 0 10px 20px 10px;
+	width: 250px;
+	margin: 10px 30px 20px 30px;
 	float: left;
 }
 
@@ -302,27 +303,27 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #feature-secure {
-	background: url(features/secure.png) left 5px no-repeat;
+	background: url(features/secure.png) left 7px no-repeat;
 }
 
 #feature-friendly {
-	background: url(features/friendly.png) left 10px no-repeat;
+	background: url(features/friendly.png) left 13px no-repeat;
 }
 
 #feature-open {
-	background: url(features/open.png) left 10px no-repeat;
+	background: url(features/open.png) left 13px no-repeat;
 }
 
 #feature-interop {
-	background: url(features/interop.png) left 10px no-repeat;
+	background: url(features/interop.png) left 13px no-repeat;
 }
 
 #feature-alert {
-	background: url(features/alert.png) left 10px no-repeat;
+	background: url(features/alert.png) left 13px no-repeat;
 }
 
 #feature-bce {
-	background: url(features/prompt.png) left 10px no-repeat;
+	background: url(features/prompt.png) left 13px no-repeat;
 }
 
 /* Supported Providers */
@@ -377,6 +378,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 #footer {
 	color: #ddd;
 	padding: 0;
+	font-size: 13px;
 }
 
 #upper-footer {
@@ -427,8 +429,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	display: none !important;
 }
 
-.twtr-tweet a {
-	color: #53b940 !important;
+#footer-tweet #twtr-widget-1 .twtr-tweet a {
+	color: #63d950 !important;
 }
 
 #lower-footer {
@@ -442,6 +444,12 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	float: right;
 	margin: 0  0 0 20px;
 }
+
+#lower-footer #unweb {
+	float: left;
+	margin-left: 0;
+}
+
 #lower-footer a {
 	color: #fff;
 	text-decoration: none;

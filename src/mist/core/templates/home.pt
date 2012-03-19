@@ -45,14 +45,16 @@
         <div id="upper-right">
         </div>
 
+        <div id="signup-div">
+          <a class="button signup-button" data-toggle="modal" href="#signup">Sign Up!</a>
+          <h2>Public Beta coming soon!</h2>
+        </div>
+
       </div>
     </div>
 
     <div class="wrap-signup">
-      <div id="signup-div">
-        <a class="button signup-button" data-toggle="modal" href="#signup">Sign Up!</a>
-        <h2>Public Beta coming soon!</h2>
-      </div>
+      
     </div>
 
     <div class="wrap-section">
@@ -189,7 +191,7 @@
             </div>
         </div>
         <div id="lower-footer">
-          <div>An <a href="https://unweb.me">unweb.me</a> product</div>
+          <div id="unweb">An <a href="https://unweb.me">unweb.me</a> product</div>
           <div>Privacy Policy </div>
           <div>Contact</div>
         </div>
