@@ -127,7 +127,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	position: relative;
 	top: 2px;
 	vertical-align: center;
-	padding: 8px 30px 7px 30px;
+	padding: 8px 20px 7px 20px;
 	cursor: pointer;
 }
 
@@ -293,8 +293,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #features .feature h3 {
-	padding: 38px 0 8px 52px;
-	margin: 9px 0 15px 0;
+	padding: 12px 0 0px 29px;
+	margin: 9px 0 14px 0;
 }
 
 .feature p {
@@ -302,27 +302,27 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #feature-secure {
-	background: url(features/secure.png) left bottom no-repeat;
+	background: url(features/secure.png) left 5px no-repeat;
 }
 
 #feature-friendly {
-	background: url(features/friendly.png) left bottom no-repeat;
+	background: url(features/friendly.png) left 10px no-repeat;
 }
 
 #feature-open {
-	background: url(features/open.png) left bottom no-repeat;
+	background: url(features/open.png) left 10px no-repeat;
 }
 
 #feature-interop {
-	background: url(features/interop.png) left bottom no-repeat;
+	background: url(features/interop.png) left 10px no-repeat;
 }
 
 #feature-alert {
-	background: url(features/alert.png) left bottom no-repeat;
+	background: url(features/alert.png) left 10px no-repeat;
 }
 
 #feature-bce {
-	background: url(features/prompt.png) left bottom no-repeat;
+	background: url(features/prompt.png) left 10px no-repeat;
 }
 
 /* Supported Providers */
