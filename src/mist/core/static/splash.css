@@ -156,7 +156,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #wrap-upper {
-	
+
 	background: #f5f5f5;
 }
 
@@ -194,6 +194,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	overflow: auto;
 	background: #dadddd;
 	border-top: 1px solid #bbb;
+	border-bottom: 1px solid #bbb;
 	-moz-box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.09);
 	-webkit-box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.09);
 	box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.09);
@@ -266,7 +267,6 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	margin-right: 10px;
 	padding: 32px 0 28px 0;
 	color: #393a3a;
-	border-top: 9px solid #363939;
 	border-bottom: 1px solid #ddd;
 }
 
