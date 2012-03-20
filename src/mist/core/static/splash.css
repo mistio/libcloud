@@ -291,11 +291,11 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #feature-secure {
-	background: url(features/secure.png) left 7px no-repeat;
+	background: url(features/secure.png) left 11px no-repeat;
 }
 
 #feature-friendly {
-	background: url(features/friendly.png) left 13px no-repeat;
+	background: url(features/friendly.png) left 14px no-repeat;
 }
 
 #feature-open {
@@ -303,7 +303,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #feature-interop {
-	background: url(features/interop.png) left 13px no-repeat;
+	background: url(features/interop.png) left 14px no-repeat;
 }
 
 #feature-alert {
