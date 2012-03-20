@@ -364,9 +364,12 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 /* footer div */
 #footer {
-	color: #ddd;
 	padding: 0;
 	font-size: 13px;
+}
+
+#footer div {
+    color:#FFFFFF;
 }
 
 #upper-footer {
@@ -443,7 +446,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #lower-footer a {
-	color: #fff;
+	color: #FFFFFF;
 	text-decoration: none;
 }
 

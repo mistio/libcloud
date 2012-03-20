@@ -185,9 +185,9 @@
             </div>
         </div>
         <div id="lower-footer">
-          <div id="unweb">An <a href="https://unweb.me">unweb.me</a> product</div>
-          <div>Privacy Policy </div>
-          <div>Contact</div>
+          <div id="unweb">&copy; 2012 <a href="https://unweb.me">unweb.me Ltd</a></div>
+          <div><a href="#">Privacy Policy</a></div>
+          <div><a href="mailto:we@mist.io">Contact</a></div>
         </div>
     </div>
 
