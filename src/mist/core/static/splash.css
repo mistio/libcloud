@@ -417,8 +417,25 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	display: none !important;
 }
 
+#footer-tweet #twtr-widget-1 .twtr-new-results,
+#footer-tweet #twtr-widget-1 .twtr-results-inner,
+#footer-tweet #twtr-widget-1 .twtr-timeline {
+    background-color: #FDFDFD !important;
+}
+
+#footer-tweet #twtr-widget-1 .twtr-bd,
+#footer-tweet #twtr-widget-1 .twtr-timeline i a,
+#footer-tweet #twtr-widget-1 .twtr-bd p {
+    color: #333333 !important;
+}
+
 #footer-tweet #twtr-widget-1 .twtr-tweet a {
-	color: #63d950 !important;
+	color: #333333 !important;
+    font-weight: bold;
+}
+
+#footer-tweet #twtr-widget-1 .twtr-tweet em a{
+    font-weight: normal;
 }
 
 #lower-footer {
