@@ -142,13 +142,11 @@
                   height: 300,
                   theme: {
                     shell: {
-                      background: '#333333',
-                      color: '#ffffff'
+                      background: '#FDFDFD',
+                      color: '#333333'
                     },
                     tweets: {
-                      background: '#000000',
-                      color: '#ffffff',
-                      links: '#4aed05'
+                      links: '#333333'
                     }
                   },
                   features: {
