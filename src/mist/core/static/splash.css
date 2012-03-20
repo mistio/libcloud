@@ -193,15 +193,6 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	line-height: 38px;
 }
 
-.wrap-signup {
-	width: 100%;
-	clear: both;
-	overflow: auto;
-	border-top: 2px solid #545757;
-
-
-}
-
 #signup-div {
 	overflow: auto;
 	display: block;
