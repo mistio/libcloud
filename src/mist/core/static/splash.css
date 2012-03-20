@@ -13,6 +13,7 @@ menu, footer, header, nav, section, summary, time, mark, audio, video {
 	margin: 0;
 	padding: 0;
 	border: 0;
+    color: #333;
 }
 
 article, aside, canvas, figure, figure img, figcaption, hgroup,
@@ -127,7 +128,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	display: block;
 	float: left;
 	position: relative;
-	top: 4px;
+	top: 3px;
 	vertical-align: center;
 	padding: 8px 20px 7px 20px;
 	cursor: pointer;
@@ -159,7 +160,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #wrap-upper {
-	
+
 	background: #f2f2f2;
 }
 
@@ -175,7 +176,6 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	left: 50px;
 	top: 110px;
 	width: 330px;
-	color: #333;
 }
 
 #upper-right {
@@ -266,7 +266,6 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	margin-left: 10px;
 	margin-right: 10px;
 	padding: 22px 0 18px 0;
-	color: #393a3a;
 	border-bottom: 1px solid #c4c8c8;
 }
 
@@ -290,7 +289,6 @@ px      68    160    252    344    436    528    620    712    804    896    */
 .feature h3 {
 	padding: 7px 0 8px 0;
 	margin: 7px 0 8px 0;
-	color: #333;
 }
 
 #features .feature h3 {
@@ -555,21 +553,15 @@ a.btn {
 }
 
 .button:hover {
-	background-image: -webkit-gradient(linear, left top, left 30px, from(#88de41), to(#68ce55)); /* Saf4+, Chrome */
-	background-image: -webkit-linear-gradient(#88de41, #68ce55); /* Chrome 10+, Saf5.1+ */
-	background-image:    -moz-linear-gradient(#88de41, #68ce55); /* FF3.6 */
-	background-image:     -ms-linear-gradient(#88de41, #68ce55); /* IE10 */
-	background-image:      -o-linear-gradient(#88de41, #68ce55); /* Opera 11.10+ */
-	background-image:         linear-gradient(#88de41, #68ce55);
+	background-image: -webkit-gradient(linear, left top, left 30px, from(#68ce55), to(#68ce55)); /* Saf4+, Chrome */
+	background-image: -webkit-linear-gradient(#68ce55, #68ce55); /* Chrome 10+, Saf5.1+ */
+	background-image:    -moz-linear-gradient(#68ce55, #68ce55); /* FF3.6 */
+	background-image:     -ms-linear-gradient(#68ce55, #68ce55); /* IE10 */
+	background-image:      -o-linear-gradient(#68ce55, #68ce55); /* Opera 11.10+ */
+	background-image:         linear-gradient(#68ce55, #68ce55);
 }
 
 .button:active {
-	background-image: -webkit-gradient(linear, left top, left 30px, from(#78ce31), to(#68be21)); /* Saf4+, Chrome */
-	background-image: -webkit-linear-gradient(#78ce31, #68be21); /* Chrome 10+, Saf5.1+ */
-	background-image:    -moz-linear-gradient(#78ce31, #68be21); /* FF3.6 */
-	background-image:     -ms-linear-gradient(#78ce31, #68be21); /* IE10 */
-	background-image:      -o-linear-gradient(#78ce31, #68be21); /* Opera 11.10+ */
-	background-image:         linear-gradient(#78ce31, #68be21);
 	-moz-box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.35), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 	-webkit-box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.35), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 	box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.35), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
