@@ -287,7 +287,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #features .feature h3 {
-	padding: 12px 0 0px 29px;
+	padding: 12px 0 0px 26px;
 	margin: 9px 0 14px 0;
 }
 
@@ -296,7 +296,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #feature-secure {
-	background: url(features/secure.png) left 11px no-repeat;
+	background: url(features/secure.png) left 13px no-repeat;
 }
 
 #feature-friendly {
@@ -304,7 +304,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #feature-open {
-	background: url(features/open.png) left 13px no-repeat;
+	background: url(features/open.png) left 15px no-repeat;
 }
 
 #feature-interop {
@@ -312,11 +312,11 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #feature-alert {
-	background: url(features/alert.png) left 13px no-repeat;
+	background: url(features/alert.png) left 15px no-repeat;
 }
 
 #feature-bce {
-	background: url(features/prompt.png) left 13px no-repeat;
+	background: url(features/prompt.png) left 16px no-repeat;
 }
 
 /* Supported Providers */
