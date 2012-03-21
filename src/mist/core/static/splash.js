@@ -4,6 +4,9 @@ $(document).ready(function() {
 	var headerHeight = $('#header').outerHeight(true),
 		focusOffset = headerHeight + $(window).height() / 4;
 
+		$('#upper-right').css('right', '-10px');
+	$('#upper-right-back').css('right', '-100px');
+	
 	// Scrollspy-like behavior.
 	$(window).scroll(function() {
 		$('.header-item:not(.noscroll)').add('#header-title').each(function(i) {
@@ -46,5 +49,18 @@ $(document).ready(function() {
 	$('#login-header-link').click(function() {
 		$('#login').modal();
 	});
-
 });
+
+$(window).load(function() {
+	
+	setTimeout(function() {
+		$('#upper-right').animate({'right' : '60px'}, 500);
+		$('#upper-right-back').animate({'right' : '-220px'}, 500);
+	}, 700);
+	toggleLEDs();
+});
+
+function toggleLEDs() {
+	$('#upper-right-back').toggleClass('turnon');
+	setTimeout(toggleLEDs, Math.random() * 100 + 12);
+}
