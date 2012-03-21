@@ -54,28 +54,24 @@
       </div>
     </div>
 
-    <div class="wrap-signup">
-      
-    </div>
-
     <div class="wrap-section">
         <div id="howitworks" class="section">
               <h2 id="howitworks-title" class="section-title">How it works</h2>
               <div class="feature">
-                
+
                 <h3><span class="step-h3id">Step 1:</span> Configure</h3>
                 <div id="howitworks-step1" class="howitworks-step"></div>
                 <p>Register to <strong>mist.io</strong> and add the API keys of the cloud providers you want to manage & monitor. Virtual machines in these accounts will be available in a unified interface.</p>
               </div>
               <div class="feature">
-                
+
                 <h3><span class="step-h3id">Step 2:</span> Manage</h3>
                 <div id="howitworks-step2" class="howitworks-step"></div>
                 <p>Create, reboot or destroy virtual machines. View their metadata, tag and search them. Assign keys and send batch SSH commands through the web.
                 </p>
               </div>
               <div class="feature">
-                
+
                 <h3><span class="step-h3id">Step 3:</span> Lay back and relax</h3>
                 <div id="howitworks-step3" class="howitworks-step"></div>
                 <p>Enable monitoring & alerting. You'll know right away if anything goes wrong. You'll be able to address most issues from your smartphone or pad.
@@ -147,13 +143,11 @@
                   height: 300,
                   theme: {
                     shell: {
-                      background: '#333333',
-                      color: '#ffffff'
+                      background: '#FDFDFD',
+                      color: '#333333'
                     },
                     tweets: {
-                      background: '#000000',
-                      color: '#ffffff',
-                      links: '#4aed05'
+                      links: '#333333'
                     }
                   },
                   features: {
@@ -192,9 +186,9 @@
             </div>
         </div>
         <div id="lower-footer">
-          <div id="unweb">An <a href="https://unweb.me">unweb.me</a> product</div>
-          <div>Privacy Policy </div>
-          <div>Contact</div>
+          <div id="unweb">&copy; 2012 <a href="https://unweb.me">unweb.me Ltd</a></div>
+          <div><a href="#">Privacy Policy</a></div>
+          <div><a href="mailto:we@mist.io">Contact</a></div>
         </div>
     </div>
 
