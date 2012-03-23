@@ -239,8 +239,9 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	display: block;
 	color: #323535;
 	float: left;
-	margin: 6px 55px;
+	margin: 6px 52px;
 	font-size: 18px;
+	font-weight: normal;
 }
 
 #main-divider {
