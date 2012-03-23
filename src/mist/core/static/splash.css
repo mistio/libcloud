@@ -276,15 +276,15 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #howitworks-step1 {
-	background: #fff url('steps/mist_step1.png')  center no-repeat;
+	background: transparent url('steps/mist_step1.png')  center no-repeat;
 }
 
 #howitworks-step2 {
-	background: #fff url('steps/mist_step2.png')  center no-repeat;
+	background: transparent url('steps/mist_step2.png')  center no-repeat;
 }
 
 #howitworks-step3 {
-	background: #fff url('steps/mist_step3.png')  center no-repeat;
+	background: transparent url('steps/mist_step3.png')  center no-repeat;
 }
 
 .section {
