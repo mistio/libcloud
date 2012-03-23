@@ -33,12 +33,11 @@
         <div id="upper-left">
           <div id="title">
             <h1>
-              Down to earth cloud computing.
             </h1>
           </div>
           <div id="description" class="medium">
             <h2>
-              Manage and monitor your virtual machines from a mobile friendly web app across multiple cloud computing providers.
+              Manage and monitor your virtual machines across multiple clouds with a mobile friendly web app
             </h2>
           </div>
         </div>
@@ -51,7 +50,7 @@
 
         <div id="signup-div">
           <a class="button signup-button" data-toggle="modal" href="#signup">Sign Up!</a>
-          <h2>Public Beta coming soon!</h2>
+          <h2>Public Beta coming soon</h2>
         </div>
 
       </div>
@@ -75,7 +74,7 @@
               </div>
               <div class="feature">
 
-                <h3><span class="step-h3id">Step 3:</span> Lay back and relax</h3>
+                <h3><span class="step-h3id">Step 3:</span> Relax</h3>
                 <div id="howitworks-step3" class="howitworks-step"></div>
                 <p>Enable monitoring & alerting. You'll know right away if anything goes wrong. You'll be able to address most issues from your smartphone or pad.
                 </p>
@@ -88,7 +87,7 @@
 
               <div class="feature">
                 <h3 id="feature-friendly">Friendly</h3>
-                <p>Adapts to each device and provides the best possible user experience. Enables you to connect from anywhere, any time.</p>
+                <p>Adapts to each device and provides the best possible user experience. Enables you to connect from anywhere, anytime.</p>
               </div>
               <div class="feature">
                 <h3 id="feature-secure">Secure</h3>
@@ -96,7 +95,7 @@
               </div>
               <div class="feature">
                 <h3 id="feature-open">Open</h3>
-                <p>Both the core service and the monitoring agent are Free &amp; Open Source Software. Take a look at the <a href="">source</a> and stay in control!</p>
+                <p>Both the core service and the monitoring agent are Free Software. Take a look at the <a href="">source</a> and stay in control!</p>
               </div>
               <div class="feature">
                 <h3 id="feature-interop">Interoperable</h3>
@@ -104,7 +103,7 @@
               </div>
               <div class="feature">
                 <h3 id="feature-alert">Alert</h3>
-                <p>Detects issues in real time and notifies you by email or SMS. Highly configurable with reasonable default.</p>
+                <p>Detects issues in real time and notifies you by email or SMS. Highly configurable with sensible defaults.</p>
               </div>
               <div class="feature">
                 <h3 id="feature-bce">Obedient</h3>

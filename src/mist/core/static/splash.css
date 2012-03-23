@@ -211,7 +211,13 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	width: 330px;
 	font-weight: 800;
 	font-size: 26px;
-	line-height: 38px;
+}
+
+#description h2 {
+    font-size: 30px;
+    text-align: center;
+    margin-top: 65px;
+    line-height: 37px;
 }
 
 #signup-div {
@@ -220,7 +226,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	position: absolute;
 	width: 360px;
 	bottom: 30px;
-	left: 40px;
+	left: 49px;
 }
 
 #signup-div .signup-button {
@@ -233,7 +239,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	display: block;
 	color: #323535;
 	float: left;
-	margin: 6px 14px;
+	margin: 6px 55px;
+	font-size: 18px;
 }
 
 #main-divider {
