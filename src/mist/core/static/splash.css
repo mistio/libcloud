@@ -178,7 +178,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 #upper-left {
 	position: absolute;
 	left: 50px;
-	top: 110px;
+	top: 60px;
 	width: 330px;
 }
 
@@ -227,6 +227,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	width: 360px;
 	bottom: 30px;
 	left: 49px;
+	z-index: 999;
 }
 
 #signup-div .signup-button {
@@ -245,13 +246,13 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #main-divider {
-	background: #d8dada url(divider2.png) center -5px no-repeat;
-	height: 40px;
-	border-top: 1px solid #c7c8c8;
-	border-bottom: 1px solid #c7c8c8;
-		-moz-box-shadow:inset  0 3px 8px rgba(0, 0, 0, 0.06);
-	-webkit-box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.06);
-	box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.06);
+	background: #e4e8e8 url(divider2.png) center -5px no-repeat;
+	height: 26px;
+	border-top: 1px solid #b7b8b8;
+	border-top: 1px solid #d7d8d8;
+		-moz-box-shadow:inset  0 6px 6px rgba(0, 0, 0, 0.06);
+	-webkit-box-shadow: inset 0 6px 6px rgba(0, 0, 0, 0.06);
+	box-shadow: inset 0 6px 6px rgba(0, 0, 0, 0.06);
 }
 
 /* Main Content */
@@ -366,24 +367,29 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	display: block;
 	float: left;
 	margin: 10px 30px 0 30px;
+	position: relative;
 }
 
 #prov-amazon {
 	background: url('providers/amazon.png') center no-repeat;
 	height: 110px;
 	width: 200px;
+	top: -5px;
 }
 
 #prov-rackspace {
 	background: url('providers/rackspace.png')  center no-repeat;
 	height: 110px;
 	width: 200px;
+	left: -14px;
+	top: -4px;
 }
 
 #prov-openstack {
 	background: url('providers/openstack.png')  center no-repeat;
 	height: 110px;
 	width: 110px;
+	left: -10px;
 }
 
 #prov-linode {

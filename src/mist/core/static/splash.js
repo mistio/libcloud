@@ -54,7 +54,7 @@ $(document).ready(function() {
 $(window).load(function() {
 	
 	setTimeout(function() {
-		$('#upper-right').animate({'right' : '60px'}, 500);
+		$('#upper-right').animate({'right' : '65px'}, 500);
 		$('#upper-right-back').animate({'right' : '-220px'}, 500);
 	}, 700);
 	toggleLEDs();
