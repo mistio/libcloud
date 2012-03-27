@@ -13,7 +13,6 @@ from pyramid_mailer.message import Message
 from pymongo import Connection
 
 from mist.io import views as ioviews
-from mist.core.utils import send_confirmation_email
 from mist.core.config import *
 
 log = getLogger('mist.core')
