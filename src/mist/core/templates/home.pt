@@ -198,15 +198,17 @@
     <div class="modal fade" id="signup">
       <div class="modal-header">
         <a class="close" data-dismiss="modal">×</a>
-        <h4>Subscribe</h4>
+        <h4>Sign up for public beta</h4>
       </div>
       <form action="register" method="post">
           <div class="modal-body">
-            <p> Stay up to date for the <strong>mist.io</strong> public beta launch! </p>
-                  <input type="text" id="email" name="email" value="me@email.com" />
+            <div class="modal-label">
+               <label class="modal-label">E-mail</label>
+            </div>
+            <input type="text" id="email" name="email" value="me@email.com" />
           </div>
           <div class="modal-footer">
-                <input type="submit" id="x" class="button" value="Sign up" />
+                <input type="submit" id="x" class="button" value="Sign Up" />
           </div>
       </form>
     </div>
@@ -215,11 +217,10 @@
     <div class="modal fade" id="login">
       <div class="modal-header">
         <a class="close" data-dismiss="modal">×</a>
-        <h4>Login</h4>
+        <h4>Login to your account</h4>
       </div>
       <form action="login" method="post">
           <div class="modal-body">
-            <p>Login to your mist.io account below.</p>
             <div class="modal-label">
                <label class="modal-label">E-mail</label>
             </div>
