@@ -206,7 +206,7 @@
                   <input type="text" id="email" name="email" value="me@email.com" />
           </div>
           <div class="modal-footer">
-                <input type="submit" id="x" class="btn btn-primary" value="Go" />
+                <input type="submit" id="x" class="button" value="Sign up" />
           </div>
       </form>
     </div>
@@ -219,12 +219,22 @@
       </div>
       <form action="login" method="post">
           <div class="modal-body">
-            <h4>Login</h4>
             <p>Login to your mist.io account below.</p>
-                  <input type="text" id="email" name="email" value="me@email.com" />
+                  <div class="modal-label">
+                       <label class="modal-label">E-mail</label>
+                  </div>
+                  <div class="modal-input">
+                      <input type="text" id="email" name="email" value="me@email.com" />
+                  </div>
+                  <div class="modal-label">
+                      <label class="modal-label">Password</label>
+                  </div>
+                  <div class="modal-input">
+                       <input type="password" id="password" name="password" value="" />
+                  </div>
           </div>
           <div class="modal-footer">
-            <input type="submit" id="x" class="btn btn-primary" value="Go" />
+            <input type="submit" id="x" class="button" value="Login" />
           </div>
     </form>
     <script src="core/jquery-1.7.1.min.js"></script>

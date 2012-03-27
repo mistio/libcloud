@@ -525,10 +525,10 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 .modal-body input {
-	width: 96%;
+	width: 300px;
 	padding: 9px;
 	font-size: 16px;
-	margin: 28px 0;
+	margin: 12px 0;
 	outline: none;
 	border: 1px solid #aaa;
 	background: #fff;
@@ -540,6 +540,21 @@ px      68    160    252    344    436    528    620    712    804    896    */
     border-radius: 6px;
 }
 
+label.modal-label {
+   width: 100px;
+}
+
+div.modal-label {
+    float: left;
+    margin: 12px 0;
+    padding: 9px;
+    clear: left;
+    width: 100px;
+}
+
+div.modal-input {
+
+}
 a.btn {
 	text-decoration: none;
 	font-size: 18px;
@@ -603,6 +618,15 @@ a.btn {
 	-moz-box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.35), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 	-webkit-box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.35), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 	box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.35), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+#login .button, #signup .button {
+    float:right;
+    margin: 15px 14px 8px
+}
+
+#login .modal-footer, #signup .modal-footer {
+    padding: 0px 15px 5px;
 }
 
 /*		Tablet Layout: 768px.
