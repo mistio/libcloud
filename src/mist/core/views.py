@@ -22,13 +22,14 @@ def home(request):
 @view_config(route_name='login', request_method='POST')
 def login(request):
     email = request.params.get('email', '')
+    password = request.params.get('password', '')
     session = request.environ['beaker.session']
     connection = Connection()
     users = connection['mist'].users
     
     user = users.find_one({'email': email})
     
-    if not user:
+    if not user or password != 'b923f1A3@4':
         session['statusmessage'] = 'Unauthorized'
         return HTTPFound('/', 301)
 
