@@ -8,12 +8,14 @@ from pyramid.config import Configurator
 from pyramid.request import Request
 from pyramid.response import Response
 
+from pyramid_mailer.mailer import Mailer
+
 from pymongo import Connection
 
 from beaker.middleware import SessionMiddleware
 
 from mist.io import main as iomain
-from mist.core.config import BACKENDS, LISTEN_HOST, SESSION_OPTS
+from mist.core.config import *
 from mist.core.cache import CacheMiddleware
 
 log = logging.getLogger('mist.core')
@@ -39,12 +41,16 @@ def main(global_config, **settings):
     #libcloud.security.CA_CERTS_PATH.append("cacert.pem") 
     config = Configurator(settings=settings)
 
+    # setup mailer
+    #config.include('pyramid_mailer')
+    config.registry['mailer'] = Mailer.from_settings(MAILER_SETTINGS)
     # core app routes
     config.add_static_view('core', 'static', cache_max_age=3600)
     config.add_route('home', '/')
     config.add_route('login', '/login')
     config.add_route('logout', '/logout')
-    config.add_route('register', '/register')    
+    config.add_route('register', '/register')
+    config.add_route('confirm', '/confirm')    
     config.add_route('backends', '/backends')    
     config.add_route('alerts', '/backends/{backend}/machines/{machine}/alerts')
     config.add_route('alert_settings', '/backends/{backend}/machines/{machine}/alerts/settings')

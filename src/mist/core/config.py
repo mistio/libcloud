@@ -1,3 +1,34 @@
+EMAIL_FROM = "me@mist.io"
+CONFIRMATION_EMAIL_SUBJECT = "[mist.io] confirmation of your subscription"
+CONFIRMATION_EMAIL_BODY = \
+"""Dear %s,
+
+I received a subscription request for your email address.
+
+The request originated from the IP address: %s
+
+Click on the link below to confirm your subscription and receive an update when 
+the public beta of mist.io will be available.
+
+https://mist.io/confirm?key=%s
+
+If the request did not originate from you, you can simply ignore this message.
+
+Best regards,
+The mist.io bot
+
+--
+https://mist.io
+Down to earth cloud computing
+"""
+
+MAILER_SETTINGS = {
+                   'mail.host'      : 'unweb.me',
+                   'mail.username'  : 'me@mist.io',
+                   'mail.password'  : 'mistMY4ss',
+                   'mail.tls'       : True,
+                    }
+
 MEMCACHED_HOST = ['127.0.0.1:11211']
 
 LISTEN_HOST = ('', 6543)

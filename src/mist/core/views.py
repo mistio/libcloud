@@ -1,15 +1,20 @@
 import memcache
 
 from logging import getLogger
+from random import getrandbits
+
 from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 
+from pyramid_mailer import get_mailer
+from pyramid_mailer.message import Message
+
 from pymongo import Connection
 
 from mist.io import views as ioviews
-from mist.core.config import BACKENDS, MEMCACHED_HOST, DEFAULT_POLL_INTERVAL, \
-                                PROVIDER_TITLES
+from mist.core.utils import send_confirmation_email
+from mist.core.config import *
 
 log = getLogger('mist.core')
 
@@ -54,10 +59,49 @@ def register(request):
     connection = Connection()
     users = connection['mist'].users
     user = users.find_one({'email': email})
+    activation_key = hex(getrandbits(255))[2:-1]
     if not user:
-        users.save({'email':email, 'backends': []})
-        
+        users.save({'email' :email, 
+                    'backends' : [],
+                    'activation_key' : activation_key,
+                    'status' : 'pending'})
+    ip_addr = request['REMOTE_ADDR']
+    message = Message(subject = CONFIRMATION_EMAIL_SUBJECT,
+                      sender = EMAIL_FROM,
+                      recipients = [email],
+                      body = CONFIRMATION_EMAIL_BODY % (email, ip_addr,
+                                                        activation_key))
+    request.registry['mailer'].send_immediately(message, fail_silently=False)
+
     return HTTPFound('/', 301)
+
+
+@view_config(route_name='confirm', request_method='GET')
+def confirm(request):
+    key = request.params.get('key', '')
+    if key:
+        connection = Connection()
+        users = connection['mist'].users    
+        user = users.find_one({'activation_key': key})
+        if user['status'] == 'pending':
+            user['status'] = 'confirmed'
+            users.save(user)
+            
+            body = """one step closer to world domination!\n%s/%s confirmed""" \
+                    % (users.find({'status':'confirmed'}).count(), 
+                       users.find().count())
+                    
+            message = Message(subject = '[mist.io] new user: %s' % user['email'],
+                              sender = EMAIL_FROM,
+                              recipients = ["we@mist.io"],
+                              body = body)
+            request.registry['mailer'].send_immediately(message, 
+                                                        fail_silently=False)
+            return HTTPFound('/#thankyou', 301)
+        else :
+            return HTTPFound('/#alreadyconfirmed', 301)
+    
+    return HTTPFound('/#badkey', 301)
 
 
 @view_config(route_name='backends', request_method='POST', renderer='json')
