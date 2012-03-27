@@ -636,6 +636,19 @@ a.btn {
     padding: 0px 15px 5px;
 }
 
+#privacy-policy .modal-body {
+    padding: 15px !important;
+}
+
+#privacy-policy .modal-body h4 {
+	font-size: 14px;
+}
+
+#privacy-policy .modal-body p {
+	font-size: 12px;
+    padding-bottom: 5px;
+}
+
 /*		Tablet Layout: 768px.
 		Gutters: 24px.
 		Outer margins: 28px.
