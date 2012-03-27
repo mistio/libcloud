@@ -189,8 +189,8 @@
         </div>
         <div id="lower-footer">
           <div id="unweb">Created by <a href="https://unweb.me">unweb.me</a></div>
+          <div>Contact: info<img src="core/at.png">mist.io</div>
           <div><a href="#" id="privacy-policy-link">Privacy Policy</a></div>
-          <div><a href="mailto:we@mist.io">Contact</a></div>
         </div>
     </div>
 
