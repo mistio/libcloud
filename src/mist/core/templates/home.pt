@@ -198,7 +198,7 @@
     <div class="modal fade" id="signup">
       <div class="modal-header">
         <a class="close" data-dismiss="modal">×</a>
-        <h4>Sign up for public beta</h4>
+        <h4>Sign up for the public beta</h4>
       </div>
       <form action="register" method="post">
           <div class="modal-body">
