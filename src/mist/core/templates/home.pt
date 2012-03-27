@@ -213,6 +213,19 @@
       </form>
     </div>
 
+    <!--modal mail error -->
+    <div class="modal fade" id="mail-error">
+      <div class="modal-header">
+        <a class="close" data-dismiss="modal">×</a>
+        <h4>Invalid e-mail!</h4>
+      </div>
+          <div class="modal-body">
+            <div class="modal-label">
+               <label class="modal-label">You have supplied an invalid e-mail address!</label>
+            </div>
+          </div>
+    </div>
+
     <!--modal login -->
     <div class="modal fade" id="login">
       <div class="modal-header">

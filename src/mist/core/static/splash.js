@@ -4,7 +4,7 @@ $(document).ready(function() {
 	var headerHeight = $('#header').outerHeight(true),
 		focusOffset = headerHeight + $(window).height() / 4;
 
-		$('#upper-right').css('right', '-10px');
+	$('#upper-right').css('right', '-10px');
 	$('#upper-right-back').css('right', '-100px');
 
 	// Scrollspy-like behavior.
@@ -54,6 +54,19 @@ $(document).ready(function() {
 		$('#privacy-policy').modal();
         return false;
 	});
+
+	// Register client-side mail validation
+	$('#signup .modal-footer input').click(function(e) {
+		e.preventDefault();
+		e.stopPropagation();
+		var mail = $('#signup').find('.modal-body input').val();
+		if (validateEmail(mail)) {
+			// Do stuff
+		} else {
+			$('#signup').modal("hide");
+			$('#mail-error').modal();
+		}
+	});
 });
 
 $(window).load(function() {
@@ -69,3 +82,10 @@ function toggleLEDs() {
 	$('#upper-right-back').toggleClass('turnon');
 	setTimeout(toggleLEDs, Math.random() * 100 + 12);
 }
+
+// email validation 
+// http://www.zparacha.com/validate-email-address-using-javascript-regular-expression/
+function validateEmail(elementValue){  
+   var emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;  
+   return emailPattern.test(elementValue);  
+ }  
