@@ -226,7 +226,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 	position: absolute;
 	width: 360px;
 	bottom: 30px;
-	left: 49px;
+	left: 52px;
 	z-index: 999;
 }
 
@@ -253,6 +253,12 @@ px      68    160    252    344    436    528    620    712    804    896    */
 		-moz-box-shadow:inset  0 6px 6px rgba(0, 0, 0, 0.06);
 	-webkit-box-shadow: inset 0 6px 6px rgba(0, 0, 0, 0.06);
 	box-shadow: inset 0 6px 6px rgba(0, 0, 0, 0.06);
+	text-align: center;
+	padding: 18px;
+	font-size: 22px;
+	font-weight: 600;
+	color: #888;
+	font-style: italic;
 }
 
 /* Main Content */
