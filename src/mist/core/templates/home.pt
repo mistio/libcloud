@@ -189,8 +189,8 @@
         </div>
         <div id="lower-footer">
           <div id="unweb">Created by <a href="https://unweb.me">unweb.me</a></div>
-          <div><a href="#">Privacy Policy</a></div>
-          <div><a href="mailto:we@mist.io">Contact</a></div>
+          <div>Contact: info<img src="core/at.png">mist.io</div>
+          <div><a href="#" id="privacy-policy-link">Privacy Policy</a></div>
         </div>
     </div>
 
@@ -198,15 +198,17 @@
     <div class="modal fade" id="signup">
       <div class="modal-header">
         <a class="close" data-dismiss="modal">×</a>
-        <h4>Subscribe</h4>
+        <h4>Sign up for public beta</h4>
       </div>
       <form action="register" method="post">
           <div class="modal-body">
-            <p> Stay up to date for the <strong>mist.io</strong> public beta launch! </p>
-                  <input type="text" id="email" name="email" value="me@email.com" />
+            <div class="modal-label">
+               <label class="modal-label">E-mail</label>
+            </div>
+            <input type="text" id="email" name="email" value="me@email.com" />
           </div>
           <div class="modal-footer">
-                <input type="submit" id="x" class="button" value="Sign up" />
+                <input type="submit" id="x" class="button" value="Sign Up" />
           </div>
       </form>
     </div>
@@ -215,28 +217,45 @@
     <div class="modal fade" id="login">
       <div class="modal-header">
         <a class="close" data-dismiss="modal">×</a>
-        <h4>Login</h4>
+        <h4>Login to your account</h4>
       </div>
       <form action="login" method="post">
           <div class="modal-body">
-            <p>Login to your mist.io account below.</p>
-                  <div class="modal-label">
-                       <label class="modal-label">E-mail</label>
-                  </div>
-                  <div class="modal-input">
-                      <input type="text" id="email" name="email" value="me@email.com" />
-                  </div>
-                  <div class="modal-label">
-                      <label class="modal-label">Password</label>
-                  </div>
-                  <div class="modal-input">
-                       <input type="password" id="password" name="password" value="" />
-                  </div>
+            <div class="modal-label">
+               <label class="modal-label">E-mail</label>
+            </div>
+            <div class="modal-input">
+              <input type="text" id="email" name="email" value="me@email.com" />
+            </div>
+            <div class="modal-label">
+              <label class="modal-label">Password</label>
+            </div>
+            <div class="modal-input">
+               <input type="password" id="password" name="password" value="" />
+            </div>
           </div>
           <div class="modal-footer">
             <input type="submit" id="x" class="button" value="Login" />
           </div>
-    </form>
+      </form>
+    </div>
+
+    <!--modal privacy policy -->
+    <div class="modal fade" id="privacy-policy">
+      <div class="modal-header">
+        <a class="close" data-dismiss="modal">×</a>
+        <h4>Privacy Policy</h4>
+      </div>
+      <div class="modal-body">
+        <h4>Enforcement</h4>
+        <p>Unweb.me Ltd. and the mist.io service are bound by the <a href="http://eur-lex.europa.eu/LexUriServ/LexUriServ.do?uri=CELEX:31995L0046:en:NOT">EU's Data Protection Directive</a> and the Greek data protection legislation. Unweb.me Ltd processes personal data to the minimum extent and only for business purposes. Unweb.me Ltd doesn't sell or share any personal information collected. No information is analyzed in a personal context, nor is personal data forwarded to third parties.</p>
+        <h4>Security</h4>
+        <p>Unweb.me Ltd takes appropriate security measures to protect against unauthorized access to or unauthorized alteration, disclosure or destruction of data. These include internal reviews of our data collection, storage and processing practices and security measures, including appropriate encryption to guard against unauthorized access to systems where we store personal data. We restrict access to personal information to Unweb.me Lts employees, contractors and agents who need to know that information in order to process it on our behalf. These individuals are bound by confidentiality obligations and may be subject to discipline, including termination and criminal prosecution, if they fail to meet these obligations.</p>
+        <h4>Changes</h4>
+        <p>Unweb.me Ltd reserves the right, at its sole discretion, to modify or replace any part of this agreement. If changes occur Unweb.me will notify mist.io users at once, via email. This is the first version of this agreement, published on April 1st 2012.</p>
+      </div>
+    </div>
+
     <script src="core/jquery-1.7.1.min.js"></script>
     <script src="core/bootstrap-modal.js"></script>
     <script src="core/splash.js"></script>

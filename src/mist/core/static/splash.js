@@ -6,7 +6,7 @@ $(document).ready(function() {
 
 		$('#upper-right').css('right', '-10px');
 	$('#upper-right-back').css('right', '-100px');
-	
+
 	// Scrollspy-like behavior.
 	$(window).scroll(function() {
 		$('.header-item:not(.noscroll)').add('#header-title').each(function(i) {
@@ -49,10 +49,15 @@ $(document).ready(function() {
 	$('#login-header-link').click(function() {
 		$('#login').modal();
 	});
+
+	$('#privacy-policy-link').click(function() {
+		$('#privacy-policy').modal();
+        return false;
+	});
 });
 
 $(window).load(function() {
-	
+
 	setTimeout(function() {
 		$('#upper-right').animate({'right' : '65px'}, 500);
 		$('#upper-right-back').animate({'right' : '-220px'}, 500);
