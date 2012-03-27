@@ -43,6 +43,10 @@
         </div>
 
         <div id="upper-right-back" class="turnon">
+          <script type="text/javascript">
+              // Immediately hide the racks image
+              document.getElementById('upper-right-back').style.display = 'none';
+          </script>
         </div>
         <div id="upper-right">
         </div>
