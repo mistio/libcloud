@@ -670,45 +670,59 @@ px      68    160    252    344    436    528    620    712    */
 
 	#upper {
 		background: #fff url('bg_splash.png') -130px 40px;
+		padding-top: 80px;
+		height: 420px;
 	}
 
 	#upper-left {
-		width: 280px;
-		padding: 30px 20px;
+		width: 240px;
+		left: 24px;
+		top: 40px;
 	}
 
+	#signup-div {
+        left: 28px;
+        bottom: 30px;
+    }
 
     #upper-right {
-        background: none;
+    	right: -60px !important;
+    	top: 90px;
     } 
 
-	#title {
-		padding: 10px 0;
-	}
-
-	#description {
-		font-size: 18px;
-		line-height: 22px;
-	}
+    #upper-right-back {
+    	right: -290px !important;
+    	top: 160px;
+    }
 
 	.feature {
-		width: 236px;
+		width: 196px;
 	}
 
-    .howitworks-step {
-        width: 250px;
+	.howitworks-step {
+		margin: 0px;
+		padding: 0px;
+		width: 220px ;
+	}
+
+	#howitworks-step1 {
+		background: transparent url('steps/mist_step1_small.png')  center no-repeat;
+	}
+
+	#howitworks-step2 {
+		background: transparent url('steps/mist_step2_small.png')  center no-repeat;
+	}
+
+	#howitworks-step3 {
+		background: transparent url('steps/mist_step3_small.png')  center no-repeat;
+	}
+
+    .provider-icon {
+        margin: 10px 4px;
     }
 
-    #features .feature {
-        width: 230px;
-    }
-
-    #signup-div {
-        left: 72px;
-    }
-
-    #prov-linode {
-        margin-left: 275px;
+    #bottom-signup-div {
+    	padding-top: 14px;
     }
 }
 
