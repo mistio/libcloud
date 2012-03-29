@@ -44,10 +44,15 @@ $(document).ready(function() {
 
 	$('#signup-header-link').click(function() {
 		$('#signup').modal();
+        $('#signup input#email').val('');
+        $('#signup input#email').focus();
 	});
 
 	$('#login-header-link').click(function() {
 		$('#login').modal();
+        $('#login input#email').val('');
+        $('#login input#password').val('');
+        $('#login input#email').focus();
 	});
 
 	$('#privacy-policy-link').click(function() {

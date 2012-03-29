@@ -209,7 +209,7 @@
             <div class="modal-label">
                <label class="modal-label">E-mail</label>
             </div>
-            <input type="text" id="email" name="email" value="me@email.com" />
+            <input type="text" id="email" name="email" value="" />
           </div>
           <div class="modal-footer">
                 <input type="submit" id="x" class="button" value="Sign Up" />
@@ -242,7 +242,7 @@
                <label class="modal-label">E-mail</label>
             </div>
             <div class="modal-input">
-              <input type="text" id="email" name="email" value="me@email.com" />
+              <input type="text" id="email" name="email" value="" />
             </div>
             <div class="modal-label">
               <label class="modal-label">Password</label>
