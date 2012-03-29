@@ -677,6 +677,11 @@ px      68    160    252    344    436    528    620    712    */
 		padding: 30px 20px;
 	}
 
+
+    #upper-right {
+        background: none;
+    } 
+
 	#title {
 		padding: 10px 0;
 	}
@@ -689,6 +694,24 @@ px      68    160    252    344    436    528    620    712    */
 	.feature {
 		width: 236px;
 	}
+
+    .howitworks-step {
+        width: 250px;
+    }
+
+    #features .feature {
+        width: 230px;
+    }
+
+    #signup-div {
+        left: 72px;
+    }
+
+    #prov-linode {
+        margin-left: 275px;
+    }
+}
+
 }
 
 
@@ -711,6 +734,7 @@ px      68    160    252    */
 		padding-left: 7px;
 		padding-right: 7px;
 	}
+
 	#upper {
 		background: #fff url('bg_splash.png') -200px 40px;
 		height: 420px;
@@ -765,16 +789,28 @@ px      68    160    252    344    436    */
 	}
 	#upper {
 		background: #fff url('bg_splash.png') -260px 40px;
-		height: 500px;
+		height: 350px;
 	}
+
+    #upper-right {
+        display:none;
+    }
+
+    #upper-right-back.turnon, #upper-right-back {
+        display:none !important;
+    }
+
+    #header {
+        height: 40px;
+    }
 
 	#upper-left {
 		width: 240px;
-		padding: 30px 16px;
+		padding: 0;
 	}
 
 	#title {
-		padding: 10px 0;
+		padding: 0;
 	}
 
 	#description {
@@ -783,15 +819,21 @@ px      68    160    252    344    436    */
 	}
 
 	.feature {
-		width: 220px;
+		width: 250px;
 	}
 
 	.signup-button {
 		margin: 10px 5px;
 	}
 
+    #signup-div {
+        bottom: 50px;
+        left: 68px;
+    }
+
 	#signup-div p {
 		font-size: 14px;
+        bottom: 0px;
 	}
 
 	#bottom-signup p {
@@ -802,6 +844,22 @@ px      68    160    252    344    436    */
 		font-size: 16px;
 		padding: 8px 10px;
 	}
+
+    #header #header-title {
+        display:none;
+    }
+
+    #description h2 {
+        margin-top: 25px;
+    }
+
+    .modal {
+        width: 400px !important;
+    }
+
+    .modal-body input {
+        width: 240px;
+    }
 }
 
 
