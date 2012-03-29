@@ -53,7 +53,7 @@
 
 
         <div id="signup-div">
-          <a class="button signup-button" data-toggle="modal" href="#signup">Sign Up</a>
+          <a class="button signup-button" data-toggle="modal" href="#signup" id="top-signup-button">Sign Up</a>
           <h2>Public Beta coming soon</h2>
         </div>
 

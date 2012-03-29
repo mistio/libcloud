@@ -42,10 +42,9 @@ $(document).ready(function() {
 		$('.header-item').add('#header-title').stop(true, false).animate({'padding-top': headerPad - subv, 'padding-bottom': headerPad - subv}, 200);
 	});
 
-	$('#signup-header-link').click(function() {
+	$('#signup-header-link').bind('click' , function() {
 		$('#signup').modal();
-        $('#signup input#email').val('');
-        $('#signup input#email').focus();
+        focusSignUp()
 	});
 
 	$('#login-header-link').click(function() {
@@ -53,6 +52,14 @@ $(document).ready(function() {
         $('#login input#email').val('');
         $('#login input#password').val('');
         $('#login input#email').focus();
+	});
+
+    $('#bottom-signup-button').bind('click' , function() {
+        focusSignUp();
+	});
+
+    $('#top-signup-button').bind('click' , function() {
+        focusSignUp();
 	});
 
 	$('#privacy-policy-link').click(function() {
@@ -86,6 +93,14 @@ $(window).load(function() {
 function toggleLEDs() {
 	$('#upper-right-back').toggleClass('turnon');
 	setTimeout(toggleLEDs, Math.random() * 100 + 12);
+}
+
+function focusSignUp() {
+    $('#signup input#email').val('');
+    //add it in the DOM queue to ensure it runs after drawing the element
+    setTimeout(function(){
+        $('#signup input#email').focus();
+    },0);
 }
 
 // email validation 
