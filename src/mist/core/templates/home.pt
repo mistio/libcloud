@@ -230,6 +230,20 @@
           </div>
     </div>
 
+
+    <!--modal success signup -->
+    <div class="modal fade" id="success-signup">
+      <div class="modal-header">
+        <a class="close" data-dismiss="modal">×</a>
+        <h4>Successfull signup!</h4>
+      </div>
+          <div class="modal-body">
+            <div class="modal-label">
+               <label class="modal-label">You will be informed shortly!</label>
+            </div>
+          </div>
+    </div>
+
     <!--modal login -->
     <div class="modal fade" id="login">
       <div class="modal-header">

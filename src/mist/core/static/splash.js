@@ -73,7 +73,17 @@ $(document).ready(function() {
 		e.stopPropagation();
 		var mail = $('#signup').find('.modal-body input').val();
 		if (validateEmail(mail)) {
-			// Do stuff
+            $.ajax({
+                type: "POST",
+                data: 'email=' + mail,
+                url: '/register',
+                success: function(data) {
+                },
+                error: function(jqXHR, textStatus, errorThrown) {
+                }
+            });
+            $('#signup').modal("hide");
+			$('#success-signup').modal();
 		} else {
 			$('#signup').modal("hide");
 			$('#mail-error').modal();
