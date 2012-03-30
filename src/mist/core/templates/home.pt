@@ -132,7 +132,7 @@
         </div>
       </div>
     </div>
-    <div class="wrap-section">
+    <div id="bottom-signup-div-wrap" class="wrap-section">
       <div class="section">
         <div id="bottom-signup-div" class="section">
             <a class="button signup-button" data-toggle="modal" href="#signup" id="bottom-signup-button">Sign Up</a>
