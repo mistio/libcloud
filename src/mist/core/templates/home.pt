@@ -42,10 +42,6 @@
       <div id="upper">
 
         <div id="upper-left">
-          <div id="title">
-            <h1>
-            </h1>
-          </div>
           <div id="description" class="medium">
             <h2>
               Manage and monitor your virtual machines across multiple clouds with a mobile friendly web app
@@ -70,7 +66,6 @@
 
       </div>
     </div>
-    <div id="main-divider">&#8220; down to earth cloud computing &#8222;</div>
     <div class="wrap-section">
         <div id="howitworks" class="section">
               <h2 id="howitworks-title" class="section-title">How it works</h2>

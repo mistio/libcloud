@@ -163,8 +163,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #wrap-upper {
-
     background: #fafafa;
+    border-bottom: 2px solid #a4a6a6;
 }
 
 #upper {
@@ -173,8 +173,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
     overflow: hidden;
     background: #fafafa;
     height: 450px;
-    border-left: 1px solid #e4e5e5;
-    border-right: 1px solid #e4e5e5;
+
+
 }
 
 #upper-left {
@@ -999,9 +999,6 @@ px      68    160    252    344    436    528    620    712    */
     }
 }
 
-}
-
-
 
 /*        Mobile Layout: 320px.
         Gutters: 24px.
@@ -1012,46 +1009,102 @@ cols    1     2      3
 px      68    160    252    */
 
 @media only screen and (max-width: 767px) {
+
+
     #header, #upper, .section, #footer {
         width: 320px;
     }
 
-    #header .header-item, #header #header-title {
-        font-size: 11px;
-        padding-left: 7px;
-        padding-right: 7px;
-    }
-
     #upper {
-        background: #fff url('bg_splash.png') -200px 40px;
-        height: 420px;
+        padding: 0px;
+        height: 640px;
     }
 
     #upper-left {
-        width: 288px;
-        padding: 10px 16px 0px 16px;
+        top: 0px;
+        left: 0px;
+        width: 320px;
+        padding: 0px;
+        z-index: 100;
     }
 
-    #title {
-        padding: 10px 0;
+    #upper-left #description {
+        padding: 0px;
+        margin: 0px;
+        width: 320px;
     }
 
-    #description {
-        font-size: 16px;
-        line-height: 20px;
+    #description h2 {
+        font-size: 26px;
+        line-height: 30px;
+        margin: 30px 0;
     }
+
+    #signup-div {
+        top: 510px;
+        left: 0px;
+        width: 320px;
+    }
+
+    #signup-div .signup-button {
+        width: 250px;
+        margin: 0 auto;
+        float: none;
+        z-index: 100;
+    }
+
+    #signup-div h2 {
+        width: 220px;
+        float: none;
+        margin: 10px auto;
+    }
+
+    #upper-right {
+        top: 164px;
+        left: -230px;
+        z-index: 0;
+
+    }
+
+    #upper-right-back {
+        top: 310px;
+        display: none !important;
+    }
+
+    #header {
+        display: none;
+    }
+
+    .section-title {
+        margin: 0px;
+    }
+
     .feature {
-        width: 300px;
+        margin: 10px 0px;
+        width: 320px;
     }
 
-    #bottom-signup p {
-        font-size: 18px;
+    .feature h3 {
+        padding: 0px;
     }
 
-    .button {
-        font-size: 16px;
-        padding: 8px 10px;
+    #providers .section div {
+        overflow: auto;
     }
+
+    .provider-icon {
+        clear: both;
+        float: none;
+        margin: 6px auto;
+        left: 0px !important;
+        top: 0px !important;
+    }
+
+    #bottom-signup-button {
+        width: 240px;
+        margin: 5px auto;
+    }
+    
 }
 
 
@@ -1075,7 +1128,6 @@ px      68    160    252    344    436    */
         padding-right: 18px;
     }
     #upper {
-        background: #fff url('bg_splash.png') -260px 40px;
         height: 350px;
     }
 
