@@ -750,8 +750,7 @@ px      68    160    252    */
 	}
 
 	#upper {
-		background: #fff url('bg_splash.png') -200px 40px;
-		height: 420px;
+		height: 320px;
 	}
 
 	#upper-left {
