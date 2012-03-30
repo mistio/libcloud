@@ -173,6 +173,10 @@
                 <div id="tweet-icon"></div>
             </div>
             <div id="footer-social">
+              <div class="social-element">
+                  <a href="http://pinterest.com/pin/create/button/?url=http%3A%2F%2Fmist.io&media=https%3A%2F%2Fmist.io%2Fcore%2Fbg_splash2.png&description=mist.io%3A%20Manage%20and%20monitor%20your%20virtual%20machines%20across%20multiple%20clouds%20with%20a%20mobile%20friendly%20web%20app." class="pin-it-button" count-layout="horizontal"><img border="0" src="//assets.pinterest.com/images/PinExt.png" title="Pin It" /></a>
+                  <script type="text/javascript" src="//assets.pinterest.com/js/pinit.js"></script>
+                </div>
                 <div class="social-element">
                     <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fmist.io&amp;send=false&amp;layout=button_count&amp;width=60&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:60px; height:21px;" allowTransparency="true"></iframe>
                 </div>
@@ -194,6 +198,7 @@
                       })();
                     </script>
                 </div>
+
 
             </div>
         </div>
