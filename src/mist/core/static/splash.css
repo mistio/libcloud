@@ -688,7 +688,7 @@ px      68    160    252    344    436    528    620    712    */
     #upper-right {
     	right: -60px !important;
     	top: 90px;
-    } 
+    }
 
     #upper-right-back {
     	right: -290px !important;
@@ -702,7 +702,7 @@ px      68    160    252    344    436    528    620    712    */
 	.howitworks-step {
 		margin: 0px;
 		padding: 0px;
-		width: 220px ;
+		width: auto;
 	}
 
 	#howitworks-step1 {
