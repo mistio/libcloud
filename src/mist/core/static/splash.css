@@ -1013,6 +1013,9 @@ px      68    160    252    */
 
 @media only screen and (max-width: 767px) {
 
+    body, #header {
+        overflow-x: hidden;
+    }
 
     #header, #upper, .section, #footer {
         width: 320px;
@@ -1021,6 +1024,7 @@ px      68    160    252    */
     #upper {
         padding: 0px;
         height: 640px;
+        overflow: visible;
     }
 
     #upper-left {
@@ -1038,16 +1042,17 @@ px      68    160    252    */
     }
 
     #description h2 {
-        font-size: 26px;
-        line-height: 30px;
+        font-size: 24px;
+        line-height: 28px;
         margin: 30px 0;
         text-align: center;
     }
 
     #signup-div {
-        top: 510px;
+        top: 530px;
         left: 0px;
         width: 320px;
+        margin: 0;
     }
 
     #signup-div .signup-button {
@@ -1060,7 +1065,8 @@ px      68    160    252    */
     #signup-div h2 {
         width: 220px;
         float: none;
-        margin: 10px auto;
+        margin: 0 auto;
+        display: block;
     }
 
     #upper-right {
@@ -1071,7 +1077,6 @@ px      68    160    252    */
     }
 
     #upper-right-back {
-        top: 310px;
         display: none !important;
     }
 
@@ -1127,81 +1132,68 @@ px      68    160    252    344    436    */
     #header, #upper, .section, #footer {
         width: 480px;
     }
-
-    #header .header-item, #header #header-title {
-        padding-left: 18px;
-        padding-right: 18px;
-    }
-    #upper {
-        height: 350px;
-    }
-
-    #upper-right {
-        display:none;
-    }
-
-    #upper-right-back.turnon, #upper-right-back {
-        display:none !important;
-    }
-
+    
     #header {
-        height: 40px;
+        display: block;
+    }
+
+    #header-title {
+        padding: 8px;
+    }
+
+    .header-item {
+        padding: 8px;
+        font-size: 12px;
+    }
+
+    #upper {
+        padding: 0px;
+        height: 480px;
     }
 
     #upper-left {
-        width: 240px;
-        padding: 0;
+        top: 64px;
+        left: 10px;
+        width: 320px;
+        padding: 0px;
+        z-index: 100;
     }
 
-    #title {
-        padding: 0;
-    }
-
-    #description {
-        font-size: 16px;
-        line-height: 20px;
-    }
-
-    .feature {
-        width: 250px;
-    }
-
-    .signup-button {
-        margin: 10px 5px;
-    }
-
-    #signup-div {
-        bottom: 50px;
-        left: 68px;
-    }
-
-    #signup-div p {
-        font-size: 14px;
-        bottom: 0px;
-    }
-
-    #bottom-signup p {
-        font-size: 18px;
-    }
-
-    .button {
-        font-size: 16px;
-        padding: 8px 10px;
-    }
-
-    #header #header-title {
-        display:none;
+    #upper-left #description {
+        padding: 0px;
+        margin: 0px;
+        width: 260px;
     }
 
     #description h2 {
-        margin-top: 25px;
+        margin: 30px 0;
+        text-align: left;
     }
 
-    .modal {
-        width: 400px !important;
+    #signup-div {
+        top: 350px;
+        left: 14px;
+        width: 220px;
     }
 
-    .modal-body input {
-        width: 240px;
+    #signup-div .signup-button {
+        width: 180px;
+        z-index: 100;
+        
+    }
+
+    #signup-div h2 {
+        display: block;
+        width: 220px;
+        float: none;
+        clear: both;
+        margin: 10px auto 0 auto;
+    }
+
+    #upper-right {
+        top: 84px;
+        left: 20px;
+        z-index: 0;
+
     }
 }
