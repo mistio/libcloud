@@ -451,7 +451,23 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 .social-element {
     float: right;
-    margin: 25px 0 0 8px;
+    margin-top: 25px;
+}
+
+.social-element.twitter {
+    margin-right: 9px;
+}
+
+.social-element.facebook {
+    margin-right: 3px;
+}
+
+.social-element.gplus {
+    margin-right: 14px;
+}
+
+.social-element.pinterest {
+    margin-right: -32px;
 }
 
 #footer-tweet {
@@ -1114,7 +1130,7 @@ px      68    160    252    */
         margin: 5px auto;
         float: none;
     }
-    
+
 }
 
 
@@ -1132,7 +1148,7 @@ px      68    160    252    344    436    */
     #header, #upper, .section, #footer {
         width: 480px;
     }
-    
+
     #header {
         display: block;
     }
@@ -1179,7 +1195,7 @@ px      68    160    252    344    436    */
     #signup-div .signup-button {
         width: 180px;
         z-index: 100;
-        
+
     }
 
     #signup-div h2 {
