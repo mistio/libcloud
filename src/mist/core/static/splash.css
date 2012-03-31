@@ -94,7 +94,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 #wrap-header {
     overflow: auto;
     background: #49566a;
-    background-image: -webkit-gradient(linear, left top, left 30px, from(#444444), to(#222222)); /* Saf4+, Chrome */
+    background-image: -webkit-gradient(linear, left top, left bottom, from(#444444), to(#222222)); /* Saf4+, Chrome */
     background-image: -webkit-linear-gradient(#444444, #222222); /* Chrome 10+, Saf5.1+ */
     background-image:    -moz-linear-gradient(#444444, #222222); /* FF3.6 */
     background-image:     -ms-linear-gradient(#444444, #222222); /* IE10 */
@@ -142,7 +142,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #header-title.active, .header-item.active, #header-title:active, .header-item:active {
-    background-image: -webkit-gradient(linear, left top, left 30px, from(#282a2a), to(#141717)); /* Saf4+, Chrome */
+    background-image: -webkit-gradient(linear, left top, left bottom, from(#282a2a), to(#141717)); /* Saf4+, Chrome */
     background-image: -webkit-linear-gradient(#282a2a, #141717); /* Chrome 10+, Saf5.1+ */
     background-image:    -moz-linear-gradient(#282a2a, #141717); /* FF3.6 */
     background-image:     -ms-linear-gradient(#282a2a, #141717); /* IE10 */
@@ -613,7 +613,7 @@ a.btn {
 .button {
     display: block;
     text-decoration: none;
-    background-image: -webkit-gradient(linear, left top, left 30px, from(#68ce55), to(#53b940)); /* Saf4+, Chrome */
+    background-image: -webkit-gradient(linear, left bottom, left top, from(#68ce55), to(#53b940)); /* Saf4+, Chrome */
     background-image: -webkit-linear-gradient(#68ce55, #53b940); /* Chrome 10+, Saf5.1+ */
     background-image:    -moz-linear-gradient(#68ce55, #53b940); /* FF3.6 */
     background-image:     -ms-linear-gradient(#68ce55, #53b940); /* IE10 */
@@ -643,7 +643,7 @@ a.btn {
 }
 
 .button:hover {
-    background-image: -webkit-gradient(linear, left top, left 30px, from(#68ce55), to(#68ce55)); /* Saf4+, Chrome */
+    background-image: -webkit-gradient(linear, left top, left bottom, from(#68ce55), to(#68ce55)); /* Saf4+, Chrome */
     background-image: -webkit-linear-gradient(#68ce55, #68ce55); /* Chrome 10+, Saf5.1+ */
     background-image:    -moz-linear-gradient(#68ce55, #68ce55); /* FF3.6 */
     background-image:     -ms-linear-gradient(#68ce55, #68ce55); /* IE10 */
