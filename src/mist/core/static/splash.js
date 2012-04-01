@@ -155,7 +155,7 @@ function validateEmail(elementValue){
  }
 
 // fixed elements scrolling fix for mobile devices
- window.onscroll = function() {
-  document.getElementById('wrap-header').style.top =
-     (window.pageYOffset) + 'px';
-};
+ //window.onscroll = function() {
+ // document.getElementById('wrap-header').style.top =
+//     (window.pageYOffset) + 'px';
+//};

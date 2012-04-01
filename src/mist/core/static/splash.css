@@ -100,9 +100,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
     background-image:     -ms-linear-gradient(#444444, #222222); /* IE10 */
     background-image:      -o-linear-gradient(#444444, #222222); /* Opera 11.10+ */
     background-image:         linear-gradient(#444444, #222222);
-    position: absolute;
-    top: 0px;
-    left: 0px;
+    position: fixed;
     width: 100%;
     z-index: 1000;
 }
