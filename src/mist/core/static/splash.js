@@ -187,6 +187,7 @@ $(document).ready(function() {
 	            	//$('#signup').modal("hide");
 					//$('#success-signup').modal();
 	                // google analytics, fire tracking event
+	                window.location = "/";
 	                _gaq.push(['_trackEvent', 'Login', 'Success']);
 	            },
 	            error: function(jqXHR, textStatus, errorThrown) {
@@ -194,7 +195,7 @@ $(document).ready(function() {
 	            	$this.removeClass('disabled');
 					mailfield.attr('disabled', false);
 					passfield.attr('disabled', false);
-	            	ajaxerror.text('Error while sending request.').show();
+	            	ajaxerror.text('Authentication failed.').show();
 	            	setTimeout(function() {
 	            		ajaxerror.fadeOut(200, function() {
 	            			ajaxerror.text('');
