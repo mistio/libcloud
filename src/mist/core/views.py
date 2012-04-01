@@ -87,7 +87,7 @@ def register(request):
                                                     False)
         return Response('OK', 200)
 
-    return Response('Not modified', 304)
+    return Response('Found', 302)
 
 
 @view_config(route_name='confirm', request_method='GET')
