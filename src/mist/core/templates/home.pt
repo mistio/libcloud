@@ -137,6 +137,7 @@
     <div id="bottom-signup-div-wrap" class="wrap-section">
       <div class="section">
         <div id="bottom-signup-div" class="section">
+            <span id="bottom-downto">Down to earth cloud computing</span>
             <a class="button signup-button" data-toggle="modal" href="#signup" id="bottom-signup-button">Sign Up</a>
         </div>
       </div>

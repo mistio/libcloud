@@ -409,6 +409,15 @@ px      68    160    252    344    436    528    620    712    804    896    */
 #bottom-signup-div-wrap {
     border-top: 2px solid #a4a6a6;
     padding-top: 28px;
+    background: #fafafa;
+}
+
+#bottom-downto {
+    display: block;
+    float: left;
+    padding: 20px 0 0 8px;
+    color: #677;
+    font-size: 24px;
 }
 
 #bottom-signup-button {
@@ -1039,9 +1048,7 @@ px      68    160    252    344    436    528    620    712    */
         margin: 10px 4px;
     }
 
-    #bottom-signup-div {
-        padding-top: 14px;
-    }
+
 }
 
 
@@ -1174,6 +1181,15 @@ px      68    160    252    */
         top: 0px !important;
     }
 
+    #bottom-downto {
+        float: none;
+        clear:both;
+        margin: 0 auto 30px auto;
+        font-size: 16px;
+        width: 244px;
+        padding: 0;
+    }
+
     #bottom-signup-button {
         width: 240px;
         margin: 5px auto;
@@ -1278,5 +1294,12 @@ px      68    160    252    344    436    */
     .feature {
         margin: 10px 20px;
         width: 440px;
+    }
+
+    #bottom-downto {
+        margin: 0 auto 30px auto;
+        font-size: 20px;
+        width: 294px;
+        padding: 0;
     }
 }
