@@ -31,9 +31,11 @@
     <div id="wrap-header">
       <div id="header">
         <a id="header-title" class="active" href="#wrap-upper"><span id="header-logo"></span></a>
-        <a class="header-item" href="#howitworks">How it works</a>
-        <a class="header-item" href="#features">Features</a>
-        <a class="header-item noscroll" id="signup-header-link">Sign Up!</a>
+        <span id="header-sections">
+          <a class="header-item" href="#howitworks">How it works</a>
+          <a class="header-item" href="#features">Features</a>
+          <a class="header-item noscroll" id="signup-header-link">Sign Up!</a>
+          </span>
         <a class="header-item noscroll" id="login-header-link">Login</a>
       </div>
     </div>

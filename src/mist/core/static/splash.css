@@ -1038,13 +1038,13 @@ px      68    160    252    */
     }
 
     #upper {
-        padding: 0px;
-        height: 640px;
+        padding: 0;
+        height: 680px;
         overflow: visible;
     }
 
     #upper-left {
-        top: 0px;
+        top: 40px;
         left: 0px;
         width: 320px;
         padding: 0px;
@@ -1065,7 +1065,7 @@ px      68    160    252    */
     }
 
     #signup-div {
-        top: 530px;
+        top: 570px;
         left: 0px;
         width: 320px;
         margin: 0;
@@ -1086,7 +1086,7 @@ px      68    160    252    */
     }
 
     #upper-right {
-        top: 164px;
+        top: 204px;
         left: -230px;
         z-index: 0;
 
@@ -1096,7 +1096,7 @@ px      68    160    252    */
         display: none !important;
     }
 
-    #header {
+    #header-sections {
         display: none;
     }
 
@@ -1151,6 +1151,10 @@ px      68    160    252    344    436    */
 
     #header {
         display: block;
+    }
+
+    #header-sections {
+        display: inline;
     }
 
     #header-title {
@@ -1210,6 +1214,10 @@ px      68    160    252    344    436    */
         top: 84px;
         left: 20px;
         z-index: 0;
+    }
 
+    .feature {
+        margin: 10px 20px;
+        width: 440px;
     }
 }
