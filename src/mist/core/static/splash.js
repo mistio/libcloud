@@ -1,5 +1,8 @@
 $(document).ready(function() {
-
+    if(window.location.hash) {
+          var hash = window.location.hash.substring(1); //Puts hash in variable, and removes the # character
+          alert (hash);
+    }    
 
 	var headerHeight = $('#header').outerHeight(true),
 		focusOffset = headerHeight + $(window).height() / 4;
