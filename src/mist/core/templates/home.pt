@@ -249,7 +249,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <input type="submit" class="button close-button" value="Ok" />
+            <input type="submit" class="button close-button" value="Ok" data-dismiss="modal"/>
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
           </div>
@@ -267,7 +267,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <input type="submit" class="button close-button" value="Ok" />
+            <input type="submit" class="button close-button" value="Ok" data-dismiss="modal"/>
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
           </div>
