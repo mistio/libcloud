@@ -1182,12 +1182,17 @@ px      68    160    252    */
     
     .modal {
         margin-top: -140px;
-        left: 228px;
+        left: 70%;
         width: 300px;
     }    
     
     .modal-body input {
         width: 240px;
+    }
+    
+    .modal-body {
+        padding-bottom: 0px;
+        padding-top: 0px;
     }
 
 }
