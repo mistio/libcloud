@@ -109,17 +109,25 @@ $(document).ready(function() {
 					inputfield.attr('disabled', false);
 	            	$('#signup').modal("hide");
 					$('#success-signup').modal();
+	                // google analytics, fire tracking event
+	                _gaq.push(['_trackEvent', 'Signup', 'Register', 'Success']);
 	            },
 	            error: function(jqXHR, textStatus, errorThrown) {
 	            	loader.hide();
 	            	$this.removeClass('disabled');
 					inputfield.attr('disabled', false);
 					if (jqXHR.status == 304){
-					    ajaxerror.text('Already registered!').show(); 
+					    ajaxerror.text('Already registered!').show();
+	                // google analytics, fire tracking event
+	                _gaq.push(['_trackEvent', 'Signup', 'Register', 'Already registered']);
 					} else if (jqXHR.status == 400) {
-					    ajaxerror.text('Invalid email address').show(); 
+					    ajaxerror.text('Invalid email address').show();
+	                // google analytics, fire tracking event
+	                _gaq.push(['_trackEvent', 'Signup', 'Register', 'Invalid email']);
 					} else {
 					    ajaxerror.text('Error while sending request.').show();
+	                // google analytics, fire tracking event
+	                _gaq.push(['_trackEvent', 'Signup', 'Register', 'Error']);
 					}
 	            	setTimeout(function() {
 	            		ajaxerror.fadeOut(200, function() {
@@ -128,8 +136,7 @@ $(document).ready(function() {
 	            	}, 2000);
 	            }
 	        });
-	        // google analytics, fire tracking event
-	        _gaq.push(['_trackEvent', 'Signup', 'Register', 'Submit email']);
+
 		}
 	});
 
