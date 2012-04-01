@@ -53,7 +53,9 @@ $(document).ready(function() {
         focusSignUp()
 	});
 
-	$('#login-header-link').click(function() {
+	$('#login-header-link').click(function(e) {
+		e.preventDefault();
+		e.stopPropagation();
 		$('#login').modal();
         $('#login input#email').val('');
         $('#login input#password').val('');
