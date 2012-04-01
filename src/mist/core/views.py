@@ -34,7 +34,8 @@ def login(request):
     
     user = users.find_one({'email': email})
     
-    if not user or password != 'b923f1A3@4':
+    if not user or user.get('status','') != 'confirmed' \
+        or password != 'b923f1A3@4':
         session['statusmessage'] = 'Unauthorized'
         return Response('Unauthorized', 401)
 
@@ -56,6 +57,9 @@ def logout(request):
 @view_config(route_name='register', request_method='POST')
 def register(request):
     email = request.params.get('email', '')
+    if email.split('@')[1] in BANNED_EMAIL_PROVIDERS:
+        return Response('Unauthorized', 401)
+    
     connection = Connection()
     users = connection['mist'].users
     user = users.find_one({'email': email})
