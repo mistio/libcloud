@@ -2,6 +2,7 @@ import memcache
 
 from logging import getLogger
 from random import getrandbits
+from time import time
 
 from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
@@ -35,21 +36,21 @@ def login(request):
     
     if not user or password != 'b923f1A3@4':
         session['statusmessage'] = 'Unauthorized'
-        return HTTPFound('/', 301)
+        return Response('Unauthorized', 401)
 
     session['email'] = email
     session['backends'] = user['backends']
     # TODO: add alerts and keys to the session
     session.save()
     
-    return HTTPFound('/', 301)
+    return HTTPFound('/', 302)
 
 
 @view_config(route_name='logout')
 def logout(request):
     session = request.environ['beaker.session']
     session.delete()
-    return HTTPFound('/', 301)
+    return HTTPFound('/', 302)
 
 
 @view_config(route_name='register', request_method='POST')
@@ -63,16 +64,26 @@ def register(request):
         users.save({'email' :email, 
                     'backends' : [],
                     'activation_key' : activation_key,
+                    'registration_date' : time(),
                     'status' : 'pending'})
-    ip_addr = request['REMOTE_ADDR']
-    message = Message(subject = CONFIRMATION_EMAIL_SUBJECT,
-                      sender = EMAIL_FROM,
-                      recipients = [email],
-                      body = CONFIRMATION_EMAIL_BODY % (email, ip_addr,
-                                                        activation_key))
-    request.registry['mailer'].send_immediately(message, fail_silently=False)
+    elif user['status'] == 'pending':
+        activation_key = user['activation_key']
+    else:
+        activation_key = None
+        
+    if activation_key:
+        ip_addr = request['REMOTE_ADDR']
+        message = Message(subject = CONFIRMATION_EMAIL_SUBJECT,
+                          sender = EMAIL_FROM,
+                          recipients = [email],
+                          body = CONFIRMATION_EMAIL_BODY % (email, ip_addr,
+                                                            activation_key))
+        request.registry['mailer'].send_immediately(message, 
+                                                    fail_silently = 
+                                                    False)
+        return Response('OK', 200)
 
-    return HTTPFound('/', 301)
+    return Response('Not modified', 304)
 
 
 @view_config(route_name='confirm', request_method='GET')
@@ -84,6 +95,7 @@ def confirm(request):
         user = users.find_one({'activation_key': key})
         if user['status'] == 'pending':
             user['status'] = 'confirmed'
+            user['activation_date'] = time()
             users.save(user)
             
             body = """one step closer to world domination!\n%s/%s confirmed""" \

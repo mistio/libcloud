@@ -105,7 +105,7 @@ $(document).ready(function() {
 	            url: '/register',
 	            success: function(data) {
 	            	loader.fadeOut(200);
-	            	$this.removeClass('disabled');
+	            	//$this.removeClass('disabled');
 					inputfield.attr('disabled', false);
 	            	$('#signup').modal("hide");
 					$('#success-signup').modal();
@@ -114,7 +114,11 @@ $(document).ready(function() {
 	            	loader.hide();
 	            	$this.removeClass('disabled');
 					inputfield.attr('disabled', false);
-	            	ajaxerror.text('Error while sending request.').show();
+					if (jqXHR.status == 304){
+					    ajaxerror.text('Already registered!').show();
+					} else {
+	            	  ajaxerror.text('Error while sending request.').show();
+	                }
 	            	setTimeout(function() {
 	            		ajaxerror.fadeOut(200, function() {
 	            			ajaxerror.text('');

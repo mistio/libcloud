@@ -987,7 +987,7 @@ px      68    160    252    344    436    528    620    712    */
 @media only screen and (min-width: 768px) and (max-width: 991px) {
 
     #header, #upper, .section, #footer {
-        width: 768px;
+        width: 744px;
     }
 
     #upper {
