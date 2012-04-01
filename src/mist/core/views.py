@@ -58,7 +58,7 @@ def logout(request):
 def register(request):
     email = request.params.get('email', '')
     if email.split('@')[1] in BANNED_EMAIL_PROVIDERS:
-        return Response('Unauthorized', 401)
+        return Response('Bad Request', 400)
     
     connection = Connection()
     users = connection['mist'].users

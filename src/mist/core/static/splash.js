@@ -114,7 +114,13 @@ $(document).ready(function() {
 	            	loader.hide();
 	            	$this.removeClass('disabled');
 					inputfield.attr('disabled', false);
-	            	ajaxerror.text('Error while sending request.').show();
+					if (jqXHR.status == 304){
+					    ajaxerror.text('Already registered!').show(); 
+					} else if (jqXHR.status == 400) {
+					    ajaxerror.text('Invalid email address').show(); 
+					} else {
+					    ajaxerror.text('Error while sending request.').show();
+					}
 	            	setTimeout(function() {
 	            		ajaxerror.fadeOut(200, function() {
 	            			ajaxerror.text('');
