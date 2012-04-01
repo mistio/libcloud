@@ -123,10 +123,10 @@ $(document).ready(function() {
 	            }
 	        });
 	        // google analytics, fire tracking event
-	        _gaq.push(['_trackEvent', 'Signup', 'Subscribe', 'Submit email']);
+	        _gaq.push(['_trackEvent', 'Signup', 'Register', 'Submit email']);
 		}
 	});
-	
+
 
 	//
 	// Login modal behavior.
@@ -168,6 +168,8 @@ $(document).ready(function() {
 					passfield.attr('disabled', false);
 	            	//$('#signup').modal("hide");
 					//$('#success-signup').modal();
+	                // google analytics, fire tracking event
+	                _gaq.push(['_trackEvent', 'Login', 'Success']);
 	            },
 	            error: function(jqXHR, textStatus, errorThrown) {
 	            	loader.hide();
@@ -180,10 +182,11 @@ $(document).ready(function() {
 	            			ajaxerror.text('');
 	            		});
 	            	}, 2000);
+	                // google analytics, fire tracking event
+	                _gaq.push(['_trackEvent', 'Login', 'Failure']);
 	            }
 	        });
-	        // google analytics, fire tracking event
-	        _gaq.push(['_trackEvent', 'Signup', 'Subscribe', 'Submit email']);
+
 		}
 	});
 });
