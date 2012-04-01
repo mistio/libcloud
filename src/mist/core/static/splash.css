@@ -276,9 +276,6 @@ px      68    160    252    344    436    528    620    712    804    896    */
     margin: 0 0 8px 0;
     padding: 12px 0;
     height: 150px;
-    -moz-border-radius: 5px;
-    -webkit-border-radius: 5px;
-    border-radius: 5px;
 }
 
 .step-h3id {
@@ -1131,13 +1128,26 @@ px      68    160    252    */
         display: none;
     }
 
+    .section {
+        width: 300px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .howitworks-step {
+        width: 300px;
+        margin: 0 0 8px 0;
+        padding: 12px 0;
+        height: 150px;
+    }
+
     .section-title {
         margin: 0px;
     }
 
     .feature {
+        width: 100%;
         margin: 10px 0px;
-        width: 320px;
     }
 
     .feature h3 {
