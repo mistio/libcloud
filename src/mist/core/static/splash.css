@@ -590,8 +590,26 @@ div.modal-label {
     clear: left;
 }
 
-div.modal-input {
+.modal-footer .ajax-loader {
+    display: none;
+    padding: 5px;
+    margin: 23px 0 0 0;
+    float: right;
+    width: 16px;
+    height: 16px;
+    background: url(ajax-loader.gif) center no-repeat;
+}
 
+.modal-footer .ajax-error {
+    display: none;
+    padding: 5px;
+    margin: 21px 5px 0 5px;
+    float: right;
+    background: #f36761;
+    color: #fff;
+    -moz-border-radius: 3px;
+    -webkit-border-radius: 3px;
+    border-radius: 3px;
 }
 
 a.btn {
@@ -655,6 +673,19 @@ a.btn {
     -moz-box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.35), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
     -webkit-box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.35), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
     box-shadow: inset 0px 2px 13px rgba(0, 0, 0, 0.35), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.button.disabled, .button.disabled:active {
+    background-image: -webkit-gradient(linear, left bottom, left top, from(#d6d9d9), to(#b6b9b9)); /* Saf4+, Chrome */
+    background-image: -webkit-linear-gradient(#d6d9d9, #b6b9b9); /* Chrome 10+, Saf5.1+ */
+    background-image:    -moz-linear-gradient(#d6d9d9, #b6b9b9); /* FF3.6 */
+    background-image:     -ms-linear-gradient(#d6d9d9, #b6b9b9); /* IE10 */
+    background-image:      -o-linear-gradient(#d6d9d9, #b6b9b9); /* Opera 11.10+ */
+    background-image:         linear-gradient(#d6d9d9, #b6b9b9);
+    border: 1px solid #a6a9a9;
+    -moz-box-shadow: 0px 2px 3px rgba(0, 0, 0, 0.25), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    -webkit-box-shadow: 0px 2px 3px rgba(0, 0, 0, 0.25), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    box-shadow: 0px 2px 3px rgba(0, 0, 0, 0.25), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 
 #login .button, #signup .button {

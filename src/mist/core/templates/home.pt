@@ -229,35 +229,28 @@
             <input type="text" id="email" name="email" value="" />
           </div>
           <div class="modal-footer">
-                <input type="submit" id="x" class="button" value="Sign Up" />
+            <input type="submit" id="signup-button" class="button disabled" value="Sign Up" />
+            <div class="ajax-loader"></div>
+            <div class="ajax-error"></div>
           </div>
       </form>
     </div>
-
-    <!--modal mail error -->
-    <div class="modal fade" id="mail-error">
-      <div class="modal-header">
-        <a class="close" data-dismiss="modal">×</a>
-        <h4>Invalid e-mail!</h4>
-      </div>
-          <div class="modal-body">
-            <div class="modal-label">
-               <label class="modal-label">You have supplied an invalid e-mail address!</label>
-            </div>
-          </div>
-    </div>
-
 
     <!--modal success signup -->
     <div class="modal fade" id="success-signup">
       <div class="modal-header">
         <a class="close" data-dismiss="modal">×</a>
-        <h4>Successfull signup!</h4>
+        <h4>Successful signup!</h4>
       </div>
           <div class="modal-body">
             <div class="modal-label">
                <label class="modal-label">You will be informed shortly!</label>
             </div>
+          </div>
+          <div class="modal-footer">
+            <input type="submit" class="button close-button" value="Ok" />
+            <div class="ajax-loader"></div>
+            <div class="ajax-error"></div>
           </div>
     </div>
 

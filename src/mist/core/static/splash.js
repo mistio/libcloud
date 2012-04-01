@@ -74,28 +74,53 @@ $(document).ready(function() {
         return false;
 	});
 
+	$('#signup .modal-body input').bind('keyup change', function() {
+		var mail = $(this).val();
+		if (validateEmail(mail)) {
+			$('#signup .modal-footer input').removeClass('disabled');
+		} else {
+			$('#signup .modal-footer input').addClass('disabled');
+		}
+	});
+
 	// Register client-side mail validation
 	$('#signup .modal-footer input').click(function(e) {
+		var $this = $(this),
+			inputfield = $('#signup .modal-body input'),
+			loader = $('#signup .modal-footer .ajax-loader'),
+			ajaxerror = $('#signup .modal-footer .ajax-error');
 		e.preventDefault();
 		e.stopPropagation();
-		var mail = $('#signup').find('.modal-body input').val();
-		if (validateEmail(mail)) {
-            $.ajax({
-                type: "POST",
-                data: 'email=' + mail,
-                url: '/register',
-                success: function(data) {
-                },
-                error: function(jqXHR, textStatus, errorThrown) {
-                }
-            });
-            // google analytics, fire tracking event
-            _gaq.push(['_trackEvent', 'Signup', 'Subscribe', 'Submit email']);
-            $('#signup').modal("hide");
-			$('#success-signup').modal();
-		} else {
-			$('#signup').modal("hide");
-			$('#mail-error').modal();
+		if (!$this.hasClass('disabled')) {
+			$this.addClass('disabled');
+			inputfield.attr('disabled', true);
+			loader.fadeIn(200);
+			var mail = inputfield.val();
+	        $.ajax({
+	            type: "POST",
+	            data: 'email=' + mail,
+	            url: '/register',
+	            success: function(data) {
+	            	loader.fadeOut(200);
+	            	$this.removeClass('disabled');
+					inputfield.attr('disabled', false);
+	            	$('#signup').modal("hide");
+					$('#success-signup').modal();
+	            },
+	            error: function(jqXHR, textStatus, errorThrown) {
+	            	loader.hide();
+	            	$this.removeClass('disabled');
+					inputfield.attr('disabled', false);
+	            	ajaxerror.text('Error while sending request.').show();
+	            	setTimeout(function() {
+	            		ajaxerror.fadeOut(200, function() {
+	            			ajaxerror.text('');
+	            		});
+	            	}, 2000);
+	            }
+	        });
+	        // google analytics, fire tracking event
+	        _gaq.push(['_trackEvent', 'Signup', 'Subscribe', 'Submit email']);
 		}
 	});
 });
