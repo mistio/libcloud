@@ -44,7 +44,7 @@ def login(request):
     # TODO: add alerts and keys to the session
     session.save()
 
-    return HTTPFound('/', 302)
+    return Response('OK', 200)
 
 
 @view_config(route_name='logout')

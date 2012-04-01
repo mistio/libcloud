@@ -1182,6 +1182,16 @@ px      68    160    252    */
         margin: 5px auto;
         float: none;
     }
+    
+    .modal {
+        margin-top: -140px;
+        left: 230px;
+        width: 300px;
+    }    
+    
+    .modal-body input {
+        width: 240px;
+    }
 
 }
 
