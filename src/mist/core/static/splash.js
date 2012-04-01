@@ -1,11 +1,15 @@
 $(document).ready(function() {
     if(window.location.hash) {
-          var hash = window.location.hash.substring(1); //Puts hash in variable, and removes the # character
-          if (hash == 'thankyou') {
-              $('#thankyou').modal();
-          } else if (hash == 'badkey') {
-              $('#badkey').modal();  
-          }
+        var hash = window.location.hash.substring(1); //Puts hash in variable, and removes the # character
+        if (hash == 'thankyou') {
+            $('#thankyou').modal();
+            // google analytics, fire tracking event
+            _gaq.push(['_trackEvent', 'Activation', 'Success']);
+        } else if (hash == 'badkey') {
+            $('#badkey').modal();
+            // google analytics, fire tracking event
+            _gaq.push(['_trackEvent', 'Activation', 'Failure']);
+        }
     }
 
 	var headerHeight = $('#header').outerHeight(true),
@@ -80,6 +84,8 @@ $(document).ready(function() {
 
 	$('#privacy-policy-link').click(function() {
 		$('#privacy-policy').modal();
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Privacy Policy', 'Read']);
         return false;
 	});
 
