@@ -240,11 +240,11 @@
     <div class="modal fade" id="success-signup">
       <div class="modal-header">
         <a class="close" data-dismiss="modal">×</a>
-        <h4>Successful signup!</h4>
+        <h4>Thanks for signing up!</h4>
       </div>
           <div class="modal-body">
             <div class="modal-label">
-               <label class="modal-label">You will be informed shortly!</label>
+               <label class="modal-label">You will soon receive an activation email.</label>
             </div>
           </div>
           <div class="modal-footer">
