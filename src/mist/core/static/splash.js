@@ -2,7 +2,7 @@ $(document).ready(function() {
     if(window.location.hash) {
           var hash = window.location.hash.substring(1); //Puts hash in variable, and removes the # character
           alert (hash);
-    }    
+    }
 
 	var headerHeight = $('#header').outerHeight(true),
 		focusOffset = headerHeight + $(window).height() / 4;
@@ -188,6 +188,7 @@ $(document).ready(function() {
 					//$('#success-signup').modal();
 	                // google analytics, fire tracking event
 	                window.location = "/";
+	                // google analytics, fire tracking event
 	                _gaq.push(['_trackEvent', 'Login', 'Success']);
 	            },
 	            error: function(jqXHR, textStatus, errorThrown) {
