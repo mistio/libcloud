@@ -121,18 +121,18 @@ $(document).ready(function() {
 	            	loader.hide();
 	            	$this.removeClass('disabled');
 					inputfield.attr('disabled', false);
-					if (jqXHR.status == 304){
+					if (jqXHR.status == 302){
 					    ajaxerror.text('Already registered!').show();
-	                // google analytics, fire tracking event
-	                _gaq.push(['_trackEvent', 'Signup', 'Register', 'Already registered']);
+	                    // google analytics, fire tracking event
+	                    _gaq.push(['_trackEvent', 'Signup', 'Register', 'Already registered']);
 					} else if (jqXHR.status == 400) {
 					    ajaxerror.text('Invalid email address').show();
-	                // google analytics, fire tracking event
-	                _gaq.push(['_trackEvent', 'Signup', 'Register', 'Invalid email']);
+	                    // google analytics, fire tracking event
+	                   _gaq.push(['_trackEvent', 'Signup', 'Register', 'Invalid email']);
 					} else {
 					    ajaxerror.text('Error while sending request.').show();
-	                // google analytics, fire tracking event
-	                _gaq.push(['_trackEvent', 'Signup', 'Register', 'Error']);
+	                    // google analytics, fire tracking event
+	                    _gaq.push(['_trackEvent', 'Signup', 'Register', 'Error']);
 					}
 	            	setTimeout(function() {
 	            		ajaxerror.fadeOut(200, function() {
