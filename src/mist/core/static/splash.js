@@ -105,7 +105,7 @@ $(document).ready(function() {
 	            url: '/register',
 	            success: function(data) {
 	            	loader.fadeOut(200);
-	            	//$this.removeClass('disabled');
+	            	$this.removeClass('disabled');
 					inputfield.attr('disabled', false);
 	            	$('#signup').modal("hide");
 					$('#success-signup').modal();
@@ -114,11 +114,7 @@ $(document).ready(function() {
 	            	loader.hide();
 	            	$this.removeClass('disabled');
 					inputfield.attr('disabled', false);
-					if (jqXHR.status == 304){
-					    ajaxerror.text('Already registered!').show();
-					} else {
-	            	  ajaxerror.text('Error while sending request.').show();
-	                }
+	            	ajaxerror.text('Error while sending request.').show();
 	            	setTimeout(function() {
 	            		ajaxerror.fadeOut(200, function() {
 	            			ajaxerror.text('');
@@ -135,9 +131,10 @@ $(document).ready(function() {
 	//
 	// Login modal behavior.
 	//
-	$('#login .modal-body #email').bind('keyup change', function() {
-		var mail = $(this).val();
-		if (validateEmail(mail)) {
+	$('#login .modal-body input').bind('keyup change', function() {
+		var mail = $('#login .modal-body #email').val(),
+			pass = $('#login .modal-body #password').val();
+		if (validateEmail(mail) && pass && pass.length >= 6) {
 			$('#login .modal-footer input').removeClass('disabled');
 		} else {
 			$('#login .modal-footer input').addClass('disabled');
