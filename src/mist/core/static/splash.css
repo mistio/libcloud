@@ -538,7 +538,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 .modal-header {
-    padding: 15px 15px;
+    padding: 15px 5px 15px 15px;
     border-bottom: 1px solid #ddd;
 }
 
@@ -727,6 +727,7 @@ a.btn {
     text-shadow: 0 1px 0 #ffffff;
     opacity: 0.2;
     filter: alpha(opacity=20);
+    padding: 4px 10px 8px 10px;
 }
 
 .close:hover {
@@ -925,10 +926,6 @@ button.btn.small, input[type="submit"].btn.small {
 
 .modal.fade.in {
     top: 50%;
-}
-
-.modal-header .close {
-    margin-top: 2px;
 }
 
 .modal-body .modal-form {
