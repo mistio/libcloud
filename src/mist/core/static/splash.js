@@ -4,7 +4,7 @@ $(document).ready(function() {
         if (hash == 'thankyou') {
             $('#thankyou').modal();
             // google analytics, fire tracking event
-            _gaq.push(['_trackEvent', 'Actication', 'Success']);
+            _gaq.push(['_trackEvent', 'Activation', 'Success']);
         } else if (hash == 'badkey') {
             $('#badkey').modal();
             // google analytics, fire tracking event
