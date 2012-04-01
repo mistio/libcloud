@@ -7,7 +7,7 @@ I received a subscription request for your email address.
 
 The request originated from the IP address: %s
 
-Click on the link below to confirm your subscription and receive an update when 
+Click on the link below to confirm your subscription and receive an update when
 the public beta of mist.io will be available.
 
 https://mist.io/confirm?key=%s
@@ -29,6 +29,29 @@ MAILER_SETTINGS = {
                    'mail.tls'       : True,
                     }
 
+BANNED_EMAIL_PROVIDERS = ['mailinator.com', 'bob.info', 'veryreallemail.com',
+                          'spamherelots.com', 'putthisinyourspamdatabase.com',
+                          'thisisnotmyrealemail.com', 'binkmail.com',
+                          'spamhereplease.com', 'sendspamhere.com',
+                          'chogmail.com', 'spamthisplease.com', 'frapmail.com',
+                          'obobbo.com', 'devnullmail.com', 'dispostable.com',
+                          'yopmail.com', 'soodonims.com', 'spambog.com',
+                          'spambog.de', 'discardmail.com', 'discardmail.de',
+                          'spambog.ru', 'cust.in', '0815.ru', 's0ny.net',
+                          'hochsitze.com', 'hulapla.de', 'misterpinball.de',
+                          'nomail2me.com', 'dbunker.com', 'bund.us',
+                          'teewars.org', 'superstachel.de',
+                          'brennendesreich.de', 'ano-mail.net',
+                          '10minutemail.com', 'rppkn.com', 'trashmail.net',
+                          'dacoolest.com', 'junk1e.com',
+                          'throwawayemailaddress.com', 'imgv.de',
+                          'spambastion.com', 'dreameheap.com', 'trollbot.org',
+                          'getairmail.com', 'anonymizer.com', 'dudmail.com',
+                          'scatmail.com', 'trayna.com', 'spamgourmet.com',
+                          'incognitomail.org', 'mailexpire.com',
+                          'mailforspam.com', 'sharklasers.com',
+                          'guerillamail.com']
+
 MEMCACHED_HOST = ['127.0.0.1:11211']
 
 LISTEN_HOST = ('', 6543)
@@ -36,7 +59,7 @@ LISTEN_HOST = ('', 6543)
 SESSION_OPTS = {
     'session.type': 'ext:memcached',
     'session.url': '127.0.0.1:11211',
-    'session.cookie_expires': True,    
+    'session.cookie_expires': True,
 }
 
 JOBQUEUE_LIMIT = 20
@@ -59,29 +82,6 @@ PROVIDER_TITLES = {'1' : 'ec2-us-east',
                    '41': 'OpenStack',
 }
 
-BANNED_EMAIL_PROVIDERS = ['mailinator.com', 'bob.info', 'veryreallemail.com', 
-                          'spamherelots.com', 'putthisinyourspamdatabase.com', 
-                          'thisisnotmyrealemail.com', 'binkmail.com', 
-                          'spamhereplease.com', 'sendspamhere.com', 
-                          'chogmail.com', 'spamthisplease.com', 'frapmail.com', 
-                          'obobbo.com', 'devnullmail.com', 'dispostable.com', 
-                          'yopmail.com', 'soodonims.com', 'spambog.com', 
-                          'spambog.de', 'discardmail.com', 'discardmail.de', 
-                          'spambog.ru', 'cust.in', '0815.ru', 's0ny.net', 
-                          'hochsitze.com', 'hulapla.de', 'misterpinball.de', 
-                          'nomail2me.com', 'dbunker.com', 'bund.us', 
-                          'teewars.org', 'superstachel.de', 
-                          'brennendesreich.de', 'ano-mail.net', 
-                          '10minutemail.com', 'rppkn.com', 'trashmail.net', 
-                          'dacoolest.com', 'junk1e.com', 
-                          'throwawayemailaddress.com', 'imgv.de', 
-                          'spambastion.com', 'dreameheap.com', 'trollbot.org', 
-                          'getairmail.com', 'anonymizer.com', 'dudmail.com', 
-                          'scatmail.com', 'trayna.com', 'spamgourmet.com', 
-                          'incognitomail.org', 'mailexpire.com', 
-                          'mailforspam.com', 'sharklasers.com', 
-                          'guerillamail.com']
-
 BACKENDS = [
     {'provider' : Provider.EC2,
      'title' : 'EC2',
@@ -98,9 +98,9 @@ BACKENDS = [
      'secret' : 'fb68dcedaa4e7f36b5bad4dc7bc28bed',
      'poll_interval' : 10000,
      'public_key': PUBLIC_KEYS['user'],
-     'enabled': True,     
+     'enabled': True,
      },
-    
+
     {'provider' : Provider.OPENSTACK,
      'title' : 'OpenStack',
      'id' : 'novaadmin',
@@ -112,5 +112,5 @@ BACKENDS = [
      'public_key': PUBLIC_KEYS['user'],
      'enabled': False,
      },
-    
+
     ]

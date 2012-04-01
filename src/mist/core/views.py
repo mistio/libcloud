@@ -18,7 +18,7 @@ from mist.core.config import *
 
 log = getLogger('mist.core')
 
-    
+
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
     return {'project' : 'mist.core'}
@@ -31,10 +31,10 @@ def login(request):
     session = request.environ['beaker.session']
     connection = Connection()
     users = connection['mist'].users
-    
+
     user = users.find_one({'email': email})
-    
-    if not user or user.get('status','') != 'confirmed' \
+
+    if not user or user.get('status') != 'confirmed' \
         or password != 'b923f1A3@4':
         session['statusmessage'] = 'Unauthorized'
         return Response('Unauthorized', 401)
@@ -43,7 +43,7 @@ def login(request):
     session['backends'] = user['backends']
     # TODO: add alerts and keys to the session
     session.save()
-    
+
     return HTTPFound('/', 302)
 
 
@@ -59,22 +59,22 @@ def register(request):
     email = request.params.get('email', '')
     if email.split('@')[1] in BANNED_EMAIL_PROVIDERS:
         return Response('Bad Request', 400)
-    
+
     connection = Connection()
     users = connection['mist'].users
     user = users.find_one({'email': email})
     activation_key = hex(getrandbits(255))[2:-1]
     if not user:
-        users.save({'email' :email, 
-                    'backends' : [],
-                    'activation_key' : activation_key,
-                    'registration_date' : time(),
-                    'status' : 'pending'})
+        users.save({'email': email,
+                    'backends': [],
+                    'activation_key': activation_key,
+                    'registration_date': time(),
+                    'status': 'pending'})
     elif user['status'] == 'pending':
         activation_key = user['activation_key']
     else:
         activation_key = None
-        
+
     if activation_key:
         ip_addr = request['REMOTE_ADDR']
         message = Message(subject = CONFIRMATION_EMAIL_SUBJECT,
@@ -82,8 +82,8 @@ def register(request):
                           recipients = [email],
                           body = CONFIRMATION_EMAIL_BODY % (email, ip_addr,
                                                             activation_key))
-        request.registry['mailer'].send_immediately(message, 
-                                                    fail_silently = 
+        request.registry['mailer'].send_immediately(message,
+                                                    fail_silently =
                                                     False)
         return Response('OK', 200)
 
@@ -95,27 +95,27 @@ def confirm(request):
     key = request.params.get('key', '')
     if key:
         connection = Connection()
-        users = connection['mist'].users    
+        users = connection['mist'].users
         user = users.find_one({'activation_key': key})
         if user['status'] == 'pending':
             user['status'] = 'confirmed'
             user['activation_date'] = time()
             users.save(user)
-            
+
             body = """one step closer to world domination!\n%s/%s confirmed""" \
-                    % (users.find({'status':'confirmed'}).count(), 
+                    % (users.find({'status':'confirmed'}).count(),
                        users.find().count())
-                    
+
             message = Message(subject = '[mist.io] new user: %s' % user['email'],
                               sender = EMAIL_FROM,
                               recipients = ["we@mist.io"],
                               body = body)
-            request.registry['mailer'].send_immediately(message, 
+            request.registry['mailer'].send_immediately(message,
                                                         fail_silently=False)
             return HTTPFound('/#thankyou', 301)
         else :
             return HTTPFound('/#alreadyconfirmed', 301)
-    
+
     return HTTPFound('/#badkey', 301)
 
 
@@ -125,13 +125,13 @@ def add_backend(request, renderer='json'):
     connection = Connection()
     db = connection['mist']
     users = db.users
-    
+
     user = users.find_one({'email': session['email']})
-    
+
     if not user:
         return Response('Unauthorized', 401)
-        
-    params = request.json_body        
+
+    params = request.json_body
     backend = {'provider'       : params.get('provider', ''),
                'id'             : params.get('apikey', ''),
                'title'          : PROVIDER_TITLES[params.get('provider', '0')],
@@ -139,16 +139,16 @@ def add_backend(request, renderer='json'):
                'poll_interval'  : DEFAULT_POLL_INTERVAL,
                'enabled'        : True,
                }
-    
+
     user['backends'].append(backend)
     users.save(user, safe=True)
-    
+
     session['backends'] = user['backends']
     session.save()
-    
+
     return backend
 
-    
+
 @view_config(route_name='alerts', request_method='GET', renderer='json')
 def list_alerts(request, renderer='json'):
     '''View alert history'''
