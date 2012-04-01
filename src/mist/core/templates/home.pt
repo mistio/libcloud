@@ -254,7 +254,7 @@
           </div>
     </div>
 
-    <!--modal success signup -->
+    <!--modal thankyou -->
     <div class="modal fade" id="thankyou">
       <div class="modal-header">
         <a class="close" data-dismiss="modal">×</a>
@@ -272,6 +272,24 @@
           </div>
     </div>
 
+    <!--modal bad key -->
+    <div class="modal fade" id="badkey">
+      <div class="modal-header">
+        <a class="close" data-dismiss="modal">×</a>
+        <h4>Bad key!</h4>
+      </div>
+          <div class="modal-body">
+            <div class="modal-label">
+               <label class="modal-label">The activation key you supplied is invalid.</label>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <input type="submit" class="button close-button" value="Ok" />
+            <div class="ajax-loader"></div>
+            <div class="ajax-error"></div>
+          </div>
+    </div>
+    
     <!--modal login -->
     <div class="modal fade" id="login">
       <div class="modal-header">
