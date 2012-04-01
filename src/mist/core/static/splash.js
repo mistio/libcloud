@@ -180,10 +180,10 @@ $(document).ready(function() {
 	            data: 'email=' + mail + '&password=' + pass,
 	            url: '/login',
 	            success: function(data) {
-	            	loader.fadeOut(200);
-	            	$this.removeClass('disabled');
-					mailfield.attr('disabled', false);
-					passfield.attr('disabled', false);
+	            	//loader.fadeOut(200);
+	            	//$this.removeClass('disabled');
+					//mailfield.attr('disabled', false);
+					//passfield.attr('disabled', false);
 	            	//$('#signup').modal("hide");
 					//$('#success-signup').modal();
 	                // google analytics, fire tracking event
