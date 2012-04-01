@@ -599,7 +599,7 @@ div.modal-label {
 
 .modal-footer .ajax-error {
     display: none;
-    padding: 5px;
+    padding: 5px 10px;
     margin: 21px 5px 0 5px;
     float: right;
     background: #f36761;
@@ -683,6 +683,7 @@ a.btn {
     -moz-box-shadow: 0px 2px 3px rgba(0, 0, 0, 0.25), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
     -webkit-box-shadow: 0px 2px 3px rgba(0, 0, 0, 0.25), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
     box-shadow: 0px 2px 3px rgba(0, 0, 0, 0.25), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    cursor: default;
 }
 
 #login .button, #signup .button {

@@ -276,7 +276,9 @@
             </div>
           </div>
           <div class="modal-footer">
-            <input type="submit" id="x" class="button" value="Login" />
+            <input type="submit" class="button disabled" value="Login" />
+            <div class="ajax-loader"></div>
+            <div class="ajax-error"></div>
           </div>
       </form>
     </div>

@@ -74,6 +74,9 @@ $(document).ready(function() {
         return false;
 	});
 
+	//
+	// Signup modal behavior.
+	//
 	$('#signup .modal-body input').bind('keyup change', function() {
 		var mail = $(this).val();
 		if (validateEmail(mail)) {
@@ -111,6 +114,65 @@ $(document).ready(function() {
 	            	loader.hide();
 	            	$this.removeClass('disabled');
 					inputfield.attr('disabled', false);
+	            	ajaxerror.text('Error while sending request.').show();
+	            	setTimeout(function() {
+	            		ajaxerror.fadeOut(200, function() {
+	            			ajaxerror.text('');
+	            		});
+	            	}, 2000);
+	            }
+	        });
+	        // google analytics, fire tracking event
+	        _gaq.push(['_trackEvent', 'Signup', 'Subscribe', 'Submit email']);
+		}
+	});
+	
+
+	//
+	// Login modal behavior.
+	//
+	$('#login .modal-body #email').bind('keyup change', function() {
+		var mail = $(this).val();
+		if (validateEmail(mail)) {
+			$('#login .modal-footer input').removeClass('disabled');
+		} else {
+			$('#login .modal-footer input').addClass('disabled');
+		}
+	});
+
+	// Client side login mail validation + ajax request
+	$('#login .modal-footer input').click(function(e) {
+		var $this = $(this),
+			mailfield = $('#login .modal-body #email'),
+			passfield = $('#login .modal-body #password'),
+			loader = $('#login .modal-footer .ajax-loader'),
+			ajaxerror = $('#login .modal-footer .ajax-error');
+		e.preventDefault();
+		e.stopPropagation();
+		if (!$this.hasClass('disabled')) {
+			$this.addClass('disabled');
+			mailfield.attr('disabled', true);
+			passfield.attr('disabled', true);
+			loader.fadeIn(200);
+			var mail = mailfield.val(),
+				pass = passfield.val();
+	        $.ajax({
+	            type: "POST",
+	            data: 'email=' + mail,
+	            url: '/login',
+	            success: function(data) {
+	            	loader.fadeOut(200);
+	            	$this.removeClass('disabled');
+					mailfield.attr('disabled', false);
+					passfield.attr('disabled', false);
+	            	//$('#signup').modal("hide");
+					//$('#success-signup').modal();
+	            },
+	            error: function(jqXHR, textStatus, errorThrown) {
+	            	loader.hide();
+	            	$this.removeClass('disabled');
+					mailfield.attr('disabled', false);
+					passfield.attr('disabled', false);
 	            	ajaxerror.text('Error while sending request.').show();
 	            	setTimeout(function() {
 	            		ajaxerror.fadeOut(200, function() {
