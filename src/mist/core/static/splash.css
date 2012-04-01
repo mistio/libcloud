@@ -1066,6 +1066,18 @@ px      68    160    252    */
         width: 320px;
     }
 
+    #header-title {
+        display: none;
+    }
+
+    .header-item {
+        font-size: 12px;
+        margin-left: 0;
+        margin-right: 0;
+        padding: 8px 8px;
+        top: 0px;
+    }
+
     #upper {
         padding: 0;
         height: 680px;
@@ -1123,10 +1135,6 @@ px      68    160    252    */
 
     #upper-right-back {
         display: none !important;
-    }
-
-    #header-sections {
-        display: none;
     }
 
     .section {
