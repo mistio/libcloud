@@ -134,7 +134,7 @@ $(document).ready(function() {
 	$('#login .modal-body input').bind('keyup change', function() {
 		var mail = $('#login .modal-body #email').val(),
 			pass = $('#login .modal-body #password').val();
-		if (validateEmail(mail) && pass && pass.length >= 6) {
+		if (validateEmail(mail) && pass && pass.length >= 0) {
 			$('#login .modal-footer input').removeClass('disabled');
 		} else {
 			$('#login .modal-footer input').addClass('disabled');
