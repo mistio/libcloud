@@ -2,7 +2,7 @@ $(document).ready(function() {
     if(window.location.hash) {
           var hash = window.location.hash.substring(1); //Puts hash in variable, and removes the # character
           alert (hash);
-    }    
+    }
 
 	var headerHeight = $('#header').outerHeight(true),
 		focusOffset = headerHeight + $(window).height() / 4;
@@ -184,10 +184,9 @@ $(document).ready(function() {
 	            	$this.removeClass('disabled');
 					mailfield.attr('disabled', false);
 					passfield.attr('disabled', false);
-	            	//$('#signup').modal("hide");
-					//$('#success-signup').modal();
-	                // google analytics, fire tracking event
+                    // redirect after successfull login
 	                window.location = "/";
+	                // google analytics, fire tracking event
 	                _gaq.push(['_trackEvent', 'Login', 'Success']);
 	            },
 	            error: function(jqXHR, textStatus, errorThrown) {
