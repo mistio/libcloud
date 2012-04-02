@@ -30,6 +30,8 @@ body {
     background: #333;
 }
 
+html {-webkit-font-smoothing: antialiased;}
+
 
 /*    Typography presets
     ------------------    */
@@ -1027,7 +1029,12 @@ px      68    160    252    344    436    528    620    712    */
     }
 
     .feature {
-        width: 196px;
+        width: 188px;
+    }
+
+
+    #features .feature {
+        height: 180px;
     }
 
     .howitworks-step {
@@ -1153,13 +1160,6 @@ px      68    160    252    */
         margin-right: auto;
     }
 
-    .howitworks-step {
-        width: 300px;
-        margin: 0 0 8px 0;
-        padding: 12px 0;
-        height: 150px;
-    }
-
     .section-title {
         margin: 0px;
     }
@@ -1189,8 +1189,8 @@ px      68    160    252    */
         float: none;
         clear:both;
         margin: 0 auto 30px auto;
-        font-size: 16px;
-        width: 244px;
+        font-size: 18px;
+        width: 274px;
         padding: 0;
     }
 
@@ -1297,6 +1297,11 @@ px      68    160    252    344    436    */
         top: 84px;
         left: 20px;
         z-index: 0;
+    }
+
+    .howitworks-step {
+        padding: 12px 0;
+        height: 150px;
     }
 
     .feature {
