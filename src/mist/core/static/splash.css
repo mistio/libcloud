@@ -643,6 +643,7 @@ a.btn {
     background-image:     -ms-linear-gradient(#68ce55, #53b940); /* IE10 */
     background-image:      -o-linear-gradient(#68ce55, #53b940); /* Opera 11.10+ */
     background-image:         linear-gradient(#68ce55, #53b940);
+    background-color: #53b940;
     -moz-border-radius: 6px;
     -webkit-border-radius: 6px;
     border-radius: 6px;
@@ -673,6 +674,7 @@ a.btn {
     background-image:     -ms-linear-gradient(#68ce55, #68ce55); /* IE10 */
     background-image:      -o-linear-gradient(#68ce55, #68ce55); /* Opera 11.10+ */
     background-image:         linear-gradient(#68ce55, #68ce55);
+    background-color: #68ce55;
 }
 
 .button:active {
