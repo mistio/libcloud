@@ -36,9 +36,9 @@
             <span id="header-sections">
               <a class="header-item" href="#howitworks">How it works</a>
               <a class="header-item" href="#features">Features</a>
-              <a class="header-item noscroll" id="signup-header-link">Sign Up!</a>
+              <a class="header-item noscroll" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="signup-header-link">Sign Up!</a>
               </span>
-            <a class="header-item noscroll" data-rel="dialog"  data-transition="none" data-overlay-theme="C" href="#login" id="login-header-link">Login</a>
+            <a class="header-item noscroll" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#login" id="login-header-link">Login</a>
           </div>
         </div>
 
