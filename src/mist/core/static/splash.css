@@ -441,7 +441,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #upper-footer {
-    overflow: auto;
+    overflow: hidden;
     padding: 20px 0;
 }
 
@@ -463,7 +463,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 .social-element.twitter {
-    margin-right: 9px;
+    margin-right: 13px;
 }
 
 .social-element.facebook {
@@ -1199,30 +1199,30 @@ px      68    160    252    */
         margin: 5px auto;
         float: none;
     }
-    
+
     .modal {
         margin-top: -140px;
         left: 70%;
         width: 300px;
-    } 
+    }
 
     div.modal-label {
         margin: 0;
-    }   
+    }
 
     .modal-header h4 {
         font-size: 20px;
         font-weight: normal;
     }
-    
+
     .modal-body input {
         width: 240px;
     }
-    
+
     .modal-body {
         padding-bottom: 0px;
         padding-top: 0px;
-    }    
+    }
 }
 
 
@@ -1324,19 +1324,19 @@ px      68    160    252    344    436    */
         width: 294px;
         padding: 0;
     }
-    
+
     .modal {
         margin-top: -150px;
         left: 50%;
         width: 400px;
-    }    
-    
+    }
+
     .modal-body input {
         width: 240px;
     }
-    
+
     .modal-body {
         padding-bottom: 0px;
         padding-top: 0px;
-    }        
+    }
 }
