@@ -1,4 +1,5 @@
 $(document).ready(function() {
+    
     if(window.location.hash) {
         var hash = window.location.hash.substring(1); //Puts hash in variable, and removes the # character
         if (hash == 'thankyou') {
@@ -11,6 +12,7 @@ $(document).ready(function() {
             _gaq.push(['_trackEvent', 'Activation', 'Failure']);
         }
     }
+    window.location.hash = '';
 
 	var headerHeight = $('#header').outerHeight(true),
 		focusOffset = headerHeight + $(window).height() / 4;
@@ -18,6 +20,11 @@ $(document).ready(function() {
 	$('#upper-right').css('right', '-10px');
 	$('#upper-right-back').css('right', '-100px');
 
+    // focus on input in modal-body click
+    $('.modal-body').click(function(){$(this).children('input').focus();})
+    
+    
+    $('.modal-backdrop').click(function(){return False;});
 	// Scrollspy-like behavior.
 	$(window).scroll(function() {
 		$('.header-item:not(.noscroll)').add('#header-title').each(function(i) {
@@ -58,7 +65,9 @@ $(document).ready(function() {
         _gaq.push(['_trackEvent', 'Singup', 'Initialize', 'Main menu signup']);
         // bring up the modal
 		$('#signup').modal();
-        focusSignUp()
+    	$('#signup .modal-footer input').addClass('disabled');
+        focusSignUp();
+        return False;
 	});
 
 	$('#login-header-link').click(function(e) {
@@ -68,18 +77,23 @@ $(document).ready(function() {
         $('#login input#email').val('');
         $('#login input#password').val('');
         $('#login input#email').focus();
+        return False;
 	});
 
     $('#bottom-signup-button').bind('click' , function() {
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Singup', 'Initialize', 'Bottom signup button']);
+    	$('#signup .modal-footer input').addClass('disabled');
         focusSignUp();
+        return False;
 	});
 
     $('#top-signup-button').bind('click' , function() {
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Singup', 'Initialize', 'Top signup button']);
+    	$('#signup .modal-footer input').addClass('disabled');
         focusSignUp();
+        return False;
 	});
 
 	$('#privacy-policy-link').click(function() {
