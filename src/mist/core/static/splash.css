@@ -273,7 +273,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 .howitworks-step {
-    margin: 0 0 8px 0;
+    margin: 0 auto 8px auto;
     padding: 12px 0;
     height: 150px;
 }
