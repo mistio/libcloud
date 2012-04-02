@@ -690,6 +690,7 @@ a.btn {
     background-image:     -ms-linear-gradient(#d6d9d9, #b6b9b9); /* IE10 */
     background-image:      -o-linear-gradient(#d6d9d9, #b6b9b9); /* Opera 11.10+ */
     background-image:         linear-gradient(#d6d9d9, #b6b9b9);
+    background-color: #d6d9d9;
     border: 1px solid #a6a9a9;
     -moz-box-shadow: 0px 2px 3px rgba(0, 0, 0, 0.25), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
     -webkit-box-shadow: 0px 2px 3px rgba(0, 0, 0, 0.25), 0px 1px 0px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
