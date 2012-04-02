@@ -1,18 +1,19 @@
-EMAIL_FROM = "me@mist.io"
-CONFIRMATION_EMAIL_SUBJECT = "[mist.io] confirmation of your subscription"
+EMAIL_FROM = "bot@mist.io"
+CONFIRMATION_EMAIL_SUBJECT = "[mist.io] Confirm your registration"
 CONFIRMATION_EMAIL_BODY = \
-"""Dear %s,
+"""Hi %s,
 
-I received a subscription request for your email address.
+I received a registration request to mist.io from this email address.
 
-The request originated from the IP address: %s
-
-Click on the link below to confirm your subscription and receive an update when
-the public beta of mist.io will be available.
+Public beta will open soon. To activate your account and get notified as soon as
+it launches, please click on the following link:
 
 https://mist.io/confirm?key=%s
 
-If the request did not originate from you, you can simply ignore this message.
+In the meantime, stay up-to-date by following us on https://twitter.com/mist_io
+
+This request originated from the IP address %s. If it wasn't you, simply ignore
+this message.
 
 Best regards,
 The mist.io bot

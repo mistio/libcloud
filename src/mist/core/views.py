@@ -80,8 +80,9 @@ def register(request):
         message = Message(subject = CONFIRMATION_EMAIL_SUBJECT,
                           sender = EMAIL_FROM,
                           recipients = [email],
-                          body = CONFIRMATION_EMAIL_BODY % (email, ip_addr,
-                                                            activation_key))
+                          body = CONFIRMATION_EMAIL_BODY % (email,
+                                                            activation_key,
+                                                            ip_addr))
         request.registry['mailer'].send_immediately(message,
                                                     fail_silently =
                                                     False)
