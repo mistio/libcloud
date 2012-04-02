@@ -853,30 +853,6 @@ px      68    160    252    */
         float: none;
     }
 
-    .modal {
-        margin-top: -140px;
-        left: 70%;
-        width: 300px;
-    }
-
-    div.modal-label {
-        margin: 0;
-    }
-
-    .modal-header h4 {
-        font-size: 20px;
-        font-weight: normal;
-    }
-
-    .modal-body input {
-        width: 240px;
-    }
-
-    .modal-body {
-        padding-bottom: 0px;
-        padding-top: 0px;
-    }
-
 }
 
 
@@ -977,21 +953,6 @@ px      68    160    252    344    436    */
         font-size: 20px;
         width: 294px;
         padding: 0;
-    }
-
-    .modal {
-        margin-top: -150px;
-        left: 50%;
-        width: 400px;
-    }
-
-    .modal-body input {
-        width: 240px;
-    }
-
-    .modal-body {
-        padding-bottom: 0px;
-        padding-top: 0px;
     }
 
 }
