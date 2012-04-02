@@ -91,12 +91,6 @@ body {
     line-height: 18px;
 }
 
-body.ui-overlay-a .ui-page,  body.ui-overlay-c .ui-page{
-    height: 100px;
-    display: block;
-    overflow: hidden;
-}
-
 /*        Default Layout: 992px.
         Gutters: 24px.
         Outer margins: 48px.
