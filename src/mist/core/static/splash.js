@@ -65,7 +65,6 @@ $(document).ready(function() {
         _gaq.push(['_trackEvent', 'Singup', 'Initialize', 'Main menu signup']);
         // bring up the modal
 		$('#signup').modal();
-    	$('#signup .modal-footer input').addClass('disabled');
         focusSignUp();
         return False;
 	});
@@ -73,17 +72,13 @@ $(document).ready(function() {
 	$('#login-header-link').click(function(e) {
 		e.preventDefault();
 		e.stopPropagation();
-		$('#login').modal();
-        $('#login input#email').val('');
-        $('#login input#password').val('');
-        $('#login input#email').focus();
+		focusLogin();
         return False;
 	});
 
     $('#bottom-signup-button').bind('click' , function() {
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Singup', 'Initialize', 'Bottom signup button']);
-    	$('#signup .modal-footer input').addClass('disabled');
         focusSignUp();
         return False;
 	});
@@ -91,7 +86,6 @@ $(document).ready(function() {
     $('#top-signup-button').bind('click' , function() {
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Singup', 'Initialize', 'Top signup button']);
-    	$('#signup .modal-footer input').addClass('disabled');
         focusSignUp();
         return False;
 	});
@@ -250,10 +244,23 @@ function toggleLEDs() {
 }
 
 function focusSignUp() {
+	$('#signup .modal-footer input').addClass('disabled');
     $('#signup input#email').val('');
     //add it in the DOM queue to ensure it runs after drawing the element
     setTimeout(function(){
         $('#signup input#email').focus();
+    },0);
+}
+
+function focusLogin() {
+	$('#login').modal();
+	$('#login .modal-footer input').addClass('disabled');
+    $('#login input#email').val('');
+    $('#login input#password').val('');
+    $('#login input#email').focus();
+    //add it in the DOM queue to ensure it runs after drawing the element
+    setTimeout(function(){
+        $('#login input#email').focus();
     },0);
 }
 
