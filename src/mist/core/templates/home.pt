@@ -143,10 +143,6 @@
                     <span id="bottom-downto">Down to earth cloud computing</span>
                     <a class="button signup-button" data-toggle="modal"  data-transition="none" data-overlay-theme="C" href="#signup" id="bottom-signup-button">Sign Up</a>
                 </div>
-                <div class="social-element pinterest">
-                  <a href="http://pinterest.com/pin/create/button/?url=http%3A%2F%2Fmist.io&media=https%3A%2F%2Fmist.io%2Fcore%2Fbg_splash2.png&description=mist.io%3A%20Manage%20and%20monitor%20your%20virtual%20machines%20across%20multiple%20clouds%20with%20a%20mobile%20friendly%20web%20app." class="pin-it-button" count-layout="none"><img border="0" src="//assets.pinterest.com/images/PinExt.png" title="Pin It" /></a>
-                  <script type="text/javascript" src="//assets.pinterest.com/js/pinit.js"></script>
-                </div>
               </div>
             </div>
             
@@ -221,7 +217,6 @@
                   <div id="unweb">Created by <a href="https://unweb.me">unweb.me</a></div>
                   <div>Contact: info<img src="core/at.png">mist.io</div>
                   <div><a href="#privacy-policy" data-rel="dialog" data-transition="none" data-overlay-theme="C" id="privacy-policy-link">Privacy Policy</a></div>
->>>>>>> Stashed changes
                 </div>
             </div>
         </div>
