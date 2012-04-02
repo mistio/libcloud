@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0">
 
     <title>mist.io - down to earth cloud computing</title>
+    <link rel="stylesheet" href="core/jquery.mobile-1.1.0-rc.1.min.css" />
     <link rel="stylesheet" href="core/splash.css"/>
     <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css'>
     <link rel="shortcut icon" href="core/favicon.ico">
@@ -24,231 +25,242 @@
         var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
       })();
     </script>
+
   </head>
 
   <body lang="en">
-
-    <div id="wrap-header">
-      <div id="header">
-        <a id="header-title" class="active" href="#wrap-upper"><span id="header-logo"></span></a>
-        <span id="header-sections">
-          <a class="header-item" href="#howitworks">How it works</a>
-          <a class="header-item" href="#features">Features</a>
-          <a class="header-item noscroll" id="signup-header-link">Sign Up!</a>
-          </span>
-        <a class="header-item noscroll" id="login-header-link">Login</a>
-      </div>
-    </div>
-
-    <div id="wrap-upper">
-      <div id="upper">
-
-        <div id="upper-left">
-          <div id="description" class="medium">
-            <h2>
-              Manage and monitor your virtual machines across multiple clouds with a mobile friendly web app
-            </h2>
+    <div data-role="page">
+        <div id="wrap-header" data-role="header">
+          <div id="header">
+            <a id="header-title" class="active" href="#wrap-upper"><span id="header-logo"></span></a>
+            <span id="header-sections">
+              <a class="header-item" href="#howitworks">How it works</a>
+              <a class="header-item" href="#features">Features</a>
+              <a class="header-item noscroll" id="signup-header-link">Sign Up!</a>
+              </span>
+            <a class="header-item noscroll" data-rel="dialog"  data-transition="none" data-overlay-theme="C" href="#login" id="login-header-link">Login</a>
           </div>
         </div>
-
-        <div id="upper-right-back" class="turnon">
-          <script type="text/javascript">
-              // Immediately hide the racks image
-              document.getElementById('upper-right-back').style.display = 'none';
-          </script>
-        </div>
-        <div id="upper-right">
-        </div>
-
-
-        <div id="signup-div">
-          <a class="button signup-button" data-toggle="modal" href="#signup" id="top-signup-button">Sign Up</a>
-          <h2>Public Beta coming soon</h2>
-        </div>
-
-      </div>
-    </div>
-    <div class="wrap-section">
-        <div id="howitworks" class="section">
-              <h2 id="howitworks-title" class="section-title">How it works</h2>
-              <div class="feature">
-
-                <h3><span class="step-h3id">Step 1:</span> Configure</h3>
-                <div id="howitworks-step1" class="howitworks-step"></div>
-                <p>Register to <strong>mist.io</strong> and add the API keys of the cloud providers you want to manage & monitor. Virtual machines in these accounts will be available in a unified interface.</p>
-              </div>
-              <div class="feature">
-
-                <h3><span class="step-h3id">Step 2:</span> Manage</h3>
-                <div id="howitworks-step2" class="howitworks-step"></div>
-                <p>Create, reboot or destroy virtual machines. View their metadata, tag and search them. Assign keys and send batch SSH commands through the web.
-                </p>
-              </div>
-              <div class="feature">
-
-                <h3><span class="step-h3id">Step 3:</span> Relax</h3>
-                <div id="howitworks-step3" class="howitworks-step"></div>
-                <p>Enable monitoring & alerting. You'll know right away if anything goes wrong. You'll be able to address most issues from your smartphone or pad.
-                </p>
-              </div>
-        </div>
-    </div>
-    <div id="features" class="wrap-section">
-        <div class="section">
-              <h2 id="features-title" class="section-title">Features</h2>
-
-              <div class="feature">
-                <h3 id="feature-friendly">Friendly</h3>
-                <p>Adapts to each device and provides the best possible user experience. Enables you to connect from anywhere, anytime.</p>
-              </div>
-              <div class="feature">
-                <h3 id="feature-secure">Secure</h3>
-                <p>All traffic uses high grade encryption. Every line of code is regularely audited to ensure the safety of your data.</p>
-              </div>
-              <div class="feature">
-                <h3 id="feature-open">Open</h3>
-                <p>Both the core service and the monitoring agent will be Free Software. Get the source and stay in control!</p>
-              </div>
-              <div class="feature">
-                <h3 id="feature-interop">Interoperable</h3>
-                <p>Unifies popular public and private cloud computing providers, to help you make the most out of each one.</p>
-              </div>
-              <div class="feature">
-                <h3 id="feature-alert">Alert</h3>
-                <p>Detects issues in real time and notifies you by email or SMS. Highly configurable with sensible defaults.</p>
-              </div>
-              <div class="feature">
-                <h3 id="feature-bce">Obedient</h3>
-                <p>Listens to your commands through the web and forwards them over SSH, to one or more virtual machines. </p>
-              </div>
-        </div>
-    </div>
-    <div id="providers" class="wrap-section">
-      <div class="section">
-        <h2 class="section-title">Supported providers</h2>
-        <div>
-          <span id="prov-amazon" class="provider-icon"></span>
-          <span id="prov-rackspace" class="provider-icon"></span>
-          <span id="prov-openstack" class="provider-icon"></span>
-          <span id="prov-linode" class="provider-icon"></span>
-        </div>
-      </div>
-    </div>
-    <div id="bottom-signup-div-wrap" class="wrap-section">
-      <div class="section">
-        <div id="bottom-signup-div" class="section">
-            <span id="bottom-downto">Down to earth cloud computing</span>
-            <a class="button signup-button" data-toggle="modal" href="#signup" id="bottom-signup-button">Sign Up</a>
-        </div>
-      </div>
-    </div>
-    <div id="footer">
-        <div id="upper-footer">
-            <div id="footer-logo">
-            </div>
-            <div id="footer-tweet">
-                <script charset="utf-8" src="https://widgets.twimg.com/j/2/widget.js"></script>
-                <script>
-                new TWTR.Widget({
-                  version: 2,
-                  type: 'profile',
-                  rpp: 1,
-                  interval: 30000,
-                  width: 280,
-                  height: 300,
-                  theme: {
-                    shell: {
-                      background: '#FDFDFD',
-                      color: '#333333'
-                    },
-                    tweets: {
-                      links: '#333333'
-                    }
-                  },
-                  features: {
-                    scrollbar: false,
-                    loop: false,
-                    live: false,
-                    behavior: 'all'
-                  }
-                }).render().setUser('mist_io').start();
-                </script>
-                <div id="tweet-icon"></div>
-            </div>
-            <div id="footer-social">
-
-                <div class="social-element twitter">
-                  <a href="https://twitter.com/mist_io" class="twitter-follow-button"
-                  data-show-count="false" data-show-screen-name="false">Follow @mist_io</a>
-                  <script>
-                    !function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");
+    
+        <div data-role="content">
+            <div id="wrap-upper">
+              <div id="upper">
+        
+                <div id="upper-left">
+                  <div id="description" class="medium">
+                    <h2>
+                      Manage and monitor your virtual machines across multiple clouds with a mobile friendly web app
+                    </h2>
+                  </div>
+                </div>
+        
+                <div id="upper-right-back" class="turnon">
+                  <script type="text/javascript">
+                      // Immediately hide the racks image
+                      document.getElementById('upper-right-back').style.display = 'none';
                   </script>
                 </div>
-
-                <div class="social-element facebook">
-                    <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fmist.io&amp;send=false&amp;locale=en_US&amp;layout=button_count&amp;width=60&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:60px; height:21px;" allowTransparency="true"></iframe>
+                <div id="upper-right">
                 </div>
-
-                <div class="social-element gplus">
-                    <!-- Place this tag where you want the +1 button to render -->
-                    <g:plusone size="medium" annotation="none"></g:plusone>
-                    <!-- Place this render call where appropriate -->
-                    <script type="text/javascript">
-                      (function() {
-                        var po = document.createElement('script'); po.type = 'text/javascript'; po.async = true;
-                        po.src = 'https://apis.google.com/js/plusone.js';
-                        var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(po, s);
-                      })();
-                    </script>
+        
+        
+                <div id="signup-div">
+                  <a class="button signup-button" data-rel="dialog" data-transition="none" href="#signup" id="top-signup-button">Sign Up</a>
+                  <h2>Public Beta coming soon</h2>
                 </div>
-
+        
+              </div>
+            </div>
+            <div class="wrap-section">
+                <div id="howitworks" class="section">
+                      <h2 id="howitworks-title" class="section-title">How it works</h2>
+                      <div class="feature">
+        
+                        <h3><span class="step-h3id">Step 1:</span> Configure</h3>
+                        <div id="howitworks-step1" class="howitworks-step"></div>
+                        <p>Register to <strong>mist.io</strong> and add the API keys of the cloud providers you want to manage & monitor. Virtual machines in these accounts will be available in a unified interface.</p>
+                      </div>
+                      <div class="feature">
+        
+                        <h3><span class="step-h3id">Step 2:</span> Manage</h3>
+                        <div id="howitworks-step2" class="howitworks-step"></div>
+                        <p>Create, reboot or destroy virtual machines. View their metadata, tag and search them. Assign keys and send batch SSH commands through the web.
+                        </p>
+                      </div>
+                      <div class="feature">
+        
+                        <h3><span class="step-h3id">Step 3:</span> Relax</h3>
+                        <div id="howitworks-step3" class="howitworks-step"></div>
+                        <p>Enable monitoring & alerting. You'll know right away if anything goes wrong. You'll be able to address most issues from your smartphone or pad.
+                        </p>
+                      </div>
+                </div>
+            </div>
+            <div id="features" class="wrap-section">
+                <div class="section">
+                      <h2 id="features-title" class="section-title">Features</h2>
+        
+                      <div class="feature">
+                        <h3 id="feature-friendly">Friendly</h3>
+                        <p>Adapts to each device and provides the best possible user experience. Enables you to connect from anywhere, anytime.</p>
+                      </div>
+                      <div class="feature">
+                        <h3 id="feature-secure">Secure</h3>
+                        <p>All traffic uses high grade encryption. Every line of code is regularely audited to ensure the safety of your data.</p>
+                      </div>
+                      <div class="feature">
+                        <h3 id="feature-open">Open</h3>
+                        <p>Both the core service and the monitoring agent will be Free Software. Get the source and stay in control!</p>
+                      </div>
+                      <div class="feature">
+                        <h3 id="feature-interop">Interoperable</h3>
+                        <p>Unifies popular public and private cloud computing providers, to help you make the most out of each one.</p>
+                      </div>
+                      <div class="feature">
+                        <h3 id="feature-alert">Alert</h3>
+                        <p>Detects issues in real time and notifies you by email or SMS. Highly configurable with sensible defaults.</p>
+                      </div>
+                      <div class="feature">
+                        <h3 id="feature-bce">Obedient</h3>
+                        <p>Listens to your commands through the web and forwards them over SSH, to one or more virtual machines. </p>
+                      </div>
+                </div>
+            </div>
+            <div id="providers" class="wrap-section">
+              <div class="section">
+                <h2 class="section-title">Supported providers</h2>
+                <div>
+                  <span id="prov-amazon" class="provider-icon"></span>
+                  <span id="prov-rackspace" class="provider-icon"></span>
+                  <span id="prov-openstack" class="provider-icon"></span>
+                  <span id="prov-linode" class="provider-icon"></span>
+                </div>
+              </div>
+            </div>
+            <div id="bottom-signup-div-wrap" class="wrap-section">
+              <div class="section">
+                <div id="bottom-signup-div" class="section">
+                    <span id="bottom-downto">Down to earth cloud computing</span>
+                    <a class="button signup-button" data-toggle="modal"  data-transition="none" data-overlay-theme="C" href="#signup" id="bottom-signup-button">Sign Up</a>
+                </div>
                 <div class="social-element pinterest">
                   <a href="http://pinterest.com/pin/create/button/?url=http%3A%2F%2Fmist.io&media=https%3A%2F%2Fmist.io%2Fcore%2Fbg_splash2.png&description=mist.io%3A%20Manage%20and%20monitor%20your%20virtual%20machines%20across%20multiple%20clouds%20with%20a%20mobile%20friendly%20web%20app." class="pin-it-button" count-layout="none"><img border="0" src="//assets.pinterest.com/images/PinExt.png" title="Pin It" /></a>
                   <script type="text/javascript" src="//assets.pinterest.com/js/pinit.js"></script>
                 </div>
-
+              </div>
             </div>
-        </div>
-        <div id="lower-footer">
-          <div id="unweb">Created by <a href="https://unweb.me">unweb.me</a></div>
-          <div>Contact: info<img src="core/at.png">mist.io</div>
-          <div><a href="#" id="privacy-policy-link">Privacy Policy</a></div>
+            
+            <div id="footer">
+                <div id="upper-footer">
+                    <div id="footer-logo">
+                    </div>
+                    <div id="footer-tweet">
+                        <script charset="utf-8" src="https://widgets.twimg.com/j/2/widget.js"></script>
+                        <script>
+                        new TWTR.Widget({
+                          version: 2,
+                          type: 'profile',
+                          rpp: 1,
+                          interval: 30000,
+                          width: 280,
+                          height: 300,
+                          theme: {
+                            shell: {
+                              background: '#FDFDFD',
+                              color: '#333333'
+                            },
+                            tweets: {
+                              links: '#333333'
+                            }
+                          },
+                          features: {
+                            scrollbar: false,
+                            loop: false,
+                            live: false,
+                            behavior: 'all'
+                          }
+                        }).render().setUser('mist_io').start();
+                        </script>
+                        <div id="tweet-icon"></div>
+                    </div>
+                    <div id="footer-social">
+        
+                        <div class="social-element twitter">
+                          <a href="https://twitter.com/mist_io" class="twitter-follow-button"
+                          data-show-count="false" data-show-screen-name="false">Follow @mist_io</a>
+                          <script>
+                            !function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");
+                          </script>
+                        </div>
+        
+                        <div class="social-element facebook">
+                            <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fmist.io&amp;send=false&amp;locale=en_US&amp;layout=button_count&amp;width=60&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:60px; height:21px;" allowTransparency="true"></iframe>
+                        </div>
+        
+                        <div class="social-element gplus">
+                            <!-- Place this tag where you want the +1 button to render -->
+                            <g:plusone size="medium" annotation="none"></g:plusone>
+                            <!-- Place this render call where appropriate -->
+                            <script type="text/javascript">
+                              (function() {
+                                var po = document.createElement('script'); po.type = 'text/javascript'; po.async = true;
+                                po.src = 'https://apis.google.com/js/plusone.js';
+                                var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(po, s);
+                              })();
+                            </script>
+                        </div>
+        
+                        <div class="social-element pinterest">
+                          <a href="http://pinterest.com/pin/create/button/?url=http%3A%2F%2Fmist.io&media=https%3A%2F%2Fmist.io%2Fcore%2Fbg_splash2.png&description=mist.io%3A%20Manage%20and%20monitor%20your%20virtual%20machines%20across%20multiple%20clouds%20with%20a%20mobile%20friendly%20web%20app." class="pin-it-button" count-layout="horizontal"><img border="0" src="//assets.pinterest.com/images/PinExt.png" title="Pin It" /></a>
+                          <script type="text/javascript" src="//assets.pinterest.com/js/pinit.js"></script>
+                        </div>
+        
+                    </div>
+                </div>
+                <div id="lower-footer">
+                  <div id="unweb">Created by <a href="https://unweb.me">unweb.me</a></div>
+                  <div>Contact: info<img src="core/at.png">mist.io</div>
+                  <div><a href="#privacy-policy" data-rel="dialog" data-transition="none" data-overlay-theme="C" id="privacy-policy-link">Privacy Policy</a></div>
+>>>>>>> Stashed changes
+                </div>
+            </div>
         </div>
     </div>
 
+
     <!--modal signup -->
-    <div class="modal fade" id="signup">
-      <div class="modal-header">
-        <a class="close" data-dismiss="modal">×</a>
-        <h4>Sign up for the public beta</h4>
+    <div data-role="page" class="modal fade" id="signup" data-overlay-theme="c">
+      <div class="modal-header" data-role="header">
+        <h1>Sign up for the public beta</h1>
       </div>
-      <form action="register" method="post">
-          <div class="modal-body">
-            <div class="modal-label">
-               <label class="modal-label">E-mail</label>
-            </div>
-            <input type="text" id="email" name="email" value="" />
-          </div>
-          <div class="modal-footer">
-            <input type="submit" id="signup-button" class="button disabled" value="Sign Up" />
-            <div class="ajax-loader"></div>
-            <div class="ajax-error"></div>
-          </div>
-      </form>
+      <div data-role="content">
+          <form action="register" method="post">
+              <div class="modal-body">
+                <div class="modal-label">
+                   <label class="modal-label">E-mail</label>
+                </div>
+                <input type="text" id="email" name="email" value="" />
+              </div>
+              <div class="modal-footer">
+                <input type="submit" id="signup-button" class="button disabled" value="Sign Up" />
+                <div class="ajax-loader"></div>
+                <div class="ajax-error"></div>
+              </div>
+          </form>
+      </div>
     </div>
 
     <!--modal success signup -->
-    <div class="modal fade" id="success-signup">
-      <div class="modal-header">
-        <a class="close" data-dismiss="modal">×</a>
+    <div data-role="page" class="modal fade" id="success-signup">
+      <div class="modal-header" data-role="header">
         <h4>Thanks for signing up!</h4>
       </div>
-          <div class="modal-body">
+          <div class="modal-body" data-role="content">
             <div class="modal-label">
                <label class="modal-label">You will soon receive an activation email.</label>
             </div>
           </div>
-          <div class="modal-footer">
+          <div class="modal-footer" data-role="footer">
             <input type="submit" class="button close-button" value="Ok" data-dismiss="modal"/>
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
@@ -256,11 +268,11 @@
     </div>
 
     <!--modal thankyou -->
-    <div class="modal fade" id="thankyou">
-      <div class="modal-header">
-        <a class="close" data-dismiss="modal">×</a>
+    <div data-role="page" class="modal fade" id="thankyou">
+      <div class="modal-header" data-role="header">
         <h4>Thank you!</h4>
       </div>
+      <div data-role="content">
           <div class="modal-body">
             <div class="modal-label">
                <label class="modal-label">We'll let you know when the public beta is available.</label>
@@ -271,14 +283,15 @@
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
           </div>
+       </div>
     </div>
 
     <!--modal bad key -->
-    <div class="modal fade" id="badkey">
-      <div class="modal-header">
-        <a class="close" data-dismiss="modal">×</a>
+    <div data-role="page" class="modal fade" id="badkey">
+      <div class="modal-header" data-role="header">
         <h4>Bad key!</h4>
       </div>
+      <div data-role="content">      
           <div class="modal-body">
             <div class="modal-label">
                <label class="modal-label">The activation key you supplied is invalid.</label>
@@ -289,44 +302,46 @@
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
           </div>
+      </div>
     </div>
 
     <!--modal login -->
-    <div class="modal fade" id="login">
-      <div class="modal-header">
-        <a class="close" data-dismiss="modal">×</a>
+    <div data-role="page" class="modal fade" id="login">
+      <div class="modal-header" data-role="header">
         <h4>Login to your account</h4>
       </div>
-      <form action="login" method="post">
-          <div class="modal-body">
-            <div class="modal-label">
-               <label class="modal-label">E-mail</label>
-            </div>
-            <div class="modal-input">
-              <input type="text" id="email" name="email" value="" />
-            </div>
-            <div class="modal-label">
-              <label class="modal-label">Password</label>
-            </div>
-            <div class="modal-input">
-               <input type="password" id="password" name="password" value="" />
-            </div>
-          </div>
-          <div class="modal-footer">
-            <input type="submit" class="button disabled" value="Login" />
-            <div class="ajax-loader"></div>
-            <div class="ajax-error"></div>
-          </div>
-      </form>
+      <div data-role="content">            
+          <form action="login" method="post">
+              <div class="modal-body">
+                <div class="modal-label">
+                   <label class="modal-label">E-mail</label>
+                </div>
+                <div class="modal-input">
+                  <input type="text" id="email" name="email" value="" />
+                </div>
+                <div class="modal-label">
+                  <label class="modal-label">Password</label>
+                </div>
+                <div class="modal-input">
+                   <input type="password" id="password" name="password" value="" />
+                </div>
+              </div>
+              <div class="modal-footer">
+                <input type="submit" class="button disabled" value="Login" />
+                <div class="ajax-loader"></div>
+                <div class="ajax-error"></div>
+              </div>
+          </form>
+      </div>
     </div>
-
+    
+    
     <!--modal privacy policy -->
-    <div class="modal fade" id="privacy-policy">
-      <div class="modal-header">
-        <a class="close" data-dismiss="modal">×</a>
+    <div data-role="page" class="modal fade" id="privacy-policy" data-overlay-theme="C">
+      <div class="modal-header" data-role="header">
         <h4>Privacy Policy</h4>
       </div>
-      <div class="modal-body">
+      <div class="modal-body" data-role="content">
         <h4>Enforcement</h4>
         <p>Unweb.me Ltd. and the mist.io service are bound by the <a href="http://eur-lex.europa.eu/LexUriServ/LexUriServ.do?uri=CELEX:31995L0046:en:NOT">EU's Data Protection Directive</a> and the Greek data protection legislation. Unweb.me Ltd processes personal data to the minimum extent and only for business purposes. Unweb.me Ltd doesn't sell or share any personal information collected. No information is analyzed in a personal context, nor is personal data forwarded to third parties.</p>
         <h4>Security</h4>
@@ -334,10 +349,10 @@
         <h4>Changes</h4>
         <p>Unweb.me Ltd reserves the right, at its sole discretion, to modify or replace any part of this agreement. If changes occur Unweb.me will notify mist.io users at once, via email. This is the first version of this agreement, published on April 1st 2012.</p>
       </div>
-    </div>
-
+    </div>    
+    
     <script src="core/jquery-1.7.1.min.js"></script>
-    <script src="core/bootstrap-modal.js"></script>
+    <script src="core/jquery.mobile-1.1.0-rc.1.min.js"></script>    
     <script src="core/splash.js"></script>
   </body>
 

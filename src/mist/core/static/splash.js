@@ -1,7 +1,8 @@
 $(document).ready(function() {
-    
+    /*
     if(window.location.hash) {
-        var hash = window.location.hash.substring(1); //Puts hash in variable, and removes the # character
+        //Puts hash in variable, and removes the # character
+        var hash = window.location.hash.substring(1);
         if (hash == 'thankyou') {
             $('#thankyou').modal();
             // google analytics, fire tracking event
@@ -12,19 +13,15 @@ $(document).ready(function() {
             _gaq.push(['_trackEvent', 'Activation', 'Failure']);
         }
     }
-    window.location.hash = '';
-
+    //window.location.hash = '';
+    */
+   
 	var headerHeight = $('#header').outerHeight(true),
 		focusOffset = headerHeight + $(window).height() / 4;
 
 	$('#upper-right').css('right', '-10px');
 	$('#upper-right-back').css('right', '-100px');
 
-    // focus on input in modal-body click
-    $('.modal-body').click(function(){$(this).children('input').focus();})
-    
-    
-    $('.modal-backdrop').click(function(){return False;});
 	// Scrollspy-like behavior.
 	$(window).scroll(function() {
 		$('.header-item:not(.noscroll)').add('#header-title').each(function(i) {
@@ -67,34 +64,6 @@ $(document).ready(function() {
 		$('#signup').modal();
         focusSignUp();
         return False;
-	});
-
-	$('#login-header-link').click(function(e) {
-		e.preventDefault();
-		e.stopPropagation();
-		focusLogin();
-        return False;
-	});
-
-    $('#bottom-signup-button').bind('click' , function() {
-        // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Singup', 'Initialize', 'Bottom signup button']);
-        focusSignUp();
-        return False;
-	});
-
-    $('#top-signup-button').bind('click' , function() {
-        // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Singup', 'Initialize', 'Top signup button']);
-        focusSignUp();
-        return False;
-	});
-
-	$('#privacy-policy-link').click(function() {
-		$('#privacy-policy').modal();
-        // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Privacy Policy', 'Read']);
-        return false;
 	});
 
 	//
