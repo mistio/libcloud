@@ -65,6 +65,7 @@ $(document).ready(function() {
         _gaq.push(['_trackEvent', 'Singup', 'Initialize', 'Main menu signup']);
         // bring up the modal
 		$('#signup').modal();
+    	$('#signup .modal-footer input').addClass('disabled');
         focusSignUp();
         return False;
 	});
@@ -82,6 +83,7 @@ $(document).ready(function() {
     $('#bottom-signup-button').bind('click' , function() {
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Singup', 'Initialize', 'Bottom signup button']);
+    	$('#signup .modal-footer input').addClass('disabled');
         focusSignUp();
         return False;
 	});
@@ -89,6 +91,7 @@ $(document).ready(function() {
     $('#top-signup-button').bind('click' , function() {
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Singup', 'Initialize', 'Top signup button']);
+    	$('#signup .modal-footer input').addClass('disabled');
         focusSignUp();
         return False;
 	});
