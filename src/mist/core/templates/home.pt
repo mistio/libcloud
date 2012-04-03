@@ -206,7 +206,7 @@
                 <input type="text" id="email" name="email" value="" />
               </div>
               <div class="modal-footer">
-                <input type="submit" id="signup-button" class="button disabled" value="Sign Up" />
+                <input type="submit" id="signup-button" value="Sign Up" />
                 <div class="ajax-loader"></div>
                 <div class="ajax-error"></div>
               </div>
@@ -225,7 +225,7 @@
             </div>
           </div>
           <div class="modal-footer" data-role="footer">
-            <input type="submit" class="button close-button" value="Ok" data-dismiss="modal"/>
+            <input type="submit" class="close-button" value="Ok" data-dismiss="modal"/>
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
           </div>
@@ -243,7 +243,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <input type="submit" class="button close-button" value="Ok" data-dismiss="modal"/>
+            <input type="submit" class="close-button" value="Ok" data-dismiss="modal"/>
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
           </div>
@@ -262,7 +262,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <input type="submit" class="button close-button" value="Ok" data-dismiss="modal"/>
+            <input type="submit" class="close-button" value="Ok" data-dismiss="modal"/>
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
           </div>
@@ -291,7 +291,7 @@
                 </div>
               </div>
               <div class="modal-footer">
-                <input type="submit" class="button disabled" value="Login" />
+                <input type="submit" value="Login" />
                 <div class="ajax-loader"></div>
                 <div class="ajax-error"></div>
               </div>

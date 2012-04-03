@@ -72,7 +72,6 @@ $(document).bind('pageinit', function() {
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Singup', 'Initialize', 'Main menu signup']);
         // bring up the modal
-		$('#signup').modal();
         focusSignUp();
         return False;
 	});
@@ -83,9 +82,9 @@ $(document).bind('pageinit', function() {
 	$('#signup .modal-body input').bind('keyup change', function() {
 		var mail = $(this).val();
 		if (validateEmail(mail)) {
-			$('#signup .modal-footer input').removeClass('disabled');
+			$('#signup .modal-footer input').button('enable');
 		} else {
-			$('#signup .modal-footer input').addClass('disabled');
+			$('#signup .modal-footer input').button('disable');
 		}
 	});
 
@@ -98,7 +97,7 @@ $(document).bind('pageinit', function() {
 		e.preventDefault();
 		e.stopPropagation();
 		if (!$this.hasClass('disabled')) {
-			$this.addClass('disabled');
+			$this.button('disable');
 			inputfield.attr('disabled', true);
 			loader.fadeIn(200);
 			var mail = inputfield.val();
@@ -108,7 +107,7 @@ $(document).bind('pageinit', function() {
 	            url: '/register',
 	            success: function(data) {
 	            	loader.fadeOut(200);
-	            	$this.removeClass('disabled');
+	            	$this.button('enable');
 					inputfield.attr('disabled', false);
 	            	$('#signup').modal("hide");
 					$('#success-signup').modal();
@@ -117,7 +116,7 @@ $(document).bind('pageinit', function() {
 	            },
 	            error: function(jqXHR, textStatus, errorThrown) {
 	            	loader.hide();
-	            	$this.removeClass('disabled');
+	            	$this.button('enable');
 					inputfield.attr('disabled', false);
 					if (jqXHR.status == 302){
 					    ajaxerror.text('Already registered!').show();
@@ -151,9 +150,9 @@ $(document).bind('pageinit', function() {
 		var mail = $('#login .modal-body #email').val(),
 			pass = $('#login .modal-body #password').val();
 		if (validateEmail(mail) && pass && pass.length >= 0) {
-			$('#login .modal-footer input').removeClass('disabled');
+			$('#login .modal-footer input').button('enable');
 		} else {
-			$('#login .modal-footer input').addClass('disabled');
+			$('#login .modal-footer input').button('disable');
 		}
 	});
 
@@ -167,7 +166,7 @@ $(document).bind('pageinit', function() {
 		e.preventDefault();
 		e.stopPropagation();
 		if (!$this.hasClass('disabled')) {
-			$this.addClass('disabled');
+			$this.button('disable');
 			mailfield.attr('disabled', true);
 			passfield.attr('disabled', true);
 			loader.fadeIn(200);
@@ -191,7 +190,7 @@ $(document).bind('pageinit', function() {
 	            },
 	            error: function(jqXHR, textStatus, errorThrown) {
 	            	loader.hide();
-	            	$this.removeClass('disabled');
+	            	$this.button('enable');
 					mailfield.attr('disabled', false);
 					passfield.attr('disabled', false);
 	            	ajaxerror.text('Authentication failed.').show();
@@ -222,7 +221,8 @@ function toggleLEDs() {
 }
 
 function focusSignUp() {
-	$('#signup .modal-footer input').addClass('disabled');
+	$('#signup').modal();
+	$('#signup .modal-footer input').button('disable');
     $('#signup input#email').val('');
     //add it in the DOM queue to ensure it runs after drawing the element
     setTimeout(function(){
@@ -232,7 +232,7 @@ function focusSignUp() {
 
 function focusLogin() {
 	$('#login').modal();
-	$('#login .modal-footer input').addClass('disabled');
+	$('#login .modal-footer input').button('disable');
     $('#login input#email').val('');
     $('#login input#password').val('');
     $('#login input#email').focus();
