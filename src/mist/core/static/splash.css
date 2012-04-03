@@ -629,7 +629,6 @@ px      68    160    252    344    436    528    620    712    804    896    */
     cursor: default;
 }
 
-
 .label {
     padding: 2px 4px 3px;
     font-size: 11.049999999999999px;
@@ -640,6 +639,30 @@ px      68    160    252    344    436    528    620    712    804    896    */
     -webkit-border-radius: 3px;
     -moz-border-radius: 3px;
     border-radius: 3px;
+}
+
+/* jQuery UI Overrides */
+
+.modal-header .ui-title {
+    color: #efeff1;
+    font-size: 18px !important;
+    margin: .6em 10% .8em;
+}
+
+.modal-header .ui-btn {
+    margin-top: 12px;
+}
+
+.modal-body .modal-label {
+    margin-bottom: 10px;
+    margin-top: 8px;
+}
+
+.modal-footer .ui-btn {
+    float: right;
+    margin-top: 15px;
+    margin-right: 0px;
+    margin-bottom: 5px;
 }
 
 /*        Tablet Layout: 768px.
