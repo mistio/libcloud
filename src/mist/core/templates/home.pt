@@ -9,7 +9,6 @@
     <title>mist.io - down to earth cloud computing</title>
     <link rel="stylesheet" href="core/jquery.mobile-1.1.0-rc.1.min.css" />
     <link rel="stylesheet" href="core/splash.css"/>
-    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css'>
     <link rel="shortcut icon" href="core/favicon.ico">
     <!--[if lt IE 9]>
       <script src="//html5shim.googlecode.com/svn/trunk/html5.js"></script>
@@ -25,6 +24,7 @@
         var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
       })();
     </script>
+    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css'>    
 
   </head>
 
@@ -180,37 +180,6 @@
                         <div id="tweet-icon"></div>
                     </div>
                     <div id="footer-social">
-
-                        <div class="social-element twitter">
-                          <a href="https://twitter.com/mist_io" class="twitter-follow-button"
-                          data-show-count="false" data-show-screen-name="false">Follow @mist_io</a>
-                          <script>
-                            !function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");
-                          </script>
-                        </div>
-
-                        <div class="social-element facebook">
-                            <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fmist.io&amp;send=false&amp;locale=en_US&amp;layout=button_count&amp;width=60&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:60px; height:21px;" allowTransparency="true"></iframe>
-                        </div>
-
-                        <div class="social-element gplus">
-                            <!-- Place this tag where you want the +1 button to render -->
-                            <g:plusone size="medium" annotation="none"></g:plusone>
-                            <!-- Place this render call where appropriate -->
-                            <script type="text/javascript">
-                              (function() {
-                                var po = document.createElement('script'); po.type = 'text/javascript'; po.async = true;
-                                po.src = 'https://apis.google.com/js/plusone.js';
-                                var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(po, s);
-                              })();
-                            </script>
-                        </div>
-
-                        <div class="social-element pinterest">
-                          <a href="http://pinterest.com/pin/create/button/?url=http%3A%2F%2Fmist.io&media=https%3A%2F%2Fmist.io%2Fcore%2Fbg_splash2.png&description=mist.io%3A%20Manage%20and%20monitor%20your%20virtual%20machines%20across%20multiple%20clouds%20with%20a%20mobile%20friendly%20web%20app." class="pin-it-button" count-layout="none"><img border="0" src="//assets.pinterest.com/images/PinExt.png" title="Pin It" /></a>
-                          <script type="text/javascript" src="//assets.pinterest.com/js/pinit.js"></script>
-                        </div>
-
                     </div>
                 </div>
                 <div id="lower-footer">
@@ -224,7 +193,7 @@
 
 
     <!--modal signup -->
-    <div data-role="page" class="modal fade" id="signup" data-overlay-theme="c">
+    <div data-role="dialog" class="modal fade" id="signup" data-overlay-theme="c">
       <div class="modal-header" data-role="header">
         <h1>Sign up for the public beta</h1>
       </div>
@@ -246,7 +215,7 @@
     </div>
 
     <!--modal success signup -->
-    <div data-role="page" class="modal fade" id="success-signup">
+    <div data-role="dialog" class="modal fade" id="success-signup">
       <div class="modal-header" data-role="header">
         <h4>Thanks for signing up!</h4>
       </div>
@@ -263,7 +232,7 @@
     </div>
 
     <!--modal thankyou -->
-    <div data-role="page" class="modal fade" id="thankyou">
+    <div data-role="dialog" class="modal fade" id="thankyou">
       <div class="modal-header" data-role="header">
         <h4>Thank you!</h4>
       </div>
@@ -282,7 +251,7 @@
     </div>
 
     <!--modal bad key -->
-    <div data-role="page" class="modal fade" id="badkey">
+    <div data-role="dialog" class="modal fade" id="badkey">
       <div class="modal-header" data-role="header">
         <h4>Bad key!</h4>
       </div>
@@ -301,7 +270,7 @@
     </div>
 
     <!--modal login -->
-    <div data-role="page" class="modal fade" id="login">
+    <div data-role="dialog" class="modal fade" id="login">
       <div class="modal-header" data-role="header">
         <h4>Login to your account</h4>
       </div>
@@ -332,7 +301,7 @@
 
 
     <!--modal privacy policy -->
-    <div data-role="page" class="modal fade" id="privacy-policy" data-overlay-theme="C">
+    <div data-role="dialog" class="modal fade" id="privacy-policy" data-overlay-theme="C">
       <div class="modal-header" data-role="header">
         <h4>Privacy Policy</h4>
       </div>
@@ -346,6 +315,22 @@
       </div>
     </div>
 
+    <script>
+    if(window.location.hash) {
+        //Puts hash in variable, and removes the # character
+        var hash = window.location.hash.substring(1);
+        if (['thankyou','badkey'].indexOf(hash) == -1){
+            window.location.hash = '';
+        }
+        
+        // google analytics, fire tracking event
+        if (hash == 'thankyou') {
+            _gaq.push(['_trackEvent', 'Activation', 'Success']);
+        } else if (hash == 'badkey') {
+            _gaq.push(['_trackEvent', 'Activation', 'Failure']);
+        }    
+    }        
+    </script>
     <script src="core/jquery-1.7.1.min.js"></script>
     <script src="core/jquery.mobile-1.1.0-rc.1.min.js"></script>
     <script src="core/splash.js"></script>
