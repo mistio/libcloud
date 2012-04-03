@@ -115,7 +115,7 @@ $(document).bind('pageinit', function() {
 	                _gaq.push(['_trackEvent', 'Signup', 'Register', 'Success']);
 	            },
 	            error: function(jqXHR, textStatus, errorThrown) {
-	            	loader.hide();
+	            	loader.stop(true, true).hide();
 	            	$this.button('enable');
 					inputfield.attr('disabled', false);
 					if (jqXHR.status == 302){
@@ -189,11 +189,12 @@ $(document).bind('pageinit', function() {
 	                _gaq.push(['_trackEvent', 'Login', 'Success']);
 	            },
 	            error: function(jqXHR, textStatus, errorThrown) {
-	            	loader.hide();
+	            	loader.stop(true, true).hide();
 	            	$this.button('enable');
 					mailfield.attr('disabled', false);
 					passfield.attr('disabled', false);
 	            	ajaxerror.text('Authentication failed.').show();
+	            	ajaxloader.hide();
 	            	setTimeout(function() {
 	            		ajaxerror.fadeOut(200, function() {
 	            			ajaxerror.text('');
@@ -221,7 +222,6 @@ function toggleLEDs() {
 }
 
 function focusSignUp() {
-	$('#signup').modal();
 	$('#signup .modal-footer input').button('disable');
     $('#signup input#email').val('');
     //add it in the DOM queue to ensure it runs after drawing the element
@@ -231,7 +231,6 @@ function focusSignUp() {
 }
 
 function focusLogin() {
-	$('#login').modal();
 	$('#login .modal-footer input').button('disable');
     $('#login input#email').val('');
     $('#login input#password').val('');
