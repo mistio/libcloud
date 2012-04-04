@@ -217,33 +217,35 @@
     <!--modal success signup -->
     <div data-role="dialog" class="modal fade" id="success-signup">
       <div class="modal-header" data-role="header">
-        <h4>Thanks for signing up!</h4>
+        <h1>Thanks for signing up!</h1>
       </div>
+        <div data-role="content">
           <div class="modal-body" data-role="content">
             <div class="modal-label">
                <label class="modal-label">You will soon receive an activation email.</label>
             </div>
           </div>
-          <div class="modal-footer" data-role="footer">
-            <input type="submit" class="close-button" value="Ok" data-dismiss="modal"/>
+          <div class="modal-footer">
+            <input type="submit" value="Ok" data-dismiss="modal"/>
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
           </div>
+      </div>
     </div>
 
     <!--modal thankyou -->
     <div data-role="dialog" class="modal fade" id="thankyou">
       <div class="modal-header" data-role="header">
-        <h4>Thank you!</h4>
+        <h1>Thank you!</h1>
       </div>
       <div data-role="content">
-          <div class="modal-body">
+          <div class="modal-body" data-role="content">
             <div class="modal-label">
                <label class="modal-label">We'll let you know when the public beta is available.</label>
             </div>
           </div>
           <div class="modal-footer">
-            <input type="submit" class="close-button" value="Ok" data-dismiss="modal"/>
+            <input type="submit" value="Ok" data-dismiss="modal"/>
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
           </div>

@@ -1,5 +1,6 @@
-$(document).bind('mobileinit', function() {
-    
+
+$(document).ready(function() {
+
     if(window.location.hash) {
         var hash = window.location.hash.substring(1); //Puts hash in variable, and removes the # character
         if (hash == 'thankyou') {
@@ -89,8 +90,7 @@ $(document).bind('mobileinit', function() {
 	//
 	// Signup modal behavior.
 	//
-	$('#signup .modal-body input').bind('keyup change', function() {
-		alert("GG");
+	$(document).on('keyup change', '#signup .modal-body input', function() {
 		var mail = $(this).val();
 		if (validateEmail(mail)) {
 			$('#signup .modal-footer input').button('enable');
@@ -120,8 +120,10 @@ $(document).bind('mobileinit', function() {
 	            	loader.fadeOut(200);
 	            	$this.removeClass('disabled');
 					inputfield.attr('disabled', false);
-	            	$('#signup').modal("hide");
-					$('#success-signup').modal();
+					//$('#signup').dialog('close');
+					 $.mobile.changePage('#success-signup', "pop");
+	            	//$('#signup').modal("hide");
+					//$('#success-signup').modal();
 	                // google analytics, fire tracking event
 	                _gaq.push(['_trackEvent', 'Signup', 'Register', 'Success']);
 	            },
@@ -157,7 +159,7 @@ $(document).bind('mobileinit', function() {
 	//
 	// Login modal behavior.
 	//
-	$('#login .modal-body input').bind('keyup change', function() {
+	$(document).on('keyup change', '#login .modal-body input', function() {
 		var mail = $('#login .modal-body #email').val(),
 			pass = $('#login .modal-body #password').val();
 		if (validateEmail(mail) && pass && pass.length >= 0) {
