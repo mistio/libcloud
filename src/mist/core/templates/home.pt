@@ -244,11 +244,7 @@
                <label class="modal-label">We'll let you know when the public beta is available.</label>
             </div>
           </div>
-          <div class="modal-footer">
-            <input type="submit" value="Ok" data-dismiss="modal"/>
-            <div class="ajax-loader"></div>
-            <div class="ajax-error"></div>
-          </div>
+          
        </div>
     </div>
 
@@ -258,16 +254,12 @@
         <h4>Bad key!</h4>
       </div>
       <div data-role="content">
-          <div class="modal-body">
+          <div class="modal-body" data-role="content">
             <div class="modal-label">
                <label class="modal-label">The activation key you supplied is invalid.</label>
             </div>
           </div>
-          <div class="modal-footer">
-            <input type="submit" class="close-button" value="Ok" data-dismiss="modal"/>
-            <div class="ajax-loader"></div>
-            <div class="ajax-error"></div>
-          </div>
+          
       </div>
     </div>
 

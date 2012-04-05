@@ -689,6 +689,10 @@ px      68    160    252    344    436    528    620    712    804    896    */
     margin-left: 10px;
 }
 
+#thankyou .modal-footer {
+    display: none;
+}
+
 /*        Tablet Layout: 768px.
         Gutters: 24px.
         Outer margins: 28px.
