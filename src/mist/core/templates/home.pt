@@ -191,11 +191,10 @@
         </div>
     </div>
 
-
     <!--modal signup -->
-    <div data-role="dialog" class="modal fade" id="signup" data-overlay-theme="c">
+    <div data-role="dialog" class="modal fade" id="signup">
       <div class="modal-header" data-role="header">
-        <h1>Sign up for the public beta</h1>
+        <h4>Sign up for the public beta</h4>
       </div>
       <div data-role="content">
           <form action="register" method="post">
@@ -217,7 +216,7 @@
     <!--modal success signup -->
     <div data-role="dialog" class="modal fade" id="success-signup">
       <div class="modal-header" data-role="header">
-        <h1>Thanks for signing up!</h1>
+        <h4>Thanks for signing up!</h4>
       </div>
         <div data-role="content">
           <div class="modal-body" data-role="content">
@@ -236,7 +235,7 @@
     <!--modal thankyou -->
     <div data-role="dialog" class="modal fade" id="thankyou">
       <div class="modal-header" data-role="header">
-        <h1>Thank you!</h1>
+        <h4>Thank you!</h4>
       </div>
       <div data-role="content">
           <div class="modal-body" data-role="content">
