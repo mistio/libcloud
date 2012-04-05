@@ -205,7 +205,7 @@
                 <input type="text" id="email" name="email" value="" />
               </div>
               <div class="modal-footer">
-                <input type="submit" id="signup-button" value="Sign Up"/>
+                <input type="submit" id="signup-button" value="Sign Up" data-theme="c"/>
                 <div class="ajax-loader"></div>
                 <div class="ajax-error"></div>
               </div>
@@ -279,7 +279,7 @@
                 </div>
               </div>
               <div class="modal-footer">
-                <input type="submit" value="Login"/>
+                <input type="submit" value="Login" data-theme="c"/>
                 <div class="ajax-loader"></div>
                 <div class="ajax-error"></div>
               </div>
