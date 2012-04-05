@@ -93,7 +93,7 @@ $(document).ready(function() {
 	//
 	// Signup modal behavior.
 	//
-	$(document).on('keyup change', '#signup .modal-body input', function() {
+	$(document).on('keyup change click', '#signup .modal-body input', function() {
 		var mail = $(this).val();
 		if (validateEmail(mail)) {
 			$('#signup .modal-footer input').button('enable');
@@ -165,7 +165,7 @@ $(document).ready(function() {
 	//
 	// Login modal behavior.
 	//
-	$(document).on('keyup change', '#login .modal-body input', function() {
+	$(document).on('keyup change blur', '#login .modal-body input', function() {
 		var mail = $('#login .modal-body #email').val(),
 			pass = $('#login .modal-body #password').val();
 		if (validateEmail(mail) && pass && pass.length >= 0) {

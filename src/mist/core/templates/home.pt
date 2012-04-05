@@ -200,7 +200,7 @@
           <form action="register" method="post">
               <div class="modal-body">
                 <div class="modal-label">
-                   <label class="modal-label">E-mail</label>
+                   <label class="modal-label" for="email">E-mail</label>
                 </div>
                 <input type="text" id="email" name="email" value="" />
               </div>
