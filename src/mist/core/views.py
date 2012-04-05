@@ -98,7 +98,11 @@ def confirm(request):
         connection = Connection()
         users = connection['mist'].users
         user = users.find_one({'activation_key': key})
-        if user['status'] == 'pending':
+        
+        if not user:
+            return HTTPFound('/#badkey', 301)
+        
+        if user.get('status') == 'pending':
             user['status'] = 'confirmed'
             user['activation_date'] = time()
             users.save(user)
@@ -117,7 +121,6 @@ def confirm(request):
         else :
             return HTTPFound('/#alreadyconfirmed', 301)
 
-    return HTTPFound('/#badkey', 301)
 
 
 @view_config(route_name='backends', request_method='POST', renderer='json')
