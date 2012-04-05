@@ -4,17 +4,20 @@ $(document).ready(function() {
     if(window.location.hash) {
         var hash = window.location.hash.substring(1); //Puts hash in variable, and removes the # character
         if (hash == 'thankyou') {
-            $('#thankyou').modal();
+            //$('#thankyou').modal();
             // google analytics, fire tracking event
             _gaq.push(['_trackEvent', 'Activation', 'Success']);
         } else if (hash == 'badkey') {
-            $('#badkey').modal();
+            //$('#badkey').modal();
             // google analytics, fire tracking event
             _gaq.push(['_trackEvent', 'Activation', 'Failure']);
         }
     }
-    window.location.hash = '';
-
+    //window.location.hash = '';
+    $('.modal-header a.ui-btn.ui-corner-top').off('click').on('click', function() {
+        $.mobile.changePage('#main-page');
+    });
+    
 	var headerHeight = $('#header').outerHeight(true),
 		focusOffset = headerHeight + $(window).height() / 4;
 
@@ -251,19 +254,6 @@ $(document).on('pageshow', '#signup', function() {
         $('#signup input#email').focus();
     },0);
     
-});
-
-// Override click events on X of #thankyou and #badkey to return us to the landing page.
-$(document).on('pageshow', '#thankyou', function() {
-	$('#thankyou .modal-header a.ui-btn').off('click').on('click', function() {
-		$.mobile.changePage('#main-page');
-	});
-});
-
-$(document).on('pageshow', '#badkey', function() {
-	$('#badkey .modal-header a.ui-btn').off('click').on('click', function() {
-		$.mobile.changePage('#main-page');
-	});
 });
 
 $(document).on('pageshow', '#login', function() {
