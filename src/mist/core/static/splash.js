@@ -15,7 +15,7 @@ $(document).ready(function() {
     }
     //window.location.hash = '';
     $('.modal-header a.ui-btn.ui-corner-top').off('click').on('click', function() {
-        $.mobile.changePage('#main-page');
+        $.mobile.changePage('#main-page', 'none');
     });
     
 	var headerHeight = $('#header').outerHeight(true),
