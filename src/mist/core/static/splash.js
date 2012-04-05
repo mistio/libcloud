@@ -231,8 +231,33 @@ $(window).load(function() {
 		$('#upper-right-back').fadeIn(100).animate({'right' : '-220px'}, 500);
 	}, 700);
 
-	// Revert to 
-
+    var social = '  <div class="social-element twitter">\
+                      <a href="https://twitter.com/mist_io" class="twitter-follow-button"\
+                      data-show-count="false" data-show-screen-name="false">Follow @mist_io</a>\
+                      <script>\
+                        !function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");\
+                      </script>\
+                    </div>\
+                    <div class="social-element facebook">\
+                        <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fmist.io&amp;send=false&amp;locale=en_US&amp;layout=button_count&amp;width=60&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:60px; height:21px;" allowTransparency="true"></iframe>\
+                    </div>\
+                    <div class="social-element gplus">\
+                        <g:plusone size="medium" annotation="none"></g:plusone>\
+                        <script type="text/javascript">\
+                          (function() {\
+                            var po = document.createElement("script"); po.type = "text/javascript"; po.async = true;\
+                            po.src = "https://apis.google.com/js/plusone.js";\
+                            var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(po, s);\
+                          })();\
+                        </script>\
+                    </div>\
+                    <div class="social-element pinterest">\
+                      <a href="http://pinterest.com/pin/create/button/?url=http%3A%2F%2Fmist.io&media=https%3A%2F%2Fmist.io%2Fcore%2Fbg_splash2.png&description=mist.io%3A%20Manage%20and%20monitor%20your%20virtual%20machines%20across%20multiple%20clouds%20with%20a%20mobile%20friendly%20web%20app." class="pin-it-button" count-layout="horizontal"><img border="0" src="//assets.pinterest.com/images/PinExt.png" title="Pin It" /></a>\
+                      <script type="text/javascript" src="//assets.pinterest.com/js/pinit.js"></script>\
+                    </div>';
+                        
+    $('#footer-social').html(social);
+    
 	toggleLEDs();
 });
 
