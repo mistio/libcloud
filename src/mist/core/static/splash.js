@@ -124,7 +124,7 @@ $(document).ready(function() {
 	            	$this.removeClass('disabled');
 					inputfield.attr('disabled', false);
 					$('#signup').dialog('close');
-					$.mobile.changePage('#success-signup');
+					$.mobile.changePage('#success-signup','none');
 	                // google analytics, fire tracking event
 	                _gaq.push(['_trackEvent', 'Signup', 'Register', 'Success']);
 	            },
