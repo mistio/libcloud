@@ -121,7 +121,8 @@ $(document).ready(function() {
 	            	$this.removeClass('disabled');
 					inputfield.attr('disabled', false);
 					//$('#signup').dialog('close');
-					 $.mobile.changePage('#success-signup', "pop");
+					 $.mobile.changePage('#success-signup');
+					 $('#signup').dialog('close');
 	            	//$('#signup').modal("hide");
 					//$('#success-signup').modal();
 	                // google analytics, fire tracking event
@@ -219,6 +220,8 @@ $(document).ready(function() {
 
 		}
 	});
+
+
 });
 
 $(window).load(function() {
@@ -245,6 +248,20 @@ $(document).on('pageshow', '#signup', function() {
     setTimeout(function(){
         $('#signup input#email').focus();
     },0);
+    
+});
+
+// Override click events on X of #thankyou and #badkey to return us to the landing page.
+$(document).on('pageshow', '#thankyou', function() {
+	$('#thankyou .modal-header a.ui-btn').off('click').on('click', function() {
+		$.mobile.changePage('#main-page');
+	});
+});
+
+$(document).on('pageshow', '#badkey', function() {
+	$('#badkey .modal-header a.ui-btn').off('click').on('click', function() {
+		$.mobile.changePage('#main-page');
+	});
 });
 
 $(document).on('pageshow', '#login', function() {

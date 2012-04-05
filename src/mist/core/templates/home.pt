@@ -29,7 +29,7 @@
   </head>
 
   <body lang="en">
-    <div data-role="page">
+    <div data-role="page" id="main-page">
         <div id="wrap-header" data-role="header">
           <div id="header">
             <a id="header-title" class="active" href="#wrap-upper"><span id="header-logo"></span></a>
@@ -223,11 +223,6 @@
             <div class="modal-label">
                <label class="modal-label">You will soon receive an activation email.</label>
             </div>
-          </div>
-          <div class="modal-footer">
-            <input type="submit" value="Ok" data-dismiss="modal"/>
-            <div class="ajax-loader"></div>
-            <div class="ajax-error"></div>
           </div>
       </div>
     </div>
