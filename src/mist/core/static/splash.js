@@ -120,9 +120,11 @@ $(document).ready(function() {
 	            	loader.fadeOut(200);
 	            	$this.removeClass('disabled');
 					inputfield.attr('disabled', false);
-					//$('#signup').dialog('close');
-					 $.mobile.changePage('#success-signup');
-					 $('#signup').dialog('close');
+					$('#signup').dialog('close');
+					setTimeout(function() {
+						$.mobile.changePage('#success-signup');
+					}, 800);
+					 //$('#signup').dialog('close');
 	            	//$('#signup').modal("hide");
 					//$('#success-signup').modal();
 	                // google analytics, fire tracking event
