@@ -250,10 +250,6 @@ $(window).load(function() {
                             var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(po, s);\
                           })();\
                         </script>\
-                    </div>\
-                    <div class="social-element pinterest">\
-                      <a href="https://pinterest.com/pin/create/button/?url=http%3A%2F%2Fmist.io&media=https%3A%2F%2Fmist.io%2Fcore%2Fbg_splash2.png&description=mist.io%3A%20Manage%20and%20monitor%20your%20virtual%20machines%20across%20multiple%20clouds%20with%20a%20mobile%20friendly%20web%20app." class="pin-it-button" count-layout="horizontal"><img border="0" src="//assets.pinterest.com/images/PinExt.png" title="Pin It" /></a>\
-                      <script type="text/javascript" src="https://assets.pinterest.com/js/pinit.js"></script>\
                     </div>';
                         
     $('#footer-social').html(social);
