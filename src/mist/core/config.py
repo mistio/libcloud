@@ -1,4 +1,4 @@
-EMAIL_FROM = "bot@mist.io"
+EMAIL_FROM = "mist.io <bot@mist.io>"
 CONFIRMATION_EMAIL_SUBJECT = "[mist.io] Confirm your registration"
 CONFIRMATION_EMAIL_BODY = \
 """Hi %s,
