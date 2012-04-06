@@ -641,6 +641,9 @@ px      68    160    252    344    436    528    620    712    804    896    */
     border-radius: 3px;
 }
 
+/* don't display facebook likes */ 
+.uiGrid {display:none !important;}
+
 /* jQuery UI Overrides */
 
 .ui-overlay-a {
