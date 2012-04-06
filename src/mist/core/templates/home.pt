@@ -5,8 +5,17 @@
     <meta charset="utf-8"/>
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0">
+    <meta content="Manage and monitor your virtual machines across multiple clouds with a mobile friendly web app" name="DC.description" />
+    <meta content="Manage and monitor your virtual machines across multiple clouds with a mobile friendly web app" name="description" />
+    <meta content="text/html" name="DC.format" />
+    <meta content="Page" name="DC.type" />
+    <meta content="2012/04/01 - " name="DC.date.valid_range" />
+    <meta content="2012-04-06T14:19:24+03:00" name="DC.date.modified" />
+    <meta content="2012-04-06T13:17:10+03:00" name="DC.date.created" />
+    <meta content="en" name="DC.language" />
 
     <title>mist.io - down to earth cloud computing</title>
+
     <link rel="stylesheet" href="core/jquery.mobile-1.1.0-rc.1.min.css" />
     <link rel="stylesheet" href="core/splash.css"/>
     <link rel="shortcut icon" href="core/favicon.ico">
@@ -24,7 +33,7 @@
         var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
       })();
     </script>
-    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css'>    
+    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css'>
 
   </head>
 
@@ -78,7 +87,7 @@
 
                         <h3><span class="step-h3id">Step 1:</span> Configure</h3>
                         <div id="howitworks-step1" class="howitworks-step"></div>
-                        <p>Register to <strong>mist.io</strong> and add the API keys of the cloud providers you want to manage & monitor. Virtual machines in these accounts will be available in a unified interface.</p>
+                        <p>Register to <strong>mist.io</strong> and add the API keys of the cloud providers you want to manage &amp; monitor. All your virtual machines will be available under a unified interface.</p>
                       </div>
                       <div class="feature">
 
@@ -106,7 +115,7 @@
                       </div>
                       <div class="feature">
                         <h3 id="feature-secure">Secure</h3>
-                        <p>All traffic uses high grade encryption. Every line of code is regularely audited to ensure the safety of your data.</p>
+                        <p>All traffic uses high grade encryption. Every line of code is regularly audited to ensure the safety of your data.</p>
                       </div>
                       <div class="feature">
                         <h3 id="feature-open">Open</h3>
@@ -194,22 +203,20 @@
     <!--modal signup -->
     <div data-role="dialog" class="modal fade" id="signup">
       <div class="modal-header" data-role="header">
-        <h4>Sign up for the public beta</h4>
+        <h4>Public beta sign up</h4>
       </div>
       <div data-role="content">
-          <form action="register" method="post">
-              <div class="modal-body">
-                <div class="modal-label">
-                   <label class="modal-label" for="email">E-mail</label>
-                </div>
-                <input type="text" id="email" name="email" value="" />
-              </div>
-              <div class="modal-footer">
-                <input type="submit" id="signup-button" value="Sign Up" data-theme="c"/>
-                <div class="ajax-loader"></div>
-                <div class="ajax-error"></div>
-              </div>
-          </form>
+          <div class="modal-body">
+            <div class="modal-label">
+               <label class="modal-label" for="email">E-mail</label>
+            </div>
+            <input type="text" id="email" name="email" value="" />
+          </div>
+          <div class="modal-footer">
+            <input type="submit" id="signup-button" value="Sign Up" data-theme="c"/>
+            <div class="ajax-loader"></div>
+            <div class="ajax-error"></div>
+          </div>
       </div>
     </div>
 
@@ -238,7 +245,6 @@
                <label class="modal-label">We'll let you know when the public beta is available.</label>
             </div>
           </div>
-          
        </div>
     </div>
 
@@ -253,7 +259,6 @@
                <label class="modal-label">The activation key you supplied is invalid.</label>
             </div>
           </div>
-          
       </div>
     </div>
 
@@ -263,30 +268,27 @@
         <h4>Login to your account</h4>
       </div>
       <div data-role="content">
-          <form action="login" method="post">
-              <div class="modal-body">
-                <div class="modal-label">
-                   <label class="modal-label">E-mail</label>
-                </div>
-                <div class="modal-input">
-                  <input type="text" id="email" name="email" value="" />
-                </div>
-                <div class="modal-label">
-                  <label class="modal-label">Password</label>
-                </div>
-                <div class="modal-input">
-                   <input type="password" id="password" name="password" value="" />
-                </div>
-              </div>
-              <div class="modal-footer">
-                <input type="submit" value="Login" data-theme="c"/>
-                <div class="ajax-loader"></div>
-                <div class="ajax-error"></div>
-              </div>
-          </form>
+          <div class="modal-body">
+            <div class="modal-label">
+               <label class="modal-label">E-mail</label>
+            </div>
+            <div class="modal-input">
+              <input type="text" id="email" name="email" value="" />
+            </div>
+            <div class="modal-label">
+              <label class="modal-label">Password</label>
+            </div>
+            <div class="modal-input">
+               <input type="password" id="password" name="password" value="" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <input type="submit" value="Login" data-theme="c"/>
+            <div class="ajax-loader"></div>
+            <div class="ajax-error"></div>
+          </div>
       </div>
     </div>
-
 
     <!--modal privacy policy -->
     <div data-role="dialog" class="modal fade" id="privacy-policy" data-overlay-theme="C">
@@ -295,11 +297,11 @@
       </div>
       <div class="modal-body" data-role="content">
         <h4>Enforcement</h4>
-        <p>Unweb.me Ltd. and the mist.io service are bound by the <a href="http://eur-lex.europa.eu/LexUriServ/LexUriServ.do?uri=CELEX:31995L0046:en:NOT">EU's Data Protection Directive</a> and the Greek data protection legislation. Unweb.me Ltd processes personal data to the minimum extent and only for business purposes. Unweb.me Ltd doesn't sell or share any personal information collected. No information is analyzed in a personal context, nor is personal data forwarded to third parties.</p>
+        <p>Unweb.me Ltd. and the mist.io service are bound by the <a href="http://eur-lex.europa.eu/LexUriServ/LexUriServ.do?uri=CELEX:31995L0046:en:NOT">EU's Data Protection Directive</a> and the Greek data protection legislation. Unweb.me Ltd. processes personal data to the minimum extent and only for business purposes. Unweb.me Ltd. does not sell or share any personal information collected. No information is analyzed in a personal context, nor is personal data forwarded to third parties.</p>
         <h4>Security</h4>
-        <p>Unweb.me Ltd takes appropriate security measures to protect against unauthorized access to or unauthorized alteration, disclosure or destruction of data. These include internal reviews of our data collection, storage and processing practices and security measures, including appropriate encryption to guard against unauthorized access to systems where we store personal data. We restrict access to personal information to Unweb.me Lts employees, contractors and agents who need to know that information in order to process it on our behalf. These individuals are bound by confidentiality obligations and may be subject to discipline, including termination and criminal prosecution, if they fail to meet these obligations.</p>
+        <p>Unweb.me Ltd. takes appropriate security measures to protect against unauthorized access to or unauthorized alteration, disclosure or destruction of data. These include internal reviews of our data collection, storage and processing practices and security measures, including appropriate encryption to guard against unauthorized access to systems where we store personal data. We restrict access to personal information to Unweb.me Ltd. employees, contractors and agents who need to know that information in order to process it on our behalf. These individuals are bound by confidentiality obligations and may be subject to discipline, including termination and criminal prosecution, if they fail to meet these obligations.</p>
         <h4>Changes</h4>
-        <p>Unweb.me Ltd reserves the right, at its sole discretion, to modify or replace any part of this agreement. If changes occur Unweb.me will notify mist.io users at once, via email. This is the first version of this agreement, published on April 1st 2012.</p>
+        <p>Unweb.me Ltd. reserves the right, at its sole discretion, to modify or replace any part of this agreement. If changes occur Unweb.me will notify mist.io users at once, via email. This is the first version of this agreement, published on April 1st 2012.</p>
       </div>
     </div>
 
@@ -310,14 +312,14 @@
         if (['thankyou','badkey'].indexOf(hash) == -1){
             window.location.hash = '';
         }
-        
+
         // google analytics, fire tracking event
         if (hash == 'thankyou') {
             _gaq.push(['_trackEvent', 'Activation', 'Success']);
         } else if (hash == 'badkey') {
             _gaq.push(['_trackEvent', 'Activation', 'Failure']);
-        }    
-    }        
+        }
+    }
     </script>
     <script src="core/jquery-1.7.1.min.js"></script>
     <script src="core/jquery.mobile-1.1.0-rc.1.min.js"></script>

@@ -25,7 +25,7 @@ Down to earth cloud computing
 
 MAILER_SETTINGS = {
                    'mail.host'      : 'unweb.me',
-                   'mail.username'  : 'me@mist.io',
+                   'mail.username'  : 'bot@mist.io',
                    'mail.password'  : 'mistMY4ss',
                    'mail.tls'       : True,
                     }

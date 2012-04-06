@@ -81,11 +81,11 @@ body {
     font: 16px/22px 'Open Sans', Helvetica, Arial, sans-serif;
 }
 
-.ui-body-c, .ui-body-c input, .ui-body-c select, .ui-body-c textarea, 
+.ui-body-c, .ui-body-c input, .ui-body-c select, .ui-body-c textarea,
     .ui-body-c button {
     font-family: 'Open Sans', Helvetica, Arial, sans-serif;
-    
 }
+
 .small, small {
     font-size: 13px;
     line-height: 18px;
@@ -643,6 +643,10 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 /* jQuery UI Overrides */
 
+.ui-overlay-a {
+    background-color: #000;
+}
+
 .modal-header .ui-title {
     color: #efeff1;
     font-size: 18px !important;
@@ -651,6 +655,14 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 .modal-header .ui-btn {
     margin-top: 12px;
+}
+
+.modal-body h4 {
+    margin-bottom: 5px;
+}
+
+.modal-body p {
+    margin-bottom: 8px;
 }
 
 .modal-body .modal-label {
@@ -1007,4 +1019,8 @@ px      68    160    252    344    436    */
         padding: 0;
     }
 
+}
+
+.ui-body-c, .ui-overlay-c {
+    background-color: #F9F9F9;
 }
