@@ -5,8 +5,17 @@
     <meta charset="utf-8"/>
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0">
-
+    <meta content="Manage and monitor your virtual machines across multiple clouds with a mobile friendly web app" name="DC.description" />
+    <meta content="Manage and monitor your virtual machines across multiple clouds with a mobile friendly web app" name="description" />
+    <meta content="text/html" name="DC.format" />
+    <meta content="Page" name="DC.type" />
+    <meta content="2012/04/01 - " name="DC.date.valid_range" />
+    <meta content="2012-04-06T14:19:24+03:00" name="DC.date.modified" />
+    <meta content="2012-04-06T13:17:10+03:00" name="DC.date.created" />
+    <meta content="en" name="DC.language" />
+    
     <title>mist.io - down to earth cloud computing</title>
+    
     <link rel="stylesheet" href="core/jquery.mobile-1.1.0-rc.1.min.css" />
     <link rel="stylesheet" href="core/splash.css"/>
     <link rel="shortcut icon" href="core/favicon.ico">
@@ -78,7 +87,7 @@
 
                         <h3><span class="step-h3id">Step 1:</span> Configure</h3>
                         <div id="howitworks-step1" class="howitworks-step"></div>
-                        <p>Register to <strong>mist.io</strong> and add the API keys of the cloud providers you want to manage & monitor. Virtual machines in these accounts will be available in a unified interface.</p>
+                        <p>Register to <strong>mist.io</strong> and add the API keys of the cloud providers you want to manage &amp; monitor. All your virtual machines will be available under a unified interface.</p>
                       </div>
                       <div class="feature">
 
@@ -197,19 +206,17 @@
         <h4>Sign up for the public beta</h4>
       </div>
       <div data-role="content">
-          <form action="register" method="post">
-              <div class="modal-body">
-                <div class="modal-label">
-                   <label class="modal-label" for="email">E-mail</label>
-                </div>
-                <input type="text" id="email" name="email" value="" />
-              </div>
-              <div class="modal-footer">
-                <input type="submit" id="signup-button" value="Sign Up" data-theme="c"/>
-                <div class="ajax-loader"></div>
-                <div class="ajax-error"></div>
-              </div>
-          </form>
+          <div class="modal-body">
+            <div class="modal-label">
+               <label class="modal-label" for="email">E-mail</label>
+            </div>
+            <input type="text" id="email" name="email" value="" />
+          </div>
+          <div class="modal-footer">
+            <input type="submit" id="signup-button" value="Sign Up" data-theme="c"/>
+            <div class="ajax-loader"></div>
+            <div class="ajax-error"></div>
+          </div>
       </div>
     </div>
 
@@ -263,27 +270,25 @@
         <h4>Login to your account</h4>
       </div>
       <div data-role="content">
-          <form action="login" method="post">
-              <div class="modal-body">
-                <div class="modal-label">
-                   <label class="modal-label">E-mail</label>
-                </div>
-                <div class="modal-input">
-                  <input type="text" id="email" name="email" value="" />
-                </div>
-                <div class="modal-label">
-                  <label class="modal-label">Password</label>
-                </div>
-                <div class="modal-input">
-                   <input type="password" id="password" name="password" value="" />
-                </div>
-              </div>
-              <div class="modal-footer">
-                <input type="submit" value="Login" data-theme="c"/>
-                <div class="ajax-loader"></div>
-                <div class="ajax-error"></div>
-              </div>
-          </form>
+          <div class="modal-body">
+            <div class="modal-label">
+               <label class="modal-label">E-mail</label>
+            </div>
+            <div class="modal-input">
+              <input type="text" id="email" name="email" value="" />
+            </div>
+            <div class="modal-label">
+              <label class="modal-label">Password</label>
+            </div>
+            <div class="modal-input">
+               <input type="password" id="password" name="password" value="" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <input type="submit" value="Login" data-theme="c"/>
+            <div class="ajax-loader"></div>
+            <div class="ajax-error"></div>
+          </div>
       </div>
     </div>
 
