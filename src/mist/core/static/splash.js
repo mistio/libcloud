@@ -156,6 +156,13 @@ $(document).ready(function() {
 		}
 	});
 
+    // Close modals on escape
+    $(document).on('keyup', '.modal', function(e) {
+        if (e.keyCode == 27) {
+            $('.modal').dialog('close');
+        };
+    });
+    
 	// Client side login mail validation + ajax request
 	$('#login .modal-footer input').click(function(e) {
 		var $this = $(this),
