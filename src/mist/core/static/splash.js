@@ -254,8 +254,8 @@ function closeOnEscape(e) {
     }
 }
 
-$(document).on('keyup', '.modal', closeOnEscape);
-$(document).on('keyup', '.modal input', closeOnEscape);
+$(document).on('keyup keydown keypress', '.modal', closeOnEscape);
+$(document).on('keyup keydown keypress', '.modal input', closeOnEscape);
 
 $(document).on('pageshow', '#signup', function() {
 	$('#signup .modal-footer input').button('disable');
