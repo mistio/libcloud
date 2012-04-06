@@ -155,13 +155,6 @@ $(document).ready(function() {
 			$('#login .modal-footer input').button('disable');
 		}
 	});
-
-    // Close modals on escape
-    $(document).on('keyup', '.modal', function(e) {
-        if (e.keyCode == 27) {
-            $('.modal').dialog('close');
-        };
-    });
     
 	// Client side login mail validation + ajax request
 	$('#login .modal-footer input').click(function(e) {
@@ -253,6 +246,16 @@ function toggleLEDs() {
 	$('#upper-right-back').toggleClass('turnon');
 	setTimeout(toggleLEDs, Math.random() * 100 + 12);
 }
+
+// Close modals on escape
+function closeOnEscape(e) {
+    if (e.keyCode == 27) {
+        $('.modal').dialog('close');
+    }
+}
+
+$(document).on('keyup', '.modal', closeOnEscape);
+$(document).on('keyup', '.modal input', closeOnEscape);
 
 $(document).on('pageshow', '#signup', function() {
 	$('#signup .modal-footer input').button('disable');
