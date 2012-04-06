@@ -239,12 +239,14 @@ $(window).load(function() {
 
     $('#footer-social').html(social);
 
-	toggleLEDs();
+	if (!$.browser.msie) {
+		toggleLEDs();
+	}
 });
 
 function toggleLEDs() {
 	$('#upper-right-back').toggleClass('turnon');
-	setTimeout(toggleLEDs, Math.random() * 100 + 12);
+	setTimeout(toggleLEDs, Math.random() * 100 + 22);
 }
 
 // Close modals on escape
@@ -285,40 +287,3 @@ function validateEmail(elementValue){
    var emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
    return emailPattern.test(elementValue);
  }
-
-// fixed elements scrolling fix for mobile devices
- //window.onscroll = function() {
- // document.getElementById('wrap-header').style.top =
-//     (window.pageYOffset) + 'px';
-//};
-
-// http://kangax.github.com/cft/#IS_POSITION_FIXED_SUPPORTED
-function IsFixedSupported() {
-  var container = document.body;
-
-  if (document.createElement && container && container.appendChild && container.removeChild) {
-    var el = document.createElement('div');
-
-    if (!el.getBoundingClientRect) return null;
-
-    el.innerHTML = 'x';
-    el.style.cssText = 'position:fixed;top:100px;';
-    container.appendChild(el);
-
-    var originalHeight = container.style.height,
-        originalScrollTop = container.scrollTop;
-
-    container.style.height = '3000px';
-    container.scrollTop = 500;
-
-    var elementTop = el.getBoundingClientRect().top;
-    container.style.height = originalHeight;
-
-    var isSupported = (elementTop === 100);
-    container.removeChild(el);
-    container.scrollTop = originalScrollTop;
-
-    return isSupported;
-  }
-  return null;
-}
