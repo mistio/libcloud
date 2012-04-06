@@ -1,23 +1,10 @@
 
 $(document).ready(function() {
 
-    if(window.location.hash) {
-        var hash = window.location.hash.substring(1); //Puts hash in variable, and removes the # character
-        if (hash == 'thankyou') {
-            //$('#thankyou').modal();
-            // google analytics, fire tracking event
-            _gaq.push(['_trackEvent', 'Activation', 'Success']);
-        } else if (hash == 'badkey') {
-            //$('#badkey').modal();
-            // google analytics, fire tracking event
-            _gaq.push(['_trackEvent', 'Activation', 'Failure']);
-        }
-    }
-    //window.location.hash = '';
     $('.modal-header a.ui-btn.ui-corner-top').off('click').on('click', function() {
         $.mobile.changePage('#main-page', 'none');
     });
-    
+
 	var headerHeight = $('#header').outerHeight(true),
 		focusOffset = headerHeight + $(window).height() / 4;
 
@@ -26,7 +13,7 @@ $(document).ready(function() {
 
     // focus on input in modal-body click
     $('.modal-body').click(function(){$(this).children('input').focus();})
-    
+
     $('.modal-backdrop').click(function(){return False;});
 	// Scrollspy-like behavior.
 	$(window).scroll(function() {
@@ -65,28 +52,28 @@ $(document).ready(function() {
 
 	$('#signup-header-link').bind('click' , function() {
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Singup', 'Initialize', 'Main menu signup']);
+        _gaq.push(['_trackEvent', 'Singup', 'Menu']);
 	});
 
 	$('#login-header-link').click(function(e) {
 		// google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Login', 'Initialize', 'Header Login Clicked']);
+        _gaq.push(['_trackEvent', 'Login', 'Menu']);
 	});
 
     $('#bottom-signup-button').bind('click' , function() {
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Singup', 'Initialize', 'Bottom signup button']);
+        _gaq.push(['_trackEvent', 'Singup', 'Bottom']);
 	});
 
     $('#top-signup-button').bind('click' , function() {
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Singup', 'Initialize', 'Top signup button']);
+        _gaq.push(['_trackEvent', 'Singup', 'Top']);
 	});
 
 	$('#privacy-policy-link').click(function() {
 		$('#privacy-policy').modal();
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Privacy Policy', 'Read']);
+        _gaq.push(['_trackEvent', 'Privacy Policy', 'Footer']);
         return false;
 	});
 
@@ -126,7 +113,7 @@ $(document).ready(function() {
 					$('#signup').dialog('close');
 					setTimeout("$.mobile.changePage('#success-signup','none');",300);
 	                // google analytics, fire tracking event
-	                _gaq.push(['_trackEvent', 'Signup', 'Register', 'Success']);
+	                _gaq.push(['_trackEvent', 'Register', 'Success']);
 	            },
 	            error: function(jqXHR, textStatus, errorThrown) {
 	            	loader.hide();
@@ -135,15 +122,15 @@ $(document).ready(function() {
 					if (jqXHR.status == 302){
 					    ajaxerror.text('Already registered!').show();
 	                    // google analytics, fire tracking event
-	                    _gaq.push(['_trackEvent', 'Signup', 'Register', 'Already registered']);
+	                    _gaq.push(['_trackEvent', 'Register', 'Already registered']);
 					} else if (jqXHR.status == 400) {
 					    ajaxerror.text('Invalid email address').show();
 	                    // google analytics, fire tracking event
-	                   _gaq.push(['_trackEvent', 'Signup', 'Register', 'Invalid email']);
+	                   _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
 					} else {
 					    ajaxerror.text('Error while sending request.').show();
 	                    // google analytics, fire tracking event
-	                    _gaq.push(['_trackEvent', 'Signup', 'Register', 'Error']);
+	                    _gaq.push(['_trackEvent', 'Register', 'Error']);
 					}
 	            	setTimeout(function() {
 	            		ajaxerror.fadeOut(200, function() {
@@ -155,7 +142,6 @@ $(document).ready(function() {
 
 		}
 	});
-
 
 	//
 	// Login modal behavior.
@@ -221,7 +207,6 @@ $(document).ready(function() {
 		}
 	});
 
-
 });
 
 $(window).load(function() {
@@ -251,9 +236,9 @@ $(window).load(function() {
                           })();\
                         </script>\
                     </div>';
-                        
+
     $('#footer-social').html(social);
-    
+
 	toggleLEDs();
 });
 
@@ -269,7 +254,7 @@ $(document).on('pageshow', '#signup', function() {
     setTimeout(function(){
         $('#signup input#email').focus();
     },0);
-    
+
 });
 
 $(document).on('pageshow', '#login', function() {
@@ -299,12 +284,12 @@ function validateEmail(elementValue){
 // http://kangax.github.com/cft/#IS_POSITION_FIXED_SUPPORTED
 function IsFixedSupported() {
   var container = document.body;
-  
+
   if (document.createElement && container && container.appendChild && container.removeChild) {
     var el = document.createElement('div');
-    
+
     if (!el.getBoundingClientRect) return null;
-        
+
     el.innerHTML = 'x';
     el.style.cssText = 'position:fixed;top:100px;';
     container.appendChild(el);
@@ -317,7 +302,7 @@ function IsFixedSupported() {
 
     var elementTop = el.getBoundingClientRect().top;
     container.style.height = originalHeight;
-    
+
     var isSupported = (elementTop === 100);
     container.removeChild(el);
     container.scrollTop = originalScrollTop;
