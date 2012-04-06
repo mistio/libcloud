@@ -643,6 +643,10 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 /* jQuery UI Overrides */
 
+.ui-overlay-a {
+    background-color: #000;
+}
+
 .modal-header .ui-title {
     color: #efeff1;
     font-size: 18px !important;
