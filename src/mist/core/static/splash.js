@@ -250,7 +250,8 @@ function toggleLEDs() {
 // Close modals on escape
 function closeOnEscape(e) {
     if (e.keyCode == 27) {
-        $('.modal').dialog('close');
+        var target = $(e.currentTarget).closest('.modal');
+        target.dialog('close');
     }
 }
 

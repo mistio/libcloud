@@ -13,9 +13,9 @@
     <meta content="2012-04-06T14:19:24+03:00" name="DC.date.modified" />
     <meta content="2012-04-06T13:17:10+03:00" name="DC.date.created" />
     <meta content="en" name="DC.language" />
-    
+
     <title>mist.io - down to earth cloud computing</title>
-    
+
     <link rel="stylesheet" href="core/jquery.mobile-1.1.0-rc.1.min.css" />
     <link rel="stylesheet" href="core/splash.css"/>
     <link rel="shortcut icon" href="core/favicon.ico">
@@ -33,7 +33,7 @@
         var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
       })();
     </script>
-    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css'>    
+    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css'>
 
   </head>
 
@@ -245,7 +245,6 @@
                <label class="modal-label">We'll let you know when the public beta is available.</label>
             </div>
           </div>
-          
        </div>
     </div>
 
@@ -260,7 +259,6 @@
                <label class="modal-label">The activation key you supplied is invalid.</label>
             </div>
           </div>
-          
       </div>
     </div>
 
@@ -292,7 +290,6 @@
       </div>
     </div>
 
-
     <!--modal privacy policy -->
     <div data-role="dialog" class="modal fade" id="privacy-policy" data-overlay-theme="C">
       <div class="modal-header" data-role="header">
@@ -315,14 +312,14 @@
         if (['thankyou','badkey'].indexOf(hash) == -1){
             window.location.hash = '';
         }
-        
+
         // google analytics, fire tracking event
         if (hash == 'thankyou') {
             _gaq.push(['_trackEvent', 'Activation', 'Success']);
         } else if (hash == 'badkey') {
             _gaq.push(['_trackEvent', 'Activation', 'Failure']);
-        }    
-    }        
+        }
+    }
     </script>
     <script src="core/jquery-1.7.1.min.js"></script>
     <script src="core/jquery.mobile-1.1.0-rc.1.min.js"></script>
