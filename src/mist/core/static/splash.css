@@ -1020,3 +1020,7 @@ px      68    160    252    344    436    */
     }
 
 }
+
+.ui-body-c, .ui-overlay-c {
+    background-color: #F9F9F9;
+}
