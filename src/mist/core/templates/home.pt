@@ -158,6 +158,7 @@
             <div id="footer">
                 <div id="upper-footer">
                     <div id="footer-logo">
+                      <img src="core/logo_alt_dark.png" />
                     </div>
                     <div id="footer-tweet">
                         <script charset="utf-8" src="https://widgets.twimg.com/j/2/widget.js"></script>

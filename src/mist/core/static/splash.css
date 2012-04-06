@@ -463,7 +463,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #footer-logo {
-    background: url(logo_alt_dark.png) center no-repeat;
+    /*background: url(logo_alt_dark.png) center no-repeat;*/
     width: 239px;
     height: 122px;
     float: left;
