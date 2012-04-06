@@ -51,7 +51,7 @@ BANNED_EMAIL_PROVIDERS = ['mailinator.com', 'bob.info', 'veryreallemail.com',
                           'scatmail.com', 'trayna.com', 'spamgourmet.com',
                           'incognitomail.org', 'mailexpire.com',
                           'mailforspam.com', 'sharklasers.com',
-                          'guerillamail.com', 'leemail.me']
+                          'guerillamail.com']
 
 MEMCACHED_HOST = ['127.0.0.1:11211']
 
