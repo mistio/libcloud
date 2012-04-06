@@ -203,7 +203,7 @@
     <!--modal signup -->
     <div data-role="dialog" class="modal fade" id="signup">
       <div class="modal-header" data-role="header">
-        <h4>Sign up for the public beta</h4>
+        <h4>Public beta sign up</h4>
       </div>
       <div data-role="content">
           <div class="modal-body">
