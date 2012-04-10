@@ -47,7 +47,7 @@ $(document).ready(function() {
 
 	$(window).scroll(function() {
 		var subv = Math.max(0, Math.min(10, $(document).scrollTop())) * 0.5;
-		$('.header-item').add('#header-title').stop(true, false).animate({'padding-top': headerPad - subv, 'padding-bottom': headerPad - subv}, 200);
+		$('.header-item').add('#header-title').css({'padding-top': headerPad - subv, 'padding-bottom': headerPad - subv});
 	});
 
 	$('#signup-header-link').bind('click' , function() {
@@ -246,7 +246,7 @@ $(window).load(function() {
 
 function toggleLEDs() {
 	$('#upper-right-back').toggleClass('turnon');
-	setTimeout(toggleLEDs, Math.random() * 100 + 22);
+	setTimeout(toggleLEDs, Math.random() * 100 + 33);
 }
 
 // Close modals on escape
