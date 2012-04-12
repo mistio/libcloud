@@ -56,7 +56,7 @@ def logout(request):
 
 @view_config(route_name='register', request_method='POST')
 def register(request):
-    email = request.params.get('email', '')
+    email = request.params.get('email', '').lower()
     if email.split('@')[1] in BANNED_EMAIL_PROVIDERS:
         return Response('Bad Request', 400)
 
