@@ -13,8 +13,12 @@
     <meta content="2012-04-06T14:19:24+03:00" name="DC.date.modified" />
     <meta content="2012-04-06T13:17:10+03:00" name="DC.date.created" />
     <meta content="en" name="DC.language" />
+    <meta property="og:image" content="https://mist.io/core/logo.png" />
+    <meta property="og:title" content="mist.io :: down to earth cloud computing ::" />
+    <meta property="og:description" content="Manage and monitor your virtual machines across multiple clouds with a mobile friendly web app" />
 
-    <title>mist.io, down to earth cloud computing</title>
+
+    <title>mist.io :: down to earth cloud computing ::</title>
 
     <link rel="stylesheet" href="core/jquery.mobile-1.1.0-rc.1.min.css" />
     <link rel="stylesheet" href="core/splash.css"/>
@@ -38,6 +42,7 @@
   </head>
 
   <body lang="en">
+    <img src="https://mist.io/core/logo.png" style="display: none" />  
     <div data-role="page" id="main-page">
         <div id="wrap-header" data-role="header">
           <div id="header">
@@ -100,7 +105,7 @@
 
                         <h3><span class="step-h3id">Step 3:</span> Relax</h3>
                         <div id="howitworks-step3" class="howitworks-step"></div>
-                        <p>Enable monitoring & alerting. You'll know right away if anything goes wrong. You'll be able to address most issues from your smartphone or pad.
+                        <p>Enable monitoring & alerting for a small fee. You'll know right away if anything goes wrong. You'll be able to address most issues from your smartphone or pad.
                         </p>
                       </div>
                 </div>
