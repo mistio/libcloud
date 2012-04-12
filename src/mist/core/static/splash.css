@@ -489,6 +489,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 .social-element.gplus {
     margin-right: 14px;
+    width: 62px !important;
+    overflow: hidden !important;
 }
 
 .social-element.pinterest {
