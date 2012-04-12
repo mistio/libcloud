@@ -41,6 +41,7 @@
   </head>
 
   <body lang="en">
+    <img src="core/logo_flat.png" style="display: none" />
     <div data-role="page" id="main-page">
         <div id="wrap-header" data-role="header">
           <div id="header">
