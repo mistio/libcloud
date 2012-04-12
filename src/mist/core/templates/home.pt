@@ -13,6 +13,7 @@
     <meta content="2012-04-06T14:19:24+03:00" name="DC.date.modified" />
     <meta content="2012-04-06T13:17:10+03:00" name="DC.date.created" />
     <meta content="en" name="DC.language" />
+    <meta property="og:image" content="/core/logo.png" />
 
     <title>mist.io :: down to earth cloud computing ::</title>
 
