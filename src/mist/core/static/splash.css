@@ -868,14 +868,14 @@ px      68    160    252    */
 
     #upper-right {
         top: 194px;
-        left: -170px;
+        left: -165px;
         z-index: 0;
         background: url('bg_splash2_s.png') 0 10px no-repeat;
     }
 
     #upper-right-back {
         display: block !important;
-        left: 30px;
+        left: 25px;
         top: 260px;
         width: 400px;
         height: 177px;
