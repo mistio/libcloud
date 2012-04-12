@@ -227,14 +227,16 @@ $(window).load(function() {
                         <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fmist.io&amp;send=false&amp;locale=en_US&amp;layout=button_count&amp;width=80&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:80px; height:21px;" allowTransparency="true"></iframe>\
                     </div>\
                     <div class="social-element gplus">\
-                        <g:plusone size="medium" annotation="none"></g:plusone>\
-                        <script type="text/javascript">\
-                          (function() {\
-                            var po = document.createElement("script"); po.type = "text/javascript"; po.async = true;\
-                            po.src = "https://apis.google.com/js/plusone.js";\
-                            var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(po, s);\
-                          })();\
-                        </script>\
+                        <!-- Place this tag where you want the +1 button to render -->\
+						<g:plusone size="medium" href="http://mist.io"></g:plusone>\
+						<!-- Place this render call where appropriate -->\
+						<script type="text/javascript">\
+						  (function() {\
+						    var po = document.createElement("script"); po.type = "text/javascript"; po.async = true;\
+						    po.src = "https://apis.google.com/js/plusone.js";\
+						    var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(po, s);\
+						  })();\
+						</script>\
                     </div>';
 
     $('#footer-social').html(social);
