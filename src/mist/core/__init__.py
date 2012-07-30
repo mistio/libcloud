@@ -26,10 +26,10 @@ def main(global_config, **settings):
         MistMiddleware.
     """
     import libcloud.security
-    
+
     # TODO: change this to true after finding a way to validate EC2 cert on OS X
     libcloud.security.VERIFY_SSL_CERT = False
-    
+
     # Patch beaker to work with memcached
     # https://bitbucket.org/bbangert/beaker/issue/79/attributeerror-when-accessing-a-memcached
     MemcachedNamespaceManager.__init__old = MemcachedNamespaceManager.__init__
@@ -38,7 +38,7 @@ def main(global_config, **settings):
     # Libcloud checks only the first available cert,
     # check out libcloud/httplib_ssl.py line 71, so the following has still problems.
     # When tested only with the Ubuntu certs under MacOSX, no effect.
-    #libcloud.security.CA_CERTS_PATH.append("cacert.pem") 
+    #libcloud.security.CA_CERTS_PATH.append("cacert.pem")
     config = Configurator(settings=settings)
 
     # setup mailer
@@ -50,27 +50,27 @@ def main(global_config, **settings):
     config.add_route('login', '/login')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
-    config.add_route('confirm', '/confirm')    
-    config.add_route('backends', '/backends')    
+    config.add_route('confirm', '/confirm')
+    config.add_route('backends', '/backends')
     config.add_route('alerts', '/backends/{backend}/machines/{machine}/alerts')
     config.add_route('alert_settings', '/backends/{backend}/machines/{machine}/alerts/settings')
     config.scan()
-    
+
     # Set logging level
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(msg)s")
-    
+
     # make the core app
     app_core = config.make_wsgi_app()
 
     # mist.io app should be wrapped by CacheMiddleware
     app_io = CacheMiddleware(iomain(settings))
-    
+
     # mist middleware bridges the core and io apps
     app_mist = MistMiddleware(app_core, app_io)
-    
+
     # session middleware wraps everything
     app = SessionMiddleware(app_mist, SESSION_OPTS)
-    
+
     return app
 
 
@@ -82,7 +82,8 @@ def dbinit():
         print "Can't connect to mongodb"
     users = conn.mist.users
     users.remove({'email':'me@email.com'})
-    user = {'email'    : 'me@email.com',
+    user = {'email'     : 'me@email.com',
+            'status'    : 'confirmed',
             'backends'  : BACKENDS}
     if users.save(user, safe=True):
         print "OK"
@@ -93,7 +94,7 @@ def run():
     """
     # start pyramid app
     app = main({'__file__': os.getcwd() + '/development.ini', 'here': os.getcwd()})
-    
+
     # start gevent wsgi server
     wsgi.WSGIServer(LISTEN_HOST, app, backlog=1024).serve_forever()
 
