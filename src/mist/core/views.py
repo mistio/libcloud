@@ -238,17 +238,19 @@ def get_stats(request, renderer='json'):
     period = session['period']
     '''
 
-    cpu = db.cpu.find({'host': 'monit.mist.io', 'type_instance': 'idle'}, limit=200)
-    df = db.df.find({'host': 'monit.mist.io'}, limit=200)
-    disk = db.disk.find({'host': 'monit.mist.io'}, limit=200)
-    entropy = db.entropy.find({'host': 'monit.mist.io'}, limit=200)
-    interface = db.interface.find({'host': 'monit.mist.io'}, limit=200)
-    irq = db.irq.find({'host': 'monit.mist.io'}, limit=200)
-    load = db.load.find({'host': 'monit.mist.io'}, limit=200)
-    memory = db.memory.find({'host': 'monit.mist.io'}, limit=200)
-    network = db.network.find({'host': 'monit.mist.io'}, limit=200)
-    processes = db.processes.find({'host': 'monit.mist.io'}, limit=200)
-    users = db.users.find({'host': 'monit.mist.io'}, limit=200)
+    cpu_data = db.cpu.find({'host': 'monit.mist.io',
+                            'type_instance': 'idle',
+                            'plugin_instance': 1}, limit=200)
+
+    stats = []
+
+    for point in cpu_data:
+        stats.append(point)
+
+    # TODO: others include df, disk, entropy, interface, irq, load, memory,
+    # network, processes, users
+    
+    ret = {'cpu':stats}
     
     return ret
 
