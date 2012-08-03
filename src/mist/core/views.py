@@ -183,3 +183,72 @@ def update_alert(request, renderer='json'):
     #TODO: populate this
     ret = {}
     return ret
+
+
+@view_config(route_name='monitoring', request_method='GET', renderer='json')
+def check_monitoring(request, renderer='json'):
+    '''Check if monitoring is enabled for this machine'''
+    session = request.environ['beaker.session']
+    connection = Connection()
+    db = connection['mist']
+    users = db.users
+    ret = {'monitoring': False}
+
+    # TODO: we should store in each user the machine ids for which 
+    # monitoring is enabled. Not sure which is the best way in mongodb
+    # now it always returns the initial value False
+    '''
+    monitoring_active = users.find_one({'email': session['email'],
+                                        'machine': session['machine']})
+
+    if monitoring_active:
+        ret['monitoring'] = True
+    '''
+
+    return ret
+
+
+@view_config(route_name='monitoring', request_method='POST', renderer='json')
+def update_monitoring(request, renderer='json'):
+    '''Enable/disable monitoring for this machine'''
+    # TODO: populate this
+    # this should also be in mist.io, pointed to https://mist.io/.../monitoring
+    # so we could charge guys using the FOSS package with our monitoring
+    ret = {}
+    return ret
+
+
+@view_config(route_name='stats', request_method='GET', renderer='json')
+def get_stats(request, renderer='json'):
+    '''Get all stats for this machine, the client will draw them'''
+    session = request.environ['beaker.session']
+    connection = Connection()
+    db = connection['collectd']
+    # TODO: the machine id should be written in mongo and not just host name
+    '''
+    machine_id = session['machine']
+    '''
+
+    # TODO: period could be set to 
+    #   hour - realtime data with 10sec full resolution
+    #   day - less resolution
+    #   week - ....
+    # for now we return data from a certain hour, check ISODate lines
+    '''
+    period = session['period']
+    '''
+
+    cpu = db.cpu.find({'host': 'monit.mist.io', 'type_instance': 'idle'}, limit=200)
+    df = db.df.find({'host': 'monit.mist.io'}, limit=200)
+    disk = db.disk.find({'host': 'monit.mist.io'}, limit=200)
+    entropy = db.entropy.find({'host': 'monit.mist.io'}, limit=200)
+    interface = db.interface.find({'host': 'monit.mist.io'}, limit=200)
+    irq = db.irq.find({'host': 'monit.mist.io'}, limit=200)
+    load = db.load.find({'host': 'monit.mist.io'}, limit=200)
+    memory = db.memory.find({'host': 'monit.mist.io'}, limit=200)
+    network = db.network.find({'host': 'monit.mist.io'}, limit=200)
+    processes = db.processes.find({'host': 'monit.mist.io'}, limit=200)
+    users = db.users.find({'host': 'monit.mist.io'}, limit=200)
+    
+    return ret
+

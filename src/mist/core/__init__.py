@@ -54,6 +54,9 @@ def main(global_config, **settings):
     config.add_route('backends', '/backends')
     config.add_route('alerts', '/backends/{backend}/machines/{machine}/alerts')
     config.add_route('alert_settings', '/backends/{backend}/machines/{machine}/alerts/settings')
+    config.add_route('monitoring', '/backends/{backend}/machines/{machine}/monitoring')
+    config.add_route('stats', '/backends/{backend}/machines/{machine}/stats')
+
     config.scan()
 
     # Set logging level
