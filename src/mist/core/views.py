@@ -13,6 +13,8 @@ from pyramid_mailer.message import Message
 
 from pymongo import Connection
 
+from libcloud.compute.providers import get_driver
+
 from mist.io import views as ioviews
 from mist.core.config import *
 
@@ -43,7 +45,45 @@ def login(request):
     session['backends'] = user['backends']
     # TODO: add alerts and keys to the session
     session.save()
-
+    
+    for backend in user['backends']:
+        driver = get_driver(int(backend['provider']))
+        if 'host' in backend.keys():
+            conn = driver(backend['id'],
+                      backend['secret'],
+                      False,
+                      host=backend['host'],
+                      ex_force_auth_url=backend.get('auth_url', None),
+                      ex_force_auth_version=backend.get('auth_version', '1.0'),
+                      port=80)
+        else:
+            conn = driver(backend['id'], backend['secret'])
+        try:    
+            machines = conn.list_nodes()
+        except:
+            continue
+        
+        if not user.has_key('machines'):
+            user['machines'] = []
+            users.save(user, safe=True)
+        
+        dbmachines = user['machines']
+            
+        for m in machines:
+            machine_exists = False
+            
+            for dbm in dbmachines:
+                if dbm['id'] == m.id:
+                    machine_exists = True
+            
+            if not machine_exists:
+                machine = {'id': m.id,
+                               'hasMonitoring': False,
+                               }
+                user['machines'].append(machine)
+    
+        users.save(user, safe=True)
+   
     return Response('OK', 200)
 
 
@@ -192,8 +232,16 @@ def check_monitoring(request, renderer='json'):
     connection = Connection()
     db = connection['mist']
     users = db.users
-    ret = {'monitoring': False}
+    
+    user = users.find_one({'email': session['email']})
 
+    hasMonitoring = False
+    # can I not search?
+    for machine in user['machines']:
+        if machine['id'] == request.matchdict['machine']:
+            hasMonitoring = machine['hasMonitoring']
+    
+    ret = {'monitoring': hasMonitoring}
     # TODO: we should store in each user the machine ids for which 
     # monitoring is enabled. Not sure which is the best way in mongodb
     # now it always returns the initial value False
