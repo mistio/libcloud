@@ -259,9 +259,27 @@ def check_monitoring(request, renderer='json'):
 @view_config(route_name='monitoring', request_method='POST', renderer='json')
 def update_monitoring(request, renderer='json'):
     '''Enable/disable monitoring for this machine'''
-    # TODO: populate this
     # this should also be in mist.io, pointed to https://mist.io/.../monitoring
     # so we could charge guys using the FOSS package with our monitoring
+    session = request.environ['beaker.session']
+    connection = Connection()
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+
+    monitoring = True #pick from POST
+
+    machine = None
+    # can I not search?
+    for m in user['machines']:
+        if m['id'] == request.matchdict['machine']:
+            machine = m
+            break
+    
+    monitoring = request.json_body['monitoring']
+    machine['hasMonitoring'] = monitoring
+    users.save(user, safe=True)
+    
     ret = {}
     return ret
 
