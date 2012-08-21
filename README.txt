@@ -74,9 +74,9 @@ and start paster in the foreground. To do that:
     ./bin/paster serve development.ini --reload
 
 With the --reload flag, whenever there are changes in Python code and templates
-the server will automatically reload the new version. Changes in css and
-javascript don't need a restart to show up. For the moment this only works for
-changes in mist.core and not in mist.io. For the latter case you'll need to
+the server will automatically restart to load the new version. Changes in css
+and javascript don't need a restart to show up. For the moment this only works
+for changes in mist.core and not in mist.io. For the latter case you'll need to
 manually stop paster with CTRL+C and then restart it.  
 
 To visit the service, point your browser and to http://127.0.0.1:6543 were you 
