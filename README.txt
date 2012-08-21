@@ -5,59 +5,85 @@ mist.core is the heart of the mist.io service.
 
 
 Installation
-===========
+============
 
-Installation is done via buildout and it is recommended to install in a virtual python environement.
+Mist.core is written in Python. Currently it is tested and developed using
+Python 2.6 and 2.7. The only system wide requirements are Python, Python header
+files and some basic build tools. Git is used for revision control. Every other
+dependency is build automatically via zc.buildout. Although we use zc.buildout
+it is recommended to install mist.core in a virtualenv to avoid conflicts with
+eggs in the system's Python.
 
-Mist.core is written in python, so you must have python >2.6 before installing.
-Currently it is tested and developed using python vs2.6. For versions control mist.core uses git,
-so you'll need to install git before proceeding. 
+To install the basic requirements in a Debian based distro do:
 
-There are also some minor dependencies. To install the dependencies in ubuntu do the following:
+    sudo aptitude install python-dev build-essential git
 
-    sudo aptitude install ......
+If you wish to install it in a virtual environment you'll also need:
 
-In MacOS ........
+    sudo aptitude install python-virtualenv
 
-Installation is done in the following steps:
+In MacOSX you have to install Xcode and its command line tools.
+For virtualenv you simply run:
+
+    sudo easy_install virtualenv
+
+Supposing you have all the above then clone mist.core and run buildout with:
 
     git clone gitosis@1of2.unweb.me:mist.core.git
     cd mist.core
-    virtualenv --no-site-packages --python=python2.6
+    virtualenv --no-site-packages .
     ./bin/python bootstrap.py
-    ./bin/buildout -vN
+    ./bin/buildout -v
+
 
 Deployment
 ==========
 
-To start mist.core first have to do bring online the database and caching. These are
-controled by supervisor. To start supervisor run:
+To start mist.core first have to do bring online the database and caching.
+These are controled by supervisor. To start them run:
 
     ./bin/supervisord
 
-The first time you run mist.core, you'll need to populate it's database
-with some initial values. To do that, run:
+Check that everything is running ok with:
+
+    ./bin/supervisorctl status
+
+This should return something like this:
+
+    cacher                           RUNNING    pid 1044, uptime 0:25:33
+    gunicorn                         RUNNING    pid 1045, uptime 0:25:33
+    memcache                         RUNNING    pid 1046, uptime 0:25:33
+    mongodb                          RUNNING    pid 1047, uptime 0:25:33
+
+For more info on supervisor check out http://supervisord.org/
+
+The first time you run mist.core, you'll need to populate it's database with
+some initial values so you can enable login for a test user. To do that, run:
 
     ./bin/dbinit
 
+Check out the code in src/mist/core/__init__.py for the email set. The password
+is in src/mist/core/views.py, function login().
+
 Mist.core comes with two web servers, gunicorn for production environments and
-waitress for development. To bring mist.core up with gunicorn do:
+paster for development. By default, when you start supervisord it brings online
+the production version. To go into development mode you have to stop gunicorn
+and start paster in the foreground. To do that: 
 
-    ./bin/....
+    ./bin/supervisorctl stop gunicon
+    ./bin/paster serve development.ini --reload
 
-To bring it up with waitress do:
+With the --reload flag, whenever there are changes in Python code and templates
+the server will automatically reload the new version. Changes in css and
+javascript don't need a restart to show up. For the moment this only works for
+changes in mist.core and not in mist.io. For the latter case you'll need to
+manually stop paster with CTRL+C and then restart it.  
 
-    ./bin/pserve development.ini --reload
+To visit the service, point your browser and to http://127.0.0.1:6543 were you 
+should see the landing page. Login with the credentials mentiond above. 
 
-This way, whenever there are changes in python code and templates the server 
-will automatically reload to show the new version. Changes in css and javascript
-don't need a restart to show up. For the moment this only works for changes in
-mist.core and not in mist.io. For the latter case you'll need to manually 
-restart the server, with CTRL+C and then the last command, for changes to take effect.  
-
-To shutdown supervisor do:
+To completely shutdown everything do:
 
     ./bin/supervisorctl shutdown
 
-To visit the service, launch your browser and go to http://127.0.0.1:6543 were you 
-should see the landing page. Login as we@email.com or we@unweb.me!
+
