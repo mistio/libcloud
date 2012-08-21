@@ -27,6 +27,11 @@ For virtualenv you simply run:
 
     sudo easy_install virtualenv
 
+In MacOSX there might be some problems with certificates resulting to mist.io
+getting 404 errors from server side. To solve the issue donwlad a pem from
+http://curl.haxx.se/docs/caextract.html rename it to curl-ca-bundle.crt and save
+it to opt/local/share/curl/
+
 Supposing you have all the above then clone mist.core and run buildout with:
 
     git clone gitosis@git.unweb.me:mist.core.git
