@@ -29,7 +29,7 @@ For virtualenv you simply run:
 
 Supposing you have all the above then clone mist.core and run buildout with:
 
-    git clone gitosis@1of2.unweb.me:mist.core.git
+    git clone gitosis@git.unweb.me:mist.core.git
     cd mist.core
     virtualenv --no-site-packages .
     ./bin/python bootstrap.py
