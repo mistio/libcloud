@@ -267,10 +267,10 @@ def get_stats(request, renderer='json'):
     timestamp = time()
 
     # check if you just need an update or the full list
-    session = request.environ['beaker.session']
-    if session.has_key('changes_since'):
+    changes_since = request.get('changes_since', None)
+    if changes_since:
         # how many samples were created in this interval
-        samples = timestamp - session['changes_since']
+        samples = timestamp - changes_since
         samples = math.floor(samples / interval)
     else:
         # set maximum number of samples
