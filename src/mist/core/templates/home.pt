@@ -273,6 +273,7 @@
         <h4>Login to your account</h4>
       </div>
       <div data-role="content">
+          <form>
           <div class="modal-body">
             <div class="modal-label">
                <label class="modal-label">E-mail</label>
@@ -292,6 +293,7 @@
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
           </div>
+          </form>
       </div>
     </div>
 

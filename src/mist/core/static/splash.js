@@ -157,7 +157,7 @@ $(document).ready(function() {
 	});
     
 	// Client side login mail validation + ajax request
-	$('#login .modal-footer input').click(function(e) {
+	$('#login form').submit(function(e) {
 		var $this = $(this),
 			mailfield = $('#login .modal-body #email'),
 			passfield = $('#login .modal-body #password'),
