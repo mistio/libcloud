@@ -1,6 +1,7 @@
 from logging import getLogger
 from random import getrandbits
 from time import time
+import md5
 
 from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
@@ -27,7 +28,8 @@ def home(request):
 @view_config(route_name='login', request_method='POST')
 def login(request):
     email = request.params.get('email', '')
-    password = request.params.get('password', '')
+    password = md5.new(request.params.get('password', '')).hexdigest()
+    
     session = request.environ['beaker.session']
     connection = Connection()
     users = connection['mist'].users
@@ -35,7 +37,7 @@ def login(request):
     user = users.find_one({'email': email})
 
     if not user or user.get('status') != 'confirmed' \
-        or password != 'b923f1A3@4':
+        or password != user.get('password'):
         session['statusmessage'] = 'Unauthorized'
         return Response('Unauthorized', 401)
 

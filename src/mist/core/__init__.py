@@ -1,6 +1,7 @@
 import os
 import logging
 import json
+import md5
 
 from gevent import wsgi
 
@@ -83,9 +84,14 @@ def dbinit():
     conn = Connection()
     if not conn:
         print "Can't connect to mongodb"
+    
+    username = raw_input("email: ")
+    password = md5.new(raw_input("password: ")).hexdigest()
     users = conn.mist.users
-    users.remove({'email':'me@email.com'})
-    user = {'email'     : 'me@email.com',
+    
+    users.remove({'email':username})
+    user = {'email'     : username,
+            'password': password,
             'status'    : 'confirmed',
             'backends'  : BACKENDS}
     if users.save(user, safe=True):
