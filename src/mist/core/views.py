@@ -263,15 +263,17 @@ def get_stats(request, renderer='json'):
 
     TODO: return real values
     '''
-    interval = 5000 # in millisecond
-    timestamp = time()
+    interval = 5000 # in milliseconds
+    timestamp = time() * 1000 # from seconds to milliseconds
 
     # check if you just need an update or the full list
-    changes_since = request.get('changes_since', None)
+    changes_since = request.GET.get('changes_since', None)
+
     if changes_since:
         # how many samples were created in this interval
-        samples = timestamp - changes_since
+        samples = timestamp - float(changes_since)
         samples = math.floor(samples / interval)
+        samples = int(samples)
     else:
         # set maximum number of samples
         samples = 1000
