@@ -1,7 +1,10 @@
 from logging import getLogger
-from random import getrandbits
 from time import time
 import md5
+
+# FIX: these are used just for random samples in get_stats
+from random import gauss
+import math
 
 from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
@@ -256,37 +259,40 @@ def update_monitoring(request, renderer='json'):
 
 @view_config(route_name='stats', request_method='GET', renderer='json')
 def get_stats(request, renderer='json'):
-    '''Get all stats for this machine, the client will draw them'''
+    '''Get all stats for this machine, the client will draw them
+
+    TODO: return real values
+    '''
+    interval = 5000 # in millisecond
+    timestamp = time()
+
+    # check if you just need an update or the full list
     session = request.environ['beaker.session']
-    connection = Connection()
-    db = connection['collectd']
-    # TODO: the machine id should be written in mongo and not just host name
-    '''
-    machine_id = session['machine']
-    '''
+    if session.has_key('changes_since'):
+        # how many samples were created in this interval
+        samples = timestamp - session['changes_since']
+        samples = math.floor(samples / interval)
+    else:
+        # set maximum number of samples
+        samples = 1000
 
-    # TODO: period could be set to 
-    #   hour - realtime data with 10sec full resolution
-    #   day - less resolution
-    #   week - ....
-    # for now we return data from a certain hour, check ISODate lines
-    '''
-    period = session['period']
-    '''
+    cpu = []
+    load = []
+    memory = []
+    disk = []
 
-    cpu_data = db.cpu.find({'host': 'monit.mist.io',
-                            'type_instance': 'idle',
-                            'plugin_instance': 1}, limit=200)
+    for i in range(0, samples):
+        cpu.append(abs(gauss(70.0, 5.0)))
+        load.append(abs(gauss(4.0, 0.02)))
+        memory.append(abs(gauss(4000.0, 10.00)))
+        disk.append(abs(gauss(40.0, 3.0)))
 
-    stats = []
-
-    for point in cpu_data:
-        stats.append(point)
-
-    # TODO: others include df, disk, entropy, interface, irq, load, memory,
-    # network, processes, users
-    
-    ret = {'cpu':stats}
+    ret = {'timestamp': timestamp,
+           'interval': interval,
+           'cpu': cpu, 
+           'load': load,
+           'memory': memory,
+           'disk': disk}
     
     return ret
 
