@@ -23,6 +23,8 @@ class CacheMiddleware(object):
             self.cache = False
         else:
             log.info('memcached up and running. API results will be cached')
+            # uncomment this to work with no cache
+            #self.cache = False
 
     def __call__(self, environ, start_response):
         if environ['REQUEST_METHOD'] != "GET" or environ['PATH_INFO'] == '/' \
