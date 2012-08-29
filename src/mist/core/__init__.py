@@ -16,7 +16,10 @@ from pymongo import Connection
 from beaker.middleware import SessionMiddleware
 
 from mist.io import main as iomain
-from mist.core.config import *
+from mist.core.config import MAILER_SETTINGS
+from mist.core.config import LISTEN_HOST
+from mist.core.config import SESSION_OPTS
+from mist.core.config import BACKENDS
 from mist.core.cache import CacheMiddleware
 
 log = logging.getLogger('mist.core')
@@ -84,11 +87,11 @@ def dbinit():
     conn = Connection()
     if not conn:
         print "Can't connect to mongodb"
-    
+
     username = raw_input("email: ")
     password = md5.new(raw_input("password: ")).hexdigest()
     users = conn.mist.users
-    
+
     users.remove({'email':username})
     user = {'email'     : username,
             'password': password,
