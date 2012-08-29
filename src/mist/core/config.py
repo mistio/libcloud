@@ -110,7 +110,7 @@ BACKENDS = [
      'auth_version' : '2.0_password',
      'poll_interval' : 10000,
      'public_key': PUBLIC_KEYS['user'],
-     'enabled': False,
+     'enabled': True,
      },
 
     {'provider': Provider.LINODE,
@@ -118,6 +118,7 @@ BACKENDS = [
      'id': 'unwebme',
      'secret': 'RLps91fmdjkOj8x7bFjJO2lycZggNPhcS2hzmoU3H97YhjED6Crk8056F3FEoaNB',
      'poll_interval': 10000,
+     'public_key': PUBLIC_KEYS['user'],
      'enabled': True,
      },
     ]
