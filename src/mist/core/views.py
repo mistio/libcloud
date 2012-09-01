@@ -30,9 +30,8 @@ def home(request):
 
 @view_config(route_name='login', request_method='POST')
 def login(request):
-    email = request.params.get('email', '')
+    email = request.params.get('email', '').lower()
     password = md5.new(request.params.get('password', '')).hexdigest()
-    
     session = request.environ['beaker.session']
     connection = Connection()
     users = connection['mist'].users
@@ -158,6 +157,27 @@ def add_backend(request, renderer='json'):
     return backend
 
 
+@view_config(route_name='backend_action', request_method='DELETE', renderer='json')
+def delete_backend(request, renderer='json'):
+    session = request.environ['beaker.session']
+    connection = Connection()
+    db = connection['mist']
+    users = db.users
+
+    user = users.find_one({'email': session['email']})
+
+    if not user:
+        return Response('Unauthorized', 401)
+    
+    user['backends'].remove(user['backends'][int(request.matchdict['backend'])])
+    
+    users.save(user, safe=True)
+
+    session['backends'] = user['backends']
+    session.save()
+        
+    return Response('OK', 200)
+    
 @view_config(route_name='alerts', request_method='GET', renderer='json')
 def list_alerts(request, renderer='json'):
     '''View alert history'''

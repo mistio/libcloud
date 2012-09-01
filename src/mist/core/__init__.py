@@ -56,6 +56,7 @@ def main(global_config, **settings):
     config.add_route('register', '/register')
     config.add_route('confirm', '/confirm')
     config.add_route('backends', '/backends')
+    config.add_route('backend_action', '/backends/{backend}')
     config.add_route('alerts', '/backends/{backend}/machines/{machine}/alerts')
     config.add_route('alert_settings', '/backends/{backend}/machines/{machine}/alerts/settings')
     config.add_route('monitoring', '/backends/{backend}/machines/{machine}/monitoring')
@@ -91,8 +92,7 @@ def dbinit():
     username = raw_input("email: ")
     password = md5.new(raw_input("password: ")).hexdigest()
     users = conn.mist.users
-
-    users.remove({'email':username})
+    users.remove({'email' : username})
     user = {'email'     : username,
             'password': password,
             'status'    : 'confirmed',

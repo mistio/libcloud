@@ -10,6 +10,8 @@ from mist.io import main as iomain
 
 log = logging.getLogger('mist.core.cache')
 
+NO_CACHE_URLS = [ '/', '/backends' ]
+
 class CacheMiddleware(object):
     """ Middleware that retrieves cached responses from memached
     """
@@ -27,7 +29,7 @@ class CacheMiddleware(object):
             #self.cache = False
 
     def __call__(self, environ, start_response):
-        if environ['REQUEST_METHOD'] != "GET" or environ['PATH_INFO'] == '/' \
+        if environ['REQUEST_METHOD'] != "GET" or environ['PATH_INFO'] in NO_CACHE_URLS \
             or environ['PATH_INFO'].startswith('/static') or not self.cache:
             # don't ever cache /, /static and non-GETs
             return self.app(environ, start_response)
