@@ -90,6 +90,33 @@ if [ $retval != 0 ]; then
 fi
 
 echo "Configuring collectd to send data to MIST.IO's servers..."
+sed -i s/^\#LoadPlugin\ network/LoadPlugin\ network/ /etc/collectd/collectd.conf
+
+cat >> /etc/collectd/collectd.conf << EOF
+<Plugin network>
+        TimeToLive 128
+        <Server "88.198.158.13" "25826">
+                SecurityLevel Encrypt
+                Username "user"
+                Password "secret"
+                Interface "eth0"
+        </Server>
+
+        MaxPacketSize 1024
+
+        # proxy setup (client and server as above):
+        Forward true
+
+        # statistics about the network plugin itself
+        ReportStats true
+
+        # "garbage collection"
+        CacheFlush 1800
+</Plugin>
+EOF
+
+/etc/init.d/collectd stop
+/etc/init.d/collectd start
 #FIXME
 
 
