@@ -20,6 +20,7 @@ from libcloud.compute.providers import get_driver
 # TODO: why we need ioviews?
 from mist.io import views as ioviews
 from mist.io .helpers import config_fabric
+from fabric.api import env
 from fabric.api import run
 from fabric.api import sudo
 
@@ -310,23 +311,30 @@ def deploy_collectd(user, provider, host):
 
     First get the proper key, connect to the machine, download our bash script
     and finally execute it as sudo.
+
+    For sudo to work you must set env.always_use_pty to True.
+
+    TODO: change the url to the correct one
+    TODO: for this to work we need the private key... put it in config for now
     """
-    pub_key = None
+    priv_key = None
     for backend in user['backends']:
         if backend['provider'] is provider:
-            pub_key = backend['public_key']
+            priv_key = backend['private_key']
             break
 
-    tmp_path = config_fabric(host, provider, pub_key)
+    tmp_path = config_fabric(host, provider, priv_key)
 
     try:
-        run('wget https://mist.io/url/to/script')
+        run('wget http://bricolage.cslab.ece.ntua.gr/deploy_collectd.sh')
     except:
         log.error('Could not download collectd deployment script')
         return False
 
     try:
-        sudo('./script_name.sh')
+        env.always_use_pty = True
+        sudo('chmod o+x deploy_collectd.sh')
+        sudo('./deploy_collectd.sh')
     except:
         log.error('Could not run collectd deployment script')
         return False
