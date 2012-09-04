@@ -2,7 +2,7 @@ from logging import getLogger
 from time import time
 import md5
 
-# FIX: these are used just for random samples in get_stats
+# TODO: these are used just for random samples in get_stats
 from random import gauss
 import math
 
@@ -47,7 +47,7 @@ def login(request):
     session['backends'] = user['backends']
     # TODO: add alerts and keys to the session
     session.save()
-       
+
     return Response('OK', 200)
 
 
@@ -102,10 +102,10 @@ def confirm(request):
         connection = Connection()
         users = connection['mist'].users
         user = users.find_one({'activation_key': key})
-        
+
         if not user:
             return HTTPFound('/#badkey', 301)
-        
+
         if user.get('status') == 'pending':
             user['status'] = 'confirmed'
             user['activation_date'] = time()
@@ -168,19 +168,20 @@ def delete_backend(request, renderer='json'):
 
     if not user:
         return Response('Unauthorized', 401)
-    
+
     user['backends'].remove(user['backends'][int(request.matchdict['backend'])])
-    
+
     users.save(user, safe=True)
 
     session['backends'] = user['backends']
     session.save()
-        
+
     return Response('OK', 200)
-    
+
+
 @view_config(route_name='alerts', request_method='GET', renderer='json')
 def list_alerts(request, renderer='json'):
-    '''View alert history'''
+    """View alert history"""
     #TODO: populate this
     ret = {}
     return ret
@@ -188,7 +189,7 @@ def list_alerts(request, renderer='json'):
 
 @view_config(route_name='alerts', request_method='POST', renderer='json')
 def send_alert(request, renderer='json'):
-    '''Forwards an alert event'''
+    """Forwards an alert event"""
     #TODO: populate this
     ret = {}
     return ret
@@ -196,7 +197,7 @@ def send_alert(request, renderer='json'):
 
 @view_config(route_name='alert_settings', request_method='GET', renderer='json')
 def list_alert_settings(request, renderer='json'):
-    '''List all the alert rules'''
+    """List all the alert rules"""
     #TODO: populate this
     ret = {}
     return ret
@@ -204,7 +205,7 @@ def list_alert_settings(request, renderer='json'):
 
 @view_config(route_name='alert_settings', request_method='POST', renderer='json')
 def update_alert(request, renderer='json'):
-    '''Update/set and alert rule'''
+    """Update/set and alert rule"""
     #TODO: populate this
     ret = {}
     return ret
@@ -212,40 +213,40 @@ def update_alert(request, renderer='json'):
 
 @view_config(route_name='monitoring', request_method='GET', renderer='json')
 def check_monitoring(request, renderer='json'):
-    '''Check if monitoring is enabled for this machine'''
+    """Check if monitoring is enabled for this machine"""
     session = request.environ['beaker.session']
     connection = Connection()
     db = connection['mist']
     users = db.users
-    
+
     user = users.find_one({'email': session['email']})
 
     hasMonitoring = False
     # can I not search?
-    if user.has_key('machines'): 
+    if user.has_key('machines'):
         for machine in user['machines']:
             if machine['id'] == request.matchdict['machine']:
                 hasMonitoring = machine['hasMonitoring']
-    
+
     ret = {'monitoring': hasMonitoring}
-    # TODO: we should store in each user the machine ids for which 
+    # TODO: we should store in each user the machine ids for which
     # monitoring is enabled. Not sure which is the best way in mongodb
     # now it always returns the initial value False
-    '''
+    """
     monitoring_active = users.find_one({'email': session['email'],
                                         'machine': session['machine']})
 
     if monitoring_active:
         ret['monitoring'] = True
-    '''
+    """
 
     return ret
 
 
 @view_config(route_name='monitoring', request_method='POST', renderer='json')
 def update_monitoring(request, renderer='json'):
-    '''Enable/disable monitoring for this machine'''
-    # this should also be in mist.io, pointed to https://mist.io/.../monitoring
+    """Enable/disable monitoring for this machine"""
+    # this should also be in mist.io, pointed to https://mist.io/../monitoring
     # so we could charge guys using the FOSS package with our monitoring
     session = request.environ['beaker.session']
     connection = Connection()
@@ -255,34 +256,37 @@ def update_monitoring(request, renderer='json'):
 
     machine = None
     monitoring = request.json_body['monitoring']
-    
+
     if user.has_key('machines'):
         for m in user['machines']:
             if m['id'] == request.matchdict['machine']:
                 machine = m
                 break
-    
+
     if not machine:
         if not user.has_key('machines'):
             user['machines'] = []
-            
-        machine = {'id': request.matchdict['machine'], 'hasMonitoring': monitoring}
+
+        machine = {
+            'id': request.matchdict['machine'],
+            'hasMonitoring': monitoring
+            }
         user['machines'].append(machine)
     else:
         machine['hasMonitoring'] = monitoring
-    
+
     users.save(user, safe=True)
-    
+
     ret = {}
     return ret
 
 
 @view_config(route_name='stats', request_method='GET', renderer='json')
 def get_stats(request, renderer='json'):
-    '''Get all stats for this machine, the client will draw them
+    """Get all stats for this machine, the client will draw them
 
     TODO: return real values
-    '''
+    """
     interval = 5000 # in milliseconds
     timestamp = time() * 1000 # from seconds to milliseconds
 
@@ -311,10 +315,10 @@ def get_stats(request, renderer='json'):
 
     ret = {'timestamp': timestamp,
            'interval': interval,
-           'cpu': cpu, 
+           'cpu': cpu,
            'load': load,
            'memory': memory,
            'disk': disk}
-    
+
     return ret
 
