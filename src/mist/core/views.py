@@ -17,7 +17,12 @@ from pymongo import Connection
 
 from libcloud.compute.providers import get_driver
 
+# TODO: why we need ioviews?
 from mist.io import views as ioviews
+from mist.io .helpers import config_fabric
+from fabric.api import run
+from fabric.api import sudo
+
 from mist.core.config import *
 
 log = getLogger('mist.core')
@@ -245,9 +250,16 @@ def check_monitoring(request, renderer='json'):
 
 @view_config(route_name='monitoring', request_method='POST', renderer='json')
 def update_monitoring(request, renderer='json'):
-    """Enable/disable monitoring for this machine"""
-    # this should also be in mist.io, pointed to https://mist.io/../monitoring
-    # so we could charge guys using the FOSS package with our monitoring
+    """Enable/disable monitoring for this machine.
+
+    The first time you enable monitoring for a machine and only then, attempt
+    to deploy automatically collectd.
+
+    TODO: mist.io machine model should point here for monitoringChanged. This
+          way we can charge guys using the free app for mist monitoring
+    TODO: ideally the user should choose if he wishes us to deploy collectd
+          automatically
+    """
     session = request.environ['beaker.session']
     connection = Connection()
     db = connection['mist']
@@ -263,6 +275,7 @@ def update_monitoring(request, renderer='json'):
                 machine = m
                 break
 
+    deployed = False
     if not machine:
         if not user.has_key('machines'):
             user['machines'] = []
@@ -272,13 +285,54 @@ def update_monitoring(request, renderer='json'):
             'hasMonitoring': monitoring
             }
         user['machines'].append(machine)
+
+        host = request.json_body['host']
+        provider = request.json_body['provider']
+        log.warn('Started collectd deployment for host ' + host)
+        try:
+            deployed = deploy_collectd(user, int(provider), host)
+        except:
+            log.error('Failed to deploy collectd to host ' + host)
     else:
         machine['hasMonitoring'] = monitoring
 
     users.save(user, safe=True)
 
-    ret = {}
+    ret = {
+        'deployed_collectd': deployed
+    }
+
     return ret
+
+
+def deploy_collectd(user, provider, host):
+    """Installs and configures a collectd node to a certain host.
+
+    First get the proper key, connect to the machine, download our bash script
+    and finally execute it as sudo.
+    """
+    pub_key = None
+    for backend in user['backends']:
+        if backend['provider'] is provider:
+            pub_key = backend['public_key']
+            break
+
+    tmp_path = config_fabric(host, provider, pub_key)
+
+    try:
+        run('wget https://mist.io/url/to/script')
+    except:
+        log.error('Could not download collectd deployment script')
+        return False
+
+    try:
+        sudo('./script_name.sh')
+    except:
+        log.error('Could not run collectd deployment script')
+        return False
+
+    os.remove(tmp_path)
+    return True
 
 
 @view_config(route_name='stats', request_method='GET', renderer='json')
