@@ -36,7 +36,10 @@ build_from_source()
         then
                 rm -rf /tmp/collectd
         fi
-        git clone https://github.com/unweb/collectd
+        wget https://github.com/unweb/collectd/zipball/master 
+        unzip master 
+        mv unweb-collectd-* collectd 
+        rm master
         cd collectd/
         ./build.sh
         ./configure
