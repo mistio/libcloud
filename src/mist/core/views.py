@@ -19,7 +19,8 @@ from libcloud.compute.providers import get_driver
 
 # TODO: why we need ioviews?
 from mist.io import views as ioviews
-from mist.io .helpers import config_fabric
+from mist.io.helpers import run_command
+
 from fabric.api import env
 from fabric.api import run
 from fabric.api import sudo
@@ -317,16 +318,11 @@ def deploy_collectd(user, provider, host):
     TODO: change the url to the correct one
     TODO: for this to work we need the private key... put it in config for now
     """
-    priv_key = None
-    for backend in user['backends']:
-        if backend['provider'] is provider:
-            priv_key = backend['private_key']
-            break
-
-    tmp_path = config_fabric(host, provider, priv_key)
+    private_key = request.registry.settings['keypairs'][0][1]
 
     try:
-        run('wget http://bricolage.cslab.ece.ntua.gr/deploy_collectd.sh')
+        run_command('wget http://bricolage.cslab.ece.ntua.gr/deploy_collectd.sh',
+                    host, user)
     except:
         log.error('Could not download collectd deployment script')
         return False
@@ -339,7 +335,6 @@ def deploy_collectd(user, provider, host):
         log.error('Could not run collectd deployment script')
         return False
 
-    os.remove(tmp_path)
     return True
 
 
