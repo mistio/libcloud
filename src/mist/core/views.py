@@ -1,6 +1,6 @@
 from logging import getLogger
 from time import time
-import md5
+from hashlib import sha256
 
 # TODO: these are used just for random samples in get_stats
 from random import gauss
@@ -17,8 +17,6 @@ from pymongo import Connection
 
 from libcloud.compute.providers import get_driver
 
-# TODO: why we need ioviews?
-from mist.io import views as ioviews
 from mist.io.helpers import run_command
 
 from fabric.api import env
@@ -38,7 +36,7 @@ def home(request):
 @view_config(route_name='login', request_method='POST')
 def login(request):
     email = request.params.get('email', '').lower()
-    password = md5.new(request.params.get('password', '')).hexdigest()
+    password = sha256(request.params.get('password', '')).hexdigest()
     session = request.environ['beaker.session']
     connection = Connection()
     users = connection['mist'].users
@@ -134,7 +132,7 @@ def confirm(request):
 
 
 
-@view_config(route_name='backends', request_method='POST', renderer='json')
+@view_config(route_name='backend_action', request_method='PUT', renderer='json')
 def add_backend(request, renderer='json'):
     session = request.environ['beaker.session']
     connection = Connection()

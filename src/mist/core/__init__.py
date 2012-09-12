@@ -1,7 +1,8 @@
 import os
 import logging
 import json
-import md5
+
+from hashlib import sha256
 
 from gevent import wsgi
 
@@ -90,7 +91,7 @@ def dbinit():
         print "Can't connect to mongodb"
 
     username = raw_input("email: ")
-    password = md5.new(raw_input("password: ")).hexdigest()
+    password = sha256(raw_input("password: ")).hexdigest()
     users = conn.mist.users
     users.remove({'email' : username})
     user = {'email'     : username,
