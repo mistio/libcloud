@@ -145,21 +145,30 @@ def add_backend(request, renderer='json'):
         return Response('Unauthorized', 401)
 
     params = request.json_body
+
     backend = {'provider'       : params.get('provider', ''),
-               'id'             : params.get('apikey', ''),
                'title'          : PROVIDER_TITLES[params.get('provider', '0')],
+               'id'             : params.get('apikey', ''),
                'secret'         : params.get('apisecret', ''),
                'poll_interval'  : DEFAULT_POLL_INTERVAL,
+               'public_key': PUBLIC_KEYS['user'],
+               'private_key': PRIVATE_KEY,
                'enabled'        : True,
-               }
+              }
 
     user['backends'].append(backend)
     users.save(user, safe=True)
 
     session['backends'] = user['backends']
     session.save()
-
-    return backend
+    ret = {'index'        : len(user['backends']) - 1,
+           'id'           : backend['id'],
+           'title'        : backend['title'],
+           'provider'     : backend['provider'],
+           'poll_interval': backend['poll_interval'],
+           'status'       : 'off',
+          }
+    return ret
 
 
 @view_config(route_name='backend_action', request_method='DELETE', renderer='json')
