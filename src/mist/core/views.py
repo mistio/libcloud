@@ -145,9 +145,8 @@ def add_backend(request, renderer='json'):
         return Response('Unauthorized', 401)
 
     params = request.json_body
-
-    backend = {'provider'       : params.get('provider', ''),
-               'title'          : PROVIDER_TITLES[params.get('provider', '0')],
+    backend = {'provider'       : params.get('provider', '0')['provider'],
+               'title'          : params.get('provider', '0')['title'],
                'id'             : params.get('apikey', ''),
                'secret'         : params.get('apisecret', ''),
                'poll_interval'  : DEFAULT_POLL_INTERVAL,
@@ -353,7 +352,6 @@ def get_stats(request, renderer='json'):
     """
     interval = 5000 # in milliseconds
     timestamp = time() * 1000 # from seconds to milliseconds
-
     # check if you just need an update or the full list
     changes_since = request.GET.get('changes_since', None)
 
