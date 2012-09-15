@@ -6,12 +6,29 @@ DEB_PKG_NAME=$PKG_NAME
 YUM_PKG_NAME=$PKG_NAME
 ARCH_PKG_NAME=$PKG_NAME
 SUSE_PKG_NAME=$PKG_NAME
+RH_PKG_NAME=$PKG_NAME
+CONFIG_FILE=/etc/collectd/collectd.conf
 
+#untested
+deploy_slackware()
+{
+	upgradepkg --install-new collectd-5.1.0-x86_64-7cf.txz
+}
+
+#untested
+deploy_gentoo()
+{
+	emerge app-admin/collectd
+	rc-update add collectd default
+}
+
+#untested
 deploy_suse()
 {
         zypper in $SUSE_PKG_NAME
 }
 
+#untested
 deploy_arch()
 {
         pacman -S ARCH_PKG_NAME
@@ -26,6 +43,7 @@ deploy_debian()
 deploy_rh()
 {
         yum install -y $RH_PKG_NAME
+	CONFIG_FILE=/etc/collectd.conf
 }
 
 build_from_source()
@@ -64,6 +82,16 @@ then
         OS=Debian
         VER=$(cat /etc/debian_version)
         deploy_debian
+elif [ -f /etc/slackware-release ]
+then
+        OS=Slackware
+        VER=$(cat /etc/slackware-release)
+        deploy_slackware
+elif [ -f /etc/gentoo-release ]
+then
+        OS=Gentoo
+        VER=$(cat /etc/gentoo-release)
+        deploy_gentoo
 elif [ -f /etc/*SuSE*-release ]
 then
         OS=SuSE
@@ -77,6 +105,10 @@ elif [ -f /etc/arch-release ]; then
         OS=Arch
         VER=$(cat /etc/arch-release)
         deploy_archl
+elif [ -f /etc/system-release ]; then
+        OS=Amazon
+        VER=$(cat /etc/system-release)
+        deploy_rh
 else
         OS=$(uname -s)
         VER=$(uname -r)
@@ -93,9 +125,9 @@ if [ $retval != 0 ]; then
 fi
 
 echo "Configuring collectd to send data to MIST.IO's servers..."
-sed -i s/^\#LoadPlugin\ network/LoadPlugin\ network/ /etc/collectd/collectd.conf
+sed -i s/^\#LoadPlugin\ network/LoadPlugin\ network/ $CONFIG_FILE
 
-cat >> /etc/collectd/collectd.conf << EOF
+cat >> $CONFIG_FILE << EOF
 <Plugin network>
         TimeToLive 128
         <Server "88.198.158.13" "25826">
