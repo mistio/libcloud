@@ -9,6 +9,7 @@ from gevent import wsgi
 from pyramid.config import Configurator
 from pyramid.request import Request
 from pyramid.response import Response
+from pyramid.renderers import JSONP
 
 from pyramid_mailer.mailer import Mailer
 
@@ -49,6 +50,10 @@ def main(global_config, **settings):
     # setup mailer
     #config.include('pyramid_mailer')
     config.registry['mailer'] = Mailer.from_settings(MAILER_SETTINGS)
+
+    # enable jsonp renderer
+    config.add_renderer('jsonp', JSONP(param_name='callback'))
+
     # core app routes
     config.add_static_view('core', 'static', cache_max_age=3600)
     config.add_route('home', '/')

@@ -225,7 +225,7 @@ def update_alert(request, renderer='json'):
 
 
 @view_config(route_name='monitoring', request_method='GET', renderer='jsonp')
-def check_monitoring(request, renderer='jsonp'):
+def check_monitoring(request):
     """Check if monitoring is enabled for this machine"""
     session = request.environ['beaker.session']
     connection = Connection()
@@ -341,7 +341,7 @@ def deploy_collectd(user, provider, host):
 
 
 @view_config(route_name='stats', request_method='GET', renderer='jsonp')
-def get_stats(request, renderer='jsonp'):
+def get_stats(request):
     """Get all stats for this machine, the client will draw them
 
     TODO: return real values
