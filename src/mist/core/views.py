@@ -232,10 +232,9 @@ def check_monitoring(request, renderer='json'):
     db = connection['mist']
     users = db.users
 
-    user = users.find_one({'email': session['email']})
-
     hasMonitoring = False
     try:
+        user = users.find_one({'email': session['email']})
         # can I not search?
         if user.has_key('machines'):
             for machine in user['machines']:
