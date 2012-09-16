@@ -279,7 +279,7 @@
                <label class="modal-label">E-mail</label>
             </div>
             <div class="modal-input">
-              <input type="text" id="email" name="email" value="" />
+              <input type="email" id="email" name="email" value="" />
             </div>
             <div class="modal-label">
               <label class="modal-label">Password</label>
