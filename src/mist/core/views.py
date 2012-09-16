@@ -235,23 +235,16 @@ def check_monitoring(request, renderer='json'):
     user = users.find_one({'email': session['email']})
 
     hasMonitoring = False
-    # can I not search?
-    if user.has_key('machines'):
-        for machine in user['machines']:
-            if machine['id'] == request.matchdict['machine']:
-                hasMonitoring = machine['hasMonitoring']
+    try:
+        # can I not search?
+        if user.has_key('machines'):
+            for machine in user['machines']:
+                if machine['id'] == request.matchdict['machine']:
+                    hasMonitoring = machine['hasMonitoring']
+    except:
+        pass
 
     ret = {'monitoring': hasMonitoring}
-    # TODO: we should store in each user the machine ids for which
-    # monitoring is enabled. Not sure which is the best way in mongodb
-    # now it always returns the initial value False
-    """
-    monitoring_active = users.find_one({'email': session['email'],
-                                        'machine': session['machine']})
-
-    if monitoring_active:
-        ret['monitoring'] = True
-    """
 
     return ret
 
@@ -274,6 +267,9 @@ def update_monitoring(request, renderer='json'):
     users = db.users
     user = users.find_one({'email': session['email']})
 
+    if not user:
+        return Response('NotFound', 404)
+    
     machine = None
     monitoring = request.json_body['monitoring']
 
@@ -301,6 +297,7 @@ def update_monitoring(request, renderer='json'):
             deployed = deploy_collectd(user, int(provider), host)
         except:
             log.error('Failed to deploy collectd to host ' + host)
+            return Response('Failed to deploy collectd', 400)
     else:
         machine['hasMonitoring'] = monitoring
 
