@@ -320,7 +320,7 @@ def deploy_collectd(user, provider, host):
     TODO: change the url to the correct one
     TODO: for this to work we need the private key... put it in config for now
     """
-    private_key = request.registry.settings['keypairs'][0][1]
+    private_key = request.registry.settings['keypairs']['default'][1]
 
     try:
         run_command('wget http://bricolage.cslab.ece.ntua.gr/deploy_collectd.sh',
