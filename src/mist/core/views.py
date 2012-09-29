@@ -3,7 +3,7 @@ from time import time
 from hashlib import sha256
 
 # TODO: these are used just for random samples in get_stats
-from random import gauss
+from random import gauss, getrandbits
 import math
 
 from pyramid.view import view_config
@@ -323,7 +323,7 @@ def deploy_collectd(user, provider, host):
     private_key = request.registry.settings['keypairs']['default'][1]
 
     try:
-        run_command('wget http://bricolage.cslab.ece.ntua.gr/deploy_collectd.sh',
+        run_command('wget https://mist.io/core/scripts/deploy_collectd.sh',
                     host, user)
     except:
         log.error('Could not download collectd deployment script')
