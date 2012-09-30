@@ -110,3 +110,36 @@ KEYPAIRS = {
                     -----END RSA PRIVATE KEY-----"""
     )
 }
+
+BACKENDS = [
+
+    {'provider': Provider.EC2,
+     'title': 'EC2',
+     'id': 'AKIAJEEPFVHHJR7GKCRA',
+     'secret': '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',
+     'poll_interval': 10000,
+     },
+
+    {'provider': Provider.RACKSPACE,
+     'title': 'RackSpace',
+     'id': 'unwebme',
+     'secret': '853e73d90b5da2a19b75fbd084e043b4',
+     'poll_interval': 10000,
+     },
+
+    {'provider' : Provider.OPENSTACK,
+     'title' : 'Trystack',
+     'id' : 'facebook624567501',
+     'secret' : 'j2dq5nhr',
+     'auth_url': 'https://nova-api.trystack.org:5443/v2.0',
+     'auth_version' : '2.0_password',
+     'poll_interval' : 10000,
+     },
+
+    {'provider': Provider.LINODE,
+     'title': 'Linode',
+     'id': 'unwebme',
+     'secret': 'gXPO27KkUkYtiJqRgXCzBXwGuM2zpB8PQZZCaiPy0bKbVuQN18Ct1oNjXXqqVqW2',
+     'poll_interval': 10000,
+     },
+]

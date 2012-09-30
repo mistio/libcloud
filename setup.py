@@ -7,7 +7,7 @@ README = open(os.path.join(here, 'README.txt')).read()
 CHANGES = open(os.path.join(here, 'CHANGES.txt')).read()
 
 requires = ['mist.io', 'beaker', 'python-memcached',
-            'pymongo', 'cython', 'gevent==1.0b1', 'pyramid_mailer']
+            'pymongo', 'cython', 'gevent==1.0b1', 'pyramid_mailer', 'requests']
 
 setup(name='mist.core',
       version='0.1',

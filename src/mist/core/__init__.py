@@ -1,6 +1,7 @@
 import os
 import logging
 import json
+import requests
 
 from hashlib import sha256
 
@@ -22,6 +23,7 @@ from mist.core.config import MAILER_SETTINGS
 from mist.core.config import LISTEN_HOST
 from mist.core.config import SESSION_OPTS
 from mist.core.config import BACKENDS
+from mist.core.config import KEYPAIRS
 from mist.core.cache import CacheMiddleware
 
 log = logging.getLogger('mist.core')
@@ -67,6 +69,7 @@ def main(global_config, **settings):
     config.add_route('alert_settings', '/backends/{backend}/machines/{machine}/alerts/settings')
     config.add_route('monitoring', '/backends/{backend}/machines/{machine}/monitoring')
     config.add_route('stats', '/backends/{backend}/machines/{machine}/stats')
+    config.add_route('realstats', '/backends/{backend}/machines/{machine}/realstats')
 
     config.scan()
 
@@ -102,9 +105,23 @@ def dbinit():
     user = {'email'     : username,
             'password': password,
             'status'    : 'confirmed',
-            'backends'  : BACKENDS}
+            'backends'  : BACKENDS,
+            'keypairs'  : KEYPAIRS}
     if users.save(user, safe=True):
         print "OK"
+
+    uri = "http://experiment.unweb.me:6543"
+    hostname = "experiment.unweb.me"
+    monitors = conn.mist.monitors
+    monitors.remove({'hostname' : hostname})
+    monitor = {'uri': uri, 'hostname': hostname, 'status': 'invalid', 'users': 0 }
+    r = requests.get(uri+"/machines")
+    if r.status_code == 200:
+        monitor['status'] = 'active'
+        monitor['users'] = len(r.json)
+
+    if monitors.save(monitor, safe=True):
+        print "Added " + hostname + " as a monitoring server"
 
 
 def run():

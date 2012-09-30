@@ -18,12 +18,15 @@ from pymongo import Connection
 from libcloud.compute.providers import get_driver
 
 from mist.io.helpers import run_command
+from mist.io.helpers import connect
 
 from fabric.api import env
 from fabric.api import run
 from fabric.api import sudo
 
 from mist.core.config import *
+
+import requests
 
 log = getLogger('mist.core')
 
@@ -50,6 +53,7 @@ def login(request):
 
     session['email'] = email
     session['backends'] = user['backends']
+    session['keypairs'] = user['keypairs']
     # TODO: add alerts and keys to the session
     session.save()
 
@@ -291,11 +295,12 @@ def update_monitoring(request, renderer='json'):
 
         host = request.json_body['host']
         provider = request.json_body['provider']
+        machine_uuid = hex(getrandbits(64))[2:-1]
         log.warn('Started collectd deployment for host ' + host)
         try:
-            deployed = deploy_collectd(user, int(provider), host)
+            deployed = deploy_collectd(request, user, int(provider), host, machine_uuid)
         except:
-            log.error('Failed to deploy collectd to host ' + host)
+            log.error('Failed to deploy collectd to host ' + host + ' for machine ' + machine_uuid)
             return Response('Failed to deploy collectd', 400)
     else:
         machine['hasMonitoring'] = monitoring
@@ -309,7 +314,53 @@ def update_monitoring(request, renderer='json'):
     return ret
 
 
-def deploy_collectd(user, provider, host):
+def choose_monitor_server(host, machine_uuid):
+    """Returns the server to be responsible for monitoring the specified machine
+
+    Do some nifty balancing and return the IP of the relevant monitor server.
+    Dummy ATM.
+    """
+
+    connection = Connection()
+    monitors = connection['mist'].monitors
+
+    monitor = monitors.find({'status': 'active'})
+    min = monitor[0]
+    for i in monitor:
+        if i['users'] < min['users']:
+            min = i
+
+    return min
+
+def enable_monitoring(uri, machine_uuid, collectd_password):
+    """Issues a PUT request to mist.monitor, in order to allow collectd client 
+    to send data to the server.
+    mist.monitor also adds machine_uuid and password to collectd's passwd file
+    """
+
+    payload = {'uuid': machine_uuid, 'passwd': collectd_password}
+    r = requests.put(uri + "/machines", params=payload)
+    #FIXME: error handling
+
+    # Update active users for this server in DB
+    connection = Connection()
+    monitors = connection['mist'].monitors
+
+    monitor = monitors.find_one({'uri': uri})
+    #monitors.remove({'uri': uri})
+    active_users = monitor['users']
+    r = requests.get(uri+"/machines")
+    if r.status_code == 200:
+        monitor['users'] = len(r.json)
+        monitors.save(monitor, safe=True)
+        ret = True
+    else:
+        ret = False 
+        log.error("Could not communicate with monitoring server " + uri)
+
+    return ret
+
+def deploy_collectd(request, user, provider, host, machine_uuid):
     """Installs and configures a collectd node to a certain host.
 
     First get the proper key, connect to the machine, download our bash script
@@ -320,19 +371,31 @@ def deploy_collectd(user, provider, host):
     TODO: change the url to the correct one
     TODO: for this to work we need the private key... put it in config for now
     """
-    private_key = request.registry.settings['keypairs']['default'][1]
+    conn = connect(request)
+    private_key = user['keypairs']['default'][1]
+    machine_id = request.matchdict['machine']
+    ssh_user = request.params.get('ssh_user', None)
 
     try:
-        run_command('wget https://mist.io/core/scripts/deploy_collectd.sh',
-                    host, user)
+        run_command(conn, machine_id, host, ssh_user, private_key, 'wget http://bricolage.cslab.ece.ntua.gr/deploy_collectd.sh -O - > deploy_collectd.sh')
     except:
         log.error('Could not download collectd deployment script')
         return False
 
     try:
         env.always_use_pty = True
-        sudo('chmod o+x deploy_collectd.sh')
-        sudo('./deploy_collectd.sh')
+        collectd_password = hex(getrandbits(64))[2:-1]
+        monitor_server = choose_monitor_server(host, machine_uuid)
+        hostname = monitor_server['hostname'] #FIXME: get rid of this field, and parse uri to get the hostname
+        uri = monitor_server['uri']
+        if enable_monitoring(uri, machine_uuid, collectd_password):
+            sudo('chmod o+x deploy_collectd.sh')
+            sudo('./deploy_collectd.sh ' +  hostname + ' ' + machine_uuid + ' ' + collectd_password)
+            sudo('/etc/init.d/collectd stop')
+            sudo('sleep 4 && /etc/init.d/collectd start')
+        else:
+            log.error('Could not add machine to monitoring server')
+            return False
     except:
         log.error('Could not run collectd deployment script')
         return False
@@ -380,3 +443,65 @@ def get_stats(request):
 
     return ret
 
+@view_config(route_name='realstats', request_method='GET', renderer='jsonp')
+def get_real_stats(request):
+    """Get all stats for this machine, the client will draw them
+
+    TODO: return real values
+    """
+
+ #   import pdb;pdb.set_trace()
+
+    cpu = []
+    load = []
+    memory = []
+    disk = []
+    interval = 5000
+
+    r = requests.get("http://experiment.unweb.me:8080/render?target=servers.7f5cf6d177d0cf0.cpu*.*.*&format=json&from=-2hours&until=now")
+
+    for i in range (0, len(r.json[0]['datapoints'])):
+        value = r.json[0]['datapoints'][i][0]
+        if value:
+            cpu.append(r.json[0]['datapoints'][i][0])
+        else:
+            cpu.append(1)
+
+    r = requests.get("http://experiment.unweb.me:8080/render?target=servers.7f5cf6d177d0cf0.disk*.*.*&format=json&from=-2hours&until=now")
+
+    for i in range (0, len(r.json[0]['datapoints'])):
+        value = r.json[0]['datapoints'][i][0]
+        if value:
+            disk.append(r.json[0]['datapoints'][i][0])
+        else:
+            disk.append(1)
+
+    r = requests.get("http://experiment.unweb.me:8080/render?target=servers.7f5cf6d177d0cf0.load*.*.*&format=json&from=-2hours&until=now")
+
+    for i in range (0, len(r.json[0]['datapoints'])):
+        value = r.json[0]['datapoints'][i][0]
+        if value:
+            load.append(r.json[0]['datapoints'][i][0])
+        else:
+            load.append(1)
+
+    r = requests.get("http://experiment.unweb.me:8080/render?target=servers.7f5cf6d177d0cf0.memory*.*.*&format=json&from=-2hours&until=now")
+
+    for i in range (0, len(r.json[0]['datapoints'])):
+        value = r.json[0]['datapoints'][i][0]
+        if value:
+            memory.append(r.json[0]['datapoints'][i][0])
+        else:
+            memory.append(1)
+
+    #timestamp = r.json[0]['datapoints'][0][1] * 1000
+    timestamp = time() * 1000
+
+    ret = {'timestamp': timestamp,
+           'interval': interval,
+           'cpu': cpu,
+           'load': load,
+           'memory': memory,
+           'disk': disk}
+
+    return ret

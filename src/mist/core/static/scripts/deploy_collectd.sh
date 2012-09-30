@@ -9,6 +9,10 @@ SUSE_PKG_NAME=$PKG_NAME
 RH_PKG_NAME=$PKG_NAME
 CONFIG_FILE=/etc/collectd/collectd.conf
 
+HOSTNAME="$1"
+MACHINE_UUID="$2"
+COLLECTD_PASSWORD="$3"
+
 #untested
 deploy_slackware()
 {
@@ -125,15 +129,47 @@ if [ $retval != 0 ]; then
 fi
 
 echo "Configuring collectd to send data to MIST.IO's servers..."
-sed -i s/^\#LoadPlugin\ network/LoadPlugin\ network/ $CONFIG_FILE
+echo -n ${MACHINE_UUID} > /etc/uuid
 
-cat >> $CONFIG_FILE << EOF
+cat > $CONFIG_FILE << EOF
+FQDNLookup false
+
+LoadPlugin syslog
+
+<Plugin syslog>
+	LogLevel info
+</Plugin>
+
+LoadPlugin battery
+LoadPlugin cpu
+LoadPlugin df
+LoadPlugin disk
+LoadPlugin entropy
+LoadPlugin interface
+LoadPlugin irq
+LoadPlugin load
+LoadPlugin memory
+LoadPlugin network
+LoadPlugin processes
+#LoadPlugin rrdtool
+LoadPlugin swap
+LoadPlugin users
+LoadPlugin uuid
+
+#<Plugin rrdtool>
+#	DataDir "/var/lib/collectd/rrd"
+#</Plugin>
+
+<Plugin uuid>
+	UUIDFile "/etc/uuid"
+</Plugin>
+
 <Plugin network>
         TimeToLive 128
-        <Server "88.198.158.13" "25826">
+        <Server "${HOSTNAME}" "25826">
                 SecurityLevel Encrypt
-                Username "user"
-                Password "secret"
+                Username "${MACHINE_UUID}"
+                Password "${COLLECTD_PASSWORD}"
                 Interface "eth0"
         </Server>
 
