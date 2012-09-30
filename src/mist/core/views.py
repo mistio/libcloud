@@ -230,6 +230,7 @@ def update_alert(request, renderer='json'):
 @view_config(route_name='monitoring', request_method='GET', renderer='jsonp')
 def check_monitoring(request):
     """Check if monitoring is enabled for this machine"""
+    session = request.environ['beaker.session']
     connection = Connection()
     db = connection['mist']
     users = db.users
