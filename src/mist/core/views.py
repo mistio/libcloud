@@ -2,9 +2,10 @@ from logging import getLogger
 from time import time
 from hashlib import sha256
 
-# TODO: these are used just for random samples in get_stats
 from random import gauss, getrandbits
 import math
+
+import requests
 
 from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
@@ -25,8 +26,6 @@ from fabric.api import run
 from fabric.api import sudo
 
 from mist.core.config import *
-
-import requests
 
 log = getLogger('mist.core')
 
@@ -54,7 +53,8 @@ def login(request):
     session['email'] = email
     session['backends'] = user['backends']
     session['keypairs'] = user['keypairs']
-    # TODO: add alerts and keys to the session
+    
+    # TODO: add alerts to the session
     session.save()
 
     return Response('OK', 200)
@@ -133,7 +133,6 @@ def confirm(request):
             return HTTPFound('/#thankyou', 301)
         else :
             return HTTPFound('/#alreadyconfirmed', 301)
-
 
 
 @view_config(route_name='backend_action', request_method='PUT', renderer='json')
@@ -231,19 +230,21 @@ def update_alert(request, renderer='json'):
 @view_config(route_name='monitoring', request_method='GET', renderer='jsonp')
 def check_monitoring(request):
     """Check if monitoring is enabled for this machine"""
-    session = request.environ['beaker.session']
     connection = Connection()
     db = connection['mist']
     users = db.users
-
+    user = users.find_one({'email': session['email']})
+    
+    if not user:
+        return Response('NotFound', 404)
+    
     hasMonitoring = False
+    backend_index = request.matchdict['backend']
+    
     try:
-        user = users.find_one({'email': session['email']})
-        # can I not search?
-        if user.has_key('machines'):
-            for machine in user['machines']:
-                if machine['id'] == request.matchdict['machine']:
-                    hasMonitoring = machine['hasMonitoring']
+        for machine in user['backends'][backend_index]['machines']:
+            if machine['id'] == request.matchdict['machine']:
+                hasMonitoring = machine['hasMonitoring']
     except:
         pass
 
@@ -252,17 +253,13 @@ def check_monitoring(request):
     return ret
 
 
-@view_config(route_name='monitoring', request_method='POST', renderer='json')
-def update_monitoring(request, renderer='json'):
+@view_config(route_name='monitoring', request_method='POST', renderer='jsonp')
+def update_monitoring(request):
     """Enable/disable monitoring for this machine.
 
-    The first time you enable monitoring for a machine and only then, attempt
-    to deploy automatically collectd.
-
-    TODO: mist.io machine model should point here for monitoringChanged. This
-          way we can charge guys using the free app for mist monitoring
-    TODO: ideally the user should choose if he wishes us to deploy collectd
-          automatically
+    The first time you enable monitoring for a machine and only then, generate
+    a uuid for the machine. Every time to enable monitoring we'll attempt
+    to deploy collectd automatically with this uuid.
     """
     session = request.environ['beaker.session']
     connection = Connection()
@@ -270,40 +267,71 @@ def update_monitoring(request, renderer='json'):
     users = db.users
     user = users.find_one({'email': session['email']})
 
+    machine_index = -1
+    monitor_server = None
+    deployed = False
+
+    # check if the user is valud
     if not user:
         return Response('NotFound', 404)
-    
-    machine = None
-    monitoring = request.json_body['monitoring']
-
-    if user.has_key('machines'):
-        for m in user['machines']:
-            if m['id'] == request.matchdict['machine']:
-                machine = m
-                break
-
-    deployed = False
-    if not machine:
-        if not user.has_key('machines'):
-            user['machines'] = []
-
-        machine = {
-            'id': request.matchdict['machine'],
-            'hasMonitoring': monitoring
-            }
-        user['machines'].append(machine)
-
+        
+    # check if the request is valid
+    try:
+        backend_index = int(request.matchdict['backend'])
+        machine_id = request.matchdict['machine']
+        monitoring = request.json_body['monitoring']
         host = request.json_body['host']
-        provider = request.json_body['provider']
+        provider = request.json_body['provider']        
+    except:
+        return Response('Bad Request', 400)
+
+    # check if there is a machines array and if the machine is already in it
+    if user['backends'][backend_index].has_key('machines'):
+        for m in user['backends'][backend_index]['machines']:
+            if m['id'] == machine_id:
+                machine_index = user['backends'][backend_index]['machines'].index(m)
+                break
+    else:
+        user['backends'][backend_index]['machines'] = []
+        
+    if machine_index == -1:
         machine_uuid = hex(getrandbits(64))[2:-1]
-        log.warn('Started collectd deployment for host ' + host)
+    else:
+        machine_uuid = user['backends'][backend_index]['machines'][machine_index]['uuid']
+        monitor_server = user['backends'][backend_index]['machines'][machine_index].get('monitor_server', None)
+        
+    if monitoring: # enable monitoring
+        if not monitor_server:
+            monitor_server = choose_monitor_server(host, machine_uuid)        
+        log.info('Started collectd deployment for host ' + host)
         try:
-            deployed = deploy_collectd(request, user, int(provider), host, machine_uuid)
+            deployed = deploy_collectd(request, user, int(provider), host, machine_uuid, monitor_server)
         except:
             log.error('Failed to deploy collectd to host ' + host + ' for machine ' + machine_uuid)
             return Response('Failed to deploy collectd', 400)
     else:
-        machine['hasMonitoring'] = monitoring
+        # disable collectd
+        private_key = user['keypairs']['default'][1]
+        machine_id = request.matchdict['machine']
+        ssh_user = request.params.get('ssh_user', None)  
+        conn = connect(request)      
+        run_command(conn, machine_id, host, ssh_user, private_key, 'chmod -x /etc/init.d/collectd && killall -9 collectd')
+        # tell monitor server to no longer monitor this uuid
+        requests.delete(monitor_server['uri']+'/machines/%s' % machine_uuid)
+        monitor_server = None
+ 
+    machine = {
+        'id': machine_id,
+        'hasMonitoring': monitoring,
+        'uuid': machine_uuid,
+        'monitor_server': monitor_server
+        }
+    
+    if machine_index > -1:
+        user['backends'][backend_index]['machines'][machine_index] = machine
+    else:
+        user['backends'][backend_index]['machines'].append(machine)        
+
 
     users.save(user, safe=True)
 
@@ -332,35 +360,8 @@ def choose_monitor_server(host, machine_uuid):
 
     return min
 
-def enable_monitoring(uri, machine_uuid, collectd_password):
-    """Issues a PUT request to mist.monitor, in order to allow collectd client 
-    to send data to the server.
-    mist.monitor also adds machine_uuid and password to collectd's passwd file
-    """
 
-    payload = {'uuid': machine_uuid, 'passwd': collectd_password}
-    r = requests.put(uri + "/machines", params=payload)
-    #FIXME: error handling
-
-    # Update active users for this server in DB
-    connection = Connection()
-    monitors = connection['mist'].monitors
-
-    monitor = monitors.find_one({'uri': uri})
-    #monitors.remove({'uri': uri})
-    active_users = monitor['users']
-    r = requests.get(uri+"/machines")
-    if r.status_code == 200:
-        monitor['users'] = len(r.json)
-        monitors.save(monitor, safe=True)
-        ret = True
-    else:
-        ret = False 
-        log.error("Could not communicate with monitoring server " + uri)
-
-    return ret
-
-def deploy_collectd(request, user, provider, host, machine_uuid):
+def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server):
     """Installs and configures a collectd node to a certain host.
 
     First get the proper key, connect to the machine, download our bash script
@@ -382,27 +383,34 @@ def deploy_collectd(request, user, provider, host, machine_uuid):
         log.error('Could not download collectd deployment script')
         return False
 
+    env.always_use_pty = True
+    collectd_password = hex(getrandbits(64))[2:-1]
+    hostname = monitor_server['hostname'] #FIXME: get rid of this field, and parse uri to get the hostname
+    uri = monitor_server['uri']   
+    payload = {'uuid': machine_uuid, 'passwd': collectd_password}
     try:
-        env.always_use_pty = True
-        collectd_password = hex(getrandbits(64))[2:-1]
-        monitor_server = choose_monitor_server(host, machine_uuid)
-        hostname = monitor_server['hostname'] #FIXME: get rid of this field, and parse uri to get the hostname
-        uri = monitor_server['uri']
-        if enable_monitoring(uri, machine_uuid, collectd_password):
-            sudo('chmod o+x deploy_collectd.sh')
-            sudo('./deploy_collectd.sh ' +  hostname + ' ' + machine_uuid + ' ' + collectd_password)
-            sudo('/etc/init.d/collectd stop')
-            sudo('sleep 4 && /etc/init.d/collectd start')
-        else:
-            log.error('Could not add machine to monitoring server')
-            return False
+        r = requests.put(uri + "/machines", params=payload)
     except:
-        log.error('Could not run collectd deployment script')
+        log.error('Could not add machine to monitoring server')
+        return False
+    
+    try:
+        output = ''
+        output += sudo('chmod o+x deploy_collectd.sh')
+        output += sudo('./deploy_collectd.sh ' +  hostname + ' ' + machine_uuid + ' ' + collectd_password)
+        output += sudo('/etc/init.d/collectd stop')
+        output += sudo('sleep 4 && /etc/init.d/collectd start')
+        return True
+    except:
+        log.error('Could not run collectd deployment script.')
+        log.debug(output)
+        try:
+            requests.delete(uri+'/machines/%s' % machine_uuid)
+        except:
+            log.error('Could not cancel monitoring on %s' %uri)
         return False
 
-    return True
-
-
+    
 @view_config(route_name='stats', request_method='GET', renderer='jsonp')
 def get_stats(request):
     """Get all stats for this machine, the client will draw them
@@ -442,6 +450,7 @@ def get_stats(request):
            'disk': disk}
 
     return ret
+
 
 @view_config(route_name='realstats', request_method='GET', renderer='jsonp')
 def get_real_stats(request):

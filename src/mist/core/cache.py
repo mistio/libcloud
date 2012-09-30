@@ -52,7 +52,7 @@ class CacheMiddleware(object):
                 cached_response = False
             
             if cached_response:
-                log.info("cache hit %s" % key)
+                log.debug("cache hit %s" % key)
                 jobs = self.cache.get('jobs') or []
                 if len(jobs) > JOBQUEUE_LIMIT:
                     log.warn('Too many pending jobs in the queue. Cache updating disabled!')
@@ -124,7 +124,7 @@ class MistGreenlet(Greenlet):
                 log.warn("failed to update the cache for key %s" % self.key)
                 log.info(result)                
             else:
-                log.info("cache update succesful for key %s" % self.key)
+                log.debug("cache update succesful for key %s" % self.key)
         else:
             log.error('invalid mist cache request %s' % self.environ)
             return
