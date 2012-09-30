@@ -4,6 +4,7 @@ from hashlib import sha256
 
 from random import gauss, getrandbits
 import math
+import urlparse 
 
 import requests
 
@@ -362,6 +363,75 @@ def choose_monitor_server(host, machine_uuid):
     return min
 
 
+def count_monitor_active_users(uri):
+    """Helper function to count active machines monitored by the 
+    specific mist.monitor
+    """
+
+    connection = Connection()
+    monitors = connection['mist'].monitors
+
+    monitor = monitors.find_one({'uri': uri})
+    active_users = monitor['users']
+
+    return active_users
+
+
+def update_monitor_active_users(uri):
+    """Helper function to count active machines monitored by the 
+    specific mist.monitor
+    """
+
+    connection = Connection()
+    monitors = connection['mist'].monitors
+
+    monitor = monitors.find_one({'uri': uri})
+    active_users = monitor['users']
+    r = requests.get(uri+"/machines")
+    if r.status_code == 200:
+        monitor['users'] = len(r.json)
+        monitors.save(monitor, safe=True)
+        ret = True
+    else:
+        ret = False 
+        log.error("Could not count users at mist.monitor: " + uri)
+
+    return ret
+
+
+def enable_monitoring(uri, machine_uuid, collectd_password):
+    """Issues a PUT request to mist.monitor, in order to allow collectd client 
+    to send data to the server.
+    mist.monitor also adds machine_uuid and password to collectd's passwd file
+    """
+
+    payload = {'uuid': machine_uuid, 'passwd': collectd_password}
+    r = requests.put(uri + "/machines", params=payload)
+
+    #FIXME: proper error handling
+    if r.status_code == 200:
+        log.info("Updated mist.monitor with " + machine_uuid + " and " + collectd_password)
+    else:
+        log.error("Could not update mist.monitor: " + uri)
+        ret = False
+
+    if update_monitor_active_users(uri):
+        ret = True
+    else:
+        ret = False
+
+    return ret
+
+
+def get_hostname_from_uri(uri):
+    """parse URI to get the hostname
+    """
+
+    ret = urlparse.urlunparse(urlparse.urlparse(uri)[:2] + ("",) * 4).split("//")[1].split(":")[0]
+
+    return ret
+
+
 def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server):
     """Installs and configures a collectd node to a certain host.
 
@@ -386,7 +456,7 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
 
     env.always_use_pty = True
     collectd_password = hex(getrandbits(64))[2:-1]
-    hostname = monitor_server['hostname'] #FIXME: get rid of this field, and parse uri to get the hostname
+    hostname = get_hostname_from_uri(monitor_server['uri']) 
     uri = monitor_server['uri']   
     payload = {'uuid': machine_uuid, 'passwd': collectd_password}
     try:
@@ -417,6 +487,56 @@ def get_stats(request):
     """Get all stats for this machine, the client will draw them
 
     TODO: return real values
+    """
+    changes_since = request.params.get('changes_since', None)
+    dummy = request.params.get('dummy', None)
+    if dummy == 1:
+        log.error("Choosing DUMMY stats!")
+        relpath = "/teststats"
+    else:
+        log.error("Choosing real stats!")
+        relpath = "/stats"
+
+    session = request.environ['beaker.session']
+    connection = Connection()
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+
+    if not user:
+        return Response('NotFound', 404)
+
+    backend_idx = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    machines = user['backends'][(int) (backend_idx) ]['machines']
+  
+    machine = None
+    for m in machines:
+        if m['id'] == machine_id:
+            machine = m
+            break
+
+    uri = None
+    if machine:
+        uri = machine['monitor_server']['uri']
+        uuid = machine['uuid']
+    ret = {}
+    if uri:
+        payload={'uuid': uuid, 'changes_since': changes_since}
+        #import pdb;pdb.set_trace()
+        r = requests.get(uri + "/machines/" + uuid + relpath, params=payload)
+        ret = r.json
+        log.error(ret)
+
+    return ret
+
+
+@view_config(route_name='teststats', request_method='GET', renderer='jsonp')
+def get_teststats(request):
+    """Get all stats for this machine, the client will draw them
+
+    TODO: return real values
+    WARNING: copied from mist.core
     """
     interval = 5000 # in milliseconds
     timestamp = time() * 1000 # from seconds to milliseconds
@@ -452,66 +572,3 @@ def get_stats(request):
 
     return ret
 
-
-@view_config(route_name='realstats', request_method='GET', renderer='jsonp')
-def get_real_stats(request):
-    """Get all stats for this machine, the client will draw them
-
-    TODO: return real values
-    """
-
- #   import pdb;pdb.set_trace()
-
-    cpu = []
-    load = []
-    memory = []
-    disk = []
-    interval = 5000
-
-    r = requests.get("http://experiment.unweb.me:8080/render?target=servers.7f5cf6d177d0cf0.cpu*.*.*&format=json&from=-2hours&until=now")
-
-    for i in range (0, len(r.json[0]['datapoints'])):
-        value = r.json[0]['datapoints'][i][0]
-        if value:
-            cpu.append(r.json[0]['datapoints'][i][0])
-        else:
-            cpu.append(1)
-
-    r = requests.get("http://experiment.unweb.me:8080/render?target=servers.7f5cf6d177d0cf0.disk*.*.*&format=json&from=-2hours&until=now")
-
-    for i in range (0, len(r.json[0]['datapoints'])):
-        value = r.json[0]['datapoints'][i][0]
-        if value:
-            disk.append(r.json[0]['datapoints'][i][0])
-        else:
-            disk.append(1)
-
-    r = requests.get("http://experiment.unweb.me:8080/render?target=servers.7f5cf6d177d0cf0.load*.*.*&format=json&from=-2hours&until=now")
-
-    for i in range (0, len(r.json[0]['datapoints'])):
-        value = r.json[0]['datapoints'][i][0]
-        if value:
-            load.append(r.json[0]['datapoints'][i][0])
-        else:
-            load.append(1)
-
-    r = requests.get("http://experiment.unweb.me:8080/render?target=servers.7f5cf6d177d0cf0.memory*.*.*&format=json&from=-2hours&until=now")
-
-    for i in range (0, len(r.json[0]['datapoints'])):
-        value = r.json[0]['datapoints'][i][0]
-        if value:
-            memory.append(r.json[0]['datapoints'][i][0])
-        else:
-            memory.append(1)
-
-    #timestamp = r.json[0]['datapoints'][0][1] * 1000
-    timestamp = time() * 1000
-
-    ret = {'timestamp': timestamp,
-           'interval': interval,
-           'cpu': cpu,
-           'load': load,
-           'memory': memory,
-           'disk': disk}
-
-    return ret
