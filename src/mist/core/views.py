@@ -491,10 +491,10 @@ def get_stats(request):
     changes_since = request.params.get('changes_since', None)
     dummy = request.params.get('dummy', None)
     if dummy == 1:
-        log.error("Choosing DUMMY stats!")
+        log.warn("Choosing DUMMY stats!")
         relpath = "/teststats"
     else:
-        log.error("Choosing real stats!")
+        log.warn("Choosing real stats!")
         relpath = "/stats"
 
     session = request.environ['beaker.session']
@@ -509,7 +509,7 @@ def get_stats(request):
     backend_idx = request.matchdict['backend']
     machine_id = request.matchdict['machine']
     machines = user['backends'][(int) (backend_idx) ]['machines']
-  
+
     machine = None
     for m in machines:
         if m['id'] == machine_id:
@@ -517,16 +517,18 @@ def get_stats(request):
             break
 
     uri = None
-    if machine:
+    if machine and machine.get('monitor_server', None):
         uri = machine['monitor_server']['uri']
         uuid = machine['uuid']
     ret = {}
     if uri:
         payload={'uuid': uuid, 'changes_since': changes_since}
-        #import pdb;pdb.set_trace()
-        r = requests.get(uri + "/machines/" + uuid + relpath, params=payload)
-        ret = r.json
-        log.error(ret)
+        try:
+            r = requests.get(uri + "/machines/" + uuid + relpath, params=payload)
+            ret = r.json
+        except Exception, e:
+            log.warn('Cannot get stats from %s: %s' % (uri, e))
+            return Response('Service Unavailable', 503)
 
     return ret
 
