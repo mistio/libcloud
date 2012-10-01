@@ -8,6 +8,8 @@ lib
 var
 .mr.developer.cfg
 .installed.cfg
+.project
+.pydevproject
 *.pyc
 *.pyo
 *.egg-info

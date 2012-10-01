@@ -241,7 +241,10 @@ def check_monitoring(request):
         return Response('NotFound', 404)
     
     hasMonitoring = False
-    backend_index = request.matchdict['backend']
+    try:
+        backend_index = int(request.matchdict['backend'])
+    except:
+        return Response('Bad Request', 400)
     
     try:
         for machine in user['backends'][backend_index]['machines']:
@@ -251,7 +254,6 @@ def check_monitoring(request):
         pass
 
     ret = {'monitoring': hasMonitoring}
-
     return ret
 
 
@@ -317,7 +319,9 @@ def update_monitoring(request):
         machine_id = request.matchdict['machine']
         ssh_user = request.params.get('ssh_user', None)  
         conn = connect(request)      
-        run_command(conn, machine_id, host, ssh_user, private_key, 'chmod -x /etc/init.d/collectd && killall -9 collectd')
+        run_command(conn, machine_id, host, ssh_user, private_key, 'ps aux|grep collectd')
+        sudo('chmod -x /etc/init.d/collectd')
+        sudo('killall -9 collectd')
         # tell monitor server to no longer monitor this uuid
         requests.delete(monitor_server['uri']+'/machines/%s' % machine_uuid)
         monitor_server = None
@@ -469,6 +473,7 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
         output = ''
         output += sudo('chmod o+x deploy_collectd.sh')
         output += sudo('./deploy_collectd.sh ' +  hostname + ' ' + machine_uuid + ' ' + collectd_password)
+        output += sudo('chmod +x /etc/init.d/collectd')
         output += sudo('/etc/init.d/collectd stop')
         output += sudo('sleep 4 && /etc/init.d/collectd start')
         return True
@@ -490,7 +495,7 @@ def get_stats(request):
     """
     changes_since = request.params.get('changes_since', None)
     dummy = request.params.get('dummy', None)
-    if dummy == 1:
+    if dummy == -1:
         log.warn("Choosing DUMMY stats!")
         relpath = "/teststats"
     else:
@@ -508,7 +513,7 @@ def get_stats(request):
 
     backend_idx = request.matchdict['backend']
     machine_id = request.matchdict['machine']
-    machines = user['backends'][(int) (backend_idx) ]['machines']
+    machines = user['backends'][(int) (backend_idx) ].get('machines',[])
 
     machine = None
     for m in machines:
@@ -518,14 +523,17 @@ def get_stats(request):
 
     uri = None
     if machine and machine.get('monitor_server', None):
-        uri = machine['monitor_server']['uri']
         uuid = machine['uuid']
+        uri = machine['monitor_server']['uri'] + "/machines/" + uuid + relpath
+
     ret = {}
     if uri:
         payload={'uuid': uuid, 'changes_since': changes_since}
         try:
-            r = requests.get(uri + "/machines/" + uuid + relpath, params=payload)
+            r = requests.get(uri, params=payload)
             ret = r.json
+            log.warn(uri)
+            log.warn(ret)
         except Exception, e:
             log.warn('Cannot get stats from %s: %s' % (uri, e))
             return Response('Service Unavailable', 503)
