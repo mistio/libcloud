@@ -4,7 +4,7 @@ from hashlib import sha256
 
 from random import gauss, getrandbits
 import math
-import urlparse 
+import urlparse
 
 import requests
 
@@ -54,7 +54,7 @@ def login(request):
     session['email'] = email
     session['backends'] = user['backends']
     session['keypairs'] = user['keypairs']
-    
+
     # TODO: add alerts to the session
     session.save()
 
@@ -236,16 +236,16 @@ def check_monitoring(request):
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})
-    
+
     if not user:
         return Response('NotFound', 404)
-    
+
     hasMonitoring = False
     try:
         backend_index = int(request.matchdict['backend'])
     except:
         return Response('Bad Request', 400)
-    
+
     try:
         for machine in user['backends'][backend_index]['machines']:
             if machine['id'] == request.matchdict['machine']:
@@ -278,14 +278,14 @@ def update_monitoring(request):
     # check if the user is valud
     if not user:
         return Response('NotFound', 404)
-        
+
     # check if the request is valid
     try:
         backend_index = int(request.matchdict['backend'])
         machine_id = request.matchdict['machine']
         monitoring = request.json_body['monitoring']
         host = request.json_body['host']
-        provider = request.json_body['provider']        
+        provider = request.json_body['provider']
     except:
         return Response('Bad Request', 400)
 
@@ -297,16 +297,16 @@ def update_monitoring(request):
                 break
     else:
         user['backends'][backend_index]['machines'] = []
-        
+
     if machine_index == -1:
         machine_uuid = hex(getrandbits(64))[2:-1]
     else:
         machine_uuid = user['backends'][backend_index]['machines'][machine_index]['uuid']
         monitor_server = user['backends'][backend_index]['machines'][machine_index].get('monitor_server', None)
-        
+
     if monitoring: # enable monitoring
         if not monitor_server:
-            monitor_server = choose_monitor_server(host, machine_uuid)        
+            monitor_server = choose_monitor_server(host, machine_uuid)
         log.info('Started collectd deployment for host ' + host)
         try:
             deployed = deploy_collectd(request, user, int(provider), host, machine_uuid, monitor_server)
@@ -317,26 +317,26 @@ def update_monitoring(request):
         # disable collectd
         private_key = user['keypairs']['default'][1]
         machine_id = request.matchdict['machine']
-        ssh_user = request.params.get('ssh_user', None)  
-        conn = connect(request)      
+        ssh_user = request.params.get('ssh_user', None)
+        conn = connect(request)
         run_command(conn, machine_id, host, ssh_user, private_key, 'ps aux|grep collectd')
         sudo('chmod -x /etc/init.d/collectd')
         sudo('killall -9 collectd')
         # tell monitor server to no longer monitor this uuid
         requests.delete(monitor_server['uri']+'/machines/%s' % machine_uuid)
         monitor_server = None
- 
+
     machine = {
         'id': machine_id,
         'hasMonitoring': monitoring,
         'uuid': machine_uuid,
         'monitor_server': monitor_server
         }
-    
+
     if machine_index > -1:
         user['backends'][backend_index]['machines'][machine_index] = machine
     else:
-        user['backends'][backend_index]['machines'].append(machine)        
+        user['backends'][backend_index]['machines'].append(machine)
 
 
     users.save(user, safe=True)
@@ -368,7 +368,7 @@ def choose_monitor_server(host, machine_uuid):
 
 
 def count_monitor_active_users(uri):
-    """Helper function to count active machines monitored by the 
+    """Helper function to count active machines monitored by the
     specific mist.monitor
     """
 
@@ -382,7 +382,7 @@ def count_monitor_active_users(uri):
 
 
 def update_monitor_active_users(uri):
-    """Helper function to count active machines monitored by the 
+    """Helper function to count active machines monitored by the
     specific mist.monitor
     """
 
@@ -397,32 +397,8 @@ def update_monitor_active_users(uri):
         monitors.save(monitor, safe=True)
         ret = True
     else:
-        ret = False 
+        ret = False
         log.error("Could not count users at mist.monitor: " + uri)
-
-    return ret
-
-
-def enable_monitoring(uri, machine_uuid, collectd_password):
-    """Issues a PUT request to mist.monitor, in order to allow collectd client 
-    to send data to the server.
-    mist.monitor also adds machine_uuid and password to collectd's passwd file
-    """
-
-    payload = {'uuid': machine_uuid, 'passwd': collectd_password}
-    r = requests.put(uri + "/machines", params=payload)
-
-    #FIXME: proper error handling
-    if r.status_code == 200:
-        log.info("Updated mist.monitor with " + machine_uuid + " and " + collectd_password)
-    else:
-        log.error("Could not update mist.monitor: " + uri)
-        ret = False
-
-    if update_monitor_active_users(uri):
-        ret = True
-    else:
-        ret = False
 
     return ret
 
@@ -460,15 +436,15 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
 
     env.always_use_pty = True
     collectd_password = hex(getrandbits(64))[2:-1]
-    hostname = get_hostname_from_uri(monitor_server['uri']) 
-    uri = monitor_server['uri']   
+    hostname = get_hostname_from_uri(monitor_server['uri'])
+    uri = monitor_server['uri']
     payload = {'uuid': machine_uuid, 'passwd': collectd_password}
     try:
         r = requests.put(uri + "/machines", params=payload)
     except:
         log.error('Could not add machine to monitoring server')
         return False
-    
+
     try:
         output = ''
         output += sudo('chmod o+x deploy_collectd.sh')
@@ -486,7 +462,7 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
             log.error('Could not cancel monitoring on %s' %uri)
         return False
 
-    
+
 @view_config(route_name='stats', request_method='GET', renderer='jsonp')
 def get_stats(request):
     """Get all stats for this machine, the client will draw them
