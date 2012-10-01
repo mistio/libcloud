@@ -472,8 +472,8 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
     try:
         output = ''
         output += sudo('chmod o+x deploy_collectd.sh')
-        output += sudo('./deploy_collectd.sh ' +  hostname + ' ' + machine_uuid + ' ' + collectd_password)
         output += sudo('chmod +x /etc/init.d/collectd')
+        output += sudo('./deploy_collectd.sh ' +  hostname + ' ' + machine_uuid + ' ' + collectd_password)
         output += sudo('/etc/init.d/collectd stop')
         output += sudo('sleep 4 && /etc/init.d/collectd start')
         return True
