@@ -471,12 +471,16 @@ def get_stats(request):
     """
     changes_since = request.params.get('changes_since', None)
     dummy = request.params.get('dummy', None)
+    start = request.params.get('start', None)
+    stop = request.params.get('stop', None)
+    step = request.params.get('step', None)
+    expression =  request.params.get('expression', None)
     if dummy == -1:
         log.warn("Choosing DUMMY stats!")
-        relpath = "/teststats"
+        relpath = "/teststats?"
     else:
         log.warn("Choosing real stats!")
-        relpath = "/stats"
+        relpath = "/mongostats?"
 
     session = request.environ['beaker.session']
     connection = Connection()
@@ -504,9 +508,13 @@ def get_stats(request):
 
     ret = {}
     if uri:
-        payload={'uuid': uuid, 'changes_since': changes_since}
+        if expression: uri+='expression=%s&' % expression
+        if start: uri+='start=%s&' % start
+        if stop: uri+='stop=%s&' % stop
+        if step: uri+='step=%s' % step
+
         try:
-            r = requests.get(uri, params=payload)
+            r = requests.get(uri)
             ret = r.json
             log.warn(uri)
             log.warn(ret)
