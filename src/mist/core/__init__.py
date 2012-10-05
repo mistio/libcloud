@@ -111,9 +111,8 @@ def dbinit():
         print "OK"
 
     uri = "http://experiment.unweb.me:6543"
-    hostname = "experiment.unweb.me"
     monitors = conn.mist.monitors
-    monitors.remove({'hostname' : hostname})
+    monitors.remove({'uri' : uri})
     monitor = {'uri': uri, 'status': 'invalid', 'users': 0 }
     r = requests.get(uri+"/machines")
     if r.status_code == 200:
@@ -121,7 +120,7 @@ def dbinit():
         monitor['users'] = len(r.json)
 
     if monitors.save(monitor, safe=True):
-        print "Added " + hostname + " as a monitoring server"
+        print "Added " + uri + " as a monitoring server"
 
 
 def run():
