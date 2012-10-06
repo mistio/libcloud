@@ -429,7 +429,7 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
     ssh_user = request.params.get('ssh_user', None)
 
     try:
-        run_command(conn, machine_id, host, ssh_user, private_key, 'wget http://bricolage.cslab.ece.ntua.gr/deploy_collectd.sh -O - > deploy_collectd.sh')
+        run_command(conn, machine_id, host, ssh_user, private_key, 'wget http://bricolage.cslab.ece.ntua.gr/deploy_collectd.sh -O - > /tmp/deploy_collectd.sh')
     except:
         log.error('Could not download collectd deployment script')
         return False
@@ -447,11 +447,9 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
 
     try:
         output = ''
-        output += sudo('chmod o+x deploy_collectd.sh')
+        output += sudo('chmod o+x /tmp/deploy_collectd.sh')
         output += sudo('chmod +x /etc/init.d/collectd')
-        output += sudo('./deploy_collectd.sh ' +  hostname + ' ' + machine_uuid + ' ' + collectd_password)
-        output += sudo('/etc/init.d/collectd stop')
-        output += sudo('sleep 4 && /etc/init.d/collectd start')
+        output += sudo('su - root -c "sh -x /tmp/deploy_collectd.sh ' +  hostname + ' ' + machine_uuid + ' ' + collectd_password + '"')
         return True
     except:
         log.error('Could not run collectd deployment script.')
