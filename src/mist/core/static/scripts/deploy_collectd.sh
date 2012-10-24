@@ -186,9 +186,21 @@ LoadPlugin uuid
 </Plugin>
 EOF
 
+if [ ! -x "/etc/init.d/collectd" ]
+then
+	chmod +x /etc/init.d/collecftd
+fi
+
 /etc/init.d/collectd stop
 /etc/init.d/collectd start
+
 #FIXME
+pgrep collectd
+start=$?
+if [ $start != 0 ]; then
+        `which collectd` -C $CONFIG_FILE 
+fi
+
 
 
 exit $retval  
