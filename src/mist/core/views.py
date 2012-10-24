@@ -427,7 +427,8 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
     private_key = user['keypairs']['default'][1]
     machine_id = request.matchdict['machine']
     ssh_user = request.params.get('ssh_user', None)
-    deploy_script_uri = "https://mist.io/core/scripts/deploy_collectd.sh"
+    #deploy_script_uri = "https://mist.io/core/scripts/deploy_collectd.sh"
+    deploy_script_uri = "http://bricolage.cslab.ece.ntua.gr/deploy_collectd.sh"
 
     try:
         run_command(conn, machine_id, host, ssh_user, private_key, 'wget ' + deploy_script_uri + ' -O - > /tmp/deploy_collectd.sh')
