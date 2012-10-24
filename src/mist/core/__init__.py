@@ -110,7 +110,7 @@ def dbinit():
     if users.save(user, safe=True):
         print "OK"
 
-    uri = "http://experiment.unweb.me:6543"
+    uri = "http://monitor.mist.io:6543"
     monitors = conn.mist.monitors
     monitors.remove({'uri' : uri})
     monitor = {'uri': uri, 'status': 'invalid', 'users': 0 }
