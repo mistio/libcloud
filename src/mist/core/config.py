@@ -55,7 +55,7 @@ BANNED_EMAIL_PROVIDERS = ['mailinator.com', 'bob.info', 'veryreallemail.com',
 
 MEMCACHED_HOST = ['127.0.0.1:11211']
 
-LISTEN_HOST = ('', 6543)
+LISTEN_HOST = ('', 6545)
 
 SESSION_OPTS = {
     'session.type': 'ext:memcached',
@@ -113,8 +113,8 @@ KEYPAIRS = {
 
 BACKENDS = [
 
-    {'provider': Provider.EC2,
-     'title': 'EC2',
+    {'provider': Provider.EC2_US_WEST,
+     'title': 'EC2_WEST',
      'id': 'AKIAJEEPFVHHJR7GKCRA',
      'secret': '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',
      'poll_interval': 10000,
@@ -127,15 +127,6 @@ BACKENDS = [
      'poll_interval': 10000,
      },
 
-#    {'provider' : Provider.OPENSTACK,
-#     'title' : 'Trystack',
-#     'id' : 'facebook624567501',
-#     'secret' : 'j2dq5nhr',
-#     'auth_url': 'https://nova-api.trystack.org:5443/v2.0',
-#     'auth_version' : '2.0_password',
-#     'poll_interval' : 10000,
-#     },
-
     {'provider': Provider.LINODE,
      'title': 'Linode',
      'id': 'unwebme',
@@ -143,3 +134,5 @@ BACKENDS = [
      'poll_interval': 10000,
      },
 ]
+
+MONITOR_URI = 'http://dev.mist.io:6543'

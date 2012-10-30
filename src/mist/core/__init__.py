@@ -24,6 +24,7 @@ from mist.core.config import LISTEN_HOST
 from mist.core.config import SESSION_OPTS
 from mist.core.config import BACKENDS
 from mist.core.config import KEYPAIRS
+from mist.core.config import MONITOR_URI
 from mist.core.cache import CacheMiddleware
 
 log = logging.getLogger('mist.core')
@@ -109,8 +110,9 @@ def dbinit():
             'keypairs'  : KEYPAIRS}
     if users.save(user, safe=True):
         print "OK"
+        
+    uri = MONITOR_URI
 
-    uri = "http://monitor.mist.io:6543"
     monitors = conn.mist.monitors
     monitors.remove({'uri' : uri})
     monitor = {'uri': uri, 'status': 'invalid', 'users': 0 }
