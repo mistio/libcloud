@@ -110,7 +110,7 @@ def dbinit():
             'keypairs'  : KEYPAIRS}
     if users.save(user, safe=True):
         print "OK"
-        
+
     uri = MONITOR_URI
 
     monitors = conn.mist.monitors
