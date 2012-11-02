@@ -71,14 +71,6 @@ from libcloud.compute.types import Provider
 
 DEFAULT_POLL_INTERVAL = 10000
 
-PROVIDER_TITLES = {'1' : 'ec2-us-east',
-                   '10': 'ec2-us-west',
-                   '2' : 'ec2-eu-west',
-                   '3' : 'Rackspace',
-                   '23': 'Rackspace-UK',
-                   '41': 'OpenStack',
-}
-
 KEYPAIRS = {
     'default': ( """ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDMw/hOQt2Ds7nm9B8dMHtrlZuODBzrplPkLGNFcktxcCqGzYWwExwP3cGj5kbhFb7BH8QcR8lxUQdn59C1m4yn2dV2rvCxX3F2dLbopBm3ml8sMw0xGn8z0zGyeoQ7O3955InMhTk/bgHfs2YweK+g6HRVhVsrj1a80jxGJjaLE2RTfswYcHU447F0uZWBneKUYOLmcbQzj9YZQ8tPLAGzjJDuzy06d27cry14N92R/k2r96oMBjMOT0pkIayhkHisIJv/OZix6vKzXWaAtivkE7pHUv3tIUATtzf3qRabNcA4YqTR1oELjE/IofDfp+74YGcWmPueXN63R0E/vnHF user@user""",
                  """-----BEGIN RSA PRIVATE KEY-----
