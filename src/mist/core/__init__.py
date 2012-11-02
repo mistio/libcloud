@@ -20,7 +20,6 @@ from beaker.middleware import SessionMiddleware
 
 from mist.io import main as iomain
 from mist.core.config import MAILER_SETTINGS
-from mist.core.config import LISTEN_HOST
 from mist.core.config import SESSION_OPTS
 from mist.core.config import BACKENDS
 from mist.core.config import KEYPAIRS
@@ -123,16 +122,6 @@ def dbinit():
 
     if monitors.save(monitor, safe=True):
         print "Added " + uri + " as a monitoring server"
-
-
-def run():
-    """ Start async WSGI server
-    """
-    # start pyramid app
-    app = main({'__file__': os.getcwd() + '/development.ini', 'here': os.getcwd()})
-
-    # start gevent wsgi server
-    wsgi.WSGIServer(LISTEN_HOST, app, backlog=1024).serve_forever()
 
 
 class MistMiddleware(object):
