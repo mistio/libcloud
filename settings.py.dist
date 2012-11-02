@@ -1,6 +1,6 @@
 MONITOR_URI = 'http://monitor.mist.io:6543'
 
-MONITORING_URL = 'https://mist.io'
+MONITORING_URL = ''
 
 JS_BUILD = False
 
