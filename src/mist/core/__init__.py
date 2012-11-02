@@ -12,6 +12,8 @@ from pyramid.request import Request
 from pyramid.response import Response
 from pyramid.renderers import JSONP
 
+from libcloud.compute.types import Provider
+
 from pyramid_mailer.mailer import Mailer
 
 from pymongo import Connection
@@ -19,23 +21,20 @@ from pymongo import Connection
 from beaker.middleware import SessionMiddleware
 
 from mist.io import main as iomain
-from mist.core.config import MAILER_SETTINGS
-from mist.core.config import SESSION_OPTS
-from mist.core.config import BACKENDS
-from mist.core.config import KEYPAIRS
-from mist.core.config import MONITOR_URI
 from mist.core.cache import CacheMiddleware
 
 log = logging.getLogger('mist.core')
 
 
 def main(global_config, **settings):
-    """ This function returns the mist.io WSGI application wrapper by the
-        MistMiddleware.
+    """Returns the mist.io WSGI application wrapper by the MistMiddleware.
     """
     import libcloud.security
-
     # TODO: change this to true after finding a way to validate EC2 cert on OS X
+    # Libcloud checks only the first available cert. Check out
+    # libcloud/httplib_ssl.py line 71, so the following has still problems.
+    # When tested only with the Ubuntu certs under MacOSX, no effect.
+    # libcloud.security.CA_CERTS_PATH.append("cacert.pem")
     libcloud.security.VERIFY_SSL_CERT = False
 
     # Patch beaker to work with memcached
@@ -43,15 +42,37 @@ def main(global_config, **settings):
     MemcachedNamespaceManager.__init__old = MemcachedNamespaceManager.__init__
     MemcachedNamespaceManager.__init__ = __beaker_memcached_patch
     log.info("monkey patched beaker's memcached module")
-    # Libcloud checks only the first available cert,
-    # check out libcloud/httplib_ssl.py line 71, so the following has still problems.
-    # When tested only with the Ubuntu certs under MacOSX, no effect.
-    #libcloud.security.CA_CERTS_PATH.append("cacert.pem")
+
+    # Import settings from settings.py
+    try:
+        user_config = {}
+        execfile(global_config['here'] + '/settings.py',
+                {'Provider': Provider},
+                user_config)
+    except:
+        log.error('Local settings.py not available.')
+        raise IOError
+
+    # Set settings using sensible defaults where applicable
+    settings['monitoring_url'] = user_config.get('MONITORING_URL', 'https://mist.io')
+    settings['js_build'] = user_config.get('JS_BUILD', False)
+    settings['js_log_level'] = user_config.get('JS_LOG_LEVEL', 3)
+    settings['memcached_host'] = user_config.get('MEMCACHED_HOST', '127.0.0.1:11211')
+    session_opts = user_config['SESSION_OPTS']
+    settings['jobqueue_limit'] = user_config.get('JOBQUEUE_LIMIT', 20)
+    settings['secret'] = user_config.get('SECRET', 'saltypepper')
+    settings['default_poll_interval'] = user_config['DEFAULT_POLL_INTERVAL']
+    settings['email_from'] = user_config['EMAIL_FROM']
+    settings['confirmation_email_subject'] = user_config['CONFIRMATION_EMAIL_SUBJECT']
+    settings['confirmation_email_body'] = user_config['CONFIRMATION_EMAIL_BODY']
+    mailer_settings = user_config['MAILER_SETTINGS']
+    settings['banned_email_providers'] = user_config['BANNED_EMAIL_PROVIDERS']
+
     config = Configurator(settings=settings)
 
     # setup mailer
     #config.include('pyramid_mailer')
-    config.registry['mailer'] = Mailer.from_settings(MAILER_SETTINGS)
+    config.registry['mailer'] = Mailer.from_settings(mailer_settings)
 
     # enable jsonp renderer
     config.add_renderer('jsonp', JSONP(param_name='callback'))
@@ -86,14 +107,29 @@ def main(global_config, **settings):
     app_mist = MistMiddleware(app_core, app_io)
 
     # session middleware wraps everything
-    app = SessionMiddleware(app_mist, SESSION_OPTS)
+    app = SessionMiddleware(app_mist, session_opts)
 
     return app
 
 
 def dbinit():
-    """ Load fixtures in mongodb
-    """
+    """Load fixtures in mongodb"""
+
+    # Get fixtures from settings.py
+    try:
+        user_config = {}
+        execfile(global_config['here'] + '/settings.py',
+                {'Provider': Provider},
+                user_config)
+    except:
+        log.error('Local settings.py not available.')
+        raise IOError
+
+    backends = user_config['BACKENDS']
+    keypairs = user_config['KEYPAIRS']
+    uri = user_config['MONITOR_URI']
+
+    # Write fixtures
     conn = Connection()
     if not conn:
         print "Can't connect to mongodb"
@@ -102,15 +138,14 @@ def dbinit():
     password = sha256(raw_input("password: ")).hexdigest()
     users = conn.mist.users
     users.remove({'email' : username})
+
     user = {'email'     : username,
-            'password': password,
+            'password'  : password,
             'status'    : 'confirmed',
-            'backends'  : BACKENDS,
-            'keypairs'  : KEYPAIRS}
+            'backends'  : backends,
+            'keypairs'  : keypairs}
     if users.save(user, safe=True):
         print "OK"
-
-    uri = MONITOR_URI
 
     monitors = conn.mist.monitors
     monitors.remove({'uri' : uri})
@@ -125,8 +160,7 @@ def dbinit():
 
 
 class MistMiddleware(object):
-    """ Mist middleware that selects where to route requests
-    """
+    """Mist middleware that selects where to route requests"""
     def __init__(self, app_core, app_io):
         #mist.core app
         self.app_core = app_core

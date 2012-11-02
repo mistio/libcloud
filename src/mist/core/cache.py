@@ -5,7 +5,6 @@ import memcache
 
 from pyramid.request import Request
 from gevent import Greenlet
-from mist.core.config import MEMCACHED_HOST, JOBQUEUE_LIMIT
 from mist.io import main as iomain
 
 log = logging.getLogger('mist.core.cache')
@@ -19,9 +18,9 @@ class CacheMiddleware(object):
     def __init__(self, app = None):
         self.app = app
         self.routes_mapper = app.routes_mapper
-        self.cache = memcache.Client(MEMCACHED_HOST)
+        self.cache = memcache.Client(self.app.registry.settings['memcached_host'])
         if not self.check_cache():
-            log.warn('memcached not running on %s. API results will not be cached' % MEMCACHED_HOST)
+            log.warn('memcached not running on %s. API results will not be cached' % self.app.registry.settings['memcached_host'])
             self.cache = False
         else:
             log.info('memcached up and running. API results will be cached')
@@ -50,11 +49,14 @@ class CacheMiddleware(object):
                 cached_response = self.cache.get(key)
             except:
                 cached_response = False
-            
+
             if cached_response:
                 log.debug("cache hit %s" % key)
                 jobs = self.cache.get('jobs') or []
-                if len(jobs) > JOBQUEUE_LIMIT:
+
+                import pdb; pdb.set_trace()
+
+                if len(jobs) > self.app.registry.settings['jobqueue_limit']:
                     log.warn('Too many pending jobs in the queue. Cache updating disabled!')
                 else:
                     jobs.append(job)
@@ -94,8 +96,8 @@ class CacheMiddleware(object):
         else:
             task = MistGreenlet(self.app, jobs[0])
             task.start_later(1)
-            log.info('job sucessfully removed. %d jobs left' % len(jobs[1:]))        
-            
+            log.info('job sucessfully removed. %d jobs left' % len(jobs[1:]))
+
         return True
 
 class MistGreenlet(Greenlet):
@@ -106,14 +108,14 @@ class MistGreenlet(Greenlet):
         key = self.email + self.environ['PATH_INFO']
         self.key = key.encode('utf-8')
         self.app = app
-        self.cache = memcache.Client(MEMCACHED_HOST)
+        self.cache = memcache.Client(self.app.registry.settings['memcached_host'])
 
     def _run(self):
         if time.time() > self.expiry:
             log.info('job expired')
             return
 
-        log.info('running action %s for %s' % (self.action, self.key))        
+        log.info('running action %s for %s' % (self.action, self.key))
         request = Request(self.environ)
         if self.app.routes_mapper(request)['match'] is not None:
             def no_response(a,b):
@@ -122,7 +124,7 @@ class MistGreenlet(Greenlet):
             #if result.__class__ != list:
             if result == ['Backend unavailable'] or not self.cache.set(self.key, result):
                 log.warn("failed to update the cache for key %s" % self.key)
-                log.info(result)                
+                log.info(result)
             else:
                 log.debug("cache update succesful for key %s" % self.key)
         else:
@@ -131,18 +133,18 @@ class MistGreenlet(Greenlet):
         return result
 
     def __str__(self):
-        return 'MistGreenlet(%s)' % self.key    
+        return 'MistGreenlet(%s)' % self.key
 
-def run():    
+def run():
     # Set logging level
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(msg)s")
     import libcloud.security
 
     # TODO: change this to true after finding a way to validate EC2 cert on OS X
-    libcloud.security.VERIFY_SSL_CERT = False    
+    libcloud.security.VERIFY_SSL_CERT = False
     from gevent import monkey
     monkey.patch_all()
-    log.info("patched")    
+    log.info("patched")
     app = CacheMiddleware(iomain({}))
     while True:
         if not app.update_cache():

@@ -26,8 +26,6 @@ from fabric.api import env
 from fabric.api import run
 from fabric.api import sudo
 
-from mist.core.config import *
-
 log = getLogger('mist.core')
 
 
@@ -71,7 +69,8 @@ def logout(request):
 @view_config(route_name='register', request_method='POST')
 def register(request):
     email = request.params.get('email', '').lower()
-    if email.split('@')[1] in BANNED_EMAIL_PROVIDERS:
+    banned = request.registry.settings['banned_email_providers']
+    if email.split('@')[1] in banned:
         return Response('Bad Request', 400)
 
     connection = Connection()
@@ -91,15 +90,15 @@ def register(request):
 
     if activation_key:
         ip_addr = request['REMOTE_ADDR']
-        message = Message(subject = CONFIRMATION_EMAIL_SUBJECT,
-                          sender = EMAIL_FROM,
-                          recipients = [email],
-                          body = CONFIRMATION_EMAIL_BODY % (email,
-                                                            activation_key,
-                                                            ip_addr))
+        subject = request.registry.settings['confirmation_email_subject']
+        sender = request.registry.settings['email_from']
+        body = request.registry.settings['confirmation_email_body']
+        message = Message(subject=subject,
+                          sender=sender,
+                          recipients=[email],
+                          body=body % (email, activation_key, ip_addr))
         request.registry['mailer'].send_immediately(message,
-                                                    fail_silently =
-                                                    False)
+                                                    fail_silently=False)
         return Response('OK', 200)
 
     return Response('Found', 302)
@@ -125,10 +124,11 @@ def confirm(request):
                     % (users.find({'status':'confirmed'}).count(),
                        users.find().count())
 
-            message = Message(subject = '[mist.io] new user: %s' % user['email'],
-                              sender = EMAIL_FROM,
-                              recipients = ["we@mist.io"],
-                              body = body)
+            sender = request.registry.settings['email_from']
+            message = Message(subject='[mist.io] new user: %s' % user['email'],
+                              sender=sender,
+                              recipients=["we@mist.io"],
+                              body=body)
             request.registry['mailer'].send_immediately(message,
                                                         fail_silently=False)
             return HTTPFound('/#thankyou', 301)
@@ -368,10 +368,7 @@ def choose_monitor_server(host, machine_uuid):
 
 
 def count_monitor_active_users(uri):
-    """Helper function to count active machines monitored by the
-    specific mist.monitor
-    """
-
+    """Counts active machines monitored by the specific mist.monitor"""
     connection = Connection()
     monitors = connection['mist'].monitors
 
@@ -382,10 +379,7 @@ def count_monitor_active_users(uri):
 
 
 def update_monitor_active_users(uri):
-    """Helper function to count active machines monitored by the
-    specific mist.monitor
-    """
-
+    """Counts active machines monitored by the specific mist.monitor"""
     connection = Connection()
     monitors = connection['mist'].monitors
 
@@ -404,9 +398,7 @@ def update_monitor_active_users(uri):
 
 
 def get_hostname_from_uri(uri):
-    """parse URI to get the hostname
-    """
-
+    """Parses URI to get the hostname"""
     ret = urlparse.urlunparse(urlparse.urlparse(uri)[:2] + ("",) * 4).split("//")[1].split(":")[0]
 
     return ret
@@ -451,7 +443,9 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
         output = ''
         output += sudo('chmod o+x /tmp/deploy_collectd.sh')
         output += sudo('chmod +x /etc/init.d/collectd')
-        output += sudo('su - root -c "sh -x /tmp/deploy_collectd.sh ' +  hostname + ' ' + machine_uuid + ' ' + collectd_password + '"')
+        output += sudo('su - root -c "sh -x /tmp/deploy_collectd.sh ' +
+                        hostname + ' ' + machine_uuid + ' ' +
+                        collectd_password + '"')
         return True
     except:
         log.error('Could not run collectd deployment script.')
