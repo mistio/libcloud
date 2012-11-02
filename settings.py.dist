@@ -1,5 +1,3 @@
-from libcloud.compute.types import Provider
-
 MONITOR_URI = 'http://monitor.mist.io:6543'
 
 MONITORING_URL = 'https://mist.io'
