@@ -19,3 +19,4 @@ src/mist.io
 .DS_Store
 .Python
 local
+settings.py
