@@ -161,14 +161,10 @@ def run():
     log.info('patched')
 
     # Import settings from settings.py
-    try:
-        user_config = {}
-        execfile(os.getcwd() + '/settings.py',
-                {'Provider': Provider},
-                user_config)
-    except:
-        log.error('Local settings.py not available.')
-        raise IOError
+    user_config = {}
+    execfile(os.getcwd() + '/settings.py',
+            {'Provider': Provider},
+            user_config)
 
     # Set settings using sensible defaults where applicable
     settings = {}

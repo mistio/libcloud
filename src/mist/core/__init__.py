@@ -44,14 +44,10 @@ def main(global_config, **settings):
     log.info("monkey patched beaker's memcached module")
 
     # Import settings from settings.py
-    try:
-        user_config = {}
-        execfile(global_config['here'] + '/settings.py',
-                {'Provider': Provider},
-                user_config)
-    except:
-        log.error('Local settings.py not available.')
-        raise IOError
+    user_config = {}
+    execfile(global_config['here'] + '/settings.py',
+            {'Provider': Provider},
+            user_config)
 
     # Set settings using sensible defaults where applicable
     settings['deploy_script_uri'] = user_config['DEPLOY_SCRIPT_URI']
