@@ -119,7 +119,7 @@ def dbinit():
     # Get fixtures from settings.py
     try:
         user_config = {}
-        execfile(global_config['here'] + '/settings.py',
+        execfile(os.getcwd() + '/settings.py',
                 {'Provider': Provider},
                 user_config)
     except:
