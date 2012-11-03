@@ -55,7 +55,7 @@ def main(global_config, **settings):
 
     # Set settings using sensible defaults where applicable
     settings['deploy_script_uri'] = user_config['DEPLOY_SCRIPT_URI']
-    settings['monitoring_url'] = user_config.get('MONITORING_URL', '')
+    settings['core_uri'] = user_config.get('CORE_URI', '')
     settings['js_build'] = user_config.get('JS_BUILD', False)
     settings['js_log_level'] = user_config.get('JS_LOG_LEVEL', 3)
     settings['memcached_host'] = user_config.get('MEMCACHED_HOST', ['127.0.0.1:11211'])
