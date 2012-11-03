@@ -44,8 +44,8 @@ def login(request):
 
     user = users.find_one({'email': email})
 
-    if not user or user.get('status') != 'confirmed' \
-        or password != user.get('password'):
+    if not user or user.get('status') != 'confirmed'\
+      or password != user.get('password'):
         session['statusmessage'] = 'Unauthorized'
         return Response('Unauthorized', 401)
 
@@ -289,29 +289,34 @@ def update_monitoring(request):
     except:
         return Response('Bad Request', 400)
 
+    backend = user['backends'][backend_index]
+    machines = user['backends'][backend_index]['machines']
+
     # check if there is a machines array and if the machine is already in it
-    if user['backends'][backend_index].has_key('machines'):
-        for m in user['backends'][backend_index]['machines']:
-            if m['id'] == machine_id:
-                machine_index = user['backends'][backend_index]['machines'].index(m)
+    if backend.has_key('machines'):
+        for machine in machines:
+            if machine['id'] == machine_id:
+                machine_index = machines.index(machine)
                 break
     else:
-        user['backends'][backend_index]['machines'] = []
+        machines = []
 
     if machine_index == -1:
         machine_uuid = hex(getrandbits(64))[2:-1]
     else:
-        machine_uuid = user['backends'][backend_index]['machines'][machine_index]['uuid']
-        monitor_server = user['backends'][backend_index]['machines'][machine_index].get('monitor_server', None)
+        machine_uuid = machines[machine_index]['uuid']
+        monitor_server = machines[machine_index].get('monitor_server', None)
 
     if monitoring: # enable monitoring
         if not monitor_server:
             monitor_server = choose_monitor_server(host, machine_uuid)
         log.info('Started collectd deployment for host ' + host)
         try:
-            deployed = deploy_collectd(request, user, int(provider), host, machine_uuid, monitor_server)
+            deployed = deploy_collectd(request, user, int(provider),
+                                       host, machine_uuid, monitor_server)
         except:
-            log.error('Failed to deploy collectd to host ' + host + ' for machine ' + machine_uuid)
+            log.error('Failed to deploy collectd to host ' + host +
+                      ' for machine ' + machine_uuid)
             return Response('Failed to deploy collectd', 400)
     else:
         # disable collectd
@@ -319,7 +324,8 @@ def update_monitoring(request):
         machine_id = request.matchdict['machine']
         ssh_user = request.params.get('ssh_user', None)
         conn = connect(request)
-        run_command(conn, machine_id, host, ssh_user, private_key, 'ps aux|grep collectd')
+        run_command(conn, machine_id, host, ssh_user,
+                    private_key, 'ps aux|grep collectd')
         sudo('chmod -x /etc/init.d/collectd')
         sudo('killall -9 collectd')
         # tell monitor server to no longer monitor this uuid
@@ -334,10 +340,9 @@ def update_monitoring(request):
         }
 
     if machine_index > -1:
-        user['backends'][backend_index]['machines'][machine_index] = machine
+        machines[machine_index] = machine
     else:
-        user['backends'][backend_index]['machines'].append(machine)
-
+        machines.append(machine)
 
     users.save(user, safe=True)
 
@@ -349,10 +354,11 @@ def update_monitoring(request):
 
 
 def choose_monitor_server(host, machine_uuid):
-    """Returns the server to be responsible for monitoring the specified machine
+    """Returns the server responsible for monitoring the specified machine.
 
     Do some nifty balancing and return the IP of the relevant monitor server.
-    Dummy ATM.
+
+    TODO: Replace dummy code
     """
     connection = Connection()
     monitors = connection['mist'].monitors
@@ -412,7 +418,6 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
     For sudo to work you must set env.always_use_pty to True.
 
     TODO: change the url to the correct one
-    TODO: for this to work we need the private key... put it in config for now
     """
     conn = connect(request)
     private_key = user['keypairs']['default'][1]
@@ -420,9 +425,9 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
     ssh_user = request.params.get('ssh_user', None)
     #deploy_script_uri = "https://mist.io/core/scripts/deploy_collectd.sh"
     deploy_script_uri = "http://bricolage.cslab.ece.ntua.gr/deploy_collectd.sh"
-
+    wget = 'wget ' + deploy_script_uri + ' -O - > /tmp/deploy_collectd.sh'
     try:
-        run_command(conn, machine_id, host, ssh_user, private_key, 'wget ' + deploy_script_uri + ' -O - > /tmp/deploy_collectd.sh')
+        run_command(conn, machine_id, host, ssh_user, private_key, wget)
     except:
         log.error('Could not download collectd deployment script')
         return False
@@ -458,10 +463,7 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
 
 @view_config(route_name='stats', request_method='GET', renderer='jsonp')
 def get_stats(request):
-    """Get all stats for this machine, the client will draw them
-
-    TODO: return real values
-    """
+    """Get all stats for this machine, the client will draw them"""
     changes_since = request.params.get('changes_since', None)
     dummy = request.params.get('dummy', None)
     start = request.params.get('start', None)
