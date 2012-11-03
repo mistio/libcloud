@@ -154,9 +154,6 @@ def add_backend(request, renderer='json'):
                'id': params.get('apikey', ''),
                'secret': params.get('apisecret', ''),
                'poll_interval': request.registry.settings['default_poll_interval'],
-               #TODO: pass keypair to the backend
-               'public_key': '',
-               'private_key': '',
                'enabled': True,
               }
 
