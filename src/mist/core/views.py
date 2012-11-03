@@ -149,14 +149,15 @@ def add_backend(request, renderer='json'):
         return Response('Unauthorized', 401)
 
     params = request.json_body
-    backend = {'provider'       : params.get('provider', '0')['provider'],
-               'title'          : params.get('provider', '0')['title'],
-               'id'             : params.get('apikey', ''),
-               'secret'         : params.get('apisecret', ''),
-               'poll_interval'  : DEFAULT_POLL_INTERVAL,
-               'public_key': PUBLIC_KEYS['user'],
-               'private_key': PRIVATE_KEY,
-               'enabled'        : True,
+    backend = {'provider': params.get('provider', '0')['provider'],
+               'title': params.get('provider', '0')['title'],
+               'id': params.get('apikey', ''),
+               'secret': params.get('apisecret', ''),
+               'poll_interval': request.registry.settings['default_poll_interval'],
+               #TODO: pass keypair to the backend
+               'public_key': '',
+               'private_key': '',
+               'enabled': True,
               }
 
     user['backends'].append(backend)
