@@ -54,10 +54,11 @@ def main(global_config, **settings):
         raise IOError
 
     # Set settings using sensible defaults where applicable
-    settings['monitoring_url'] = user_config.get('MONITORING_URL', 'https://mist.io')
+    settings['monitoring_url'] = user_config.get('MONITORING_URL', '')
     settings['js_build'] = user_config.get('JS_BUILD', False)
     settings['js_log_level'] = user_config.get('JS_LOG_LEVEL', 3)
-    settings['memcached_host'] = user_config.get('MEMCACHED_HOST', '127.0.0.1:11211')
+    settings['memcached_host'] = user_config.get('MEMCACHED_HOST', ['127.0.0.1:11211'])
+    setting['no_cache_urls'] = user_config.get('NO_CACHE_URLS', ['/'])
     session_opts = user_config['SESSION_OPTS']
     settings['jobqueue_limit'] = user_config.get('JOBQUEUE_LIMIT', 20)
     settings['secret'] = user_config.get('SECRET', 'saltypepper')

@@ -9,18 +9,20 @@ from mist.io import main as iomain
 
 log = logging.getLogger('mist.core.cache')
 
-NO_CACHE_URLS = [ '/', '/backends' ]
 
 class CacheMiddleware(object):
-    """ Middleware that retrieves cached responses from memached
-    """
-
+    """Middleware that retrieves cached responses from memached"""
     def __init__(self, app = None):
         self.app = app
         self.routes_mapper = app.routes_mapper
-        self.cache = memcache.Client(self.app.registry.settings['memcached_host'])
+        self.host = app.registry.settings['memcached_host']
+        self.cache = memcache.Client(self.host)
+        self.queue_limit = app.registry.settings['jobqueue_limit']
+        self.no_cache_urls = app.registry.settings['no_cache_urls']
+
         if not self.check_cache():
-            log.warn('memcached not running on %s. API results will not be cached' % self.app.registry.settings['memcached_host'])
+            log.warn('memcached not running on %s. API results will not be cached'\
+                     % self.host)
             self.cache = False
         else:
             log.info('memcached up and running. API results will be cached')
@@ -28,9 +30,11 @@ class CacheMiddleware(object):
             #self.cache = False
 
     def __call__(self, environ, start_response):
-        if environ['REQUEST_METHOD'] != "GET" or environ['PATH_INFO'] in NO_CACHE_URLS \
-            or environ['PATH_INFO'].startswith('/static') or not self.cache:
-            # don't ever cache /, /static and non-GETs
+        if environ['REQUEST_METHOD'] != "GET" or\
+          environ['PATH_INFO'] in self.no_cache_urls or\
+          environ['PATH_INFO'].startswith('/static') or\
+          not self.cache:
+            # don't cache /static, non-GETs and the list provided
             return self.app(environ, start_response)
         else:
             # calculate cache key
@@ -40,10 +44,15 @@ class CacheMiddleware(object):
 
             # delete uncachable objects from environment
             env = environ.copy()
-            env['beaker.get_session'] = env['bfg.routes.route'] = \
-                env['wsgi.errors'] = env['wsgi.input'] = \
-                env['wsgi.file_wrapper'] = env['gunicorn.socket'] = ''
+
+            env['beaker.get_session'] = ''
+            env['bfg.routes.route'] = ''
+            env['wsgi.errors'] = ''
+            env['wsgi.input'] = ''
+            env['wsgi.file_wrapper'] = ''
+            env['gunicorn.socket'] = ''
             env['beaker.session'] = dict(env['beaker.session'])
+
             job = ['update_cache', env, time.time() + 60]
             try:
                 cached_response = self.cache.get(key)
@@ -51,31 +60,33 @@ class CacheMiddleware(object):
                 cached_response = False
 
             if cached_response:
-                log.debug("cache hit %s" % key)
+                log.debug('cache hit %s' % key)
                 jobs = self.cache.get('jobs') or []
 
-                if len(jobs) > self.app.registry.settings['jobqueue_limit']:
-                    log.warn('Too many pending jobs in the queue. Cache updating disabled!')
+                if len(jobs) > self.queue_limit:
+                    log.warn('Too many jobs in the queue. Cache updating disabled!')
                 else:
                     jobs.append(job)
                     if not self.cache.cas('jobs', jobs):
-                        log.warn('failed to update job queue for %s' % key)
+                        log.warn('Failed to update job queue for %s' % key)
 
-                start_response('200 OK', [('Content-type', 'application/json'),])
+                start_response('200 OK',
+                               [('Content-type', 'application/json'),])
                 return cached_response
             else:
-                log.info("cache miss %s" % key)
+                log.info('cache miss %s' % key)
                 task = MistGreenlet(self.app, job)
                 task.start()
                 result = task.get() #self.app(environ, start_response)
                 if result == ['Backend unavailable']  or not self.cache.set(key, result):
-                    log.warn("failed to update the cache for key %s" % key)
+                    log.warn('Failed to update the cache for key %s' % key)
                 else:
-                    start_response('200 OK', [('Content-type', 'application/json'),])
+                    start_response('200 OK',
+                                   [('Content-type', 'application/json'),])
                 return result
 
     def check_cache(self):
-        testkey = "test%d" % int(random.random()*100000)
+        testkey = 'test%d' % int(random.random()*100000)
         self.cache.set(testkey,'success')
         if self.cache.get(testkey) != 'success':
             log.error('memcache client is down!')
@@ -84,17 +95,17 @@ class CacheMiddleware(object):
         return True
 
     def update_cache(self):
-        log.debug("updating cache")
+        log.debug('updating cache')
         jobs = self.cache.get('jobs') or []
         if not jobs:
             return False
         if not self.cache.cas('jobs',jobs[1:]):
-            log.error('failed to remove job from queue')
+            log.error('Failed to remove job from queue')
             return False
         else:
             task = MistGreenlet(self.app, jobs[0])
             task.start_later(1)
-            log.info('job sucessfully removed. %d jobs left' % len(jobs[1:]))
+            log.info('Job sucessfully removed. %d jobs left' % len(jobs[1:]))
 
         return True
 
@@ -106,7 +117,8 @@ class MistGreenlet(Greenlet):
         key = self.email + self.environ['PATH_INFO']
         self.key = key.encode('utf-8')
         self.app = app
-        self.cache = memcache.Client(self.app.registry.settings['memcached_host'])
+        self.host = app.registry.settings['memcached_host']
+        self.cache = memcache.Client(self.host)
 
     def _run(self):
         if time.time() > self.expiry:
@@ -120,13 +132,14 @@ class MistGreenlet(Greenlet):
                 return
             result = self.app(self.environ, no_response)
             #if result.__class__ != list:
-            if result == ['Backend unavailable'] or not self.cache.set(self.key, result):
-                log.warn("failed to update the cache for key %s" % self.key)
+            if result == ['Backend unavailable'] or\
+              not self.cache.set(self.key, result):
+                log.warn('Failed to update the cache for key %s' % self.key)
                 log.info(result)
             else:
-                log.debug("cache update succesful for key %s" % self.key)
+                log.debug('Cache update succesful for key %s' % self.key)
         else:
-            log.error('invalid mist cache request %s' % self.environ)
+            log.error('Invalid mist cache request %s' % self.environ)
             return
         return result
 
@@ -142,7 +155,7 @@ def run():
     libcloud.security.VERIFY_SSL_CERT = False
     from gevent import monkey
     monkey.patch_all()
-    log.info("patched")
+    log.info('patched')
     app = CacheMiddleware(iomain({}))
     while True:
         if not app.update_cache():
