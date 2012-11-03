@@ -54,8 +54,6 @@ class CacheMiddleware(object):
                 log.debug("cache hit %s" % key)
                 jobs = self.cache.get('jobs') or []
 
-                import pdb; pdb.set_trace()
-
                 if len(jobs) > self.app.registry.settings['jobqueue_limit']:
                     log.warn('Too many pending jobs in the queue. Cache updating disabled!')
                 else:
