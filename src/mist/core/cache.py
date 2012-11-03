@@ -1,7 +1,10 @@
+import os
 import time
 import random
 import logging
 import memcache
+
+from libcloud.compute.types import Provider
 
 from pyramid.request import Request
 from gevent import Greenlet
@@ -156,7 +159,24 @@ def run():
     from gevent import monkey
     monkey.patch_all()
     log.info('patched')
-    app = CacheMiddleware(iomain({}))
+
+    # Import settings from settings.py
+    try:
+        user_config = {}
+        execfile(os.getcwd() + '/settings.py',
+                {'Provider': Provider},
+                user_config)
+    except:
+        log.error('Local settings.py not available.')
+        raise IOError
+
+    # Set settings using sensible defaults where applicable
+    settings = {}
+    settings['memcached_host'] = user_config.get('MEMCACHED_HOST', ['127.0.0.1:11211'])
+    settings['no_cache_urls'] = user_config.get('NO_CACHE_URLS', ['/'])
+    settings['jobqueue_limit'] = user_config.get('JOBQUEUE_LIMIT', 20)
+
+    app = CacheMiddleware(iomain(settings))
     while True:
         if not app.update_cache():
             time.sleep(.1)
