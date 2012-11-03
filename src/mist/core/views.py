@@ -354,7 +354,6 @@ def choose_monitor_server(host, machine_uuid):
     Do some nifty balancing and return the IP of the relevant monitor server.
     Dummy ATM.
     """
-
     connection = Connection()
     monitors = connection['mist'].monitors
 
@@ -515,48 +514,6 @@ def get_stats(request):
         except Exception, e:
             log.warn('Cannot get stats from %s: %s' % (uri, e))
             return Response('Service Unavailable', 503)
-
-    return ret
-
-
-@view_config(route_name='teststats', request_method='GET', renderer='jsonp')
-def get_teststats(request):
-    """Get all stats for this machine, the client will draw them
-
-    TODO: return real values
-    WARNING: copied from mist.core
-    """
-    interval = 5000 # in milliseconds
-    timestamp = time() * 1000 # from seconds to milliseconds
-    # check if you just need an update or the full list
-    changes_since = request.GET.get('changes_since', None)
-
-    if changes_since:
-        # how many samples were created in this interval
-        samples = timestamp - float(changes_since)
-        samples = math.floor(samples / interval)
-        samples = int(samples)
-    else:
-        # set maximum number of samples
-        samples = 1000
-
-    cpu = []
-    load = []
-    memory = []
-    disk = []
-
-    for i in range(0, samples):
-        cpu.append(abs(gauss(70.0, 5.0)))
-        load.append(abs(gauss(4.0, 0.02)))
-        memory.append(abs(gauss(4000.0, 10.00)))
-        disk.append(abs(gauss(40.0, 3.0)))
-
-    ret = {'timestamp': timestamp,
-           'interval': interval,
-           'cpu': cpu,
-           'load': load,
-           'memory': memory,
-           'disk': disk}
 
     return ret
 

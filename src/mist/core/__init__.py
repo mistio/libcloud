@@ -91,7 +91,6 @@ def main(global_config, **settings):
     config.add_route('alert_settings', '/backends/{backend}/machines/{machine}/alerts/settings')
     config.add_route('monitoring', '/backends/{backend}/machines/{machine}/monitoring')
     config.add_route('stats', '/backends/{backend}/machines/{machine}/stats')
-    config.add_route('teststats', '/backends/{backend}/machines/{machine}/teststats')
 
     config.scan()
 
