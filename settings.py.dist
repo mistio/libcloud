@@ -1,6 +1,6 @@
 DEPLOY_SCRIPT_URI = 'https://mist.io/core/scripts/deploy_collectd.sh'
 
-MONITOR_URI = 'http://monitor.mist.io:6543'
+MONITOR_URI = 'http://monitor.mist.io:6545'
 
 CORE_URI = ''
 
