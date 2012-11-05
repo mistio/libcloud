@@ -147,6 +147,7 @@ def dbinit():
     monitors = conn.mist.monitors
     monitors.remove({'uri' : uri})
     monitor = {'uri': uri, 'status': 'invalid', 'users': 0 }
+    # Mist.monitor must be up and running for this to work
     r = requests.get(uri+"/machines")
     if r.status_code == 200:
         monitor['status'] = 'active'
