@@ -288,10 +288,10 @@ def update_monitoring(request):
         return Response('Bad Request', 400)
 
     backend = user['backends'][backend_index]
-    machines = user['backends'][backend_index]['machines']
 
     # check if there is a machines array and if the machine is already in it
     if backend.has_key('machines'):
+        machines = user['backends'][backend_index]['machines']
         for machine in machines:
             if machine['id'] == machine_id:
                 machine_index = machines.index(machine)
