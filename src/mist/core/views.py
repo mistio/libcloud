@@ -297,7 +297,8 @@ def update_monitoring(request):
                 machine_index = machines.index(machine)
                 break
     else:
-        machines = []
+        user['backends'][backend_index]['machines'] = []
+        machines = user['backends'][backend_index]['machines']
 
     if machine_index == -1:
         machine_uuid = hex(getrandbits(64))[2:-1]
@@ -489,7 +490,7 @@ def get_stats(request):
     uri = None
     if machine and machine.get('monitor_server', None):
         uuid = machine['uuid']
-        uri = machine['monitor_server']['uri'] + "/machines/" + uuid + relpath
+        uri = machine['monitor_server']['uri'] + '/machines/' + uuid + '/stats?'
 
     ret = {}
     if uri:
