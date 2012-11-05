@@ -462,18 +462,10 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
 @view_config(route_name='stats', request_method='GET', renderer='jsonp')
 def get_stats(request):
     """Get all stats for this machine, the client will draw them"""
-    changes_since = request.params.get('changes_since', None)
-    dummy = request.params.get('dummy', None)
     start = request.params.get('start', None)
     stop = request.params.get('stop', None)
     step = request.params.get('step', None)
     expression =  request.params.get('expression', None)
-    if dummy == -1:
-        log.warn("Choosing DUMMY stats!")
-        relpath = "/teststats?"
-    else:
-        log.warn("Choosing real stats!")
-        relpath = "/stats?"
 
     session = request.environ['beaker.session']
     connection = Connection()
