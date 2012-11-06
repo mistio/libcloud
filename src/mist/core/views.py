@@ -44,11 +44,20 @@ def yc(request):
     session['email'] = 'mist.io@mist.io'
     session['backends'] = user['backends']
     session['keypairs'] = user['keypairs']
-
-    # TODO: add alerts to the session
     session.save()
-    from pyramid.httpexceptions import HTTPFound
 
+    # Notify when someone gets in this view
+    subject = 'YC is watching!'
+    sender = request.registry.settings['email_from']
+    body = 'Someone has just entered the YC temp view.'
+    message = Message(subject=subject,
+                      sender=sender,
+                      recipients=["we@mist.io"],
+                      body=body)
+    request.registry['mailer'].send_immediately(message,
+                                                fail_silently=False)
+    # redirect to home view
+    from pyramid.httpexceptions import HTTPFound
     return HTTPFound(location='https://mist.io')
 
 
@@ -70,9 +79,18 @@ def login(request):
     session['email'] = email
     session['backends'] = user['backends']
     session['keypairs'] = user['keypairs']
-
-    # TODO: add alerts to the session
     session.save()
+
+    # Notify when someone logs in
+    subject = 'Someone logged in!'
+    sender = request.registry.settings['email_from']
+    body = 'Someone has just logged in using our credentials. Is it you?'
+    message = Message(subject=subject,
+                      sender=sender,
+                      recipients=["we@mist.io"],
+                      body=body)
+    request.registry['mailer'].send_immediately(message,
+                                                fail_silently=False)
 
     return Response('OK', 200)
 
