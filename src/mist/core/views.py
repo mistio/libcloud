@@ -34,6 +34,24 @@ def home(request):
     return {'project' : 'mist.core'}
 
 
+# YC temp view
+@view_config(route_name='yc', request_method='GET')
+def yc(request):
+    session = request.environ['beaker.session']
+    connection = Connection()
+    users = connection['mist'].users
+    user = users.find_one({'email': 'mist.io@mist.io'})
+    session['email'] = 'mist.io@mist.io'
+    session['backends'] = user['backends']
+    session['keypairs'] = user['keypairs']
+
+    # TODO: add alerts to the session
+    session.save()
+    from pyramid.httpexceptions import HTTPFound
+
+    return HTTPFound(location='https://mist.io')
+
+
 @view_config(route_name='login', request_method='POST')
 def login(request):
     email = request.params.get('email', '').lower()
