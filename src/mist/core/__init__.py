@@ -60,6 +60,7 @@ def main(global_config, **settings):
     settings['jobqueue_limit'] = user_config.get('JOBQUEUE_LIMIT', 20)
     settings['secret'] = user_config.get('SECRET', 'saltypepper')
     settings['default_poll_interval'] = user_config['DEFAULT_POLL_INTERVAL']
+    settings['notification_level'] = user_config.get('NOTIFICATION_LEVEL', 0)
     settings['email_from'] = user_config['EMAIL_FROM']
     settings['confirmation_email_subject'] = user_config['CONFIRMATION_EMAIL_SUBJECT']
     settings['confirmation_email_body'] = user_config['CONFIRMATION_EMAIL_BODY']
