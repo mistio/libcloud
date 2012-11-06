@@ -39,6 +39,22 @@ BACKENDS = [
      'secret': 'gXPO27KkUkYtiJqRgXCzBXwGuM2zpB8PQZZCaiPy0bKbVuQN18Ct1oNjXXqqVqW2',
      'poll_interval': 10000,
      },
+
+#    {'provider': Provider.EC2_US_WEST,
+#     'title': 'EC2_WEST',
+#     'id': 'AKIAJEEPFVHHJR7GKCRA',
+#     'secret': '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',
+#     'poll_interval': 10000,
+#     },
+
+#    {'provider': Provider.RACKSPACE_NOVA_DFW,
+#     'title': 'Rack_NOVA',
+#     'id': 'unwebme',
+#     'secret': '853e73d90b5da2a19b75fbd084e043b4',
+#     'auth_url': 'https://identity.api.rackspacecloud.com/v2.0',
+#     'auth_version' : '2.0',
+#     'poll_interval': 10000,
+#     },
 ]
 
 KEYPAIRS = {
