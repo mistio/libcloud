@@ -29,13 +29,14 @@ log = logging.getLogger('mist.core')
 def main(global_config, **settings):
     """Returns the mist.io WSGI application wrapper by the MistMiddleware.
     """
-    import libcloud.security
-    # TODO: change this to true after finding a way to validate EC2 cert on OS X
+    # TODO: uncomment these in certs don't validate
     # Libcloud checks only the first available cert. Check out
     # libcloud/httplib_ssl.py line 71, so the following has still problems.
-    # When tested only with the Ubuntu certs under MacOSX, no effect.
+    # When tested only with the Ubuntu certs under MacOSX, with
     # libcloud.security.CA_CERTS_PATH.append("cacert.pem")
-    libcloud.security.VERIFY_SSL_CERT = False
+    # no effect. However in Mountain Lion works
+    #import libcloud.security
+    #libcloud.security.VERIFY_SSL_CERT = False
 
     # Patch beaker to work with memcached
     # https://bitbucket.org/bbangert/beaker/issue/79/attributeerror-when-accessing-a-memcached

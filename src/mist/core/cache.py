@@ -152,10 +152,10 @@ class MistGreenlet(Greenlet):
 def run():
     # Set logging level
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(msg)s")
-    import libcloud.security
 
-    # TODO: change this to true after finding a way to validate EC2 cert on OS X
-    libcloud.security.VERIFY_SSL_CERT = False
+    # TODO: uncomment these if certs don't validate, possible in MacOSX
+    #import libcloud.security
+    #libcloud.security.VERIFY_SSL_CERT = False
     from gevent import monkey
     monkey.patch_all()
     log.info('patched')
