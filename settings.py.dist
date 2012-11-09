@@ -17,10 +17,14 @@ BACKENDS = [
      'poll_interval': 10000,
      },
 
-    {'provider': Provider.RACKSPACE,
+    {'provider': Provider.RACKSPACE_FIRST_GEN,
      'title': 'RackSpace',
      'id': 'unwebme',
      'secret': '853e73d90b5da2a19b75fbd084e043b4',
+     # The following is the location, can be 'us' or 'uk'
+     # in libcloud 0.11.4dev you can't set it in another way
+     # this is also what list_locations() will return for this provider
+     'region': 'us',
      'poll_interval': 10000,
      },
 
@@ -47,12 +51,15 @@ BACKENDS = [
 #     'poll_interval': 10000,
 #     },
 
-#    {'provider': Provider.RACKSPACE_NOVA_DFW,
+#    {'provider': Provider.RACKSPACE,
 #     'title': 'Rack_NOVA',
 #     'id': 'unwebme',
 #     'secret': '853e73d90b5da2a19b75fbd084e043b4',
-#     'auth_url': 'https://identity.api.rackspacecloud.com/v2.0',
-#     'auth_version' : '2.0',
+#     # The following is the location, can be 'dfw', 'ord' or 'lon'
+#     # in libcloud 0.11.4dev you can't set it in another way
+#     # list_locations() will be empty for this provider, you always have to
+#     # check driver.datacenter
+#     'datacenter': 'dfw',
 #     'poll_interval': 10000,
 #     },
 ]
