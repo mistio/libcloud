@@ -540,8 +540,8 @@ def get_stats(request):
         try:
             r = requests.get(uri)
             ret = r.json
-            log.warn(uri)
-            log.warn(ret)
+            #log.warn(uri)
+            #log.warn(ret)
         except Exception, e:
             log.warn('Cannot get stats from %s: %s' % (uri, e))
             return Response('Service Unavailable', 503)
