@@ -484,9 +484,13 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
         output = ''
         output += sudo('chmod o+x /tmp/deploy_collectd.sh')
         output += sudo('chmod +x /etc/init.d/collectd')
-        output += sudo('su - root -c "sh -x /tmp/deploy_collectd.sh ' +
-                        hostname + ' ' + machine_uuid + ' ' +
-                        collectd_password + '"')
+        # this can fail without try going to except so check the return code
+        deploy_result = sudo('su - root -c "sh -x /tmp/deploy_collectd.sh ' +
+                             hostname + ' ' + machine_uuid + ' ' +
+                             collectd_password + '"')
+        output += deploy_result
+        if deploy_result.return_code != 0:
+            raise()
         return True
     except:
         log.error('Could not run collectd deployment script.')
