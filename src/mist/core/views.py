@@ -310,6 +310,7 @@ def update_monitoring(request):
     machine_index = -1
     monitor_server = None
     deployed = False
+    disabled = False
 
     # check if the user is valud
     if not user:
@@ -349,7 +350,7 @@ def update_monitoring(request):
             monitor_server = choose_monitor_server(host, machine_uuid)
         log.info('Started collectd deployment for host ' + host)
         try:
-            deployed = deploy_collectd(request, user, int(provider),
+            (deployed, output) = deploy_collectd(request, user, int(provider),
                                        host, machine_uuid, monitor_server)
         except:
             log.error('Failed to deploy collectd to host ' + host +
@@ -357,16 +358,21 @@ def update_monitoring(request):
             return Response('Failed to deploy collectd', 400)
     else:
         # disable collectd
+        output = []
         private_key = user['keypairs']['default'][1]
         machine_id = request.matchdict['machine']
         ssh_user = request.params.get('ssh_user', None)
         conn = connect(request)
-        run_command(conn, machine_id, host, ssh_user,
-                    private_key, 'ps aux|grep collectd')
-        sudo('chmod -x /etc/init.d/collectd')
-        sudo('killall -9 collectd')
+        output.append(run_command(conn, machine_id, host, ssh_user,
+                                    private_key, 'ps aux|grep collectd'))
+        output.append(sudo('chmod -x /etc/init.d/collectd'))
+        output.append(sudo('killall -9 collectd'))
         # tell monitor server to no longer monitor this uuid
-        requests.delete(monitor_server['uri']+'/machines/%s' % machine_uuid)
+        r = requests.delete(monitor_server['uri']+'/machines/%s' % machine_uuid)
+        if r.status_code == 200:
+            disabled = True
+        else:
+            output.append(r.text)
         monitor_server = None
 
     machine = {
@@ -384,7 +390,9 @@ def update_monitoring(request):
     users.save(user, safe=True)
 
     ret = {
-        'deployed_collectd': deployed
+        'deployed_collectd': deployed,
+        'disabled_collectd': disabled,
+        'output': output
     }
 
     return ret
@@ -461,13 +469,15 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
     machine_id = request.matchdict['machine']
     ssh_user = request.params.get('ssh_user', None)
 
+    output = []
     deploy_script_uri = request.registry.settings['deploy_script_uri']
     wget = 'wget ' + deploy_script_uri + ' -O - > /tmp/deploy_collectd.sh'
     try:
-        run_command(conn, machine_id, host, ssh_user, private_key, wget)
+        output.append(run_command(conn, machine_id, host, ssh_user, private_key, wget))
     except:
-        log.error('Could not download collectd deployment script')
-        return False
+        output.append('Could not download collectd deployment script')
+        log.error(output)
+        return (False, output)
 
     env.always_use_pty = True
     collectd_password = hex(getrandbits(64))[2:-1]
@@ -476,30 +486,36 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
     payload = {'uuid': machine_uuid, 'passwd': collectd_password}
     try:
         r = requests.put(uri + "/machines", params=payload)
+        if r.status_code != 200:
+            output.append(r.text)
+            raise
     except:
-        log.error('Could not add machine to monitoring server')
-        return False
+        output.append('Could not add machine to monitoring server')
+        log.error(output)
+        return (False, output)
 
     try:
-        output = ''
-        output += sudo('chmod o+x /tmp/deploy_collectd.sh')
-        output += sudo('chmod +x /etc/init.d/collectd')
+        output.append(sudo('chmod o+x /tmp/deploy_collectd.sh'))
+        output.append(sudo('chmod +x /etc/init.d/collectd'))
         # this can fail without try going to except so check the return code
         deploy_result = sudo('su - root -c "sh -x /tmp/deploy_collectd.sh ' +
                              hostname + ' ' + machine_uuid + ' ' +
                              collectd_password + '"')
-        output += deploy_result
+        output.append(deploy_result)
         if deploy_result.return_code != 0:
-            raise Exception(output)
-        return True
+            raise
+        return (True, output)
     except:
-        log.error('Could not run collectd deployment script.')
-        log.debug(output)
         try:
-            requests.delete(uri+'/machines/%s' % machine_uuid)
+            r = requests.delete(uri + '/machines/%s' % machine_uuid)
+            if r.status_code != 200:
+                output.append(r.text)
+                raise
         except:
-            log.error('Could not cancel monitoring on %s' %uri)
-        return False
+            output.append('Could not cancel monitoring on %s' % uri)
+        output.append('Could not run collectd deployment script.')
+        log.error(output)
+        return (False, output)
 
 
 @view_config(route_name='stats', request_method='GET', renderer='jsonp')
