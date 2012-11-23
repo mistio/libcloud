@@ -490,7 +490,7 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
                              collectd_password + '"')
         output += deploy_result
         if deploy_result.return_code != 0:
-            raise()
+            raise Exception(output)
         return True
     except:
         log.error('Could not run collectd deployment script.')
