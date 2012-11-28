@@ -174,7 +174,6 @@ def confirm(request):
             return HTTPFound('/#alreadyconfirmed', 301)
 
 
-@view_config(route_name='backend_action', request_method='PUT', renderer='json')
 def add_backend(request, renderer='json'):
     session = request.environ['beaker.session']
     connection = Connection()
@@ -210,7 +209,6 @@ def add_backend(request, renderer='json'):
     return ret
 
 
-@view_config(route_name='backend_action', request_method='DELETE', renderer='json')
 def delete_backend(request, renderer='json'):
     session = request.environ['beaker.session']
     connection = Connection()
@@ -359,7 +357,7 @@ def update_monitoring(request):
     else:
         # disable collectd
         output = []
-        private_key = user['keypairs']['default'][1]
+        private_key = user['keypairs']['default']['private']
         machine_id = request.matchdict['machine']
         ssh_user = request.params.get('ssh_user', None)
         conn = connect(request)
@@ -465,7 +463,7 @@ def deploy_collectd(request, user, provider, host, machine_uuid, monitor_server)
     TODO: change the url to the correct one
     """
     conn = connect(request)
-    private_key = user['keypairs']['default'][1]
+    private_key = user['keypairs']['default']['private']
     machine_id = request.matchdict['machine']
     ssh_user = request.params.get('ssh_user', None)
 

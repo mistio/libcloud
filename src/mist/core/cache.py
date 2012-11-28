@@ -23,14 +23,15 @@ class CacheMiddleware(object):
         self.queue_limit = app.registry.settings['jobqueue_limit']
         self.no_cache_urls = app.registry.settings['no_cache_urls']
 
-        if not self.check_cache():
+        if not app.registry.settings['api_cache']:
+            log.warn("API caching is off")
+            self.cache = False
+        elif not self.check_cache():
             log.warn('memcached not running on %s. API results will not be cached'\
                      % self.host)
             self.cache = False
         else:
             log.info('memcached up and running. API results will be cached')
-            # uncomment this to work with no cache
-            #self.cache = False
 
     def __call__(self, environ, start_response):
         if environ['REQUEST_METHOD'] != "GET" or\

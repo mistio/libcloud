@@ -67,6 +67,7 @@ def main(global_config, **settings):
     settings['confirmation_email_body'] = user_config['CONFIRMATION_EMAIL_BODY']
     mailer_settings = user_config['MAILER_SETTINGS']
     settings['banned_email_providers'] = user_config['BANNED_EMAIL_PROVIDERS']
+    settings['api_cache'] = user_config.get('API_CACHE', True)
 
     config = Configurator(settings=settings)
 
@@ -85,7 +86,6 @@ def main(global_config, **settings):
     config.add_route('register', '/register')
     config.add_route('confirm', '/confirm')
     config.add_route('backends', '/backends')
-    config.add_route('backend_action', '/backends/{backend}')
     config.add_route('alerts', '/backends/{backend}/machines/{machine}/alerts')
     config.add_route('alert_settings', '/backends/{backend}/machines/{machine}/alerts/settings')
     config.add_route('monitoring', '/backends/{backend}/machines/{machine}/monitoring')
