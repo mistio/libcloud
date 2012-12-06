@@ -29,6 +29,17 @@ from fabric.api import sudo
 log = getLogger('mist.core')
 
 
+def authenticate(email, password):
+    password = sha256(password).hexdigest()
+    connection = Connection()
+    users = connection['mist'].users
+    user = users.find_one({'email': email})
+    if user and user.get('status') == 'confirmed'\
+      and password == user.get('password'):
+        return user
+    return False
+
+
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
     return {'project' : 'mist.core'}
@@ -62,18 +73,13 @@ def yc(request):
     return HTTPFound(location='https://mist.io')
 
 
-@view_config(route_name='login', request_method='POST')
+@view_config(route_name='login', request_method='POST', renderer='jsonp')
 def login(request):
-    email = request.params.get('email', '').lower()
-    password = sha256(request.params.get('password', '')).hexdigest()
     session = request.environ['beaker.session']
-    connection = Connection()
-    users = connection['mist'].users
-
-    user = users.find_one({'email': email})
-
-    if not user or user.get('status') != 'confirmed'\
-      or password != user.get('password'):
+    email = request.params.get('email', '').lower()
+    password = request.params.get('password', '')
+    user = authenticate(email, password)
+    if not user:
         session['statusmessage'] = 'Unauthorized'
         return Response('Unauthorized', 401)
 
@@ -94,7 +100,7 @@ def login(request):
         request.registry['mailer'].send_immediately(message,
                                                     fail_silently=False)
 
-    return Response('OK', 200)
+    return {'auth': True}
 
 
 @view_config(route_name='logout')
@@ -174,6 +180,7 @@ def confirm(request):
             return HTTPFound('/#alreadyconfirmed', 301)
 
 
+@view_config(route_name='backend_action', request_method='PUT', renderer='json')
 def add_backend(request, renderer='json'):
     session = request.environ['beaker.session']
     connection = Connection()
@@ -209,14 +216,13 @@ def add_backend(request, renderer='json'):
     return ret
 
 
+@view_config(route_name='backend_action', request_method='DELETE', renderer='json')
 def delete_backend(request, renderer='json'):
     session = request.environ['beaker.session']
     connection = Connection()
     db = connection['mist']
     users = db.users
-
     user = users.find_one({'email': session['email']})
-
     if not user:
         return Response('Unauthorized', 401)
 
@@ -225,6 +231,52 @@ def delete_backend(request, renderer='json'):
     users.save(user, safe=True)
 
     session['backends'] = user['backends']
+    session.save()
+
+    return Response('OK', 200)
+
+
+@view_config(route_name='key', request_method='PUT', renderer='json')
+def add_key(request):
+    session = request.environ['beaker.session']
+    connection = Connection()
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+        
+    params = request.json_body
+    id = params.get('name', '')    
+    key = {'public':params.get('pub', ''),
+           'private':params.get('priv', '')}
+
+    user['keypairs'][id] = key
+    users.save(user, safe=True)
+
+    session['keypairs'] = user['keypairs']
+    session.save()
+
+    return Response('OK', 200)
+
+
+@view_config(route_name='key', request_method='DELETE', renderer='json')
+def delete_key(request):
+    session = request.environ['beaker.session']
+    connection = Connection()
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+        
+    params = request.json_body
+    id = params.get('name', '')    
+
+    user['keypairs'].pop(id)
+    users.save(user, safe=True)
+
+    session['keypairs'] = user['keypairs']
     session.save()
 
     return Response('OK', 200)
