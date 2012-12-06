@@ -22,8 +22,7 @@ class CacheMiddleware(object):
         self.cache = memcache.Client(self.host)
         self.queue_limit = app.registry.settings['jobqueue_limit']
         self.no_cache_urls = app.registry.settings['no_cache_urls']
-
-        if not app.registry.settings['api_cache']:
+        if not app.registry.settings.get('api_cache', True):
             log.warn("API caching is off")
             self.cache = False
         elif not self.check_cache():
