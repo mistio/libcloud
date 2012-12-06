@@ -85,11 +85,14 @@ def main(global_config, **settings):
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
     config.add_route('confirm', '/confirm')
-    config.add_route('backends', '/backends')
+    #config.add_route('backends', '/backends')
+    config.add_route('backend_action', '/backends/{backend}')    
     config.add_route('alerts', '/backends/{backend}/machines/{machine}/alerts')
     config.add_route('alert_settings', '/backends/{backend}/machines/{machine}/alerts/settings')
     config.add_route('monitoring', '/backends/{backend}/machines/{machine}/monitoring')
     config.add_route('stats', '/backends/{backend}/machines/{machine}/stats')
+    #config.add_route('keys', '/keys')
+    config.add_route('key', '/keys/{key}')    
     # Temporary view for yc combinator
     config.add_route('yc', '/yc2012quvalaq09')
 
@@ -178,10 +181,10 @@ class MistMiddleware(object):
 
         # check if logged in and request in mist.io valid paths
         if logged_in and self.app_io.routes_mapper(req)['match'] is not None:
-            # TODO: enhance environ
-            return self.app_io(environ, start_response)
-        else:
-            return self.app_core(environ, start_response)
+            if req.path in ['/'] or self.app_core.routes_mapper(req)['match'] is None:
+                return self.app_io(environ, start_response)
+
+        return self.app_core(environ, start_response)
 
 
 # Beaker memcached monkeypatch
