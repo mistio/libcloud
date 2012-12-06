@@ -5,6 +5,7 @@ from hashlib import sha256
 from random import gauss, getrandbits
 import math
 import urlparse
+import json
 
 import requests
 
@@ -76,10 +77,10 @@ def yc(request):
 @view_config(route_name='login', request_method='GET', renderer='jsonp')
 def login_jsonp(request):
     email = eval(request.params.keys()[1])['email']
-    password = eval(request.params.keys()[1])['password']
+    password = json.loads(request.params.keys()[1])['password']
     user = authenticate(email, password)
     if not user:
-        return Response('Unauthorized', 401)
+        return {'auth': False}
     return {'auth': True}
 
 
@@ -331,8 +332,11 @@ def check_monitoring(request):
     connection = Connection()
     db = connection['mist']
     users = db.users
-    user = users.find_one({'email': session['email']})
-
+    if session.get('email'):
+        user = users.find_one({'email': session['email']})
+    else:
+        params = json.loads(request.params.keys()[1])
+        user = authenticate(params['email'],params['password'])
     if not user:
         return Response('NotFound', 404)
 
