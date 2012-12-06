@@ -73,7 +73,17 @@ def yc(request):
     return HTTPFound(location='https://mist.io')
 
 
-@view_config(route_name='login', request_method='POST', renderer='jsonp')
+@view_config(route_name='login', request_method='GET', renderer='jsonp')
+def login_jsonp(request):
+    email = eval(request.params.keys()[1])['email']
+    password = eval(request.params.keys()[1])['password']
+    user = authenticate(email, password)
+    if not user:
+        return Response('Unauthorized', 401)
+    return {'auth': True}
+
+
+@view_config(route_name='login', request_method='POST', renderer='json')
 def login(request):
     session = request.environ['beaker.session']
     email = request.params.get('email', '').lower()
