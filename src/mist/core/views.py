@@ -76,6 +76,7 @@ def yc(request):
 
 @view_config(route_name='login', request_method='GET', renderer='jsonp')
 def login_jsonp(request):
+    #TODO: get email and hashed password from authkey
     email = eval(request.params.keys()[1])['email']
     password = json.loads(request.params.keys()[1])['password']
     user = authenticate(email, password)
@@ -191,38 +192,52 @@ def confirm(request):
             return HTTPFound('/#alreadyconfirmed', 301)
 
 
-@view_config(route_name='backend_action', request_method='PUT', renderer='json')
+@view_config(route_name='backends', request_method='POST', renderer='json')
 def add_backend(request, renderer='json'):
     session = request.environ['beaker.session']
     connection = Connection()
     db = connection['mist']
     users = db.users
-
     user = users.find_one({'email': session['email']})
 
     if not user:
         return Response('Unauthorized', 401)
 
     params = request.json_body
-    backend = {'provider': params.get('provider', '0')['provider'],
-               'title': params.get('provider', '0')['title'],
-               'id': params.get('apikey', ''),
-               'secret': params.get('apisecret', ''),
+    provider = params.get('provider', '0')['provider']
+    apikey = params.get('apikey', '')
+    apisecret = params.get('apisecret', '')
+    region = ''
+    if not provider.__class__ is int and ':' in provider:
+        region = provider.split(':')[1]
+        provider = int(provider.split(':')[0])
+    
+    if not provider or not apikey or not apisecret:
+        return Response('Invalid backend data', 400)
+    
+    backend_id = sha256('%s%s%s' % (provider, region, apikey)).hexdigest()    
+    
+    backend = {'title': params.get('provider', '0')['title'],
+               'provider': provider,
+               'apikey': apikey,
+               'apisecret': apisecret,
+               'region': region,
                'poll_interval': request.registry.settings['default_poll_interval'],
                'enabled': True,
               }
 
-    user['backends'].append(backend)
+    user['backends'][backend_id] = backend
     users.save(user, safe=True)
 
     session['backends'] = user['backends']
     session.save()
     ret = {'index'        : len(user['backends']) - 1,
-           'id'           : backend['id'],
+           'id'           : backend_id,
            'title'        : backend['title'],
            'provider'     : backend['provider'],
            'poll_interval': backend['poll_interval'],
            'status'       : 'off',
+           'enabled'      : True,
           }
     return ret
 
@@ -237,7 +252,8 @@ def delete_backend(request, renderer='json'):
     if not user:
         return Response('Unauthorized', 401)
 
-    user['backends'].remove(user['backends'][int(request.matchdict['backend'])])
+    import pdb;pdb.set_trace()
+    user['backends'].pop(request.matchdict['backend'])
 
     users.save(user, safe=True)
 
@@ -245,6 +261,16 @@ def delete_backend(request, renderer='json'):
     session.save()
 
     return Response('OK', 200)
+
+
+@view_config(route_name='backends', request_method='GET', renderer='json')
+def list_backends(request):
+    """Gets the available backends.
+
+    .. note:: Currently, this is only used by the backends controller in js.
+    """
+    from mist.io.views import list_backends
+    return list_backends(request)
 
 
 @view_config(route_name='key', request_method='PUT', renderer='json')
@@ -342,12 +368,12 @@ def check_monitoring(request):
 
     hasMonitoring = False
     try:
-        backend_index = int(request.matchdict['backend'])
+        backend_id = request.matchdict['backend']
     except:
         return Response('Bad Request', 400)
 
     try:
-        for machine in user['backends'][backend_index]['machines']:
+        for machine in user['backends'][backend_id]['machines']:
             if machine['id'] == request.matchdict['machine']:
                 hasMonitoring = machine['hasMonitoring']
     except:
@@ -382,7 +408,7 @@ def update_monitoring(request):
 
     # check if the request is valid
     try:
-        backend_index = int(request.matchdict['backend'])
+        backend_id = request.matchdict['backend']
         machine_id = request.matchdict['machine']
         monitoring = request.json_body['monitoring']
         host = request.json_body['host']
@@ -390,18 +416,20 @@ def update_monitoring(request):
     except:
         return Response('Bad Request', 400)
 
-    backend = user['backends'][backend_index]
+    if not user['backends'].get(backend_id):
+        user['backends'][backend_id] = {}
+    backend = user['backends'][backend_id]
 
     # check if there is a machines array and if the machine is already in it
     if backend.has_key('machines'):
-        machines = user['backends'][backend_index]['machines']
+        machines = user['backends'][backend_id]['machines']
         for machine in machines:
             if machine['id'] == machine_id:
                 machine_index = machines.index(machine)
                 break
     else:
-        user['backends'][backend_index]['machines'] = []
-        machines = user['backends'][backend_index]['machines']
+        user['backends'][backend_id]['machines'] = []
+        machines = user['backends'][backend_id]['machines']
 
     if machine_index == -1:
         machine_uuid = hex(getrandbits(64))[2:-1]
@@ -599,9 +627,9 @@ def get_stats(request):
     if not user:
         return Response('NotFound', 404)
 
-    backend_idx = request.matchdict['backend']
+    backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
-    machines = user['backends'][(int) (backend_idx) ].get('machines',[])
+    machines = user['backends'][backend_id].get('machines',[])
 
     machine = None
     for m in machines:
@@ -624,8 +652,6 @@ def get_stats(request):
         try:
             r = requests.get(uri)
             ret = r.json
-            #log.warn(uri)
-            #log.warn(ret)
         except Exception, e:
             log.warn('Cannot get stats from %s: %s' % (uri, e))
             return Response('Service Unavailable', 503)
