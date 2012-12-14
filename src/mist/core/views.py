@@ -252,7 +252,6 @@ def delete_backend(request, renderer='json'):
     if not user:
         return Response('Unauthorized', 401)
 
-    import pdb;pdb.set_trace()
     user['backends'].pop(request.matchdict['backend'])
 
     users.save(user, safe=True)
