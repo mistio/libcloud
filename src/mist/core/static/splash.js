@@ -174,7 +174,7 @@ $(document).ready(function() {
 				pass = passfield.val();
 	        $.ajax({
 	            type: "POST",
-	            data: 'email=' + mail + '&password=' + pass,
+	            data: {'email': mail, 'password': pass },
 	            url: '/login',
 	            success: function(data) {
 	            	//loader.fadeOut(200);
