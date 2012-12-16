@@ -100,7 +100,7 @@ KEYPAIRS = {
 
 MEMCACHED_HOST = ['127.0.0.1:11211']
 
-NO_CACHE_URLS = [ '/', '/backends' ]
+NO_CACHE_URLS = [ '/', '/backends', '/login' ]
 
 SESSION_OPTS = {
     'session.type': 'ext:memcached',
