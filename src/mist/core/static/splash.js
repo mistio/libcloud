@@ -175,6 +175,7 @@ $(document).ready(function() {
 	        $.ajax({
 	            type: "POST",
 	            data: {'email': mail, 'password': pass },
+               headers: { "cache-control": "no-cache" },
 	            url: '/login',
 	            success: function(data) {
 	            	//loader.fadeOut(200);
