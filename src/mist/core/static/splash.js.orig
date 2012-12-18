@@ -107,6 +107,7 @@ $(document).ready(function() {
 	        $.ajax({
 	            type: "POST",
 	            data: 'email=' + mail,
+                headers: { "cache-control": "no-cache" }
 	            url: '/register',
 	            success: function(data) {
 	            	loader.fadeOut(200);
@@ -177,6 +178,7 @@ $(document).ready(function() {
 				pass = passfield.val();
 	        $.ajax({
 	            type: "POST",
+                headers: { "cache-control": "no-cache" }
 	            data: 'email=' + mail + '&password=' + pass,
 	            url: '/login',
 	            success: function(data) {
