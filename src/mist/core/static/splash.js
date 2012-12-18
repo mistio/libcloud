@@ -106,7 +106,7 @@ $(document).ready(function() {
 	            type: "POST",
 	            data: 'email=' + mail,
 	            url: '/register',
-                headers: { "cache-control": "no-cache" }
+                headers: { "cache-control": "no-cache" },
 	            success: function(data) {
 	            	loader.fadeOut(200);
 	            	$this.removeClass('disabled');
