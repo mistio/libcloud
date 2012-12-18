@@ -56,7 +56,7 @@ Check that everything is running ok with:
 This should return something like this:
 
     cacher                           RUNNING    pid 1044, uptime 0:25:33
-    gunicorn                         RUNNING    pid 1045, uptime 0:25:33
+    uwsgi                            RUNNING    pid 1045, uptime 0:25:33
     memcache                         RUNNING    pid 1046, uptime 0:25:33
     mongodb                          RUNNING    pid 1047, uptime 0:25:33
 
@@ -70,12 +70,12 @@ some initial values so you can enable login for a test user. To do that, run:
 Check out the code in src/mist/core/__init__.py for the email set. The password
 is in src/mist/core/views.py, function login().
 
-Mist.core comes with two web servers, gunicorn for production environments and
+Mist.core comes with two web servers, uwsgi for production environments and
 paster for development. By default, when you start supervisord it brings online
-the production version. To go into development mode you have to stop gunicorn
+the production version. To go into development mode you have to stop uwsgi
 and start paster in the foreground. To do that: 
 
-    ./bin/supervisorctl stop gunicon
+    ./bin/supervisorctl stop uwsgi
     ./bin/paster serve development.ini --reload
 
 With the --reload flag, whenever there are changes in Python code and templates
