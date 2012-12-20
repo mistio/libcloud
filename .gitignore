@@ -20,3 +20,5 @@ src/mist.io
 .Python
 local
 settings.py
+src/paramiko
+src/fabric
