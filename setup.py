@@ -36,7 +36,6 @@ setup(name='mist.core',
       ],
       entry_points={
          'console_scripts': [
-            'mister = mist.core:run',
             'cacher = mist.core.cache:run',
             'dbinit = mist.core:dbinit',
          ],
