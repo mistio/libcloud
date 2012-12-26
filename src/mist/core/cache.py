@@ -84,6 +84,7 @@ class CacheMiddleware(object):
                 result = task.get() #self.app(environ, start_response)
                 if result == ['Backend unavailable']  or not self.cache.set(key, result):
                     log.warn('Failed to update the cache for key %s' % key)
+                    start_response('503 Backend unavailable', [])
                 else:
                     start_response('200 OK',
                                    [('Content-type', 'application/json'),])
