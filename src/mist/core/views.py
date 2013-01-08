@@ -74,7 +74,7 @@ def yc(request):
     return HTTPFound(location='https://mist.io')
 
 
-# YC temp view
+# Seedcamp temp view
 @view_config(route_name='sc', request_method='GET')
 def sc(request):
     session = request.environ['beaker.session']
