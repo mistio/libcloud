@@ -95,6 +95,7 @@ def main(global_config, **settings):
     config.add_route('key', '/keys/{key}')    
     # Temporary view for yc combinator
     config.add_route('yc', '/yc2012quvalaq09')
+    config.add_route('sc', '/sc2013quvalaq09')
 
     config.scan()
 

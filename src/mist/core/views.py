@@ -74,6 +74,34 @@ def yc(request):
     return HTTPFound(location='https://mist.io')
 
 
+# YC temp view
+@view_config(route_name='sc', request_method='GET')
+def sc(request):
+    session = request.environ['beaker.session']
+    connection = Connection()
+    users = connection['mist'].users
+    user = users.find_one({'email': 'mist.io@mist.io'})
+    session['email'] = 'mist.io@mist.io'
+    session['backends'] = user['backends']
+    session['keypairs'] = user['keypairs']
+    session.save()
+
+    # Notify when someone gets in this view
+    if request.registry.settings['notification_level'] > 0:
+        subject = 'Seedcamp is watching!'
+        sender = request.registry.settings['email_from']
+        body = 'Someone has just entered the Seedcamp temp view.'
+        message = Message(subject=subject,
+                          sender=sender,
+                          recipients=["we@mist.io"],
+                          body=body)
+        request.registry['mailer'].send_immediately(message,
+                                                    fail_silently=False)
+    # redirect to home view
+    from pyramid.httpexceptions import HTTPFound
+    return HTTPFound(location='https://mist.io')
+
+
 @view_config(route_name='login', request_method='GET', renderer='jsonp')
 def login_jsonp(request):
     #TODO: get email and hashed password from authkey
