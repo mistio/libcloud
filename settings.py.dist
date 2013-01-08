@@ -29,7 +29,7 @@ SECRET = "saltypepper"
 
 DEFAULT_POLL_INTERVAL = 10000
 
-NOTIFICATION_LEVEL = 0
+NOTIFICATION_LEVEL = 1
 
 EMAIL_FROM = "mist.io <bot@mist.io>"
 
