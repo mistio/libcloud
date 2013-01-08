@@ -41,6 +41,58 @@ def authenticate(email, password):
     return False
 
 
+@view_config(route_name='manage', renderer='templates/manage.pt')
+def manage(request):
+    session = request.environ['beaker.session']
+    email = session.get('email',None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = Connection()
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    # TODO check if user is admin, otherwise return unauthorized
+
+    js_log_level = request.registry.settings['js_log_level']
+    return {'js_build' : False,
+            'js_log_level': js_log_level}
+
+
+@view_config(route_name='users', renderer='json')
+def users(request):
+    session = request.environ['beaker.session']
+    email = session.get('email',None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = Connection()
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    # TODO check if user is admin, otherwise return unauthorized
+    ret = []
+    for user in users.find({}):
+        ret.append({'_id': str(user['_id']),
+                    'email': user.get('email', None),
+                    'password': user.get('password', None),
+                    'activation_date': user.get('activation_date', None),
+                    'activation_key': user.get('activation_key', None),
+                    'status': user.get('status', None),
+                    'backends': user.get('backends', None),
+                    'keypairs': user.get('keypairs', None)
+                   })
+
+    return ret
+
+
+
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
     return {'project' : 'mist.core'}
@@ -74,7 +126,7 @@ def yc(request):
     return HTTPFound(location='https://mist.io')
 
 
-# Seedcamp temp view
+# YC temp view
 @view_config(route_name='sc', request_method='GET')
 def sc(request):
     session = request.environ['beaker.session']
@@ -678,10 +730,9 @@ def get_stats(request):
 
         try:
             r = requests.get(uri)
-            ret = r.json()
+            ret = r.json
         except Exception, e:
             log.warn('Cannot get stats from %s: %s' % (uri, e))
             return Response('Service Unavailable', 503)
 
     return ret
-

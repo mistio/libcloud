@@ -1,0 +1,43 @@
+define('app/controllers/users', [
+    'app/models/user',
+    'ember'
+    ],
+    /**
+     * Backends controller
+     *
+     * @returns Class
+     */
+    function(User) {
+        return Ember.ArrayController.extend({
+            content: [],
+            userCount: 0,
+            state: "waiting",
+
+            getUserCount: function(){
+                this.set('userCount', this.content.length);
+            },
+
+            init: function() {
+                this._super();
+
+                var that = this;
+
+                Ember.run.next(function(){
+                    $.getJSON('/users', function(data) {
+                        data.forEach(function(item){
+                            that.pushObject(User.create(item));
+                        });
+                    }).error(function() {
+                        Mist.notificationController.notify("Error loading users");
+                    });
+                    /*
+                    Ember.run.next(function(){
+                        try {
+                            $('#home-menu').listview('refresh');
+                        } catch(e) { $('#home-menu').listview(); }
+                    });*/
+                });
+            }
+        });
+    }
+);

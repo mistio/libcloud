@@ -1,0 +1,111 @@
+location.hash = '#splash';
+
+// Define libraries
+require.config({
+    baseUrl: 'core/manage/js/',
+    paths: {
+        jquery: 'lib/jquery-1.8.3',
+        text: 'lib/require/text',
+        ember: 'lib/ember-1.0.0-pre.2',
+        mobile: 'lib/jquery.mobile-1.2.0',
+        },
+    shim: {
+        'ember': {
+            deps: ['jquery']
+        },
+        'mobile': {
+           deps: ['ember']
+        }
+    }
+});
+
+// Load our app
+define( 'app', [
+    'jquery',
+    'mobile',
+    'app/controllers/users',
+    'app/views/home',
+    'app/views/count',
+    'app/views/users',
+    'ember'
+    ], function($,
+                Mobile,
+                UsersController,
+                Home,
+                Count,
+                Users
+                ) {
+
+        // Prevent double rendering of views
+        var mobileinit = false;
+
+        $(document).bind('pageinit', function() {
+            if (mobileinit){
+                return
+            }
+            mobileinit = true;
+            var App = Ember.Application.create({
+                // Constructor
+                init: function() {
+                    this._super();
+
+                    this.set(
+                        'usersController',
+                        UsersController.create()
+                    );
+
+                    setTimeout(function(){
+                        $.mobile.changePage('#home', { transition: 'fade' });
+                    }, 2000);
+                }
+            });
+            App.HomeView = Home;
+            var homeView = Home.create();
+            homeView.append();
+
+            App.UsersView = Users;
+            var usersView = Users.create();
+            usersView.append();
+
+            App.CountView = Count;
+
+            // Expose the application globally
+            window.Mist = App;
+            App.initialize();
+            return App
+        });
+    }
+);
+
+//LOGLEVEL comes from home python view and home.pt
+function log() {
+    try {
+        if (LOGLEVEL > 3) {
+            return console.log.apply(console, arguments);
+        }
+    } catch(err) {console.log(err);}
+}
+
+function info() {
+    try {
+        if (LOGLEVEL > 2) {
+            return console.info.apply(console, arguments);
+        }
+    } catch(err) {console.log(err);}
+}
+
+function warn() {
+    try {
+        if (LOGLEVEL > 1) {
+            return console.warn.apply(console, arguments);
+        }
+    } catch(err) {console.log(err);}
+}
+
+function error() {
+    try {
+        if (LOGLEVEL > 0) {
+            return console.error.apply(console, arguments);
+        }
+    } catch(err) {console.log(err);}
+}
