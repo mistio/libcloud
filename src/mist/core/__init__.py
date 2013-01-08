@@ -159,7 +159,7 @@ def dbinit():
     r = requests.get(uri+"/machines")
     if r.status_code == 200:
         monitor['status'] = 'active'
-        monitor['users'] = len(r.json)
+        monitor['users'] = len(r.json())
 
     if monitors.save(monitor, safe=True):
         print "Added " + uri + " as a monitoring server"
