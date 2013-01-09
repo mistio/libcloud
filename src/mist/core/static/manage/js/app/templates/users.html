@@ -25,12 +25,8 @@
         data-inset="true"
         data-theme="c"
         data-filter-placeholder="Filter machines...">
-            {{#each Mist.usersController.content}}
-            <li class="node">
-                <a href="#user" {{action "userClick" on="click" userBinding="this"}}>
-                    <h3 class="name">{{email}}</h3>
-                </a>
-            </li>
+            {{#each Mist.usersController}}
+                {{view Mist.UserListView userBinding="this"}}
             {{/each}}
         </ul>
     </div>

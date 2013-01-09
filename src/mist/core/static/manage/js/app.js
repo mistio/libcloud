@@ -27,13 +27,17 @@ define( 'app', [
     'app/views/home',
     'app/views/count',
     'app/views/users',
+    'app/views/user_list_item',
+    'app/views/user',
     'ember'
     ], function($,
                 Mobile,
                 UsersController,
                 Home,
                 Count,
-                Users
+                Users,
+                UserList,
+                User
                 ) {
 
         // Prevent double rendering of views
@@ -66,6 +70,12 @@ define( 'app', [
             App.UsersView = Users;
             var usersView = Users.create();
             usersView.append();
+
+            App.UserListView = UserList;
+
+            App.UserView = User;
+            var userView = User.create();
+            userView.append();
 
             App.CountView = Count;
 

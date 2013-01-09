@@ -17,8 +17,7 @@ define('app/views/users', [
             },
 
             userClick: function(){
-                alert('user clicked');
-                Mist.set('user', this.user);
+                Mist.set('user', user);
             }
         });
     }
