@@ -29,6 +29,13 @@ from fabric.api import sudo
 
 log = getLogger('mist.core')
 
+def send_email(request, subject, sender, recipients, body):
+    "" 
+    message = Message(subject=subject,
+                              sender=sender,
+                              recipients=recipients,
+                              body=body)
+    request.registry['mailer'].send_immediately(message, fail_silently=False)
 
 def authenticate(email, password):
     password = sha256(password).hexdigest()
@@ -61,6 +68,48 @@ def manage(request):
     return {'js_build' : False,
             'js_log_level': js_log_level}
 
+
+@view_config(route_name='invitation', request_method='POST', renderer='json')
+def invite(request):
+    session = request.environ['beaker.session']
+    email = session.get('email', None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = Connection()
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    # TODO check if user is admin, otherwise return unauthorized
+
+    emails = request.params.get('emails', '').split('\n')
+    #get a list with email, ony by line
+    subject = request.registry.settings['invitation_email_subject']
+    body = request.registry.settings['invitation_email_body']
+    sender = request.registry.settings['email_from']
+
+    for email in emails:
+        user = users.find_one({'email': email})
+        if user:
+            #status can be pending, confirmed, activated
+            status = user.get('status', None)
+            if status == 'activated':
+                continue
+        else:
+            activation_key = hex(getrandbits(255))[2:-1]
+            users.save({'email': email,
+                        'backends': [],
+                        'activation_key': activation_key,
+                        'registration_date': time(),
+                        'status': 'pending'})
+
+        body = body % (email, activation_key)        
+        send_email(request, subject, sender, [email], body)
+        
+    return {}
 
 @view_config(route_name='users', renderer='json')
 def users(request):
