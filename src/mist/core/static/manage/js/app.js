@@ -79,6 +79,14 @@ define( 'app', [
 
             App.CountView = Count;
 
+            App.Checkbox = Ember.Checkbox.extend({
+                attributeBindings: [
+                    'name',
+                    'id',
+                    'data-inline'
+                ],
+            });
+
             // Expose the application globally
             window.Mist = App;
             App.initialize();

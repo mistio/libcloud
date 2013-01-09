@@ -1,0 +1,15 @@
+.status-confirmed {
+    background-color: #396B9E;
+}
+
+.status-activated {
+    background-color: #339900;
+}
+
+.users-footer.ui-footer div.actions a {
+    width: 49%;
+}
+
+.users-footer {
+    display: none;
+}

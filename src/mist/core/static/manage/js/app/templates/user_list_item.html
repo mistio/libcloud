@@ -1,5 +1,23 @@
 <li class="node">
-    <a href="#user" {{action "userClick" on="click" userBinding="this"}}>
+
+    <fieldset class="list-item">
+        <label>
+            {{view Mist.Checkbox checkedBinding="view.user.selected"}}
+        </label>
+    </fieldset>
+
+    <a href="#user" {{action "checkBoxClick" on="click" userBinding="this"}}>
         <h3 class="name">{{email}}</h3>
+
+        <p class="description">
+            <span class="tag backend ui-btn-corner-all status-{{unbound status}}">
+                {{#if activation_date}}
+                    {{activation_date}}
+                {{else}}
+                    {{status}}
+                {{/if}}
+            </span>
+        </p>
+
     </a>
 </li>
