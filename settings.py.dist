@@ -58,6 +58,28 @@ https://mist.io
 Down to earth cloud computing
 """
 
+INVITATION_EMAIL_SUBJECT = u"Mist.io wants YOU as a guinea pig!"
+
+INVITATION_EMAIL_BODY = \
+"""Hi %s,
+
+We are excited to invite you to mist.io beta! 
+
+Please click on the following the link to set your password and start using the service:
+
+https://mist.io/confirm?key=%s
+
+In the meantime, stay up-to-date by following us on https://twitter.com/mist_io
+
+
+Best regards,
+The mist.io bot
+
+--
+https://mist.io
+Down to earth cloud computing
+"""
+
 MAILER_SETTINGS = {
    'mail.host'      : 'unweb.me',
    'mail.username'  : 'bot@mist.io',
