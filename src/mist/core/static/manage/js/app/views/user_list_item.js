@@ -17,8 +17,6 @@ define('app/views/user_list_item', [
             },
 
             userClick: function(){
-                alert('user clicked');
-                warn(this.user);
                 Mist.set('user', this.user);
             }
         });
