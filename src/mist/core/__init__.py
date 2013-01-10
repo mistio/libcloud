@@ -86,13 +86,13 @@ def main(global_config, **settings):
     config.add_route('register', '/register')
     config.add_route('confirm', '/confirm')
     config.add_route('backends', '/backends')
-    config.add_route('backend_action', '/backends/{backend}')    
+    config.add_route('backend_action', '/backends/{backend}')
     config.add_route('alerts', '/backends/{backend}/machines/{machine}/alerts')
     config.add_route('alert_settings', '/backends/{backend}/machines/{machine}/alerts/settings')
     config.add_route('monitoring', '/backends/{backend}/machines/{machine}/monitoring')
     config.add_route('stats', '/backends/{backend}/machines/{machine}/stats')
     #config.add_route('keys', '/keys')
-    config.add_route('key', '/keys/{key}')    
+    config.add_route('key', '/keys/{key}')
     # Temporary view for yc combinator
     config.add_route('yc', '/yc2012quvalaq09')
     config.add_route('sc', '/sc2013quvalaq09')
@@ -159,10 +159,10 @@ def dbinit():
     monitors.remove({'uri' : uri})
     monitor = {'uri': uri, 'status': 'invalid', 'users': 0 }
     # Mist.monitor must be up and running for this to work
-    r = requests.get(uri+"/machines")
-    if r.status_code == 200:
+    resp = requests.get(uri + "/machines")
+    if resp.status_code == 200:
         monitor['status'] = 'active'
-        monitor['users'] = len(r.json())
+        monitor['users'] = len(resp.json())
 
     if monitors.save(monitor, safe=True):
         print "Added " + uri + " as a monitoring server"
