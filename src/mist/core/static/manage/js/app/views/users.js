@@ -2,7 +2,7 @@ define('app/views/users', [
     'text!app/templates/users.html','ember'],
     /**
      *
-     * Key page
+     * Users page
      *
      * @returns Class
      */

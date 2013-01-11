@@ -65,7 +65,8 @@ def manage(request):
     # TODO check if user is admin, otherwise return unauthorized
 
     js_log_level = request.registry.settings['js_log_level']
-    return {'js_build' : False,
+    js_build = request.registry.settings['js_build']
+    return {'js_build' : js_build,
             'js_log_level': js_log_level}
 
 

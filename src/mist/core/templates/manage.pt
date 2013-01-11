@@ -2,6 +2,7 @@
 <html xmlns:tal="http://xml.zope.org/namespaces/tal">
 
 <head>
+
     <meta charset="utf-8">
     <meta content='True' name='HandheldFriendly' />
     <meta name="viewport" content="width=device-width; initial-scale=1; maximum-scale=1.0; user-scalable=0;" />
@@ -14,7 +15,6 @@
     <link rel="stylesheet" media="all" href=""/>
     <script tal:content="string: var LOGLEVEL=${js_log_level}" />
 
-    <script src="static/js/lib/handlebars-1.0.0.beta.6.js"></script>
 
     <script src="static/js/lib/require/require.js"></script>
 

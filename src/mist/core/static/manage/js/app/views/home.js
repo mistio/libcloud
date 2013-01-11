@@ -1,8 +1,8 @@
 define('app/views/home', [
-    'text!app/templates/home.html','ember'],
+    'text!app/templates/home.html', 'ember'],
     /**
      *
-     * Key page
+     * Home page
      *
      * @returns Class
      */

@@ -8,13 +8,14 @@ require.config({
         text: 'lib/require/text',
         ember: 'lib/ember-1.0.0-pre.2',
         mobile: 'lib/jquery.mobile-1.2.0',
+        handlebars: 'lib/handlebars-1.0.rc.1'
         },
     shim: {
         'ember': {
-            deps: ['jquery']
+            deps: ['text', 'handlebars','jquery', 'mobile']
         },
         'mobile': {
-           deps: ['ember']
+            deps: ['jquery' ]
         }
     }
 });
@@ -57,8 +58,7 @@ define( 'app', [
                         'usersController',
                         UsersController.create()
                     );
-
-                    setTimeout(function(){
+                    setTimeout(function(){warn('change');
                         $.mobile.changePage('#home', { transition: 'fade' });
                     }, 2000);
                 }
