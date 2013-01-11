@@ -6,9 +6,8 @@
         </label>
     </fieldset>
 
-    <a href="#user" {{action "checkBoxClick" on="click" userBinding="this"}}>
-        <h3 class="name">{{email}}</h3>
-
+    <a href="#user" {{action "userClick" on="click" userBinding="this"}}>
+        <h3 class="name">{{view.user.email}}</h3>
         <p class="description">
             <span class="tag backend ui-btn-corner-all status-{{unbound status}}">
                 {{#if activation_date}}
@@ -18,6 +17,5 @@
                 {{/if}}
             </span>
         </p>
-
     </a>
 </li>

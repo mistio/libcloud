@@ -16,7 +16,7 @@ define('app/views/user_list_item', [
                 this.set('template', Ember.Handlebars.compile(user_list_item_html));
             },
 
-            machineSelected: function(){
+            userSelected: function(){
                 log('selected changed');
 
                 var that = this;
