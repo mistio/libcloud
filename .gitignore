@@ -4,7 +4,7 @@ develop-eggs
 downloads
 eggs
 include
-lib
+/lib
 var
 .mr.developer.cfg
 .installed.cfg
