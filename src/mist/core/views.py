@@ -129,13 +129,29 @@ def users(request):
     # TODO check if user is admin, otherwise return unauthorized
     ret = []
     for user in users.find({}):
+        backends = user.get('backends', [])
+        backend_ret = []
+        for backend_id in backends:
+            backend = backends[backend_id]
+            backend_ret.append({'id': backend_id,
+                        'title': backend['title'],
+                        'provider': backend['provider'],
+                        'poll_interval': backend['poll_interval'],
+                        'state': 'wait',
+                        # for Provider.RACKSPACE_FIRST_GEN
+                        'region': backend.get('region', None),
+                        # for Provider.RACKSPACE (the new Nova provider)
+                        'datacenter': backend.get('datacenter', None),
+                        'enabled': backend.get('enabled', True),
+                         })
+
         ret.append({'_id': str(user['_id']),
                     'email': user.get('email', None),
                     'password': user.get('password', None),
                     'activation_date': user.get('activation_date', None),
                     'activation_key': user.get('activation_key', None),
                     'status': user.get('status', None),
-                    'backends': user.get('backends', None),
+                    'backends': backend_ret,
                     'keypairs': user.get('keypairs', None)
                    })
 

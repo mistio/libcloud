@@ -58,7 +58,7 @@ define( 'app', [
                         'usersController',
                         UsersController.create()
                     );
-                    setTimeout(function(){warn('change');
+                    setTimeout(function(){
                         $.mobile.changePage('#home', { transition: 'fade' });
                     }, 2000);
                 }
