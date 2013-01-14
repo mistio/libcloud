@@ -2,7 +2,7 @@ from logging import getLogger
 from time import time
 from hashlib import sha256
 
-from random import gauss, getrandbits
+from random import getrandbits
 import math
 import urlparse
 import json
@@ -94,13 +94,13 @@ def invite(request):
 
     for email in emails:
         user = users.find_one({'email': email})
+        activation_key = hex(getrandbits(255))[2:-1]
         if user:
             #status can be pending, confirmed, activated
             status = user.get('status', None)
             if status == 'activated':
                 continue
         else:
-            activation_key = hex(getrandbits(255))[2:-1]
             users.save({'email': email,
                         'backends': [],
                         'activation_key': activation_key,
@@ -188,7 +188,6 @@ def yc(request):
         request.registry['mailer'].send_immediately(message,
                                                     fail_silently=False)
     # redirect to home view
-    from pyramid.httpexceptions import HTTPFound
     return HTTPFound(location='https://mist.io')
 
 
@@ -216,7 +215,6 @@ def sc(request):
         request.registry['mailer'].send_immediately(message,
                                                     fail_silently=False)
     # redirect to home view
-    from pyramid.httpexceptions import HTTPFound
     return HTTPFound(location='https://mist.io')
 
 
@@ -333,10 +331,115 @@ def confirm(request):
                               body=body)
             request.registry['mailer'].send_immediately(message,
                                                         fail_silently=False)
+
             return HTTPFound('/#thankyou', 301)
         else :
             return HTTPFound('/#alreadyconfirmed', 301)
 
+
+@view_config(route_name='forgot_password', request_method='POST')
+def forgot_password(request):
+    "User visits password forgot form and submits his email"
+    email = request.params.get('email', '')
+
+    if email:
+        connection = Connection()
+        users = connection['mist'].users
+        user = users.find_one({'email': email})
+        status = user.get('status', None)
+
+        if not user:
+            return Response('Bad Request', 400)
+
+        if status != 'activated':
+            return Response('Bad Request', 400)
+            #TODO: return account not activated msg
+
+        token = hex(getrandbits(255))[2:-1]
+        user['password_reset_token'] = token
+        user['password_reset_token_created'] = time.time()
+        #user['password_reset_token_ip_addr'] = request['REMOTE_ADDR']
+        #TODO: get real client ip address
+        users.save(user, safe=True)
+        
+        subject = request.registry.settings['reset_password_email_subject']
+        sender = request.registry.settings['email_from']
+        body = request.registry.settings['reset_password_email_body']
+        message = Message(subject=subject,
+                          sender=sender,
+                          recipients=[email],
+                          body=body % (email, token, email))
+        request.registry['mailer'].send_immediately(message,
+                                                    fail_silently=False)
+        return Response('OK', 200)
+        #TODO: return reset password message
+
+
+@view_config(route_name='reset_password', request_method='GET', renderer='templates/reset_password.pt')
+def reset_password_get(request):
+    "User visits password reset page"
+    token = request.params.get('key', '')
+    email = request.params.get('email', '')
+
+    if email:
+        connection = Connection()
+        users = connection['mist'].users
+        user = users.find_one({'email': email})
+        status = user.get('status', None)
+        token_created = user.get('password_reset_token_created', 0)
+
+        if not user:
+            return Response('Bad Request', 400)
+
+        try:
+            if time.time() - RESET_PASSWORD_EXPIRATION_TIME > token_created:
+                return Response('Gone', 410)
+        except:
+            return Response('Bad Request', 400)
+
+        if status != 'activated':
+            return Response('Bad Request', 400)
+            #TODO: return account not activated msg
+        
+        js_log_level = request.registry.settings['js_log_level']
+        js_build = request.registry.settings['js_build']
+        return {'js_build' : js_build,
+            'js_log_level': js_log_level}
+
+
+@view_config(route_name='reset_password', request_method='POST')
+def reset_password_post(request):
+    "User visits password reset form and submits new password"
+    token = request.params.get('key', '')
+    email = request.params.get('email', '')
+
+    if email:
+        connection = Connection()
+        users = connection['mist'].users
+        user = users.find_one({'email': email})
+        status = user.get('status', None)
+        token_created = user.get('password_reset_token_created', 0)
+
+        if not user:
+            return Response('Bad Request', 400)
+
+        try:
+            if time.time() - RESET_PASSWORD_EXPIRATION_TIME > token_created:
+                return Response('Gone', 410)
+        except:
+            return Response('Bad Request', 400)
+
+        if status != 'activated':
+            return Response('Bad Request', 400)
+            #TODO: return account not activated msg
+
+        #change password    
+        password = user.get('password', None)
+        if password:
+            user['password'] = sha256(password).hexdigest()
+            users.save(user, safe=True)    
+            return Response('OK', 200)
+            #TODO: return password changed message
 
 @view_config(route_name='backends', request_method='POST', renderer='json')
 def add_backend(request, renderer='json'):

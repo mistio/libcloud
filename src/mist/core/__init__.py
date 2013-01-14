@@ -67,6 +67,8 @@ def main(global_config, **settings):
     settings['confirmation_email_body'] = user_config['CONFIRMATION_EMAIL_BODY']
     settings['invitation_email_subject'] = user_config['INVITATION_EMAIL_SUBJECT']
     settings['invitation_email_body'] = user_config['INVITATION_EMAIL_BODY']
+    settings['reset_password_email_subject'] = user_config['RESET_PASSWORD_EMAIL_SUBJECT']
+    settings['reset_password_email_body'] = user_config['RESET_PASSWORD_EMAIL_BODY']
     mailer_settings = user_config['MAILER_SETTINGS']
     settings['banned_email_providers'] = user_config['BANNED_EMAIL_PROVIDERS']
     settings['api_cache'] = user_config.get('API_CACHE', True)
@@ -101,7 +103,8 @@ def main(global_config, **settings):
     config.add_route('manage', '/manage')
     config.add_route('users', '/users')
     config.add_route('invitation', '/invitation')
-
+    config.add_route('forgot_password', '/forgot')
+    config.add_route('reset_password', '/reset_password')
 
     config.scan()
 
