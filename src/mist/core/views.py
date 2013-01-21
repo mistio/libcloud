@@ -45,7 +45,7 @@ def authenticate(email, password):
     connection = Connection()
     users = connection['mist'].users
     user = users.find_one({'email': email})
-    if user and user.get('status') == 'activated'\
+    if user and user.get('status') == 'confirmed'\
       and password == user.get('password'):
         return user
     return False
@@ -65,7 +65,9 @@ def manage(request):
     if not user:
         return Response('Unauthorized', 401)
 
-    # TODO check if user is admin, otherwise return unauthorized
+    role = user.get('role', None)
+    if role != 'Admin':
+        return Response('Unauthorized', 401)        
 
     js_log_level = request.registry.settings['js_log_level']
     js_build = request.registry.settings['js_build']
@@ -87,7 +89,10 @@ def invite(request):
     if not user:
         return Response('Unauthorized', 401)
 
-    # TODO check if user is admin, otherwise return unauthorized
+    role = user.get('role', None)
+    if role != 'Admin':
+        return Response('Unauthorized', 401)        
+
 
     emails = request.params.get('emails', '').split('\n')
     #SOS: This needs a \n separated list with email, in order to work!
@@ -101,14 +106,15 @@ def invite(request):
         user = users.find_one({'email': email})
         activation_key = hex(getrandbits(255))[2:-1]
         if user:
-            #status can be pending, confirmed, activated
+            #status can be pending, confirmed
             status = user.get('status', None)
-            if status == 'activated':
+            if status == 'confirmed':
                 continue
         else:
             users.save({'email': email,
                         'backends': [],
                         'keypairs': {},
+                        'role': '',
                         'activation_key': activation_key,
                         'registration_date': time(),
                         'status': 'pending'})
@@ -132,7 +138,10 @@ def users(request):
     if not user:
         return Response('Unauthorized', 401)
 
-    # TODO check if user is admin, otherwise return unauthorized
+    role = user.get('role', None)
+    if role != 'Admin':
+        return Response('Unauthorized', 401)        
+
     ret = []
     for user in users.find({}):
         backends = user.get('backends', [])
@@ -357,9 +366,9 @@ def forgot_password(request):
         if not user:
             return Response('Bad Request', 400)
 
-        if status != 'activated':
+        if status != 'confirmed':
             return Response('Bad Request', 400)
-            #TODO: return account not activated msg
+            #TODO: return account not confirmed msg
 
         token = hex(getrandbits(255))[2:-1]
         user['password_reset_token'] = token
@@ -408,9 +417,9 @@ def reset_password_get(request):
         except:
             return Response('Bad Request', 400)
 
-        if status != 'activated':
+        if status != 'confirmed':
             return Response('Bad Request', 400)
-            #TODO: return account not activated msg
+            #TODO: return account not confirmed msg
         
         js_log_level = request.registry.settings['js_log_level']
         js_build = request.registry.settings['js_build']
@@ -444,9 +453,9 @@ def reset_password_post(request):
         except:
             return Response('Bad Request', 400)
 
-        if status != 'activated':
+        if status != 'confirmed':
             return Response('Bad Request', 400)
-            #TODO: return account not activated msg
+            #TODO: return account not confirmed msg
 
         #change password    
         password = request.params.get('password', '')
