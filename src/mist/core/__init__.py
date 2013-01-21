@@ -158,7 +158,9 @@ def dbinit():
             'password'  : password,
             'status'    : 'confirmed',
             'backends'  : backends,
-            'keypairs'  : keypairs}
+            'keypairs'  : keypairs,
+            'role'      : 'Admin'}
+
     if users.save(user, safe=True):
         print "OK"
 
