@@ -35,14 +35,17 @@ def send_email(request, subject, sender, recipients, body):
                               sender=sender,
                               recipients=recipients,
                               body=body)
-    request.registry['mailer'].send_immediately(message, fail_silently=False)
+    try:
+        request.registry['mailer'].send_immediately(message, fail_silently=False)
+    except:
+        pass
 
 def authenticate(email, password):
     password = sha256(password).hexdigest()
     connection = Connection()
     users = connection['mist'].users
     user = users.find_one({'email': email})
-    if user and user.get('status') == 'confirmed'\
+    if user and user.get('status') == 'activated'\
       and password == user.get('password'):
         return user
     return False
@@ -87,12 +90,14 @@ def invite(request):
     # TODO check if user is admin, otherwise return unauthorized
 
     emails = request.params.get('emails', '').split('\n')
-    #get a list with email, ony by line
+    #SOS: This needs a \n separated list with email, in order to work!
     subject = request.registry.settings['invitation_email_subject']
     body = request.registry.settings['invitation_email_body']
     sender = request.registry.settings['email_from']
 
     for email in emails:
+        #TODO: regex check this is email indeed
+        email = email.replace(' ','')
         user = users.find_one({'email': email})
         activation_key = hex(getrandbits(255))[2:-1]
         if user:
@@ -103,6 +108,7 @@ def invite(request):
         else:
             users.save({'email': email,
                         'backends': [],
+                        'keypairs': {},
                         'activation_key': activation_key,
                         'registration_date': time(),
                         'status': 'pending'})
@@ -357,7 +363,7 @@ def forgot_password(request):
 
         token = hex(getrandbits(255))[2:-1]
         user['password_reset_token'] = token
-        user['password_reset_token_created'] = time.time()
+        user['password_reset_token_created'] = time()
         #user['password_reset_token_ip_addr'] = request['REMOTE_ADDR']
         #TODO: get real client ip address
         users.save(user, safe=True)
@@ -385,14 +391,19 @@ def reset_password_get(request):
         connection = Connection()
         users = connection['mist'].users
         user = users.find_one({'email': email})
-        status = user.get('status', None)
-        token_created = user.get('password_reset_token_created', 0)
 
         if not user:
             return Response('Bad Request', 400)
 
+        status = user.get('status', None)
+        token_created = user.get('password_reset_token_created', 0)
+
+
+        if token != user.get('password_reset_token', None):
+            return Response('Bad Request', 400)
+
         try:
-            if time.time() - RESET_PASSWORD_EXPIRATION_TIME > token_created:
+            if time() - request.registry.settings['reset_password_expiration_time'] > token_created:
                 return Response('Gone', 410)
         except:
             return Response('Bad Request', 400)
@@ -417,14 +428,18 @@ def reset_password_post(request):
         connection = Connection()
         users = connection['mist'].users
         user = users.find_one({'email': email})
-        status = user.get('status', None)
-        token_created = user.get('password_reset_token_created', 0)
 
         if not user:
             return Response('Bad Request', 400)
 
+        status = user.get('status', None)
+        token_created = user.get('password_reset_token_created', 0)
+
+        if token != user.get('password_reset_token', None):
+            return Response('Bad Request', 400)
+
         try:
-            if time.time() - RESET_PASSWORD_EXPIRATION_TIME > token_created:
+            if time() - request.registry.settings['reset_password_expiration_time'] > token_created:
                 return Response('Gone', 410)
         except:
             return Response('Bad Request', 400)
@@ -434,7 +449,7 @@ def reset_password_post(request):
             #TODO: return account not activated msg
 
         #change password    
-        password = user.get('password', None)
+        password = request.params.get('password', '')
         if password:
             user['password'] = sha256(password).hexdigest()
             users.save(user, safe=True)    

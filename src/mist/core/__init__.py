@@ -69,6 +69,7 @@ def main(global_config, **settings):
     settings['invitation_email_body'] = user_config['INVITATION_EMAIL_BODY']
     settings['reset_password_email_subject'] = user_config['RESET_PASSWORD_EMAIL_SUBJECT']
     settings['reset_password_email_body'] = user_config['RESET_PASSWORD_EMAIL_BODY']
+    settings['reset_password_expiration_time'] = user_config['RESET_PASSWORD_EXPIRATION_TIME']
     mailer_settings = user_config['MAILER_SETTINGS']
     settings['banned_email_providers'] = user_config['BANNED_EMAIL_PROVIDERS']
     settings['api_cache'] = user_config.get('API_CACHE', True)
