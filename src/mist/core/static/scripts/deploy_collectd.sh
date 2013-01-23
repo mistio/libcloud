@@ -188,7 +188,7 @@ EOF
 
 if [ ! -x "/etc/init.d/collectd" ]
 then
-	chmod +x /etc/init.d/collecftd
+	chmod +x /etc/init.d/collectd
 fi
 
 /etc/init.d/collectd stop
