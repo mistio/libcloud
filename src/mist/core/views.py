@@ -20,14 +20,17 @@ from pymongo import Connection
 
 from libcloud.compute.providers import get_driver
 
-from mist.io.helpers import run_command
-from mist.io.helpers import connect
-
 from fabric.api import env
 from fabric.api import run
 from fabric.api import sudo
 
+from mist.io.helpers import run_command
+from mist.io.helpers import connect
+
+from mist.core.helpers import encrypt, decrypt
+
 log = getLogger('mist.core')
+
 
 def send_email(request, subject, sender, recipients, body):
     "" 
@@ -40,13 +43,16 @@ def send_email(request, subject, sender, recipients, body):
     except:
         pass
 
-def authenticate(email, password):
-    password = sha256(password).hexdigest()
+
+def authenticate(email, hash, timestamp):
+    # sleep randomly up to 99ms to protect against timing attacks
+    sleep(random()/10)
+        
     connection = Connection()
     users = connection['mist'].users
-    user = users.find_one({'email': email})
+    user = users.find_one({'email': email})    
     if user and user.get('status') == 'confirmed'\
-      and password == user.get('password'):
+      and hash == sha256(email+':'+timestamp+':'+user.get('password')):
         return user
     return False
 
@@ -124,6 +130,7 @@ def invite(request):
         
     return {}
 
+
 @view_config(route_name='users', renderer='json')
 def users(request):
     session = request.environ['beaker.session']
@@ -171,7 +178,6 @@ def users(request):
                    })
 
     return ret
-
 
 
 @view_config(route_name='home', renderer='templates/home.pt')
@@ -233,24 +239,18 @@ def sc(request):
     return HTTPFound(location='https://mist.io')
 
 
-@view_config(route_name='login', request_method='GET', renderer='jsonp')
-def login_jsonp(request):
-    #TODO: get email and hashed password from authkey
-    email = eval(request.params.keys()[1])['email']
-    password = json.loads(request.params.keys()[1])['password']
-    user = authenticate(email, password)
-    if not user:
-        return {'auth': False}
-    return {'auth': True}
-
-
 @view_config(route_name='login', request_method='POST', renderer='json')
 def login(request):
     session = request.environ['beaker.session']
     email = request.params.get('email', '').lower()
-    password = request.params.get('password', '')
-    user = authenticate(email, password)
-    if not user:
+    password = sha256(request.params.get('password', '')).hexdigest()
+    
+    connection = Connection()
+    users = connection['mist'].users
+    user = users.find_one({'email': email})
+
+    if not (user and user.get('status') == 'confirmed'\
+      and password == user.get('password')):
         session['statusmessage'] = 'Unauthorized'
         return Response('Unauthorized', 401)
 
@@ -304,14 +304,15 @@ def register(request):
         activation_key = None
 
     if activation_key:
-        ip_addr = request['REMOTE_ADDR']
+        #TODO: get remote ip address
+        #ip_addr = request['REMOTE_ADDR']
         subject = request.registry.settings['confirmation_email_subject']
         sender = request.registry.settings['email_from']
         body = request.registry.settings['confirmation_email_body']
         message = Message(subject=subject,
                           sender=sender,
                           recipients=[email],
-                          body=body % (email, activation_key, ip_addr))
+                          body=body % (email, activation_key,)) # ip_addr))
         request.registry['mailer'].send_immediately(message,
                                                     fail_silently=False)
         return Response('OK', 200)
@@ -634,47 +635,36 @@ def check_monitoring(request):
         user = users.find_one({'email': session['email']})
     else:
         params = json.loads(request.params.keys()[1])
-        user = authenticate(params['email'],params['password'])
+        user = authenticate(params['email'], params['hash'], params['timestamp'])
+
     if not user:
         return Response('NotFound', 404)
 
-    hasMonitoring = False
-    try:
-        backend_id = request.matchdict['backend']
-    except:
-        return Response('Bad Request', 400)
-
-    try:
-        for machine in user['backends'][backend_id]['machines']:
-            if machine['id'] == request.matchdict['machine']:
-                hasMonitoring = machine['hasMonitoring']
-    except:
-        pass
-
-    ret = {'monitoring': hasMonitoring}
+    ret = []
+    for backend_id in user['backends']:
+        machines = user['backends'][backend_id].get('machines',{})
+        for machine_id in machines:
+            if machines[machine_id].get('hasMonitoring', False):
+                ret.append([backend_id, machine_id])
     return ret
 
 
-@view_config(route_name='monitoring', request_method='POST', renderer='jsonp')
+@view_config(route_name='update_monitoring', request_method='POST', renderer='json')
 def update_monitoring(request):
     """Enable/disable monitoring for this machine.
-
-    The first time you enable monitoring for a machine and only then, generate
-    a uuid for the machine. Every time to enable monitoring we'll attempt
-    to deploy collectd automatically with this uuid.
     """
     session = request.environ['beaker.session']
     connection = Connection()
     db = connection['mist']
     users = db.users
-    user = users.find_one({'email': session['email']})
+    
+    # get user
+    if session.get('email'):
+        user = users.find_one({'email': session['email']})
+    else:
+        params = request.json_body
+        user = authenticate(params['email'], params['hash'], params['timestamp'])
 
-    machine_index = -1
-    monitor_server = None
-    deployed = False
-    disabled = False
-
-    # check if the user is valud
     if not user:
         return Response('NotFound', 404)
 
@@ -682,87 +672,83 @@ def update_monitoring(request):
     try:
         backend_id = request.matchdict['backend']
         machine_id = request.matchdict['machine']
-        monitoring = request.json_body['monitoring']
-        host = request.json_body['host']
-        provider = request.json_body['provider']
+        monitoring_action = request.json_body['monitoring'] and 'enable' or 'disable'
+        backend = user['backends'].get(backend_id) or request.json_body['backend']
+        # make sure we got a valid backend id
+        assert backend_id == sha256('%s%s%s' % (backend['provider'], backend['region'], backend['apikey'])).hexdigest()
     except:
-        return Response('Bad Request', 400)
+        return Response('Bad Request', 400)        
 
+    if monitoring_action == 'enable': # enable monitoring
+        return enable_monitoring(users, user, backend_id, machine_id, backend, 
+                                 request.registry.settings['secret'])
+    else:
+        return disable_monitoring(users, user, backend_id, machine_id, 
+                                  request.registry.settings['secret'])
+
+    
+def enable_monitoring(users, user, backend_id, machine_id, backend, secret):
+    # create backend if it does not exist
     if not user['backends'].get(backend_id):
-        user['backends'][backend_id] = {}
-    backend = user['backends'][backend_id]
-
-    # check if there is a machines array and if the machine is already in it
-    if backend.has_key('machines'):
-        machines = user['backends'][backend_id]['machines']
-        for machine in machines:
-            if machine['id'] == machine_id:
-                machine_index = machines.index(machine)
-                break
+        user['backends'][backend_id] = backend
     else:
-        user['backends'][backend_id]['machines'] = []
-        machines = user['backends'][backend_id]['machines']
+        backend = user['backends'][backend_id]
+            
+    # check if there is a machines dict and if the machine is already in it
+    if not backend.has_key('machines'):
+        user['backends'][backend_id]['machines'] = {}
+        
+    machines = user['backends'][backend_id]['machines']
+    if not machines.get(machine_id):
+        machines[machine_id] = {}
 
-    if machine_index == -1:
-        machine_uuid = hex(getrandbits(64))[2:-1]
-    else:
-        machine_uuid = machines[machine_index]['uuid']
-        monitor_server = machines[machine_index].get('monitor_server', None)
+    machine_uuid = encrypt("%s:%s:%s" % (user['email'], backend_id, machine_id), 
+                           secret)        
+    collectd_password = hex(getrandbits(64))[2:-1]
+    payload = {'uuid': machine_uuid, 'passwd': collectd_password}
+    monitor_server = choose_monitor_server()
 
-    if monitoring: # enable monitoring
-        if not monitor_server:
-            monitor_server = choose_monitor_server(host, machine_uuid)
-        log.info('Started collectd deployment for host ' + host)
-        try:
-            (deployed, output) = deploy_collectd(request, user, int(provider),
-                                       host, machine_uuid, monitor_server)
-        except:
-            log.error('Failed to deploy collectd to host ' + host +
-                      ' for machine ' + machine_uuid)
-            return Response('Failed to deploy collectd', 400)
-    else:
-        # disable collectd
-        output = []
-        private_key = user['keypairs']['default']['private']
-        machine_id = request.matchdict['machine']
-        ssh_user = request.params.get('ssh_user', None)
-        conn = connect(request)
-        output.append(run_command(conn, machine_id, host, ssh_user,
-                                    private_key, 'ps aux|grep collectd'))
-        output.append(sudo('chmod -x /etc/init.d/collectd'))
-        output.append(sudo('killall -9 collectd'))
-        # tell monitor server to no longer monitor this uuid
-        r = requests.delete(monitor_server['uri']+'/machines/%s' % machine_uuid)
-        if r.status_code == 200:
-            disabled = True
-        else:
-            output.append(r.text)
-        monitor_server = None
+    try:
+        req = requests.put(monitor_server['uri'] + "/machines", params=payload)
+        if req.status_code != 200:
+            return Response('Service Unavailable', 503)
+    except:
+        return Response('Service Unavailable', 503)
 
-    machine = {
-        'id': machine_id,
-        'hasMonitoring': monitoring,
-        'uuid': machine_uuid,
-        'monitor_server': monitor_server
+    machines[machine_id] = {
+        'hasMonitoring': True,
+        'monitor_server': monitor_server,
+        'collectd_password': collectd_password,
         }
-
-    if machine_index > -1:
-        machines[machine_index] = machine
-    else:
-        machines.append(machine)
 
     users.save(user, safe=True)
 
-    ret = {
-        'deployed_collectd': deployed,
-        'disabled_collectd': disabled,
-        'output': output
-    }
-
-    return ret
+    return payload
 
 
-def choose_monitor_server(host, machine_uuid):
+def disable_monitoring(users, user, backend_id, machine_id, secret):
+    # tell monitor server to no longer monitor this uuid
+    try:
+        machines = user['backends'][backend_id]['machines']
+        monitor_server = machines[machine_id]['monitor_server']
+        machine_uuid = encrypt("%s:%s:%s" % (user['email'], backend_id, 
+                                             machine_id), secret)     
+        req = requests.delete(monitor_server['uri']+'/machines/%s' % machine_uuid)
+        if req.status_code != 200:
+            return Response('Service Unavailable', 503)
+    except:
+        return Response('Service Unavailable', 503)
+    
+    machines[machine_id] = {
+        'hasMonitoring': False,
+        }
+
+    users.save(user, safe=True)
+
+    return {}
+
+
+def choose_monitor_server():
     """Returns the server responsible for monitoring the specified machine.
 
     Do some nifty balancing and return the IP of the relevant monitor server.

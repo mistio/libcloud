@@ -58,7 +58,7 @@ https://mist.io
 Down to earth cloud computing
 """
 
-INVITATION_EMAIL_SUBJECT = u"Mist.io wants YOU as a guinea pig!"
+INVITATION_EMAIL_SUBJECT = u"mist.io wants YOU as a guinea pig!"
 
 INVITATION_EMAIL_BODY = \
 """Hi %s,

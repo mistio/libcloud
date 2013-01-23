@@ -94,8 +94,10 @@ def main(global_config, **settings):
     config.add_route('backend_action', '/backends/{backend}')
     config.add_route('alerts', '/backends/{backend}/machines/{machine}/alerts')
     config.add_route('alert_settings', '/backends/{backend}/machines/{machine}/alerts/settings')
-    config.add_route('monitoring', '/backends/{backend}/machines/{machine}/monitoring')
+    config.add_route('update_monitoring', '/backends/{backend}/machines/{machine}/monitoring')
     config.add_route('stats', '/backends/{backend}/machines/{machine}/stats')
+    config.add_route('monitoring', '/monitoring')
+    
     #config.add_route('keys', '/keys')
     config.add_route('key', '/keys/{key}')
     # Temporary view for yc combinator
