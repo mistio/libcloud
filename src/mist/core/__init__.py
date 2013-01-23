@@ -51,7 +51,7 @@ def main(global_config, **settings):
             user_config)
 
     # Set settings using sensible defaults where applicable
-    settings['deploy_script_uri'] = user_config['DEPLOY_SCRIPT_URI']
+    settings['api_cache'] = user_config.get('API_CACHE', True)
     settings['core_uri'] = user_config.get('CORE_URI', '')
     settings['js_build'] = user_config.get('JS_BUILD', False)
     settings['js_log_level'] = user_config.get('JS_LOG_LEVEL', 3)
@@ -72,7 +72,6 @@ def main(global_config, **settings):
     settings['reset_password_expiration_time'] = user_config['RESET_PASSWORD_EXPIRATION_TIME']
     mailer_settings = user_config['MAILER_SETTINGS']
     settings['banned_email_providers'] = user_config['BANNED_EMAIL_PROVIDERS']
-    settings['api_cache'] = user_config.get('API_CACHE', True)
 
     config = Configurator(settings=settings)
 
@@ -97,7 +96,7 @@ def main(global_config, **settings):
     config.add_route('update_monitoring', '/backends/{backend}/machines/{machine}/monitoring')
     config.add_route('stats', '/backends/{backend}/machines/{machine}/stats')
     config.add_route('monitoring', '/monitoring')
-    
+
     #config.add_route('keys', '/keys')
     config.add_route('key', '/keys/{key}')
     # Temporary view for yc combinator
