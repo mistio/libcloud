@@ -379,22 +379,21 @@ def forgot_password(request):
     subject = request.registry.settings['reset_password_email_subject']
     sender = request.registry.settings['email_from']
     body = request.registry.settings['reset_password_email_body']
-    import pdb;pdb.set_trace()
     message = Message(subject=subject,
                       sender=sender,
                       recipients=[email],
-                      body=body % (email, request['HTTP_REFERER'], token, ip_addr, request['HTTP_REFERER']))
+                      body=body % (email, request['HTTP_REFERER'], key, ip_addr, request['HTTP_REFERER']))
     request.registry['mailer'].send_immediately(message,
                                                 fail_silently=False)
     return Response('OK', 200)
 
 
-@view_config(route_name='reset_password', request_method='GET', renderer='templates/reset_password.pt')
+@view_config(route_name='reset_password', request_method='GET', renderer='templates/home.pt')
 def reset_password_get(request):
     "User visits password reset page"
     key = request.params.get('key', '')
 
-    (token, email) = decrypt(token, request.registry.settings['secret'])
+    (token, email) = decrypt(key, request.registry.settings['secret']).split(':')
     
     if not email:
         return Response('Bad Request', 400)
@@ -422,49 +421,53 @@ def reset_password_get(request):
     except:
         return Response('Bad Request', 400)
 
-    js_log_level = request.registry.settings['js_log_level']
-    js_build = request.registry.settings['js_build']
-    return {'js_build' : js_build,
-            'js_log_level': js_log_level}
+    return {'pw_reset': True}
 
 
 @view_config(route_name='reset_password', request_method='POST')
 def reset_password_post(request):
     "User visits password reset form and submits new password"
-    token = request.params.get('key', '')
-    email = request.params.get('email', '')
+    key = request.params.get('key', '')
 
-    if email:
-        connection = Connection()
-        users = connection['mist'].users
-        user = users.find_one({'email': email})
+    (token, email) = decrypt(key, request.registry.settings['secret']).split(':')
+    
+    if not email:
+        return Response('Bad Request', 400)
+    
+    connection = Connection()
+    users = connection['mist'].users
+    user = users.find_one({'email': email})
 
-        if not user:
-            return Response('Bad Request', 400)
+    if not user:
+        return Response('Bad Request', 400)
 
-        status = user.get('status', None)
-        token_created = user.get('password_reset_token_created', 0)
+    status = user.get('status', None)
+    token_created = user.get('password_reset_token_created', 0)
 
-        if token != user.get('password_reset_token', None):
-            return Response('Bad Request', 400)
+    if status != 'confirmed':
+        # this shouldn't ever happen, but still...
+        return Response('Method not Allowed', 405)
+    
+    if token != user.get('password_reset_token', None):
+        return Response('Bad Request', 400)
 
-        try:
-            if time() - request.registry.settings['reset_password_expiration_time'] > token_created:
-                return Response('Gone', 410)
-        except:
-            return Response('Bad Request', 400)
+    try:
+        if time() - request.registry.settings['reset_password_expiration_time'] > token_created:
+            return Response('Gone', 410)
+    except:
+        return Response('Bad Request', 400)
 
-        if status != 'confirmed':
-            return Response('Bad Request', 400)
-            #TODO: return account not confirmed msg
+    #change password
+    password = request.params.get('password', '')
+    password_confirm = request.params.get('password_confirm', '')
+    
+    if not password or password != password_confirm:
+        return Response('Bad Request', 400)
 
-        #change password
-        password = request.params.get('password', '')
-        if password:
-            user['password'] = sha256(password).hexdigest()
-            users.save(user, safe=True)
-            return Response('OK', 200)
-            #TODO: return password changed message
+    user['password'] = sha256(password).hexdigest()
+    user['password_reset_token_created'] = 0    
+    users.save(user, safe=True)
+    return Response('OK', 200)
 
 
 @view_config(route_name='backends', request_method='POST', renderer='json')

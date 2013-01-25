@@ -25,6 +25,7 @@
     <!--[if lt IE 9]>
       <script src="//html5shim.googlecode.com/svn/trunk/html5.js"></script>
     <![endif]-->
+    
     <script type="text/javascript">
       var _gaq = _gaq || [];
       _gaq.push(['_setAccount', 'UA-30476788-1']);
@@ -281,7 +282,7 @@
       </div>
     </div>
 
-    <!--modal bad key -->
+    <!--modal pw reset request -->
     <div data-role="dialog" class="modal fade" id="forgot">
       <div class="modal-header" data-role="header">
         <h4>Password reset</h4>
@@ -302,7 +303,49 @@
           </div>          
       </div>
     </div>
-    
+
+    <!--modal pw reset -->
+    <div data-role="dialog" class="modal fade" id="pwreset">
+      <div class="modal-header" data-role="header">
+        <h4>Password reset</h4>
+      </div>
+      <div data-role="content">
+          <div class="modal-body" data-role="content">
+            <div class="modal-label">
+               <label class="modal-label">Enter new password.</label>
+            </div>
+            <div class="modal-input">
+               <input type="password" id="password" name="password" value="" />
+            </div>
+            <div class="modal-label">
+              <label class="modal-label">Confirm new password</label>
+            </div>
+            <div class="modal-input">
+               <input type="password" id="password_confirm" name="password_confirm" value="" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <input type="submit" value="OK" data-theme="c"/>
+            <div class="ajax-loader"></div>
+            <div class="ajax-error"></div>
+          </div>          
+      </div>
+    </div>
+     
+    <!--modal pwreset success -->
+    <div data-role="dialog" class="modal fade" id="pwreset_success">
+      <div class="modal-header" data-role="header">
+        <h4>Password reset succesful!</h4>
+      </div>
+      <div data-role="content">
+          <div class="modal-body" data-role="content">
+            <div class="modal-label">
+               <label class="modal-label">You can now <a href="#login">login</a> with your new password!</label>
+            </div>
+          </div>
+       </div>
+    </div>
+            
     <!--modal login -->
     <div data-role="dialog" class="modal fade" id="login">
       <div class="modal-header" data-role="header">
@@ -368,6 +411,11 @@
     <script src="core/jquery-1.8.3.min.js"></script>
     <script src="core/jquery.mobile-1.2.0.min.js"></script>    
     <script src="core/splash.js"></script>
+    <script type="text/javascript" tal:condition="pw_reset|nothing">
+        $(document).bind('pageinit', function(){
+            $.mobile.changePage('#pwreset');
+        });
+    </script>    
   </body>
 
 </html>
