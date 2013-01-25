@@ -431,6 +431,16 @@ px      68    160    252    344    436    528    620    712    804    896    */
     background: #fafafa;
 }
 
+.forgot-password{
+    clear: left;
+    float: left;
+    margin-top: 23px;    
+}
+
+.forgot-password a{
+    text-decoration: none;
+}
+    
 #bottom-downto {
     display: block;
     float: left;
