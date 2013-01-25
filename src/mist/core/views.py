@@ -302,15 +302,14 @@ def register(request):
         activation_key = None
 
     if activation_key:
-        #TODO: get remote ip address
-        #ip_addr = request['REMOTE_ADDR']
+        ip_addr = request.get('HTTP_X_FORWARDED_FOR', None ) or request.get('REMOTE_ADDR','0.0.0.0')
         subject = request.registry.settings['confirmation_email_subject']
         sender = request.registry.settings['email_from']
         body = request.registry.settings['confirmation_email_body']
         message = Message(subject=subject,
                           sender=sender,
                           recipients=[email],
-                          body=body % (email, activation_key,)) # ip_addr))
+                          body=body % (email, activation_key, ip_addr))
         request.registry['mailer'].send_immediately(message,
                                                     fail_silently=False)
         return Response('OK', 200)
@@ -372,7 +371,7 @@ def forgot_password(request):
         token = hex(getrandbits(255))[2:-1]
         user['password_reset_token'] = token
         user['password_reset_token_created'] = time()
-        #user['password_reset_token_ip_addr'] = request['REMOTE_ADDR']
+        user['password_reset_token_ip_addr'] = ip_addr = request.get('HTTP_X_FORWARDED_FOR', None ) or request.get('REMOTE_ADDR','0.0.0.0')
         #TODO: get real client ip address
         users.save(user, safe=True)
 
@@ -382,7 +381,7 @@ def forgot_password(request):
         message = Message(subject=subject,
                           sender=sender,
                           recipients=[email],
-                          body=body % (email, token, email))
+                          body=body % (email, token, email, ip_addr))
         request.registry['mailer'].send_immediately(message,
                                                     fail_silently=False)
         return Response('OK', 200)

@@ -90,7 +90,8 @@ Please click on the following link:
 
 https://mist.io/reset_password?key=%s&email=%s
 
-If you didn't expect to receive this email, please ignore it. Your password has not been changed.
+This request originated from the IP address %s. If it wasn't you, simply ignore
+this message. Your password has not been changed.
 
 
 Best regards,
