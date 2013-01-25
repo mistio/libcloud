@@ -41,7 +41,7 @@ I received a registration request to mist.io from this email address.
 Public beta will open soon. To activate your account and get notified as soon as
 it launches, please click on the following link:
 
-https://mist.io/confirm?key=%s
+%sconfirm?key=%s
 
 In the meantime, stay up-to-date by following us on https://twitter.com/mist_io
 
@@ -52,7 +52,7 @@ Best regards,
 The mist.io bot
 
 --
-https://mist.io
+%s
 Down to earth cloud computing
 """
 
@@ -65,7 +65,7 @@ We are excited to invite you to mist.io beta!
 
 Please click on the following the link to set your password and start using the service:
 
-https://mist.io/confirm?key=%s
+%sconfirm?key=%s
 
 In the meantime, stay up-to-date by following us on https://twitter.com/mist_io
 
@@ -74,7 +74,7 @@ Best regards,
 The mist.io bot
 
 --
-https://mist.io
+%s
 Down to earth cloud computing
 """
 
@@ -88,7 +88,7 @@ RESET_PASSWORD_EMAIL_BODY = \
 We have received a request to change your password. 
 Please click on the following link:
 
-https://mist.io/reset_password?key=%s&email=%s
+%sreset_password?key=%s
 
 This request originated from the IP address %s. If it wasn't you, simply ignore
 this message. Your password has not been changed.
@@ -98,7 +98,7 @@ Best regards,
 The mist.io bot
 
 --
-https://mist.io
+%s
 Down to earth cloud computing
 """
 

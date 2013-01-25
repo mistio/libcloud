@@ -123,7 +123,7 @@ def invite(request):
                         'registration_date': time(),
                         'status': 'pending'})
 
-        body = body % (email, activation_key)
+        body = body % (email, request['HTTP_REFERER'], activation_key, request['HTTP_REFERER'])
         send_email(request, subject, sender, [email], body)
 
     return {}
@@ -309,7 +309,7 @@ def register(request):
         message = Message(subject=subject,
                           sender=sender,
                           recipients=[email],
-                          body=body % (email, activation_key, ip_addr))
+                          body=body % (email, request['HTTP_REFERER'], activation_key, ip_addr, request['HTTP_REFERER']))
         request.registry['mailer'].send_immediately(message,
                                                     fail_silently=False)
         return Response('OK', 200)
@@ -370,6 +370,7 @@ def forgot_password(request):
         return Response('Method Not Allowed', 405)
 
     token = hex(getrandbits(255))[2:-1]
+    key = encrypt("%s:%s" % (token, email), request.registry.settings['secret'])
     user['password_reset_token'] = token
     user['password_reset_token_created'] = time()
     user['password_reset_token_ip_addr'] = ip_addr = request.get('HTTP_X_FORWARDED_FOR', None ) or request.get('REMOTE_ADDR','0.0.0.0')
@@ -378,10 +379,11 @@ def forgot_password(request):
     subject = request.registry.settings['reset_password_email_subject']
     sender = request.registry.settings['email_from']
     body = request.registry.settings['reset_password_email_body']
+    import pdb;pdb.set_trace()
     message = Message(subject=subject,
                       sender=sender,
                       recipients=[email],
-                      body=body % (email, token, email, ip_addr))
+                      body=body % (email, request['HTTP_REFERER'], token, ip_addr, request['HTTP_REFERER']))
     request.registry['mailer'].send_immediately(message,
                                                 fail_silently=False)
     return Response('OK', 200)
@@ -390,37 +392,39 @@ def forgot_password(request):
 @view_config(route_name='reset_password', request_method='GET', renderer='templates/reset_password.pt')
 def reset_password_get(request):
     "User visits password reset page"
-    token = request.params.get('key', '')
-    email = request.params.get('email', '')
+    key = request.params.get('key', '')
 
-    if email:
-        connection = Connection()
-        users = connection['mist'].users
-        user = users.find_one({'email': email})
+    (token, email) = decrypt(token, request.registry.settings['secret'])
+    
+    if not email:
+        return Response('Bad Request', 400)
+    
+    connection = Connection()
+    users = connection['mist'].users
+    user = users.find_one({'email': email})
 
-        if not user:
-            return Response('Bad Request', 400)
+    if not user:
+        return Response('Bad Request', 400)
 
-        status = user.get('status', None)
-        token_created = user.get('password_reset_token_created', 0)
+    status = user.get('status', None)
+    token_created = user.get('password_reset_token_created', 0)
 
+    if status != 'confirmed':
+        # this shouldn't ever happen, but still...
+        return Response('Method not Allowed', 405)
+    
+    if token != user.get('password_reset_token', None):
+        return Response('Bad Request', 400)
 
-        if token != user.get('password_reset_token', None):
-            return Response('Bad Request', 400)
+    try:
+        if time() - request.registry.settings['reset_password_expiration_time'] > token_created:
+            return Response('Gone', 410)
+    except:
+        return Response('Bad Request', 400)
 
-        try:
-            if time() - request.registry.settings['reset_password_expiration_time'] > token_created:
-                return Response('Gone', 410)
-        except:
-            return Response('Bad Request', 400)
-
-        if status != 'confirmed':
-            return Response('Bad Request', 400)
-            #TODO: return account not confirmed msg
-
-        js_log_level = request.registry.settings['js_log_level']
-        js_build = request.registry.settings['js_build']
-        return {'js_build' : js_build,
+    js_log_level = request.registry.settings['js_log_level']
+    js_build = request.registry.settings['js_build']
+    return {'js_build' : js_build,
             'js_log_level': js_log_level}
 
 
