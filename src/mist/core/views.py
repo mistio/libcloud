@@ -355,37 +355,36 @@ def forgot_password(request):
     "User visits password forgot form and submits his email"
     email = request.params.get('email', '')
 
-    if email:
-        connection = Connection()
-        users = connection['mist'].users
-        user = users.find_one({'email': email})
-        status = user.get('status', None)
+    if not email:
+        return Response('Bad Request', 400)
+    
+    connection = Connection()
+    users = connection['mist'].users
+    user = users.find_one({'email': email})
+    status = user.get('status', None)
 
-        if not user:
-            return Response('Bad Request', 400)
+    if not user:
+        return Response('Bad Request', 400)
 
-        if status != 'confirmed':
-            return Response('Bad Request', 400)
-            #TODO: return account not confirmed msg
+    if status != 'confirmed':
+        return Response('Method Not Allowed', 405)
 
-        token = hex(getrandbits(255))[2:-1]
-        user['password_reset_token'] = token
-        user['password_reset_token_created'] = time()
-        user['password_reset_token_ip_addr'] = ip_addr = request.get('HTTP_X_FORWARDED_FOR', None ) or request.get('REMOTE_ADDR','0.0.0.0')
-        #TODO: get real client ip address
-        users.save(user, safe=True)
+    token = hex(getrandbits(255))[2:-1]
+    user['password_reset_token'] = token
+    user['password_reset_token_created'] = time()
+    user['password_reset_token_ip_addr'] = ip_addr = request.get('HTTP_X_FORWARDED_FOR', None ) or request.get('REMOTE_ADDR','0.0.0.0')
+    users.save(user, safe=True)
 
-        subject = request.registry.settings['reset_password_email_subject']
-        sender = request.registry.settings['email_from']
-        body = request.registry.settings['reset_password_email_body']
-        message = Message(subject=subject,
-                          sender=sender,
-                          recipients=[email],
-                          body=body % (email, token, email, ip_addr))
-        request.registry['mailer'].send_immediately(message,
-                                                    fail_silently=False)
-        return Response('OK', 200)
-        #TODO: return reset password message
+    subject = request.registry.settings['reset_password_email_subject']
+    sender = request.registry.settings['email_from']
+    body = request.registry.settings['reset_password_email_body']
+    message = Message(subject=subject,
+                      sender=sender,
+                      recipients=[email],
+                      body=body % (email, token, email, ip_addr))
+    request.registry['mailer'].send_immediately(message,
+                                                fail_silently=False)
+    return Response('OK', 200)
 
 
 @view_config(route_name='reset_password', request_method='GET', renderer='templates/reset_password.pt')

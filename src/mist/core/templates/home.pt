@@ -239,6 +239,20 @@
       </div>
     </div>
 
+    <!--modal success forgot -->
+    <div data-role="dialog" class="modal fade" id="success-forgot">
+      <div class="modal-header" data-role="header">
+        <h4>Password reset requested!</h4>
+      </div>
+        <div data-role="content">
+          <div class="modal-body" data-role="content">
+            <div class="modal-label">
+               <label class="modal-label">You will soon receive an email with further instructions.</label>
+            </div>
+          </div>
+      </div>
+    </div>
+    
     <!--modal thankyou -->
     <div data-role="dialog" class="modal fade" id="thankyou">
       <div class="modal-header" data-role="header">
@@ -267,6 +281,28 @@
       </div>
     </div>
 
+    <!--modal bad key -->
+    <div data-role="dialog" class="modal fade" id="forgot">
+      <div class="modal-header" data-role="header">
+        <h4>Password reset</h4>
+      </div>
+      <div data-role="content">
+          <div class="modal-body" data-role="content">
+            <div class="modal-label">
+               <label class="modal-label">Enter your email address to request a password reset.</label>
+            </div>
+            <div class="modal-input">
+              <input type="email" id="email" name="email" value="" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <input type="submit" value="OK" data-theme="c"/>
+            <div class="ajax-loader"></div>
+            <div class="ajax-error"></div>
+          </div>          
+      </div>
+    </div>
+    
     <!--modal login -->
     <div data-role="dialog" class="modal fade" id="login">
       <div class="modal-header" data-role="header">
@@ -292,6 +328,7 @@
             <input type="submit" value="Login" data-theme="c"/>
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
+            <div class="forgot-password"><a href="#forgot">Forgot your password?</a></div>
           </div>
           </form>
       </div>

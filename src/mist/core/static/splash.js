@@ -144,6 +144,71 @@ $(document).ready(function() {
 		}
 	});
 
+    // Forgot password client-side mail validation
+    $(document).on('keyup change click', '#forgot .modal-body input', function() {
+        var mail = $(this).val();
+        if (validateEmail(mail)) {
+            $('#forgot .modal-footer input').button('enable');
+        } else {
+            $('#forgot .modal-footer input').button('disable');
+        }
+    });
+    
+    // Forgot password client-side mail validation
+    $('#forgot .modal-footer input').click(function(e) {
+        var $this = $(this),
+            inputfield = $('#forgot .modal-body input'),
+            loader = $('#forgot .modal-footer .ajax-loader'),
+            ajaxerror = $('#forgot .modal-footer .ajax-error');
+        e.preventDefault();
+        e.stopPropagation();
+        if (!$this.hasClass('disabled')) {
+            $this.addClass('disabled');
+            inputfield.attr('disabled', true);
+            loader.fadeIn(200);
+            var mail = inputfield.val();
+            $.ajax({
+                type: "POST",
+                data: 'email=' + mail,
+                url: '/forgot',
+                headers: { "cache-control": "no-cache" },
+                success: function(data) {
+                    loader.fadeOut(200);
+                    $this.removeClass('disabled');
+                    inputfield.attr('disabled', false);
+                    $('#forgot').dialog('close');
+                    setTimeout("$.mobile.changePage('#success-forgot','none');",300);
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Forgot', 'Success']);
+                },
+                error: function(jqXHR, textStatus, errorThrown) {
+                    loader.hide();
+                    $this.removeClass('disabled');
+                    inputfield.attr('disabled', false);
+                    if (jqXHR.status == 400){
+                        ajaxerror.text('Bad request!').show();
+                        // google analytics, fire tracking event
+                        _gaq.push(['_trackEvent', 'Forgot', 'Bad request']);
+                    } else if (jqXHR.status == 405) {
+                        ajaxerror.text('User not activated').show();
+                        // google analytics, fire tracking event
+                       _gaq.push(['_trackEvent', 'Forgot', 'Not activated']);
+                    } else {
+                        ajaxerror.text('Error while sending request.').show();
+                        // google analytics, fire tracking event
+                        _gaq.push(['_trackEvent', 'Forgot', 'Error']);
+                    }
+                    setTimeout(function() {
+                        ajaxerror.fadeOut(200, function() {
+                            ajaxerror.text('');
+                        });
+                    }, 2000);
+                }
+            });
+
+        }
+    });
+    
 	//
 	// Login modal behavior.
 	//
@@ -282,6 +347,16 @@ $(document).on('pageshow', '#login', function() {
     //add it in the DOM queue to ensure it runs after drawing the element
     setTimeout(function(){
         $('#login input#email').focus();
+    },0);
+});
+
+$(document).on('pageshow', '#forgot', function() {
+    $('#forgot .modal-footer input').button('disable');
+    $('#forgot input#email').val('');
+    $('#forgot input#email').focus();
+    //add it in the DOM queue to ensure it runs after drawing the element
+    setTimeout(function(){
+        $('#forgot input#email').focus();
     },0);
 });
 
