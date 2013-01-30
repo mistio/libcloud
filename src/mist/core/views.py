@@ -116,7 +116,7 @@ def invite(request):
                 continue
         else:
             users.save({'email': email,
-                        'backends': [],
+                        'backends': {},
                         'keypairs': {},
                         'role': '',
                         'activation_key': activation_key,
