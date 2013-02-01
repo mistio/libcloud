@@ -1,8 +1,8 @@
 from logging import getLogger
-from time import time
+from time import time, sleep
 from hashlib import sha256
 
-from random import getrandbits
+from random import getrandbits, random
 import math
 import urlparse
 import json
@@ -50,7 +50,7 @@ def authenticate(email, hash, timestamp):
     users = connection['mist'].users
     user = users.find_one({'email': email})
     if user and user.get('status') == 'confirmed'\
-      and hash == sha256(email+':'+timestamp+':'+user.get('password')):
+      and hash == sha256(email+':'+timestamp+':'+user.get('password')).hexdigest():
         return user
     return False
 
@@ -628,7 +628,7 @@ def update_alert(request, renderer='json'):
     return ret
 
 
-@view_config(route_name='monitoring', request_method='GET', renderer='jsonp')
+@view_config(route_name='monitoring', request_method='GET', renderer='json')
 def check_monitoring(request):
     """Check if monitoring is enabled for this machine"""
     session = request.environ['beaker.session']
@@ -638,7 +638,7 @@ def check_monitoring(request):
     if session.get('email'):
         user = users.find_one({'email': session['email']})
     else:
-        params = json.loads(request.params.keys()[1])
+        params = request.params
         user = authenticate(params['email'], params['hash'], params['timestamp'])
 
     if not user:
@@ -666,24 +666,39 @@ def update_monitoring(request):
     if session.get('email'):
         user = users.find_one({'email': session['email']})
     else:
-        params = request.json_body
+        params = request.params
         user = authenticate(params['email'], params['hash'], params['timestamp'])
 
     if not user:
         return Response('NotFound', 404)
 
     # check if the request is valid
+    import pdb;pdb.set_trace()
     try:
         backend_id = request.matchdict['backend']
         machine_id = request.matchdict['machine']
-        monitoring_action = request.json_body['monitoring'] and 'enable' or 'disable'
-        backend = user['backends'].get(backend_id) or request.json_body['backend']
+        try:
+            action = request.json_body['action']
+        except:
+            action = request.params['action']
+
+        try:
+            backend = {}
+            backend['provider'] = request.json_body['backend_provider']
+            backend['region'] = request.json_body['backend_region']
+            backend['apikey'] = request.json_body['backend_apikey']
+            backend['apisecret'] = request.json_body['backend_apisecret']
+        except:
+            backend = user['backends'].get(backend_id)
+
         # make sure we got a valid backend id
         assert backend_id == sha256('%s%s%s' % (backend['provider'], backend['region'], backend['apikey'])).hexdigest()
+        user['backends'][backend_id] = backend
+        users.save(user, safe=True)
     except:
         return Response('Bad Request', 400)
 
-    if monitoring_action == 'enable': # enable monitoring
+    if action == 'enable':
         return enable_monitoring(users, user, backend_id, machine_id, backend,
                                  request.registry.settings['secret'])
     else:
@@ -714,7 +729,7 @@ def enable_monitoring(users, user, backend_id, machine_id, backend, secret):
 
     try:
         req = requests.put(monitor_server['uri'] + "/machines", params=payload)
-        if req.status_code != 200:
+        if req.status_code not in [200, 409]:
             return Response('Service Unavailable', 503)
     except:
         return Response('Service Unavailable', 503)
