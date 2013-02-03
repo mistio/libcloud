@@ -673,7 +673,6 @@ def update_monitoring(request):
         return Response('NotFound', 404)
 
     # check if the request is valid
-    import pdb;pdb.set_trace()
     try:
         backend_id = request.matchdict['backend']
         machine_id = request.matchdict['machine']
@@ -749,12 +748,13 @@ def disable_monitoring(users, user, backend_id, machine_id, secret):
     # tell monitor server to no longer monitor this uuid
     try:
         machines = user['backends'][backend_id]['machines']
-        monitor_server = machines[machine_id]['monitor_server']
         machine_uuid = encrypt("%s:%s:%s" % (user['email'], backend_id,
                                              machine_id), secret)
-        req = requests.delete(monitor_server['uri']+'/machines/%s' % machine_uuid)
-        if req.status_code != 200:
-            return Response('Service Unavailable', 503)
+        if machines[machine_id].get('hasMonitoring', False):
+            monitor_server = machines[machine_id]['monitor_server']
+            req = requests.delete(monitor_server['uri']+'/machines/%s' % machine_uuid)
+            if req.status_code != 200:
+                return Response('Service Unavailable', 503)
     except:
         return Response('Service Unavailable', 503)
 
