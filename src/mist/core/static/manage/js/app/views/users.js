@@ -19,15 +19,15 @@ define('app/views/users', [
             userClick: function(){
                 Mist.set('user', user);
             },
+
             deleteUser: function(){
-                var machine = this.machine;
+                var user = this.user;
                 Mist.confirmationController.set("title", 'Delete User');
-                Mist.confirmationController.set("text", 'Are you sure you want to delete ' +
-                        user.email +' ?');
-                /* Mist.confirmationController.set("callback", function(){
-                    machine.reboot();
+                Mist.confirmationController.set("text", 'Are you sure you want to delete the user' + Mist.user.email + '?');
+                Mist.confirmationController.set("callback", function(){
+                    user.delete();
                     window.history.go(-1);
-                }); */
+                });
                 Mist.confirmationController.set("fromDialog", true);
                 Mist.confirmationController.show();
             },
