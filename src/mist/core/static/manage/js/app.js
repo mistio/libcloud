@@ -25,20 +25,24 @@ define( 'app', [
     'jquery',
     'mobile',
     'app/controllers/users',
+    'app/controllers/confirmation',
     'app/views/home',
     'app/views/count',
     'app/views/users',
     'app/views/user_list_item',
     'app/views/user',
+    'app/views/confirmation_dialog',
     'ember'
     ], function($,
                 Mobile,
                 UsersController,
+                ConfirmationController,
                 Home,
                 Count,
                 Users,
                 UserList,
-                User
+                User,
+                ConfirmationDialog
                 ) {
 
         // Prevent double rendering of views
@@ -58,6 +62,12 @@ define( 'app', [
                         'usersController',
                         UsersController.create()
                     );
+
+                    this.set(
+                        'confirmationController',
+                        ConfirmationController.create()
+                    );
+
                     setTimeout(function(){
                         $.mobile.changePage('#home', { transition: 'fade' });
                     }, 2000);
@@ -76,6 +86,10 @@ define( 'app', [
             App.UserView = User;
             var userView = User.create();
             userView.append();
+
+            App.ConfirmationDialogView = ConfirmationDialog;
+            var confirmationDialogView = ConfirmationDialog.create();
+            confirmationDialogView.append();
 
             App.CountView = Count;
 
