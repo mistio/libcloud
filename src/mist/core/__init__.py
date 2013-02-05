@@ -59,7 +59,7 @@ def main(global_config, **settings):
     settings['no_cache_urls'] = user_config.get('NO_CACHE_URLS', ['/'])
     session_opts = user_config['SESSION_OPTS']
     settings['jobqueue_limit'] = user_config.get('JOBQUEUE_LIMIT', 20)
-    settings['secret'] = user_config.get('SECRET', 'saltypepper')
+    settings['secret'] = user_config.get('SECRET', 'alatopipero')
     settings['default_poll_interval'] = user_config['DEFAULT_POLL_INTERVAL']
     settings['notification_level'] = user_config.get('NOTIFICATION_LEVEL', 0)
     settings['email_from'] = user_config['EMAIL_FROM']

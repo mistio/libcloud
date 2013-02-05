@@ -23,7 +23,7 @@ SESSION_OPTS = {
 
 JOBQUEUE_LIMIT = 20
 
-SECRET = "saltypepper"
+SECRET = "alatopipero"
 
 DEFAULT_POLL_INTERVAL = 10000
 
