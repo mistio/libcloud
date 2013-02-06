@@ -8,14 +8,20 @@
 
     <a href="#user" {{action "userClick" on="click" userBinding="this"}}>
         <h3 class="name">{{view.user.email}}</h3>
+        {{#if view.user.role}}
+            <p class="role-description">
+                <span class="tag backend ui-btn-corner-all status-{{unbound role}}">
+                        {{view.user.role}}
+                </span>
+            </p>
+        {{/if}}
+
+        {{#if status}}
         <p class="description">
             <span class="tag backend ui-btn-corner-all status-{{unbound status}}">
-                {{#if activation_date}}
-                    {{activation_date}}
-                {{else}}
-                    {{status}}
-                {{/if}}
+                {{status}}
             </span>
         </p>
+        {{/if}}
     </a>
 </li>

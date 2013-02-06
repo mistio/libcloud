@@ -13,3 +13,21 @@
 .users-footer {
     display: none;
 }
+
+li.node .status-Admin {
+    color: red !important;
+}
+
+li.node .role-description {
+    position: absolute;
+    right: 156px;
+    top: 50%;
+    margin-top: -11px;
+}
+
+li.node .status-description {
+    position: absolute;
+    right: 76px;
+    top: 50%;
+    margin-top: -11px;
+}

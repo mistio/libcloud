@@ -14,28 +14,26 @@ define('app/models/user', ['ember'],
             status: null,
             backends: null,
             keypairs: null,
+            role: null,
 
             delete: function() {
                 console.log('Deleting user', this.email);
 
                 var that = this;
-                /* $.ajax({
-                    url: 'backends/' + this.backend.id + '/machines/' + this.id,
-                    type: 'POST',
+                $.ajax({
+                    url: 'users/' + that.email,
+                    type: 'DELETE',
                     headers: { "cache-control": "no-cache" },
-                    data: 'action=stop',
+                    data: 'action=delete',
                     success: function(data) {
-                        that.set('state', 'stopped');
-                        info('Successfully sent stop to machine', that.name);
+                        info('Successfully deleted user', that.email);
+                        Mist.usersController.removeObject(that);
                     },
                     error: function(jqXHR, textstate, errorThrown) {
-                        Mist.notificationController.notify('Error when sending stop to machine ' +
-                                that.name);
-                        error(textstate, errorThrown, 'when sending stop to machine',
-                                that.name);
+                        error(textstate, errorThrown, 'when sending deleting user',
+                                that.email);
                     }
                 });
-                */
             },
         });
     }
