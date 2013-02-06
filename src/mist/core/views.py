@@ -171,6 +171,7 @@ def users(request):
                     'activation_date': user.get('activation_date', None),
                     'activation_key': user.get('activation_key', None),
                     'status': user.get('status', None),
+                    'role': user.get('role', None),
                     'backends': backend_ret,
                     'keypairs': user.get('keypairs', None)
                    })
@@ -180,6 +181,7 @@ def users(request):
 
 @view_config(route_name='user_actions', request_method='DELETE', renderer='json')
 def delete_user(request, renderer='json'):
+    "delete a user, only for admins"
     session = request.environ['beaker.session']
     email = session.get('email',None)
     if not email:
@@ -209,6 +211,54 @@ def delete_user(request, renderer='json'):
         
 
     return Response('OK', 200)
+
+@view_config(route_name='user_actions', request_method='POST', renderer='json')
+def update_user(request, renderer='json'):
+    """Perform user related actions, only for admins.
+       Currently supports change status, from pending to confirmed and vice versa, 
+       grant/prohibit admin role 
+    """
+    session = request.environ['beaker.session']
+    email = session.get('email',None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = Connection()
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    role = user.get('role', None)
+    if role != 'Admin':
+        return Response('Unauthorized', 401)
+
+    #find user to update
+    update_user = users.find_one({'email': request.matchdict['user']})
+    if not update_user:
+        return Response('NotFound', 404)
+
+    change_status = request.params.get('change_status', '')
+    grant_admin = request.params.get('grant_admin', '')
+
+    #change status    
+    if change_status and change_status in ['pending', 'confirmed']:
+        if update_user.get('status', '') == 'pending':
+            update_user['activation_date'] = time()
+        update_user['status'] = change_status
+        users.save(update_user)    
+
+    #make or revent admin role
+    if grant_admin and grant_admin in ["0","1"]:
+        if grant_admin == "1":
+            update_user['role'] = 'Admin'    
+        elif grant_admin == "0":
+            update_user['role'] = ''    
+        users.save(update_user)    
+
+    return Response('OK', 200)
+
 
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
