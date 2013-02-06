@@ -104,6 +104,7 @@ def main(global_config, **settings):
     config.add_route('sc', '/sc2013quvalaq09')
     config.add_route('manage', '/manage')
     config.add_route('users', '/users')
+    config.add_route('user_actions', '/users/{user}')
     config.add_route('invitation', '/invitation')
     config.add_route('forgot_password', '/forgot')
     config.add_route('reset_password', '/reset_password')

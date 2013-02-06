@@ -178,6 +178,38 @@ def users(request):
     return ret
 
 
+@view_config(route_name='user_actions', request_method='DELETE', renderer='json')
+def delete_user(request, renderer='json'):
+    session = request.environ['beaker.session']
+    email = session.get('email',None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = Connection()
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    role = user.get('role', None)
+    if role != 'Admin':
+        return Response('Unauthorized', 401)
+
+    #find user to delete
+    delete_user = users.find_one({'email': request.matchdict['user']})
+    if not delete_user:
+        return Response('NotFound', 404)
+
+    try:
+        users.remove(delete_user)
+    except:
+        pass
+        #TODO: what happened here
+        
+
+    return Response('OK', 200)
+
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
     return {'project' : 'mist.core'}
@@ -267,7 +299,7 @@ def login(request):
                           recipients=["we@mist.io"],
                           body=body)
         request.registry['mailer'].send_immediately(message,
-                                                    fail_silently=False)
+                                                    fail_silently=True)
 
     return {'auth': True}
 
