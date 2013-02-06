@@ -149,7 +149,7 @@ def users(request):
 
     ret = []
     for user in users.find({}):
-        backends = user.get('backends', [])
+        backends = user.get('backends', {})
         backend_ret = []
         for backend_id in backends:
             backend = backends[backend_id]
@@ -292,7 +292,7 @@ def register(request):
     activation_key = hex(getrandbits(255))[2:-1]
     if not user:
         users.save({'email': email,
-                    'backends': [],
+                    'backends': {},
                     'activation_key': activation_key,
                     'registration_date': time(),
                     'status': 'pending'})
