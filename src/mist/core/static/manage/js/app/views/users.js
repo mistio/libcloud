@@ -21,15 +21,43 @@ define('app/views/users', [
             },
 
             deleteUser: function(){
-                var user = this.user;
-                Mist.confirmationController.set("title", 'Delete User');
-                Mist.confirmationController.set("text", 'Are you sure you want to delete the user' + Mist.user.email + '?');
+                var users = this.getSelectedUsers();
+                var plural = false;
+
+                if(users.length == 0){
+                    return;
+                } else if(users.length > 1){
+                    plural = true;
+                }
+
+                Mist.confirmationController.set("title", 'Delete user' + (plural ? 's' : ''));
+                var names = '';
+
+                users.forEach(function(user){
+                    names = names + ' ' + user.email;
+                });
+                Mist.confirmationController.set("text", 'Are you sure you want to delete' + names + '?');
                 Mist.confirmationController.set("callback", function(){
-                    user.delete();
+                    users.forEach(function(user){
+                        console.log(user.email);
+                        user.delete();
+                    });
                     window.history.go(-1);
                 });
                 Mist.confirmationController.set("fromDialog", true);
                 Mist.confirmationController.show();
+            },
+
+            getSelectedUsers: function(){
+                var users = new Array();
+
+                Mist.usersController.forEach(function(user){
+                        if(user.selected){
+                            users.push(user);
+                        }
+                });
+
+                return users;
             },
         });
     }
