@@ -647,6 +647,7 @@ def add_key(request):
     key = {'public':params.get('pub', ''),
            'private':params.get('priv', '')}
 
+
     if not len(user['keypairs']):
         key['default'] = True
   
@@ -656,7 +657,12 @@ def add_key(request):
     session['keypairs'] = user['keypairs']
     session.save()
 
-    return Response('OK', 200)
+    ret = {'name': id, 
+           'pub': key['public'], 
+           'priv': key['private'], 
+           'default_key': key.get('default', False)}
+
+    return ret
 
 @view_config(route_name='key', request_method='POST', renderer='json')
 def set_default_key(request):
