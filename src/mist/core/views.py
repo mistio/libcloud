@@ -707,7 +707,7 @@ def delete_key(request):
         try:
            first_key_id = user['keypairs'].keys()[0]
            user['keypairs'][first_key_id]['default'] = True
-        except KeyError: 
+        except (KeyError, IndexError) as e: 
             pass
     users.save(user, safe=True)
 
