@@ -32,6 +32,7 @@ define( 'app', [
     'app/views/user_list_item',
     'app/views/user',
     'app/views/confirmation_dialog',
+    'app/views/user_change_status_dialog',
     'ember'
     ], function($,
                 Mobile,
@@ -42,7 +43,8 @@ define( 'app', [
                 Users,
                 UserList,
                 User,
-                ConfirmationDialog
+                ConfirmationDialog,
+                UserChangeStatusDialog
                 ) {
 
         // Prevent double rendering of views
@@ -73,6 +75,7 @@ define( 'app', [
                     }, 2000);
                 }
             });
+
             App.HomeView = Home;
             var homeView = Home.create();
             homeView.append();
@@ -90,6 +93,10 @@ define( 'app', [
             App.ConfirmationDialogView = ConfirmationDialog;
             var confirmationDialogView = ConfirmationDialog.create();
             confirmationDialogView.append();
+
+            App.UserChangeStatusDialogView = UserChangeStatusDialog;
+            var userChangeStatusDialogView = UserChangeStatusDialog.create();
+            userChangeStatusDialogView.append();
 
             App.CountView = Count;
 

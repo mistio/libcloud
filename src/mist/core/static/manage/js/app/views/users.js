@@ -47,6 +47,11 @@ define('app/views/users', [
                 Mist.confirmationController.show();
             },
 
+            changeStatus: function(){
+                var users = this.getSelectedUsers();
+                $.mobile.changePage('#dialog-change-status');
+            },
+
             getSelectedUsers: function(){
                 var users = new Array();
 
