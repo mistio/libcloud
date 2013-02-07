@@ -22,7 +22,7 @@ from libcloud.compute.providers import get_driver
 
 from fabric.api import env, run, sudo
 
-from mist.io.helpers import run_command
+from mist.io.helpers import run_command, default_keypair
 from mist.io.helpers import connect
 
 from mist.core.helpers import encrypt, decrypt
@@ -647,6 +647,9 @@ def add_key(request):
     key = {'public':params.get('pub', ''),
            'private':params.get('priv', '')}
 
+    if not len(user['keypairs']):
+        key['default'] = True
+  
     user['keypairs'][id] = key
     users.save(user, safe=True)
 
@@ -654,6 +657,34 @@ def add_key(request):
     session.save()
 
     return Response('OK', 200)
+
+@view_config(route_name='key', request_method='POST', renderer='json')
+def set_default_key(request):
+    session = request.environ['beaker.session']
+    connection = Connection()
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    params = request.json_body
+    id = params.get('name', '')
+
+    keypairs = user['keypairs']
+   
+    for key in keypairs:
+        if keypairs[key].get('default', False):
+            keypairs[key]['default'] = False
+ 
+    keypairs[id]['default'] = True
+  
+    users.save(user, safe=True)
+
+    session['keypairs'] = user['keypairs']
+    session.save()
+
+    return {}
 
 
 @view_config(route_name='key', request_method='DELETE', renderer='json')
@@ -669,7 +700,15 @@ def delete_key(request):
     params = request.json_body
     id = params.get('name', '')
 
-    user['keypairs'].pop(id)
+    key = user['keypairs'].pop(id)
+    if key.get('default', None):
+        #if we delete the default key, make the next one as default, provided 
+        #that it exists
+        try:
+           first_key_id = user['keypairs'].keys()[0]
+           user['keypairs'][first_key_id]['default'] = True
+        except KeyError: 
+            pass
     users.save(user, safe=True)
 
     session['keypairs'] = user['keypairs']
