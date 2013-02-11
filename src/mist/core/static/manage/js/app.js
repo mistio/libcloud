@@ -33,6 +33,7 @@ define( 'app', [
     'app/views/user',
     'app/views/confirmation_dialog',
     'app/views/user_change_status_dialog',
+    'app/views/invitation_dialog',
     'ember'
     ], function($,
                 Mobile,
@@ -44,7 +45,8 @@ define( 'app', [
                 UserList,
                 User,
                 ConfirmationDialog,
-                UserChangeStatusDialog
+                UserChangeStatusDialog,
+                InvitationDialog
                 ) {
 
         // Prevent double rendering of views
@@ -97,6 +99,10 @@ define( 'app', [
             App.UserChangeStatusDialogView = UserChangeStatusDialog;
             var userChangeStatusDialogView = UserChangeStatusDialog.create();
             userChangeStatusDialogView.append();
+
+            App.InvitationDialogView = InvitationDialog;
+            var invitationDialogView = InvitationDialog.create();
+            invitationDialogView.append();
 
             App.CountView = Count;
 

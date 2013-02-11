@@ -7,17 +7,19 @@
             class="ui-btn-left">Home</a>
 
         <h1>mist.io user management</h1>
+
     </div>
 
     <div data-role="content">
-        <a href="#dialog-add"
+        <a href="#invitation-dialog"
             id="mist-invite-users"
             data-rel="dialog"
             data-theme="b"
             data-inline="true"
             data-transition="slidedown"
             data-role="button"
-            data-icon="plus">Invite</a>
+            data-icon="plus"
+            {{action inviteUsers}}>Invite</a>
 
         <ul id="users-list"
             data-role="listview"

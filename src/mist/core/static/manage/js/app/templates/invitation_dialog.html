@@ -1,0 +1,21 @@
+<div data-role="dialog" id="invitation-dialog" class="mist-dialog" data-overlay-theme="a" style="width: 400px; max-width:400px;">
+    <div data-role="header">
+        <h1>Invite</h1>
+    </div>
+    <div data-role="content">
+        <form>
+            <textarea id="invitation-emails" />
+        </form>
+        <div data-role="controlgroup" class="btn-full" data-type="horizontal">
+            <a id="dialog-confirm-no"
+                class="btn-left-full"
+                data-role="button"
+                data-rel="back"
+                data-theme="b">Close</a>
+            <a id="dialog-confirm-yes"
+                class="btn-right-full"
+                data-role="button"
+                {{action invite}}>Invite</a>
+        </div>
+    </div>
+</div>

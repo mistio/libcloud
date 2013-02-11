@@ -20,6 +20,10 @@ define('app/views/users', [
                 Mist.set('user', user);
             },
 
+            inviteUsers: function(){
+                $.mobile.changePage('#invitation-dialog');
+            },
+
             deleteUser: function(){
                 var users = this.getSelectedUsers();
                 var plural = false;

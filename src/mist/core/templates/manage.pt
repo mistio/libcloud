@@ -15,7 +15,6 @@
     <link rel="stylesheet" media="all" href=""/>
     <script tal:content="string: var LOGLEVEL=${js_log_level}" />
 
-
     <script src="static/js/lib/require/require.js"></script>
 
     <script tal:condition="js_build">

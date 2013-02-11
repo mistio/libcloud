@@ -17,6 +17,24 @@ define('app/controllers/users', [
                 this.set('userCount', this.content.length);
             },
 
+            inviteUsers: function(emails){
+                console.log('Inviting users ', emails);
+
+                var that = this;
+                $.ajax({
+                    url: 'invitation/',
+                    type: 'POST',
+                    headers: { "cache-control": "no-cache" },
+                    data: {'emails': emails},
+                    success: function(data) {
+                        info('Succesfully invited ', emails);
+                    },
+                    error: function(jqXHR, textstate, errorThrown) {
+                        error(textstate, errorThrown, 'when inviting users');
+                    }
+                });
+            },
+
             init: function() {
                 this._super();
 
