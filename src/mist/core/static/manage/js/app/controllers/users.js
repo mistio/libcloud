@@ -27,10 +27,12 @@ define('app/controllers/users', [
                     url: 'invitation',
                     type: 'POST',
                     headers: { "cache-control": "no-cache" },
+                    contentType: 'application/json',
                     data: JSON.stringify(payload),
                     dataType: 'json',
                     success: function(data) {
                         info('Succesfully invited ', emails);
+                        window.history.go(-1);
                     },
                     error: function(jqXHR, textstate, errorThrown) {
                         error(textstate, errorThrown, 'when inviting users');

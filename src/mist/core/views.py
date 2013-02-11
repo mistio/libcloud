@@ -98,11 +98,12 @@ def invite(request):
         return Response('Unauthorized', 401)
 
 
-    emails = request.params.get('emails', '').split('\n')
+    emails = request.json_body.get('emails', '').split('\n')
+
     #SOS: This needs a \n separated list with email, in order to work!
     subject = request.registry.settings['invitation_email_subject']
-    body = request.registry.settings['invitation_email_body']
     sender = request.registry.settings['email_from']
+
     for email in emails:
         #TODO: regex check this is email indeed
         email = email.replace(' ','')
@@ -122,6 +123,7 @@ def invite(request):
                         'registration_date': time(),
                         'status': 'pending'})
 
+        body = request.registry.settings['invitation_email_body']
         body = body % (email, request['HTTP_REFERER'], activation_key, request['HTTP_REFERER'])
         send_email(request, subject, sender, [email], body)
 
