@@ -20,12 +20,15 @@ define('app/controllers/users', [
             inviteUsers: function(emails){
                 console.log('Inviting users ', emails);
 
+                var payload = { 'emails':emails };
+
                 var that = this;
                 $.ajax({
-                    url: 'invitation/',
+                    url: 'invitation',
                     type: 'POST',
                     headers: { "cache-control": "no-cache" },
-                    data: {'emails': emails},
+                    data: JSON.stringify(payload),
+                    dataType: 'json',
                     success: function(data) {
                         info('Succesfully invited ', emails);
                     },

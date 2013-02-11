@@ -103,7 +103,6 @@ def invite(request):
     subject = request.registry.settings['invitation_email_subject']
     body = request.registry.settings['invitation_email_body']
     sender = request.registry.settings['email_from']
-
     for email in emails:
         #TODO: regex check this is email indeed
         email = email.replace(' ','')
