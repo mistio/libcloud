@@ -10,7 +10,7 @@
         <h3 class="name">{{view.user.email}}</h3>
         {{#if view.user.role}}
             <p class="role-description">
-                <span class="tag backend ui-btn-corner-all status-{{unbound role}}">
+                <span {{bindAttr class=":tag :backend :ui-btn-corner-all view.user.role"}}">
                         {{view.user.role}}
                 </span>
             </p>
@@ -18,7 +18,7 @@
 
         {{#if status}}
         <p class="description">
-            <span class="tag backend ui-btn-corner-all status-{{unbound status}}">
+            <span {{bindAttr class=":tag :backend :ui-btn-corner-all view.user.status"}}">
                 {{status}}
             </span>
         </p>

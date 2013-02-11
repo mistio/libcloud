@@ -1,8 +1,8 @@
-.status-confirmed {
+.confirmed {
     background-color: #396B9E;
 }
 
-.status-activated {
+.activated {
     background-color: #339900;
 }
 
@@ -14,8 +14,9 @@
     display: none;
 }
 
-li.node .status-Admin {
+li.node .Admin {
     color: red !important;
+    font-size: 12px;
 }
 
 li.node .role-description {
