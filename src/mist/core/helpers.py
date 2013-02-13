@@ -56,8 +56,8 @@ def decrypt(ciphertext, secret, lazy=True, checksum=True):
 
     return plaintext
 
-def save_settings(request):
-    "save to user session and db"
+def save_keypairs(request, keypair):
+    "save keypair to user session and db"
 
     session = request.environ['beaker.session']
     connection = Connection()
@@ -67,18 +67,20 @@ def save_settings(request):
     if not user:
         return False
 
-    keypairs = {}
-    for key in user['keypairs'].keys():
-        keypairs[key] = {
-            'public': user['keypairs'][key]['public'],
-            'private': user['keypairs'][key]['private'],
-            'machines': user['keypairs'][key].get('machines', [])
-        }
-        if user['keypairs'][key].get('default', None):
-            keypairs[key]['default'] = True
+    if keypair:
+        #update the machines
+        keypairs = user['keypairs']
+        for key in user['keypairs'].keys():
+            if user['keypairs'][key]['public'] == keypair['public'] and user['keypairs'][key]['private'] == keypair['private']:           
+                keypairs[key] = {
+                'public': user['keypairs'][key]['public'],
+                'private': user['keypairs'][key]['private'],
+                'machines': keypair['machines'],
+                'default': user['keypairs'][key].get('default', None)
+                }
 
-    user['keypairs'] = keypairs
-    users.save(user, safe=True)
+        user['keypairs'] = keypairs
+        users.save(user, safe=True)
 
-    session['keypairs'] = keypairs
-    session.save()
+        session['keypairs'] = keypairs
+        session.save()
