@@ -70,9 +70,9 @@ def save_settings(request):
     keypairs = {}
     for key in user['keypairs'].keys():
         keypairs[key] = {
-            'public': settings['keypairs'][key]['public'],
-            'private': settings['keypairs'][key]['private'],
-            'machines': settings['keypairs'][key].get('machines', [])
+            'public': user['keypairs'][key]['public'],
+            'private': user['keypairs'][key]['private'],
+            'machines': user['keypairs'][key].get('machines', [])
         }
         if user['keypairs'][key].get('default', None):
             keypairs[key]['default'] = True

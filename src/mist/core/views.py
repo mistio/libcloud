@@ -22,7 +22,7 @@ from libcloud.compute.providers import get_driver
 
 from fabric.api import env, run, sudo
 
-from mist.io.helpers import run_command, default_keypair
+from mist.io.helpers import run_command
 from mist.io.helpers import connect
 
 from mist.core.helpers import encrypt, decrypt
@@ -646,6 +646,7 @@ def add_key(request):
     params = request.json_body
     id = params.get('name', '')
     key = {'public':params.get('pub', ''),
+           'machines': [],
            'private':params.get('priv', '')}
 
 
