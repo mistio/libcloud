@@ -1,6 +1,7 @@
 import zlib
 import struct
 from Crypto.Cipher import AES
+from pymongo import Connection
 
 class CheckSumError(Exception):
     pass
@@ -54,3 +55,30 @@ def decrypt(ciphertext, secret, lazy=True, checksum=True):
             raise CheckSumError("checksum mismatch")
 
     return plaintext
+
+def save_settings(request):
+    "save to user session and db"
+
+    session = request.environ['beaker.session']
+    connection = Connection()
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return False
+
+    keypairs = {}
+    for key in user['keypairs'].keys():
+        keypairs[key] = {
+            'public': settings['keypairs'][key]['public'],
+            'private': settings['keypairs'][key]['private'],
+            'machines': settings['keypairs'][key].get('machines', [])
+        }
+        if user['keypairs'][key].get('default', None):
+            keypairs[key]['default'] = True
+
+    user['keypairs'] = keypairs
+    users.save(user, safe=True)
+
+    session['keypairs'] = keypairs
+    session.save()
