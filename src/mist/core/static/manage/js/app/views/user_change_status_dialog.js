@@ -15,7 +15,7 @@ define('app/views/user_change_status_dialog', [
             grant_admin: function() {
                 var users = this.getSelectedUsers();
                 users.forEach(function(user){
-                    user.grant_admin();
+                    user.update_user('',1);
                 });
                 window.history.go(-1);
             },
@@ -23,7 +23,7 @@ define('app/views/user_change_status_dialog', [
             remove_admin: function() {
                 var users = this.getSelectedUsers();
                 users.forEach(function(user){
-                    user.remove_admin();
+                    user.update_user('',0);
                 });
                 window.history.go(-1);
             },
@@ -31,7 +31,7 @@ define('app/views/user_change_status_dialog', [
             make_pending: function() {
                 var users = this.getSelectedUsers();
                 users.forEach(function(user){
-                    user.make_pending();
+                    user.update_user('pending','');
                 });
                 window.history.go(-1);
             },
@@ -39,7 +39,7 @@ define('app/views/user_change_status_dialog', [
             make_confirmed: function() {
                 var users = this.getSelectedUsers();
                 users.forEach(function(user){
-                    user.make_confirmed();
+                    user.update_user('confirmed','');
                 });
                 window.history.go(-1);
             },
