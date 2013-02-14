@@ -51,7 +51,7 @@ define('app/controllers/users', [
                             that.pushObject(User.create(item));
                         });
                     }).error(function() {
-                        Mist.notificationController.notify("Error loading users");
+                        error(textstate, errorThrown, 'when loading users');
                     });
                     /*
                     Ember.run.next(function(){

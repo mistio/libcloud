@@ -32,7 +32,7 @@ define('app/models/user', ['ember'],
                 }
             },
 
-            delete: function() {
+            delete_user: function() {
                 console.log('Deleting user', this.email);
 
                 var that = this;

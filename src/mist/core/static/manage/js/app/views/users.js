@@ -43,7 +43,7 @@ define('app/views/users', [
                 Mist.confirmationController.set("text", 'Are you sure you want to delete' + names + '?');
                 Mist.confirmationController.set("callback", function(){
                     users.forEach(function(user){
-                        user.delete();
+                        user.delete_user();
                     });
                     window.history.go(-1);
                 });
