@@ -36,6 +36,7 @@ class CacheMiddleware(object):
         if environ['REQUEST_METHOD'] != "GET" or\
           environ['PATH_INFO'] in self.no_cache_urls or\
           environ['PATH_INFO'].startswith('/static') or\
+          environ['PATH_INFO'].startswith('/keys') or\
           environ['PATH_INFO'].endswith('/shell') or\
           not self.cache:
             # don't cache /static, non-GETs and the list provided
