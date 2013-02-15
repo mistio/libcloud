@@ -694,6 +694,44 @@ def set_default_key(request):
 
     return {}
 
+@view_config(route_name='key_associate', request_method='POST', renderer='json')
+def associate_key_to_machine(request):
+    import pdb; pdb.set_trace()
+    session = request.environ['beaker.session']
+    connection = Connection()
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    params = request.json_body
+    key_name = params.get('key_name', '')
+    machine_id = params.get('machine_id', '')
+    backend_id = params.get('backend_id', '')
+
+    keypairs = user['keypairs']
+
+    keypair = {}
+
+    if key_name in keypairs.keys():
+        keypair = keypairs[key_name]
+    else:
+        return Response('Keypair not found', 404)
+    
+    if keypair:
+        machines = keypair.get('machines', None)
+        if machines and len(machines):
+            keypair['machines'] = keypair['machines'].append([backend_id, machine_id])
+        else:
+            keypair['machines'] = [[backend_id, machine_id],]
+        user['keypairs'][key_name]['machines'] = keypair['machines']
+
+    users.save(user, safe=True)
+
+    session['keypairs'] = user['keypairs']
+    session.save()
+    return {}
 
 @view_config(route_name='key', request_method='DELETE', renderer='json')
 def delete_key(request):

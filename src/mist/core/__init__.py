@@ -98,6 +98,7 @@ def main(global_config, **settings):
     config.add_route('monitoring', '/monitoring')
 
     #config.add_route('keys', '/keys')
+    config.add_route('key_associate', '/keys/associate')
     config.add_route('key', '/keys/{key}')
     # Temporary view for yc combinator
     config.add_route('yc', '/yc2012quvalaq09')
