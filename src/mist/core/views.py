@@ -696,7 +696,6 @@ def set_default_key(request):
 
 @view_config(route_name='key_associate', request_method='POST', renderer='json')
 def associate_key_to_machine(request):
-    import pdb; pdb.set_trace()
     session = request.environ['beaker.session']
     connection = Connection()
     db = connection['mist']
