@@ -27,7 +27,7 @@ SECRET = "alatopipero"
 
 DEFAULT_POLL_INTERVAL = 10000
 
-NOTIFICATION_LEVEL = 1
+NOTIFICATION_LEVEL = 0
 
 EMAIL_FROM = "mist.io <bot@mist.io>"
 
