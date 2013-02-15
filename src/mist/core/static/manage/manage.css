@@ -32,3 +32,26 @@ li.node .status-description {
     top: 50%;
     margin-top: -11px;
 }
+
+#user-details {
+    margin: 0 auto;
+    width: 400px;   
+}
+
+#user-details .user-detail {
+    margin-bottom: 10px;
+}
+
+#user-details .user-legend {
+    float: left;
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+#user-details .user-backend-title {
+    
+}
+
+#user-details .user-backends {
+    clear: left;
+}

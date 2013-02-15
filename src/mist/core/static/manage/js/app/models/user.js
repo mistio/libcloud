@@ -16,6 +16,16 @@ define('app/models/user', ['ember'],
             keypairs: null,
             role: null,
 
+            prettyDate: function() {
+                if (this.activation_date) {
+                    var act_date = new Date(this.activation_date*1000);
+                    var formatted_date = act_date.getDate() + '/' + act_date.getMonth() + '/' + act_date.getFullYear() + ' ' + act_date.getHours() + ':' +  act_date.getMinutes();
+                    return formatted_date;
+                } else {
+                    return "not activated";
+                }
+            }.property('formatted_date'),
+
             isAdmin: function(){
                 if(this.role == "Admin"){
                     return true;

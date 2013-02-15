@@ -10,8 +10,28 @@
     </div>
 
     <div data-role="content">
-        Email: {{Mist.user.email}}
-        Status: {{Mist.user.status}}
+        <div id="user-details">
+            <div class="user-detail">
+                <div class="user-legend">Email: </div>{{Mist.user.email}}
+            </div>
+            <div class="user-detail">
+                <div class="user-legend">Status: </div>{{Mist.user.status}}
+            </div>
+            <div class="user-detail">
+                <div class="user-legend">Role: </div>{{Mist.user.role}}
+            </div>
+            <div class="user-detail">
+                <div class="user-legend">Activation Date: </div>{{Mist.user.prettyDate}}
+            </div>
+            <div class="user-detail">
+                <div class="user-legend">Backends:</div>
+                    <div class="user-backends">
+                        {{#each Mist.user.backends}}
+                            <div class="user-backend-title">{{title}}</div>
+                        {{/each}}
+                    </div>
+            </div>
+        </div>
     </div>
 
 </div>
