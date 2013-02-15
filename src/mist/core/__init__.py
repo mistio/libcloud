@@ -178,6 +178,29 @@ def dbinit():
     if monitors.save(monitor, safe=True):
         print "Added " + uri + " as a monitoring server"
 
+def dbchange():
+    """Change password in mongodb"""
+
+    conn = Connection()
+    if not conn:
+        print "Can't connect to mongodb"
+
+    username = raw_input("Username: ")
+    password = sha256(raw_input("New Password: ")).hexdigest()
+    users = conn.mist.users
+
+    userrow = users.find({'email': username})
+
+    if userrow.count() == 0:
+       print "User not found: %s" %(username)
+       return
+
+    user = userrow[0]
+
+    user['password'] = password
+
+    if users.save(user, safe=True):
+        print "OK"
 
 class MistMiddleware(object):
     """Mist middleware that selects where to route requests"""
