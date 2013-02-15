@@ -8,7 +8,6 @@ import urlparse
 import json
 
 import requests
-from urlparse import urlparse
 
 from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
@@ -891,7 +890,7 @@ def enable_monitoring(users, user, backend_id, machine_id, backend, secret):
                            secret)
     collectd_password = hex(getrandbits(64))[2:-1]
     monitor_server = choose_monitor_server()
-    monitor_url = urlparse(monitor_server['uri']).hostname
+    monitor_url = urlparse.urlparse(monitor_server['uri']).hostname
     payload = {'uuid': machine_uuid, 'passwd': collectd_password, 'monitor_server': monitor_url}
 
     try:
