@@ -55,3 +55,18 @@ li.node .status-description {
 #user-details .user-backends {
     clear: left;
 }
+
+#mist-invite-users {
+    float: right;
+    right: -6px;
+    top: -8px;
+    width: 120px;
+}
+
+#users .ui-listview-filter-inset {
+    margin: 0 124px 0 0;
+}
+
+#machines .ui-content {
+    padding-top: 6px;
+}
