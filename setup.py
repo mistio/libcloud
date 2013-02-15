@@ -38,6 +38,7 @@ setup(name='mist.core',
          'console_scripts': [
             'cacher = mist.core.cache:run',
             'dbinit = mist.core:dbinit',
+            'dbchange = mist.core:dbchange',
          ],
         'paste.app_factory': [
             'main = mist.core:main',
