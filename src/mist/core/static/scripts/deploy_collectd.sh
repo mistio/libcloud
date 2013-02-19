@@ -146,7 +146,7 @@ LoadPlugin df
 LoadPlugin disk
 LoadPlugin entropy
 LoadPlugin interface
-LoadPlugin irq
+#LoadPlugin irq
 LoadPlugin load
 LoadPlugin memory
 LoadPlugin network
