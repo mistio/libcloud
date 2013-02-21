@@ -1,6 +1,6 @@
 from logging import getLogger
 from time import time, sleep
-from hashlib import sha256
+from hashlib import sha256, sha1
 
 from random import getrandbits, random
 import math
@@ -576,7 +576,10 @@ def add_backend(request, renderer='json'):
     if not provider or not apikey or not apisecret:
         return Response('Invalid backend data', 400)
 
-    backend_id = sha256('%s%s%s' % (provider, region, apikey)).hexdigest()
+    #The rationale behind this sha is that we need to make sure that no user
+    #will create a duplicate account with a different e-mail using the same
+    #provider credentials.
+    backend_id = sha1('%s%s%s' % (provider, region, apikey)).hexdigest()
 
     backend = {'title': params.get('provider', '0')['title'],
                'provider': provider,
@@ -718,6 +721,11 @@ def associate_key_to_machine(request):
     else:
         return Response('Keypair not found', 404)
     
+    """  Maybe we should change the machine type to dict, in
+         order to easily check for duplicate tuples
+         machines = [[backend_id, machine_id], etc...]
+         machines = {'backend_id': [machine_id, machine_id], 'backend_id': ]
+    """
     if keypair:
         machines = keypair.get('machines', None)
         if machines and len(machines):
@@ -857,7 +865,7 @@ def update_monitoring(request):
             backend = user['backends'].get(backend_id)
 
         # make sure we got a valid backend id
-        assert backend_id == sha256('%s%s%s' % (backend['provider'], backend['region'], backend['apikey'])).hexdigest()
+        assert backend_id == sha1('%s%s%s' % (backend['provider'], backend['region'], backend['apikey'])).hexdigest()
         user['backends'][backend_id] = backend
         users.save(user, safe=True)
     except:
@@ -886,11 +894,14 @@ def enable_monitoring(users, user, backend_id, machine_id, backend, secret):
     if not machines.get(machine_id):
         machines[machine_id] = {}
 
-    machine_uuid = encrypt("%s:%s:%s" % (user['email'], backend_id, machine_id),
-                           secret)
+    #machine_uuid = encrypt("%s:%s:%s" % (user['email'], backend_id, machine_id),
+    #                       secret)
+    machine_uuid = hex(getrandbits(128))[2:-1]
+    user['backends'][backend_id]['machines'][machine_id]['uuid'] = machine_uuid
     collectd_password = hex(getrandbits(64))[2:-1]
-    payload = {'uuid': machine_uuid, 'passwd': collectd_password}
     monitor_server = choose_monitor_server()
+    monitor_url = urlparse.urlparse(monitor_server['uri']).hostname
+    payload = {'uuid': machine_uuid, 'passwd': collectd_password, 'monitor_server': monitor_url}
 
     try:
         req = requests.put(monitor_server['uri'] + "/machines", params=payload)
@@ -903,6 +914,7 @@ def enable_monitoring(users, user, backend_id, machine_id, backend, secret):
         'hasMonitoring': True,
         'monitor_server': monitor_server,
         'collectd_password': collectd_password,
+        'uuid': machine_uuid,
         }
 
     users.save(user, safe=True)
@@ -914,8 +926,9 @@ def disable_monitoring(users, user, backend_id, machine_id, secret):
     # tell monitor server to no longer monitor this uuid
     try:
         machines = user['backends'][backend_id]['machines']
-        machine_uuid = encrypt("%s:%s:%s" % (user['email'], backend_id,
-                                             machine_id), secret)
+        #machine_uuid = encrypt("%s:%s:%s" % (user['email'], backend_id,
+        #                                     machine_id), secret)
+        machine_uuid = machines[machine_id]['uuid']
         if machines[machine_id].get('hasMonitoring', False):
             monitor_server = machines[machine_id]['monitor_server']
             req = requests.delete(monitor_server['uri']+'/machines/%s' % machine_uuid)
@@ -1010,12 +1023,15 @@ def get_stats(request):
     machine_id = request.matchdict['machine']
     machines = user['backends'][backend_id].get('machines',[])
 
+
     machine = None
     for m in machines:
-        if m['id'] == machine_id:
-            machine = m
+        if m == machine_id:
+            machine = machines[m]
             break
 
+    secret = request.registry.settings['secret']
+    #machine['uuid'] = encrypt("%s:%s:%s" % (user['email'], backend_id, machine_id), secret)
     uri = None
     if machine and machine.get('monitor_server', None):
         uuid = machine['uuid']
@@ -1030,7 +1046,7 @@ def get_stats(request):
 
         try:
             r = requests.get(uri)
-            ret = r.json
+            ret = r.json()
         except Exception, e:
             log.warn('Cannot get stats from %s: %s' % (uri, e))
             return Response('Service Unavailable', 503)
