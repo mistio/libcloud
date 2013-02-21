@@ -1,5 +1,5 @@
-.confirmed {
-    background-color: #396B9E;
+li.node .confirmed {
+    color: #396B9E !important;
 }
 
 .activated {
