@@ -133,6 +133,7 @@ echo -n ${MACHINE_UUID} > /etc/uuid
 
 cat > $CONFIG_FILE << EOF
 FQDNLookup false
+Interval 5
 
 LoadPlugin syslog
 
