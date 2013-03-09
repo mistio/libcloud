@@ -709,8 +709,7 @@ def associate_key_to_machine(request):
 
     params = request.json_body
     key_name = params.get('key_name', '')
-    machine_id = params.get('machine_id', '')
-    backend_id = params.get('backend_id', '')
+    machine_backend_list = params.get('machine_backend_list', '')
 
     keypairs = user['keypairs']
 
@@ -727,12 +726,21 @@ def associate_key_to_machine(request):
          machines = {'backend_id': [machine_id, machine_id], 'backend_id': ]
     """
     if keypair:
-        machines = keypair.get('machines', None)
-        if machines and len(machines):
-            keypair['machines'].append([backend_id, machine_id])
-        else:
-            keypair['machines'] = [[backend_id, machine_id],]
-        user['keypairs'][key_name]['machines'] = keypair['machines']
+        for pair in machine_backend_list:
+            try:
+                backend_id = pair[0]
+                machine_id = pair[1]
+            except:
+                continue
+
+	    machines = keypair.get('machines', None)
+	    if machines and len(machines):
+		#check if it exists
+                if pair not in machines:
+	            keypair['machines'].append(pair)
+	    else:
+	        keypair['machines'] = [pair,]
+		user['keypairs'][key_name]['machines'] = keypair['machines']
 
     users.save(user, safe=True)
 
