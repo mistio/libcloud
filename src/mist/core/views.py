@@ -697,56 +697,6 @@ def set_default_key(request):
 
     return {}
 
-@view_config(route_name='key_associate', request_method='POST', renderer='json')
-def associate_key_to_machine(request):
-    session = request.environ['beaker.session']
-    connection = Connection()
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
-
-    params = request.json_body
-    key_name = params.get('key_name', '')
-    machine_backend_list = params.get('machine_backend_list', '')
-
-    keypairs = user['keypairs']
-
-    keypair = {}
-
-    if key_name in keypairs.keys():
-        keypair = keypairs[key_name]
-    else:
-        return Response('Keypair not found', 404)
-    
-    """  Maybe we should change the machine type to dict, in
-         order to easily check for duplicate tuples
-         machines = [[backend_id, machine_id], etc...]
-         machines = {'backend_id': [machine_id, machine_id], 'backend_id': ]
-    """
-    if keypair:
-        for pair in machine_backend_list:
-            try:
-                backend_id = pair[0]
-                machine_id = pair[1]
-            except:
-                continue
-
-	    machines = keypair.get('machines', None)
-	    if machines and len(machines):
-		#check if it exists
-                if pair not in machines:
-	            keypair['machines'].append(pair)
-	    else:
-	        keypair['machines'] = [pair,]
-		user['keypairs'][key_name]['machines'] = keypair['machines']
-
-    users.save(user, safe=True)
-
-    session['keypairs'] = user['keypairs']
-    session.save()
-    return {}
 
 @view_config(route_name='key', request_method='DELETE', renderer='json')
 def delete_key(request):
