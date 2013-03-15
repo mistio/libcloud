@@ -96,6 +96,8 @@ def main(global_config, **settings):
     config.add_route('update_monitoring', '/backends/{backend}/machines/{machine}/monitoring')
     config.add_route('stats', '/backends/{backend}/machines/{machine}/stats')
     config.add_route('monitoring', '/monitoring')
+    config.add_route('machine_metadata',
+                     '/backends/{backend}/machines/{machine}/metadata')
 
     #config.add_route('keys', '/keys')
     config.add_route('key', '/keys/{key}')

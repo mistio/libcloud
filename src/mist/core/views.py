@@ -25,7 +25,7 @@ from fabric.api import env, run, sudo
 from mist.io.helpers import run_command
 from mist.io.helpers import connect
 
-from mist.core.helpers import encrypt, decrypt
+from mist.core.helpers import encrypt, decrypt, clear_cache
 
 log = getLogger('mist.core')
 
@@ -1010,3 +1010,25 @@ def get_stats(request):
             return Response('Service Unavailable', 503)
 
     return ret
+
+@view_config(route_name='machine_metadata', request_method='DELETE',
+             renderer='json')
+def delete_machine_metadata(request):
+    from mist.io.views import delete_machine_metadata as delete_machine_metadata_io
+    res = delete_machine_metadata_io(request)
+    session = request.environ['beaker.session']
+    key = "%s/backends/%s/machines" % (session['email'], request.matchdict['backend'])
+    clear_cache(key)
+    return res
+
+
+@view_config(route_name='machine_metadata', request_method='POST',
+             renderer='json')
+def set_machine_metadata(request):
+    from mist.io.views import set_machine_metadata as set_machine_metadata
+    res = set_machine_metadata(request)
+    session = request.environ['beaker.session']
+    key = "%s/backends/%s/machines" % (session['email'], request.matchdict['backend'])
+    clear_cache(key)
+    return res
+

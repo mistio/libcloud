@@ -1,7 +1,11 @@
 import zlib
 import struct
+import logging
+import memcache
 from Crypto.Cipher import AES
 from pymongo import Connection
+
+log = logging.getLogger('mist.core.helpers')
 
 class CheckSumError(Exception):
     pass
@@ -84,3 +88,10 @@ def save_keypairs(request, keypair):
 
         session['keypairs'] = keypairs
         session.save()
+
+def clear_cache(key):
+    """clear cached response for key. 
+    """
+    #import pdb; pdb.set_trace()
+    log.warn("clearing cache for key %s" % key)
+
