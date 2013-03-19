@@ -89,9 +89,10 @@ def save_keypairs(request, keypair):
         session['keypairs'] = keypairs
         session.save()
 
-def clear_cache(key):
+def clear_cache(memcached_host, key):
     """clear cached response for key. 
     """
-    #import pdb; pdb.set_trace()
+    cache = memcache.Client(memcached_host)
+    cache.delete(key)
     log.warn("clearing cache for key %s" % key)
 
