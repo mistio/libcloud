@@ -349,8 +349,8 @@ def login(request):
                           sender=sender,
                           recipients=["we@mist.io"],
                           body=body)
-        request.registry['mailer'].send_immediately(message,
-                                                    fail_silently=True)
+        #request.registry['mailer'].send_immediately(message,
+        #                                            fail_silently=True)
 
     return {'auth': True}
 
