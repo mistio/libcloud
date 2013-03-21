@@ -31,9 +31,6 @@ setup(name='mist.core',
       install_requires=requires,
       tests_require=requires,
       test_suite="mist.core",
-      dependency_links=[
-        'http://gevent.googlecode.com/files/gevent-1.0b1.tar.gz',
-      ],
       entry_points={
          'console_scripts': [
             'cacher = mist.core.cache:run',
