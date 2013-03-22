@@ -5,7 +5,7 @@ import requests
 
 from hashlib import sha256
 
-from gevent import wsgi
+#from gevent import wsgi
 
 from pyramid.config import Configurator
 from pyramid.request import Request
