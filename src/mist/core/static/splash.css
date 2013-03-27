@@ -195,6 +195,27 @@ px      68    160    252    344    436    528    620    712    804    896    */
     z-index: 0;
 }
 
+#webfwd-badge {
+    position: absolute;
+    left: 175px;
+    top: 476px;
+    width: 218px;
+    height: 65px;
+    z-index: 1999;
+    background: url(images/webfwd4.png) center no-repeat;
+    opacity: 0.7;
+}
+
+#webfwd-badge2 {
+    position: absolute;
+    right: -5px;
+    top: 316px;
+    width: 150px;
+    height: 150px;
+    z-index: 1999;
+    background: url(images/webfwd.png) center no-repeat;
+}
+
 #upper-left {
     position: absolute;
     left: 50px;
@@ -240,23 +261,45 @@ px      68    160    252    344    436    528    620    712    804    896    */
     line-height: 37px;
 }
 
-#signup-div {
-    overflow: auto;
-    display: block;
+#signup-source-div {
     position: absolute;
-    width: 360px;
-    bottom: 30px;
-    left: 42px;
-    z-index: 999;
+    display: block;
+    top: 340px;
+    left: 40px;
+    width: 320px;
+    height: 200px;
+    margin: 0;
 }
 
-#signup-div .signup-button {
-    width: 260px;
-    float: left;
-
+#signup-source-div .signup-button {
+    display: block;
 }
 
-#signup-div h2 {
+#signup-source-div .source-button {
+    display: block;
+    float: none;
+    z-index: 100;
+    background-image: -webkit-gradient(linear, left bottom, left top, from(#079EF9), to(#048EE9)); /* Saf4+, Chrome */
+    background-image: -webkit-linear-gradient(#079EF9, #048EE9); /* Chrome 10+, Saf5.1+ */
+    background-image:    -moz-linear-gradient(#079EF9, #048EE9); /* FF3.6 */
+    background-image:     -ms-linear-gradient(#079EF9, #048EE9); /* IE10 */
+    background-image:      -o-linear-gradient(#079EF9, #048EE9); /* Opera 11.10+ */
+    background-image:         linear-gradient(#079EF9, #048EE9);
+    background-color: #048EE9;
+    border: 1px solid #048EE9;
+}
+
+#signup-source-div .source-button:hover {
+    background-image: -webkit-gradient(linear, left bottom, left top, from(#12A1FC), to(#12A1FC)); /* Saf4+, Chrome */
+    background-image: -webkit-linear-gradient(#12A1FC, #12A1FC); /* Chrome 10+, Saf5.1+ */
+    background-image:    -moz-linear-gradient(#12A1FC, #12A1FC); /* FF3.6 */
+    background-image:     -ms-linear-gradient(#12A1FC, #12A1FC); /* IE10 */
+    background-image:      -o-linear-gradient(#12A1FC, #12A1FC); /* Opera 11.10+ */
+    background-image:         linear-gradient(#12A1FC, #12A1FC);
+    background-color: #53b940;
+}
+
+#signup-source-div h2 {
     display: block;
     color: #323535;
     float: left;
@@ -503,8 +546,29 @@ px      68    160    252    344    436    528    620    712    804    896    */
     overflow: hidden !important;
 }
 
+.social-element.angelist {
+    margin-right: 36px;
+    width: 98px !important;
+}
+
 .social-element.pinterest {
     margin-right: 14px;
+}
+
+#tumblr-badge {
+    float: right;
+    position: relative;
+    margin-top: 10px;
+    margin-right: 10px;
+    width: 300px;
+    z-index: 1000;
+    background: #fff;
+    line-height: 1.34em;
+    padding: 5px 12px 8px 12px;
+}
+
+#tumblr-badge ul {
+    list-style-type: none;
 }
 
 #footer-tweet {
@@ -738,16 +802,16 @@ px      68    160    252    344    436    528    620    712    */
         padding-top: 80px;
         height: 420px;
     }
+    
+    #webfwd-badge {
+        top: 405px;
+        left: 146px;
+    }
 
     #upper-left {
         width: 240px;
         left: 24px;
         top: 40px;
-    }
-
-    #signup-div {
-        left: 18px;
-        bottom: 30px;
     }
 
     #upper-right {
@@ -764,6 +828,10 @@ px      68    160    252    344    436    528    620    712    */
         width: 188px;
     }
 
+    #signup-source-div {
+        top: 270px;
+        left: 10px;
+    }
 
     #features .feature {
         height: 180px;
@@ -829,8 +897,13 @@ px      68    160    252    */
 
     #upper {
         padding: 0;
-        height: 570px;
+        height: 630px;
         overflow: visible;
+    }
+    
+    #webfwd-badge {
+        left: 140px;
+        top: 420px;
     }
 
     #upper-left {
@@ -848,29 +921,21 @@ px      68    160    252    */
     }
 
     #description h2 {
+        margin-top: 30px;
         font-size: 22px;
         font-weight: normal;
-        line-height: 26px;
-        margin: 30px 20px;
-        text-align: center;
     }
 
-    #signup-div {
+    #signup-source-div {
+        position: absolute;
+        display: block;
         top: 470px;
         left: 0px;
-        width: 320px;
-        height: 100px;
+        height: 220px;
         margin: 0;
     }
 
-    #signup-div .signup-button {
-        width: 250px;
-        margin: 0 auto;
-        float: none;
-        z-index: 100;
-    }
-
-    #signup-div h2 {
+    #signup-source-div h2 {
         width: 220px;
         float: none;
         margin: 0 auto;
@@ -983,6 +1048,11 @@ px      68    160    252    344    436    */
         padding: 0px;
         height: 420px;
     }
+    
+    #webfwd-badge {
+        left: 58px;
+        top: 358px;
+    }
 
     #upper-left {
         top: 64px;
@@ -1002,26 +1072,6 @@ px      68    160    252    344    436    */
         text-align: left;
     }
 
-    #signup-div {
-        top: 310px;
-        left: 2px;
-        width: 220px;
-    }
-
-    #signup-div .signup-button {
-        width: 180px;
-        z-index: 100;
-
-    }
-
-    #signup-div h2 {
-        display: block;
-        width: 220px;
-        float: none;
-        clear: both;
-        margin: 10px auto 0 auto;
-    }
-
     #upper-right {
         top: 104px;
         left: 60px;
@@ -1032,7 +1082,16 @@ px      68    160    252    344    436    */
         left: 224px;
         top: 170px;
     }
-
+    
+    #signup-source-div {
+        top: 230px;
+        left: -10px;
+        width: 250px;
+    }
+    
+    #signup-source-div a {
+        font-size: 16px;
+    }
 
     .howitworks-step {
         padding: 12px 0;
