@@ -372,7 +372,12 @@ $(window).load(function() {
 						    var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(po, s);\
 						  })();\
 						</script>\
-                    </div>';
+                    </div>\
+                    <div class="social-element angelist">\
+                        <a data-mode="view" href="https://angel.co/mist-io?follow=1&type=Startup&id=162647"></a>\
+                        <script src="https://angel.co/javascripts/embed.js" type="text/javascript"></script>\
+                    </div>\
+                    ';
 
     $('#footer-social').html(social);
 

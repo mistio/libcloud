@@ -59,7 +59,9 @@
         <div data-role="content">
             <div id="wrap-upper">
               <div id="upper">
-
+                <div id="webfwd-badge"></div>
+                <div id="webfwd-badge2"></div>
+                <div id="webfwd-badge3"></div>
                 <div id="upper-left">
                   <div id="description" class="medium">
                     <h2>
@@ -78,9 +80,9 @@
                 </div>
 
 
-                <div id="signup-div">
-                  <a class="button signup-button" data-rel="dialog" data-transition="none" href="#signup" id="top-signup-button">Sign Up</a>
-                  <h2>Public Beta coming soon</h2>
+                <div id="signup-source-div">
+                  <a class="button signup-button" data-rel="dialog" data-transition="none" href="#signup" id="top-signup-button">Public Beta Signup</a>
+                  <a class="button source-button" href="https://github.com/mistio/mist.io" id="top-source-button">Get the Source</a>
                 </div>
               </div>
             </div>
@@ -154,7 +156,7 @@
               <div class="section">
                 <div id="bottom-signup-div" class="section">
                     <span id="bottom-downto">Down to earth cloud computing</span>
-                    <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="bottom-signup-button">Sign Up</a>
+                    <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="bottom-signup-button">Public Beta Signup</a>
                 </div>
               </div>
             </div>
@@ -193,6 +195,9 @@
                         </script>
                         <div id="tweet-icon"></div>
                     </div>
+                    <div id="tumblr-badge" class="box-round">
+                    </div>
+                    <script type="text/javascript" src="core/tumblrBadge-1.1.js"></script>
                     <div id="footer-social">
                     </div>
                 </div>
