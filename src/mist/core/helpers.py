@@ -3,7 +3,7 @@ import struct
 import logging
 import memcache
 from Crypto.Cipher import AES
-from pymongo import Connection
+from pymongo import MongoClient
 
 log = logging.getLogger('mist.core.helpers')
 
@@ -64,7 +64,8 @@ def save_keypairs(request, keypair):
     "save keypair to user session and db"
 
     session = request.environ['beaker.session']
-    connection = Connection()
+    mongo_uri = request.registry.settings['mongo_uri']
+    connection = MongoClient(mongo_uri)
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})

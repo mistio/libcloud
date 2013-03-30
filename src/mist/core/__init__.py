@@ -16,7 +16,7 @@ from libcloud.compute.types import Provider
 
 from pyramid_mailer.mailer import Mailer
 
-from pymongo import Connection
+from pymongo import MongoClient
 
 from beaker.middleware import SessionMiddleware
 
@@ -52,6 +52,7 @@ def main(global_config, **settings):
 
     # Set settings using sensible defaults where applicable
     settings['api_cache'] = user_config.get('API_CACHE', True)
+    settings['mongo_uri'] = user_config.get('MONGO_URI', '')
     settings['core_uri'] = user_config.get('CORE_URI', '')
     settings['js_build'] = user_config.get('JS_BUILD', False)
     settings['js_log_level'] = user_config.get('JS_LOG_LEVEL', 3)
@@ -149,7 +150,8 @@ def dbinit():
     uri = user_config['MONITOR_URI']
 
     # Write fixtures
-    conn = Connection()
+    mongo_uri = user_config['MONGO_URI']
+    conn = MongoClient(mongo_uri)
     if not conn:
         print "Can't connect to mongodb"
 
@@ -183,7 +185,18 @@ def dbinit():
 def dbchange():
     """Change password in mongodb"""
 
-    conn = Connection()
+    # Get fixtures from settings.py
+    try:
+        user_config = {}
+        execfile(os.getcwd() + '/settings.py',
+                {'Provider': Provider},
+                user_config)
+    except:
+        log.error('Local settings.py not available.')
+        raise IOError
+
+    mongo_uri = user_config['MONGO_URI']
+    conn = MongoClient(mongo_uri)
     if not conn:
         print "Can't connect to mongodb"
 

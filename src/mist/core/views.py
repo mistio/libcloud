@@ -16,7 +16,7 @@ from pyramid.response import Response
 from pyramid_mailer import get_mailer
 from pyramid_mailer.message import Message
 
-from pymongo import Connection
+from pymongo import MongoClient
 
 from libcloud.compute.providers import get_driver
 
@@ -42,11 +42,11 @@ def send_email(request, subject, sender, recipients, body):
         pass
 
 
-def authenticate(email, hash, timestamp):
+def authenticate(email, hash, timestamp, mongo_uri):
     # sleep randomly up to 99ms to protect against timing attacks
     sleep(random()/10)
 
-    connection = Connection()
+    connection = MongoClient(mongo_uri)
     users = connection['mist'].users
     user = users.find_one({'email': email})
     if user and user.get('status') == 'confirmed'\
@@ -62,7 +62,7 @@ def manage(request):
     if not email:
         return Response('Unauthorized', 401)
 
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})
@@ -86,7 +86,7 @@ def invite(request):
     if not email:
         return Response('Unauthorized', 401)
 
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})
@@ -137,7 +137,7 @@ def users(request):
     if not email:
         return Response('Unauthorized', 401)
 
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})
@@ -188,7 +188,7 @@ def delete_user(request, renderer='json'):
     if not email:
         return Response('Unauthorized', 401)
 
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})
@@ -224,7 +224,7 @@ def update_user(request, renderer='json'):
     if not email:
         return Response('Unauthorized', 401)
 
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})
@@ -270,7 +270,7 @@ def home(request):
 @view_config(route_name='yc', request_method='GET')
 def yc(request):
     session = request.environ['beaker.session']
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
     user = users.find_one({'email': 'mist.io@mist.io'})
     session['email'] = 'mist.io@mist.io'
@@ -297,7 +297,7 @@ def yc(request):
 @view_config(route_name='sc', request_method='GET')
 def sc(request):
     session = request.environ['beaker.session']
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
     user = users.find_one({'email': 'mist.io@mist.io'})
     session['email'] = 'mist.io@mist.io'
@@ -326,7 +326,7 @@ def login(request):
     email = request.params.get('email', '').lower()
     password = sha256(request.params.get('password', '')).hexdigest()
 
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
     user = users.find_one({'email': email})
 
@@ -369,7 +369,7 @@ def register(request):
     if email.split('@')[1] in banned:
         return Response('Bad Request', 400)
 
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
     user = users.find_one({'email': email})
     activation_key = hex(getrandbits(255))[2:-1]
@@ -404,7 +404,7 @@ def register(request):
 def confirm(request):
     key = request.params.get('key', '')
     if key:
-        connection = Connection()
+        connection = MongoClient(request.registry.settings['mongo_uri'])
         users = connection['mist'].users
         user = users.find_one({'activation_key': key})
 
@@ -441,7 +441,7 @@ def forgot_password(request):
     if not email:
         return Response('Bad Request', 400)
     
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
     user = users.find_one({'email': email})
     status = user.get('status', None)
@@ -481,7 +481,7 @@ def reset_password_get(request):
     if not email:
         return Response('Bad Request', 400)
     
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
     user = users.find_one({'email': email})
 
@@ -517,7 +517,7 @@ def reset_password_post(request):
     if not email:
         return Response('Bad Request', 400)
     
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
     user = users.find_one({'email': email})
 
@@ -556,7 +556,7 @@ def reset_password_post(request):
 @view_config(route_name='backends', request_method='POST', renderer='json')
 def add_backend(request, renderer='json'):
     session = request.environ['beaker.session']
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})
@@ -609,7 +609,7 @@ def add_backend(request, renderer='json'):
 @view_config(route_name='backend_action', request_method='DELETE', renderer='json')
 def delete_backend(request, renderer='json'):
     session = request.environ['beaker.session']
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})
@@ -639,7 +639,7 @@ def list_backends(request):
 @view_config(route_name='key', request_method='PUT', renderer='json')
 def add_key(request):
     session = request.environ['beaker.session']
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})
@@ -672,7 +672,7 @@ def add_key(request):
 @view_config(route_name='key', request_method='POST', renderer='json')
 def set_default_key(request):
     session = request.environ['beaker.session']
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})
@@ -701,7 +701,7 @@ def set_default_key(request):
 @view_config(route_name='key', request_method='DELETE', renderer='json')
 def delete_key(request):
     session = request.environ['beaker.session']
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})
@@ -764,14 +764,15 @@ def update_alert(request, renderer='json'):
 def check_monitoring(request):
     """Check if monitoring is enabled for this machine"""
     session = request.environ['beaker.session']
-    connection = Connection()
+    mongo_uri = request.registry.settings['mongo_uri']
+    connection = MongoClient(mongo_uri)
     db = connection['mist']
     users = db.users
     if session.get('email'):
         user = users.find_one({'email': session['email']})
     else:
         params = request.params
-        user = authenticate(params['email'], params['hash'], params['timestamp'])
+        user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
 
     if not user:
         return Response('NotFound', 404)
@@ -790,7 +791,8 @@ def update_monitoring(request):
     """Enable/disable monitoring for this machine.
     """
     session = request.environ['beaker.session']
-    connection = Connection()
+    mongo_uri = request.registry.settings['mongo_uri']
+    connection = MongoClient(mongo_uri)
     db = connection['mist']
     users = db.users
 
@@ -799,7 +801,7 @@ def update_monitoring(request):
         user = users.find_one({'email': session['email']})
     else:
         params = request.params
-        user = authenticate(params['email'], params['hash'], params['timestamp'])
+        user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
 
     if not user:
         return Response('NotFound', 404)
@@ -831,13 +833,13 @@ def update_monitoring(request):
 
     if action == 'enable':
         return enable_monitoring(users, user, backend_id, machine_id, backend,
-                                 request.registry.settings['secret'])
+                                 request.registry.settings['secret'], mongo_uri)
     else:
         return disable_monitoring(users, user, backend_id, machine_id,
-                                  request.registry.settings['secret'])
+                                  request.registry.settings['secret'], mongo_uri)
 
 
-def enable_monitoring(users, user, backend_id, machine_id, backend, secret):
+def enable_monitoring(users, user, backend_id, machine_id, backend, secret, mongo_uri):
     # create backend if it does not exist
     if not user['backends'].get(backend_id):
         user['backends'][backend_id] = backend
@@ -857,7 +859,7 @@ def enable_monitoring(users, user, backend_id, machine_id, backend, secret):
     machine_uuid = hex(getrandbits(128))[2:-1]
     user['backends'][backend_id]['machines'][machine_id]['uuid'] = machine_uuid
     collectd_password = hex(getrandbits(64))[2:-1]
-    monitor_server = choose_monitor_server()
+    monitor_server = choose_monitor_server(mongo_uri)
     monitor_url = urlparse.urlparse(monitor_server['uri']).hostname
     payload = {'uuid': machine_uuid, 'passwd': collectd_password, 'monitor_server': monitor_url}
 
@@ -904,14 +906,14 @@ def disable_monitoring(users, user, backend_id, machine_id, secret):
     return {}
 
 
-def choose_monitor_server():
+def choose_monitor_server(mongo_uri):
     """Returns the server responsible for monitoring the specified machine.
 
     Do some nifty balancing and return the IP of the relevant monitor server.
 
     TODO: Replace dummy code
     """
-    connection = Connection()
+    connection = MongoClient(mongo_uri)
     monitors = connection['mist'].monitors
 
     monitor = monitors.find({'status': 'active'})
@@ -923,9 +925,9 @@ def choose_monitor_server():
     return min
 
 
-def count_monitor_active_users(uri):
+def count_monitor_active_users(mongo_uri, uri):
     """Counts active machines monitored by the specific mist.monitor"""
-    connection = Connection()
+    connection = MongoClient(mongo_uri)
     monitors = connection['mist'].monitors
 
     monitor = monitors.find_one({'uri': uri})
@@ -934,9 +936,9 @@ def count_monitor_active_users(uri):
     return active_users
 
 
-def update_monitor_active_users(uri):
+def update_monitor_active_users(mongo_uri, uri):
     """Counts active machines monitored by the specific mist.monitor"""
-    connection = Connection()
+    connection = MongoClient(mongo_uri)
     monitors = connection['mist'].monitors
 
     monitor = monitors.find_one({'uri': uri})
@@ -969,7 +971,7 @@ def get_stats(request):
     expression =  request.params.get('expression', None)
 
     session = request.environ['beaker.session']
-    connection = Connection()
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})
