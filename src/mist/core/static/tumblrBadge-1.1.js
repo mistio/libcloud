@@ -77,14 +77,21 @@ var tumblrBadge = function () {
 							text += conversation[j].label + " " + conversation[j].phrase + ((j === (jl -1))? "" : "<br>");
 						}
 					}
-					listItem.innerHTML += text;
-
+					
 					// Create a link to Tumblr post
+					postDate = document.createElement("span");
+					var dt = new Date(post["date"]);
+					postDate.innerHTML = dt.getDate() + "/" + dt.getMonth() + "/" + dt.getFullYear();
+
 					postLink = document.createElement("a");
-					postLink.className = "tumblr-post-date";
+					postLink.className = "tumblr-post-title";
 					postLink.href = post.url;
-					postLink.innerHTML = (settings.shortPublishDate)? post["date"].replace(/(^\w{3},\s)|(:\d{2}$)/g, "") : post["date"];
+					postLink.appendChild(postDate);
+					postLink.innerHTML += " - " + post["regular-title"]
+
 					listItem.appendChild(postLink);
+					
+					listItem.innerHTML += text;
 
 					// Apply list item to list
 					list.appendChild(listItem);
