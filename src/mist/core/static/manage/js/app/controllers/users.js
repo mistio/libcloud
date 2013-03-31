@@ -18,6 +18,7 @@ define('app/controllers/users', [
             },
 
             inviteUsers: function(emails){
+                $('#invitation-dialog .ajax-loader').fadeIn(200);
                 console.log('Inviting users ', emails);
 
                 var payload = { 'emails':emails };
@@ -32,10 +33,12 @@ define('app/controllers/users', [
                     dataType: 'json',
                     success: function(data) {
                         info('Succesfully invited ', emails);
+                        $('#invitation-dialog .ajax-loader').hide();
                         window.history.go(-1);
                     },
                     error: function(jqXHR, textstate, errorThrown) {
                         error(textstate, errorThrown, 'when inviting users');
+                        $('#invitation-dialog .ajax-loader').hide();
                     }
                 });
             },
