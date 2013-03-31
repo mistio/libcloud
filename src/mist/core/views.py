@@ -124,7 +124,8 @@ def invite(request):
                         'status': 'pending'})
 
         body = request.registry.settings['invitation_email_body']
-        body = body % (email, request['HTTP_REFERER'], activation_key, request['HTTP_REFERER'])
+        our_url = request['HTTP_REFERER'].replace('manage','')
+        body = body % (email, our_url, activation_key, our_url)
         send_email(request, subject, sender, [email], body)
 
     return {}
