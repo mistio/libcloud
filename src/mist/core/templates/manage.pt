@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width; initial-scale=1; maximum-scale=1.0; user-scalable=0;" />
     <title>mist.io - management interface</title>
     <link type="text/css" href="static/ui-smoothness/jquery-ui-1.9.1.custom.css" rel="stylesheet" />
-    <link rel="stylesheet" href="static/jquery.mobile-1.2.0.css" />
+    <link rel="stylesheet" href="static/jquery.mobile-1.3.0.css" />
     <link rel="stylesheet" href="static/main.css" />
     <link rel="stylesheet" href="core/manage/manage.css" />
     <link rel="icon" href="static/favicon.ico" />
