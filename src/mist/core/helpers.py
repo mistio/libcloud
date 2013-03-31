@@ -88,7 +88,9 @@ def save_keypairs(request, keypair):
         users.save(user, safe=True)
 
         session['keypairs'] = keypairs
+        session.changed()
         session.save()
+        #FIXME: which of the two is actually needed?
 
 def clear_cache(memcached_host, key):
     """clear cached response for key. 
