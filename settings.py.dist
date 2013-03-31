@@ -23,7 +23,8 @@ SESSION_OPTS = {
     'session.cookie_expires': True,
 }
 
-JOBQUEUE_LIMIT = 20
+#FIXME: increase from 20, investigate if this can be more
+JOBQUEUE_LIMIT = 200
 
 SECRET = "alatopipero"
 

@@ -25,7 +25,7 @@
     <!--[if lt IE 9]>
       <script src="//html5shim.googlecode.com/svn/trunk/html5.js"></script>
     <![endif]-->
-    
+
     <script type="text/javascript">
       var _gaq = _gaq || [];
       _gaq.push(['_setAccount', 'UA-30476788-1']);
@@ -200,6 +200,7 @@
                   <div id="unweb">Created by <a href="https://unweb.me">unweb.me</a></div>
                   <div>Contact: info<img src="core/at.png">mist.io</div>
                   <div><a href="#privacy-policy" data-rel="dialog" data-transition="none" data-overlay-theme="C" id="privacy-policy-link">Privacy Policy</a></div>
+                  <div><a href="#terms-conditions" data-rel="dialog" data-transition="none" data-overlay-theme="C" id="terms-conditions-link">Terms and Conditions</a></div>
                 </div>
             </div>
         </div>
@@ -252,7 +253,7 @@
           </div>
       </div>
     </div>
-    
+
     <!--modal thankyou -->
     <div data-role="dialog" class="modal fade" id="thankyou">
       <div class="modal-header" data-role="header">
@@ -299,7 +300,7 @@
             <input type="submit" value="OK" data-theme="c"/>
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
-          </div>          
+          </div>
       </div>
     </div>
 
@@ -327,10 +328,10 @@
             <input type="submit" value="OK" data-theme="c"/>
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
-          </div>          
+          </div>
       </div>
     </div>
-     
+
     <!--modal pwreset success -->
     <div data-role="dialog" class="modal fade" id="pwreset_success">
       <div class="modal-header" data-role="header">
@@ -344,7 +345,7 @@
           </div>
        </div>
     </div>
-            
+
     <!--modal login -->
     <div data-role="dialog" class="modal fade" id="login">
       <div class="modal-header" data-role="header">
@@ -391,6 +392,37 @@
       </div>
     </div>
 
+    <!--modal terms and conditions -->
+    <div data-role="dialog" class="modal fade" id="terms-conditions" data-overlay-theme="C">
+      <div class="modal-header" data-role="header">
+        <h4>Terms and conditions</h4>
+      </div>
+      <div class="modal-body" data-role="content">
+      <h4>Service Policies and Privacy</h4>
+      <p>The Mist.io service shall be subject to the privacy policy available. You agree to the use of your data in accordance with. You acknowledge and agree that unweb.me Ltd may occasionally send you communications regarding your account on mist.io via email.<p>
+      <h4>Accounts & Security</h4>
+      <p>You must be a registered user to access mist.io. You are responsible for keeping your password secure. You will be solely responsible and liable for any activity that occurs under your user name.</p>
+      <h4>Payments</h4>
+      <p>Payments will be charged on a pre-pay basis on the day you sign up and will cover the use of the mist.io service for a monthly period as indicated. Fees are not refundable. The Mist.io service is billed in advance on a monthly basis and is non-refundable. There will be no refunds or credits for partial months of service, or refunds for months unused with an open account. Fees and payment policies may change.</p>
+      <h4>Automatic Renewal</h4>
+      <p>Unless you notify us before the end of the applicable subscription period that you want to cancel your account, your subscription will automatically renew and you authorize us to collect the then-applicable monthly subscription fee using any credit card or other payment mechanism we have on record for you.</p>
+      <h4>Cancelation</h4>
+      <p>You are solely responsible for properly canceling your account. If you cancel the subscription before the end of your current paid up month, your cancellation will take effect immediately and you will not be charged again. In the event of account cancellation you will lose all data related to your account.</p>
+      <h4>Software Updates</h4>
+      <p>The Mist.io service which you use may be upgraded with new features and bug fixes anytime.</p>
+      <h4>Disclaimer of Warranties</h4>
+      <p>The Mist.io service is provided "as is" and "as available". Unweb.me Ltd and its suppliers and licensors hereby disclaim all warranties of any kind, express or implied, including, without limitation, the warranties of merchantability, fitness for a particular purpose and non-infringement. Neither Unweb.me Ltd nor its suppliers and licensors, makes any warranty that the Mist.io service will be error free or that access thereto will be continuous or uninterrupted.</p>
+      <h4>Limitation of Liability</h4>
+      <p>In no event will Unweb.me Ltd, or its suppliers or licensors, be liable with respect to any subject matter of this agreement under any contract, negligence, strict liability or other legal or equitable theory for: (i) any special, incidental or consequential damages; (ii) the cost of procurement for substitute products or services; (iii) for interruption of use or loss or corruption of data; or (iv) for any amounts that exceed the fees paid by you to Unweb.me Ltd under this agreement during the twelve (12) month period prior to the cause of action. Unweb.me Ltd shall have no liability for any failure or delay due to matters beyond our reasonable control. The foregoing shall not apply to the extent prohibited by applicable law.</p>
+      <h4>Changes</h4>
+      <p>Unweb.me Ltd reserves the right, at its sole discretion, to modify or replace any part of this agreement.</p>
+      <h4>Termination</h4>
+      <p>Unweb.me Ltd may terminate your access to all or any part of the Mist.io service at any time, with or without cause, with or without notice, effective immediately.</p>
+      <h4>Confidentiality</h4>
+      <p>You are responsible for safeguarding the confidentiality of your password(s) and user name(s) issued to you by the Mist.io service, and for any use or misuse of your account resulting from any third party using a password or user name issued to you. You agree to immediately notify us of any unauthorized use of your account or any other breach of security known to you.</p>
+      </div>
+    </div>
+
     <script>
     if(window.location.hash) {
         //Puts hash in variable, and removes the # character
@@ -408,13 +440,13 @@
     }
     </script>
     <script src="core/jquery-1.8.3.min.js"></script>
-    <script src="core/jquery.mobile-1.2.0.min.js"></script>    
+    <script src="core/jquery.mobile-1.2.0.min.js"></script>
     <script src="core/splash.js"></script>
     <script type="text/javascript" tal:condition="pw_reset|nothing">
         $(document).bind('pageinit', function(){
             $.mobile.changePage('#pwreset');
         });
-    </script>    
+    </script>
   </body>
 
 </html>
