@@ -198,9 +198,9 @@
                 </div>
                 <div id="lower-footer">
                   <div id="unweb">Created by <a href="https://unweb.me">unweb.me</a></div>
-                  <div>Contact: info<img src="core/at.png">mist.io</div>
-                  <div><a href="#privacy-policy" data-rel="dialog" data-transition="none" data-overlay-theme="C" id="privacy-policy-link">Privacy Policy</a></div>
-                  <div><a href="#terms-conditions" data-rel="dialog" data-transition="none" data-overlay-theme="C" id="terms-conditions-link">Terms and Conditions</a></div>
+                  <div><a href="#contact-details" id="privacy-policy-link" data-rel="dialog" data-transition="none">Contact</a>: info<img src="core/at.png">mist.io</div>
+                  <div><a href="#privacy-policy" id="privacy-policy-link" data-rel="dialog" data-transition="none">Privacy Policy</a></div>
+                  <div><a href="#terms-conditions" id="terms-conditions-link" data-rel="dialog" data-transition="none">Terms and Conditions</a></div>
                 </div>
             </div>
         </div>
@@ -377,6 +377,18 @@
       </div>
     </div>
 
+    <!--modal contact details -->
+    <div data-role="dialog" class="modal fade" id="contact-details" data-overlay-theme="C">
+      <div class="modal-header" data-role="header">
+        <h4>Contact us</h4>
+      </div>
+      <div class="modal-body" data-role="content">
+        <p>Unweb.me Ltd</p>
+        <p>Leoforos Iroon 6, 69100, Komotini, Greece</p>
+        <p>phone: +302117803202</p>
+      </div>
+    </div>
+
     <!--modal privacy policy -->
     <div data-role="dialog" class="modal fade" id="privacy-policy" data-overlay-theme="C">
       <div class="modal-header" data-role="header">
@@ -398,6 +410,7 @@
         <h4>Terms and conditions</h4>
       </div>
       <div class="modal-body" data-role="content">
+      <p>Mist.io service is owned and operated by Unweb.me Ltd.</p>
       <h4>Service Policies and Privacy</h4>
       <p>The Mist.io service shall be subject to the privacy policy available. You agree to the use of your data in accordance with. You acknowledge and agree that unweb.me Ltd may occasionally send you communications regarding your account on mist.io via email.<p>
       <h4>Accounts & Security</h4>
