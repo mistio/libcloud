@@ -1,13 +1,13 @@
-from logging import getLogger
-from time import time, sleep
-from hashlib import sha256, sha1
-
-from random import getrandbits, random
 import math
 import urlparse
 import json
 
 import requests
+
+from time import time, sleep
+from hashlib import sha256
+from random import getrandbits, random
+from logging import getLogger
 
 from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
@@ -24,6 +24,7 @@ from fabric.api import env, run, sudo
 
 from mist.io.helpers import run_command
 from mist.io.helpers import connect
+from mist.io.helpers import generate_backend_id
 
 from mist.core.helpers import encrypt, decrypt, clear_cache
 
@@ -580,7 +581,7 @@ def add_backend(request, renderer='json'):
     #The rationale behind this sha is that we need to make sure that no user
     #will create a duplicate account with a different e-mail using the same
     #provider credentials.
-    backend_id = sha1('%s%s%s' % (provider, region, apikey)).hexdigest()
+    backend_id = generate_backend_id(provider, region, apikey)
 
     backend = {'title': params.get('provider', '0')['title'],
                'provider': provider,
@@ -826,7 +827,7 @@ def update_monitoring(request):
             backend = user['backends'].get(backend_id)
 
         # make sure we got a valid backend id
-        assert backend_id == sha1('%s%s%s' % (backend['provider'], backend['region'], backend['apikey'])).hexdigest()
+        assert backend_id == generate_backend_id(backend['provider'], backend['region'], backend['apikey'])
         user['backends'][backend_id] = backend
         users.save(user, safe=True)
     except:
