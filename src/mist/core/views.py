@@ -108,12 +108,15 @@ def invite(request):
     for email in emails:
         #TODO: regex check this is email indeed
         email = email.replace(' ','')
+        if not email:
+            continue
         user = users.find_one({'email': email})
         activation_key = hex(getrandbits(255))[2:-1]
         if user:
             #status can be pending, confirmed
             status = user.get('status', None)
-            if status == 'confirmed':
+            password = user.get('password', None)
+            if status == 'confirmed' and password:
                 continue
         else:
             users.save({'email': email,
@@ -416,7 +419,12 @@ def confirm(request):
         if user.get('status') == 'pending':
             user['status'] = 'confirmed'
             user['activation_date'] = time()
-            users.save(user)
+
+            token = hex(getrandbits(255))[2:-1]
+            key = encrypt("%s:%s" % (token, user['email']), request.registry.settings['secret'])
+            user['password_set_token'] = token
+            user['password_set_token_created'] = time()
+            users.save(user, safe=True)
 
             body = """one step closer to world domination!\n%s/%s confirmed""" \
                     % (users.find({'status':'confirmed'}).count(),
@@ -427,10 +435,8 @@ def confirm(request):
                               sender=sender,
                               recipients=["we@mist.io"],
                               body=body)
-            request.registry['mailer'].send_immediately(message,
-                                                        fail_silently=False)
-
-            return HTTPFound('/#thankyou', 301)
+            request.registry['mailer'].send_immediately(message, fail_silently=False)
+            return HTTPFound('/set_password?key=%s' % key, 301)
         else :
             return HTTPFound('/#alreadyconfirmed', 301)
 
@@ -552,6 +558,96 @@ def reset_password_post(request):
     user['password'] = sha256(password).hexdigest()
     user['password_reset_token_created'] = 0    
     users.save(user, safe=True)
+    return Response('OK', 200)
+
+
+@view_config(route_name='set_password', request_method='GET', renderer='templates/home.pt')
+def set_password_get(request):
+    "User visits confirm link and gets to the password set page"
+
+    key = request.params.get('key', '')
+
+    (token, email) = decrypt(key, request.registry.settings['secret']).split(':')
+    
+    if not email:
+        return Response('Bad Request', 400)
+    
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    users = connection['mist'].users
+    user = users.find_one({'email': email})
+
+    if not user:
+        return Response('Bad Request', 400)
+
+    status = user.get('status', None)
+    token_created = user.get('password_set_token_created', 0)
+
+    if status != 'confirmed':
+        # this shouldn't ever happen, but still...
+        return Response('Method not Allowed', 405)
+    
+    if token != user.get('password_set_token', None):
+        return Response('Bad Request', 400)
+
+    try:
+        if time() - request.registry.settings['reset_password_expiration_time'] > token_created:
+            return Response('Gone', 410)
+    except:
+        return Response('Bad Request', 400)
+
+    return {'pw_set': True}
+
+
+@view_config(route_name='set_password', request_method='POST')
+def set_password_post(request):
+    "User visits password set form and submits password"
+    key = request.params.get('key', '')
+
+    (token, email) = decrypt(key, request.registry.settings['secret']).split(':')
+    
+    if not email:
+        return Response('Bad Request', 400)
+    
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    users = connection['mist'].users
+    user = users.find_one({'email': email})
+
+    if not user:
+        return Response('Bad Request', 400)
+
+    status = user.get('status', None)
+    token_created = user.get('password_set_token_created', 0)
+
+    if status != 'confirmed':
+        # this shouldn't ever happen, but still...
+        return Response('Method not Allowed', 405)
+    
+    if token != user.get('password_set_token', None):
+        return Response('Bad Request', 400)
+
+    try:
+        if time() - request.registry.settings['reset_password_expiration_time'] > token_created:
+            return Response('Gone', 410)
+    except:
+        return Response('Bad Request', 400)
+
+    #set password
+    password = request.params.get('password', '')
+    password_confirm = request.params.get('password_confirm', '')
+    
+    if not password or password != password_confirm:
+        return Response('Bad Request', 400)
+
+    user['password'] = sha256(password).hexdigest()
+    user['password_set_token_created'] = 0    
+    users.save(user, safe=True)
+
+    session = request.environ['beaker.session']
+    session['email'] = email
+    session['backends'] = user['backends']
+    session['keypairs'] = user['keypairs']
+    session.save()
+
     return Response('OK', 200)
 
 

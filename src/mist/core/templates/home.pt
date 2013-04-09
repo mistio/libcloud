@@ -346,6 +346,34 @@
        </div>
     </div>
 
+    <!--modal pw set -->
+    <div data-role="dialog" class="modal fade" id="pwset">
+      <div class="modal-header" data-role="header">
+        <h4>Password set</h4>
+      </div>
+      <div data-role="content">
+          <div class="modal-body" data-role="content">
+            <div class="modal-label">
+               <label class="modal-label">Enter password.</label>
+            </div>
+            <div class="modal-input">
+               <input type="password" id="password" name="password" value="" />
+            </div>
+            <div class="modal-label">
+              <label class="modal-label">Confirm password</label>
+            </div>
+            <div class="modal-input">
+               <input type="password" id="password_confirm" name="password_confirm" value="" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <input type="submit" value="OK" data-theme="c"/>
+            <div class="ajax-loader"></div>
+            <div class="ajax-error"></div>
+          </div>
+      </div>
+    </div>
+
     <!--modal login -->
     <div data-role="dialog" class="modal fade" id="login">
       <div class="modal-header" data-role="header">
@@ -460,6 +488,12 @@
             $.mobile.changePage('#pwreset');
         });
     </script>
+    <script type="text/javascript" tal:condition="pw_set|nothing">
+        $(document).bind('pageinit', function(){
+            $.mobile.changePage('#pwset');
+        });
+    </script>
+
   </body>
 
 </html>

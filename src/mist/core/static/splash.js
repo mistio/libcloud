@@ -99,6 +99,16 @@ $(document).ready(function() {
         }
     });	
 
+    $(document).on('keyup change click', '#pwset .modal-body input', function() {
+        var pass1 = $("#pwset input[name='password']").val();
+        var pass2 = $("#pwset input[name='password_confirm']").val();      
+        if (pass1.length && pass1==pass2) {
+            $('#pwset .modal-footer input').button('enable');
+        } else {
+            $('#pwset .modal-footer input').button('disable');
+        }
+    });	
+
     // Reset password client-side mail validation
     $('#pwreset .modal-footer input').click(function(e) {
         var $this = $(this),
@@ -157,6 +167,66 @@ $(document).ready(function() {
         }
     });
     
+//TODO: DRY!make more generic and merge pwset and pwreset
+    // Set password client-side mail validation
+    $('#pwset .modal-footer input').click(function(e) {
+        var $this = $(this),
+            inputfield = $('#pwset .modal-body input'),
+            loader = $('#pwset .modal-footer .ajax-loader'),
+            ajaxerror = $('#pwset .modal-footer .ajax-error');
+        e.preventDefault();
+        e.stopPropagation();
+        if (!$this.hasClass('disabled')) {
+            $this.addClass('disabled');
+            inputfield.attr('disabled', true);
+            loader.fadeIn(200);
+            var pass1 = $("#pwset input[name='password']").val();
+            var pass2 = $("#pwset input[name='password_confirm']").val();
+            var mail = inputfield.val();
+            var pwset_key = document.location.search.split('?key=')[1];
+            $.ajax({
+                type: "POST",
+                data: 'password=' + pass1+'&password_confirm='+pass2+'&key='+pwset_key,
+                url: '/set_password',
+                headers: { "cache-control": "no-cache" },
+                success: function(data) {
+                    loader.fadeOut(200);
+                    $this.removeClass('disabled');
+                    inputfield.attr('disabled', false);
+                    ajaxerror.text('Success!').show();
+	            window.location = "/";
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Set password', 'Success']);
+                },
+                error: function(jqXHR, textStatus, errorThrown) {
+                    loader.hide();
+                    $this.removeClass('disabled');
+                    inputfield.attr('disabled', false);
+                    if (jqXHR.status == 400){
+                        ajaxerror.text('Bad request!').show();
+                        // google analytics, fire tracking event
+                        _gaq.push(['_trackEvent', 'Forgot', 'Bad request']);
+                    } else if (jqXHR.status == 405) {
+                        ajaxerror.text('User not activated').show();
+                        // google analytics, fire tracking event
+                       _gaq.push(['_trackEvent', 'set password', 'Not activated']);
+                    } else {
+                        ajaxerror.text('Error while sending request.').show();
+                        // google analytics, fire tracking event
+                        _gaq.push(['_trackEvent', 'set password', 'Error']);
+                    }
+                    setTimeout(function() {
+                        ajaxerror.fadeOut(200, function() {
+                            ajaxerror.text('');
+                        });
+                    }, 2000);
+                }
+            });
+
+        }
+    });
+
+
 	// Register client-side mail validation
 	$('#signup .modal-footer input').click(function(e) {
 		var $this = $(this),
@@ -415,6 +485,18 @@ $(document).on('pageshow', '#pwreset', function() {
     //add it in the DOM queue to ensure it runs after drawing the element
     setTimeout(function(){
         $('#pwreset input#password').focus();
+    },0);
+
+});
+
+$(document).on('pageshow', '#pwset', function() {
+    $('#pwset .modal-footer input').button('disable');
+    $('#pwset input#password').val('');
+    $('#pwset input#password_confirm').val('');
+    
+    //add it in the DOM queue to ensure it runs after drawing the element
+    setTimeout(function(){
+        $('#pwset input#password').focus();
     },0);
 
 });
