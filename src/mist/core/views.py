@@ -185,6 +185,37 @@ def users(request):
     return ret
 
 
+@view_config(route_name='metrics', renderer='json')
+def metrics(request):
+    session = request.environ['beaker.session']
+    email = session.get('email',None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    role = user.get('role', None)
+    if role != 'Admin':
+        return Response('Unauthorized', 401)
+
+    ret = []
+    ret.append({'all users':1000}) #query mongo for all users 
+    ret.append({'confirmed users':999}) #query mongo for users with state confirmed and password
+    ret.append({'active users':888}) #query mongo for users that logged in last week
+    ret.append({'backends':777}) #query mongo for number of backends
+    ret.append({'keypairs':666}) #query mongo for number of keypairs
+    ret.append({'machines':555}) #query mongo for number of keypairs
+    ret.append({'monitored machines':444}) #query mongo for number of monitored machines
+    ret.append({'users with monitored machines':333}) #query mongo for users with monitored machines
+
+    return ret
+
+
 @view_config(route_name='user_actions', request_method='DELETE', renderer='json')
 def delete_user(request, renderer='json'):
     "delete a user, only for admins"
