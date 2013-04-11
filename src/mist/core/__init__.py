@@ -92,6 +92,7 @@ def main(global_config, **settings):
     config.add_route('confirm', '/confirm')
     config.add_route('backends', '/backends')
     config.add_route('backend_action', '/backends/{backend}')
+    config.add_route('machine', '/backends/{backend}/machines/{machine}')
     config.add_route('alerts', '/backends/{backend}/machines/{machine}/alerts')
     config.add_route('alert_settings', '/backends/{backend}/machines/{machine}/alerts/settings')
     config.add_route('update_monitoring', '/backends/{backend}/machines/{machine}/monitoring')
@@ -100,15 +101,17 @@ def main(global_config, **settings):
     config.add_route('machine_metadata',
                      '/backends/{backend}/machines/{machine}/metadata')
 
-    #config.add_route('keys', '/keys')
+    config.add_route('keys', '/keys')
     config.add_route('key', '/keys/{key}')
     # Temporary view for yc combinator
     config.add_route('yc', '/yc2012quvalaq09')
     config.add_route('sc', '/sc2013quvalaq09')
     config.add_route('manage', '/manage')
     config.add_route('users', '/users')
+    config.add_route('metrics', '/metrics')
     config.add_route('user_actions', '/users/{user}')
     config.add_route('invitation', '/invitation')
+    config.add_route('set_password', '/set_password')
     config.add_route('forgot_password', '/forgot')
     config.add_route('reset_password', '/reset_password')
 

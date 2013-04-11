@@ -25,8 +25,15 @@ from fabric.api import env, run, sudo
 from mist.io.helpers import run_command
 from mist.io.helpers import connect
 from mist.io.helpers import generate_backend_id
+from mist.io.helpers import generate_keypair, get_private_key
 
-from mist.core.helpers import encrypt, decrypt, clear_cache
+from mist.core.helpers import set_default_key
+from mist.core.helpers import associate_key
+from mist.core.helpers import disassociate_key
+from mist.core.helpers import encrypt
+from mist.core.helpers import decrypt
+from mist.core.helpers import clear_cache
+from mist.core.helpers import log_event
 
 log = getLogger('mist.core')
 
@@ -108,12 +115,15 @@ def invite(request):
     for email in emails:
         #TODO: regex check this is email indeed
         email = email.replace(' ','')
+        if not email:
+            continue
         user = users.find_one({'email': email})
         activation_key = hex(getrandbits(255))[2:-1]
         if user:
             #status can be pending, confirmed
             status = user.get('status', None)
-            if status == 'confirmed':
+            password = user.get('password', None)
+            if status == 'confirmed' and password:
                 continue
         else:
             users.save({'email': email,
@@ -182,6 +192,56 @@ def users(request):
     return ret
 
 
+@view_config(route_name='metrics', renderer='json')
+def metrics(request):
+    session = request.environ['beaker.session']
+    email = session.get('email',None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    role = user.get('role', None)
+    if role != 'Admin':
+        return Response('Unauthorized', 401)
+
+    ret = []
+
+    ret.append({'all users': users.count()})
+    confirmed_users = users.find({'status': 'confirmed'})
+    confirmed_users = [user for user in confirmed_users if user.get('password', None)]
+    weektime = 60*60*24*7
+    active_users = [user for user in confirmed_users if time() - weektime < user.get('last_login', 0)]
+
+    keypairs = 0
+    backends = 0
+    for user in confirmed_users:
+        keypairs += len(user.get('keypairs', {})) 
+        backends += len(user.get('backends', {})) 
+
+    #TODO: make queries in mongo where possible
+    ret.append({'confirmed users': len(confirmed_users)})
+    ret.append({'active users': len(active_users)})
+    ret.append({'backends': backends}) 
+    ret.append({'keypairs': keypairs}) 
+    ret.append({'machines':'TODO'}) #query mongo for number of keypairs
+    ret.append({'monitored machines': 'TODO'}) #query mongo for number of monitored machines
+    ret.append({'users with monitored machines': 'TODO'}) #query mongo for users with monitored machines
+
+    logging = db.logging
+    
+    logging.save({'time': time(),
+                    'metrics': ret,
+                 })
+
+    return ret
+
+
 @view_config(route_name='user_actions', request_method='DELETE', renderer='json')
 def delete_user(request, renderer='json'):
     "delete a user, only for admins"
@@ -211,15 +271,15 @@ def delete_user(request, renderer='json'):
     except:
         pass
         #TODO: what happened here
-        
+
 
     return Response('OK', 200)
 
 @view_config(route_name='user_actions', request_method='POST', renderer='json')
 def update_user(request, renderer='json'):
     """Perform user related actions, only for admins.
-       Currently supports change status, from pending to confirmed and vice versa, 
-       grant/prohibit admin role 
+       Currently supports change status, from pending to confirmed and vice versa,
+       grant/prohibit admin role
     """
     session = request.environ['beaker.session']
     email = session.get('email',None)
@@ -245,20 +305,20 @@ def update_user(request, renderer='json'):
     change_status = request.params.get('change_status', '')
     grant_admin = request.params.get('grant_admin', '')
 
-    #change status    
+    #change status
     if change_status and change_status in ['pending', 'confirmed']:
         if update_user.get('status', '') == 'pending':
             update_user['activation_date'] = time()
         update_user['status'] = change_status
-        users.save(update_user)    
+        users.save(update_user)
 
     #make or revent admin role
     if grant_admin and grant_admin in ["0","1"]:
         if grant_admin == "1":
-            update_user['role'] = 'Admin'    
+            update_user['role'] = 'Admin'
         elif grant_admin == "0":
-            update_user['role'] = ''    
-        users.save(update_user)    
+            update_user['role'] = ''
+        users.save(update_user)
 
     return Response('OK', 200)
 
@@ -342,6 +402,11 @@ def login(request):
     session['keypairs'] = user['keypairs']
     session.save()
 
+    user['last_login'] = time()
+    users.save(user, safe=True)
+
+    log_event(request, action='login')
+
     # Notify when someone logs in
     if request.registry.settings['notification_level'] > 0:
         subject = 'Someone logged in!'
@@ -360,6 +425,7 @@ def login(request):
 @view_config(route_name='logout')
 def logout(request):
     session = request.environ['beaker.session']
+    log_event(request, action='logout')
     session.delete()
     return HTTPFound('/', 302)
 
@@ -416,7 +482,12 @@ def confirm(request):
         if user.get('status') == 'pending':
             user['status'] = 'confirmed'
             user['activation_date'] = time()
-            users.save(user)
+
+            token = hex(getrandbits(255))[2:-1]
+            key = encrypt("%s:%s" % (token, user['email']), request.registry.settings['secret'])
+            user['password_set_token'] = token
+            user['password_set_token_created'] = time()
+            users.save(user, safe=True)
 
             body = """one step closer to world domination!\n%s/%s confirmed""" \
                     % (users.find({'status':'confirmed'}).count(),
@@ -427,10 +498,8 @@ def confirm(request):
                               sender=sender,
                               recipients=["we@mist.io"],
                               body=body)
-            request.registry['mailer'].send_immediately(message,
-                                                        fail_silently=False)
-
-            return HTTPFound('/#thankyou', 301)
+            request.registry['mailer'].send_immediately(message, fail_silently=False)
+            return HTTPFound('/set_password?key=%s' % key, 301)
         else :
             return HTTPFound('/#alreadyconfirmed', 301)
 
@@ -442,7 +511,7 @@ def forgot_password(request):
 
     if not email:
         return Response('Bad Request', 400)
-    
+
     connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
     user = users.find_one({'email': email})
@@ -479,10 +548,10 @@ def reset_password_get(request):
     key = request.params.get('key', '')
 
     (token, email) = decrypt(key, request.registry.settings['secret']).split(':')
-    
+
     if not email:
         return Response('Bad Request', 400)
-    
+
     connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
     user = users.find_one({'email': email})
@@ -496,7 +565,7 @@ def reset_password_get(request):
     if status != 'confirmed':
         # this shouldn't ever happen, but still...
         return Response('Method not Allowed', 405)
-    
+
     if token != user.get('password_reset_token', None):
         return Response('Bad Request', 400)
 
@@ -515,10 +584,10 @@ def reset_password_post(request):
     key = request.params.get('key', '')
 
     (token, email) = decrypt(key, request.registry.settings['secret']).split(':')
-    
+
     if not email:
         return Response('Bad Request', 400)
-    
+
     connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
     user = users.find_one({'email': email})
@@ -532,7 +601,7 @@ def reset_password_post(request):
     if status != 'confirmed':
         # this shouldn't ever happen, but still...
         return Response('Method not Allowed', 405)
-    
+
     if token != user.get('password_reset_token', None):
         return Response('Bad Request', 400)
 
@@ -545,13 +614,103 @@ def reset_password_post(request):
     #change password
     password = request.params.get('password', '')
     password_confirm = request.params.get('password_confirm', '')
-    
+
     if not password or password != password_confirm:
         return Response('Bad Request', 400)
 
     user['password'] = sha256(password).hexdigest()
-    user['password_reset_token_created'] = 0    
+    user['password_reset_token_created'] = 0
     users.save(user, safe=True)
+    return Response('OK', 200)
+
+
+@view_config(route_name='set_password', request_method='GET', renderer='templates/home.pt')
+def set_password_get(request):
+    "User visits confirm link and gets to the password set page"
+
+    key = request.params.get('key', '')
+
+    (token, email) = decrypt(key, request.registry.settings['secret']).split(':')
+
+    if not email:
+        return Response('Bad Request', 400)
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    users = connection['mist'].users
+    user = users.find_one({'email': email})
+
+    if not user:
+        return Response('Bad Request', 400)
+
+    status = user.get('status', None)
+    token_created = user.get('password_set_token_created', 0)
+
+    if status != 'confirmed':
+        # this shouldn't ever happen, but still...
+        return Response('Method not Allowed', 405)
+
+    if token != user.get('password_set_token', None):
+        return Response('Bad Request', 400)
+
+    try:
+        if time() - request.registry.settings['reset_password_expiration_time'] > token_created:
+            return Response('Gone', 410)
+    except:
+        return Response('Bad Request', 400)
+
+    return {'pw_set': True}
+
+
+@view_config(route_name='set_password', request_method='POST')
+def set_password_post(request):
+    "User visits password set form and submits password"
+    key = request.params.get('key', '')
+
+    (token, email) = decrypt(key, request.registry.settings['secret']).split(':')
+
+    if not email:
+        return Response('Bad Request', 400)
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    users = connection['mist'].users
+    user = users.find_one({'email': email})
+
+    if not user:
+        return Response('Bad Request', 400)
+
+    status = user.get('status', None)
+    token_created = user.get('password_set_token_created', 0)
+
+    if status != 'confirmed':
+        # this shouldn't ever happen, but still...
+        return Response('Method not Allowed', 405)
+
+    if token != user.get('password_set_token', None):
+        return Response('Bad Request', 400)
+
+    try:
+        if time() - request.registry.settings['reset_password_expiration_time'] > token_created:
+            return Response('Gone', 410)
+    except:
+        return Response('Bad Request', 400)
+
+    #set password
+    password = request.params.get('password', '')
+    password_confirm = request.params.get('password_confirm', '')
+
+    if not password or password != password_confirm:
+        return Response('Bad Request', 400)
+
+    user['password'] = sha256(password).hexdigest()
+    user['password_set_token_created'] = 0
+    users.save(user, safe=True)
+
+    session = request.environ['beaker.session']
+    session['email'] = email
+    session['backends'] = user['backends']
+    session['keypairs'] = user['keypairs']
+    session.save()
+
     return Response('OK', 200)
 
 
@@ -638,8 +797,54 @@ def list_backends(request):
     return list_backends(request)
 
 
+@view_config(route_name='keys', request_method='GET', renderer='json')
+def list_keys(request):
+    """List keys.
+
+    It is the same as the respective mist.io view. Need to import it from
+    there because mist.core handles this route now, but the code is exactly
+    the same.
+
+    """
+    from mist.io.views import list_keys as list_keys_io
+
+    ret = list_keys_io(request)
+
+    return ret
+
+
+@view_config(route_name='keys', request_method='POST', renderer='json')
+def update_keys(request):
+    """Either generate a keypair or change the default one.
+
+    It overrides the respective mist.io view. In one case it calls the
+    mist.io.helpers.generate_keypair() and in the other the overriden
+    mist.core.helpers.set_default_key().
+
+    """
+    params = request.json_body
+
+    if params['action'] == 'generate':
+        ret = generate_keypair()
+    elif params['action'] == 'set_default':
+        try:
+            ret = set_default_key(request)
+        except KeyError:
+            ret = Response('Key name not provided', 400)
+    else:
+        ret = Response('Keys action not supported', 405)
+
+    return ret
+
+
 @view_config(route_name='key', request_method='PUT', renderer='json')
 def add_key(request):
+    """Creates a new keypair.
+
+    It overrides the respective mist.io view. The only diffrence is that it
+    gets data from the database and updates both the session and the database.
+
+    """
     session = request.environ['beaker.session']
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
@@ -649,59 +854,67 @@ def add_key(request):
         return Response('Unauthorized', 401)
 
     params = request.json_body
-    id = params.get('name', '')
-    key = {'public':params.get('pub', ''),
-           'machines': [],
-           'private':params.get('priv', '')}
+    key_name = params.get('name', '')
 
+    key = {'public' : params.get('pub', ''),
+           'private' : params.get('priv', ''),
+           'machines': []}
 
     if not len(user['keypairs']):
         key['default'] = True
-  
-    user['keypairs'][id] = key
+
+    user['keypairs'][key_name] = key
     users.save(user, safe=True)
 
     session['keypairs'] = user['keypairs']
     session.save()
 
-    ret = {'name': id, 
-           'pub': key['public'], 
-           'priv': key['private'], 
+    ret = {'name': key_name,
+           'pub': key['public'],
+           'priv': key['private'],
            'default_key': key.get('default', False)}
 
     return ret
 
+
 @view_config(route_name='key', request_method='POST', renderer='json')
-def set_default_key(request):
-    session = request.environ['beaker.session']
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
+def update_key(request):
+    """Either generate a keypair or change the default one.
 
+
+    associate_key/disassociate form mist.core.helpers and
+    get_private_key from mist.io.helpers
+    """
     params = request.json_body
-    id = params.get('name', '')
 
-    keypairs = user['keypairs']
-   
-    for key in keypairs:
-        if keypairs[key].get('default', False):
-            keypairs[key]['default'] = False
- 
-    keypairs[id]['default'] = True
-  
-    users.save(user, safe=True)
+    if params['action'] == 'associate' or params['action'] == 'disassociate':
+        key_name = params['key_name']
+        backend_id = params['backend_id']
+        machine_id = params['machine_id']
+        if params['action'] == 'associate':
+            ret = associate_key(request, key_name, backend_id, machine_id)
+        else:
+            ret = disassociate_key(request, key_name, backend_id, machine_id)
+    elif params['action'] == 'get_private_key':
+        ret = get_private_key(request)
+    else:
+        ret = Response('Key action not supported', 405)
 
-    session['keypairs'] = user['keypairs']
-    session.save()
-
-    return {}
+    return ret
 
 
 @view_config(route_name='key', request_method='DELETE', renderer='json')
 def delete_key(request):
+    """Deletes a keypair.
+
+    It overrides the respective mist.io view. The only diffrence is that it
+    gets data from the database and updates both the session and the database.
+
+    If the default key gets deleted, it sets the next one as default, provided
+    that at least another key exists. It returns the list of all keys after
+    the deletion, excluding the private keys.
+
+    """
     session = request.environ['beaker.session']
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
@@ -711,23 +924,38 @@ def delete_key(request):
         return Response('Unauthorized', 401)
 
     params = request.json_body
-    id = params.get('name', '')
 
-    key = user['keypairs'].pop(id)
+    try:
+        key_name = params['key_name']
+    except KeyError:
+        return Response('Key name not provided', 400)
+
+    try:
+        #disassociate_key(request, request, backend_id, machine_id, keypair)
+        ret_code = 200
+    except:
+        ret_code = 206
+
+    key = user['keypairs'].pop(key_name)
+
     if key.get('default', None):
-        #if we delete the default key, make the next one as default, provided 
-        #that it exists
         try:
-           first_key_id = user['keypairs'].keys()[0]
-           user['keypairs'][first_key_id]['default'] = True
-        except (KeyError, IndexError) as e: 
+           new_default_key = user['keypairs'].keys()[0]
+           user['keypairs'][new_default_key]['default'] = True
+        except (KeyError, IndexError) as e:
             pass
-    users.save(user, safe=True)
 
+    users.save(user, safe=True)
     session['keypairs'] = user['keypairs']
     session.save()
 
-    return Response('OK', 200)
+    ret = [{'name': key,
+            'machines': user['keypairs'][key].get('machines', False),
+            'pub': user['keypairs'][key]['public'],
+            'default_key': user['keypairs'][key].get('default', False)}
+            for key in user['keypairs'].keys()]
+
+    return Response(status=ret_code, json_body=ret)
 
 
 @view_config(route_name='alerts', request_method='GET', renderer='json')
@@ -1040,3 +1268,53 @@ def set_machine_metadata(request):
     clear_cache(memcached_host, key)
     return res
 
+
+@view_config(route_name='machine', request_method='POST',
+             request_param='action=reboot', renderer='json')
+def reboot_machine(request):
+    """Reboots a machine on a certain backend."""
+
+    from mist.io.views import reboot_machine
+    ret = reboot_machine(request)
+
+    machineId = request.matchdict['machine']
+    backendId = request.matchdict['backend']
+    log_event(request, action='reboot', backendId=backendId, machineId=machineId)
+    return ret
+
+
+@view_config(route_name='machine', request_method='POST',
+             request_param='action=start', renderer='json')
+def start_machine(request):
+    from mist.io.views import start_machine
+    ret = start_machine(request)
+
+    machineId = request.matchdict['machine']
+    backendId = request.matchdict['backend']
+    log_event(request, action='start', backendId=backendId, machineId=machineId)
+    return ret
+
+
+@view_config(route_name='machine', request_method='POST',
+             request_param='action=destroy', renderer='json')
+def destroy_machine(request):
+    from mist.io.views import destroy_machine
+    ret = destroy_machine(request)
+
+    machineId = request.matchdict['machine']
+    backendId = request.matchdict['backend']
+    log_event(request, action='destroy', backendId=backendId, machineId=machineId)
+    return ret
+
+
+@view_config(route_name='machine', request_method='POST',
+             request_param='action=stop', renderer='json')
+def stop_machine(request):
+    from mist.io.views import stop_machine
+    ret = stop_machine(request)
+
+    machineId = request.matchdict['machine']
+    backendId = request.matchdict['backend']
+    log_event(request, action='stop', backendId=backendId, machineId=machineId)
+    return ret
+ 

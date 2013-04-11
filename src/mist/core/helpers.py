@@ -3,7 +3,9 @@ import struct
 import logging
 import memcache
 from Crypto.Cipher import AES
+from time import time
 from pymongo import MongoClient
+from mist.io.helpers import deploy_key, undeploy_key
 
 log = logging.getLogger('mist.core.helpers')
 
@@ -49,7 +51,7 @@ def decrypt(ciphertext, secret, lazy=True, checksum=True):
     """
 
     secret = _lazysecret(secret) if lazy else secret
-    
+
     encobj = AES.new(secret, AES.MODE_CFB, 'q'*16)
     plaintext = encobj.decrypt(ciphertext.decode('hex'))
 
@@ -60,42 +62,151 @@ def decrypt(ciphertext, secret, lazy=True, checksum=True):
 
     return plaintext
 
-def save_keypairs(request, keypair):
-    "save keypair to user session and db"
-
-    session = request.environ['beaker.session']
-    mongo_uri = request.registry.settings['mongo_uri']
-    connection = MongoClient(mongo_uri)
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return False
-
-    if keypair:
-        #update the machines
-        keypairs = user['keypairs']
-        for key in user['keypairs'].keys():
-            if user['keypairs'][key]['public'] == keypair['public'] and user['keypairs'][key]['private'] == keypair['private']:           
-                keypairs[key] = {
-                'public': user['keypairs'][key]['public'],
-                'private': user['keypairs'][key]['private'],
-                'machines': keypair['machines'],
-                'default': user['keypairs'][key].get('default', None)
-                }
-
-        user['keypairs'] = keypairs
-        users.save(user, safe=True)
-
-        session['keypairs'] = keypairs
-        session.changed()
-        session.save()
-        #FIXME: which of the two is actually needed?
 
 def clear_cache(memcached_host, key):
-    """clear cached response for key. 
+    """Clear cached response for key.
+
     """
     cache = memcache.Client(memcached_host)
     cache.delete(key)
     log.warn("clearing cache for key %s" % key)
 
+
+def set_default_key(request):
+    """Sets a key as default.
+
+    It overrides the respective respective mist.io.helpers function. The only
+    diffrence is that it gets data from the database and updates both the
+    session and the database.
+
+    """
+    session = request.environ['beaker.session']
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    params = request.json_body
+    key_name = params.get('key_name', '')
+
+    keypairs = user['keypairs']
+
+    for key in keypairs:
+        keypairs[key]['default'] = False
+
+    keypairs[key_name]['default'] = True
+
+    users.save(user, safe=True)
+
+    session['keypairs'] = user['keypairs']
+    session.save()
+
+    return {}
+
+
+def associate_key(request, key_name, backend_id, machine_id, deploy=True):
+    """Associates a key with a machine.
+
+    If deploy is set to True it will also attempt to actually deploy it to the
+    machine.
+
+    """
+    if not key_name or not machine_id or not backend_id:
+        return Response('Keypair, machine or backend not provided', 400)
+
+    session = request.environ['beaker.session']
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    keypairs = user['keypairs']
+
+    try:
+        keypair = keypairs[key_name]
+    except KeyError:
+        return Response('Keypair not found', 404)
+
+    machine_backend = [backend_id, machine_id]
+    machines = keypair.get('machines', [])
+
+    if machine_backend in keypair['machines']:
+        return Response('Keypair already associated to machine', 304)
+
+    keypair['machines'].append(machine_backend)
+    users.save(user, safe=True)
+    session['keypairs'] = user['keypairs']
+    session.save()
+
+    existing_key = None
+    for key in keypairs:
+        machines = keypairs[key].get('machines', [])
+        if machine_backend in machines:
+            existing_key = keypairs[key]
+            break
+
+    if not existing_key:
+        return Response('Manually deploy the public key to your server', 206)
+    else:
+        if deploy:
+            return deploy_key(request, backend_id, machine_id, keypair, existing_key)
+
+
+def disassociate_key(request, key_name, backend_id, machine_id, undeploy=False):
+    """Disassociate a key from a machine.
+
+    If undeploy is set to True it will also attempt to actually remove it from
+    the machine.
+
+    """
+    if not key_name or not machine_id or not backend_id:
+        return Response('Keypair, machine or backend not provided', 400)
+
+    session = request.environ['beaker.session']
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    keypairs = user['keypairs']
+
+    try:
+        keypair = keypairs[key_name]
+    except KeyError:
+        return Response('Keypair not found', 404)
+
+    machine_backend = [backend_id, machine_id]
+    machines = keypair.get('machines', [])
+
+    if machine_backend not in keypair['machines']:
+        return Response('Keypair is not associated to this machine', 304)
+
+    for machine in keypair['machines']:
+        if machine == machine_backend:
+            keypair['machines'].remove(machine)
+            users.save(user, safe=True)
+            session['keypairs'] = user['keypairs']
+            session.save()
+            break
+
+    if undeploy:
+        return undeploy_key(request, backend_id, machine_id, keypair)
+    else:
+        return Response('Manually deploy the public key to your server', 206)
+
+
+def log_event(request, **kwargs):
+    "log dict of the keyword args passed"
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    logging = connection['mist'].logging    
+    session = request.environ['beaker.session']
+    kwargs['email'] = session.get('email', '')
+    kwargs['time'] = time()
+    logging.save(kwargs)
