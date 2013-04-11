@@ -74,7 +74,6 @@ def check_auth(request):
 
     if not (user and user.get('status') == 'confirmed'\
       and password == user.get('password')):
-        session['statusmessage'] = 'Unauthorized'
         return Response('Unauthorized', 401)
     return Response('OK', 200)
     
