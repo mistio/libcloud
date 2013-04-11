@@ -100,7 +100,7 @@ def main(global_config, **settings):
     config.add_route('machine_metadata',
                      '/backends/{backend}/machines/{machine}/metadata')
 
-    #config.add_route('keys', '/keys')
+    config.add_route('keys', '/keys')
     config.add_route('key', '/keys/{key}')
     # Temporary view for yc combinator
     config.add_route('yc', '/yc2012quvalaq09')
