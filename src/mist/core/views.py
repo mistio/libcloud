@@ -27,8 +27,13 @@ from mist.io.helpers import connect
 from mist.io.helpers import generate_backend_id
 from mist.io.helpers import generate_keypair, get_private_key
 
-from mist.core.helpers import encrypt, decrypt, clear_cache
-from mist.core.helpers import set_default_key, associate_key, disassociate_key
+from mist.core.helpers import set_default_key
+from mist.core.helpers import associate_key
+from mist.core.helpers import disassociate_key
+from mist.core.helpers import encrypt
+from mist.core.helpers import decrypt
+from mist.core.helpers import clear_cache
+from mist.core.helpers import log_event
 
 log = getLogger('mist.core')
 
@@ -206,14 +211,33 @@ def metrics(request):
         return Response('Unauthorized', 401)
 
     ret = []
-    ret.append({'all users':1000}) #query mongo for all users
-    ret.append({'confirmed users':999}) #query mongo for users with state confirmed and password
-    ret.append({'active users':888}) #query mongo for users that logged in last week
-    ret.append({'backends':777}) #query mongo for number of backends
-    ret.append({'keypairs':666}) #query mongo for number of keypairs
-    ret.append({'machines':555}) #query mongo for number of keypairs
-    ret.append({'monitored machines':444}) #query mongo for number of monitored machines
-    ret.append({'users with monitored machines':333}) #query mongo for users with monitored machines
+
+    ret.append({'all users': users.count()})
+    confirmed_users = users.find({'status': 'confirmed'})
+    confirmed_users = [user for user in confirmed_users if user.get('password', None)]
+    weektime = 60*60*24*7
+    active_users = [user for user in confirmed_users if time() - weektime < user.get('last_login', 0)]
+
+    keypairs = 0
+    backends = 0
+    for user in confirmed_users:
+        keypairs += len(user.get('keypairs', {})) 
+        backends += len(user.get('backends', {})) 
+
+    #TODO: make queries in mongo where possible
+    ret.append({'confirmed users': len(confirmed_users)})
+    ret.append({'active users': len(active_users)})
+    ret.append({'backends': backends}) 
+    ret.append({'keypairs': keypairs}) 
+    ret.append({'machines':'TODO'}) #query mongo for number of keypairs
+    ret.append({'monitored machines': 'TODO'}) #query mongo for number of monitored machines
+    ret.append({'users with monitored machines': 'TODO'}) #query mongo for users with monitored machines
+
+    logging = db.logging
+    
+    logging.save({'time': time(),
+                    'metrics': ret,
+                 })
 
     return ret
 
@@ -378,6 +402,11 @@ def login(request):
     session['keypairs'] = user['keypairs']
     session.save()
 
+    user['last_login'] = time()
+    users.save(user, safe=True)
+
+    log_event(request, action='login')
+
     # Notify when someone logs in
     if request.registry.settings['notification_level'] > 0:
         subject = 'Someone logged in!'
@@ -396,6 +425,7 @@ def login(request):
 @view_config(route_name='logout')
 def logout(request):
     session = request.environ['beaker.session']
+    log_event(request, action='logout')
     session.delete()
     return HTTPFound('/', 302)
 

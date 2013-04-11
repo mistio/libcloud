@@ -3,6 +3,7 @@ import struct
 import logging
 import memcache
 from Crypto.Cipher import AES
+from time import time
 from pymongo import MongoClient
 from mist.io.helpers import deploy_key, undeploy_key
 
@@ -198,3 +199,14 @@ def disassociate_key(request, key_name, backend_id, machine_id, undeploy=False):
         return undeploy_key(request, backend_id, machine_id, keypair)
     else:
         return Response('Manually deploy the public key to your server', 206)
+
+
+def log_event(request, **kwargs):
+    "log dict of the keyword args passed"
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    logging = connection['mist'].logging    
+    session = request.environ['beaker.session']
+    kwargs['email'] = session.get('email', '')
+    kwargs['time'] = time()
+    logging.save(kwargs)
