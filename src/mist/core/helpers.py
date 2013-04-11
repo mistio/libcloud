@@ -6,6 +6,7 @@ from Crypto.Cipher import AES
 from time import time
 from pymongo import MongoClient
 from mist.io.helpers import deploy_key, undeploy_key
+from pyramid.response import Response
 
 log = logging.getLogger('mist.core.helpers')
 
