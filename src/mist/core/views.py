@@ -1268,3 +1268,53 @@ def set_machine_metadata(request):
     clear_cache(memcached_host, key)
     return res
 
+
+@view_config(route_name='machine', request_method='POST',
+             request_param='action=reboot', renderer='json')
+def reboot_machine(request):
+    """Reboots a machine on a certain backend."""
+
+    from mist.io.views import reboot_machine
+    ret = reboot_machine(request)
+
+    machineId = request.matchdict['machine']
+    backendId = request.matchdict['backend']
+    log_event(request, action='reboot', backendId=backendId, machineId=machineId)
+    return ret
+
+
+@view_config(route_name='machine', request_method='POST',
+             request_param='action=start', renderer='json')
+def start_machine(request):
+    from mist.io.views import start_machine
+    ret = start_machine(request)
+
+    machineId = request.matchdict['machine']
+    backendId = request.matchdict['backend']
+    log_event(request, action='start', backendId=backendId, machineId=machineId)
+    return ret
+
+
+@view_config(route_name='machine', request_method='POST',
+             request_param='action=destroy', renderer='json')
+def destroy_machine(request):
+    from mist.io.views import destroy_machine
+    ret = destroy_machine(request)
+
+    machineId = request.matchdict['machine']
+    backendId = request.matchdict['backend']
+    log_event(request, action='destroy', backendId=backendId, machineId=machineId)
+    return ret
+
+
+@view_config(route_name='machine', request_method='POST',
+             request_param='action=stop', renderer='json')
+def stop_machine(request):
+    from mist.io.views import stop_machine
+    ret = stop_machine(request)
+
+    machineId = request.matchdict['machine']
+    backendId = request.matchdict['backend']
+    log_event(request, action='stop', backendId=backendId, machineId=machineId)
+    return ret
+ 
