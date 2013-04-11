@@ -1064,14 +1064,13 @@ def update_monitoring(request):
         except:
             action = request.params['action']
 
-        try:
+        backend = user['backends'].get(backend_id)
+        if not backend:
             backend = {}
-            backend['provider'] = request.json_body['backend_provider']
-            backend['region'] = request.json_body['backend_region']
-            backend['apikey'] = request.json_body['backend_apikey']
-            backend['apisecret'] = request.json_body['backend_apisecret']
-        except:
-            backend = user['backends'].get(backend_id)
+            backend['provider'] = request.params['backend_provider']
+            backend['region'] = request.params['backend_region']
+            backend['apikey'] = request.params['backend_apikey']
+            backend['apisecret'] = request.params['backend_apisecret']
 
         # make sure we got a valid backend id
         assert backend_id == generate_backend_id(backend['provider'], backend['region'], backend['apikey'])
@@ -1152,7 +1151,7 @@ def disable_monitoring(request, users, user, backend_id, machine_id, secret, mon
         }
 
     users.save(user, safe=True)
-    log_event(request, action='disableMon', backendId=backend_id, machineId=machine_id, payload=payload)
+    log_event(request, action='disableMon', backendId=backend_id, machineId=machine_id)
 
     return {}
 
