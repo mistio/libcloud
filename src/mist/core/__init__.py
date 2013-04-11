@@ -115,6 +115,7 @@ def main(global_config, **settings):
     config.add_route('set_password', '/set_password')
     config.add_route('forgot_password', '/forgot')
     config.add_route('reset_password', '/reset_password')
+    config.add_route('check_auth', '/auth')
 
     config.scan()
 

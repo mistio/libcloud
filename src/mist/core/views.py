@@ -63,6 +63,22 @@ def authenticate(email, hash, timestamp, mongo_uri):
     return False
 
 
+@view_config(route_name="check_auth")
+def check_auth(request):
+    email = request.params.get('email', '').lower()
+    password = request.params.get('password', '')
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    users = connection['mist'].users
+    user = users.find_one({'email': email})
+
+    if not (user and user.get('status') == 'confirmed'\
+      and password == user.get('password')):
+        session['statusmessage'] = 'Unauthorized'
+        return Response('Unauthorized', 401)
+    return Response('OK', 200)
+    
+    
 @view_config(route_name='manage', renderer='templates/manage.pt')
 def manage(request):
     session = request.environ['beaker.session']
@@ -1048,14 +1064,13 @@ def update_monitoring(request):
         except:
             action = request.params['action']
 
-        try:
+        backend = user['backends'].get(backend_id)
+        if not backend:
             backend = {}
-            backend['provider'] = request.json_body['backend_provider']
-            backend['region'] = request.json_body['backend_region']
-            backend['apikey'] = request.json_body['backend_apikey']
-            backend['apisecret'] = request.json_body['backend_apisecret']
-        except:
-            backend = user['backends'].get(backend_id)
+            backend['provider'] = request.params['backend_provider']
+            backend['region'] = request.params['backend_region']
+            backend['apikey'] = request.params['backend_apikey']
+            backend['apisecret'] = request.params['backend_apisecret']
 
         # make sure we got a valid backend id
         assert backend_id == generate_backend_id(backend['provider'], backend['region'], backend['apikey'])
@@ -1136,7 +1151,7 @@ def disable_monitoring(request, users, user, backend_id, machine_id, secret, mon
         }
 
     users.save(user, safe=True)
-    log_event(request, action='disableMon', backendId=backend_id, machineId=machine_id, payload=payload)
+    log_event(request, action='disableMon', backendId=backend_id, machineId=machine_id)
 
     return {}
 
