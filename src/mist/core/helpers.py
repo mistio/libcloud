@@ -134,7 +134,7 @@ def associate_key(request, key_name, backend_id, machine_id, deploy=True):
     machine_backend = [backend_id, machine_id]
     machines = keypair.get('machines', [])
 
-    if machine_backend in keypair['machines']:
+    if machine_backend in machines:
         return Response('Keypair already associated to machine', 304)
 
     keypair['machines'].append(machine_backend)
@@ -144,7 +144,6 @@ def associate_key(request, key_name, backend_id, machine_id, deploy=True):
 
     existing_key = None
     for key in keypairs:
-        machines = keypairs[key].get('machines', [])
         if machine_backend in machines:
             existing_key = keypairs[key]
             break
@@ -184,10 +183,10 @@ def disassociate_key(request, key_name, backend_id, machine_id, undeploy=False):
     machine_backend = [backend_id, machine_id]
     machines = keypair.get('machines', [])
 
-    if machine_backend not in keypair['machines']:
+    if machine_backend not in machines:
         return Response('Keypair is not associated to this machine', 304)
 
-    for machine in keypair['machines']:
+    for machine in machines:
         if machine == machine_backend:
             keypair['machines'].remove(machine)
             users.save(user, safe=True)
@@ -205,7 +204,7 @@ def log_event(request, **kwargs):
     "log dict of the keyword args passed"
 
     connection = MongoClient(request.registry.settings['mongo_uri'])
-    logging = connection['mist'].logging    
+    logging = connection['mist'].logging
     session = request.environ['beaker.session']
     kwargs['email'] = session.get('email', '')
     kwargs['time'] = time()

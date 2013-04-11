@@ -764,6 +764,8 @@ def add_backend(request, renderer='json'):
            'status'       : 'off',
            'enabled'      : True,
           }
+
+    log_event(request, action='addBackend', backendId=backend_id)
     return ret
 
 
@@ -784,6 +786,7 @@ def delete_backend(request, renderer='json'):
     session['backends'] = user['backends']
     session.save()
 
+    log_event(request, action='delBackend', backendId=request.matchdict['backend'])
     return Response('OK', 200)
 
 
@@ -1062,14 +1065,14 @@ def update_monitoring(request):
         return Response('Bad Request', 400)
 
     if action == 'enable':
-        return enable_monitoring(users, user, backend_id, machine_id, backend,
+        return enable_monitoring(request, users, user, backend_id, machine_id, backend,
                                  request.registry.settings['secret'], mongo_uri)
     else:
-        return disable_monitoring(users, user, backend_id, machine_id,
+        return disable_monitoring(request, users, user, backend_id, machine_id,
                                   request.registry.settings['secret'], mongo_uri)
 
 
-def enable_monitoring(users, user, backend_id, machine_id, backend, secret, mongo_uri):
+def enable_monitoring(request, users, user, backend_id, machine_id, backend, secret, mongo_uri):
     # create backend if it does not exist
     if not user['backends'].get(backend_id):
         user['backends'][backend_id] = backend
@@ -1108,11 +1111,12 @@ def enable_monitoring(users, user, backend_id, machine_id, backend, secret, mong
         }
 
     users.save(user, safe=True)
+    log_event(request, action='enableMon', backendId=backend_id, machineId=machine_id, payload=payload)
 
     return payload
 
 
-def disable_monitoring(users, user, backend_id, machine_id, secret):
+def disable_monitoring(request, users, user, backend_id, machine_id, secret, mongo_uri):
     # tell monitor server to no longer monitor this uuid
     try:
         machines = user['backends'][backend_id]['machines']
@@ -1132,6 +1136,7 @@ def disable_monitoring(users, user, backend_id, machine_id, secret):
         }
 
     users.save(user, safe=True)
+    log_event(request, action='disableMon', backendId=backend_id, machineId=machine_id, payload=payload)
 
     return {}
 
@@ -1318,3 +1323,21 @@ def stop_machine(request):
     log_event(request, action='stop', backendId=backendId, machineId=machineId)
     return ret
  
+
+@view_config(route_name='machines', request_method='POST', renderer='json')
+def create_machine(request):
+    from mist.io.views import create_machine
+    ret = create_machine(request)
+
+    log_event(request, action='create', retVal=ret)
+    return ret
+
+
+@view_config(route_name='machines', request_method='GET', renderer='json')
+def list_machines(request):
+    from mist.io.views import list_machines
+    ret = list_machines(request)
+
+    #log_event(number_of_machines)
+    return ret
+
