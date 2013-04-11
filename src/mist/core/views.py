@@ -28,11 +28,7 @@ from mist.io.helpers import generate_backend_id
 from mist.io.helpers import generate_keypair, get_private_key
 
 from mist.core.helpers import encrypt, decrypt, clear_cache
-from mist.core.helpers import set_default_key
-try:
-    from mist.core import associate_key, disassociate_key
-except ImportError:
-    from mist.io import associate_key, disassociate_key
+from mist.core.helpers import set_default_key, associate_key, disassociate_key
 
 log = getLogger('mist.core')
 
