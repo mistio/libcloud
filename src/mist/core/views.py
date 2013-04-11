@@ -63,6 +63,22 @@ def authenticate(email, hash, timestamp, mongo_uri):
     return False
 
 
+@view_config(route_name="check_auth")
+def check_auth(request):
+    email = request.params.get('email', '').lower()
+    password = request.params.get('password', '')
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    users = connection['mist'].users
+    user = users.find_one({'email': email})
+
+    if not (user and user.get('status') == 'confirmed'\
+      and password == user.get('password')):
+        session['statusmessage'] = 'Unauthorized'
+        return Response('Unauthorized', 401)
+    return Response('OK', 200)
+    
+    
 @view_config(route_name='manage', renderer='templates/manage.pt')
 def manage(request):
     session = request.environ['beaker.session']
