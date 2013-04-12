@@ -235,16 +235,18 @@ def metrics(request):
 
     keypairs = 0
     backends = 0
+    number_of_machines = 0
     for user in confirmed_users:
         keypairs += len(user.get('keypairs', {})) 
         backends += len(user.get('backends', {})) 
+        number_of_machines += user.get('number_of_machines', 0)
 
     #TODO: make queries in mongo where possible
     ret.append({'confirmed users': len(confirmed_users)})
     ret.append({'active users': len(active_users)})
     ret.append({'backends': backends}) 
     ret.append({'keypairs': keypairs}) 
-    ret.append({'machines':'TODO'}) #query mongo for number of keypairs
+    ret.append({'machines': number_of_machines}) 
     ret.append({'monitored machines': 'TODO'}) #query mongo for number of monitored machines
     ret.append({'users with monitored machines': 'TODO'}) #query mongo for users with monitored machines
 
@@ -406,7 +408,7 @@ def login(request):
     connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
     user = users.find_one({'email': email})
-
+    
     if not (user and user.get('status') == 'confirmed'\
       and password == user.get('password')):
         session['statusmessage'] = 'Unauthorized'
@@ -1352,6 +1354,16 @@ def list_machines(request):
     from mist.io.views import list_machines
     ret = list_machines(request)
 
-    #log_event(number_of_machines)
+    if isinstance(ret, list):
+        session = request.environ['beaker.session']
+        connection = MongoClient(request.registry.settings['mongo_uri'])
+        db = connection['mist']
+        users = db.users
+        user = users.find_one({'email': session['email']})
+        if not user:
+            return Response('Unauthorized', 401)
+        if user.get('number_of_machines', 0) != len(ret):
+            user['number_of_machines'] = len(ret)
+            users.save(user, safe=True)
     return ret
 
