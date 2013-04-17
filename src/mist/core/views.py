@@ -910,13 +910,13 @@ def update_key(request):
     params = request.json_body
 
     if params['action'] == 'associate' or params['action'] == 'disassociate':
-        key_name = params['key_name']
+        key_name = params['key_id']
         backend_id = params['backend_id']
         machine_id = params['machine_id']
         if params['action'] == 'associate':
-            ret = associate_key(request, key_name, backend_id, machine_id)
+            ret = associate_key(request, key_name, backend_id, machine_id, deploy=True)
         else:
-            ret = disassociate_key(request, key_name, backend_id, machine_id)
+            ret = disassociate_key(request, key_name, backend_id, machine_id, undeploy=True)
     elif params['action'] == 'get_private_key':
         ret = get_private_key(request)
     else:
@@ -948,7 +948,7 @@ def delete_key(request):
     params = request.json_body
 
     try:
-        key_name = params['key_name']
+        key_name = params['key_id']
     except KeyError:
         return Response('Key name not provided', 400)
 
