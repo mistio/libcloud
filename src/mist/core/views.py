@@ -914,9 +914,9 @@ def update_key(request):
         backend_id = params['backend_id']
         machine_id = params['machine_id']
         if params['action'] == 'associate':
-            ret = associate_key(request, key_name, backend_id, machine_id)
+            ret = associate_key(request, key_name, backend_id, machine_id, deploy=True)
         else:
-            ret = disassociate_key(request, key_name, backend_id, machine_id)
+            ret = disassociate_key(request, key_name, backend_id, machine_id, undeploy=True)
     elif params['action'] == 'get_private_key':
         ret = get_private_key(request)
     else:
