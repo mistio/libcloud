@@ -239,9 +239,11 @@ def metrics(request):
     for user in confirmed_users:
         keypairs += len(user.get('keypairs', {})) 
         backends += len(user.get('backends', {})) 
-        number_of_machines += user.get('number_of_machines', 0)
+        user_backends = user.get('backends', {})
+        for user_backend in user_backends:
+            number_of_machines += user_backends[user_backend].get('number_of_machines', 0)
 
-    #TODO: make queries in mongo where possible
+    #TODO: make queries in mongo where possible (map-reduce)
     ret.append({'confirmed users': len(confirmed_users)})
     ret.append({'active users': len(active_users)})
     ret.append({'backends': backends}) 
@@ -1362,8 +1364,12 @@ def list_machines(request):
         user = users.find_one({'email': session['email']})
         if not user:
             return Response('Unauthorized', 401)
-        if user.get('number_of_machines', 0) != len(ret):
-            user['number_of_machines'] = len(ret)
+
+        backends = user.get('backends', {})
+        backend = backends.get(request.matchdict['backend'], {})
+
+        if backend.get('number_of_machines', 0) != len(ret):
+            backend['number_of_machines'] = len(ret)
             users.save(user, safe=True)
     return ret
 
