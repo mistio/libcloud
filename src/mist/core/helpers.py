@@ -138,21 +138,24 @@ def associate_key(request, key_name, backend_id, machine_id, deploy=True):
     if machine_backend in machines:
         return Response('Keypair already associated to machine', 304)
 
-    keypair['machines'].append(machine_backend)
+    try:
+        keypair['machines'].append(machine_backend)
+    except KeyError:
+        keypair['machines'] = [machine_backend]
+
     users.save(user, safe=True)
     session['keypairs'] = user['keypairs']
     session.save()
 
-    existing_key = None
-    for key in keypairs:
-        if machine_backend in machines:
-            existing_key = keypairs[key]
-            break
-
-    if not existing_key:
-        return Response('Manually deploy the public key to your server', 206)
-    else:
-        if deploy:
+    if deploy:
+        existing_key = None
+        for key in keypairs:
+            if machine_backend in machines and key != key_name:
+                existing_key = keypairs[key]
+                break
+        if not existing_key:
+            return Response('Manually deploy the public key to your server', 206)
+        else:
             return deploy_key(request, backend_id, machine_id, keypair, existing_key)
 
 
@@ -198,7 +201,7 @@ def disassociate_key(request, key_name, backend_id, machine_id, undeploy=False):
     if undeploy:
         return undeploy_key(request, backend_id, machine_id, keypair)
     else:
-        return Response('Manually deploy the public key to your server', 206)
+        return Response('Manually remove the public key from your server', 206)
 
 
 def log_event(request, **kwargs):
