@@ -910,7 +910,7 @@ def update_key(request):
     params = request.json_body
 
     if params['action'] == 'associate' or params['action'] == 'disassociate':
-        key_name = params['key_name']
+        key_name = params['key_id']
         backend_id = params['backend_id']
         machine_id = params['machine_id']
         if params['action'] == 'associate':
@@ -948,7 +948,7 @@ def delete_key(request):
     params = request.json_body
 
     try:
-        key_name = params['key_name']
+        key_name = params['key_id']
     except KeyError:
         return Response('Key name not provided', 400)
 
