@@ -421,14 +421,7 @@ $(window).load(function() {
 		$('#upper-right-back').fadeIn(100).animate({'right' : '-220px'}, 500);
 	}, 700);
 
-    var social = '  <div class="social-element twitter">\
-                      <a href="https://twitter.com/mist_io" class="twitter-follow-button"\
-                      data-show-count="false" data-show-screen-name="false">Follow @mist_io</a>\
-                      <script>\
-                        !function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");\
-                      </script>\
-                    </div>\
-                    <div class="social-element facebook">\
+    var social = '  <div class="social-element facebook">\
                         <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fmist.io&amp;send=false&amp;locale=en_US&amp;layout=button_count&amp;width=80&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:80px; height:21px;" allowTransparency="true"></iframe>\
                     </div>\
                     <div class="social-element gplus">\

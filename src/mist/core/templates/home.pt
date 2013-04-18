@@ -59,9 +59,6 @@
         <div data-role="content">
             <div id="wrap-upper">
               <div id="upper">
-                <div id="webfwd-badge"></div>
-                <div id="webfwd-badge2"></div>
-                <div id="webfwd-badge3"></div>
                 <div id="upper-left">
                   <div id="description" class="medium">
                     <h2>
@@ -81,8 +78,9 @@
 
 
                 <div id="signup-source-div">
-                  <a class="button signup-button" data-rel="dialog" data-transition="none" href="#signup" id="top-signup-button">Public Beta Signup</a>
-                  <a class="button source-button" href="https://github.com/mistio/mist.io" id="top-source-button">Get the Source</a>
+                  <a class="button signup-button" data-rel="dialog" data-transition="none" href="#signup" id="top-signup-button">Sign up for the Beta</a>
+                  <a class="button source-button" href="https://github.com/mistio/mist.io" id="top-source-button" target="_blank">Get the Source</a>
+                  <div class="webfwd-badge">Supported by <a href="https://webfwd.org/portfolio/#mist.io" target="_blank"><img src="core/webfwd.png" title="Mist.io participates on the Spring 2013 class of Mozilla WebFWD" /></a></div>
                 </div>
               </div>
             </div>
@@ -156,7 +154,7 @@
               <div class="section">
                 <div id="bottom-signup-div" class="section">
                     <span id="bottom-downto">Down to earth cloud computing</span>
-                    <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="bottom-signup-button">Public Beta Signup</a>
+                    <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="bottom-signup-button">Signup for the Beta</a>
                 </div>
               </div>
             </div>
@@ -167,34 +165,11 @@
                       <img src="core/logo_alt_dark.png" />
                     </div>
                     <div id="footer-tweet">
-                        <script charset="utf-8" src="https://widgets.twimg.com/j/2/widget.js"></script>
-                        <script>
-                        new TWTR.Widget({
-                          version: 2,
-                          type: 'profile',
-                          rpp: 1,
-                          interval: 30000,
-                          width: 280,
-                          height: 300,
-                          theme: {
-                            shell: {
-                              background: '#FDFDFD',
-                              color: '#333333'
-                            },
-                            tweets: {
-                              links: '#333333'
-                            }
-                          },
-                          features: {
-                            scrollbar: false,
-                            loop: false,
-                            live: false,
-                            behavior: 'all'
-                          }
-                        }).render().setUser('mist_io').start();
-                        </script>
+                        <a class="twitter-timeline" data-chrome="nofooter" width="300" height="300" data-dnt="true" href="https://twitter.com/mist_io"  data-widget-id="318318483739918336">Tweets by @mist_io</a>
+                        <script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script>
                         <div id="tweet-icon"></div>
                     </div>
+
                     <div id="tumblr-badge" class="box-round">
                     </div>
                     <script type="text/javascript" src="core/tumblrBadge-1.1.js"></script>

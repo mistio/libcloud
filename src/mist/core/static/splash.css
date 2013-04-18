@@ -195,25 +195,12 @@ px      68    160    252    344    436    528    620    712    804    896    */
     z-index: 0;
 }
 
-#webfwd-badge {
-    position: absolute;
-    left: 175px;
-    top: 476px;
-    width: 218px;
-    height: 65px;
-    z-index: 1999;
-    background: url(images/webfwd4.png) center no-repeat;
-    opacity: 0.7;
+.webfwd-badge {
+    margin: 20px 14px 8px;
 }
 
-#webfwd-badge2 {
-    position: absolute;
-    right: -5px;
-    top: 316px;
-    width: 150px;
-    height: 150px;
-    z-index: 1999;
-    background: url(images/webfwd.png) center no-repeat;
+.webfwd-badge img {
+    vertical-align: -24px;
 }
 
 #upper-left {
@@ -264,7 +251,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 #signup-source-div {
     position: absolute;
     display: block;
-    top: 340px;
+    top: 290px;
     left: 40px;
     width: 320px;
     height: 200px;
@@ -525,6 +512,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 #footer-social {
     float: right;
     width: 500px;
+    clear: both;
 }
 
 .social-element {
@@ -805,12 +793,7 @@ px      68    160    252    344    436    528    620    712    */
     #upper {
         padding-top: 80px;
         height: 420px;
-    }
-    
-    #webfwd-badge {
-        top: 405px;
-        left: 146px;
-    }
+    }    
 
     #upper-left {
         width: 240px;
@@ -901,14 +884,9 @@ px      68    160    252    */
 
     #upper {
         padding: 0;
-        height: 630px;
+        height: 730px;
         overflow: visible;
-    }
-    
-    #webfwd-badge {
-        left: 140px;
-        top: 420px;
-    }
+    }    
 
     #upper-left {
         top: 35px;
@@ -1050,14 +1028,9 @@ px      68    160    252    344    436    */
 
     #upper {
         padding: 0px;
-        height: 420px;
+        height: 470px;
     }
     
-    #webfwd-badge {
-        left: 58px;
-        top: 358px;
-    }
-
     #upper-left {
         top: 64px;
         left: 4px;
