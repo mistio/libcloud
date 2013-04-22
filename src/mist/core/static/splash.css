@@ -196,12 +196,15 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 div.supported-by {
-    margin: 20px 14px 8px;
+    margin: 40px 14px 8px;
 }
 
-div.webfwd-badge {
+span.webfwd-badge {
     background: url('webfwd.png') no-repeat scroll center transparent;
-    height: 85px;
+    height: 66px;
+    display: block;
+    margin-left: 105px;
+    margin-top: -45px;
 }
 
 #upper-left {
@@ -1094,6 +1097,10 @@ px      68    160    252    344    436    */
 
     #signup-source-div a {
         font-size: 16px;
+    }
+
+    span.webfwd-badge {
+        margin: -10px 0 0 10px;
     }
 
     .howitworks-step {
