@@ -552,15 +552,41 @@ div.webfwd-badge {
     width: 300px;
     background: #fff;
     line-height: 1.34em;
-    padding: 5px 12px 8px 12px;
+}
+
+#tumblr-badge div.tumblr-header {
+    border-bottom: 1px solid #E8E8E8;
+    padding: 8px;
+}
+
+#tumblr-badge div.tumblr-header h1 {
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 18px;
+    letter-spacing: 0;
+}
+
+#tumblr-badge div.tumblr-header h1 a {
+    color: #333;
+    text-decoration: none;
+}
+
+#tumblr-badge div.tumblr-header h1 a:hover {
+    text-decoration: underline;
 }
 
 #tumblr-badge ul {
     list-style-type: none;
+    padding: 8px;
 }
 
 #tumblr-badge .tumblr-post-title {
     font-weight: bold;
+    text-decoration: none;
+}
+
+#tumblr-badge .tumblr-post-title:hover {
+    text-decoration: underline;
 }
 
 #footer-tweet {

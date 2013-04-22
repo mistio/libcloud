@@ -4,13 +4,13 @@ var tumblrBadge = function () {
 	var settings = {
 		userName : "mistio", // Your Tumblr user name
 		itemsToShow : 1, // Number of Tumblr posts to retrieve
-		itemToAddBadgeTo : "tumblr-badge", // Id of HTML element to put badge code into
+		itemToAddBadgeTo : "tumblr-content", // Id of HTML element to put badge code into
 		imageSize : 75, // Values can be 75, 100, 250, 400 or 500
 		shortPublishDate : true, // Whether the publishing date should be cut shorter
 		timeToWait : 2000, // Milliseconds, 1000 = 1 second
         words: 20
 	};
-    
+
     // Limit by words
     // http://stackoverflow.com/questions/1662308/javascript-substr-limit-by-word-not-char
     function trim_words(theString, numWords) {
@@ -18,31 +18,34 @@ var tumblrBadge = function () {
         var theNewString = expString.join(" ");
         return theNewString;
     }
-	
+
 	// Badge functionality
 	var head = document.getElementsByTagName("head")[0];
 	var badgeContainer = document.getElementById(settings.itemToAddBadgeTo);
 	if (head && badgeContainer) {
 		var badgeJSON = document.createElement("script");
 		badgeJSON.type = "text/javascript";
-		badgeJSON.src = "http://" + settings.userName + ".tumblr.com/api/read/json?callback=tumblrBadge.listItems&num=" + settings.itemsToShow;
+		badgeJSON.src = "http://" +
+                        settings.userName +
+                        ".tumblr.com/api/read/json?callback=tumblrBadge.listItems&num=" +
+                        settings.itemsToShow;
 		head.appendChild(badgeJSON);
-		
+
 		var wait = setTimeout(function () {
 			badgeJSON.onload = null;
 			badgeJSON.parentNode.removeChild(badgeJSON);
 			badgeJSON = null;
 		}, settings.timeToWait);
-		
+
 		listItems = function (json) {
 			var posts = json.posts,
-				list = document.createElement("ul"), 
-				post, 
-				listItem, 
-				text, 
-				link, 
-				img, 
-				conversation, 
+				list = document.createElement("ul"),
+				post,
+				listItem,
+				text,
+				link,
+				img,
+				conversation,
 				postLink;
 			list.className = "tumblr";
 			for (var i=0, il=posts.length; i<il; i=i+1) {
@@ -77,7 +80,7 @@ var tumblrBadge = function () {
 							text += conversation[j].label + " " + conversation[j].phrase + ((j === (jl -1))? "" : "<br>");
 						}
 					}
-					
+
 					// Create a link to Tumblr post
 					postDate = document.createElement("span");
 					var dt = new Date(post["date"]);
@@ -86,23 +89,23 @@ var tumblrBadge = function () {
 					postLink = document.createElement("a");
 					postLink.className = "tumblr-post-title";
 					postLink.href = post.url;
-					postLink.appendChild(postDate);
-					postLink.innerHTML += " - " + post["regular-title"]
+					postLink.innerHTML += post["regular-title"] + " - "
+                    postLink.appendChild(postDate);
 
 					listItem.appendChild(postLink);
-					
+
 					listItem.innerHTML += text;
 
 					// Apply list item to list
 					list.appendChild(listItem);
 				}
 			}
-			
+
 			// Apply list to container element
 			badgeContainer.innerHTML = "";
 			badgeContainer.appendChild(list);
 		};
-		
+
 		return {
 			listItems : listItems
 		};
