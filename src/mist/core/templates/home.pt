@@ -78,7 +78,7 @@
 
 
                 <div id="signup-source-div">
-                  <a class="button signup-button" data-rel="dialog" data-transition="none" href="#signup" id="top-signup-button">Sign up for the Beta</a>
+                  <a class="button signup-button" data-rel="dialog" data-transition="none" href="#signup" id="top-signup-button">Sign up</a>
                   <a class="button source-button" href="https://github.com/mistio/mist.io" id="top-source-button" target="_blank">Get the Source</a>
                   <div class="supported-by">Supported by
                     <div class="webfwd-badge"></div>
@@ -106,7 +106,7 @@
 
                         <h3><span class="step-h3id">Step 3:</span> Relax</h3>
                         <div id="howitworks-step3" class="howitworks-step"></div>
-                        <p>Enable monitoring, alerting &amp; automation for a small fee. You'll know right away if anything goes wrong. You'll be able to address issues even on the road, using your phone or tablet.
+                        <p>Enable monitoring, alerting &amp; automation. You'll know right away if anything goes wrong. You'll be able to address issues from anywhere, using your phone or tablet.
                         </p>
                       </div>
                 </div>
@@ -156,7 +156,7 @@
               <div class="section">
                 <div id="bottom-signup-div" class="section">
                     <span id="bottom-downto">Down to earth cloud computing</span>
-                    <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="bottom-signup-button">Signup for the Beta</a>
+                    <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="bottom-signup-button">Sign up</a>
                 </div>
               </div>
             </div>
@@ -191,7 +191,7 @@
     <!--modal signup -->
     <div data-role="dialog" class="modal fade" id="signup">
       <div class="modal-header" data-role="header">
-        <h4>Public beta sign up</h4>
+        <h4>Request an invite</h4>
       </div>
       <div data-role="content">
           <div class="modal-body">
