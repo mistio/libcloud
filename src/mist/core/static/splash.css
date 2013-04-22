@@ -195,12 +195,13 @@ px      68    160    252    344    436    528    620    712    804    896    */
     z-index: 0;
 }
 
-.webfwd-badge {
+div.supported-by {
     margin: 20px 14px 8px;
 }
 
-.webfwd-badge img {
-    vertical-align: -24px;
+div.webfwd-badge {
+    background: url('images/webfwd.png') no-repeat scroll center transparent;
+    height: 85px;
 }
 
 #upper-left {
@@ -464,13 +465,13 @@ px      68    160    252    344    436    528    620    712    804    896    */
 .forgot-password{
     clear: left;
     float: left;
-    margin-top: 23px;    
+    margin-top: 23px;
 }
 
 .forgot-password a{
     text-decoration: none;
 }
-    
+
 #bottom-downto {
     display: block;
     float: left;
@@ -709,7 +710,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
     border-radius: 3px;
 }
 
-/* don't display facebook likes */ 
+/* don't display facebook likes */
 .uiGrid {display:none !important;}
 
 /* jQuery UI Overrides */
@@ -793,7 +794,7 @@ px      68    160    252    344    436    528    620    712    */
     #upper {
         padding-top: 80px;
         height: 420px;
-    }    
+    }
 
     #upper-left {
         width: 240px;
@@ -886,7 +887,7 @@ px      68    160    252    */
         padding: 0;
         height: 730px;
         overflow: visible;
-    }    
+    }
 
     #upper-left {
         top: 35px;
@@ -1030,7 +1031,7 @@ px      68    160    252    344    436    */
         padding: 0px;
         height: 470px;
     }
-    
+
     #upper-left {
         top: 64px;
         left: 4px;
@@ -1059,13 +1060,13 @@ px      68    160    252    344    436    */
         left: 224px;
         top: 170px;
     }
-    
+
     #signup-source-div {
         top: 230px;
         left: -10px;
         width: 250px;
     }
-    
+
     #signup-source-div a {
         font-size: 16px;
     }

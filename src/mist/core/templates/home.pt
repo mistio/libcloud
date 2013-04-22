@@ -80,7 +80,9 @@
                 <div id="signup-source-div">
                   <a class="button signup-button" data-rel="dialog" data-transition="none" href="#signup" id="top-signup-button">Sign up for the Beta</a>
                   <a class="button source-button" href="https://github.com/mistio/mist.io" id="top-source-button" target="_blank">Get the Source</a>
-                  <div class="webfwd-badge">Supported by <a href="https://webfwd.org/portfolio/#mist.io" target="_blank"><img src="core/webfwd.png" title="Mist.io participates on the Spring 2013 class of Mozilla WebFWD" /></a></div>
+                  <div class="supported-by">Supported by
+                    <div class="webfwd-badge"></div>
+                  </div>
                 </div>
               </div>
             </div>
