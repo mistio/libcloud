@@ -6,6 +6,8 @@ import memcache
 
 from libcloud.compute.types import Provider
 
+from pymongo import MongoClient
+
 from pyramid.request import Request
 from gevent import Greenlet
 from mist.io import main as iomain
@@ -105,15 +107,54 @@ class CacheMiddleware(object):
         jobs = self.cache.get('jobs') or []
         if not jobs:
             return False
-        if not self.cache.cas('jobs',jobs[1:]):
-            log.error('Failed to remove job from queue')
-            return False
-        else:
+        # try to remove the first job from the queue
+        if self.cache.cas('jobs',jobs[1:]):
             task = MistGreenlet(self.app, jobs[0])
             task.start_later(1)
             log.info('Job sucessfully removed. %d jobs left' % len(jobs[1:]))
+            return True
+        else:
+            log.error('Failed to remove job from queue')
+            return False
+        
+    def update_metrics(self):
+        log.debug('updating metrics')
+        jobs = self.cache.get('metric_jobs') or []
+        if not jobs:
+            return False
+        # try to remove the first job from the metric queue
+        job = jobs[0]
+        if self.cache.cas('metric_jobs',jobs[1:]):
+            if job[0] == 'update_machine_count':
+                email = job[1]
+                backend_id = job[2]
+                machine_count = job[3]
+                connection = MongoClient(self.app.registry.settings['mongo_uri'])
+                db = connection['mist']
+                users = db.users
+                user = users.find_one({'email': email})
+                try:
+                    backend = user['backends'][backend_id]
+                    if backend.get('machine_count', 0) != machine_count:
+                        backend['machine_count'] = machine_count
+                        total_machine_count = 0
+                        for b in user['backends']:
+                            total_machine_count += user['backends'][b].get('machine_count', 0)
+                        user['total_machine_count'] = total_machine_count
+                        users.save(user)
+                        log.info('updated machine count for user %s' % email)
+                            
+                    return True
+                except:
+                    log.warn('something went wrong when updating machine count for user %s' % email)
+                    return False
+            else:
+                log.warn('unknown metric job type: %s' % job[0])
+                return False
+        else:
+            log.error('Failed to remove job from metric queue')
+            return False        
 
-        return True
 
 class MistGreenlet(Greenlet):
     def __init__(self, app, job):
@@ -152,6 +193,7 @@ class MistGreenlet(Greenlet):
     def __str__(self):
         return 'MistGreenlet(%s)' % self.key
 
+
 def run():
     # Set logging level
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(msg)s")
@@ -174,8 +216,11 @@ def run():
     settings['memcached_host'] = user_config.get('MEMCACHED_HOST', ['127.0.0.1:11211'])
     settings['no_cache_urls'] = user_config.get('NO_CACHE_URLS', ['/'])
     settings['jobqueue_limit'] = user_config.get('JOBQUEUE_LIMIT', 20)
+    settings['mongo_uri'] = user_config.get('MONGO_URI', 'localhost:27017')
 
     app = CacheMiddleware(iomain(settings))
     while True:
         if not app.update_cache():
+            time.sleep(.1)
+        if not app.update_metrics():
             time.sleep(.1)

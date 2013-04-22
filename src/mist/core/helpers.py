@@ -212,4 +212,9 @@ def log_event(request, **kwargs):
     session = request.environ['beaker.session']
     kwargs['email'] = session.get('email', '')
     kwargs['time'] = time()
-    logging.save(kwargs)
+    #might fail in case of bad data encoding
+    try:
+        logging.save(kwargs)
+    except:
+        pass
+

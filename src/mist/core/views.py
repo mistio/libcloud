@@ -4,6 +4,8 @@ import json
 
 import requests
 
+import memcache
+
 from time import time, sleep
 from hashlib import sha256
 from random import getrandbits, random
@@ -953,7 +955,9 @@ def delete_key(request):
         return Response('Key name not provided', 400)
 
     try:
-        #disassociate_key(request, request, backend_id, machine_id, keypair)
+        #TODO: alert user for key undeployment
+        #for machine in key.get('machines', []):
+        #    undeploy_key(request, machine[0], machine[1], key)
         ret_code = 200
     except:
         ret_code = 206
@@ -1355,21 +1359,14 @@ def create_machine(request):
 def list_machines(request):
     from mist.io.views import list_machines
     ret = list_machines(request)
-
-    if isinstance(ret, list):
-        session = request.environ['beaker.session']
-        connection = MongoClient(request.registry.settings['mongo_uri'])
-        db = connection['mist']
-        users = db.users
-        user = users.find_one({'email': session['email']})
-        if not user:
-            return Response('Unauthorized', 401)
-
-        backends = user.get('backends', {})
-        backend = backends.get(request.matchdict['backend'], {})
-
-        if backend.get('number_of_machines', 0) != len(ret):
-            backend['number_of_machines'] = len(ret)
-            users.save(user, safe=True)
+    
+    session = request.environ['beaker.session']
+    backend_id = request.matchdict['backend']
+    
+    cache = memcache.Client(request.registry.settings['memcached_host'])
+    jobs = cache.get('metric_jobs') or []
+    jobs.append(['update_machine_count', session['email'], backend_id, len(ret)])
+    cache.cas('metric_jobs', jobs)
+    
     return ret
 
