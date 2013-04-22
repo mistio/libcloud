@@ -200,7 +200,7 @@ div.supported-by {
 }
 
 div.webfwd-badge {
-    background: url('images/webfwd.png') no-repeat scroll center transparent;
+    background: url('webfwd.png') no-repeat scroll center transparent;
     height: 85px;
 }
 
