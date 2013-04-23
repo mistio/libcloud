@@ -26,10 +26,9 @@ deploy_gentoo()
 	rc-update add collectd default
 }
 
-#untested
 deploy_suse()
 {
-        zypper in $SUSE_PKG_NAME
+        zypper -n in -l --force-resolution $SUSE_PKG_NAME
 }
 
 #untested
