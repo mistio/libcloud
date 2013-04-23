@@ -29,6 +29,7 @@ deploy_gentoo()
 deploy_suse()
 {
         zypper -n in -l --force-resolution $SUSE_PKG_NAME
+	CONFIG_FILE=/etc/collectd.conf
 }
 
 #untested
