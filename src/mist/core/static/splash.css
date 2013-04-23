@@ -224,6 +224,27 @@ span.webfwd-badge {
     z-index: 0;
 }
 
+#link-container {
+    position: relative;
+    left: 280px;   
+    width: 380px;
+    height: 382px;     
+}
+
+#upper-right a .screencast {
+    background-image: url('play30.png');
+    background-repeat: no-repeat;
+    margin-top: 22px;
+    opacity: 0;
+    border: 0;
+    height: 100%;
+    width: 100%;
+}
+
+#upper-right a:hover .screencast {
+    background-image: url('play16.png');
+}
+
 #upper-right-back {
     position: absolute;
     right: -220px;
@@ -973,6 +994,27 @@ px      68    160    252    */
     #upper-right-back.turnon {
         background: url('bg_splash4_s.png') 0 10px no-repeat;
     }
+
+    #link-container {
+        position: relative;
+        left: 195px;   
+        width: 380px;
+        height: 382px;     
+    }
+    
+    #upper-right a .screencast {
+        background-image: url('play30s.png');
+        background-repeat: no-repeat;
+        margin-top: 19px;
+        opacity: 0;
+        border: 0;
+        height: 100%;
+        width: 100%;
+    }
+    
+    #upper-right a:hover .screencast {
+        background-image: url('play16s.png');
+    }    
 
     .section {
         width: 300px;
