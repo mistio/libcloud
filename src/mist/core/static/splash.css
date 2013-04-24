@@ -191,12 +191,12 @@ px      68    160    252    344    436    528    620    712    804    896    */
     position: relative;
     overflow: hidden;
     background: #fafafa;
-    height: 450px;
+    height: 425px;
     z-index: 0;
 }
 
 div.supported-by {
-    margin: 40px 14px 8px;
+    margin: 55px 14px 8px;
 }
 
 span.webfwd-badge {
@@ -276,7 +276,7 @@ span.webfwd-badge {
 #signup-source-div {
     position: absolute;
     display: block;
-    top: 290px;
+    top: 315px;
     left: 40px;
     width: 320px;
     height: 200px;
@@ -934,7 +934,7 @@ px      68    160    252    */
 
     #upper {
         padding: 0;
-        height: 730px;
+        height: 650px;
         overflow: visible;
     }
 
@@ -955,7 +955,6 @@ px      68    160    252    */
     #description h2 {
         margin-top: 30px;
         font-size: 22px;
-        font-weight: normal;
     }
 
     #signup-source-div {
@@ -1099,7 +1098,7 @@ px      68    160    252    344    436    */
 
     #upper {
         padding: 0px;
-        height: 470px;
+        height: 425px;
     }
 
     #upper-left {
@@ -1113,6 +1112,10 @@ px      68    160    252    344    436    */
         padding: 0px;
         margin: 0px;
         width: 224px;
+    }
+
+    div.supported-by {
+        margin: 30px 14px 8px;
     }
 
     #description h2 {

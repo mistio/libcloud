@@ -84,7 +84,6 @@
 
                 <div id="signup-source-div">
                   <a class="button signup-button" data-rel="dialog" data-transition="none" href="#signup" id="top-signup-button">Sign up</a>
-                  <a class="button source-button" href="https://github.com/mistio/mist.io" id="top-source-button" target="_blank">Get the Source</a>
                   <div class="supported-by">Supported by
                     <a href="https://webfwd.org/portfolio/#mist.io" target="_blank"><span class="webfwd-badge"></span></a>
                   </div>
