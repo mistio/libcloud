@@ -66,7 +66,7 @@ INVITATION_EMAIL_BODY = \
 
 We are excited to invite you to mist.io beta! 
 
-Please click on the following the link to set your password and start using the service:
+Please click on the following link to set your password and start using the service:
 
 %sconfirm?key=%s
 
