@@ -199,6 +199,7 @@ def users(request):
                     'email': user.get('email', None),
                     'password': user.get('password', None),
                     'activation_date': user.get('activation_date', None),
+                    'registration_date': user.get('registration_date', None),
                     'activation_key': user.get('activation_key', None),
                     'status': user.get('status', None),
                     'role': user.get('role', None),

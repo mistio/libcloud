@@ -11,20 +11,27 @@ define('app/models/user', ['ember'],
             password: null,
             activation_date: null,
             activation_key: null,
+            registration_date: null,
             status: null,
             backends: null,
             keypairs: null,
             role: null,
 
-            prettyDate: function() {
+            activationDate: function() {
                 if (this.activation_date) {
-                    var act_date = new Date(this.activation_date*1000);
-                    var formatted_date = act_date.getDate() + '/' + act_date.getMonth() + '/' + act_date.getFullYear() + ' ' + act_date.getHours() + ':' +  act_date.getMinutes();
-                    return formatted_date;
+                    return this.prettyDate(this.activation_date);
                 } else {
                     return "not activated";
                 }
-            }.property('formatted_date'),
+            }.property('activation_date'),
+
+            registrationDate: function() {
+                if (this.registration_date) {
+                    return this.prettyDate(this.registration_date);
+                } else {
+                    return "not activated";
+                }
+            }.property('activation_date'),
 
             isAdmin: function(){
                 if(this.role == "Admin"){
@@ -97,6 +104,12 @@ define('app/models/user', ['ember'],
                     }
                 });
             },
+
+            prettyDate: function(date){
+                var prt_date = new Date(date*1000);
+                var formatted_date = prt_date.getDate() + '/' + prt_date.getMonth() + '/' + prt_date.getFullYear() + ' ' + prt_date.getHours() + ':' +  prt_date.getMinutes();
+                return formatted_date;
+            }
         });
     }
 );
