@@ -187,7 +187,7 @@ def users(request):
             backend_ret.append({'id': backend_id,
                         'title': backend.get('title', backend_id),
                         'provider': backend['provider'],
-                        'poll_interval': backend['poll_interval'],
+                        'poll_interval': backend.get('poll_interval', 10000),
                         'state': 'wait',
                         # for Provider.RACKSPACE_FIRST_GEN
                         'region': backend.get('region', None),
