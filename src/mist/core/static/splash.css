@@ -232,12 +232,12 @@ span.webfwd-badge {
 }
 
 #upper-right .screencast-container {
-    background-color: white;
-    background: rgba(0,0,0,0.5);
+    background: rgba(255,255,255,0.1);
     width: 100px;
     margin-left: 165px;
     margin-top: 130px;
     display: none;
+    border-radius: 5px;
 }
 
 #upper-right a .screencast {
