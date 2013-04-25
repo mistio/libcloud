@@ -185,7 +185,7 @@ def users(request):
         for backend_id in backends:
             backend = backends[backend_id]
             backend_ret.append({'id': backend_id,
-                        'title': backend.get('title', backend['id']),
+                        'title': backend.get('title', backend_id),
                         'provider': backend['provider'],
                         'poll_interval': backend['poll_interval'],
                         'state': 'wait',
