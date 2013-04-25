@@ -1242,7 +1242,7 @@ def get_stats(request):
         user = users.find_one({'email': session['email']})
     else:
         auth_key = request.params.get('auth_key')
-        (email, hash, timestamp) = decrypt(auth_key, request.registry.settings['secret'])
+        (email, hash, timestamp) = decrypt(auth_key, request.registry.settings['secret']).split(':')
         user = authenticate(email, hash, timestamp, mongo_uri)    
 
     if not user:
