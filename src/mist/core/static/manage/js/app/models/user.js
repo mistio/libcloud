@@ -33,6 +33,15 @@ define('app/models/user', ['ember'],
                 }
             }.property('activation_date'),
 
+            keys: function() {
+                if (this.keypairs) {
+                    var key_names = $.map(this.keypairs, function (value, key) { return key; });
+                } else {
+                    var key_names = []
+                }
+                return key_names
+            }.property('keypairs'),
+
             isAdmin: function(){
                 if(this.role == "Admin"){
                     return true;

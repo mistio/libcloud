@@ -58,6 +58,17 @@
             </table>
         </div>
 
+        <div data-role="collapsible" data-collapsed="false">
+            <h3>Keys</h3>
+            <table id="machine-basic-table">
+                {{#each Mist.user.keys}}
+                    <tr>
+                        <td class="key">{{this}}</td>
+                    </tr>
+                {{/each}}
+            </table>
+        </div>
+
     </div>
 
 </div>
