@@ -422,7 +422,8 @@ def login(request):
         session['statusmessage'] = 'Unauthorized'
         return Response('Unauthorized', 401)
 
-    if request.registry.settings['invite_only'] and not user.get('invitation_date', False):
+    if request.registry.settings['invite_only'] and not \
+        user.get('invitation_date', False) and user.get('role','') != 'Admin':
         session['statusmessage'] = 'Wait for an invitation :)'
         return Response('Unauthorized', 401)
     
