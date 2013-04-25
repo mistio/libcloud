@@ -73,6 +73,7 @@ def main(global_config, **settings):
     settings['reset_password_expiration_time'] = user_config['RESET_PASSWORD_EXPIRATION_TIME']
     mailer_settings = user_config['MAILER_SETTINGS']
     settings['banned_email_providers'] = user_config['BANNED_EMAIL_PROVIDERS']
+    settings['invite_only'] = user_config['INVITE_ONLY']
 
     config = Configurator(settings=settings)
 
