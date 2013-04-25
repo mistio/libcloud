@@ -76,7 +76,9 @@
                 <div id="upper-right">
                     <div id="link-container">
                     <a href="https://mist.io">
-                        <div class="screencast"></div>
+                        <div class="screencast-container">
+                            <div class="screencast"></div>
+                        </div>
                     </a>
                     </div>
                 </div>

@@ -231,10 +231,18 @@ span.webfwd-badge {
     height: 382px;     
 }
 
+#upper-right .screencast-container {
+    background-color: white;
+    background: rgba(0,0,0,0.5);
+    width: 100px;
+    margin-left: 165px;
+    margin-top: 130px;
+    display: none;
+}
+
 #upper-right a .screencast {
     background: url("bigplay.png") no-repeat scroll 0 0 transparent;
-    margin-top: 115px;
-    margin-left: 165px;
+    margin-left: 0px;
     opacity: 0;
     border: 0;
     height: 100px;
