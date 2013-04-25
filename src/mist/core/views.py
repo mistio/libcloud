@@ -207,7 +207,7 @@ def users(request):
                     'status': user.get('status', None),
                     'role': user.get('role', None),
                     'backends': backend_ret,
-                    'keypairs': user.get('keypairs', None)
+                    'keypairs': len(user.get('keypairs', {}))
                    })
 
     return ret
