@@ -803,10 +803,10 @@ def delete_backend(request, renderer='json'):
 
     user['backends'].pop(request.matchdict['backend'])
 
-    users.save(user, safe=True)
-
     session['backends'] = user['backends']
     session.save()
+    
+    users.save(user, safe=True)
 
     log_event(request, action='delBackend', backendId=request.matchdict['backend'])
     return Response('OK', 200)
@@ -1027,19 +1027,24 @@ def check_monitoring(request):
     users = db.users
     if session.get('email'):
         user = users.find_one({'email': session['email']})
+        auth_key = False
     else:
         params = request.params
         user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
+        auth_key = encrypt("%s:%s:%s" % (params['email'], params['hash'], params['timestamp']), request.registry.settings['secret'])
 
     if not user:
         return Response('NotFound', 404)
 
-    ret = []
+    ret = {'auth_key': auth_key,
+           'machines': []
+           }
+    
     for backend_id in user['backends']:
         machines = user['backends'][backend_id].get('machines',{})
         for machine_id in machines:
             if machines[machine_id].get('hasMonitoring', False):
-                ret.append([backend_id, machine_id])
+                ret['machines'].append([backend_id, machine_id])
     return ret
 
 
@@ -1227,12 +1232,19 @@ def get_stats(request):
     stop = request.params.get('stop', None)
     step = request.params.get('step', None)
     expression =  request.params.get('expression', None)
-
+    mongo_uri = request.registry.settings['mongo_uri']
     session = request.environ['beaker.session']
-    connection = MongoClient(request.registry.settings['mongo_uri'])
+    
+    connection = MongoClient(mongo_uri)
     db = connection['mist']
     users = db.users
-    user = users.find_one({'email': session['email']})
+    
+    if session.get('email'):
+        user = users.find_one({'email': session['email']})
+    else:
+        auth_key = request.params.get('auth_key')
+        (email, hash, timestamp) = decrypt(auth_key, request.registry.settings['secret']).split(':')
+        user = authenticate(email, hash, timestamp, mongo_uri)    
 
     if not user:
         return Response('NotFound', 404)
