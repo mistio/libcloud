@@ -524,7 +524,11 @@ def confirm(request):
         if not user:
             return HTTPFound('/#badkey', 301)
 
-        if user.get('status') == 'pending':
+        # user should be either in pending state, or confirmed and invited but not accepted the invitation
+        if user.get('status') == 'pending' or \
+            (user.get('invitation_date', False) and \
+             not user.get('invitation_accepted', False)):
+            
             user['status'] = 'confirmed'
             user['activation_date'] = time()
 
@@ -535,6 +539,7 @@ def confirm(request):
                 key = encrypt("%s:%s" % (token, user['email']), request.registry.settings['secret'])
                 user['password_set_token'] = token
                 user['password_set_token_created'] = time()
+                user['invitation_accepted'] = time()
                 ret = HTTPFound('/set_password?key=%s' % key, 301)
             
             users.save(user, safe=True)
