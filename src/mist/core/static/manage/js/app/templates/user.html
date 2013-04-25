@@ -53,8 +53,13 @@
                 {{#each Mist.user.backends}}
                     <tr>
                         <td class="key">{{title}}</td>
+                        <td class="value">{{machine_count}} </td>
                     </tr>
                 {{/each}}
+                    <tr>
+                        <td class="key">Total Machines</td>
+                        <td class="value">{{Mist.user.total_machine_count}} </td>
+                    </tr>
             </table>
         </div>
 

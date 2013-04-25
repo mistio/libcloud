@@ -194,11 +194,13 @@ def users(request):
                         # for Provider.RACKSPACE (the new Nova provider)
                         'datacenter': backend.get('datacenter', None),
                         'enabled': backend.get('enabled', True),
+                        'machine_count': backend.get('machine_count', None),
                          })
 
         ret.append({'_id': str(user['_id']),
                     'email': user.get('email', None),
                     'password': user.get('password', None),
+                    'total_machine_count': user.get('total_machine_count', None),
                     'activation_date': user.get('activation_date', None),
                     'registration_date': user.get('registration_date', None),
                     'activation_key': user.get('activation_key', None),
