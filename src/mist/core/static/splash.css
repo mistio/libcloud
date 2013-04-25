@@ -224,6 +224,13 @@ span.webfwd-badge {
     z-index: 0;
 }
 
+#upper-right-video {
+    position: absolute;
+    right: 0px;
+    top: 137px;
+    z-index: 0;
+}
+
 #link-container {
     position: relative;
     left: 280px;   

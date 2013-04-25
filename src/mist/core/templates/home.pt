@@ -75,14 +75,13 @@
                 </div>
                 <div id="upper-right">
                     <div id="link-container">
-                    <a href="https://mist.io">
-                        <div class="screencast-container">
-                            <div class="screencast"></div>
-                        </div>
-                    </a>
+                        <a id="screencast-link" href="#">
+                            <div class="screencast-container">
+                                <div class="screencast"></div>
+                            </div>
+                        </a>
                     </div>
                 </div>
-
 
                 <div id="signup-source-div">
                   <a class="button signup-button" data-rel="dialog" data-transition="none" href="#signup" id="top-signup-button">Sign up</a>
