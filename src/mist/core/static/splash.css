@@ -238,11 +238,11 @@ span.webfwd-badge {
     margin-left: 165px;
     margin-top: 140px;
     display: none;
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 #upper-right .screencast-container:hover {
-    background: rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.3);
 }
 
 #upper-right a .screencast {
