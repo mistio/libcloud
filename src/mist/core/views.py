@@ -149,6 +149,7 @@ def invite(request):
                         'role': '',
                         'activation_key': activation_key,
                         'registration_date': time(),
+                        'invitation_date': time(),
                         'status': 'pending'})
 
         body = request.registry.settings['invitation_email_body']
@@ -419,6 +420,14 @@ def login(request):
         session['statusmessage'] = 'Unauthorized'
         return Response('Unauthorized', 401)
 
+    if request.registry.settings['invite_only'] and not user.get('invitation_date', False):
+        session['statusmessage'] = 'Wait for an invitation :)'
+        return Response('Unauthorized', 401)
+    
+    # fix keypairs keyerror
+    if user.get('keypairs', False) == False:
+        user['keypairs'] = {}
+        
     session['email'] = email
     session['backends'] = user['backends']
     session['keypairs'] = user['keypairs']
@@ -505,10 +514,15 @@ def confirm(request):
             user['status'] = 'confirmed'
             user['activation_date'] = time()
 
-            token = hex(getrandbits(255))[2:-1]
-            key = encrypt("%s:%s" % (token, user['email']), request.registry.settings['secret'])
-            user['password_set_token'] = token
-            user['password_set_token_created'] = time()
+            if request.registry.settings['invite_only'] and not user.get('invitation_date', False):
+                ret = HTTPFound('/#thankyou', 301)
+            else:
+                token = hex(getrandbits(255))[2:-1]
+                key = encrypt("%s:%s" % (token, user['email']), request.registry.settings['secret'])
+                user['password_set_token'] = token
+                user['password_set_token_created'] = time()
+                ret = HTTPFound('/set_password?key=%s' % key, 301)
+            
             users.save(user, safe=True)
 
             body = """one step closer to world domination!\n%s/%s confirmed""" \
@@ -521,7 +535,8 @@ def confirm(request):
                               recipients=["we@mist.io"],
                               body=body)
             request.registry['mailer'].send_immediately(message, fail_silently=False)
-            return HTTPFound('/set_password?key=%s' % key, 301)
+                          
+            return ret
         else :
             return HTTPFound('/#alreadyconfirmed', 301)
 

@@ -1,5 +1,7 @@
 API_CACHE = True
 
+INVITE_ONLY = True
+
 MONITOR_URI = 'http://monitor.mist.io:6545'
 
 MONGO_URI = 'localhost:27017'
