@@ -232,25 +232,26 @@ span.webfwd-badge {
 }
 
 #upper-right .screencast-container {
-    background: rgba(255,255,255,0.1);
-    width: 100px;
+    background: rgba(255,255,255,0.2);
+    width: 90px;
+    height: 90px;
     margin-left: 165px;
     margin-top: 130px;
     display: none;
-    border-radius: 5px;
+    border-radius: 10px;
+}
+
+#upper-right .screencast-container:hover {
+    background: rgba(255,255,255,0.4);
 }
 
 #upper-right a .screencast {
-    background: url("bigplay.png") no-repeat scroll 0 0 transparent;
-    margin-left: 0px;
+    background: url("play2.png") no-repeat scroll 0 0 transparent;
+    margin-left: 30px;
     opacity: 0;
     border: 0;
     height: 100px;
     width: 100%;
-}
-
-#upper-right a:hover .screencast {
-    background-position: 0 -100px;
 }
 
 #upper-right-back {
