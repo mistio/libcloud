@@ -140,8 +140,19 @@ def invite(request):
             #status can be pending, confirmed
             status = user.get('status', None)
             password = user.get('password', None)
-            if status == 'confirmed' and password:
+            invited = user.get('invitation_date', False)
+            last_login = user.get('last_login', False)
+            if last_login:
+                log.warn('user %s already logged in. Skipping invitation' % email)                
                 continue
+            if invited: #FIXME: what to do about already invited users?
+                log.warn('invitation email already sent for user %s. Skipping' % email)
+                continue
+            
+            user['invitation_date'] = time()
+            user['activation_key'] = activation_key
+            users.save(user, safe=True)
+            
         else:
             users.save({'email': email,
                         'backends': {},
@@ -150,7 +161,7 @@ def invite(request):
                         'activation_key': activation_key,
                         'registration_date': time(),
                         'invitation_date': time(),
-                        'status': 'pending'})
+                        'status': 'pending'}, safe=True)
 
         body = request.registry.settings['invitation_email_body']
         our_url = request['HTTP_REFERER'].replace('manage','')
