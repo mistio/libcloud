@@ -10,7 +10,7 @@ requires = ['mist.io', 'beaker', 'python-memcached', 'gevent',
             'pymongo', 'cython', 'pyramid_mailer', 'requests']
 
 setup(name='mist.core',
-      version='0.9.2',
+      version='0.9.3',
       description='cloud management web app',
       long_description=README + '\n\n' +  CHANGES,
       classifiers=[

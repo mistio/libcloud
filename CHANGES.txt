@@ -1,3 +1,8 @@
+0.9.3
+-----
+
+- Fix tumblr https api link
+
 0.9.2
 -----
 

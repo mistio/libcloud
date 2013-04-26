@@ -25,9 +25,7 @@ var tumblrBadge = function () {
 	if (head && badgeContainer) {
 		var badgeJSON = document.createElement("script");
 		badgeJSON.type = "text/javascript";
-		badgeJSON.src = "http://" +
-                        settings.userName +
-                        ".tumblr.com/api/read/json?callback=tumblrBadge.listItems&num=" +
+		badgeJSON.src = "https://mist.io/blog/api/read/json?callback=tumblrBadge.listItems&num=" +
                         settings.itemsToShow;
 		head.appendChild(badgeJSON);
 
