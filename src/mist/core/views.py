@@ -1254,14 +1254,18 @@ def get_stats(request):
         if stop: uri+='stop=%s&' % stop
         if step: uri+='step=%s' % step
 
-        try:
-            r = requests.get(uri)
-            ret = r.json()
-        except Exception, e:
-            log.warn('Cannot get stats from %s: %s' % (uri, e))
-            return Response('Service Unavailable', 503)
+        timedout = 0
+        for i in range(0,1):
+            try:
+                r = requests.get(uri, timeout=8)
+                ret = r.json()
+                return ret
+            except Exception, e:
+                timedout = timedout + 1
+                log.warn('Cannot get stats from %s: %s, timeout = %d' % (uri, e, timedout))
 
-    return ret
+    return Response('Service Unavailable', 503)
+
 
 
 @view_config(route_name='machine_metadata', request_method='DELETE',
