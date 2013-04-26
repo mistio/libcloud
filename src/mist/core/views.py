@@ -710,7 +710,7 @@ def set_password_post(request):
     session = request.environ['beaker.session']
     session['email'] = email
     session['backends'] = user['backends']
-    session['keypairs'] = user['keypairs']
+    session['keypairs'] = user.get('keypairs', {})
     session.save()
 
     return Response('OK', 200)
