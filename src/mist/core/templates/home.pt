@@ -160,7 +160,7 @@
             <div id="bottom-signup-div-wrap" class="wrap-section">
               <div class="section">
                 <div id="bottom-signup-div" class="section">
-                    <span id="bottom-downto">Down to earth cloud computing</span>
+                    <span id="bottom-downto">Cloud management in your pocket!</span>
                     <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="bottom-signup-button">Sign up</a>
                 </div>
               </div>

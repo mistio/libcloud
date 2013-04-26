@@ -1,3 +1,6 @@
+$(document).bind('pageinit', function(){
+    $.mobile.changePage(window.location.hash);
+});
 
 $(document).ready(function() {
 
