@@ -179,7 +179,7 @@
 
                     <div id="tumblr-badge" class="box-round">
                       <div class="tumblr-header">
-                        <h1><a title="mist.io blog" href="http://mistio.tumblr.com" target="_blank">Blog</a></h1>
+                        <h1><a title="mist.io blog" href="http://blog.mist.io" target="_blank">Blog</a></h1>
                       </div>
                       <div id="tumblr-content"></div>
                       <script type="text/javascript" src="core/tumblrBadge-1.1.js"></script>
