@@ -212,9 +212,14 @@ def log_event(request, **kwargs):
     session = request.environ['beaker.session']
     kwargs['email'] = session.get('email', '')
     kwargs['time'] = time()
-    #might fail in case of bad data encoding
+    
+    # prevent mongo encoding exception
+    if kwargs['retVal'].__class__ is Response:
+        r = kwargs['retVal']
+        kwargs['retVal'] = [r.status_code, r.body]
+    
     try:
         logging.save(kwargs)
     except:
-        pass
+        log.warn("failed to log event: %s" % kwargs)
 
