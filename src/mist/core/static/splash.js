@@ -1,5 +1,8 @@
 $(document).bind('pageinit', function(){
-    $.mobile.changePage(window.location.hash);
+    if (window.location.hash == '#thankyou' || window.location.hash == '#badkey' 
+        || window.location.hash == 'pwreset') {
+        $.mobile.changePage(window.location.hash);
+    }
 });
 
 $(document).ready(function() {
