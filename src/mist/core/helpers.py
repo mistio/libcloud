@@ -214,8 +214,8 @@ def log_event(request, **kwargs):
     kwargs['time'] = time()
     
     # prevent mongo encoding exception
-    if kwargs['retVal'].__class__ is Response:
-        r = kwargs['retVal']
+    if kwargs.get('retVal', None).__class__ is Response:
+        r = kwargs.get('retVal', None)
         kwargs['retVal'] = [r.status_code, r.body]
     
     try:
