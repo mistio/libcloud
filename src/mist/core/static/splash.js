@@ -237,7 +237,7 @@ $(document).ready(function() {
         $("#upper-right-back").hide();
         $("#upper-right").hide();
         $("#upper-right-video").show();
-        $("#upper").append('<div id="upper-right-video"><iframe width="560" height="315" src="http://www.youtube.com/embed/ONRoKRcoePs?rel=0&autoplay=1" frameborder="0" allowfullscreen></iframe></div>');
+        $("#upper").append('<div id="upper-right-video"><iframe width="560" height="340" src="https://www.youtube-nocookie.com/embed/NZbpz1_sNQ8?rel=0&autoplay=1&vq=large" frameborder="0" allowfullscreen></iframe></div>');
     });
 
 	// Register client-side mail validation

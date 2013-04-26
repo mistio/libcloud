@@ -8,17 +8,35 @@
 
     <a href="#user" {{action "userClick" on="click" userBinding="this"}}>
         <h3 class="name">{{view.user.email}}</h3>
+       
+                
         {{#if view.user.role}}
             <p class="role-description">
-                <span {{bindAttr class=":tag :backend :ui-btn-corner-all view.user.role"}}">
+                <span {{bindAttr class=":tag :backend :ui-btn-corner-all view.user.role"}}>
                         {{view.user.role}}
                 </span>
             </p>
         {{/if}}
+        
+        {{#if view.user.invitationDate}}
+            <p class="role-description">        
+                <span {{bindAttr class=":tag :backend :ui-btn-corner-all view.invitationAccepted"}}>
+                        invited
+                </span>
+            </p>
+        {{/if}}
 
+        {{#if view.user.last_login}}
+        <p class="login-description">
+            <span class="tag ui-btn-corner-all">        
+                {{view.user.lastLoginDate}}
+            </span>
+        </p>
+        {{/if}}
+        
         {{#if status}}
         <p class="description">
-            <span {{bindAttr class=":tag :backend :ui-btn-corner-all view.user.status"}}">
+            <span {{bindAttr class=":tag :backend :ui-btn-corner-all view.user.status"}}>
                 {{status}}
             </span>
         </p>

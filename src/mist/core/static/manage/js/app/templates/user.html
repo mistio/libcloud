@@ -44,6 +44,30 @@
                         <span class="tag">{{Mist.user.activationDate}}</span>
                     </td>
                 </tr>
+                <tr>
+                    <td class="key">Invitation Date</td>
+                    <td class="value">
+                        <span class="tag">{{Mist.user.invitationDate}}</span>
+                    </td>
+                </tr>    
+                <tr>
+                    <td class="key">Invitation acceptance</td>
+                    <td class="value">
+                        <span class="tag">{{Mist.user.invitationAcceptedDate}}</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="key">Last login</td>
+                    <td class="value">
+                        <span class="tag">{{Mist.user.lastLoginDate}}</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="key">Keypairs</td>
+                    <td class="value">
+                        <span class="tag">{{Mist.user.keypairs}}</span>
+                    </td>
+                </tr>                
             </table>
         </div>
 
@@ -60,17 +84,6 @@
                         <td class="key">Total Machines</td>
                         <td class="value">{{Mist.user.total_machine_count}} </td>
                     </tr>
-            </table>
-        </div>
-
-        <div data-role="collapsible" data-collapsed="false">
-            <h3>Keys</h3>
-            <table id="machine-basic-table">
-                {{#each Mist.user.keys}}
-                    <tr>
-                        <td class="key">{{this}}</td>
-                    </tr>
-                {{/each}}
             </table>
         </div>
 

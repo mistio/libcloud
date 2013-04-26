@@ -12,12 +12,23 @@ define('app/models/user', ['ember'],
             total_machine_count: null,
             activation_date: null,
             activation_key: null,
+            invitation_date: null,
+            last_login: null,
+            invitation_accepted: null,
             registration_date: null,
             status: null,
             backends: null,
             keypairs: null,
             role: null,
 
+            lastLoginDate: function() {
+                if (this.last_login) {
+                    return this.prettyDate(this.last_login);
+                } else {
+                    return "never";
+                }
+            }.property('activation_date'),
+            
             activationDate: function() {
                 if (this.activation_date) {
                     return this.prettyDate(this.activation_date);
@@ -26,6 +37,22 @@ define('app/models/user', ['ember'],
                 }
             }.property('activation_date'),
 
+            invitationDate: function() {
+                if (this.invitation_date) {
+                    return this.prettyDate(this.invitation_date);
+                } else {
+                    return false;
+                }
+            }.property('invitation_date'),
+            
+            invitationAcceptedDate: function() {
+                if (this.invitation_accepted) {
+                    return this.prettyDate(this.invitation_accepted);
+                } else {
+                    return false;
+                }
+            }.property('invitation_accepted'),            
+            
             registrationDate: function() {
                 if (this.registration_date) {
                     return this.prettyDate(this.registration_date);
@@ -33,15 +60,6 @@ define('app/models/user', ['ember'],
                     return "not activated";
                 }
             }.property('activation_date'),
-
-            keys: function() {
-                if (this.keypairs) {
-                    var key_names = $.map(this.keypairs, function (value, key) { return key; });
-                } else {
-                    var key_names = []
-                }
-                return key_names
-            }.property('keypairs'),
 
             isAdmin: function(){
                 if(this.role == "Admin"){
