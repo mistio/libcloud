@@ -233,9 +233,9 @@ span.webfwd-badge {
 
 #link-container {
     position: relative;
-    left: 280px;   
+    left: 280px;
     width: 380px;
-    height: 382px;     
+    height: 382px;
 }
 
 #upper-right .screencast-container {
@@ -621,6 +621,7 @@ span.webfwd-badge {
 }
 
 #tumblr-badge .tumblr-post-title {
+    color: #333;
     font-weight: bold;
     text-decoration: none;
 }
@@ -1012,11 +1013,11 @@ px      68    160    252    */
 
     #link-container {
         position: relative;
-        left: 195px;   
+        left: 195px;
         width: 380px;
-        height: 382px;     
+        height: 382px;
     }
-    
+
     #upper-right a .screencast {
         background-image: url('play30s.png');
         background-repeat: no-repeat;
@@ -1026,10 +1027,10 @@ px      68    160    252    */
         height: 100%;
         width: 100%;
     }
-    
+
     #upper-right a:hover .screencast {
         background-image: url('play16s.png');
-    }    
+    }
 
     .section {
         width: 300px;
