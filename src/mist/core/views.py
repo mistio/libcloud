@@ -78,8 +78,8 @@ def check_auth(request):
       and password == user.get('password')):
         return Response('Unauthorized', 401)
     return Response('OK', 200)
-    
-    
+
+
 @view_config(route_name='manage', renderer='templates/manage.pt')
 def manage(request):
     session = request.environ['beaker.session']
@@ -143,16 +143,16 @@ def invite(request):
             invited = user.get('invitation_date', False)
             last_login = user.get('last_login', False)
             if last_login:
-                log.warn('user %s already logged in. Skipping invitation' % email)                
+                log.warn('user %s already logged in. Skipping invitation' % email)
                 continue
             if invited: #FIXME: what to do about already invited users?
                 log.warn('invitation email already sent for user %s. Skipping' % email)
                 continue
-            
+
             user['invitation_date'] = time()
             user['activation_key'] = activation_key
             users.save(user, safe=True)
-            
+
         else:
             users.save({'email': email,
                         'backends': {},
@@ -254,8 +254,8 @@ def metrics(request):
     backends = 0
     number_of_machines = 0
     for user in confirmed_users:
-        keypairs += len(user.get('keypairs', {})) 
-        backends += len(user.get('backends', {})) 
+        keypairs += len(user.get('keypairs', {}))
+        backends += len(user.get('backends', {}))
         user_backends = user.get('backends', {})
         for user_backend in user_backends:
             number_of_machines += user_backends[user_backend].get('number_of_machines', 0)
@@ -263,14 +263,14 @@ def metrics(request):
     #TODO: make queries in mongo where possible (map-reduce)
     ret.append({'confirmed users': len(confirmed_users)})
     ret.append({'active users': len(active_users)})
-    ret.append({'backends': backends}) 
-    ret.append({'keypairs': keypairs}) 
-    ret.append({'machines': number_of_machines}) 
+    ret.append({'backends': backends})
+    ret.append({'keypairs': keypairs})
+    ret.append({'machines': number_of_machines})
     ret.append({'monitored machines': 'TODO'}) #query mongo for number of monitored machines
     ret.append({'users with monitored machines': 'TODO'}) #query mongo for users with monitored machines
 
     logging = db.logging
-    
+
     logging.save({'time': time(),
                     'metrics': ret,
                  })
@@ -364,60 +364,6 @@ def home(request):
     return {'project' : 'mist.core'}
 
 
-# YC temp view
-@view_config(route_name='yc', request_method='GET')
-def yc(request):
-    session = request.environ['beaker.session']
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    users = connection['mist'].users
-    user = users.find_one({'email': 'mist.io@mist.io'})
-    session['email'] = 'mist.io@mist.io'
-    session['backends'] = user['backends']
-    session['keypairs'] = user['keypairs']
-    session.save()
-
-    # Notify when someone gets in this view
-    if request.registry.settings['notification_level'] > 0:
-        subject = 'YC is watching!'
-        sender = request.registry.settings['email_from']
-        body = 'Someone has just entered the YC temp view.'
-        message = Message(subject=subject,
-                          sender=sender,
-                          recipients=["we@mist.io"],
-                          body=body)
-        request.registry['mailer'].send_immediately(message,
-                                                    fail_silently=False)
-    # redirect to home view
-    return HTTPFound(location='https://mist.io')
-
-
-# YC temp view
-@view_config(route_name='sc', request_method='GET')
-def sc(request):
-    session = request.environ['beaker.session']
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    users = connection['mist'].users
-    user = users.find_one({'email': 'mist.io@mist.io'})
-    session['email'] = 'mist.io@mist.io'
-    session['backends'] = user['backends']
-    session['keypairs'] = user['keypairs']
-    session.save()
-
-    # Notify when someone gets in this view
-    if request.registry.settings['notification_level'] > 0:
-        subject = 'Seedcamp is watching!'
-        sender = request.registry.settings['email_from']
-        body = 'Someone has just entered the Seedcamp temp view.'
-        message = Message(subject=subject,
-                          sender=sender,
-                          recipients=["we@mist.io"],
-                          body=body)
-        request.registry['mailer'].send_immediately(message,
-                                                    fail_silently=False)
-    # redirect to home view
-    return HTTPFound(location='https://mist.io')
-
-
 @view_config(route_name='login', request_method='POST', renderer='json')
 def login(request):
     session = request.environ['beaker.session']
@@ -427,7 +373,7 @@ def login(request):
     connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
     user = users.find_one({'email': email})
-    
+
     if not (user and user.get('status') == 'confirmed'\
       and password == user.get('password')):
         session['statusmessage'] = 'Unauthorized'
@@ -437,11 +383,11 @@ def login(request):
         user.get('invitation_date', False) and user.get('role','') != 'Admin':
         session['statusmessage'] = 'Wait for an invitation :)'
         return Response('Unauthorized', 401)
-    
+
     # fix keypairs keyerror
     if user.get('keypairs', False) == False:
         user['keypairs'] = {}
-        
+
     session['email'] = email
     session['backends'] = user['backends']
     session['keypairs'] = user['keypairs']
@@ -528,7 +474,7 @@ def confirm(request):
         if user.get('status') == 'pending' or \
             (user.get('invitation_date', False) and \
              not user.get('invitation_accepted', False)):
-            
+
             user['status'] = 'confirmed'
             user['activation_date'] = time()
 
@@ -541,7 +487,7 @@ def confirm(request):
                 user['password_set_token_created'] = time()
                 user['invitation_accepted'] = time()
                 ret = HTTPFound('/set_password?key=%s' % key, 301)
-            
+
             users.save(user, safe=True)
 
             body = """one step closer to world domination!\n%s/%s confirmed""" \
@@ -554,7 +500,7 @@ def confirm(request):
                               recipients=["we@mist.io"],
                               body=body)
             request.registry['mailer'].send_immediately(message, fail_silently=False)
-                          
+
             return ret
         else :
             return HTTPFound('/#alreadyconfirmed', 301)
@@ -839,7 +785,7 @@ def delete_backend(request, renderer='json'):
 
     session['backends'] = user['backends']
     session.save()
-    
+
     users.save(user, safe=True)
 
     log_event(request, action='delBackend', backendId=request.matchdict['backend'])
@@ -1073,7 +1019,7 @@ def check_monitoring(request):
     ret = {'auth_key': auth_key,
            'machines': []
            }
-    
+
     for backend_id in user['backends']:
         machines = user['backends'][backend_id].get('machines',{})
         for machine_id in machines:
@@ -1268,17 +1214,17 @@ def get_stats(request):
     expression =  request.params.get('expression', None)
     mongo_uri = request.registry.settings['mongo_uri']
     session = request.environ['beaker.session']
-    
+
     connection = MongoClient(mongo_uri)
     db = connection['mist']
     users = db.users
-    
+
     if session.get('email'):
         user = users.find_one({'email': session['email']})
     else:
         auth_key = request.params.get('auth_key')
         (email, hash, timestamp) = decrypt(auth_key, request.registry.settings['secret']).split(':')
-        user = authenticate(email, hash, timestamp, mongo_uri)    
+        user = authenticate(email, hash, timestamp, mongo_uri)
 
     if not user:
         return Response('NotFound', 404)
@@ -1391,7 +1337,7 @@ def stop_machine(request):
     backendId = request.matchdict['backend']
     log_event(request, action='stop', backendId=backendId, machineId=machineId)
     return ret
- 
+
 
 @view_config(route_name='machines', request_method='POST', renderer='json')
 def create_machine(request):
@@ -1406,14 +1352,14 @@ def create_machine(request):
 def list_machines(request):
     from mist.io.views import list_machines
     ret = list_machines(request)
-    
+
     session = request.environ['beaker.session']
     backend_id = request.matchdict['backend']
-    
+
     cache = memcache.Client(request.registry.settings['memcached_host'])
     jobs = cache.get('metric_jobs') or []
     jobs.append(['update_machine_count', session['email'], backend_id, len(ret)])
     cache.cas('metric_jobs', jobs)
-    
+
     return ret
 
