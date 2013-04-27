@@ -455,8 +455,14 @@ def register(request):
                           sender=sender,
                           recipients=[email],
                           body=body % (email, request['HTTP_REFERER'], activation_key, ip_addr, request['HTTP_REFERER']))
-        request.registry['mailer'].send_immediately(message,
-                                                    fail_silently=False)
+        
+        try:
+            request.registry['mailer'].send_immediately(message,
+                                                        fail_silently=False)
+        except:
+            log.error('Failed to send registration mail to %s' % email)
+            return Response('Service Unavailable', 503)
+        
         return Response('OK', 200)
 
     return Response('Found', 302)
@@ -489,6 +495,7 @@ def confirm(request):
                 user['password_set_token'] = token
                 user['password_set_token_created'] = time()
                 user['invitation_accepted'] = time()
+                user['last_login'] = time()
                 ret = HTTPFound('/set_password?key=%s' % key, 301)
 
             users.save(user, safe=True)
@@ -502,7 +509,10 @@ def confirm(request):
                               sender=sender,
                               recipients=["we@mist.io"],
                               body=body)
-            request.registry['mailer'].send_immediately(message, fail_silently=False)
+            try:
+                request.registry['mailer'].send_immediately(message, fail_silently=False)
+            except:
+                log.error('Failed to send email to we@mist.io about %s' % user)
 
             return ret
         else :
@@ -1223,13 +1233,19 @@ def get_stats(request):
     users = db.users
 
     if session.get('email'):
-        user = users.find_one({'email': session['email']})
+        email = session['email']
+        user = users.find_one({'email': email})
     else:
         auth_key = request.params.get('auth_key')
-        (email, hash, timestamp) = decrypt(auth_key, request.registry.settings['secret']).split(':')
+        try:
+            (email, hash, timestamp) = decrypt(auth_key, request.registry.settings['secret']).split(':')
+        except TypeError:
+            log.warn('Unauthorized access to get_stats without session and auth_key %s' % auth_key)
+            return Response('Unauthorized', 401)
         user = authenticate(email, hash, timestamp, mongo_uri)
 
     if not user:
+        log.warn('Unauthorized access to get_stats by %s' % email)
         return Response('NotFound', 404)
 
     backend_id = request.matchdict['backend']
