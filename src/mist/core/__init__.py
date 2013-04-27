@@ -3,6 +3,8 @@ import logging
 import json
 import requests
 
+from time import time
+
 from hashlib import sha256
 
 #from gevent import wsgi
@@ -22,6 +24,7 @@ from beaker.middleware import SessionMiddleware
 
 from mist.io import main as iomain
 from mist.core.cache import CacheMiddleware
+from mist.core.carbonclient import bulkupdate
 
 log = logging.getLogger('mist.core')
 
@@ -188,6 +191,7 @@ def dbinit():
     if monitors.save(monitor, safe=True):
         print "Added " + uri + " as a monitoring server"
 
+
 def dbchange():
     """Change password in mongodb"""
 
@@ -222,6 +226,81 @@ def dbchange():
 
     if users.save(user, safe=True):
         print "OK"
+
+
+def update_metrics():
+    """Update metrics in mongo and graphite"""
+    try:
+        user_config = {}
+        execfile(os.getcwd() + '/settings.py',
+                {'Provider': Provider},
+                user_config)
+    except:
+        log.error('Local settings.py not available.')
+        raise IOError
+
+    # Write fixtures
+    mongo_uri = user_config['MONGO_URI']
+    conn = MongoClient(mongo_uri)
+    if not conn:
+        print "Can't connect to mongodb"
+    db = conn['mist']
+    users = db.users
+    logging = db.logging
+    
+    all_user_count = users.count()
+
+    confirmed_users = users.find({'status': 'confirmed'})
+    
+    logins = db.logging.find({'action': 'login'})
+    logouts = db.logging.find({'action': 'logout'})
+    
+    machines_created = db.logging.find({'action': 'create'})
+    machines_destroyed = db.logging.find({'action': 'destroy'})
+    
+    backends_added = machines_created = db.logging.find({'action': 'addBackend'})
+    backends_deleted = machines_created = db.logging.find({'action': 'delBackend'})
+    
+    active_users = 0 # users that logged in last week
+    seconds_in_week = 60*60*24*7
+    
+    backends = 0
+    machines = 0
+    monitored_machines = 0
+    
+    for user in confirmed_users:
+        if time() - seconds_in_week < user.get('last_login', 0):
+            active_users+=1
+        backends += len(user['backends'])
+        machines += user.get('total_machine_count', 0)
+        
+        for b in user['backends']:
+            for m in user['backends'][b].get('machines',{}):                
+                if user['backends'][b]['machines'][m].get('hasMonitoring'):
+                    monitored_machines+=1
+    
+    metric = { 'users': users.count(),
+               'confirmed_users': confirmed_users.count(),
+               'active_users': active_users,
+               'backends': backends,
+               'backends_added': backends_added.count(),
+               'backends_deleted': backends_deleted.count(),
+               'machines': machines,
+               'monitored_machines': monitored_machines,
+               'machines_created': machines_created.count(),
+               'machines_destroyed': machines_destroyed.count(),
+               'logins': logins.count(),
+               'logouts': logouts.count(),             
+               }
+    
+    print metric
+    # send to graphite
+    bulkupdate(carbonserver = 'monitoring.mist.io', carbonport = 2003, group = 'metrics', data = metric)
+
+    metric['time'] = time()
+    # save to mongo
+    db.metrics.save(metric)
+
 
 class MistMiddleware(object):
     """Mist middleware that selects where to route requests"""
