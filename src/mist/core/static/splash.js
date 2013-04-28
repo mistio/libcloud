@@ -1,5 +1,5 @@
 $(document).bind('pageinit', function(){
-    if (window.location.hash == '#thankyou' || window.location.hash == '#badkey' 
+    if (window.location.hash == '#thankyou' || window.location.hash == '#badkey'
         || window.location.hash == 'pwreset') {
         $.mobile.changePage(window.location.hash);
     }
@@ -94,26 +94,26 @@ $(document).ready(function() {
 			$('#signup .modal-footer input').button('disable');
 		}
 	});
-	
+
     $(document).on('keyup change click', '#pwreset .modal-body input', function() {
         var pass1 = $("#pwreset input[name='password']").val();
-        var pass2 = $("#pwreset input[name='password_confirm']").val();      
+        var pass2 = $("#pwreset input[name='password_confirm']").val();
         if (pass1.length && pass1==pass2) {
             $('#pwreset .modal-footer input').button('enable');
         } else {
             $('#pwreset .modal-footer input').button('disable');
         }
-    });	
+    });
 
     $(document).on('keyup change click', '#pwset .modal-body input', function() {
         var pass1 = $("#pwset input[name='password']").val();
-        var pass2 = $("#pwset input[name='password_confirm']").val();      
+        var pass2 = $("#pwset input[name='password_confirm']").val();
         if (pass1.length && pass1==pass2) {
             $('#pwset .modal-footer input').button('enable');
         } else {
             $('#pwset .modal-footer input').button('disable');
         }
-    });	
+    });
 
     // Reset password client-side mail validation
     $('#pwreset .modal-footer input').click(function(e) {
@@ -172,7 +172,7 @@ $(document).ready(function() {
 
         }
     });
-    
+
 //TODO: DRY!make more generic and merge pwset and pwreset
     // Set password client-side mail validation
     $('#pwset .modal-footer input').click(function(e) {
@@ -234,10 +234,32 @@ $(document).ready(function() {
 
     //Play screencast
     $("#screencast-link").click(function(e) {
-        $("#upper-right-back").hide();
+        $("#upper-right-back").remove(); //removing this one beause the css overrides .hide()
         $("#upper-right").hide();
         $("#upper-right-video").show();
-        $("#upper").append('<div id="upper-right-video"><iframe width="560" height="340" src="https://www.youtube-nocookie.com/embed/NZbpz1_sNQ8?rel=0&autoplay=1&vq=large" frameborder="0" allowfullscreen></iframe></div>');
+        // get the window width and set the proper iframe size
+        var windowWidth = $(window).width();
+        var iframeWidth, iframeHeight;
+        if (windowWidth > 991) {
+            iframeWidth = 560;
+            iframeHeight = 340;
+        } else if (windowWidth > 767) {
+            iframeWidth = 400;
+            iframeHeight = 225;
+        } else if (windowWidth > 479) {
+            iframeWidth = 455;
+            iframeHeight = 256;
+        }
+         else {
+            iframeWidth = 320;
+            iframeHeight = 180;
+        }
+
+        var videoDiv = '<div id="upper-right-video"><iframe width="' + iframeWidth + '" ' +
+                       'height="' + iframeHeight + '" ' +
+                       'src="https://www.youtube-nocookie.com/embed/NZbpz1_sNQ8?rel=0&autoplay=1&vq=large" frameborder="0" allowfullscreen></iframe></div>';
+
+        $("#upper").append(videoDiv);
     });
 
 	// Register client-side mail validation
@@ -304,7 +326,7 @@ $(document).ready(function() {
             $('#forgot .modal-footer input').button('disable');
         }
     });
-    
+
     // Forgot password client-side mail validation
     $('#forgot .modal-footer input').click(function(e) {
         var $this = $(this),
@@ -359,7 +381,7 @@ $(document).ready(function() {
 
         }
     });
-    
+
 	//
 	// Login modal behavior.
 	//
@@ -372,7 +394,7 @@ $(document).ready(function() {
 			$('#login .modal-footer input').button('disable');
 		}
 	});
-    
+
 	// Client side login mail validation + ajax request
 	$('#login form').submit(function(e) {
 		var $this = $(this),
@@ -430,11 +452,10 @@ $(document).ready(function() {
 $(window).load(function() {
 
 	setTimeout(function() {
-		$('#upper-right').animate({'right' : '65px'}, 500);
-		$('#upper-right-back').fadeIn(100).animate({'right' : '-220px'}, 500, 
-		  function(){
-		      $('#upper-right .screencast').animate({opacity:'1'}, 1000);
-	      }
+        $('#upper-right').animate({'right' : '65px'}, 500);
+        $('#upper-right-back').fadeIn(100).animate({'right' : '-220px'}, 500, function() {
+            $('#upper-right .screencast').animate({opacity:'1'}, 1000);
+            }
         );
         $('#upper-right .screencast-container').fadeIn(2000)
 	}, 700);
@@ -497,7 +518,7 @@ $(document).on('pageshow', '#pwreset', function() {
     $('#pwreset .modal-footer input').button('disable');
     $('#pwreset input#password').val('');
     $('#pwreset input#password_confirm').val('');
-    
+
     //add it in the DOM queue to ensure it runs after drawing the element
     setTimeout(function(){
         $('#pwreset input#password').focus();
@@ -509,7 +530,7 @@ $(document).on('pageshow', '#pwset', function() {
     $('#pwset .modal-footer input').button('disable');
     $('#pwset input#password').val('');
     $('#pwset input#password_confirm').val('');
-    
+
     //add it in the DOM queue to ensure it runs after drawing the element
     setTimeout(function(){
         $('#pwset input#password').focus();

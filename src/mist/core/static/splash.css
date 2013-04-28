@@ -878,6 +878,10 @@ px      68    160    252    344    436    528    620    712    */
         top: 160px;
     }
 
+    #upper-right-video {
+        top: 115px;
+    }
+
     .feature {
         width: 188px;
     }
@@ -967,6 +971,10 @@ px      68    160    252    */
         padding: 0px;
         margin: 0px;
         width: 320px;
+    }
+
+    #upper-right-video {
+        top: 220px;
     }
 
     #description h2 {
@@ -1134,6 +1142,11 @@ px      68    160    252    344    436    */
     #upper-right {
         top: 104px;
         left: 60px;
+    }
+
+    #upper-right-video {
+        top: 100px;
+        z-index: 100;
     }
 
     #upper-right-back {
