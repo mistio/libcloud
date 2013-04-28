@@ -3,7 +3,7 @@ import logging
 import json
 import requests
 
-from time import time
+from time import time, strftime
 
 from hashlib import sha256
 
@@ -77,6 +77,7 @@ def main(global_config, **settings):
     mailer_settings = user_config['MAILER_SETTINGS']
     settings['banned_email_providers'] = user_config['BANNED_EMAIL_PROVIDERS']
     settings['invite_only'] = user_config['INVITE_ONLY']
+    settings['log_exceptions'] = user_config.get('LOG_EXCEPTIONS', False)
 
     config = Configurator(settings=settings)
 
@@ -309,6 +310,7 @@ class MistMiddleware(object):
         self.app_core = app_core
         #mist.io app
         self.app_io = app_io
+        self.log_exceptions = app_core.registry.settings.get('log_exceptions', False)
 
     def __call__(self, environ, start_response):
         req = Request(environ)
@@ -317,12 +319,36 @@ class MistMiddleware(object):
         # Check to see if a value is in the session
         logged_in = 'email' in session
 
+        target = self.app_core
         # check if logged in and request in mist.io valid paths
         if logged_in and self.app_io.routes_mapper(req)['match'] is not None:
             if req.path in ['/'] or self.app_core.routes_mapper(req)['match'] is None:
-                return self.app_io(environ, start_response)
-
-        return self.app_core(environ, start_response)
+                target = self.app_io
+                
+        if self.log_exceptions:
+            try:
+                return target(environ, start_response)
+            except:
+                import traceback
+                d = 'var/log/exceptions'
+                if not os.path.exists(d):
+                    os.makedirs(d)
+                f = open('%s/%s' % (d, int(time())), 'w+')
+                msg = "%s %s %s %s %s %s \n%s %s\n------------\n" % \
+                      (strftime("%Y-%m-%d %H:%M %Z"), 
+                       environ['REMOTE_ADDR'], 
+                       environ.get('HTTP_X_FORWARDED_FOR', '' ),
+                       environ['REQUEST_METHOD'], 
+                       environ['PATH_INFO'], environ['QUERY_STRING'], 
+                       session.get('email', 'nobody'),
+                       environ['HTTP_USER_AGENT'])
+                f.write(msg)
+                traceback.print_exc(file=f)
+                f.close()
+                raise
+        else:
+            log.warn('exception logging is off')
+            return target(environ, start_response)
 
 
 # Beaker memcached monkeypatch
