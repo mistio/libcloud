@@ -253,7 +253,7 @@ span.webfwd-badge {
 }
 
 #upper-right a .screencast {
-    background: url("play2.png") no-repeat scroll 0 0 transparent;
+    background: url("play.png") no-repeat scroll 0 0 transparent;
     margin-left: 30px;
     opacity: 0;
     border: 0;
@@ -1018,18 +1018,9 @@ px      68    160    252    */
         height: 382px;
     }
 
-    #upper-right a .screencast {
-        background-image: url('play30s.png');
-        background-repeat: no-repeat;
-        margin-top: 19px;
-        opacity: 0;
-        border: 0;
-        height: 100%;
-        width: 100%;
-    }
-
-    #upper-right a:hover .screencast {
-        background-image: url('play16s.png');
+    #upper-right .screencast-container {
+        margin-left: 100px;
+        margin-top: 87px;
     }
 
     .section {
