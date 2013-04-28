@@ -249,6 +249,7 @@ $(document).ready(function() {
         } else if (windowWidth > 479) {
             iframeWidth = 455;
             iframeHeight = 256;
+            $("#signup-source-div").hide();
         }
          else {
             iframeWidth = 320;
