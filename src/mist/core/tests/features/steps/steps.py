@@ -1,7 +1,6 @@
 import email
 
 from time import sleep
-from random import random
 
 from behave import given, when, then
 

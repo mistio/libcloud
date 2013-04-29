@@ -1,4 +1,6 @@
 import os
+from random import random
+
 from behaving import environment as benv
 
 
@@ -7,6 +9,7 @@ def before_all(context):
     #context.sms_path = os.path.join(os.path.dirname(behaving.__file__), '../../var/sms/')
     context.mail_path = os.getcwd() +  '/var/mail/'
     benv.before_all(context)
+    context.email = "test%d@mist.io" % int(random()*100000) 
 
 
 def after_all(context):

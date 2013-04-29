@@ -2,10 +2,9 @@ Feature: Sign up
 
     Background:
         Given a browser
-        Given a random email
 
     @web
-    Scenario: Sign up success & subsequent failure
+    Scenario: Sign up success
         When I visit mist.io
         Then I should see "Cloud management in your pocket!"
         When I click on the sign up button
@@ -14,6 +13,9 @@ Feature: Sign up
         Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
         Then I should receive an email at "we@mist.io" containing "one step closer to world domination!"
+        
+    @web
+    Scenario: Sign up failure
         When I visit mist.io
         Then I should see "Cloud management in your pocket!"
         When I click on the sign up button
