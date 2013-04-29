@@ -18,6 +18,7 @@ testing_provider_secret = '456'
 failed_tests = 0
 tests = 0
 
+
 def main():
     "do the testing"
     browser = Browser()
@@ -34,11 +35,13 @@ def main():
     logout_check(browser)
     show_results(browser)
 
+
 def show_error(msg):
     "helper function"
     print 'PROBLEM, %s' % msg
     global failed_tests
     failed_tests+=1
+
 
 def generic_checks(browser):
     global tests
@@ -46,6 +49,7 @@ def generic_checks(browser):
     tests+=1
     if browser.url != u'https://mist.io/': 
         show_error('did not redirect to https site, ignore when not testing http://mist.io')
+
 
 def user_checks(browser):
     global tests
@@ -80,6 +84,7 @@ def user_checks(browser):
     if not browser.find_by_css('.logout-placeholder'):
         show_error('Did not login!')
         sys.exit('Exiting')
+
 
 def key_checks(browser):
     global tests
@@ -117,6 +122,7 @@ def key_checks(browser):
     else:
         show_error('key does not appear on listing!')
 
+
 def backend_checks(browser):
     global tests
     #TEST: check add backend
@@ -150,6 +156,7 @@ def backend_checks(browser):
     else:
         show_error('backend does not appear on listing!')
 
+
 def logout_check(browser):
     global tests
     #TEST: check logout has worked
@@ -173,6 +180,7 @@ def show_results(browser):
 
 if __name__ == "__main__":
     main()
+
 
 #TESTS TO ADD:
 #signup: check email, ensure invitation is receive

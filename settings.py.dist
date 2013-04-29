@@ -1,5 +1,7 @@
 API_CACHE = True
 
+LOG_EXCEPTIONS = True
+
 INVITE_ONLY = True
 
 MONITOR_URI = 'http://monitor.mist.io:6545'
@@ -107,10 +109,8 @@ Down to earth cloud computing
 """
 
 MAILER_SETTINGS = {
-   'mail.host'      : 'unweb.me',
-   'mail.username'  : 'bot@mist.io',
-   'mail.password'  : 'mistMY4ss',
-   'mail.tls'       : True,
+   'mail.host'      : 'localhost',
+   'mail.port'      : '8025',
 }
 
 BANNED_EMAIL_PROVIDERS = [
