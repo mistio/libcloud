@@ -7,10 +7,11 @@ README = open(os.path.join(here, 'README.txt')).read()
 CHANGES = open(os.path.join(here, 'CHANGES.txt')).read()
 
 requires = ['mist.io', 'beaker', 'python-memcached', 'gevent',
-            'pymongo', 'cython', 'pyramid_mailer', 'requests']
+            'pymongo', 'cython', 'pyramid_mailer', 'requests',
+            'behaving']
 
 setup(name='mist.core',
-      version='0.9.4',
+      version='0.9.5',
       description='cloud management web app',
       long_description=README + '\n\n' +  CHANGES,
       classifiers=[
