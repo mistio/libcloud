@@ -1029,9 +1029,10 @@ def check_monitoring(request):
 
     if not user:
         return Response('NotFound', 404)
-
+        
     ret = {'auth_key': auth_key,
-           'machines': []
+           'machines': [],
+           'rules': user.get('rules', {}),
            }
 
     for backend_id in user['backends']:
@@ -1380,10 +1381,94 @@ def list_machines(request):
     session = request.environ['beaker.session']
     backend_id = request.matchdict['backend']
 
-    cache = memcache.Client(request.registry.settings['memcached_host'])
-    jobs = cache.get('metric_jobs') or []
-    jobs.append(['update_machine_count', session['email'], backend_id, len(ret)])
-    cache.cas('metric_jobs', jobs)
+    if ret.__class__ is list:
+        cache = memcache.Client(request.registry.settings['memcached_host'])
+        jobs = cache.get('metric_jobs') or []
+        jobs.append(['update_machine_count', session['email'], backend_id, len(ret)])
+        cache.cas('metric_jobs', jobs)
 
     return ret
 
+
+@view_config(route_name='rules', request_method='POST', renderer='json')
+def update_rule(request):
+    """Creates or updates a rule.
+    """
+    session = request.environ['beaker.session']
+    mongo_uri = request.registry.settings['mongo_uri']
+    connection = MongoClient(mongo_uri)
+    db = connection['mist']
+    users = db.users
+    
+    # get user
+    if session.get('email'):
+        user = users.find_one({'email': session['email']})
+    else:
+        params = request.params
+        user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
+            
+    if not user:
+        return Response('Unauthorized', 401)
+
+    params = request.json_body
+
+    if not user.get('rules'):
+        user['rules'] = {}
+        user['rule_counter'] = 0
+
+    rule_id = params.get('id', None)
+    metric = params.get('metric', None)
+    operator = params.get('operator', None)
+    value = params.get('value', None)
+    action = params.get('action', None)
+    command = params.get('command', None)
+    
+    if not rule_id: # add new rule
+        rule_id = 'rule%d' % user['rule_counter']   
+        rule = {'backend': params.get('backendId', None),
+                'machine': params.get('machineId', None),
+                'metric' : metric,
+                'operator': operator,
+                'value'  : value,
+                'action': action,
+                'command': command,}       
+        user['rules'][rule_id] = rule
+        user['rule_counter'] += 1    
+    else: #update existing rule
+        if metric:
+            user['rules'][rule_id]['metric'] = metric
+        if operator:
+            user['rules'][rule_id]['operator'] = operator
+        if value:
+            user['rules'][rule_id]['value'] = value
+        if action:
+            user['rules'][rule_id]['action'] = action
+        if command:
+            user['rules'][rule_id]['command'] = command
+
+    users.save(user, safe=True)   
+    ret = {'id': rule_id,}
+    return ret
+
+
+@view_config(route_name='rule', request_method='DELETE')
+def delete_rule(request):
+    """Deletes a rule.
+    """
+    session = request.environ['beaker.session']
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    rule_id = request.matchdict['rule']
+    
+    try:
+        user['rules'].pop(rule_id)
+        users.save(user, safe=True)
+    except:
+        return Response('Bad Request', 400)
+    
+    return Response('OK', 200)

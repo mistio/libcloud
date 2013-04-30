@@ -109,9 +109,10 @@ def main(global_config, **settings):
 
     config.add_route('keys', '/keys')
     config.add_route('key', '/keys/{key}')
-    # Temporary view for yc combinator
-    config.add_route('yc', '/yc2012quvalaq09')
-    config.add_route('sc', '/sc2013quvalaq09')
+
+    config.add_route('rules', '/rules')
+    config.add_route('rule', '/rules/{rule}')
+
     config.add_route('manage', '/manage')
     config.add_route('users', '/users')
     config.add_route('metrics', '/metrics')
