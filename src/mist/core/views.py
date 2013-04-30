@@ -482,7 +482,8 @@ def confirm(request):
         # user should be either in pending state, or confirmed and invited but not accepted the invitation
         if user.get('status') == 'pending' or \
             (user.get('invitation_date', False) and \
-             not user.get('invitation_accepted', False)):
+             not user.get('invitation_accepted', False)) \
+            or user.get('invitation_accepted', False) and not user.get('password', None):
 
             user['status'] = 'confirmed'
             user['activation_date'] = time()

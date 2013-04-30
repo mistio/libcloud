@@ -48,4 +48,65 @@ def click_link_in_email(context):
     links = URL_RE.findall(mail.get_payload().replace('=\n', ''))
     assert links, u'link not found'
     url = links[0][0]
-    context.browser.visit(url)
+    context.browser.driver.get(url)
+
+
+@when(u'I login as admin')
+def login_as_admin(context):
+    from mist.core.tests.features.environment import ADMIN_EMAIL, ADMIN_PASS
+    context.browser.find_by_css('#login-header-link').click()
+    context.browser.find_by_css('#login input#email')[0].fill(ADMIN_EMAIL)
+    context.browser.find_by_css('#login input#password')[0].fill(ADMIN_PASS)
+    context.browser.find_by_css('#login .modal-footer input')[0].click()
+    assert context.browser.find_by_css('.logout-placeholder')
+
+
+@when(u'I visit the management interface')
+def visit_management_interface(context):
+    context.browser.driver.get(MIST_URL + '/manage')
+
+
+@when(u'I invite my user')
+def invite_my_user(context):
+    context.browser.find_by_css('#users-count').click()
+    sleep(1)
+    context.browser.find_by_css('#mist-invite-users').click()
+    sleep(1)
+    context.browser.find_by_css('#invitation-emails').fill(context.email)
+    context.browser.find_by_css('#invitation-dialog #dialog-confirm-yes').click()
+
+
+@when(u'I logout')
+def logout(context):
+    context.browser.driver.get(MIST_URL + '/logout')
+
+
+@when(u'I set my password')
+def password_set(context):
+    context.browser.find_by_css('.modal-input input.ui-input-text#password').fill(context.password)
+    context.browser.find_by_css('.modal-input input.ui-input-text#password_confirm').fill(context.password)
+    context.browser.find_by_css('#pwset .modal-footer input[type=submit]').click()
+
+
+@when(u'I delete my user')
+def delete_my_user(context):
+    context.browser.find_by_css('#users-count').click()
+    sleep(2)    
+    context.browser.find_by_css('#users .ui-input-search input.ui-input-text').fill(context.email)
+    sleep(2)
+    checkbox = context.browser.find_by_xpath('//li[contains(.,"%s")]//div[@class="ui-checkbox"]/label' % context.email)
+    print checkbox
+    sleep(2)
+    checkbox.click()
+    sleep(2)
+    context.browser.find_by_css('#users-button-delete').click()
+    sleep(2)
+    context.browser.find_by_css('#dialog-confirm-yes').click()
+
+
+@when(u'I login as user')
+def login_as_user(context):
+    context.browser.find_by_css('#login-header-link').click()
+    context.browser.find_by_css('#login input#email')[0].fill(context.email)
+    context.browser.find_by_css('#login input#password')[0].fill(context.password)
+    context.browser.find_by_css('#login .modal-footer input')[0].click()
