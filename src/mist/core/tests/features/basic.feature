@@ -80,4 +80,4 @@ Feature: Sign up
     Scenario: Login success
         When I visit mist.io
         When I login as user
-        Then I should see "Add backend" within 5 seconds                                      
+        Then I should see "Add backend" within 5 seconds                               

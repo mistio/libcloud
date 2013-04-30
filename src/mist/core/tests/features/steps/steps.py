@@ -95,7 +95,6 @@ def delete_my_user(context):
     context.browser.find_by_css('#users .ui-input-search input.ui-input-text').fill(context.email)
     sleep(2)
     checkbox = context.browser.find_by_xpath('//li[contains(.,"%s")]//div[@class="ui-checkbox"]/label' % context.email)
-    print checkbox
     sleep(2)
     checkbox.click()
     sleep(2)
