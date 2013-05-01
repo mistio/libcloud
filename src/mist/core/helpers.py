@@ -90,7 +90,7 @@ def set_default_key(request):
         return Response('Unauthorized', 401)
 
     params = request.json_body
-    key_name = params.get('key_name', '')
+    key_name = params.get('key_id', '')
 
     keypairs = user['keypairs']
 
