@@ -1,8 +1,21 @@
+0.9.5 [2013-05-02]
+------------------
+
+- Add exception logging
+- Remove old play buttons
+- Fixes for screencast positioning in low resolutions
+- Add functional browser tests
+- Persistent rules
+- Fix run time library path for gevent
+- Added a 2nd metrics server for backup
+- Limit monitoring to 3 machines per backend
+
+
 0.9.4
 -----
 
-- improve error logging when mails are not sent and on unauthorized calls of get_stat
-- add script for collecting metrics
+- Improve error logging when mails are not sent and on unauthorized calls of get_stats
+- Add script for collecting metrics
 
 
 0.9.3
