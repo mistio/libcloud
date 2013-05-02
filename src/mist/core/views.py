@@ -1114,10 +1114,10 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     for m in machines:
         if machines[m].get('hasMonitoring', False):
             monitored_machines+=1
-        if monitored_machines >= 3:
-            log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
-                     (user['email'], m, monitored_machines))
-            return Response('Beta service is limited to 3 monitored machines per backend', 402)
+    if monitored_machines >= 3:
+        log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
+                 (user['email'], m, monitored_machines))
+        return Response('Beta service is limited to 3 monitored machines per backend', 402)
         
     #machine_uuid = encrypt("%s:%s:%s" % (user['email'], backend_id, machine_id),
     #                       secret)
