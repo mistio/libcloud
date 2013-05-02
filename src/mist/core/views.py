@@ -1463,9 +1463,7 @@ def delete_rule(request):
     # get user
     if session.get('email'):
         user = users.find_one({'email': session['email']})
-        params = request.json_body
     else:
-        params = request.params
         user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
             
     if not user:
