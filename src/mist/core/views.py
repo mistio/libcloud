@@ -1403,14 +1403,13 @@ def update_rule(request):
     # get user
     if session.get('email'):
         user = users.find_one({'email': session['email']})
+        params = request.json_body
     else:
         params = request.params
         user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
             
     if not user:
         return Response('Unauthorized', 401)
-
-    params = request.json_body
 
     if not user.get('rules'):
         user['rules'] = {}
@@ -1456,10 +1455,19 @@ def delete_rule(request):
     """Deletes a rule.
     """
     session = request.environ['beaker.session']
-    connection = MongoClient(request.registry.settings['mongo_uri'])
+    mongo_uri = request.registry.settings['mongo_uri']
+    connection = MongoClient(mongo_uri)
     db = connection['mist']
     users = db.users
-    user = users.find_one({'email': session['email']})
+    
+    # get user
+    if session.get('email'):
+        user = users.find_one({'email': session['email']})
+        params = request.json_body
+    else:
+        params = request.params
+        user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
+            
     if not user:
         return Response('Unauthorized', 401)
 
