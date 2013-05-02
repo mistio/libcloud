@@ -298,6 +298,7 @@ def update_metrics():
     print metric
     # send to graphite
     bulkupdate(carbonserver = 'monitoring.mist.io', carbonport = 2003, group = 'metrics', data = metric)
+    bulkupdate(carbonserver = 'monitoring-2.mist.io', carbonport = 2003, group = 'metrics', data = metric)
 
     metric['time'] = time()
     # save to mongo
