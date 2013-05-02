@@ -1095,7 +1095,7 @@ def update_monitoring(request):
                                   request.registry.settings['secret'], mongo_uri)
 
 
-def enable_monitoring(request, users, user, backend_id, machine_id, backend, secret, mongo_uri):
+def enable_monitoring(request, users, user, backend_id, machine_id, backend, secret, mongo_uri):   
     # create backend if it does not exist
     if not user['backends'].get(backend_id):
         user['backends'][backend_id] = backend
@@ -1110,6 +1110,15 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     if not machines.get(machine_id):
         machines[machine_id] = {}
 
+    monitored_machines = 0
+    for m in machines:
+        if machines[m].get('hasMonitoring', False):
+            monitored_machines+=1
+        if monitored_machines >= 3:
+            log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
+                     (user['email'], m, monitored_machines))
+            return Response('Beta service is limited to 3 monitored machines per backend', 402)
+        
     #machine_uuid = encrypt("%s:%s:%s" % (user['email'], backend_id, machine_id),
     #                       secret)
     machine_uuid = hex(getrandbits(128))[2:-1]
