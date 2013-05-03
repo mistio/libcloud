@@ -1,3 +1,7 @@
+.ui-li-heading {
+    max-width: 100% !important;
+}
+
 li.node .confirmed {
     color: #396B9E !important;
 }
@@ -17,6 +21,7 @@ li.node .confirmed {
 li.node .Admin {
     color: red !important;
     font-size: 12px;
+    margin-right: 65px;
 }
 
 li.node .role-description {

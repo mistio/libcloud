@@ -36,7 +36,7 @@ DEFAULT_POLL_INTERVAL = 10000
 
 NOTIFICATION_LEVEL = 0
 
-EMAIL_FROM = "mist.io <bot@mist.io>"
+EMAIL_FROM = "mist.io <we@mist.io>"
 
 CONFIRMATION_EMAIL_SUBJECT = "[mist.io] Confirm your registration"
 
@@ -48,7 +48,7 @@ I received a registration request to mist.io from this email address.
 Public beta will open soon. To activate your account and get notified as soon as
 it launches, please click on the following link:
 
-%sconfirm?key=%s
+    %sconfirm?key=%s
 
 In the meantime, stay up-to-date by following us on https://twitter.com/mist_io
 
@@ -74,11 +74,15 @@ Please click on the following link to set your password and start using the serv
 
     %sconfirm?key=%s
 
-We're looking forward to your feedback. Send us an email at feedback@mist.io
-In the meantime, stay up-to-date by following us on https://twitter.com/mist_io
+We're looking forward to your feedback. Please send us an email at feedback@mist.io
+
+To see an overview of what you can do with mist.io, check out the screencast at:
+https://www.youtube.com/watch?v=NZbpz1_sNQ8
+
+Stay up to date by following us on https://twitter.com/mist_io
 
 Best regards,
-The mist.io bot
+The mist.io team
 --
 %s
 Cloud management in your pocket
