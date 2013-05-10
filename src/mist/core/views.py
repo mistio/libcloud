@@ -190,7 +190,7 @@ def users(request):
         return Response('Unauthorized', 401)
 
     ret = []
-    for user in users.find({}):
+    for user in users.find({}).sort('activation_date',-1):
         backends = user.get('backends', {})
         backend_ret = []
         for backend_id in backends:
