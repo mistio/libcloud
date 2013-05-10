@@ -543,7 +543,12 @@ def forgot_password(request):
     key = encrypt("%s:%s" % (token, email), request.registry.settings['secret'])
     user['password_reset_token'] = token
     user['password_reset_token_created'] = time()
-    user['password_reset_token_ip_addr'] = ip_addr = request.get('HTTP_X_FORWARDED_FOR', None ) or request.get('REMOTE_ADDR','0.0.0.0')
+    try:
+       ip_addr = request.get('HTTP_X_REAL_IP', None )
+    except:
+       ip_addr = request.get('HTTP_X_FORWARDED_FOR', None ) or request.get('REMOTE_ADDR','0.0.0.0')
+
+    user['password_reset_token_ip_addr'] = ip_addr
     users.save(user, safe=True)
 
     subject = request.registry.settings['reset_password_email_subject']
