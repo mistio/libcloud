@@ -339,7 +339,7 @@ class MistMiddleware(object):
                 msg = "%s %s %s %s %s %s \n%s %s\n------------\n" % \
                       (strftime("%Y-%m-%d %H:%M %Z"), 
                        environ['REMOTE_ADDR'], 
-                       environ.get('HTTP_X_FORWARDED_FOR', '' ),
+                       environ.get('HTTP_X_REAL_IP', '' ),
                        environ['REQUEST_METHOD'], 
                        environ['PATH_INFO'], environ['QUERY_STRING'], 
                        session.get('email', 'nobody'),
