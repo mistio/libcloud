@@ -438,6 +438,7 @@ def register(request):
     if not user:
         users.save({'email': email,
                     'backends': {},
+                    'keypairs': {},
                     'activation_key': activation_key,
                     'registration_date': time(),
                     'status': 'pending'})
