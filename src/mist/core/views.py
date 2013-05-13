@@ -763,7 +763,7 @@ def add_backend(request, renderer='json'):
     #provider credentials.
     backend_id = generate_backend_id(provider, region, apikey)
 
-    backend = {'title': params.get('provider', '0')['title'],
+    backend = {'title': params.get('provider', '0').get('title', ''),
                'provider': provider,
                'apikey': apikey,
                'apisecret': apisecret,
