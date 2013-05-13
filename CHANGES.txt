@@ -1,5 +1,7 @@
 0.9.6 [2013-05-03]
 ------------------
+
+- get provider title safely in add_backend
 - css fixes in manage ui 
 - screencast link in invitation email
 
