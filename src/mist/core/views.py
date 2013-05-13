@@ -531,11 +531,11 @@ def forgot_password(request):
     connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
     user = users.find_one({'email': email})
-    status = user.get('status', None)
 
     if not user:
         return Response('Bad Request', 400)
 
+    status = user.get('status', None)
     if status != 'confirmed':
         return Response('Method Not Allowed', 405)
 

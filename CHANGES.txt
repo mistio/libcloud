@@ -4,6 +4,8 @@
 - get provider title safely in add_backend
 - css fixes in manage ui 
 - screencast link in invitation email
+- get real ip in exception log
+- fix forgot password retval when user is none
 
 
 0.9.5 [2013-05-02]
