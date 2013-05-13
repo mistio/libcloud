@@ -19,7 +19,7 @@ li.node .confirmed {
 }
 
 li.node .Admin {
-    color: red !important;
+    color: rgb(206, 87, 87) !important;
     font-size: 12px;
     margin-right: 65px;
 }
