@@ -1121,7 +1121,7 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     for m in machines:
         if machines[m].get('hasMonitoring', False):
             monitored_machines+=1
-    if monitored_machines >= 3:
+    if monitored_machines >= 3 and user['email'] != 'mist.io@mist.io':
         log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
                  (user['email'], m, monitored_machines))
         return Response('Beta service is limited to 3 monitored machines per backend', 402)
@@ -1431,13 +1431,14 @@ def update_rule(request):
         user['rules'] = {}
         user['rule_counter'] = 0
 
+
     rule_id = params.get('id', None)
     metric = params.get('metric', None)
     operator = params.get('operator', None)
     value = params.get('value', None)
     action = params.get('action', None)
     command = params.get('command', None)
-    
+
     if not rule_id: # add new rule
         rule_id = 'rule%d' % user['rule_counter']   
         rule = {'backend': params.get('backendId', None),
@@ -1460,6 +1461,28 @@ def update_rule(request):
             user['rules'][rule_id]['action'] = action
         if command:
             user['rules'][rule_id]['command'] = command
+
+    rule = user['rules'][rule_id]
+
+    try:
+        backend_id = params.get('backendId', None) or rule.get('backend', None)
+        machine_id = params.get('machineId', None) or rule.get('machine', None)
+        machines = user['backends'][backend_id]['machines']
+        machine_uuid = machines[machine_id]['uuid']
+        monitor_uri = machines[machine_id]['monitor_server']['uri']
+    except:
+        log.error("cannot get machine_uuid")
+        return Response('Bad Request', 400)
+
+    
+    payload = rule
+    payload['action'] = 'add'
+    payload['uuid'] = machine_uuid
+    payload['rule_id'] = rule_id
+    json_data = json.dumps(payload)
+    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
+    monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
+    req = requests.put(monitor_post_uri, headers=headers, data=json_data)
 
     users.save(user, safe=True)   
     ret = {'id': rule_id,}
@@ -1487,6 +1510,28 @@ def delete_rule(request):
         return Response('Unauthorized', 401)
 
     rule_id = request.matchdict['rule']
+
+    rule = user['rules'][rule_id]
+
+    try:
+        backend_id = rule.get('backend', None)
+        machine_id = rule.get('machine', None)
+        machines = user['backends'][backend_id]['machines']
+        machine_uuid = machines[machine_id]['uuid']
+        monitor_uri = machines[machine_id]['monitor_server']['uri']
+    except:
+        log.error("cannot get machine_uuid")
+        return Response('Bad Request', 400)
+
+    
+    payload = rule
+    payload['action'] = 'remove'
+    payload['rule_id'] = rule_id
+    payload['uuid'] = machine_uuid
+    json_data = json.dumps(payload)
+    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
+    monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
+    req = requests.put(monitor_post_uri, headers=headers, data=json_data)
     
     try:
         user['rules'].pop(rule_id)
