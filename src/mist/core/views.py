@@ -1149,6 +1149,23 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
         'uuid': machine_uuid,
         }
 
+    # update the user to uuid mapping collection
+    # FIXME: pretty ugly
+    email = user.get('email', None)
+    if not email:
+        log.error("Cannot get user's email from dict")
+
+    connection = MongoClient(mongo_uri)
+    db = connection['mist']
+    user2uuid = db.user2uuid
+    user2uuid_entry = user2uuid.find_one({'email': email})
+    if not user2uuid_entry:
+        machine_list = [machine_uuid]
+        user2uuid_entry = {'email': email, 'machine_list': machine_list}
+    else:
+        user2uuid_entry['machine_list'].append(machine_uuid)
+
+    user2uuid.save(user2uuid_entry, safe=True)
     users.save(user, safe=True)
     log_event(request, action='enableMon', backendId=backend_id, machineId=machine_id, payload=payload)
 
@@ -1173,6 +1190,23 @@ def disable_monitoring(request, users, user, backend_id, machine_id, secret, mon
     machines[machine_id] = {
         'hasMonitoring': False,
         }
+
+    # update the user to uuid mapping collection
+    # FIXME: pretty ugly
+    email = user.get('email', None)
+    if not email:
+        log.error("Cannot get user's email from dict")
+
+    connection = MongoClient(mongo_uri)
+    db = connection['mist']
+    user2uuid = db.user2uuid
+    user2uuid_entry = user2uuid.find_one({'email': email})
+    if not user2uuid_entry:
+        log.error("Cannot find entry for user %s" % email)
+    else:
+        user2uuid_entry['machine_list'].remove(machine_uuid)
+
+    user2uuid.save(user2uuid_entry, safe=True)
 
     users.save(user, safe=True)
     log_event(request, action='disableMon', backendId=backend_id, machineId=machine_id)
@@ -1476,7 +1510,7 @@ def update_rule(request):
 
     
     payload = rule
-    payload['action'] = 'add'
+    payload['rule_action'] = 'add'
     payload['uuid'] = machine_uuid
     payload['rule_id'] = rule_id
     json_data = json.dumps(payload)
@@ -1525,7 +1559,7 @@ def delete_rule(request):
 
     
     payload = rule
-    payload['action'] = 'remove'
+    payload['rule_action'] = 'remove'
     payload['rule_id'] = rule_id
     payload['uuid'] = machine_uuid
     json_data = json.dumps(payload)
@@ -1539,4 +1573,49 @@ def delete_rule(request):
     except:
         return Response('Bad Request', 400)
     
+    return Response('OK', 200)
+
+
+@view_config(route_name='rules', request_method='PUT')
+def rule_triggered(request):
+    """Triggers action based on a rule.
+    """
+    session = request.environ['beaker.session']
+    mongo_uri = request.registry.settings['mongo_uri']
+    connection = MongoClient(mongo_uri)
+    db = connection['mist']
+    users = db.users
+
+    try:
+        params = request.json_body
+        machine_uuid = params.get('machine_uuid', None)
+        rule_id = params.get('rule_id', None)
+    except:
+        return Response('Bad Request', 400)
+
+    # read request, now query user2uuid map to get the user's email
+    user2uuid = db.user2uuid
+    user2uuid_entry = user2uuid.find_one({'machine_list': {'$in': [machine_uuid]}})
+    if not user2uuid_entry:
+        log.error("Cannot find uuid %s in user2uuid map" % machine_uuid)
+        return Response('Bad Request', 400)
+    email = user2uuid_entry.get('email', None)
+
+    # get user
+    if email:
+        user = users.find_one({'email': email})
+            
+    #if not user:
+    #    return Response('Unauthorized', 401)
+
+    if not rule_id:
+        log.error("empty rule_id")
+
+    rule = user['rules'].get(rule_id, None)
+    if not rule:
+        log.error("Cannot find rule_id %s in user's dict" % rule_id)
+        return Response('Bad Request', 400)
+    
+    #FIXME: add relevant action here!
+
     return Response('OK', 200)
