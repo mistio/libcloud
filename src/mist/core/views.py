@@ -1074,10 +1074,17 @@ def update_monitoring(request):
     try:
         backend_id = request.matchdict['backend']
         machine_id = request.matchdict['machine']
+        #FIXME: try to store useful info for alerting the user afterwards!
         try:
             action = request.json_body['action']
+            #name = request.json_body['name']
+            #public_ips = request.json_body['public_ips']
+            #dns_name = request.json_body['dns_name']
         except:
             action = request.params['action']
+            #name = request.params['name']
+            #public_ips = request.params['public_ips']
+            #dns_name = request.params['dns_name']
 
         backend = user['backends'].get(backend_id)
         if not backend:
@@ -1135,6 +1142,20 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     monitor_url = urlparse.urlparse(monitor_server['uri']).hostname
     payload = {'uuid': machine_uuid, 'passwd': collectd_password, 'monitor_server': monitor_url}
 
+    #FIXME: try to store useful info for alerting the user afterwards!
+    #try:
+    #    name = request.json_body['name']
+    #    public_ips = request.json_body['public_ips']
+    #    dns_name = request.json_body['dns_name']
+    #except:
+    #    name = request.params['name']
+    #    public_ips = request.params['public_ips']
+    #    dns_name = request.params['dns_name']
+
+    #payload['dns_name'] = dns_name
+    #payload['public_ips'] = public_ips
+    #payload['name'] = name
+
     try:
         req = requests.put(monitor_server['uri'] + "/machines", params=payload)
         if req.status_code not in [200, 409]:
@@ -1161,8 +1182,13 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     user2uuid_entry = user2uuid.find_one({'email': email})
     if not user2uuid_entry:
         machine_list = [machine_uuid]
+        #attr_dict = {machine_uuid: 
+        #             {'dns_name': dns_name, 'name': name, 'public_ips': public_ips}
+        #            }
+        #user2uuid_entry = {'email': email, 'machine_list': machine_list, 'machine_attributes': attr_dict}
         user2uuid_entry = {'email': email, 'machine_list': machine_list}
     else:
+        #attr_dict = user2uuid_entry['machine_attributes']
         user2uuid_entry['machine_list'].append(machine_uuid)
 
     user2uuid.save(user2uuid_entry, safe=True)
@@ -1591,6 +1617,7 @@ def rule_triggered(request):
         machine_uuid = params.get('machine_uuid', None)
         rule_id = params.get('rule_id', None)
     except:
+        log.error("bad json %s" % request)
         return Response('Bad Request', 400)
 
     # read request, now query user2uuid map to get the user's email
@@ -1615,7 +1642,14 @@ def rule_triggered(request):
     if not rule:
         log.error("Cannot find rule_id %s in user's dict" % rule_id)
         return Response('Bad Request', 400)
+    metric = rule.get('metric')
     
     #FIXME: add relevant action here!
+    subject = '[mist.io] ALERT from %s: %s' % (machine_uuid, metric)
+    sender = 'alert@mist.io'
+    body = params.get('description', None) #"""To: %s\nSubject: [mist.io] ALERT from %s: %s\nFrom: alert@mist.io\n 
+    #body = body % ('ananos@mist.io', machine_uuid, metric, metric)
+    send_email(request, subject, sender, ['ananos@mist.io'], body)
+
 
     return Response('OK', 200)
