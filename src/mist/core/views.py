@@ -1152,14 +1152,14 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     payload = {'uuid': machine_uuid, 'passwd': collectd_password, 'monitor_server': monitor_url}
 
     #FIXME: try to store useful info for alerting the user afterwards!
-    #try:
-    #    name = request.json_body['name']
-    #    public_ips = request.json_body['public_ips']
-    #    dns_name = request.json_body['dns_name']
-    #except:
-    #    name = request.params['name']
-    #    public_ips = request.params['public_ips']
-    #    dns_name = request.params['dns_name']
+    try:
+        name = request.json_body['name']
+        public_ips = request.json_body['public_ips']
+        dns_name = request.json_body['dns_name']
+    except:
+        name = request.params['name']
+        public_ips = request.params['public_ips']
+        dns_name = request.params['dns_name']
 
     #payload['dns_name'] = dns_name
     #payload['public_ips'] = public_ips
@@ -1177,6 +1177,9 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
         'monitor_server': monitor_server,
         'collectd_password': collectd_password,
         'uuid': machine_uuid,
+        'dns_name': dns_name,
+        'public_ips': public_ips,
+        'name': name,
         }
 
     # update the user to uuid mapping collection
@@ -1641,8 +1644,8 @@ def rule_triggered(request):
     if email:
         user = users.find_one({'email': email})
             
-    #if not user:
-    #    return Response('Unauthorized', 401)
+    if not user:
+        return Response('Bad User', 401)
 
     if not rule_id:
         log.error("empty rule_id")
@@ -1652,13 +1655,53 @@ def rule_triggered(request):
         log.error("Cannot find rule_id %s in user's dict" % rule_id)
         return Response('Bad Request', 400)
     metric = rule.get('metric')
+    backend_id = rule.get('backend')
+    machine_id = rule.get('machine')
+    backend = user['backends'].get(backend_id, None)
+    if not backend:
+        log.error('Cannot find backend with id %s' % backend_id)
+    machine = backend['machines'].get(machine_id, None)
+    if not machine:
+        log.error('Cannot find machine with id %s' % machine_id)
+    dns_name = machine.get('dns_name', None)
+    name = machine.get('name', None)
+    public_ips = machine.get('public_ips', None)
+    print "dns_name, name, public_ips %s %s %s" % (dns_name, name, public_ips)
     
     #FIXME: add relevant action here!
-    subject = '[mist.io] ALERT from %s: %s' % (machine_uuid, metric)
-    sender = 'alert@mist.io'
-    body = params.get('description', None) #"""To: %s\nSubject: [mist.io] ALERT from %s: %s\nFrom: alert@mist.io\n 
-    #body = body % ('ananos@mist.io', machine_uuid, metric, metric)
-    send_email(request, subject, sender, ['ananos@mist.io'], body)
+    #ATM we only support alert via e-mail
+    action = rule.get('action', None)
+    print action
+    if action == 'alert':
+        trigger = params.get('trigger', -2) 
+        if trigger == 1:
+            subject = '[mist.io] *** ALERT *** from %s: %s' % (name, metric)
+            body = params.get('description', None) 
+            if 'NO DATA' in body:
+                body = "We are unable to retrieve monitoring stats from the following server:"
+        else:
+            print trigger
+            subject = '[mist.io] *** OK *** from %s: %s' % (name, metric)
+            body = "%s is now back to normal" % metric
+        sender = 'alert@mist.io'
+        body += "\nMachine info:\n"
+        if name != 'n/a':
+            body += "Name: %s\n" % name 
+        if dns_name != 'n/a':
+            hostname = dns_name
+            body += "Hostname: %s\n" % hostname 
+        if public_ips:
+            if len(public_ips) > 1:
+                ips = ', '.join(public_ips)
+            else:
+                ips = public_ips[0]
+            body += "IP: %s\n" % ips
+        send_email(request, subject, sender, [email], body)
+    else:
+        if action == 'command':
+            command = rule.get('command', None)
+            print "Will now execute command %s for user %s in machine %s" % (command, email, name)
+            #TODO: execute command and notify user about the output
 
 
     return Response('OK', 200)
