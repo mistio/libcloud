@@ -739,6 +739,10 @@ def set_password_post(request):
 
 @view_config(route_name='backends', request_method='POST', renderer='json')
 def add_backend(request, renderer='json'):
+    try:
+        backends = request.environ['beaker.session']['backends']
+    except:
+        backends = request.registry.settings['backends']
     session = request.environ['beaker.session']
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
@@ -752,6 +756,11 @@ def add_backend(request, renderer='json'):
     provider = params.get('provider', '0')['provider']
     apikey = params.get('apikey', '')
     apisecret = params.get('apisecret', '')
+    if apisecret == 'getsecretfromdb':
+        for backend_id in backends:
+            backend = backends[backend_id]
+            if backend.get('apikey', None) == apikey:
+                apisecret = backend.get('apisecret', None)
     region = ''
     if not provider.__class__ is int and ':' in provider:
         region = provider.split(':')[1]
