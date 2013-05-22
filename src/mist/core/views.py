@@ -1083,10 +1083,17 @@ def update_monitoring(request):
     try:
         backend_id = request.matchdict['backend']
         machine_id = request.matchdict['machine']
+        #FIXME: try to store useful info for alerting the user afterwards!
         try:
             action = request.json_body['action']
+            #name = request.json_body['name']
+            #public_ips = request.json_body['public_ips']
+            #dns_name = request.json_body['dns_name']
         except:
             action = request.params['action']
+            #name = request.params['name']
+            #public_ips = request.params['public_ips']
+            #dns_name = request.params['dns_name']
 
         backend = user['backends'].get(backend_id)
         if not backend:
@@ -1130,7 +1137,7 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     for m in machines:
         if machines[m].get('hasMonitoring', False):
             monitored_machines+=1
-    if monitored_machines >= 3:
+    if monitored_machines >= 3 and user['email'] != 'mist.io@mist.io':
         log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
                  (user['email'], m, monitored_machines))
         return Response('Beta service is limited to 3 monitored machines per backend', 402)
@@ -1143,6 +1150,20 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     monitor_server = choose_monitor_server(mongo_uri)
     monitor_url = urlparse.urlparse(monitor_server['uri']).hostname
     payload = {'uuid': machine_uuid, 'passwd': collectd_password, 'monitor_server': monitor_url}
+
+    #FIXME: try to store useful info for alerting the user afterwards!
+    #try:
+    #    name = request.json_body['name']
+    #    public_ips = request.json_body['public_ips']
+    #    dns_name = request.json_body['dns_name']
+    #except:
+    #    name = request.params['name']
+    #    public_ips = request.params['public_ips']
+    #    dns_name = request.params['dns_name']
+
+    #payload['dns_name'] = dns_name
+    #payload['public_ips'] = public_ips
+    #payload['name'] = name
 
     try:
         req = requests.put(monitor_server['uri'] + "/machines", params=payload)
@@ -1158,6 +1179,28 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
         'uuid': machine_uuid,
         }
 
+    # update the user to uuid mapping collection
+    # FIXME: pretty ugly
+    email = user.get('email', None)
+    if not email:
+        log.error("Cannot get user's email from dict")
+
+    connection = MongoClient(mongo_uri)
+    db = connection['mist']
+    user2uuid = db.user2uuid
+    user2uuid_entry = user2uuid.find_one({'email': email})
+    if not user2uuid_entry:
+        machine_list = [machine_uuid]
+        #attr_dict = {machine_uuid: 
+        #             {'dns_name': dns_name, 'name': name, 'public_ips': public_ips}
+        #            }
+        #user2uuid_entry = {'email': email, 'machine_list': machine_list, 'machine_attributes': attr_dict}
+        user2uuid_entry = {'email': email, 'machine_list': machine_list}
+    else:
+        #attr_dict = user2uuid_entry['machine_attributes']
+        user2uuid_entry['machine_list'].append(machine_uuid)
+
+    user2uuid.save(user2uuid_entry, safe=True)
     users.save(user, safe=True)
     log_event(request, action='enableMon', backendId=backend_id, machineId=machine_id, payload=payload)
 
@@ -1182,6 +1225,23 @@ def disable_monitoring(request, users, user, backend_id, machine_id, secret, mon
     machines[machine_id] = {
         'hasMonitoring': False,
         }
+
+    # update the user to uuid mapping collection
+    # FIXME: pretty ugly
+    email = user.get('email', None)
+    if not email:
+        log.error("Cannot get user's email from dict")
+
+    connection = MongoClient(mongo_uri)
+    db = connection['mist']
+    user2uuid = db.user2uuid
+    user2uuid_entry = user2uuid.find_one({'email': email})
+    if not user2uuid_entry:
+        log.error("Cannot find entry for user %s" % email)
+    else:
+        user2uuid_entry['machine_list'].remove(machine_uuid)
+
+    user2uuid.save(user2uuid_entry, safe=True)
 
     users.save(user, safe=True)
     log_event(request, action='disableMon', backendId=backend_id, machineId=machine_id)
@@ -1440,13 +1500,14 @@ def update_rule(request):
         user['rules'] = {}
         user['rule_counter'] = 0
 
+
     rule_id = params.get('id', None)
     metric = params.get('metric', None)
     operator = params.get('operator', None)
     value = params.get('value', None)
     action = params.get('action', None)
     command = params.get('command', None)
-    
+
     if not rule_id: # add new rule
         rule_id = 'rule%d' % user['rule_counter']   
         rule = {'backend': params.get('backendId', None),
@@ -1469,6 +1530,28 @@ def update_rule(request):
             user['rules'][rule_id]['action'] = action
         if command:
             user['rules'][rule_id]['command'] = command
+
+    rule = user['rules'][rule_id]
+
+    try:
+        backend_id = params.get('backendId', None) or rule.get('backend', None)
+        machine_id = params.get('machineId', None) or rule.get('machine', None)
+        machines = user['backends'][backend_id]['machines']
+        machine_uuid = machines[machine_id]['uuid']
+        monitor_uri = machines[machine_id]['monitor_server']['uri']
+    except:
+        log.error("cannot get machine_uuid")
+        return Response('Bad Request', 400)
+
+    
+    payload = rule
+    payload['rule_action'] = 'add'
+    payload['uuid'] = machine_uuid
+    payload['rule_id'] = rule_id
+    json_data = json.dumps(payload)
+    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
+    monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
+    req = requests.put(monitor_post_uri, headers=headers, data=json_data)
 
     users.save(user, safe=True)   
     ret = {'id': rule_id,}
@@ -1496,6 +1579,28 @@ def delete_rule(request):
         return Response('Unauthorized', 401)
 
     rule_id = request.matchdict['rule']
+
+    rule = user['rules'][rule_id]
+
+    try:
+        backend_id = rule.get('backend', None)
+        machine_id = rule.get('machine', None)
+        machines = user['backends'][backend_id]['machines']
+        machine_uuid = machines[machine_id]['uuid']
+        monitor_uri = machines[machine_id]['monitor_server']['uri']
+    except:
+        log.error("cannot get machine_uuid")
+        return Response('Bad Request', 400)
+
+    
+    payload = rule
+    payload['rule_action'] = 'remove'
+    payload['rule_id'] = rule_id
+    payload['uuid'] = machine_uuid
+    json_data = json.dumps(payload)
+    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
+    monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
+    req = requests.put(monitor_post_uri, headers=headers, data=json_data)
     
     try:
         user['rules'].pop(rule_id)
@@ -1503,4 +1608,57 @@ def delete_rule(request):
     except:
         return Response('Bad Request', 400)
     
+    return Response('OK', 200)
+
+
+@view_config(route_name='rules', request_method='PUT')
+def rule_triggered(request):
+    """Triggers action based on a rule.
+    """
+    session = request.environ['beaker.session']
+    mongo_uri = request.registry.settings['mongo_uri']
+    connection = MongoClient(mongo_uri)
+    db = connection['mist']
+    users = db.users
+
+    try:
+        params = request.json_body
+        machine_uuid = params.get('machine_uuid', None)
+        rule_id = params.get('rule_id', None)
+    except:
+        log.error("bad json %s" % request)
+        return Response('Bad Request', 400)
+
+    # read request, now query user2uuid map to get the user's email
+    user2uuid = db.user2uuid
+    user2uuid_entry = user2uuid.find_one({'machine_list': {'$in': [machine_uuid]}})
+    if not user2uuid_entry:
+        log.error("Cannot find uuid %s in user2uuid map" % machine_uuid)
+        return Response('Bad Request', 400)
+    email = user2uuid_entry.get('email', None)
+
+    # get user
+    if email:
+        user = users.find_one({'email': email})
+            
+    #if not user:
+    #    return Response('Unauthorized', 401)
+
+    if not rule_id:
+        log.error("empty rule_id")
+
+    rule = user['rules'].get(rule_id, None)
+    if not rule:
+        log.error("Cannot find rule_id %s in user's dict" % rule_id)
+        return Response('Bad Request', 400)
+    metric = rule.get('metric')
+    
+    #FIXME: add relevant action here!
+    subject = '[mist.io] ALERT from %s: %s' % (machine_uuid, metric)
+    sender = 'alert@mist.io'
+    body = params.get('description', None) #"""To: %s\nSubject: [mist.io] ALERT from %s: %s\nFrom: alert@mist.io\n 
+    #body = body % ('ananos@mist.io', machine_uuid, metric, metric)
+    send_email(request, subject, sender, ['ananos@mist.io'], body)
+
+
     return Response('OK', 200)
