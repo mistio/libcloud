@@ -811,9 +811,16 @@ def delete_backend(request, renderer='json'):
     if not user:
         return Response('Unauthorized', 401)
 
-    user['backends'].pop(request.matchdict['backend'])
+    backend_id = request.matchdict['backend']
+    backends = user.get('backends', None)
 
-    session['backends'] = user['backends']
+    if not backends or not backend_id:
+        return Response('Bad Request', 400)
+
+    if backend_id in backends:
+        del backends[backend_id]
+
+    session['backends'] = backends
     session.save()
 
     users.save(user, safe=True)
