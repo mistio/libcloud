@@ -1709,10 +1709,11 @@ def rule_triggered(request):
             body = params.get('description', None) 
             if 'NO DATA' in body:
                 body = "We are unable to retrieve monitoring stats from the following server:"
-        else:
-            log.debug(trigger)
+        elif trigger == 0:
             subject = '[mist.io] *** OK *** from %s: %s' % (name, metric)
             body = "%s is now back to normal" % metric
+        else:
+            log.error("Trigger is %d" % trigger)
         sender = 'alert@mist.io'
         body += "\nMachine info:\n"
         if name != 'n/a':
