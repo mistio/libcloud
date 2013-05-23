@@ -1067,7 +1067,7 @@ def check_monitoring(request):
 
 
 @view_config(route_name='update_monitoring', request_method='POST', renderer='json')
-def update_monitoring(request):
+def update_monitoring(request, action=None):
     """Enable/disable monitoring for this machine.
     """
     session = request.environ['beaker.session']
@@ -1091,16 +1091,19 @@ def update_monitoring(request):
         backend_id = request.matchdict['backend']
         machine_id = request.matchdict['machine']
         #FIXME: try to store useful info for alerting the user afterwards!
-        try:
-            action = request.json_body['action']
-            #name = request.json_body['name']
-            #public_ips = request.json_body['public_ips']
-            #dns_name = request.json_body['dns_name']
-        except:
-            action = request.params['action']
-            #name = request.params['name']
-            #public_ips = request.params['public_ips']
-            #dns_name = request.params['dns_name']
+        if not action:
+            try:
+                action = request.json_body['action']
+                #name = request.json_body['name']
+                #public_ips = request.json_body['public_ips']
+                #dns_name = request.json_body['dns_name']
+            except:
+                action = request.params['action']
+                #name = request.params['name']
+                #public_ips = request.params['public_ips']
+                #dns_name = request.params['dns_name']
+        else:
+            log.debug("Got triggered by destroy machine")
 
         backend = user['backends'].get(backend_id)
         if not backend:
@@ -1235,6 +1238,19 @@ def disable_monitoring(request, users, user, backend_id, machine_id, secret, mon
     machines[machine_id] = {
         'hasMonitoring': False,
         }
+    # delete all machine rules
+    rules = user['rules']
+    rules_to_delete = []
+    for rkey in rules:
+        rule = rules[rkey]
+        rule_uuid = rule.get('uuid', None)
+        if machine_uuid == rule_uuid:
+            log.debug(" Removing rule %s as uuids match" % rkey)
+            rules_to_delete.append(rkey)
+
+    for rule_id_to_del in rules_to_delete:
+        delete_rule(request, rule_id=rkey)
+        del rules[rule_id_to_del]
 
     # update the user to uuid mapping collection
     # FIXME: pretty ugly
@@ -1444,6 +1460,10 @@ def destroy_machine(request):
     machineId = request.matchdict['machine']
     backendId = request.matchdict['backend']
     log_event(request, action='destroy', backendId=backendId, machineId=machineId)
+
+    # disable monitoring for this machine, since we destroy it
+    update_monitoring(request, action='disable')
+
     return ret
 
 
@@ -1569,7 +1589,7 @@ def update_rule(request):
 
 
 @view_config(route_name='rule', request_method='DELETE')
-def delete_rule(request):
+def delete_rule(request, rule_id=None):
     """Deletes a rule.
     """
     session = request.environ['beaker.session']
@@ -1588,7 +1608,10 @@ def delete_rule(request):
     if not user:
         return Response('Unauthorized', 401)
 
-    rule_id = request.matchdict['rule']
+    if not rule_id:
+        rule_id = request.matchdict['rule']
+    else:
+        log.debug("Getting triggered locally, rule_id = %s", rule_id)
 
     rule = user['rules'][rule_id]
 
@@ -1613,7 +1636,7 @@ def delete_rule(request):
     req = requests.put(monitor_post_uri, headers=headers, data=json_data)
     
     try:
-        user['rules'].pop(rule_id)
+        del user['rules'][rule_id]
         users.save(user, safe=True)
     except:
         return Response('Bad Request', 400)
@@ -1673,12 +1696,12 @@ def rule_triggered(request):
     dns_name = machine.get('dns_name', None)
     name = machine.get('name', None)
     public_ips = machine.get('public_ips', None)
-    print "dns_name, name, public_ips %s %s %s" % (dns_name, name, public_ips)
+    log.debug("dns_name, name, public_ips %s %s %s" % (dns_name, name, public_ips))
     
     #FIXME: add relevant action here!
     #ATM we only support alert via e-mail
     action = rule.get('action', None)
-    print action
+    log.debug(action)
     if action == 'alert':
         trigger = params.get('trigger', -2) 
         if trigger == 1:
@@ -1687,7 +1710,7 @@ def rule_triggered(request):
             if 'NO DATA' in body:
                 body = "We are unable to retrieve monitoring stats from the following server:"
         else:
-            print trigger
+            log.debug(trigger)
             subject = '[mist.io] *** OK *** from %s: %s' % (name, metric)
             body = "%s is now back to normal" % metric
         sender = 'alert@mist.io'
@@ -1707,7 +1730,7 @@ def rule_triggered(request):
     else:
         if action == 'command':
             command = rule.get('command', None)
-            print "Will now execute command %s for user %s in machine %s" % (command, email, name)
+            log.debug("Will now execute command %s for user %s in machine %s" % (command, email, name))
             #TODO: execute command and notify user about the output
 
 
