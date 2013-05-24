@@ -820,7 +820,7 @@ def delete_backend(request, renderer='json'):
     if backend_id in backends:
         del backends[backend_id]
 
-    session['backends'] = backends
+    session['backends'] = user['backends']
     session.save()
 
     users.save(user, safe=True)
