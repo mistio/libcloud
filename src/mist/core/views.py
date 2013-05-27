@@ -1537,6 +1537,7 @@ def update_rule(request):
     value = params.get('value', None)
     action = params.get('action', None)
     command = params.get('command', None)
+    time_to_wait = params.get('time_to_wait', None)
 
     if not rule_id: # add new rule
         rule_id = 'rule%d' % user['rule_counter']   
@@ -1546,6 +1547,7 @@ def update_rule(request):
                 'operator': operator,
                 'value'  : value,
                 'action': action,
+                'time_to_wait': time_to_wait,
                 'command': command,}       
         user['rules'][rule_id] = rule
         user['rule_counter'] += 1    
@@ -1666,7 +1668,7 @@ def delete_rule(request):
     ret = _delete_rule(request, rule_id)
 
     if ret != 0:
-        return Response(response_dict(ret), ret)
+        return Response('Internal Server Error', 500)
     
     return Response('OK', 200)
 
