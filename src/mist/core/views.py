@@ -1588,8 +1588,7 @@ def update_rule(request):
     return ret
 
 
-@view_config(route_name='rule', request_method='DELETE')
-def delete_rule(request, rule_id=None):
+def _delete_rule(request, rule_id):
     """Deletes a rule.
     """
     session = request.environ['beaker.session']
@@ -1613,7 +1612,13 @@ def delete_rule(request, rule_id=None):
     else:
         log.debug("Getting triggered locally, rule_id = %s", rule_id)
 
-    rule = user['rules'][rule_id]
+    rules = user.get('rules', None)
+    if not rules:
+        return Response('No rules in user dict', 500)
+
+    rule = rules.get(rule_id, None)
+    if not rule:
+        return Response('No such rule in user dict', 500)
 
     try:
         backend_id = rule.get('backend', None)
@@ -1637,9 +1642,31 @@ def delete_rule(request, rule_id=None):
     
     try:
         del user['rules'][rule_id]
+        # we need this because if we delete a rule via disable monitoring
+        # and re-enable it without logging out and in again, the rule exists
+        # in the session but no it mongo :S
+        session['rules'] = user['rules']
+        session.save()
         users.save(user, safe=True)
     except:
+        return Response('Cannot delete rule %s' % rule_id, 500)
+    
+    return Response('OK', 200)
+
+@view_config(route_name='rule', request_method='DELETE')
+def delete_rule(request):
+    """Deletes a rule.
+    """
+
+    try:
+        rule_id = request.matchdict['rule']
+    except:
         return Response('Bad Request', 400)
+    
+    ret = _delete_rule(request, rule_id)
+
+    if ret != 0:
+        return Response(response_dict(ret), ret)
     
     return Response('OK', 200)
 
