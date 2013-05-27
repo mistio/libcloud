@@ -1724,6 +1724,32 @@ def alert_action(request, params, metric, dns_name, name, public_ips, email):
     return send_email(request, subject, sender, [email], body)
 
 
+def cmd_action(request, params, metric, dns_name, name, public_ips, email):
+    """
+    """
+    log.error("Not Implemented yet:S, in COMMAND")
+    alert_action(request, params, metric, dns_name, name, public_ips, email)
+
+    return 0
+
+
+def reboot_action(request, params, metric, dns_name, name, public_ips, email):
+    """
+    """
+    log.error("Not Implemented yet:S, in REBOOT")
+    alert_action(request, params, metric, dns_name, name, public_ips, email)
+
+    return 0
+
+
+def destroy_action(request, params, metric, dns_name, name, public_ips, email):
+    """
+    """
+    log.error("Not Implemented yet:S, in DESTROY")
+    alert_action(request, params, metric, dns_name, name, public_ips, email)
+
+    return 0
+
 @view_config(route_name='rules', request_method='PUT')
 def rule_triggered(request):
     """Triggers action based on a rule.
@@ -1793,11 +1819,19 @@ def rule_triggered(request):
 
     if action == 'alert':
         alert_action(request, params, metric, dns_name, name, public_ips, email)
-    else:
-        if action == 'command':
+    elif action == 'command':
             command = rule.get('command', None)
             log.debug("Will now execute command %s for user %s in machine %s" % (command, email, name))
+            cmd_action(request, params, metric, dns_name, name, public_ips, email)
             #TODO: execute command and notify user about the output
-
+    elif action == 'reboot':
+            log.debug("REBOOT machine %s (%s) for user %s " % (name, machine_uuid, email))
+            reboot_action(request, params, metric, dns_name, name, public_ips, email)
+    elif action == 'destroy':
+            log.debug("DESTROY machine %s (%s) for user %s " % (name, machine_uuid, email))
+            destroy_action(request, params, metric, dns_name, name, public_ips, email)
+    else:
+        log.error("Unknown action %s for machine %s and user %s" % (action, name, email))
+        return Response('Bad Request', 400)
 
     return Response('OK', 200)
