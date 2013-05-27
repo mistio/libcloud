@@ -255,7 +255,6 @@ span.webfwd-badge {
 #upper-right a .screencast {
     background: url("play.png") no-repeat scroll 0 0 transparent;
     margin-left: 30px;
-    opacity: 0;
     border: 0;
     height: 100px;
     width: 100%;

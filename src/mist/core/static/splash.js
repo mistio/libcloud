@@ -455,7 +455,7 @@ $(window).load(function() {
 	setTimeout(function() {
         $('#upper-right').animate({'right' : '65px'}, 500);
         $('#upper-right-back').fadeIn(100).animate({'right' : '-220px'}, 500, function() {
-            $('#upper-right .screencast').animate({opacity:'1'}, 1000);
+            //$('#upper-right .screencast').animate({opacity:'1'}, 1000);
             }
         );
         $('#upper-right .screencast-container').fadeIn(2000)
