@@ -48,8 +48,9 @@ def send_email(request, subject, sender, recipients, body):
                               body=body)
     try:
         request.registry['mailer'].send_immediately(message, fail_silently=False)
+        return 0
     except:
-        pass
+        return 1
 
 
 def authenticate(email, hash, timestamp, mongo_uri):
@@ -1676,6 +1677,53 @@ def delete_rule(request):
     return Response('OK', 200)
 
 
+def uuid_to_user(db, uuid):
+    """
+    read request, now query user2uuid map to get the user's email
+    """
+
+    user2uuid = db.user2uuid
+    user2uuid_entry = user2uuid.find_one({'machine_list': {'$in': [uuid]}})
+    if not user2uuid_entry:
+        log.error("Cannot find uuid %s in user2uuid map" % uuid)
+        return None
+
+    email = user2uuid_entry.get('email', None)
+
+    return email
+
+
+def alert_action(request, params, metric, dns_name, name, public_ips, email):
+    """
+    """
+
+    trigger = params.get('trigger', -2) 
+    if trigger == 1:
+        subject = '[mist.io] *** ALERT *** from %s: %s' % (name, metric)
+        body = params.get('description', None) 
+        if 'NO DATA' in body:
+            body = "We are unable to retrieve monitoring stats from the following server:"
+    elif trigger == 0:
+        subject = '[mist.io] *** OK *** from %s: %s' % (name, metric)
+        body = "%s is now back to normal" % metric
+    else:
+        log.error("Trigger is %d" % trigger)
+    sender = 'alert@mist.io'
+    body += "\nMachine info:\n"
+    if name != 'n/a':
+        body += "Name: %s\n" % name 
+    if dns_name != 'n/a':
+        hostname = dns_name
+        body += "Hostname: %s\n" % hostname 
+    if public_ips:
+        if len(public_ips) > 1:
+            ips = ', '.join(public_ips)
+        else:
+            ips = public_ips[0]
+        body += "IP: %s\n" % ips
+    return send_email(request, subject, sender, [email], body)
+
+
 @view_config(route_name='rules', request_method='PUT')
 def rule_triggered(request):
     """Triggers action based on a rule.
@@ -1694,72 +1742,57 @@ def rule_triggered(request):
         log.error("bad json %s" % request)
         return Response('Bad Request', 400)
 
-    # read request, now query user2uuid map to get the user's email
-    user2uuid = db.user2uuid
-    user2uuid_entry = user2uuid.find_one({'machine_list': {'$in': [machine_uuid]}})
-    if not user2uuid_entry:
-        log.error("Cannot find uuid %s in user2uuid map" % machine_uuid)
-        return Response('Bad Request', 400)
-    email = user2uuid_entry.get('email', None)
+    email = uuid_to_user(db, machine_uuid)
 
     # get user
     if email:
         user = users.find_one({'email': email})
             
     if not user:
-        return Response('Bad User', 401)
+        return Response('No such user', 401)
 
     if not rule_id:
         log.error("empty rule_id")
+        return Response('Bad request', 400)
 
     rule = user['rules'].get(rule_id, None)
     if not rule:
         log.error("Cannot find rule_id %s in user's dict" % rule_id)
         return Response('Bad Request', 400)
-    metric = rule.get('metric')
-    backend_id = rule.get('backend')
-    machine_id = rule.get('machine')
+
+    metric = rule.get('metric', None)
+    backend_id = rule.get('backend', None)
+    machine_id = rule.get('machine', None)
+
+    if not metric or not backend_id or not machine_id:
+        log.error("Cannot get info from rule")
+        return Response('Internal Server Error', 500)
+
     backend = user['backends'].get(backend_id, None)
     if not backend:
         log.error('Cannot find backend with id %s' % backend_id)
+        return Response('Internal Server Error', 500)
+
     machine = backend['machines'].get(machine_id, None)
     if not machine:
         log.error('Cannot find machine with id %s' % machine_id)
+        return Response('Internal Server Error', 500)
+
     dns_name = machine.get('dns_name', None)
     name = machine.get('name', None)
     public_ips = machine.get('public_ips', None)
-    log.debug("dns_name, name, public_ips %s %s %s" % (dns_name, name, public_ips))
+
+    if not dns_name or not public_ips or not name:
+        log.debug("dns_name, name, public_ips %s %s %s" % (dns_name, name, public_ips))
+        return Response('Internal Server Error', 500)
     
-    #FIXME: add relevant action here!
-    #ATM we only support alert via e-mail
     action = rule.get('action', None)
-    log.debug(action)
+    if not action:
+        log.error("Cannot get action from rule")
+        return Response('Internal Server Error', 500)
+
     if action == 'alert':
-        trigger = params.get('trigger', -2) 
-        if trigger == 1:
-            subject = '[mist.io] *** ALERT *** from %s: %s' % (name, metric)
-            body = params.get('description', None) 
-            if 'NO DATA' in body:
-                body = "We are unable to retrieve monitoring stats from the following server:"
-        elif trigger == 0:
-            subject = '[mist.io] *** OK *** from %s: %s' % (name, metric)
-            body = "%s is now back to normal" % metric
-        else:
-            log.error("Trigger is %d" % trigger)
-        sender = 'alert@mist.io'
-        body += "\nMachine info:\n"
-        if name != 'n/a':
-            body += "Name: %s\n" % name 
-        if dns_name != 'n/a':
-            hostname = dns_name
-            body += "Hostname: %s\n" % hostname 
-        if public_ips:
-            if len(public_ips) > 1:
-                ips = ', '.join(public_ips)
-            else:
-                ips = public_ips[0]
-            body += "IP: %s\n" % ips
-        send_email(request, subject, sender, [email], body)
+        alert_action(request, params, metric, dns_name, name, public_ips, email)
     else:
         if action == 'command':
             command = rule.get('command', None)
