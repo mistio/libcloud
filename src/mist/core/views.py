@@ -1241,7 +1241,7 @@ def disable_monitoring(request, users, user, backend_id, machine_id, secret, mon
         'hasMonitoring': False,
         }
     # delete all machine rules
-    rules = user['rules']
+    rules = user.get('rules', {})
     rules_to_delete = []
     for rkey in rules:
         rule = rules[rkey]
