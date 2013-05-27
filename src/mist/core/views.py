@@ -1703,6 +1703,7 @@ Machine name: %s
 Host: %s
 Condition: %s
 State: %s
+Action: %s
 Date: %s
 
 ===================== Details ======================
@@ -1712,7 +1713,7 @@ Date: %s
 
 """
 
-def alert_action(request, params, metric, dns_name, name, public_ips, email):
+def alert_action(request, params, action, metric, dns_name, name, public_ips, email):
     """
     """
 
@@ -1766,34 +1767,34 @@ def alert_action(request, params, metric, dns_name, name, public_ips, email):
         hostname = "%s" % ips
     else:
         hostname = "%s (%s)" % (hostname, ips)
-    body = alert_mail_template % (name, hostname, rule, state, local_time, state, metric, formatted_value, secs_ago)
+    body = alert_mail_template % (name, hostname, rule, state, action, local_time, state, metric, formatted_value, secs_ago)
 
     return send_email(request, subject, sender, [email], body)
 
 
-def cmd_action(request, params, metric, dns_name, name, public_ips, email):
+def cmd_action(request, params, action, metric, dns_name, name, public_ips, email):
     """
     """
     log.error("Not Implemented yet:S, in COMMAND")
-    alert_action(request, params, metric, dns_name, name, public_ips, email)
+    alert_action(request, params, action, metric, dns_name, name, public_ips, email)
 
     return 0
 
 
-def reboot_action(request, params, metric, dns_name, name, public_ips, email):
+def reboot_action(request, params, action, metric, dns_name, name, public_ips, email):
     """
     """
     log.error("Not Implemented yet:S, in REBOOT")
-    alert_action(request, params, metric, dns_name, name, public_ips, email)
+    alert_action(request, params, action, metric, dns_name, name, public_ips, email)
 
     return 0
 
 
-def destroy_action(request, params, metric, dns_name, name, public_ips, email):
+def destroy_action(request, params, action, metric, dns_name, name, public_ips, email):
     """
     """
     log.error("Not Implemented yet:S, in DESTROY")
-    alert_action(request, params, metric, dns_name, name, public_ips, email)
+    alert_action(request, params, action, metric, dns_name, name, public_ips, email)
 
     return 0
 
@@ -1869,18 +1870,21 @@ def rule_triggered(request):
         return Response('Internal Server Error', 500)
 
     if action == 'alert':
-        alert_action(request, params, metric, dns_name, name, public_ips, email)
+        alert_action(request, params, action, metric, dns_name, name, public_ips, email)
     elif action == 'command':
             command = rule.get('command', None)
             log.debug("Will now execute command %s for user %s in machine %s" % (command, email, name))
-            cmd_action(request, params, metric, dns_name, name, public_ips, email)
+            action_string = "%s -- not implemented yet\nCommand: %s" % (action, command)
+            cmd_action(request, params, action_string, metric, dns_name, name, public_ips, email)
             #TODO: execute command and notify user about the output
     elif action == 'reboot':
             log.debug("REBOOT machine %s (%s) for user %s " % (name, machine_uuid, email))
-            reboot_action(request, params, metric, dns_name, name, public_ips, email)
+            action_string = "%s -- not implemented yet" % action
+            reboot_action(request, params, action_string, metric, dns_name, name, public_ips, email)
     elif action == 'destroy':
             log.debug("DESTROY machine %s (%s) for user %s " % (name, machine_uuid, email))
-            destroy_action(request, params, metric, dns_name, name, public_ips, email)
+            action_string = "%s -- not implemented yet" % action
+            destroy_action(request, params, action_string, metric, dns_name, name, public_ips, email)
     else:
         log.error("Unknown action %s for machine %s and user %s" % (action, name, email))
         return Response('Bad Request', 400)
