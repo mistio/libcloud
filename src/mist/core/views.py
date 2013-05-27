@@ -1572,6 +1572,7 @@ def update_rule(request):
         machine_id = params.get('machineId', None) or rule.get('machine', None)
         machines = user['backends'][backend_id]['machines']
         machine_uuid = machines[machine_id]['uuid']
+        machine_password = machines[machine_id]['collectd_password']
         monitor_uri = machines[machine_id]['monitor_server']['uri']
     except:
         log.error("cannot get machine_uuid")
@@ -1581,6 +1582,7 @@ def update_rule(request):
     payload = rule
     payload['rule_action'] = 'add'
     payload['uuid'] = machine_uuid
+    payload['machine_password'] = machine_password
     payload['rule_id'] = rule_id
     json_data = json.dumps(payload)
     headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
@@ -1826,6 +1828,7 @@ def rule_triggered(request):
     metric = rule.get('metric', None)
     backend_id = rule.get('backend', None)
     machine_id = rule.get('machine', None)
+    machine_password = params.get('machine_password', None)
 
     if not metric or not backend_id or not machine_id:
         log.error("Cannot get info from rule")
@@ -1840,6 +1843,9 @@ def rule_triggered(request):
     if not machine:
         log.error('Cannot find machine with id %s' % machine_id)
         return Response('Internal Server Error', 500)
+
+    if machine_password != machine['collectd_password']:
+        return Response('Unauthorized', 401);
 
     dns_name = machine.get('dns_name', None)
     name = machine.get('name', None)
