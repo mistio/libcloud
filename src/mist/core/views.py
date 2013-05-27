@@ -1700,16 +1700,15 @@ alert_mail_template = """
 ================== mist.io alert ===================
 
 Machine name: %s
-Hostname: %s (%s)
-Check: %s 
-RuleID: %s (%s)
+Host: %s
+Condition: %s
 State: %s
 Date: %s
 
----------------------- Details ---------------------
+===================== Details ======================
 
 %s - %s is %s
-%s seconds ago
+%s
 
 """
 
@@ -1724,7 +1723,7 @@ def alert_action(request, params, metric, dns_name, name, public_ips, email):
     if 'NO DATA' in description:
         log.error("Handle no data case, Ticket #424 -- unimplemented")
     if trigger == 1:
-        state = "ALERT"
+        state = "WARNING"
     elif trigger == 0:
         state = "OK"
     else:
@@ -1740,7 +1739,7 @@ def alert_action(request, params, metric, dns_name, name, public_ips, email):
     if dns_name != 'n/a':
         hostname = dns_name
     else:
-        hostname = "N/A"
+        hostname = None
     if public_ips:
         if len(public_ips) > 1:
             ips = ', '.join(public_ips)
@@ -1754,11 +1753,19 @@ def alert_action(request, params, metric, dns_name, name, public_ips, email):
     
     local_time = datetime.now().strftime('%a, %d %b %Y %H:%M:%S')
     secs = int(time() - timestamp)
+    if secs == 1:
+        secs_ago = "%d second ago" secs
+    else:
+        secs_ago = "%d seconds ago" % secs
     if metric == 'cpu':
         formatted_value = '%s%%' % value
     else:
         formatted_value = '%s' % value
-    body = alert_mail_template % (name, hostname, ips, metric, rule_id, rule, state, local_time, state, metric, formatted_value, secs)
+    if not hostname:
+        hostname = "%s" % ips
+    else:
+        hostname = "%s (%s)" % (hostname, ips)
+    body = alert_mail_template % (name, hostname, rule, state, local_time, state, metric, formatted_value, secs_ago)
 
     return send_email(request, subject, sender, [email], body)
 
