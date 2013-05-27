@@ -1752,6 +1752,7 @@ def alert_action(request, params, metric, dns_name, name, public_ips, email):
     subject = '[mist.io] *** %s *** from %s: %s' % (state, name, metric)
     
     local_time = datetime.now().strftime('%a, %d %b %Y %H:%M:%S')
+    local_time = "%s PDT (UTC-7)" % local_time
     secs = int(time() - timestamp)
     if secs == 1:
         secs_ago = "%d second ago" % secs
