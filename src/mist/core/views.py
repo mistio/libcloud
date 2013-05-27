@@ -7,6 +7,7 @@ import requests
 import memcache
 
 from time import time, sleep
+from datetime import datetime
 from hashlib import sha256
 from random import getrandbits, random
 from logging import getLogger
@@ -1651,6 +1652,7 @@ def _delete_rule(request, rule_id=None):
         # we need this because if we delete a rule via disable monitoring
         # and re-enable it without logging out and in again, the rule exists
         # in the session but no it mongo :S
+        user['rule_counter'] -= 1
         session['rules'] = user['rules']
         session.save()
         users.save(user, safe=True)
@@ -1692,35 +1694,70 @@ def uuid_to_user(db, uuid):
 
     return email
 
+alert_mail_template = """
+================== mist.io alert ===================
+
+Machine name: %s
+Hostname: %s (%s)
+Check: %s 
+RuleID: %s (%s)
+State: %s
+Date: %s
+
+---------------------- Details ---------------------
+
+%s - %s is %s
+%s seconds ago
+
+"""
 
 def alert_action(request, params, metric, dns_name, name, public_ips, email):
     """
     """
 
     trigger = params.get('trigger', -2) 
+    description = params.get('description', None) 
+    timestamp = params.get('timestamp', None) 
+    time_to_wait = params.get('time_to_wait', None) 
+    if 'NO DATA' in description:
+        log.error("Handle no data case, Ticket #424 -- unimplemented")
     if trigger == 1:
-        subject = '[mist.io] *** ALERT *** from %s: %s' % (name, metric)
-        body = params.get('description', None) 
-        if 'NO DATA' in body:
-            body = "We are unable to retrieve monitoring stats from the following server:"
+        state = "ALERT"
     elif trigger == 0:
-        subject = '[mist.io] *** OK *** from %s: %s' % (name, metric)
-        body = "%s is now back to normal" % metric
+        state = "OK"
     else:
         log.error("Trigger is %d" % trigger)
-    sender = 'alert@mist.io'
-    body += "\nMachine info:\n"
-    if name != 'n/a':
-        body += "Name: %s\n" % name 
-    if dns_name != 'n/a':
-        hostname = dns_name
-        body += "Hostname: %s\n" % hostname 
+    value = params.get('value', None) 
     if public_ips:
         if len(public_ips) > 1:
             ips = ', '.join(public_ips)
         else:
             ips = public_ips[0]
-        body += "IP: %s\n" % ips
+
+    sender = 'alert@mist.io'
+    if dns_name != 'n/a':
+        hostname = dns_name
+    else:
+        hostname = "N/A"
+    if public_ips:
+        if len(public_ips) > 1:
+            ips = ', '.join(public_ips)
+        else:
+            ips = public_ips[0]
+    rule_id = params.get("rule_id", None)
+    rule = params.get("rule", " ")
+    rule = "%s %s for %s seconds" % (metric, rule, time_to_wait)
+
+    subject = '[mist.io] *** %s *** from %s: %s' % (state, name, metric)
+    
+    local_time = datetime.now().strftime('%a, %d %b %Y %H:%M:%S')
+    secs = int(time() - timestamp)
+    if metric == 'cpu':
+        formatted_value = '%s%%' % value
+    else:
+        formatted_value = '%s' % value
+    body = alert_mail_template % (name, hostname, ips, metric, rule_id, rule, state, local_time, state, metric, formatted_value, secs)
+
     return send_email(request, subject, sender, [email], body)
 
 
