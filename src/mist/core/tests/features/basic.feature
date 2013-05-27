@@ -64,7 +64,7 @@ Feature: Sign up
         When I login as admin
         Then I should see "Add backend" within 5 seconds
         When I visit the management interface
-        Then I should see "management interface" within 3 seconds    
+        Then I should see "management interface" within 10 seconds    
         When I invite my user
         Then I should receive an email containing "We are excited to invite you"
         When I logout

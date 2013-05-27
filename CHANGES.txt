@@ -1,3 +1,15 @@
+0.9.8 [2013-05-27]
+------------------
+
+- fix mongo and memcache deployment issues
+- add alert functionality
+- add support for backend autocompletion
+- sanitizing delete backend (del vs. pop)
+- disable monitoring and delete rules when destroying a machine
+- add dummy auth for mist-alert triggers
+- add placeholders for actionable monitoring ;-)
+
+
 0.9.7 [2013-05-13]
 ------------------
 
