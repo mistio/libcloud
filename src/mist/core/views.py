@@ -1249,7 +1249,7 @@ def disable_monitoring(request, users, user, backend_id, machine_id, secret, mon
             rules_to_delete.append(rkey)
 
     for rule_id_to_del in rules_to_delete:
-        delete_rule(request, rule_id=rkey)
+        _delete_rule(request, rule_id=rule_id_to_del)
         del rules[rule_id_to_del]
 
     # update the user to uuid mapping collection
@@ -1537,7 +1537,7 @@ def update_rule(request):
     value = params.get('value', None)
     action = params.get('action', None)
     command = params.get('command', None)
-    time_to_wait = params.get('time_to_wait', None)
+    time_to_wait = params.get('time_to_wait', 60)
 
     if not rule_id: # add new rule
         rule_id = 'rule%d' % user['rule_counter']   
@@ -1590,7 +1590,7 @@ def update_rule(request):
     return ret
 
 
-def _delete_rule(request, rule_id):
+def _delete_rule(request, rule_id=None):
     """Deletes a rule.
     """
     session = request.environ['beaker.session']
@@ -1607,20 +1607,23 @@ def _delete_rule(request, rule_id):
         user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
             
     if not user:
-        return Response('Unauthorized', 401)
+        log.error("No such user %s" % session['email'])
+        return 1
 
     if not rule_id:
         rule_id = request.matchdict['rule']
     else:
-        log.debug("Getting triggered locally, rule_id = %s", rule_id)
+        log.error("Getting triggered locally, rule_id = %s", rule_id)
 
     rules = user.get('rules', None)
     if not rules:
-        return Response('No rules in user dict', 500)
+        log.error("No rules dict for user %s" % session['email'])
+        return 1
 
     rule = rules.get(rule_id, None)
     if not rule:
-        return Response('No such rule in user dict', 500)
+        log.error("No such rule for user %s" % session['email'])
+        return 1
 
     try:
         backend_id = rule.get('backend', None)
@@ -1651,9 +1654,9 @@ def _delete_rule(request, rule_id):
         session.save()
         users.save(user, safe=True)
     except:
-        return Response('Cannot delete rule %s' % rule_id, 500)
+        return 1
     
-    return Response('OK', 200)
+    return 0
 
 @view_config(route_name='rule', request_method='DELETE')
 def delete_rule(request):
