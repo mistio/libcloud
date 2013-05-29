@@ -1,4 +1,8 @@
 import math
+import os
+import subprocess
+import tempfile
+import itertools 
 import urlparse
 import json
 
@@ -28,7 +32,7 @@ from fabric.api import env, run, sudo
 from mist.io.helpers import run_command
 from mist.io.helpers import connect
 from mist.io.helpers import generate_backend_id
-from mist.io.helpers import generate_keypair, get_private_key
+from mist.io.helpers import generate_keypair, get_private_key, get_keypair
 
 from mist.core.helpers import set_default_key
 from mist.core.helpers import associate_key
@@ -1581,6 +1585,7 @@ def update_rule(request):
     
     payload = rule
     payload['rule_action'] = 'add'
+    payload['email'] = user.get('email', None)
     payload['uuid'] = machine_uuid
     payload['machine_password'] = machine_password
     payload['rule_id'] = rule_id
@@ -1748,6 +1753,7 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
             ips = public_ips[0]
     rule_id = params.get("rule_id", None)
     rule = params.get("rule", " ")
+    log.error(rule)
     rule = "%s %s for %s seconds" % (metric, rule, time_to_wait)
 
     subject = '[mist.io] *** %s *** from %s: %s' % (state, name, metric)
@@ -1760,7 +1766,7 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
     else:
         secs_ago = "%d seconds ago" % secs
     if metric == 'cpu':
-        formatted_value = '%s%%' % value
+        formatted_value = '%s%%' % int(value * 100)
     else:
         formatted_value = '%s' % value
     if not hostname:
@@ -1772,12 +1778,81 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
     return send_email(request, subject, sender, [email], body)
 
 
-def cmd_action(request, params, action, metric, dns_name, name, public_ips, email):
+def run_cmd(host, ssh_user, key_path, command):
+   """
+   """
+
+   outputPrefix = u'[%s] out:' % host
+
+   # run the command as a seperate process using fab
+   cmd = ['./bin/fab','-H', host , '-u', ssh_user, '-k', '-i', key_path, '--', command]
+   proc = subprocess.Popen(cmd, bufsize=0, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+   ret = {'returncode': -1, 'stdout': [], 'stderr': []}
+   stdout = [] 
+   stderr = [] 
+   while True:
+       # get commands output, line by line
+       line_out = proc.stdout.readline()
+       line_err = proc.stderr.readline()
+       if line_out == '' and proc.poll() != None:
+           break
+       if line_out != '':
+           if outputPrefix.encode('utf-8','ignore') in line_out: # remove logging decorators
+               stdout.append(line_out[len(outputPrefix):])
+               stdout.append(line_err)
+       
+   ret['returncode'] = proc.returncode
+   ret['stdout'] = stdout
+   ret['stderr'] = stderr
+
+   return ret
+
+
+def cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email):
     """
     """
     log.error("Not Implemented yet:S, in COMMAND")
-    alert_action(request, params, action, metric, dns_name, name, public_ips, email)
 
+    keypairs = user.get('keypairs', None)
+    if not keypairs:
+        log.error("Cannot find keypairs for user")
+  
+    if not machine_id or not backend_id:
+        log.error("Cannot find machine")
+  
+    # FIXME: get a list of associated keypairs with this machine
+    keypair = get_keypair(keypairs, backend_id, machine_id)
+    
+    private_key = keypair.get('private', "")
+    (tmp_key, key_path) = tempfile.mkstemp()
+    key_fd = os.fdopen(tmp_key, 'w+b')
+    key_fd.write(private_key)
+    key_fd.close()
+
+    key_paths = []
+    key_paths.append(key_path)
+    
+    # FIXME: get the ssh_user, or a list of relevant login users 
+    ssh_users = ['ec2-user', 'ubuntu', 'root']
+
+    # FIXME: get the real address :S
+    if public_ips:
+        if len(public_ips) > 1:
+            ips = ', '.join(public_ips)
+        else:
+            ips = public_ips[0]
+
+    for key_path,ssh_user in itertools.product(key_paths, ssh_users):
+        ret = run_cmd(ips, ssh_user, key_path, command)
+        returncode = ret.get('returncode', -3)
+        if 'lease login as the' in ret.get('stdout', []):
+            continue
+        if not returncode:
+            break
+
+    action_string = "%s -- not implemented yet\nCommand: %s\n Output: %s" % ("command", command, "\n".join(ret.get('stdout', None)))
+    alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
+    
     return 0
 
 
@@ -1872,11 +1947,12 @@ def rule_triggered(request):
     if action == 'alert':
         alert_action(request, params, action, metric, dns_name, name, public_ips, email)
     elif action == 'command':
-            command = rule.get('command', None)
-            log.debug("Will now execute command %s for user %s in machine %s" % (command, email, name))
-            action_string = "%s -- not implemented yet\nCommand: %s" % (action, command)
-            cmd_action(request, params, action_string, metric, dns_name, name, public_ips, email)
-            #TODO: execute command and notify user about the output
+            trigger = params.get('trigger', None)
+            if trigger == 1:
+                command = rule.get('command', None)
+                log.debug("Will now execute command %s for user %s in machine %s" % (command, email, name))
+                #action_string = "%s -- not implemented yet\nCommand: %s" % (action, command)
+                ret = cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email)
     elif action == 'reboot':
             log.debug("REBOOT machine %s (%s) for user %s " % (name, machine_uuid, email))
             action_string = "%s -- not implemented yet" % action
