@@ -732,6 +732,10 @@ def set_password_post(request):
 
     user['password'] = sha256(password).hexdigest()
     user['password_set_token_created'] = 0
+    # fix keypairs keyerror
+    if user.get('keypairs', False) == False:
+        user['keypairs'] = {}
+
     users.save(user, safe=True)
 
     session = request.environ['beaker.session']
