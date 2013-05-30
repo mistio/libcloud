@@ -1076,10 +1076,8 @@ def check_monitoring(request):
 def get_loadavg(request, action=None):
     """Get the loadavg png
     """
-    #start = request.params.get('start', None)
-    #stop = request.params.get('stop', None)
-    #step = request.params.get('step', None)
-    expression =  request.params.get('expression', None)
+    start = request.params.get('start', None)
+    step = request.params.get('step', None)
     mongo_uri = request.registry.settings['mongo_uri']
     session = request.environ['beaker.session']
 
@@ -1115,7 +1113,11 @@ def get_loadavg(request, action=None):
     uri = None
     if machine.get('monitor_server', None):
         uuid = machine['uuid']
-        uri = machine['monitor_server']['uri'] + '/machines/' + uuid + '/loadavg?'
+        uri = '%s/machines/%s/loadavg?' % (machine['monitor_server']['uri'], uuid)
+        if start:
+            uri = '%s&start=%d' % (uri, int(start))
+        if step:
+            uri = '%s&step=%d' % (uri, int(step))
 
     timedout = 0
     for i in range(0,1):
@@ -1404,6 +1406,7 @@ def get_stats(request):
     stop = request.params.get('stop', None)
     step = request.params.get('step', None)
     expression =  request.params.get('expression', None)
+    reg_settings = request.registry.settings
     mongo_uri = request.registry.settings['mongo_uri']
     session = request.environ['beaker.session']
 
