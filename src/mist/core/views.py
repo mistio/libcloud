@@ -1072,6 +1072,66 @@ def check_monitoring(request):
     return ret
 
 
+@view_config(route_name='loadavg', request_method='GET', renderer='json')
+def get_loadavg(request, action=None):
+    """Get the loadavg png
+    """
+    #start = request.params.get('start', None)
+    #stop = request.params.get('stop', None)
+    #step = request.params.get('step', None)
+    expression =  request.params.get('expression', None)
+    mongo_uri = request.registry.settings['mongo_uri']
+    session = request.environ['beaker.session']
+
+    connection = MongoClient(mongo_uri)
+    db = connection['mist']
+    users = db.users
+
+    if session.get('email'):
+        email = session['email']
+        user = users.find_one({'email': email})
+    else:
+        auth_key = request.params.get('auth_key')
+        try:
+            (email, hash, timestamp) = decrypt(auth_key, request.registry.settings['secret']).split(':')
+        except TypeError:
+            log.warn('Unauthorized access to get_stats without session and auth_key %s' % auth_key)
+            return Response('Unauthorized', 401)
+        user = authenticate(email, hash, timestamp, mongo_uri)
+
+    if not user:
+        log.warn('Unauthorized access to get_stats by %s' % email)
+        return Response('Unauthorized', 401)
+
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    machines = user['backends'][backend_id].get('machines',[])
+
+
+    machine = machines.get(machine_id, None)
+    if not machine:
+        return Response('NotFound', 404)
+
+    uri = None
+    if machine.get('monitor_server', None):
+        uuid = machine['uuid']
+        uri = machine['monitor_server']['uri'] + '/machines/' + uuid + '/loadavg?'
+
+    timedout = 0
+    for i in range(0,1):
+        try:
+            r = requests.get(uri, timeout=8)
+            headers = {'Content-type': 'image/png', 'Accept': '*/*'}
+            ret = requests.get('%s' % r.json(), headers=headers)
+            response = Response(ret.content, request=request, content_type='image/png')
+            return response
+        except Exception, e:
+            timedout = timedout + 1
+            log.warn('Cannot get loadavg from %s: %s, timeout = %d' % (uri, e, timedout))
+
+    return Response('Service Unavailable', 503)
+
+
 @view_config(route_name='update_monitoring', request_method='POST', renderer='json')
 def update_monitoring(request, action=None):
     """Enable/disable monitoring for this machine.
