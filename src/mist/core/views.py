@@ -1878,8 +1878,8 @@ def run_cmd(host, ssh_user, key_path, command):
 def cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email):
     """
     """
-    log.error("Not Implemented yet:S, in COMMAND")
 
+    trigger = params.get('trigger', -3)
     keypairs = user.get('keypairs', None)
     if not keypairs:
         log.error("Cannot find keypairs for user")
@@ -1887,37 +1887,41 @@ def cmd_action(request, params, user, machine_id, backend_id, command, metric, d
     if not machine_id or not backend_id:
         log.error("Cannot find machine")
   
-    # FIXME: get a list of associated keypairs with this machine
-    keypair = get_keypair(keypairs, backend_id, machine_id)
+    if trigger == 1:    
+        # FIXME: get a list of associated keypairs with this machine
+        keypair = get_keypair(keypairs, backend_id, machine_id)
+        
+        private_key = keypair.get('private', "")
+        (tmp_key, key_path) = tempfile.mkstemp()
+        key_fd = os.fdopen(tmp_key, 'w+b')
+        key_fd.write(private_key)
+        key_fd.close()
     
-    private_key = keypair.get('private', "")
-    (tmp_key, key_path) = tempfile.mkstemp()
-    key_fd = os.fdopen(tmp_key, 'w+b')
-    key_fd.write(private_key)
-    key_fd.close()
-
-    key_paths = []
-    key_paths.append(key_path)
+        key_paths = []
+        key_paths.append(key_path)
+        
+        # FIXME: get the ssh_user, or a list of relevant login users 
+        ssh_users = ['ec2-user', 'ubuntu', 'root']
     
-    # FIXME: get the ssh_user, or a list of relevant login users 
-    ssh_users = ['ec2-user', 'ubuntu', 'root']
+        # FIXME: get the real address :S
+        if public_ips:
+            if len(public_ips) > 1:
+                ips = ', '.join(public_ips)
+            else:
+                ips = public_ips[0]
+    
+        for key_path,ssh_user in itertools.product(key_paths, ssh_users):
+            ret = run_cmd(ips, ssh_user, key_path, command)
+            returncode = ret.get('returncode', -3)
+            if 'lease login as the' in ret.get('stdout', []):
+                continue
+            if not returncode:
+                break
 
-    # FIXME: get the real address :S
-    if public_ips:
-        if len(public_ips) > 1:
-            ips = ', '.join(public_ips)
-        else:
-            ips = public_ips[0]
+        action_string = "%s -- %s\nOutput: %s" % ("command", command, "\n".join(ret.get('stdout', None)))
+    else:
+        action_string = "%s -- %s\n" % ("command", command)
 
-    for key_path,ssh_user in itertools.product(key_paths, ssh_users):
-        ret = run_cmd(ips, ssh_user, key_path, command)
-        returncode = ret.get('returncode', -3)
-        if 'lease login as the' in ret.get('stdout', []):
-            continue
-        if not returncode:
-            break
-
-    action_string = "%s -- not implemented yet\nCommand: %s\n Output: %s" % ("command", command, "\n".join(ret.get('stdout', None)))
     alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
     
     return 0
@@ -2014,12 +2018,10 @@ def rule_triggered(request):
     if action == 'alert':
         alert_action(request, params, action, metric, dns_name, name, public_ips, email)
     elif action == 'command':
-            trigger = params.get('trigger', None)
-            if trigger == 1:
-                command = rule.get('command', None)
-                log.debug("Will now execute command %s for user %s in machine %s" % (command, email, name))
-                #action_string = "%s -- not implemented yet\nCommand: %s" % (action, command)
-                ret = cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email)
+            command = rule.get('command', None)
+            log.debug("Will now execute command %s for user %s in machine %s" % (command, email, name))
+            #action_string = "%s -- not implemented yet\nCommand: %s" % (action, command)
+            ret = cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email)
     elif action == 'reboot':
             log.debug("REBOOT machine %s (%s) for user %s " % (name, machine_uuid, email))
             action_string = "%s -- not implemented yet" % action
