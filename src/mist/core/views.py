@@ -1852,7 +1852,7 @@ def run_cmd(host, ssh_user, key_path, command):
    outputPrefix = u'[%s] out:' % host
 
    # run the command as a seperate process using fab
-   cmd = ['./bin/fab','-H', host , '-u', ssh_user, '-k', '-i', key_path, '--', command]
+   cmd = ['./bin/fab','-H', host , '-u', ssh_user, '-k', '-i', key_path, '--no-pty', '--', command]
    proc = subprocess.Popen(cmd, bufsize=0, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
    ret = {'returncode': -1, 'stdout': [], 'stderr': []}
    stdout = [] 
@@ -1869,7 +1869,7 @@ def run_cmd(host, ssh_user, key_path, command):
                stdout.append(line_err)
        
    ret['returncode'] = proc.returncode
-   ret['stdout'] = stdout
+   ret['stdout'] = filter(lambda a: a != '', stdout)
    ret['stderr'] = stderr
 
    return ret
