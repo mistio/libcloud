@@ -26,6 +26,7 @@ from pyramid_mailer.message import Message
 from pymongo import MongoClient
 
 from libcloud.compute.providers import get_driver
+from libcloud.compute.base import Node
 
 from fabric.api import env, run, sudo
 
@@ -1107,7 +1108,7 @@ def get_loadavg(request, action=None):
 
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
-    machines = user['backends'][backend_id].get('machines',[])
+    machines = user['backends'][backend_id].get('machines',{})
 
 
     machine = machines.get(machine_id, None)
@@ -1927,20 +1928,48 @@ def cmd_action(request, params, user, machine_id, backend_id, command, metric, d
     return 0
 
 
-def reboot_action(request, params, action, metric, dns_name, name, public_ips, email):
+def reboot_action(request, backends, backend_id, machine_id):
     """
     """
-    log.error("Not Implemented yet:S, in REBOOT")
-    alert_action(request, params, action, metric, dns_name, name, public_ips, email)
+    #dirty patch request, to reuse helpers.connect
+    request.environ['beaker.session']['backends'] = backends
+    try:
+        conn = connect(request, backend_id)
+    except:
+        return 1
+    from libcloud.compute.base import Node
+
+    machine = Node(machine_id,
+                   name=machine_id,
+                   state=0,
+                   public_ips=[],
+                   private_ips=[],
+                   driver=conn)
+
+    machine.reboot()
 
     return 0
 
 
-def destroy_action(request, params, action, metric, dns_name, name, public_ips, email):
+def destroy_action(request, backends, backend_id, machine_id):
     """
     """
-    log.error("Not Implemented yet:S, in DESTROY")
-    alert_action(request, params, action, metric, dns_name, name, public_ips, email)
+    #dirty patch request, to reuse helpers.connect
+    request.environ['beaker.session']['backends'] = backends
+    try:
+        conn = connect(request, backend_id)
+    except:
+        return 1
+    from libcloud.compute.base import Node
+
+    machine = Node(machine_id,
+                   name=machine_id,
+                   state=0,   
+                   public_ips=[],
+                   private_ips=[],
+                   driver=conn)
+
+    machine.destroy()
 
     return 0
 
@@ -1989,7 +2018,8 @@ def rule_triggered(request):
         log.error("Cannot get info from rule")
         return Response('Internal Server Error', 500)
 
-    backend = user['backends'].get(backend_id, None)
+    backends = user['backends']
+    backend = backends.get(backend_id, None)
     if not backend:
         log.error('Cannot find backend with id %s' % backend_id)
         return Response('Internal Server Error', 500)
@@ -2022,14 +2052,24 @@ def rule_triggered(request):
             log.debug("Will now execute command %s for user %s in machine %s" % (command, email, name))
             #action_string = "%s -- not implemented yet\nCommand: %s" % (action, command)
             ret = cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email)
+            if ret == 1:
+                return Response('Backend not found', 404)
     elif action == 'reboot':
             log.debug("REBOOT machine %s (%s) for user %s " % (name, machine_uuid, email))
-            action_string = "%s -- not implemented yet" % action
-            reboot_action(request, params, action_string, metric, dns_name, name, public_ips, email)
+            action_string = "%s" % action
+            ret = reboot_action(request, backends, backend_id, machine_id)
+            if ret == 1:
+                return Response('Backend not found', 404)
+            else:
+                alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
     elif action == 'destroy':
             log.debug("DESTROY machine %s (%s) for user %s " % (name, machine_uuid, email))
-            action_string = "%s -- not implemented yet" % action
-            destroy_action(request, params, action_string, metric, dns_name, name, public_ips, email)
+            action_string = "%s" % action
+            ret = destroy_action(request, backends, backend_id, machine_id)
+            if ret == 1:
+                return Response('Backend not found', 404)
+            else:
+                alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
     else:
         log.error("Unknown action %s for machine %s and user %s" % (action, name, email))
         return Response('Bad Request', 400)
