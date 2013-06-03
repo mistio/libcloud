@@ -2043,31 +2043,41 @@ def rule_triggered(request):
         log.error("Cannot get action from rule")
         return Response('Internal Server Error', 500)
 
+    notified = params.get('notified', None)
     if action == 'alert':
         alert_action(request, params, action, metric, dns_name, name, public_ips, email)
     elif action == 'command':
             command = rule.get('command', None)
             log.debug("Will now execute command %s for user %s in machine %s" % (command, email, name))
             #action_string = "%s -- not implemented yet\nCommand: %s" % (action, command)
-            ret = cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email)
-            if ret == 1:
-                return Response('Backend not found', 404)
+            if int(notified) == 1:
+                ret = cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email)
+                if ret == 1:
+                    return Response('Backend not found', 404)
+            else:
+                log.warning("We still get triggered to execute the command, notified = %d" % notified)
     elif action == 'reboot':
             log.debug("REBOOT machine %s (%s) for user %s " % (name, machine_uuid, email))
-            action_string = "%s" % action
-            ret = reboot_action(request, backends, backend_id, machine_id)
-            if ret == 1:
-                return Response('Backend not found', 404)
+            if int(notified) == 1:
+                ret = reboot_action(request, backends, backend_id, machine_id)
+                if ret == 1:
+                    return Response('Backend not found', 404)
+                else:
+                    action_string = "%s" % action
+                    alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
             else:
-                alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
+                log.warning("We still get triggered to reboot, notified = %d" % notified)
     elif action == 'destroy':
             log.debug("DESTROY machine %s (%s) for user %s " % (name, machine_uuid, email))
-            action_string = "%s" % action
-            ret = destroy_action(request, backends, backend_id, machine_id)
-            if ret == 1:
-                return Response('Backend not found', 404)
+            if int(notified) == 1:
+                ret = destroy_action(request, backends, backend_id, machine_id)
+                if ret == 1:
+                    return Response('Backend not found', 404)
+                else:
+                    action_string = "%s" % action
+                    alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
             else:
-                alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
+                log.warning("We still get triggered to destroy, notified = %d" % notified)
     else:
         log.error("Unknown action %s for machine %s and user %s" % (action, name, email))
         return Response('Bad Request', 400)
