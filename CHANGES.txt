@@ -1,3 +1,15 @@
+0.9.9 [2013-06-03]
+------------------
+
+- customer.io integration
+- notification reminders
+- rules execute commands
+- rules reboot & destroy
+- prevent users from enabling monitoring twice
+- add loadavg png for list view
+- fix keypairs missing error on set_password
+
+
 0.9.8 [2013-05-27]
 ------------------
 
