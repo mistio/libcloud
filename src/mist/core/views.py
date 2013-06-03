@@ -1867,6 +1867,7 @@ def run_cmd(host, ssh_user, key_path, command):
        
    ret['returncode'] = proc.returncode
    ret['stdout'] = filter(lambda a: a != '', stdout)
+   ret['stdout'] = filter(lambda a: ' stdin: is not a tty\n' not in a, ret['stdout'])
    ret['stderr'] = stderr
 
    return ret
@@ -1902,10 +1903,11 @@ def cmd_action(request, params, user, machine_id, backend_id, command, metric, d
     
         # FIXME: get the real address :S
         if public_ips:
-            if len(public_ips) > 1:
-                ips = ', '.join(public_ips)
-            else:
-                ips = public_ips[0]
+            #if len(public_ips) > 1:
+            #    ips = ', '.join(public_ips)
+            #else:
+            #    ips = public_ips[0]
+            ips = public_ips[0]
     
         for key_path,ssh_user in itertools.product(key_paths, ssh_users):
             ret = run_cmd(ips, ssh_user, key_path, command)
