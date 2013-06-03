@@ -1215,6 +1215,11 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     machines = user['backends'][backend_id]['machines']
     if not machines.get(machine_id):
         machines[machine_id] = {}
+    else:
+        for m in machines:
+            if machine_id == m and machines[m].get('hasMonitoring', False):
+                return Response('Monitoring is already enabled for this machine. Please refresh your browser. Please refresh your browser', 402)
+
 
     monitored_machines = 0
     for m in machines:
