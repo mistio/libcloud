@@ -8,7 +8,7 @@ CHANGES = open(os.path.join(here, 'CHANGES.txt')).read()
 
 requires = ['mist.io', 'beaker', 'python-memcached', 'gevent',
             'pymongo', 'cython', 'pyramid_mailer', 'requests',
-            'behaving']
+            'behaving', 'customerio']
 
 setup(name='mist.core',
       version='0.9.8',
@@ -38,6 +38,7 @@ setup(name='mist.core',
             'dbinit = mist.core:dbinit',
             'dbchange = mist.core:dbchange',
             'update_metrics = mist.core:update_metrics',
+            'update_customer_data = mist.core:update_customer_data'
          ],
         'paste.app_factory': [
             'main = mist.core:main',

@@ -25,6 +25,7 @@ from beaker.middleware import SessionMiddleware
 from mist.io import main as iomain
 from mist.core.cache import CacheMiddleware
 from mist.core.carbonclient import bulkupdate
+from mist.core.helpers import encrypt
 
 log = logging.getLogger('mist.core')
 
@@ -229,6 +230,58 @@ def dbchange():
 
     if users.save(user, safe=True):
         print "OK"
+
+
+def update_customer_data():
+    """Update date in customer.io"""
+    try:
+        user_config = {}
+        execfile(os.getcwd() + '/settings.py',
+                {'Provider': Provider},
+                user_config)
+    except:
+        log.error('Local settings.py not available.')
+        raise IOError
+
+    # Write fixtures
+    mongo_uri = user_config['MONGO_URI']
+    conn = MongoClient(mongo_uri)
+    if not conn:
+        print "Can't connect to mongodb"
+    db = conn['mist']
+    users = db.users
+    logging = db.logging
+    
+    site_id = user_config['CUSTOMERIO_SITEID']
+    api_key = user_config['CUSTOMERIO_APIKEY']
+    secret = user_config['SECRET']
+    timestamp = int(time())
+    
+    from customerio import CustomerIO
+    cio = CustomerIO(site_id, api_key)
+    
+    for user in users.find():
+        monitored_machines = 0
+        for b in user['backends']:
+            for m in user['backends'][b].get('machines',{}):                
+                if user['backends'][b]['machines'][m].get('hasMonitoring'):
+                    monitored_machines+=1
+                    
+        cio.identify(id = user['email'], 
+                     email = user['email'], 
+                     name = user.get('name', None), 
+                     status = user.get('status', None),
+                     last_login = user.get('last_login', None),
+                     #registation_date = user.get('registration_date', None),
+                     created_at = user.get('activation_date', None),
+                     invitation_date = user.get('invitation_date', None),
+                     invitation_accepted = user.get('invitation_accepted', None),
+                     backends = len(user.get('backends', {})),
+                     keys = len(user.get('keys', {})),
+                     machines = user.get('total_machine_count', 0),
+                     monitored_machines = monitored_machines,
+                     token = "%s" % encrypt("%s:%s:%s" % (user['_id'], user['email'], timestamp), secret),
+                     )
 
 
 def update_metrics():

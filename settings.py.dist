@@ -4,6 +4,10 @@ LOG_EXCEPTIONS = True
 
 INVITE_ONLY = True
 
+CUSTOMERIO_SITEID = 'cfbfb51ae14ccdaaa06d'
+
+CUSTOMERIO_APIKEY = '7272c8f71c2652a09eb1'
+
 MONITOR_URI = 'http://monitor.mist.io:6545'
 
 MONGO_URI = 'localhost:27017'
