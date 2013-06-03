@@ -1249,10 +1249,6 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
         public_ips = request.params['public_ips']
         dns_name = request.params['dns_name']
 
-    #payload['dns_name'] = dns_name
-    #payload['public_ips'] = public_ips
-    #payload['name'] = name
-
     try:
         req = requests.put(monitor_server['uri'] + "/machines", params=payload)
         if req.status_code not in [200, 409]:
@@ -1282,13 +1278,8 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     user2uuid_entry = user2uuid.find_one({'email': email})
     if not user2uuid_entry:
         machine_list = [machine_uuid]
-        #attr_dict = {machine_uuid: 
-        #             {'dns_name': dns_name, 'name': name, 'public_ips': public_ips}
-        #            }
-        #user2uuid_entry = {'email': email, 'machine_list': machine_list, 'machine_attributes': attr_dict}
         user2uuid_entry = {'email': email, 'machine_list': machine_list}
     else:
-        #attr_dict = user2uuid_entry['machine_attributes']
         user2uuid_entry['machine_list'].append(machine_uuid)
 
     user2uuid.save(user2uuid_entry, safe=True)
