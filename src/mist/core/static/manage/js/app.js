@@ -62,7 +62,6 @@ define( 'app', [
                 // Constructor
                 ready: function(){
                     Em.run.next(function(){
-
                         $.mobile.ajaxEnabled = false;
                         $.mobile.hashListeningEnabled = false;
                         $.mobile.linkBindingEnabled = false;
