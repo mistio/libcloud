@@ -1,14 +1,14 @@
-location.hash = '#splash';
+//location.hash = '#splash';
 
 // Define libraries
 require.config({
     baseUrl: 'core/manage/js/',
     paths: {
-        jquery: 'lib/jquery-1.8.3',
+        jquery: 'lib/jquery-1.9.1',
         text: 'lib/require/text',
-        ember: 'lib/ember-1.0.0-pre.2',
-        mobile: 'lib/jquery.mobile-1.2.0',
-        handlebars: 'lib/handlebars-1.0.rc.1'
+        ember: 'lib/ember-1.0.0-rc.5',
+        mobile: 'lib/jquery.mobile-1.3.0',
+        handlebars: 'lib/handlebars-1.0.0-rc.4'
         },
     shim: {
         'ember': {
@@ -58,51 +58,39 @@ define( 'app', [
             }
             mobileinit = true;
             var App = Ember.Application.create({
+                rootElement: 'body',
                 // Constructor
-                init: function() {
-                    this._super();
+                ready: function(){
+                    Em.run.next(function(){
 
-                    this.set(
-                        'usersController',
-                        UsersController.create()
-                    );
-
-                    this.set(
-                        'confirmationController',
-                        ConfirmationController.create()
-                    );
-
-                    setTimeout(function(){
-                        $.mobile.changePage('#home', { transition: 'fade' });
-                    }, 2000);
+                        setTimeout(function(){
+                            $.mobile.ajaxEnabled = false;
+                            $.mobile.hashListeningEnabled = false;
+                            $.mobile.linkBindingEnabled = false;
+                            $('#splash').fadeOut(1000);
+                            $('body').css('overflow', '');
+                        }, 2000);
+                    });
                 }
             });
 
+            App.Router.map(function() {
+                this.route('users');
+                this.route('metrics');
+            });
+
+            App.set('usersController', UsersController.create());
+            App.set('confirmationController', ConfirmationController.create());
+
+
             App.HomeView = Home;
-            var homeView = Home.create();
-            homeView.append();
-
             App.UsersView = Users;
-            var usersView = Users.create();
-            usersView.append();
-
             App.UserListView = UserList;
 
             App.UserView = User;
-            var userView = User.create();
-            userView.append();
-
             App.ConfirmationDialogView = ConfirmationDialog;
-            var confirmationDialogView = ConfirmationDialog.create();
-            confirmationDialogView.append();
-
             App.UserChangeStatusDialogView = UserChangeStatusDialog;
-            var userChangeStatusDialogView = UserChangeStatusDialog.create();
-            userChangeStatusDialogView.append();
-
             App.InvitationDialogView = InvitationDialog;
-            var invitationDialogView = InvitationDialog.create();
-            invitationDialogView.append();
 
             App.CountView = Count;
 
@@ -116,7 +104,7 @@ define( 'app', [
 
             // Expose the application globally
             window.Mist = App;
-            App.initialize();
+            //App.initialize();
             return App
         });
     }

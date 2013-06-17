@@ -37,11 +37,10 @@
 </head>
 
 <body style="background-color: #c2c3c4">
-
-<div data-role="page" id="splash">
-    <div class="mist-logo"></div>
-</div>
-
+    <div id="splash"><div class="mist-logo"></div></div>
+    <script type="text/x-handlebars" data-template-name="index">
+        {{view Mist.HomeView}}
+    </script>
 </body>
 
 </html>
