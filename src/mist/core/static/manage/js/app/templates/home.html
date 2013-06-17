@@ -1,31 +1,28 @@
-<div data-role="page" id="home">
+<div data-role="header">
+    <h1>mist.io - management interface</h1>
+</div>
 
-    <div data-role="header">
-        <h1>mist.io - management interface</h1>
-    </div>
+<div data-role="content">
 
-    <div data-role="content">
+    <ul data-role="listview"
+        data-theme="c"
+        data-dividertheme="d"
+        class="ui-listview ui-listview-inset ui-corner-all ui-shadow"
+        id="home-menu">
+        <li>
+            <a id="users-count" href="#users">Users
+                {{#view Mist.CountView
+                    numberBinding="Mist.usersController.content.length"
+                    tagName="span"
+                    class="ui-li-count"}}
+                    {{view.number}}
+                {{/view}}
+            </a>
+        </li>
+        <li>
+            <a id="metrics" href="/metrics">Metrics                    
+            </a>
+        </li>
 
-        <ul data-role="listview"
-            data-theme="c"
-            data-dividertheme="d"
-            class="ui-listview ui-listview-inset ui-corner-all ui-shadow"
-            id="home-menu">
-            <li>
-                <a id="users-count" href="#users">Users
-                    {{#view Mist.CountView
-                        numberBinding="Mist.usersController.content.length"
-                        tagName="span"
-                        class="ui-li-count"}}
-                        {{view.number}}
-                    {{/view}}
-                </a>
-            </li>
-            <li>
-                <a id="metrics" href="/metrics">Metrics                    
-                </a>
-            </li>
-
-        </ul>
-    </div>
+    </ul>
 </div>

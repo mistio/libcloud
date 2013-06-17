@@ -63,13 +63,11 @@ define( 'app', [
                 ready: function(){
                     Em.run.next(function(){
 
-                        setTimeout(function(){
-                            $.mobile.ajaxEnabled = false;
-                            $.mobile.hashListeningEnabled = false;
-                            $.mobile.linkBindingEnabled = false;
-                            $('#splash').fadeOut(1000);
-                            $('body').css('overflow', '');
-                        }, 2000);
+                        $.mobile.ajaxEnabled = false;
+                        $.mobile.hashListeningEnabled = false;
+                        $.mobile.linkBindingEnabled = false;
+                        $('#splash').fadeOut(1000);
+                        $('body').css('overflow', '');
                     });
                 }
             });
