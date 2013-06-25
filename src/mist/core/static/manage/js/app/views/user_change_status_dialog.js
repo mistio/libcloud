@@ -10,7 +10,6 @@ define('app/views/user_change_status_dialog', [
      */
     function(user_change_status_dialog_html) {
         return Ember.View.extend({
-            tagName: false,
 
             grant_admin: function() {
                 var users = this.getSelectedUsers();
@@ -56,11 +55,7 @@ define('app/views/user_change_status_dialog', [
                 return users;
             },
 
-            init: function() {
-                this._super();
-                // cannot have template in home.pt as pt complains
-                this.set('template', Ember.Handlebars.compile(user_change_status_dialog_html));
-            },
+            template: Ember.Handlebars.compile(user_change_status_dialog_html)
         });
     }
 );

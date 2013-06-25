@@ -1,92 +1,88 @@
-<div data-role="page" id="user">
+<div data-role="header">
+    <a href="#users"
+        data-icon="arrow-l"
+        data-direction="reverse"
+        class="ui-btn-left">Users</a>
 
-    <div data-role="header">
-        <a href="#users"
-            data-icon="arrow-l"
-            data-direction="reverse"
-            class="ui-btn-left">Users</a>
+    <h1>mist.io user management</h1>
+</div>
 
-        <h1>mist.io user management</h1>
+<div class="single-view-header">
+
+    <h3 class="single-view-name">{{Mist.user.email}}</h3>
+
+</div>
+
+<div data-role="content">
+
+    <div data-role="collapsible" data-collapsed="false">
+        <h3>Basic Info</h3>
+        <table id="machine-basic-table">
+            <tr>
+                <td class="key">Status</td>
+                <td class="value">
+                    <span class="tag">{{Mist.user.status}}</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="key">Role</td>
+                <td class="value">
+                    <span class="tag">{{Mist.user.role}}</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="key">Registration Date</td>
+                <td class="value">
+                    <span class="tag">{{Mist.user.registrationDate}}</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="key">Activation Date</td>
+                <td class="value">
+                    <span class="tag">{{Mist.user.activationDate}}</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="key">Invitation Date</td>
+                <td class="value">
+                    <span class="tag">{{Mist.user.invitationDate}}</span>
+                </td>
+            </tr>    
+            <tr>
+                <td class="key">Invitation acceptance</td>
+                <td class="value">
+                    <span class="tag">{{Mist.user.invitationAcceptedDate}}</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="key">Last login</td>
+                <td class="value">
+                    <span class="tag">{{Mist.user.lastLoginDate}}</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="key">Keypairs</td>
+                <td class="value">
+                    <span class="tag">{{Mist.user.keypairs}}</span>
+                </td>
+            </tr>                
+        </table>
     </div>
 
-    <div class="single-view-header">
-
-        <h3 class="single-view-name">{{Mist.user.email}}</h3>
-
-    </div>
-
-    <div data-role="content">
-
-        <div data-role="collapsible" data-collapsed="false">
-            <h3>Basic Info</h3>
-            <table id="machine-basic-table">
+    <div data-role="collapsible" data-collapsed="false">
+        <h3>Backends</h3>
+        <table id="machine-basic-table">
+            {{#each Mist.user.backends}}
                 <tr>
-                    <td class="key">Status</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.status}}</span>
-                    </td>
+                    <td class="key">{{title}}</td>
+                    <td class="value">{{machine_count}} </td>
                 </tr>
+            {{/each}}
                 <tr>
-                    <td class="key">Role</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.role}}</span>
-                    </td>
+                    <td class="key">Total Machines</td>
+                    <td class="value">{{Mist.user.total_machine_count}} </td>
                 </tr>
-                <tr>
-                    <td class="key">Registration Date</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.registrationDate}}</span>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="key">Activation Date</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.activationDate}}</span>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="key">Invitation Date</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.invitationDate}}</span>
-                    </td>
-                </tr>    
-                <tr>
-                    <td class="key">Invitation acceptance</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.invitationAcceptedDate}}</span>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="key">Last login</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.lastLoginDate}}</span>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="key">Keypairs</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.keypairs}}</span>
-                    </td>
-                </tr>                
-            </table>
-        </div>
-
-        <div data-role="collapsible" data-collapsed="false">
-            <h3>Backends</h3>
-            <table id="machine-basic-table">
-                {{#each Mist.user.backends}}
-                    <tr>
-                        <td class="key">{{title}}</td>
-                        <td class="value">{{machine_count}} </td>
-                    </tr>
-                {{/each}}
-                    <tr>
-                        <td class="key">Total Machines</td>
-                        <td class="value">{{Mist.user.total_machine_count}} </td>
-                    </tr>
-            </table>
-        </div>
-
+        </table>
     </div>
 
 </div>

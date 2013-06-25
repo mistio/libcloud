@@ -1,61 +1,57 @@
-<div data-role="page" id="users">
+<div data-role="header">
 
-    <div data-role="header">
+    <a href="#home"
+        data-icon="home"
+        data-direction="reverse"
+        class="ui-btn-left">Home</a>
 
-        <a href="#home"
-            data-icon="home"
-            data-direction="reverse"
-            class="ui-btn-left">Home</a>
+    <h1>mist.io user management</h1>
 
-        <h1>mist.io user management</h1>
+</div>
 
-    </div>
+<div data-role="content">
+    <a href="#invitation-dialog"
+        id="mist-invite-users"
+        data-rel="dialog"
+        data-theme="b"
+        data-inline="true"
+        data-transition="slidedown"
+        data-role="button"
+        data-icon="plus"
+        {{action inviteUsers}}>Invite</a>
 
-    <div data-role="content">
-        <a href="#invitation-dialog"
-            id="mist-invite-users"
-            data-rel="dialog"
-            data-theme="b"
-            data-inline="true"
-            data-transition="slidedown"
+    <ul id="users-list"
+        data-role="listview"
+        data-filter="true"
+        data-inset="true"
+        data-theme="c"
+        data-filter-placeholder="Filter users...">
+        {{#each Mist.usersController}}
+            {{view Mist.UserListView userBinding="this"}}
+        {{/each}}
+    </ul>
+
+    <div class="bottom-padding"></div>
+</div>
+
+<div class="users-footer" data-role="footer" data-theme="a">
+    <div class="actions" data-role="controlgroup" data-type="horizontal">
+        <a href="#dialog-confirm"
+            class="action-links"
+            id="users-button-delete"
             data-role="button"
-            data-icon="plus"
-            {{action inviteUsers}}>Invite</a>
+            data-icon="delete"
+            data-rel="popup"
+            data-transition="slideup"
+            {{action deleteUser target="view"}}>Delete</a>
 
-        <ul id="users-list"
-            data-role="listview"
-            data-filter="true"
-            data-inset="true"
-            data-theme="c"
-            data-filter-placeholder="Filter users...">
-            {{#each Mist.usersController}}
-                {{view Mist.UserListView userBinding="this"}}
-            {{/each}}
-        </ul>
-
-        <div class="bottom-padding"></div>
+        <a href="#dialog-change-status"
+            class="action-links"
+            id="users-button-status"
+            data-role="button"
+            data-icon="gear"
+            data-rel="popup"
+            data-transition="slideup"
+            {{action changeStatus target="view"}}>Change status</a>
     </div>
-
-    <div class="users-footer" data-role="footer" data-theme="a">
-        <div class="actions" data-role="controlgroup" data-type="horizontal">
-            <a href="#dialog-confirm"
-                class="action-links"
-                id="users-button-delete"
-                data-role="button"
-                data-icon="delete"
-                data-rel="popup"
-                data-transition="slideup"
-                {{action deleteUser}}>Delete</a>
-
-            <a href="#dialog-change-status"
-                class="action-links"
-                id="users-button-status"
-                data-role="button"
-                data-icon="gear"
-                data-rel="popup"
-                data-transition="slideup"
-                {{action changeStatus}}>Change status</a>
-        </div>
-    </div>
-
 </div>

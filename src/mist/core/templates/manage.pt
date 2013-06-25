@@ -38,6 +38,9 @@
 
 <body style="background-color: #c2c3c4">
     <div id="splash"><div class="mist-logo"></div></div>
+    <script type="text/x-handlebars" data-template-name="application">
+        {{outlet}}
+    </script>
     <script type="text/x-handlebars" data-template-name="index">
         {{view Mist.HomeView}}
     </script>

@@ -484,7 +484,7 @@ $(window).load(function() {
 
     $('#footer-social').html(social);
 
-	if (!$.browser.msie) {
+	if (!$.support.boxModel) {
 		toggleLEDs();
 	}
 });

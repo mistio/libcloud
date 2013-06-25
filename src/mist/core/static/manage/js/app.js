@@ -59,6 +59,8 @@ define( 'app', [
             mobileinit = true;
             var App = Ember.Application.create({
                 rootElement: 'body',
+            LOG_TRANSITIONS: true,
+            LOG_STATE_TRANSITIONS: true,
                 // Constructor
                 ready: function(){
                     Em.run.next(function(){
@@ -74,6 +76,9 @@ define( 'app', [
             App.Router.map(function() {
                 this.route('users');
                 this.route('metrics');
+                this.route('user', {
+                    path : '/users/:user_id'
+                });
             });
 
             App.set('usersController', UsersController.create());
