@@ -207,6 +207,10 @@
                <label class="modal-label" for="email">E-mail</label>
             </div>
             <input type="text" id="email" name="email" value="" />
+            <div class="modal-label">
+               <label class="modal-label" for="promo_code">Promo Code</label>
+            </div>
+            <input type="text" id="promo_code" name="promo_code" value="" />
           </div>
           <div class="modal-footer">
             <input type="submit" id="signup-button" value="Sign Up" data-theme="c"/>

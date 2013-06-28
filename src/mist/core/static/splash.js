@@ -87,7 +87,7 @@ $(document).ready(function() {
 	// Signup modal behavior.
 	//
 	$(document).on('keyup change click', '#signup .modal-body input', function() {
-		var mail = $(this).val();
+        var mail = $('#signup .modal-body #email').val();
 		if (validateEmail(mail)) {
 			$('#signup .modal-footer input').button('enable');
 		} else {
@@ -266,25 +266,27 @@ $(document).ready(function() {
 	// Register client-side mail validation
 	$('#signup .modal-footer input').click(function(e) {
 		var $this = $(this),
-			inputfield = $('#signup .modal-body input'),
+            mailfield = $('#signup .modal-body #email'),
+            promocodefield = $('#signup .modal-body #promo_code'),
 			loader = $('#signup .modal-footer .ajax-loader'),
 			ajaxerror = $('#signup .modal-footer .ajax-error');
 		e.preventDefault();
 		e.stopPropagation();
 		if (!$this.hasClass('disabled')) {
 			$this.addClass('disabled');
-			inputfield.attr('disabled', true);
+			mailfield.attr('disabled', true);
+			promocodefield.attr('disabled', true);
 			loader.fadeIn(200);
-			var mail = inputfield.val();
+			var mail = mailfield.val(),
+                promocode = promocodefield.val();
 	        $.ajax({
 	            type: "POST",
-	            data: 'email=' + mail,
+	            data: {'email': mail, 'promo_code': promocode },
 	            url: '/register',
                 headers: { "cache-control": "no-cache" },
 	            success: function(data) {
 	            	loader.fadeOut(200);
-	            	$this.removeClass('disabled');
-					inputfield.attr('disabled', false);
+	            	$this.removeClass('disabled');					
 					$('#signup').dialog('close');
 					setTimeout("$.mobile.changePage('#success-signup','none');",300);
 	                // google analytics, fire tracking event
@@ -508,6 +510,8 @@ $(document).on('keyup keydown keypress', '.modal input', closeOnEscape);
 $(document).on('pageshow', '#signup', function() {
 	$('#signup .modal-footer input').button('disable');
     $('#signup input#email').val('');
+    $('#signup input#promo_code').val('');
+    $('#signup input#email').focus();
     //add it in the DOM queue to ensure it runs after drawing the element
     setTimeout(function(){
         $('#signup input#email').focus();

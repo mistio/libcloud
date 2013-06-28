@@ -45,6 +45,13 @@ from mist.core.helpers import log_event
 
 log = getLogger('mist.core')
 
+#number of machines allowed for monitoring in beta
+BETA_MONITORED_MACHINES = 3
+#number of machines allowed for different promo codes
+PROMO_CODE = { 'EP13': 5,
+               'MISTXYZ': 6
+             }
+
 
 def send_email(request, subject, sender, recipients, body):
     ""
@@ -434,6 +441,7 @@ def logout(request):
 @view_config(route_name='register', request_method='POST')
 def register(request):
     email = request.params.get('email', '').lower()
+    promo_code = request.params.get('promo_code', '')
     banned = request.registry.settings['banned_email_providers']
     if email.split('@')[1] in banned:
         return Response('Bad Request', 400)
@@ -446,6 +454,7 @@ def register(request):
         users.save({'email': email,
                     'backends': {},
                     'keypairs': {},
+                    'promo_code': promo_code,
                     'activation_key': activation_key,
                     'registration_date': time(),
                     'status': 'pending'})
@@ -1225,10 +1234,18 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     for m in machines:
         if machines[m].get('hasMonitoring', False):
             monitored_machines+=1
-    if monitored_machines >= 3 and user['email'] != 'mist.io@mist.io':
-        log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
+    promo_code = user.get('promo_code', '')    
+    if promo_code in PROMO_CODE.keys():
+        machines_allowed = PROMO_CODE[promo_code]
+        if monitored_machines >= machines_allowed:
+            log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
                  (user['email'], m, monitored_machines))
-        return Response('Beta service is limited to 3 monitored machines per backend', 402)
+        return Response('Your promo code is limited to %s monitored machines per backend' % machines_allowed, 402)
+    else:        
+        if monitored_machines >= BETA_MONITORED_MACHINES and user['email'] not in ['mist.io@mist.io']:
+            log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
+                 (user['email'], m, monitored_machines))
+            return Response('Beta service is limited to 3 monitored machines per backend', 402)
         
     #machine_uuid = encrypt("%s:%s:%s" % (user['email'], backend_id, machine_id),
     #                       secret)
