@@ -18,7 +18,8 @@ $(document).ready(function() {
 	$('#upper-right-back').css('right', '-100px');
 
     // focus on input in modal-body click
-    $('.modal-body').click(function(){$(this).children('input').focus();})
+    // we actually don't need this as it will trigger bug #464.
+    //$('.modal-body').click(function(){$(this).children('input').focus();})
 
     $('.modal-backdrop').click(function(){return False;});
 	// Scrollspy-like behavior.
