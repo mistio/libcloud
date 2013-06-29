@@ -288,15 +288,18 @@ $(document).ready(function() {
 	            success: function(data) {
 	            	loader.fadeOut(200);
 	            	$this.removeClass('disabled');					
-					$('#signup').dialog('close');
-					setTimeout("$.mobile.changePage('#success-signup','none');",300);
+			mailfield.attr('disabled', false);
+			promocodefield.attr('disabled', false);
+			$('#signup').dialog('close');
+			setTimeout("$.mobile.changePage('#success-signup','none');",300);
 	                // google analytics, fire tracking event
 	                _gaq.push(['_trackEvent', 'Register', 'Success']);
 	            },
 	            error: function(jqXHR, textStatus, errorThrown) {
 	            	loader.hide();
 	            	$this.removeClass('disabled');
-					inputfield.attr('disabled', false);
+			mailfield.attr('disabled', false);
+			promocodefield.attr('disabled', false);
 					if (jqXHR.status == 302){
 					    ajaxerror.text('Already registered!').show();
 	                    // google analytics, fire tracking event
