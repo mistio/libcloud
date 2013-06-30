@@ -1240,7 +1240,7 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
         if monitored_machines >= machines_allowed:
             log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
                  (user['email'], m, monitored_machines))
-        return Response('Your promo code is limited to %s monitored machines per backend' % machines_allowed, 402)
+            return Response('Your promo code is limited to %s monitored machines per backend' % machines_allowed, 402)
     else:        
         if monitored_machines >= BETA_MONITORED_MACHINES and user['email'] not in ['mist.io@mist.io']:
             log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
