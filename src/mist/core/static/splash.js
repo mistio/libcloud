@@ -289,7 +289,7 @@ $(document).ready(function() {
 	            success: function(data) {
                     if (data.key) {
 		        	    $('#signup').dialog('close');
-	                    window.location.replace("/set_password?key=" + data.key);
+	                    window.location.href = "/set_password?key=" + data.key;
                     }
 	            	loader.fadeOut(200);
 	            	$this.removeClass('disabled');					
