@@ -447,7 +447,8 @@ def register(request):
     promo_code = request.params.get('promo_code', '')
     banned = request.registry.settings['banned_email_providers']
     if email.split('@')[1] in banned:
-        return Response('Bad Request', 400)
+        return Response(json.dumps({}), 400)
+
 
     connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
@@ -466,7 +467,7 @@ def register(request):
     else:
         activation_key = None
 
-    if activation_key:
+    if activation_key and promo_code not in PROMO_CODE.keys():
         ip_addr = request.get('HTTP_X_REAL_IP', None ) or \
             request.get('HTTP_X_FORWARDED_FOR', None ) or \
             request.get('REMOTE_ADDR','0.0.0.0')
@@ -485,9 +486,24 @@ def register(request):
                                                         fail_silently=False)
         except:
             log.error('Failed to send registration mail to %s' % email)
-            return Response('Service Unavailable', 503)
-        
-        return Response('OK', 200)
+            return Response(json.dumps({}), 503)
+
+        return Response(json.dumps({}), 200)
+
+    elif activation_key and promo_code in PROMO_CODE.keys():
+        #sign up user if correct promo code
+        user = users.find_one({'activation_key': activation_key})
+        user['status'] = 'confirmed'
+        user['activation_date'] = time()
+        token = hex(getrandbits(255))[2:-1]
+        key = encrypt("%s:%s" % (token, user['email']), request.registry.settings['secret'])
+        user['password_set_token'] = token
+        user['password_set_token_created'] = time()
+        user['invitation_accepted'] = time()
+        user['last_login'] = time()        
+        users.save(user, safe=True)
+        ret = {'key': key}
+        return Response(json.dumps(ret))
 
     return Response('Found', 302)
 
@@ -757,22 +773,6 @@ def set_password_post(request):
     session['backends'] = user['backends']
     session['keypairs'] = user.get('keypairs', {})
     session.save()
-
-    subject = "Welcome to Mist.io"
-    WELCOME_EMAIL_BODY = \
-"""Welcome to mist.io %s, and thanks for joining our community. You can now add your backends and start using the service. 
-
-Best regards,
-The mist.io bot
-
---
-https://mist.io
-Down to earth cloud computing
-"""
-    sender = request.registry.settings['email_from']
-    body = request.registry.settings['reset_password_email_body']
-    body=WELCOME_EMAIL_BODY % (email)
-    #send_email(request, subject, sender, [email], body)
 
     return Response('OK', 200)
 

@@ -282,24 +282,29 @@ $(document).ready(function() {
                 promocode = promocodefield.val();
 	        $.ajax({
 	            type: "POST",
+                dataType: 'json',
 	            data: {'email': mail, 'promo_code': promocode },
 	            url: '/register',
                 headers: { "cache-control": "no-cache" },
 	            success: function(data) {
+                    if (data.key) {
+		        	    $('#signup').dialog('close');
+	                    window.location.replace("/set_password?key=" + data.key);
+                    }
 	            	loader.fadeOut(200);
 	            	$this.removeClass('disabled');					
-			mailfield.attr('disabled', false);
-			promocodefield.attr('disabled', false);
-			$('#signup').dialog('close');
-			setTimeout("$.mobile.changePage('#success-signup','none');",300);
+			        mailfield.attr('disabled', false);
+         			promocodefield.attr('disabled', false);
+		        	$('#signup').dialog('close');
+			        setTimeout("$.mobile.changePage('#success-signup','none');",300);
 	                // google analytics, fire tracking event
 	                _gaq.push(['_trackEvent', 'Register', 'Success']);
 	            },
 	            error: function(jqXHR, textStatus, errorThrown) {
 	            	loader.hide();
 	            	$this.removeClass('disabled');
-			mailfield.attr('disabled', false);
-			promocodefield.attr('disabled', false);
+			        mailfield.attr('disabled', false);
+			        promocodefield.attr('disabled', false);
 					if (jqXHR.status == 302){
 					    ajaxerror.text('Already registered!').show();
 	                    // google analytics, fire tracking event
