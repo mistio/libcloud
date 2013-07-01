@@ -5,7 +5,7 @@ import tempfile
 import itertools 
 import urlparse
 import json
-
+from email.utils import formatdate
 import requests
 
 import memcache
@@ -55,9 +55,12 @@ PROMO_CODE = { 'EP13': 5,
 
 def send_email(request, subject, sender, recipients, body):
     ""
+    extra_headers = {'Date': formatdate(),
+                    }
     message = Message(subject=subject,
                               sender=sender,
                               recipients=recipients,
+                              extra_headers=extra_headers,
                               body=body)
     try:
         request.registry['mailer'].send_immediately(message, fail_silently=False)
@@ -470,8 +473,10 @@ def register(request):
         subject = request.registry.settings['confirmation_email_subject']
         sender = request.registry.settings['email_from']
         body = request.registry.settings['confirmation_email_body']
+        extra_headers = {'Date': formatdate()}
         message = Message(subject=subject,
                           sender=sender,
+                          extra_headers=extra_headers,
                           recipients=[email],
                           body=body % (email, request['HTTP_REFERER'], activation_key, ip_addr, request['HTTP_REFERER']))
         
@@ -525,8 +530,10 @@ def confirm(request):
                        users.find().count())
 
             sender = request.registry.settings['email_from']
+            extra_headers = {'Date': formatdate()}
             message = Message(subject='[mist.io] new user: %s' % user['email'],
                               sender=sender,
+                              extra_headers=extra_headers,
                               recipients=["we@mist.io"],
                               body=body)
             try:
@@ -572,12 +579,9 @@ def forgot_password(request):
     subject = request.registry.settings['reset_password_email_subject']
     sender = request.registry.settings['email_from']
     body = request.registry.settings['reset_password_email_body']
-    message = Message(subject=subject,
-                      sender=sender,
-                      recipients=[email],
-                      body=body % (email, request['HTTP_REFERER'], key, ip_addr, request['HTTP_REFERER']))
-    request.registry['mailer'].send_immediately(message,
-                                                fail_silently=False)
+    body=body % (email, request['HTTP_REFERER'], key, ip_addr, request['HTTP_REFERER'])
+    send_email(request, subject, sender, [email], body)
+
     return Response('OK', 200)
 
 
@@ -753,6 +757,22 @@ def set_password_post(request):
     session['backends'] = user['backends']
     session['keypairs'] = user.get('keypairs', {})
     session.save()
+
+    subject = "Welcome to Mist.io"
+    WELCOME_EMAIL_BODY = \
+"""Welcome to mist.io %s, and thanks for joining our community. You can now add your backends and start using the service. 
+
+Best regards,
+The mist.io bot
+
+--
+https://mist.io
+Down to earth cloud computing
+"""
+    sender = request.registry.settings['email_from']
+    body = request.registry.settings['reset_password_email_body']
+    body=WELCOME_EMAIL_BODY % (email)
+    #send_email(request, subject, sender, [email], body)
 
     return Response('OK', 200)
 
