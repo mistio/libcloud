@@ -290,15 +290,16 @@ $(document).ready(function() {
                     if (data.key) {
 		        	    $('#signup').dialog('close');
 	                    window.location.href = "/set_password?key=" + data.key;
+                    } else {
+      	                loader.fadeOut(200);
+	            	    $this.removeClass('disabled');					
+                        mailfield.attr('disabled', false);
+         			    promocodefield.attr('disabled', false);
+		        	    $('#signup').dialog('close');
+			            setTimeout("$.mobile.changePage('#success-signup','none');",300);
                     }
-	            	loader.fadeOut(200);
-	            	$this.removeClass('disabled');					
-			        mailfield.attr('disabled', false);
-         			promocodefield.attr('disabled', false);
-		        	$('#signup').dialog('close');
-			        setTimeout("$.mobile.changePage('#success-signup','none');",300);
-	                // google analytics, fire tracking event
-	                _gaq.push(['_trackEvent', 'Register', 'Success']);
+	                    // google analytics, fire tracking event
+	                    _gaq.push(['_trackEvent', 'Register', 'Success']);
 	            },
 	            error: function(jqXHR, textStatus, errorThrown) {
 	            	loader.hide();
