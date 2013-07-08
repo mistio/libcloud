@@ -70,6 +70,7 @@ def main(global_config, **settings):
     settings['email_from'] = user_config['EMAIL_FROM']
     settings['confirmation_email_subject'] = user_config['CONFIRMATION_EMAIL_SUBJECT']
     settings['confirmation_email_body'] = user_config['CONFIRMATION_EMAIL_BODY']
+    settings['promo_confirmation_email_body'] = user_config['PROMO_CONFIRMATION_EMAIL_BODY']
     settings['invitation_email_subject'] = user_config['INVITATION_EMAIL_SUBJECT']
     settings['invitation_email_body'] = user_config['INVITATION_EMAIL_BODY']
     settings['reset_password_email_subject'] = user_config['RESET_PASSWORD_EMAIL_SUBJECT']

@@ -279,49 +279,43 @@ $(document).ready(function() {
 			promocodefield.attr('disabled', true);
 			loader.fadeIn(200);
 			var mail = mailfield.val(),
-                promocode = promocodefield.val();
-	        $.ajax({
+            promocode = promocodefield.val();
+            $.ajax({
 	            type: "POST",
-                dataType: 'json',
 	            data: {'email': mail, 'promo_code': promocode },
 	            url: '/register',
-                headers: { "cache-control": "no-cache" },
-	            success: function(data) {
-                    if (data.key) {
-		        	    $('#signup').dialog('close');
-	                    window.location.href = "/set_password?key=" + data.key;
-                    } else {
-      	                loader.fadeOut(200);
-	            	    $this.removeClass('disabled');					
-                        mailfield.attr('disabled', false);
-         			    promocodefield.attr('disabled', false);
-		        	    $('#signup').dialog('close');
-			            setTimeout("$.mobile.changePage('#success-signup','none');",300);
-                    }
+	            headers: { "cache-control": "no-cache" },
+	                success: function(data) {
+	                    loader.fadeOut(200);
+	                    $this.removeClass('disabled');                                 
+	                    mailfield.attr('disabled', false);
+	                    promocodefield.attr('disabled', false);
+	                    $('#signup').dialog('close');
+	                    setTimeout("$.mobile.changePage('#success-signup','none');",300);
 	                    // google analytics, fire tracking event
 	                    _gaq.push(['_trackEvent', 'Register', 'Success']);
-	            },
-	            error: function(jqXHR, textStatus, errorThrown) {
-	            	loader.hide();
-	            	$this.removeClass('disabled');
-			        mailfield.attr('disabled', false);
-			        promocodefield.attr('disabled', false);
-					if (jqXHR.status == 302){
-					    ajaxerror.text('Already registered!').show();
-	                    // google analytics, fire tracking event
-	                    _gaq.push(['_trackEvent', 'Register', 'Already registered']);
-					} else if (jqXHR.status == 400) {
-					    ajaxerror.text('Invalid email address').show();
-	                    // google analytics, fire tracking event
-	                   _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
-					} else {
-					    ajaxerror.text('Error while sending request.').show();
-	                    // google analytics, fire tracking event
-	                    _gaq.push(['_trackEvent', 'Register', 'Error']);
-					}
-	            	setTimeout(function() {
-	            		ajaxerror.fadeOut(200, function() {
-	            			ajaxerror.text('');
+	                },
+	                error: function(jqXHR, textStatus, errorThrown) {
+	                    loader.hide();
+	                    $this.removeClass('disabled');
+	                    mailfield.attr('disabled', false);
+	                    promocodefield.attr('disabled', false);
+	                    if (jqXHR.status == 302){
+	                        ajaxerror.text('Already registered!').show();
+	                        // google analytics, fire tracking event
+	                        _gaq.push(['_trackEvent', 'Register', 'Already registered']);
+	                    } else if (jqXHR.status == 400) {
+	                          ajaxerror.text('Invalid email address').show();
+	                          // google analytics, fire tracking event
+	                          _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
+	                    } else {
+	                        ajaxerror.text('Error while sending request.').show();
+	                        // google analytics, fire tracking event
+	                        _gaq.push(['_trackEvent', 'Register', 'Error']);
+	                    }
+                        setTimeout(function() {
+                        ajaxerror.fadeOut(200, function() {
+	            		    ajaxerror.text('');
 	            		});
 	            	}, 2000);
 	            }
