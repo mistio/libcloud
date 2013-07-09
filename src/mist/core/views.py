@@ -2135,13 +2135,19 @@ def rule_triggered(request):
     rule = user['rules'].get(rule_id, None)
     if not rule:
         log.error("Cannot find rule_id %s in user's dict" % rule_id)
-        return Response('Bad Request', 400)
-
-    metric = rule.get('metric', None)
-    backend_id = rule.get('backend', None)
-    machine_id = rule.get('machine', None)
-    machine_password = params.get('machine_password', None)
-
+        #return Response('Bad Request', 400)
+        metric = params.get('metric', None)
+        #FIXME: get these 2 values from mongo, or save them in the rule file
+        #ATM it doesn't work
+        backend_id = params.get('backend', None)
+        machine_id = params.get('machine', None)
+        machine_password = params.get('machine_password', None)
+    else:
+        metric = rule.get('metric', None)
+        backend_id = rule.get('backend', None)
+        machine_id = rule.get('machine', None)
+        machine_password = params.get('machine_password', None)
+    
     if not metric or not backend_id or not machine_id:
         log.error("Cannot get info from rule")
         return Response('Internal Server Error', 500)
@@ -2171,7 +2177,11 @@ def rule_triggered(request):
     action = rule.get('action', None)
     if not action:
         log.error("Cannot get action from rule")
-        return Response('Internal Server Error', 500)
+        if 'NO DATA' in description:
+            log.error("Handle no data case")
+            return nodata_action(request, action, metric, dns_name, name, public_ips, email, backends, backend_id, machine_id)
+        else:
+            return Response('Internal Server Error', 500)
 
     if 'NO DATA' in description:
         log.error("Handle no data case")
