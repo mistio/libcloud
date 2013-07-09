@@ -1175,7 +1175,7 @@ def get_loadavg(request, action=None):
 
 
 @view_config(route_name='update_monitoring', request_method='POST', renderer='json')
-def update_monitoring(request, action=None):
+def update_monitoring(request, action=None, email=None, backend_id=None, machine_id=None):
     """Enable/disable monitoring for this machine.
     """
     session = request.environ['beaker.session']
@@ -1187,6 +1187,8 @@ def update_monitoring(request, action=None):
     # get user
     if session.get('email'):
         user = users.find_one({'email': session['email']})
+    elif email: #triggered by destroy_action()
+        user = users.find_one({'email': email})
     else:
         params = request.params
         user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
@@ -1196,8 +1198,10 @@ def update_monitoring(request, action=None):
 
     # check if the request is valid
     try:
-        backend_id = request.matchdict['backend']
-        machine_id = request.matchdict['machine']
+        if not backend_id:
+            backend_id = request.matchdict['backend']
+        if not machine_id:
+            machine_id = request.matchdict['machine']
         #FIXME: try to store useful info for alerting the user afterwards!
         if not action:
             try:
@@ -1360,15 +1364,16 @@ def disable_monitoring(request, users, user, backend_id, machine_id, secret, mon
             log.debug(" Removing rule %s as uuids match" % rkey)
             rules_to_delete.append(rkey)
 
+    email = user.get('email', None)
+    if not email:
+        log.error("Cannot get user's email from dict")
+
     for rule_id_to_del in rules_to_delete:
-        _delete_rule(request, rule_id=rule_id_to_del)
+        _delete_rule(request, rule_id=rule_id_to_del, email=email)
         del rules[rule_id_to_del]
 
     # update the user to uuid mapping collection
     # FIXME: pretty ugly
-    email = user.get('email', None)
-    if not email:
-        log.error("Cannot get user's email from dict")
 
     connection = MongoClient(mongo_uri)
     db = connection['mist']
@@ -1540,14 +1545,16 @@ def set_machine_metadata(request):
 
 @view_config(route_name='machine', request_method='POST',
              request_param='action=reboot', renderer='json')
-def reboot_machine(request):
+def reboot_machine(request, backendId=False, machineId=False, email=None):
     """Reboots a machine on a certain backend."""
 
     from mist.io.views import reboot_machine
-    ret = reboot_machine(request)
+    ret = reboot_machine(request, backend_id=backendId, machine_id=machineId)
 
-    machineId = request.matchdict['machine']
-    backendId = request.matchdict['backend']
+    if not machineId:
+        machineId = request.matchdict['machine']
+    if not backendId:
+        backendId = request.matchdict['backend']
     log_event(request, action='reboot', backendId=backendId, machineId=machineId)
     return ret
 
@@ -1566,16 +1573,18 @@ def start_machine(request):
 
 @view_config(route_name='machine', request_method='POST',
              request_param='action=destroy', renderer='json')
-def destroy_machine(request):
+def destroy_machine(request, backendId=False, machineId=False, email=None):
     from mist.io.views import destroy_machine
-    ret = destroy_machine(request)
+    ret = destroy_machine(request, backend_id = backendId, machine_id = machineId)
 
-    machineId = request.matchdict['machine']
-    backendId = request.matchdict['backend']
+    if not machineId:
+        machineId = request.matchdict['machine']
+    if not backendId:
+        backendId = request.matchdict['backend']
     log_event(request, action='destroy', backendId=backendId, machineId=machineId)
 
     # disable monitoring for this machine, since we destroy it
-    update_monitoring(request, action='disable')
+    update_monitoring(request, action='disable', email=email, backend_id=backendId, machine_id=machineId)
 
     return ret
 
@@ -1706,7 +1715,7 @@ def update_rule(request):
     return ret
 
 
-def _delete_rule(request, rule_id=None):
+def _delete_rule(request, rule_id=None, email=None):
     """Deletes a rule.
     """
     session = request.environ['beaker.session']
@@ -1718,6 +1727,8 @@ def _delete_rule(request, rule_id=None):
     # get user
     if session.get('email'):
         user = users.find_one({'email': session['email']})
+    elif email: #triggered by destroy_action()
+        user = users.find_one({'email': email})
     else:
         params = request.params
         user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
@@ -1969,48 +1980,23 @@ def cmd_action(request, params, user, machine_id, backend_id, command, metric, d
     return 0
 
 
-def reboot_action(request, backends, backend_id, machine_id):
+def reboot_action(request, backends, backend_id, machine_id, email):
     """
     """
     #dirty patch request, to reuse helpers.connect
     request.environ['beaker.session']['backends'] = backends
-    try:
-        conn = connect(request, backend_id)
-    except:
-        return 1
-    from libcloud.compute.base import Node
 
-    machine = Node(machine_id,
-                   name=machine_id,
-                   state=0,
-                   public_ips=[],
-                   private_ips=[],
-                   driver=conn)
-
-    machine.reboot()
+    reboot_machine(request, backend_id, machine_id, email=email)
 
     return 0
 
 
-def destroy_action(request, backends, backend_id, machine_id):
+def destroy_action(request, backends, backend_id, machine_id, email):
     """
     """
-    #dirty patch request, to reuse helpers.connect
     request.environ['beaker.session']['backends'] = backends
-    try:
-        conn = connect(request, backend_id)
-    except:
-        return 1
-    from libcloud.compute.base import Node
 
-    machine = Node(machine_id,
-                   name=machine_id,
-                   state=0,   
-                   public_ips=[],
-                   private_ips=[],
-                   driver=conn)
-
-    machine.destroy()
+    destroy_machine(request, backend_id, machine_id, email=email)
 
     return 0
 
@@ -2102,7 +2088,7 @@ def rule_triggered(request):
     elif action == 'reboot':
             log.debug("REBOOT machine %s (%s) for user %s " % (name, machine_uuid, email))
             if int(notified) == 1:
-                ret = reboot_action(request, backends, backend_id, machine_id)
+                ret = reboot_action(request, backends, backend_id, machine_id, email)
                 if ret == 1:
                     return Response('Backend not found', 404)
                 else:
@@ -2113,7 +2099,7 @@ def rule_triggered(request):
     elif action == 'destroy':
             log.debug("DESTROY machine %s (%s) for user %s " % (name, machine_uuid, email))
             if int(notified) == 1:
-                ret = destroy_action(request, backends, backend_id, machine_id)
+                ret = destroy_action(request, backends, backend_id, machine_id, email)
                 if ret == 1:
                     return Response('Backend not found', 404)
                 else:
