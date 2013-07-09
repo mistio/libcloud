@@ -1845,6 +1845,7 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
     timestamp = params.get('timestamp', None) 
     time_to_wait = params.get('time_to_wait', None) 
     if 'NO DATA' in description:
+        #nodata_action(request, params, action)
         log.error("Handle no data case, Ticket #424 -- unimplemented")
     if trigger == 1:
         state = "WARNING"
@@ -1932,6 +1933,7 @@ def cmd_action(request, params, user, machine_id, backend_id, command, metric, d
     """
 
     trigger = params.get('trigger', -3)
+    notified = params.get('notified', -3)
     keypairs = user.get('keypairs', None)
     if not keypairs:
         log.error("Cannot find keypairs for user")
@@ -1939,7 +1941,7 @@ def cmd_action(request, params, user, machine_id, backend_id, command, metric, d
     if not machine_id or not backend_id:
         log.error("Cannot find machine")
   
-    if trigger == 1:    
+    if trigger == 1 and notified == 1:
         # FIXME: get a list of associated keypairs with this machine
         keypair = get_keypair(keypairs, backend_id, machine_id)
         
@@ -1972,6 +1974,8 @@ def cmd_action(request, params, user, machine_id, backend_id, command, metric, d
                 break
 
         action_string = "%s -- %s\nOutput: %s" % ("command", command, "\n".join(ret.get('stdout', None)))
+    elif trigger == 1 and notified > 1:
+        action_string = "%s -- %s -- Reminder %d\n" % ("command", command, notified - 1)
     else:
         action_string = "%s -- %s\n" % ("command", command)
 
@@ -2009,6 +2013,23 @@ def destroy_action(request, backends, backend_id, machine_id, email):
 
     return 0
 
+
+def nodata_action(request, action, metric, dns_name, name, public_ips, email, backends, backendId, machineId):
+    """
+    """
+    params = request.json_body
+    trigger = params.get('trigger', -3)
+    notified = params.get('notified', -3)
+
+    if trigger == 1 and notified == 4:
+        request.environ['beaker.session']['backends'] = backends
+        update_monitoring(request, action='disable', email=email, backend_id=backendId, machine_id=machineId)
+    else:
+        alert_action(request, params, action, metric, dns_name, name, public_ips, email)
+
+    #return 
+    return Response('OK', 200)
+
 @view_config(route_name='rules', request_method='PUT')
 def rule_triggered(request):
     """Triggers action based on a rule.
@@ -2027,6 +2048,7 @@ def rule_triggered(request):
         log.error("bad json %s" % request)
         return Response('Bad Request', 400)
 
+    description = params.get('description', None)
     email = uuid_to_user(db, machine_uuid)
 
     # get user
@@ -2081,6 +2103,10 @@ def rule_triggered(request):
         log.error("Cannot get action from rule")
         return Response('Internal Server Error', 500)
 
+    if 'NO DATA' in description:
+        log.error("Handle no data case")
+        return nodata_action(request, action, metric, dns_name, name, public_ips, email, backends, backend_id, machine_id)
+
     notified = params.get('notified', None)
     trigger = params.get('trigger', -2)
     if action == 'alert':
@@ -2089,12 +2115,10 @@ def rule_triggered(request):
             command = rule.get('command', None)
             log.debug("Will now execute command %s for user %s in machine %s" % (command, email, name))
             #action_string = "%s -- not implemented yet\nCommand: %s" % (action, command)
-            if int(notified) == 1 or trigger != 1:
-                ret = cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email)
-                if ret == 1:
-                    return Response('Backend not found', 404)
-            else:
-                log.warning("We still get triggered to execute the command, notified = %d" % notified)
+            #if int(notified) == 1 or trigger != 1:
+            ret = cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email)
+            if ret == 1:
+                return Response('Backend not found', 404)
     elif action == 'reboot':
             log.debug("REBOOT machine %s (%s) for user %s " % (name, machine_uuid, email))
             if int(notified) == 1 or trigger != 1:
