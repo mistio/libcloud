@@ -1333,6 +1333,9 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     users.save(user, safe=True)
     log_event(request, action='enableMon', backendId=backend_id, machineId=machine_id, payload=payload)
 
+    push_dummy_rule(users, user, machine_id, backend_id, machine_uuid, collectd_password, monitor_server.get('uri', None))
+
+
     return payload
 
 
@@ -1626,13 +1629,59 @@ def list_machines(request):
 
     return ret
 
+def add_dummy_rule(backend_id, machine_id):
+    """Creates a dummy rule to periodically 
+       check if we get data from the VM
+    """
 
-@view_config(route_name='rules', request_method='POST', renderer='json')
-def update_rule(request):
+    metric = 'load'
+    operator = 'gt'
+    value = 100
+    action = 'alert'
+    command = None
+    time_to_wait = 30
+
+    rule = {'rule_id': 'mist-check-%s' % machine_id,
+            'backend': backend_id,
+            'machine': machine_id,
+            'metric' : metric,
+            'operator': operator,
+            'value'  : value,
+            'action': action,
+            'time_to_wait': time_to_wait,
+            'command': command,}       
+
+    #users.save(user, safe=True)
+
+    return rule
+
+
+def push_dummy_rule(users, user, machine_id, backend_id, machine_uuid, machine_password, monitor_uri):
+    """Pushes the a dummy rule to mist.monitor
+    """
+
+    rule = add_dummy_rule(backend_id, machine_id)
+
+    payload = rule
+    if not payload:
+        log.error("Rule does not exist")
+    payload['rule_action'] = 'add'
+    payload['email'] = user.get('email', None)
+    payload['uuid'] = machine_uuid
+    payload['machine_password'] = machine_password
+    payload['rule_id'] = rule.get('rule_id', None)
+    json_data = json.dumps(payload)
+    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
+    monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
+    req = requests.put(monitor_post_uri, headers=headers, data=json_data)
+
+    return 0
+
+
+
+def _update_rule(request, session, mongo_uri, email=None):
     """Creates or updates a rule.
     """
-    session = request.environ['beaker.session']
-    mongo_uri = request.registry.settings['mongo_uri']
     connection = MongoClient(mongo_uri)
     db = connection['mist']
     users = db.users
@@ -1641,6 +1690,8 @@ def update_rule(request):
     if session.get('email'):
         user = users.find_one({'email': session['email']})
         params = request.json_body
+    elif email: #triggered by enable_monitoring()
+        user = users.find_one({'email': email})
     else:
         params = request.params
         user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
@@ -1712,6 +1763,18 @@ def update_rule(request):
 
     users.save(user, safe=True)   
     ret = {'id': rule_id,}
+    return ret
+
+
+@view_config(route_name='rules', request_method='POST', renderer='json')
+def update_rule(request):
+    """Creates or updates a rule.
+    """
+    session = request.environ['beaker.session']
+    mongo_uri = request.registry.settings['mongo_uri']
+
+    ret = _update_rule(request, session, mongo_uri)
+
     return ret
 
 
@@ -2020,8 +2083,15 @@ def nodata_action(request, action, metric, dns_name, name, public_ips, email, ba
     params = request.json_body
     trigger = params.get('trigger', -3)
     notified = params.get('notified', -3)
+    reminder_list = params.get('reminder_list', [])
+    REMINDER_THRESHOLD = 5
 
-    if trigger == 1 and notified == 4:
+    # FIXME: we use 4 for the time being. 4 means the 4th value of the 
+    # reminder list, present in mist.monitor/rules.py
+    # We could consider something like len(reminder_list) or a value passed
+    # by mist.alert/mist.monitor. We should also notify the user with a 
+    # different email template.
+    if trigger == 1 and notified == len(reminder_list) or REMINDER_THRESHOLD:
         request.environ['beaker.session']['backends'] = backends
         update_monitoring(request, action='disable', email=email, backend_id=backendId, machine_id=machineId)
     else:
