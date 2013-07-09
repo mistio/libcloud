@@ -1983,10 +1983,14 @@ def cmd_action(request, params, user, machine_id, backend_id, command, metric, d
 def reboot_action(request, backends, backend_id, machine_id, email):
     """
     """
-    #dirty patch request, to reuse helpers.connect
-    request.environ['beaker.session']['backends'] = backends
+    params = request.json_body
+    trigger = params.get('trigger', -3)
 
-    reboot_machine(request, backend_id, machine_id, email=email)
+    if trigger == 1:
+        #dirty patch request, to reuse helpers.connect
+        request.environ['beaker.session']['backends'] = backends
+    
+        reboot_machine(request, backend_id, machine_id, email=email)
 
     return 0
 
@@ -1994,9 +1998,14 @@ def reboot_action(request, backends, backend_id, machine_id, email):
 def destroy_action(request, backends, backend_id, machine_id, email):
     """
     """
-    request.environ['beaker.session']['backends'] = backends
+    params = request.json_body
+    trigger = params.get('trigger', -3)
 
-    destroy_machine(request, backend_id, machine_id, email=email)
+    if trigger == 1:
+        #dirty patch request, to reuse helpers.connect
+        request.environ['beaker.session']['backends'] = backends
+    
+        destroy_machine(request, backend_id, machine_id, email=email)
 
     return 0
 
@@ -2073,13 +2082,14 @@ def rule_triggered(request):
         return Response('Internal Server Error', 500)
 
     notified = params.get('notified', None)
+    trigger = params.get('trigger', -2)
     if action == 'alert':
         alert_action(request, params, action, metric, dns_name, name, public_ips, email)
     elif action == 'command':
             command = rule.get('command', None)
             log.debug("Will now execute command %s for user %s in machine %s" % (command, email, name))
             #action_string = "%s -- not implemented yet\nCommand: %s" % (action, command)
-            if int(notified) == 1:
+            if int(notified) == 1 or trigger != 1:
                 ret = cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email)
                 if ret == 1:
                     return Response('Backend not found', 404)
@@ -2087,18 +2097,18 @@ def rule_triggered(request):
                 log.warning("We still get triggered to execute the command, notified = %d" % notified)
     elif action == 'reboot':
             log.debug("REBOOT machine %s (%s) for user %s " % (name, machine_uuid, email))
-            if int(notified) == 1:
+            if int(notified) == 1 or trigger != 1:
                 ret = reboot_action(request, backends, backend_id, machine_id, email)
                 if ret == 1:
+                    log.error("cannot REBOOT machine %s (%s) for user %s, backend not found" % (name, machine_uuid, email))
                     return Response('Backend not found', 404)
-                else:
-                    action_string = "%s" % action
-                    alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
+                action_string = "%s" % action
             else:
-                log.warning("We still get triggered to reboot, notified = %d" % notified)
+                action_string = "%s -- Reminder %d" % (action, notified - 1)
+            alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
     elif action == 'destroy':
             log.debug("DESTROY machine %s (%s) for user %s " % (name, machine_uuid, email))
-            if int(notified) == 1:
+            if int(notified) == 1 or trigger != 1 :
                 ret = destroy_action(request, backends, backend_id, machine_id, email)
                 if ret == 1:
                     return Response('Backend not found', 404)
