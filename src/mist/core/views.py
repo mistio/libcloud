@@ -1668,6 +1668,8 @@ def push_dummy_rule(users, user, machine_id, backend_id, machine_uuid, machine_p
     payload['rule_action'] = 'add'
     payload['email'] = user.get('email', None)
     payload['uuid'] = machine_uuid
+    payload['backend_id'] = backend_id
+    payload['machine_id'] = machine_id
     payload['machine_password'] = machine_password
     payload['rule_id'] = rule.get('rule_id', None)
     json_data = json.dumps(payload)
@@ -1899,7 +1901,7 @@ Date: %s
 
 """
 
-def alert_action(request, params, action, metric, dns_name, name, public_ips, email):
+def alert_action(request, params, action, metric, dns_name, name, public_ips, email, template=None):
     """
     """
 
@@ -1934,9 +1936,16 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
         else:
             ips = public_ips[0]
     rule_id = params.get("rule_id", None)
-    rule = params.get("rule", " ")
-    log.error(rule)
-    rule = "%s %s for %s seconds" % (metric, rule, time_to_wait)
+    rule = params.get("rule", None)
+    #log.error(rule)
+    if not rule:
+        rule = "No data"
+    elif rule == "No data for alert":
+        rule = "Monitoring stats unavailable"
+        metric = "Monitoring data"
+        value = "unavailable"
+    else:
+        rule = "%s %s for %s seconds" % (metric, rule, time_to_wait)
 
     subject = '[mist.io] *** %s *** from %s: %s' % (state, name, metric)
     
@@ -1955,7 +1964,9 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
         hostname = "%s" % ips
     else:
         hostname = "%s (%s)" % (hostname, ips)
-    body = alert_mail_template % (name, hostname, rule, state, action, local_time, state, metric, formatted_value, secs_ago)
+    if not template:
+        template = alert_mail_template
+    body = template % (name, hostname, rule, state, action, local_time, state, metric, formatted_value, secs_ago)
 
     return send_email(request, subject, sender, [email], body)
 
@@ -2077,7 +2088,7 @@ def destroy_action(request, backends, backend_id, machine_id, email):
     return 0
 
 
-def nodata_action(request, action, metric, dns_name, name, public_ips, email, backends, backendId, machineId):
+def nodata_action(request, metric, dns_name, name, public_ips, email, backends, backendId, machineId):
     """
     """
     params = request.json_body
@@ -2091,11 +2102,12 @@ def nodata_action(request, action, metric, dns_name, name, public_ips, email, ba
     # We could consider something like len(reminder_list) or a value passed
     # by mist.alert/mist.monitor. We should also notify the user with a 
     # different email template.
-    if trigger == 1 and notified == len(reminder_list) or REMINDER_THRESHOLD:
+    if trigger == 1 and notified == len(reminder_list) or notified == REMINDER_THRESHOLD:
         request.environ['beaker.session']['backends'] = backends
         update_monitoring(request, action='disable', email=email, backend_id=backendId, machine_id=machineId)
+        alert_action(request, params, "Disable monitoring", "Monitoring stats", dns_name, name, public_ips, email)
     else:
-        alert_action(request, params, action, metric, dns_name, name, public_ips, email)
+        alert_action(request, params, "Alert", "Monitoring stats", dns_name, name, public_ips, email)
 
     #return 
     return Response('OK', 200)
@@ -2138,7 +2150,6 @@ def rule_triggered(request):
         #return Response('Bad Request', 400)
         metric = params.get('metric', None)
         #FIXME: get these 2 values from mongo, or save them in the rule file
-        #ATM it doesn't work
         backend_id = params.get('backend', None)
         machine_id = params.get('machine', None)
         machine_password = params.get('machine_password', None)
@@ -2150,6 +2161,7 @@ def rule_triggered(request):
     
     if not metric or not backend_id or not machine_id:
         log.error("Cannot get info from rule")
+        log.error("metric, backend, machine = %s, %s, %s" % (metric, backend_id, machine_id))
         return Response('Internal Server Error', 500)
 
     backends = user['backends']
@@ -2174,18 +2186,19 @@ def rule_triggered(request):
         log.debug("dns_name, name, public_ips %s %s %s" % (dns_name, name, public_ips))
         return Response('Internal Server Error', 500)
     
-    action = rule.get('action', None)
-    if not action:
+    if not rule:
         log.error("Cannot get action from rule")
         if 'NO DATA' in description:
             log.error("Handle no data case")
-            return nodata_action(request, action, metric, dns_name, name, public_ips, email, backends, backend_id, machine_id)
+            return nodata_action(request, metric, dns_name, name, public_ips, email, backends, backend_id, machine_id)
         else:
             return Response('Internal Server Error', 500)
+    else:
+        action = rule.get('action', None)
 
     if 'NO DATA' in description:
         log.error("Handle no data case")
-        return nodata_action(request, action, metric, dns_name, name, public_ips, email, backends, backend_id, machine_id)
+        return nodata_action(request, metric, dns_name, name, public_ips, email, backends, backend_id, machine_id)
 
     notified = params.get('notified', None)
     trigger = params.get('trigger', -2)
