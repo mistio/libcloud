@@ -1333,8 +1333,9 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     users.save(user, safe=True)
     log_event(request, action='enableMon', backendId=backend_id, machineId=machine_id, payload=payload)
 
-    push_dummy_rule(users, user, machine_id, backend_id, machine_uuid, collectd_password, monitor_server.get('uri', None))
-
+    ret = push_dummy_rule(users, user, machine_id, backend_id, machine_uuid, collectd_password, monitor_server.get('uri', None))
+    if ret != 0:
+        log.error("Cannot post dummy rule to mist.monitor")
 
     return payload
 
@@ -1665,6 +1666,7 @@ def push_dummy_rule(users, user, machine_id, backend_id, machine_uuid, machine_p
     payload = rule
     if not payload:
         log.error("Rule does not exist")
+        return 1
     payload['rule_action'] = 'add'
     payload['email'] = user.get('email', None)
     payload['uuid'] = machine_uuid
@@ -1909,9 +1911,6 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
     description = params.get('description', None) 
     timestamp = params.get('timestamp', None) 
     time_to_wait = params.get('time_to_wait', None) 
-    if 'NO DATA' in description:
-        #nodata_action(request, params, action)
-        log.error("Handle no data case, Ticket #424 -- unimplemented")
     if trigger == 1:
         state = "WARNING"
     elif trigger == 0:
@@ -2130,7 +2129,6 @@ def rule_triggered(request):
         log.error("bad json %s" % request)
         return Response('Bad Request', 400)
 
-    description = params.get('description', None)
     email = uuid_to_user(db, machine_uuid)
 
     # get user
@@ -2138,29 +2136,32 @@ def rule_triggered(request):
         user = users.find_one({'email': email})
             
     if not user:
+        log.error("No such User")
         return Response('No such user', 401)
 
     if not rule_id:
         log.error("empty rule_id")
         return Response('Bad request', 400)
 
+    # Try to find the rule in the user's mongodb object
     rule = user['rules'].get(rule_id, None)
-    if not rule:
-        log.error("Cannot find rule_id %s in user's dict" % rule_id)
-        #return Response('Bad Request', 400)
+    if not rule: 
+        # if it's not successful, it means we're talking
+        # about our dummy rules to check for monitoring stats
+        log.info("Cannot find rule_id %s in user's dict" % rule_id)
+        log.info("This means it's an automated rule")
         metric = params.get('metric', None)
-        #FIXME: get these 2 values from mongo, or save them in the rule file
         backend_id = params.get('backend', None)
         machine_id = params.get('machine', None)
-        machine_password = params.get('machine_password', None)
     else:
+        # else, we're OK, we get stuff from the mongodb object
         metric = rule.get('metric', None)
         backend_id = rule.get('backend', None)
         machine_id = rule.get('machine', None)
-        machine_password = params.get('machine_password', None)
     
     if not metric or not backend_id or not machine_id:
-        log.error("Cannot get info from rule")
+        # somehting is wrong, eiter request.json or the rule object are corrupt
+        log.error("Cannot get info from rule/parameters")
         log.error("metric, backend, machine = %s, %s, %s" % (metric, backend_id, machine_id))
         return Response('Internal Server Error', 500)
 
@@ -2175,40 +2176,54 @@ def rule_triggered(request):
         log.error('Cannot find machine with id %s' % machine_id)
         return Response('Internal Server Error', 500)
 
+    # Making sure we get triggered by mist.alert. If we don't auth 
+    # we'll have malicious users triggering arbitrary rules :S
+    # FIXME: do proper auth, don't just compare the plaintext password :S
+    machine_password = params.get('machine_password', None)
     if machine_password != machine['collectd_password']:
         return Response('Unauthorized', 401);
 
+    # get data for the alert mail
     dns_name = machine.get('dns_name', None)
     name = machine.get('name', None)
     public_ips = machine.get('public_ips', None)
+    description = params.get('description', None)
 
     if not dns_name or not public_ips or not name:
         log.debug("dns_name, name, public_ips %s %s %s" % (dns_name, name, public_ips))
+        # Can't activate alert without this info
         return Response('Internal Server Error', 500)
     
     if not rule:
-        log.error("Cannot get action from rule")
+        # If we cannot find the rule object in the database,
+        # and we are here, we have to check if its really a 
+        # no data alert.
+        log.info("Cannot get action from rule, maybe its a no data alert")
         if 'NO DATA' in description:
-            log.error("Handle no data case")
+            log.info("Handle no data case")
             return nodata_action(request, metric, dns_name, name, public_ips, email, backends, backend_id, machine_id)
         else:
+            log.info("No, something is wrong :S")
             return Response('Internal Server Error', 500)
     else:
         action = rule.get('action', None)
+        log.info("our rule action is : %s" % action)
 
     if 'NO DATA' in description:
-        log.error("Handle no data case")
+        log.error("Handle no data case, for user-added rules")
         return nodata_action(request, metric, dns_name, name, public_ips, email, backends, backend_id, machine_id)
 
     notified = params.get('notified', None)
     trigger = params.get('trigger', -2)
     if action == 'alert':
+        if notified == 0 and trigger == 1:
+            # FIXME: we get here to say OK, but we havent notified for a warning :S
+            # BUG BUG BUG BUG
+            log.error("Hit on a bug due to alert/rules inconsistency")
         alert_action(request, params, action, metric, dns_name, name, public_ips, email)
     elif action == 'command':
             command = rule.get('command', None)
             log.debug("Will now execute command %s for user %s in machine %s" % (command, email, name))
-            #action_string = "%s -- not implemented yet\nCommand: %s" % (action, command)
-            #if int(notified) == 1 or trigger != 1:
             ret = cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email)
             if ret == 1:
                 return Response('Backend not found', 404)
