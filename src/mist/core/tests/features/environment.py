@@ -49,7 +49,7 @@ def remove_admin_user():
 
     users = conn.mist.users
     users.remove({'email' : ADMIN_EMAIL}, safe=True)
-
+    
 
 def before_all(context):
     import behaving

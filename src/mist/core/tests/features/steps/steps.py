@@ -1,14 +1,15 @@
 import email
-
 from time import sleep
-
+from random import randrange
 from behave import given, when, then
 
 from behaving.web.steps import *
 from behaving.mail.steps import *
 
-MIST_URL = 'http://localhost:6543'
+# Custom files
+from backend_steps import*
 
+MIST_URL = 'http://localhost:6543'
 
 @given(u'a random email')
 def generate_random_email(context):
@@ -36,7 +37,6 @@ def should_receive_email_containing_text(context, text):
     def filter_contents(mail):
         mail = email.message_from_string(mail)
         return text in mail.get_payload()
-
     assert context.mail.user_messages(context.email, filter_contents)
 
 

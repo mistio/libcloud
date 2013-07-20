@@ -819,7 +819,10 @@ def add_backend(request, renderer='json'):
     #will create a duplicate account with a different e-mail using the same
     #provider credentials.
     backend_id = generate_backend_id(provider, region, apikey)
-
+    
+    if backend_id in backends:
+        return Response('Backend exists', 409)
+    
     backend = {'title': params.get('provider', '0').get('title', ''),
                'provider': provider,
                'apikey': apikey,
@@ -943,6 +946,9 @@ def add_key(request):
 
     params = request.json_body
     key_name = params.get('name', '')
+    
+    if key_name in user['keypairs']:
+        return Response('Key "%s" exists' % key_name, 409)
 
     key = {'public' : params.get('pub', ''),
            'private' : params.get('priv', ''),
