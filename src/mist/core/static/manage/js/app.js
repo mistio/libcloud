@@ -38,7 +38,7 @@ define( 'app', [
                 Home,
                 Count,
                 Users,
-                UserList,
+                UserListItem,
                 User,
                 ConfirmationDialog,
                 UserChangeStatusDialog,
@@ -89,13 +89,52 @@ define( 'app', [
             });
         });
 
+        App.UserRoute = Ember.Route.extend({
+          // Ember.js mindfuck warning
+          redirect: function(){
+              // redirect if the user visited the URL directly
+              if (this.target != undefined){
+                  window.location.replace(window.location.href.split('#')[0]+ '#users');
+                  window.location.reload();
+              }
+          },
+          model: function(){
+              // set redirect target if the user visits directly the URL
+              this.target = 'users';
+          }          
+        });  
+        
         App.set('usersController', UsersController.create());
         App.set('confirmationController', ConfirmationController.create());
 
+        App.Select = Ember.Select.extend({
+            attributeBindings: [
+                'name',
+                'data-theme',
+                'data-icon',
+                'data-native-menu',
+                'disabled'
+            ],
+        });
 
+        App.TextField = Ember.TextField.extend({
+            attributeBindings: [
+                'name',
+                'data-theme'
+            ]
+        });
+        
+        App.Checkbox = Ember.Checkbox.extend({
+            attributeBindings: [
+                'name',
+                'id',
+                'data-inline'
+            ],
+        });
+        
         App.HomeView = Home;
-        App.UsersView = Users;
-        App.UserListView = UserList;
+        App.UserListView = Users;
+        App.UserListItemView = UserListItem;
 
         App.UserView = User;
         App.ConfirmationDialogView = ConfirmationDialog;

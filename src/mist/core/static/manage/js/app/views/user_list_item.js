@@ -1,5 +1,7 @@
 define('app/views/user_list_item', [
-    'text!app/templates/user_list_item.html','ember'],
+    'text!app/templates/user_list_item.html',
+    'ember'
+    ],
     /**
      *
      * Key page
@@ -9,8 +11,10 @@ define('app/views/user_list_item', [
     function(user_list_item_html) {
         return Ember.View.extend({
 
-            template: Ember.Handlebars.compile(user_list_item_html),
+            tagName:'li',
 
+            template: Ember.Handlebars.compile(user_list_item_html),
+            
             userSelected: function(){
                 log('selected changed');
 

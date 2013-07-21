@@ -53,6 +53,10 @@ define('app/controllers/users', [
                         data.forEach(function(item){
                             that.pushObject(User.create(item));
                         });
+                        Ember.run.next(function(){
+                            $('#users-list input.ember-checkbox').checkboxradio();
+                            $('#users-list').listview('refresh');
+                        });
                     }).error(function() {
                         error(textstate, errorThrown, 'when loading users');
                     });

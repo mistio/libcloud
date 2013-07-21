@@ -1,6 +1,6 @@
 <div data-role="header">
 
-    <a href="#home"
+    <a href="#"
         data-icon="home"
         data-direction="reverse"
         class="ui-btn-left">Home</a>
@@ -9,7 +9,7 @@
 
 </div>
 
-<div data-role="content">
+<div data-role="content" id="users">
     <a href="#invitation-dialog"
         id="mist-invite-users"
         data-rel="dialog"
@@ -27,7 +27,7 @@
         data-theme="c"
         data-filter-placeholder="Filter users...">
         {{#each Mist.usersController}}
-            {{view Mist.UserListView userBinding="this"}}
+            {{view Mist.UserListItemView userBinding="this" class="node"}}
         {{/each}}
     </ul>
 

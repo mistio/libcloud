@@ -2,7 +2,7 @@
     <h1>mist.io - management interface</h1>
 </div>
 
-<div data-role="content">
+<div data-role="content" id="home">
 
     <ul data-role="listview"
         data-theme="c"
@@ -10,14 +10,14 @@
         class="ui-listview ui-listview-inset ui-corner-all ui-shadow"
         id="home-menu">
         <li>
-            <a id="users-count" href="#users">Users
+            {{#linkTo users}}Users
                 {{#view Mist.CountView
                     numberBinding="Mist.usersController.content.length"
                     tagName="span"
                     class="ui-li-count"}}
                     {{view.number}}
                 {{/view}}
-            </a>
+            {{/linkTo}}
         </li>
         <li>
             <a id="metrics" href="/metrics">Metrics                    
