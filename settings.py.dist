@@ -67,6 +67,30 @@ The mist.io bot
 Cloud management in your pocket
 """
 
+PROMO_CONFIRMATION_EMAIL_BODY = \
+"""Hi %s,
+
+We are excited to invite you to the mist.io private beta! 
+
+Please click on the following link to set your password and start using the service:
+
+    %sconfirm?key=%s
+
+We're looking forward to your feedback. Please send us an email at feedback@mist.io
+
+To see an overview of what you can do with mist.io, check out the screencast at:
+https://www.youtube.com/watch?v=NZbpz1_sNQ8
+
+Stay up to date by following us on https://twitter.com/mist_io
+
+Best regards,
+The mist.io bot
+
+--
+%s
+Cloud management in your pocket
+"""
+
 INVITATION_EMAIL_SUBJECT = u"[mist.io] you are invited to join the private beta"
 
 INVITATION_EMAIL_BODY = \

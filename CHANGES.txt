@@ -1,3 +1,13 @@
+0.9.11 [2013-06-30]
+-------------------
+- fix bug with promo code logic
+
+0.9.10 [2013-06-30]
+-------------------
+- fixed 2nd bug on disabled fields during signup (#464)
+- comment out focus on click during signup #464
+- add promo code on registration form
+
 0.9.9 [2013-06-03]
 ------------------
 

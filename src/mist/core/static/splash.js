@@ -18,7 +18,8 @@ $(document).ready(function() {
 	$('#upper-right-back').css('right', '-100px');
 
     // focus on input in modal-body click
-    $('.modal-body').click(function(){$(this).children('input').focus();})
+    // we actually don't need this as it will trigger bug #464.
+    //$('.modal-body').click(function(){$(this).children('input').focus();})
 
     $('.modal-backdrop').click(function(){return False;});
 	// Scrollspy-like behavior.
@@ -87,7 +88,7 @@ $(document).ready(function() {
 	// Signup modal behavior.
 	//
 	$(document).on('keyup change click', '#signup .modal-body input', function() {
-		var mail = $(this).val();
+        var mail = $('#signup .modal-body #email').val();
 		if (validateEmail(mail)) {
 			$('#signup .modal-footer input').button('enable');
 		} else {
@@ -266,50 +267,55 @@ $(document).ready(function() {
 	// Register client-side mail validation
 	$('#signup .modal-footer input').click(function(e) {
 		var $this = $(this),
-			inputfield = $('#signup .modal-body input'),
+            mailfield = $('#signup .modal-body #email'),
+            promocodefield = $('#signup .modal-body #promo_code'),
 			loader = $('#signup .modal-footer .ajax-loader'),
 			ajaxerror = $('#signup .modal-footer .ajax-error');
 		e.preventDefault();
 		e.stopPropagation();
 		if (!$this.hasClass('disabled')) {
 			$this.addClass('disabled');
-			inputfield.attr('disabled', true);
+			mailfield.attr('disabled', true);
+			promocodefield.attr('disabled', true);
 			loader.fadeIn(200);
-			var mail = inputfield.val();
-	        $.ajax({
+			var mail = mailfield.val(),
+            promocode = promocodefield.val();
+            $.ajax({
 	            type: "POST",
-	            data: 'email=' + mail,
+	            data: {'email': mail, 'promo_code': promocode },
 	            url: '/register',
-                headers: { "cache-control": "no-cache" },
-	            success: function(data) {
-	            	loader.fadeOut(200);
-	            	$this.removeClass('disabled');
-					inputfield.attr('disabled', false);
-					$('#signup').dialog('close');
-					setTimeout("$.mobile.changePage('#success-signup','none');",300);
-	                // google analytics, fire tracking event
-	                _gaq.push(['_trackEvent', 'Register', 'Success']);
-	            },
-	            error: function(jqXHR, textStatus, errorThrown) {
-	            	loader.hide();
-	            	$this.removeClass('disabled');
-					inputfield.attr('disabled', false);
-					if (jqXHR.status == 302){
-					    ajaxerror.text('Already registered!').show();
+	            headers: { "cache-control": "no-cache" },
+	                success: function(data) {
+	                    loader.fadeOut(200);
+	                    $this.removeClass('disabled');                                 
+	                    mailfield.attr('disabled', false);
+	                    promocodefield.attr('disabled', false);
+	                    $('#signup').dialog('close');
+	                    setTimeout("$.mobile.changePage('#success-signup','none');",300);
 	                    // google analytics, fire tracking event
-	                    _gaq.push(['_trackEvent', 'Register', 'Already registered']);
-					} else if (jqXHR.status == 400) {
-					    ajaxerror.text('Invalid email address').show();
-	                    // google analytics, fire tracking event
-	                   _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
-					} else {
-					    ajaxerror.text('Error while sending request.').show();
-	                    // google analytics, fire tracking event
-	                    _gaq.push(['_trackEvent', 'Register', 'Error']);
-					}
-	            	setTimeout(function() {
-	            		ajaxerror.fadeOut(200, function() {
-	            			ajaxerror.text('');
+	                    _gaq.push(['_trackEvent', 'Register', 'Success']);
+	                },
+	                error: function(jqXHR, textStatus, errorThrown) {
+	                    loader.hide();
+	                    $this.removeClass('disabled');
+	                    mailfield.attr('disabled', false);
+	                    promocodefield.attr('disabled', false);
+	                    if (jqXHR.status == 302){
+	                        ajaxerror.text('Already registered!').show();
+	                        // google analytics, fire tracking event
+	                        _gaq.push(['_trackEvent', 'Register', 'Already registered']);
+	                    } else if (jqXHR.status == 400) {
+	                          ajaxerror.text('Invalid email address').show();
+	                          // google analytics, fire tracking event
+	                          _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
+	                    } else {
+	                        ajaxerror.text('Error while sending request.').show();
+	                        // google analytics, fire tracking event
+	                        _gaq.push(['_trackEvent', 'Register', 'Error']);
+	                    }
+                        setTimeout(function() {
+                        ajaxerror.fadeOut(200, function() {
+	            		    ajaxerror.text('');
 	            		});
 	            	}, 2000);
 	            }
@@ -508,6 +514,8 @@ $(document).on('keyup keydown keypress', '.modal input', closeOnEscape);
 $(document).on('pageshow', '#signup', function() {
 	$('#signup .modal-footer input').button('disable');
     $('#signup input#email').val('');
+    $('#signup input#promo_code').val('');
+    $('#signup input#email').focus();
     //add it in the DOM queue to ensure it runs after drawing the element
     setTimeout(function(){
         $('#signup input#email').focus();

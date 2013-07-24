@@ -5,7 +5,7 @@ import tempfile
 import itertools 
 import urlparse
 import json
-
+from email.utils import formatdate
 import requests
 
 import memcache
@@ -45,12 +45,22 @@ from mist.core.helpers import log_event
 
 log = getLogger('mist.core')
 
+#number of machines allowed for monitoring in beta
+BETA_MONITORED_MACHINES = 3
+#number of machines allowed for different promo codes
+PROMO_CODE = { 'EP13': 5,
+               'MISTXYZ': 6
+             }
+
 
 def send_email(request, subject, sender, recipients, body):
     ""
+    extra_headers = {'Date': formatdate(),
+                    }
     message = Message(subject=subject,
                               sender=sender,
                               recipients=recipients,
+                              extra_headers=extra_headers,
                               body=body)
     try:
         request.registry['mailer'].send_immediately(message, fail_silently=False)
@@ -434,9 +444,11 @@ def logout(request):
 @view_config(route_name='register', request_method='POST')
 def register(request):
     email = request.params.get('email', '').lower()
+    promo_code = request.params.get('promo_code', '')
     banned = request.registry.settings['banned_email_providers']
     if email.split('@')[1] in banned:
         return Response('Bad Request', 400)
+
 
     connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
@@ -446,6 +458,7 @@ def register(request):
         users.save({'email': email,
                     'backends': {},
                     'keypairs': {},
+                    'promo_code': promo_code,
                     'activation_key': activation_key,
                     'registration_date': time(),
                     'status': 'pending'})
@@ -454,25 +467,48 @@ def register(request):
     else:
         activation_key = None
 
-    if activation_key:
-        ip_addr = request.get('HTTP_X_REAL_IP', None ) or \
-            request.get('HTTP_X_FORWARDED_FOR', None ) or \
-            request.get('REMOTE_ADDR','0.0.0.0')
-        subject = request.registry.settings['confirmation_email_subject']
-        sender = request.registry.settings['email_from']
+    ip_addr = request.get('HTTP_X_REAL_IP', None ) or \
+        request.get('HTTP_X_FORWARDED_FOR', None ) or \
+        request.get('REMOTE_ADDR','0.0.0.0')
+    subject = request.registry.settings['confirmation_email_subject']
+    sender = request.registry.settings['email_from']
+    extra_headers = {'Date': formatdate()}
+
+    if activation_key and promo_code not in PROMO_CODE.keys():
         body = request.registry.settings['confirmation_email_body']
         message = Message(subject=subject,
                           sender=sender,
+                          extra_headers=extra_headers,
                           recipients=[email],
                           body=body % (email, request['HTTP_REFERER'], activation_key, ip_addr, request['HTTP_REFERER']))
         
         try:
-            request.registry['mailer'].send_immediately(message,
-                                                        fail_silently=False)
+            request.registry['mailer'].send_immediately(message, fail_silently=False)
         except:
             log.error('Failed to send registration mail to %s' % email)
             return Response('Service Unavailable', 503)
+
+        return Response('OK', 200)
+
+    elif activation_key and promo_code in PROMO_CODE.keys():
+        #sign up user if correct promo code
+        body = request.registry.settings['promo_confirmation_email_body']
+        user = users.find_one({'activation_key': activation_key})
+        user['status'] = 'pending'
+        user['invitation_date'] = time()
+        users.save(user, safe=True)
+        message = Message(subject=subject,
+              sender=sender,
+              extra_headers=extra_headers,
+              recipients=[email],
+              body=body % (email, request['HTTP_REFERER'], activation_key, request['HTTP_REFERER']))
         
+        try:
+            request.registry['mailer'].send_immediately(message, fail_silently=False)
+        except:
+            log.error('Failed to send registration mail to %s' % email)
+            return Response('Service Unavailable', 503)
+
         return Response('OK', 200)
 
     return Response('Found', 302)
@@ -516,8 +552,10 @@ def confirm(request):
                        users.find().count())
 
             sender = request.registry.settings['email_from']
+            extra_headers = {'Date': formatdate()}
             message = Message(subject='[mist.io] new user: %s' % user['email'],
                               sender=sender,
+                              extra_headers=extra_headers,
                               recipients=["we@mist.io"],
                               body=body)
             try:
@@ -563,12 +601,9 @@ def forgot_password(request):
     subject = request.registry.settings['reset_password_email_subject']
     sender = request.registry.settings['email_from']
     body = request.registry.settings['reset_password_email_body']
-    message = Message(subject=subject,
-                      sender=sender,
-                      recipients=[email],
-                      body=body % (email, request['HTTP_REFERER'], key, ip_addr, request['HTTP_REFERER']))
-    request.registry['mailer'].send_immediately(message,
-                                                fail_silently=False)
+    body=body % (email, request['HTTP_REFERER'], key, ip_addr, request['HTTP_REFERER'])
+    send_email(request, subject, sender, [email], body)
+
     return Response('OK', 200)
 
 
@@ -1225,10 +1260,18 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     for m in machines:
         if machines[m].get('hasMonitoring', False):
             monitored_machines+=1
-    if monitored_machines >= 3 and user['email'] != 'mist.io@mist.io':
-        log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
+    promo_code = user.get('promo_code', '')    
+    if promo_code in PROMO_CODE.keys():
+        machines_allowed = PROMO_CODE[promo_code]
+        if monitored_machines >= machines_allowed:
+            log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
                  (user['email'], m, monitored_machines))
-        return Response('Beta service is limited to 3 monitored machines per backend', 402)
+            return Response('Your promo code is limited to %s monitored machines per backend' % machines_allowed, 402)
+    else:        
+        if monitored_machines >= BETA_MONITORED_MACHINES and user['email'] not in ['mist.io@mist.io']:
+            log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
+                 (user['email'], m, monitored_machines))
+            return Response('Beta service is limited to 3 monitored machines per backend', 402)
         
     #machine_uuid = encrypt("%s:%s:%s" % (user['email'], backend_id, machine_id),
     #                       secret)
