@@ -6,7 +6,7 @@ from behave import given, when, then
 from behaving.web.steps import *
 from behaving.mail.steps import *
 
-MIST_URL = 'http://localhost:6543'
+MIST_URL = 'http://127.0.0.1:6543'	
 
 @given(u'a random email')
 def generate_random_email(context):
