@@ -18,7 +18,7 @@
         data-transition="slidedown"
         data-role="button"
         data-icon="plus"
-        {{action inviteUsers}}>Invite</a>
+        {{action inviteUsers target="view"}}>Invite</a>
 
     <ul id="users-list"
         data-role="listview"
@@ -32,6 +32,13 @@
     </ul>
 
     <div class="bottom-padding"></div>
+</div>
+
+<div id="invitation-dialog" class="mist-dialog" data-role="popup" data-overlay-theme="a">
+    <div data-role="header">
+        <h1>Invite</h1>
+    </div>
+    {{view Mist.InvitationDialogView data-role="content"}}
 </div>
 
 <div class="users-footer" data-role="footer" data-theme="a">

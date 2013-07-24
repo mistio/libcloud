@@ -34,11 +34,12 @@ define('app/controllers/users', [
                     success: function(data) {
                         info('Succesfully invited ', emails);
                         $('#invitation-dialog .ajax-loader').hide();
-                        window.history.go(-1);
+                        $('#invitation-dialog').popup('close');
                     },
                     error: function(jqXHR, textstate, errorThrown) {
                         error(textstate, errorThrown, 'when inviting users');
                         $('#invitation-dialog .ajax-loader').hide();
+                        $('#invitation-dialog').popup('close');
                     }
                 });
             },

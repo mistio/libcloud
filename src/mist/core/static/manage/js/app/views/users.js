@@ -16,7 +16,7 @@ define('app/views/users', [
             },
 
             inviteUsers: function(){
-                $.mobile.changePage('#invitation-dialog');
+                $('#invitation-dialog').popup('open');
             },
 
             deleteUser: function(){
