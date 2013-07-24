@@ -7,15 +7,15 @@
     <meta content='True' name='HandheldFriendly' />
     <meta name="viewport" content="width=device-width; initial-scale=1; maximum-scale=1.0; user-scalable=0;" />
     <title>mist.io - management interface</title>
-    <link type="text/css" href="resources/ui-smoothness/jquery-ui-1.9.1.custom.css" rel="stylesheet" />
-    <link rel="stylesheet" href="resources/jquery.mobile-1.3.0.css" />
-    <link rel="stylesheet" href="resources/main.css" />
+    <link type="text/css" href="core/ui-smoothness/jquery-ui-1.9.1.custom.css" rel="stylesheet" />
+    <link rel="stylesheet" href="core/jquery.mobile-1.3.0.css" />
+    <link rel="stylesheet" href="core/main.css" />
     <link rel="stylesheet" href="core/manage/manage.css" />
-    <link rel="icon" href="resources/favicon.ico" />
+    <link rel="icon" href="core/favicon.ico" />
     <link rel="stylesheet" media="all" href=""/>
     <script tal:content="string: var LOGLEVEL=${js_log_level}" />
 
-    <script src="resources/js/lib/require/require.js"></script>
+    <script src="core/js/lib/require/require.js"></script>
 
     <script tal:condition="js_build">
         require.config({
