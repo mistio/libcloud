@@ -208,7 +208,7 @@
             </div>
             <input type="text" id="email" name="email" value="" />
             <div class="modal-label">
-               <label class="modal-label" for="promo_code">Promo Code</label>
+               <label class="modal-label" for="promo_code">Promo Code <span>(optional)</span></label>
             </div>
             <input type="text" id="promo_code" name="promo_code" value="" />
           </div>
