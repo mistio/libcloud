@@ -2094,14 +2094,14 @@ def nodata_action(request, metric, dns_name, name, public_ips, email, backends, 
     trigger = params.get('trigger', -3)
     notified = params.get('notified', -3)
     reminder_list = params.get('reminder_list', [])
-    REMINDER_THRESHOLD = 5
+    REMINDER_THRESHOLD = 9
 
-    # FIXME: we use 4 for the time being. 4 means the 4th value of the 
+    # FIXME: we use 9 for the time being. 9 means the 9th value of the 
     # reminder list, present in mist.monitor/rules.py
     # We could consider something like len(reminder_list) or a value passed
     # by mist.alert/mist.monitor. We should also notify the user with a 
     # different email template.
-    if trigger == 1 and notified == len(reminder_list) or notified == REMINDER_THRESHOLD:
+    if trigger == 1 and (notified == len(reminder_list) or notified == REMINDER_THRESHOLD):
         request.environ['beaker.session']['backends'] = backends
         update_monitoring(request, action='disable', email=email, backend_id=backendId, machine_id=machineId)
         alert_action(request, params, "Disable monitoring", "Monitoring stats", dns_name, name, public_ips, email)
