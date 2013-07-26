@@ -1,3 +1,19 @@
+0.9.12 [2013-07-26]
+------------------
+
+- fixes for Openshift support
+- indicate that the promo code is optional
+- fix registration process with promo codes
+- fixes for Chromium browser
+- setuptools version pin
+- add date headers to outgoing emails
+- correctly disable monitoring when no data has been received for 1 day
+- fix the no data case handling when reporting back to the user
+- dummy rule that (not present in mongodb) to check for the no data case
+- fix cmd_action: support reminders, OK notifications etc
+- fix alert messages: support alerts in Warning-OK cycles for all actions, except for destroy
+- remove rules and disable monitoring in both mist.core and mist.monitor when destroying a machine
+
 0.9.11 [2013-06-30]
 -------------------
 - fix bug with promo code logic
