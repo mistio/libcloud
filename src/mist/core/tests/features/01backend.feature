@@ -2,14 +2,14 @@ Feature: Backend
 
     Background:
         Given a browser
+        When I visit mist.io
+         And I login as admin
 
 
     @web
     Scenario: Add backend
 
-        When I visit mist.io
-         And I login as admin
-         And I click the "Add backend" button in "add-backend-button"
+        When I click the "Add backend" button in "add-backend-button"
             Then the "Add backend" panel should be open
         When I click the "Select backend" collapsible
             Then I should see a list from "Select backend" collapsible
@@ -25,9 +25,7 @@ Feature: Backend
     @web
     Scenario: Disable backend
 
-        When I visit mist.io
-         And I login as admin
-         And I click the backend button no.0
+        When I click the backend button no.0
             Then the "Edit backend" popup should be active
              And backend switch should be Enabled
         When I click the backend switch
@@ -40,9 +38,7 @@ Feature: Backend
     @web
     Scenario: Enable backend
 
-        When I visit mist.io
-         And I login as admin
-         And I click the backend button no.0
+        When I click the backend button no.0
             Then the "Edit backend" popup should be active
              And backend switch should be Disabled
         When I click the backend switch
@@ -55,9 +51,7 @@ Feature: Backend
     @web
     Scenario: Delete backend
 
-        When I visit mist.io
-         And I login as admin
-         And I click the backend button no.0
+        When I click the backend button no.0
             Then the "Edit backend" popup should be active
         When I press "backend-delete"
          And I wait for 1 seconds

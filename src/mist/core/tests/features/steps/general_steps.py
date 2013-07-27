@@ -10,6 +10,7 @@
 #       the "{header}" popup should be {state}                      |check_popup_state()
 #       the "{text}" collapsible should be {state}                  |check_collapsible_state()
 #       I should see a list from "{text}" collapsible               |see_list_from_collapsible()
+#       "{element_id}" should be filled                             |element_is_filled()
 #       
 #   Other:
 #       Return a random string                                      |rand_str()
@@ -18,6 +19,8 @@
 #       panel states: open, closed
 #       popup states: active, hidden
 #       collapsible states: enabled, disabled
+#       
+#       element_is_filled() refers to elements like textareas for now...
 #
 
 import string
@@ -26,8 +29,9 @@ from time import sleep
 from random import randrange, choice
 
 time_fast = 1
-time_mid  = 2
-time_slow = 4
+time_mid  = 3
+time_slow = 5
+time_vslow = 7
 
 
 @when(u'I click the "{text}" button in "{parent_id}"')
@@ -114,6 +118,13 @@ def see_list_from_collapsible(context, text):
                 assert False, u'There is no list in "%s" collapsible' % text
             assert False, u'"%s" collapsible is collapsed"' % text
     assert False, u'Unable to find "%s" collapsible' % text
+
+
+@then(u'"{element_id}" should be filled')
+def element_is_filled(context, element_id):
+    if len(context.browser.evaluate_script("$('#%s').val()" % element_id)) > 0:
+        return True
+    assert False, "Element has no text"
 
 
 def rand_str(length=8, chars=string.letters + string.digits):

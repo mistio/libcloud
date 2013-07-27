@@ -100,8 +100,8 @@ def backend_click_yes_to_remove_backend(context):
 
 @when(u'I click a random backend from the list')
 def backend_click_random_backend(context):
-    providers_count = context.browser.evaluate_script("$('#add-backend .select-listmenu li').size()")
-    script = "$('#add-backend .select-listmenu a').eq(%d).click()" % randrange(0, providers_count - 1)
+    backends_count = context.browser.evaluate_script("$('#add-backend .select-listmenu li').size()")
+    script = "$('#add-backend .select-listmenu a').eq(%d).click()" % randrange(0, backends_count - 1)
     context.browser.execute_script(script)
     sleep(time_fast)
     return True
@@ -156,7 +156,7 @@ def backend_easy_add_backend(context, mode):
             And I type random apikey in "create-backend-key"
             And I type random apisecret in "create-backend-secret" """)
     else:
-        assert False, u'"%s" is not a valid backend mode' % secret_type
+        assert False, u'"%s" is not a valid backend mode' % mode
     context.execute_steps(u"""
         When I press "create-backend-ok"
         And I wait for 1 seconds
