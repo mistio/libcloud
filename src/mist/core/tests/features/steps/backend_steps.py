@@ -1,35 +1,32 @@
 # File : backend_steps.py
 #
 #   When:
-#       I type {key_type} apikey in "{field_id}"                    |backend_type_apikey_in_field()
-#       I type {secret_type} apisecret in "{field_id}"              |backend_type_apisecret_in_field()
+#       I type a {key_type} apikey                                  |backend_type_apikey()
+#       I type a {secret_type} apisecret                            |backend_type_apisecret()
 #       I click the backend button no.{index}                       |backend_click_backend_by_index()
-#       I click the backend switch                                  |backend_click_switch()
-#       I click Yes to remove backend                               |backend_click_yes_to_remove_backend()
-#       I click a random backend from the list                      |backend_click_random_backend()
+#       I flip the backend switch                                   |backend_flip_switch()
 #
 #   Then:
-#       I should see {count} backend buttons                        |backend_see_backend_buttons() 
+#       I should see {count} backend buttons                        |backend_see_backend_buttons()
 #       backend switch should be {state}                            |backend_check_switch_state()
 #       backend no.{index} should be {state}                        |backend_check_backend_state_by_index()
-#       
+#
 #   Other:
-#       When I add one {mode} backend                               |backend_easy_add_backend() # Attention: For debugging ONLY!
-#        
+#       When I add one {mode} backend                               |backend_easy_add_backend()
+#       When I select a random backend from the list                |backend_select_random_backend()
+#
 #   Info:
-#       key/secret types: Amazon, Rackspace, random
-#       switch states: Enabled, Disabled
-#       backend states: online, offline
-#       easy add backend modes: Amazon, Rackspace, dummy
+#       key/secret types : Amazon, Rackspace, random
+#          switch states : Enabled, Disabled
+#         backend states : online, offline
+#      add backend modes : Amazon, Rackspace, dummy
 #
 
 from behave import *
 from time import sleep
 from general_steps import time_fast, rand_str
 
-
 # Valid backend properties for testing purposes
-
 EC2_BACKEND_PROVIDER = 'ec2_ap_northeast'
 EC2_BACKEND_APIKEY = 'AKIAJERGAZQO7YBXK4JA'
 EC2_BACKEND_APISECRET = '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'
@@ -39,8 +36,8 @@ RACKSPACE_BACKEND_APIKEY = 'unwebme'
 RACKSPACE_BACKEND_APISECRET = '853e73d90b5da2a19b75fbd084e043b4'
 
 
-@when(u'I type {key_type} apikey in "{field_id}"')
-def backend_type_apikey_in_field(context, key_type, field_id):
+@when(u'I type a {key_type} apikey')
+def backend_type_apikey(context, key_type):
     if key_type == 'Rackspace':
         key = RACKSPACE_BACKEND_APIKEY
     elif key_type == 'Amazon':
@@ -49,15 +46,14 @@ def backend_type_apikey_in_field(context, key_type, field_id):
         key = rand_str()
     else:
         assert False, u'"%s" is not a valid key type' % key_type
-    if context.browser.evaluate_script("$('#%s').size()" % field_id) > 0:
-        context.browser.find_by_css('#%s' % field_id).fill(key) # Would normaly use jQuery, but it won't trigger proper events
-        sleep(time_fast)                                        # to enable 'Add' button
-        return True
-    assert False, 'Unable to find "%s" field' % field_id
+        
+    context.browser.execute_script("$('#create-backend-key').val('%s').trigger('change')" % key)
+    sleep(time_fast)	
+    return True
 
 
-@when(u'I type {secret_type} apisecret in "{field_id}"')
-def backend_type_apisecret_in_field(context, secret_type, field_id):
+@when(u'I type a {secret_type} apisecret')
+def backend_type_apisecret(context, secret_type):
     if secret_type == 'Rackspace':
         secret = RACKSPACE_BACKEND_APISECRET
     elif secret_type == 'Amazon':
@@ -65,12 +61,11 @@ def backend_type_apisecret_in_field(context, secret_type, field_id):
     elif secret_type == 'random':
         secret = rand_str()
     else:
-        assert False, u'"%s" is not a valid key type' % secret_type
-    if context.browser.evaluate_script("$('#%s').size()" % field_id) > 0:
-        context.browser.find_by_css('#%s' % field_id).fill(secret) # Would normaly use jQuery, but it won't trigger proper events
-        sleep(time_fast)                                           # to enable 'Add' button
-        return True
-    assert False, 'Unable to find "%s" field' % field_id
+        assert False, u'"%s" is not a valid secret type' % secret_type
+        
+    context.browser.execute_script("$('#create-backend-secret').val('%s').trigger('change')" % secret)
+    sleep(time_fast)                                                  
+    return True
 
 
 @when(u'I click the backend button no.{index}')
@@ -83,26 +78,13 @@ def backend_click_backend_by_index(context, index):
     assert False, u'Index is out of range %d > %d' % (int(index), backend_buttons_count - 1)
 
 
-@when(u'I click the backend switch')
-def backend_click_switch(context):
-    #context.browser.execute_script("$('#edit-backend .ui-slider a').eq(0).click()") # Why u no work??
-    context.browser.find_by_css('#edit-backend .ui-slider a')[0].click()
-    sleep(time_fast)
-    return True
-
-
-@when(u'I click Yes to remove backend')
-def backend_click_yes_to_remove_backend(context):
-    context.browser.execute_script("$('#backend-delete-confirm .ui-btn-hidden').eq(0).click()")
-    sleep(time_fast)
-    return True
-
-
-@when(u'I click a random backend from the list')
-def backend_click_random_backend(context):
-    backends_count = context.browser.evaluate_script("$('#add-backend .select-listmenu li').size()")
-    script = "$('#add-backend .select-listmenu a').eq(%d).click()" % randrange(0, backends_count - 1)
-    context.browser.execute_script(script)
+@when(u'I flip the backend switch')
+def backend_flip_switch(context):
+    if context.browser.evaluate_script("$('#edit-backend .ui-slider-handle').attr('aria-valuetext')") == 'Enabled':
+        new_val = 'Disabled'
+    else:
+        new_val = 'Enabled'
+    context.browser.execute_script("$('#edit-backend .backend-toggle').eq(0).val('%s').slider('refresh').trigger('change')" % new_val)
     sleep(time_fast)
     return True
 
@@ -131,34 +113,40 @@ def backend_check_backend_state_by_index(context, index, state):
     assert False, u'Backend no.%s is not %s' % (index, state)
 
 
-#Use this function ONLY for debugging
 @when(u'I add one {mode} backend')
 def backend_easy_add_backend(context, mode):
     existing_backends_count = context.browser.evaluate_script("$('#backend-buttons .backend-button').size()")
     context.execute_steps(u"""
-        When I click the "Add backend" button in "add-backend-button"
-        Then the "Add backend" panel should be open
+        When I click the "Add backend" button
+        Then "Add backend" panel should be open
         When I click the "Select backend" collapsible
-        Then I should see a list from "Select backend" collapsible """)
+        Then I should see a list from "Select backend" collapsible""")
     if mode == 'Rackspace':
         context.execute_steps(u"""
-            When I click item no.9 from the "Select backend" collapsible list
-            And I type Rackspace apikey in "create-backend-key"
-            And I type Rackspace apisecret in "create-backend-secret" """)
+        When I click item no.9 from "Select backend" collapsible list
+        And I type a Rackspace apikey
+        And I type a Rackspace apisecret""")
     elif mode == 'Amazon':
         context.execute_steps(u"""
-            When I click item no.0 from the "Select backend" collapsible list
-            And I type Amazon apikey in "create-backend-key"
-            And I type Amazon apisecret in "create-backend-secret" """)
+        When I click item no.0 from "Select backend" collapsible list
+        And I type a Amazon apikey
+        And I type a Amazon apisecret""")
     elif mode == 'dummy':
         context.execute_steps(u"""
-            When I click a random backend from the list
-            And I type random apikey in "create-backend-key"
-            And I type random apisecret in "create-backend-secret" """)
+        When I select a random backend from the list
+        And I type a random apikey
+        And I type a random apisecret""")
     else:
         assert False, u'"%s" is not a valid backend mode' % mode
     context.execute_steps(u"""
-        When I press "create-backend-ok"
-        And I wait for 1 seconds
-        Then the "Add backend" panel should be closed
+        When I click the "Add" button
+        Then "Add backend" panel should be closed
         And I should see %d backend buttons""" % (existing_backends_count + 1))
+
+
+@when(u'I select a random backend from the list')
+def backend_select_random_backend(context):
+    backends_count = context.browser.evaluate_script("$('#add-backend .select-listmenu li').size()")
+    context.browser.execute_script("$('#add-backend .select-listmenu a').eq(%d).click()" % randrange(0, backends_count - 1))
+    sleep(time_fast)
+    return True
