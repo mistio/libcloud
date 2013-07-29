@@ -411,7 +411,6 @@ $(document).ready(function() {
 	 
 	        setInterval(function() {
 	            jquery_object.each(function() {
-	                console.log('still running')
 	                if ($(this).data('change_listener') == undefined) {
 	                    $(this).data('change_listener', $(this).val());
 	                    return;
