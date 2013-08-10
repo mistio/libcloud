@@ -1099,9 +1099,20 @@ def check_monitoring(request):
     if not user:
         return Response('NotFound', 404)
         
+    rules = user.get('rules', {})
+    for r in rules:
+        metric = rules[r]['metric']
+        if metric == 'network-tx':
+            max_value = 12500
+        elif metric == 'disk-write':
+            max_value = 30000
+        else:
+            max_value = 100
+        rules[r]['max_value'] = max_value
+
     ret = {'auth_key': auth_key,
            'machines': [],
-           'rules': user.get('rules', {}),
+           'rules': rules,
            }
 
     for backend_id in user['backends']:
@@ -1716,6 +1727,13 @@ def _update_rule(request, session, mongo_uri, email=None):
     command = params.get('command', None)
     time_to_wait = params.get('time_to_wait', 60)
 
+    if metric == 'network-tx':
+        max_value = 12500
+    elif metric == 'disk-write':
+        max_value = 30000
+    else:
+        max_value = 100
+
     if not rule_id: # add new rule
         rule_id = 'rule%d' % user['rule_counter']   
         rule = {'backend': params.get('backendId', None),
@@ -1725,6 +1743,7 @@ def _update_rule(request, session, mongo_uri, email=None):
                 'value'  : value,
                 'action': action,
                 'time_to_wait': time_to_wait,
+                'max_value': max_value,
                 'command': command,}       
         user['rules'][rule_id] = rule
         user['rule_counter'] += 1    
@@ -1763,10 +1782,11 @@ def _update_rule(request, session, mongo_uri, email=None):
     json_data = json.dumps(payload)
     headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
     monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
+    log.error(payload)
     req = requests.put(monitor_post_uri, headers=headers, data=json_data)
 
     users.save(user, safe=True)   
-    ret = {'id': rule_id,}
+    ret = {'id': rule_id, 'max_value': max_value}
     return ret
 
 
