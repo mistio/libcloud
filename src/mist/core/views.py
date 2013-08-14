@@ -1977,6 +1977,10 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
         secs_ago = "%d seconds ago" % secs
     if metric == 'cpu':
         formatted_value = '%s%%' % int(value * 100)
+    elif metric == 'ram':
+        formatted_value = '%s%%' % int(value)
+    elif metric == 'network-tx' or metric == 'disk-write':
+        formatted_value = '%s KB/s' % int(value / 1000)
     else:
         formatted_value = '%s' % value
     if not hostname:
