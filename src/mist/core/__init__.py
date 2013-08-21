@@ -117,6 +117,7 @@ def main(global_config, **settings):
     config.add_route('rule', '/rules/{rule}')
 
     config.add_route('manage', '/manage')
+    config.add_route('account', '/account')
     config.add_route('users', '/users')
     config.add_route('metrics', '/metrics')
     config.add_route('user_actions', '/users/{user}')

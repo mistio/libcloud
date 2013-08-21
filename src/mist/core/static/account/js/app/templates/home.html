@@ -1,0 +1,27 @@
+<div data-role="header">
+    <h1>mist.io - account settings</h1>
+    <script src="https://checkout.stripe.com/v2/checkout.js"></script>
+</div>
+
+<div data-role="content" id="home">
+    <div id="user-details">
+        <a id="change-password" data-role="button" data-theme="b" {{action "openPasswordDialog" target="view"}}>Change Password</a>
+        <a id="upgrade-account" data-role="button" data-theme="a" {{action "openUpgradeDialog" target="view"}}>Upgrade Account</a>
+    </div>
+</div>
+
+<div id="change-password-dialog" class="mist-dialog" data-role="popup">
+    <div data-role="content" data-theme="c">
+        Old Password: <input type="text" data-mini="true" />
+        New Password: <input type="text" data-mini="true" />
+        Repeat Password: <input type="text" data-mini="true" />
+    </div>
+</div>
+
+<div id="upgrade-account-dialog" class="mist-dialog" data-role="popup">
+    <div data-role="content" data-theme="c">
+        <a id="purchase-basic" data-role="button" data-theme="b" {{action "purchaseBasic" target="view"}}>Basic</a>
+        <a id="purchase-startup" data-role="button" data-theme="b" {{action "purchaseStartup" target="view"}}>Startup</a>
+        <a id="purchase-enterprise" data-role="button" data-theme="b" {{action "purchaseEnterprise" target="view"}}>Enterprise</a>
+    </div>
+</div>

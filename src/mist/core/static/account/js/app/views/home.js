@@ -1,0 +1,77 @@
+define('app/views/home', [
+    'text!app/templates/home.html', 'ember'],
+    /**
+     *
+     * Home page
+     *
+     * @returns Class
+     */
+    function(home_html) {
+        return Ember.View.extend({
+
+            openPasswordDialog: function(){
+                $("#change-password-dialog").popup('option', 'positionTo', '#change-password').popup("open", {transition: 'pop'});
+            },
+
+            openUpgradeDialog: function(){
+                $("#upgrade-account-dialog").popup('option', 'positionTo', '#upgrade-account').popup("open", {transition: 'pop'});
+            },
+
+            purchaseBasic: function(){
+                var token = function(res){
+                    var $input = $('<input type=hidden name=stripeToken />').val(res.id);
+                    $('form').append($input).submit();
+                };
+
+                StripeCheckout.open({
+                    key:         'pk_test_R5G7qNwaZI2JDSTbAtsE7RyP',
+                    address:     true,
+                    amount:      5000,
+                    currency:    'usd',
+                    name:        'Mist.io',
+                    description: 'Basic Account',
+                    panelLabel:  'Checkout',
+                    token:       token
+                });
+            },
+
+            purchaseStartup: function(){
+                var token = function(res){
+                    var $input = $('<input type=hidden name=stripeToken />').val(res.id);
+                    $('form').append($input).submit();
+                };
+
+                StripeCheckout.open({
+                    key:         'pk_test_R5G7qNwaZI2JDSTbAtsE7RyP',
+                    address:     true,
+                    amount:      10000,
+                    currency:    'usd',
+                    name:        'Mist.io',
+                    description: 'Startup Account',
+                    panelLabel:  'Checkout',
+                    token:       token
+                });
+            },
+
+            purchaseEnterprise: function(){
+                var token = function(res){
+                    var $input = $('<input type=hidden name=stripeToken />').val(res.id);
+                    $('form').append($input).submit();
+                };
+
+                StripeCheckout.open({
+                    key:         'pk_test_R5G7qNwaZI2JDSTbAtsE7RyP',
+                    address:     true,
+                    amount:      50000,
+                    currency:    'usd',
+                    name:        'Mist.io',
+                    description: 'Enterprise Account',
+                    panelLabel:  'Checkout',
+                    token:       token
+                });
+            },
+
+            template: Ember.Handlebars.compile(home_html)
+        });
+    }
+);

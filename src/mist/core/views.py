@@ -120,6 +120,29 @@ def manage(request):
     return {'js_build' : js_build,
             'js_log_level': js_log_level}
 
+@view_config(route_name='account', renderer='templates/account.pt')
+def account(request):
+    session = request.environ['beaker.session']
+    email = session.get('email',None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    role = user.get('role', None)
+    if role != 'Admin':
+        return Response('Unauthorized', 401)
+
+    js_log_level = request.registry.settings['js_log_level']
+    js_build = request.registry.settings['js_build']
+    return {'js_build' : js_build,
+            'js_log_level': js_log_level}
+
 
 @view_config(route_name='invitation', request_method='POST', renderer='json')
 def invite(request):
