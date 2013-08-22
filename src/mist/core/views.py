@@ -53,21 +53,24 @@ PROMO_CODE = { 'EP13': 5,
              }
 
 PLANS = [
-        {'title': 'Free',
-         'description': '5 monitored servers for one month free trial (no credit card required)',
-         'price': ''
+        {'title': 'Enterprise',
+         'description': '100 monitored servers',
+         'price': '500$/month'
         },
-        {'title': 'Basic',
-         'description': '5 monitored servers',
-         'price': '50$/month'
-        },
+
         {'title': 'Startup',
          'description': '20 monitored servers',
          'price': '150$/month'
         },
-        {'title': 'Enterprise',
-         'description': '100 monitored servers',
-         'price': '500$/month'
+
+        {'title': 'Basic',
+         'description': '5 monitored servers',
+         'price': '50$/month'
+        },
+
+        {'title': 'Trial',
+         'description': '5 monitored servers for one month free trial (no credit card required)',
+         'price': 'Free!'
         },
 ]
 
