@@ -1,5 +1,18 @@
 <div data-role="header">
+    <a href="/"
+        data-icon="home"
+        data-direction="reverse"
+        class="ui-btn-left">Home</a>
     <h1>mist.io - account settings</h1>
+    <button
+        id="me-btn"
+        class="ui-btn-right"
+        data-role="button"
+        data-icon="check"
+        data-iconpos="right"
+        {{bindAttr class="Mist.backendsController.state :state-providers"}}
+        {{action click target="view"}}>me</button>
+    </div>
     <script src="https://checkout.stripe.com/v2/checkout.js"></script>
 </div>
 
@@ -8,8 +21,9 @@
     <h1 id="account-email">me@me.org</h1>
     <div data-role="collapsible" data-collapsed="false" id="account-details">
         <h3>Account Details</h3>
-        Name: <input type="text" />
-        Company: <input type="text" />
+        <div class="field-legend">Name: </div><input type="text" />
+        <div class="field-legend">Company: </div><input type="text" />
+        <a id="save-details" data-role="button" data-theme="b" {{action "openPasswordDialog" target="view"}}>Save Details</a>
         <a id="change-password" data-role="button" data-theme="b" {{action "openPasswordDialog" target="view"}}>Change Password</a>
     </div>
     <div data-role="collapsible" data-collapsed="false" id="subscription-plans">
@@ -49,3 +63,21 @@
         <a id="change-password-ok" data-role="button" data-theme="b">ok</a>
     </div>
 </div>
+
+<div id="user-dialog" class="mist-dialog" data-role="popup">
+    <div data-role="content" data-theme="b">
+        {{#if view.email}}
+        <img class="gravatar-image" {{bindAttr src="view.gravatarURL"}} />
+        <div class="userEmail">{{view.email}}</div>
+        {{/if}}
+        {{#if view.logout}}
+        <div class="logout-placeholder">
+            <a href="logout"
+                class="logout-button"
+                data-role="button"
+                data-mini="true"
+                data-theme="a"
+                data-ajax="false">Logout</a>
+        </div>
+        {{/if}}
+    </div>

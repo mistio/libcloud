@@ -7,11 +7,12 @@ require.config({
         text: 'lib/require/text',
         ember: 'lib/ember-1.0.0-rc.3',
         handlebars: 'lib/handlebars-1.0.0-rc.3',
-        mobile: 'lib/jquery.mobile-1.3.0'
+        mobile: 'lib/jquery.mobile-1.3.0',
+        md5: 'lib/md5'
     },
     shim: {
         'ember': {
-            deps: ['handlebars', 'text', 'jquery']
+            deps: ['handlebars', 'md5', 'text', 'jquery']
         }
     }
 });

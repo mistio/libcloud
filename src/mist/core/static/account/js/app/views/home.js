@@ -8,6 +8,13 @@ define('app/views/home', [
      */
     function(home_html) {
         return Ember.View.extend({
+            gravatarURL: 'https://www.gravatar.com/avatar/'+md5("blah@blah.org")+'?d=blank&s=40',
+            email: "blah@blah.org",
+            logout: true,
+
+            click: function(){
+                $("#user-dialog").popup('option', 'positionTo', '#me-btn').popup("open", {transition: 'pop'});
+            },
 
             openPasswordDialog: function(){
                 $("#change-password-dialog").popup('option', 'positionTo', '#change-password').popup("open", {transition: 'pop'});
