@@ -13,10 +13,6 @@ define('app/views/home', [
                 $("#change-password-dialog").popup('option', 'positionTo', '#change-password').popup("open", {transition: 'pop'});
             },
 
-            openUpgradeDialog: function(){
-                $("#upgrade-account-dialog").popup('option', 'positionTo', '#upgrade-account').popup("open", {transition: 'pop'});
-            },
-
             purchaseBasic: function(){
                 var token = function(res){
                     var $input = $('<input type=hidden name=stripeToken />').val(res.id);

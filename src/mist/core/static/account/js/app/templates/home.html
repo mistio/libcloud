@@ -4,9 +4,40 @@
 </div>
 
 <div data-role="content" id="home">
-    <div id="user-details">
+    <div id="user-spinner"><span class="ui-icon ui-icon-loading"></span></div>
+    <h1 id="account-email">me@me.org</h1>
+    <div data-role="collapsible" data-collapsed="false" id="account-details">
+        <h3>Account Details</h3>
+        Name: <input type="text" />
+        Company: <input type="text" />
         <a id="change-password" data-role="button" data-theme="b" {{action "openPasswordDialog" target="view"}}>Change Password</a>
-        <a id="upgrade-account" data-role="button" data-theme="a" {{action "openUpgradeDialog" target="view"}}>Upgrade Account</a>
+    </div>
+    <div data-role="collapsible" data-collapsed="false" id="subscription-plans">
+        <h3>Subscription Plans</h3>
+        <div class="plan-container">
+            <div class="plan-text">Free Trial: 5 monitored severs for one month (no credit card required)</div>
+            <a id="purchase-basic" data-role="button" class="account-plan" data-theme="b" {{action "purchaseBasic" target="view"}}>Try</a>
+        </div>
+        <div class="plan-container">
+            <div class="plan-text">Basic: 5 monitored severs 50$/month</div>
+            <a id="purchase-basic" data-role="button" class="account-plan" data-theme="b" {{action "purchaseBasic" target="view"}}>Upgrade</a>
+        </div>
+        <div class="plan-container">
+            <div class="plan-text">Sartup: 10 monitored severs 90$/month</div>
+            <a id="purchase-startup" data-role="button" class="account-plan" data-theme="b" {{action "purchaseStartup" target="view"}}>Upgrade</a>
+        </div>
+        <div class="plan-container">
+            <div class="plan-text">Enterprise: 50 monitored severs 500$/month</div>
+            <a id="purchase-enterprise" data-role="button" class="account-plan" data-theme="b" {{action "purchaseEnterprise" target="view"}}>Upgrade</a>
+        </div>
+    </div>
+    <div data-role="collapsible" data-collapsed="true" id="subscription-history">
+        <h3>Subscription History</h3>
+        Blah Blah
+    </div>
+    <div data-role="collapsible" data-collapsed="true" id="current-status">
+        <h3>Current Status</h3>
+        Blah Blah
     </div>
 </div>
 
@@ -15,13 +46,6 @@
         Old Password: <input type="text" data-mini="true" />
         New Password: <input type="text" data-mini="true" />
         Repeat Password: <input type="text" data-mini="true" />
-    </div>
-</div>
-
-<div id="upgrade-account-dialog" class="mist-dialog" data-role="popup">
-    <div data-role="content" data-theme="c">
-        <a id="purchase-basic" data-role="button" data-theme="b" {{action "purchaseBasic" target="view"}}>Basic</a>
-        <a id="purchase-startup" data-role="button" data-theme="b" {{action "purchaseStartup" target="view"}}>Startup</a>
-        <a id="purchase-enterprise" data-role="button" data-theme="b" {{action "purchaseEnterprise" target="view"}}>Enterprise</a>
+        <a id="change-password-ok" data-role="button" data-theme="b">ok</a>
     </div>
 </div>
