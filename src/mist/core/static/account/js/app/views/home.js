@@ -12,7 +12,7 @@ define('app/views/home', [
             email: "blah@blah.org",
             logout: true,
 
-            click: function(){
+            openUserDialog: function(){
                 $("#user-dialog").popup('option', 'positionTo', '#me-btn').popup("open", {transition: 'pop'});
             },
 
