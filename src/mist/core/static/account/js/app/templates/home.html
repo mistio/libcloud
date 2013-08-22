@@ -22,13 +22,14 @@
     <div data-role="collapsible" data-collapsed="false" id="account-details">
         <h3>Account Details</h3>
         <div class="details-container">
-            <div class="field-legend">Name: </div><div class="field-input"><input type="text" /></div>
-            <div class="field-legend">Company: </div><div class="field-input"><input type="text" /></div>
+            <div class="field-legend">Name: </div><div class="field-input"><input type="text" value="{{Mist.name}}" /></div>
+            <div class="field-legend">Company: </div><div class="field-input"><input type="text" value="{{Mist.company_name}}" /></div>
         </div>
         <a id="save-details" data-role="button" data-theme="b" {{action "openPasswordDialog" target="view"}}>Save Details</a>
     </div>
     <div data-role="collapsible" data-collapsed="false" id="subscription-plans">
         <h3>Subscription Plans</h3>
+        current plan: kanei loop kai deixnei gkrizarismeno to trito plano, to {{Mist.current_plan}}
         {{#each Mist.plans}}
 
             <div class="plan-container">

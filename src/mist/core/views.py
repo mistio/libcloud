@@ -159,9 +159,17 @@ def account(request):
     js_log_level = request.registry.settings['js_log_level']
     js_build = request.registry.settings['js_build']
     return {'email': user.get('email'),
+            'company_name': user.get('company_name', None),
+            'name': user.get('name', 'TOONOMA'),
+            'current_plan': user_plan(),
             'plans': PLANS,
             'js_build' : js_build,
             'js_log_level': js_log_level}
+
+def user_plan():
+    'Returns the current user plan'
+    #STUB
+    return PLANS[2].get('title')
 
 
 @view_config(route_name='invitation', request_method='POST', renderer='json')
