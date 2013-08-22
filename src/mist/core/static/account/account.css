@@ -9,12 +9,7 @@
 }
 
 #account-details, #subscription-plans, #subscription-history, #current-status {
-    max-width: 600px;
     clear: both;
-}
-
-#change-password {
-    width: 200px;
 }
 
 .account-plan {
@@ -29,4 +24,33 @@
 .plan-text {
     float: left;
     margin-top: 18px; 
+}
+
+.field-input {
+    max-width: 500px;
+    float: left;
+    min-width: 250px;   
+}
+
+.field-legend {
+    min-width: 100px;
+    float: left;
+    clear: left;
+    margin-top: 15px;
+}
+
+#save-details, #change-password {
+    clear: left;
+    width: 200px;
+}
+
+#email-container {
+    width: 250px;
+    float: left;
+}
+
+#password-container {
+    width: 250px;
+    float: left;
+    margin-top: 15px;
 }

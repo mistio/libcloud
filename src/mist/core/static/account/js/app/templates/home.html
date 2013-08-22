@@ -18,13 +18,15 @@
 
 <div data-role="content" id="home">
     <div id="user-spinner"><span class="ui-icon ui-icon-loading"></span></div>
-    <h1 id="account-email">me@me.org</h1>
+    <div id="email-container"><h1 id="account-email">me@me.org</h1></div>
+    <div id="password-container"><a id="change-password" data-role="button" data-theme="b" {{action "openPasswordDialog" target="view"}}>Change Password</a></div>
     <div data-role="collapsible" data-collapsed="false" id="account-details">
         <h3>Account Details</h3>
-        <div class="field-legend">Name: </div><input type="text" />
-        <div class="field-legend">Company: </div><input type="text" />
+        <div class="details-container">
+            <div class="field-legend">Name: </div><div class="field-input"><input type="text" /></div>
+            <div class="field-legend">Company: </div><div class="field-input"><input type="text" /></div>
+        </div>
         <a id="save-details" data-role="button" data-theme="b" {{action "openPasswordDialog" target="view"}}>Save Details</a>
-        <a id="change-password" data-role="button" data-theme="b" {{action "openPasswordDialog" target="view"}}>Change Password</a>
     </div>
     <div data-role="collapsible" data-collapsed="false" id="subscription-plans">
         <h3>Subscription Plans</h3>
