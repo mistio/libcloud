@@ -2,12 +2,6 @@
     display: none;
 }
 
-#user-spinner {
-    margin: 0 auto;
-    width: 48px;
-    display: none;
-}
-
 #account-details, #subscription-plans, #subscription-history, #current-status {
     clear: both;
 }

@@ -12,6 +12,10 @@ define('app/views/home', [
             email: "blah@blah.org",
             logout: true,
 
+            didInsertElement: function() {
+                $('.' + Mist.current_plan).addClass('ui-disabled');
+            },
+
             openUserDialog: function(){
                 $("#user-dialog").popup('option', 'positionTo', '#me-btn').popup("open", {transition: 'pop'});
             },

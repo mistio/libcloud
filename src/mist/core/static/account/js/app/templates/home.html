@@ -34,7 +34,7 @@
 
             <div class="plan-container">
                 <div class="plan-text">{{this.title}} -- {{this.description}} {{this.price}}</div>
-                <a id="purchase-{{this.title}}" data-role="button" class="account-plan" data-theme="b" {{action "purchaseBasic" target="view"}}>Upgrade</a>
+                <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action "purchaseBasic" target="view"}}>Upgrade</a>
             </div>
         {{/each}}
     </div>
