@@ -29,25 +29,11 @@ define('app/views/home', [
                 $("#change-password-dialog").popup('option', 'positionTo', '#change-password').popup("open", {transition: 'pop'});
             },
 
-            purchaseBasic: function(){
-                var token = function(res){
-                    var $input = $('<input type=hidden name=stripeToken />').val(res.id);
-                    $('form').append($input).submit();
-                };
-
-                StripeCheckout.open({
-                    key:         'pk_test_R5G7qNwaZI2JDSTbAtsE7RyP',
-                    address:     true,
-                    amount:      5000,
-                    currency:    'usd',
-                    name:        'Mist.io',
-                    description: 'Basic Account',
-                    panelLabel:  'Checkout',
-                    token:       token
-                });
+            saveDetails: function(){
+                //POST details to backend
             },
 
-            purchaseStartup: function(){
+            purchase: function(plan){
                 var token = function(res){
                     var $input = $('<input type=hidden name=stripeToken />').val(res.id);
                     $('form').append($input).submit();
@@ -56,28 +42,10 @@ define('app/views/home', [
                 StripeCheckout.open({
                     key:         'pk_test_R5G7qNwaZI2JDSTbAtsE7RyP',
                     address:     true,
-                    amount:      10000,
+                    amount:      plan.price.split('$')[0] * 100,
                     currency:    'usd',
                     name:        'Mist.io',
-                    description: 'Startup Account',
-                    panelLabel:  'Checkout',
-                    token:       token
-                });
-            },
-
-            purchaseEnterprise: function(){
-                var token = function(res){
-                    var $input = $('<input type=hidden name=stripeToken />').val(res.id);
-                    $('form').append($input).submit();
-                };
-
-                StripeCheckout.open({
-                    key:         'pk_test_R5G7qNwaZI2JDSTbAtsE7RyP',
-                    address:     true,
-                    amount:      50000,
-                    currency:    'usd',
-                    name:        'Mist.io',
-                    description: 'Enterprise Account',
+                    description: plan.title + ' Account',
                     panelLabel:  'Checkout',
                     token:       token
                 });
