@@ -213,7 +213,7 @@ def update_user_settings(request, renderer='json'):
 def user_plan():
     'Returns the current user plan'
     #STUB
-    return None
+    return 'No plan'
 
 
 @view_config(route_name='invitation', request_method='POST', renderer='json')
