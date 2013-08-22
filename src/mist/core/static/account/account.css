@@ -19,6 +19,7 @@
 
 .plan-container {
     clear: both;
+    max-width: 800px;
 }
 
 .plan-text {
@@ -29,7 +30,7 @@
 .field-input {
     max-width: 500px;
     float: left;
-    min-width: 250px;   
+    min-width: 350px;   
 }
 
 .field-legend {
@@ -39,9 +40,15 @@
     margin-top: 15px;
 }
 
-#save-details, #change-password {
+#change-password {
     clear: left;
     width: 200px;
+}
+
+#save-details {
+    width: 200px;
+    float: left;
+    margin-left: 150px;
 }
 
 #email-container {
