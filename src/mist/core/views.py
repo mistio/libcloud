@@ -215,7 +215,6 @@ def user_plan():
     #STUB
     return 'None'
 
-
 @view_config(route_name='invitation', request_method='POST', renderer='json')
 def invite(request):
     session = request.environ['beaker.session']

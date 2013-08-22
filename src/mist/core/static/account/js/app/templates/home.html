@@ -28,11 +28,13 @@
         <a id="save-details" data-role="button" data-theme="b" {{action "openPasswordDialog" target="view"}}>Save Details</a>
     </div>
     <div data-role="collapsible" data-collapsed="false" id="subscription-plans">
-        <h3>Subscription Plans</h3>
+        <h3>Billing</h3>
+        Available plans (table):
+        Plan/Price/Monitored machines
         {{#each Mist.plans}}
 
             <div class="plan-container">
-                <div class="plan-text">{{this.title}} -- {{this.description}} {{this.price}}</div>
+                <div class="plan-text">{{this.title}} {{this.description}} {{this.price}}</div>
                 <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action "purchaseBasic" target="view"}}>Upgrade</a>
             </div>
         {{/each}}
