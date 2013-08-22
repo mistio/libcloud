@@ -13,7 +13,9 @@ define('app/views/home', [
             logout: true,
 
             didInsertElement: function() {
+                $('.' + Mist.current_plan).text('Current');
                 $('.' + Mist.current_plan).addClass('ui-disabled');
+                $('.' + Mist.current_plan).parent().addClass('current-plan');
             },
 
             openUserDialog: function(){
