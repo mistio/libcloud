@@ -59,6 +59,7 @@
 #password-container {
     width: 250px;
     float: left;
+    clear: both;
     margin-top: 15px;
 }
 
