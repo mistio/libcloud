@@ -152,10 +152,6 @@ def account(request):
     if not user:
         return Response('Unauthorized', 401)
 
-    role = user.get('role', None)
-    if role != 'Admin':
-        return Response('Unauthorized', 401)
-
     js_log_level = request.registry.settings['js_log_level']
     js_build = request.registry.settings['js_build']
     return {'email': user.get('email'),
