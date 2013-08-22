@@ -52,6 +52,24 @@ PROMO_CODE = { 'EP13': 5,
                'MISTXYZ': 6
              }
 
+PLANS = [
+        {'title': 'Free',
+         'description': '5 monitored servers for one month free trial (no credit card required)',
+         'price': 'Free!'
+        },
+        {'title': 'Basic',
+         'description': '5 monitored servers',
+         'price': '50$/month'
+        },
+        {'title': 'Startup',
+         'description': '20 monitored servers',
+         'price': '150$/month'
+        },
+        {'title': 'Enterprise',
+         'description': '100 monitored servers',
+         'price': '500$/month'
+        },
+]
 
 def send_email(request, subject, sender, recipients, body):
     ""
@@ -140,7 +158,9 @@ def account(request):
 
     js_log_level = request.registry.settings['js_log_level']
     js_build = request.registry.settings['js_build']
-    return {'js_build' : js_build,
+    return {'email': user.get('email'),
+            'plans': PLANS,
+            'js_build' : js_build,
             'js_log_level': js_log_level}
 
 
