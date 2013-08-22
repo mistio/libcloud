@@ -155,12 +155,57 @@ def account(request):
     js_log_level = request.registry.settings['js_log_level']
     js_build = request.registry.settings['js_build']
     return {'email': user.get('email'),
-            'company_name': user.get('company_name', None),
-            'name': user.get('name', 'TOONOMA'),
+            'company_name': user.get('company_name', ''),
+            'name': user.get('name', ''),
             'current_plan': user_plan(),
             'plans': PLANS,
             'js_build' : js_build,
             'js_log_level': js_log_level}
+
+@view_config(route_name='account', request_method='POST', renderer='json')
+def update_user_settings(request, renderer='json'):
+    """User related actions
+       Edit name, company name. 
+       Update password
+    """
+    session = request.environ['beaker.session']
+    email = session.get('email',None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    params = request.params
+    action = params.get('action', '')
+    if action not in ['update_details', 'update_password']:
+        return Response('Unauthorized', 401)
+
+    if action == 'update_details':              
+        user['name'] = params.get('name', '')
+        user['company_name'] = params.get('company_name', '')
+        users.save(user, safe=True)
+
+    if action == 'update_password':      
+        current_password = params.get('current_password', '')
+        password = params.get('password', '')
+        password_confirm = params.get('password_confirm', '')  
+        if not current_password or user['password'] != sha256(current_password).hexdigest():
+            return Response('Wrong current password', 401)        
+        if not password:
+            return Response('Password can not be blank', 401)
+        if password != password_confirm:
+            return Response('Passwords did not match', 401)
+        else:        
+            user['password'] = sha256(params.get('password', '')).hexdigest()             
+            users.save(user, safe=True)
+
+
+    return Response('OK', 200)
 
 def user_plan():
     'Returns the current user plan'
