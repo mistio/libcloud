@@ -17,8 +17,7 @@
 </div>
 
 <div data-role="content" id="home">
-    <div id="user-spinner"><span class="ui-icon ui-icon-loading"></span></div>
-    <div id="email-container"><h1 id="account-email">me@me.org</h1></div>
+    <div id="email-container"><h1 id="account-email">{{Mist.email}}</h1></div>
     <div id="password-container"><a id="change-password" data-role="button" data-theme="b" {{action "openPasswordDialog" target="view"}}>Change Password</a></div>
     <div data-role="collapsible" data-collapsed="false" id="account-details">
         <h3>Account Details</h3>
@@ -30,22 +29,13 @@
     </div>
     <div data-role="collapsible" data-collapsed="false" id="subscription-plans">
         <h3>Subscription Plans</h3>
-        <div class="plan-container">
-            <div class="plan-text">Free Trial: 5 monitored severs for one month (no credit card required)</div>
-            <a id="purchase-basic" data-role="button" class="account-plan" data-theme="b" {{action "purchaseBasic" target="view"}}>Try</a>
-        </div>
-        <div class="plan-container">
-            <div class="plan-text">Basic: 5 monitored severs 50$/month</div>
-            <a id="purchase-basic" data-role="button" class="account-plan" data-theme="b" {{action "purchaseBasic" target="view"}}>Upgrade</a>
-        </div>
-        <div class="plan-container">
-            <div class="plan-text">Sartup: 10 monitored severs 90$/month</div>
-            <a id="purchase-startup" data-role="button" class="account-plan" data-theme="b" {{action "purchaseStartup" target="view"}}>Upgrade</a>
-        </div>
-        <div class="plan-container">
-            <div class="plan-text">Enterprise: 50 monitored severs 500$/month</div>
-            <a id="purchase-enterprise" data-role="button" class="account-plan" data-theme="b" {{action "purchaseEnterprise" target="view"}}>Upgrade</a>
-        </div>
+        {{#each Mist.plans}}
+
+            <div class="plan-container">
+                <div class="plan-text">{{this.title}} -- {{this.description}} {{this.price}}</div>
+                <a id="purchase-{{this.title}}" data-role="button" class="account-plan" data-theme="b" {{action "purchaseBasic" target="view"}}>Upgrade</a>
+            </div>
+        {{/each}}
     </div>
     <div data-role="collapsible" data-collapsed="true" id="subscription-history">
         <h3>Subscription History</h3>

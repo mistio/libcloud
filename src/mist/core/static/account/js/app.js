@@ -60,6 +60,9 @@ define( 'app', [
             }
         });
 
+        App.set('plans', PLANS);
+        App.set('email', EMAIL);
+
         App.Router.map(function() {
             this.route('account');
         }); 
