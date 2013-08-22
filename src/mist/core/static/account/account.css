@@ -52,14 +52,13 @@
 }
 
 #email-container {
-    width: 250px;
     float: left;
+    margin-right: 30px;
 }
 
 #password-container {
     width: 250px;
     float: left;
-    clear: both;
     margin-top: 15px;
 }
 
