@@ -180,9 +180,12 @@ def update_user_settings(request, renderer='json'):
 
     params = request.params
     action = params.get('action', '')
-    if action not in ['update_details', 'update_password']:
+    if action not in ['update_plans', 'update_details', 'update_password']:
         return Response('Unauthorized', 401)
 
+    if action == 'update_plans':              
+        return update_user_plan(user, params)
+        
     if action == 'update_details':              
         user['name'] = params.get('name', '')
         user['company_name'] = params.get('company_name', '')
@@ -221,6 +224,16 @@ def user_plan(user):
             return current_plan
     return ''
 
+def update_user_plan(user, params):
+    """Handles the communication with Strip and updates the user plan.
+       Is called by update_user_settings() from the UI, or by cron job
+       cases:
+           Create a plan
+           Expire a plan       
+    """
+    #TODO
+    return Response('OK', 200)
+    
 @view_config(route_name='invitation', request_method='POST', renderer='json')
 def invite(request):
     session = request.environ['beaker.session']
