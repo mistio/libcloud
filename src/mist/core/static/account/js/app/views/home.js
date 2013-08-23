@@ -43,6 +43,12 @@ define('app/views/home', [
                     $('#trial-user-name').val('');
                     $('#trial-company-name').val('');
                     $("#trial-dialog").popup("close");
+                } else {
+                    if (!($('#trial-user-name').val())) {
+                        $('#trial-user-name').focus();
+                    } else {
+                        $('#trial-company-name').focus();
+                    }
                 }
             },
 
