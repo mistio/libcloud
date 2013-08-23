@@ -55,17 +55,20 @@ PROMO_CODE = { 'EP13': 5,
 PLANS = [
         {'title': 'Enterprise',
          'description': '100 monitored servers',
-         'price': '500$/month'
+         'price': '500$/month',
+         'monitored_machines': 100
         },
 
         {'title': 'Startup',
          'description': '20 monitored servers',
-         'price': '150$/month'
+         'price': '150$/month',
+         'monitored_machines': 20         
         },
 
         {'title': 'Basic',
          'description': '5 monitored servers',
-         'price': '50$/month'
+         'price': '50$/month',
+         'monitored_machines': 5         
         }
 ]
 
@@ -579,6 +582,7 @@ def login(request):
     session['email'] = email
     session['backends'] = user['backends']
     session['keypairs'] = user['keypairs']
+    session['current_plan'] = user_plan(user)
     session.save()
 
     user['last_login'] = time()
@@ -626,10 +630,14 @@ def register(request):
         users.save({'email': email,
                     'backends': {},
                     'keypairs': {},
-                    'promo_code': promo_code,
                     'activation_key': activation_key,
                     'registration_date': time(),
                     'status': 'pending'})
+        if promo_code:            
+            #FIXME: add expire date
+            user['plans'] = [{'started': time(), 'title': 'PROMO_CODE', promo_code: promo_code}]
+            users.save(user, safe=True)
+                    
     elif user['status'] == 'pending':
         activation_key = user['activation_key']
     else:
@@ -1405,42 +1413,40 @@ def update_monitoring(request, action=None):
 
 
 def enable_monitoring(request, users, user, backend_id, machine_id, backend, secret, mongo_uri):   
-    # create backend if it does not exist
+    #get user plan    
+    plan = user_plan(user)
+    if not plan:
+        return Response('Please upgrade to a plan to enable monitoring', 503)        
+    else:
+        plan_monitored_machines = plan.get('monitored_machines', 0)
+    # create backend if it does not exist (inside mist.io open source)                
     if not user['backends'].get(backend_id):
         user['backends'][backend_id] = backend
-    else:
-        backend = user['backends'][backend_id]
-
-    # check if there is a machines dict and if the machine is already in it
-    if not backend.has_key('machines'):
-        user['backends'][backend_id]['machines'] = {}
-
-    machines = user['backends'][backend_id]['machines']
-    if not machines.get(machine_id):
-        machines[machine_id] = {}
-    else:
-        for m in machines:
-            if machine_id == m and machines[m].get('hasMonitoring', False):
-                return Response('Monitoring is already enabled for this machine. Please refresh your browser. Please refresh your browser', 402)
-
 
     monitored_machines = 0
-    for m in machines:
-        if machines[m].get('hasMonitoring', False):
-            monitored_machines+=1
-    promo_code = user.get('promo_code', '')    
-    if promo_code in PROMO_CODE.keys():
-        machines_allowed = PROMO_CODE[promo_code]
-        if monitored_machines >= machines_allowed:
-            log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
-                 (user['email'], m, monitored_machines))
-            return Response('Your promo code is limited to %s monitored machines per backend' % machines_allowed, 402)
-    else:        
-        if monitored_machines >= BETA_MONITORED_MACHINES and user['email'] not in ['mist.io@mist.io']:
-            log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
-                 (user['email'], m, monitored_machines))
-            return Response('Beta service is limited to 3 monitored machines per backend', 402)
-        
+    backends = user['backends']
+    for backend in backends:
+        # check if there is a machines dict and if the machine is already in it
+        if not user['backends'][backend].has_key('machines'):
+            user['backends'][backend]['machines'] = {}
+
+        machines = user['backends'][backend]['machines']
+        if not machines.get(machine_id):
+            machines[machine_id] = {}
+        else:
+            for m in machines:
+                if machine_id == m and machines[m].get('hasMonitoring', False):
+                    return Response('Monitoring is already enabled for this machine. Please refresh your browser', 402)
+                    
+        for m in machines:
+            if machines[m].get('hasMonitoring', False):
+                monitored_machines+=1
+    if monitored_machines >= plan_monitored_machines and user['email'] not in ['mist.io@mist.io']:
+        log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in his account' %
+             (user['email'], m, monitored_machines))
+        return Response('Monitoring is limited to %s for your plan. Please upgrade your plan.' % plan_monitored_machines, 503)
+    #FIXME: redirect to plans page?
+    
     #machine_uuid = encrypt("%s:%s:%s" % (user['email'], backend_id, machine_id),
     #                       secret)
     machine_uuid = hex(getrandbits(128))[2:-1]
