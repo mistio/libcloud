@@ -155,7 +155,7 @@ def account(request):
     return {'email': user.get('email'),
             'company_name': user.get('company_name', ''),
             'name': user.get('name', ''),
-            'current_plan': user_plan(),
+            'current_plan': user_plan(user),
             'plans': PLANS,
             'js_build' : js_build,
             'js_log_level': js_log_level}
@@ -205,10 +205,21 @@ def update_user_settings(request, renderer='json'):
 
     return Response('OK', 200)
 
-def user_plan():
-    'Returns the current user plan'
-    #STUB
-    return 'None'
+def user_plan(user):
+    """Returns the current user plan
+       Returns None if expired plan, or no plan
+       user['plans'] = [
+            {'started': '1377254983.631501', 'title': 'Basic', 'expired': '1377254983.731501'},
+            {'started': '1377254993', 'title': 'Startup'}
+       ]
+    """
+    
+    plans = user.get('plans', [])
+    if plans:
+        current_plan = plans[-1]
+        if not current_plan.get('expired', None):
+            return current_plan
+     return ''
 
 @view_config(route_name='invitation', request_method='POST', renderer='json')
 def invite(request):
