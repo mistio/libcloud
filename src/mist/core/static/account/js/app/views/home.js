@@ -14,7 +14,7 @@ define('app/views/home', [
 
             didInsertElement: function() {
                 $('.Trial').text('Try it!');
-                if (Mist.current_plan !== 'None') {
+                if (Mist.current_plan !== '') {
                     $('.' + Mist.current_plan).text('Current');
                     $('.' + Mist.current_plan).addClass('ui-disabled');
                     $('.' + Mist.current_plan).parent().addClass('current-plan');
@@ -61,11 +61,30 @@ define('app/views/home', [
             submitPurchase: function(){
                 //TODO: POST data to backend
                 if ($('#card-number').val() && $('#expiration-date').val() && $('#name-on-card').val() && $('#cvc').val()) {
-                    $('#card-number').val('');
-                    $('#expiration-date').val('');
-                    $('#name-on-card').val('');
-                    $('#cvc').val('');
-                    $("#purchase-dialog").popup("close");
+                    var payload = {
+                        'action': 'upgrade_plans',
+                        'plan': $('#purchase-dialog h1').text().split(' ')[0],
+                    }
+
+                    $.ajax({
+                    url: '/account',
+                    type: "POST",
+                    contentType: "application/json",
+                    dataType: "json",
+                    headers: { "cache-control": "no-cache" },
+                    data: JSON.stringify(payload),
+                    success: function(result) {
+                        console.log('Succesfully bought plan')
+                        $('#card-number').val('');
+                        $('#expiration-date').val('');
+                        $('#name-on-card').val('');
+                        $('#cvc').val('');
+                        $("#purchase-dialog").popup("close");
+                    },
+                    error: function(request){
+                        //TODO: Display error
+                    }
+                });
                 } else {
                     if (!($('#card-number').val())) {
                         $('#card-number').focus();

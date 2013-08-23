@@ -180,7 +180,7 @@ def update_user_settings(request, renderer='json'):
 
     params = request.params
     action = params.get('action', '')
-    if action not in ['update_plans', 'update_details', 'update_password']:
+    if action not in ['upgrade_plans', 'update_details', 'update_password']:
         return Response('Unauthorized', 401)
 
     if action == 'upgrade_plans':   
