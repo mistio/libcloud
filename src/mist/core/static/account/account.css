@@ -42,6 +42,10 @@
     margin-top: 15px;
 }
 
+.plan-title {
+    font-weight: bold;
+}
+
 #change-password {
     clear: left;
     width: 200px;
@@ -66,4 +70,8 @@
 
 #user-dialog .ui-content {
     height: 130px;
+}
+
+.required {
+    color: red;
 }

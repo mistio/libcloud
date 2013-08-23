@@ -30,7 +30,20 @@ define('app/views/home', [
             },
 
             saveDetails: function(){
-                //POST details to backend
+                //TODO: POST details to backend
+            },
+
+            getTrial: function(){
+                $("#trial-dialog").popup("open");
+            },
+
+            submitTrial: function(){
+                //TODO: POST data to backend
+                if ($('#trial-user-name').val() && $('#trial-company-name').val()) {
+                    $('#trial-user-name').val('');
+                    $('#trial-company-name').val('');
+                    $("#trial-dialog").popup("close");
+                }
             },
 
             purchase: function(plan){

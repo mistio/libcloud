@@ -66,12 +66,7 @@ PLANS = [
         {'title': 'Basic',
          'description': '5 monitored servers',
          'price': '50$/month'
-        },
-
-        {'title': 'Trial',
-         'description': '5 monitored servers for one month free trial (no credit card required)',
-         'price': 'Free!'
-        },
+        }
 ]
 
 def send_email(request, subject, sender, recipients, body):

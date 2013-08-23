@@ -32,10 +32,14 @@
         {{#each Mist.plans}}
 
             <div class="plan-container">
-                <div class="plan-text">{{this.title}} {{this.description}} {{this.price}}</div>
+                <div class="plan-text"><span class="plan-title">{{this.title}}:</span> {{this.description}} {{this.price}}</div>
                 <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action purchase this target="view"}}>Upgrade</a>
             </div>
         {{/each}}
+        <div class="plan-container">
+            <div class="plan-text"><span class="plan-title">Trial:</span> 5 monitored servers for one month free trial (no credit card required)</div>
+            <a class="account-plan" data-role="button" data-theme="b" {{action getTrial target="view"}}>Try it!</a>
+        </div>
     </div>
     <div data-role="collapsible" data-collapsed="true" id="subscription-history">
         <h3>Subscription History</h3>
@@ -53,6 +57,21 @@
         New Password: <input type="text" data-mini="true" />
         Repeat Password: <input type="text" data-mini="true" />
         <a id="change-password-ok" data-role="button" data-theme="b">ok</a>
+    </div>
+</div>
+
+<div id="trial-dialog" class="mist-dialog" data-role="popup">
+    <div data-role="header">
+        <h1>Free Trial</h1>
+    </div>
+    <div data-role="content" data-theme="c">
+        <label for="user-name">Name:</label>
+        <span class="required">*</span>
+        <input type="text" name="user-name" id="trial-user-name" />
+        <label for="company-name">Company Name:</label>
+        <span class="required">*</span>
+        <input type="text" name="company-name" id="trial-company-name" />
+        <a id="submit-trial" data-role="button" data-theme="b" {{action submitTrial target="view"}}>Go!</a>
     </div>
 </div>
 
@@ -81,3 +100,4 @@
         </div>
         {{/if}}
     </div>
+</div>
