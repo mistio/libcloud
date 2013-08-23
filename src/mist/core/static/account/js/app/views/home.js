@@ -25,6 +25,12 @@ define('app/views/home', [
                 $("#user-dialog").popup('option', 'positionTo', '#me-btn').popup("open", {transition: 'pop'});
             },
 
+            openPurchaseDialog: function(plan){
+                $("#purchase-dialog").popup("open", {transition: 'pop'});
+                $("#purchase-dialog h1").text(plan.title + ' Plan');
+                $("#plan-cost").text(plan.price);
+            },
+
             openPasswordDialog: function(){
                 $("#change-password-dialog").popup('option', 'positionTo', '#change-password').popup("open", {transition: 'pop'});
             },
@@ -34,7 +40,7 @@ define('app/views/home', [
             },
 
             getTrial: function(){
-                $("#trial-dialog").popup("open");
+                $("#trial-dialog").popup("open", {transition: 'pop'});
             },
 
             submitTrial: function(){
@@ -48,6 +54,27 @@ define('app/views/home', [
                         $('#trial-user-name').focus();
                     } else {
                         $('#trial-company-name').focus();
+                    }
+                }
+            },
+
+            submitPurchase: function(){
+                //TODO: POST data to backend
+                if ($('#card-number').val() && $('#expiration-date').val() && $('#name-on-card').val() && $('#cvc').val()) {
+                    $('#card-number').val('');
+                    $('#expiration-date').val('');
+                    $('#name-on-card').val('');
+                    $('#cvc').val('');
+                    $("#purchase-dialog").popup("close");
+                } else {
+                    if (!($('#card-number').val())) {
+                        $('#card-number').focus();
+                    } else if (!($('#expiration-date').val())){
+                        $('#expiration-date').focus();
+                    } else if (!($('#name-on-card').val())){
+                        $('#name-on-card').focus();
+                    } else if (!($('#cvc').val())){
+                        $('#cvc').focus();
                     }
                 }
             },

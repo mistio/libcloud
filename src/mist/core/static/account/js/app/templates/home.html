@@ -33,7 +33,7 @@
 
             <div class="plan-container">
                 <div class="plan-text"><span class="plan-title">{{this.title}}:</span> {{this.description}} {{this.price}}</div>
-                <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action purchase this target="view"}}>Upgrade</a>
+                <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action openPurchaseDialog this target="view"}}>Upgrade</a>
             </div>
         {{/each}}
         <div class="plan-container">
@@ -56,7 +56,7 @@
         Old Password: <input type="text" data-mini="true" />
         New Password: <input type="text" data-mini="true" />
         Repeat Password: <input type="text" data-mini="true" />
-        <a id="change-password-ok" data-role="button" data-theme="b">ok</a>
+        <a id="change-password-ok" data-role="button" data-theme="b">Change</a>
     </div>
 </div>
 
@@ -72,6 +72,28 @@
         <span class="required">*</span>
         <input type="text" name="company-name" id="trial-company-name" />
         <a id="submit-trial" data-role="button" data-theme="b" {{action submitTrial target="view"}}>Go!</a>
+    </div>
+</div>
+
+<div id="purchase-dialog" class="mist-dialog" data-role="popup">
+    <div data-role="header">
+        <h1>Purchase Plan</h1>
+    </div>
+    <div data-role="content" data-theme="c">
+        <label for="card-number" class="account-label">Card Number:</label>
+        <span class="required">*</span>
+        <input type="text" name="card-number" id="card-number" />
+        <label for="expiration-date" class="account-label">Expiration Date: (MM/YY)</label>
+        <span class="required">*</span>
+        <input type="text" name="expiration-date" id="expiration-date" />
+        <label for="name-on-card" class="account-label">Name on card:</label>
+        <span class="required">*</span>
+        <input type="text" name="name-on-card" id="name-on-card" />
+        <label for="cvc" class="account-label">CVC:</label>
+        <span class="required">*</span>
+        <input type="text" name="cvc" id="cvc" />
+        <a id="submit-purchase" data-role="button" data-theme="b" {{action submitPurchase target="view"}}>Go!</a>
+        (Cost: <span id="plan-cost">0$</span>)
     </div>
 </div>
 

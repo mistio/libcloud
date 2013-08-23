@@ -72,6 +72,14 @@
     height: 130px;
 }
 
+#purchase-dialog {
+    min-width: 400px;
+}
+
 .required {
     color: red;
+}
+
+.account-label {
+    float: left;
 }
