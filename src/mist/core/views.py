@@ -207,13 +207,6 @@ def update_user_settings(request, renderer='json'):
            
         if plan not in [plan.get('title') for plan in PLANS.keys()]:
             return Response('Plan does not exist', 503) 
-
-        cc_number = params.get('cc_number', None)    
-        cc_expiration = params.get('cc_expiration', None)                              
-        cc_name = params.get('cc_name', None)    
-        cc_code = params.get('cc_code', None)    
-        if not (cc_number and cc_expiration and cc_name and cc_code):
-            return Response('No cc data provided', 503)                               
         upgrade_user_plan(user, plan, params)
         
     if action == 'update_details':              
@@ -238,48 +231,22 @@ def update_user_settings(request, renderer='json'):
 
     return Response('OK', 200)
 
-def upgrade_user_plan(user, plan, params):
+def upgrade_user_plan(user, plan):
     """Upgrade a user's plan.
-       Is called by update_user_settings() from the UI
     """
-    cc_number = params.get('cc_number', None)    
-    cc_expiration = params.get('cc_expiration', None)                              
-    cc_name = params.get('cc_name', None)    
-    cc_code = params.get('cc_code', None)    
-    cc_address = params.get('cc_address', None)    
-    cc_city = params.get('cc_city', None)    
-    cc_province = params.get('cc_province', None)    
-    cc_postal_code = params.get('cc_postal_code', None)    
-    cc_country = params.get('cc_country', None)                   
-    #TODO: which of the above we store?
-    
-    #Communicate to stripe    
-    response = communicate_stripe()
-    if response == 'OK':        
-        connection = MongoClient(request.registry.settings['mongo_uri'])
-        db = connection['mist']
-        users = db.users
-        for p in PLANS:
-            if p.get('title') == plan:
-                monitored_machines = p.get('monitored_machines', 0)                   
-        plans = user.get('plans', [])
-        plans.append({'started': time(), 'title': plan, 'monitored_machines': monitored_machines})
-        user['plans'] = plans
-        users.save(user, safe=True)
-    else:
-        #return stripe's response
-        return Response(response, 503)                                   
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    for p in PLANS:
+        if p.get('title') == plan:
+            monitored_machines = p.get('monitored_machines', 0)                   
+    plans = user.get('plans', [])
+    plans.append({'started': time(), 'title': plan, 'monitored_machines': monitored_machines})
+    user['plans'] = plans
+    users.save(user, safe=True)
     
     return Response('Succesfully upgraded to plan %s!' % plan, 200)
     
-def communicate_stripe(cc_number, cc_expiration, cc_name, \
-        cc_code, cc_address=None, cc_city=None, cc_province=None, cc_postal_code=None):
-    "Communicate with stripe and charge, or inform for error"
-    try:
-        return 'OK'
-        #send data to stripe
-    except:
-        return 'Strippe Error'
     
 def user_plan(user):
     """Returns the current user plan
