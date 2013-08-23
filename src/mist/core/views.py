@@ -47,7 +47,7 @@ log = getLogger('mist.core')
 
 #number of machines allowed for monitoring in beta
 BETA_MONITORED_MACHINES = 3
-#number of machines allowed for different promo codes
+#number of machines allowed for monitoring for different promo codes
 PROMO_CODE = { 'EP13': 5,
                'MISTXYZ': 6
              }
@@ -196,8 +196,11 @@ def update_user_settings(request, renderer='json'):
             if user_plans:
                 for user_plan in user_plans: 
                     if user_plan.get('title', None) == plan:
-                        return Response('Cannot apply the free plan more than once. Please upgrade to another plan', 503)                     
-            user_plans.append({'started': time(), 'title': plan})
+                        return Response('Cannot apply the free plan more than once. Please upgrade to another plan', 503)  
+            for p in PLANS:
+                if p.get('title') == plan:
+                    monitored_machines = p.get('monitored_machines', 0)                   
+            user_plans.append({'started': time(), 'title': plan, 'monitored_machines': monitored_machines})
             user['plans'] = user_plans
             users.save(user, safe=True)            
             return Response('Upgraded to Free plan!', 200)
@@ -256,8 +259,11 @@ def upgrade_user_plan(user, plan, params):
         connection = MongoClient(request.registry.settings['mongo_uri'])
         db = connection['mist']
         users = db.users
+        for p in PLANS:
+            if p.get('title') == plan:
+                monitored_machines = p.get('monitored_machines', 0)                   
         plans = user.get('plans', [])
-        plans.append({'started': time(), 'title': plan})
+        plans.append({'started': time(), 'title': plan, 'monitored_machines': monitored_machines})
         user['plans'] = plans
         users.save(user, safe=True)
     else:
@@ -635,7 +641,7 @@ def register(request):
                     'status': 'pending'})
         if promo_code:            
             #FIXME: add expire date
-            user['plans'] = [{'started': time(), 'title': 'PROMO_CODE', promo_code: promo_code}]
+            user['plans'] = [{'started': time(), 'title': 'PROMO_CODE', 'promo_code': promo_code, 'monitored_machines': PROMO_CODE.get(promo_code, 0)}]
             users.save(user, safe=True)
                     
     elif user['status'] == 'pending':
