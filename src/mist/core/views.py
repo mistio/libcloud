@@ -219,7 +219,7 @@ def user_plan(user):
         current_plan = plans[-1]
         if not current_plan.get('expired', None):
             return current_plan
-     return ''
+    return ''
 
 @view_config(route_name='invitation', request_method='POST', renderer='json')
 def invite(request):
