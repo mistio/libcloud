@@ -183,8 +183,32 @@ def update_user_settings(request, renderer='json'):
     if action not in ['update_plans', 'update_details', 'update_password']:
         return Response('Unauthorized', 401)
 
-    if action == 'update_plans':              
-        return update_user_plan(user, params)
+    if action == 'upgrade_plans':   
+        plan = params.get('plan', None)   
+        if not plan:
+            return Response('No plan selected', 503) 
+        if plan == 'Free':
+        #upgrade to free plan, if not selected before
+            user_plans = user.get('plans', [])
+            if user_plans:
+                for user_plan in user_plans: 
+                    if user_plan.get('title', None) == plan:
+                        return Response('Cannot apply the free plan more than once. Please upgrade to another plan', 503)                     
+            user_plans.append({'started': time(), 'title': plan})
+            user['plans'] = user_plans
+            users.save(user, safe=True)            
+            return Response('Upgraded to Free plan!', 200)
+           
+        if plan not in [plan.get('title') for plan in PLANS.keys()]:
+            return Response('Plan does not exist', 503) 
+
+        cc_number = params.get('cc_number', None)    
+        cc_expiration = params.get('cc_expiration', None)                              
+        cc_name = params.get('cc_name', None)    
+        cc_code = params.get('cc_code', None)    
+        if not (cc_number and cc_expiration and cc_name and cc_code):
+            return Response('No cc data provided', 503)                               
+        upgrade_user_plan(user, plan, params)
         
     if action == 'update_details':              
         user['name'] = params.get('name', '')
@@ -208,6 +232,46 @@ def update_user_settings(request, renderer='json'):
 
     return Response('OK', 200)
 
+def upgrade_user_plan(user, plan, params):
+    """Upgrade a user's plan.
+       Is called by update_user_settings() from the UI
+    """
+    cc_number = params.get('cc_number', None)    
+    cc_expiration = params.get('cc_expiration', None)                              
+    cc_name = params.get('cc_name', None)    
+    cc_code = params.get('cc_code', None)    
+    cc_address = params.get('cc_address', None)    
+    cc_city = params.get('cc_city', None)    
+    cc_province = params.get('cc_province', None)    
+    cc_postal_code = params.get('cc_postal_code', None)    
+    cc_country = params.get('cc_country', None)                   
+    #TODO: which of the above we store?
+    
+    #Communicate to stripe    
+    response = communicate_stripe()
+    if response == 'OK':        
+        connection = MongoClient(request.registry.settings['mongo_uri'])
+        db = connection['mist']
+        users = db.users
+        plans = user.get('plans', [])
+        plans.append({'started': time(), 'title': plan})
+        user['plans'] = plans
+        users.save(user, safe=True)
+    else:
+        #return stripe's response
+        return Response(response, 503)                                   
+    
+    return Response('Succesfully upgraded to plan %s!' % plan, 200)
+    
+def communicate_stripe(cc_number, cc_expiration, cc_name, \
+        cc_code, cc_address=None, cc_city=None, cc_province=None, cc_postal_code=None):
+    "Communicate with stripe and charge, or inform for error"
+    try:
+        return 'OK'
+        #send data to stripe
+    except:
+        return 'Strippe Error'
+    
 def user_plan(user):
     """Returns the current user plan
        Returns None if expired plan, or no plan
@@ -219,20 +283,11 @@ def user_plan(user):
     
     plans = user.get('plans', [])
     if plans:
+        #get the latest plan, check if it has expired and return
         current_plan = plans[-1]
         if not current_plan.get('expired', None):
             return current_plan
-    return ''
-
-def update_user_plan(user, params):
-    """Handles the communication with Strip and updates the user plan.
-       Is called by update_user_settings() from the UI, or by cron job
-       cases:
-           Create a plan
-           Expire a plan       
-    """
-    #TODO
-    return Response('OK', 200)
+    return 'None'
     
 @view_config(route_name='invitation', request_method='POST', renderer='json')
 def invite(request):
