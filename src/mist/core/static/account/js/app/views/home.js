@@ -25,12 +25,6 @@ define('app/views/home', [
                 $("#user-dialog").popup('option', 'positionTo', '#me-btn').popup("open", {transition: 'pop'});
             },
 
-            openPurchaseDialog: function(plan){
-                $("#purchase-dialog").popup("open", {transition: 'pop'});
-                $("#purchase-dialog h1").text(plan.title + ' Plan');
-                $("#plan-cost").text(plan.price);
-            },
-
             openPasswordDialog: function(){
                 $("#change-password-dialog").popup('option', 'positionTo', '#change-password').popup("open", {transition: 'pop'});
             },
@@ -58,47 +52,8 @@ define('app/views/home', [
                 }
             },
 
-            submitPurchase: function(){
-                //TODO: POST data to backend
-                if ($('#card-number').val() && $('#expiration-date').val() && $('#name-on-card').val() && $('#cvc').val()) {
-                    var payload = {
-                        'action': 'upgrade_plans',
-                        'plan': $('#purchase-dialog h1').text().split(' ')[0],
-                    }
-
-                    $.ajax({
-                    url: '/account',
-                    type: "POST",
-                    contentType: "application/json",
-                    dataType: "json",
-                    headers: { "cache-control": "no-cache" },
-                    data: JSON.stringify(payload),
-                    success: function(result) {
-                        console.log('Succesfully bought plan')
-                        $('#card-number').val('');
-                        $('#expiration-date').val('');
-                        $('#name-on-card').val('');
-                        $('#cvc').val('');
-                        $("#purchase-dialog").popup("close");
-                    },
-                    error: function(request){
-                        //TODO: Display error
-                    }
-                });
-                } else {
-                    if (!($('#card-number').val())) {
-                        $('#card-number').focus();
-                    } else if (!($('#expiration-date').val())){
-                        $('#expiration-date').focus();
-                    } else if (!($('#name-on-card').val())){
-                        $('#name-on-card').focus();
-                    } else if (!($('#cvc').val())){
-                        $('#cvc').focus();
-                    }
-                }
-            },
-
             purchase: function(plan){
+                //TODO: Get Stripe callback and post success to backend
                 var token = function(res){
                     var $input = $('<input type=hidden name=stripeToken />').val(res.id);
                     $('form').append($input).submit();
