@@ -11,7 +11,7 @@ import requests
 import memcache
 
 from time import time, sleep
-from datetime import datetime
+import datetime
 import calendar
 from hashlib import sha256
 from random import getrandbits, random
@@ -1264,7 +1264,7 @@ def check_monitoring(request):
 
     if not user:
         return Response('NotFound', 404)
-        
+
     ret = {
            'current_plan': user_current_plan(user),
            'auth_key': auth_key,
@@ -2035,7 +2035,7 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
 
     subject = '[mist.io] *** %s *** from %s: %s' % (state, name, metric)
     
-    local_time = datetime.now().strftime('%a, %d %b %Y %H:%M:%S')
+    local_time = datetime.datetime.now().strftime('%a, %d %b %Y %H:%M:%S')
     local_time = "%s PDT (UTC-7)" % local_time
     secs = int(time() - timestamp)
     if secs == 1:
@@ -2305,5 +2305,4 @@ def add_months(months):
      year = sourcedate.year + month / 12
      month = month % 12 + 1
      day = min(sourcedate.day,calendar.monthrange(year,month)[1])
-     return datetime.date(year,month,day).strftime("%s") 
-     
+     return datetime.date(year,month,day).strftime("%s")      
