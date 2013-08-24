@@ -12,6 +12,7 @@ import memcache
 
 from time import time, sleep
 from datetime import datetime
+import calendar
 from hashlib import sha256
 from random import getrandbits, random
 from logging import getLogger
@@ -45,30 +46,28 @@ from mist.core.helpers import log_event
 
 log = getLogger('mist.core')
 
-#number of machines allowed for monitoring in beta
-BETA_MONITORED_MACHINES = 3
-#number of machines allowed for monitoring for different promo codes
-PROMO_CODE = { 'EP13': 5,
-               'MISTXYZ': 6
+#number of machines allowed for monitoring for different promo codes, plus months to expire
+PROMO_CODE = { 'EP13': {'machine_limit': 5, 'expiration': 1385244000, 'duration': 3},
+               'MISTXYZ': {'machine_limit': 6, 'expiration': 1385244000, 'duration': 3}
              }
 
 PLANS = [
         {'title': 'Enterprise',
          'description': '100 monitored servers',
          'price': '500$/month',
-         'monitored_machines': 100
+         'machine_limit': 100
         },
 
         {'title': 'Startup',
          'description': '20 monitored servers',
          'price': '150$/month',
-         'monitored_machines': 20         
+         'machine_limit': 20         
         },
 
         {'title': 'Basic',
          'description': '5 monitored servers',
          'price': '50$/month',
-         'monitored_machines': 5         
+         'machine_limit': 5         
         }
 ]
 
@@ -158,7 +157,7 @@ def account(request):
     return {'email': user.get('email'),
             'company_name': user.get('company_name', ''),
             'name': user.get('name', ''),
-            'current_plan': user_plan(user),
+            'current_plan': user_current_plan(user),
             'plans': PLANS,
             'js_build' : js_build,
             'js_log_level': js_log_level}
@@ -199,13 +198,13 @@ def update_user_settings(request, renderer='json'):
                         return Response('Cannot apply the free plan more than once. Please upgrade to another plan', 503)  
             for p in PLANS:
                 if p.get('title') == plan:
-                    monitored_machines = p.get('monitored_machines', 0)                   
-            user_plans.append({'started': time(), 'title': plan, 'monitored_machines': monitored_machines})
+                    machine_limit = p.get('machine_limit', 0)                   
+            user_plans.append({'started': time(), 'title': plan, 'machine_limit': machine_limit, 'expiration': add_months(1) })
             user['plans'] = user_plans
             users.save(user, safe=True)            
             return Response('Upgraded to Free plan!', 200)
            
-        if plan not in [plan.get('title') for plan in PLANS.keys()]:
+        if plan not in [p.get('title') for p in PLANS.keys()]:
             return Response('Plan does not exist', 503) 
         upgrade_user_plan(user, plan, params)
         
@@ -239,20 +238,20 @@ def upgrade_user_plan(user, plan):
     users = db.users
     for p in PLANS:
         if p.get('title') == plan:
-            monitored_machines = p.get('monitored_machines', 0)                   
+            machine_limit = p.get('machine_limit', 0)                   
     plans = user.get('plans', [])
-    plans.append({'started': time(), 'title': plan, 'monitored_machines': monitored_machines})
+    plans.append({'started': time(), 'title': plan, 'machine_limit': machine_limit, 'expiration': add_months(1) })
     user['plans'] = plans
     users.save(user, safe=True)
     
     return Response('Succesfully upgraded to plan %s!' % plan, 200)
     
     
-def user_plan(user):
+def user_current_plan(user):
     """Returns the current user plan
-       Returns None if expired plan, or no plan
+       Returns None if no plan, if the plan has expired return plan with expired= True
        user['plans'] = [
-            {'started': '1377254983.631501', 'title': 'Basic', 'expired': '1377254983.731501'},
+            {'started': '1377254983.631501', 'title': 'Basic', 'expiration': '1377254983.731501'},
             {'started': '1377254993', 'title': 'Startup'}
        ]
     """
@@ -261,8 +260,10 @@ def user_plan(user):
     if plans:
         #get the latest plan, check if it has expired and return
         current_plan = plans[-1]
-        if not current_plan.get('expired', None):
-            return current_plan
+        expiration = int(current_plan.get('expiration', 0))
+        if not expiration or expiration < time():
+            current_plan['expired'] = True        
+        return current_plan
     return 'None'
     
 @view_config(route_name='invitation', request_method='POST', renderer='json')
@@ -555,7 +556,7 @@ def login(request):
     session['email'] = email
     session['backends'] = user['backends']
     session['keypairs'] = user['keypairs']
-    session['current_plan'] = user_plan(user)
+    session['current_plan'] = user_current_plan(user)
     session.save()
 
     user['last_login'] = time()
@@ -594,6 +595,17 @@ def register(request):
     if email.split('@')[1] in banned:
         return Response('Bad Request', 400)
 
+    if promo_code:
+        promo_code_dict = PROMO_CODE.get(promo_code, {})
+        if not promo_code_dict:
+            return Response('Invalid promo code', 400)        
+
+        if promo_code_dict.get('Used', False):
+            return Response('Promo code is already used!', 400)                
+
+        expiration = promo_code_dict.get('expiration', 0)
+        if time() > expiration:
+            return Response('Promo code has expired!', 400)                
 
     connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
@@ -606,9 +618,14 @@ def register(request):
                     'activation_key': activation_key,
                     'registration_date': time(),
                     'status': 'pending'})
-        if promo_code:            
-            #FIXME: add expire date
-            user['plans'] = [{'started': time(), 'title': 'PROMO_CODE', 'promo_code': promo_code, 'monitored_machines': PROMO_CODE.get(promo_code, 0)}]
+        if promo_code:     
+            duration = int(promo_code_dict.get('duration', 1))
+            machine_limit = promo_code_dict.get('machine_limit', 1)                
+
+            promo_code_plan = {'started': time(), 'title': 'PROMO', \
+                    'expiration': add_months(duration) , 'promo_code': promo_code, 'machine_limit': machine_limit}
+                   
+            user['plans'] = [promo_code_plan]
             users.save(user, safe=True)
                     
     elif user['status'] == 'pending':
@@ -622,7 +639,7 @@ def register(request):
     subject = request.registry.settings['confirmation_email_subject']
     sender = request.registry.settings['email_from']
     extra_headers = {'Date': formatdate()}
-
+    #FIXME: remove this crap after beta finishes
     if activation_key and promo_code not in PROMO_CODE.keys():
         body = request.registry.settings['confirmation_email_body']
         message = Message(subject=subject,
@@ -1231,7 +1248,7 @@ def update_alert(request, renderer='json'):
 
 @view_config(route_name='monitoring', request_method='GET', renderer='json')
 def check_monitoring(request):
-    """Check if monitoring is enabled for this machine"""
+    """Check which machines have monitoring enabled"""
     session = request.environ['beaker.session']
     mongo_uri = request.registry.settings['mongo_uri']
     connection = MongoClient(mongo_uri)
@@ -1248,8 +1265,10 @@ def check_monitoring(request):
     if not user:
         return Response('NotFound', 404)
         
-    ret = {'auth_key': auth_key,
-           'machines': [],
+    ret = {
+           'current_plan': user_current_plan(user),
+           'auth_key': auth_key,
+           'machines': [],           
            'rules': user.get('rules', {}),
            }
 
@@ -1387,11 +1406,14 @@ def update_monitoring(request, action=None):
 
 def enable_monitoring(request, users, user, backend_id, machine_id, backend, secret, mongo_uri):   
     #get user plan    
-    plan = user_plan(user)
+    plan = user_current_plan(user)
     if not plan:
         return Response('Please upgrade to a plan to enable monitoring', 503)        
-    else:
-        plan_monitored_machines = plan.get('monitored_machines', 0)
+    if plan.get('expired', False):
+        return Response('Plan has expired!Please upgrade to enable monitoring', 503)                    
+
+
+    plan_monitored_machines = plan.get('machine_limit', 0)
     # create backend if it does not exist (inside mist.io open source)                
     if not user['backends'].get(backend_id):
         user['backends'][backend_id] = backend
@@ -1414,6 +1436,7 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
         for m in machines:
             if machines[m].get('hasMonitoring', False):
                 monitored_machines+=1
+
     if monitored_machines >= plan_monitored_machines and user['email'] not in ['mist.io@mist.io']:
         log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in his account' %
              (user['email'], m, monitored_machines))
@@ -2273,3 +2296,14 @@ def rule_triggered(request):
         return Response('Bad Request', 400)
 
     return Response('OK', 200)
+    
+    
+def add_months(months):
+     "add a month from today and return time in epoch seconds"
+     sourcedate = datetime.datetime.now()
+     month = sourcedate.month - 1 + int(months)
+     year = sourcedate.year + month / 12
+     month = month % 12 + 1
+     day = min(sourcedate.day,calendar.monthrange(year,month)[1])
+     return datetime.date(year,month,day).strftime("%s") 
+     
