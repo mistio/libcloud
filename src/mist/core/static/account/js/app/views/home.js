@@ -18,14 +18,16 @@ define('app/views/home', [
                     $('.' + Mist.current_plan['title']).text('Current');
                     $('.' + Mist.current_plan['title']).addClass('ui-disabled');
                     $('.' + Mist.current_plan['title']).parent().addClass('current-plan');
-                    if (Mist.current_plan['title'] !== 'None') {
-                        if ((Mist.current_plan['title'] == 'Free') && (!(Mist.current_plan['expired']))) {
-                            $('#plan-free').show();
-                        } else {
-                            $('#plan-free').hide();
-                        }
+                    if ((Mist.current_plan['title'] == 'Free') && (!(Mist.current_plan['expired']))) {
+                        $('#plan-free').show();
+                    } else {
+                        $('#plan-free').hide();
                     }
-                }
+                    if ((!Mist.current_plan['title'])) {
+                        //got current_plan {}
+                        $('#plan-free').show();
+                    }                                                
+                }                
             },
 
             openUserDialog: function(){

@@ -269,9 +269,10 @@ def user_current_plan(user):
         current_plan = plans[-1]
         expiration = int(current_plan.get('expiration', 0))
         if not expiration or expiration < time():
-            current_plan['expired'] = True
+            current_plan['expired'] = 'True'
+        #return str rather than unicode strings, for the sake of js
         return dict(map(convert, current_plan.iteritems()))
-    return 'None'
+    return {}
 
 def convert(data):
     import collections
