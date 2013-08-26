@@ -10,21 +10,19 @@ define('app/views/home', [
         return Ember.View.extend({
             gravatarURL: 'https://www.gravatar.com/avatar/'+md5(EMAIL)+'?d=blank&s=40',
             email: EMAIL,
+            name: NAME,
+            company_name: COMPANY_NAME,
             logout: true,
 
             didInsertElement: function() {
-                $('.Trial').text('Try it!');
                 if (Mist.current_plan['title']) {
                     if (!(Mist.current_plan['expired'])) {
                         $('.' + Mist.current_plan['title']).text('Current');
                         $('.' + Mist.current_plan['title']).addClass('ui-disabled');
                         $('.' + Mist.current_plan['title']).parent().addClass('current-plan');
-                    }
-                    if ((Mist.current_plan['title'] == 'Free') && (!(Mist.current_plan['expired']))) {
-                        $('#plan-free').show();
-                    } else {
-                        $('#plan-free').hide();
-                    }                                             
+                    }                                          
+                } else {
+                    $('.Basic').text('Try it!');
                 }
             },
 
@@ -37,19 +35,34 @@ define('app/views/home', [
             },
 
             saveDetails: function(){
-                //TODO: POST details to backend
-            },
+                var payload = {
+                    "action": 'update_details', 
+                    "name": $('#trial-user-name').val(),
+                    "company_name": $('#trial-company-name').val()
+                };
+                $.ajax({
+                    url: '/account',
+                    type: "POST",
+                    contentType: "application/json",
+                    dataType: "json",
+                    headers: { "cache-control": "no-cache" },
+                    data: JSON.stringify(payload),
+                    success: function(result) {
+                        $('#trial-user-name').val('');
+                        $('#trial-company-name').val('');
+                        $("#trial-dialog").popup("close"); 
+                    },
+                    error: function(request){
 
-            getTrial: function(){
-                $("#trial-dialog").popup("open", {transition: 'pop'});
+                    }
+                });
             },
 
             submitTrial: function(){
-                //TODO: POST data to backend
                 if ($('#trial-user-name').val() && $('#trial-company-name').val()) {
                     var payload = {
                         "action": 'upgrade_plans', 
-                        "plan": 'Free',
+                        "plan": 'Basic',
                     };
                     $.ajax({
                         url: '/account',
@@ -79,21 +92,25 @@ define('app/views/home', [
 
             purchase: function(plan){
                 //TODO: Get Stripe callback and post success to backend
-                var token = function(res){
-                    var $input = $('<input type=hidden name=stripeToken />').val(res.id);
-                    $('form').append($input).submit();
-                };
+                if (!(Mist.current_plan['title']) && (plan.title == 'Basic')) {
+                    $("#trial-dialog").popup("open", {transition: 'pop'});
+                } else {
+                    var token = function(res){
+                        var $input = $('<input type=hidden name=stripeToken />').val(res.id);
+                        $('form').append($input).submit();
+                    };
 
-                StripeCheckout.open({
-                    key:         'pk_test_R5G7qNwaZI2JDSTbAtsE7RyP',
-                    address:     true,
-                    amount:      plan.price.split('$')[0] * 100,
-                    currency:    'usd',
-                    name:        'Mist.io',
-                    description: plan.title + ' Account',
-                    panelLabel:  'Checkout',
-                    token:       token
-                });
+                    StripeCheckout.open({
+                        key:         'pk_test_R5G7qNwaZI2JDSTbAtsE7RyP',
+                        address:     true,
+                        amount:      plan.price.split('$')[0] * 100,
+                        currency:    'usd',
+                        name:        'Mist.io',
+                        description: plan.title + ' Account',
+                        panelLabel:  'Checkout',
+                        token:       token
+                    });
+                }
             },
 
             template: Ember.Handlebars.compile(home_html)
