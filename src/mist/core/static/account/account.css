@@ -33,6 +33,7 @@
     padding:0;
     border: 1px solid #CCCCCC;
 }
+
 table.plans {
     padding: 10px;
     width: 100%;
@@ -41,7 +42,7 @@ table.plans {
 .plan-container tbody td, .plan-container thead th{
     width: 25%;
     border-bottom: 1px solid #EEEEEE;
-}    
+}
     
 .plan-text {
     float: left;
@@ -106,4 +107,8 @@ table.plans {
     top: 74px;
     left: 520px;
     width: 16px;
+}
+
+.plan-history {
+    clear: left;
 }

@@ -57,9 +57,17 @@
     </div>
     <div data-role="collapsible" data-collapsed="true" id="subscription-history">
         <h3>Subscription History</h3>
-        {{#each Mist.user_plans}}
-                <div class="plan-text"><span class="plan-title">{{this.time}}:</span> {{this.Action}} plan {{this.title}}</div>
-        {{/each}}                
+        <div class="plan-container">
+            <table class="plans">
+                <tbody>
+                    {{#each Mist.user_plans}}
+                        <tr><td>
+                            <span class="plan-title">{{this.time}}:</span> {{this.Action}} plan <span class="plan-title">{{this.title}}</span>
+                        </td></tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 
