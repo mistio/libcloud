@@ -305,7 +305,7 @@ $(document).ready(function() {
 	                        // google analytics, fire tracking event
 	                        _gaq.push(['_trackEvent', 'Register', 'Already registered']);
 	                    } else if (jqXHR.status == 400) {
-	                          ajaxerror.text('Invalid email address').show();
+	                          ajaxerror.text(jqXHR.responseText).show();
 	                          // google analytics, fire tracking event
 	                          _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
 	                    } else {

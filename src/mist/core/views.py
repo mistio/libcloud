@@ -188,14 +188,14 @@ def update_user_settings(request, renderer='json'):
     if action == 'upgrade_plans':   
         plan = params.get('plan', None)   
         if not plan:
-            return Response('No plan selected', 503) 
+            return Response('No plan selected', 400) 
         if plan == 'Free':
         #upgrade to free plan, if not selected before
             user_plans = user.get('plans', [])
             if user_plans:
                 for user_plan in user_plans: 
                     if user_plan.get('title', None) == plan:
-                        return Response('Cannot apply the free plan more than once. Please upgrade to another plan', 503)  
+                        return Response('Cannot apply the free plan more than once. Please upgrade to another plan', 400)  
             for p in PLANS:
                 if p.get('title') == plan:
                     machine_limit = p.get('machine_limit', 0)                   
@@ -205,7 +205,7 @@ def update_user_settings(request, renderer='json'):
             return Response('Upgraded to Free plan!', 200)
            
         if plan not in [p.get('title') for p in PLANS.keys()]:
-            return Response('Plan does not exist', 503) 
+            return Response('Plan does not exist', 400) 
         upgrade_user_plan(user, plan, params)
         
     if action == 'update_details':              
@@ -220,7 +220,7 @@ def update_user_settings(request, renderer='json'):
         if not current_password or user['password'] != sha256(current_password).hexdigest():
             return Response('Wrong current password', 401)        
         if not password:
-            return Response('Password can not be blank', 401)
+            return Response('Password can not be blank', 400)
         if password != password_confirm:
             return Response('Passwords did not match', 401)
         else:        
@@ -593,7 +593,7 @@ def register(request):
     promo_code = request.params.get('promo_code', '')
     banned = request.registry.settings['banned_email_providers']
     if email.split('@')[1] in banned:
-        return Response('Bad Request', 400)
+        return Response('Email provider is banned', 400)
 
     if promo_code:
         promo_code_dict = PROMO_CODE.get(promo_code, {})
@@ -601,7 +601,7 @@ def register(request):
             return Response('Invalid promo code', 400)        
 
         if promo_code_dict.get('Used', False):
-            return Response('Promo code is already used!', 400)                
+            return Response('Promo code has already been used!', 400)                
 
         expiration = promo_code_dict.get('expiration', 0)
         if time() > expiration:
