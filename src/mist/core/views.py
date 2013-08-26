@@ -190,7 +190,7 @@ def update_user_settings(request, renderer='json'):
         plan = params.get('plan', None)   
         if not plan:
             return Response('No plan selected', 400) 
-        if plan not in [p.get('title') for p in PLANS.keys()]:
+        if plan not in [p.get('title') for p in PLANS]:
             return Response('Plan does not exist', 400) 
            
         upgrade_user_plan(connection, user, plan, params)
@@ -223,7 +223,7 @@ def upgrade_user_plan(connection, user, plan, params):
     db = connection['mist']
     users = db.users
 
-    if plan not in [p.get('title') for p in PLANS.keys()]:
+    if plan not in [p.get('title') for p in PLANS]:
         return Response('Plan does not exist', 400) 
     
     for p in PLANS:
