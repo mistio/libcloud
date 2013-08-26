@@ -269,9 +269,20 @@ def user_current_plan(user):
         current_plan = plans[-1]
         expiration = int(current_plan.get('expiration', 0))
         if not expiration or expiration < time():
-            current_plan['expired'] = True        
-        return current_plan
+            current_plan['expired'] = True
+        return dict(map(convert, current_plan.iteritems()))
     return 'None'
+
+def convert(data):
+    import collections
+    if isinstance(data, basestring):
+        return str(data)
+    elif isinstance(data, collections.Mapping):
+        return dict(map(convert, data.iteritems()))
+    elif isinstance(data, collections.Iterable):
+        return type(data)(map(convert, data))
+    else:
+        return data
     
 @view_config(route_name='invitation', request_method='POST', renderer='json')
 def invite(request):

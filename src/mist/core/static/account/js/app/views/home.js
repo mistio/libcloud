@@ -40,9 +40,27 @@ define('app/views/home', [
             submitTrial: function(){
                 //TODO: POST data to backend
                 if ($('#trial-user-name').val() && $('#trial-company-name').val()) {
-                    $('#trial-user-name').val('');
-                    $('#trial-company-name').val('');
-                    $("#trial-dialog").popup("close");
+                    var payload = {
+                        "action": 'upgrade_plans', 
+                        "plan": 'Free',
+                    };
+                    $.ajax({
+                        url: '/account',
+                        type: "POST",
+                        contentType: "application/json",
+                        dataType: "json",
+                        headers: { "cache-control": "no-cache" },
+                        data: JSON.stringify(payload),
+                        success: function(result) {
+                            $('#trial-user-name').val('');
+                            $('#trial-company-name').val('');
+                            $("#trial-dialog").popup("close"); 
+                        },
+                        error: function(request){
+
+                        }
+                    });
+
                 } else {
                     if (!($('#trial-user-name').val())) {
                         $('#trial-user-name').focus();
