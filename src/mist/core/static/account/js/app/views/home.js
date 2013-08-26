@@ -16,7 +16,7 @@ define('app/views/home', [
 
             didInsertElement: function() {
                 if (Mist.current_plan['title']) {
-                    if (!(Mist.current_plan['expired'])) {
+                    if (!(Mist.current_plan['has_expired'])) {
                         $('.' + Mist.current_plan['title']).text('Current');
                         $('.' + Mist.current_plan['title']).addClass('ui-disabled');
                         $('.' + Mist.current_plan['title']).parent().addClass('current-plan');
