@@ -15,9 +15,11 @@ define('app/views/home', [
             didInsertElement: function() {
                 $('.Trial').text('Try it!');
                 if (Mist.current_plan['title']) {
-                    $('.' + Mist.current_plan['title']).text('Current');
-                    $('.' + Mist.current_plan['title']).addClass('ui-disabled');
-                    $('.' + Mist.current_plan['title']).parent().addClass('current-plan');
+                    if (!(Mist.current_plan['expired'])) {
+                        $('.' + Mist.current_plan['title']).text('Current');
+                        $('.' + Mist.current_plan['title']).addClass('ui-disabled');
+                        $('.' + Mist.current_plan['title']).parent().addClass('current-plan');
+                    }
                     if ((Mist.current_plan['title'] == 'Free') && (!(Mist.current_plan['expired']))) {
                         $('#plan-free').show();
                     } else {
