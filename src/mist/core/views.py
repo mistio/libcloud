@@ -188,14 +188,12 @@ def update_user_settings(request, renderer='json'):
 
     if action == 'upgrade_plans':   
         plan = params.get('plan', None)   
-
         if not plan:
             return Response('No plan selected', 400) 
-
         if plan not in [p.get('title') for p in PLANS.keys()]:
             return Response('Plan does not exist', 400) 
            
-        upgrade_user_plan(connection, user, plan)
+        upgrade_user_plan(connection, user, plan, params)
         
     if action == 'update_details':              
         user['name'] = params.get('name', '')
@@ -219,7 +217,7 @@ def update_user_settings(request, renderer='json'):
 
     return Response('OK', 200)
 
-def upgrade_user_plan(connection, user, plan):
+def upgrade_user_plan(connection, user, plan, params):
     """Upgrade a user's plan.
     """    
     db = connection['mist']
@@ -241,18 +239,21 @@ def upgrade_user_plan(connection, user, plan):
             if user_plan.get('title', None) == plan:
                 trial = True
         if not trial:
-            plans.append({'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) })
-            user['plans'] = plans
+            user_plans.append({'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) })
+            user['plans'] = user_plans
+            name = params.get('name', None)
+            company_name = params.get('company_name', None)
+            if name:
+                user['name'] = name
+            if company_name:
+                user['company_name'] = company_name            
             users.save(user, safe=True)
             return Response('Upgraded to Basic plan trial!', 200)
-        else:
-            return Response('TO IMPLEMENT soon', 200)        
-    else:
-        #plans.append({'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) })
-        #user['plans'] = plans
-        #users.save(user, safe=True)    
-        #return Response('Succesfully upgraded to plan %s!' % plan, 200)
-        return Response('TO IMPLEMENT soon', 200)
+    #user_plans.append({'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) })
+    #user['plans'] = user_plans
+    #users.save(user, safe=True)    
+    #return Response('Succesfully upgraded to plan %s!' % plan, 200)
+    return Response('TO IMPLEMENT soon', 200)
     
     
 def user_current_plan(user):
