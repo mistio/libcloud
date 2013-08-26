@@ -38,23 +38,20 @@ define('app/views/home', [
             saveDetails: function(){
                 var payload = {
                     "action": 'update_details', 
-                    "name": $('#trial-user-name').val(),
-                    "company_name": $('#trial-company-name').val()
+                    "name": $('#details-user-name').val(),
+                    "company_name": $('#details-company-name').val()
                 };
                 $.ajax({
                     url: '/account',
                     type: "POST",
-                    contentType: "application/json",
                     dataType: "json",
                     headers: { "cache-control": "no-cache" },
                     data: JSON.stringify(payload),
-                    success: function(result) {
-                        $('#trial-user-name').val('');
-                        $('#trial-company-name').val('');
-                        $("#trial-dialog").popup("close"); 
+                    success: function(data) {
+                        console.log('success');
                     },
                     error: function(request){
-
+                        console.log('error');
                     }
                 });
             },

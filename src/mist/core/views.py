@@ -195,6 +195,7 @@ def update_user_settings(request, renderer='json'):
            
         upgrade_user_plan(connection, user, plan, params)
         
+
     if action == 'update_details':              
         user['name'] = params.get('name', '')
         user['company_name'] = params.get('company_name', '')
@@ -210,7 +211,7 @@ def update_user_settings(request, renderer='json'):
             return Response('Password can not be blank', 400)
         if password != password_confirm:
             return Response('Passwords did not match', 401)
-        else:        
+        else:
             user['password'] = sha256(params.get('password', '')).hexdigest()             
             users.save(user, safe=True)
 
