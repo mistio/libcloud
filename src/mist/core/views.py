@@ -7,7 +7,7 @@ import urlparse
 import json
 from email.utils import formatdate
 import requests
-
+import collections
 import memcache
 
 from time import time, sleep
@@ -70,13 +70,6 @@ PLANS = [
          'machine_limit': 5         
         }
 ]
-
-FREE_PLAN = {'title': 'Free',
-         'description': '5 monitored servers',
-         'price': 'Free',
-         'machine_limit': 5         
-}
-
 
 def send_email(request, subject, sender, recipients, body):
     ""
@@ -195,20 +188,13 @@ def update_user_settings(request, renderer='json'):
 
     if action == 'upgrade_plans':   
         plan = params.get('plan', None)   
+
         if not plan:
             return Response('No plan selected', 400) 
-        if plan == 'Free':
-        #upgrade to free plan, if not selected before
-            user_plans = user.get('plans', [])
-            if user_plans:
-                for user_plan in user_plans: 
-                    if user_plan.get('title', None) == plan:
-                        return Response('Cannot apply the free plan more than once. Please upgrade to another plan', 400)  
-            upgrade_user_plan(connection, user, plan)                        
-            return Response('Upgraded to Free plan!', 200)
-           
+
         if plan not in [p.get('title') for p in PLANS.keys()]:
             return Response('Plan does not exist', 400) 
+           
         upgrade_user_plan(connection, user, plan)
         
     if action == 'update_details':              
@@ -235,24 +221,38 @@ def update_user_settings(request, renderer='json'):
 
 def upgrade_user_plan(connection, user, plan):
     """Upgrade a user's plan.
-    """
-    
+    """    
     db = connection['mist']
     users = db.users
-    
-    if plan == 'Free':
-        machine_limit = FREE_PLAN.get('machine_limit', 0)                   
-    else:        
-        for p in PLANS:
-            if p.get('title') == plan:
-                machine_limit = p.get('machine_limit', 0)                   
 
-    plans = user.get('plans', [])
-    plans.append({'started': time(), 'title': plan, 'machine_limit': machine_limit, 'expiration': add_months(1) })
-    user['plans'] = plans
-    users.save(user, safe=True)
+    if plan not in [p.get('title') for p in PLANS.keys()]:
+        return Response('Plan does not exist', 400) 
     
-    return Response('Succesfully upgraded to plan %s!' % plan, 200)
+    for p in PLANS:
+        if p.get('title') == plan:
+            PLAN = p
+
+    user_plans = user.get('plans', [])
+
+    if plan == 'Basic':
+        #upgrade to free plan, if not selected before
+        trial = False
+        for user_plan in user_plans:             
+            if user_plan.get('title', None) == plan:
+                trial = True
+        if not trial:
+            plans.append({'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) })
+            user['plans'] = plans
+            users.save(user, safe=True)
+            return Response('Upgraded to Basic plan trial!', 200)
+        else:
+            return Response('TO IMPLEMENT soon', 200)        
+    else:
+        #plans.append({'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) })
+        #user['plans'] = plans
+        #users.save(user, safe=True)    
+        #return Response('Succesfully upgraded to plan %s!' % plan, 200)
+        return Response('TO IMPLEMENT soon', 200)
     
     
 def user_current_plan(user):
@@ -273,7 +273,7 @@ def user_current_plan(user):
             current_plan['expired'] = 'True'
         #return str rather than unicode strings, for the sake of js
         return {}
-        return dict(map(convert, current_plan.iteritems()))
+        return dict(map(dict_convert, current_plan.iteritems()))
     return {}
 
 def user_plans(user):
@@ -287,25 +287,25 @@ def user_plans(user):
             action = 'started'
             action_time = datetime.date.fromtimestamp(int(p.get('started'))).isoformat()
             plan = {'Action': action, 'title': title, 'time': action_time}
-            user_plans.append(dict(map(convert, plan.iteritems())))
+            user_plans.append(dict(map(dict_convert, plan.iteritems())))
             #return str rather than unicode strings, for the sake of js  
         if p.get('expired', 0):
             action = 'expired'        
             action_time = datetime.date.fromtimestamp(int(p.get('expired'))).isoformat()
             plan = {'Action': action, 'title': title, 'time': action_time}
-            user_plans.append(dict(map(convert, plan.iteritems())))
+            user_plans.append(dict(map(dict_convert, plan.iteritems())))
       
     return user_plans          
 
 
-def convert(data):
-    import collections
+def dict_convert(data):    
+    "convert unicode values/keys to str"
     if isinstance(data, basestring):
         return str(data)
     elif isinstance(data, collections.Mapping):
-        return dict(map(convert, data.iteritems()))
+        return dict(map(dict_convert, data.iteritems()))
     elif isinstance(data, collections.Iterable):
-        return type(data)(map(convert, data))
+        return type(data)(map(dict_convert, data))
     else:
         return data
     
