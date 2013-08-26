@@ -47,7 +47,7 @@ define('app/views/home', [
                     dataType: "json",
                     headers: { "cache-control": "no-cache" },
                     data: JSON.stringify(payload),
-                    success: function(data) {
+                    success: function(result) {
                         console.log('success');
                     },
                     error: function(request){

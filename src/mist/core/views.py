@@ -216,7 +216,7 @@ def update_user_settings(request, renderer='json'):
             users.save(user, safe=True)
 
 
-    return Response('OK', 200)
+    return {}
 
 def upgrade_user_plan(connection, user, plan, params):
     """Upgrade a user's plan.
