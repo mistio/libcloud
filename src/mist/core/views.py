@@ -203,12 +203,12 @@ def update_user_settings(request, renderer='json'):
                 for user_plan in user_plans: 
                     if user_plan.get('title', None) == plan:
                         return Response('Cannot apply the free plan more than once. Please upgrade to another plan', 400)  
-            upgrade_user_plan(user, plan)                        
+            upgrade_user_plan(connection, user, plan)                        
             return Response('Upgraded to Free plan!', 200)
            
         if plan not in [p.get('title') for p in PLANS.keys()]:
             return Response('Plan does not exist', 400) 
-        upgrade_user_plan(user, plan)
+        upgrade_user_plan(connection, user, plan)
         
     if action == 'update_details':              
         user['name'] = params.get('name', '')
@@ -232,10 +232,10 @@ def update_user_settings(request, renderer='json'):
 
     return Response('OK', 200)
 
-def upgrade_user_plan(user, plan):
+def upgrade_user_plan(connection, user, plan):
     """Upgrade a user's plan.
     """
-    connection = MongoClient(request.registry.settings['mongo_uri'])
+    
     db = connection['mist']
     users = db.users
     
