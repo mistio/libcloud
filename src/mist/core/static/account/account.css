@@ -30,7 +30,7 @@ table.plans {
 }
 
 .plan-container tbody td, .plan-container thead th{
-    width: 25%;
+    width: 193px;
     border-bottom: 1px solid #EEEEEE;
 }    
     
