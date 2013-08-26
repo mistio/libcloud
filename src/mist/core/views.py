@@ -203,15 +203,12 @@ def update_user_settings(request, renderer='json'):
                 for user_plan in user_plans: 
                     if user_plan.get('title', None) == plan:
                         return Response('Cannot apply the free plan more than once. Please upgrade to another plan', 400)  
-            machine_limit = FREE_PLAN.get('machine_limit', 0)                   
-            user_plans.append({'started': time(), 'title': plan, 'machine_limit': machine_limit, 'expiration': add_months(1) })
-            user['plans'] = user_plans
-            users.save(user, safe=True)            
+            upgrade_user_plan(user, plan)                        
             return Response('Upgraded to Free plan!', 200)
            
         if plan not in [p.get('title') for p in PLANS.keys()]:
             return Response('Plan does not exist', 400) 
-        upgrade_user_plan(user, plan, params)
+        upgrade_user_plan(user, plan)
         
     if action == 'update_details':              
         user['name'] = params.get('name', '')
@@ -241,9 +238,14 @@ def upgrade_user_plan(user, plan):
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
-    for p in PLANS:
-        if p.get('title') == plan:
-            machine_limit = p.get('machine_limit', 0)                   
+    
+    if plan == 'Free':
+        machine_limit = FREE_PLAN.get('machine_limit', 0)                   
+    else:        
+        for p in PLANS:
+            if p.get('title') == plan:
+                machine_limit = p.get('machine_limit', 0)                   
+
     plans = user.get('plans', [])
     plans.append({'started': time(), 'title': plan, 'machine_limit': machine_limit, 'expiration': add_months(1) })
     user['plans'] = plans
