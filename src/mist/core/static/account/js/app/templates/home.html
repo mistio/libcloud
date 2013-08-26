@@ -30,15 +30,14 @@
     <div data-role="collapsible" data-collapsed="false" id="subscription-plans">
         <h3>Billing</h3>
         {{#each Mist.plans}}
-
             <div class="plan-container">
                 <div class="plan-text"><span class="plan-title">{{this.title}}:</span> {{this.description}} {{this.price}}</div>
                 <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action purchase this target="view"}}>Upgrade</a>
             </div>
         {{/each}}
-        <div class="plan-container">
+        <div class="plan-container" id="plan-free">
             <div class="plan-text"><span class="plan-title">Trial:</span> 5 monitored servers for one month free trial (no credit card required)</div>
-            <a class="account-plan" data-role="button" data-theme="b" {{action getTrial target="view"}}>Try it!</a>
+            <a class="account-plan Free" data-role="button" data-theme="b" {{action getTrial target="view"}}>Try it!</a>
         </div>
     </div>
     <div data-role="collapsible" data-collapsed="true" id="subscription-history">
