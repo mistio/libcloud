@@ -14,7 +14,7 @@ define('app/views/home', [
 
             didInsertElement: function() {
                 $('.Trial').text('Try it!');
-                if (Mist.current_plan['title'] !== '') {
+                if (Mist.current_plan['title']) {
                     $('.' + Mist.current_plan['title']).text('Current');
                     $('.' + Mist.current_plan['title']).addClass('ui-disabled');
                     $('.' + Mist.current_plan['title']).parent().addClass('current-plan');
@@ -22,12 +22,8 @@ define('app/views/home', [
                         $('#plan-free').show();
                     } else {
                         $('#plan-free').hide();
-                    }
-                    if ((!Mist.current_plan['title'])) {
-                        //got current_plan {}
-                        $('#plan-free').show();
-                    }                                                
-                }                
+                    }                                             
+                }
             },
 
             openUserDialog: function(){
