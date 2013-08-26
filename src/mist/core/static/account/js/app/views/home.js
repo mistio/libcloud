@@ -8,8 +8,8 @@ define('app/views/home', [
      */
     function(home_html) {
         return Ember.View.extend({
-            gravatarURL: 'https://www.gravatar.com/avatar/'+md5("blah@blah.org")+'?d=blank&s=40',
-            email: "blah@blah.org",
+            gravatarURL: 'https://www.gravatar.com/avatar/'+md5(EMAIL)+'?d=blank&s=40',
+            email: EMAIL,
             logout: true,
 
             didInsertElement: function() {
