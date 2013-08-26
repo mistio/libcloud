@@ -15,6 +15,14 @@
     background-color: #DDD;
 }
 
+.details-container {
+    background-color: #FFFFFF;
+    height: 126px;
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #CCCCCC;
+}
+
 .plan-container {
     background-color: #FFF;
     clear: both;
@@ -27,6 +35,7 @@
 }
 table.plans {
     padding: 10px;
+    width: 100%;
 }
 
 .plan-container tbody td, .plan-container thead th{
@@ -63,7 +72,7 @@ table.plans {
 
 #save-details {
     width: 200px;
-    float: left;
+    float: right;
     margin-left: 150px;
 }
 
