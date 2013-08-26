@@ -71,6 +71,13 @@ PLANS = [
         }
 ]
 
+FREE_PLAN = {'title': 'Free',
+         'description': '5 monitored servers',
+         'price': 'Free',
+         'machine_limit': 5         
+}
+
+
 def send_email(request, subject, sender, recipients, body):
     ""
     extra_headers = {'Date': formatdate(),
@@ -180,7 +187,7 @@ def update_user_settings(request, renderer='json'):
     if not user:
         return Response('Unauthorized', 401)
 
-    params = request.params
+    params = request.json_body
     action = params.get('action', '')
     if action not in ['upgrade_plans', 'update_details', 'update_password']:
         return Response('Unauthorized', 401)
@@ -196,9 +203,7 @@ def update_user_settings(request, renderer='json'):
                 for user_plan in user_plans: 
                     if user_plan.get('title', None) == plan:
                         return Response('Cannot apply the free plan more than once. Please upgrade to another plan', 400)  
-            for p in PLANS:
-                if p.get('title') == plan:
-                    machine_limit = p.get('machine_limit', 0)                   
+            machine_limit = FREE_PLAN.get('machine_limit', 0)                   
             user_plans.append({'started': time(), 'title': plan, 'machine_limit': machine_limit, 'expiration': add_months(1) })
             user['plans'] = user_plans
             users.save(user, safe=True)            
