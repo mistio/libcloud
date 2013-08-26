@@ -65,6 +65,7 @@ define( 'app', [
         App.set('name', NAME);
         App.set('company_name', COMPANY_NAME);
         App.set('current_plan', CURRENT_PLAN);
+        App.set('user_plans', USER_PLANS);
 
         App.Router.map(function() {
             this.route('account');

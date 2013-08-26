@@ -165,6 +165,7 @@ def account(request):
             'company_name': user.get('company_name', ''),
             'name': user.get('name', ''),
             'current_plan': user_current_plan(user),
+            'user_plans': user_plans(user),
             'plans': PLANS,
             'js_build' : js_build,
             'js_log_level': js_log_level}
@@ -271,8 +272,31 @@ def user_current_plan(user):
         if not expiration or expiration < time():
             current_plan['expired'] = 'True'
         #return str rather than unicode strings, for the sake of js
+        return {}
         return dict(map(convert, current_plan.iteritems()))
     return {}
+
+def user_plans(user):
+    """Returns all user plans, existing and expired, for accounting on the accounts page
+    """
+    plans = user.get('plans', [])
+    user_plans = []
+    for p in plans:
+        title = p.get('title')
+        if p.get('started', 0):
+            action = 'started'
+            action_time = datetime.date.fromtimestamp(int(p.get('started'))).isoformat()
+            plan = {'Action': action, 'title': title, 'time': action_time}
+            user_plans.append(dict(map(convert, plan.iteritems())))
+            #return str rather than unicode strings, for the sake of js  
+        if p.get('expired', 0):
+            action = 'expired'        
+            action_time = datetime.date.fromtimestamp(int(p.get('expired'))).isoformat()
+            plan = {'Action': action, 'title': title, 'time': action_time}
+            user_plans.append(dict(map(convert, plan.iteritems())))
+      
+    return user_plans          
+
 
 def convert(data):
     import collections
