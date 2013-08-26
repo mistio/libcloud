@@ -17,7 +17,7 @@ define('app/views/home', [
             didInsertElement: function() {
                 if (Mist.current_plan['title']) {
                     if (!(Mist.current_plan['has_expired'])) {
-                        $('.' + Mist.current_plan['title']).text('Current');
+                        $('a.' + Mist.current_plan['title']).text('Current');
                         $('.' + Mist.current_plan['title']).addClass('ui-disabled');
                         $('.' + Mist.current_plan['title']).parent().addClass('current-plan');
                     }                                          
@@ -36,6 +36,8 @@ define('app/views/home', [
             },
 
             saveDetails: function(){
+                $('#account-details .ajax-loader').show();
+                $('#save-details').addClass('ui-disabled');
                 var payload = {
                     "action": 'update_details', 
                     "name": $('#details-user-name').val(),
@@ -48,7 +50,8 @@ define('app/views/home', [
                     headers: { "cache-control": "no-cache" },
                     data: JSON.stringify(payload),
                     success: function(result) {
-                        console.log('success');
+                        $('#account-details .ajax-loader').hide();
+                        $('#save-details').removeClass('ui-disabled');
                     },
                     error: function(request){
                         console.log('error');
