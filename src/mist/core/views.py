@@ -265,13 +265,12 @@ def user_current_plan(user):
             {'started': '1377254993', 'title': 'Startup'}
        ]
     """
-
     plans = user.get('plans', [])
     
     if plans:
         #get the latest plan, check if it has expired and return
         current_plan = plans[-1]
-        expiration = int(current_plan.get('expiration', 0))
+        expiration = float(current_plan.get('expiration', 0))
         if not expiration or expiration < time():
             current_plan['has_expired'] = 'True'
         #return str rather than unicode strings, for the sake of js
