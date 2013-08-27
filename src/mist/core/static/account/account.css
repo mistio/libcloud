@@ -105,7 +105,7 @@ table.plans {
     float: left;
 }
 
-#account-details .ajax-loader {
+#subscription-plans .ajax-loader, #account-details .ajax-loader {
     float: right;
     margin-right: 20px;
     margin-top: 20px;
@@ -117,6 +117,10 @@ table.plans {
     height: 16px;
 }
 
+#subscription-plans .ajax-loader {
+    float: left;
+}
+    
 .plan-history {
     clear: left;
 }

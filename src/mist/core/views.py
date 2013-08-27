@@ -251,6 +251,8 @@ def upgrade_user_plan(connection, user, plan, params):
                 user['company_name'] = company_name            
             users.save(user, safe=True)
             return new_plan
+        else:
+            return Response('Please purchase a plan', 400)
     #TODO: upgrade other plans
     return {}
     

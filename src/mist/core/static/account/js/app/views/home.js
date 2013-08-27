@@ -18,8 +18,8 @@ define('app/views/home', [
                 if (Mist.current_plan['title']) {
                     if (!(Mist.current_plan['has_expired'])) {
                         $('a.' + Mist.current_plan['title']).text('Current');
-                        $('.' + Mist.current_plan['title']).addClass('ui-disabled');
-                        $('.' + Mist.current_plan['title']).parent().addClass('current-plan');
+                        $('a.' + Mist.current_plan['title']).addClass('ui-disabled');
+                        $('tr.' + Mist.current_plan['title']).addClass('current-plan');
                     }                                          
                 } else {
                     $('a.Basic').text('Try it!');
@@ -79,10 +79,12 @@ define('app/views/home', [
                     if ($('#details-user-name').val() && $('#details-company-name').val()) {
                         var payload = {
                             "action": 'upgrade_plans', 
-                            "plan": 'Basic',
+                            "plan": plan.title,
                             "name": $('#details-user-name').val(),
                             "company_name": $('#details-company-name').val()
                         };
+                        $('#subscription-plans tr.' + plan.title + ' .ajax-loader').show();
+                        $('#subscription-plans a.' + plan.title).addClass('ui-disabled');                        
                         $.ajax({
                             url: '/account',
                             type: "POST",
@@ -91,13 +93,15 @@ define('app/views/home', [
                             headers: { "cache-control": "no-cache" },
                             data: JSON.stringify(payload),
                             success: function(result) {
-                                //TODO: add spinner
-                                $('a.Basic .ui-btn-text').text('Current');
-                                $('.Basic').addClass('ui-disabled');
-                                $('.Basic').parent().addClass('current-plan');
+                                $('#subscription-plans tr.' + plan.title + ' .ajax-loader').hide();
+                                $('a.' + plan.title + ' .ui-btn-text').text('Current');
+                                $('a.' + plan.title).addClass('ui-disabled');
+                                $('tr.' + plan.title).addClass('current-plan');
                             },
-                            error: function(request){
-                                //TODO: Error notification
+                            error: function(jqXHR, textstate, errorThrown) {
+                                Mist.notificationController.notify(jqXHR.responseText);
+                                $('#subscription-plans tr.' + plan.title + ' .ajax-loader').hide();
+                                $('#subscription-plans a.' + plan.title).removeClass('ui-disabled');                                                        
                             }
                         });
                     } else {
