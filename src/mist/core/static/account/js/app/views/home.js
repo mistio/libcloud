@@ -23,7 +23,7 @@ define('app/views/home', [
                     }                                          
                 } else {
                     $('a.Basic').text('Try it!');
-                    $('a.Basic').parent().parent().find('.pricing').text('Free trial (no credit card required)');
+                    $('td.pricing.Basic').text('Free trial (no credit card required)');
                 }
             },
 
