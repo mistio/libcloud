@@ -1313,6 +1313,7 @@ def check_monitoring(request):
            'auth_key': auth_key,
            'machines': [],           
            'rules': user.get('rules', {}),
+           'user_details': [ str(user.get('name', '')), str(user.get('company_name', '')) ],
            }
 
     for backend_id in user['backends']:
