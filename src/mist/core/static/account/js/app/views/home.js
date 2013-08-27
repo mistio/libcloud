@@ -22,7 +22,7 @@ define('app/views/home', [
                         $('.' + Mist.current_plan['title']).parent().addClass('current-plan');
                     }                                          
                 } else {
-                    $('.Basic').text('Try it!');
+                    $('a.Basic').text('Try it!');
                     $('.Basic').parent().parent().find('.pricing').text('Free trial (no credit card required)');
                 }
             },
