@@ -109,7 +109,11 @@ table.plans {
     float: left;
 }
 
-#subscription-plans .ajax-loader, #account-details .ajax-loader {
+#change-password-ok {
+    width: 120px;
+}
+
+#subscription-plans .ajax-loader, #account-details .ajax-loader, #change-password-dialog .ajax-loader {
     float: right;
     margin-right: 20px;
     margin-top: 20px;

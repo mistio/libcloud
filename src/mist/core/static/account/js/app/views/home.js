@@ -35,6 +35,44 @@ define('app/views/home', [
                 $("#change-password-dialog").popup('option', 'positionTo', '#change-password').popup("open", {transition: 'pop'});
             },
 
+            submitPassword: function(){
+                if ($('#current-password').val() && $('#new-password').val() && $('#repeat-password').val()) {
+                    if (!($('#current-password').val())) {
+                        Mist.notificationController.notify('Error: Password is empty');
+                        $('#current-password').focus();
+                    } else if ($('#new-password').val() !== $('#repeat-password').val()) {
+                        Mist.notificationController.notify('Error: Passwords do not mach');
+                        $('#new-password').focus();
+                    } else {
+                        $('#change-password-dialog .ajax-loader').show();
+                        $('#change-password-ok').addClass('ui-disabled');
+                        var payload = {
+                            "action": 'update_password', 
+                            "current_password": $('#current-password').val(),
+                            "password": $('#new-password').val()
+                        };
+                        $.ajax({
+                            url: '/account',
+                            type: "POST",
+                            dataType: "json",
+                            headers: { "cache-control": "no-cache" },
+                            data: JSON.stringify(payload),
+                            success: function(result) {
+                                $('#change-password-dialog .ajax-loader').hide();
+                                $('#change-password-ok').removeClass('ui-disabled');
+                                $('#change-password-dialog').popup('close');
+                            },
+                            error: function(jqXHR, textstate, errorThrown){
+                                Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
+                                $('#change-password-dialog .ajax-loader').hide();
+                                $('#change-password-ok').removeClass('ui-disabled');
+                                $('#change-password-dialog').popup('close');
+                            }
+                        });
+                    }
+                }
+            },
+
             saveDetails: function(){
                 $('#details-name-required').hide();
                 $('#details-company-required').hide();
@@ -56,8 +94,10 @@ define('app/views/home', [
                             $('#account-details .ajax-loader').hide();
                             $('#save-details').removeClass('ui-disabled');
                         },
-                        error: function(request){
-                            console.log('error');
+                        error: function(jqXHR, textstate, errorThrown){
+                            Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
+                            $('#account-details .ajax-loader').hide();
+                            $('#save-details').removeClass('ui-disabled');
                         }
                     });
                 } else {

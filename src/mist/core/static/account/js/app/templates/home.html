@@ -82,10 +82,11 @@
 
 <div id="change-password-dialog" class="mist-dialog" data-role="popup">
     <div data-role="content" data-theme="c">
-        Old Password: <input type="text" data-mini="true" />
-        New Password: <input type="text" data-mini="true" />
-        Repeat Password: <input type="text" data-mini="true" />
-        <a id="change-password-ok" data-role="button" data-theme="b">Change</a>
+        Current Password: <input type="password" data-mini="true" id="current-password" />
+        New Password: <input type="password" data-mini="true" id="new-password" />
+        Repeat Password: <input type="password" data-mini="true" id="repeat-password" />
+        <div class="ajax-loader"></div>
+        <a id="change-password-ok" data-role="button" data-theme="b" {{action submitPassword target="view"}}>Change</a>
     </div>
 </div>
 

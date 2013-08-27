@@ -204,17 +204,13 @@ def update_user_settings(request, renderer='json'):
     if action == 'update_password':      
         current_password = params.get('current_password', '')
         password = params.get('password', '')
-        password_confirm = params.get('password_confirm', '')  
         if not current_password or user['password'] != sha256(current_password).hexdigest():
             return Response('Wrong current password', 401)        
         if not password:
             return Response('Password can not be blank', 400)
-        if password != password_confirm:
-            return Response('Passwords did not match', 401)
         else:
             user['password'] = sha256(params.get('password', '')).hexdigest()             
             users.save(user, safe=True)
-
 
     return {}
 
