@@ -6,6 +6,10 @@
     clear: both;
 }
 
+#user-dialog .ui-content {
+    height: 120px;
+}
+
 .account-plan {
     width: 150px;
     float: right;
