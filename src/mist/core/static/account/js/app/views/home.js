@@ -36,57 +36,37 @@ define('app/views/home', [
             },
 
             saveDetails: function(){
-                $('#account-details .ajax-loader').show();
-                $('#save-details').addClass('ui-disabled');
-                var payload = {
-                    "action": 'update_details', 
-                    "name": $('#details-user-name').val(),
-                    "company_name": $('#details-company-name').val()
-                };
-                $.ajax({
-                    url: '/account',
-                    type: "POST",
-                    dataType: "json",
-                    headers: { "cache-control": "no-cache" },
-                    data: JSON.stringify(payload),
-                    success: function(result) {
-                        $('#account-details .ajax-loader').hide();
-                        $('#save-details').removeClass('ui-disabled');
-                    },
-                    error: function(request){
-                        console.log('error');
-                    }
-                });
-            },
-
-            submitTrial: function(){
-                if ($('#trial-user-name').val() && $('#trial-company-name').val()) {
+                $('#details-name-required').hide();
+                $('#details-company-required').hide();
+                if ($('#details-user-name').val() && $('#details-company-name').val()) {
+                    $('#account-details .ajax-loader').show();
+                    $('#save-details').addClass('ui-disabled');
                     var payload = {
-                        "action": 'upgrade_plans', 
-                        "plan": 'Basic',
+                        "action": 'update_details', 
+                        "name": $('#details-user-name').val(),
+                        "company_name": $('#details-company-name').val()
                     };
                     $.ajax({
                         url: '/account',
                         type: "POST",
-                        contentType: "application/json",
                         dataType: "json",
                         headers: { "cache-control": "no-cache" },
                         data: JSON.stringify(payload),
                         success: function(result) {
-                            $('#trial-user-name').val('');
-                            $('#trial-company-name').val('');
-                            $("#trial-dialog").popup("close"); 
+                            $('#account-details .ajax-loader').hide();
+                            $('#save-details').removeClass('ui-disabled');
                         },
                         error: function(request){
-
+                            console.log('error');
                         }
                     });
-
                 } else {
-                    if (!($('#trial-user-name').val())) {
-                        $('#trial-user-name').focus();
+                    if (!($('#details-user-name').val())) {
+                        $('#details-user-name').focus();
+                        $('#details-name-required').show();
                     } else {
-                        $('#trial-company-name').focus();
+                        $('#details-company-name').focus();
+                        $('#details-company-required').show();
                     }
                 }
             },
@@ -94,7 +74,41 @@ define('app/views/home', [
             purchase: function(plan){
                 //TODO: Get Stripe callback and post success to backend
                 if (!(Mist.current_plan['title']) && (plan.title == 'Basic')) {
-                    $("#trial-dialog").popup("open", {transition: 'pop'});
+                    $('#details-name-required').hide();
+                    $('#details-company-required').hide();
+                    if ($('#details-user-name').val() && $('#details-company-name').val()) {
+                        var payload = {
+                            "action": 'upgrade_plans', 
+                            "plan": 'Basic',
+                            "name": $('#details-user-name').val(),
+                            "company_name": $('#details-company-name').val()
+                        };
+                        $.ajax({
+                            url: '/account',
+                            type: "POST",
+                            contentType: "application/json",
+                            dataType: "json",
+                            headers: { "cache-control": "no-cache" },
+                            data: JSON.stringify(payload),
+                            success: function(result) {
+                                //TODO: add spinner
+                                $('a.Basic .ui-btn-text').text('Current');
+                                $('.Basic').addClass('ui-disabled');
+                                $('.Basic').parent().addClass('current-plan');
+                            },
+                            error: function(request){
+                                //TODO: Error notification
+                            }
+                        });
+                    } else {
+                        if (!($('#details-user-name').val())) {
+                            $('#details-user-name').focus();
+                            $('#details-name-required').show();
+                        } else {
+                            $('#details-company-name').focus();
+                            $('#details-company-required').show();
+                        }
+                    }
                 } else {
                     var token = function(res){
                         var $input = $('<input type=hidden name=stripeToken />').val(res.id);

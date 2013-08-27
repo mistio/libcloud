@@ -92,8 +92,13 @@ table.plans {
     min-width: 400px;
 }
 
-.required {
+.details-required {
     color: red;
+    display: none;
+    width: 10px;
+    float: left;
+    margin-top: 10px;
+    margin-left: 10px;
 }
 
 .account-label {
