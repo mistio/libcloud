@@ -193,7 +193,7 @@ def update_user_settings(request, renderer='json'):
         if plan not in [p.get('title') for p in PLANS]:
             return Response('Plan does not exist', 400) 
            
-        upgrade_user_plan(connection, user, plan, params)
+        return upgrade_user_plan(connection, user, plan, params)
         
 
     if action == 'update_details':              
@@ -240,7 +240,8 @@ def upgrade_user_plan(connection, user, plan, params):
             if user_plan.get('title', None) == plan:
                 trial = True
         if not trial:
-            user_plans.append({'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) })
+            new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
+            user_plans.append(new_plan)
             user['plans'] = user_plans
             name = params.get('name', None)
             company_name = params.get('company_name', None)
@@ -249,12 +250,9 @@ def upgrade_user_plan(connection, user, plan, params):
             if company_name:
                 user['company_name'] = company_name            
             users.save(user, safe=True)
-            return Response('Upgraded to Basic plan trial!', 200)
-    #user_plans.append({'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) })
-    #user['plans'] = user_plans
-    #users.save(user, safe=True)    
-    #return Response('Succesfully upgraded to plan %s!' % plan, 200)
-    return Response('TO IMPLEMENT soon', 200)
+            return new_plan
+    #TODO: upgrade other plans
+    return {}
     
     
 def user_current_plan(user):
