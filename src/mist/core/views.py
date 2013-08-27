@@ -275,7 +275,6 @@ def user_current_plan(user):
         if not expiration or expiration < time():
             current_plan['has_expired'] = 'True'
         #return str rather than unicode strings, for the sake of js
-        #return {}
         return dict(map(dict_convert, current_plan.iteritems()))
     return {}
 
@@ -1453,9 +1452,9 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     #get user plan    
     plan = user_current_plan(user)
     if not plan:
-        return Response('Please upgrade to a plan to enable monitoring', 503)        
+        return Response('Please upgrade to a plan to enable monitoring', 402)        
     if plan.get('expired', False):
-        return Response('Plan has expired!Please upgrade to enable monitoring', 503)                    
+        return Response('Plan has expired!Please upgrade to enable monitoring', 402)                    
 
 
     plan_monitored_machines = plan.get('machine_limit', 0)
@@ -1485,7 +1484,7 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     if monitored_machines >= plan_monitored_machines and user['email'] not in ['mist.io@mist.io']:
         log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in his account' %
              (user['email'], m, monitored_machines))
-        return Response('Monitoring is limited to %s for your plan. Please upgrade your plan.' % plan_monitored_machines, 503)
+        return Response('Monitoring is limited to %s for your plan. Please upgrade your plan.' % plan_monitored_machines, 402)
     #FIXME: redirect to plans page?
     
     #machine_uuid = encrypt("%s:%s:%s" % (user['email'], backend_id, machine_id),
