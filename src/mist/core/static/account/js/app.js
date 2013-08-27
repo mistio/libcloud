@@ -21,9 +21,11 @@ require.config({
 define( 'app', [
     'jquery',
     'app/views/home',
+    'app/controllers/notification',
     'ember'
     ], function($,
-                Home
+                Home,
+                NotificationController
                 ) {
     function initialize() {
         
@@ -66,6 +68,7 @@ define( 'app', [
         App.set('company_name', COMPANY_NAME);
         App.set('current_plan', CURRENT_PLAN);
         App.set('user_plans', USER_PLANS);
+        App.set('notificationController', NotificationController.create());
 
         App.Router.map(function() {
             this.route('account');
