@@ -106,6 +106,16 @@
 
 <div id="purchase-dialog" data-role="popup">
     <div data-role="content" data-theme="c">
+        <div class="select-plan-collapsible" data-role="collapsible" data-iconpos="right" data-corners="true" data-collapsed-icon="arrow-d" data-expanded-icon="arrow-u">
+            <h2>Plan:</h2>
+            <ul class="select-listmenu" id="select-plan" data-role="listview" data-divider-theme="d">
+                {{#each Mist.plans}}
+                    <li data-icon="false">
+                        <a href="#" {{bindAttr title="this.title"}} {{action selectPlan this target="view"}}>{{this.title}} {{this.price}}</a>
+                    </li>
+                {{/each}}
+            </ul>
+        </div>
         <form action="" method="POST" id="payment-form">
           <span class="payment-errors"></span>
 

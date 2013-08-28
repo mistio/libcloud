@@ -27,6 +27,14 @@ define('app/views/home', [
                 }
             },
 
+            selectPlan: function(plan) {
+                console.log(plan);
+                $('.select-plan-collapsible').collapsible('option','collapsedIcon','check');
+                $('.select-plan-collapsible span.ui-btn-text').text(plan.title + ' ' + plan.price);
+                $('.select-plan-collapsible').trigger('collapse');
+                return false;
+            },
+
             openUserDialog: function(){
                 $("#user-dialog").popup('option', 'positionTo', '#me-btn').popup("open", {transition: 'pop'});
             },
@@ -40,7 +48,6 @@ define('app/views/home', [
                 $form.find('#submit-card').addClass('ui-disabled');
                 if (Stripe.card.validateCardNumber($('#card-number').val()) && Stripe.card.validateExpiry($('#card-month').val(), $('#card-year').val())) {
                     Stripe.createToken($form, this.stripeResponseHandler);
-                    Mist.set('token', Stripe.createToken($form, this.stripeResponseHandler));
                 } else if (Stripe.card.validateExpiry($('#card-month').val(), $('#card-year').val())) {
                     Mist.notificationController.notify('Error: Invalid expiry date');
                 } else {
@@ -49,9 +56,11 @@ define('app/views/home', [
             },
 
             stripeResponseHandler: function(status,response){
+                var plan = $('.select-plan-collapsible span.ui-btn-text').text().split(' ')[0]
                 if (status == 200) {
                    var payload = {
                         "token": response.id,
+                        "plan": plan
                     };
                     $.ajax({
                         url: '/purchase',
@@ -60,11 +69,19 @@ define('app/views/home', [
                         headers: { "cache-control": "no-cache" },
                         data: JSON.stringify(payload),
                         success: function(result) {
-                            console.log('success');
+                            $('#payment-form').find('#submit-card').removeClass('ui-disabled');
+                            $('#purchase-dialog').popup('close');
+                            $('#subscription-plans tr.' + plan.title + ' .ajax-loader').hide();
+                            $('tr.current-plan .ui-btn-text').text('Upgrade');
+                            $('tr.current-plan a').removeClass('ui-disabled');
+                            $('tr.current-plan').removeClass('current-plan');
+                            $('a.' + plan + ' .ui-btn-text').text('Current');
+                            $('a.' + plan).addClass('ui-disabled');
+                            $('tr.' + plan).addClass('current-plan');
                         },
                         error: function(jqXHR, textstate, errorThrown){
-                            console.log('error');
                             Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
+                            $('#payment-form').find('#submit-card').removeClass('ui-disabled');
                         }
                     });
                 } else {
@@ -192,6 +209,7 @@ define('app/views/home', [
                     }
                 } else {
                     $('#purchase-dialog').popup('open');
+                    $('.select-plan-collapsible span.ui-btn-text').text(plan.title + ' ' + plan.price);
                 }
             },
 

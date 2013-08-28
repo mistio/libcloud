@@ -80,7 +80,7 @@ def main(global_config, **settings):
     settings['banned_email_providers'] = user_config['BANNED_EMAIL_PROVIDERS']
     settings['invite_only'] = user_config['INVITE_ONLY']
     settings['log_exceptions'] = user_config.get('LOG_EXCEPTIONS', False)
-    settings['stripe_api_key'] = user_config['STRIPE_APIKEY']
+    settings['stripe_secret_api_key'] = user_config['STRIPE_SECRET_APIKEY']
 
     config = Configurator(settings=settings)
 

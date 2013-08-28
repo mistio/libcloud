@@ -25,7 +25,7 @@
 
     <script type="text/javascript" src="https://js.stripe.com/v2/"></script>
     <script type="text/javascript">
-      Stripe.setPublishableKey('pk_test_R5G7qNwaZI2JDSTbAtsE7RyP');
+      Stripe.setPublishableKey('pk_test_u7s8dKkyzAPL1Ne5VD6Vljfz');
     </script>
 
     <script tal:condition="js_build">

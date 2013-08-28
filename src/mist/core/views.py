@@ -179,13 +179,29 @@ def purchase_plan(request, renderer='json'):
         return Response('Unauthorized', 401)
 
     params = request.json_body
-    stripe.api_key = request.registry.settings['stripe_api_key']
+    stripe.api_key = request.registry.settings['stripe_secret_api_key']
 
-    stripe.Customer.create(
-        description = session['email'],
-        card = params.get('token'),
-        plan = 'Basic'
-    )
+    '''Check id user exists, otherwise create user'''
+    try:
+        customerId = user['customerId']
+    except:
+        customerId = ''
+
+    if customerId:
+        '''retrieve user and update plan'''
+        customer = stripe.Customer.retrieve(customerId)
+        customer.update_subscription(plan=params.get('plan'))
+    else:
+        '''create user'''
+        customer = stripe.Customer.create(
+            description = session['email'],
+            card = params.get('token'),
+            plan = params.get('plan')
+        )
+        user['customerId'] = customer.id
+        users.save(user, safe=True)
+
+    upgrade_user_plan(connection, user, params.get('plan'), params)
 
     return {}
 
@@ -275,7 +291,13 @@ def upgrade_user_plan(connection, user, plan, params):
             return new_plan
         else:
             return Response('You are not eligible for a free trial: Please purchase a plan', 400)
-    #TODO: upgrade other plans
+    else:
+        new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
+        user_plans.append(new_plan)
+        user['plans'] = user_plans
+        users.save(user, safe=True)
+        return new_plan
+
     return {}
     
     
