@@ -23,6 +23,8 @@ KEYPAIRS = {}
 
 MEMCACHED_HOST = ['127.0.0.1:11211']
 
+STRIPE_APIKEY = "sk_test_XreGHz6Xh1WuVSdufxFdewbd"
+
 NO_CACHE_URLS = [ '/', '/backends', '/login', '/keys' ]
 
 SESSION_OPTS = {

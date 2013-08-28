@@ -35,6 +35,43 @@ define('app/views/home', [
                 $("#change-password-dialog").popup('option', 'positionTo', '#change-password').popup("open", {transition: 'pop'});
             },
 
+            submitPurchase: function(){
+                var $form = $('#payment-form');
+                $form.find('#submit-card').addClass('ui-disabled');
+                if (Stripe.card.validateCardNumber($('#card-number').val()) && Stripe.card.validateExpiry($('#card-month').val(), $('#card-year').val())) {
+                    Stripe.createToken($form, this.stripeResponseHandler);
+                    Mist.set('token', Stripe.createToken($form, this.stripeResponseHandler));
+                } else if (Stripe.card.validateExpiry($('#card-month').val(), $('#card-year').val())) {
+                    Mist.notificationController.notify('Error: Invalid expiry date');
+                } else {
+                    Mist.notificationController.notify('Error: Invalid card number');
+                }
+            },
+
+            stripeResponseHandler: function(status,response){
+                if (status == 200) {
+                   var payload = {
+                        "token": response.id,
+                    };
+                    $.ajax({
+                        url: '/purchase',
+                        type: "POST",
+                        dataType: "json",
+                        headers: { "cache-control": "no-cache" },
+                        data: JSON.stringify(payload),
+                        success: function(result) {
+                            console.log('success');
+                        },
+                        error: function(jqXHR, textstate, errorThrown){
+                            console.log('error');
+                            Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
+                        }
+                    });
+                } else {
+                    //handle error
+                }
+            },
+
             submitPassword: function(){
                 if ($('#current-password').val() && $('#new-password').val() && $('#repeat-password').val()) {
                     if (!($('#current-password').val())) {
@@ -112,8 +149,8 @@ define('app/views/home', [
             },
 
             purchase: function(plan){
-                //TODO: Get Stripe callback and post success to backend
                 if (!(Mist.current_plan['title']) && (plan.title == 'Basic')) {
+                    //User asked for trial
                     $('#details-name-required').hide();
                     $('#details-company-required').hide();
                     if ($('#details-user-name').val() && $('#details-company-name').val()) {
@@ -154,21 +191,7 @@ define('app/views/home', [
                         }
                     }
                 } else {
-                    var token = function(res){
-                        var $input = $('<input type=hidden name=stripeToken />').val(res.id);
-                        $('form').append($input).submit();
-                    };
-
-                    StripeCheckout.open({
-                        key:         'pk_test_R5G7qNwaZI2JDSTbAtsE7RyP',
-                        address:     true,
-                        amount:      plan.price.split('$')[0] * 100,
-                        currency:    'usd',
-                        name:        'Mist.io',
-                        description: plan.title + ' Account',
-                        panelLabel:  'Checkout',
-                        token:       token
-                    });
+                    $('#purchase-dialog').popup('open');
                 }
             },
 

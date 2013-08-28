@@ -80,6 +80,7 @@ def main(global_config, **settings):
     settings['banned_email_providers'] = user_config['BANNED_EMAIL_PROVIDERS']
     settings['invite_only'] = user_config['INVITE_ONLY']
     settings['log_exceptions'] = user_config.get('LOG_EXCEPTIONS', False)
+    settings['stripe_api_key'] = user_config['STRIPE_APIKEY']
 
     config = Configurator(settings=settings)
 
@@ -118,6 +119,7 @@ def main(global_config, **settings):
 
     config.add_route('manage', '/manage')
     config.add_route('account', '/account')
+    config.add_route('purchase', '/purchase')
     config.add_route('users', '/users')
     config.add_route('metrics', '/metrics')
     config.add_route('user_actions', '/users/{user}')

@@ -13,7 +13,6 @@
         {{bindAttr class="Mist.backendsController.state :state-providers"}}
         {{action openUserDialog target="view"}}>me</button>
     </div>
-    <script src="https://checkout.stripe.com/v2/checkout.js"></script>
 </div>
 
 <div data-role="content" id="home">
@@ -102,6 +101,44 @@
         <span class="required">*</span>
         <input type="text" name="company-name" id="trial-company-name" />
         <a id="submit-trial" data-role="button" data-theme="b" {{action submitTrial target="view"}}>Go!</a>
+    </div>
+</div>
+
+<div id="purchase-dialog" data-role="popup">
+    <div data-role="content" data-theme="c">
+        <form action="" method="POST" id="payment-form">
+          <span class="payment-errors"></span>
+
+          <div class="form-row">
+            <label>
+              <span>Card Number</span>
+              <input type="text" maxlength="20" data-stripe="number" id="card-number" />
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label>
+                <div class="card-label">CVC</div>
+                <div class="card-input-container" id="card-cvc">
+                  <input type="text" style="width: 50px;" maxlength="3" data-stripe="cvc" />
+                </div>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label>
+              <div class="card-label">Expiration (MM/YYYY)</div>
+                <div class="card-input-container" id="card-month-container">
+                  <input type="text" size="2" maxlength="2" data-stripe="exp-month" id="card-month" />
+                </div>
+            </label>
+                <div class="card-input-container" id="card-year-container">
+                    <input type="text" size="4" maxlength="4" data-stripe="exp-year" id="card-year" />
+                </div>
+          </div>
+
+          <a type="submit" data-role="button" data-theme="b" id="submit-card" {{action submitPurchase target="view"}}>Submit Payment</a>
+        </form>
     </div>
 </div>
 

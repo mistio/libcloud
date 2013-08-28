@@ -9,6 +9,7 @@ from email.utils import formatdate
 import requests
 import collections
 import memcache
+import stripe
 
 from time import time, sleep
 import datetime
@@ -163,6 +164,31 @@ def account(request):
             'js_build' : js_build,
             'js_log_level': js_log_level}
 
+@view_config(route_name='purchase', request_method='POST', renderer='json')
+def purchase_plan(request, renderer='json'):
+    session = request.environ['beaker.session']
+    email = session.get('email',None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    params = request.json_body
+    stripe.api_key = request.registry.settings['stripe_api_key']
+
+    stripe.Customer.create(
+        description = session['email'],
+        card = params.get('token'),
+        plan = 'Basic'
+    )
+
+    return {}
+
 @view_config(route_name='account', request_method='POST', renderer='json')
 def update_user_settings(request, renderer='json'):
     """User related actions
@@ -248,7 +274,7 @@ def upgrade_user_plan(connection, user, plan, params):
             users.save(user, safe=True)
             return new_plan
         else:
-            return Response('Please purchase a plan', 400)
+            return Response('You are not eligible for a free trial: Please purchase a plan', 400)
     #TODO: upgrade other plans
     return {}
     

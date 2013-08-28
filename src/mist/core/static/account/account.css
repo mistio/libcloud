@@ -113,6 +113,25 @@ table.plans {
     width: 120px;
 }
 
+#submit-card {
+    clear: left;
+}
+
+#card-cvc {
+    width: 50px;
+}
+
+#card-month-container {
+    width: 50px;
+    float: left;
+}
+
+#card-year-container {
+    width: 100px;
+    float: left;
+    margin-left: 10px;
+}
+
 #subscription-plans .ajax-loader, #account-details .ajax-loader, #change-password-dialog .ajax-loader {
     float: right;
     margin-right: 20px;
