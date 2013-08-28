@@ -7,7 +7,7 @@
 }
 
 #user-dialog .ui-content {
-    height: 120px;
+    min-height: 120px;
 }
 
 .account-plan {
