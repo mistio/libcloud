@@ -49,9 +49,11 @@ define('app/views/home', [
                 if (Stripe.card.validateCardNumber($('#card-number').val()) && Stripe.card.validateExpiry($('#card-month').val(), $('#card-year').val())) {
                     Stripe.createToken($form, this.stripeResponseHandler);
                 } else if (Stripe.card.validateExpiry($('#card-month').val(), $('#card-year').val())) {
+                    $form.find('#submit-card').removeClass('ui-disabled');
                     Mist.notificationController.notify('Error: Invalid expiry date');
                 } else {
                     Mist.notificationController.notify('Error: Invalid card number');
+                    $form.find('#submit-card').removeClass('ui-disabled');
                 }
             },
 
