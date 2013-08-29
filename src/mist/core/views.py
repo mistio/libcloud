@@ -91,7 +91,6 @@ def send_email(request, subject, sender, recipients, body):
 def authenticate(email, hash, timestamp, mongo_uri):
     # sleep randomly up to 99ms to protect against timing attacks
     sleep(random()/10)
-
     connection = MongoClient(mongo_uri)
     users = connection['mist'].users
     user = users.find_one({'email': email})
@@ -101,7 +100,7 @@ def authenticate(email, hash, timestamp, mongo_uri):
     return False
 
 
-@view_config(route_name="check_auth")
+@view_config(route_name="check_auth", request_method='POST', renderer="json")
 def check_auth(request):
     email = request.params.get('email', '').lower()
     password = request.params.get('password', '')
@@ -113,7 +112,13 @@ def check_auth(request):
     if not (user and user.get('status') == 'confirmed'\
       and password == user.get('password')):
         return Response('Unauthorized', 401)
-    return Response('OK', 200)
+
+    else:
+        ret = {
+           'current_plan': user_current_plan(user),
+           'user_details': [ str(user.get('name', '')), str(user.get('company_name', '')) ],
+        }
+        return ret
 
 
 @view_config(route_name='manage', renderer='templates/manage.pt')
