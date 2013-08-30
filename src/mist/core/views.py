@@ -216,21 +216,29 @@ def update_user_settings(request, renderer='json'):
        Edit name, company name. 
        Update password
     """
-    session = request.environ['beaker.session']
-    email = session.get('email',None)
-    if not email:
-        return Response('Unauthorized', 401)
-
-    connection = MongoClient(request.registry.settings['mongo_uri'])
+    mongo_uri = request.registry.settings['mongo_uri']
+    connection = MongoClient(mongo_uri)
     db = connection['mist']
     users = db.users
-    user = users.find_one({'email': session['email']})
+    session = request.environ['beaker.session']
+    email = session.get('email',None)
+    params = request.params
+
+    if email:
+        user = users.find_one({'email': session['email']})
+    else:
+        auth_key = params.get('auth_key', '')
+        try:
+            (email, hash, timestamp) = decrypt(auth_key, request.registry.settings['secret']).split(':')
+        except TypeError:
+            return Response('Unauthorized', 401)
+        user = authenticate(email, hash, timestamp, mongo_uri)
+
     if not user:
         return Response('Unauthorized', 401)
 
     stripe.api_key = request.registry.settings['stripe_secret_api_key']
 
-    params = request.json_body
     action = params.get('action', '')
     if action not in ['upgrade_plans', 'update_details', 'update_password', 'cancel_plan']:
         return Response('Unauthorized', 401)
