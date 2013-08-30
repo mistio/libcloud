@@ -20,13 +20,9 @@
     <script tal:content="string: var USER_PLANS=${user_plans}" />
     <script tal:content="string: var EMAIL='${email}'" />
     <script tal:content="string: var LOGLEVEL=${js_log_level}" />
+    <script src="https://checkout.stripe.com/v2/checkout.js"></script>
 
     <script src="core/require/require.js"></script>
-
-    <script type="text/javascript" src="https://js.stripe.com/v2/"></script>
-    <script type="text/javascript">
-      Stripe.setPublishableKey('pk_test_u7s8dKkyzAPL1Ne5VD6Vljfz');
-    </script>
 
     <script tal:condition="js_build">
         require.config({
