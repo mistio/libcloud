@@ -150,6 +150,7 @@
           </div>
 
           <a type="submit" data-role="button" data-theme="b" id="submit-card" {{action submitPurchase target="view"}}>Submit Payment</a>
+          <div class="ajax-loader"></div>
         </form>
     </div>
 </div>
@@ -163,6 +164,7 @@
 <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
     <button data-theme="c" {{action rejectCancelation target="view"}}>No</button>
     <button data-theme="b" {{action confirmCancelation target="view"}}>Yes</button>
+    <div class="ajax-loader"></div>
 </div>
     </div>
 </div>

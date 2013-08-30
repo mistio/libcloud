@@ -138,7 +138,7 @@ table.plans {
     margin-left: 10px;
 }
 
-#subscription-plans .ajax-loader, #account-details .ajax-loader, #change-password-dialog .ajax-loader {
+#subscription-plans .ajax-loader, #account-details .ajax-loader, #change-password-dialog .ajax-loader, #purchase-dialog .ajax-loader, #cancel-dialog .ajax-loader {
     float: right;
     margin-right: 20px;
     margin-top: 20px;
@@ -148,6 +148,16 @@ table.plans {
     background-repeat: no-repeat;
     display: none;
     height: 16px;
+}
+
+#cancel-dialog .ajax-loader {
+    margin-top: -70px;
+    float: left;
+    margin-left: 270px;
+}
+
+#purchase-dialog .ajax-loader {
+    margin-top: -85px;
 }
 
 #subscription-plans .ajax-loader {

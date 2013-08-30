@@ -36,7 +36,8 @@ define('app/views/home', [
             },
 
             confirmCancelation: function(){
-                //TODO: Talk to backend and cancel subscription, update UI on success
+                $('#cancel-dialog .ajax-loader').show();
+                $('#cancel-dialog button').button('disable');
                 var payload = {
                     "action": 'cancel_plan'
                 };
@@ -52,12 +53,16 @@ define('app/views/home', [
                         $('a.' + Mist.current_plan['title'] + '.account-plan').removeClass('ui-disabled');
                         $('tr.' + Mist.current_plan['title']).removeClass('current-plan');
                         Mist.current_plan['has_expired'] = true;
+                        $('#cancel-dialog .ajax-loader').hide();
+                        $('#cancel-dialog button').button('enable');
+                        $('#cancel-dialog').popup('close');
                     },
                     error: function(jqXHR, textstate, errorThrown){
+                        $('#cancel-dialog button').button('enable');
+                        $('#cancel-dialog .ajax-loader').hide();
                         Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
                     }
                 });
-        	    $('#cancel-dialog').popup('close');
             },
 
             rejectCancelation: function(){
@@ -80,6 +85,7 @@ define('app/views/home', [
                 var $form = $('#payment-form');
                 $form.find('#submit-card').addClass('ui-disabled');
                 if (Stripe.card.validateCardNumber($('#card-number').val()) && Stripe.card.validateExpiry($('#card-month').val(), $('#card-year').val())) {
+                    $('#purchase-dialog .ajax-loader').show();
                     Stripe.createToken($form, this.stripeResponseHandler);
                 } else if (Stripe.card.validateExpiry($('#card-month').val(), $('#card-year').val())) {
                     $form.find('#submit-card').removeClass('ui-disabled');
@@ -104,6 +110,7 @@ define('app/views/home', [
                         headers: { "cache-control": "no-cache" },
                         data: JSON.stringify(payload),
                         success: function(result) {
+                            $('#purchase-dialog .ajax-loader').hide();
                             $('#payment-form').find('#submit-card').removeClass('ui-disabled');
                             $('#purchase-dialog').popup('close');
                             $('#subscription-plans tr.' + plan.title + ' .ajax-loader').hide();
@@ -115,6 +122,7 @@ define('app/views/home', [
                             $('tr.' + plan + ' a.cancel-plan').show();
                         },
                         error: function(jqXHR, textstate, errorThrown){
+                            $('#purchase-dialog .ajax-loader').hide();
                             Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
                             $('#payment-form').find('#submit-card').removeClass('ui-disabled');
                         }
