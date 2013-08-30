@@ -228,9 +228,11 @@ def update_user_settings(request, renderer='json'):
     if not user:
         return Response('Unauthorized', 401)
 
+    stripe.api_key = request.registry.settings['stripe_secret_api_key']
+
     params = request.json_body
     action = params.get('action', '')
-    if action not in ['upgrade_plans', 'update_details', 'update_password']:
+    if action not in ['upgrade_plans', 'update_details', 'update_password', 'cancel_plan']:
         return Response('Unauthorized', 401)
 
     if action == 'upgrade_plans':   
@@ -238,10 +240,23 @@ def update_user_settings(request, renderer='json'):
         if not plan:
             return Response('No plan selected', 400) 
         if plan not in [p.get('title') for p in PLANS]:
-            return Response('Plan does not exist', 400) 
+            return Response('Plan does not exist', 400)
            
         return upgrade_user_plan(connection, user, plan, params)
-        
+
+    if action == 'cancel_plan':
+        '''Check id user exists, otherwise create user'''
+        customerId = user.get('customerId','')
+        if customerId:
+            cu = stripe.Customer.retrieve(customerId)
+            cu.cancel_subscription()
+            user_plans = user.get('plans', [])
+            user_plans[-1]['expiration'] = add_months(0)
+            user['plans'] = user_plans
+            users.save(user, safe=True)
+        else:
+            return Response('Could not cancel subscription, please contact help desk', 400)
+ 
 
     if action == 'update_details':              
         user['name'] = params.get('name', '')

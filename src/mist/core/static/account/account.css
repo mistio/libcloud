@@ -109,6 +109,12 @@ table.plans {
     float: left;
 }
 
+.cancel-plan {
+    display: none;
+    width: 150px;
+    float: right;
+}
+
 #change-password-ok {
     width: 120px;
 }

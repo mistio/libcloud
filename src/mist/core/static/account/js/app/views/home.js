@@ -17,9 +17,10 @@ define('app/views/home', [
             didInsertElement: function() {
                 if (Mist.current_plan['title']) {
                     if (!(Mist.current_plan['has_expired'])) {
-                        $('a.' + Mist.current_plan['title']).text('Current');
+                        $('a.' + Mist.current_plan['title']).hide();
                         $('a.' + Mist.current_plan['title']).addClass('ui-disabled');
                         $('tr.' + Mist.current_plan['title']).addClass('current-plan');
+                        $('tr.' + Mist.current_plan['title'] + ' .cancel-plan').css('display', 'block');
                     }                                          
                 } else {
                     $('a.Basic').text('Try it!');
@@ -28,11 +29,43 @@ define('app/views/home', [
             },
 
             selectPlan: function(plan) {
-                console.log(plan);
                 $('.select-plan-collapsible').collapsible('option','collapsedIcon','check');
                 $('.select-plan-collapsible span.ui-btn-text').text(plan.title + ' ' + plan.price);
                 $('.select-plan-collapsible').trigger('collapse');
                 return false;
+            },
+
+            confirmCancelation: function(){
+                //TODO: Talk to backend and cancel subscription, update UI on success
+                var payload = {
+                    "action": 'cancel_plan'
+                };
+                $.ajax({
+                    url: '/account',
+                    type: "POST",
+                    dataType: "json",
+                    headers: { "cache-control": "no-cache" },
+                    data: JSON.stringify(payload),
+                    success: function(result) {
+                        $('tr.' + Mist.current_plan['title'] + ' .cancel-plan').hide();
+                        $('a.' + Mist.current_plan['title'] + '.account-plan').show();
+                        $('a.' + Mist.current_plan['title'] + '.account-plan').removeClass('ui-disabled');
+                        $('tr.' + Mist.current_plan['title']).removeClass('current-plan');
+                        Mist.current_plan['has_expired'] = true;
+                    },
+                    error: function(jqXHR, textstate, errorThrown){
+                        Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
+                    }
+                });
+        	    $('#cancel-dialog').popup('close');
+            },
+
+            rejectCancelation: function(){
+        	    $('#cancel-dialog').popup('close');
+            },
+
+            cancelPlan: function() {
+        	    $('#cancel-dialog').popup('open');
             },
 
             openUserDialog: function(){
@@ -77,9 +110,9 @@ define('app/views/home', [
                             $('tr.current-plan .ui-btn-text').text('Upgrade');
                             $('tr.current-plan a').removeClass('ui-disabled');
                             $('tr.current-plan').removeClass('current-plan');
-                            $('a.' + plan + ' .ui-btn-text').text('Current');
-                            $('a.' + plan).addClass('ui-disabled');
                             $('tr.' + plan).addClass('current-plan');
+                            $('a.' + plan + '.account-plan').hide();
+                            $('tr.' + plan + ' a.cancel-plan').show();
                         },
                         error: function(jqXHR, textstate, errorThrown){
                             Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
@@ -190,8 +223,8 @@ define('app/views/home', [
                             data: JSON.stringify(payload),
                             success: function(result) {
                                 $('#subscription-plans tr.' + plan.title + ' .ajax-loader').hide();
-                                $('a.' + plan.title + ' .ui-btn-text').text('Current');
-                                $('a.' + plan.title).addClass('ui-disabled');
+                                $('a.' + plan.title).hide();
+                                $('tr.' + plan.title + ' a.cancel-plan').show();
                                 $('tr.' + plan.title).addClass('current-plan');
                             },
                             error: function(jqXHR, textstate, errorThrown) {

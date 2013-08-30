@@ -55,8 +55,10 @@
                     <td {{bindAttr class=":pricing this.title"}}>{{this.price}}</td>
                     <td {{bindAttr class=":num this.title"}}>{{this.machine_limit}}</td>
                     <td class="text-right"> 
-                    <div class="ajax-loader"></div>
-                    <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action purchase this target="view"}}>Upgrade</a>            </td>
+                        <div class="ajax-loader"></div>
+                        <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action purchase this target="view"}}>Upgrade</a>
+                        <a class="cancel-plan"}} data-role="button" data-theme="b" {{action cancelPlan target="view"}}>Cancel</a>
+                    </td>
                   </tr>
                 {{/each}}
                 </tbody>                                
@@ -149,6 +151,19 @@
 
           <a type="submit" data-role="button" data-theme="b" id="submit-card" {{action submitPurchase target="view"}}>Submit Payment</a>
         </form>
+    </div>
+</div>
+
+<div id="cancel-dialog" class="mist-dialog" data-role="popup">
+    <div data-role="header">
+        <h1>Cancel Subscription</h1>
+    </div>
+    <div data-role="content" data-theme="c">
+    <p>Monitoring for all your machines will stop! Do you want to cancel your subscription?</p>
+<div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
+    <button data-theme="c" {{action rejectCancelation target="view"}}>No</button>
+    <button data-theme="b" {{action confirmCancelation target="view"}}>Yes</button>
+</div>
     </div>
 </div>
 
