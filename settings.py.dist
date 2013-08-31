@@ -29,6 +29,7 @@ SESSION_OPTS = {
     'session.type': 'ext:memcached',
     'session.url': '127.0.0.1:11211',
     'session.cookie_expires': True,
+    'session.auto': True, 
 }
 
 #FIXME: increase from 20, investigate if this can be more
