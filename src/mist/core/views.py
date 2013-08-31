@@ -221,7 +221,7 @@ def update_user_settings(request, renderer='json'):
     db = connection['mist']
     users = db.users
     session = request.environ['beaker.session']
-    email = session.get('email',None)
+    email = session.get('email', None)
     try:
         params = request.json_body
     except:
@@ -262,7 +262,7 @@ def update_user_settings(request, renderer='json'):
             cu = stripe.Customer.retrieve(customerId)
             cu.cancel_subscription()
             user_plans = user.get('plans', [])
-            user_plans[-1]['expiration'] = add_months(0)
+            user_plans[-1]['expiration'] = time()
             user['plans'] = user_plans
             users.save(user, safe=True)
         else:
@@ -341,7 +341,7 @@ def user_current_plan(user):
        ]
     """
     plans = user.get('plans', [])
-    
+
     if plans:
         #get the latest plan, check if it has expired and return
         current_plan = plans[-1]
