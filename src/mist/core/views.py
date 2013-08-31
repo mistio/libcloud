@@ -341,7 +341,6 @@ def user_current_plan(user):
        ]
     """
     plans = user.get('plans', [])
-
     if plans:
         #get the latest plan, check if it has expired and return
         current_plan = plans[-1]
@@ -365,9 +364,9 @@ def user_plans(user):
             plan = {'Action': action, 'title': title, 'time': action_time}
             user_plans.append(dict(map(dict_convert, plan.iteritems())))
             #return str rather than unicode strings, for the sake of js  
-        if p.get('expired', 0):
+        if p.get('expiration', 0):
             action = 'expired'        
-            action_time = datetime.date.fromtimestamp(float(p.get('expired'))).isoformat()
+            action_time = datetime.date.fromtimestamp(float(p.get('expiration'))).isoformat()
             plan = {'Action': action, 'title': title, 'time': action_time}
             user_plans.append(dict(map(dict_convert, plan.iteritems())))
     return user_plans          
