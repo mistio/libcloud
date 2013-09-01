@@ -43,6 +43,7 @@ define('app/views/home', [
                 $.ajax({
                     url: '/account',
                     type: "POST",
+                    contentType: "application/json",
                     dataType: "json",
                     headers: { "cache-control": "no-cache" },
                     data: JSON.stringify(payload),

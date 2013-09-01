@@ -221,8 +221,11 @@ def update_user_settings(request, renderer='json'):
     db = connection['mist']
     users = db.users
     session = request.environ['beaker.session']
-    email = session.get('email',None)
-    params = request.json_body
+    email = session.get('email', None)
+    try:
+        params = request.json_body
+    except:
+        params = request.params
 
     if email:
         user = users.find_one({'email': session['email']})
@@ -259,7 +262,7 @@ def update_user_settings(request, renderer='json'):
             cu = stripe.Customer.retrieve(customerId)
             cu.cancel_subscription()
             user_plans = user.get('plans', [])
-            user_plans[-1]['expiration'] = add_months(0)
+            user_plans[-1]['expiration'] = time()
             user['plans'] = user_plans
             users.save(user, safe=True)
         else:
@@ -338,7 +341,6 @@ def user_current_plan(user):
        ]
     """
     plans = user.get('plans', [])
-    
     if plans:
         #get the latest plan, check if it has expired and return
         current_plan = plans[-1]
@@ -362,9 +364,9 @@ def user_plans(user):
             plan = {'Action': action, 'title': title, 'time': action_time}
             user_plans.append(dict(map(dict_convert, plan.iteritems())))
             #return str rather than unicode strings, for the sake of js  
-        if p.get('expired', 0):
+        if p.get('expiration', 0):
             action = 'expired'        
-            action_time = datetime.date.fromtimestamp(float(p.get('expired'))).isoformat()
+            action_time = datetime.date.fromtimestamp(float(p.get('expiration'))).isoformat()
             plan = {'Action': action, 'title': title, 'time': action_time}
             user_plans.append(dict(map(dict_convert, plan.iteritems())))
     return user_plans          
