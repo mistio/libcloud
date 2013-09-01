@@ -222,7 +222,7 @@ def update_user_settings(request, renderer='json'):
     users = db.users
     session = request.environ['beaker.session']
     email = session.get('email',None)
-    params = request.params
+    params = request.json_body
 
     if email:
         user = users.find_one({'email': session['email']})
