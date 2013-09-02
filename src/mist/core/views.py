@@ -55,19 +55,19 @@ PROMO_CODE = { 'EP13': {'machine_limit': 5, 'expiration': 1385244000, 'duration'
 PLANS = [
         {'title': 'Enterprise',
          'description': '100 monitored servers',
-         'price': '500$/month',
+         'price': '$1599/month',
          'machine_limit': 100
         },
 
         {'title': 'Startup',
          'description': '20 monitored servers',
-         'price': '150$/month',
+         'price': '$149/month',
          'machine_limit': 20         
         },
 
         {'title': 'Basic',
          'description': '5 monitored servers',
-         'price': '50$/month',
+         'price': '$39/month',
          'machine_limit': 5         
         }
 ]
@@ -228,8 +228,7 @@ def update_user_settings(request, renderer='json'):
     try:
         params = request.json_body
     except:
-        params = request.params
-
+        params = request.params    
     if email:
         user = users.find_one({'email': session['email']})
     else:
@@ -344,6 +343,7 @@ def user_current_plan(user):
        ]
     """
     plans = user.get('plans', [])
+    
     if plans:
         #get the latest plan, check if it has expired and return
         current_plan = plans[-1]
