@@ -234,7 +234,7 @@ define('app/views/home', [
                     };
 
                     StripeCheckout.open({
-                        key:         'pk_test_czwzkTp2tactuLOEOqbMTRzG',
+                        key:         STRIPE_PUBLIC_KEY,
                         address:     true,
                         amount:      plan.price.split('$')[0] * 100,
                         currency:    'usd',

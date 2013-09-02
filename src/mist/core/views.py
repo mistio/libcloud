@@ -167,6 +167,7 @@ def account(request):
         return Response('Unauthorized', 401)
 
     js_log_level = request.registry.settings['js_log_level']
+    stripe_public_api_key = request.registry.settings['stripe_public_api_key']
     js_build = request.registry.settings['js_build']
     return {'email': user.get('email'),
             'company_name': user.get('company_name', ''),
@@ -174,6 +175,7 @@ def account(request):
             'current_plan': user_current_plan(user),
             'user_plans': user_plans(user),
             'plans': PLANS,
+            'stripe_public_api_key': stripe_public_api_key,
             'js_build' : js_build,
             'js_log_level': js_log_level}
 
