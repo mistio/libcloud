@@ -768,26 +768,9 @@ def register(request):
     subject = request.registry.settings['confirmation_email_subject']
     sender = request.registry.settings['email_from']
     extra_headers = {'Date': formatdate()}
-    #FIXME: remove this crap after beta finishes
-    if activation_key and promo_code not in PROMO_CODE.keys():
+
+    if activation_key:
         body = request.registry.settings['confirmation_email_body']
-        message = Message(subject=subject,
-                          sender=sender,
-                          extra_headers=extra_headers,
-                          recipients=[email],
-                          body=body % (email, request['HTTP_REFERER'], activation_key, ip_addr, request['HTTP_REFERER']))
-        
-        try:
-            request.registry['mailer'].send_immediately(message, fail_silently=False)
-        except:
-            log.error('Failed to send registration mail to %s' % email)
-            return Response('Service Unavailable', 503)
-
-        return Response('OK', 200)
-
-    elif activation_key and promo_code in PROMO_CODE.keys():
-        #sign up user if correct promo code
-        body = request.registry.settings['promo_confirmation_email_body']
         user = users.find_one({'activation_key': activation_key})
         user['status'] = 'pending'
         user['invitation_date'] = time()
@@ -796,7 +779,7 @@ def register(request):
               sender=sender,
               extra_headers=extra_headers,
               recipients=[email],
-              body=body % (email, request['HTTP_REFERER'], activation_key, request['HTTP_REFERER']))
+              body=body % (email, request['HTTP_REFERER'], activation_key, ip_addr, request['HTTP_REFERER']))
         
         try:
             request.registry['mailer'].send_immediately(message, fail_silently=False)
@@ -837,7 +820,7 @@ def confirm(request):
                 user['password_set_token'] = token
                 user['password_set_token_created'] = time()
                 user['invitation_accepted'] = time()
-                user['last_login'] = time()
+                user['last_login'] = time()                
                 ret = HTTPFound('/set_password?key=%s' % key, 301)
 
             users.save(user, safe=True)

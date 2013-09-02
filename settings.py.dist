@@ -51,10 +51,9 @@ CONFIRMATION_EMAIL_BODY = \
 
 I received a registration request to mist.io from this email address.
 
-Public beta will open soon. To activate your account and get notified as soon as
-it launches, please click on the following link:
+To activate your account, please click on the following link:
 
-    %sconfirm?key=%s
+%sconfirm?key=%s
 
 In the meantime, stay up-to-date by following us on https://twitter.com/mist_io
 
