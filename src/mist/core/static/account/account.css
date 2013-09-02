@@ -54,9 +54,9 @@ table.plans {
 }
 
 .field-input {
-    max-width: 500px;
+    max-width: 400px;
+    width: 35%;
     float: left;
-    min-width: 350px;   
 }
 
 .field-legend {
@@ -76,7 +76,7 @@ table.plans {
 }
 
 #save-details {
-    width: 200px;
+    width: 150px;
     float: right;
 }
 
