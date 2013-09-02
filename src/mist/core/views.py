@@ -376,10 +376,11 @@ def user_plans(user):
             user_plans.append(dict(map(dict_convert, plan.iteritems())))
             #return str rather than unicode strings, for the sake of js  
         if p.get('expiration', 0):
-            action = 'expired'        
-            action_time = datetime.date.fromtimestamp(float(p.get('expiration'))).isoformat()
-            plan = {'Action': action, 'title': title, 'time': action_time}
-            user_plans.append(dict(map(dict_convert, plan.iteritems())))
+            if p.get('expiration') < time():
+                action = 'expired'        
+                action_time = datetime.date.fromtimestamp(float(p.get('expiration'))).isoformat()
+                plan = {'Action': action, 'title': title, 'time': action_time}
+                user_plans.append(dict(map(dict_convert, plan.iteritems())))
     return user_plans          
 
 
@@ -1538,7 +1539,7 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     plan = user_current_plan(user)
     if not plan:
         return Response('Please upgrade to a plan to enable monitoring', 402)        
-    if plan.get('expired', False):
+    if plan.get('has_expired', False):
         return Response('Plan has expired!Please upgrade to enable monitoring', 402)                    
 
 
