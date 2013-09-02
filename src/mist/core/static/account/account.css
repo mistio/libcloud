@@ -138,6 +138,10 @@ table.plans {
     margin-left: 10px;
 }
 
+#change-password-dialog {
+    width: 300px;
+}
+
 #subscription-plans .ajax-loader, #account-details .ajax-loader, #change-password-dialog .ajax-loader, #purchase-dialog .ajax-loader, #cancel-dialog .ajax-loader {
     float: right;
     margin-right: 20px;
