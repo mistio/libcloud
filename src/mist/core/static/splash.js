@@ -305,7 +305,7 @@ $(document).ready(function() {
 	                        // google analytics, fire tracking event
 	                        _gaq.push(['_trackEvent', 'Register', 'Already registered']);
 	                    } else if (jqXHR.status == 400) {
-	                          ajaxerror.text(jqXHR.responseText).show();
+	                          ajaxerror.text('Invalid email address').show();
 	                          // google analytics, fire tracking event
 	                          _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
 	                    } else {
@@ -490,7 +490,7 @@ $(window).load(function() {
 
     $('#footer-social').html(social);
 
-	if (!$.support.boxModel) {
+	if (!$.browser.msie) {
 		toggleLEDs();
 	}
 });

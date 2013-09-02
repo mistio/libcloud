@@ -8,15 +8,20 @@ define('app/views/users', [
      */
     function(users_html) {
         return Ember.View.extend({
+            tagName: false,
 
-            template: Ember.Handlebars.compile(users_html),
+            init: function() {
+                this._super();
+                // cannot have template in home.pt as pt complains
+                this.set('template', Ember.Handlebars.compile(users_html));
+            },
 
             userClick: function(){
                 Mist.set('user', user);
             },
 
             inviteUsers: function(){
-                $('#invitation-dialog').popup('open');
+                $.mobile.changePage('#invitation-dialog');
             },
 
             deleteUser: function(){

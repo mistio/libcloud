@@ -21,15 +21,13 @@ define('app/models/user', ['ember'],
             keypairs: null,
             role: null,
 
-            id: function() { return this._id; }.property('_id'),
-            
             lastLoginDate: function() {
                 if (this.last_login) {
                     return this.prettyDate(this.last_login);
                 } else {
                     return "never";
                 }
-            }.property('last_login'),
+            }.property('activation_date'),
             
             activationDate: function() {
                 if (this.activation_date) {

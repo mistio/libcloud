@@ -34,12 +34,11 @@ define('app/controllers/users', [
                     success: function(data) {
                         info('Succesfully invited ', emails);
                         $('#invitation-dialog .ajax-loader').hide();
-                        $('#invitation-dialog').popup('close');
+                        window.history.go(-1);
                     },
                     error: function(jqXHR, textstate, errorThrown) {
                         error(textstate, errorThrown, 'when inviting users');
                         $('#invitation-dialog .ajax-loader').hide();
-                        $('#invitation-dialog').popup('close');
                     }
                 });
             },
@@ -53,10 +52,6 @@ define('app/controllers/users', [
                     $.getJSON('/users', function(data) {
                         data.forEach(function(item){
                             that.pushObject(User.create(item));
-                        });
-                        Ember.run.next(function(){
-                            $('#users-list input.ember-checkbox').checkboxradio();
-                            $('#users-list').listview('refresh');
                         });
                     }).error(function() {
                         error(textstate, errorThrown, 'when loading users');
