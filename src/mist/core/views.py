@@ -195,7 +195,10 @@ def purchase_plan(request, renderer='json'):
     if customerId:
         '''retrieve user and update plan'''
         customer = stripe.Customer.retrieve(customerId)
-        customer.update_subscription(plan=params.get('plan'))
+        customer.update_subscription(
+            plan=params.get('plan'),
+            card = params.get('token')
+        )
     else:
         '''create user'''
         customer = stripe.Customer.create(
