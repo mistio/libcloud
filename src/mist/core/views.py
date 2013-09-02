@@ -104,6 +104,8 @@ def authenticate(email, hash, timestamp, mongo_uri):
 def check_auth(request):
     email = request.params.get('email', '').lower()
     password = request.params.get('password', '')
+    timestamp = request.params.get('timestamp', '')
+    hash_key = request.params.get('hash_key', '')
 
     connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
@@ -114,7 +116,13 @@ def check_auth(request):
         return Response('Unauthorized', 401)
 
     else:
+        try:
+            auth_key = encrypt("%s:%s:%s" % (email, hash_key, timestamp), request.registry.settings['secret'])
+        except:
+            auth_key = ''
+
         ret = {
+           'auth_key': auth_key,
            'current_plan': user_current_plan(user),
            'user_details': [ str(user.get('name', '')), str(user.get('company_name', '')) ],
         }
