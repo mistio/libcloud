@@ -33,7 +33,7 @@ from fabric.api import env, run, sudo
 from mist.io.helpers import run_command
 from mist.io.helpers import connect
 from mist.io.helpers import generate_backend_id
-from mist.io.helpers import generate_keypair, get_private_key, get_keypair
+from mist.io.helpers import generate_keypair, get_private_key, get_keypair, validate_key_pair
 
 from mist.core.helpers import set_default_key
 from mist.core.helpers import associate_key
@@ -819,7 +819,10 @@ def add_backend(request, renderer='json'):
     #will create a duplicate account with a different e-mail using the same
     #provider credentials.
     backend_id = generate_backend_id(provider, region, apikey)
-
+    
+    if backend_id in backends:
+        return Response('Backend exists', 409)
+    
     backend = {'title': params.get('provider', '0').get('title', ''),
                'provider': provider,
                'apikey': apikey,
@@ -926,41 +929,65 @@ def update_keys(request):
 
 
 @view_config(route_name='key', request_method='PUT', renderer='json')
-def add_key(request):
-    """Creates a new keypair.
+def edit_key(request):
+    """Creates or edits a keypair.
 
     It overrides the respective mist.io view. The only diffrence is that it
     gets data from the database and updates both the session and the database.
 
     """
+    
     session = request.environ['beaker.session']
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})
+    
     if not user:
         return Response('Unauthorized', 401)
-
+    
     params = request.json_body
-    key_name = params.get('name', '')
-
+    key_id = params.get('name', '')
+    old_id = params.get('oldname', '')
+    keypairs = user['keypairs']
+    
+    if not key_id:
+        ret = Response('Key name not provided', 400)
+    
     key = {'public' : params.get('pub', ''),
-           'private' : params.get('priv', ''),
-           'machines': []}
+            'private' : params.get('priv', '')}
 
-    if not len(user['keypairs']):
+    if old_id:
+        if old_id != key_id:
+            if key_id in keypairs:
+                return Response('Key "%s" already exists' % key_id, 409)
+            keypairs[key_id] = key
+            keypairs[key_id]['machines'] = keypairs[old_id].get('machines', [])
+            keypairs.pop(old_id)
+        else:        
+            keypairs[key_id] = key
+    else:
+        if key_id in keypairs:
+            return Response('Key "%s" already exists' % key_id, 409)     
+        keypairs[key_id] = key
+        
+    if key['public'] and key['private']:
+        if not validate_key_pair(key['public'], key['private']):
+            return Response('Key pair is not valid', 409)
+        
+    if len(keypairs) < 2:
         key['default'] = True
-
-    user['keypairs'][key_name] = key
+    
     users.save(user, safe=True)
 
     session['keypairs'] = user['keypairs']
     session.save()
 
-    ret = {'name': key_name,
+    ret = {'name': key_id,
            'pub': key['public'],
            'priv': key['private'],
-           'default_key': key.get('default', False)}
+           'default_key': key.get('default', False),
+           'machines': keypairs[key_id].get('machines', [])}
 
     return ret
 
@@ -1099,9 +1126,20 @@ def check_monitoring(request):
     if not user:
         return Response('NotFound', 404)
         
+    rules = user.get('rules', {})
+    for r in rules:
+        metric = rules[r]['metric']
+        if metric == 'network-tx':
+            max_value = 12500
+        elif metric == 'disk-write':
+            max_value = 30000
+        else:
+            max_value = 100
+        rules[r]['max_value'] = max_value
+
     ret = {'auth_key': auth_key,
            'machines': [],
-           'rules': user.get('rules', {}),
+           'rules': rules,
            }
 
     for backend_id in user['backends']:
@@ -1716,6 +1754,13 @@ def _update_rule(request, session, mongo_uri, email=None):
     command = params.get('command', None)
     time_to_wait = params.get('time_to_wait', 60)
 
+    if metric == 'network-tx':
+        max_value = 12500
+    elif metric == 'disk-write':
+        max_value = 30000
+    else:
+        max_value = 100
+
     if not rule_id: # add new rule
         rule_id = 'rule%d' % user['rule_counter']   
         rule = {'backend': params.get('backendId', None),
@@ -1725,6 +1770,7 @@ def _update_rule(request, session, mongo_uri, email=None):
                 'value'  : value,
                 'action': action,
                 'time_to_wait': time_to_wait,
+                'max_value': max_value,
                 'command': command,}       
         user['rules'][rule_id] = rule
         user['rule_counter'] += 1    
@@ -1763,10 +1809,11 @@ def _update_rule(request, session, mongo_uri, email=None):
     json_data = json.dumps(payload)
     headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
     monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
+    log.error(payload)
     req = requests.put(monitor_post_uri, headers=headers, data=json_data)
 
     users.save(user, safe=True)   
-    ret = {'id': rule_id,}
+    ret = {'id': rule_id, 'max_value': max_value}
     return ret
 
 
@@ -1957,6 +2004,10 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
         secs_ago = "%d seconds ago" % secs
     if metric == 'cpu':
         formatted_value = '%s%%' % int(value * 100)
+    elif metric == 'ram':
+        formatted_value = '%s%%' % int(value)
+    elif metric == 'network-tx' or metric == 'disk-write':
+        formatted_value = '%s KB/s' % int(value / 1000)
     else:
         formatted_value = '%s' % value
     if not hostname:

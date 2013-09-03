@@ -10,6 +10,7 @@ from pyramid.response import Response
 
 log = logging.getLogger('mist.core.helpers')
 
+
 class CheckSumError(Exception):
     pass
 
@@ -222,4 +223,31 @@ def log_event(request, **kwargs):
         logging.save(kwargs)
     except:
         log.warn("failed to log event: %s" % kwargs)
+
+
+def save_settings(request):
+    """Stores keys and backend settings from the session to mongodb
+
+    """
+    session = request.environ['beaker.session']
+    email = session.get('email', None)
+    if not email:
+        return False
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return False
+
+    user['keypairs'] = session['keypairs']
+    user['backends'] = session['backends']
+    
+    try:
+        users.save(user, safe=True)
+    except:
+        return False
+    
+    return True
 
