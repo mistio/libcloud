@@ -47,10 +47,6 @@ from mist.core.helpers import log_event
 
 log = getLogger('mist.core')
 
-#number of machines allowed for monitoring for different promo codes, plus months to expire
-PROMO_CODE = { 'EP13': {'machine_limit': 5, 'expiration': 1385244000, 'duration': 3},
-               'MISTXYZ': {'machine_limit': 6, 'expiration': 1385244000, 'duration': 3}
-             }
 
 PLANS = [
         {'title': 'Enterprise',
@@ -663,12 +659,15 @@ def update_user(request, renderer='json'):
     if action == 'assign_promo_code':
         promo_code = params.get('promo_code', '')
         if not promo_code:
-            return Response('No Promo code', 400)         
-        promo_code_dict = PROMO_CODE.get(promo_code, {})
+            return Response('No Promo code', 400) 
+            
+        promo_codes = db.promo_codes
+        promo_code_dict = promo_codes.find_one({'promo_code': promo_code})
+                    
         if not promo_code_dict:
             return Response('Invalid promo code', 400)        
 
-        if promo_code_dict.get('Used', False):
+        if promo_code_dict.get('users', 0) <= 0:
             return Response('Promo code has already been used!', 400)                
 
         expiration = promo_code_dict.get('expiration', 0)
@@ -676,11 +675,15 @@ def update_user(request, renderer='json'):
             return Response('Promo code has expired!', 400)       
                        
         duration = int(promo_code_dict.get('duration'))
-        machine_limit = promo_code_dict.get('machine_limit')                
+        machine_limit = promo_code_dict.get('machine_limit')
 
         promo_code_plan = {'started': time(), 'title': 'PROMO', \
                 'expiration': add_months(duration) , 'promo_code': promo_code, 'machine_limit': machine_limit}
-        #TODO: set Used to promo_code
+
+        #save promo code users on the promo code
+        promo_code_dict['users'] = promo_code_dict['users'] -1
+        promo_codes.save(promo_code_dict, safe=True)
+        
         user_plans = update_user.get('plans', [])
         user_plans.append(promo_code_plan)
         update_user['plans'] = user_plans
@@ -724,13 +727,21 @@ def add_promo_code(request):
     if role != 'Admin':
         return Response('Unauthorized', 401)
 
-    params = request.json_body
+    params = request.json_body       
+    
     promo_code = params.get('promo_code', '')
-    machine_limit = params.get('machine_limit', '')  
-    expiration = params.get('expiration', '')
-    duration = params.get('duration', '')
-    #TODO: save promo code on promo code dict
-    return {}
+    machine_limit = params.get('machine_limit', 1)  
+    expiration = params.get('expiration', 1)
+    duration = params.get('duration', 1)
+    number_of_users = params.get('users', 1)    
+
+    promo_code_dict = {'promo_code': promo_code, 'title': 'PROMO', 'machine_limit': machine_limit, \
+        'expiration': add_months(expiration), 'duration': duration, 'users': number_of_users
+    }
+
+    promo_codes = db.promo_codes
+    promo_codes.save(promo_code_dict, safe=True)
+    return promo_code_dict
 
 
 @view_config(route_name='home', renderer='templates/home.pt')
@@ -798,6 +809,7 @@ def logout(request):
 
 @view_config(route_name='register', request_method='POST')
 def register(request):
+    connection = MongoClient(request.registry.settings['mongo_uri'])
     email = request.params.get('email', '').lower()
     promo_code = request.params.get('promo_code', '')
     banned = request.registry.settings['banned_email_providers']
@@ -805,18 +817,19 @@ def register(request):
         return Response('Email provider is banned', 400)
 
     if promo_code:
-        promo_code_dict = PROMO_CODE.get(promo_code, {})
+        promo_codes = db.promo_codes
+        promo_code_dict = promo_codes.find_one({'promo_code': promo_code})
         if not promo_code_dict:
             return Response('Invalid promo code', 400)        
 
-        if promo_code_dict.get('Used', False):
+        if promo_code_dict.get('users', 0) <= 0:
             return Response('Promo code has already been used!', 400)                
 
         expiration = promo_code_dict.get('expiration', 0)
         if time() > expiration:
             return Response('Promo code has expired!', 400)                
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
+
     users = connection['mist'].users
     user = users.find_one({'email': email})
     activation_key = hex(getrandbits(255))[2:-1]
@@ -836,7 +849,11 @@ def register(request):
                    
             user['plans'] = [promo_code_plan]
             users.save(user, safe=True)
-            #TODO: set Used to promo_code            
+
+            #save promo code users on the promo code
+            promo_code_dict['users'] = promo_code_dict['users'] -1
+            promo_codes.save(promo_code_dict, safe=True)
+
                     
     elif user['status'] == 'pending':
         activation_key = user['activation_key']
