@@ -442,7 +442,6 @@ $(document).ready(function() {
 		}
 	});
 
-
 	// Client side login mail validation + ajax request
 	$('#login form').submit(function(e) {
 		var $this = $(this),
