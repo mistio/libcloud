@@ -395,9 +395,11 @@ def user_plans(user):
         if p.get('expiration', 0):
             if p.get('expiration') < time():
                 action = 'expired'        
-                action_time = datetime.date.fromtimestamp(float(p.get('expiration'))).isoformat()
-                plan = {'Action': action, 'title': title, 'time': action_time}
-                user_plans.append(dict(map(dict_convert, plan.iteritems())))
+            else:
+                action = 'will expire'                               
+            action_time = datetime.date.fromtimestamp(float(p.get('expiration'))).isoformat()
+            plan = {'Action': action, 'title': title, 'time': action_time}
+            user_plans.append(dict(map(dict_convert, plan.iteritems())))
     return user_plans          
 
 
@@ -527,6 +529,7 @@ def users(request):
                     'activation_key': user.get('activation_key', None),
                     'last_login': user.get('last_login', None),
                     'status': user.get('status', None),
+                    'status': user.get('status', None),                    
                     'role': user.get('role', None),
                     'backends': backend_ret,
                     'keypairs': len(user.get('keypairs', {}))
