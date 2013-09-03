@@ -654,9 +654,40 @@ def update_user(request, renderer='json'):
     if not update_user:
         return Response('NotFound', 404)
 
-    change_status = request.params.get('change_status', '')
-    grant_admin = request.params.get('grant_admin', '')
+    params = request.params
+    action = params.get('action', '')               
+    change_status = params.get('change_status', '')
+    grant_admin = params.get('grant_admin', '')
 
+    #assign promo code
+    if action == 'assign_promo_code':
+        promo_code = params.get('promo_code', '')
+        if not promo_code:
+            return Response('No Promo code', 400)         
+        promo_code_dict = PROMO_CODE.get(promo_code, {})
+        if not promo_code_dict:
+            return Response('Invalid promo code', 400)        
+
+        if promo_code_dict.get('Used', False):
+            return Response('Promo code has already been used!', 400)                
+
+        expiration = promo_code_dict.get('expiration', 0)
+        if time() > expiration:
+            return Response('Promo code has expired!', 400)       
+                       
+        duration = int(promo_code_dict.get('duration'))
+        machine_limit = promo_code_dict.get('machine_limit')                
+
+        promo_code_plan = {'started': time(), 'title': 'PROMO', \
+                'expiration': add_months(duration) , 'promo_code': promo_code, 'machine_limit': machine_limit}
+        #TODO: set Used to promo_code
+        user_plans = update_user.get('plans', [])
+        user_plans.append(promo_code_plan)
+        update_user['plans'] = user_plans
+        users.save(update_user, safe=True)
+        ret =  {'plan': promo_code_plan, 'plans': user_plans(update_user)}            
+        return ret
+                       
     #change status
     if change_status and change_status in ['pending', 'confirmed']:
         if update_user.get('status', '') == 'pending':
@@ -778,6 +809,7 @@ def register(request):
                    
             user['plans'] = [promo_code_plan]
             users.save(user, safe=True)
+            #TODO: set Used to promo_code            
                     
     elif user['status'] == 'pending':
         activation_key = user['activation_key']

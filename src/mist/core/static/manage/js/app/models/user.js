@@ -99,6 +99,29 @@ define('app/models/user', ['ember'],
                 });
             },
 
+            assign_promo_code: function(promo_code) {
+                var that = this;
+                var payload = {};                
+
+               payload = {'action': 'assign_promo_code', 'promo_code' : promo_code};
+
+                //add spinner
+                $.ajax({
+                    url: 'users/' + that.email,
+                    type: 'POST',
+                    headers: { "cache-control": "no-cache" },
+                    data: payload,
+                    success: function(data) {
+                        //stop spinner, report success
+                        that.set('plan', data.plan);
+                        that.set('plans', data.plans);                        
+                    },
+                    error: function(jqXHR, textstate, errorThrown) {
+                       //stop spinner, report error
+                    }
+                });
+            },
+            
             update_user: function(new_status, grant_admin) {
                 console.log('Updating user ', this.email);
 

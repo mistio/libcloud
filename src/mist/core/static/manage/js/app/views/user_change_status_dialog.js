@@ -20,6 +20,13 @@ define('app/views/user_change_status_dialog', [
                 window.history.go(-1);
             },
 
+            promo_code: function() {
+                var users = this.getSelectedUsers();
+                users.forEach(function(user){
+                    user.assign_promo_code('promo_code');
+                });
+            },
+
             remove_admin: function() {
                 var users = this.getSelectedUsers();
                 users.forEach(function(user){
