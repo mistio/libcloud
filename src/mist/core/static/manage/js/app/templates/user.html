@@ -27,6 +27,12 @@
                     </td>
                 </tr>
                 <tr>
+                    <td class="key">Current plan</td>
+                    <td class="value">
+                        <span class="tag">{{Mist.user.plan.title}}</span>
+                    </td>
+                </tr>
+                <tr>
                     <td class="key">Role</td>
                     <td class="value">
                         <span class="tag">{{Mist.user.role}}</span>
@@ -70,6 +76,18 @@
                 </tr>                
             </table>
         </div>
+
+        <div data-role="collapsible" data-collapsed="false">
+            <h3>Plans</h3>
+            <table id="machine-basic-table">
+                {{#each Mist.user.plans}}
+                    <tr>
+                        <span class="plan-title">{{time}}:</span> <span class="plan-title">{{title}}</span> plan {{Action}}
+                   </tr>
+                {{/each}}
+            </table>
+        </div>
+
 
         <div data-role="collapsible" data-collapsed="false">
             <h3>Backends</h3>

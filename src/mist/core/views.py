@@ -366,6 +366,7 @@ def user_current_plan(user):
     """
 
     plans = user.get('plans', [])
+    
     customerId = user.get('customerId','')
     if plans:
         #get the latest plan, check if it has expired and return
@@ -528,7 +529,8 @@ def users(request):
                     'invitation_accepted': user.get('invitation_accepted', None),
                     'activation_key': user.get('activation_key', None),
                     'last_login': user.get('last_login', None),
-                    'status': user.get('status', None),
+                    'plan': user_current_plan(user),
+                    'plans': user_plans(user),
                     'status': user.get('status', None),                    
                     'role': user.get('role', None),
                     'backends': backend_ret,
