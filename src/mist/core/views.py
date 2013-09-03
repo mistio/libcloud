@@ -197,11 +197,7 @@ def purchase_plan(request, renderer='json'):
     stripe.api_key = request.registry.settings['stripe_secret_api_key']
 
     '''Check id user exists, otherwise create user'''
-    try:
-        customerId = user['customerId']
-    except:
-        customerId = ''
-
+    customerId = user.get('customerId','')
     plan=params.get('plan', '')
 
     if plan not in [p.get('title') for p in PLANS]:
@@ -337,13 +333,15 @@ def user_current_plan(user):
     """
 
     plans = user.get('plans', [])
-    
+    customerId = user.get('customerId','')
     if plans:
         #get the latest plan, check if it has expired and return
         current_plan = plans[-1]
         expiration = float(current_plan.get('expiration', 0))
         if not expiration or expiration < time():
             current_plan['has_expired'] = 'True'
+        if current_plan['title'] == 'Basic' and not customerId:
+            current_plan['isTrial'] = 'True'
         #return str rather than unicode strings, for the sake of js
         return dict(map(dict_convert, current_plan.iteritems()))
     return {}

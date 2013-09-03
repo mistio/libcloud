@@ -17,9 +17,13 @@ define('app/views/home', [
             didInsertElement: function() {
                 if (Mist.current_plan['title']) {
                     if (!(Mist.current_plan['has_expired'])) {
-                        $('a.' + Mist.current_plan['title']).hide();
                         $('tr.' + Mist.current_plan['title']).addClass('current-plan');
-                        $('tr.' + Mist.current_plan['title'] + ' .cancel-plan').css('display', 'block');
+                        if (!(Mist.current_plan['isTrial'])) {
+                            $('a.' + Mist.current_plan['title']).hide();
+                            $('tr.' + Mist.current_plan['title'] + ' .cancel-plan').css('display', 'block');
+                        } else {
+                            $('tr.' + Mist.current_plan['title'] + ' td.name').text(Mist.current_plan['title'] + ' (trial)');
+                        }
                     }
                 } else {
                     $('a.Basic').text('Try it!');
@@ -190,15 +194,17 @@ define('app/views/home', [
                             data: JSON.stringify(payload),
                             success: function(result) {
                                 $('#subscription-plans tr.' + plan.title + ' .ajax-loader').hide();
-                                $('a.' + plan.title).hide();
-                                $('tr.' + plan.title + ' a.cancel-plan').show();
                                 $('tr.' + plan.title).addClass('current-plan');
+                                $('#subscription-plans a.' + plan.title + ' span.ui-btn-text').text('Purchase');
+                                $('#subscription-plans a.' + plan.title).removeClass('ui-disabled');
+                                $('tr.' + plan.title + ' td.name').text(plan.title + ' (trial)');
+                                $('tr.' + plan.title + ' td.pricing').text(plan.price);
                                 Mist.current_plan = result;
                             },
                             error: function(jqXHR, textstate, errorThrown) {
                                 Mist.notificationController.notify(jqXHR.responseText);
                                 $('#subscription-plans tr.' + plan.title + ' .ajax-loader').hide();
-                                $('#subscription-plans a.' + plan.title).removeClass('ui-disabled');                                                        
+                                $('#subscription-plans a.' + plan.title).removeClass('ui-disabled');
                             }
                         });
                     } else {
