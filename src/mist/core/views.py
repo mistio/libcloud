@@ -238,7 +238,7 @@ def update_user_settings(request, renderer='json'):
     try:
         params = request.json_body
     except:
-        params = request.params    
+        params = request.params
     if email:
         user = users.find_one({'email': session['email']})
     else:
@@ -258,56 +258,53 @@ def update_user_settings(request, renderer='json'):
     if action not in ['upgrade_plans', 'update_details', 'update_password', 'cancel_plan']:
         return Response('Unauthorized', 401)
 
-    if action == 'upgrade_plans':   
-        plan = params.get('plan', None)   
+    if action == 'upgrade_plans':
+        plan = params.get('plan', None)
         if not plan:
-            return Response('No plan selected', 400) 
+            return Response('No plan selected', 400)
         if plan not in [p.get('title') for p in PLANS]:
             return Response('Plan does not exist', 400)
-           
+
         return upgrade_user_plan(connection, user, plan, params)
 
+
     if action == 'cancel_plan':
-        '''Check id user exists, otherwise create user'''
+        user_plans = user.get('plans', [])
         customerId = user.get('customerId','')
         if customerId:
             cu = stripe.Customer.retrieve(customerId)
             cu.cancel_subscription()
-            user_plans = user.get('plans', [])
-            user_plans[-1]['expiration'] = time()
-            user['plans'] = user_plans
-            users.save(user, safe=True)
-        else:
-            return Response('Could not cancel subscription, please contact help desk', 400)
- 
+        user_plans[-1]['expiration'] = time()
+        user['plans'] = user_plans
+        users.save(user, safe=True)
 
-    if action == 'update_details':              
+    if action == 'update_details':
         user['name'] = params.get('name', '')
         user['company_name'] = params.get('company_name', '')
         users.save(user, safe=True)
 
-    if action == 'update_password':      
+    if action == 'update_password':
         current_password = params.get('current_password', '')
         password = params.get('password', '')
         if not current_password or user['password'] != sha256(current_password).hexdigest():
-            return Response('Wrong current password', 401)        
+            return Response('Wrong current password', 401)
         if not password:
             return Response('Password can not be blank', 400)
         else:
-            user['password'] = sha256(params.get('password', '')).hexdigest()             
+            user['password'] = sha256(params.get('password', '')).hexdigest()
             users.save(user, safe=True)
 
     return {}
 
 def upgrade_user_plan(connection, user, plan, params):
     """Upgrade a user's plan.
-    """    
+    """
     db = connection['mist']
     users = db.users
 
     if plan not in [p.get('title') for p in PLANS]:
         return Response('Plan does not exist', 400) 
-    
+
     for p in PLANS:
         if p.get('title') == plan:
             PLAN = p
@@ -317,7 +314,7 @@ def upgrade_user_plan(connection, user, plan, params):
     if plan == 'Basic':
         #upgrade to free plan, if not selected before
         trial = False
-        for user_plan in user_plans:             
+        for user_plan in user_plans:
             if user_plan.get('title', None) == plan:
                 trial = True
         if not trial:
@@ -329,7 +326,7 @@ def upgrade_user_plan(connection, user, plan, params):
             if name:
                 user['name'] = name
             if company_name:
-                user['company_name'] = company_name            
+                user['company_name'] = company_name
             users.save(user, safe=True)
             return new_plan
         else:
@@ -342,8 +339,8 @@ def upgrade_user_plan(connection, user, plan, params):
         return new_plan
 
     return {}
-    
-    
+
+
 def user_current_plan(user):
     """Returns the current user plan
        Returns None if no plan, if the plan has expired return plan with has_expired True

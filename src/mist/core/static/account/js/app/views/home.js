@@ -77,16 +77,23 @@ define('app/views/home', [
                 $("#user-dialog").popup('option', 'positionTo', '#me-btn').popup("open", {transition: 'pop'});
             },
 
+            closePasswordDialog: function(){
+                $('#current-password').val('');
+                $('#new-password').val('');
+                $('#repeat-password').val('');
+        	    $('#change-password-dialog').popup('close');
+            },
+
             openPasswordDialog: function(){
                 $("#change-password-dialog").popup('option', 'positionTo', '#change-password').popup("open", {transition: 'pop'});
             },
 
             submitPassword: function(){
-                if ($('#current-password').val() && $('#new-password').val() && $('#repeat-password').val()) {
-                    if (!($('#current-password').val())) {
-                        Mist.notificationController.notify('Error: Password is empty');
-                        $('#current-password').focus();
-                    } else if ($('#new-password').val() !== $('#repeat-password').val()) {
+                if (!($('#current-password').val() && $('#new-password').val() && $('#repeat-password').val())) {
+                    Mist.notificationController.notify('Error: Password is empty');
+                    $('#current-password').focus();
+                } else {
+                    if ($('#new-password').val() !== $('#repeat-password').val()) {
                         Mist.notificationController.notify('Error: Passwords do not mach');
                         $('#new-password').focus();
                     } else {
@@ -98,7 +105,7 @@ define('app/views/home', [
                             "password": $('#new-password').val()
                         };
                         $.ajax({
-                            url: '/user_details',
+                            url: '/account',
                             type: "POST",
                             dataType: "json",
                             headers: { "cache-control": "no-cache" },
@@ -106,17 +113,19 @@ define('app/views/home', [
                             success: function(result) {
                                 $('#change-password-dialog .ajax-loader').hide();
                                 $('#change-password-ok').removeClass('ui-disabled');
+                                $('#current-password').val('');
+                                $('#new-password').val('');
+                                $('#repeat-password').val('');
                                 $('#change-password-dialog').popup('close');
                             },
                             error: function(jqXHR, textstate, errorThrown){
                                 Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
                                 $('#change-password-dialog .ajax-loader').hide();
                                 $('#change-password-ok').removeClass('ui-disabled');
-                                $('#change-password-dialog').popup('close');
                             }
                         });
-                    }
-                }
+                     }
+                 }
             },
 
             saveDetails: function(){
