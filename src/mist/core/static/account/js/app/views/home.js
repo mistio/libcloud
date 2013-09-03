@@ -55,6 +55,7 @@ define('app/views/home', [
                         Mist.current_plan['has_expired'] = true;
                         $('#cancel-dialog .ajax-loader').hide();
                         $('#cancel-dialog button').button('enable');
+                        $('a.Basic span.ui-btn-text').text('Purchase');
                         $('#cancel-dialog').popup('close');
                     },
                     error: function(jqXHR, textstate, errorThrown){
@@ -173,7 +174,7 @@ define('app/views/home', [
                     $('#details-company-required').hide();
                     if ($('#details-user-name').val() && $('#details-company-name').val()) {
                         var payload = {
-                            "action": 'upgrade_plans', 
+                            "action": 'get_trial', 
                             "plan": plan.title,
                             "name": $('#details-user-name').val(),
                             "company_name": $('#details-company-name').val()
@@ -192,6 +193,7 @@ define('app/views/home', [
                                 $('a.' + plan.title).hide();
                                 $('tr.' + plan.title + ' a.cancel-plan').show();
                                 $('tr.' + plan.title).addClass('current-plan');
+                                Mist.current_plan = result;
                             },
                             error: function(jqXHR, textstate, errorThrown) {
                                 Mist.notificationController.notify(jqXHR.responseText);
@@ -226,12 +228,13 @@ define('app/views/home', [
                                 $('#payment-form').find('#submit-card').removeClass('ui-disabled');
                                 $('#purchase-dialog').popup('close');
                                 $('#subscription-plans tr.' + plan.title + ' .ajax-loader').hide();
-                                $('tr.current-plan .ui-btn-text').text('Upgrade');
+                                $('tr.current-plan .ui-btn-text').text('Purchase');
                                 $('tr.current-plan a').removeClass('ui-disabled');
                                 $('tr.current-plan').removeClass('current-plan');
                                 $('tr.' + plan.title).addClass('current-plan');
                                 $('a.' + plan.title + '.account-plan').hide();
                                 $('tr.' + plan.title + ' a.cancel-plan').show();
+                                Mist.current_plan = result;
                             },
                             error: function(jqXHR, textstate, errorThrown){
                                 $('#purchase-dialog .ajax-loader').hide();

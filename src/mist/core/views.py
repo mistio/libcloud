@@ -202,11 +202,22 @@ def purchase_plan(request, renderer='json'):
     except:
         customerId = ''
 
+    plan=params.get('plan', '')
+
+    if plan not in [p.get('title') for p in PLANS]:
+        return Response('Plan does not exist', 400) 
+
+    for p in PLANS:
+        if p.get('title') == plan:
+            PLAN = p
+
+    user_plans = user.get('plans', [])
+
     if customerId:
         '''retrieve user and update plan'''
         customer = stripe.Customer.retrieve(customerId)
         customer.update_subscription(
-            plan=params.get('plan'),
+            plan=plan,
             card = params.get('token')
         )
     else:
@@ -214,14 +225,15 @@ def purchase_plan(request, renderer='json'):
         customer = stripe.Customer.create(
             description = session['email'],
             card = params.get('token'),
-            plan = params.get('plan')
+            plan = plan
         )
         user['customerId'] = customer.id
-        users.save(user, safe=True)
 
-    upgrade_user_plan(connection, user, params.get('plan'), params)
-
-    return {}
+    new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
+    user_plans.append(new_plan)
+    user['plans'] = user_plans
+    users.save(user, safe=True)
+    return new_plan
 
 @view_config(route_name='account', request_method='POST', renderer='json')
 def update_user_settings(request, renderer='json'):
@@ -255,25 +267,43 @@ def update_user_settings(request, renderer='json'):
     stripe.api_key = request.registry.settings['stripe_secret_api_key']
 
     action = params.get('action', '')
-    if action not in ['upgrade_plans', 'update_details', 'update_password', 'cancel_plan']:
+    if action not in ['get_trial', 'update_details', 'update_password', 'cancel_plan']:
         return Response('Unauthorized', 401)
 
-    if action == 'upgrade_plans':
+    if action == 'get_trial':
         plan = params.get('plan', None)
+
+        if plan not in [p.get('title') for p in PLANS]:
+            return Response('Plan does not exist', 400) 
+
+        for p in PLANS:
+            if p.get('title') == plan:
+                PLAN = p
+        user_plans = user.get('plans', [])
+
         if not plan:
             return Response('No plan selected', 400)
         if plan not in [p.get('title') for p in PLANS]:
             return Response('Plan does not exist', 400)
 
-        return upgrade_user_plan(connection, user, plan, params)
-
+        if not len(user_plans):
+            new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
+            user_plans.append(new_plan)
+            user['plans'] = user_plans
+            users.save(user, safe=True)
+            return new_plan
+        else:
+            return Response('You are not eligible for a free trial: Please purchase a plan', 400)
 
     if action == 'cancel_plan':
         user_plans = user.get('plans', [])
         customerId = user.get('customerId','')
         if customerId:
-            cu = stripe.Customer.retrieve(customerId)
-            cu.cancel_subscription()
+            try:
+                cu = stripe.Customer.retrieve(customerId)
+                cu.cancel_subscription()
+            except:
+                pass
         user_plans[-1]['expiration'] = time()
         user['plans'] = user_plans
         users.save(user, safe=True)
@@ -296,50 +326,6 @@ def update_user_settings(request, renderer='json'):
 
     return {}
 
-def upgrade_user_plan(connection, user, plan, params):
-    """Upgrade a user's plan.
-    """
-    db = connection['mist']
-    users = db.users
-
-    if plan not in [p.get('title') for p in PLANS]:
-        return Response('Plan does not exist', 400) 
-
-    for p in PLANS:
-        if p.get('title') == plan:
-            PLAN = p
-
-    user_plans = user.get('plans', [])
-
-    if plan == 'Basic':
-        #upgrade to free plan, if not selected before
-        trial = False
-        for user_plan in user_plans:
-            if user_plan.get('title', None) == plan:
-                trial = True
-        if not trial:
-            new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
-            user_plans.append(new_plan)
-            user['plans'] = user_plans
-            name = params.get('name', None)
-            company_name = params.get('company_name', None)
-            if name:
-                user['name'] = name
-            if company_name:
-                user['company_name'] = company_name
-            users.save(user, safe=True)
-            return new_plan
-        else:
-            return Response('You are not eligible for a free trial: Please purchase a plan', 400)
-    else:
-        new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
-        user_plans.append(new_plan)
-        user['plans'] = user_plans
-        users.save(user, safe=True)
-        return new_plan
-
-    return {}
-
 
 def user_current_plan(user):
     """Returns the current user plan
@@ -349,6 +335,7 @@ def user_current_plan(user):
             {'started': '1377254993', 'title': 'Startup'}
        ]
     """
+
     plans = user.get('plans', [])
     
     if plans:

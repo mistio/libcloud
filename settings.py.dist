@@ -24,7 +24,7 @@ KEYPAIRS = {}
 MEMCACHED_HOST = ['127.0.0.1:11211']
 
 STRIPE_SECRET_APIKEY = "sk_test_ALSdWEVU2WBVh4pdj1EtbouK"
-STRIPE_PUBLIC_APIKEY = "pk_test_czwzkTp2tactuLOEOqbMTRzG"
+STRIPE_PUBLIC_APIKEY = "pk_test_u7s8dKkyzAPL1Ne5VD6Vljfz"
 
 NO_CACHE_URLS = [ '/', '/backends', '/login', '/keys' ]
 
