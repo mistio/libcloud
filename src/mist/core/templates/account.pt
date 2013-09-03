@@ -18,6 +18,7 @@
     <script tal:content="string: var COMPANY_NAME='${company_name}'" />
     <script tal:content="string: var CURRENT_PLAN=${current_plan}" />
     <script tal:content="string: var USER_PLANS=${user_plans}" />
+    <script tal:content="string: var CARD='${card}'" />
     <script tal:content="string: var STRIPE_PUBLIC_KEY='${stripe_public_api_key}'" />
     <script tal:content="string: var EMAIL='${email}'" />
     <script tal:content="string: var LOGLEVEL=${js_log_level}" />

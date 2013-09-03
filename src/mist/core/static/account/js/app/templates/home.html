@@ -72,6 +72,18 @@
                 </table>                                
             </div>
     </div>
+    <div data-role="collapsible" data-collapsed="true" id="account-details">
+        <h3>Invoice and Payments</h3>
+        {{#if view.credit_card}}
+            <div class="details-container">
+                <div class="field-legend">Current Card: </div>
+                <div class="field-input">
+                    <input type="text" data-mini="true" id="current-card" class="ui-disabled" />
+                </div>
+                <a data-theme="b" data-role="button" id="button-change-card" {{action "submitNewCard" target="view"}}>Change</a>
+            </div>
+        {{/if}}
+    </div>
     <div data-role="collapsible" data-collapsed="true" id="subscription-history">
         <h3>Subscription History</h3>
         <div class="plan-container">

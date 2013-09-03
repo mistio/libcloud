@@ -12,9 +12,13 @@ define('app/views/home', [
             email: EMAIL,
             name: NAME,
             company_name: COMPANY_NAME,
+            credit_card: CARD,
             logout: true,
 
             didInsertElement: function() {
+                if (CARD) {
+                    $('#current-card').val('****-****-****-' + CARD);
+                }
                 if (Mist.current_plan['title']) {
                     if (!(Mist.current_plan['has_expired'])) {
                         $('tr.' + Mist.current_plan['title']).addClass('current-plan');
@@ -91,6 +95,51 @@ define('app/views/home', [
 
             openPasswordDialog: function(){
                 $("#change-password-dialog").popup('option', 'positionTo', '#change-password').popup("open", {transition: 'pop'});
+            },
+
+            openCardDialog: function(){
+                $("#change-card-dialog").popup('option', 'positionTo', '#change-card').popup("open", {transition: 'pop'});
+            },
+
+            closeCardDialog: function() {
+                $("#change-card-dialog").popup('close');
+            },
+
+            submitNewCard: function() {
+                var token = function(res){
+
+                    $('div.pending-plan h1').text('Updating card details');
+                    $('div.pending-plan').show();
+
+                    var payload = {
+                        "token": res.id
+                    };
+                    $.ajax({
+                        url: '/card',
+                        type: "POST",
+                        dataType: "json",
+                        headers: { "cache-control": "no-cache" },
+                        data: JSON.stringify(payload),
+                        success: function(result) {
+                            $('div.pending-plan').hide();
+                            Mist.notificationController.notify('Card succesfully updated');
+                            $('#current-card').val('****-****-****-' + result);
+                        },
+                        error: function(jqXHR, textstate, errorThrown){
+                            $('div.pending-plan').hide();
+                            Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
+                        }
+                    });
+
+                };
+
+                StripeCheckout.open({
+                    key:         STRIPE_PUBLIC_KEY,
+                    name:        'mist.io',
+                    description: 'Update credit card',
+                    panelLabel:  'Update Card',
+                    token:       token
+                });
             },
 
             submitPassword: function(){
@@ -218,7 +267,7 @@ define('app/views/home', [
                     }
                 } else {
                     var token = function(res){
-
+                        $('div.pending-plan h1').text('Updating plan');
                         $('div.pending-plan').show();
 
                         var payload = {

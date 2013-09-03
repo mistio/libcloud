@@ -175,9 +175,40 @@ def account(request):
             'current_plan': user_current_plan(user),
             'user_plans': user_plans(user),
             'plans': PLANS,
+            'card': user.get('card', ''),
             'stripe_public_api_key': stripe_public_api_key,
             'js_build' : js_build,
             'js_log_level': js_log_level}
+
+@view_config(route_name='card', request_method='POST', renderer='json')
+def add_card(request, renderer='json'):
+    session = request.environ['beaker.session']
+    email = session.get('email',None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    params = request.json_body
+    stripe.api_key = request.registry.settings['stripe_secret_api_key']
+    customerId = user.get('customerId','')
+
+    if customerId:
+        customer = stripe.Customer.retrieve(customerId)
+        customer.card = params.get('token')
+        customer.save()
+        card_last4 = customer['cards']['data'][0]['last4']
+        user['card'] = card_last4
+        users.save(user, safe=True)
+        return card_last4
+    else:
+        return Response('Error updating your card. Contact help desk', 400)
+
 
 @view_config(route_name='purchase', request_method='POST', renderer='json')
 def purchase_plan(request, renderer='json'):
@@ -224,6 +255,8 @@ def purchase_plan(request, renderer='json'):
             plan = plan
         )
         user['customerId'] = customer.id
+
+    user['card'] = customer['cards']['data'][0]['last4']
 
     new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
     user_plans.append(new_plan)

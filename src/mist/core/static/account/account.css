@@ -80,6 +80,13 @@ table.plans {
     float: right;
 }
 
+#button-change-card {
+    width: 150px;
+    float: left;
+    margin-top: 0px;
+    margin-left: 10px;t;
+}
+
 #email-container {
     float: left;
     margin-right: 30px;
@@ -91,9 +98,16 @@ table.plans {
     margin-top: 15px;
 }
 
+#change-card-dialog {
+    width: 300px;
+}
 
 #purchase-dialog {
     min-width: 400px;
+}
+
+#current-card {
+    max-width: 300px;
 }
 
 .details-required {
