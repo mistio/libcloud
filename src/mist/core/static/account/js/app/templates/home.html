@@ -38,6 +38,10 @@
             </form>
         </div>
     </div>
+    <div class="ui-loader ui-corner-all ui-body-a ui-loader-verbose pending-plan"  style="display:none;">
+        <span class="ui-icon ui-icon-loading"></span>
+        <h1>Updating Plan</h1>
+    </div>
     <div data-role="collapsible" data-collapsed="false" id="subscription-plans">
         <h3>Billing</h3>                
             <div class="plan-container">   
@@ -109,55 +113,6 @@
         <span class="required">*</span>
         <input type="text" name="company-name" id="trial-company-name" />
         <a id="submit-trial" data-role="button" data-theme="b" {{action submitTrial target="view"}}>Go!</a>
-    </div>
-</div>
-
-<div id="purchase-dialog" data-role="popup">
-    <div data-role="content" data-theme="c">
-        <div class="select-plan-collapsible" data-role="collapsible" data-iconpos="right" data-corners="true" data-collapsed-icon="arrow-d" data-expanded-icon="arrow-u">
-            <h2>Plan:</h2>
-            <ul class="select-listmenu" id="select-plan" data-role="listview" data-divider-theme="d">
-                {{#each Mist.plans}}
-                    <li data-icon="false">
-                        <a href="#" {{bindAttr title="this.title"}} {{action selectPlan this target="view"}}>{{this.title}} {{this.price}}</a>
-                    </li>
-                {{/each}}
-            </ul>
-        </div>
-        <form action="" method="POST" id="payment-form">
-          <span class="payment-errors"></span>
-
-          <div class="form-row">
-            <label>
-              <span>Card Number</span>
-              <input type="text" maxlength="20" data-stripe="number" id="card-number" />
-            </label>
-          </div>
-
-          <div class="form-row">
-            <label>
-                <div class="card-label">CVC</div>
-                <div class="card-input-container" id="card-cvc">
-                  <input type="text" style="width: 50px;" maxlength="3" data-stripe="cvc" />
-                </div>
-            </label>
-          </div>
-
-          <div class="form-row">
-            <label>
-              <div class="card-label">Expiration (MM/YYYY)</div>
-                <div class="card-input-container" id="card-month-container">
-                  <input type="text" size="2" maxlength="2" data-stripe="exp-month" id="card-month" />
-                </div>
-            </label>
-                <div class="card-input-container" id="card-year-container">
-                    <input type="text" size="4" maxlength="4" data-stripe="exp-year" id="card-year" />
-                </div>
-          </div>
-
-          <a type="submit" data-role="button" data-theme="b" id="submit-card" {{action submitPurchase target="view"}}>Submit Payment</a>
-          <div class="ajax-loader"></div>
-        </form>
     </div>
 </div>
 

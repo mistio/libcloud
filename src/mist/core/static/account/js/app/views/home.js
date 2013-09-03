@@ -213,6 +213,8 @@ define('app/views/home', [
                 } else {
                     var token = function(res){
 
+                        $('div.pending-plan').show();
+
                         var payload = {
                             "token": res.id,
                             "plan": plan.title
@@ -224,9 +226,7 @@ define('app/views/home', [
                             headers: { "cache-control": "no-cache" },
                             data: JSON.stringify(payload),
                             success: function(result) {
-                                $('#purchase-dialog .ajax-loader').hide();
                                 $('#payment-form').find('#submit-card').removeClass('ui-disabled');
-                                $('#purchase-dialog').popup('close');
                                 $('#subscription-plans tr.' + plan.title + ' .ajax-loader').hide();
                                 $('tr.current-plan .ui-btn-text').text('Purchase');
                                 $('tr.current-plan a').removeClass('ui-disabled');
@@ -234,10 +234,11 @@ define('app/views/home', [
                                 $('tr.' + plan.title).addClass('current-plan');
                                 $('a.' + plan.title + '.account-plan').hide();
                                 $('tr.' + plan.title + ' a.cancel-plan').show();
+                                $('div.pending-plan').hide();
                                 Mist.current_plan = result;
                             },
                             error: function(jqXHR, textstate, errorThrown){
-                                $('#purchase-dialog .ajax-loader').hide();
+                                $('div.pending-plan').hide();
                                 Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
                                 $('#payment-form').find('#submit-card').removeClass('ui-disabled');
                             }
