@@ -122,6 +122,7 @@ def main(global_config, **settings):
     config.add_route('account', '/account')
     config.add_route('purchase', '/purchase')
     config.add_route('card', '/card')
+    config.add_route('promo_code', '/promo_code')
     config.add_route('users', '/users')
     config.add_route('metrics', '/metrics')
     config.add_route('user_actions', '/users/{user}')

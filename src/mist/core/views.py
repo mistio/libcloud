@@ -706,6 +706,33 @@ def update_user(request, renderer='json'):
     return Response('OK', 200)
 
 
+@view_config(route_name='promo_code', request_method='POST', renderer='json')
+def add_promo_code(request):
+    session = request.environ['beaker.session']
+    email = session.get('email', None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    role = user.get('role', None)
+    if role != 'Admin':
+        return Response('Unauthorized', 401)
+
+    params = request.json_body
+    promo_code = params.get('promo_code', '')
+    machine_limit = params.get('machine_limit', '')  
+    expiration = params.get('expiration', '')
+    duration = params.get('duration', '')
+    #TODO: save promo code on promo code dict
+    return {}
+
+
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
     return {'project' : 'mist.core'}
