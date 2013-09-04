@@ -685,9 +685,9 @@ def update_user(request, renderer='json'):
         promo_code_dict['users'] = int(promo_code_dict['users']) -1
         promo_codes.save(promo_code_dict, safe=True)
         
-        user_plans = update_user.get('plans', [])
-        user_plans.append(promo_code_plan)
-        update_user['plans'] = user_plans
+        update_user_plans = update_user.get('plans', [])
+        update_user_plans.append(promo_code_plan)
+        update_user['plans'] = update_user_plans
         users.save(update_user, safe=True)
         ret =  {'plan': promo_code_plan, 'plans': user_plans(update_user)}            
         return ret
