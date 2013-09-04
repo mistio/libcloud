@@ -24,6 +24,32 @@ define('app/views/add_promo_code_dialog', [
             },
 
             savePromo: function() {
+
+                if (!($('#promo-title').val())) {
+                    $('#promo-title').focus();
+                    return false;
+                }
+                
+                if (!($('#promo-limit').val())) {
+                    $('#promo-limit').focus();
+                    return false;
+                }
+
+                if (!($('#promo-expiration').val())) {
+                    $('#promo-expiration').focus();
+                    return false;
+                }
+
+                if (!($('#promo-duration').val())) {
+                    $('#promo-duration').focus();
+                    return false;
+                }
+
+                if (!($('#promo-users').val())) {
+                    $('#promo-users').focus();
+                    return false;
+                }
+                                
                 var payload = { 
                     'promo_code': $('#promo-title').val(),
                     'machine_limit': $('#promo-limit').val(),
@@ -33,6 +59,7 @@ define('app/views/add_promo_code_dialog', [
                 };
 
                 var that = this;
+                $('#dialog-add-promo .ajax-loader').show();                
                 $.ajax({
                     url: '/promo_code',
                     type: 'POST',
@@ -41,6 +68,7 @@ define('app/views/add_promo_code_dialog', [
                     headers: { "cache-control": "no-cache" },
                     data: JSON.stringify(payload),
                     success: function(result) {
+                        $('#dialog-add-promo .ajax-loader').hide();  
                         Mist.promosController.pushObject(Promo.create(result));
                         Ember.run.next(function(){
                             $('#promos-list').listview('refresh');
@@ -48,7 +76,7 @@ define('app/views/add_promo_code_dialog', [
                         $.mobile.changePage('#promos');
                     },
                     error: function(jqXHR, textstate, errorThrown) {
-                        console.log('error');
+                        $('#dialog-add-promo .ajax-loader').hide();                                    
                     }
                 });
             }
