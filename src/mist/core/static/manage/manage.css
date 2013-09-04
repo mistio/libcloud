@@ -72,9 +72,26 @@ li.node .status-description {
     width: 320px;
 }
 
+#promo-form-container span {
+    color: #666;
+    font-size: 90%;
+}
+
 #add-promo-code {
     margin-bottom: 20px;
 }
+
+#dialog-add-promo .ajax-loader {
+   background: url("/resources/images/spinner.gif") no-repeat center;
+    float: right;
+    display: none;
+    width: 100%;
+    height: 16px;
+    margin-top: 31px;
+    margin-right: 10px;
+    margin-left: 10px;
+}
+
 
 #promo-basic-table {
     border-collapse: collapse;
