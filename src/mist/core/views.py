@@ -741,7 +741,7 @@ def add_promo_code(request):
 
     promo_codes = db.promo_codes
     promo_codes.save(promo_code_dict, safe=True)
-    return promo_code_dict
+    return Response('Ok', 200)
 
 
 @view_config(route_name='home', renderer='templates/home.pt')
