@@ -362,7 +362,7 @@ def user_current_plan(user):
     """
 
     plans = user.get('plans', [])
-    
+
     customerId = user.get('customerId','')
     if plans:
         #get the latest plan, check if it has expired and return
@@ -711,6 +711,7 @@ def update_user(request, renderer='json'):
 
 @view_config(route_name='promo_code', request_method='POST', renderer='json')
 def add_promo_code(request):
+    "add promo code, for admins through the manage interface"
     session = request.environ['beaker.session']
     email = session.get('email', None)
     if not email:
@@ -741,8 +742,38 @@ def add_promo_code(request):
 
     promo_codes = db.promo_codes
     promo_codes.save(promo_code_dict, safe=True)
-    return Response('Ok', 200)
+    return json.dumps(promo_code_dict, sort_keys=True, indent=4, default=json_util.default)
 
+@view_config(route_name='promo_code', request_method='GET', renderer='json')
+def promo_codes(request):
+    "return all promo codes, used in the admin's manage"
+    session = request.environ['beaker.session']
+    email = session.get('email',None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    role = user.get('role', None)
+    if role != 'Admin':
+        return Response('Unauthorized', 401)
+
+    promo_codes = db.promo_codes
+    ret = []
+    for promo_code in promo_codes.find({}):
+        ret.append({'_id': str(promo_code['_id']),
+                    'promo_code': promo_code.get('promo_code', ''),
+                    'machine_limit': promo_code.get('machine_limit', ''),                    
+                    'expiration': promo_code.get('expiration', ''),
+                    'duration': promo_code.get('duration', ''),
+                    'number_of_users': promo_code.get('number_of_users', '')                                                            
+                   })
+    return ret
 
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
@@ -1464,6 +1495,7 @@ def check_monitoring(request):
     connection = MongoClient(mongo_uri)
     db = connection['mist']
     users = db.users
+    import pdb; pdb.set_trace()    
     if session.get('email'):
         user = users.find_one({'email': session['email']})
         auth_key = False
