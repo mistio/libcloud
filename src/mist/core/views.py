@@ -121,7 +121,8 @@ def check_auth(request):
         ret = {
            'auth_key': auth_key,
            'current_plan': user_current_plan(user),
-           'user_details': [ str(user.get('name', '')), str(user.get('company_name', '')) ],
+           'user_details': [ str(user.get('name', '')), str(user.get('company_name', '')), str(user.get('country', '')), str(user.get('number_of_servers', '')), str(user.get('number_of_people', '')) ],
+  
         }
         return ret
 
