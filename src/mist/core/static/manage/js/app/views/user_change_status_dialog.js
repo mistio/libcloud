@@ -72,6 +72,7 @@ define('app/views/user_change_status_dialog', [
                 users.forEach(function(user){
                     user.assign_promo_code($('#select-promo-code').val());
                 });
+                $('#input-promo-container').hide();
                 window.history.go(-1);
             },
 
