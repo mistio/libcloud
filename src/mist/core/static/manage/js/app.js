@@ -26,6 +26,7 @@ define( 'app', [
     'mobile',
     'app/controllers/users',
     'app/controllers/confirmation',
+    'app/controllers/promos',
     'app/views/home',
     'app/views/count',
     'app/views/users',
@@ -34,11 +35,16 @@ define( 'app', [
     'app/views/confirmation_dialog',
     'app/views/user_change_status_dialog',
     'app/views/invitation_dialog',
+    'app/views/promos',
+    'app/views/promo',
+    'app/views/promo_list_item',
+    'app/views/add_promo_code_dialog',
     'ember'
     ], function($,
                 Mobile,
                 UsersController,
                 ConfirmationController,
+                PromosController,
                 Home,
                 Count,
                 Users,
@@ -46,7 +52,11 @@ define( 'app', [
                 User,
                 ConfirmationDialog,
                 UserChangeStatusDialog,
-                InvitationDialog
+                InvitationDialog,
+                Promos,
+                Promo,
+                PromoListItem,
+                AddPromoCodeDialog
                 ) {
 
         // Prevent double rendering of views
@@ -72,6 +82,11 @@ define( 'app', [
                         ConfirmationController.create()
                     );
 
+                    this.set(
+                        'promosController',
+                        PromosController.create()
+                    );
+
                     setTimeout(function(){
                         $.mobile.changePage('#home', { transition: 'fade' });
                     }, 2000);
@@ -92,6 +107,16 @@ define( 'app', [
             var userView = User.create();
             userView.append();
 
+            App.PromosView = Promos;
+            var promosView = Promos.create();
+            promosView.append();
+
+            App.PromoListItemView = PromoListItem;
+
+            App.PromoView = Promo;
+            var promoView = Promo.create();
+            promoView.append();
+
             App.ConfirmationDialogView = ConfirmationDialog;
             var confirmationDialogView = ConfirmationDialog.create();
             confirmationDialogView.append();
@@ -99,6 +124,10 @@ define( 'app', [
             App.UserChangeStatusDialogView = UserChangeStatusDialog;
             var userChangeStatusDialogView = UserChangeStatusDialog.create();
             userChangeStatusDialogView.append();
+
+            App.AddPromoCodeDialogView = AddPromoCodeDialog;
+            var addPromoCodeDialogView = AddPromoCodeDialog.create();
+            addPromoCodeDialogView.append();
 
             App.InvitationDialogView = InvitationDialog;
             var invitationDialogView = InvitationDialog.create();

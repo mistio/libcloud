@@ -68,6 +68,50 @@ li.node .status-description {
     clear: left;
 }
 
+#promo-form-container {
+    width: 320px;
+}
+
+#add-promo-code {
+    margin-bottom: 20px;
+}
+
+#promo-basic-table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 10px;
+    background: #fff;
+}
+
+#promo-basic-table td {
+    font-size: 14px;
+    padding: 10px 12px;
+    margin: 0;
+    border: none;
+}
+
+#promo-basic-table .key {
+    font-weight: 300;
+    width: 40%;
+}
+
+#promo-basic-table tr {
+    border: 1px solid #ccc;
+}
+
+#promo-basic-table .tag {
+    border: 1px solid #c3c3c4;
+    color: #555 !important;
+    font-weight: normal !important;
+    display: block;
+    float: left;
+    padding: 2px 7px;
+    margin-right: 6px;
+    -webkit-border-radius: 14px;
+    -moz-border-radius: 14px;
+    border-radius: 14px;
+}
+
 #mist-invite-users {
     float: right;
     right: -6px;

@@ -25,6 +25,16 @@
                 <a id="metrics" href="/metrics">Metrics                    
                 </a>
             </li>
+            <li>
+                <a id="promos-link" href="#promos">Promos
+                    {{#view Mist.CountView
+                        numberBinding="Mist.promosController.content.length"
+                        tagName="span"
+                        class="ui-li-count"}}
+                        {{view.number}}
+                    {{/view}}
+                </a>
+            </li>
 
         </ul>
     </div>

@@ -47,5 +47,8 @@
     <script type="text/x-handlebars" data-template-name="users">
         {{view Mist.UserListView}}
     </script>
+    <script type="text/x-handlebars" data-template-name="promos">
+        {{view Mist.PromosView}}
+    </script>
 
 </html>

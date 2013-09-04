@@ -1,0 +1,12 @@
+<li class="node">
+
+    <fieldset class="list-item">
+        <label>
+            {{view Mist.Checkbox checkedBinding="view.promo.selected"}}
+        </label>
+    </fieldset>
+
+    <a href="#promo" {{action "promoClick" on="click" userBinding="this"}}>
+        <h3 class="name">{{view.promo.promo_code}}</h3>
+    </a>
+</li>

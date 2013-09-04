@@ -1,0 +1,50 @@
+<div data-role="page" id="promo">
+
+    <div data-role="header">
+        <a href="#promos"
+            data-icon="arrow-l"
+            data-direction="reverse"
+            class="ui-btn-left">Promos</a>
+
+        <h1>mist.io promo management</h1>
+    </div>
+
+    <div class="single-view-header">
+
+        <h3 class="single-view-name">{{Mist.promo.promo_code}}</h3>
+
+    </div>
+
+    <div data-role="content">
+        <div data-role="collapsible" data-collapsed="false">
+            <h3>Promo Info</h3>
+            <table id="promo-basic-table">
+                <tr>
+                    <td class="key">Machine Limit</td>
+                    <td class="value">
+                        <span class="tag">{{Mist.promo.machine_limit}}</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="key">Expiration</td>
+                    <td class="value">
+                        <span class="tag">{{Mist.promo.expiration}}</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="key">Duration</td>
+                    <td class="value">
+                        <span class="tag">{{Mist.promo.duration}}</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="key">Number of Users</td>
+                    <td class="value">
+                        <span class="tag">{{Mist.promo.users}}</span>
+                    </td>
+                </tr>             
+            </table>
+        </div>
+    </div>
+
+</div>

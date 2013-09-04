@@ -10,6 +10,7 @@ import requests
 import collections
 import memcache
 import stripe
+from bson import json_util
 
 from time import time, sleep
 import datetime
@@ -742,6 +743,7 @@ def add_promo_code(request):
 
     promo_codes = db.promo_codes
     promo_codes.save(promo_code_dict, safe=True)
+
     return json.dumps(promo_code_dict, sort_keys=True, indent=4, default=json_util.default)
 
 @view_config(route_name='promo_code', request_method='GET', renderer='json')
@@ -771,7 +773,7 @@ def promo_codes(request):
                     'machine_limit': promo_code.get('machine_limit', ''),                    
                     'expiration': promo_code.get('expiration', ''),
                     'duration': promo_code.get('duration', ''),
-                    'number_of_users': promo_code.get('number_of_users', '')                                                            
+                    'users': promo_code.get('users', '')                                                            
                    })
     return ret
 
