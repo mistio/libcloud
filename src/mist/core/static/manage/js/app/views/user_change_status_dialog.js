@@ -63,7 +63,6 @@ define('app/views/user_change_status_dialog', [
                 users.forEach(function(user){
                     user.assign_promo_code($('.promo-collapsible h2 .ui-btn-text').text());
                 });
-                window.history.go(-1);
             },
 
             selectPromo: function(promo){
