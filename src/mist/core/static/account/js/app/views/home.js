@@ -30,8 +30,8 @@ define('app/views/home', [
                         }
                     }
                 } else {
-                    $('a.Basic').text('Try it!');
-                    $('td.pricing.Basic').text('Free trial (no credit card required)');
+                    $('a.Startup').text('Try it!');
+                    $('td.pricing.Startup').text('Free trial (no credit card required)');
                 }
             },
 
@@ -63,7 +63,7 @@ define('app/views/home', [
                         Mist.current_plan['has_expired'] = true;
                         $('#cancel-dialog .ajax-loader').hide();
                         $('#cancel-dialog button').button('enable');
-                        $('a.Basic span.ui-btn-text').text('Purchase');
+                        $('a.Startup span.ui-btn-text').text('Purchase');
                         $('#cancel-dialog').popup('close');
                     },
                     error: function(jqXHR, textstate, errorThrown){
@@ -221,7 +221,7 @@ define('app/views/home', [
             },
 
             purchase: function(plan){
-                if (!(Mist.current_plan['title']) && (plan.title == 'Basic')) {
+                if (!(Mist.current_plan['title']) && (plan.title == 'Startup')) {
                     //User asked for trial
                     $('#details-name-required').hide();
                     $('#details-company-required').hide();

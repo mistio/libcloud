@@ -371,7 +371,7 @@ def user_current_plan(user):
         expiration = float(current_plan.get('expiration', 0))
         if not expiration or expiration < time():
             current_plan['has_expired'] = 'True'
-        if current_plan['title'] == 'Basic' and not customerId:
+        if current_plan['title'] == 'Startup' and not customerId:
             current_plan['isTrial'] = 'True'
         #return str rather than unicode strings, for the sake of js
         return dict(map(dict_convert, current_plan.iteritems()))
