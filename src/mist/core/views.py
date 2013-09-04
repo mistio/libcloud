@@ -744,7 +744,9 @@ def add_promo_code(request):
     promo_codes = db.promo_codes
     promo_codes.save(promo_code_dict, safe=True)
 
-    return json.dumps(promo_code_dict, sort_keys=True, indent=4, default=json_util.default)
+    promo_code_dict.pop('_id')
+
+    return promo_code_dict
 
 @view_config(route_name='promo_code', request_method='GET', renderer='json')
 def promo_codes(request):

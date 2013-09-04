@@ -6,7 +6,6 @@ define('app/models/promo_code', ['ember'],
      */
     function() {
         return Ember.Object.extend({
-            _id: null,
             code: null,
             machine_limit: null,
             expiration: null,

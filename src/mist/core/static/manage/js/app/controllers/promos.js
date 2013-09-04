@@ -25,7 +25,6 @@ define('app/controllers/promos', [
                 Ember.run.next(function(){
                     $.getJSON('/promo_code', function(data) {
                         data.forEach(function(item){
-                            console.log(item);
                             that.pushObject(Promo.create(item));
                         });
                     }).error(function() {
