@@ -20,13 +20,6 @@ define('app/views/user_change_status_dialog', [
                 window.history.go(-1);
             },
 
-            promo_code: function() {
-                var users = this.getSelectedUsers();
-                users.forEach(function(user){
-                    user.assign_promo_code('promo_code');
-                });
-            },
-
             remove_admin: function() {
                 var users = this.getSelectedUsers();
                 users.forEach(function(user){
@@ -72,8 +65,6 @@ define('app/views/user_change_status_dialog', [
                 users.forEach(function(user){
                     user.assign_promo_code($('#select-promo-code').val());
                 });
-                $('#input-promo-container').hide();
-                window.history.go(-1);
             },
 
             init: function() {

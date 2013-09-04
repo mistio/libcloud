@@ -105,19 +105,23 @@ define('app/models/user', ['ember'],
 
                 payload = {'action': 'assign_promo_code', 'promo_code' : promo_code};
 
-                //add spinner
+                $('#dialog-change-status .ajax-loader').show();                
                 $.ajax({
                     url: 'users/' + that.email,
                     type: 'POST',
                     headers: { "cache-control": "no-cache" },
                     data: payload,
                     success: function(data) {
-                        //stop spinner, report success
-                        console.log('success');
+                        $('#dialog-change-status .ajax-loader').hide();                                        
+                        $('#input-promo-container').hide();
+                        window.history.go(-1);
                     },
                     error: function(jqXHR, textstate, errorThrown) {
-                       //stop spinner, report error
-                        console.log('error');
+                        $('#dialog-change-status .ajax-loader').hide();
+                        alert(jqXHR.responseText);
+                        $('#input-promo-container').hide();
+                        window.history.go(-1);
+                        
                     }
                 });
             },

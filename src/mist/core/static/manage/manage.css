@@ -70,6 +70,7 @@ li.node .status-description {
 
 #input-promo-container {
     display: none;
+    padding-bottom: 45px;    
 }
 
 #promo-form-container {
@@ -85,7 +86,7 @@ li.node .status-description {
     margin-bottom: 20px;
 }
 
-#dialog-add-promo .ajax-loader {
+#dialog-add-promo .ajax-loader, #dialog-change-status .ajax-loader {
    background: url("/resources/images/spinner.gif") no-repeat center;
     float: right;
     display: none;
@@ -96,6 +97,9 @@ li.node .status-description {
     margin-left: 10px;
 }
 
+#dialog-change-status .ajax-loader {
+    margin-top: 0px;
+}
 
 #promo-basic-table {
     border-collapse: collapse;

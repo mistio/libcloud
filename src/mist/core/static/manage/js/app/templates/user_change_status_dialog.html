@@ -7,10 +7,11 @@
         <div id="input-promo-container">
             <select name="select-promo-code" id="select-promo-code">
                 {{#each Mist.promosController.content}}
-                   <option {{bindAttr value="promo_code"}}>{{promo_code}}</option>
+                   <option {{bindAttr value="promo_code"}} selected="false">{{promo_code}} -users:{{users}}</option>
                 {{/each}}
             </select>
             <a data-role="button" data-theme="b" {{action assignPromoCode}}>Assign</a>
+            <div class="ajax-loader"></div>                    
         </div>
         <a data-role="button" {{action grant_admin}}>Grant admin</a>
         <a data-role="button" {{action remove_admin}}>Revoke admin</a>
