@@ -730,13 +730,15 @@ def add_promo_code(request):
         return Response('Unauthorized', 401)
 
     params = request.json_body       
-    
-    promo_code = params.get('promo_code', '')
-    machine_limit = int(params.get('machine_limit', 1))
-    expiration = int(params.get('expiration', 1))
-    duration = int(params.get('duration', 1))
-    number_of_users = int(params.get('users', 1))
-
+    try:
+        promo_code = params.get('promo_code', '')
+        machine_limit = int(params.get('machine_limit', 1))
+        expiration = int(params.get('expiration', 1))
+        duration = int(params.get('duration', 1))
+        number_of_users = int(params.get('users', 1))
+    except:
+        return Response('Make sure the parameters are valid', 503)
+        
     promo_code_dict = {'promo_code': promo_code, 'title': 'PROMO', 'machine_limit': machine_limit, \
         'expiration': add_months(expiration), 'duration': duration, 'users': number_of_users
     }

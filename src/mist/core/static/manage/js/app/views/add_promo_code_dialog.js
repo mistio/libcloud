@@ -76,7 +76,8 @@ define('app/views/add_promo_code_dialog', [
                         $.mobile.changePage('#promos');
                     },
                     error: function(jqXHR, textstate, errorThrown) {
-                        $('#dialog-add-promo .ajax-loader').hide();                                    
+                        $('#dialog-add-promo .ajax-loader').hide();     
+                        alert(jqXHR.responseText);                                                       
                     }
                 });
             }
