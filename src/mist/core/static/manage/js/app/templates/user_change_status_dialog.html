@@ -5,11 +5,16 @@
     <div data-role="content">
         <a data-role="button" {{action openPromoCode}}>Assign promo code</a>
         <div id="input-promo-container">
-            <select name="select-promo-code" id="select-promo-code">
-                {{#each Mist.promosController.content}}
-                   <option {{bindAttr value="promo_code"}} selected="false">{{promo_code}} -users:{{users}}</option>
-                {{/each}}
-            </select>
+            <div class="promo-collapsible" data-role="collapsible" data-iconpos="right" data-corners="true" data-collapsed-icon="arrow-d" data-expanded-icon="arrow-u">
+                <h2>Select Promo code</h2>
+                <ul class="select-listmenu" id="select-promo-code" data-role="listview" data-divider-theme="d" data-corners="true">
+                    {{#each Mist.promosController.content}}
+                    <li data-icon="false" data-corners="true">
+                        <a href="#" {{bindAttr title="promo_code"}} {{action selectPromo promo_code}}>{{promo_code}}</a>
+                    </li>
+                    {{/each}}
+                </ul>
+            </div>
             <a data-role="button" data-theme="b" {{action assignPromoCode}}>Assign</a>
             <div class="ajax-loader"></div>                    
         </div>

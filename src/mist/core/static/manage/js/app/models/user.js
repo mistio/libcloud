@@ -114,14 +114,11 @@ define('app/models/user', ['ember'],
                     success: function(data) {
                         $('#dialog-change-status .ajax-loader').hide();                                        
                         $('#input-promo-container').hide();
-                        window.history.go(-1);
                     },
                     error: function(jqXHR, textstate, errorThrown) {
                         $('#dialog-change-status .ajax-loader').hide();
                         alert(jqXHR.responseText);
                         $('#input-promo-container').hide();
-                        window.history.go(-1);
-                        
                     }
                 });
             },
