@@ -744,9 +744,14 @@ def add_promo_code(request):
     promo_codes = db.promo_codes
     promo_codes.save(promo_code_dict, safe=True)
 
-    promo_code_dict.pop('_id')
-
-    return promo_code_dict
+    ret = {'_id': str(promo_code_dict['_id']),
+            'promo_code': promo_code,
+            'machine_limit': machine_limit,
+            'expiration': datetime.date.fromtimestamp(float(add_months(expiration))).isoformat(),                    
+            'duration': duration,
+            'users': number_of_users                                                         
+    }
+    return ret
 
 @view_config(route_name='promo_code', request_method='GET', renderer='json')
 def promo_codes(request):
@@ -773,7 +778,7 @@ def promo_codes(request):
         ret.append({'_id': str(promo_code['_id']),
                     'promo_code': promo_code.get('promo_code', ''),
                     'machine_limit': promo_code.get('machine_limit', ''),                    
-                    'expiration': promo_code.get('expiration', ''),
+                    'expiration': datetime.date.fromtimestamp(float(promo_code.get('expiration', '0'))).isoformat(),                    
                     'duration': promo_code.get('duration', ''),
                     'users': promo_code.get('users', '')                                                            
                    })
@@ -1499,7 +1504,7 @@ def check_monitoring(request):
     connection = MongoClient(mongo_uri)
     db = connection['mist']
     users = db.users
-    import pdb; pdb.set_trace()    
+
     if session.get('email'):
         user = users.find_one({'email': session['email']})
         auth_key = False
