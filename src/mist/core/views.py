@@ -169,6 +169,9 @@ def account(request):
     return {'email': user.get('email'),
             'company_name': user.get('company_name', ''),
             'name': user.get('name', ''),
+            'country': user.get('country', ''),
+            'number_of_servers': user.get('number_of_servers', ''),
+            'number_of_people': user.get('number_of_people', ''),       
             'current_plan': user_current_plan(user),
             'user_plans': user_plans(user),
             'plans': PLANS,
@@ -316,6 +319,11 @@ def update_user_settings(request, renderer='json'):
             new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
             user_plans.append(new_plan)
             user['plans'] = user_plans
+            user['name'] = params.get('name', '')
+            user['company_name'] = params.get('company_name', '')
+            user['country'] = params.get('country', '')
+            user['number_of_servers'] = params.get('number_of_servers', '')      
+            user['number_of_people'] = params.get('number_of_people', '')                                                                              
             users.save(user, safe=True)
             return new_plan
         else:
