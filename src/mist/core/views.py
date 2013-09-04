@@ -1533,7 +1533,7 @@ def check_monitoring(request):
            'auth_key': auth_key,
            'machines': [],           
            'rules': user.get('rules', {}),
-           'user_details': [ str(user.get('name', '')), str(user.get('company_name', '')) ],
+           'user_details': [ str(user.get('name', '')), str(user.get('company_name', '')), str(user.get('country', '')), str(user.get('number_of_servers', '')), str(user.get('number_of_people', '')) ],
            }
 
     for backend_id in user['backends']:
