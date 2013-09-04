@@ -65,6 +65,9 @@ define( 'app', [
         App.set('plans', PLANS);
         App.set('email', EMAIL);
         App.set('name', NAME);
+        App.set('country', COUNTRY);
+        App.set('number_of_servers', NUMBER_OF_SERVERS);
+        App.set('number_of_people', NUMBER_OF_PEOPLE);
         App.set('company_name', COMPANY_NAME);
         App.set('current_plan', CURRENT_PLAN);
         App.set('user_plans', USER_PLANS);

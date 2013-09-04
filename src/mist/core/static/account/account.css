@@ -21,7 +21,7 @@
 
 .details-container {
     background-color: #FFFFFF;
-    height: 126px;
+    height: 250px;
     margin-top: 20px;
     padding: 20px;
     border: 1px solid #CCCCCC;
@@ -59,8 +59,8 @@ table.plans {
     float: left;
 }
 
-.field-legend {
-    min-width: 100px;
+.details-container .field-legend {
+    min-width: 170px;
     float: left;
     clear: left;
     margin-top: 15px;
