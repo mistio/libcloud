@@ -63,6 +63,18 @@ define('app/views/user_change_status_dialog', [
                 return users;
             },
 
+            openPromoCode: function() {
+                $('#input-promo-container').show();
+            },
+
+            assignPromoCode: function() {
+                var users = this.getSelectedUsers();
+                users.forEach(function(user){
+                    user.assign_promo_code($('#select-promo-code').val());
+                });
+                window.history.go(-1);
+            },
+
             init: function() {
                 this._super();
                 // cannot have template in home.pt as pt complains

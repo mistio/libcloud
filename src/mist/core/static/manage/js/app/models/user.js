@@ -103,7 +103,7 @@ define('app/models/user', ['ember'],
                 var that = this;
                 var payload = {};                
 
-               payload = {'action': 'assign_promo_code', 'promo_code' : promo_code};
+                payload = {'action': 'assign_promo_code', 'promo_code' : promo_code};
 
                 //add spinner
                 $.ajax({
@@ -113,11 +113,11 @@ define('app/models/user', ['ember'],
                     data: payload,
                     success: function(data) {
                         //stop spinner, report success
-                        that.set('plan', data.plan);
-                        that.set('plans', data.plans);                        
+                        console.log('success');
                     },
                     error: function(jqXHR, textstate, errorThrown) {
                        //stop spinner, report error
+                        console.log('error');
                     }
                 });
             },

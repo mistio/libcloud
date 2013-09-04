@@ -68,6 +68,10 @@ li.node .status-description {
     clear: left;
 }
 
+#input-promo-container {
+    display: none;
+}
+
 #promo-form-container {
     width: 320px;
 }
