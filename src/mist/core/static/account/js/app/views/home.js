@@ -247,7 +247,8 @@ define('app/views/home', [
                     $('#details-company-required').hide();
                     if ($('#details-user-name').val() && $('#details-company-name').val() && $('#details-country').val() && $('#details-number_of_people').val() && $('#details-number_of_servers').val()) {
                         var payload = {
-                            "action": 'update_details', 
+                            "action": 'get_trial',
+                            "plan": plan.title,
                             "name": $('#details-user-name').val(),
                             "company_name": $('#details-company-name').val(),
                             "country": $('#details-country').val(),                        
