@@ -807,6 +807,11 @@ span.webfwd-badge {
     margin-top: 8px;
 }
 
+.modal-body .modal-label span {
+    font-size: 80%;
+    color: rgb(170,170,170);
+}
+
 .modal-footer .ui-btn {
     float: right;
     margin-top: 15px;

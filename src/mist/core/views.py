@@ -36,7 +36,7 @@ from fabric.api import env, run, sudo
 from mist.io.helpers import run_command
 from mist.io.helpers import connect
 from mist.io.helpers import generate_backend_id
-from mist.io.helpers import generate_keypair, get_private_key, get_keypair
+from mist.io.helpers import generate_keypair, get_private_key, get_keypair, validate_key_pair
 
 from mist.core.helpers import set_default_key
 from mist.core.helpers import associate_key
@@ -1251,7 +1251,10 @@ def add_backend(request, renderer='json'):
     #will create a duplicate account with a different e-mail using the same
     #provider credentials.
     backend_id = generate_backend_id(provider, region, apikey)
-
+    
+    if backend_id in backends:
+        return Response('Backend exists', 409)
+    
     backend = {'title': params.get('provider', '0').get('title', ''),
                'provider': provider,
                'apikey': apikey,
@@ -1358,41 +1361,65 @@ def update_keys(request):
 
 
 @view_config(route_name='key', request_method='PUT', renderer='json')
-def add_key(request):
-    """Creates a new keypair.
+def edit_key(request):
+    """Creates or edits a keypair.
 
     It overrides the respective mist.io view. The only diffrence is that it
     gets data from the database and updates both the session and the database.
 
     """
+    
     session = request.environ['beaker.session']
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})
+    
     if not user:
         return Response('Unauthorized', 401)
-
+    
     params = request.json_body
-    key_name = params.get('name', '')
-
+    key_id = params.get('name', '')
+    old_id = params.get('oldname', '')
+    keypairs = user['keypairs']
+    
+    if not key_id:
+        ret = Response('Key name not provided', 400)
+    
     key = {'public' : params.get('pub', ''),
-           'private' : params.get('priv', ''),
-           'machines': []}
+            'private' : params.get('priv', '')}
 
-    if not len(user['keypairs']):
+    if old_id:
+        if old_id != key_id:
+            if key_id in keypairs:
+                return Response('Key "%s" already exists' % key_id, 409)
+            keypairs[key_id] = key
+            keypairs[key_id]['machines'] = keypairs[old_id].get('machines', [])
+            keypairs.pop(old_id)
+        else:        
+            keypairs[key_id] = key
+    else:
+        if key_id in keypairs:
+            return Response('Key "%s" already exists' % key_id, 409)     
+        keypairs[key_id] = key
+        
+    if key['public'] and key['private']:
+        if not validate_key_pair(key['public'], key['private']):
+            return Response('Key pair is not valid', 409)
+        
+    if len(keypairs) < 2:
         key['default'] = True
-
-    user['keypairs'][key_name] = key
+    
     users.save(user, safe=True)
 
     session['keypairs'] = user['keypairs']
     session.save()
 
-    ret = {'name': key_name,
+    ret = {'name': key_id,
            'pub': key['public'],
            'priv': key['private'],
-           'default_key': key.get('default', False)}
+           'default_key': key.get('default', False),
+           'machines': keypairs[key_id].get('machines', [])}
 
     return ret
 
@@ -1531,14 +1558,25 @@ def check_monitoring(request):
 
     if not user:
         return Response('NotFound', 404)
+        
+    rules = user.get('rules', {})
+    for r in rules:
+        metric = rules[r]['metric']
+        if metric == 'network-tx':
+            max_value = 12500
+        elif metric == 'disk-write':
+            max_value = 30000
+        else:
+            max_value = 100
+        rules[r]['max_value'] = max_value
 
     ret = {
            'current_plan': user_current_plan(user),
            'auth_key': auth_key,
            'machines': [],           
-           'rules': user.get('rules', {}),
+           'rules': rules,
            'user_details': [ str(user.get('name', '')), str(user.get('company_name', '')), str(user.get('country', '')), str(user.get('number_of_servers', '')), str(user.get('number_of_people', '')) ],
-           }
+          }
 
     for backend_id in user['backends']:
         machines = user['backends'][backend_id].get('machines',{})
@@ -1611,7 +1649,7 @@ def get_loadavg(request, action=None):
 
 
 @view_config(route_name='update_monitoring', request_method='POST', renderer='json')
-def update_monitoring(request, action=None):
+def update_monitoring(request, action=None, email=None, backend_id=None, machine_id=None):
     """Enable/disable monitoring for this machine.
     """
     session = request.environ['beaker.session']
@@ -1623,6 +1661,8 @@ def update_monitoring(request, action=None):
     # get user
     if session.get('email'):
         user = users.find_one({'email': session['email']})
+    elif email: #triggered by destroy_action()
+        user = users.find_one({'email': email})
     else:
         params = request.params
         user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
@@ -1632,8 +1672,10 @@ def update_monitoring(request, action=None):
 
     # check if the request is valid
     try:
-        backend_id = request.matchdict['backend']
-        machine_id = request.matchdict['machine']
+        if not backend_id:
+            backend_id = request.matchdict['backend']
+        if not machine_id:
+            machine_id = request.matchdict['machine']
         #FIXME: try to store useful info for alerting the user afterwards!
         if not action:
             try:
@@ -1767,6 +1809,10 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     users.save(user, safe=True)
     log_event(request, action='enableMon', backendId=backend_id, machineId=machine_id, payload=payload)
 
+    ret = push_dummy_rule(users, user, machine_id, backend_id, machine_uuid, collectd_password, monitor_server.get('uri', None))
+    if ret != 0:
+        log.error("Cannot post dummy rule to mist.monitor")
+
     return payload
 
 
@@ -1798,15 +1844,16 @@ def disable_monitoring(request, users, user, backend_id, machine_id, secret, mon
             log.debug(" Removing rule %s as uuids match" % rkey)
             rules_to_delete.append(rkey)
 
+    email = user.get('email', None)
+    if not email:
+        log.error("Cannot get user's email from dict")
+
     for rule_id_to_del in rules_to_delete:
-        _delete_rule(request, rule_id=rule_id_to_del)
+        _delete_rule(request, rule_id=rule_id_to_del, email=email)
         del rules[rule_id_to_del]
 
     # update the user to uuid mapping collection
     # FIXME: pretty ugly
-    email = user.get('email', None)
-    if not email:
-        log.error("Cannot get user's email from dict")
 
     connection = MongoClient(mongo_uri)
     db = connection['mist']
@@ -1978,14 +2025,16 @@ def set_machine_metadata(request):
 
 @view_config(route_name='machine', request_method='POST',
              request_param='action=reboot', renderer='json')
-def reboot_machine(request):
+def reboot_machine(request, backendId=False, machineId=False, email=None):
     """Reboots a machine on a certain backend."""
 
     from mist.io.views import reboot_machine
-    ret = reboot_machine(request)
+    ret = reboot_machine(request, backend_id=backendId, machine_id=machineId)
 
-    machineId = request.matchdict['machine']
-    backendId = request.matchdict['backend']
+    if not machineId:
+        machineId = request.matchdict['machine']
+    if not backendId:
+        backendId = request.matchdict['backend']
     log_event(request, action='reboot', backendId=backendId, machineId=machineId)
     return ret
 
@@ -2004,16 +2053,18 @@ def start_machine(request):
 
 @view_config(route_name='machine', request_method='POST',
              request_param='action=destroy', renderer='json')
-def destroy_machine(request):
+def destroy_machine(request, backendId=False, machineId=False, email=None):
     from mist.io.views import destroy_machine
-    ret = destroy_machine(request)
+    ret = destroy_machine(request, backend_id = backendId, machine_id = machineId)
 
-    machineId = request.matchdict['machine']
-    backendId = request.matchdict['backend']
+    if not machineId:
+        machineId = request.matchdict['machine']
+    if not backendId:
+        backendId = request.matchdict['backend']
     log_event(request, action='destroy', backendId=backendId, machineId=machineId)
 
     # disable monitoring for this machine, since we destroy it
-    update_monitoring(request, action='disable')
+    update_monitoring(request, action='disable', email=email, backend_id=backendId, machine_id=machineId)
 
     return ret
 
@@ -2055,13 +2106,62 @@ def list_machines(request):
 
     return ret
 
+def add_dummy_rule(backend_id, machine_id):
+    """Creates a dummy rule to periodically 
+       check if we get data from the VM
+    """
 
-@view_config(route_name='rules', request_method='POST', renderer='json')
-def update_rule(request):
+    metric = 'load'
+    operator = 'gt'
+    value = 100
+    action = 'alert'
+    command = None
+    time_to_wait = 30
+
+    rule = {'rule_id': 'mist-check-%s' % machine_id,
+            'backend': backend_id,
+            'machine': machine_id,
+            'metric' : metric,
+            'operator': operator,
+            'value'  : value,
+            'action': action,
+            'time_to_wait': time_to_wait,
+            'command': command,}       
+
+    #users.save(user, safe=True)
+
+    return rule
+
+
+def push_dummy_rule(users, user, machine_id, backend_id, machine_uuid, machine_password, monitor_uri):
+    """Pushes the a dummy rule to mist.monitor
+    """
+
+    rule = add_dummy_rule(backend_id, machine_id)
+
+    payload = rule
+    if not payload:
+        log.error("Rule does not exist")
+        return 1
+    payload['rule_action'] = 'add'
+    payload['email'] = user.get('email', None)
+    payload['uuid'] = machine_uuid
+    payload['backend_id'] = backend_id
+    payload['machine_id'] = machine_id
+    payload['machine_password'] = machine_password
+    payload['rule_id'] = rule.get('rule_id', None)
+    json_data = json.dumps(payload)
+    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
+    monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
+    req = requests.put(monitor_post_uri, headers=headers, data=json_data)
+
+    return 0
+
+
+
+def _update_rule(request, session, mongo_uri, email=None):
     """Creates or updates a rule.
     """
-    session = request.environ['beaker.session']
-    mongo_uri = request.registry.settings['mongo_uri']
     connection = MongoClient(mongo_uri)
     db = connection['mist']
     users = db.users
@@ -2070,6 +2170,8 @@ def update_rule(request):
     if session.get('email'):
         user = users.find_one({'email': session['email']})
         params = request.json_body
+    elif email: #triggered by enable_monitoring()
+        user = users.find_one({'email': email})
     else:
         params = request.params
         user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
@@ -2090,6 +2192,13 @@ def update_rule(request):
     command = params.get('command', None)
     time_to_wait = params.get('time_to_wait', 60)
 
+    if metric == 'network-tx':
+        max_value = 12500
+    elif metric == 'disk-write':
+        max_value = 30000
+    else:
+        max_value = 100
+
     if not rule_id: # add new rule
         rule_id = 'rule%d' % user['rule_counter']   
         rule = {'backend': params.get('backendId', None),
@@ -2099,6 +2208,7 @@ def update_rule(request):
                 'value'  : value,
                 'action': action,
                 'time_to_wait': time_to_wait,
+                'max_value': max_value,
                 'command': command,}       
         user['rules'][rule_id] = rule
         user['rule_counter'] += 1    
@@ -2137,14 +2247,27 @@ def update_rule(request):
     json_data = json.dumps(payload)
     headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
     monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
+    log.error(payload)
     req = requests.put(monitor_post_uri, headers=headers, data=json_data)
 
     users.save(user, safe=True)   
-    ret = {'id': rule_id,}
+    ret = {'id': rule_id, 'max_value': max_value}
     return ret
 
 
-def _delete_rule(request, rule_id=None):
+@view_config(route_name='rules', request_method='POST', renderer='json')
+def update_rule(request):
+    """Creates or updates a rule.
+    """
+    session = request.environ['beaker.session']
+    mongo_uri = request.registry.settings['mongo_uri']
+
+    ret = _update_rule(request, session, mongo_uri)
+
+    return ret
+
+
+def _delete_rule(request, rule_id=None, email=None):
     """Deletes a rule.
     """
     session = request.environ['beaker.session']
@@ -2156,6 +2279,8 @@ def _delete_rule(request, rule_id=None):
     # get user
     if session.get('email'):
         user = users.find_one({'email': session['email']})
+    elif email: #triggered by destroy_action()
+        user = users.find_one({'email': email})
     else:
         params = request.params
         user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
@@ -2263,7 +2388,7 @@ Date: %s
 
 """
 
-def alert_action(request, params, action, metric, dns_name, name, public_ips, email):
+def alert_action(request, params, action, metric, dns_name, name, public_ips, email, template=None):
     """
     """
 
@@ -2271,8 +2396,6 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
     description = params.get('description', None) 
     timestamp = params.get('timestamp', None) 
     time_to_wait = params.get('time_to_wait', None) 
-    if 'NO DATA' in description:
-        log.error("Handle no data case, Ticket #424 -- unimplemented")
     if trigger == 1:
         state = "WARNING"
     elif trigger == 0:
@@ -2297,9 +2420,16 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
         else:
             ips = public_ips[0]
     rule_id = params.get("rule_id", None)
-    rule = params.get("rule", " ")
-    log.error(rule)
-    rule = "%s %s for %s seconds" % (metric, rule, time_to_wait)
+    rule = params.get("rule", None)
+    #log.error(rule)
+    if not rule:
+        rule = "No data"
+    elif rule == "No data for alert":
+        rule = "Monitoring stats unavailable"
+        metric = "Monitoring data"
+        value = "unavailable"
+    else:
+        rule = "%s %s for %s seconds" % (metric, rule, time_to_wait)
 
     subject = '[mist.io] *** %s *** from %s: %s' % (state, name, metric)
     
@@ -2312,13 +2442,19 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
         secs_ago = "%d seconds ago" % secs
     if metric == 'cpu':
         formatted_value = '%s%%' % int(value * 100)
+    elif metric == 'ram':
+        formatted_value = '%s%%' % int(value)
+    elif metric == 'network-tx' or metric == 'disk-write':
+        formatted_value = '%s KB/s' % int(value / 1000)
     else:
         formatted_value = '%s' % value
     if not hostname:
         hostname = "%s" % ips
     else:
         hostname = "%s (%s)" % (hostname, ips)
-    body = alert_mail_template % (name, hostname, rule, state, action, local_time, state, metric, formatted_value, secs_ago)
+    if not template:
+        template = alert_mail_template
+    body = template % (name, hostname, rule, state, action, local_time, state, metric, formatted_value, secs_ago)
 
     return send_email(request, subject, sender, [email], body)
 
@@ -2359,6 +2495,7 @@ def cmd_action(request, params, user, machine_id, backend_id, command, metric, d
     """
 
     trigger = params.get('trigger', -3)
+    notified = params.get('notified', -3)
     keypairs = user.get('keypairs', None)
     if not keypairs:
         log.error("Cannot find keypairs for user")
@@ -2366,7 +2503,7 @@ def cmd_action(request, params, user, machine_id, backend_id, command, metric, d
     if not machine_id or not backend_id:
         log.error("Cannot find machine")
   
-    if trigger == 1:    
+    if trigger == 1 and notified == 1:
         # FIXME: get a list of associated keypairs with this machine
         keypair = get_keypair(keypairs, backend_id, machine_id)
         
@@ -2399,6 +2536,8 @@ def cmd_action(request, params, user, machine_id, backend_id, command, metric, d
                 break
 
         action_string = "%s -- %s\nOutput: %s" % ("command", command, "\n".join(ret.get('stdout', None)))
+    elif trigger == 1 and notified > 1:
+        action_string = "%s -- %s -- Reminder %d\n" % ("command", command, notified - 1)
     else:
         action_string = "%s -- %s\n" % ("command", command)
 
@@ -2407,50 +2546,59 @@ def cmd_action(request, params, user, machine_id, backend_id, command, metric, d
     return 0
 
 
-def reboot_action(request, backends, backend_id, machine_id):
+def reboot_action(request, backends, backend_id, machine_id, email):
     """
     """
-    #dirty patch request, to reuse helpers.connect
-    request.environ['beaker.session']['backends'] = backends
-    try:
-        conn = connect(request, backend_id)
-    except:
-        return 1
-    from libcloud.compute.base import Node
+    params = request.json_body
+    trigger = params.get('trigger', -3)
 
-    machine = Node(machine_id,
-                   name=machine_id,
-                   state=0,
-                   public_ips=[],
-                   private_ips=[],
-                   driver=conn)
-
-    machine.reboot()
+    if trigger == 1:
+        #dirty patch request, to reuse helpers.connect
+        request.environ['beaker.session']['backends'] = backends
+    
+        reboot_machine(request, backend_id, machine_id, email=email)
 
     return 0
 
 
-def destroy_action(request, backends, backend_id, machine_id):
+def destroy_action(request, backends, backend_id, machine_id, email):
     """
     """
-    #dirty patch request, to reuse helpers.connect
-    request.environ['beaker.session']['backends'] = backends
-    try:
-        conn = connect(request, backend_id)
-    except:
-        return 1
-    from libcloud.compute.base import Node
+    params = request.json_body
+    trigger = params.get('trigger', -3)
 
-    machine = Node(machine_id,
-                   name=machine_id,
-                   state=0,   
-                   public_ips=[],
-                   private_ips=[],
-                   driver=conn)
-
-    machine.destroy()
+    if trigger == 1:
+        #dirty patch request, to reuse helpers.connect
+        request.environ['beaker.session']['backends'] = backends
+    
+        destroy_machine(request, backend_id, machine_id, email=email)
 
     return 0
+
+
+def nodata_action(request, metric, dns_name, name, public_ips, email, backends, backendId, machineId):
+    """
+    """
+    params = request.json_body
+    trigger = params.get('trigger', -3)
+    notified = params.get('notified', -3)
+    reminder_list = params.get('reminder_list', [])
+    REMINDER_THRESHOLD = 9
+
+    # FIXME: we use 9 for the time being. 9 means the 9th value of the 
+    # reminder list, present in mist.monitor/rules.py
+    # We could consider something like len(reminder_list) or a value passed
+    # by mist.alert/mist.monitor. We should also notify the user with a 
+    # different email template.
+    if trigger == 1 and (notified == len(reminder_list) or notified == REMINDER_THRESHOLD):
+        request.environ['beaker.session']['backends'] = backends
+        update_monitoring(request, action='disable', email=email, backend_id=backendId, machine_id=machineId)
+        alert_action(request, params, "Disable monitoring", "Monitoring stats", dns_name, name, public_ips, email)
+    else:
+        alert_action(request, params, "Alert", "Monitoring stats", dns_name, name, public_ips, email)
+
+    #return 
+    return Response('OK', 200)
 
 @view_config(route_name='rules', request_method='PUT')
 def rule_triggered(request):
@@ -2477,24 +2625,33 @@ def rule_triggered(request):
         user = users.find_one({'email': email})
             
     if not user:
+        log.error("No such User")
         return Response('No such user', 401)
 
     if not rule_id:
         log.error("empty rule_id")
         return Response('Bad request', 400)
 
+    # Try to find the rule in the user's mongodb object
     rule = user['rules'].get(rule_id, None)
-    if not rule:
-        log.error("Cannot find rule_id %s in user's dict" % rule_id)
-        return Response('Bad Request', 400)
-
-    metric = rule.get('metric', None)
-    backend_id = rule.get('backend', None)
-    machine_id = rule.get('machine', None)
-    machine_password = params.get('machine_password', None)
-
+    if not rule: 
+        # if it's not successful, it means we're talking
+        # about our dummy rules to check for monitoring stats
+        log.info("Cannot find rule_id %s in user's dict" % rule_id)
+        log.info("This means it's an automated rule")
+        metric = params.get('metric', None)
+        backend_id = params.get('backend', None)
+        machine_id = params.get('machine', None)
+    else:
+        # else, we're OK, we get stuff from the mongodb object
+        metric = rule.get('metric', None)
+        backend_id = rule.get('backend', None)
+        machine_id = rule.get('machine', None)
+    
     if not metric or not backend_id or not machine_id:
-        log.error("Cannot get info from rule")
+        # somehting is wrong, eiter request.json or the rule object are corrupt
+        log.error("Cannot get info from rule/parameters")
+        log.error("metric, backend, machine = %s, %s, %s" % (metric, backend_id, machine_id))
         return Response('Internal Server Error', 500)
 
     backends = user['backends']
@@ -2508,50 +2665,72 @@ def rule_triggered(request):
         log.error('Cannot find machine with id %s' % machine_id)
         return Response('Internal Server Error', 500)
 
+    # Making sure we get triggered by mist.alert. If we don't auth 
+    # we'll have malicious users triggering arbitrary rules :S
+    # FIXME: do proper auth, don't just compare the plaintext password :S
+    machine_password = params.get('machine_password', None)
     if machine_password != machine['collectd_password']:
         return Response('Unauthorized', 401);
 
+    # get data for the alert mail
     dns_name = machine.get('dns_name', None)
     name = machine.get('name', None)
     public_ips = machine.get('public_ips', None)
+    description = params.get('description', None)
 
     if not dns_name or not public_ips or not name:
         log.debug("dns_name, name, public_ips %s %s %s" % (dns_name, name, public_ips))
+        # Can't activate alert without this info
         return Response('Internal Server Error', 500)
     
-    action = rule.get('action', None)
-    if not action:
-        log.error("Cannot get action from rule")
-        return Response('Internal Server Error', 500)
+    if not rule:
+        # If we cannot find the rule object in the database,
+        # and we are here, we have to check if its really a 
+        # no data alert.
+        log.info("Cannot get action from rule, maybe its a no data alert")
+        if 'NO DATA' in description:
+            log.info("Handle no data case")
+            return nodata_action(request, metric, dns_name, name, public_ips, email, backends, backend_id, machine_id)
+        else:
+            log.info("No, something is wrong :S")
+            return Response('Internal Server Error', 500)
+    else:
+        action = rule.get('action', None)
+        log.info("our rule action is : %s" % action)
+
+    if 'NO DATA' in description:
+        log.error("Handle no data case, for user-added rules")
+        return nodata_action(request, metric, dns_name, name, public_ips, email, backends, backend_id, machine_id)
 
     notified = params.get('notified', None)
+    trigger = params.get('trigger', -2)
     if action == 'alert':
+        if notified == 0 and trigger == 1:
+            # FIXME: we get here to say OK, but we havent notified for a warning :S
+            # BUG BUG BUG BUG
+            log.error("Hit on a bug due to alert/rules inconsistency")
         alert_action(request, params, action, metric, dns_name, name, public_ips, email)
     elif action == 'command':
             command = rule.get('command', None)
             log.debug("Will now execute command %s for user %s in machine %s" % (command, email, name))
-            #action_string = "%s -- not implemented yet\nCommand: %s" % (action, command)
-            if int(notified) == 1:
-                ret = cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email)
-                if ret == 1:
-                    return Response('Backend not found', 404)
-            else:
-                log.warning("We still get triggered to execute the command, notified = %d" % notified)
+            ret = cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email)
+            if ret == 1:
+                return Response('Backend not found', 404)
     elif action == 'reboot':
             log.debug("REBOOT machine %s (%s) for user %s " % (name, machine_uuid, email))
-            if int(notified) == 1:
-                ret = reboot_action(request, backends, backend_id, machine_id)
+            if int(notified) == 1 or trigger != 1:
+                ret = reboot_action(request, backends, backend_id, machine_id, email)
                 if ret == 1:
+                    log.error("cannot REBOOT machine %s (%s) for user %s, backend not found" % (name, machine_uuid, email))
                     return Response('Backend not found', 404)
-                else:
-                    action_string = "%s" % action
-                    alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
+                action_string = "%s" % action
             else:
-                log.warning("We still get triggered to reboot, notified = %d" % notified)
+                action_string = "%s -- Reminder %d" % (action, notified - 1)
+            alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
     elif action == 'destroy':
             log.debug("DESTROY machine %s (%s) for user %s " % (name, machine_uuid, email))
-            if int(notified) == 1:
-                ret = destroy_action(request, backends, backend_id, machine_id)
+            if int(notified) == 1 or trigger != 1 :
+                ret = destroy_action(request, backends, backend_id, machine_id, email)
                 if ret == 1:
                     return Response('Backend not found', 404)
                 else:

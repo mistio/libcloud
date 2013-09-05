@@ -11,7 +11,7 @@ requires = ['mist.io', 'beaker', 'python-memcached', 'gevent',
             'behaving', 'customerio']
 
 setup(name='mist.core',
-      version='0.9.11',
+      version='0.9.12',
       description='cloud management web app',
       long_description=README + '\n\n' +  CHANGES,
       classifiers=[
