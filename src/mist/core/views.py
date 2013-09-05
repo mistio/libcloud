@@ -121,7 +121,7 @@ def check_auth(request):
         ret = {
            'auth_key': auth_key,
            'current_plan': user_current_plan(user),
-           'user_details': [ str(user.get('name', '')), str(user.get('company_name', '')), str(user.get('country', '')), str(user.get('number_of_servers', '')), str(user.get('number_of_people', '')) ],
+           'user_details': { 'name': str(user.get('name', '')),  'company_name': str(user.get('company_name', '')), 'country': str(user.get('country', '')), 'number_of_servers': str(user.get('number_of_servers', '')), 'number_of_people': str(user.get('number_of_people', '')) },
   
         }
         return ret
@@ -1575,7 +1575,7 @@ def check_monitoring(request):
            'auth_key': auth_key,
            'machines': [],           
            'rules': rules,
-           'user_details': [ str(user.get('name', '')), str(user.get('company_name', '')), str(user.get('country', '')), str(user.get('number_of_servers', '')), str(user.get('number_of_people', '')) ],
+           'user_details': { 'name': str(user.get('name', '')),  'company_name': str(user.get('company_name', '')), 'country': str(user.get('country', '')), 'number_of_servers': str(user.get('number_of_servers', '')), 'number_of_people': str(user.get('number_of_people', '')) },           
           }
 
     for backend_id in user['backends']:
