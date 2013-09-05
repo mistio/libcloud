@@ -54,7 +54,7 @@
               <a class="header-item" href="#pricing">Pricing</a>
               <!--<a class="header-item noscroll" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="signup-header-link">Sign Up!</a>-->
               </span>
-            <a class="header-item noscroll" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#login" id="login-header-link">Login</a>
+            <a class="header-item noscroll" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#login" id="login-header-link">LOGIN</a>
           </div>
         </div>
 
@@ -179,8 +179,8 @@
                         <p class="s_month">per month</p>
                         </div>
                         <ul>
-                          <li>All Lite features</li>
-                          <li>Monitoring & automation for 5 servers</li>
+                          <li class="box-paid"><div>Lite +</div></li>
+                          <li>Monitoring &amp; automation for 5 servers</li>
                           <li>5 monitoring rules per server</li>
                           <li>1 week data retention</li>
                         </ul>      
@@ -196,8 +196,8 @@
                         <p class="s_month">per month</p>
                         </div>
                         <ul>
-                          <li>All Lite features</li>
-                          <li>Monitoring & automation for 20 servers</li>
+                          <li class="box-paid"><div>Lite +</div></li>
+                          <li>Monitoring &amp; automation for 20 servers</li>
                           <li>10 monitoring rules per server</li>
                           <li>1 month data retention</li>
                         </ul>     
@@ -214,8 +214,8 @@
                         <p class="s_month">per month</p>
                         </div>  
                         <ul>
-                          <li>All Lite features</li>
-                          <li>Monitoring & automation for 100 servers</li>
+                          <li class="box-paid"><div>Lite +</div></li>
+                          <li>Monitoring &amp; automation for 100 servers</li>
                           <li>Unlimited monitoring rules per server</li>
                           <li>1 year data retention</li>
                         </ul>   
