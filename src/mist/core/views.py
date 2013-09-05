@@ -1730,22 +1730,21 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
 
     monitored_machines = 0
     backends = user['backends']
-    for backend in backends:
-        # check if there is a machines dict and if the machine is already in it
-        if not user['backends'][backend].has_key('machines'):
-            user['backends'][backend]['machines'] = {}
+    # check if there is a machines dict and if the machine is already in it
+    if not user['backends'][backend_id].has_key('machines'):
+        user['backends'][backend_id]['machines'] = {}
 
-        machines = user['backends'][backend]['machines']
-        if not machines.get(machine_id):
-            machines[machine_id] = {}
-        else:
-            for m in machines:
-                if machine_id == m and machines[m].get('hasMonitoring', False):
-                    return Response('Monitoring is already enabled for this machine. Please refresh your browser', 402)
-                    
+    machines = user['backends'][backend_id]['machines']
+    if not machines.get(machine_id):
+        machines[machine_id] = {}
+    else:
         for m in machines:
-            if machines[m].get('hasMonitoring', False):
-                monitored_machines+=1
+            if machine_id == m and machines[m].get('hasMonitoring', False):
+                return Response('Monitoring is already enabled for this machine. Please refresh your browser', 402)
+                    
+    for m in machines:
+        if machines[m].get('hasMonitoring', False):
+            monitored_machines+=1
 
     if monitored_machines >= plan_monitored_machines and user['email'] not in ['mist.io@mist.io']:
         log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in his account' %
@@ -1976,6 +1975,8 @@ def get_stats(request):
     if machine and machine.get('monitor_server', None):
         uuid = machine['uuid']
         uri = machine['monitor_server']['uri'] + '/machines/' + uuid + '/stats?'
+    else:
+        log.error("Cannot find machine, or monitor_server (%s)" % machine)
 
     ret = {}
     if uri:
