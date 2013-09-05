@@ -464,10 +464,10 @@ border-bottom: 1px solid #c7c8c8;
 }
 
 .pricing-top{
-margin: 34px 30px 0px 30px;
-font-size: 20px;
+margin: 34px 30px 0px 10px;
+font-size: 23px;
 font-weight: 600;
-color: #CA8901;
+color: #5DC9B4;
 }
 
 .pricing-strap {
@@ -522,7 +522,6 @@ float: right;
         line-height: 1;
         margin: 25px 0 0 0;
         padding: 15px 0 15px 0;
-        border-bottom: 1px solid #CA8901;
     }
     
     .s_number{
@@ -541,7 +540,7 @@ float: right;
 
 
        .price_background {
-        background: #CA8901;
+        background: #5DC9B4;
         padding: 25px 0 25px 0;
         margin: 0;
     }
@@ -552,7 +551,7 @@ float: right;
 
     .s_price{
          font-size: 50px; /* 3.125em */
-         font-weight: 500;
+         font-weight: 700;
          margin: 0;
          padding: 10px 0 15px 0;
     }
@@ -842,16 +841,10 @@ float: right;
 .button {
     display: block;
     text-decoration: none;
-    background-image: -webkit-gradient(linear, left bottom, left top, from(#68ce55), to(#53b940)); /* Saf4+, Chrome */
-    background-image: -webkit-linear-gradient(#68ce55, #53b940); /* Chrome 10+, Saf5.1+ */
-    background-image:    -moz-linear-gradient(#68ce55, #53b940); /* FF3.6 */
-    background-image:     -ms-linear-gradient(#68ce55, #53b940); /* IE10 */
-    background-image:      -o-linear-gradient(#68ce55, #53b940); /* Opera 11.10+ */
-    background-image:         linear-gradient(#68ce55, #53b940);
-    background-color: #53b940;
-    -moz-border-radius: 6px;
-    -webkit-border-radius: 6px;
-    border-radius: 6px;
+
+    background-color: #2BA859 ; /*#53b940;*/ /* 1CB159*/
+
+    border-radius: 0px;
     border: 1px solid #189e01;
 
     /* useful if you don't want a bg color from leaking outside the border: */
@@ -873,13 +866,8 @@ float: right;
 }
 
 .button:hover {
-    background-image: -webkit-gradient(linear, left top, left bottom, from(#68ce55), to(#68ce55)); /* Saf4+, Chrome */
-    background-image: -webkit-linear-gradient(#68ce55, #68ce55); /* Chrome 10+, Saf5.1+ */
-    background-image:    -moz-linear-gradient(#68ce55, #68ce55); /* FF3.6 */
-    background-image:     -ms-linear-gradient(#68ce55, #68ce55); /* IE10 */
-    background-image:      -o-linear-gradient(#68ce55, #68ce55); /* Opera 11.10+ */
-    background-image:         linear-gradient(#68ce55, #68ce55);
-    background-color: #68ce55;
+
+    background-color: #1CB159; /*#68ce55;*/
 }
 
 .button:active {
