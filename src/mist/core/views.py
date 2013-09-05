@@ -39,8 +39,8 @@ from mist.io.helpers import generate_backend_id
 from mist.io.helpers import generate_keypair, get_private_key, get_keypair, validate_key_pair
 
 from mist.core.helpers import set_default_key
-from mist.core.helpers import associate_key
-from mist.core.helpers import disassociate_key
+from mist.io.views import associate_key, disassociate_key
+
 from mist.core.helpers import encrypt
 from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache

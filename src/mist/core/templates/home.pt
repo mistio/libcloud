@@ -17,7 +17,7 @@
     <meta property="og:title" content="mist.io :: touch the clouds ::" />
     <meta property="og:description" content="Manage and monitor your virtual machines across clouds using any device that can access the web" />
 
-    <title>mist.io :: touch the clouds ::</title>
+    <title>mist.io :: cloud management in your pocket ::</title>
 
     <link rel="stylesheet" href="core/jquery.mobile-1.2.0.min.css" />
     <link rel="stylesheet" href="core/splash.css"/>
