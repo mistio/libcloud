@@ -25,7 +25,7 @@
     <!--[if lt IE 9]>
       <script src="//html5shim.googlecode.com/svn/trunk/html5.js"></script>
     <![endif]-->
-
+<!--
     <script type="text/javascript">
       var _gaq = _gaq || [];
       _gaq.push(['_setAccount', 'UA-30476788-1']);
@@ -37,6 +37,7 @@
         var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
       })();
     </script>
+  -->
     <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css'>
 
   </head>
@@ -50,7 +51,8 @@
             <span id="header-sections">
               <a class="header-item" href="#howitworks">How it works</a>
               <a class="header-item" href="#features">Features</a>
-              <a class="header-item noscroll" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="signup-header-link">Sign Up!</a>
+              <a class="header-item" href="#pricing">Pricing</a>
+              <!--<a class="header-item noscroll" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="signup-header-link">Sign Up!</a>-->
               </span>
             <a class="header-item noscroll" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#login" id="login-header-link">Login</a>
           </div>
@@ -146,6 +148,101 @@
                       </div>
                 </div>
             </div>
+
+              <div id="pricing" class="wrap-section">
+                <div class="section">
+                  <h2 id="pricing-title" class="section-title">Pricing</h2>
+                <p class="pricing-top">30 day free trial. No credit card required, no commitment.</p>
+                <div class="feature price-grid">
+                  <div class="price-box">
+                        <h2 class="s_service">Lite</h2>
+                        <p class="s_number">0</p>
+                        <p class="s_monitored">Monitored Servers</p>
+                        <div class="price_background">
+                        <p class="s_price">free</p>
+                        <p class="s_month">forever</p>
+                        </div> 
+                         <ul>
+                          <li>Unlimited backends & managed servers</li>
+                          <li>Create, reboot, destroy servers</li>
+                          <li>Filter & tag into groups</li>
+                          <li>Send commands from anywhere</li>
+                        </ul>    
+                </div>
+              </div>
+
+                <div class="feature price-grid">
+                  <div class="price-box">
+                        <h2 class="s_service">Basic</h2>
+                        <p class="s_number">5</p>
+                        <p class="s_monitored">Monitored Servers</p>
+                        <div class="price_background">
+                        <p class="s_price">$39</p>
+                        <p class="s_month">per month</p>
+                        </div>
+                        <ul>
+                          <li>All Lite features</li>
+                          <li>Monitoring & automation for 5 servers</li>
+                          <li>5 monitoring rules per server</li>
+                          <li>1 week data retention</li>
+                        </ul>      
+                </div>
+              </div>
+
+                <div class="feature price-grid">
+                  <div class="price-box">
+                        <h2 class="s_service">Startup</h2>
+                        <p class="s_number">20</p>
+                        <p class="s_monitored">Monitored Servers</p>
+                        <div class="price_background">
+                        <p class="s_price">$149</p>
+                        <p class="s_month">per month</p>
+                        </div>
+                        <ul>
+                          <li>All Lite features</li>
+                          <li>Monitoring & automation for 20 servers</li>
+                          <li>10 monitoring rules per server</li>
+                          <li>1 month data retention</li>
+                        </ul>     
+
+                  </div>   
+                </div>
+
+                <div class="feature price-grid">
+                      <div class="price-box">
+                        <h2 class="s_service">Enterprise</h2>
+                        <p class="s_number">100</p>
+                        <p class="s_monitored">Monitored Servers</p>
+                        <div class="price_background">
+                        <p class="s_price">$1599</p>
+                        <p class="s_month">per month</p>
+                        </div>  
+                        <ul>
+                          <li>All Lite features</li>
+                          <li>Monitoring & automation for 100 servers</li>
+                          <li>Unlimited monitoring rules per server</li>
+                          <li>1 year data retention</li>
+                        </ul>   
+                      </div>
+                </div>
+                 <div class="section">
+            <div class=" section pricing-cta">
+              <p><span class="pricing-strap">Cloud management in your pocket!</span></p>
+              <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="pricing-signup-button">SIGN UP</a>
+            </div>
+            </div>
+           </div>
+
+        </div><!--
+           <div id="p-cta" class="wrap-section">
+            <div class="section">
+            <div class=" section pricing-cta">
+              <p class="pricing-strap">30 day free trial.<br /> No credit card required,<br /> no commitment.</p>
+              <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="pricing-signup-button">SIGN UP FREE</a>
+            </div>
+            </div>
+          </div>
+-->
             <div id="providers" class="wrap-section">
               <div class="section">
                 <h2 class="section-title">Supported providers</h2>
@@ -157,6 +254,7 @@
                 </div>
               </div>
             </div>
+            <!--
             <div id="bottom-signup-div-wrap" class="wrap-section">
               <div class="section">
                 <div id="bottom-signup-div" class="section">
@@ -165,7 +263,7 @@
                 </div>
               </div>
             </div>
-
+            -->
             <div id="footer">
                 <div id="upper-footer">
                     <div id="footer-logo">

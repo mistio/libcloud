@@ -451,6 +451,146 @@ span.webfwd-badge {
     background: url(features/prompt.png) left 16px no-repeat;
 }
 
+/* Pricing Tables */
+
+#p-cta {
+    display: block;
+}
+
+#pricing {
+        background: #FAFAFA;
+   /* background: #5D5641; */
+border-bottom: 1px solid #c7c8c8;
+}
+
+.pricing-top{
+margin: 34px 30px 0px 30px;
+font-size: 20px;
+font-weight: 600;
+color: #CA8901;
+}
+
+.pricing-strap {
+    margin: 26px 0px 0px 30px;
+    display: block;
+/* font-family: 'Montserrat Alternates', Helvetica, Arial, sans-serif; */
+font-size: 24px;
+line-height: 1.17em;
+padding: 0;
+color: #677 ; /*#5D5641*/
+float: left;
+width: 400px;
+}
+
+#pricing-signup-button {
+margin: 20px 10px 10px auto;
+width: 258px;
+float: right;
+}
+
+    .price-grid {
+        width: 220px;
+        text-align: center;
+        text-shadow: none;
+        margin: 15px 10px 40px 10px;
+        padding: 0;
+   /*     font-family: 'Montserrat Alternates', Helvetica, Arial, sans-serif; */
+        
+    }
+
+    .price-box {
+        padding: 0;
+       /* background: #F5F5F5;*/
+        background: #5D5641;
+    }
+    
+    .price-grid p {
+        color: #CA8901;
+    }
+
+/* #5DB212 */
+
+    .price-grid h2 {
+        /* color: #CA8901; */
+        color: #FFFFFF;
+    }
+
+
+    .s_service {
+        font-size: 28px;
+        font-weight: 500;
+        line-height: 1;
+        margin: 25px 0 0 0;
+        padding: 15px 0 15px 0;
+        border-bottom: 1px solid #CA8901;
+    }
+    
+    .s_number{
+        font-size: 100px; /* 6.25em*/
+        line-height: 1em;
+        font-weight: 500; 
+        margin: 25px 0 0 0;
+        padding: 0;
+    }
+
+     .s_monitored {
+            font-size: 18px;
+            padding: 0.1em 0 0 0;
+            margin: 0 0 20px 0;
+    }
+
+
+       .price_background {
+        background: #CA8901;
+        padding: 25px 0 25px 0;
+        margin: 0;
+    }
+
+    .price_background p {
+        color: #FFFFFF;
+    }
+
+    .s_price{
+         font-size: 50px; /* 3.125em */
+         font-weight: 500;
+         margin: 0;
+         padding: 10px 0 15px 0;
+    }
+    .s_month {
+        font-weight: 100;
+        font-size: 14px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .price-box ul {
+        list-style-position: outside;
+        list-style-type: none;
+        padding: 20px 0px 0px 0px;
+        margin: auto;
+        text-align: left;
+        color: #FFFFFF;
+        font
+    }
+
+    .price-box li {
+        margin: auto;
+        text-align: left;
+        font-size: 14px;
+        line-height: 1em;
+        color: #FFFFFF;
+        padding: 18px 10px 18px 25px;
+        border-bottom: 1px solid #726548;
+        min-height: 30px;
+    }
+
+    .price-box li:last-child {
+        border-bottom: none;
+        padding-bottom: 30px;
+    }
+
+
+
 /* Supported Providers */
 
 #providers {
@@ -917,6 +1057,20 @@ px      68    160    252    344    436    528    620    712    */
         background: transparent url('steps/mist_step3_small.png')  center no-repeat;
     }
 
+    .price-grid {
+        width: 166px;
+        margin: 15px 10px 40px 10px;
+    }
+
+    .s_number{
+        font-size: 80px; /* 6.25em*/
+    }
+
+    .price-box li {
+        min-height: 40px;
+    }
+
+
     .provider-icon {
         margin: 10px 4px;
     }
@@ -1053,6 +1207,16 @@ px      68    160    252    */
     .feature h3 {
         padding: 0px;
     }
+
+    .price_grid {
+        width: 100%;
+        margin: 10px 0px;
+    }
+
+    .price-box li {
+        min-height: 15px;
+    }
+
 
     #providers .section div {
         overflow: auto;
