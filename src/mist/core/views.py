@@ -1234,6 +1234,8 @@ def add_backend(request, renderer='json'):
     provider = params.get('provider', '0')['provider']
     apikey = params.get('apikey', '')
     apisecret = params.get('apisecret', '')
+    apiurl = params.get('apiurl', '')
+    tenant_name = params.get('tenant_name', '')
     if apisecret == 'getsecretfromdb':
         for backend_id in backends:
             backend = backends[backend_id]
@@ -1259,6 +1261,8 @@ def add_backend(request, renderer='json'):
                'provider': provider,
                'apikey': apikey,
                'apisecret': apisecret,
+               'apiurl': apiurl,
+               'tenant_name': tenant_name,
                'region': region,
                'poll_interval': request.registry.settings['default_poll_interval'],
                'enabled': True,

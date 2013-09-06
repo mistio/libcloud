@@ -100,7 +100,8 @@
             </div>
 
     </div>
-    {{/if}}    
+    {{/if}}
+    {{# if Mist.user_plans.length}}
     <div data-role="collapsible" data-collapsed="true" id="subscription-history">
         <h3>Subscription History</h3>
         <div class="plan-container">
@@ -115,6 +116,7 @@
             </table>
         </div>
     </div>
+    {{/if}}
 </div>
 
 <div id="change-password-dialog" class="mist-dialog" data-role="popup">
