@@ -305,7 +305,7 @@ $(document).ready(function() {
 	                        // google analytics, fire tracking event
 	                        _gaq.push(['_trackEvent', 'Register', 'Already registered']);
 	                    } else if (jqXHR.status == 400) {
-	                          ajaxerror.text('Invalid email address').show();
+	                          ajaxerror.text(jqXHR.responseText).show();
 	                          // google analytics, fire tracking event
 	                          _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
 	                    } else {
@@ -392,10 +392,50 @@ $(document).ready(function() {
 	//
 	// Login modal behavior.
 	//
+	
+	// Plug in to detect browser autofill 
+	(function($) {
+	    $.fn.listenForChange = function(options) {
+	        settings = $.extend({
+	            interval: 700
+	        }, options);
+	 
+	        var jquery_object = this;
+	        var current_focus = null;
+	 
+	        jquery_object.focus( function() {
+	            current_focus = this;
+	        }).blur( function() {
+	            current_focus = null;
+	        });
+	 
+	        setInterval(function() {
+	            jquery_object.each(function() {
+	                if ($(this).data('change_listener') == undefined) {
+	                    $(this).data('change_listener', $(this).val());
+	                    return;
+	                }
+	                if ($(this).data('change_listener') == $(this).val()) {
+	                    return;
+	                }
+	                if (this == current_focus) {
+	                    return;
+	                }
+	                $(this).trigger('change');
+	                $(this).data('change_listener', $(this).val());
+	            });
+	        }, settings.interval);
+	        return this;
+	    };
+	})(jQuery);
+	
+	$('#login .modal-body #email').listenForChange();
+	$('#login .modal-body #password').listenForChange();
+	
 	$(document).on('keyup change blur', '#login .modal-body input', function() {
 		var mail = $('#login .modal-body #email').val(),
 			pass = $('#login .modal-body #password').val();
-		if (validateEmail(mail) && pass && pass.length >= 0) {
+		if (validateEmail(mail) && pass && pass.length > 0) {
 			$('#login .modal-footer input').button('enable');
 		} else {
 			$('#login .modal-footer input').button('disable');

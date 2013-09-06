@@ -5,7 +5,6 @@ import memcache
 from Crypto.Cipher import AES
 from time import time
 from pymongo import MongoClient
-from mist.io.helpers import deploy_key, undeploy_key
 from pyramid.response import Response
 
 log = logging.getLogger('mist.core.helpers')
@@ -106,103 +105,6 @@ def set_default_key(request):
     session.save()
 
     return {}
-
-
-def associate_key(request, key_name, backend_id, machine_id, deploy=True):
-    """Associates a key with a machine.
-
-    If deploy is set to True it will also attempt to actually deploy it to the
-    machine.
-
-    """
-    if not key_name or not machine_id or not backend_id:
-        return Response('Keypair, machine or backend not provided', 400)
-
-    session = request.environ['beaker.session']
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
-
-    keypairs = user['keypairs']
-
-    try:
-        keypair = keypairs[key_name]
-    except KeyError:
-        return Response('Keypair not found', 404)
-
-    machine_backend = [backend_id, machine_id]
-    machines = keypair.get('machines', [])
-
-    if machine_backend in machines:
-        return Response('Keypair already associated to machine', 304)
-
-    try:
-        keypair['machines'].append(machine_backend)
-    except KeyError:
-        keypair['machines'] = [machine_backend]
-
-    users.save(user, safe=True)
-    session['keypairs'] = user['keypairs']
-    session.save()
-
-    if deploy:
-        existing_key = None
-        for key in keypairs:
-            if machine_backend in machines and key != key_name:
-                existing_key = keypairs[key]
-                break
-        if not existing_key:
-            return Response('Manually deploy the public key to your server', 206)
-        else:
-            return deploy_key(request, backend_id, machine_id, keypair, existing_key)
-
-
-def disassociate_key(request, key_name, backend_id, machine_id, undeploy=False):
-    """Disassociate a key from a machine.
-
-    If undeploy is set to True it will also attempt to actually remove it from
-    the machine.
-
-    """
-    if not key_name or not machine_id or not backend_id:
-        return Response('Keypair, machine or backend not provided', 400)
-
-    session = request.environ['beaker.session']
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
-
-    keypairs = user['keypairs']
-
-    try:
-        keypair = keypairs[key_name]
-    except KeyError:
-        return Response('Keypair not found', 404)
-
-    machine_backend = [backend_id, machine_id]
-    machines = keypair.get('machines', [])
-
-    if machine_backend not in machines:
-        return Response('Keypair is not associated to this machine', 304)
-
-    for machine in machines:
-        if machine == machine_backend:
-            keypair['machines'].remove(machine)
-            users.save(user, safe=True)
-            session['keypairs'] = user['keypairs']
-            session.save()
-            break
-
-    if undeploy:
-        return undeploy_key(request, backend_id, machine_id, keypair)
-    else:
-        return Response('Manually remove the public key from your server', 206)
 
 
 def log_event(request, **kwargs):

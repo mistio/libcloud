@@ -3,7 +3,7 @@ define('app/controllers/users', [
     'ember'
     ],
     /**
-     * Backends controller
+     * Users controller
      *
      * @returns Class
      */

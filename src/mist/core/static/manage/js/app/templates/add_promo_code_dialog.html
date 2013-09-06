@@ -1,0 +1,19 @@
+<div data-role="dialog" id="dialog-add-promo" class="mist-dialog" data-overlay-theme="a" style="width: 400px; max-width:400px;">
+    <div data-role="header">
+        <h1>Add Promo Code</h1>
+    </div>
+    <div data-role="content">
+        <div id="promo-form-container">
+            <label for="#promo-title">Promo code: <span>eg CB2013</span></label><input type="text" id="promo-title" />
+            <label for="#promo-limit">Machine limit: <span>eg 5</span></label><input type="text" id="promo-limit" />
+            <label for="#promo-expiration">Expiration Date (months from now): <span>eg 2</span></label><input type="text" id="promo-expiration" />
+            <label for="#promo-duration">Duration (months):</label><input type="text" id="promo-duration" />
+            <label for="#promo-users">Maximum users: <span>eg 10</span></label><input type="text" id="promo-users" />
+        </div>
+        <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
+            <button data-theme="c" {{action backPromoDialog target="view"}}>Back</button>
+            <button data-theme="b" {{action savePromo target="view"}}>Add</button>
+            <div class="ajax-loader"></div>
+        </div>
+    </div>
+</div>

@@ -68,6 +68,75 @@ li.node .status-description {
     clear: left;
 }
 
+#input-promo-container {
+    display: none;
+    padding-bottom: 45px;    
+}
+
+#promo-form-container {
+    width: 320px;
+}
+
+#promo-form-container span {
+    color: #666;
+    font-size: 90%;
+}
+
+#add-promo-code {
+    margin-bottom: 20px;
+}
+
+#dialog-add-promo .ajax-loader, #dialog-change-status .ajax-loader {
+   background: url("/resources/images/spinner.gif") no-repeat center;
+    float: right;
+    display: none;
+    width: 100%;
+    height: 16px;
+    margin-top: 31px;
+    margin-right: 10px;
+    margin-left: 10px;
+}
+
+#dialog-change-status .ajax-loader {
+    margin-top: 0px;
+}
+
+#promo-basic-table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 10px;
+    background: #fff;
+}
+
+#promo-basic-table td {
+    font-size: 14px;
+    padding: 10px 12px;
+    margin: 0;
+    border: none;
+}
+
+#promo-basic-table .key {
+    font-weight: 300;
+    width: 40%;
+}
+
+#promo-basic-table tr {
+    border: 1px solid #ccc;
+}
+
+#promo-basic-table .tag {
+    border: 1px solid #c3c3c4;
+    color: #555 !important;
+    font-weight: normal !important;
+    display: block;
+    float: left;
+    padding: 2px 7px;
+    margin-right: 6px;
+    -webkit-border-radius: 14px;
+    -moz-border-radius: 14px;
+    border-radius: 14px;
+}
+
 #mist-invite-users {
     float: right;
     right: -6px;

@@ -1,0 +1,187 @@
+#user-details {
+    display: none;
+}
+
+#account-details, #subscription-plans, #subscription-history, #current-status {
+    clear: both;
+}
+
+#user-dialog .ui-content {
+    min-height: 120px;
+}
+
+.account-plan {
+    width: 150px;
+    float: right;
+}
+
+.current-plan {
+    background-color: #DDD;
+}
+
+.details-container {
+    background-color: #FFFFFF;
+    height: 250px;
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #CCCCCC;
+}
+
+.plan-container {
+    background-color: #FFF;
+    clear: both;
+    width: 100%;
+    text-align: left;    
+    color: #666;
+    margin-top: 20px;
+    padding:0;
+    border: 1px solid #CCCCCC;
+}
+
+table.plans {
+    padding: 10px;
+    width: 100%;
+}
+
+.plan-container tbody td, .plan-container thead th{
+    width: 25%;
+    border-bottom: 1px solid #EEEEEE;
+}
+    
+.plan-text {
+    float: left;
+    margin-top: 18px; 
+}
+
+.field-input {
+    max-width: 400px;
+    width: 35%;
+    float: left;
+}
+
+.details-container .field-legend {
+    min-width: 170px;
+    float: left;
+    clear: left;
+    margin-top: 15px;
+}
+
+.plan-title {
+    font-weight: bold;
+}
+
+#change-password {
+    clear: left;
+    width: 200px;
+}
+
+#save-details {
+    width: 150px;
+    float: right;
+}
+
+#button-change-card {
+    width: 150px;
+    float: left;
+    margin-top: 0px;
+    margin-left: 10px;t;
+}
+
+#email-container {
+    float: left;
+    margin-right: 30px;
+}
+
+#password-container {
+    width: 250px;
+    float: left;
+    margin-top: 15px;
+}
+
+#change-card-dialog {
+    width: 300px;
+}
+
+#purchase-dialog {
+    min-width: 400px;
+}
+
+#current-card {
+    max-width: 300px;
+}
+
+.details-required {
+    color: red;
+    display: none;
+    width: 10px;
+    float: left;
+    margin-top: 10px;
+    margin-left: 10px;
+}
+
+.account-label {
+    float: left;
+}
+
+.cancel-plan {
+    display: none;
+    width: 150px;
+    float: right;
+}
+
+#change-password-ok {
+    width: 120px;
+}
+
+#submit-card {
+    clear: left;
+}
+
+#card-cvc {
+    width: 50px;
+}
+
+#card-month-container {
+    width: 50px;
+    float: left;
+}
+
+#card-year-container {
+    width: 100px;
+    float: left;
+    margin-left: 10px;
+}
+
+#change-password-dialog {
+    width: 300px;
+}
+
+#subscription-plans .ajax-loader, #account-details .ajax-loader, #change-password-dialog .ajax-loader, #purchase-dialog .ajax-loader, #cancel-dialog .ajax-loader {
+    float: right;
+    margin-right: 20px;
+    margin-top: 20px;
+    width: 16px;
+    background-image: url(/resources/images/spinner.gif);
+    background-position: center !important;
+    background-repeat: no-repeat;
+    display: none;
+    height: 16px;
+}
+
+#cancel-dialog .ajax-loader {
+    margin-top: -70px;
+    float: left;
+    margin-left: 270px;
+}
+
+#purchase-dialog .ajax-loader {
+    margin-top: -85px;
+}
+
+#subscription-plans .ajax-loader {
+    float: left;
+}
+    
+.plan-history {
+    clear: left;
+}

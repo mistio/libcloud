@@ -46,14 +46,29 @@ define('app/views/user_change_status_dialog', [
 
             getSelectedUsers: function(){
                 var users = new Array();
-
                 Mist.usersController.forEach(function(user){
                         if(user.selected){
                             users.push(user);
                         }
                 });
-
                 return users;
+            },
+
+            openPromoCode: function() {
+                $('#input-promo-container').show();
+            },
+
+            assignPromoCode: function() {
+                var users = this.getSelectedUsers();
+                users.forEach(function(user){
+                    user.assign_promo_code($('.promo-collapsible h2 .ui-btn-text').text());
+                });
+            },
+
+            selectPromo: function(promo){
+                $('.promo-collapsible span.ui-btn-text').text(promo.context);
+                $('.promo-collapsible').trigger('collapse');                
+                return false;               
             },
 
             init: function() {

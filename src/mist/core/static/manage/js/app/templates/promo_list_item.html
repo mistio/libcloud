@@ -1,0 +1,19 @@
+<li class="node">
+    <a href="#promo" {{action "promoClick" on="click" userBinding="this"}}>
+        <h3 class="name">{{view.promo.promo_code}}</h3>        
+        <p class="description">
+            <span {{bindAttr class=":tag :backend :ui-btn-corner-all view.promo.users"}}>
+                Users:{{view.promo.users}}
+            </span>
+            <span {{bindAttr class=":tag :backend :ui-btn-corner-all view.promo.machine_limit"}}>
+                Machine limit:{{view.promo.machine_limit}}
+            </span>
+            <span {{bindAttr class=":tag :backend :ui-btn-corner-all view.promo.expiration"}}>
+                Expiration:{{view.promo.expiration}}
+            </span>
+            <span {{bindAttr class=":tag :backend :ui-btn-corner-all view.promo.duration"}}>
+                Duration:{{view.promo.duration}}
+            </span>
+        </p>                            
+    </a>
+</li>

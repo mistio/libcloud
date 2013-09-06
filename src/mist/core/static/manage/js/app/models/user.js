@@ -17,6 +17,8 @@ define('app/models/user', ['ember'],
             invitation_accepted: null,
             registration_date: null,
             status: null,
+            plan: null,          
+            plans: null,                          
             backends: null,
             keypairs: null,
             role: null,
@@ -97,6 +99,31 @@ define('app/models/user', ['ember'],
                 });
             },
 
+            assign_promo_code: function(promo_code) {
+                var that = this;
+                var payload = {};                
+
+                payload = {'action': 'assign_promo_code', 'promo_code' : promo_code};
+
+                $('#dialog-change-status .ajax-loader').show();                
+                $.ajax({
+                    url: 'users/' + that.email,
+                    type: 'POST',
+                    headers: { "cache-control": "no-cache" },
+                    data: payload,
+                    success: function(data) {
+                        $('#dialog-change-status .ajax-loader').hide();                                        
+                        $('#input-promo-container').hide();
+                        window.history.go(-1);                                                
+                    },
+                    error: function(jqXHR, textstate, errorThrown) {
+                        $('#dialog-change-status .ajax-loader').hide();
+                        alert(jqXHR.responseText);
+                        $('#input-promo-container').hide();
+                    }
+                });
+            },
+            
             update_user: function(new_status, grant_admin) {
                 console.log('Updating user ', this.email);
 

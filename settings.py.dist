@@ -23,6 +23,9 @@ KEYPAIRS = {}
 
 MEMCACHED_HOST = ['127.0.0.1:11211']
 
+STRIPE_SECRET_APIKEY = "sk_test_ALSdWEVU2WBVh4pdj1EtbouK"
+STRIPE_PUBLIC_APIKEY = "pk_test_u7s8dKkyzAPL1Ne5VD6Vljfz"
+
 NO_CACHE_URLS = [ '/', '/backends', '/login', '/keys' ]
 
 SESSION_OPTS = {
@@ -50,10 +53,9 @@ CONFIRMATION_EMAIL_BODY = \
 
 I received a registration request to mist.io from this email address.
 
-Public beta will open soon. To activate your account and get notified as soon as
-it launches, please click on the following link:
+To activate your account, please click on the following link:
 
-    %sconfirm?key=%s
+%sconfirm?key=%s
 
 In the meantime, stay up-to-date by following us on https://twitter.com/mist_io
 

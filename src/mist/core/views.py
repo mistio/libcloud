@@ -7,11 +7,14 @@ import urlparse
 import json
 from email.utils import formatdate
 import requests
-
+import collections
 import memcache
+import stripe
+from bson import json_util
 
 from time import time, sleep
-from datetime import datetime
+import datetime
+import calendar
 from hashlib import sha256
 from random import getrandbits, random
 from logging import getLogger
@@ -36,8 +39,8 @@ from mist.io.helpers import generate_backend_id
 from mist.io.helpers import generate_keypair, get_private_key, get_keypair, validate_key_pair
 
 from mist.core.helpers import set_default_key
-from mist.core.helpers import associate_key
-from mist.core.helpers import disassociate_key
+from mist.io.views import associate_key, disassociate_key
+
 from mist.core.helpers import encrypt
 from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
@@ -45,13 +48,26 @@ from mist.core.helpers import log_event
 
 log = getLogger('mist.core')
 
-#number of machines allowed for monitoring in beta
-BETA_MONITORED_MACHINES = 3
-#number of machines allowed for different promo codes
-PROMO_CODE = { 'EP13': 5,
-               'MISTXYZ': 6
-             }
 
+PLANS = [
+        {'title': 'Enterprise',
+         'description': '100 monitored servers',
+         'price': '$1599/month',
+         'machine_limit': 100
+        },
+
+        {'title': 'Startup',
+         'description': '20 monitored servers',
+         'price': '$149/month',
+         'machine_limit': 20         
+        },
+
+        {'title': 'Basic',
+         'description': '5 monitored servers',
+         'price': '$39/month',
+         'machine_limit': 5         
+        }
+]
 
 def send_email(request, subject, sender, recipients, body):
     ""
@@ -72,7 +88,6 @@ def send_email(request, subject, sender, recipients, body):
 def authenticate(email, hash, timestamp, mongo_uri):
     # sleep randomly up to 99ms to protect against timing attacks
     sleep(random()/10)
-
     connection = MongoClient(mongo_uri)
     users = connection['mist'].users
     user = users.find_one({'email': email})
@@ -82,10 +97,12 @@ def authenticate(email, hash, timestamp, mongo_uri):
     return False
 
 
-@view_config(route_name="check_auth")
+@view_config(route_name="check_auth", request_method='POST', renderer="json")
 def check_auth(request):
     email = request.params.get('email', '').lower()
     password = request.params.get('password', '')
+    timestamp = request.params.get('timestamp', '')
+    hash_key = request.params.get('hash_key', '')
 
     connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
@@ -94,7 +111,20 @@ def check_auth(request):
     if not (user and user.get('status') == 'confirmed'\
       and password == user.get('password')):
         return Response('Unauthorized', 401)
-    return Response('OK', 200)
+
+    else:
+        try:
+            auth_key = encrypt("%s:%s:%s" % (email, hash_key, timestamp), request.registry.settings['secret'])
+        except:
+            auth_key = ''
+
+        ret = {
+           'auth_key': auth_key,
+           'current_plan': user_current_plan(user),
+           'user_details': { 'name': str(user.get('name', '')),  'company_name': str(user.get('company_name', '')), 'country': str(user.get('country', '')), 'number_of_servers': str(user.get('number_of_servers', '')), 'number_of_people': str(user.get('number_of_people', '')) },
+  
+        }
+        return ret
 
 
 @view_config(route_name='manage', renderer='templates/manage.pt')
@@ -120,7 +150,280 @@ def manage(request):
     return {'js_build' : js_build,
             'js_log_level': js_log_level}
 
+@view_config(route_name='account', renderer='templates/account.pt')
+def account(request):
+    session = request.environ['beaker.session']
+    email = session.get('email',None)
+    if not email:
+        return Response('Unauthorized', 401)
 
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    js_log_level = request.registry.settings['js_log_level']
+    stripe_public_api_key = request.registry.settings['stripe_public_api_key']
+    js_build = request.registry.settings['js_build']
+    return {'email': user.get('email'),
+            'company_name': user.get('company_name', ''),
+            'name': user.get('name', ''),
+            'country': user.get('country', ''),
+            'number_of_servers': user.get('number_of_servers', ''),
+            'number_of_people': user.get('number_of_people', ''),       
+            'current_plan': user_current_plan(user),
+            'user_plans': user_plans(user),
+            'plans': PLANS,
+            'card': user.get('card', ''),
+            'stripe_public_api_key': stripe_public_api_key,
+            'js_build' : js_build,
+            'js_log_level': js_log_level}
+
+@view_config(route_name='card', request_method='POST', renderer='json')
+def add_card(request, renderer='json'):
+    session = request.environ['beaker.session']
+    email = session.get('email',None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    params = request.json_body
+    stripe.api_key = request.registry.settings['stripe_secret_api_key']
+    customerId = user.get('customerId','')
+
+    if customerId:
+        customer = stripe.Customer.retrieve(customerId)
+        customer.card = params.get('token')
+        customer.save()
+        card_last4 = customer['cards']['data'][0]['last4']
+        user['card'] = card_last4
+        users.save(user, safe=True)
+        return card_last4
+    else:
+        return Response('Error updating your card. Contact help desk', 400)
+
+
+@view_config(route_name='purchase', request_method='POST', renderer='json')
+def purchase_plan(request, renderer='json'):
+    session = request.environ['beaker.session']
+    email = session.get('email',None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    params = request.json_body
+    stripe.api_key = request.registry.settings['stripe_secret_api_key']
+
+    '''Check id user exists, otherwise create user'''
+    customerId = user.get('customerId','')
+    plan=params.get('plan', '')
+
+    if plan not in [p.get('title') for p in PLANS]:
+        return Response('Plan does not exist', 400) 
+
+    for p in PLANS:
+        if p.get('title') == plan:
+            PLAN = p
+
+    user_plans = user.get('plans', [])
+
+    if customerId:
+        '''retrieve user and update plan'''
+        customer = stripe.Customer.retrieve(customerId)
+        customer.update_subscription(
+            plan=plan,
+            card = params.get('token')
+        )
+    else:
+        '''create user'''
+        customer = stripe.Customer.create(
+            description = session['email'],
+            card = params.get('token'),
+            plan = plan
+        )
+        user['customerId'] = customer.id
+
+    user['card'] = customer['cards']['data'][0]['last4']
+
+    new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
+    user_plans.append(new_plan)
+    user['plans'] = user_plans
+    users.save(user, safe=True)
+    return new_plan
+
+@view_config(route_name='account', request_method='POST', renderer='json')
+def update_user_settings(request, renderer='json'):
+    """User related actions
+       Edit name, company name. 
+       Update password
+    """
+    mongo_uri = request.registry.settings['mongo_uri']
+    connection = MongoClient(mongo_uri)
+    db = connection['mist']
+    users = db.users
+    session = request.environ['beaker.session']
+    email = session.get('email', None)
+    try:
+        params = request.json_body
+    except:
+        params = request.params
+    if email:
+        user = users.find_one({'email': session['email']})
+    else:
+        auth_key = params.get('auth_key', '')
+        try:
+            (email, hash, timestamp) = decrypt(auth_key, request.registry.settings['secret']).split(':')
+        except TypeError:
+            return Response('Unauthorized', 401)
+        user = authenticate(email, hash, timestamp, mongo_uri)
+
+    if not user:
+        return Response('Unauthorized', 401)
+
+    stripe.api_key = request.registry.settings['stripe_secret_api_key']
+
+    action = params.get('action', '')
+    if action not in ['get_trial', 'update_details', 'update_password', 'cancel_plan']:
+        return Response('Unauthorized', 401)
+
+    if action == 'get_trial':
+        plan = params.get('plan', None)
+
+        if plan not in [p.get('title') for p in PLANS]:
+            return Response('Plan does not exist', 400) 
+
+        for p in PLANS:
+            if p.get('title') == plan:
+                PLAN = p
+        user_plans = user.get('plans', [])
+
+        if not plan:
+            return Response('No plan selected', 400)
+        if plan not in [p.get('title') for p in PLANS]:
+            return Response('Plan does not exist', 400)
+
+        if not len(user_plans):
+            new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
+            user_plans.append(new_plan)
+            user['plans'] = user_plans
+            user['name'] = params.get('name', '')
+            user['company_name'] = params.get('company_name', '')
+            user['country'] = params.get('country', '')
+            user['number_of_servers'] = params.get('number_of_servers', '')      
+            user['number_of_people'] = params.get('number_of_people', '')                                                                              
+            users.save(user, safe=True)
+            return new_plan
+        else:
+            return Response('You are not eligible for a free trial: Please purchase a plan', 400)
+
+    if action == 'cancel_plan':
+        user_plans = user.get('plans', [])
+        customerId = user.get('customerId','')
+        if customerId:
+            try:
+                cu = stripe.Customer.retrieve(customerId)
+                cu.cancel_subscription()
+            except:
+                pass
+        user_plans[-1]['expiration'] = time()
+        user['plans'] = user_plans
+        users.save(user, safe=True)
+
+    if action == 'update_details':
+        user['name'] = params.get('name', '')
+        user['company_name'] = params.get('company_name', '')
+        user['country'] = params.get('country', '')
+        user['number_of_servers'] = params.get('number_of_servers', '')      
+        user['number_of_people'] = params.get('number_of_people', '')                                                                                      
+        users.save(user, safe=True)
+
+    if action == 'update_password':
+        current_password = params.get('current_password', '')
+        password = params.get('password', '')
+        if not current_password or user['password'] != sha256(current_password).hexdigest():
+            return Response('Wrong current password', 401)
+        if not password:
+            return Response('Password can not be blank', 400)
+        else:
+            user['password'] = sha256(params.get('password', '')).hexdigest()
+            users.save(user, safe=True)
+
+    return {}
+
+
+def user_current_plan(user):
+    """Returns the current user plan
+       Returns None if no plan, if the plan has expired return plan with has_expired True
+       user['plans'] = [
+            {'started': '1377254983.631501', 'title': 'Basic', 'expiration': '1377254983.731501'},
+            {'started': '1377254993', 'title': 'Startup'}
+       ]
+    """
+
+    plans = user.get('plans', [])
+
+    customerId = user.get('customerId','')
+    if plans:
+        #get the latest plan, check if it has expired and return
+        current_plan = plans[-1]
+        expiration = float(current_plan.get('expiration', 0))
+        if not expiration or expiration < time():
+            current_plan['has_expired'] = 'True'
+        if current_plan['title'] == 'Startup' and not customerId:
+            current_plan['isTrial'] = 'True'
+        #return str rather than unicode strings, for the sake of js
+        return dict(map(dict_convert, current_plan.iteritems()))
+    return {}
+
+def user_plans(user):
+    """Returns all user plans, existing and expired, for accounting on the accounts page
+    """
+    plans = user.get('plans', [])
+    user_plans = []
+    for p in plans:
+        title = p.get('title')
+        if p.get('started', 0):
+            action = 'started'
+            action_time = datetime.date.fromtimestamp(float(p.get('started'))).isoformat()
+            plan = {'Action': action, 'title': title, 'time': action_time}
+            user_plans.append(dict(map(dict_convert, plan.iteritems())))
+            #return str rather than unicode strings, for the sake of js  
+        if p.get('expiration', 0):
+            if p.get('expiration') < time():
+                action = 'expired'        
+            else:
+                action = 'will expire'                               
+            action_time = datetime.date.fromtimestamp(float(p.get('expiration'))).isoformat()
+            plan = {'Action': action, 'title': title, 'time': action_time}
+            user_plans.append(dict(map(dict_convert, plan.iteritems())))
+    return user_plans          
+
+
+def dict_convert(data):    
+    "convert unicode values/keys to str"
+    if isinstance(data, basestring):
+        return str(data)
+    elif isinstance(data, collections.Mapping):
+        return dict(map(dict_convert, data.iteritems()))
+    elif isinstance(data, collections.Iterable):
+        return type(data)(map(dict_convert, data))
+    else:
+        return data
+    
 @view_config(route_name='invitation', request_method='POST', renderer='json')
 def invite(request):
     session = request.environ['beaker.session']
@@ -235,7 +538,9 @@ def users(request):
                     'invitation_accepted': user.get('invitation_accepted', None),
                     'activation_key': user.get('activation_key', None),
                     'last_login': user.get('last_login', None),
-                    'status': user.get('status', None),
+                    'plan': user_current_plan(user),
+                    'plans': user_plans(user),
+                    'status': user.get('status', None),                    
                     'role': user.get('role', None),
                     'backends': backend_ret,
                     'keypairs': len(user.get('keypairs', {}))
@@ -358,9 +663,47 @@ def update_user(request, renderer='json'):
     if not update_user:
         return Response('NotFound', 404)
 
-    change_status = request.params.get('change_status', '')
-    grant_admin = request.params.get('grant_admin', '')
+    params = request.params
+    action = params.get('action', '')               
+    change_status = params.get('change_status', '')
+    grant_admin = params.get('grant_admin', '')
 
+    #assign promo code
+    if action == 'assign_promo_code':
+        promo_code = params.get('promo_code', '')
+        if not promo_code:
+            return Response('No Promo code', 400) 
+            
+        promo_codes = db.promo_codes
+        promo_code_dict = promo_codes.find_one({'promo_code': promo_code})
+                    
+        if not promo_code_dict:
+            return Response('Invalid promo code', 400)        
+
+        if int(promo_code_dict.get('users', 0)) <= 0:
+            return Response('Promo code has already been used!', 400)                
+
+        expiration = int(promo_code_dict.get('expiration', 0))
+        if time() > expiration:
+            return Response('Promo code has expired!', 400)       
+                       
+        duration = int(promo_code_dict.get('duration'))
+        machine_limit = int(promo_code_dict.get('machine_limit'))
+
+        promo_code_plan = {'started': time(), 'title': 'PROMO', \
+                'expiration': add_months(duration) , 'promo_code': promo_code, 'machine_limit': machine_limit}
+
+        #save promo code users on the promo code
+        promo_code_dict['users'] = int(promo_code_dict['users']) -1
+        promo_codes.save(promo_code_dict, safe=True)
+        
+        update_user_plans = update_user.get('plans', [])
+        update_user_plans.append(promo_code_plan)
+        update_user['plans'] = update_user_plans
+        users.save(update_user, safe=True)
+        ret =  {'plan': promo_code_plan, 'plans': user_plans(update_user)}            
+        return ret
+                       
     #change status
     if change_status and change_status in ['pending', 'confirmed']:
         if update_user.get('status', '') == 'pending':
@@ -378,6 +721,82 @@ def update_user(request, renderer='json'):
 
     return Response('OK', 200)
 
+
+@view_config(route_name='promo_code', request_method='POST', renderer='json')
+def add_promo_code(request):
+    "add promo code, for admins through the manage interface"
+    session = request.environ['beaker.session']
+    email = session.get('email', None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    role = user.get('role', None)
+    if role != 'Admin':
+        return Response('Unauthorized', 401)
+
+    params = request.json_body       
+    try:
+        promo_code = params.get('promo_code', '')
+        machine_limit = int(params.get('machine_limit', 1))
+        expiration = int(params.get('expiration', 1))
+        duration = int(params.get('duration', 1))
+        number_of_users = int(params.get('users', 1))
+    except:
+        return Response('Make sure the parameters are valid', 503)
+        
+    promo_code_dict = {'promo_code': promo_code, 'title': 'PROMO', 'machine_limit': machine_limit, \
+        'expiration': add_months(expiration), 'duration': duration, 'users': number_of_users
+    }
+
+    promo_codes = db.promo_codes
+    promo_codes.save(promo_code_dict, safe=True)
+
+    ret = {'_id': str(promo_code_dict['_id']),
+            'promo_code': promo_code,
+            'machine_limit': machine_limit,
+            'expiration': datetime.date.fromtimestamp(float(add_months(expiration))).isoformat(),                    
+            'duration': duration,
+            'users': number_of_users                                                         
+    }
+    return ret
+
+@view_config(route_name='promo_code', request_method='GET', renderer='json')
+def promo_codes(request):
+    "return all promo codes, used in the admin's manage"
+    session = request.environ['beaker.session']
+    email = session.get('email',None)
+    if not email:
+        return Response('Unauthorized', 401)
+
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    role = user.get('role', None)
+    if role != 'Admin':
+        return Response('Unauthorized', 401)
+
+    promo_codes = db.promo_codes
+    ret = []
+    for promo_code in promo_codes.find({}):
+        ret.append({'_id': str(promo_code['_id']),
+                    'promo_code': promo_code.get('promo_code', ''),
+                    'machine_limit': promo_code.get('machine_limit', ''),                    
+                    'expiration': datetime.date.fromtimestamp(float(promo_code.get('expiration', '0'))).isoformat(),                    
+                    'duration': promo_code.get('duration', ''),
+                    'users': promo_code.get('users', '')                                                            
+                   })
+    return ret
 
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
@@ -411,6 +830,7 @@ def login(request):
     session['email'] = email
     session['backends'] = user['backends']
     session['keypairs'] = user['keypairs']
+    session['current_plan'] = user_current_plan(user)
     session.save()
 
     user['last_login'] = time()
@@ -443,25 +863,54 @@ def logout(request):
 
 @view_config(route_name='register', request_method='POST')
 def register(request):
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']    
     email = request.params.get('email', '').lower()
     promo_code = request.params.get('promo_code', '')
     banned = request.registry.settings['banned_email_providers']
     if email.split('@')[1] in banned:
-        return Response('Bad Request', 400)
+        return Response('Email provider is banned', 400)
+
+    if promo_code:
+        promo_codes = db.promo_codes
+        promo_code_dict = promo_codes.find_one({'promo_code': promo_code})
+        if not promo_code_dict:
+            return Response('Invalid promo code', 400)        
+
+        if int(promo_code_dict.get('users', 0)) <= 0:
+            return Response('Promo code has already been used!', 400)                
+
+        expiration = int(promo_code_dict.get('expiration', 0))
+        if time() > expiration:
+            return Response('Promo code has expired!', 400)                
 
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    users = connection['mist'].users
+    users = db.users
     user = users.find_one({'email': email})
     activation_key = hex(getrandbits(255))[2:-1]
     if not user:
         users.save({'email': email,
                     'backends': {},
                     'keypairs': {},
-                    'promo_code': promo_code,
                     'activation_key': activation_key,
                     'registration_date': time(),
                     'status': 'pending'})
+        if promo_code:     
+            duration = int(promo_code_dict.get('duration', 1))
+            machine_limit = int(promo_code_dict.get('machine_limit', 1))                
+
+            promo_code_plan = {'started': time(), 'title': 'PROMO', \
+                    'expiration': add_months(duration) , 'promo_code': promo_code, 'machine_limit': machine_limit}
+
+            user = users.find_one({'activation_key': activation_key})                   
+            user['plans'] = [promo_code_plan]
+            users.save(user, safe=True)
+
+            #save promo code users on the promo code
+            promo_code_dict['users'] = int(promo_code_dict['users']) -1
+            promo_codes.save(promo_code_dict, safe=True)
+
+                    
     elif user['status'] == 'pending':
         activation_key = user['activation_key']
     else:
@@ -474,25 +923,8 @@ def register(request):
     sender = request.registry.settings['email_from']
     extra_headers = {'Date': formatdate()}
 
-    if activation_key and promo_code not in PROMO_CODE.keys():
+    if activation_key:
         body = request.registry.settings['confirmation_email_body']
-        message = Message(subject=subject,
-                          sender=sender,
-                          extra_headers=extra_headers,
-                          recipients=[email],
-                          body=body % (email, request['HTTP_REFERER'], activation_key, ip_addr, request['HTTP_REFERER']))
-        
-        try:
-            request.registry['mailer'].send_immediately(message, fail_silently=False)
-        except:
-            log.error('Failed to send registration mail to %s' % email)
-            return Response('Service Unavailable', 503)
-
-        return Response('OK', 200)
-
-    elif activation_key and promo_code in PROMO_CODE.keys():
-        #sign up user if correct promo code
-        body = request.registry.settings['promo_confirmation_email_body']
         user = users.find_one({'activation_key': activation_key})
         user['status'] = 'pending'
         user['invitation_date'] = time()
@@ -501,7 +933,7 @@ def register(request):
               sender=sender,
               extra_headers=extra_headers,
               recipients=[email],
-              body=body % (email, request['HTTP_REFERER'], activation_key, request['HTTP_REFERER']))
+              body=body % (email, request['HTTP_REFERER'], activation_key, ip_addr, request['HTTP_REFERER']))
         
         try:
             request.registry['mailer'].send_immediately(message, fail_silently=False)
@@ -542,7 +974,7 @@ def confirm(request):
                 user['password_set_token'] = token
                 user['password_set_token_created'] = time()
                 user['invitation_accepted'] = time()
-                user['last_login'] = time()
+                user['last_login'] = time()                
                 ret = HTTPFound('/set_password?key=%s' % key, 301)
 
             users.save(user, safe=True)
@@ -802,6 +1234,8 @@ def add_backend(request, renderer='json'):
     provider = params.get('provider', '0')['provider']
     apikey = params.get('apikey', '')
     apisecret = params.get('apisecret', '')
+    apiurl = params.get('apiurl', '')
+    tenant_name = params.get('tenant_name', '')
     if apisecret == 'getsecretfromdb':
         for backend_id in backends:
             backend = backends[backend_id]
@@ -827,6 +1261,8 @@ def add_backend(request, renderer='json'):
                'provider': provider,
                'apikey': apikey,
                'apisecret': apisecret,
+               'apiurl': apiurl,
+               'tenant_name': tenant_name,
                'region': region,
                'poll_interval': request.registry.settings['default_poll_interval'],
                'enabled': True,
@@ -1109,12 +1545,13 @@ def update_alert(request, renderer='json'):
 
 @view_config(route_name='monitoring', request_method='GET', renderer='json')
 def check_monitoring(request):
-    """Check if monitoring is enabled for this machine"""
+    """Check which machines have monitoring enabled"""
     session = request.environ['beaker.session']
     mongo_uri = request.registry.settings['mongo_uri']
     connection = MongoClient(mongo_uri)
     db = connection['mist']
     users = db.users
+
     if session.get('email'):
         user = users.find_one({'email': session['email']})
         auth_key = False
@@ -1137,10 +1574,13 @@ def check_monitoring(request):
             max_value = 100
         rules[r]['max_value'] = max_value
 
-    ret = {'auth_key': auth_key,
-           'machines': [],
+    ret = {
+           'current_plan': user_current_plan(user),
+           'auth_key': auth_key,
+           'machines': [],           
            'rules': rules,
-           }
+           'user_details': { 'name': str(user.get('name', '')),  'company_name': str(user.get('company_name', '')), 'country': str(user.get('country', '')), 'number_of_servers': str(user.get('number_of_servers', '')), 'number_of_people': str(user.get('number_of_people', '')) },           
+          }
 
     for backend_id in user['backends']:
         machines = user['backends'][backend_id].get('machines',{})
@@ -1279,14 +1719,23 @@ def update_monitoring(request, action=None, email=None, backend_id=None, machine
 
 
 def enable_monitoring(request, users, user, backend_id, machine_id, backend, secret, mongo_uri):   
-    # create backend if it does not exist
+    #get user plan    
+    plan = user_current_plan(user)
+    if not plan:
+        return Response('Please upgrade to a plan to enable monitoring', 402)        
+    if plan.get('has_expired', False):
+        return Response('Plan has expired!Please upgrade to enable monitoring', 402)                    
+
+
+    plan_monitored_machines = plan.get('machine_limit', 0)
+    # create backend if it does not exist (inside mist.io open source)                
     if not user['backends'].get(backend_id):
         user['backends'][backend_id] = backend
-    else:
-        backend = user['backends'][backend_id]
 
+    monitored_machines = 0
+    backends = user['backends']
     # check if there is a machines dict and if the machine is already in it
-    if not backend.has_key('machines'):
+    if not user['backends'][backend_id].has_key('machines'):
         user['backends'][backend_id]['machines'] = {}
 
     machines = user['backends'][backend_id]['machines']
@@ -1295,26 +1744,20 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     else:
         for m in machines:
             if machine_id == m and machines[m].get('hasMonitoring', False):
-                return Response('Monitoring is already enabled for this machine. Please refresh your browser. Please refresh your browser', 402)
+                return Response('Monitoring is already enabled for this machine. Please refresh your browser', 402)
+                    
+    for backend in backends:
+        machines = user['backends'][backend]['machines']
+        for m in machines:
+            if machines[m].get('hasMonitoring', False):
+                monitored_machines+=1
 
-
-    monitored_machines = 0
-    for m in machines:
-        if machines[m].get('hasMonitoring', False):
-            monitored_machines+=1
-    promo_code = user.get('promo_code', '')    
-    if promo_code in PROMO_CODE.keys():
-        machines_allowed = PROMO_CODE[promo_code]
-        if monitored_machines >= machines_allowed:
-            log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
-                 (user['email'], m, monitored_machines))
-            return Response('Your promo code is limited to %s monitored machines per backend' % machines_allowed, 402)
-    else:        
-        if monitored_machines >= BETA_MONITORED_MACHINES and user['email'] not in ['mist.io@mist.io']:
-            log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in this backend' %
-                 (user['email'], m, monitored_machines))
-            return Response('Beta service is limited to 3 monitored machines per backend', 402)
-        
+    if monitored_machines >= plan_monitored_machines and user['email'] not in ['mist.io@mist.io']:
+        log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in his account' %
+             (user['email'], m, monitored_machines))
+        return Response('Monitoring is limited to %s for your plan. Please upgrade your plan.' % plan_monitored_machines, 402)
+    #FIXME: redirect to plans page?
+    
     #machine_uuid = encrypt("%s:%s:%s" % (user['email'], backend_id, machine_id),
     #                       secret)
     machine_uuid = hex(getrandbits(128))[2:-1]
@@ -1538,6 +1981,8 @@ def get_stats(request):
     if machine and machine.get('monitor_server', None):
         uuid = machine['uuid']
         uri = machine['monitor_server']['uri'] + '/machines/' + uuid + '/stats?'
+    else:
+        log.error("Cannot find machine, or monitor_server (%s)" % machine)
 
     ret = {}
     if uri:
@@ -1995,7 +2440,7 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
 
     subject = '[mist.io] *** %s *** from %s: %s' % (state, name, metric)
     
-    local_time = datetime.now().strftime('%a, %d %b %Y %H:%M:%S')
+    local_time = datetime.datetime.now().strftime('%a, %d %b %Y %H:%M:%S')
     local_time = "%s PDT (UTC-7)" % local_time
     secs = int(time() - timestamp)
     if secs == 1:
@@ -2305,3 +2750,13 @@ def rule_triggered(request):
         return Response('Bad Request', 400)
 
     return Response('OK', 200)
+    
+    
+def add_months(months):
+     "add a month from today and return time in epoch seconds"
+     sourcedate = datetime.datetime.now()
+     month = sourcedate.month - 1 + int(months)
+     year = sourcedate.year + month / 12
+     month = month % 12 + 1
+     day = min(sourcedate.day,calendar.monthrange(year,month)[1])
+     return datetime.date(year,month,day).strftime("%s")      
