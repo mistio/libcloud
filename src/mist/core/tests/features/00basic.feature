@@ -12,7 +12,7 @@ Feature: Sign up
   
             Then I should see "Cloud management in your pocket!"
         When I click on the sign up button
-            Then I should see "Request an invite"
+            Then I should see "Welcome"
         When I fill in my email
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
@@ -25,7 +25,7 @@ Feature: Sign up
     
             Then I should see "Cloud management in your pocket!"
         When I click on the sign up button
-            Then I should see "Request an invite"
+            Then I should see "Welcome"
         When I fill in my email
             Then I should see "Already registered" within 2 seconds
         
