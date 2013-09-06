@@ -2,7 +2,7 @@ API_CACHE = True
 
 LOG_EXCEPTIONS = True
 
-INVITE_ONLY = True
+INVITE_ONLY = False
 
 CUSTOMERIO_SITEID = 'cfbfb51ae14ccdaaa06d'
 
@@ -32,7 +32,7 @@ SESSION_OPTS = {
     'session.type': 'ext:memcached',
     'session.url': '127.0.0.1:11211',
     'session.cookie_expires': True,
-    'session.auto': True, 
+#    'session.auto': True, 
 }
 
 #FIXME: increase from 20, investigate if this can be more
