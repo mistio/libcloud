@@ -271,7 +271,7 @@
     <!--modal signup -->
     <div data-role="dialog" class="modal fade" id="signup">
       <div class="modal-header" data-role="header">
-        <h4>Welcome</h4>
+        <h4>Welcome to the mist.io beta!</h4>
       </div>
       <div data-role="content">
           <div class="modal-body">
