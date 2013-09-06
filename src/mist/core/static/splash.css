@@ -500,6 +500,7 @@ float: right;
 
     .price-box {
         padding: 0;
+        margin-bottom: 15px;
        /* background: #F5F5F5;     #5D5641 dark brown*/
         background: #EAEAEA;
     }
@@ -598,7 +599,7 @@ min-height: 38px;
 
     .price-box li:last-child {
         border-bottom: none;
-        padding-bottom: 10px;
+        padding-bottom: 20px;
     }
 
 
@@ -1068,7 +1069,7 @@ px      68    160    252    344    436    528    620    712    */
     }
 
     .price-box li {
-        min-height: 40px;
+        min-height: 60px;
     }
 
 
@@ -1217,6 +1218,25 @@ px      68    160    252    */
     .price-box li {
         min-height: 15px;
     }
+    .pricing-cta {
+        width: 100%;
+        margin: 10px 0px;
+    }
+
+    #pricing-signup-button {
+        width: 240px;
+        margin: 25px auto;
+        float: none;
+    }
+
+    .pricing-strap {
+margin: 26px auto 0px auto;
+font-size: 20px;
+line-height: 1.17em;
+color: #677;
+float: none;
+width: 340px;
+}
 
 
     #providers .section div {
@@ -1356,6 +1376,17 @@ px      68    160    252    344    436    */
     }
 
 }
+
+@media only screen and (max-width: 480px) {
+    .pricing-strap {
+margin: 26px auto 0px auto;
+font-size: 16px;
+line-height: 1.17em;
+color: #677;
+float: none;
+width: 270px;
+}
+
 
 .ui-body-c, .ui-overlay-c {
     background-color: #F9F9F9;
