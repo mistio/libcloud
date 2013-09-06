@@ -1742,9 +1742,11 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
             if machine_id == m and machines[m].get('hasMonitoring', False):
                 return Response('Monitoring is already enabled for this machine. Please refresh your browser', 402)
                     
-    for m in machines:
-        if machines[m].get('hasMonitoring', False):
-            monitored_machines+=1
+    for backend in backends:
+        machines = user['backends'][backend]['machines']
+        for m in machines:
+            if machines[m].get('hasMonitoring', False):
+                monitored_machines+=1
 
     if monitored_machines >= plan_monitored_machines and user['email'] not in ['mist.io@mist.io']:
         log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in his account' %
