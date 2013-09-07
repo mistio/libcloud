@@ -385,7 +385,7 @@ class MistMiddleware(object):
         target = self.app_core
         # check if logged in and request in mist.io valid paths
         if logged_in and self.app_io.routes_mapper(req)['match'] is not None:
-            if req.path in ['/'] or self.app_core.routes_mapper(req)['match'] is None:
+            if self.app_core.routes_mapper(req)['match'] is None:
                 target = self.app_io
                 
         if self.log_exceptions:
