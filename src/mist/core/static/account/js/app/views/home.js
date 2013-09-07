@@ -147,7 +147,6 @@ define('app/views/home', [
             },
 
             submitPassword: function(){
-                var strength = 0
                 if (!($('#current-password').val() && $('#new-password').val() && $('#repeat-password').val())) {
                     Mist.notificationController.notify('Error: Password is empty');
                     $('#current-password').focus();
