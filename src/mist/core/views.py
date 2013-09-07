@@ -1659,7 +1659,9 @@ def check_monitoring(request):
 
     for backend_id in user['backends']:
         machines = user['backends'][backend_id].get('machines',{})
+        log.debug("backend_id, machines %s %s" % (backend_id, machines))
         for machine_id in machines:
+            log.debug("machine id= %s, hasmonitoring = %s" % (machine_id, machines[machine_id].get('hasMonitoring', False)))
             if machines[machine_id].get('hasMonitoring', False):
                 ret['machines'].append([backend_id, machine_id])
     return ret
@@ -1751,6 +1753,8 @@ def update_monitoring(request, action=None, email=None, backend_id=None, machine
 
     # check if the request is valid
     try:
+        log.debug("update_monitoring: backend id =%s" % backend_id)
+        log.debug("update_monitoring: machine id =%s" % machine_id)
         if not backend_id:
             backend_id = request.matchdict['backend']
         if not machine_id:
@@ -1770,7 +1774,7 @@ def update_monitoring(request, action=None, email=None, backend_id=None, machine
         else:
             log.debug("Got triggered by destroy machine")
 
-        backend = user['backends'].get(backend_id)
+        backend = user['backends'].get(backend_id, None)
         if not backend:
             backend = {}
             backend['provider'] = request.params['backend_provider']
@@ -1781,16 +1785,20 @@ def update_monitoring(request, action=None, email=None, backend_id=None, machine
         # make sure we got a valid backend id
         assert backend_id == generate_backend_id(backend['provider'], backend['region'], backend['apikey'])
         user['backends'][backend_id] = backend
-        users.save(user, safe=True)
     except:
         return Response('Bad Request', 400)
 
     if action == 'enable':
-        return enable_monitoring(request, users, user, backend_id, machine_id, backend,
+        log.debug("Enabling monitoring for user=%s, backend=%s, machine=%s"  % (user.get('email', None), backend_id, machine_id))
+        ret = enable_monitoring(request, users, user, backend_id, machine_id, backend,
                                  request.registry.settings['secret'], mongo_uri)
     else:
-        return disable_monitoring(request, users, user, backend_id, machine_id,
+        log.debug("Disabling monitoring for user=%s, backend=%s, machine=%s"  % (user.get('email', None), backend_id, machine_id))
+        ret = disable_monitoring(request, users, user, backend_id, machine_id,
                                   request.registry.settings['secret'], mongo_uri)
+    users.save(user, safe=True)
+    
+    return ret
 
 
 def enable_monitoring(request, users, user, backend_id, machine_id, backend, secret, mongo_uri):   
@@ -1810,25 +1818,28 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     monitored_machines = 0
     backends = user['backends']
     # check if there is a machines dict and if the machine is already in it
+    log.debug("Backend id = %s" % backend_id)
     if not user['backends'][backend_id].has_key('machines'):
+        log.debug("adding the machines dict to backend")
         user['backends'][backend_id]['machines'] = {}
 
     machines = user['backends'][backend_id]['machines']
     if not machines.get(machine_id):
+        log.debug("adding the machine id %s dict to backend" % machine_id)
         machines[machine_id] = {}
     else:
-        for m in machines:
-            if machine_id == m and machines[m].get('hasMonitoring', False):
-                return Response('Monitoring is already enabled for this machine. Please refresh your browser', 402)
+        if machines.get(machine_id, None) and machines[machine_id].get('hasMonitoring', False):
+            return Response('Monitoring is already enabled for this machine. Please refresh your browser', 402)
                     
-    for backend in backends:
-        spec_backend = user['backends'][backend]
+    for b in backends:
+        spec_backend = user['backends'][b]
         if not spec_backend.get('machines'):
             continue
-        machines = user['backends'][backend]['machines']
+        machines = user['backends'][b]['machines']
         for m in machines:
             if machines[m].get('hasMonitoring', False):
                 monitored_machines+=1
+        log.debug("counting monitored machines %d for backend %s" % (monitored_machines, b))
 
     if monitored_machines >= plan_monitored_machines and user['email'] not in ['mist.io@mist.io']:
         log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in his account' %
@@ -1862,6 +1873,11 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     except:
         return Response('Service Unavailable', 503)
 
+    # we need to reset the machines dict to the specific backend, because we
+    # looped previously to count all monitoring machines... 
+    # took 2-3 days to find what was wrong :S
+    machines = user['backends'][backend_id]['machines']
+
     machines[machine_id] = {
         'hasMonitoring': True,
         'monitor_server': monitor_server,
@@ -1889,7 +1905,7 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
         user2uuid_entry['machine_list'].append(machine_uuid)
 
     user2uuid.save(user2uuid_entry, safe=True)
-    users.save(user, safe=True)
+    #users.save(user, safe=True)
     log_event(request, action='enableMon', backendId=backend_id, machineId=machine_id, payload=payload)
 
     ret = push_dummy_rule(users, user, machine_id, backend_id, machine_uuid, collectd_password, monitor_server.get('uri', None))
@@ -1949,7 +1965,7 @@ def disable_monitoring(request, users, user, backend_id, machine_id, secret, mon
 
     user2uuid.save(user2uuid_entry, safe=True)
 
-    users.save(user, safe=True)
+    #users.save(user, safe=True)
     log_event(request, action='disableMon', backendId=backend_id, machineId=machine_id)
 
     return {}
@@ -2044,8 +2060,10 @@ def get_stats(request):
 
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
+
     machines = user['backends'][backend_id].get('machines',[])
 
+    #log.error('backend id, machine id, machines: %s %s %s' % (backend_id, machine_id, machines))
 
     machine = None
     for m in machines:
@@ -2061,6 +2079,7 @@ def get_stats(request):
         uri = machine['monitor_server']['uri'] + '/machines/' + uuid + '/stats?'
     else:
         log.error("Cannot find machine, or monitor_server (%s)" % machine)
+        return Response('No stats available', 404)
 
     ret = {}
     if uri:
@@ -2069,15 +2088,12 @@ def get_stats(request):
         if stop: uri+='stop=%s&' % stop
         if step: uri+='step=%s' % step
 
-        timedout = 0
-        for i in range(0,1):
-            try:
-                r = requests.get(uri, timeout=8)
-                ret = r.json()
-                return ret
-            except Exception, e:
-                timedout = timedout + 1
-                log.warn('Cannot get stats from %s: %s, timeout = %d' % (uri, e, timedout))
+        try:
+            r = requests.get(uri, timeout=8)
+            ret = r.json()
+            return ret
+        except Exception, e:
+            log.warn('Cannot get stats from %s: %s' % (uri, e))
 
     return Response('Service Unavailable', 503)
 
