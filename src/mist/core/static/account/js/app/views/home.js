@@ -154,7 +154,7 @@ define('app/views/home', [
                     Mist.notificationController.notify('Error: Passwords do not mach');
                     $('#new-password').focus();
                 } else if ($('#new-password').val().length < 6) {
-                    Mist.notificationController.notify('Error: Passwords too short');
+                    Mist.notificationController.notify('Error: Password too short');
                     $('#new-password').focus();
                 } else if (((!($('#new-password').val().match(/([0-9])/))) && (!($('#new-password').val().match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!($('#new-password').val().match(/([a-zA-Z])/)))) {
                     Mist.notificationController.notify('Error: Password should have at least one special character or number and a letter');

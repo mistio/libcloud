@@ -127,7 +127,9 @@ $(document).ready(function() {
         if (!$this.hasClass('disabled')) {
             var pass1 = $("#pwreset input[name='password']").val();
             var pass2 = $("#pwreset input[name='password_confirm']").val();
-            if (((!(pass1.match(/([0-9])/))) && (!(pass1.match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!(pass1.match(/([a-zA-Z])/)))) {
+            if (pass1.length < 6) {
+                ajaxerror.text('Password too short').show();
+            } else if (((!(pass1.match(/([0-9])/))) && (!(pass1.match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!(pass1.match(/([a-zA-Z])/)))) {
                 ajaxerror.text('Password strengh too low').show();
             } else {
                 $this.addClass('disabled');
@@ -189,7 +191,9 @@ $(document).ready(function() {
         if (!$this.hasClass('disabled')) {
             var pass1 = $("#pwset input[name='password']").val();
             var pass2 = $("#pwset input[name='password_confirm']").val();
-            if (((!(pass1.match(/([0-9])/))) && (!(pass1.match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!(pass1.match(/([a-zA-Z])/)))) {
+            if (pass1.length < 6) {
+                ajaxerror.text('Password too short').show();
+            } else if (((!(pass1.match(/([0-9])/))) && (!(pass1.match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!(pass1.match(/([a-zA-Z])/)))) {
                 ajaxerror.text('Password strengh too low').show();
             } else {
                 $this.addClass('disabled');
