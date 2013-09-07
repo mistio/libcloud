@@ -638,6 +638,7 @@ def delete_user(request, renderer='json'):
 
     return Response('OK', 200)
 
+
 @view_config(route_name='user_actions', request_method='POST', renderer='json')
 def update_user(request, renderer='json'):
     """Perform user related actions, only for admins.
@@ -1394,6 +1395,28 @@ def delete_backend(request, renderer='json'):
 
     log_event(request, action='delBackend', backendId=request.matchdict['backend'])
     return Response('OK', 200)
+
+
+@view_config(route_name='backend_action', request_method='POST', request_param="action=toggle", renderer='json')
+def toggle_backend(request):
+    session = request.environ['beaker.session']
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+    
+    backend_id = request.matchdict['backend']
+    state = session['backends'][backend_id]['enabled']
+    
+    session['backends'][backend_id]['enabled'] = not state
+    user['backends'][backend_id]['enabled'] = not state
+    
+    session.save()
+    users.save(user, safe=True)
+    
+    return {'state': not state,}
 
 
 @view_config(route_name='backends', request_method='GET', renderer='json')
