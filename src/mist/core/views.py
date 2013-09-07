@@ -22,6 +22,7 @@ from logging import getLogger
 from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
+from pyramid.renderers import render_to_response
 
 from pyramid_mailer import get_mailer
 from pyramid_mailer.message import Message
@@ -37,6 +38,7 @@ from mist.io.helpers import run_command
 from mist.io.helpers import connect
 from mist.io.helpers import generate_backend_id
 from mist.io.helpers import generate_keypair, get_private_key, get_keypair, validate_key_pair
+from mist.io.config import SUPPORTED_PROVIDERS
 
 from mist.core.helpers import set_default_key
 from mist.io.views import associate_key, disassociate_key
@@ -800,7 +802,80 @@ def promo_codes(request):
 
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
-    return {'project' : 'mist.core'}
+    session = request.environ['beaker.session']
+
+    # Check to see if a value is in the session
+    logged_in = 'email' in session
+
+    if not logged_in:
+        return {'project' : 'mist.core'}
+    
+    email = session['email']
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    users = connection['mist'].users
+    user = users.find_one({'email': session['email']})
+    
+    if not user:
+        return {'project' : 'mist.core'}
+
+    session['backends'] = user['backends']
+    session['keypairs'] = user['keypairs']
+    session['current_plan'] = user_current_plan(user)
+    session.save()
+
+    core_uri = request.registry.settings['core_uri']
+    auth = request.registry.settings.get('auth', 0)
+    js_build = request.registry.settings['js_build']
+    js_log_level = request.registry.settings['js_log_level']
+
+    log.warn('rendering mist.io home.pt template')
+    
+    return render_to_response('../../mist.io/src/mist/io/templates/home.pt',
+                              {'project': 'mist.io',
+                               'session': True,
+                               'email': email,
+                               'supported_providers': SUPPORTED_PROVIDERS,
+                               'core_uri': core_uri,
+                               'auth': auth,
+                               'js_build': js_build,
+                               'js_log_level': js_log_level},
+                              request = request)
+
+
+@view_config(route_name='backends', request_method='GET', renderer='json')
+def list_backends(request):
+    """Gets the available backends.
+
+    .. note:: Currently, this is only used by the backend controller in js.
+
+    """
+    email = session['email']
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    users = connection['mist'].users
+    user = users.find_one({'email': session['email']})
+    
+    if not user:
+        return Response('Unauthorized', 401)
+    
+    backends = user['backends']
+    
+    ret = []
+    for backend_id in backends:
+        backend = backends[backend_id]
+        ret.append({'id': backend_id,
+                    'apikey': backend.get('apikey', None),
+                    'title': backend.get('title', backend['provider']),
+                    'provider': backend['provider'],
+                    'poll_interval': backend.get('poll_interval', 10000),
+                    'state': 'wait',
+                    # for Provider.RACKSPACE_FIRST_GEN
+                    'region': backend.get('region', None),
+                    # for Provider.RACKSPACE (the new Nova provider)
+                    'datacenter': backend.get('datacenter', None),
+                    'enabled': backend.get('enabled', True),
+                     })
+
+    return ret
 
 
 @view_config(route_name='login', request_method='POST', renderer='json')
