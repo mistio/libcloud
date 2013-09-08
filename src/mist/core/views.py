@@ -630,7 +630,7 @@ def delete_user(request, renderer='json'):
         return Response('NotFound', 404)
 
     try:
-        users.remove(delete_user)
+        users.remove({'email': request.matchdict['user']})
     except:
         pass
         #TODO: what happened here
