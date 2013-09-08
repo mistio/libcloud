@@ -53,10 +53,6 @@ table.plans {
     float: left;
 }
 
-.ui-icon {
-    background-position: 0px 0px;
-}
-
 /* Conditional for < 600px */
 @media only screen and  (max-width: 641px) {
     
