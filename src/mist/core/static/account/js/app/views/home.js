@@ -98,7 +98,7 @@ define('app/views/home', [
             },
 
             openPasswordDialog: function(){
-                $("#change-password-dialog").popup('option', 'positionTo', '#change-password').popup("open", {transition: 'pop'});
+                $("#change-password-dialog").popup('open', {transition: 'pop'});
             },
 
             openCardDialog: function(){
@@ -134,7 +134,6 @@ define('app/views/home', [
                             Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
                         }
                     });
-
                 };
 
                 StripeCheckout.open({
