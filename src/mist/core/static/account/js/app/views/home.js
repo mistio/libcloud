@@ -319,7 +319,7 @@ define('app/views/home', [
                             success: function(result) {
                                 $('#payment-form').find('#submit-card').removeClass('ui-disabled');
                                 $('#subscription-plans tr.' + plan.title + ' .ajax-loader').hide();
-                                $('tr.current-plan .ui-btn-text').text('Purchase');
+                                $('tr.current-plan a.account-plan .ui-btn-text').text('Purchase');
                                 $('tr.current-plan a').removeClass('ui-disabled');
                                 $('tr.current-plan').removeClass('current-plan');
                                 $('tr.' + plan.title).addClass('current-plan');
