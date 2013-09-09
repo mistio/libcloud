@@ -1352,6 +1352,7 @@ def add_backend(request, renderer='json'):
            'id'           : backend_id,
            'title'        : backend['title'],
            'provider'     : backend['provider'],
+           'apikey'       : apikey,
            'poll_interval': backend['poll_interval'],
            'status'       : 'off',
            'enabled'      : True,
