@@ -35,7 +35,7 @@ define('app/views/home', [
                     }
                 } else {
                     $('a.Startup').text('Try it!');
-                    $('td.pricing.Startup').text('Free trial (no credit card required)');
+                    $('td.pricing.Startup').text('Free trial for one month (no credit card required)');
                 }
             },
 
