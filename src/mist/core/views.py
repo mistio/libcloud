@@ -1722,6 +1722,10 @@ def get_loadavg(request, action=None):
 
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
+    backend = user['backends'].get(backend_id, None)
+    if not backend:
+        return Response('No such backend id %s' % backend_id, 503)
+
     machines = user['backends'][backend_id].get('machines',{})
 
 
