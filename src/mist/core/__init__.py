@@ -113,7 +113,9 @@ def main(global_config, **settings):
                      '/backends/{backend}/machines/{machine}/metadata')
 
     config.add_route('keys', '/keys')
-    config.add_route('key', '/keys/{key}')
+    config.add_route('key_action', '/keys/{key}')
+    config.add_route('key_generate', '/key_generate')
+    config.add_route('key_association', '/backends/{backend}/machines/{machine}/keys/{key}')
 
     config.add_route('rules', '/rules')
     config.add_route('rule', '/rules/{rule}')
