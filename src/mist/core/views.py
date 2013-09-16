@@ -1408,10 +1408,19 @@ def toggle_backend(request):
         return Response('Unauthorized', 401)
     
     backend_id = request.matchdict['backend']
-    state = session['backends'][backend_id]['enabled']
+    backends = user.get('backends', None)
+
+    if not backends or not backend_id:
+        return Response('Bad Request', 400)
+
+    if not backend_id in backends:
+        log.error('backend_id: %s' % backend_id)
+        return Response('Bad Request', 400)
     
-    session['backends'][backend_id]['enabled'] = not state
-    user['backends'][backend_id]['enabled'] = not state
+    state = backends[backend_id]['enabled']
+    new_state = not state
+    backends[backend_id]['enabled'] = new_state
+    session['backends'] = backends
     
     session.save()
     users.save(user, safe=True)
@@ -2234,6 +2243,7 @@ def list_machines(request):
         jobs = cache.get('metric_jobs') or []
         jobs.append(['update_machine_count', session['email'], backend_id, len(ret)])
         cache.cas('metric_jobs', jobs)
+
 
     return ret
 
