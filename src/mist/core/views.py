@@ -321,7 +321,7 @@ def update_user_settings(request, renderer='json'):
             return Response('Plan does not exist', 400)
 
         if not len(user_plans):
-            new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
+            new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1)}
             user_plans.append(new_plan)
             user['plans'] = user_plans
             user['name'] = params.get('name', '')
