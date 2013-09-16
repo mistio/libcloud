@@ -1518,39 +1518,14 @@ def list_keys(request):
     return ret
 
 
-@view_config(route_name='keys', request_method='POST', renderer='json')
-def update_keys(request):
-    """Either generate a keypair or change the default one.
-
-    It overrides the respective mist.io view. In one case it calls the
-    mist.io.helpers.generate_keypair() and in the other the overriden
-    mist.core.helpers.set_default_key().
-
-    """
-    params = request.json_body
-
-    if params['action'] == 'generate':
-        ret = generate_keypair()
-    elif params['action'] == 'set_default':
-        try:
-            ret = set_default_key(request)
-        except KeyError:
-            ret = Response('Key name not provided', 400)
-    else:
-        ret = Response('Keys action not supported', 405)
-
-    return ret
-
-
-@view_config(route_name='key', request_method='PUT', renderer='json')
-def edit_key(request):
+@view_config(route_name='keys', request_method='PUT', renderer='json')
+def add_key(request):
     """Creates or edits a keypair.
 
     It overrides the respective mist.io view. The only diffrence is that it
     gets data from the database and updates both the session and the database.
 
     """
-    
     session = request.environ['beaker.session']
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
@@ -1562,78 +1537,37 @@ def edit_key(request):
     
     params = request.json_body
     key_id = params.get('name', '')
-    old_id = params.get('oldname', '')
-    keypairs = user['keypairs']
     
     if not key_id:
         ret = Response('Key name not provided', 400)
     
+    keypairs = user['keypairs']
+    
+    if key_id in keypairs:
+        return Response('Key "%s" already exists' % key_id, 400)
+    
     key = {'public' : params.get('pub', ''),
-            'private' : params.get('priv', '')}
-
-    if old_id:
-        if old_id != key_id:
-            if key_id in keypairs:
-                return Response('Key "%s" already exists' % key_id, 409)
-            keypairs[key_id] = key
-            keypairs[key_id]['machines'] = keypairs[old_id].get('machines', [])
-            keypairs.pop(old_id)
-        else:        
-            keypairs[key_id] = key
-    else:
-        if key_id in keypairs:
-            return Response('Key "%s" already exists' % key_id, 409)     
-        keypairs[key_id] = key
+            'private' : params.get('priv', ''),
+             'default' : not len(keypairs) }
         
     if key['public'] and key['private']:
         if not validate_key_pair(key['public'], key['private']):
             return Response('Key pair is not valid', 409)
-        
-    if len(keypairs) < 2:
-        key['default'] = True
-    
-    log.debug("will now save (keypairs)")
-    users.save(user, safe=True)
 
+    user['keypairs'][key_id] = key
+    
+    users.save(user, safe=True)
     session['keypairs'] = user['keypairs']
     session.save()
 
-    ret = {'name': key_id,
-           'pub': key['public'],
-           'priv': key['private'],
-           'default_key': key.get('default', False),
-           'machines': keypairs[key_id].get('machines', [])}
-
-    return ret
+    return {'name': key_id,
+             'pub': key['public'],
+              'priv': key['private'],
+               'default_key': key['default'],
+                'machines': []}
 
 
-@view_config(route_name='key', request_method='POST', renderer='json')
-def update_key(request):
-    """Either generate a keypair or change the default one.
-
-
-    associate_key/disassociate form mist.core.helpers and
-    get_private_key from mist.io.helpers
-    """
-    params = request.json_body
-
-    if params['action'] == 'associate' or params['action'] == 'disassociate':
-        key_name = params['key_id']
-        backend_id = params['backend_id']
-        machine_id = params['machine_id']
-        if params['action'] == 'associate':
-            ret = associate_key(request, key_name, backend_id, machine_id, deploy=True)
-        else:
-            ret = disassociate_key(request, key_name, backend_id, machine_id, undeploy=True)
-    elif params['action'] == 'get_private_key':
-        ret = get_private_key(request)
-    else:
-        ret = Response('Key action not supported', 405)
-
-    return ret
-
-
-@view_config(route_name='key', request_method='DELETE', renderer='json')
+@view_config(route_name='key_action', request_method='DELETE', renderer='json')
 def delete_key(request):
     """Deletes a keypair.
 
@@ -1653,42 +1587,114 @@ def delete_key(request):
     if not user:
         return Response('Unauthorized', 401)
 
-    params = request.json_body
-
-    try:
-        key_name = params['key_id']
-    except KeyError:
+    key_id = request.matchdict.get('key', '')
+    
+    if not key_id:
         return Response('Key name not provided', 400)
+    
+    key = user['keypairs'].pop(key_id)
 
-    try:
-        #TODO: alert user for key undeployment
-        #for machine in key.get('machines', []):
-        #    undeploy_key(request, machine[0], machine[1], key)
-        ret_code = 200
-    except:
-        ret_code = 206
+    if key.get('default', False):
+        if len(user['keypairs']):
+            new_default_key = user['keypairs'].keys()[0]
+            user['keypairs'][new_default_key]['default'] = True
 
-    key = user['keypairs'].pop(key_name)
-
-    if key.get('default', None):
-        try:
-           new_default_key = user['keypairs'].keys()[0]
-           user['keypairs'][new_default_key]['default'] = True
-        except (KeyError, IndexError) as e:
-            pass
-
-    log.debug("will now save (update_keypair)")
     users.save(user, safe=True)
     session['keypairs'] = user['keypairs']
     session.save()
 
-    ret = [{'name': key,
-            'machines': user['keypairs'][key].get('machines', False),
-            'pub': user['keypairs'][key]['public'],
-            'default_key': user['keypairs'][key].get('default', False)}
-            for key in user['keypairs'].keys()]
+    return [{'name': key,
+              'machines': user['keypairs'][key].get('machines', []),
+               'pub': user['keypairs'][key]['public'],
+                'priv': user['keypairs'][key]['private'] and True,
+                 'default_key': user['keypairs'][key].get('default', False)}
+             for key in user['keypairs'].keys()]
 
-    return Response(status=ret_code, json_body=ret)
+
+@view_config(route_name='key_action', request_method='PUT', renderer='json')
+def edit_key(request):
+    """Creates or edits a keypair.
+
+    It overrides the respective mist.io view. The only diffrence is that it
+    gets data from the database and updates both the session and the database.
+
+    """
+    session = request.environ['beaker.session']
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+    
+    params = request.json_body
+    key_id = params.get('name', '')
+    old_id = params.get('oldname', '')
+    
+    if not old_id:
+        ret = Response('Old key name not provided', 400)
+    
+    if not key_id:
+        ret = Response('New key name not provided', 400)
+    
+    keypairs = user['keypairs']
+
+    key = {'public' : params.get('pub', ''),
+            'private' : params.get('priv', ''),
+             'default' : user['keypairs'][old_id].get('default', False),
+              'machines' : user['keypairs'][old_id].get('machines', [])}
+
+    if old_id != key_id:
+        if key_id in user['keypairs']:
+            return Response('Key "%s" already exists' % key_id, 400)
+        user['keypairs'].pop(old_id)
+    
+    if key['public'] and key['private']:
+        if not validate_key_pair(key['public'], key['private']):
+            return Response('Key pair is not valid', 400)
+    
+    user['keypairs'][key_id] = key
+    users.save(user, safe=True)
+
+    session['keypairs'] = user['keypairs']
+    session.save()
+
+    return {'name': key_id,
+             'pub': key['public'],
+              'priv': key['private'],
+               'default': key['default'],
+                'machines': key['machines']}
+
+
+@view_config(route_name='key_action', request_method='POST', renderer='json')
+def set_default_key_request(request):
+    return set_default_key(request)
+
+
+@view_config(route_name='key_action', request_method='GET', renderer='json')
+def get_private_key_request(request):
+    return get_private_key(request)
+
+
+@view_config(route_name='key_generate', request_method='GET', renderer='json')
+def generate_keypair_request(request):
+    return generate_keypair()
+
+
+@view_config(route_name='key_association', request_method='PUT', renderer='json')
+def associate_key_request(request):
+    return associate_key(request,
+                          request.matchdict['key'],
+                           request.matchdict['backend'],
+                            request.matchdict['machine'])
+
+
+@view_config(route_name='key_association', request_method='DELETE', renderer='json')
+def disassociate_key_request(request):
+    return disassociate_key(request,
+                             request.matchdict['key'],
+                              request.matchdict['backend'],
+                               request.matchdict['machine'])
 
 
 @view_config(route_name='alerts', request_method='GET', renderer='json')
