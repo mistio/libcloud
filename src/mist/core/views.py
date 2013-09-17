@@ -255,6 +255,7 @@ def purchase_plan(request, renderer='json'):
         '''create user'''
         customer = stripe.Customer.create(
             description = session['email'],
+            email = session['email'],
             card = params.get('token'),
             plan = plan
         )
