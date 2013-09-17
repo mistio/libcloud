@@ -7,12 +7,10 @@
     <button
         id="me-btn"
         class="ui-btn-right"
-        data-role="button"
         data-icon="check"
         data-iconpos="right"
         {{bindAttr class="Mist.backendsController.state :state-providers"}}
         {{action openUserDialog target="view"}}>me</button>
-    </div>
 </div>
 
 <div data-role="content" id="home">
@@ -78,7 +76,8 @@
                     <td {{bindAttr class=":num this.title"}}>{{this.machine_limit}}</td>
                     <td class="text-right"> 
                         <div class="ajax-loader"></div>
-                        <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action purchase this target="view"}}>Purchase</a>
+                        <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action purchase this target="view"}}>Buy it</a>
+                        <a {{bindAttr class=":account-trial this.title"}} data-role="button" data-theme="b" {{action getTrial this target="view"}}>Try it</a>
                         <a class="cancel-plan"}} data-role="button" data-theme="b" {{action cancelPlan target="view"}}>Cancel</a>
                     </td>
                   </tr>
@@ -119,15 +118,21 @@
     {{/if}}
 </div>
 
-<div id="change-password-dialog" class="mist-dialog" data-role="popup">
+<div id="change-password-dialog" class="mist-dialog" data-role="popup" data-overlay-theme="a">
+    <div data-role="header">
+        <h1>Change password</h1>
+    </div>
     <div data-role="content" data-theme="c">
-        Current Password: <input type="password" data-mini="true" id="current-password" />
-        New Password: <input type="password" data-mini="true" id="new-password" />
-        Repeat Password: <input type="password" data-mini="true" id="repeat-password" />
+        <label for="current-password">Current Password:</label>
+        <input type="password" data-mini="true" id="current-password"/>
+        <label for="new-password">New Password:</label>
+        <input type="password" data-mini="true" id="new-password"/>
+        <label for="repeat-password">Confirm New Password:</label>
+        <input type="password" data-mini="true" id="repeat-password"/>
         <div class="ajax-loader"></div>
         <div class="btn-full ok-cancel" data-role="controlgroup" data-type="horizontal">
             <button data-theme="c" id="button-back-password" {{action "closePasswordDialog" target="view"}}>Back</button>
-            <button data-theme="b" id="button-change-password" {{action "submitPassword" target="view"}}>Change</button>
+            <button data-theme="b" id="button-change-password" {{action "submitPassword" target="view"}}>Save</button>
         </div>
     </div>
 </div>
