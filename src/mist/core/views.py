@@ -1467,13 +1467,14 @@ def add_key(request):
     
     key = {'public' : params.get('pub', ''),
             'private' : params.get('priv', ''),
-             'default' : not len(keypairs) }
+             'default' : not len(keypairs),
+              'machines': []}
         
     if key['public'] and key['private']:
         if not validate_key_pair(key['public'], key['private']):
             return Response('Key pair is not valid', 409)
 
-    user['keypairs'][key_id] = key
+    keypairs[key_id] = key
     
     users.save(user, safe=True)
     session['keypairs'] = user['keypairs']
