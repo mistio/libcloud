@@ -269,6 +269,8 @@ def update_customer_data():
     
     for user in users.find():
         monitored_machines = 0
+        if not user.get('backends', None):
+            continue
         for b in user['backends']:
             for m in user['backends'][b].get('machines',{}):                
                 if user['backends'][b]['machines'][m].get('hasMonitoring'):
