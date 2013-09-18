@@ -268,10 +268,23 @@
     </div>
     </div>
 
+    <!--modal terms of service -->
+    <div data-role="dialog" class="modal fade" id="tos">
+      <div class="modal-header" data-role="header">
+          <h4>Mist.io Terms of Service</h4>
+      </div>
+      <div data-role="content">
+          <iframe src="/tos"></iframe>
+          <div class="modal-footer">
+              <a data-rel="dialog" data-role="button" data-transition="none" href="#" id="tos-signup-button">Back</a>
+          </div>
+      </div>
+    </div>
+
     <!--modal signup -->
     <div data-role="dialog" class="modal fade" id="signup">
       <div class="modal-header" data-role="header">
-        <h4>Welcome to the mist.io beta!</h4>
+          <h4>Welcome to the mist.io beta!</h4>
       </div>
       <div data-role="content">
           <div class="modal-body">
@@ -285,6 +298,7 @@
             <input type="text" id="promo_code" name="promo_code" value="" />
           </div>
           <div class="modal-footer">
+            By creating your account, you agree to our <a href="#tos" id="link-to-tos">terms of service</a>.
             <input type="submit" id="signup-button" value="Sign Up" data-theme="c"/>
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
