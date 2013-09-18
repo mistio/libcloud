@@ -132,6 +132,8 @@ def main(global_config, **settings):
     config.add_route('reset_password', '/reset_password')
     config.add_route('check_auth', '/auth')
 
+    config.add_route('login_service', 'login/{service}')
+
     config.scan()
 
     # Set logging level
@@ -269,8 +271,6 @@ def update_customer_data():
     
     for user in users.find():
         monitored_machines = 0
-        if not user.get('backends', None):
-            continue
         for b in user['backends']:
             for m in user['backends'][b].get('machines',{}):                
                 if user['backends'][b]['machines'][m].get('hasMonitoring'):

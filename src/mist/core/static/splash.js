@@ -457,6 +457,8 @@ $(document).ready(function() {
 		var $this = $(this),
 			mailfield = $('#login .modal-body #email'),
 			passfield = $('#login .modal-body #password'),
+            servfield = $('#login #service'),
+            retfield = $('#login #return_to'),
 			loader = $('#login .modal-footer .ajax-loader'),
 			ajaxerror = $('#login .modal-footer .ajax-error');
 		e.preventDefault();
@@ -467,10 +469,12 @@ $(document).ready(function() {
 			passfield.attr('disabled', true);
 			loader.fadeIn(200);
 			var mail = mailfield.val(),
-				pass = passfield.val();
+				pass = passfield.val(),
+                service = servfield.val(),
+                return_to = retfield.val();
 	        $.ajax({
 	            type: "POST",
-	            data: {'email': mail, 'password': pass },
+	            data: {'email': mail, 'password': pass, 'service': service, 'return_to': return_to },
                 headers: { "cache-control": "no-cache" },
 	            url: '/login',
 	            success: function(data) {
@@ -481,7 +485,11 @@ $(document).ready(function() {
 	            	//$('#signup').modal("hide");
 					//$('#success-signup').modal();
 	                // google analytics, fire tracking event
-	                window.location = "/";
+                    if (data['redirect']) {
+                        window.location = data['redirect'];
+                    } else {
+                        window.location = "/";
+                    }
 	                // google analytics, fire tracking event
 	                _gaq.push(['_trackEvent', 'Login', 'Success']);
 	            },
