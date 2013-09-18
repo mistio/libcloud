@@ -1,4 +1,4 @@
-#!/bin/sh -e
+#!/bin/bash -x
 
 ARCH=$(uname -m | sed 's/x86_//;s/i[3-6]86/32/')
 PKG_NAME=collectd
@@ -84,14 +84,25 @@ deploy_suse()
 	zypper in -y collectd
 	CONFIG_FILE=/etc/collectd.conf
 	write_config
-	/etc/init.d/collectd start
+
+	if [ ! -x /etc/init.d/collectd ]
+	then
+		sudo chmod +x /etc/init.d/collectd
+	fi
+
+	sudo /etc/init.d/collectd start
 }
 
 deploy_opensuse()
 {
 	zypper in -y collectd
 	CONFIG_FILE=/etc/collectd.config
-	/etc/init.d/collectd start
+	if [ ! -x /etc/init.d/collectd ]
+	then
+		sudo chmod +x /etc/init.d/collectd
+	fi
+
+	sudo /etc/init.d/collectd start
 }
 
 deploy_arch()
@@ -100,8 +111,8 @@ deploy_arch()
 	pacman -Syy
 	pacman -S --noconfirm rrdtool collectd
 	write_config
-	systemctl enable collectd.service
-	systemctl start collectd.service
+	sudo systemctl enable collectd.service
+	sudo systemctl start collectd.service
 }
 
 deploy_debian()
