@@ -953,6 +953,9 @@ def login_get(request):
         return render_to_response('templates/login.pt', 
             {'service':service, 'return_to':return_to}, 
             request = request)
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    users = connection['mist'].users
+    user = users.find_one({'email': session['email']})
     if service.lower() == 'zendesk':
         return HTTPFound(zendesk_sso(user, return_to), 302)
     if service:
