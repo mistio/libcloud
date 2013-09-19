@@ -300,10 +300,16 @@
                <label class="modal-label" for="email">E-mail</label>
             </div>
             <input type="text" id="email" name="email" value="" />
-            <div class="modal-label">
-               <label class="modal-label" for="promo_code">Promo Code <span>(optional)</span></label>
+            <div id="promo-question">
+                Do you have a coupon code? 
+                <a href="#" id="promo-container-link">Yes</a>
             </div>
-            <input type="text" id="promo_code" name="promo_code" value="" />
+            <div id="promo-code-container" style="display:none;">
+                <div class="modal-label">
+                   <label class="modal-label" for="promo_code">Promo Code <span>(optional)</span></label>
+                </div>
+                <input type="text" id="promo_code" name="promo_code" value="" />
+            </div>
           </div>
           <div class="modal-footer">
             By creating your account, you agree to our <a href="#tos" id="link-to-tos">terms of service</a>.

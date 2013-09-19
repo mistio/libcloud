@@ -116,6 +116,13 @@ $(document).ready(function() {
         }
     });
 
+    $('#promo-container-link').click(function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $('#promo-code-container').show();
+        $('#promo-question').hide();
+    });
+
     $('#link-to-tos').click(function(e) {
         e.preventDefault();
         e.stopPropagation();
