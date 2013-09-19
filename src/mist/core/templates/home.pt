@@ -301,7 +301,7 @@
             </div>
             <input type="text" id="email" name="email" value="" />
             <div id="promo-question">
-                Do you have a coupon code? 
+                Do you have a promo code? 
                 <a href="#" id="promo-container-link">Yes</a>
             </div>
             <div id="promo-code-container" style="display:none;">
