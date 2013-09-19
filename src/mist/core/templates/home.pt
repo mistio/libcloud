@@ -261,8 +261,8 @@
             </div>
             <div id="lower-footer">
               <div><a id="privacy-policy-link" data-rel="dialog" data-transition="none">Contact</a>: info<img src="core/at.png">mist.io</div>
-              <div><a href="#privacy-policy" id="privacy-policy-link" data-rel="dialog" data-transition="none">Privacy Policy</a></div>
-              <div><a href="#terms-conditions" id="terms-conditions-link" data-rel="dialog" data-transition="none">Terms and Conditions</a></div>
+              <div><a href="/#privacy" id="privacy-policy-link" data-rel="dialog" data-transition="none">Privacy Policy</a></div>
+              <div><a href="/#tos" id="terms-conditions-link" data-rel="dialog" data-transition="none">Terms and Conditions</a></div>
             </div>
         </div>
     </div>
@@ -274,12 +274,20 @@
           <h4>Mist.io Terms of Service</h4>
       </div>
       <div data-role="content">
-          <iframe src="/tos"></iframe>
-          <div class="modal-footer">
-              <a data-rel="dialog" data-role="button" data-transition="none" href="#" id="tos-signup-button">Back</a>
-          </div>
+          <iframe src="/tos" id="iframe-tos"></iframe>
       </div>
     </div>
+
+    <!--modal terms of service -->
+    <div data-role="dialog" class="modal fade" id="privacy">
+      <div class="modal-header" data-role="header">
+          <h4>Mist.io Privacy Policy</h4>
+      </div>
+      <div data-role="content">
+          <iframe src="/privacy" id="privacy-tos"></iframe>
+      </div>
+    </div>
+
 
     <!--modal signup -->
     <div data-role="dialog" class="modal fade" id="signup">
@@ -482,53 +490,6 @@
             <div class="forgot-password"><a href="#forgot">Forgot your password?</a></div>
           </div>
           </form>
-      </div>
-    </div>
-
-    <!--modal privacy policy -->
-    <div data-role="dialog" class="modal fade" id="privacy-policy" data-overlay-theme="C">
-      <div class="modal-header" data-role="header">
-        <h4>Privacy Policy</h4>
-      </div>
-      <div class="modal-body" data-role="content">
-        <h4>Enforcement</h4>
-        <p>Mist.io Inc. processes personal data to the minimum extent and only for business purposes. Mist.io Inc. does not sell or share any personal information collected. No information is analyzed in a personal context, nor is personal data forwarded to third parties.</p>
-        <h4>Security</h4>
-        <p>Mist.io Inc. takes appropriate security measures to protect against unauthorized access to or unauthorized alteration, disclosure or destruction of data. These include internal reviews of our data collection, storage and processing practices and security measures, including appropriate encryption to guard against unauthorized access to systems where we store personal data. We restrict access to personal information to Mist.io Inc. employees, contractors and agents who need to know that information in order to process it on our behalf. These individuals are bound by confidentiality obligations and may be subject to discipline, including termination and criminal prosecution, if they fail to meet these obligations.</p>
-        <h4>Changes</h4>
-        <p>Mist.io Inc. reserves the right, at its sole discretion, to modify or replace any part of this agreement. If changes occur Mist.io Inc. will notify mist.io users at once, via email. This is the first version of this agreement, published on September 6th 2013.</p>
-      </div>
-    </div>
-
-    <!--modal terms and conditions -->
-    <div data-role="dialog" class="modal fade" id="terms-conditions" data-overlay-theme="C">
-      <div class="modal-header" data-role="header">
-        <h4>Terms and conditions</h4>
-      </div>
-      <div class="modal-body" data-role="content">
-      <p>Mist.io service is owned and operated by Mist.io Inc.</p>
-      <h4>Service Policies and Privacy</h4>
-      <p>The Mist.io service shall be subject to the privacy policy available. You agree to the use of your data in accordance with. You acknowledge and agree that Mist.io Inc. may occasionally send you communications regarding your account on mist.io via email.<p>
-      <h4>Accounts &amp; Security</h4>
-      <p>You must be a registered user to access mist.io. You are responsible for keeping your password secure. You will be solely responsible and liable for any activity that occurs under your user name.</p>
-      <h4>Payments</h4>
-      <p>Payments will be charged on a pre-pay basis on the day you sign up and will cover the use of the mist.io service for a monthly period as indicated. Fees are not refundable. The Mist.io service is billed in advance on a monthly basis and is non-refundable. There will be no refunds or credits for partial months of service, or refunds for months unused with an open account. Fees and payment policies may change.</p>
-      <h4>Automatic Renewal</h4>
-      <p>Unless you notify us before the end of the applicable subscription period that you want to cancel your account, your subscription will automatically renew and you authorize us to collect the then-applicable monthly subscription fee using any credit card or other payment mechanism we have on record for you.</p>
-      <h4>Cancelation</h4>
-      <p>You are solely responsible for properly canceling your account. If you cancel the subscription before the end of your current paid up month, your cancellation will take effect immediately and you will not be charged again. In the event of account cancellation you will lose all data related to your account.</p>
-      <h4>Software Updates</h4>
-      <p>The Mist.io service which you use may be upgraded with new features and bug fixes anytime.</p>
-      <h4>Disclaimer of Warranties</h4>
-      <p>The Mist.io service is provided "as is" and "as available". Mist.io Inc. and its suppliers and licensors hereby disclaim all warranties of any kind, express or implied, including, without limitation, the warranties of merchantability, fitness for a particular purpose and non-infringement. Neither Mist.io Inc. nor its suppliers and licensors, makes any warranty that the Mist.io service will be error free or that access thereto will be continuous or uninterrupted.</p>
-      <h4>Limitation of Liability</h4>
-      <p>In no event will Mist.io Inc., or its suppliers or licensors, be liable with respect to any subject matter of this agreement under any contract, negligence, strict liability or other legal or equitable theory for: (i) any special, incidental or consequential damages; (ii) the cost of procurement for substitute products or services; (iii) for interruption of use or loss or corruption of data; or (iv) for any amounts that exceed the fees paid by you to Mist.io Inc. under this agreement during the twelve (12) month period prior to the cause of action. Mist.io Inc. shall have no liability for any failure or delay due to matters beyond our reasonable control. The foregoing shall not apply to the extent prohibited by applicable law.</p>
-      <h4>Changes</h4>
-      <p>Mist.io Inc. reserves the right, at its sole discretion, to modify or replace any part of this agreement.</p>
-      <h4>Termination</h4>
-      <p>Mist.io Inc. may terminate your access to all or any part of the Mist.io service at any time, with or without cause, with or without notice, effective immediately.</p>
-      <h4>Confidentiality</h4>
-      <p>You are responsible for safeguarding the confidentiality of your password(s) and user name(s) issued to you by the Mist.io service, and for any use or misuse of your account resulting from any third party using a password or user name issued to you. You agree to immediately notify us of any unauthorized use of your account or any other breach of security known to you.</p>
       </div>
     </div>
 
