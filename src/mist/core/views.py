@@ -129,6 +129,21 @@ def check_auth(request):
         }
         return ret
 
+@view_config(route_name='tos', renderer='templates/tos.pt')
+def tos(request):
+    js_log_level = request.registry.settings['js_log_level']
+    js_build = request.registry.settings['js_build']
+    return {'js_build' : js_build,
+            'js_log_level': js_log_level}
+
+
+@view_config(route_name='privacy', renderer='templates/privacy.pt')
+def privacy(request):
+    js_log_level = request.registry.settings['js_log_level']
+    js_build = request.registry.settings['js_build']
+    return {'js_build' : js_build,
+            'js_log_level': js_log_level}
+
 
 @view_config(route_name='manage', renderer='templates/manage.pt')
 def manage(request):

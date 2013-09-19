@@ -95,6 +95,8 @@ def main(global_config, **settings):
     # core app routes
     config.add_static_view('core', 'static', cache_max_age=3600)
     config.add_route('home', '/')
+    config.add_route('tos', '/tos')
+    config.add_route('privacy', '/privacy')
     config.add_route('login', '/login')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')

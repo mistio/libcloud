@@ -1,0 +1,101 @@
+<!doctype html>
+<!--[if lt IE 9]><html class="ie"><![endif]-->
+<!--[if gte IE 9]><!--><html><!--<![endif]-->
+  <head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0">
+
+    <link rel="stylesheet" href="core/jquery.mobile-1.3.1.min.css" />
+    <link rel="shortcut icon" href="core/favicon.ico">
+    <!--[if lt IE 9]>
+      <script src="//html5shim.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+
+    <script src="core/jquery-1.10.1.min.js"></script>
+    <script src="core/jquery.mobile-1.3.1.min.js"></script>
+
+    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css'>
+
+  </head>
+
+  <body lang="en">
+    <div data-role="page" id="tos-page">
+        <div data-role="content">
+            <p dir="ltr">Last Updated: September 18, 2013</p>
+            <p dir="ltr">Welcome, and thank you for your interest in Mist.io, Inc. (&ldquo;Mist.io&rdquo;, &ldquo;we,&rdquo; or &ldquo;us&rdquo;) and our Web site at<a href="https://mist.io"> https://mist.io</a> (the &ldquo;Site&rdquo;). This Privacy Policy applies to this Site and all related web sites and mobile applications (including tablet applications) owned and operated by Mist.io. Mist.io values the privacy of all individuals who visit and use the Site (individually, &ldquo;User&rdquo; and collectively, &ldquo;Users&rdquo;) and makes it a priority to protect any personally identifiable information that it obtains from its Users. This Privacy Policy describes Mist.io&rsquo;s policies regarding what personally identifiable information Mist.io gathers from its Users, how Mist.io uses that information, and what Mist.io does to protect that information. This Privacy Policy is incorporated by reference in the Mist.io Terms of Use, and capitalized terms not defined herein are defined in the Mist.io Terms of Use. [hyperlink to Terms of Use]</p>
+            <p dir="ltr">By using the Site (whether or not you register for an account for the Site), you expressly consent to the information handling practices described in this policy. If you do not want the personally identifiable information provided to Mist.io to be used in the manner set forth in this Privacy Policy, please do not use the Site or any services provided through it.</p>
+            <p dir="ltr"><strong>The Information Mist.io Collects:</strong></p>
+    <ul>
+      <li dir="ltr">
+        <p dir="ltr">User-provided Information: When you register for an account for the Service or at any later time, you may provide to Mist.io what is generally known as &ldquo;personally identifiable information&rdquo; (such as your name, password, email address, postal mailing address, and telephone number). From time to time, Mist.io may also ask you to provide other information if you so choose and if Mist.io deems it necessary or helpful in the provision of Mist.io Services or any part thereof. If you choose to provide such information, during registration or otherwise, you are giving Mist.io the permission to use and store it consistent with this policy. Please note that any credit card or other information related to your Payment Method is provided directly by you to a third party payment services provider; Mist.io does not collect or store that information and this Privacy Policy does not apply to that information. </p>
+      </li>
+      <li dir="ltr">
+        <p dir="ltr">&ldquo;Cookies&rdquo; Information: When you visit the Site, whether or not you register for an account, Mist.io may send one or more cookies – small text files containing a string of alphanumeric characters – to your computer. Cookies remember information about your activities on a website. Mist.io may use both session cookies and persistent cookies. A session cookie disappears after you close your browser. A persistent cookie remains after you close your browser and may be used by your browser on subsequent visits to the Site. Persistent cookies can be removed. Please review your web browser &ldquo;Help&rdquo; file to learn the proper way to modify your cookie settings. However, without cookies you may not have access to certain services or features available on Service.</p>
+      </li>
+      <li dir="ltr">
+        <p dir="ltr">&ldquo;Automatically Collected&rdquo; Information: When you access or use the Site or any other part of Service, Mist.io&rsquo;s servers may automatically record certain information from your browser by using different types of technology, including standard log files, &ldquo;clear gifs&rdquo; or &ldquo;web beacons.&rdquo; These &ldquo;server logs&rdquo; may include your Internet Protocol (IP) address, browser type, operating system type, internet service provider (ISP), referring or exit pages, click stream data, operating system and the dates and times that you visit the Site. Additionally, Mist.io may record certain information regarding your use of the Service, such as information regarding the services or features you have used, the number of servers you connect to the Service, and certain statistics related to your usage of the Service. </p>
+      </li>
+      <li dir="ltr">
+        <p dir="ltr">Third Party Web Beacons: Mist.io may also implement third party content, such as textual or graphical links, on the Site that uses &ldquo;clear gifs,&rdquo; &ldquo;web beacons,&rdquo; or other similar techniques, which allow the third party content provider to read and write cookies to your browser, or implement similar tracking mechanisms, in connection with your viewing of that third party content displayed on the Site or otherwise made available through Service. This information is collected directly by such third party, and Mist.io does not participate in that data transmission. Information collected by third parties in this manner is subject to that third party&rsquo;s own data collection, use, and disclosure policies and Mist.io is not responsible for, reviews or controls those policies. </p>
+      </li>
+      <li dir="ltr">
+        <p dir="ltr">Third party analytics services: Mist.io may use third party analytics services, such as Google Analytics, which may collect certain types of information in connection with your use of the Service. However, these third party analytics services do not provide Mist.io with any personally identifiable information about you. </p>
+      </li>
+      <li dir="ltr">
+        <p dir="ltr">Your communications: When you send email or other communications to Mist.io, Mist.io may retain that email or other communications and collect information associated with that email or other communications such as the content, date and time of these messages.</p>
+      </li>
+      <li dir="ltr">
+        <p dir="ltr">Information from Other Sources: Mist.io may also obtain information, including personally identifiable information, from third parties and sources other than Service. If Mist.io combines or associates information from other sources with personally identifiable information that it collects through Service, it will treat the combined information as personally identifiable information in accordance with this Privacy Policy.</p>
+      </li>
+    </ul>
+    <strong><br />
+    </strong>
+    <p dir="ltr"><strong>The Way Mist.io Uses Information: </strong></p>
+    <ul>
+      <li dir="ltr">
+        <p dir="ltr">Mist.io generally uses the information you provide or that we collect to operate, maintain, enhance, and provide all of the features and services found on or through the Site. Mist.io may use information that you provide or that it collects from Users to understand and analyze the usage trends and preferences of our Users, to improve the way the Service works and looks, and to create new features and functionality. </p>
+      </li>
+      <li dir="ltr">
+        <p dir="ltr">Mist.io may also use your personally identifiable information to provide you with information, newsletters or offers about Mist.io&rsquo;s features and services that may be of interest to you. </p>
+      </li>
+      <li dir="ltr">
+        <p dir="ltr">Mist.io may use &ldquo;cookies&rdquo; information to: (a) remember your information so that you will not have to re-enter it during your visit or the next time you visit the Site; and (b) monitor aggregate site usage metrics such as total number of visitors and pages viewed, information about users interested in a program, feature, or function, etc. </p>
+      </li>
+    </ul>
+    <strong><br />
+    </strong>
+    <p dir="ltr"><strong>When Mist.io Discloses Information: </strong></p>
+    <ul>
+      <li dir="ltr">
+        <p dir="ltr">Mist.io&rsquo;s employees, agents and contractors must have a legitimate business reason to obtain access to the personally identifiable information you may provide or that Mist.io collects. Mist.io may share your personally identifiable information with companies that provide services to it, including outside contractors or agents who help manage its information activities, but they may only use your personally identifiable information to provide Mist.io with a specific service and not for any other purpose. </p>
+      </li>
+      <li dir="ltr">
+        <p dir="ltr">Mist.io may also disclose your personally identifiable information if required to do so by law or in the good-faith belief that such action is necessary to comply with state and federal laws (such as U.S. Copyright law) or respond to a court order, judicial or other government subpoena, or warrant. In some cases, Mist.io may make these disclosures without first providing notice to you. </p>
+      </li>
+      <li dir="ltr">
+        <p dir="ltr">Mist.io also reserves the right to disclose User information that it believes, in good faith, is appropriate or necessary to take precautions against liability; to protect Mist.io from fraudulent, abusive, or unlawful uses; to investigate and defend itself against any third-party claims or allegations; to assist government enforcement agencies; to protect the security or integrity of the Site; or to protect the rights, property, or personal safety of Mist.io, its Users, or others. </p>
+      </li>
+      <li dir="ltr">
+        <p dir="ltr">In the event that Mist.io is acquired by or merged with a third-party entity, it reserves the right, in any of these circumstances, to transfer or assign the information that it has collected from its Users as part of that merger, acquisition, sale, or other change of control. </p>
+      </li>
+    </ul>
+    <p dir="ltr"><strong>Your Choices:</strong></p>
+    <p dir="ltr">You may, of course, decline to share your personally identifiable information with Mist.io, in which case Mist.io will not be able to provide to you some of the features and functionality found on or through the Site. If you register for an account for the Service, you may update or correct your account information at any time by going to your account settings page or by contacting us at support@mist.io. Mist.io may retain all information you submit for a variety of purposes, including backups and archiving, prevention of fraud and abuse, and analytics.</p>
+    <p dir="ltr"><strong>Links to Other Sites:</strong></p>
+    <p dir="ltr">The Site may be linked to internet websites or online services operated by Mist.io&rsquo;s affiliates or other third parties. Any information that you provide to or is automatically collected by these third-party websites or services is subject to the respective privacy policies of these third parties. Mist.io&rsquo;s Privacy Policy does not apply to, and Mist.io cannot control the activities of, these other third party websites or services. Please be aware that Mist.io does not warn you when you have chosen to link through to another website or service from the Site.</p>
+    <p dir="ltr"><strong>Children:</strong></p>
+    <p dir="ltr">Mist.io does not knowingly collect or maintain personally identifiable information on the Site from persons under 13 years-of-age. If Mist.io learns that personally identifiable information of persons less than 13-years-of-age has been collected through the Site, then Mist.io will take the appropriate steps to delete this information.</p>
+    <p dir="ltr"><strong>Our Commitment to Data Security:</strong></p>
+    <p dir="ltr">We use certain physical, managerial, and technical safeguards and systems to preserve the integrity and security of your personal information. We periodically audit these safeguards and systems to ensure that they work as intended and that we are able to respond quickly to a security breach. We cannot, however, ensure or warrant the security of any information you transmit to Mist.io, and you do so at your own risk. We cannot guarantee that your information may not be accessed, disclosed, altered, or destroyed by breach of any physical, technical, or managerial safeguards.</p>
+<p dir="ltr">If we learn of a security systems breach, then we may attempt to notify you electronically so that you can take appropriate protective steps. We may post a notice on the Site if a security breach occurs. Depending on where you live, you may have a legal right to receive notice of a security breach in writing.</p>
+    <p dir="ltr"><strong>International Visitors:</strong></p>
+    <p dir="ltr">The Site may be accessed and/or used by Users located outside the United States. If you choose to use the Site from the European Union or other regions of the world with laws governing data collection and use that may differ from U.S. law, then please note that you are transferring your personally identifiable information outside of those regions and by providing your personally identifiable information on or through the Site you consent to that transfer.</p>
+    <p dir="ltr"><strong>Changes and Updates to this Privacy Policy:</strong></p>
+    <p dir="ltr">This Privacy Policy may be revised periodically without further notice to you and this will be reflected by a &ldquo;last updated&rdquo; date above. Please revisit this page to stay aware of any changes. Your continued use of the Site constitutes your agreement to this Privacy Policy and any future revisions.</p>
+    <p dir="ltr"><strong>Contact Information:</strong></p>
+    <p dir="ltr">Please contact Mist.io with any questions or comments about this Privacy Policy, your personal information, our third-party disclosure practices, or your consent choices by email at support@mist.io or by mail at: Mist.io, Inc., c/o Todd Carpenter, Esq., Wilson Sonsini Goodrich &amp; Rosati, 139 Townsend Street, Suite 150, San Francisco, CA 94107.</p>
+    </div>
+  </div>
+</body>
+</html>

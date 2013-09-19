@@ -116,6 +116,27 @@ $(document).ready(function() {
         }
     });
 
+    $('#promo-container-link').click(function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $('#promo-code-container').show();
+        $('#promo-question').hide();
+    });
+
+    $('#link-to-tos').click(function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $('#signup').dialog('close');
+        setTimeout('window.location = "/#tos";', 300);
+    });
+
+    $('#tos-signup-button').click(function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $('#tos').dialog('close');
+        setTimeout('window.location = "/#signup";', 300);
+    });
+
     // Reset password client-side mail validation
     $('#pwreset .modal-footer input').click(function(e) {
         var $this = $(this),
