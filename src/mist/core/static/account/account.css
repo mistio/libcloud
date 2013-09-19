@@ -75,6 +75,10 @@ td.text-right {
         width: 100%;    
     }
 
+    .account-trial {
+        margin-right: 0;
+    }
+
     td.text-right {
         min-width: 0;
     }
