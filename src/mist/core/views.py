@@ -1361,6 +1361,7 @@ def add_backend(request, renderer='json'):
                'region': region,
                'poll_interval': request.registry.settings['default_poll_interval'],
                'enabled': True,
+               'starred': provider in EC2_PROVIDERS and EC2_IMAGES[provider].keys() or []
               }
 
     user['backends'][backend_id] = backend
