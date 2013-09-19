@@ -6,6 +6,7 @@ from Crypto.Cipher import AES
 from time import time
 from pymongo import MongoClient
 from pyramid.response import Response
+import jwt, uuid
 
 log = logging.getLogger('mist.core.helpers')
 
@@ -155,3 +156,15 @@ def save_settings(request):
     
     return True
 
+def zendesk_sso(user, return_to=''):
+    payload = {
+        'iat': int(time()),
+        'jti': str(uuid.uuid1()),
+        'name': user.get('name') or user.get('email',''),
+        'email': user.get('email',''),
+        'external_id' : str(user.get('_id'))
+    }
+    subdomain = 'mistio'
+    shared_key = 'm62Svl6f9uk66sPVY94IfSMybeWzmVyTlkmsCsRy49ZP4m61'
+    token = jwt.encode(payload, shared_key)
+    return "https://" + subdomain + ".zendesk.com/access/jwt?jwt=" + token + "&return_to=" + return_to

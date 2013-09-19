@@ -47,6 +47,7 @@ from mist.core.helpers import encrypt
 from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
 from mist.core.helpers import log_event
+from mist.core.helpers import zendesk_sso
 
 log = getLogger('mist.core')
 
@@ -127,6 +128,21 @@ def check_auth(request):
   
         }
         return ret
+
+@view_config(route_name='tos', renderer='templates/tos.pt')
+def tos(request):
+    js_log_level = request.registry.settings['js_log_level']
+    js_build = request.registry.settings['js_build']
+    return {'js_build' : js_build,
+            'js_log_level': js_log_level}
+
+
+@view_config(route_name='privacy', renderer='templates/privacy.pt')
+def privacy(request):
+    js_log_level = request.registry.settings['js_log_level']
+    js_build = request.registry.settings['js_build']
+    return {'js_build' : js_build,
+            'js_log_level': js_log_level}
 
 
 @view_config(route_name='manage', renderer='templates/manage.pt')
@@ -322,7 +338,7 @@ def update_user_settings(request, renderer='json'):
             return Response('Plan does not exist', 400)
 
         if not len(user_plans):
-            new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1)}
+            new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
             user_plans.append(new_plan)
             user['plans'] = user_plans
             user['name'] = params.get('name', '')
@@ -889,8 +905,8 @@ def list_backends(request):
 
     return ret
 
-
 @view_config(route_name='login', request_method='POST', renderer='json')
+@view_config(route_name='login_service', request_method='POST', renderer='json')
 def login(request):
     session = request.environ['beaker.session']
     email = request.params.get('email', '').lower()
@@ -938,9 +954,30 @@ def login(request):
         #request.registry['mailer'].send_immediately(message,
         #                                            fail_silently=True)
 
-    return {'auth': True}
+    service = request.matchdict.get('service') or request.params.get('service') or ''
+    return_to = request.params.get('return_to', '')
+    redirect = zendesk_sso(user, return_to) if service.lower() == 'zendesk' else ''
+    return {'auth': True, 'redirect': redirect}
 
-
+@view_config(route_name='login', request_method='GET')
+@view_config(route_name='login_service', request_method='GET')
+def login_get(request):
+    service = request.matchdict.get('service', '')
+    return_to = request.params.get('return_to', '')
+    session = request.environ['beaker.session']
+    if not 'email' in session:
+        return render_to_response('templates/login.pt', 
+            {'service':service, 'return_to':return_to}, 
+            request = request)
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    users = connection['mist'].users
+    user = users.find_one({'email': session['email']})
+    if service.lower() == 'zendesk':
+        return HTTPFound(zendesk_sso(user, return_to), 302)
+    if service:
+        return Response('NotFound', 404)
+    return HTTPFound('/', 302)
+        
 @view_config(route_name='logout')
 def logout(request):
     session = request.environ['beaker.session']
