@@ -53,9 +53,11 @@ define('app/controllers/users', [
                         data.forEach(function(item){
                             that.pushObject(User.create(item));
                         });
-                        warn(Mist.usersController.content.length);
-                        var content = new Array();
-                        warn(Mist.renderedUsers.content.length);
+                        var content = new Array ();
+                        for (var i =0; i <10; i++) {
+                        	content.push(Mist.usersController.content[i]);
+                        }
+                        Mist.set('renderedUsers', content);
                     }).error(function() {
                         error(textstate, errorThrown, 'when loading users');
                     //});
