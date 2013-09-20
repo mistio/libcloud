@@ -173,7 +173,7 @@ def account(request):
     session = request.environ['beaker.session']
     email = session.get('email',None)
     if not email:
-        return Response('Unauthorized', 401)
+        return HTTPFound('/login/account', 302)
 
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
@@ -956,7 +956,11 @@ def login(request):
 
     service = request.matchdict.get('service') or request.params.get('service') or ''
     return_to = request.params.get('return_to', '')
-    redirect = zendesk_sso(user, return_to) if service.lower() == 'zendesk' else ''
+    redirect = ''
+    if service.lower() == 'zendesk':
+        redirect = zendesk_sso(user, return_to)
+    elif service.lower() == 'account':
+        redirect = '/account'
     return {'auth': True, 'redirect': redirect}
 
 @view_config(route_name='login', request_method='GET')
@@ -974,8 +978,6 @@ def login_get(request):
     user = users.find_one({'email': session['email']})
     if service.lower() == 'zendesk':
         return HTTPFound(zendesk_sso(user, return_to), 302)
-    if service:
-        return Response('NotFound', 404)
     return HTTPFound('/', 302)
         
 @view_config(route_name='logout')

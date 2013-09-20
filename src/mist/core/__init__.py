@@ -98,6 +98,7 @@ def main(global_config, **settings):
     config.add_route('tos', '/tos')
     config.add_route('privacy', '/privacy')
     config.add_route('login', '/login')
+    config.add_route('login_service', 'login/{service}')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
     config.add_route('confirm', '/confirm')
@@ -133,8 +134,6 @@ def main(global_config, **settings):
     config.add_route('forgot_password', '/forgot')
     config.add_route('reset_password', '/reset_password')
     config.add_route('check_auth', '/auth')
-
-    config.add_route('login_service', 'login/{service}')
 
     config.scan()
 
