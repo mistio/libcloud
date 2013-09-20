@@ -48,14 +48,17 @@ define('app/controllers/users', [
 
                 var that = this;
 
-                Ember.run.next(function(){
+                //Ember.run.next(function(){
                     $.getJSON('/users', function(data) {
                         data.forEach(function(item){
                             that.pushObject(User.create(item));
                         });
+                        warn(Mist.usersController.content.length);
+                        var content = new Array();
+                        warn(Mist.renderedUsers.content.length);
                     }).error(function() {
                         error(textstate, errorThrown, 'when loading users');
-                    });
+                    //});
                     /*
                     Ember.run.next(function(){
                         try {
