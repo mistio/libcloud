@@ -142,6 +142,7 @@ define( 'app', [
                     'data-inline'
                 ],
             });
+            App.set('renderedUsers', Ember.ArrayController.create());
 
             // Expose the application globally
             window.Mist = App;
