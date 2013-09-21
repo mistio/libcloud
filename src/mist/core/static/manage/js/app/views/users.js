@@ -13,9 +13,14 @@ define('app/views/users', [
             init: function() {
                 this._super();
                 // cannot have template in home.pt as pt complains
+                $(window).on('scroll', this.didScroll);
                 this.set('template', Ember.Handlebars.compile(users_html));
             },
 
+            willDestroyElement: function(){
+            	$(window).off('scroll');
+   			},
+            
             userClick: function(){
                 Mist.set('user', user);
             },
@@ -66,6 +71,17 @@ define('app/views/users', [
                 });
 
                 return users;
+            },
+            
+            didScroll: function(){
+            	if (Mist.isScrolledToBottom) {
+            		var items = Mist.usersController.content;
+            		for (var i=0; i < items.length; i ++){
+            			if (Mist.renderedUsers.indexOf(items[i])== -1){
+            				Mist.renderedUsers.pushObject(items[i]);
+            			}
+            		}
+            	}
             },
         });
     }
