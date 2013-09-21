@@ -54,10 +54,18 @@ define('app/controllers/users', [
                             that.pushObject(User.create(item));
                         });
                         var content = new Array ();
-                        for (var i =0; i <10; i++) {
-                        	content.push(Mist.usersController.content[i]);
+	                        if (Mist.usersController.content.length > 10) {
+	                        
+	                        for (var i =0; i <10; i++) {
+	                        	content.push(Mist.usersController.content[i]);
+	                        }
+	                        Mist.set('renderedUsers', content);
+                        }else {
+                        	for (var i=0; i<Mist.usersController.content.length;i++){
+	                        	content.push(Mist.usersController.content[i]);                        		
+                        	}
+                        	Mist.set('renderedUsers', content);
                         }
-                        Mist.set('renderedUsers', content);
                     }).error(function() {
                         error(textstate, errorThrown, 'when loading users');
                     //});
