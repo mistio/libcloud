@@ -155,7 +155,7 @@ define( 'app', [
 	            }
 	        
 	            return (viewPortTop - distanceToViewportTop === 0);
-        	};            
+        	}            
             
             App.set('renderedUsers', Ember.ArrayController.create());
 
