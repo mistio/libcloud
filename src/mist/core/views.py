@@ -47,6 +47,7 @@ from mist.core.helpers import encrypt
 from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
 from mist.core.helpers import log_event
+from mist.core.helpers import zendesk_sso
 
 log = getLogger('mist.core')
 
@@ -128,6 +129,21 @@ def check_auth(request):
         }
         return ret
 
+@view_config(route_name='tos', renderer='templates/tos.pt')
+def tos(request):
+    js_log_level = request.registry.settings['js_log_level']
+    js_build = request.registry.settings['js_build']
+    return {'js_build' : js_build,
+            'js_log_level': js_log_level}
+
+
+@view_config(route_name='privacy', renderer='templates/privacy.pt')
+def privacy(request):
+    js_log_level = request.registry.settings['js_log_level']
+    js_build = request.registry.settings['js_build']
+    return {'js_build' : js_build,
+            'js_log_level': js_log_level}
+
 
 @view_config(route_name='manage', renderer='templates/manage.pt')
 def manage(request):
@@ -207,6 +223,7 @@ def add_card(request, renderer='json'):
         customer.save()
         card_last4 = customer['cards']['data'][0]['last4']
         user['card'] = card_last4
+        log.debug("will now save (add card)")
         users.save(user, safe=True)
         return card_last4
     else:
@@ -254,6 +271,7 @@ def purchase_plan(request, renderer='json'):
         '''create user'''
         customer = stripe.Customer.create(
             description = session['email'],
+            email = session['email'],
             card = params.get('token'),
             plan = plan
         )
@@ -264,6 +282,7 @@ def purchase_plan(request, renderer='json'):
     new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
     user_plans.append(new_plan)
     user['plans'] = user_plans
+    log.debug("will now save (purchase plan)")
     users.save(user, safe=True)
     return new_plan
 
@@ -327,6 +346,7 @@ def update_user_settings(request, renderer='json'):
             user['country'] = params.get('country', '')
             user['number_of_servers'] = params.get('number_of_servers', '')      
             user['number_of_people'] = params.get('number_of_people', '')                                                                              
+            log.debug("will now save (plans)")
             users.save(user, safe=True)
             return new_plan
         else:
@@ -343,6 +363,7 @@ def update_user_settings(request, renderer='json'):
                 pass
         user_plans[-1]['expiration'] = time()
         user['plans'] = user_plans
+        log.debug("will now save (plans)")
         users.save(user, safe=True)
 
     if action == 'update_details':
@@ -351,6 +372,7 @@ def update_user_settings(request, renderer='json'):
         user['country'] = params.get('country', '')
         user['number_of_servers'] = params.get('number_of_servers', '')      
         user['number_of_people'] = params.get('number_of_people', '')                                                                                      
+        log.debug("will now save (plans)")
         users.save(user, safe=True)
 
     if action == 'update_password':
@@ -362,6 +384,7 @@ def update_user_settings(request, renderer='json'):
             return Response('Password can not be blank', 400)
         else:
             user['password'] = sha256(params.get('password', '')).hexdigest()
+            log.debug("will now save (plans)")
             users.save(user, safe=True)
 
     return {}
@@ -473,9 +496,11 @@ def invite(request):
 
             user['invitation_date'] = time()
             user['activation_key'] = activation_key
+            log.debug("will now save (plans)")
             users.save(user, safe=True)
 
         else:
+            log.debug("will now save (plans)")
             users.save({'email': email,
                         'backends': {},
                         'keypairs': {},
@@ -703,6 +728,7 @@ def update_user(request, renderer='json'):
         update_user_plans = update_user.get('plans', [])
         update_user_plans.append(promo_code_plan)
         update_user['plans'] = update_user_plans
+        log.debug("will now save (promo)")
         users.save(update_user, safe=True)
         ret =  {'plan': promo_code_plan, 'plans': user_plans(update_user)}            
         return ret
@@ -712,6 +738,7 @@ def update_user(request, renderer='json'):
         if update_user.get('status', '') == 'pending':
             update_user['activation_date'] = time()
         update_user['status'] = change_status
+        log.debug("will now save (status)")
         users.save(update_user)
 
     #make or revent admin role
@@ -720,6 +747,7 @@ def update_user(request, renderer='json'):
             update_user['role'] = 'Admin'
         elif grant_admin == "0":
             update_user['role'] = ''
+        log.debug("will now save (make or revert)")
         users.save(update_user)
 
     return Response('OK', 200)
@@ -878,8 +906,8 @@ def list_backends(request):
 
     return ret
 
-
 @view_config(route_name='login', request_method='POST', renderer='json')
+@view_config(route_name='login_service', request_method='POST', renderer='json')
 def login(request):
     session = request.environ['beaker.session']
     email = request.params.get('email', '').lower()
@@ -910,6 +938,7 @@ def login(request):
     session.save()
 
     user['last_login'] = time()
+    log.debug("will now save (login)")
     users.save(user, safe=True)
 
     log_event(request, action='login')
@@ -926,9 +955,30 @@ def login(request):
         #request.registry['mailer'].send_immediately(message,
         #                                            fail_silently=True)
 
-    return {'auth': True}
+    service = request.matchdict.get('service') or request.params.get('service') or ''
+    return_to = request.params.get('return_to', '')
+    redirect = zendesk_sso(user, return_to) if service.lower() == 'zendesk' else ''
+    return {'auth': True, 'redirect': redirect}
 
-
+@view_config(route_name='login', request_method='GET')
+@view_config(route_name='login_service', request_method='GET')
+def login_get(request):
+    service = request.matchdict.get('service', '')
+    return_to = request.params.get('return_to', '')
+    session = request.environ['beaker.session']
+    if not 'email' in session:
+        return render_to_response('templates/login.pt', 
+            {'service':service, 'return_to':return_to}, 
+            request = request)
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    users = connection['mist'].users
+    user = users.find_one({'email': session['email']})
+    if service.lower() == 'zendesk':
+        return HTTPFound(zendesk_sso(user, return_to), 302)
+    if service:
+        return Response('NotFound', 404)
+    return HTTPFound('/', 302)
+        
 @view_config(route_name='logout')
 def logout(request):
     session = request.environ['beaker.session']
@@ -965,6 +1015,7 @@ def register(request):
     user = users.find_one({'email': email})
     activation_key = hex(getrandbits(255))[2:-1]
     if not user:
+        log.debug("will now save (register)")
         users.save({'email': email,
                     'backends': {},
                     'keypairs': {},
@@ -980,6 +1031,7 @@ def register(request):
 
             user = users.find_one({'activation_key': activation_key})                   
             user['plans'] = [promo_code_plan]
+            log.debug("will now save (register)")
             users.save(user, safe=True)
 
             #save promo code users on the promo code
@@ -1004,6 +1056,7 @@ def register(request):
         user = users.find_one({'activation_key': activation_key})
         user['status'] = 'pending'
         user['invitation_date'] = time()
+        log.debug("will now save (register)")
         users.save(user, safe=True)
         message = Message(subject=subject,
               sender=sender,
@@ -1053,6 +1106,7 @@ def confirm(request):
                 user['last_login'] = time()                
                 ret = HTTPFound('/set_password?key=%s' % key, 301)
 
+            log.debug("will now save (register)")
             users.save(user, safe=True)
 
             body = """one step closer to world domination!\n%s/%s confirmed""" \
@@ -1104,6 +1158,7 @@ def forgot_password(request):
         request.get('REMOTE_ADDR','0.0.0.0')
 
     user['password_reset_token_ip_addr'] = ip_addr
+    log.debug("will now save (forgot)")
     users.save(user, safe=True)
 
     subject = request.registry.settings['reset_password_email_subject']
@@ -1193,6 +1248,7 @@ def reset_password_post(request):
 
     user['password'] = sha256(password).hexdigest()
     user['password_reset_token_created'] = 0
+    log.debug("will now save (change pw)")
     users.save(user, safe=True)
     return Response('OK', 200)
 
@@ -1280,6 +1336,7 @@ def set_password_post(request):
     if user.get('keypairs', False) == False:
         user['keypairs'] = {}
 
+    log.debug("will now save (pw)")
     users.save(user, safe=True)
 
     session = request.environ['beaker.session']
@@ -1352,6 +1409,7 @@ def add_backend(request, renderer='json'):
               }
 
     user['backends'][backend_id] = backend
+    log.debug("will now save (add backend)")
     users.save(user, safe=True)
 
     session['backends'] = user['backends']
@@ -1360,6 +1418,7 @@ def add_backend(request, renderer='json'):
            'id'           : backend_id,
            'title'        : backend['title'],
            'provider'     : backend['provider'],
+           'apikey'       : apikey,
            'poll_interval': backend['poll_interval'],
            'status'       : 'off',
            'enabled'      : True,
@@ -1391,6 +1450,7 @@ def delete_backend(request, renderer='json'):
     session['backends'] = user['backends']
     session.save()
 
+    log.debug("will now save (delete backend)")
     users.save(user, safe=True)
 
     log_event(request, action='delBackend', backendId=request.matchdict['backend'])
@@ -1528,6 +1588,7 @@ def edit_key(request):
     if len(keypairs) < 2:
         key['default'] = True
     
+    log.debug("will now save (keypairs)")
     users.save(user, safe=True)
 
     session['keypairs'] = user['keypairs']
@@ -1612,6 +1673,7 @@ def delete_key(request):
         except (KeyError, IndexError) as e:
             pass
 
+    log.debug("will now save (update_keypair)")
     users.save(user, safe=True)
     session['keypairs'] = user['keypairs']
     session.save()
@@ -1737,6 +1799,10 @@ def get_loadavg(request, action=None):
 
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
+    backend = user['backends'].get(backend_id, None)
+    if not backend:
+        return Response('No such backend id %s' % backend_id, 503)
+
     machines = user['backends'][backend_id].get('machines',{})
 
 
@@ -1792,12 +1858,12 @@ def update_monitoring(request, action=None, email=None, backend_id=None, machine
 
     # check if the request is valid
     try:
-        log.debug("update_monitoring: backend id =%s" % backend_id)
-        log.debug("update_monitoring: machine id =%s" % machine_id)
         if not backend_id:
             backend_id = request.matchdict['backend']
         if not machine_id:
             machine_id = request.matchdict['machine']
+        log.debug("update_monitoring: backend id =%s" % backend_id)
+        log.debug("update_monitoring: machine id =%s" % machine_id)
         #FIXME: try to store useful info for alerting the user afterwards!
         if not action:
             try:
@@ -1824,6 +1890,10 @@ def update_monitoring(request, action=None, email=None, backend_id=None, machine
         # make sure we got a valid backend id
         assert backend_id == generate_backend_id(backend['provider'], backend['region'], backend['apikey'])
         user['backends'][backend_id] = backend
+        if not session.get('backends', None):
+            session['backends'] = {}
+        session['backends'][backend_id] = backend
+        session.save()
     except:
         return Response('Bad Request', 400)
 
@@ -1835,12 +1905,14 @@ def update_monitoring(request, action=None, email=None, backend_id=None, machine
         log.debug("Disabling monitoring for user=%s, backend=%s, machine=%s"  % (user.get('email', None), backend_id, machine_id))
         ret = disable_monitoring(request, users, user, backend_id, machine_id,
                                   request.registry.settings['secret'], mongo_uri)
-    users.save(user, safe=True)
+    # Will revert to this when we are able to test it correctly
+    #users.save(user, safe=True)
     
     return ret
 
 
 def enable_monitoring(request, users, user, backend_id, machine_id, backend, secret, mongo_uri):   
+    session = request.environ['beaker.session']
     #get user plan    
     plan = user_current_plan(user)
     if not plan:
@@ -1915,9 +1987,7 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     # we need to reset the machines dict to the specific backend, because we
     # looped previously to count all monitoring machines... 
     # took 2-3 days to find what was wrong :S
-    machines = user['backends'][backend_id]['machines']
-
-    machines[machine_id] = {
+    user['backends'][backend_id]['machines'][machine_id] = {
         'hasMonitoring': True,
         'monitor_server': monitor_server,
         'collectd_password': collectd_password,
@@ -1944,17 +2014,25 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
         user2uuid_entry['machine_list'].append(machine_uuid)
 
     user2uuid.save(user2uuid_entry, safe=True)
-    #users.save(user, safe=True)
+    log.debug("will now save (enable)")
+    # update session!
+    # we shouldn't save here, but at update_monitoring
+    session['backends'] = user['backends']
+    session.save()
+    users.save(user, safe=True)
     log_event(request, action='enableMon', backendId=backend_id, machineId=machine_id, payload=payload)
 
     ret = push_dummy_rule(users, user, machine_id, backend_id, machine_uuid, collectd_password, monitor_server.get('uri', None))
     if ret != 0:
         log.error("Cannot post dummy rule to mist.monitor")
 
+    log.debug("enable user backends = %s" % user.get('backends', None))
+
     return payload
 
 
 def disable_monitoring(request, users, user, backend_id, machine_id, secret, mongo_uri):
+    session = request.environ['beaker.session']
     # tell monitor server to no longer monitor this uuid
     try:
         machines = user['backends'][backend_id]['machines']
@@ -2004,7 +2082,12 @@ def disable_monitoring(request, users, user, backend_id, machine_id, secret, mon
 
     user2uuid.save(user2uuid_entry, safe=True)
 
-    #users.save(user, safe=True)
+    log.debug("will now save (disable)")
+    # update session!
+    # we shouldn't save here, but at update_monitoring
+    session['backends'] = user['backends']
+    session.save()
+    users.save(user, safe=True)
     log_event(request, action='disableMon', backendId=backend_id, machineId=machine_id)
 
     return {}
@@ -2391,6 +2474,7 @@ def _update_rule(request, session, mongo_uri, email=None):
     log.error(payload)
     req = requests.put(monitor_post_uri, headers=headers, data=json_data)
 
+    log.debug("will now save (rules)")
     users.save(user, safe=True)   
     ret = {'id': rule_id, 'max_value': max_value}
     return ret
@@ -2473,6 +2557,7 @@ def _delete_rule(request, rule_id=None, email=None):
         user['rule_counter'] -= 1
         session['rules'] = user['rules']
         session.save()
+        log.debug("will now save (delete rules)")
         users.save(user, safe=True)
     except:
         return 1

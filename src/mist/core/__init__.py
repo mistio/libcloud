@@ -95,6 +95,8 @@ def main(global_config, **settings):
     # core app routes
     config.add_static_view('core', 'static', cache_max_age=3600)
     config.add_route('home', '/')
+    config.add_route('tos', '/tos')
+    config.add_route('privacy', '/privacy')
     config.add_route('login', '/login')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
@@ -131,6 +133,8 @@ def main(global_config, **settings):
     config.add_route('forgot_password', '/forgot')
     config.add_route('reset_password', '/reset_password')
     config.add_route('check_auth', '/auth')
+
+    config.add_route('login_service', 'login/{service}')
 
     config.scan()
 
@@ -269,6 +273,8 @@ def update_customer_data():
     
     for user in users.find():
         monitored_machines = 0
+        if not user.get('backends', None):
+            continue                      
         for b in user['backends']:
             for m in user['backends'][b].get('machines',{}):                
                 if user['backends'][b]['machines'][m].get('hasMonitoring'):
