@@ -970,8 +970,8 @@ def login_get(request):
     return_to = request.params.get('return_to', '')
     session = request.environ['beaker.session']
     if not 'email' in session:
-        return render_to_response('templates/login.pt', 
-            {'service':service, 'return_to':return_to}, 
+        return render_to_response('templates/home.pt', 
+            {'login': True, 'service':service, 'return_to':return_to}, 
             request = request)
     connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
