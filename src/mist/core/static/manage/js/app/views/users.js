@@ -13,8 +13,8 @@ define('app/views/users', [
             init: function() {
                 this._super();
                 // cannot have template in home.pt as pt complains
-                $(window).on('scroll', this.didScroll);
-                this.set('template', Ember.Handlebars.compile(users_html));
+                this.set('template', Ember.Handlebars.compile(users_html));                
+                $(window).bind('scroll', this.didScroll);
             },
 
             willDestroyElement: function(){
@@ -83,8 +83,8 @@ define('app/views/users', [
             					Ember.run.next(function(){
             				    	$('#users-list').listview('refresh');
             				    	$('.list-item').trigger('create');
-            				    	counter ++;
             				});
+            				counter ++;
             			}
             		}
             	}
