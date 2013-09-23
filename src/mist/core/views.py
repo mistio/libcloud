@@ -1478,9 +1478,8 @@ def toggle_backend(request):
         return Response('Bad Request', 400)
     
     state = backends[backend_id]['enabled']
-    new_state = not state
-    backends[backend_id]['enabled'] = new_state
-    session['backends'] = backends
+    user['backends'][backend_id]['enabled'] = not state
+    session['backends'][backend_id]['enabled'] = not state
     
     session.save()
     users.save(user, safe=True)
