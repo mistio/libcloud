@@ -13,7 +13,7 @@
     <meta content="2012-04-06T14:19:24+03:00" name="DC.date.modified" />
     <meta content="2012-04-06T13:17:10+03:00" name="DC.date.created" />
     <meta content="en" name="DC.language" />
-    <meta property="og:image" content="core/logo_flat.png" />
+    <meta property="og:image" content="/core/logo_flat.png" />
     <meta property="og:title" content="mist.io :: cloud management in your pocket ::" />
     <meta property="og:description" content="Manage and monitor your virtual machines across clouds using any device that can access the web" />
 
@@ -43,7 +43,7 @@
   </head>
 
   <body lang="en">
-    <img src="core/logo_flat.png" style="display: none" />
+    <img src="/core/logo_flat.png" style="display: none" />
     <div data-role="page" id="main-page">
         <div id="wrap-header" data-role="header">
           <div id="header">
@@ -242,7 +242,7 @@
         <div id="footer">
             <div id="upper-footer">
                 <div id="footer-logo">
-                  <img src="core/logo_alt_dark.png" />
+                  <img src="/core/logo_alt_dark.png" />
                 </div>
                 <div id="footer-tweet">
                     <a class="twitter-timeline" data-chrome="nofooter" width="300" height="300" data-dnt="true" href="https://twitter.com/mist_io"  data-widget-id="318318483739918336">Tweets by @mist_io</a>
@@ -255,12 +255,12 @@
                     <h1><a title="mist.io blog" href="http://blog.mist.io" target="_blank">Blog</a></h1>
                   </div>
                   <div id="tumblr-content"></div>
-                  <script type="text/javascript" src="core/tumblrBadge-1.1.js"></script>
+                  <script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>
                 </div>
                 <div id="footer-social"></div>
             </div>
             <div id="lower-footer">
-              <div><a id="privacy-policy-link" data-rel="dialog" data-transition="none">Contact</a>: info<img src="core/at.png">mist.io</div>
+              <div><a id="privacy-policy-link" data-rel="dialog" data-transition="none">Contact</a>: info<img src="/core/at.png">mist.io</div>
               <div><a href="/#privacy" id="privacy-policy-link" data-rel="dialog" data-transition="none">Privacy Policy</a></div>
               <div><a href="/#tos" id="terms-conditions-link" data-rel="dialog" data-transition="none">Terms and Conditions</a></div>
             </div>

@@ -6,10 +6,15 @@ $(document).bind('pageinit', function(){
 });
 
 $(document).ready(function() {
-
-    $('.modal-header a.ui-btn.ui-corner-top').off('click').on('click', function() {
-        $.mobile.changePage('#main-page', 'none');
+    
+    $('#login .modal-header a.ui-btn').click(function(){
+        window.location='/'; 
     });
+
+    // i think the following doesn't make any difference
+    //~ $('.modal-header a.ui-btn.ui-corner-top').off('click').on('click', function() {
+        //~ $.mobile.changePage('#main-page', 'none');
+    //~ });
 
 	var headerHeight = $('#header').outerHeight(true),
 		focusOffset = headerHeight + $(window).height() / 4;
