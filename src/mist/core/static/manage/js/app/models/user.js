@@ -25,7 +25,9 @@ define('app/models/user', ['ember'],
 
             lastLoginDate: function() {
                 if (this.last_login) {
-                    return this.prettyDate(this.last_login);
+                	var date = new Date();
+                	a = date.getFullYear(this.last_login)+'-'+ (date.getMonth(this.last_login) + 1) + '-' + date.getDate(this.last_login);
+					return a;
                 } else {
                     return "never";
                 }
