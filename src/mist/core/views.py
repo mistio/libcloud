@@ -38,7 +38,7 @@ from mist.io.helpers import run_command
 from mist.io.helpers import connect
 from mist.io.helpers import generate_backend_id
 from mist.io.helpers import generate_keypair, get_private_key, get_keypair, validate_key_pair
-from mist.io.config import SUPPORTED_PROVIDERS
+from mist.io.config import SUPPORTED_PROVIDERS, EC2_IMAGES, EC2_PROVIDERS
 
 from mist.core.helpers import set_default_key
 from mist.io.views import associate_key, disassociate_key
@@ -1382,6 +1382,45 @@ def add_backend(request, renderer='json'):
 
     log_event(request, action='addBackend', backendId=backend_id)
     return ret
+
+@view_config(route_name='image', request_method='POST', renderer='json')
+def star_image(request):
+    """Toggle image as starred."""
+    try:
+        conn = connect(request)
+    except:
+        return Response('Backend not found', 404)
+
+    backend_id = request.matchdict['backend']
+    image_id = request.matchdict['image']
+
+    try:
+        backends = request.environ['beaker.session']['backends']
+    except:
+        backends = request.registry.settings.get('backends', {})
+    
+    session = request.environ['beaker.session']
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+    
+    if backends[backend_id].get('starred', None):
+        if image_id in backends[backend_id]['starred']:
+            backends[backend_id]['starred'].remove(image_id)
+        else:
+            backends[backend_id]['starred'].append(image_id)
+    else:
+        backends[backend_id]['starred'] = [image_id]
+
+    log.debug("will now save (star image)")
+    user['backends'][backend_id]['starred'] = backends[backend_id]['starred']
+    users.save(user, safe=True)
+    session.save()
+        
+    return {}
 
 
 @view_config(route_name='backend_action', request_method='DELETE', renderer='json')
