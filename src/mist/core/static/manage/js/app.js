@@ -144,7 +144,7 @@ define( 'app', [
             });
             
         	App.isScrolledToBottom = function(){
-	            var distanceToViewportTop = (
+	            /*var distanceToViewportTop = (
 	                $(document).height() - $(window).height());
 	            var viewPortTop = $(document).scrollTop();
 	        
@@ -154,7 +154,11 @@ define( 'app', [
 	                return false;
 	            }
 	        
-	            return (viewPortTop - distanceToViewportTop === 0);
+	            return (viewPortTop - distanceToViewportTop === 0);*/
+	            var distanceToTop = $(document).height() - $(window).height(),
+       			top = $(document).scrollTop();
+       			
+       			return top === distanceToTop;
         	};            
             
             App.set('renderedUsers', Ember.ArrayController.create());
