@@ -76,9 +76,15 @@ define('app/views/users', [
             didScroll: function(){
             	if (Mist.isScrolledToBottom) {
             		var items = Mist.usersController.content;
+            		var counter = 0;
             		for (var i=0; i < items.length; i ++){
-            			if (Mist.renderedUsers.indexOf(items[i])== -1){
+            			if (Mist.renderedUsers.indexOf(items[i])== -1 && counter < 20){
             				Mist.renderedUsers.pushObject(items[i]);
+            					Ember.run.next(function(){
+            				    	$('#users-list').listview('refresh');
+            				    	$('.list-item').trigger('create');
+            				    	counter ++;
+            				});
             			}
             		}
             	}
