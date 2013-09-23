@@ -19,9 +19,9 @@
 
     <title>mist.io :: cloud management in your pocket ::</title>
 
-    <link rel="stylesheet" href="core/jquery.mobile-1.2.0.min.css" />
-    <link rel="stylesheet" href="core/splash.css"/>
-    <link rel="shortcut icon" href="core/favicon.ico">
+    <link rel="stylesheet" href="/core/jquery.mobile-1.2.0.min.css" />
+    <link rel="stylesheet" href="/core/splash.css"/>
+    <link rel="shortcut icon" href="/core/favicon.ico">
     <!--[if lt IE 9]>
       <script src="//html5shim.googlecode.com/svn/trunk/html5.js"></script>
     <![endif]-->
@@ -475,6 +475,8 @@
       </div>
       <div data-role="content">
           <form>
+          <input tal:condition="service|nothing" type="hidden" id="service" name="service" value="${service}" />
+          <input tal:condition="return_to|nothing" type="hidden" id="return_to" name="return_to" value="${return_to}" />
           <div class="modal-body">
             <div class="modal-label">
                <label class="modal-label">E-mail</label>
@@ -515,9 +517,9 @@
         }
     }
     </script>
-    <script src="core/jquery-1.8.3.min.js"></script>
-    <script src="core/jquery.mobile-1.2.0.min.js"></script>
-    <script src="core/splash.js"></script>
+    <script src="/core/jquery-1.8.3.min.js"></script>
+    <script src="/core/jquery.mobile-1.2.0.min.js"></script>
+    <script src="/core/splash.js"></script>
     <script type="text/javascript" tal:condition="pw_reset|nothing">
         $(document).bind('pageinit', function(){
             $.mobile.changePage('#pwreset');
@@ -526,6 +528,11 @@
     <script type="text/javascript" tal:condition="pw_set|nothing">
         $(document).bind('pageinit', function(){
             $.mobile.changePage('#pwset');
+        });
+    </script>
+    <script type="text/javascript" tal:condition="login|nothing">
+        $(document).bind('pageinit', function(){
+            $.mobile.changePage('#login');
         });
     </script>
 
