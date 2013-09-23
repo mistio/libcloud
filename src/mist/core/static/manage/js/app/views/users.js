@@ -78,7 +78,7 @@ define('app/views/users', [
             		var items = Mist.usersController.content;
             		var counter = 0;
             		for (var i=0; i < items.length; i ++){
-            			if (Mist.renderedUsers.indexOf(items[i])== -1 && counter < 20){
+            			if (Mist.renderedUsers.indexOf(items[i])== -1 && counter < 10){
             				Mist.renderedUsers.pushObject(items[i]);
             					Ember.run.next(function(){
             				    	$('#users-list').listview('refresh');
