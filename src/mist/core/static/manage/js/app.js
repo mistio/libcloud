@@ -162,7 +162,7 @@ define( 'app', [
             // Expose the application globally
             window.Mist = App;
             App.initialize();
-            return App
+            return App;
         });
     }
 );
