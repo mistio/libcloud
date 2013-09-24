@@ -1,0 +1,58 @@
+<div data-role="content" id="feedback">
+    
+</div>
+
+<div id="feedback-dialog" class="mist-dialog" data-role="popup">
+    <div data-role="header">
+        <h1>Feedback</h1>
+    </div>
+    <div data-role="content" data-theme="c">
+        <div class="details-container">
+            <div id="page-one">
+                <div class="field-legend">What's your name: </div>
+                <div class="field-input">
+                    <input type="text" id="details-user-name" {{bindAttr value="view.name"}}  />
+                </div>
+                <div class="details-required" id="details-name-required">*required</div>
+                <div class="field-legend">What's your company name: </div>
+                <div class="field-input">
+                    <input type="text" id="details-company-name" {{bindAttr value="view.company_name"}} />
+                </div>
+                <div class="details-required" id="details-company-required">*required</div>
+                <div class="field-legend">Where is your business located: </div>
+                <div class="field-input">
+                    <input type="text" id="details-country" {{bindAttr value="view.country"}}  />
+                </div>
+                <div class="details-required" id="details-country-required">*required</div>
+                <div class="field-legend">How many people work there: </div>
+                <div class="field-input">
+                    <input type="text" id="details-number_of_people" {{bindAttr value="view.number_of_people"}}  />
+                </div>
+                <div class="details-required" id="details-number_of_people-required">*required</div>
+                <div class="field-legend">How many servers do you have: </div>
+                <div class="field-input">
+                    <input type="text" id="details-number_of_servers" {{bindAttr value="view.number_of_servers"}}  />
+                </div>
+                <div class="details-required" id="details-number_of_servers-required">*required</div>
+                <a id="next-page" data-role="button" data-theme="b" {{action "nextPage" target="view"}}>Next</a>
+            </div>
+            <div id="page-two" style="display:none;">
+                <div class="field-legend">Which features of mist.io did you like most? </div>
+                <div class="field-input">
+                    <textarea cols="40" rows="8" name="textarea" id="details-features-like"></textarea>
+                </div>
+                <div class="field-legend">Which features do you think need improvement? </div>
+                <div class="field-input">
+                    <textarea cols="40" rows="8" name="textarea" id="details-features-improve"></textarea>
+                </div>
+                <div class="field-legend">What feature would you like to see implemented on mist.io next? </div>
+                <div class="field-input">
+                    <textarea cols="40" rows="8" name="textarea" id="details-features-implement"></textarea>
+                </div>
+                <div class="ajax-loader"></div>
+                <a id="prev-page" data-role="button" data-theme="b" {{action "prevPage" target="view"}}>Previous</a>
+                <a id="send-feedback" data-role="button" data-theme="b" {{action "sendFeedback" target="view"}}>Send</a>
+            </div>
+        </div>
+    </div>
+</div>

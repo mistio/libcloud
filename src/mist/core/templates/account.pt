@@ -55,4 +55,7 @@
     <script type="text/x-handlebars" data-template-name="index">
         {{view Mist.HomeView}}
     </script>
+    <script type="text/x-handlebars" data-template-name="feedback">
+        {{view Mist.FeedbackView}}
+    </script>
 </html>
