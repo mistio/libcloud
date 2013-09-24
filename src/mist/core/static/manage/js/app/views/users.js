@@ -18,26 +18,21 @@ define('app/views/users', [
                 //this.set('template', Ember.Handlebars.compile(users_html)); 
                 var that = this;
                 $(document).ready(function (){
-                	warn(12);
 	                Ember.run.next(function(){
 						$('.ui-input-search input').on('keyup', function() {
-							warn(10);
-						});//that.filterUsers);
+						});
 						//add this $('ul#images-list li.node:visible').length	        
 		            });
 	            });               
                 $(window).bind('scroll', this.didScroll);
                 $(window).on('keydown', function() {
                     if (window.location.hash == '#users') {
-                        console.log('test');
                         that.filterUsers();
                     }
                 });
             },
             
-            didInsertElement: function() {
-            	warn('die');
-            },
+            didInsertElement: function() {},
 
             willDestroyElement: function(){
             	$(window).off('scroll');
@@ -114,16 +109,18 @@ define('app/views/users', [
             
             filterUsers: function(){
             	var term = $('.ui-input-search input').val();
-            	for (var i =0; i < Mist.usersController.content.length; i++){
-            		if (Mist.renderedUsers.indexOf(Mist.usersController.content[i]) == -1 && Mist.usersController.content[0].email.indexOf(term) > -1){
-            			Mist.renderedUsers.unshiftObject(Mist.usersController.content[i]);
-
-            		}
-            	}
-				Ember.run.next(function(){
-				    	$('#users-list').listview('refresh');
-				    	$('.list-item').trigger('create');
-				});
+            	if (term.length > 2){
+	            	for (var i =0; i < Mist.usersController.content.length; i++){
+	            		if (Mist.renderedUsers.indexOf(Mist.usersController.content[i]) == -1 && Mist.usersController.content[0].email.indexOf(term) > -1){
+	            			Mist.renderedUsers.unshiftObject(Mist.usersController.content[i]);
+	
+	            		}
+	            	}
+					Ember.run.next(function(){
+					    	$('#users-list').listview('refresh');
+					    	$('.list-item').trigger('create');
+					});
+				}
             },
         });
     }
