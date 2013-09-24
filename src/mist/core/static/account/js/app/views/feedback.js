@@ -28,11 +28,13 @@ define('app/views/feedback', [
             nextPage: function() {
                 $('#page-one').hide();
                 $('#page-two').show();
+                $('#page-no').text('(Page 2 of 2)');
             },
 
             prevPage: function() {
                 $('#page-one').show();
                 $('#page-two').hide();
+                $('#page-no').text('(Page 1 of 2)');
             },
 
             sendFeedback: function(){
