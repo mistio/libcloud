@@ -370,8 +370,12 @@ def update_user_settings(request, renderer='json'):
         user['name'] = params.get('name', '')
         user['company_name'] = params.get('company_name', '')
         user['country'] = params.get('country', '')
-        user['number_of_servers'] = params.get('number_of_servers', '')      
-        user['number_of_people'] = params.get('number_of_people', '')                                                                                      
+        user['number_of_servers'] = params.get('number_of_servers', '')
+        user['number_of_people'] = params.get('number_of_people', '')
+        user['features_liked'] = params.get('features_liked', '')
+        user['features_improve'] = params.get('features_improve', '')
+        user['features_implement'] = params.get('features_implement', '')
+
         log.debug("will now save (plans)")
         users.save(user, safe=True)
 

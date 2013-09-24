@@ -35,6 +35,75 @@ define('app/views/feedback', [
                 $('#page-two').hide();
             },
 
+            sendFeedback: function(){
+                $('#details-name-required').hide();
+                $('#details-company-required').hide();
+                $('#details-country-required').hide();
+                $('#details-number_of_people-required').hide();
+                $('#details-number_of_servers-required').hide();
+                                
+                if ($('#details-user-name').val() && $('#details-company-name').val() && $('#details-country').val() && $('#details-number_of_people').val() && $('#details-number_of_servers').val()) {
+                    $('#feedback-dialog .ajax-loader').show();
+                    $('#send-feedback').addClass('ui-disabled');
+                    var payload = {
+                        "action": 'update_details', 
+                        "name": $('#details-user-name').val(),
+                        "company_name": $('#details-company-name').val(),
+                        "country": $('#details-country').val(),                        
+                        "number_of_servers": $('#details-number_of_servers').val(),
+                        "number_of_people": $('#details-number_of_people').val(),
+                        "features_liked": $('#details-features-liked').val(),
+                        "features_improve": $('#details-features-improve').val(),
+                        "features_implement": $('#details-features-implement').val(),
+                    };
+                    $.ajax({
+                        url: '/account',
+                        type: "POST",
+                        dataType: "json",
+                        headers: { "cache-control": "no-cache" },
+                        data: JSON.stringify(payload),
+                        success: function(result) {
+                            $('#feedback-dialog .ajax-loader').hide();
+                            $('#send-feedback').removeClass('ui-disabled');
+                            $('#feedback-dialog').popup('close');
+                            window.location.replace("/account");
+                        },
+                        error: function(jqXHR, textstate, errorThrown){
+                            Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
+                            $('#feedback-dialog .ajax-loader').hide();
+                            $('#send-feedback').removeClass('ui-disabled');
+                        }
+                    });
+                } else {
+                    if (!($('#details-user-name').val())) {
+                        $('#page-one').show();
+                        $('#page-two').hide();
+                        $('#details-user-name').focus();
+                        $('#details-name-required').show();
+                    } else if (!($('#details-company-name').val())) {
+                        $('#page-one').show();
+                        $('#page-two').hide();
+                        $('#details-company-name').focus();
+                        $('#details-company-required').show();
+                    } else if (!($('#details-country').val())) {
+                        $('#page-one').show();
+                        $('#page-two').hide();
+                        $('#details-country').focus();
+                        $('#details-country-required').show();
+                    } else if (!($('#details-number_of_servers').val())) {
+                        $('#page-one').show();
+                        $('#page-two').hide();
+                        $('#details-number_of_servers').focus();
+                        $('#details-number_of_servers-required').show();
+                    } else if (!($('#details-number_of_people').val())) {
+                        $('#page-one').show();
+                        $('#page-two').hide();
+                        $('#details-number_of_people').focus();
+                        $('#details-number_of_people-required').show();
+                    }
+                }
+            },
+
             template: Ember.Handlebars.compile(feedback_html)
         });
     }

@@ -218,7 +218,7 @@ td.text-right {
     margin-top: 10px;
 }
 
-#subscription-plans .ajax-loader, #account-details .ajax-loader, #change-password-dialog .ajax-loader, #purchase-dialog .ajax-loader, #cancel-dialog .ajax-loader {
+#subscription-plans .ajax-loader, #account-details .ajax-loader, #change-password-dialog .ajax-loader, #purchase-dialog .ajax-loader, #cancel-dialog .ajax-loader, #feedback-dialog .ajax-loader {
     float: right;
     margin-right: 20px;
     margin-top: 20px;
