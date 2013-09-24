@@ -9,12 +9,28 @@ define('app/views/users', [
     function(users_html) {
         return Ember.View.extend({
             tagName: false,
+            
+            template: Ember.Handlebars.compile(users_html),
 
             init: function() {
                 this._super();
                 // cannot have template in home.pt as pt complains
-                this.set('template', Ember.Handlebars.compile(users_html));                
+                //this.set('template', Ember.Handlebars.compile(users_html)); 
+                var that = this;
+                $(document).ready(function (){
+                	warn(12);
+	                Ember.run.next(function(){
+						$('.ui-input-search input').on('keyup', function() {
+							warn(10);
+						});//that.filterUsers);
+						//add this $('ul#images-list li.node:visible').length	        
+		            });
+	            });               
                 $(window).bind('scroll', this.didScroll);
+            },
+            
+            didInsertElement: function() {
+            	warn('die');
             },
 
             willDestroyElement: function(){
@@ -86,6 +102,16 @@ define('app/views/users', [
             				});
             				counter ++;
             			}
+            		}
+            	}
+            },
+            
+            filterUsers: function(){
+            	warn (9);
+            	var term = $('.ui-input-search input').val();
+            	for (var i =0; i < Mist.usersController.content.length; i++){
+            		if (Mist.renderedUsers.indexOf(Mist.usersController.content[i]) > -1 && Mist.usersController.content[0].email.indexOf(term) > -1){
+            			Mist.renderedusers.unshiftObject(Mist.usersController.content[i]);
             		}
             	}
             },
