@@ -35,7 +35,9 @@ define('app/models/user', ['ember'],
             
             activationDate: function() {
                 if (this.activation_date) {
-                    return this.prettyDate(this.activation_date);
+                	var date = new Date();
+                	a = date.getFullYear(this.activation_date)+'-'+ (date.getMonth(this.activation_date) + 1) + '-' + date.getDate(this.activation_date);                	
+                    return a;
                 } else {
                     return "not activated";
                 }
@@ -43,7 +45,9 @@ define('app/models/user', ['ember'],
 
             invitationDate: function() {
                 if (this.invitation_date) {
-                    return this.prettyDate(this.invitation_date);
+                	var date = new Date();
+                	a = date.getFullYear(this.invitation_date)+'-'+ (date.getMonth(this.invitation_date) + 1) + '-' + date.getDate(this.invitation_date);                	
+                    return a;
                 } else {
                     return false;
                 }
@@ -51,7 +55,9 @@ define('app/models/user', ['ember'],
             
             invitationAcceptedDate: function() {
                 if (this.invitation_accepted) {
-                    return this.prettyDate(this.invitation_accepted);
+                	var date = new Date();
+                	a = date.getFullYear(this.invitation_accepted)+'-'+ (date.getMonth(this.invitation_accepted) + 1) + '-' + date.getDate(this.invitation_accepted);                	
+                    return a;                	
                 } else {
                     return false;
                 }
@@ -59,7 +65,9 @@ define('app/models/user', ['ember'],
             
             registrationDate: function() {
                 if (this.registration_date) {
-                    return this.prettyDate(this.registration_date);
+                	var date = new Date();
+                	a = date.getFullYear(this.registration_date)+'-'+ (date.getMonth(this.registration_date) + 1) + '-' + date.getDate(this.registration_date);                	
+                    return a;                	
                 } else {
                     return "not activated";
                 }
