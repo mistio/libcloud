@@ -30,6 +30,7 @@ define('app/views/users', [
                 $(window).on('keydown', function() {
                     if (window.location.hash == '#users') {
                         console.log('test');
+                        that.filterUsers();
                     }
                 });
             },
@@ -101,7 +102,7 @@ define('app/views/users', [
             		for (var i=0; i < items.length; i ++){
             			if (Mist.renderedUsers.indexOf(items[i])== -1 && counter < 10){
             				Mist.renderedUsers.pushObject(items[i]);
-            					Ember.run.next(function(){
+            				Ember.run.next(function(){
             				    	$('#users-list').listview('refresh');
             				    	$('.list-item').trigger('create');
             				});
@@ -112,13 +113,17 @@ define('app/views/users', [
             },
             
             filterUsers: function(){
-            	warn (9);
             	var term = $('.ui-input-search input').val();
             	for (var i =0; i < Mist.usersController.content.length; i++){
-            		if (Mist.renderedUsers.indexOf(Mist.usersController.content[i]) > -1 && Mist.usersController.content[0].email.indexOf(term) > -1){
-            			Mist.renderedusers.unshiftObject(Mist.usersController.content[i]);
+            		if (Mist.renderedUsers.indexOf(Mist.usersController.content[i]) == -1 && Mist.usersController.content[0].email.indexOf(term) > -1){
+            			Mist.renderedUsers.unshiftObject(Mist.usersController.content[i]);
+
             		}
             	}
+				Ember.run.next(function(){
+				    	$('#users-list').listview('refresh');
+				    	$('.list-item').trigger('create');
+				});
             },
         });
     }
