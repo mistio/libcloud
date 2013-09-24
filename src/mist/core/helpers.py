@@ -90,22 +90,24 @@ def set_default_key(request):
     if not user:
         return Response('Unauthorized', 401)
 
-    params = request.json_body
-    key_name = params.get('key_id', '')
+    key_id = request.matchdict['key']
+    
+    if not key_id:
+        return Response('Keypair not found', 404)
 
     keypairs = user['keypairs']
 
     for key in keypairs:
         keypairs[key]['default'] = False
 
-    keypairs[key_name]['default'] = True
+    keypairs[key_id]['default'] = True
 
     users.save(user, safe=True)
 
     session['keypairs'] = user['keypairs']
     session.save()
 
-    return {}
+    return Response('OK', 200)
 
 
 def log_event(request, **kwargs):

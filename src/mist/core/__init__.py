@@ -98,6 +98,7 @@ def main(global_config, **settings):
     config.add_route('tos', '/tos')
     config.add_route('privacy', '/privacy')
     config.add_route('login', '/login')
+    config.add_route('login_service', 'login/{service}')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
     config.add_route('confirm', '/confirm')
@@ -115,7 +116,9 @@ def main(global_config, **settings):
                      '/backends/{backend}/machines/{machine}/metadata')
 
     config.add_route('keys', '/keys')
-    config.add_route('key', '/keys/{key}')
+    config.add_route('key_action', '/keys/{key}')
+    config.add_route('key_generate', '/key_generate')
+    config.add_route('key_association', '/backends/{backend}/machines/{machine}/keys/{key}')
 
     config.add_route('rules', '/rules')
     config.add_route('rule', '/rules/{rule}')
@@ -133,8 +136,6 @@ def main(global_config, **settings):
     config.add_route('forgot_password', '/forgot')
     config.add_route('reset_password', '/reset_password')
     config.add_route('check_auth', '/auth')
-
-    config.add_route('login_service', 'login/{service}')
 
     config.scan()
 
