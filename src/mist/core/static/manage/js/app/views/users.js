@@ -27,6 +27,11 @@ define('app/views/users', [
 		            });
 	            });               
                 $(window).bind('scroll', this.didScroll);
+                $(window).on('keydown', function() {
+                    if (window.location.hash == '#users') {
+                        console.log('test');
+                    }
+                });
             },
             
             didInsertElement: function() {
