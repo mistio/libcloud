@@ -68,7 +68,7 @@ define('app/views/feedback', [
                             $('#feedback-dialog .ajax-loader').hide();
                             $('#send-feedback').removeClass('ui-disabled');
                             $('#feedback-dialog').popup('close');
-                            window.location.replace("/account");
+                            window.location.replace("/");
                         },
                         error: function(jqXHR, textstate, errorThrown){
                             Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
