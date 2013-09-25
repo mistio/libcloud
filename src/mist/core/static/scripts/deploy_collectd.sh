@@ -164,7 +164,17 @@ deploy_rh()
         fi
 }
 
-
+deploy_ami()
+{
+	yum install -y collectd
+	CONFIG_FILE=/etc/collectd.conf
+	write_config
+	if [ ! -x /etc/init.d/collectd ]
+	then
+		sudo chmod +x /etc/init.d/collectd
+	fi
+	sudo /etc/init.d/collectd start
+}
 
 if [ -f /etc/debian_version ]
 then
@@ -194,5 +204,10 @@ then
         OS=Redhat
         VER=$(cat /etc/redhat-release)
         deploy_rh
+elif [ -f /etc/system-release ]
+then
+        OS=Amazon
+        VER=$(cat /etc/system-release)
+        deploy_ami
 fi
 
