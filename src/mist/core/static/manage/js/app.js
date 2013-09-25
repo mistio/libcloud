@@ -153,13 +153,12 @@ define( 'app', [
 	                // the infinite scroll thing
 	                return false;
 	            }
-	        
 	            return (viewPortTop - distanceToViewportTop === 0);*/
 	            var distanceToTop = $(document).height() - $(window).height(),
        			top = $(document).scrollTop();
        			
        			return top === distanceToTop;
-        	};            
+        	};
             
             App.set('renderedUsers', Ember.ArrayController.create());
 
