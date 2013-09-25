@@ -889,6 +889,7 @@ def list_backends(request):
     .. note:: Currently, this is only used by the backend controller in js.
 
     """
+    session = request.environ['beaker.session']
     email = session['email']
     connection = MongoClient(request.registry.settings['mongo_uri'])
     users = connection['mist'].users
@@ -1508,14 +1509,14 @@ def toggle_backend(request):
     return {'state': not state,}
 
 
-@view_config(route_name='backends', request_method='GET', renderer='json')
-def list_backends(request):
-    """Gets the available backends.
-
-    .. note:: Currently, this is only used by the backends controller in js.
-    """
-    from mist.io.views import list_backends
-    return list_backends(request)
+#@view_config(route_name='backends', request_method='GET', renderer='json')
+#def list_backends(request):
+#    """Gets the available backends.
+#
+#    .. note:: Currently, this is only used by the backends controller in js.
+#    """
+#    from mist.io.views import list_backends
+#    return list_backends(request)
 
 
 @view_config(route_name='keys', request_method='GET', renderer='json')
