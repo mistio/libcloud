@@ -25,9 +25,8 @@ define('app/models/user', ['ember'],
 
             lastLoginDate: function() {
                 if (this.last_login) {
-                	var date = new Date();
-                	a = date.getFullYear(this.last_login)+'-'+ (date.getMonth(this.last_login) + 1) + '-' + date.getDate(this.last_login);
-					return a;
+                	var date = this.prettyDate(this.last_login);
+                	return date;
                 } else {
                     return "never";
                 }
@@ -35,9 +34,8 @@ define('app/models/user', ['ember'],
             
             activationDate: function() {
                 if (this.activation_date) {
-                	var date = new Date();
-                	a = date.getFullYear(this.activation_date)+'-'+ (date.getMonth(this.activation_date) + 1) + '-' + date.getDate(this.activation_date);                	
-                    return a;
+                	var date = this.prettyDate(this.activation_date);
+                	return date;
                 } else {
                     return "not activated";
                 }
@@ -45,9 +43,8 @@ define('app/models/user', ['ember'],
 
             invitationDate: function() {
                 if (this.invitation_date) {
-                	var date = new Date();
-                	a = date.getFullYear(this.invitation_date)+'-'+ (date.getMonth(this.invitation_date) + 1) + '-' + date.getDate(this.invitation_date);                	
-                    return a;
+                	var date = this.prettyDate(this.invitation_date);
+                	return date;
                 } else {
                     return false;
                 }
@@ -55,9 +52,8 @@ define('app/models/user', ['ember'],
             
             invitationAcceptedDate: function() {
                 if (this.invitation_accepted) {
-                	var date = new Date();
-                	a = date.getFullYear(this.invitation_accepted)+'-'+ (date.getMonth(this.invitation_accepted) + 1) + '-' + date.getDate(this.invitation_accepted);                	
-                    return a;                	
+                	var date = this.prettyDate(this.invitation_accepted);
+                	return date;               	
                 } else {
                     return false;
                 }
@@ -65,9 +61,8 @@ define('app/models/user', ['ember'],
             
             registrationDate: function() {
                 if (this.registration_date) {
-                	var date = new Date();
-                	a = date.getFullYear(this.registration_date)+'-'+ (date.getMonth(this.registration_date) + 1) + '-' + date.getDate(this.registration_date);                	
-                    return a;                	
+                	var date = this.prettyDate(this.registration_date);
+                	return date;              	
                 } else {
                     return "not activated";
                 }
@@ -172,7 +167,7 @@ define('app/models/user', ['ember'],
 
             prettyDate: function(date){
                 var prt_date = new Date(date*1000);
-                var formatted_date = prt_date.getDate() + '/' + prt_date.getMonth() + '/' + prt_date.getFullYear() + ' ' + prt_date.getHours() + ':' +  prt_date.getMinutes();
+                var formatted_date = prt_date.getDate() + '/' + (prt_date.getMonth() +1)+ '/' + prt_date.getFullYear(); //+ ' ' + prt_date.getHours() + ':' +  prt_date.getMinutes();
                 return formatted_date;
             }
         });
