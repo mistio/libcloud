@@ -168,12 +168,19 @@ def manage(request):
     return {'js_build' : js_build,
             'js_log_level': js_log_level}
 
+@view_config(route_name='feedback', renderer='templates/account.pt')
 @view_config(route_name='account', renderer='templates/account.pt')
 def account(request):
     session = request.environ['beaker.session']
     email = session.get('email',None)
-    if not email:
-        return HTTPFound('/login/account', 302)
+    if request.path.split('/')[-1] == 'feedback':
+        if not email:
+            return HTTPFound('/login/account/feedback', 302)
+        else:
+            return HTTPFound('/account#feedback', 302)
+    else:
+        if not email:
+            return HTTPFound('/login/account', 302)
 
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
@@ -912,6 +919,7 @@ def list_backends(request):
 
 @view_config(route_name='login', request_method='POST', renderer='json')
 @view_config(route_name='login_service', request_method='POST', renderer='json')
+@view_config(route_name='login_feedback', request_method='POST', renderer='json')
 def login(request):
     session = request.environ['beaker.session']
     email = request.params.get('email', '').lower()
@@ -966,15 +974,20 @@ def login(request):
         redirect = zendesk_sso(user, return_to)
     elif service.lower() == 'account':
         redirect = '/account'
+    if return_to == '/account#feedback':
+        redirect = return_to
     return {'auth': True, 'redirect': redirect}
 
 @view_config(route_name='login', request_method='GET')
 @view_config(route_name='login_service', request_method='GET')
+@view_config(route_name='login_feedback', request_method='GET')
 def login_get(request):
     service = request.matchdict.get('service', '')
     return_to = request.params.get('return_to', '')
     session = request.environ['beaker.session']
     if not 'email' in session:
+        if request.path.split('/')[-1] == 'feedback':
+            return_to = '/account#feedback'
         return render_to_response('templates/home.pt', 
             {'login': True, 'service':service, 'return_to':return_to}, 
             request = request)
@@ -983,6 +996,8 @@ def login_get(request):
     user = users.find_one({'email': session['email']})
     if service.lower() == 'zendesk':
         return HTTPFound(zendesk_sso(user, return_to), 302)
+    if request.path.split('/')[-1] == 'feedback':
+        return HTTPFound('/account#feedback', 302)
     return HTTPFound('/', 302)
         
 @view_config(route_name='logout')

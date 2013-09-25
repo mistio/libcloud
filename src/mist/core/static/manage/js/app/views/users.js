@@ -72,9 +72,9 @@ define('app/views/users', [
 
                 return users;
             },
-            
+
             didScroll: function(){
-            	if (Mist.isScrolledToBottom) {
+            	if (Mist.isScrolledToBottom()) {
             		var items = Mist.usersController.content;
             		var counter = 0;
             		for (var i=0; i < items.length; i ++){
