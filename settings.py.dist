@@ -144,6 +144,12 @@ The mist.io bot
 %s
 Down to earth cloud computing
 """
+BACKEND_KEYS = {
+    'EC2': {'api_key' : '',
+            'api_secret' : ''},
+    'Rackspace': {'username' : '',
+                  'api_key' : ''}
+}
 
 MAILER_SETTINGS = {
    'mail.host'      : 'localhost',

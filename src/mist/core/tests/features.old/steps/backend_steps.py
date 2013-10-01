@@ -126,11 +126,15 @@ def backend_easy_add_backend(context, mode):
         When I click item no.9 from "Select backend" collapsible list
         And I type a Rackspace apikey
         And I type a Rackspace apisecret""")
-    elif mode == 'Amazon':
+    elif mode == 'EC2':
         context.execute_steps(u"""
-        When I click item no.0 from "Select backend" collapsible list
-        And I type a Amazon apikey
-        And I type a Amazon apisecret""")
+        When I click the "Add backend" button
+        Then "Add backend" panel should be open
+        When I click the "Select provider" collapsible
+        And I click item no.0 from "Select provider" collapsible list
+        And I use my EC2_CREDENTIALS
+        And I click the "Add" Button
+        Then I should see "EC2 AP NORTHEAST""")
     elif mode == 'dummy':
         context.execute_steps(u"""
         When I select a random backend from the list

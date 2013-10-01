@@ -8,6 +8,8 @@ from pymongo import MongoClient
 
 ADMIN_EMAIL = 'mockadmin@mist.io'
 ADMIN_PASS = 'mockadminpass'
+TEST_EMAIL = ''
+TEST_PASS = 'test_pass'
 
 
 def get_mongo_connection():
@@ -49,21 +51,30 @@ def remove_admin_user():
 
     users = conn.mist.users
     users.remove({'email' : ADMIN_EMAIL}, safe=True)
-    
+
+def remove_test_user():
+    conn = get_mongo_connection()
+    if not conn:
+        print "Can't connect to mongodb"
+
+    users = conn.mist.users
+    users.remove({'email' : TEST_EMAIL}, safe=True)
 
 def before_all(context):
     import behaving
     #context.sms_path = os.path.join(os.path.dirname(behaving.__file__), '../../var/sms/')
     context.mail_path = os.getcwd() +  '/var/mail/'
     benv.before_all(context)
-    context.email = "test%d@mist.io" % int(random()*100000)
-    context.password = sha256('%s' % int(random()*100000)).hexdigest()
+    TEST_EMAIL = "test%d@mist.io" % int(random()*100000)
+    context.email = TEST_EMAIL
+    context.password = sha256(TEST_PASS).hexdigest()
     create_admin_user()
 
 
 def after_all(context):
     benv.after_all(context)
     remove_admin_user()
+    remove_test_user()
 
 
 def before_feature(context, feature):
