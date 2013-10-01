@@ -3,6 +3,7 @@ Feature: Backend
     Background:
     
         Given a browser
+        Given credentials
         When I visit mist.io
          And I login as admin
 
