@@ -37,7 +37,8 @@ from fabric.api import env, run, sudo
 from mist.io.helpers import run_command
 from mist.io.helpers import connect
 from mist.io.helpers import generate_backend_id
-from mist.io.helpers import generate_keypair, get_private_key, get_keypair, validate_key_pair
+from mist.io.helpers import generate_keypair, generate_public_key
+from mist.io.helpers import get_public_key, get_private_key, get_keypair, validate_keypair
 from mist.io.config import SUPPORTED_PROVIDERS
 
 from mist.core.helpers import set_default_key
@@ -1554,23 +1555,27 @@ def add_key(request):
     
     params = request.json_body
     key_id = params.get('name', '')
+    private_key = params.get('priv', '')
     
     if not key_id:
-        ret = Response('Key name not provided', 400)
+        return Response('Keypair name not provided', 400)
+    
+    if not private_key:
+        return Response('Private key not provided', 400)
     
     keypairs = user['keypairs']
     
-    if key_id in keypairs:
-        return Response('Key "%s" already exists' % key_id, 400)
+    if key_id in keypairs.keys():
+        return Response('Keypair "%s" exists' % key_id, 400)
     
-    key = {'public' : params.get('pub', ''),
-            'private' : params.get('priv', ''),
+    key = {'public' : generate_public_key(private_key),
+            'private' : private_key,
              'default' : not len(keypairs),
               'machines': []}
         
-    if key['public'] and key['private']:
-        if not validate_key_pair(key['public'], key['private']):
-            return Response('Key pair is not valid', 409)
+    if not validate_keypair(key['public'], key['private']):
+        # User probably gave an invalid private key
+        return Response('Invalid private key', 400)
 
     keypairs[key_id] = key
     
@@ -1579,10 +1584,8 @@ def add_key(request):
     session.save()
 
     return {'name': key_id,
-             'pub': key['public'],
-              'priv': key['private'],
-               'default_key': key['default'],
-                'machines': []}
+             'machines': [],
+              'default_key': key['default']}
 
 
 @view_config(route_name='key_action', request_method='DELETE', renderer='json')
@@ -1608,25 +1611,24 @@ def delete_key(request):
     key_id = request.matchdict.get('key', '')
     
     if not key_id:
-        return Response('Key name not provided', 400)
+        return Response('Keypair name not provided', 400)
+    
+    keypairs = user['keypairs']
+    
+    if not key_id in keypairs.keys():
+        return Response('Keypair "%s" not found', 404)
     
     key = user['keypairs'].pop(key_id)
 
-    if key.get('default', False):
-        if len(user['keypairs']):
-            new_default_key = user['keypairs'].keys()[0]
-            user['keypairs'][new_default_key]['default'] = True
+    if key['default']:
+        if len(keypairs):
+            keypairs[keypairs.keys()[0]]['default'] = True
 
     users.save(user, safe=True)
     session['keypairs'] = user['keypairs']
     session.save()
 
-    return [{'name': key,
-              'machines': user['keypairs'][key].get('machines', []),
-               'pub': user['keypairs'][key]['public'],
-                'priv': user['keypairs'][key]['private'] and True,
-                 'default_key': user['keypairs'][key].get('default', False)}
-             for key in user['keypairs'].keys()]
+    return list_keys(request)
 
 
 @view_config(route_name='key_action', request_method='PUT', renderer='json')
@@ -1645,43 +1647,38 @@ def edit_key(request):
     if not user:
         return Response('Unauthorized', 401)
     
-    params = request.json_body
-    key_id = params.get('name', '')
-    old_id = params.get('oldname', '')
+    old_id = request.matchdict.get('key', '')
+    key_id = request.json_body.get('newName', '')
     
     if not old_id:
-        ret = Response('Old key name not provided', 400)
+        return Response('Old keypair name not provided', 400)
     
     if not key_id:
-        ret = Response('New key name not provided', 400)
+        return Response('New keypair name not provided', 400)
+    
+    if old_id == key_id:
+        return Response('Keypair is already named: %s' % key_id, 304)
     
     keypairs = user['keypairs']
 
-    key = {'public' : params.get('pub', ''),
-            'private' : params.get('priv', ''),
-             'default' : user['keypairs'][old_id].get('default', False),
-              'machines' : user['keypairs'][old_id].get('machines', [])}
-
-    if old_id != key_id:
-        if key_id in user['keypairs']:
-            return Response('Key "%s" already exists' % key_id, 400)
-        user['keypairs'].pop(old_id)
+    if not old_id in keypairs.keys():
+        return Response('Keypair "%s" not found' % old_id, 404)
     
-    if key['public'] and key['private']:
-        if not validate_key_pair(key['public'], key['private']):
-            return Response('Key pair is not valid', 400)
+    if key_id in keypairs.keys():
+        return Response('Keypair "%s" exists' % key_id, 400)
     
-    user['keypairs'][key_id] = key
+    key = {'public': keypairs[old_id]['public'],
+            'private': keypairs[old_id]['private'],
+             'default': keypairs[old_id]['default'],
+              'machines': keypairs[old_id]['machines']}
+    
+    keypairs.pop(old_id)
+    keypairs[key_id] = key
     users.save(user, safe=True)
-
-    session['keypairs'] = user['keypairs']
+    session['keypairs'] = keypairs
     session.save()
-
-    return {'name': key_id,
-             'pub': key['public'],
-              'priv': key['private'],
-               'default': key['default'],
-                'machines': key['machines']}
+    
+    return Response('OK', 200)
 
 
 @view_config(route_name='key_action', request_method='POST', renderer='json')
@@ -1692,6 +1689,11 @@ def set_default_key_request(request):
 @view_config(route_name='key_action', request_method='GET', renderer='json')
 def get_private_key_request(request):
     return get_private_key(request)
+
+
+@view_config(route_name='key_action', request_method='GET', request_param='action=public', renderer='json')
+def get_public_key_request(request):
+    return get_public_key(request)
 
 
 @view_config(route_name='keys', request_method='POST', renderer='json')
