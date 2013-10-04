@@ -52,6 +52,10 @@ table.plans {
     margin-top: 18px; 
 }
 
+td.text-right {
+    min-width: 350px;
+}
+
 .field-input {
     max-width: 400px;
     width: 35%;
@@ -60,7 +64,7 @@ table.plans {
 
 /* Conditional for < 600px */
 @media only screen and  (max-width: 641px) {
-    
+
 }
 
 /* Conditional for < 740px */
@@ -69,6 +73,14 @@ table.plans {
     #account-details .field-input {
         max-width:100%;
         width: 100%;    
+    }
+
+    .account-trial {
+        margin-right: 0;
+    }
+
+    td.text-right {
+        min-width: 0;
     }
 
     .details-container {

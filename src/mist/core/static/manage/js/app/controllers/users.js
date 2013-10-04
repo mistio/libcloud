@@ -48,14 +48,27 @@ define('app/controllers/users', [
 
                 var that = this;
 
-                Ember.run.next(function(){
+                //Ember.run.next(function(){
                     $.getJSON('/users', function(data) {
                         data.forEach(function(item){
                             that.pushObject(User.create(item));
                         });
+                        var content = new Array ();
+	                        if (Mist.usersController.content.length > 10) {
+	                        
+	                        for (var i =0; i <10; i++) {
+	                        	content.push(Mist.usersController.content[i]);
+	                        }
+	                        Mist.set('renderedUsers', content);
+                        }else {
+                        	for (var i=0; i<Mist.usersController.content.length;i++){
+	                        	content.push(Mist.usersController.content[i]);                        		
+                        	}
+                        	Mist.set('renderedUsers', content);
+                        }
                     }).error(function() {
                         error(textstate, errorThrown, 'when loading users');
-                    });
+                    //});
                     /*
                     Ember.run.next(function(){
                         try {

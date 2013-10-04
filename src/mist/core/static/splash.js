@@ -6,10 +6,15 @@ $(document).bind('pageinit', function(){
 });
 
 $(document).ready(function() {
-
-    $('.modal-header a.ui-btn.ui-corner-top').off('click').on('click', function() {
-        $.mobile.changePage('#main-page', 'none');
+    
+    $('#login .modal-header a.ui-btn').click(function(){
+        window.location='/'; 
     });
+
+    // i think the following doesn't make any difference
+    //~ $('.modal-header a.ui-btn.ui-corner-top').off('click').on('click', function() {
+        //~ $.mobile.changePage('#main-page', 'none');
+    //~ });
 
 	var headerHeight = $('#header').outerHeight(true),
 		focusOffset = headerHeight + $(window).height() / 4;
@@ -114,6 +119,27 @@ $(document).ready(function() {
         } else {
             $('#pwset .modal-footer input').button('disable');
         }
+    });
+
+    $('#promo-container-link').click(function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $('#promo-code-container').show();
+        $('#promo-question').hide();
+    });
+
+    $('#link-to-tos').click(function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $('#signup').dialog('close');
+        setTimeout('window.location = "/#tos";', 300);
+    });
+
+    $('#tos-signup-button').click(function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $('#tos').dialog('close');
+        setTimeout('window.location = "/#signup";', 300);
     });
 
     // Reset password client-side mail validation
@@ -457,6 +483,8 @@ $(document).ready(function() {
 		var $this = $(this),
 			mailfield = $('#login .modal-body #email'),
 			passfield = $('#login .modal-body #password'),
+            servfield = $('#login #service'),
+            retfield = $('#login #return_to'),
 			loader = $('#login .modal-footer .ajax-loader'),
 			ajaxerror = $('#login .modal-footer .ajax-error');
 		e.preventDefault();
@@ -467,10 +495,12 @@ $(document).ready(function() {
 			passfield.attr('disabled', true);
 			loader.fadeIn(200);
 			var mail = mailfield.val(),
-				pass = passfield.val();
+				pass = passfield.val(),
+                service = servfield.val(),
+                return_to = retfield.val();
 	        $.ajax({
 	            type: "POST",
-	            data: {'email': mail, 'password': pass },
+	            data: {'email': mail, 'password': pass, 'service': service, 'return_to': return_to },
                 headers: { "cache-control": "no-cache" },
 	            url: '/login',
 	            success: function(data) {
@@ -481,7 +511,11 @@ $(document).ready(function() {
 	            	//$('#signup').modal("hide");
 					//$('#success-signup').modal();
 	                // google analytics, fire tracking event
-	                window.location = "/";
+                    if (data['redirect']) {
+                        window.location = data['redirect'];
+                    } else {
+                        window.location = "/";
+                    }
 	                // google analytics, fire tracking event
 	                _gaq.push(['_trackEvent', 'Login', 'Success']);
 	            },

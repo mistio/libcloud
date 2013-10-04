@@ -28,7 +28,7 @@
             data-inset="true"
             data-theme="c"
             data-filter-placeholder="Filter users...">
-            {{#each Mist.usersController}}
+            {{#each Mist.renderedUsers}}
                 {{view Mist.UserListView userBinding="this"}}
             {{/each}}
         </ul>

@@ -44,9 +44,10 @@ def main(global_config, **settings):
 
     # Patch beaker to work with memcached
     # https://bitbucket.org/bbangert/beaker/issue/79/attributeerror-when-accessing-a-memcached
-    MemcachedNamespaceManager.__init__old = MemcachedNamespaceManager.__init__
-    MemcachedNamespaceManager.__init__ = __beaker_memcached_patch
-    log.info("monkey patched beaker's memcached module")
+    MemcachedNamespaceManager.__init__ = MemcachedNamespaceManager.__init__
+    #    MemcachedNamespaceManager.__init__ = __beaker_memcached_patch
+    #log.info("monkey patched beaker's memcached module")
+    log.info("no need to monkey patch beaker's memcached any more")
 
     # Import settings from settings.py
     user_config = {}
@@ -95,7 +96,10 @@ def main(global_config, **settings):
     # core app routes
     config.add_static_view('core', 'static', cache_max_age=3600)
     config.add_route('home', '/')
+    config.add_route('tos', '/tos')
+    config.add_route('privacy', '/privacy')
     config.add_route('login', '/login')
+    config.add_route('login_service', 'login/{service}')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
     config.add_route('confirm', '/confirm')
@@ -113,7 +117,9 @@ def main(global_config, **settings):
                      '/backends/{backend}/machines/{machine}/metadata')
 
     config.add_route('keys', '/keys')
-    config.add_route('key', '/keys/{key}')
+    config.add_route('key_action', '/keys/{key}')
+    config.add_route('key_generate', '/key_generate')
+    config.add_route('key_association', '/backends/{backend}/machines/{machine}/keys/{key}')
 
     config.add_route('rules', '/rules')
     config.add_route('rule', '/rules/{rule}')
@@ -132,6 +138,7 @@ def main(global_config, **settings):
     config.add_route('reset_password', '/reset_password')
     config.add_route('check_auth', '/auth')
     config.add_route('image', '/backends/{backend}/images/{image}')
+    config.add_route('memcache', '/memcache/{key}')
 
     config.scan()
 
@@ -271,7 +278,7 @@ def update_customer_data():
     for user in users.find():
         monitored_machines = 0
         if not user.get('backends', None):
-            continue
+            continue                      
         for b in user['backends']:
             for m in user['backends'][b].get('machines',{}):                
                 if user['backends'][b]['machines'][m].get('hasMonitoring'):

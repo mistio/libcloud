@@ -47,9 +47,10 @@ from mist.core.helpers import encrypt
 from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
 from mist.core.helpers import log_event
+from mist.core.helpers import zendesk_sso
+from mist.core.helpers import get_user, create_ext_auth_key
 
 log = getLogger('mist.core')
-
 
 PLANS = [
         {'title': 'Enterprise',
@@ -71,6 +72,7 @@ PLANS = [
         }
 ]
 
+
 def send_email(request, subject, sender, recipients, body):
     ""
     extra_headers = {'Date': formatdate(),
@@ -87,20 +89,14 @@ def send_email(request, subject, sender, recipients, body):
         return 1
 
 
-def authenticate(email, hash, timestamp, mongo_uri):
-    # sleep randomly up to 99ms to protect against timing attacks
-    sleep(random()/10)
-    connection = MongoClient(mongo_uri)
-    users = connection['mist'].users
-    user = users.find_one({'email': email})
-    if user and user.get('status') == 'confirmed'\
-      and hash == sha256(email+':'+timestamp+':'+user.get('password')).hexdigest():
-        return user
-    return False
-
-
 @view_config(route_name="check_auth", request_method='POST', renderer="json")
 def check_auth(request):
+    """Used by io to authenticate to core (when running separately.
+    Io sends user's email and hashed password. We return an auth_key
+    that will be used to authenticate any further communications.
+    
+    """
+    
     email = request.params.get('email', '').lower()
     password = request.params.get('password', '')
     timestamp = request.params.get('timestamp', '')
@@ -115,198 +111,101 @@ def check_auth(request):
         return Response('Unauthorized', 401)
 
     else:
-        try:
-            auth_key = encrypt("%s:%s:%s" % (email, hash_key, timestamp), request.registry.settings['secret'])
-        except:
-            auth_key = ''
-
-        ret = {
-           'auth_key': auth_key,
-           'current_plan': user_current_plan(user),
-           'user_details': { 'name': str(user.get('name', '')),  'company_name': str(user.get('company_name', '')), 'country': str(user.get('country', '')), 'number_of_servers': str(user.get('number_of_servers', '')), 'number_of_people': str(user.get('number_of_people', '')) },
-  
+        return {
+            'auth_key': create_ext_auth_key(user),
+            'current_plan': user_current_plan(user),
+            'user_details': {
+                'name': str(user.get('name', '')),  
+                'company_name': str(user.get('company_name', '')), 
+                'country': str(user.get('country', '')), 
+                'number_of_servers': str(user.get('number_of_servers', '')), 
+                'number_of_people': str(user.get('number_of_people', '')) 
+            }
         }
-        return ret
 
 
-@view_config(route_name='manage', renderer='templates/manage.pt')
-def manage(request):
-    session = request.environ['beaker.session']
-    email = session.get('email',None)
-    if not email:
-        return Response('Unauthorized', 401)
-
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
-
-    role = user.get('role', None)
-    if role != 'Admin':
-        return Response('Unauthorized', 401)
-
+@view_config(route_name='tos', renderer='templates/tos.pt')
+def tos(request):
     js_log_level = request.registry.settings['js_log_level']
     js_build = request.registry.settings['js_build']
     return {'js_build' : js_build,
             'js_log_level': js_log_level}
 
+@view_config(route_name='privacy', renderer='templates/privacy.pt')
+def privacy(request):
+    js_log_level = request.registry.settings['js_log_level']
+    js_build = request.registry.settings['js_build']
+    return {'js_build' : js_build,
+            'js_log_level': js_log_level}
+
+@view_config(route_name='manage', renderer='templates/manage.pt')
+def manage(request):
+    with get_user(request, readonly=True) as user:
+        if not user or user.get('role') != 'Admin':
+            return Response('Unauthorized', 401)
+
+    js_log_level = request.registry.settings['js_log_level']
+    js_build = request.registry.settings['js_build']
+    return {'js_build' : js_build, 'js_log_level': js_log_level}
+
+
 @view_config(route_name='account', renderer='templates/account.pt')
 def account(request):
-    session = request.environ['beaker.session']
-    email = session.get('email',None)
-    if not email:
-        return Response('Unauthorized', 401)
-
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
-
     js_log_level = request.registry.settings['js_log_level']
     stripe_public_api_key = request.registry.settings['stripe_public_api_key']
     js_build = request.registry.settings['js_build']
-    return {'email': user.get('email'),
-            'company_name': user.get('company_name', ''),
-            'name': user.get('name', ''),
-            'country': user.get('country', ''),
-            'number_of_servers': user.get('number_of_servers', ''),
-            'number_of_people': user.get('number_of_people', ''),       
-            'current_plan': user_current_plan(user),
-            'user_plans': user_plans(user),
-            'plans': PLANS,
-            'card': user.get('card', ''),
-            'stripe_public_api_key': stripe_public_api_key,
-            'js_build' : js_build,
-            'js_log_level': js_log_level}
+    with get_user(request, readonly=True) as user:
+        if not user:
+            return HTTPFound('/login/account', 302)
+
+        return {'email': user.get('email'),
+                'company_name': user.get('company_name', ''),
+                'name': user.get('name', ''),
+                'country': user.get('country', ''),
+                'number_of_servers': user.get('number_of_servers', ''),
+                'number_of_people': user.get('number_of_people', ''),       
+                'current_plan': user_current_plan(user),
+                'user_plans': user_plans(user),
+                'plans': PLANS,
+                'card': user.get('card', ''),
+                'stripe_public_api_key': stripe_public_api_key,
+                'js_build' : js_build,
+                'js_log_level': js_log_level}
+
 
 @view_config(route_name='card', request_method='POST', renderer='json')
 def add_card(request, renderer='json'):
-    session = request.environ['beaker.session']
-    email = session.get('email',None)
-    if not email:
-        return Response('Unauthorized', 401)
+    with get_user(request) as user:
+        if not user:
+            return Response('Unauthorized', 401)
+        params = request.json_body
+        stripe.api_key = request.registry.settings['stripe_secret_api_key']
+        customerId = user.get('customerId','')
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
-
-    params = request.json_body
-    stripe.api_key = request.registry.settings['stripe_secret_api_key']
-    customerId = user.get('customerId','')
-
-    if customerId:
-        customer = stripe.Customer.retrieve(customerId)
-        customer.card = params.get('token')
-        customer.save()
-        card_last4 = customer['cards']['data'][0]['last4']
-        user['card'] = card_last4
-        log.debug("will now save (add card)")
-        users.save(user, safe=True)
-        return card_last4
-    else:
-        return Response('Error updating your card. Contact help desk', 400)
+        if customerId:
+            customer = stripe.Customer.retrieve(customerId)
+            customer.card = params.get('token')
+            customer.save()
+            card_last4 = customer['cards']['data'][0]['last4']
+            user['card'] = card_last4
+            log.debug("will now save (add card)")
+            return card_last4
+        else:
+            return Response('Error updating your card. Contact help desk', 400)
 
 
 @view_config(route_name='purchase', request_method='POST', renderer='json')
 def purchase_plan(request, renderer='json'):
-    session = request.environ['beaker.session']
-    email = session.get('email',None)
-    if not email:
-        return Response('Unauthorized', 401)
-
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
-
-    params = request.json_body
-    stripe.api_key = request.registry.settings['stripe_secret_api_key']
-
-    '''Check id user exists, otherwise create user'''
-    customerId = user.get('customerId','')
-    plan=params.get('plan', '')
-
-    if plan not in [p.get('title') for p in PLANS]:
-        return Response('Plan does not exist', 400) 
-
-    for p in PLANS:
-        if p.get('title') == plan:
-            PLAN = p
-
-    user_plans = user.get('plans', [])
-
-    if customerId:
-        '''retrieve user and update plan'''
-        customer = stripe.Customer.retrieve(customerId)
-        customer.update_subscription(
-            plan=plan,
-            card = params.get('token')
-        )
-    else:
-        '''create user'''
-        customer = stripe.Customer.create(
-            description = session['email'],
-            email = session['email'],
-            card = params.get('token'),
-            plan = plan
-        )
-        user['customerId'] = customer.id
-
-    user['card'] = customer['cards']['data'][0]['last4']
-
-    new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
-    user_plans.append(new_plan)
-    user['plans'] = user_plans
-    log.debug("will now save (purchase plan)")
-    users.save(user, safe=True)
-    return new_plan
-
-@view_config(route_name='account', request_method='POST', renderer='json')
-def update_user_settings(request, renderer='json'):
-    """User related actions
-       Edit name, company name. 
-       Update password
-    """
-    mongo_uri = request.registry.settings['mongo_uri']
-    connection = MongoClient(mongo_uri)
-    db = connection['mist']
-    users = db.users
-    session = request.environ['beaker.session']
-    email = session.get('email', None)
-    try:
-        params = request.json_body
-    except:
-        params = request.params
-    if email:
-        user = users.find_one({'email': session['email']})
-    else:
-        auth_key = params.get('auth_key', '')
-        try:
-            (email, hash, timestamp) = decrypt(auth_key, request.registry.settings['secret']).split(':')
-        except TypeError:
+    with get_user(request) as user:
+        if not user:
             return Response('Unauthorized', 401)
-        user = authenticate(email, hash, timestamp, mongo_uri)
 
-    if not user:
-        return Response('Unauthorized', 401)
+        params = request.json_body
+        stripe.api_key = request.registry.settings['stripe_secret_api_key']
 
-    stripe.api_key = request.registry.settings['stripe_secret_api_key']
-
-    action = params.get('action', '')
-    if action not in ['get_trial', 'update_details', 'update_password', 'cancel_plan']:
-        return Response('Unauthorized', 401)
-
-    if action == 'get_trial':
-        plan = params.get('plan', None)
+        '''Check id user exists, otherwise create user'''
+        customerId = user.get('customerId','')
+        plan=params.get('plan', '')
 
         if plan not in [p.get('title') for p in PLANS]:
             return Response('Plan does not exist', 400) 
@@ -314,64 +213,120 @@ def update_user_settings(request, renderer='json'):
         for p in PLANS:
             if p.get('title') == plan:
                 PLAN = p
+
         user_plans = user.get('plans', [])
 
-        if not plan:
-            return Response('No plan selected', 400)
-        if plan not in [p.get('title') for p in PLANS]:
-            return Response('Plan does not exist', 400)
+        if customerId:
+            '''retrieve user and update plan'''
+            customer = stripe.Customer.retrieve(customerId)
+            customer.update_subscription(
+                plan=plan,
+                card = params.get('token')
+            )
+        else:
+            '''create user'''
+            customer = stripe.Customer.create(
+                description = user['email'],
+                email = user['email'],
+                card = params.get('token'),
+                plan = plan
+            )
+            user['customerId'] = customer.id
 
-        if not len(user_plans):
-            new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1)}
-            user_plans.append(new_plan)
+        user['card'] = customer['cards']['data'][0]['last4']
+
+        new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
+        user_plans.append(new_plan)
+        user['plans'] = user_plans
+        log.debug("will now save (purchase plan)")
+        return new_plan
+
+
+@view_config(route_name='account', request_method='POST', renderer='json')
+def update_user_settings(request, renderer='json'):
+    """User related actions
+       Edit name, company name. 
+       Update password
+    """
+    with get_user(request, ext_auth=True) as user:
+        if not user:
+            return Response('Unauthorized', 401)
+
+        stripe.api_key = request.registry.settings['stripe_secret_api_key']
+
+        try:
+            params = request.json_body
+        except:
+            params = request.params
+        action = params.get('action', '')
+        if action not in ['get_trial', 'update_details', 'update_password', 'cancel_plan']:
+            log.error("Update_user_settings bad action='%s'" % action)
+            log.error("params = %s" % params)
+            return Response("Bad request", 400)
+
+        if action == 'get_trial':
+            plan = params.get('plan', None)
+
+            if plan not in [p.get('title') for p in PLANS]:
+                return Response('Plan does not exist', 400) 
+
+            for p in PLANS:
+                if p.get('title') == plan:
+                    PLAN = p
+            user_plans = user.get('plans', [])
+
+            if not plan:
+                return Response('No plan selected', 400)
+            if plan not in [p.get('title') for p in PLANS]:
+                return Response('Plan does not exist', 400)
+
+            if not len(user_plans):
+                new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
+                user_plans.append(new_plan)
+                user['plans'] = user_plans
+                user['name'] = params.get('name', '')
+                user['company_name'] = params.get('company_name', '')
+                user['country'] = params.get('country', '')
+                user['number_of_servers'] = params.get('number_of_servers', '')      
+                user['number_of_people'] = params.get('number_of_people', '')                                                                              
+                log.debug("will now save (plans)")
+                return new_plan
+            else:
+                return Response('You are not eligible for a free trial: Please purchase a plan', 400)
+
+        if action == 'cancel_plan':
+            user_plans = user.get('plans', [])
+            customerId = user.get('customerId','')
+            if customerId:
+                try:
+                    cu = stripe.Customer.retrieve(customerId)
+                    cu.cancel_subscription()
+                except:
+                    pass
+            user_plans[-1]['expiration'] = time()
             user['plans'] = user_plans
+            log.debug("will now save (plans)")
+
+        if action == 'update_details':
             user['name'] = params.get('name', '')
             user['company_name'] = params.get('company_name', '')
             user['country'] = params.get('country', '')
             user['number_of_servers'] = params.get('number_of_servers', '')      
-            user['number_of_people'] = params.get('number_of_people', '')                                                                              
+            user['number_of_people'] = params.get('number_of_people', '')                                                                                      
             log.debug("will now save (plans)")
-            users.save(user, safe=True)
-            return new_plan
-        else:
-            return Response('You are not eligible for a free trial: Please purchase a plan', 400)
 
-    if action == 'cancel_plan':
-        user_plans = user.get('plans', [])
-        customerId = user.get('customerId','')
-        if customerId:
-            try:
-                cu = stripe.Customer.retrieve(customerId)
-                cu.cancel_subscription()
-            except:
-                pass
-        user_plans[-1]['expiration'] = time()
-        user['plans'] = user_plans
-        log.debug("will now save (plans)")
-        users.save(user, safe=True)
+        if action == 'update_password':
+            current_password = params.get('current_password', '')
+            password = params.get('password', '')
+            if not current_password or user['password'] != sha256(current_password).hexdigest():
+                return Response('Wrong current password', 401)
+            if not password:
+                return Response('Password can not be blank', 400)
+            else:
+                user['password'] = sha256(params.get('password', '')).hexdigest()
+                log.debug("will now save (plans)")
 
-    if action == 'update_details':
-        user['name'] = params.get('name', '')
-        user['company_name'] = params.get('company_name', '')
-        user['country'] = params.get('country', '')
-        user['number_of_servers'] = params.get('number_of_servers', '')      
-        user['number_of_people'] = params.get('number_of_people', '')                                                                                      
-        log.debug("will now save (plans)")
-        users.save(user, safe=True)
-
-    if action == 'update_password':
-        current_password = params.get('current_password', '')
-        password = params.get('password', '')
-        if not current_password or user['password'] != sha256(current_password).hexdigest():
-            return Response('Wrong current password', 401)
-        if not password:
-            return Response('Password can not be blank', 400)
-        else:
-            user['password'] = sha256(params.get('password', '')).hexdigest()
-            log.debug("will now save (plans)")
-            users.save(user, safe=True)
-
-    return {}
+        return {}
 
 
 def user_current_plan(user):
@@ -397,6 +352,7 @@ def user_current_plan(user):
         #return str rather than unicode strings, for the sake of js
         return dict(map(dict_convert, current_plan.iteritems()))
     return {}
+
 
 def user_plans(user):
     """Returns all user plans, existing and expired, for accounting on the accounts page
@@ -432,28 +388,15 @@ def dict_convert(data):
         return type(data)(map(dict_convert, data))
     else:
         return data
-    
+
+
 @view_config(route_name='invitation', request_method='POST', renderer='json')
 def invite(request):
-    session = request.environ['beaker.session']
-    email = session.get('email', None)
-    if not email:
-        return Response('Unauthorized', 401)
-
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
-
-    role = user.get('role', None)
-    if role != 'Admin':
-        return Response('Unauthorized', 401)
-
+    with get_user(request, readonly=True) as user:
+        if not user or user.get('role') != 'Admin':
+            return Response('Unauthorized', 401)
 
     emails = request.json_body.get('emails', '').split('\n')
-
     #SOS: This needs a \n separated list with email, in order to work!
     subject = request.registry.settings['invitation_email_subject']
     sender = request.registry.settings['email_from']
@@ -463,63 +406,53 @@ def invite(request):
         email = email.replace(' ','')
         if not email:
             continue
-        user = users.find_one({'email': email})
-        activation_key = hex(getrandbits(255))[2:-1]
-        if user:
-            #status can be pending, confirmed
-            status = user.get('status', None)
-            password = user.get('password', None)
-            invited = user.get('invitation_date', False)
-            last_login = user.get('last_login', False)
-            if last_login:
-                log.warn('user %s already logged in. Skipping invitation' % email)
-                continue
-            if invited: #FIXME: what to do about already invited users?
-                log.warn('invitation email already sent for user %s. Skipping' % email)
-                continue
+        with get_user(request, email=email) as user:
+            activation_key = hex(getrandbits(255))[2:-1]
+            if user:
+                #status can be pending, confirmed
+                status = user.get('status', None)
+                password = user.get('password', None)
+                invited = user.get('invitation_date', False)
+                last_login = user.get('last_login', False)
+                if last_login:
+                    log.warn('user %s already logged in. Skipping invitation' % email)
+                    continue
+                if invited: #FIXME: what to do about already invited users?
+                    log.warn('invitation email already sent for user %s. Skipping' % email)
+                    continue
 
-            user['invitation_date'] = time()
-            user['activation_key'] = activation_key
-            log.debug("will now save (plans)")
-            users.save(user, safe=True)
+                user['invitation_date'] = time()
+                user['activation_key'] = activation_key
+                log.debug("will now save (plans)")
 
-        else:
-            log.debug("will now save (plans)")
-            users.save({'email': email,
-                        'backends': {},
-                        'keypairs': {},
-                        'role': '',
-                        'activation_key': activation_key,
-                        'registration_date': time(),
-                        'invitation_date': time(),
-                        'status': 'pending'}, safe=True)
+            else:
+                log.debug("will now save (plans)")
+                user['email'] = email
+                user['backends'] = {}
+                user['keypairs'] = {}
+                user['role'] = ''
+                user['activation_key'] = activation_key
+                user['registration_date'] = time()
+                user['invitation_date'] = time()
+                user['status'] = 'pending'
 
-        body = request.registry.settings['invitation_email_body']
-        our_url = request['HTTP_REFERER'].replace('manage','')
-        body = body % (email, our_url, activation_key, our_url)
-        send_email(request, subject, sender, [email], body)
+            body = request.registry.settings['invitation_email_body']
+            our_url = request['HTTP_REFERER'].replace('manage','')
+            body = body % (email, our_url, activation_key, our_url)
+            send_email(request, subject, sender, [email], body)
 
     return {}
 
 
 @view_config(route_name='users', renderer='json')
 def users(request):
-    session = request.environ['beaker.session']
-    email = session.get('email',None)
-    if not email:
-        return Response('Unauthorized', 401)
+    with get_user(request, readonly=True) as user:
+        if not user or user.get('role') != 'Admin':
+            return Response('Unauthorized', 401)
 
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
-
-    role = user.get('role', None)
-    if role != 'Admin':
-        return Response('Unauthorized', 401)
-
     ret = []
     for user in users.find({}).sort('activation_date',-1):
         backends = user.get('backends', {})
@@ -562,21 +495,13 @@ def users(request):
 
 @view_config(route_name='metrics', renderer='json')
 def metrics(request):
-    session = request.environ['beaker.session']
-    email = session.get('email',None)
-    if not email:
-        return Response('Unauthorized', 401)
+    with get_user(request, readonly=True) as user:
+        if not user or user.get('role') != 'Admin':
+            return Response('Unauthorized', 401)
 
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
-
-    role = user.get('role', None)
-    if role != 'Admin':
-        return Response('Unauthorized', 401)
 
     ret = []
 
@@ -610,28 +535,19 @@ def metrics(request):
     logging.save({'time': time(),
                     'metrics': ret,
                  })
-
     return ret
 
 
 @view_config(route_name='user_actions', request_method='DELETE', renderer='json')
 def delete_user(request, renderer='json'):
     "delete a user, only for admins"
-    session = request.environ['beaker.session']
-    email = session.get('email',None)
-    if not email:
-        return Response('Unauthorized', 401)
+    with get_user(request, readonly=True) as user:
+        if not user or user.get('role') != 'Admin':
+            return Response('Unauthorized', 401)
 
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
-
-    role = user.get('role', None)
-    if role != 'Admin':
-        return Response('Unauthorized', 401)
 
     #find user to delete
     delete_user = users.find_one({'email': request.matchdict['user']})
@@ -644,8 +560,8 @@ def delete_user(request, renderer='json'):
         pass
         #TODO: what happened here
 
-
     return Response('OK', 200)
+
 
 @view_config(route_name='user_actions', request_method='POST', renderer='json')
 def update_user(request, renderer='json'):
@@ -653,107 +569,88 @@ def update_user(request, renderer='json'):
        Currently supports change status, from pending to confirmed and vice versa,
        grant/prohibit admin role
     """
-    session = request.environ['beaker.session']
-    email = session.get('email',None)
-    if not email:
-        return Response('Unauthorized', 401)
+    with get_user(request, readonly=True) as user:
+        if not user or user.get('role') != 'Admin':
+            return Response('Unauthorized', 401)
 
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
-
-    role = user.get('role', None)
-    if role != 'Admin':
-        return Response('Unauthorized', 401)
 
     #find user to update
-    update_user = users.find_one({'email': request.matchdict['user']})
-    if not update_user:
-        return Response('NotFound', 404)
+    with get_user(request, email=request.matchdict['user']) as update_user:
+        if not update_user:
+            return Response('NotFound', 404)
 
-    params = request.params
-    action = params.get('action', '')               
-    change_status = params.get('change_status', '')
-    grant_admin = params.get('grant_admin', '')
+        params = request.params
+        action = params.get('action', '')               
+        change_status = params.get('change_status', '')
+        grant_admin = params.get('grant_admin', '')
 
-    #assign promo code
-    if action == 'assign_promo_code':
-        promo_code = params.get('promo_code', '')
-        if not promo_code:
-            return Response('No Promo code', 400) 
+        #assign promo code
+        if action == 'assign_promo_code':
+            promo_code = params.get('promo_code', '')
+            if not promo_code:
+                return Response('No Promo code', 400) 
+                
+            promo_codes = db.promo_codes
+            promo_code_dict = promo_codes.find_one({'promo_code': promo_code})
+                        
+            if not promo_code_dict:
+                return Response('Invalid promo code', 400)        
+
+            if int(promo_code_dict.get('users', 0)) <= 0:
+                return Response('Promo code has already been used!', 400)                
+
+            expiration = int(promo_code_dict.get('expiration', 0))
+            if time() > expiration:
+                return Response('Promo code has expired!', 400)       
+                           
+            duration = int(promo_code_dict.get('duration'))
+            machine_limit = int(promo_code_dict.get('machine_limit'))
+
+            promo_code_plan = {'started': time(), 'title': 'PROMO', \
+                    'expiration': add_months(duration) , 'promo_code': promo_code, 'machine_limit': machine_limit}
+
+            #save promo code users on the promo code
+            promo_code_dict['users'] = int(promo_code_dict['users']) -1
+            promo_codes.save(promo_code_dict, safe=True)
             
-        promo_codes = db.promo_codes
-        promo_code_dict = promo_codes.find_one({'promo_code': promo_code})
-                    
-        if not promo_code_dict:
-            return Response('Invalid promo code', 400)        
+            update_user_plans = update_user.get('plans', [])
+            update_user_plans.append(promo_code_plan)
+            update_user['plans'] = update_user_plans
+            log.debug("will now save (promo)")
+            ret =  {'plan': promo_code_plan, 'plans': user_plans(update_user)}            
+            return ret
+                           
+        #change status
+        if change_status and change_status in ['pending', 'confirmed']:
+            if update_user.get('status', '') == 'pending':
+                update_user['activation_date'] = time()
+            update_user['status'] = change_status
+            log.debug("will now save (status)")
 
-        if int(promo_code_dict.get('users', 0)) <= 0:
-            return Response('Promo code has already been used!', 400)                
+        #make or revent admin role
+        if grant_admin and grant_admin in ["0","1"]:
+            if grant_admin == "1":
+                update_user['role'] = 'Admin'
+            elif grant_admin == "0":
+                update_user['role'] = ''
+            log.debug("will now save (make or revert)")
 
-        expiration = int(promo_code_dict.get('expiration', 0))
-        if time() > expiration:
-            return Response('Promo code has expired!', 400)       
-                       
-        duration = int(promo_code_dict.get('duration'))
-        machine_limit = int(promo_code_dict.get('machine_limit'))
-
-        promo_code_plan = {'started': time(), 'title': 'PROMO', \
-                'expiration': add_months(duration) , 'promo_code': promo_code, 'machine_limit': machine_limit}
-
-        #save promo code users on the promo code
-        promo_code_dict['users'] = int(promo_code_dict['users']) -1
-        promo_codes.save(promo_code_dict, safe=True)
-        
-        update_user_plans = update_user.get('plans', [])
-        update_user_plans.append(promo_code_plan)
-        update_user['plans'] = update_user_plans
-        log.debug("will now save (promo)")
-        users.save(update_user, safe=True)
-        ret =  {'plan': promo_code_plan, 'plans': user_plans(update_user)}            
-        return ret
-                       
-    #change status
-    if change_status and change_status in ['pending', 'confirmed']:
-        if update_user.get('status', '') == 'pending':
-            update_user['activation_date'] = time()
-        update_user['status'] = change_status
-        log.debug("will now save (status)")
-        users.save(update_user)
-
-    #make or revent admin role
-    if grant_admin and grant_admin in ["0","1"]:
-        if grant_admin == "1":
-            update_user['role'] = 'Admin'
-        elif grant_admin == "0":
-            update_user['role'] = ''
-        log.debug("will now save (make or revert)")
-        users.save(update_user)
-
-    return Response('OK', 200)
+        return Response('OK', 200)
 
 
 @view_config(route_name='promo_code', request_method='POST', renderer='json')
 def add_promo_code(request):
     "add promo code, for admins through the manage interface"
-    session = request.environ['beaker.session']
-    email = session.get('email', None)
-    if not email:
-        return Response('Unauthorized', 401)
+    with get_user(request, readonly=True) as user:
+        if not user or user.get('role') != 'Admin':
+            return Response('Unauthorized', 401)
 
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
     users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
-
-    role = user.get('role', None)
-    if role != 'Admin':
-        return Response('Unauthorized', 401)
 
     params = request.json_body       
     try:
@@ -781,25 +678,16 @@ def add_promo_code(request):
     }
     return ret
 
+
 @view_config(route_name='promo_code', request_method='GET', renderer='json')
 def promo_codes(request):
     "return all promo codes, used in the admin's manage"
-    session = request.environ['beaker.session']
-    email = session.get('email',None)
-    if not email:
-        return Response('Unauthorized', 401)
+    with get_user(request, readonly=True) as user:
+        if not user or user.get('role') != 'Admin':
+            return Response('Unauthorized', 401)
 
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
-
-    role = user.get('role', None)
-    if role != 'Admin':
-        return Response('Unauthorized', 401)
-
     promo_codes = db.promo_codes
     ret = []
     for promo_code in promo_codes.find({}):
@@ -812,117 +700,60 @@ def promo_codes(request):
                    })
     return ret
 
+
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
-    session = request.environ['beaker.session']
+    with get_user(request) as user:
+        if not user:
+            return {'project' : 'mist.core'}
 
-    # Check to see if a value is in the session
-    logged_in = 'email' in session
+        # session['current_plan'] = user_current_plan(user) what about this line?
 
-    if not logged_in:
-        return {'project' : 'mist.core'}
-    
-    email = session['email']
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    users = connection['mist'].users
-    user = users.find_one({'email': session['email']})
-    
-    if not user:
-        return {'project' : 'mist.core'}
+        core_uri = request.registry.settings['core_uri']
+        auth = request.registry.settings.get('auth', 0)
+        js_build = request.registry.settings['js_build']
+        js_log_level = request.registry.settings['js_log_level']
 
-    session['backends'] = user['backends']
-    session['keypairs'] = user['keypairs']
-    session['current_plan'] = user_current_plan(user)
-    session.save()
-
-    core_uri = request.registry.settings['core_uri']
-    auth = request.registry.settings.get('auth', 0)
-    js_build = request.registry.settings['js_build']
-    js_log_level = request.registry.settings['js_log_level']
-
-    log.warn('rendering mist.io home.pt template')
-    
-    return render_to_response('../../mist.io/src/mist/io/templates/home.pt',
-                              {'project': 'mist.io',
-                               'session': True,
-                               'email': email,
-                               'supported_providers': SUPPORTED_PROVIDERS,
-                               'core_uri': core_uri,
-                               'auth': auth,
-                               'js_build': js_build,
-                               'js_log_level': js_log_level},
-                              request = request)
-
-
-@view_config(route_name='backends', request_method='GET', renderer='json')
-def list_backends(request):
-    """Gets the available backends.
-
-    .. note:: Currently, this is only used by the backend controller in js.
-
-    """
-    email = session['email']
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    users = connection['mist'].users
-    user = users.find_one({'email': session['email']})
-    
-    if not user:
-        return Response('Unauthorized', 401)
-    
-    backends = user['backends']
-    
-    ret = []
-    for backend_id in backends:
-        backend = backends[backend_id]
-        ret.append({'id': backend_id,
-                    'apikey': backend.get('apikey', None),
-                    'title': backend.get('title', backend['provider']),
-                    'provider': backend['provider'],
-                    'poll_interval': backend.get('poll_interval', 10000),
-                    'state': 'wait',
-                    # for Provider.RACKSPACE_FIRST_GEN
-                    'region': backend.get('region', None),
-                    # for Provider.RACKSPACE (the new Nova provider)
-                    'datacenter': backend.get('datacenter', None),
-                    'enabled': backend.get('enabled', True),
-                     })
-
-    return ret
+        log.warn('rendering mist.io home.pt template')
+        
+        return render_to_response('../../mist.io/src/mist/io/templates/home.pt',
+                                  {'project': 'mist.io',
+                                   'session': True,
+                                   'email': user['email'],
+                                   'supported_providers': SUPPORTED_PROVIDERS,
+                                   'core_uri': core_uri,
+                                   'auth': auth,
+                                   'js_build': js_build,
+                                   'js_log_level': js_log_level},
+                                  request = request)
 
 
 @view_config(route_name='login', request_method='POST', renderer='json')
+@view_config(route_name='login_service', request_method='POST', renderer='json')
 def login(request):
     session = request.environ['beaker.session']
     email = request.params.get('email', '').lower()
     password = sha256(request.params.get('password', '')).hexdigest()
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    users = connection['mist'].users
-    user = users.find_one({'email': email})
+    with get_user(request, email=email) as user:
+        if not (user and user.get('status') == 'confirmed'\
+          and password == user.get('password')):
+            session['statusmessage'] = 'Unauthorized'
+            return Response('Unauthorized', 401)
 
-    if not (user and user.get('status') == 'confirmed'\
-      and password == user.get('password')):
-        session['statusmessage'] = 'Unauthorized'
-        return Response('Unauthorized', 401)
+        if request.registry.settings['invite_only'] and not \
+            user.get('invitation_date', False) and user.get('role','') != 'Admin':
+            session['statusmessage'] = 'Wait for an invitation :)'
+            return Response('Unauthorized', 401)
 
-    if request.registry.settings['invite_only'] and not \
-        user.get('invitation_date', False) and user.get('role','') != 'Admin':
-        session['statusmessage'] = 'Wait for an invitation :)'
-        return Response('Unauthorized', 401)
+        # fix keypairs keyerror
+        if user.get('keypairs', False) == False:
+            user['keypairs'] = {}
 
-    # fix keypairs keyerror
-    if user.get('keypairs', False) == False:
-        user['keypairs'] = {}
-
-    session['email'] = email
-    session['backends'] = user['backends']
-    session['keypairs'] = user['keypairs']
-    session['current_plan'] = user_current_plan(user)
-    session.save()
-
-    user['last_login'] = time()
-    log.debug("will now save (login)")
-    users.save(user, safe=True)
+        session['email'] = email
+        session.save()
+        
+        user['last_login'] = time()
 
     log_event(request, action='login')
 
@@ -938,9 +769,31 @@ def login(request):
         #request.registry['mailer'].send_immediately(message,
         #                                            fail_silently=True)
 
-    return {'auth': True}
+    service = request.matchdict.get('service') or request.params.get('service') or ''
+    return_to = request.params.get('return_to', '')
+    redirect = ''
+    if service.lower() == 'zendesk':
+        redirect = zendesk_sso(user, return_to)
+    elif service.lower() == 'account':
+        redirect = '/account'
+    return {'auth': True, 'redirect': redirect}
 
 
+@view_config(route_name='login', request_method='GET')
+@view_config(route_name='login_service', request_method='GET')
+def login_get(request):
+    service = request.matchdict.get('service', '')
+    return_to = request.params.get('return_to', '')
+    with get_user(request, readonly=True) as user:
+        if not user:
+            return render_to_response('templates/home.pt', 
+                {'login': True, 'service':service, 'return_to':return_to}, 
+                request = request)
+        if service.lower() == 'zendesk':
+            return HTTPFound(zendesk_sso(user, return_to), 302)
+        return HTTPFound('/', 302)
+        
+        
 @view_config(route_name='logout')
 def logout(request):
     session = request.environ['beaker.session']
@@ -972,7 +825,6 @@ def register(request):
         if time() > expiration:
             return Response('Promo code has expired!', 400)                
 
-
     users = db.users
     user = users.find_one({'email': email})
     activation_key = hex(getrandbits(255))[2:-1]
@@ -999,8 +851,7 @@ def register(request):
             #save promo code users on the promo code
             promo_code_dict['users'] = int(promo_code_dict['users']) -1
             promo_codes.save(promo_code_dict, safe=True)
-
-                    
+    
     elif user['status'] == 'pending':
         activation_key = user['activation_key']
     else:
@@ -1097,31 +948,24 @@ def forgot_password(request):
     "User visits password forgot form and submits his email"
     email = request.params.get('email', '')
 
-    if not email:
-        return Response('Bad Request', 400)
+    with get_user(request, email=email) as user:
+        if not user:
+            return Response('Bad Request', 400)
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    users = connection['mist'].users
-    user = users.find_one({'email': email})
+        status = user.get('status', None)
+        if status != 'confirmed':
+            return Response('Method Not Allowed', 405)
 
-    if not user:
-        return Response('Bad Request', 400)
+        token = hex(getrandbits(255))[2:-1]
+        key = encrypt("%s:%s" % (token, email), request.registry.settings['secret'])
+        user['password_reset_token'] = token
+        user['password_reset_token_created'] = time()
+        ip_addr = request.get('HTTP_X_REAL_IP', None ) or \
+            request.get('HTTP_X_FORWARDED_FOR', None ) or \
+            request.get('REMOTE_ADDR','0.0.0.0')
 
-    status = user.get('status', None)
-    if status != 'confirmed':
-        return Response('Method Not Allowed', 405)
-
-    token = hex(getrandbits(255))[2:-1]
-    key = encrypt("%s:%s" % (token, email), request.registry.settings['secret'])
-    user['password_reset_token'] = token
-    user['password_reset_token_created'] = time()
-    ip_addr = request.get('HTTP_X_REAL_IP', None ) or \
-        request.get('HTTP_X_FORWARDED_FOR', None ) or \
-        request.get('REMOTE_ADDR','0.0.0.0')
-
-    user['password_reset_token_ip_addr'] = ip_addr
-    log.debug("will now save (forgot)")
-    users.save(user, safe=True)
+        user['password_reset_token_ip_addr'] = ip_addr
+        log.debug("will now save (forgot)")
 
     subject = request.registry.settings['reset_password_email_subject']
     sender = request.registry.settings['email_from']
@@ -1139,18 +983,12 @@ def reset_password_get(request):
 
     (token, email) = decrypt(key, request.registry.settings['secret']).split(':')
 
-    if not email:
-        return Response('Bad Request', 400)
+    with get_user(request, email=email, readonly=True) as user:
+        if not user:
+            return Response('Bad Request', 400)
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    users = connection['mist'].users
-    user = users.find_one({'email': email})
-
-    if not user:
-        return Response('Bad Request', 400)
-
-    status = user.get('status', None)
-    token_created = user.get('password_reset_token_created', 0)
+        status = user.get('status', None)
+        token_created = user.get('password_reset_token_created', 0)
 
     if status != 'confirmed':
         # this shouldn't ever happen, but still...
@@ -1175,44 +1013,36 @@ def reset_password_post(request):
 
     (token, email) = decrypt(key, request.registry.settings['secret']).split(':')
 
-    if not email:
-        return Response('Bad Request', 400)
+    with get_user(request, email=email) as user:
+        if not user:
+            return Response('Bad Request', 400)
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    users = connection['mist'].users
-    user = users.find_one({'email': email})
+        status = user.get('status', None)
+        token_created = user.get('password_reset_token_created', 0)
 
-    if not user:
-        return Response('Bad Request', 400)
+        if status != 'confirmed':
+            # this shouldn't ever happen, but still...
+            return Response('Method not Allowed', 405)
 
-    status = user.get('status', None)
-    token_created = user.get('password_reset_token_created', 0)
+        if token != user.get('password_reset_token', None):
+            return Response('Bad Request', 400)
 
-    if status != 'confirmed':
-        # this shouldn't ever happen, but still...
-        return Response('Method not Allowed', 405)
+        try:
+            if time() - request.registry.settings['reset_password_expiration_time'] > token_created:
+                return Response('Gone', 410)
+        except:
+            return Response('Bad Request', 400)
 
-    if token != user.get('password_reset_token', None):
-        return Response('Bad Request', 400)
+        #change password
+        password = request.params.get('password', '')
+        password_confirm = request.params.get('password_confirm', '')
 
-    try:
-        if time() - request.registry.settings['reset_password_expiration_time'] > token_created:
-            return Response('Gone', 410)
-    except:
-        return Response('Bad Request', 400)
+        if not password or password != password_confirm:
+            return Response('Bad Request', 400)
 
-    #change password
-    password = request.params.get('password', '')
-    password_confirm = request.params.get('password_confirm', '')
-
-    if not password or password != password_confirm:
-        return Response('Bad Request', 400)
-
-    user['password'] = sha256(password).hexdigest()
-    user['password_reset_token_created'] = 0
-    log.debug("will now save (change pw)")
-    users.save(user, safe=True)
-    return Response('OK', 200)
+        user['password'] = sha256(password).hexdigest()
+        user['password_reset_token_created'] = 0
+        return Response('OK', 200)
 
 
 @view_config(route_name='set_password', request_method='GET', renderer='templates/home.pt')
@@ -1222,19 +1052,12 @@ def set_password_get(request):
     key = request.params.get('key', '')
 
     (token, email) = decrypt(key, request.registry.settings['secret']).split(':')
+    with get_user(request, email=email, readonly=True) as user:
+        if not user:
+            return Response('Bad Request', 400)
 
-    if not email:
-        return Response('Bad Request', 400)
-
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    users = connection['mist'].users
-    user = users.find_one({'email': email})
-
-    if not user:
-        return Response('Bad Request', 400)
-
-    status = user.get('status', None)
-    token_created = user.get('password_set_token_created', 0)
+        status = user.get('status', None)
+        token_created = user.get('password_set_token_created', 0)
 
     if status != 'confirmed':
         # this shouldn't ever happen, but still...
@@ -1259,200 +1082,64 @@ def set_password_post(request):
 
     (token, email) = decrypt(key, request.registry.settings['secret']).split(':')
 
-    if not email:
-        return Response('Bad Request', 400)
+    with get_user(request, email=email) as user:
+        if not user:
+            return Response('Bad Request', 400)
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    users = connection['mist'].users
-    user = users.find_one({'email': email})
+        status = user.get('status', None)
+        token_created = user.get('password_set_token_created', 0)
 
-    if not user:
-        return Response('Bad Request', 400)
+        if status != 'confirmed':
+            # this shouldn't ever happen, but still...
+            return Response('Method not Allowed', 405)
 
-    status = user.get('status', None)
-    token_created = user.get('password_set_token_created', 0)
+        if token != user.get('password_set_token', None):
+            return Response('Bad Request', 400)
 
-    if status != 'confirmed':
-        # this shouldn't ever happen, but still...
-        return Response('Method not Allowed', 405)
+        try:
+            if time() - request.registry.settings['reset_password_expiration_time'] > token_created:
+                return Response('Gone', 410)
+        except:
+            return Response('Bad Request', 400)
 
-    if token != user.get('password_set_token', None):
-        return Response('Bad Request', 400)
+        #set password
+        password = request.params.get('password', '')
+        password_confirm = request.params.get('password_confirm', '')
 
-    try:
-        if time() - request.registry.settings['reset_password_expiration_time'] > token_created:
-            return Response('Gone', 410)
-    except:
-        return Response('Bad Request', 400)
+        if not password or password != password_confirm:
+            return Response('Bad Request', 400)
 
-    #set password
-    password = request.params.get('password', '')
-    password_confirm = request.params.get('password_confirm', '')
-
-    if not password or password != password_confirm:
-        return Response('Bad Request', 400)
-
-    user['password'] = sha256(password).hexdigest()
-    user['password_set_token_created'] = 0
-    # fix keypairs keyerror
-    if user.get('keypairs', False) == False:
-        user['keypairs'] = {}
-
-    log.debug("will now save (pw)")
-    users.save(user, safe=True)
-
-    session = request.environ['beaker.session']
-    session['email'] = email
-    session['backends'] = user['backends']
-    session['keypairs'] = user.get('keypairs', {})
-    session.save()
+        user['password'] = sha256(password).hexdigest()
+        user['password_set_token_created'] = 0
+        # fix keypairs keyerror
+        if user.get('keypairs', False) == False:
+            user['keypairs'] = {}
 
     return Response('OK', 200)
 
 
 @view_config(route_name='backends', request_method='POST', renderer='json')
 def add_backend(request, renderer='json'):
-    try:
-        backends = request.environ['beaker.session']['backends']
-    except:
-        backends = request.registry.settings['backends']
-    session = request.environ['beaker.session']
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
+    """Adds a new backend.
     
-    if not user:
-        return Response('Unauthorized', 401)
-    
-    params = request.json_body
-    title = params.get('title', '0')
-    provider = params.get('provider', '0')
-    apikey = params.get('apikey', '')
-    apisecret = params.get('apisecret', '')
-    apiurl = params.get('apiurl', '')
-    tenant_name = params.get('tenant_name', '')
-    if apisecret == 'getsecretfromdb':
-        for backend_id in backends:
-            backend = backends[backend_id]
-            if backend.get('apikey', None) == apikey:
-                apisecret = backend.get('apisecret', None)
-
-    region = ''
-    if not provider.__class__ is int and ':' in provider:
-        region = provider.split(':')[1]
-        provider = provider.split(':')[0]
-
-    if not provider or not apikey or not apisecret:
-        return Response('Invalid backend data', 400)
-
-    #The rationale behind this sha is that we need to make sure that no user
-    #will create a duplicate account with a different e-mail using the same
-    #provider credentials.
-    backend_id = generate_backend_id(provider, region, apikey)
-    
-    if backend_id in backends:
-        return Response('Backend exists', 409)
-    
-    backend = {'title': title,
-               'provider': provider,
-               'apikey': apikey,
-               'apisecret': apisecret,
-               'apiurl': apiurl,
-               'tenant_name': tenant_name,
-               'region': region,
-               'poll_interval': request.registry.settings['default_poll_interval'],
-               'enabled': True,
-               'starred': provider in EC2_PROVIDERS and EC2_IMAGES[provider].keys() or []
-              }
-
-    user['backends'][backend_id] = backend
-    log.debug("will now save (add backend)")
-    users.save(user, safe=True)
-
-    session['backends'] = user['backends']
-    session.save()
-    ret = {'index'        : len(user['backends']) - 1,
-           'id'           : backend_id,
-           'title'        : backend['title'],
-           'provider'     : backend['provider'],
-           'apikey'       : apikey,
-           'poll_interval': backend['poll_interval'],
-           'status'       : 'off',
-           'enabled'      : True,
-          }
-
-    log_event(request, action='addBackend', backendId=backend_id)
+    """
+    from mist.io.views import add_backend as add_backend_io
+    ret = add_backend_io(request)
+    log_event(request, action='addBackend', backendId=ret['id'])
     return ret
-
-@view_config(route_name='image', request_method='POST', renderer='json')
-def star_image(request):
-    """Toggle image as starred."""
-    try:
-        conn = connect(request)
-    except:
-        return Response('Backend not found', 404)
-
-    backend_id = request.matchdict['backend']
-    image_id = request.matchdict['image']
-
-    try:
-        backends = request.environ['beaker.session']['backends']
-    except:
-        backends = request.registry.settings.get('backends', {})
-    
-    session = request.environ['beaker.session']
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
-    
-    if backends[backend_id].get('starred', None):
-        if image_id in backends[backend_id]['starred']:
-            backends[backend_id]['starred'].remove(image_id)
-        else:
-            backends[backend_id]['starred'].append(image_id)
-    else:
-        backends[backend_id]['starred'] = [image_id]
-
-    log.debug("will now save (star image)")
-    user['backends'][backend_id]['starred'] = backends[backend_id]['starred']
-    users.save(user, safe=True)
-    session.save()
-        
-    return {}
-
 
 @view_config(route_name='backend_action', request_method='DELETE', renderer='json')
 def delete_backend(request, renderer='json'):
-    session = request.environ['beaker.session']
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
+    from mist.io.views import delete_backend as delete_backend_io
+    ret = delete_backend_io(request)
+    if ret.status_code == 200:
+        log_event(request, action='delBackend', backendId=request.matchdict['backend'])
+    return ret
 
-    backend_id = request.matchdict['backend']
-    backends = user.get('backends', None)
-
-    if not backends or not backend_id:
-        return Response('Bad Request', 400)
-
-    if backend_id in backends:
-        del backends[backend_id]
-
-    session['backends'] = user['backends']
-    session.save()
-
-    log.debug("will now save (delete backend)")
-    users.save(user, safe=True)
-
-    log_event(request, action='delBackend', backendId=request.matchdict['backend'])
-    return Response('OK', 200)
-
+@view_config(route_name='backend_action', request_method='POST', request_param="action=toggle", renderer='json')
+def toggle_backend(request):
+    from mist.io.views import toggle_backend as toggle_backend_io
+    return toggle_backend_io(request)
 
 @view_config(route_name='backends', request_method='GET', renderer='json')
 def list_backends(request):
@@ -1460,9 +1147,8 @@ def list_backends(request):
 
     .. note:: Currently, this is only used by the backends controller in js.
     """
-    from mist.io.views import list_backends
-    return list_backends(request)
-
+    from mist.io.views import list_backends as list_backends_io
+    return list_backends_io(request)
 
 @view_config(route_name='keys', request_method='GET', renderer='json')
 def list_keys(request):
@@ -1474,128 +1160,20 @@ def list_keys(request):
 
     """
     from mist.io.views import list_keys as list_keys_io
+    return list_keys_io(request)
 
-    ret = list_keys_io(request)
-
-    return ret
-
-
-@view_config(route_name='keys', request_method='POST', renderer='json')
-def update_keys(request):
-    """Either generate a keypair or change the default one.
-
-    It overrides the respective mist.io view. In one case it calls the
-    mist.io.helpers.generate_keypair() and in the other the overriden
-    mist.core.helpers.set_default_key().
-
-    """
-    params = request.json_body
-
-    if params['action'] == 'generate':
-        ret = generate_keypair()
-    elif params['action'] == 'set_default':
-        try:
-            ret = set_default_key(request)
-        except KeyError:
-            ret = Response('Key name not provided', 400)
-    else:
-        ret = Response('Keys action not supported', 405)
-
-    return ret
-
-
-@view_config(route_name='key', request_method='PUT', renderer='json')
-def edit_key(request):
+@view_config(route_name='keys', request_method='PUT', renderer='json')
+def add_key(request):
     """Creates or edits a keypair.
 
     It overrides the respective mist.io view. The only diffrence is that it
     gets data from the database and updates both the session and the database.
 
     """
-    
-    session = request.environ['beaker.session']
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    
-    if not user:
-        return Response('Unauthorized', 401)
-    
-    params = request.json_body
-    key_id = params.get('name', '')
-    old_id = params.get('oldname', '')
-    keypairs = user['keypairs']
-    
-    if not key_id:
-        ret = Response('Key name not provided', 400)
-    
-    key = {'public' : params.get('pub', ''),
-            'private' : params.get('priv', '')}
+    from mist.io.views import add_key as add_key_io
+    return add_key_io(request)
 
-    if old_id:
-        if old_id != key_id:
-            if key_id in keypairs:
-                return Response('Key "%s" already exists' % key_id, 409)
-            keypairs[key_id] = key
-            keypairs[key_id]['machines'] = keypairs[old_id].get('machines', [])
-            keypairs.pop(old_id)
-        else:        
-            keypairs[key_id] = key
-    else:
-        if key_id in keypairs:
-            return Response('Key "%s" already exists' % key_id, 409)     
-        keypairs[key_id] = key
-        
-    if key['public'] and key['private']:
-        if not validate_key_pair(key['public'], key['private']):
-            return Response('Key pair is not valid', 409)
-        
-    if len(keypairs) < 2:
-        key['default'] = True
-    
-    log.debug("will now save (keypairs)")
-    users.save(user, safe=True)
-
-    session['keypairs'] = user['keypairs']
-    session.save()
-
-    ret = {'name': key_id,
-           'pub': key['public'],
-           'priv': key['private'],
-           'default_key': key.get('default', False),
-           'machines': keypairs[key_id].get('machines', [])}
-
-    return ret
-
-
-@view_config(route_name='key', request_method='POST', renderer='json')
-def update_key(request):
-    """Either generate a keypair or change the default one.
-
-
-    associate_key/disassociate form mist.core.helpers and
-    get_private_key from mist.io.helpers
-    """
-    params = request.json_body
-
-    if params['action'] == 'associate' or params['action'] == 'disassociate':
-        key_name = params['key_id']
-        backend_id = params['backend_id']
-        machine_id = params['machine_id']
-        if params['action'] == 'associate':
-            ret = associate_key(request, key_name, backend_id, machine_id, deploy=True)
-        else:
-            ret = disassociate_key(request, key_name, backend_id, machine_id, undeploy=True)
-    elif params['action'] == 'get_private_key':
-        ret = get_private_key(request)
-    else:
-        ret = Response('Key action not supported', 405)
-
-    return ret
-
-
-@view_config(route_name='key', request_method='DELETE', renderer='json')
+@view_config(route_name='key_action', request_method='DELETE', renderer='json')
 def delete_key(request):
     """Deletes a keypair.
 
@@ -1607,51 +1185,45 @@ def delete_key(request):
     the deletion, excluding the private keys.
 
     """
-    session = request.environ['beaker.session']
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
+    from mist.io.views import delete_key as delete_key_io
+    return delete_key_io(request)
 
-    params = request.json_body
+@view_config(route_name='key_action', request_method='PUT', renderer='json')
+def edit_key(request):
+    """Creates or edits a keypair.
 
-    try:
-        key_name = params['key_id']
-    except KeyError:
-        return Response('Key name not provided', 400)
+    It overrides the respective mist.io view. The only diffrence is that it
+    gets data from the database and updates both the session and the database.
 
-    try:
-        #TODO: alert user for key undeployment
-        #for machine in key.get('machines', []):
-        #    undeploy_key(request, machine[0], machine[1], key)
-        ret_code = 200
-    except:
-        ret_code = 206
+    """
+    from mist.io.views import edit_key as edit_key_io
+    return edit_key_io(request)
 
-    key = user['keypairs'].pop(key_name)
+@view_config(route_name='key_action', request_method='POST', renderer='json')
+def set_default_key_request(request):
+    return set_default_key(request)
 
-    if key.get('default', None):
-        try:
-           new_default_key = user['keypairs'].keys()[0]
-           user['keypairs'][new_default_key]['default'] = True
-        except (KeyError, IndexError) as e:
-            pass
+@view_config(route_name='key_action', request_method='GET', renderer='json')
+def get_private_key_request(request):
+    return get_private_key(request)
 
-    log.debug("will now save (update_keypair)")
-    users.save(user, safe=True)
-    session['keypairs'] = user['keypairs']
-    session.save()
+@view_config(route_name='key_generate', request_method='GET', renderer='json')
+def generate_keypair_request(request):
+    return generate_keypair()
 
-    ret = [{'name': key,
-            'machines': user['keypairs'][key].get('machines', False),
-            'pub': user['keypairs'][key]['public'],
-            'default_key': user['keypairs'][key].get('default', False)}
-            for key in user['keypairs'].keys()]
+@view_config(route_name='key_association', request_method='PUT', renderer='json')
+def associate_key_request(request):
+    return associate_key(request,
+                        request.matchdict['key'],
+                        request.matchdict['backend'],
+                        request.matchdict['machine'])
 
-    return Response(status=ret_code, json_body=ret)
-
+@view_config(route_name='key_association', request_method='DELETE', renderer='json')
+def disassociate_key_request(request):
+    return disassociate_key(request,
+                            request.matchdict['key'],
+                            request.matchdict['backend'],
+                            request.matchdict['machine'])
 
 @view_config(route_name='alerts', request_method='GET', renderer='json')
 def list_alerts(request, renderer='json'):
@@ -1660,7 +1232,6 @@ def list_alerts(request, renderer='json'):
     ret = {}
     return ret
 
-
 @view_config(route_name='alerts', request_method='POST', renderer='json')
 def send_alert(request, renderer='json'):
     """Forwards an alert event"""
@@ -1668,14 +1239,12 @@ def send_alert(request, renderer='json'):
     ret = {}
     return ret
 
-
 @view_config(route_name='alert_settings', request_method='GET', renderer='json')
 def list_alert_settings(request, renderer='json'):
     """List all the alert rules"""
     #TODO: populate this
     ret = {}
     return ret
-
 
 @view_config(route_name='alert_settings', request_method='POST', renderer='json')
 def update_alert(request, renderer='json'):
@@ -1688,50 +1257,37 @@ def update_alert(request, renderer='json'):
 @view_config(route_name='monitoring', request_method='GET', renderer='json')
 def check_monitoring(request):
     """Check which machines have monitoring enabled"""
-    session = request.environ['beaker.session']
-    mongo_uri = request.registry.settings['mongo_uri']
-    connection = MongoClient(mongo_uri)
-    db = connection['mist']
-    users = db.users
+    with get_user(request, readonly=True) as user:
+        if not user:
+            return Response('NotFound', 404)
+            
+        rules = user.get('rules', {})
+        for r in rules:
+            metric = rules[r]['metric']
+            if metric == 'network-tx':
+                max_value = 12500
+            elif metric == 'disk-write':
+                max_value = 30000
+            else:
+                max_value = 100
+            rules[r]['max_value'] = max_value
 
-    if session.get('email'):
-        user = users.find_one({'email': session['email']})
-        auth_key = False
-    else:
-        params = request.params
-        user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
-        auth_key = encrypt("%s:%s:%s" % (params['email'], params['hash'], params['timestamp']), request.registry.settings['secret'])
+        ret = {
+               'current_plan': user_current_plan(user),
+               'auth_key': create_ext_auth_key(user),
+               'machines': [],           
+               'rules': rules,
+               'user_details': { 'name': str(user.get('name', '')),  'company_name': str(user.get('company_name', '')), 'country': str(user.get('country', '')), 'number_of_servers': str(user.get('number_of_servers', '')), 'number_of_people': str(user.get('number_of_people', '')) },           
+              }
 
-    if not user:
-        return Response('NotFound', 404)
-        
-    rules = user.get('rules', {})
-    for r in rules:
-        metric = rules[r]['metric']
-        if metric == 'network-tx':
-            max_value = 12500
-        elif metric == 'disk-write':
-            max_value = 30000
-        else:
-            max_value = 100
-        rules[r]['max_value'] = max_value
-
-    ret = {
-           'current_plan': user_current_plan(user),
-           'auth_key': auth_key,
-           'machines': [],           
-           'rules': rules,
-           'user_details': { 'name': str(user.get('name', '')),  'company_name': str(user.get('company_name', '')), 'country': str(user.get('country', '')), 'number_of_servers': str(user.get('number_of_servers', '')), 'number_of_people': str(user.get('number_of_people', '')) },           
-          }
-
-    for backend_id in user['backends']:
-        machines = user['backends'][backend_id].get('machines',{})
-        log.debug("backend_id, machines %s %s" % (backend_id, machines))
-        for machine_id in machines:
-            log.debug("machine id= %s, hasmonitoring = %s" % (machine_id, machines[machine_id].get('hasMonitoring', False)))
-            if machines[machine_id].get('hasMonitoring', False):
-                ret['machines'].append([backend_id, machine_id])
-    return ret
+        for backend_id in user['backends']:
+            machines = user['backends'][backend_id].get('machines',{})
+            log.debug("backend_id, machines %s %s" % (backend_id, machines))
+            for machine_id in machines:
+                log.debug("machine id= %s, hasmonitoring = %s" % (machine_id, machines[machine_id].get('hasMonitoring', False)))
+                if machines[machine_id].get('hasMonitoring', False):
+                    ret['machines'].append([backend_id, machine_id])
+        return ret
 
 
 @view_config(route_name='loadavg', request_method='GET', renderer='json')
@@ -1740,152 +1296,114 @@ def get_loadavg(request, action=None):
     """
     start = request.params.get('start', None)
     step = request.params.get('step', None)
-    mongo_uri = request.registry.settings['mongo_uri']
-    session = request.environ['beaker.session']
-
-    connection = MongoClient(mongo_uri)
-    db = connection['mist']
-    users = db.users
-
-    if session.get('email'):
-        email = session['email']
-        user = users.find_one({'email': email})
-    else:
-        auth_key = request.params.get('auth_key')
-        try:
-            (email, hash, timestamp) = decrypt(auth_key, request.registry.settings['secret']).split(':')
-        except TypeError:
-            log.warn('Unauthorized access to get_stats without session and auth_key %s' % auth_key)
+    
+    with get_user(request, readonly=True) as user:
+        if not user:
+            log.warn('Unauthorized access to get_stats by %s' % user['email'])
             return Response('Unauthorized', 401)
-        user = authenticate(email, hash, timestamp, mongo_uri)
 
-    if not user:
-        log.warn('Unauthorized access to get_stats by %s' % email)
-        return Response('Unauthorized', 401)
+        backend_id = request.matchdict['backend']
+        machine_id = request.matchdict['machine']
+        backend = user['backends'].get(backend_id, None)
+        if not backend:
+            return Response('No such backend id %s' % backend_id, 503)
 
-    backend_id = request.matchdict['backend']
-    machine_id = request.matchdict['machine']
-    backend = user['backends'].get(backend_id, None)
-    if not backend:
-        return Response('No such backend id %s' % backend_id, 503)
+        machines = user['backends'][backend_id].get('machines',{})
 
-    machines = user['backends'][backend_id].get('machines',{})
+        machine = machines.get(machine_id, None)
+        if not machine:
+            return Response('NotFound', 404)
 
+        uri = None
+        if machine.get('monitor_server', None):
+            uuid = machine['uuid']
+            uri = '%s/machines/%s/loadavg?' % (machine['monitor_server']['uri'], uuid)
+            if start:
+                uri = '%s&start=%d' % (uri, int(start))
+            if step:
+                uri = '%s&step=%d' % (uri, int(step))
 
-    machine = machines.get(machine_id, None)
-    if not machine:
-        return Response('NotFound', 404)
+        timedout = 0
+        for i in range(0,1):
+            try:
+                r = requests.get(uri, timeout=8)
+                headers = {'Content-type': 'image/png', 'Accept': '*/*'}
+                ret = requests.get('%s' % r.json(), headers=headers)
+                response = Response(ret.content, request=request, content_type='image/png')
+                return response
+            except Exception, e:
+                timedout = timedout + 1
+                log.warn('Cannot get loadavg from %s: %s, timeout = %d' % (uri, e, timedout))
 
-    uri = None
-    if machine.get('monitor_server', None):
-        uuid = machine['uuid']
-        uri = '%s/machines/%s/loadavg?' % (machine['monitor_server']['uri'], uuid)
-        if start:
-            uri = '%s&start=%d' % (uri, int(start))
-        if step:
-            uri = '%s&step=%d' % (uri, int(step))
-
-    timedout = 0
-    for i in range(0,1):
-        try:
-            r = requests.get(uri, timeout=8)
-            headers = {'Content-type': 'image/png', 'Accept': '*/*'}
-            ret = requests.get('%s' % r.json(), headers=headers)
-            response = Response(ret.content, request=request, content_type='image/png')
-            return response
-        except Exception, e:
-            timedout = timedout + 1
-            log.warn('Cannot get loadavg from %s: %s, timeout = %d' % (uri, e, timedout))
-
-    return Response('Service Unavailable', 503)
+        return Response('Service Unavailable', 503)
 
 
 @view_config(route_name='update_monitoring', request_method='POST', renderer='json')
 def update_monitoring(request, action=None, email=None, backend_id=None, machine_id=None):
     """Enable/disable monitoring for this machine.
     """
-    session = request.environ['beaker.session']
     mongo_uri = request.registry.settings['mongo_uri']
-    connection = MongoClient(mongo_uri)
-    db = connection['mist']
-    users = db.users
 
-    # get user
-    if session.get('email'):
-        user = users.find_one({'email': session['email']})
-    elif email: #triggered by destroy_action()
-        user = users.find_one({'email': email})
-    else:
-        params = request.params
-        user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
+    with get_user(request, email=email, ext_auth=True) as user:
+        if not user:
+            return Response('Unauthorized', 401)
+        log.error("Entered update_monitoring, user authenticated")
+        # check if the request is valid
+        try:
+            if not backend_id:
+                backend_id = request.matchdict['backend']
+            if not machine_id:
+                machine_id = request.matchdict['machine']
+            log.error("update_monitoring: backend id =%s" % backend_id)
+            log.error("update_monitoring: machine id =%s" % machine_id)
+            #FIXME: try to store useful info for alerting the user afterwards!
+            if not action:
+                try:
+                    action = request.json_body['action']
+                    #name = request.json_body['name']
+                    #public_ips = request.json_body['public_ips']
+                    #dns_name = request.json_body['dns_name']
+                except:
+                    action = request.params['action']
+                    #name = request.params['name']
+                    #public_ips = request.params['public_ips']
+                    #dns_name = request.params['dns_name']
+            else:
+                log.debug("Got triggered by destroy machine")
 
-    if not user:
-        return Response('NotFound', 404)
+            backend = user['backends'].get(backend_id, None)
+            if not backend:
+                backend = {}
+                backend['provider'] = request.params['backend_provider']
+                backend['region'] = request.params['backend_region']
+                backend['apikey'] = request.params['backend_apikey']
+                backend['apisecret'] = request.params['backend_apisecret']
 
-    # check if the request is valid
-    try:
-        if not backend_id:
-            backend_id = request.matchdict['backend']
-        if not machine_id:
-            machine_id = request.matchdict['machine']
-        log.debug("update_monitoring: backend id =%s" % backend_id)
-        log.debug("update_monitoring: machine id =%s" % machine_id)
-        #FIXME: try to store useful info for alerting the user afterwards!
-        if not action:
-            try:
-                action = request.json_body['action']
-                #name = request.json_body['name']
-                #public_ips = request.json_body['public_ips']
-                #dns_name = request.json_body['dns_name']
-            except:
-                action = request.params['action']
-                #name = request.params['name']
-                #public_ips = request.params['public_ips']
-                #dns_name = request.params['dns_name']
+            # make sure we got a valid backend id
+            assert backend_id == generate_backend_id(backend['provider'], backend['region'], backend['apikey'])
+            user['backends'][backend_id] = backend
+        except:
+            return Response('Bad Request', 400)
+
+        if action == 'enable':
+            log.debug("Enabling monitoring for user=%s, backend=%s, machine=%s"  % (user.get('email', None), backend_id, machine_id))
+            ret = enable_monitoring(request, user, backend_id, machine_id, backend,
+                                     request.registry.settings['secret'], mongo_uri)
         else:
-            log.debug("Got triggered by destroy machine")
-
-        backend = user['backends'].get(backend_id, None)
-        if not backend:
-            backend = {}
-            backend['provider'] = request.params['backend_provider']
-            backend['region'] = request.params['backend_region']
-            backend['apikey'] = request.params['backend_apikey']
-            backend['apisecret'] = request.params['backend_apisecret']
-
-        # make sure we got a valid backend id
-        assert backend_id == generate_backend_id(backend['provider'], backend['region'], backend['apikey'])
-        user['backends'][backend_id] = backend
-        if not session.get('backends', None):
-            session['backends'] = {}
-        session['backends'][backend_id] = backend
-        session.save()
-    except:
-        return Response('Bad Request', 400)
-
-    if action == 'enable':
-        log.debug("Enabling monitoring for user=%s, backend=%s, machine=%s"  % (user.get('email', None), backend_id, machine_id))
-        ret = enable_monitoring(request, users, user, backend_id, machine_id, backend,
-                                 request.registry.settings['secret'], mongo_uri)
-    else:
-        log.debug("Disabling monitoring for user=%s, backend=%s, machine=%s"  % (user.get('email', None), backend_id, machine_id))
-        ret = disable_monitoring(request, users, user, backend_id, machine_id,
-                                  request.registry.settings['secret'], mongo_uri)
-    # Will revert to this when we are able to test it correctly
-    #users.save(user, safe=True)
-    
-    return ret
+            log.debug("Disabling monitoring for user=%s, backend=%s, machine=%s"  % (user.get('email', None), backend_id, machine_id))
+            ret = disable_monitoring(request, user, backend_id, machine_id,
+                                      request.registry.settings['secret'], mongo_uri)
+        
+        return ret
 
 
-def enable_monitoring(request, users, user, backend_id, machine_id, backend, secret, mongo_uri):   
-    session = request.environ['beaker.session']
+def enable_monitoring(request, user, backend_id, machine_id, backend, secret, mongo_uri):   
     #get user plan    
     plan = user_current_plan(user)
     if not plan:
         return Response('Please upgrade to a plan to enable monitoring', 402)        
     if plan.get('has_expired', False):
         return Response('Plan has expired!Please upgrade to enable monitoring', 402)                    
-
 
     plan_monitored_machines = plan.get('machine_limit', 0)
     # create backend if it does not exist (inside mist.io open source)                
@@ -1980,12 +1498,6 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
         user2uuid_entry['machine_list'].append(machine_uuid)
 
     user2uuid.save(user2uuid_entry, safe=True)
-    log.debug("will now save (enable)")
-    # update session!
-    # we shouldn't save here, but at update_monitoring
-    session['backends'] = user['backends']
-    session.save()
-    users.save(user, safe=True)
     log_event(request, action='enableMon', backendId=backend_id, machineId=machine_id, payload=payload)
 
     ret = push_dummy_rule(users, user, machine_id, backend_id, machine_uuid, collectd_password, monitor_server.get('uri', None))
@@ -1997,8 +1509,7 @@ def enable_monitoring(request, users, user, backend_id, machine_id, backend, sec
     return payload
 
 
-def disable_monitoring(request, users, user, backend_id, machine_id, secret, mongo_uri):
-    session = request.environ['beaker.session']
+def disable_monitoring(request, user, backend_id, machine_id, secret, mongo_uri):
     # tell monitor server to no longer monitor this uuid
     try:
         machines = user['backends'][backend_id]['machines']
@@ -2047,13 +1558,6 @@ def disable_monitoring(request, users, user, backend_id, machine_id, secret, mon
         user2uuid_entry['machine_list'].remove(machine_uuid)
 
     user2uuid.save(user2uuid_entry, safe=True)
-
-    log.debug("will now save (disable)")
-    # update session!
-    # we shouldn't save here, but at update_monitoring
-    session['backends'] = user['backends']
-    session.save()
-    users.save(user, safe=True)
     log_event(request, action='disableMon', backendId=backend_id, machineId=machine_id)
 
     return {}
@@ -2070,10 +1574,14 @@ def choose_monitor_server(mongo_uri):
     monitors = connection['mist'].monitors
 
     monitor = monitors.find({'status': 'active'})
+    log.error("mongo_uri = '%s', monitor = '%s' = count=%d" % (mongo_uri,monitor,monitor.count()))
     min = monitor[0]
     for i in monitor:
         if i['users'] < min['users']:
             min = i
+
+    if min.get('_id', None):
+        del min['_id']
 
     return min
 
@@ -2111,7 +1619,6 @@ def update_monitor_active_users(mongo_uri, uri):
 def get_hostname_from_uri(uri):
     """Parses URI to get the hostname"""
     ret = urlparse.urlunparse(urlparse.urlparse(uri)[:2] + ("",) * 4).split("//")[1].split(":")[0]
-
     return ret
 
 
@@ -2123,68 +1630,51 @@ def get_stats(request):
     step = request.params.get('step', None)
     expression =  request.params.get('expression', None)
     reg_settings = request.registry.settings
-    mongo_uri = request.registry.settings['mongo_uri']
-    session = request.environ['beaker.session']
 
-    connection = MongoClient(mongo_uri)
-    db = connection['mist']
-    users = db.users
+    with get_user(request, readonly=True, ext_auth=True) as user:
 
-    if session.get('email'):
-        email = session['email']
-        user = users.find_one({'email': email})
-    else:
-        auth_key = request.params.get('auth_key')
-        try:
-            (email, hash, timestamp) = decrypt(auth_key, request.registry.settings['secret']).split(':')
-        except TypeError:
-            log.warn('Unauthorized access to get_stats without session and auth_key %s' % auth_key)
-            return Response('Unauthorized', 401)
-        user = authenticate(email, hash, timestamp, mongo_uri)
+        if not user:
+            log.warn('Unauthorized access to get_stats by %s' % user['email'])
+            return Response('NotFound', 404)
 
-    if not user:
-        log.warn('Unauthorized access to get_stats by %s' % email)
-        return Response('NotFound', 404)
+        backend_id = request.matchdict['backend']
+        machine_id = request.matchdict['machine']
 
-    backend_id = request.matchdict['backend']
-    machine_id = request.matchdict['machine']
+        machines = user['backends'][backend_id].get('machines',[])
 
-    machines = user['backends'][backend_id].get('machines',[])
+        log.error('backend id, machine id, machines: %s %s %s' % (backend_id, machine_id, machines))
 
-    #log.error('backend id, machine id, machines: %s %s %s' % (backend_id, machine_id, machines))
+        machine = None
+        for m in machines:
+            if m == machine_id:
+                machine = machines[m]
+                break
 
-    machine = None
-    for m in machines:
-        if m == machine_id:
-            machine = machines[m]
-            break
+        #secret = request.registry.settings['secret']
+        #machine['uuid'] = encrypt("%s:%s:%s" % (user['email'], backend_id, machine_id), secret)
+        uri = None
+        if machine and machine.get('monitor_server', None):
+            uuid = machine['uuid']
+            uri = machine['monitor_server']['uri'] + '/machines/' + uuid + '/stats?'
+        else:
+            log.error("Cannot find machine, or monitor_server (%s)" % machine)
+            return Response('No stats available', 404)
 
-    secret = request.registry.settings['secret']
-    #machine['uuid'] = encrypt("%s:%s:%s" % (user['email'], backend_id, machine_id), secret)
-    uri = None
-    if machine and machine.get('monitor_server', None):
-        uuid = machine['uuid']
-        uri = machine['monitor_server']['uri'] + '/machines/' + uuid + '/stats?'
-    else:
-        log.error("Cannot find machine, or monitor_server (%s)" % machine)
-        return Response('No stats available', 404)
+        ret = {}
+        if uri:
+            if expression: uri+='expression=%s&' % expression
+            if start: uri+='start=%s&' % start
+            if stop: uri+='stop=%s&' % stop
+            if step: uri+='step=%s' % step
 
-    ret = {}
-    if uri:
-        if expression: uri+='expression=%s&' % expression
-        if start: uri+='start=%s&' % start
-        if stop: uri+='stop=%s&' % stop
-        if step: uri+='step=%s' % step
+            try:
+                r = requests.get(uri, timeout=8)
+                ret = r.json()
+                return ret
+            except Exception, e:
+                log.warn('Cannot get stats from %s: %s' % (uri, e))
 
-        try:
-            r = requests.get(uri, timeout=8)
-            ret = r.json()
-            return ret
-        except Exception, e:
-            log.warn('Cannot get stats from %s: %s' % (uri, e))
-
-    return Response('Service Unavailable', 503)
-
+        return Response('Service Unavailable', 503)
 
 
 @view_config(route_name='machine_metadata', request_method='DELETE',
@@ -2263,7 +1753,6 @@ def destroy_machine(request, backendId=False, machineId=False, email=None):
 def stop_machine(request):
     from mist.io.views import stop_machine
     ret = stop_machine(request)
-
     machineId = request.matchdict['machine']
     backendId = request.matchdict['backend']
     log_event(request, action='stop', backendId=backendId, machineId=machineId)
@@ -2274,7 +1763,6 @@ def stop_machine(request):
 def create_machine(request):
     from mist.io.views import create_machine
     ret = create_machine(request)
-
     log_event(request, action='create', retVal=ret)
     return ret
 
@@ -2317,8 +1805,6 @@ def add_dummy_rule(backend_id, machine_id):
             'time_to_wait': time_to_wait,
             'command': command,}       
 
-    #users.save(user, safe=True)
-
     return rule
 
 
@@ -2346,188 +1832,148 @@ def push_dummy_rule(users, user, machine_id, backend_id, machine_uuid, machine_p
 
     return 0
 
-
-
-def _update_rule(request, session, mongo_uri, email=None):
-    """Creates or updates a rule.
-    """
-    connection = MongoClient(mongo_uri)
-    db = connection['mist']
-    users = db.users
-    
-    # get user
-    if session.get('email'):
-        user = users.find_one({'email': session['email']})
-        params = request.json_body
-    elif email: #triggered by enable_monitoring()
-        user = users.find_one({'email': email})
-    else:
-        params = request.params
-        user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
-            
-    if not user:
-        return Response('Unauthorized', 401)
-
-    if not user.get('rules'):
-        user['rules'] = {}
-        user['rule_counter'] = 0
-
-
-    rule_id = params.get('id', None)
-    metric = params.get('metric', None)
-    operator = params.get('operator', None)
-    value = params.get('value', None)
-    action = params.get('action', None)
-    command = params.get('command', None)
-    time_to_wait = params.get('time_to_wait', 60)
-
-    if metric == 'network-tx':
-        max_value = 12500
-    elif metric == 'disk-write':
-        max_value = 30000
-    else:
-        max_value = 100
-
-    if not rule_id: # add new rule
-        rule_id = 'rule%d' % user['rule_counter']   
-        rule = {'backend': params.get('backendId', None),
-                'machine': params.get('machineId', None),
-                'metric' : metric,
-                'operator': operator,
-                'value'  : value,
-                'action': action,
-                'time_to_wait': time_to_wait,
-                'max_value': max_value,
-                'command': command,}       
-        user['rules'][rule_id] = rule
-        user['rule_counter'] += 1    
-    else: #update existing rule
-        if metric:
-            user['rules'][rule_id]['metric'] = metric
-        if operator:
-            user['rules'][rule_id]['operator'] = operator
-        if value:
-            user['rules'][rule_id]['value'] = value
-        if action:
-            user['rules'][rule_id]['action'] = action
-        if command:
-            user['rules'][rule_id]['command'] = command
-
-    rule = user['rules'][rule_id]
-
-    try:
-        backend_id = params.get('backendId', None) or rule.get('backend', None)
-        machine_id = params.get('machineId', None) or rule.get('machine', None)
-        machines = user['backends'][backend_id]['machines']
-        machine_uuid = machines[machine_id]['uuid']
-        machine_password = machines[machine_id]['collectd_password']
-        monitor_uri = machines[machine_id]['monitor_server']['uri']
-    except:
-        log.error("cannot get machine_uuid")
-        return Response('Bad Request', 400)
-
-    
-    payload = rule
-    payload['rule_action'] = 'add'
-    payload['email'] = user.get('email', None)
-    payload['uuid'] = machine_uuid
-    payload['machine_password'] = machine_password
-    payload['rule_id'] = rule_id
-    json_data = json.dumps(payload)
-    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
-    monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
-    log.error(payload)
-    req = requests.put(monitor_post_uri, headers=headers, data=json_data)
-
-    log.debug("will now save (rules)")
-    users.save(user, safe=True)   
-    ret = {'id': rule_id, 'max_value': max_value}
-    return ret
-
-
 @view_config(route_name='rules', request_method='POST', renderer='json')
 def update_rule(request):
     """Creates or updates a rule.
     """
-    session = request.environ['beaker.session']
-    mongo_uri = request.registry.settings['mongo_uri']
+    with get_user(request, ext_auth=True ) as user:
+        if not user:
+            return Response('Unauthorized', 401)
+        try:
+            params = request.json_body
+        except:
+            params = request.params
+        if not user.get('rules'):
+            user['rules'] = {}
+            user['rule_counter'] = 0
 
-    ret = _update_rule(request, session, mongo_uri)
+        rule_id = params.get('id', None)
+        metric = params.get('metric', None)
+        operator = params.get('operator', None)
+        value = params.get('value', None)
+        action = params.get('action', None)
+        command = params.get('command', None)
+        time_to_wait = params.get('time_to_wait', 60)
 
-    return ret
+        if metric == 'network-tx':
+            max_value = 12500
+        elif metric == 'disk-write':
+            max_value = 30000
+        else:
+            max_value = 100
 
+        if rule_id and not user['rules'].get(rule_id):
+            #log.error("Something terrible has happened, rules in user are %s,  rules in session are %s" % (user.get('rules'), request.environ['beaker.session']['user'].get('rules')))
+            log.error("Something terrible has happened, rules in user are %s,  rules in session are %s" % (user.get('rules', {}).keys(), request.environ['beaker.session']['user'].get('rules', {}).keys()))
+        if not rule_id: # add new rule
+            rule_id = 'rule%d' % user['rule_counter']   
+            rule = {'backend': params.get('backendId', None),
+                    'machine': params.get('machineId', None),
+                    'metric' : metric,
+                    'operator': operator,
+                    'value'  : value,
+                    'action': action,
+                    'time_to_wait': time_to_wait,
+                    'max_value': max_value,
+                    'command': command,}       
+            user['rules'][rule_id] = rule
+            user['rule_counter'] += 1    
+            log.error("rules_counter = %d" % user.get('rule_counter', 0))
+        else: #update existing rule
+            if metric:
+                user['rules'][rule_id]['metric'] = metric
+            if operator:
+                user['rules'][rule_id]['operator'] = operator
+            if value:
+                user['rules'][rule_id]['value'] = value
+            if action:
+                user['rules'][rule_id]['action'] = action
+            if command:
+                user['rules'][rule_id]['command'] = command
+
+        rule = user['rules'][rule_id]
+
+        try:
+            backend_id = params.get('backendId') or rule.get('backend')
+            machine_id = params.get('machineId') or rule.get('machine')
+            machines = user['backends'][backend_id]['machines']
+            machine_uuid = machines[machine_id]['uuid']
+            machine_password = machines[machine_id]['collectd_password']
+            monitor_uri = machines[machine_id]['monitor_server']['uri']
+        except:
+            log.error("cannot get machine_uuid")
+            return Response('Bad Request', 400)
+
+        payload = rule
+        payload['rule_action'] = 'add'
+        payload['email'] = user.get('email', None)
+        payload['uuid'] = machine_uuid
+        payload['machine_password'] = machine_password
+        payload['rule_id'] = rule_id
+        json_data = json.dumps(payload)
+        headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
+        monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
+        log.error(payload)
+        req = requests.put(monitor_post_uri, headers=headers, data=json_data)
+
+        log.error("will now save (rules)")
+        log.error("I'm in update_rule and will save the rules dict: %s" % user['rules'].keys())
+        ret = {'id': rule_id, 'max_value': max_value}
+        return ret
 
 def _delete_rule(request, rule_id=None, email=None):
     """Deletes a rule.
+
     """
-    session = request.environ['beaker.session']
-    mongo_uri = request.registry.settings['mongo_uri']
-    connection = MongoClient(mongo_uri)
-    db = connection['mist']
-    users = db.users
+    with get_user(request, ext_auth=True ) as user:
+        if not user:
+            return Response('Unauthorized', 401)
+        try:
+            params = request.json_body
+        except:
+            params = request.params
+
+        if not rule_id:
+            rule_id = request.matchdict['rule']
+        else:
+            log.error("Getting triggered locally, rule_id = %s", rule_id)
     
-    # get user
-    if session.get('email'):
-        user = users.find_one({'email': session['email']})
-    elif email: #triggered by destroy_action()
-        user = users.find_one({'email': email})
-    else:
-        params = request.params
-        user = authenticate(params['email'], params['hash'], params['timestamp'], mongo_uri)
-            
-    if not user:
-        log.error("No such user %s" % session['email'])
-        return 1
-
-    if not rule_id:
-        rule_id = request.matchdict['rule']
-    else:
-        log.error("Getting triggered locally, rule_id = %s", rule_id)
-
-    rules = user.get('rules', None)
-    if not rules:
-        log.error("No rules dict for user %s" % session['email'])
-        return 1
-
-    rule = rules.get(rule_id, None)
-    if not rule:
-        log.error("No such rule for user %s" % session['email'])
-        return 1
-
-    try:
-        backend_id = rule.get('backend', None)
-        machine_id = rule.get('machine', None)
-        machines = user['backends'][backend_id]['machines']
-        machine_uuid = machines[machine_id]['uuid']
-        monitor_uri = machines[machine_id]['monitor_server']['uri']
-    except:
-        log.error("cannot get machine_uuid")
-        return Response('Bad Request', 400)
-
+        rules = user.get('rules', None)
+        if not rules:
+            log.error("No rules dict for user %s" % user['email'])
+            return 1
     
-    payload = rule
-    payload['rule_action'] = 'remove'
-    payload['rule_id'] = rule_id
-    payload['uuid'] = machine_uuid
-    json_data = json.dumps(payload)
-    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
-    monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
-    req = requests.put(monitor_post_uri, headers=headers, data=json_data)
+        rule = rules.get(rule_id, None)
+        if not rule:
+            log.error("No such rule for user %s" % user['email'])
+            return 1
     
-    try:
-        del user['rules'][rule_id]
-        # we need this because if we delete a rule via disable monitoring
-        # and re-enable it without logging out and in again, the rule exists
-        # in the session but no it mongo :S
-        user['rule_counter'] -= 1
-        session['rules'] = user['rules']
-        session.save()
-        log.debug("will now save (delete rules)")
-        users.save(user, safe=True)
-    except:
-        return 1
-    
-    return 0
+        try:
+            backend_id = rule.get('backend', None)
+            machine_id = rule.get('machine', None)
+            machines = user['backends'][backend_id]['machines']
+            machine_uuid = machines[machine_id]['uuid']
+            monitor_uri = machines[machine_id]['monitor_server']['uri']
+        except:
+            log.error("cannot get machine_uuid")
+            return Response('Bad Request', 400)
+        
+        payload = rule
+        payload['rule_action'] = 'remove'
+        payload['rule_id'] = rule_id
+        payload['uuid'] = machine_uuid
+        json_data = json.dumps(payload)
+        headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
+        monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
+        req = requests.put(monitor_post_uri, headers=headers, data=json_data)
+        
+        try:
+            del user['rules'][rule_id]
+        except:
+            return 1
+        
+        return 0
+
 
 @view_config(route_name='rule', request_method='DELETE')
 def delete_rule(request):
@@ -2562,6 +2008,7 @@ def uuid_to_user(db, uuid):
 
     return email
 
+
 alert_mail_template = """
 ================== mist.io alert ===================
 
@@ -2578,6 +2025,7 @@ Date: %s
 %s
 
 """
+
 
 def alert_action(request, params, action, metric, dns_name, name, public_ips, email, template=None):
     """
@@ -2744,11 +2192,10 @@ def reboot_action(request, backends, backend_id, machine_id, email):
     trigger = params.get('trigger', -3)
 
     if trigger == 1:
+        #FIXME: don't know what this is for. D.R.
         #dirty patch request, to reuse helpers.connect
-        request.environ['beaker.session']['backends'] = backends
-    
+        #~ request.environ['beaker.session']['backends'] = backends
         reboot_machine(request, backend_id, machine_id, email=email)
-
     return 0
 
 
@@ -2759,11 +2206,10 @@ def destroy_action(request, backends, backend_id, machine_id, email):
     trigger = params.get('trigger', -3)
 
     if trigger == 1:
+        #FIXME: don't know what this is for. D.R.
         #dirty patch request, to reuse helpers.connect
-        request.environ['beaker.session']['backends'] = backends
-    
+        #~ request.environ['beaker.session']['backends'] = backends
         destroy_machine(request, backend_id, machine_id, email=email)
-
     return 0
 
 
@@ -2790,6 +2236,7 @@ def nodata_action(request, metric, dns_name, name, public_ips, email, backends, 
 
     #return 
     return Response('OK', 200)
+
 
 @view_config(route_name='rules', request_method='PUT')
 def rule_triggered(request):
@@ -2944,3 +2391,65 @@ def add_months(months):
      month = month % 12 + 1
      day = min(sourcedate.day,calendar.monthrange(year,month)[1])
      return datetime.date(year,month,day).strftime("%s")      
+
+@view_config(route_name='memcache', request_method='GET', renderer='json')
+def memcache_view(request):
+    """ 
+    Special view to debug our caching mechanism
+    """
+
+    return Response('Comment out to enable', 401)
+
+    with get_user(request, readonly=True) as user:
+        if not user or user.get('role') != 'Admin':
+            return Response('Unauthorized', 401)
+    
+        key = str(request.matchdict['key'])
+        user_key = str("%s:%s" % (user['email'], 'user'))
+        cache_host = request.registry.settings['memcached_host']
+        cache = memcache.Client(cache_host)
+        value = cache.get(key)
+        user_value = cache.get(user_key)
+        for b in user_value.get('backends', {}):
+            for m in user_value['backends'][b].get('machines', {}):
+                if user_value['backends'][b]['machines'][m].get('monitor_server'):
+                    del user_value['backends'][b]['machines'][m]['monitor_server']['_id']
+
+        #response = "cache['%s'] = <br />%s <br /><br /><hr />cache['%s'] = <br />%s" % (key, value, user_key, user_value)
+        if user_value.get('_id'):
+            del user_value['_id'] #= dict(user_value['_id'])
+        if value and value.get('_id'):
+            del value['_id'] #= dict(value['_id'])
+
+    return {key:value, user_key: user_value}
+
+@view_config(route_name='image', request_method='POST', renderer='json')
+def star_image(request):
+    """Toggle image as starred."""
+
+    with get_user(request) as user:
+        if not user:
+            return Response('Unauthorized', 401)
+
+        try:
+            conn = connect(request)
+        except:
+            return Response('Service Unavailable', 503)
+    
+        backend_id = request.matchdict['backend']
+        image_id = request.matchdict['image']
+    
+        backends = user.get('backends', None)
+        if not backends:
+            return Response('No backends available', 400)
+        
+        if backends[backend_id].get('starred', None):
+            if image_id in backends[backend_id]['starred']:
+                backends[backend_id]['starred'].remove(image_id)
+            else:
+                backends[backend_id]['starred'].append(image_id)
+        else:
+            backends[backend_id]['starred'] = [image_id]
+    
+    return Response('Success', 200)
+
