@@ -37,7 +37,7 @@ from fabric.api import env, run, sudo
 from mist.io.helpers import run_command
 from mist.io.helpers import connect
 from mist.io.helpers import generate_backend_id
-from mist.io.helpers import generate_keypair, get_private_key, get_keypair, validate_keypair, generate_public_key
+from mist.io.helpers import generate_keypair, get_private_key, get_keypair, validate_keypair, generate_public_key, get_public_key
 from mist.io.config import SUPPORTED_PROVIDERS, EC2_IMAGES, EC2_PROVIDERS
 
 from mist.core.helpers import set_default_key
