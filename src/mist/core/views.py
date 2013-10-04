@@ -37,7 +37,7 @@ from fabric.api import env, run, sudo
 from mist.io.helpers import run_command
 from mist.io.helpers import connect
 from mist.io.helpers import generate_backend_id
-from mist.io.helpers import generate_keypair, get_private_key, get_keypair, validate_key_pair
+from mist.io.helpers import generate_keypair, get_private_key, get_keypair, validate_keypair, generate_public_key
 from mist.io.config import SUPPORTED_PROVIDERS, EC2_IMAGES, EC2_PROVIDERS
 
 from mist.core.helpers import set_default_key
@@ -1224,11 +1224,15 @@ def edit_key(request):
 def set_default_key_request(request):
     return set_default_key(request)
 
-@view_config(route_name='key_action', request_method='GET', renderer='json')
+@view_config(route_name='key_action', request_method='GET', request_param='action=private', renderer='json')
 def get_private_key_request(request):
     return get_private_key(request)
 
-@view_config(route_name='key_generate', request_method='GET', renderer='json')
+@view_config(route_name='key_action', request_method='GET', request_param='action=public', renderer='json')
+def get_public_key_request(request):
+    return get_public_key(request)
+
+@view_config(route_name='keys', request_method='POST', renderer='json')
 def generate_keypair_request(request):
     return generate_keypair()
 
