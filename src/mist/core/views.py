@@ -1144,11 +1144,82 @@ def set_password_post(request):
 
 @view_config(route_name='backends', request_method='POST', renderer='json')
 def add_backend(request, renderer='json'):
+<<<<<<< Updated upstream
     """Adds a new backend.
     """
     from mist.io.views import add_backend as add_backend_io
     ret = add_backend_io(request)
     log_event(request, action='addBackend', backendId=ret['id'])
+=======
+    try:
+        backends = request.environ['beaker.session']['backends']
+    except:
+        backends = request.registry.settings['backends']
+    session = request.environ['beaker.session']
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']
+    users = db.users
+    user = users.find_one({'email': session['email']})
+    if not user:
+        return Response('Unauthorized', 401)
+
+    params = request.json_body
+    provider = params.get('provider', '0')['provider']
+    apikey = params.get('apikey', '')
+    apisecret = params.get('apisecret', '')
+    apiurl = params.get('apiurl', '')
+    tenant_name = params.get('tenant_name', '')
+    if apisecret == 'getsecretfromdb':
+        for backend_id in backends:
+            backend = backends[backend_id]
+            if backend.get('apikey', None) == apikey:
+                apisecret = backend.get('apisecret', None)
+    region = ''
+    if not provider.__class__ is int and ':' in provider:
+        region = provider.split(':')[1]
+        provider = provider.split(':')[0]
+
+    if not provider or not apikey or not apisecret:
+        return Response('Invalid backend data', 400)
+
+    #The rationale behind this sha is that we need to make sure that no user
+    #will create a duplicate account with a different e-mail using the same
+    #provider credentials.
+    backend_id = generate_backend_id(provider, region, apikey)
+    
+    if backend_id in backends:
+        return Response('Backend exists', 409)
+    
+    backend = {'title': params.get('provider', '0').get('title', ''),
+               'provider': provider,
+               'apikey': apikey,
+               'apisecret': apisecret,
+               'apiurl': apiurl,
+               'tenant_name': tenant_name,
+               'region': region,
+               'poll_interval': request.registry.settings['default_poll_interval'],
+               'enabled': True,
+               'starred': provider in EC2_PROVIDERS and EC2_IMAGES[provider].keys() or []
+              }
+
+    user['backends'][backend_id] = backend
+    log.debug("will now save (add backend)")
+    users.save(user, safe=True)
+
+    session['backends'] = user['backends']
+    session.save()
+    ret = {'index'        : len(user['backends']) - 1,
+           'id'           : backend_id,
+           'title'        : backend['title'],
+           'provider'     : backend['provider'],
+           'apikey'       : apikey,
+           'poll_interval': backend['poll_interval'],
+           'status'       : 'off',
+           'enabled'      : True,
+          }
+
+    log_event(request, action='addBackend', backendId=backend_id)
+>>>>>>> Stashed changes
     return ret
 
 @view_config(route_name='backend_action', request_method='DELETE', renderer='json')
