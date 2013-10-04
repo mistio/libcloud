@@ -32,6 +32,8 @@ SESSION_OPTS = {
     'session.type': 'ext:memcached',
     'session.url': '127.0.0.1:11211',
     'session.cookie_expires': True,
+    'session.lock_dir': '/home/mist/mist.core/var/lock',
+    'session.autosave': False,
 #    'session.auto': True, 
 }
 
