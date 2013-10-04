@@ -1321,12 +1321,13 @@ def add_backend(request, renderer='json'):
     db = connection['mist']
     users = db.users
     user = users.find_one({'email': session['email']})
-
+    
     if not user:
         return Response('Unauthorized', 401)
-
+    
     params = request.json_body
-    provider = params.get('provider', '0')['provider']
+    title = params.get('title', '0')
+    provider = params.get('provider', '0')
     apikey = params.get('apikey', '')
     apisecret = params.get('apisecret', '')
     apiurl = params.get('apiurl', '')
@@ -1336,6 +1337,7 @@ def add_backend(request, renderer='json'):
             backend = backends[backend_id]
             if backend.get('apikey', None) == apikey:
                 apisecret = backend.get('apisecret', None)
+
     region = ''
     if not provider.__class__ is int and ':' in provider:
         region = provider.split(':')[1]
@@ -1352,7 +1354,7 @@ def add_backend(request, renderer='json'):
     if backend_id in backends:
         return Response('Backend exists', 409)
     
-    backend = {'title': params.get('provider', '0').get('title', ''),
+    backend = {'title': title,
                'provider': provider,
                'apikey': apikey,
                'apisecret': apisecret,
