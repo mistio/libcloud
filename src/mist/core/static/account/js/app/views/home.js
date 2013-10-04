@@ -194,7 +194,7 @@ define('app/views/home', [
                 $('#details-company-required').hide();
                 $('#details-country-required').hide();
                 $('#details-number_of_people-required').hide();
-                $('#details-number_of_servers-required').hide();                                                                              
+                $('#details-number_of_servers-required').hide();
                                 
                 if ($('#details-user-name').val() && $('#details-company-name').val() && $('#details-country').val() && $('#details-number_of_people').val() && $('#details-number_of_servers').val()) {
                     $('#account-details .ajax-loader').show();

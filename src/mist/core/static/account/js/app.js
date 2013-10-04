@@ -21,10 +21,12 @@ require.config({
 define( 'app', [
     'jquery',
     'app/views/home',
+    'app/views/feedback',
     'app/controllers/notification',
     'ember'
     ], function($,
                 Home,
+                Feedback,
                 NotificationController
                 ) {
     function initialize() {
@@ -75,10 +77,12 @@ define( 'app', [
 
         App.Router.map(function() {
             this.route('account');
+            this.route('feedback');
         }); 
 
         
         App.HomeView = Home;
+        App.FeedbackView = Feedback;
 
         // Expose the application globally
         window.Mist = App;

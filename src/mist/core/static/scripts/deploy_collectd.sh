@@ -16,7 +16,7 @@ COLLECTD_PASSWORD="$3"
 
 write_config()
 {
-echo "Configuring collectd to send data to MIST.IO's servers..."
+#echo "Configuring collectd to send data to MIST.IO's servers..."
 echo -n ${MACHINE_UUID} > /etc/uuid
 
 cat > $CONFIG_FILE << EOF
@@ -164,7 +164,19 @@ deploy_rh()
         fi
 }
 
-
+deploy_ami()
+{
+	yum install -y collectd
+	CONFIG_FILE=/etc/collectd.conf
+	write_config
+	if [ ! -x /etc/init.d/collectd ]
+	then
+		sudo chmod +x /etc/init.d/collectd
+	fi
+	sudo /etc/init.d/collectd stop
+	sudo /etc/init.d/collectd start
+	pgrep collectd
+}
 
 if [ -f /etc/debian_version ]
 then
@@ -194,5 +206,10 @@ then
         OS=Redhat
         VER=$(cat /etc/redhat-release)
         deploy_rh
+elif [ -f /etc/system-release ]
+then
+        OS=Amazon
+        VER=$(cat /etc/system-release)
+        deploy_ami
 fi
 

@@ -108,9 +108,34 @@ td.text-right {
     width: 200px;
 }
 
-#save-details {
+#save-details, #next-page, #send-feedback {
     width: 150px;
     float: right;
+}
+
+#next-page {
+    clear: left;
+    margin-top: 52px;
+}
+
+#prev-page {
+    width: 150px;
+    float: left;
+    clear: left;
+}
+
+#feedback-dialog #page-two .field-input {
+    clear: left;
+}
+
+#feedback-dialog #page-two .field-input textarea {
+    width: 430px;
+    height: 53px
+}
+
+#feedback-dialog .details-container {
+    height: 370px;
+    width: 450px;
 }
 
 #button-change-card {
@@ -193,7 +218,7 @@ td.text-right {
     margin-top: 10px;
 }
 
-#subscription-plans .ajax-loader, #account-details .ajax-loader, #change-password-dialog .ajax-loader, #purchase-dialog .ajax-loader, #cancel-dialog .ajax-loader {
+#subscription-plans .ajax-loader, #account-details .ajax-loader, #change-password-dialog .ajax-loader, #purchase-dialog .ajax-loader, #cancel-dialog .ajax-loader, #feedback-dialog .ajax-loader {
     float: right;
     margin-right: 20px;
     margin-top: 20px;

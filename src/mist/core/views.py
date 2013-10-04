@@ -123,6 +123,21 @@ def check_auth(request):
             }
         }
 
+@view_config(route_name='tos', renderer='templates/tos.pt')
+def tos(request):
+    js_log_level = request.registry.settings['js_log_level']
+    js_build = request.registry.settings['js_build']
+    return {'js_build' : js_build,
+            'js_log_level': js_log_level}
+
+
+@view_config(route_name='privacy', renderer='templates/privacy.pt')
+def privacy(request):
+    js_log_level = request.registry.settings['js_log_level']
+    js_build = request.registry.settings['js_build']
+    return {'js_build' : js_build,
+            'js_log_level': js_log_level}
+
 
 @view_config(route_name='tos', renderer='templates/tos.pt')
 def tos(request):
@@ -148,15 +163,22 @@ def manage(request):
     js_build = request.registry.settings['js_build']
     return {'js_build' : js_build, 'js_log_level': js_log_level}
 
-
+@view_config(route_name='feedback', renderer='templates/account.pt')
 @view_config(route_name='account', renderer='templates/account.pt')
 def account(request):
-    js_log_level = request.registry.settings['js_log_level']
-    stripe_public_api_key = request.registry.settings['stripe_public_api_key']
-    js_build = request.registry.settings['js_build']
     with get_user(request, readonly=True) as user:
-        if not user:
-            return HTTPFound('/login/account', 302)
+        if request.path.split('/')[-1] == 'feedback':
+            if not user:
+                return HTTPFound('/login/account/feedback', 302)
+            else:
+                return HTTPFound('/account#feedback', 302)
+        else:
+            if not user:
+                return HTTPFound('/login/account', 302)
+
+        js_log_level = request.registry.settings['js_log_level']
+        stripe_public_api_key = request.registry.settings['stripe_public_api_key']
+        js_build = request.registry.settings['js_build']
 
         return {'email': user.get('email'),
                 'company_name': user.get('company_name', ''),
@@ -707,8 +729,6 @@ def home(request):
         if not user:
             return {'project' : 'mist.core'}
 
-        # session['current_plan'] = user_current_plan(user) what about this line?
-
         core_uri = request.registry.settings['core_uri']
         auth = request.registry.settings.get('auth', 0)
         js_build = request.registry.settings['js_build']
@@ -727,9 +747,9 @@ def home(request):
                                    'js_log_level': js_log_level},
                                   request = request)
 
-
 @view_config(route_name='login', request_method='POST', renderer='json')
 @view_config(route_name='login_service', request_method='POST', renderer='json')
+@view_config(route_name='login_feedback', request_method='POST', renderer='json')
 def login(request):
     session = request.environ['beaker.session']
     email = request.params.get('email', '').lower()
@@ -776,11 +796,14 @@ def login(request):
         redirect = zendesk_sso(user, return_to)
     elif service.lower() == 'account':
         redirect = '/account'
+    elif return_to == '/account#feedback':
+        redirect = return_to
     return {'auth': True, 'redirect': redirect}
 
 
 @view_config(route_name='login', request_method='GET')
 @view_config(route_name='login_service', request_method='GET')
+@view_config(route_name='login_feedback', request_method='GET')
 def login_get(request):
     service = request.matchdict.get('service', '')
     return_to = request.params.get('return_to', '')
@@ -791,8 +814,9 @@ def login_get(request):
                 request = request)
         if service.lower() == 'zendesk':
             return HTTPFound(zendesk_sso(user, return_to), 302)
+        if request.path.split('/')[-1] == 'feedback':
+            return HTTPFound('/account#feedback', 302)
         return HTTPFound('/', 302)
-        
         
 @view_config(route_name='logout')
 def logout(request):
@@ -1121,7 +1145,6 @@ def set_password_post(request):
 @view_config(route_name='backends', request_method='POST', renderer='json')
 def add_backend(request, renderer='json'):
     """Adds a new backend.
-    
     """
     from mist.io.views import add_backend as add_backend_io
     ret = add_backend_io(request)
@@ -1143,12 +1166,10 @@ def toggle_backend(request):
 
 @view_config(route_name='backends', request_method='GET', renderer='json')
 def list_backends(request):
-    """Gets the available backends.
 
-    .. note:: Currently, this is only used by the backends controller in js.
-    """
     from mist.io.views import list_backends as list_backends_io
     return list_backends_io(request)
+
 
 @view_config(route_name='keys', request_method='GET', renderer='json')
 def list_keys(request):
@@ -1780,6 +1801,7 @@ def list_machines(request):
         jobs = cache.get('metric_jobs') or []
         jobs.append(['update_machine_count', session['email'], backend_id, len(ret)])
         cache.cas('metric_jobs', jobs)
+
 
     return ret
 
