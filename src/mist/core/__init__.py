@@ -106,6 +106,7 @@ def main(global_config, **settings):
     config.add_route('confirm', '/confirm')
     config.add_route('backends', '/backends')
     config.add_route('backend_action', '/backends/{backend}')
+    config.add_route('images', '/backends/{backend}/images')
     config.add_route('machines', '/backends/{backend}/machines')
     config.add_route('machine', '/backends/{backend}/machines/{machine}')
     config.add_route('alerts', '/backends/{backend}/machines/{machine}/alerts')
@@ -124,7 +125,7 @@ def main(global_config, **settings):
 
     config.add_route('rules', '/rules')
     config.add_route('rule', '/rules/{rule}')
-
+    
     config.add_route('manage', '/manage')
     config.add_route('account', '/account')
     config.add_route('feedback', '/account/feedback')

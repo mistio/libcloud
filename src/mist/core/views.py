@@ -2449,6 +2449,15 @@ def memcache_view(request):
 
     return {key:value, user_key: user_value}
 
+@view_config(route_name='images', request_method='POST', renderer='json')
+def list_specific_images(request):
+    return list_images(request)
+
+@view_config(route_name='images', request_method='GET', renderer='json')
+def list_images(request):
+    from mist.io.views import list_images as list_images_io
+    return list_images_io(request)
+
 @view_config(route_name='image', request_method='POST', renderer='json')
 def star_image(request):
     """Toggle image as starred."""
