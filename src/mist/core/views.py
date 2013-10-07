@@ -1565,7 +1565,7 @@ def disable_monitoring(request, user, backend_id, machine_id, secret, mongo_uri)
         log.error("Cannot get user's email from dict")
 
     for rule_id_to_del in rules_to_delete:
-        _delete_rule(request, rule_id=rule_id_to_del, email=email)
+        _delete_rule(user, rule_id=rule_id_to_del, email=email)
         del rules[rule_id_to_del]
 
     # update the user to uuid mapping collection
@@ -1945,58 +1945,57 @@ def update_rule(request):
         ret = {'id': rule_id, 'max_value': max_value}
         return ret
 
-def _delete_rule(request, rule_id=None, email=None):
+def _delete_rule(user, rule_id=None, email=None):
     """Deletes a rule.
 
     """
-    with get_user(request, ext_auth=True ) as user:
-        if not user:
-            return Response('Unauthorized', 401)
-        try:
-            params = request.json_body
-        except:
-            params = request.params
+    if not user:
+        return Response('Unauthorized', 401)
+    try:
+        params = request.json_body
+    except:
+        params = request.params
 
-        if not rule_id:
-            rule_id = request.matchdict['rule']
-        else:
-            log.error("Getting triggered locally, rule_id = %s", rule_id)
+    if not rule_id:
+        rule_id = request.matchdict['rule']
+    else:
+        log.error("Getting triggered locally, rule_id = %s", rule_id)
+
+    rules = user.get('rules', None)
+    if not rules:
+        log.error("No rules dict for user %s" % user['email'])
+        return 1
+
+    rule = rules.get(rule_id, None)
+    if not rule:
+        log.error("No such rule for user %s" % user['email'])
+        return 1
+
+    try:
+        backend_id = rule.get('backend', None)
+        machine_id = rule.get('machine', None)
+        machines = user['backends'][backend_id]['machines']
+        machine_uuid = machines[machine_id]['uuid']
+        monitor_uri = machines[machine_id]['monitor_server']['uri']
+    except:
+        log.error("cannot get machine_uuid")
+        return Response('Bad Request', 400)
     
-        rules = user.get('rules', None)
-        if not rules:
-            log.error("No rules dict for user %s" % user['email'])
-            return 1
+    payload = rule
+    payload['rule_action'] = 'remove'
+    payload['rule_id'] = rule_id
+    payload['uuid'] = machine_uuid
+    json_data = json.dumps(payload)
+    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
+    monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
+    req = requests.put(monitor_post_uri, headers=headers, data=json_data)
     
-        rule = rules.get(rule_id, None)
-        if not rule:
-            log.error("No such rule for user %s" % user['email'])
-            return 1
+    try:
+        del user['rules'][rule_id]
+    except:
+        return 1
     
-        try:
-            backend_id = rule.get('backend', None)
-            machine_id = rule.get('machine', None)
-            machines = user['backends'][backend_id]['machines']
-            machine_uuid = machines[machine_id]['uuid']
-            monitor_uri = machines[machine_id]['monitor_server']['uri']
-        except:
-            log.error("cannot get machine_uuid")
-            return Response('Bad Request', 400)
-        
-        payload = rule
-        payload['rule_action'] = 'remove'
-        payload['rule_id'] = rule_id
-        payload['uuid'] = machine_uuid
-        json_data = json.dumps(payload)
-        headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
-        monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
-        req = requests.put(monitor_post_uri, headers=headers, data=json_data)
-        
-        try:
-            del user['rules'][rule_id]
-        except:
-            return 1
-        
-        return 0
+    return 0
 
 
 @view_config(route_name='rule', request_method='DELETE')
@@ -2009,7 +2008,10 @@ def delete_rule(request):
     except:
         return Response('Bad Request', 400)
     
-    ret = _delete_rule(request, rule_id)
+    with get_user(request) as user:
+        if not user:
+            return Response('Unauthorized', 401)
+        ret = _delete_rule(user, rule_id)
 
     if ret != 0:
         return Response('Internal Server Error', 500)
