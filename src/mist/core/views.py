@@ -1157,7 +1157,7 @@ def delete_backend(request, renderer='json'):
         log_event(request, action='delBackend', backendId=request.matchdict['backend'])
     return ret
 
-@view_config(route_name='backend_action', request_method='POST', request_param="action=toggle", renderer='json')
+@view_config(route_name='backend_action', request_method='POST', renderer='json')
 def toggle_backend(request):
     from mist.io.views import toggle_backend as toggle_backend_io
     return toggle_backend_io(request)
