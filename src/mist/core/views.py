@@ -1147,9 +1147,7 @@ def add_backend(request, renderer='json'):
     """Adds a new backend.
     """
     from mist.io.views import add_backend as add_backend_io
-    ret = add_backend_io(request)
-    log_event(request, action='addBackend', backendId=ret['id'])
-    return ret
+    return add_backend_io(request)
 
 @view_config(route_name='backend_action', request_method='DELETE', renderer='json')
 def delete_backend(request, renderer='json'):
@@ -1282,7 +1280,7 @@ def update_alert(request, renderer='json'):
 @view_config(route_name='monitoring', request_method='GET', renderer='json')
 def check_monitoring(request):
     """Check which machines have monitoring enabled"""
-    with get_user(request, readonly=True) as user:
+    with get_user(request, readonly=True, ext_auth=True) as user:
         if not user:
             return Response('NotFound', 404)
             
@@ -1322,9 +1320,9 @@ def get_loadavg(request, action=None):
     start = request.params.get('start', None)
     step = request.params.get('step', None)
     
-    with get_user(request, readonly=True) as user:
+    with get_user(request, readonly=True, ext_auth=True) as user:
         if not user:
-            log.warn('Unauthorized access to get_stats by %s' % user['email'])
+            log.warn('Unauthorized access to get_stats by %s' % user.get('email', ''))
             return Response('Unauthorized', 401)
 
         backend_id = request.matchdict['backend']
