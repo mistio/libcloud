@@ -2459,30 +2459,6 @@ def list_images(request):
 @view_config(route_name='image', request_method='POST', renderer='json')
 def star_image(request):
     """Toggle image as starred."""
-
-    with get_user(request) as user:
-        if not user:
-            return Response('Unauthorized', 401)
-
-        try:
-            conn = connect(request)
-        except:
-            return Response('Service Unavailable', 503)
-    
-        backend_id = request.matchdict['backend']
-        image_id = request.matchdict['image']
-    
-        backends = user.get('backends', None)
-        if not backends:
-            return Response('No backends available', 400)
-        
-        if backends[backend_id].get('starred', None):
-            if image_id in backends[backend_id]['starred']:
-                backends[backend_id]['starred'].remove(image_id)
-            else:
-                backends[backend_id]['starred'].append(image_id)
-        else:
-            backends[backend_id]['starred'] = [image_id]
-    
-    return Response('Success', 200)
+    from mist.io.views import star_image as star_image_io
+    return star_image_io(request)
 
