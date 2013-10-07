@@ -1565,7 +1565,7 @@ def disable_monitoring(request, user, backend_id, machine_id, secret, mongo_uri)
         log.error("Cannot get user's email from dict")
 
     for rule_id_to_del in rules_to_delete:
-        _delete_rule(user, rule_id=rule_id_to_del, email=email)
+        _delete_rule(request, user, rule_id=rule_id_to_del, email=email)
         del rules[rule_id_to_del]
 
     # update the user to uuid mapping collection
@@ -1945,7 +1945,7 @@ def update_rule(request):
         ret = {'id': rule_id, 'max_value': max_value}
         return ret
 
-def _delete_rule(user, rule_id=None, email=None):
+def _delete_rule(request, user, rule_id=None, email=None):
     """Deletes a rule.
 
     """
@@ -2011,7 +2011,7 @@ def delete_rule(request):
     with get_user(request) as user:
         if not user:
             return Response('Unauthorized', 401)
-        ret = _delete_rule(user, rule_id)
+        ret = _delete_rule(request, user, rule_id)
 
     if ret != 0:
         return Response('Internal Server Error', 500)
