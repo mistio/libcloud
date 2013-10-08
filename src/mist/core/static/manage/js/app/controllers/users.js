@@ -54,9 +54,9 @@ define('app/controllers/users', [
                             that.pushObject(User.create(item));
                         });
                         var content = new Array ();
-	                        if (Mist.usersController.content.length > 10) {
+	                        if (Mist.usersController.content.length > 30) {
 	                        
-	                        for (var i =0; i <10; i++) {
+	                        for (var i =0; i <30; i++) {
 	                        	content.push(Mist.usersController.content[i]);
 	                        }
 	                        Mist.set('renderedUsers', content);
