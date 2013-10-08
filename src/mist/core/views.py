@@ -2220,8 +2220,6 @@ def reboot_action(request, backends, backend_id, machine_id, email):
         #FIXME: don't know what this is for. D.R.
         #dirty patch request, to reuse helpers.connect
         #~ request.environ['beaker.session']['backends'] = backends
-        with get_user(request, readonly=True) as user:
-            email = user.get('email', '')
         request.environ['beaker.session']['email'] = email
         reboot_machine(request, backend_id, machine_id, email=email)
     return 0
@@ -2237,8 +2235,6 @@ def destroy_action(request, backends, backend_id, machine_id, email):
         #FIXME: don't know what this is for. D.R.
         #dirty patch request, to reuse helpers.connect
         #~ request.environ['beaker.session']['backends'] = backends
-        with get_user(request, readonly=True) as user:
-            email = user.get('email', '')
         request.environ['beaker.session']['email'] = email
         destroy_machine(request, backend_id, machine_id, email=email)
     return 0
