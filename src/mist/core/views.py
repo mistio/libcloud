@@ -1886,9 +1886,9 @@ def update_rule(request):
         else:
             max_value = 100
 
-        if rule_id and not user['rules'].get(rule_id):
-            #log.error("Something terrible has happened, rules in user are %s,  rules in session are %s" % (user.get('rules'), request.environ['beaker.session']['user'].get('rules')))
-            log.error("Something terrible has happened, rules in user are %s,  rules in session are %s" % (user.get('rules', {}).keys(), request.environ['beaker.session']['user'].get('rules', {}).keys()))
+        #~ if rule_id and not user['rules'].get(rule_id):
+            #~ #log.error("Something terrible has happened, rules in user are %s,  rules in session are %s" % (user.get('rules'), request.environ['beaker.session']['user'].get('rules')))
+            #~ log.error("Something terrible has happened, rules in user are %s,  rules in session are %s" % (user.get('rules', {}).keys(), request.environ['beaker.session']['user'].get('rules', {}).keys()))
         if not rule_id: # add new rule
             rule_id = 'rule%d' % user['rule_counter']   
             rule = {'backend': params.get('backendId', None),
@@ -2220,6 +2220,9 @@ def reboot_action(request, backends, backend_id, machine_id, email):
         #FIXME: don't know what this is for. D.R.
         #dirty patch request, to reuse helpers.connect
         #~ request.environ['beaker.session']['backends'] = backends
+        with get_user(request, readonly=True) as user:
+            email = user.get('email', '')
+        request.environ['beaker.session']['email'] = email
         reboot_machine(request, backend_id, machine_id, email=email)
     return 0
 
@@ -2234,6 +2237,9 @@ def destroy_action(request, backends, backend_id, machine_id, email):
         #FIXME: don't know what this is for. D.R.
         #dirty patch request, to reuse helpers.connect
         #~ request.environ['beaker.session']['backends'] = backends
+        with get_user(request, readonly=True) as user:
+            email = user.get('email', '')
+        request.environ['beaker.session']['email'] = email
         destroy_machine(request, backend_id, machine_id, email=email)
     return 0
 
