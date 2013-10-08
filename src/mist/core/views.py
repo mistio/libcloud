@@ -1370,15 +1370,15 @@ def update_monitoring(request, action=None, email=None, backend_id=None, machine
     with get_user(request, email=email, ext_auth=True) as user:
         if not user:
             return Response('Unauthorized', 401)
-        log.error("Entered update_monitoring, user authenticated")
+        log.debug("Entered update_monitoring, user authenticated")
         # check if the request is valid
         try:
             if not backend_id:
                 backend_id = request.matchdict['backend']
             if not machine_id:
                 machine_id = request.matchdict['machine']
-            log.error("update_monitoring: backend id =%s" % backend_id)
-            log.error("update_monitoring: machine id =%s" % machine_id)
+            log.debug("update_monitoring: backend id =%s" % backend_id)
+            log.debug("update_monitoring: machine id =%s" % machine_id)
             #FIXME: try to store useful info for alerting the user afterwards!
             if not action:
                 try:
@@ -1597,7 +1597,7 @@ def choose_monitor_server(mongo_uri):
     monitors = connection['mist'].monitors
 
     monitor = monitors.find({'status': 'active'})
-    log.error("mongo_uri = '%s', monitor = '%s' = count=%d" % (mongo_uri,monitor,monitor.count()))
+    log.debug("mongo_uri = '%s', monitor = '%s' = count=%d" % (mongo_uri,monitor,monitor.count()))
     min = monitor[0]
     for i in monitor:
         if i['users'] < min['users']:
@@ -1665,7 +1665,7 @@ def get_stats(request):
 
         machines = user['backends'][backend_id].get('machines',[])
 
-        log.error('backend id, machine id, machines: %s %s %s' % (backend_id, machine_id, machines))
+        log.debug('backend id, machine id, machines: %s %s %s' % (backend_id, machine_id, machines))
 
         machine = None
         for m in machines:
@@ -1902,7 +1902,7 @@ def update_rule(request):
                     'command': command,}       
             user['rules'][rule_id] = rule
             user['rule_counter'] += 1    
-            log.error("rules_counter = %d" % user.get('rule_counter', 0))
+            log.debug("rules_counter = %d" % user.get('rule_counter', 0))
         else: #update existing rule
             if metric:
                 user['rules'][rule_id]['metric'] = metric
@@ -1937,11 +1937,10 @@ def update_rule(request):
         json_data = json.dumps(payload)
         headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
         monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
-        log.error(payload)
+        log.debug(payload)
         req = requests.put(monitor_post_uri, headers=headers, data=json_data)
 
-        log.error("will now save (rules)")
-        log.error("I'm in update_rule and will save the rules dict: %s" % user['rules'].keys())
+        log.debug("I'm in update_rule and will save the rules dict: %s" % user['rules'].keys())
         ret = {'id': rule_id, 'max_value': max_value}
         return ret
 
@@ -1959,7 +1958,7 @@ def _delete_rule(request, user, rule_id=None, email=None):
     if not rule_id:
         rule_id = request.matchdict['rule']
     else:
-        log.error("Getting triggered locally, rule_id = %s", rule_id)
+        log.debug("Getting triggered locally, rule_id = %s", rule_id)
 
     rules = user.get('rules', None)
     if not rules:
@@ -2066,7 +2065,7 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
     elif trigger == 0:
         state = "OK"
     else:
-        log.error("Trigger is %d" % trigger)
+        log.debug("Trigger is %d" % trigger)
     value = params.get('value', None) 
     if public_ips:
         if len(public_ips) > 1:
@@ -2363,7 +2362,7 @@ def rule_triggered(request):
         log.info("our rule action is : %s" % action)
 
     if 'NO DATA' in description:
-        log.error("Handle no data case, for user-added rules")
+        log.debug("Handle no data case, for user-added rules")
         return nodata_action(request, metric, dns_name, name, public_ips, email, backends, backend_id, machine_id)
 
     notified = params.get('notified', None)

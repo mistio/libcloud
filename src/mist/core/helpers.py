@@ -70,12 +70,12 @@ def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
                 except:
                     log.error("Auth key is not properly urlsafe_b64encoded.")
                 else:
-                    log.error("auth key = '%s' , b64_decoded = '%s'" % (auth_key, urlsafe_b64decode(auth_key)))
+                    log.debug("auth key = '%s' , b64_decoded = '%s'" % (auth_key, urlsafe_b64decode(auth_key)))
                     if decoded_auth_key:
                         parts = decoded_auth_key.split(':')
                         if len(parts) == 2:
                             email, hashed_password = parts
-                            log.error("email:'%s', password:'%s'" %(email, hashed_password))
+                            log.debug("email:'%s', password:'%s'" %(email, hashed_password))
                             ext_auth_used = True
 
         if email:
@@ -83,12 +83,12 @@ def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
             # locking in memcache (only if write access <=> not readonly)
             if not readonly:
                 lock_key = str("%s:%s" % (email, 'lock')) # 1 lock/user
-                log.error("lock_key='%s'" % lock_key)
+                log.debug("lock_key='%s'" % lock_key)
                 lock_value = "%x" % time()
                 times = 0
                 while cache.get(lock_key):
                     if not times:
-                        log.error("Lock is set, sleeping.")
+                        log.debug("Lock is set, sleeping.")
                     sleep(0.1)
                     times += 1
                     if times == 100:
@@ -96,11 +96,11 @@ def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
                         break;
                 cache.set(lock_key, lock_value)
                 if times:
-                    log.error("Slept for %.1f secs and then acquired write lock." % (times*0.1))
+                    log.debug("Slept for %.1f secs and then acquired write lock." % (times*0.1))
                 else:
-                    log.error("Acquired write lock.")
+                    log.debug("Acquired write lock.")
             else:
-                log.error("Get_user readonly so no lock needed.")
+                log.debug("Get_user readonly so no lock needed.")
             
             # STEP 3: Load the user
             # search for user in memcache
@@ -153,11 +153,11 @@ def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
                 
             # All went fine. Save to cache and database.
             if user != user_copy:
-                log.error("GET_USER: User dict altered, will save.")
+                log.debug("GET_USER: User dict altered, will save.")
                 users.save(user, safe=True)
                 cache.set(user_key, user)
             else:
-                log.error("GET_USER: User dict unaltered, will not save.")
+                log.debug("GET_USER: User dict unaltered, will not save.")
     finally:
         # This block is always executed in the end no matter what
         
@@ -170,7 +170,7 @@ def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
                 raise Exception('Race condition detected! %s != %s' % (lock_obs_value, lock_value))
             else:
                 # release lock
-                log.error("Releasing write lock")
+                log.debug("Releasing write lock")
                 cache.delete(lock_key)
 
         
