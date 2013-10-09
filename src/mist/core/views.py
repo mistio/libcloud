@@ -837,7 +837,7 @@ def login(request):
         
         user['last_login'] = time()
 
-    log_event(request, action='login')
+    log_event(request.registry.settings['mongo_uri'], email, action='login')
 
     # Notify when someone logs in
     if request.registry.settings['notification_level'] > 0:
@@ -885,7 +885,7 @@ def logout(request):
         del session['su']
         session.save()
     else:
-        log_event(request, action='logout')
+        log_event(request.registry.settings['mongo_uri'], action='logout')
         session.delete()
     return HTTPFound('/', 302)
 
@@ -1221,7 +1221,9 @@ def delete_backend(request, renderer='json'):
     from mist.io.views import delete_backend as delete_backend_io
     ret = delete_backend_io(request)
     if ret.status_code == 200:
-        log_event(request, action='delBackend', backendId=request.matchdict['backend'])
+        with get_user(request, readonly=True) as user:
+            email = user.get('email')
+        log_event(request.registry.settings['mongo_uri'], email, action='delBackend', backendId=request.matchdict['backend'])
     return ret
 
 @view_config(route_name='backend_action', request_method='POST', renderer='json')
@@ -1481,7 +1483,7 @@ def update_monitoring(request, action=None, email=None, backend_id=None, machine
                                      request.registry.settings['secret'], mongo_uri)
         else:
             log.debug("Disabling monitoring for user=%s, backend=%s, machine=%s"  % (user.get('email', None), backend_id, machine_id))
-            ret = disable_monitoring(request, user, backend_id, machine_id,
+            ret = disable_monitoring(user, backend_id, machine_id,
                                       request.registry.settings['secret'], mongo_uri)
         
         return ret
@@ -1588,7 +1590,7 @@ def enable_monitoring(request, user, backend_id, machine_id, backend, secret, mo
         user2uuid_entry['machine_list'].append(machine_uuid)
 
     user2uuid.save(user2uuid_entry, safe=True)
-    log_event(request, action='enableMon', backendId=backend_id, machineId=machine_id, payload=payload)
+    log_event(request.registry.settings['mongo_uri'], email, action='enableMon', backendId=backend_id, machineId=machine_id, payload=payload)
 
     ret = push_dummy_rule(users, user, machine_id, backend_id, machine_uuid, collectd_password, monitor_server.get('uri', None))
     if ret != 0:
@@ -1599,24 +1601,22 @@ def enable_monitoring(request, user, backend_id, machine_id, backend, secret, mo
     return payload
 
 
-def disable_monitoring(request, user, backend_id, machine_id, secret, mongo_uri):
-    # tell monitor server to no longer monitor this uuid
-    try:
-        machines = user['backends'][backend_id]['machines']
-        #machine_uuid = encrypt("%s:%s:%s" % (user['email'], backend_id,
-        #                                     machine_id), secret)
-        machine_uuid = machines[machine_id]['uuid']
-        if machines[machine_id].get('hasMonitoring', False):
-            monitor_server = machines[machine_id]['monitor_server']
-            req = requests.delete(monitor_server['uri']+'/machines/%s' % machine_uuid)
-            if req.status_code != 200:
-                return Response('Service Unavailable', 503)
-    except:
-        return Response('Service Unavailable', 503)
+def disable_monitoring(user, backend_id, machine_id, secret, mongo_uri):
 
-    machines[machine_id] = {
-        'hasMonitoring': False,
-        }
+    ok = False
+    if backend_id in user.get('backends'):
+        backend = user['backends'][backend_id]
+        if 'machines' in backend:
+            machines = backend['machines']
+            if machine_id in machines:
+                machine = machines[machine_id]
+                if 'uuid' in machine:
+                    machine_uuid = machine['uuid']
+                    if machine.get('hasMonitoring'):
+                        ok = True
+    if not ok:
+        return Response("Doesn't have monitoring enabled")
+
     # delete all machine rules
     rules = user.get('rules', {})
     rules_to_delete = []
@@ -1626,18 +1626,32 @@ def disable_monitoring(request, user, backend_id, machine_id, secret, mongo_uri)
         if machine_uuid == rule_uuid:
             log.debug(" Removing rule %s as uuids match" % rkey)
             rules_to_delete.append(rkey)
-
-    email = user.get('email', None)
-    if not email:
-        log.error("Cannot get user's email from dict")
-
+            log.error("Deleting rules %s" % rules_to_delete)
     for rule_id_to_del in rules_to_delete:
-        _delete_rule(request, user, rule_id=rule_id_to_del, email=email)
-        del rules[rule_id_to_del]
+        _delete_rule(user, rule_id=rule_id_to_del)
+
+    # tell monitor server to no longer monitor this uuid
+    try:
+            monitor_server = machine['monitor_server']
+            req = requests.delete(monitor_server['uri']+'/machines/%s' % machine_uuid)
+            if req.status_code != 200:
+                log.error("Monitor Server bad response in disable_monitoring")
+                return Response('Service Unavailable', 503)
+            log.error("Monitor server good response in disable_monitoring")
+    except:
+        log.error("Exception while asking monitor server in disable_monitoring")
+        return Response('Service Unavailable', 503)
+
+    machines[machine_id] = {
+        'hasMonitoring': False,
+        }
 
     # update the user to uuid mapping collection
     # FIXME: pretty ugly
 
+    email = user.get('email', None)
+    if not email:
+        log.error("Cannot get user's email from dict")
     connection = MongoClient(mongo_uri)
     db = connection['mist']
     user2uuid = db.user2uuid
@@ -1648,7 +1662,7 @@ def disable_monitoring(request, user, backend_id, machine_id, secret, mongo_uri)
         user2uuid_entry['machine_list'].remove(machine_uuid)
 
     user2uuid.save(user2uuid_entry, safe=True)
-    log_event(request, action='disableMon', backendId=backend_id, machineId=machine_id)
+    log_event(mongo_uri, email, action='disableMon', backendId=backend_id, machineId=machine_id)
 
     return {}
 
@@ -1804,7 +1818,9 @@ def reboot_machine(request, backendId=False, machineId=False, email=None):
         machineId = request.matchdict['machine']
     if not backendId:
         backendId = request.matchdict['backend']
-    log_event(request, action='reboot', backendId=backendId, machineId=machineId)
+    with get_user(request, readonly=True) as user:
+        email = user.get('email')
+    log_event(request.registry.settings['mongo_uri'], email, action='reboot', backendId=backendId, machineId=machineId)
     return ret
 
 
@@ -1816,7 +1832,9 @@ def start_machine(request):
 
     machineId = request.matchdict['machine']
     backendId = request.matchdict['backend']
-    log_event(request, action='start', backendId=backendId, machineId=machineId)
+    with get_user(request, readonly=True) as user:
+        email = user.get('email')
+    log_event(request.registry.settings['mongo_uri'], email, action='start', backendId=backendId, machineId=machineId)
     return ret
 
 
@@ -1830,7 +1848,9 @@ def destroy_machine(request, backendId=False, machineId=False, email=None):
         machineId = request.matchdict['machine']
     if not backendId:
         backendId = request.matchdict['backend']
-    log_event(request, action='destroy', backendId=backendId, machineId=machineId)
+    with get_user(request, readonly=True) as user:
+        email = user.get('email')
+    log_event(request.registry.settings['mongo_uri'], email, action='destroy', backendId=backendId, machineId=machineId)
 
     # disable monitoring for this machine, since we destroy it
     update_monitoring(request, action='disable', email=email, backend_id=backendId, machine_id=machineId)
@@ -1845,7 +1865,9 @@ def stop_machine(request):
     ret = stop_machine(request)
     machineId = request.matchdict['machine']
     backendId = request.matchdict['backend']
-    log_event(request, action='stop', backendId=backendId, machineId=machineId)
+    with get_user(request, readonly=True) as user:
+        email = user.get('email')
+    log_event(request.registry.settings['mongo_uri'], email, action='stop', backendId=backendId, machineId=machineId)
     return ret
 
 
@@ -1853,7 +1875,9 @@ def stop_machine(request):
 def create_machine(request):
     from mist.io.views import create_machine
     ret = create_machine(request)
-    log_event(request, action='create', retVal=ret)
+    with get_user(request, readonly=True) as user:
+        email = user.get('email')
+    log_event(request.registry.settings['mongo_uri'], email, action='create', retVal=ret)
     return ret
 
 
@@ -2011,21 +2035,12 @@ def update_rule(request):
         ret = {'id': rule_id, 'max_value': max_value}
         return ret
 
-def _delete_rule(request, user, rule_id=None, email=None):
+def _delete_rule(user, rule_id):
     """Deletes a rule.
 
     """
     if not user:
         return Response('Unauthorized', 401)
-    try:
-        params = request.json_body
-    except:
-        params = request.params
-
-    if not rule_id:
-        rule_id = request.matchdict['rule']
-    else:
-        log.debug("Getting triggered locally, rule_id = %s", rule_id)
 
     rules = user.get('rules', None)
     if not rules:
@@ -2077,7 +2092,7 @@ def delete_rule(request):
     with get_user(request) as user:
         if not user:
             return Response('Unauthorized', 401)
-        ret = _delete_rule(request, user, rule_id)
+        ret = _delete_rule(user, rule_id)
 
     if ret != 0:
         return Response('Internal Server Error', 500)
@@ -2484,7 +2499,7 @@ def add_months(months):
      year = sourcedate.year + month / 12
      month = month % 12 + 1
      day = min(sourcedate.day,calendar.monthrange(year,month)[1])
-     return datetime.date(year,month,day).strftime("%s")      
+     return float(datetime.date(year,month,day).strftime("%s"))
 
 @view_config(route_name='memcache', request_method='GET', renderer='json')
 def memcache_view(request):

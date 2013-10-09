@@ -269,13 +269,11 @@ def set_default_key(request):
     return Response('OK', 200)
 
 
-def log_event(request, **kwargs):
+def log_event(mongo_uri, email, **kwargs):
     "log dict of the keyword args passed"
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
+    connection = MongoClient(mongo_uri)
     logging = connection['mist'].logging
-    with get_user(request, readonly=True) as user:
-        email = user.get('email', '')
     kwargs['email'] = email
     kwargs['time'] = time()
     
