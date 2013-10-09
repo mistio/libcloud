@@ -324,8 +324,8 @@
     </div>
     <div data-role="collapsible" data-collapsed="false" id="subscription-plans">
         <h3>Billing</h3>                
-            <div class="plan-container">   
-                <table class="plans"> 
+            <div class="plan-container">
+                <table class="plans">
                     <thead>
                     <tr>
                         <th>Plan</th>
@@ -343,14 +343,22 @@
                     <td {{bindAttr class=":num this.title"}}>{{this.machine_limit}}</td>
                     <td class="text-right"> 
                         <div class="ajax-loader"></div>
-                        <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action purchase this target="view"}}>Buy it</a>
+                        <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action purchase this target="view"}}>Upgrade</a>
                         <a {{bindAttr class=":account-trial this.title"}} data-role="button" data-theme="b" {{action getTrial this target="view"}}>Try it</a>
-                        <a class="cancel-plan"}} data-role="button" data-theme="b" {{action cancelPlan target="view"}}>Cancel</a>
                     </td>
                   </tr>
                 {{/each}}
-                </tbody>                                
-                </table>                                
+                    <tr class="Free"}}>
+                        <td class="name Free"}}>Free</td>
+                        <td class="pricing Free"}}>$0/month</td>
+                        <td class="num Free"}}>0</td>
+                        <td class="text-right"> 
+                            <div class="ajax-loader"></div>
+                            <a class="account-plan Free"}} data-role="button" data-theme="b" {{action cancelPlan this target="view"}}>Downgrade</a>
+                        </td>
+                    </tr>
+                </tbody>
+                </table>
             </div>
     </div>
     
@@ -362,7 +370,7 @@
                 <div class="field-input">
                     <input type="text" data-mini="true" id="current-card" class="ui-disabled" />
                 </div>
-                <a data-theme="b" data-role="button" id="button-change-card" {{action "submitNewCard" target="view"}}>Change</a>
+                <a data-theme="b" data-role="button" id="button-change-card" {{action "submitNewCard" target="view"}}>Update credit card</a>
             </div>
 
     </div>

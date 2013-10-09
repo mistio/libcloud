@@ -36,6 +36,7 @@ define( 'app', [
             $.mobile.ajaxEnabled = false;
             $.mobile.hashListeningEnabled = false;
             $.mobile.linkBindingEnabled = false;
+            $.mobile.pushStateEnabled = false;
             $('body').css('overflow', '');
         });
         

@@ -143,6 +143,7 @@ def main(global_config, **settings):
     config.add_route('image', '/backends/{backend}/images/{image}')
     config.add_route('memcache', '/memcache/{key}')
     config.add_route('su', '/su')
+    config.add_route('stripe', '/stripe')
 
     config.scan()
 

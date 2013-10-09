@@ -25,15 +25,33 @@ define('app/views/home', [
                 }
                 if (Mist.current_plan['title']) {
                     if (!(Mist.current_plan['has_expired'])) {
+                        if (Mist.current_plan['title'] == 'Enterprise') {
+                            $('a.Basic').text('Downgrade');
+                            $('a.Startup').text('Downgrade');
+                        } else if (Mist.current_plan['title'] == 'Startup') {
+                            $('a.Basic').text('Downgrade');
+                            $('a.Enterprise').text('Upgrade');
+                        } else if (Mist.current_plan['title'] == 'Basic') {
+                            $('a.Startup').text('Upgrade');
+                            $('a.Enterprise').text('Upgrade');
+                        }
                         $('tr.' + Mist.current_plan['title']).addClass('current-plan');
                         if (!(Mist.current_plan['isTrial'])) {
-                            $('a.' + Mist.current_plan['title']).hide();
-                            $('tr.' + Mist.current_plan['title'] + ' .cancel-plan').css('display', 'block');
+                            $('a.' + Mist.current_plan['title']).addClass('ui-disabled');
                         } else {
                             $('tr.' + Mist.current_plan['title'] + ' td.name').text(Mist.current_plan['title'] + ' (trial)');
                         }
+                        $('a.' + Mist.current_plan['title']).text('Your plan');
+                        $('a.' + Mist.current_plan['title']).addClass('ui-disabled');
+                    } else {
+                        $('tr.Free').addClass('current-plan');
+                        $('a.Free').addClass('ui-disabled');
+                        $('a.Free').text('Your Plan');
                     }
                 } else {
+                    $('tr.Free').addClass('current-plan');
+                    $('a.Free').addClass('ui-disabled');
+                    $('a.Free').text('Your Plan');
                     $('a.Startup.account-trial').show();
                     $('td.pricing.Startup').append(', Free trial for one month (no credit card required)');
                 }
@@ -73,10 +91,13 @@ define('app/views/home', [
                         $('a.' + Mist.current_plan['title'] + '.account-plan').show();
                         $('a.' + Mist.current_plan['title'] + '.account-plan').removeClass('ui-disabled');
                         $('tr.' + Mist.current_plan['title']).removeClass('current-plan');
+                        $('tr.Free').addClass('current-plan');
                         Mist.current_plan['has_expired'] = true;
                         $('#cancel-dialog .ajax-loader').hide();
                         $('#cancel-dialog button').button('enable');
-                        $('a.Startup span.ui-btn-text').text('Buy it');
+                        $('a.account-plan span.ui-btn-text').text('Upgrade');
+                        $('a.Free span.ui-btn-text').text('Your plan');
+                        $('a.Free').addClass('ui-disabled');
                         $('#cancel-dialog').popup('close');
                     },
                     error: function(jqXHR, textstate, errorThrown){
@@ -283,7 +304,12 @@ define('app/views/home', [
                         success: function(result) {
                             $('#subscription-plans tr.' + plan.title + ' .ajax-loader').hide();
                             $('tr.' + plan.title).addClass('current-plan');
-                            $('#subscription-plans a.' + plan.title).removeClass('ui-disabled');
+                            $('tr.Free').removeClass('current-plan');
+                            $('#subscription-plans a.Free').removeClass('ui-disabled');
+                            $('#subscription-plans a.Free span.ui-btn-text').text('Downgrade');
+                            $('#subscription-plans a.Startup span.ui-btn-text').text('Your plan');
+                            $('a.Basic span.ui-btn-text').text('Downgrade');
+                            $('a.Enterprise span.ui-btn-text').text('Upgrade');
                             $('tr.' + plan.title + ' td.name').text(plan.title + ' (trial)');
                             $('tr.' + plan.title + ' td.pricing').text(plan.price);
                             $('a.' + plan.title + '.account-trial').hide();
@@ -340,9 +366,22 @@ define('app/views/home', [
                             $('tr.current-plan').removeClass('current-plan');
                             $('tr.' + plan.title).addClass('current-plan');
                             $('tr.' + plan.title + ' td.name').text(plan.title);
-                            $('a.' + plan.title + '.account-plan').hide();
-                            $('tr.' + plan.title + ' a.cancel-plan').show();
+                            $('a.account-plan').show();
+                            $('a.' + plan.title + ' span.ui-btn-text').text('Your plan');
+                            $('a.' + plan.title).addClass('ui-disabled');
                             $('div.pending-plan').hide();
+                            $('a.Free span.ui-btn-text').text('Downgrade');
+                            $('a.Free').removeClass('ui-disabled');
+                            if (plan.title == 'Enterprise') {
+                                $('a.Basic span.ui-btn-text').text('Downgrade');
+                                $('a.Startup span.ui-btn-text').text('Downgrade');
+                            } else if (plan.title == 'Startup') {
+                                $('a.Basic span.ui-btn-text').text('Downgrade');
+                                $('a.Enterprise span.ui-btn-text').text('Upgrade');
+                            } else if (plan.title == 'Basic') {
+                                $('a.Startup span.ui-btn-text').text('Upgrade');
+                                $('a.Enterprise span.ui-btn-text').text('Upgrade');
+                            }
                             Mist.current_plan = result;
                         },
                         error: function(jqXHR, textstate, errorThrown){

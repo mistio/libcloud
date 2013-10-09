@@ -242,7 +242,7 @@ def purchase_plan(request, renderer='json'):
         params = request.json_body
         stripe.api_key = request.registry.settings['stripe_secret_api_key']
 
-        '''Check id user exists, otherwise create user'''
+        #Check id user exists, otherwise create user
         customerId = user.get('customerId','')
         plan=params.get('plan', '')
 
@@ -256,14 +256,14 @@ def purchase_plan(request, renderer='json'):
         user_plans = user.get('plans', [])
 
         if customerId:
-            '''retrieve user and update plan'''
+            #retrieve user and update plan
             customer = stripe.Customer.retrieve(customerId)
             customer.update_subscription(
                 plan=plan,
                 card = params.get('token')
             )
         else:
-            '''create user'''
+            #create user
             customer = stripe.Customer.create(
                 description = user['email'],
                 email = user['email'],
@@ -273,13 +273,52 @@ def purchase_plan(request, renderer='json'):
             user['customerId'] = customer.id
 
         user['card'] = customer['cards']['data'][0]['last4']
-
-        new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
+        if user_plans:
+            user_plans[-1]['expiration'] = time()
+        #expire previous plan, if it exists
+        new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit')}
         user_plans.append(new_plan)
         user['plans'] = user_plans
         log.debug("will now save (purchase plan)")
         return new_plan
 
+
+@view_config(route_name='stripe', request_method='POST')
+def receive_stripe_webhooks(request):
+    "Receives stripe webhooks and performs actions"
+    params = request.json_body
+    hook_type = params.get('type')
+
+    if hook_type in ['customer.subscription.deleted']:
+        try:
+            hook_created = params.get('created')
+            hook_email = params['data']['object'].get('email', '')
+            if hook_email:
+                email = hook_email
+            else:
+                hook_customer = params['data']['object']['customer']
+                connection = MongoClient(request.registry.settings['mongo_uri'])
+                users = connection['mist'].users
+                user = users.find_one({'customerId': hook_customer})
+                email = user.get('email')
+            with get_user(request, email=email) as user:
+                if not user:
+                    action = 'stripeFailed%s' % hook_type
+                    log_event(request, action=action, payload=params)
+                else:
+                    if hook_type == "customer.subscription.deleted":
+                        #stripe has tried 3 times to update subscription and has failed
+                        user_plans = user.get('plans')
+                        user_plans[-1]['expiration'] = time()
+                        user['plans'] = user_plans
+                        #FIXME: disable monitoring
+                        log_event(request, action='stripedeleteSubscription', hook_email=user['email'])
+        except:
+            action = 'stripeFailed%s' % hook_type
+            log_event(request, action=action, payload=params)
+
+    return Response("OK", 200)
+    
 
 @view_config(route_name='account', request_method='POST', renderer='json')
 def update_user_settings(request, renderer='json'):
@@ -320,8 +359,10 @@ def update_user_settings(request, renderer='json'):
                 return Response('Plan does not exist', 400)
 
             if not len(user_plans):
-                new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
-                user_plans.append(new_plan)
+                new_plan = {'started': time(), 'title': plan,
+                            'machine_limit': PLAN.get('machine_limit'),
+                            'expiration': add_months(1), 'isTrial': 'True' }
+                user_plans.append(new_plan)                
                 user['plans'] = user_plans
                 user['first_name'] = params.get('first_name', '')
                 user['last_name'] = params.get('last_name', '')
@@ -387,10 +428,8 @@ def user_current_plan(user):
         #get the latest plan, check if it has expired and return
         current_plan = plans[-1]
         expiration = float(current_plan.get('expiration', 0))
-        if not expiration or expiration < time():
+        if expiration and expiration < time():
             current_plan['has_expired'] = 'True'
-        if current_plan['title'] == 'Startup' and not customerId:
-            current_plan['isTrial'] = 'True'
         #return str rather than unicode strings, for the sake of js
         return dict(map(dict_convert, current_plan.iteritems()))
 
@@ -404,21 +443,22 @@ def user_plans(user):
     user_plans = []
     for p in plans:
         title = p.get('title')
+        expiration = float(p.get('expiration', 0))
         if p.get('started', 0):
             action = 'started'
             action_time = datetime.date.fromtimestamp(float(p.get('started'))).isoformat()
             plan = {'Action': action, 'title': title, 'time': action_time}
             user_plans.append(dict(map(dict_convert, plan.iteritems())))
             #return str rather than unicode strings, for the sake of js  
-        if p.get('expiration', 0):
-            if p.get('expiration') < time():
-                action = 'expired'        
+        if expiration:
+            if expiration < time():
+                action = 'expired'
             else:
-                action = 'will expire'                               
-            action_time = datetime.date.fromtimestamp(float(p.get('expiration'))).isoformat()
+                action = 'will expire'
+            action_time = datetime.date.fromtimestamp(float(expiration)).isoformat()
             plan = {'Action': action, 'title': title, 'time': action_time}
             user_plans.append(dict(map(dict_convert, plan.iteritems())))
-    return user_plans          
+    return user_plans
 
 
 def dict_convert(data):    
