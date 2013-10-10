@@ -20,8 +20,6 @@
        panel states: open, closed
        popup states: active, hidden
        collapsible states: enabled, disabled
-       
-       element_is_filled() refers to elements like textareas for now...
 
 """
 import string
@@ -44,7 +42,7 @@ def click_button_by_text(context, button_text):
             return True  
     buttons_count = context.browser.evaluate_script("$('.ui-btn-text').size()")
     for button_index in range(0, buttons_count):
-        if context.browser.evaluate_script("$('.ui-btn-text').eq(%d).text()" % button_index) == button_text:
+        if context.browser.evaluate_script("$('.ui-btn-text').eq(%d).text()" % button_index).strip() == button_text:
             if context.browser.evaluate_script("$('.ui-btn-text').eq(%d).parent().parent().find('input').size()" % button_index) > 0:
                 context.browser.execute_script("$('.ui-btn-text').eq(%d).parent().parent().find('input').click()" % button_index)
             else:
@@ -58,7 +56,7 @@ def click_button_by_text(context, button_text):
 def click_button_by_text_and_parent_header(context, button_text, parent_header):
     parents_count = context.browser.evaluate_script("$('.ui-header').size()")
     for parent_index in range(0, parents_count):
-        if context.browser.evaluate_script("$('.ui-header').eq(%d).find('.ui-title').text()" % parent_index) == parent_header:     
+        if context.browser.evaluate_script("$('.ui-header').eq(%d).find('.ui-title').text()" % parent_index).strip() == parent_header:     
             script_head = "$('.ui-header').eq(%d).parent().find" % parent_index        
             buttons_count = context.browser.evaluate_script(script_head + "('button').size()")
             for button_index in range(0, buttons_count):
@@ -68,7 +66,7 @@ def click_button_by_text_and_parent_header(context, button_text, parent_header):
                     return True        
             buttons_count = context.browser.evaluate_script(script_head + "('.ui-btn-text').size()")
             for button_index in range(0, buttons_count):
-                if context.browser.evaluate_script(script_head + "('.ui-btn-text').eq(%d).text()" % button_index) == button_text:
+                if context.browser.evaluate_script(script_head + "('.ui-btn-text').eq(%d).text()" % button_index).strip() == button_text:
                     if context.browser.evaluate_script(script_head + "('.ui-btn-text').eq(%d).parent().parent().find('input').size()" % button_index) > 0:
                         context.browser.execute_script(script_head + "('.ui-btn-text').eq(%d).parent().parent().find('input').click()" % button_index)
                     else:
@@ -122,6 +120,18 @@ def type_text_in_field(context, text, label_text):
     assert False, u'Can\'t find "%s" field' % label_text
 
 
+@when(u'I wait until "{header}" popup is {state}')
+def check_popup_state(context, header, state):
+    popups_count = context.browser.evaluate_script("$('.ui-popup-container').size()")
+    for i in range(popups_count):
+        if context.browser.evaluate_script("$('.ui-popup-container').eq(%d).find('.ui-title').text()" % i).strip() == header:
+            while True:
+                if context.browser.evaluate_script("$('.ui-popup-container').eq(%d).hasClass('ui-popup-%s')" % (i, state)):
+                    return True
+                sleep(time_slow)
+    assert False, u'Unable to find "%s" popup' % header
+
+
 @then(u'"{header}" panel should be {state}')
 def check_panel_state(context, header, state):
     panels_count = context.browser.evaluate_script("$('.ui-panel').size()")
@@ -136,7 +146,6 @@ def check_panel_state(context, header, state):
 @then(u'"{header}" popup should be {state}')
 def check_popup_state(context, header, state):
     popups_count = context.browser.evaluate_script("$('.ui-popup-container').size()")
-    print state
     for i in range(0, popups_count):
         if context.browser.evaluate_script("$('.ui-popup-container').eq(%d).find('.ui-title').text()" % i).strip() == header:
             if context.browser.evaluate_script("$('.ui-popup-container').eq(%d).hasClass('ui-popup-%s')" % (i, state)):
@@ -197,6 +206,7 @@ def field_is_filled(context, label_text):
 
 def rand_str(length=8, chars=string.letters + string.digits):
     return ''.join([choice(chars) for i in range(length)])
+
 
 @when(u'I click the {text} menu button')
 def click_menu_button(context, text):

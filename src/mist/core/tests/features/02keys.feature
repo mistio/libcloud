@@ -1,40 +1,45 @@
 Feature: Keys
 
+
     Background:
-    
+
         Given a browser
         When I visit mist.io
         And I login as admin
-        And I click Keys menu button
-         
-    
+        And I click the Keys menu button
+            Then I should see the Keys menu
+
+
     @web
     Scenario: Create Key
-            Then I should see Keys menu
-        When I click the "Create" button
-        When I fill in Key Name "Test1"
-        When I click the "Generate" button
-            Then I should see "Create"
-        When I create the key
-            Then I should see 1 key buttons
-            
-    
+
+        When I press the Create button
+        And I type "TestingKey" in "Name:" field
+        And I click the "Generate" button
+        And I wait for 2 seconds
+        And I click the "Create" button
+            Then I should see the "TestingKey" key button
+
+
+    @web
+    Scenario: Rename Key
+
+        When I click "TestingKey" key button
+        And I click the "Rename" button
+        And I type "RenamedKey" in "New name:" field
+        And I click the "Save" button
+        And I click the "Keys" button
+            Then I should see the "RenamedKey" key button
+            And I should not see the "TestingKey" key button
+
+
     @web
     Scenario: Delete Key
-            Then I should see Keys menu
-        When I click the "Create" button
-        When I fill in Key Name "Testing"
-        When I click the "Generate" button
-            Then I should see "Create"
-        When I create the key
-            Then I should see 2 key buttons
-            Then I should see the "Testing" key button
-        When I click "Testing" key button
+
+            Then I should see the "RenamedKey" key button
+        When I click "RenamedKey" key button
             Then I should see "Public Key"
         When I click the "Delete" button
         And I click the "Yes" button
             Then I should see "Keys"
-            And I should see 1 key buttons
-            
-            
-    
+            And I should not see the "RenamedKey" key button
