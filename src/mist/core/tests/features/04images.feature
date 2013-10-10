@@ -3,11 +3,16 @@ Feature: Images Actions
     Background:
     
         Given a browser
-        Given credentials
         When I visit mist.io
         And I login as admin
+
+
+    @web
+    Scenario: Feature prerequisites
+
+        Given credentials
         Given a EC2 backend
-        Given A key named "Testing Key"
+        Given A key named "Testing Key"  
         
         
     @web
@@ -15,14 +20,8 @@ Feature: Images Actions
         When the images are loaded
         And I click the Images menu button
             Then I should see a list of images
-        When I click the backend button no.0
-            Then "Edit backend" popup should be active
-        When I click the "Delete" button
-        And I click the "Yes" button
-            Then "Edit backend" popup should be hidden
-            And I should see 0 backend buttons            
-            
-            
+         
+                        
     @web
     Scenario: Search for Image
         When the images are loaded
@@ -31,13 +30,6 @@ Feature: Images Actions
         When I search for SUSE image
         And I wait for 3 seconds
             Then the first image should be SUSE
-        When I click the "Home" button
-        When I click the backend button no.0
-            Then "Edit backend" popup should be active
-        When I click the "Delete" button
-        And I click the "Yes" button
-            Then "Edit backend" popup should be hidden
-            And I should see 0 backend buttons
             
             
     @web
@@ -50,13 +42,6 @@ Feature: Images Actions
         And I click the "Continue search on server..." button
         And I wait for 30 seconds 
             Then the first result should be django 
-        When I click the "Home" button
-        When I click the backend button no.0
-            Then "Edit backend" popup should be active
-        When I click the "Delete" button
-        And I click the "Yes" button
-            Then "Edit backend" popup should be hidden
-            And I should see 0 backend buttons
             
             
     @web
@@ -72,13 +57,6 @@ Feature: Images Actions
         And the images are loaded
         And  i click the Images menu button
             Then the first result should be SUSE
-        When I click the "Home" button
-        When I click the backend button no.0
-            Then "Edit backend" popup should be active
-        When I click the "Delete" button
-        And I click the "Yes" button
-            Then "Edit backend" popup should be hidden
-            And I should see 0 backend buttons
             
             
     @web
@@ -96,13 +74,6 @@ Feature: Images Actions
         And the images are loaded
         And i click the Images menu button
             Then the first image should be django
-        When I click the "Home" button
-        When I click the backend button no.0
-            Then "Edit backend" popup should be active
-        When I click the "Delete" button
-        And I click the "Yes" button
-            Then "Edit backend" popup should be hidden
-            And I should see 0 backend buttons
             
             
     @web
@@ -121,7 +92,7 @@ Feature: Images Actions
         When I click on the first Image button
             Then "Create Machine" panel should be open
             
-        When I type "Auto_Test" in "1. Name:" field
+        When I type "Automated_Test" in "1. Name:" field
             Then "Select Size" collapsible should be enabled
         When I click the "Select Size" collapsible
             Then I should see a list from "Select Size" collapsible
@@ -140,23 +111,23 @@ Feature: Images Actions
             Then the launch button should be enabled
         When I click the "Launch!" button
             Then "Create Machine" panel should be closed
-            And I should see the "Auto_Test" machine button
-            And the "Auto_Test" state label should say "pending"
-            And the "Auto_Test" state label should say "running" within 600 seconds
+            And I should see the "Automated_Test" machine button
+            And the "Automated_Test" state label should say "pending"
+            And the "Automated_Test" state label should say "running" within 600 seconds
 
-        When I click "Auto_Test" machine button
-            Then I should see the "Auto_Test" machine menu
+        When I click "Automated_Test" machine button
+            Then I should see the "Automated_Test" machine menu
         When I click the "Power" button
         When I click the "Destroy" button
             Then "Destroy Machine" popup should be active
         When I click the "Yes" button
             Then "Destroy Machine" popup should be hidden
-            And "Auto_Test" machine should be deleted within 120 seconds            
+            And the "Automated_Test" state label should say "terminated" within 300 seconds           
 
-        When I click the "Home" button
-        When I click the backend button no.0
-            Then "Edit backend" popup should be active
-        When I click the "Delete" button
-        And I click the "Yes" button
-            Then "Edit backend" popup should be hidden
-            And I should see 0 backend buttons            
+            
+    @web
+    Scenario: Feature clean up
+
+        When I delete all backends
+        And I delete all keys            
+

@@ -1,79 +1,90 @@
+"""  File : keys.py
+
+    When:
+        I press the Create button                                   |keys_press_create_button()
+        I click "{text}" key button                                 |keys_click_key_button_by_text()
+
+    Then:
+        I should see the Keys menu                                  |keys_see_keys_menu()
+        I should see the "{text}" key button                        |keys_see_key_button()
+        I should not see the "{text}" key button                    |keys_not_see_key_button()
+
+    Other:
+        Given a key named "{name}"                                  |keys_given_a_key()
+        When I delete all keys                                      |keys_delete_all_keys()
+
+"""
 from behave import *
 from time import sleep
-from general_steps import time_fast, time_slow, time_vslow
+from general_steps import time_fast, time_mid, time_slow, time_vslow
 
-@when(u'I click Keys menu button')
-def key_click_keys_menu_button(context):
-    context.browser.execute_script("$('#home-menu li a').eq(2).click()")
+
+@when(u'I press the Create button')
+def keys_press_create_button(context):
+    context.browser.execute_script("$('#keys .add-button').eq(0).click()")
     sleep(time_fast)
     return True
 
-@then(u'I should see Keys menu')
-def key_see_keys_menu(context):
-    if context.browser.evaluate_script("$('#keys').size()") == 1:
-        return True
-    assert False, u'Keys menu is not visible'
-    
-@when(u'I fill in Key Name')
-def key_name(context):
-    context.browser.find_by_css('input#create-key-name')[0].fill("Random Testing Key")
-
-@when(u'I fill in Key Name "{name}"')
-def key_name(context, name):
-    context.browser.find_by_css('input#create-key-name')[0].fill(name)
-    
-@then(u'I should see {count} key buttons')
-def key_see_key_buttons(context, count):
-    sleep(2)
-    key_buttons_count = context.browser.evaluate_script("$('#keys-list li').size()")
-    if key_buttons_count == int(count):
-        return True
-    assert False, u'There are %s key buttons instead of %s' % (key_buttons_count, count)
-    
-@when(u'I create the key')
-def create_key(context):
-    context.browser.execute_script('$("#create-key-ok").click()')
-
-
-@given(u'A key named "{name}"')
-def given_a_key(context, name):
-    context.execute_steps(u"""
-        When I click Keys menu button
-        Then I should see Keys menu
-        When I click the "Create" button
-        When I fill in Key Name "%s"
-        When I click the "Generate" button
-        And I wait for 2 seconds
-        Then I should see "Create"
-        When I create the key
-        Then I should see 1 key buttons
-        When I click the "Home" button""" %name)
-
-
 @when(u'I click "{text}" key button')
-def key_click_key_button_by_text(context, text):
+def keys_click_key_button_by_text(context, text):
     keys_count = context.browser.evaluate_script("$('#keys-list li').size()")
-    for i in range(0, keys_count):
+    for i in range(keys_count):
         if context.browser.evaluate_script("$('#keys-list li').eq(%d).find('div.ui-btn-text .name').text()" % i) == text:
             context.browser.execute_script("$('#keys-list li').eq(%d).find('div.ui-btn-text .name').click()" % i)
-            sleep(1)
+            sleep(time_fast)
             return
-    assert False, u'Unable to find machine button'
- 
-    
+    assert False, u'Unable to find "%s" key button' % text
+
+@then(u'I should see the Keys menu')
+def keys_see_keys_menu(context):
+    if context.browser.evaluate_script("$('#keys').length") == 1:
+        return True
+    assert False, u'Keys menu is not visible'
+
 @then(u'I should see the "{text}" key button')
-def key_see_key_button(context, text):
-    keys_count = context.browser.evaluate_script("$('#keys-list li').size()")
-    for i in range(0, keys_count):
+def keys_see_key_button(context, text):
+    keys_count = context.browser.evaluate_script("$('#keys-list li').length")
+    for i in range(keys_count):
         if context.browser.evaluate_script("$('#keys-list li').eq(%d).find('div.ui-btn-text .name').text()" % i) == text:
-            return        
-    assert False, u'Unable to find %s key button' % text    
-    
-    
+            return  True
+    assert False, u'Unable to find %s key button' % text
+
 @then(u'I should not see the "{text}" key button')
-def key_see_key_button(context, text):
-    keys_count = context.browser.evaluate_script("$('#keys-list li').size()")
-    for i in range(0, keys_count):
-        if context.browser.evaluate_script("$('#keys-list li').eq(%d).find('div.ui-btn-text .name').text()" % i) != text:
-            return       
-    assert False, u'Unable to find %s key button' % text     
+def keys_not_see_key_button(context, text):
+    keys_count = context.browser.evaluate_script("$('#keys-list li').length")
+    for i in range(keys_count):
+        if context.browser.evaluate_script("$('#keys-list li').eq(%d).find('div.ui-btn-text .name').text()" % i) == text:
+            assert False, u'Key button %s exists' % text
+    return True
+
+@given(u'a key named "{name}"')
+def keys_given_a_key(context, name):
+    context.execute_steps(u"""
+        When I click the Keys menu button
+        Then I should see the Keys menu
+        When I press the Create button
+        When I type "%s" in "Name:" field
+        When I click the "Generate" button
+        When I wait for 2 seconds
+        When I click the "Create" button
+        Then I should see the "%s" key button
+        When I click the "Home" button
+    """ % (name, name))
+
+@when(u'I delete all keys')
+def keys_delete_all_keys(context):
+    context.execute_steps(u"""
+        When I click the Keys menu button
+        Then I should see the Keys menu
+    """)
+    keys_buttons_count = context.browser.evaluate_script("$('#keys-list li').length")
+    for i in range(keys_buttons_count):
+        context.browser.execute_script("$('#keys-list li').eq(0).find('a').click()")
+        sleep(time_fast)
+        context.execute_steps(u"""
+            Then I should see "Public Key"
+            When I click the "Delete" button
+            And I click the "Yes" button
+            Then I should see "Keys"
+        """)
+        sleep(time_fast)
