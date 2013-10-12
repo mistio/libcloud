@@ -8,6 +8,7 @@ Feature: Sign Up
 
 
     @web
+    @wip
     Scenario: Sign Up Success
 
             Then I should see "Cloud management in your pocket!"

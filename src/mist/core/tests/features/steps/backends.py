@@ -16,8 +16,7 @@ def credentials(context):
     global EC2_KEY,EC2_SECRET,RACK_USER,RACK_KEY
     
     user_config = {}
-    index = os.getcwd().index("mist.core")
-    file = os.getcwd()[:index] + "mist.core" + "/settings.py"
+    file = os.getcwd() + "/settings.py"
     execfile (file, user_config)
     creds = user_config['BACKEND_KEYS']
     EC2_KEY = creds['EC2']['api_key']

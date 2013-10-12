@@ -106,7 +106,6 @@ Feature: Images Actions
             
             
     @web
-    @wip
     Scenario: Create Machine from starred image
         When the images are loaded
         And i click the Images menu button
