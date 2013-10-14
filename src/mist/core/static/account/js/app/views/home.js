@@ -37,6 +37,15 @@ define('app/views/home', [
                     $('a.Startup.account-trial').show();
                     $('td.pricing.Startup').append(', Free trial for one month (no credit card required)');
                 }
+                if (COUNTRY) {
+                    $('#details-country').val(COUNTRY);
+                }
+                if (NUMBER_OF_PEOPLE) {
+                    $('#details-number_of_people').val(NUMBER_OF_PEOPLE);
+                }
+                if (NUMBER_OF_SERVERS) {
+                    $('#details-number_of_servers').val(NUMBER_OF_SERVERS);
+                }
             },
 
             selectPlan: function(plan) {

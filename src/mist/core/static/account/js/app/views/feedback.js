@@ -23,6 +23,15 @@ define('app/views/feedback', [
                     $('#feedback-dialog').popup();
                     $('#feedback-dialog').popup('open');
                 }, '1000');
+                if (COUNTRY) {
+                    $('#details-country').val(COUNTRY);
+                }
+                if (NUMBER_OF_PEOPLE) {
+                    $('#details-number_of_people').val(NUMBER_OF_PEOPLE);
+                }
+                if (NUMBER_OF_SERVERS) {
+                    $('#details-number_of_servers').val(NUMBER_OF_SERVERS);
+                }
             },
 
             nextPage: function() {
