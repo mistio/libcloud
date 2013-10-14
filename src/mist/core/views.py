@@ -182,7 +182,8 @@ def account(request):
 
         return {'email': user.get('email'),
                 'company_name': user.get('company_name', ''),
-                'name': user.get('name', ''),
+                'first_name': user.get('first_name', ''),
+                'last_name': user.get('last_name', ''),
                 'country': user.get('country', ''),
                 'number_of_servers': user.get('number_of_servers', ''),
                 'number_of_people': user.get('number_of_people', ''),       
@@ -306,7 +307,8 @@ def update_user_settings(request, renderer='json'):
                 new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
                 user_plans.append(new_plan)
                 user['plans'] = user_plans
-                user['name'] = params.get('name', '')
+                user['first_name'] = params.get('first_name', '')
+                user['last_name'] = params.get('last_name', '')
                 user['company_name'] = params.get('company_name', '')
                 user['country'] = params.get('country', '')
                 user['number_of_servers'] = params.get('number_of_servers', '')      
@@ -330,7 +332,8 @@ def update_user_settings(request, renderer='json'):
             log.debug("will now save (plans)")
 
         if action == 'update_details':
-            user['name'] = params.get('name', '')
+            user['first_name'] = params.get('first_name', '')
+            user['last_name'] = params.get('last_name', '')
             user['company_name'] = params.get('company_name', '')
             user['country'] = params.get('country', '')
             user['number_of_servers'] = params.get('number_of_servers', '')      
