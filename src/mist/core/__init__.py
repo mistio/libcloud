@@ -280,12 +280,11 @@ def update_customer_data():
     
     for user in users.find():
         monitored_machines = 0
-        if not user.get('backends', None):
-            continue                      
-        for b in user['backends']:
-            for m in user['backends'][b].get('machines',{}):                
-                if user['backends'][b]['machines'][m].get('hasMonitoring'):
-                    monitored_machines+=1
+        if user.get('backends'):
+            for b in user['backends']:
+                for m in user['backends'][b].get('machines',{}):
+                    if user['backends'][b]['machines'][m].get('hasMonitoring'):
+                        monitored_machines+=1
                     
         cio.identify(id = user['email'], 
                      email = user['email'], 
@@ -297,7 +296,11 @@ def update_customer_data():
                      invitation_date = user.get('invitation_date', None),
                      invitation_accepted = user.get('invitation_accepted', None),
                      backends = len(user.get('backends', {})),
-                     keys = len(user.get('keys', {})),
+                     keypairs = len(user.get('keypairs', {})),
+                     plans = user.get('plans', []),
+                     number_of_servers = user.get('number_of_servers', 0),
+                     country = user.get('country', 'N/A'),
+                     number_of_people = user.get('number_of_people', 0),
                      machines = user.get('total_machine_count', 0),
                      monitored_machines = monitored_machines,
                      token = "%s" % encrypt("%s:%s:%s" % (user['_id'], user['email'], timestamp), secret),
