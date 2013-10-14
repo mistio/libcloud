@@ -363,6 +363,7 @@ def user_current_plan(user):
     plans = user.get('plans', [])
 
     customerId = user.get('customerId','')
+
     if plans:
         #get the latest plan, check if it has expired and return
         current_plan = plans[-1]
@@ -373,6 +374,7 @@ def user_current_plan(user):
             current_plan['isTrial'] = 'True'
         #return str rather than unicode strings, for the sake of js
         return dict(map(dict_convert, current_plan.iteritems()))
+
     return {}
 
 
@@ -733,6 +735,7 @@ def home(request):
         auth = request.registry.settings.get('auth', 0)
         js_build = request.registry.settings['js_build']
         js_log_level = request.registry.settings['js_log_level']
+        google_analytics_id = request.registry.settings['google_analytics_id']
 
         log.warn('rendering mist.io home.pt template')
         
@@ -744,7 +747,8 @@ def home(request):
                                    'core_uri': core_uri,
                                    'auth': auth,
                                    'js_build': js_build,
-                                   'js_log_level': js_log_level},
+                                   'js_log_level': js_log_level,
+                                   'google_analytics_id': google_analytics_id},
                                   request = request)
 
 @view_config(route_name='login', request_method='POST', renderer='json')

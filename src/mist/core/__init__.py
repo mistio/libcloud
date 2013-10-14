@@ -83,6 +83,7 @@ def main(global_config, **settings):
     settings['log_exceptions'] = user_config.get('LOG_EXCEPTIONS', False)
     settings['stripe_secret_api_key'] = user_config['STRIPE_SECRET_APIKEY']
     settings['stripe_public_api_key'] = user_config['STRIPE_PUBLIC_APIKEY']
+    settings['google_analytics_id'] = user_config['GOOGLE_ANALYTICS_ID']
 
     config = Configurator(settings=settings)
 
