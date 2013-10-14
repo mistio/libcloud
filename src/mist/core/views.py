@@ -180,10 +180,26 @@ def account(request):
         stripe_public_api_key = request.registry.settings['stripe_public_api_key']
         js_build = request.registry.settings['js_build']
 
+        # Backwards compatibility code
+        first_name = user.get('first_name', '')
+        last_name = user.get('last_name', '')
+        if not first_name:
+            old_name = user.get('name', '').split()
+            if len(old_name) > 1:
+                first_name = old_name[0]
+                last_name = old_name[1]
+            elif old_name:
+                first_name = old_name[0]
+            with get_user(request) as user:
+                user['first_name'] = first_name
+                user['last_name'] = last_name
+                if user.get('name'):
+                    del user['name']
+
         return {'email': user.get('email'),
                 'company_name': user.get('company_name', ''),
-                'first_name': user.get('first_name', ''),
-                'last_name': user.get('last_name', ''),
+                'first_name': first_name,
+                'last_name': last_name,
                 'country': user.get('country', ''),
                 'number_of_servers': user.get('number_of_servers', ''),
                 'number_of_people': user.get('number_of_people', ''),       
