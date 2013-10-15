@@ -840,12 +840,17 @@ def login_get(request):
         if request.path.split('/')[-1] == 'feedback':
             return HTTPFound('/account#feedback', 302)
         return HTTPFound('/', 302)
-        
+
 @view_config(route_name='logout')
 def logout(request):
     session = request.environ['beaker.session']
-    log_event(request, action='logout')
-    session.delete()
+    if 'su' in session:
+        log.warn("Su logout")
+        del session['su']
+        session.save()
+    else:
+        log_event(request, action='logout')
+        session.delete()
     return HTTPFound('/', 302)
 
 
@@ -2488,3 +2493,26 @@ def star_image(request):
     from mist.io.views import star_image as star_image_io
     return star_image_io(request)
 
+
+@view_config(route_name='su', request_method='GET')
+def su(request):
+    # check requesting user
+    with get_user(request, readonly=True) as user:
+        if not user or user.get('role') != 'Admin':
+            return Response('Unauthorized', 401)
+
+    # check requested user
+    session = request.environ['beaker.session']
+    params = request.params
+    email = params.get('email')
+    if not email:
+        return Response("Bad request", 400)
+    with get_user(request, email=email, readonly=True) as user:
+        if not user:
+            return Response('Not Found')
+
+    # set su flag
+    session['su'] = email
+    session.save()
+    log.warn('Su login')
+    return HTTPFound('/')

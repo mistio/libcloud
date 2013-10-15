@@ -15,6 +15,11 @@ define('app/views/user', [
                 // cannot have template in home.pt as pt complains
                 this.set('template', Ember.Handlebars.compile(user_html));
             },
+            
+            su: function(){
+                email = Mist.user.email;
+                window.location = "/su?email=" + email;
+            },            
         });
     }
 );

@@ -53,11 +53,16 @@ def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
 
         # STEP 1: Find the user (identified by email)
         ext_auth_used = False
+        su_flag = False
         # if user email is not specifically given (email opt arg not set)
         if not email:
             # check if user logged in (session)
             if 'email' in session:
-                email = session['email']
+                if session.get('su'):
+                    email = session['su']
+                    su_flag = True
+                else:
+                    email = session['email']
             # check if user authenticating remotely (via auth_key)
             elif ext_auth:
                 try:
