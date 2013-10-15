@@ -280,6 +280,8 @@ def update_customer_data():
     cio = CustomerIO(site_id, api_key)
     
     for user in users.find():
+        if not user.get('email'):
+            continue
         monitored_machines = 0
         if user.get('backends'):
             for b in user['backends']:
