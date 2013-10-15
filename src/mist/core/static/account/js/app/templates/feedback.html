@@ -9,11 +9,17 @@
     <div data-role="content" data-theme="c">
         <div class="details-container">
             <div id="page-one">
-                <div class="field-legend">What's your name: </div>
+                <div class="field-legend">What's your first name: </div>
                 <div class="field-input">
-                    <input type="text" id="details-user-name" {{bindAttr value="view.name"}}  />
+                    <input type="text" id="details-user-first-name" {{bindAttr value="view.firstName"}}  />
                 </div>
-                <div class="details-required" id="details-name-required">*required</div>
+                <div class="details-required" id="details-first-name-required">*required</div>
+                
+                <div class="field-legend">What's your last name: </div>
+                <div class="field-input">
+                    <input type="text" id="details-user-last-name" {{bindAttr value="view.lastName"}}  />
+                </div>
+                <div class="details-required" id="details-last-name-required">*required</div>
                 <div class="field-legend">What's your company name: </div>
                 <div class="field-input">
                     <input type="text" id="details-company-name" {{bindAttr value="view.company_name"}} />

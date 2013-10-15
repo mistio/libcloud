@@ -169,7 +169,7 @@ def account(request):
     with get_user(request, readonly=True) as user:
         if request.path.split('/')[-1] == 'feedback':
             if not user:
-                return HTTPFound('/login/account/feedback', 302)
+                return HTTPFound('/login/feedback', 302)
             else:
                 return HTTPFound('/account#feedback', 302)
         else:
@@ -180,9 +180,26 @@ def account(request):
         stripe_public_api_key = request.registry.settings['stripe_public_api_key']
         js_build = request.registry.settings['js_build']
 
+        # Backwards compatibility code
+        first_name = user.get('first_name', '')
+        last_name = user.get('last_name', '')
+        if not first_name:
+            old_name = user.get('name', '').split()
+            if len(old_name) > 1:
+                first_name = old_name[0]
+                last_name = old_name[1]
+            elif old_name:
+                first_name = old_name[0]
+            with get_user(request) as user:
+                user['first_name'] = first_name
+                user['last_name'] = last_name
+                if user.get('name'):
+                    del user['name']
+
         return {'email': user.get('email'),
                 'company_name': user.get('company_name', ''),
-                'name': user.get('name', ''),
+                'first_name': first_name,
+                'last_name': last_name,
                 'country': user.get('country', ''),
                 'number_of_servers': user.get('number_of_servers', ''),
                 'number_of_people': user.get('number_of_people', ''),       
@@ -306,7 +323,8 @@ def update_user_settings(request, renderer='json'):
                 new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'expiration': add_months(1) }
                 user_plans.append(new_plan)
                 user['plans'] = user_plans
-                user['name'] = params.get('name', '')
+                user['first_name'] = params.get('first_name', '')
+                user['last_name'] = params.get('last_name', '')
                 user['company_name'] = params.get('company_name', '')
                 user['country'] = params.get('country', '')
                 user['number_of_servers'] = params.get('number_of_servers', '')      
@@ -330,7 +348,8 @@ def update_user_settings(request, renderer='json'):
             log.debug("will now save (plans)")
 
         if action == 'update_details':
-            user['name'] = params.get('name', '')
+            user['first_name'] = params.get('first_name', '')
+            user['last_name'] = params.get('last_name', '')
             user['company_name'] = params.get('company_name', '')
             user['country'] = params.get('country', '')
             user['number_of_servers'] = params.get('number_of_servers', '')      
@@ -363,6 +382,7 @@ def user_current_plan(user):
     plans = user.get('plans', [])
 
     customerId = user.get('customerId','')
+
     if plans:
         #get the latest plan, check if it has expired and return
         current_plan = plans[-1]
@@ -373,6 +393,7 @@ def user_current_plan(user):
             current_plan['isTrial'] = 'True'
         #return str rather than unicode strings, for the sake of js
         return dict(map(dict_convert, current_plan.iteritems()))
+
     return {}
 
 
@@ -733,6 +754,7 @@ def home(request):
         auth = request.registry.settings.get('auth', 0)
         js_build = request.registry.settings['js_build']
         js_log_level = request.registry.settings['js_log_level']
+        google_analytics_id = request.registry.settings['google_analytics_id']
 
         log.warn('rendering mist.io home.pt template')
         
@@ -744,12 +766,12 @@ def home(request):
                                    'core_uri': core_uri,
                                    'auth': auth,
                                    'js_build': js_build,
-                                   'js_log_level': js_log_level},
+                                   'js_log_level': js_log_level,
+                                   'google_analytics_id': google_analytics_id},
                                   request = request)
 
 @view_config(route_name='login', request_method='POST', renderer='json')
 @view_config(route_name='login_service', request_method='POST', renderer='json')
-@view_config(route_name='login_feedback', request_method='POST', renderer='json')
 def login(request):
     session = request.environ['beaker.session']
     email = request.params.get('email', '').lower()
@@ -796,14 +818,13 @@ def login(request):
         redirect = zendesk_sso(user, return_to)
     elif service.lower() == 'account':
         redirect = '/account'
-    elif return_to == '/account#feedback':
-        redirect = return_to
+    elif service.lower() == 'feedback':
+        redirect = '/feedback'
     return {'auth': True, 'redirect': redirect}
 
 
 @view_config(route_name='login', request_method='GET')
 @view_config(route_name='login_service', request_method='GET')
-@view_config(route_name='login_feedback', request_method='GET')
 def login_get(request):
     service = request.matchdict.get('service', '')
     return_to = request.params.get('return_to', '')
@@ -814,15 +835,18 @@ def login_get(request):
                 request = request)
         if service.lower() == 'zendesk':
             return HTTPFound(zendesk_sso(user, return_to), 302)
-        if request.path.split('/')[-1] == 'feedback':
-            return HTTPFound('/account#feedback', 302)
         return HTTPFound('/', 302)
-        
+
 @view_config(route_name='logout')
 def logout(request):
     session = request.environ['beaker.session']
-    log_event(request, action='logout')
-    session.delete()
+    if 'su' in session:
+        log.warn("Su logout")
+        del session['su']
+        session.save()
+    else:
+        log_event(request, action='logout')
+        session.delete()
     return HTTPFound('/', 302)
 
 
@@ -2465,3 +2489,26 @@ def star_image(request):
     from mist.io.views import star_image as star_image_io
     return star_image_io(request)
 
+
+@view_config(route_name='su', request_method='GET')
+def su(request):
+    # check requesting user
+    with get_user(request, readonly=True) as user:
+        if not user or user.get('role') != 'Admin':
+            return Response('Unauthorized', 401)
+
+    # check requested user
+    session = request.environ['beaker.session']
+    params = request.params
+    email = params.get('email')
+    if not email:
+        return Response("Bad request", 400)
+    with get_user(request, email=email, readonly=True) as user:
+        if not user:
+            return Response('Not Found')
+
+    # set su flag
+    session['su'] = email
+    session.save()
+    log.warn('Su login')
+    return HTTPFound('/')

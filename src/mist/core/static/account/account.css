@@ -22,7 +22,7 @@
 
 .details-container {
     background-color: #FFFFFF;
-    height: 270px;
+    height: 320px;
     padding: 20px;
     border: 1px solid #CCCCCC;
 }
@@ -84,7 +84,7 @@ td.text-right {
     }
 
     .details-container {
-        height: 470px;
+        height: 560px;
     }
     
     #save-details {
@@ -115,7 +115,6 @@ td.text-right {
 
 #next-page {
     clear: left;
-    margin-top: 52px;
 }
 
 #prev-page {

@@ -83,6 +83,7 @@ def main(global_config, **settings):
     settings['log_exceptions'] = user_config.get('LOG_EXCEPTIONS', False)
     settings['stripe_secret_api_key'] = user_config['STRIPE_SECRET_APIKEY']
     settings['stripe_public_api_key'] = user_config['STRIPE_PUBLIC_APIKEY']
+    settings['google_analytics_id'] = user_config['GOOGLE_ANALYTICS_ID']
 
     config = Configurator(settings=settings)
 
@@ -100,7 +101,6 @@ def main(global_config, **settings):
     config.add_route('privacy', '/privacy')
     config.add_route('login', '/login')
     config.add_route('login_service', 'login/{service}')
-    config.add_route('login_feedback', 'login/account/feedback')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
     config.add_route('confirm', '/confirm')
@@ -128,7 +128,7 @@ def main(global_config, **settings):
     
     config.add_route('manage', '/manage')
     config.add_route('account', '/account')
-    config.add_route('feedback', '/account/feedback')
+    config.add_route('feedback', '/feedback')
     config.add_route('purchase', '/purchase')
     config.add_route('card', '/card')
     config.add_route('promo_code', '/promo_code')
@@ -142,6 +142,7 @@ def main(global_config, **settings):
     config.add_route('check_auth', '/auth')
     config.add_route('image', '/backends/{backend}/images/{image}')
     config.add_route('memcache', '/memcache/{key}')
+    config.add_route('su', '/su')
 
     config.scan()
 
@@ -279,6 +280,8 @@ def update_customer_data():
     cio = CustomerIO(site_id, api_key)
     
     for user in users.find():
+        if not user.get('email'):
+            continue
         monitored_machines = 0
         if user.get('backends'):
             for b in user['backends']:

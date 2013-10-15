@@ -10,11 +10,11 @@ define('app/views/home', [
         return Ember.View.extend({
             gravatarURL: 'https://www.gravatar.com/avatar/'+md5(EMAIL)+'?d=blank&s=40',
             email: EMAIL,
-            name: NAME,
             country: COUNTRY,
             number_of_people: NUMBER_OF_PEOPLE,
             number_of_servers: NUMBER_OF_SERVERS,
-            name: NAME,
+            firstName: FIRST_NAME,
+            lastName: LAST_NAME,
             company_name: COMPANY_NAME,
             credit_card: CARD,
             logout: true,
@@ -199,18 +199,19 @@ define('app/views/home', [
             },
 
             saveDetails: function(){
-                $('#details-name-required').hide();
+                $('#details-first-name-required').hide();
+                $('#details-last-name-required').hide();
                 $('#details-company-required').hide();
                 $('#details-country-required').hide();
                 $('#details-number_of_people-required').hide();
                 $('#details-number_of_servers-required').hide();
-                                
-                if ($('#details-user-name').val() && $('#details-company-name').val() && $('#details-country').val() && $('#details-number_of_people').val() && $('#details-number_of_servers').val()) {
+                if ($('#details-user-first-name').val() && $('#details-user-last-name').val() && $('#details-company-name').val() && $('#details-country').val() && $('#details-number_of_people').val() && $('#details-number_of_servers').val()) {
                     $('#account-details .ajax-loader').show();
                     $('#save-details').addClass('ui-disabled');
                     var payload = {
                         "action": 'update_details', 
-                        "name": $('#details-user-name').val(),
+                        "first_name": $('#details-user-first-name').val(),
+                        "last_name": $('#details-user-last-name').val(),
                         "company_name": $('#details-company-name').val(),
                         "country": $('#details-country').val(),                        
                         "number_of_servers": $('#details-number_of_servers').val(),
@@ -233,9 +234,12 @@ define('app/views/home', [
                         }
                     });
                 } else {
-                    if (!($('#details-user-name').val())) {
-                        $('#details-user-name').focus();
-                        $('#details-name-required').show();
+                    if (!($('#details-user-first-name').val())) {
+                        $('#details-user-first-name').focus();
+                        $('#details-first-name-required').show();
+                    } else if (!($('#details-user-last-name').val())) {
+                        $('#details-user-last-name').focus();
+                        $('#details-last-name-required').show();
                     } else if (!($('#details-company-name').val())) {
                         $('#details-company-name').focus();
                         $('#details-company-required').show();
@@ -253,13 +257,15 @@ define('app/views/home', [
             },
 
             getTrial: function(plan){
-                $('#details-name-required').hide();
+                $('#details-first-name-required').hide();
+                $('#details-last-name-required').hide();
                 $('#details-company-required').hide();
-                if ($('#details-user-name').val() && $('#details-company-name').val() && $('#details-country').val() && $('#details-number_of_people').val() && $('#details-number_of_servers').val()) {
+                if ($('#details-user-first-name').val() && $('#details-user-last-name').val() && $('#details-company-name').val() && $('#details-country').val() && $('#details-number_of_people').val() && $('#details-number_of_servers').val()) {
                     var payload = {
                         "action": 'get_trial',
                         "plan": plan.title,
-                        "name": $('#details-user-name').val(),
+                        "first_name": $('#details-user-first-name').val(),
+                        "last_name": $('#details-user-last-name').val(),
                         "company_name": $('#details-company-name').val(),
                         "country": $('#details-country').val(),                        
                         "number_of_servers": $('#details-number_of_servers').val(),
@@ -290,9 +296,12 @@ define('app/views/home', [
                         }
                     });
                 } else {
-                    if (!($('#details-user-name').val())) {
-                        $('#details-user-name').focus();
-                        $('#details-name-required').show();
+                    if (!($('#details-user-first-name').val())) {
+                        $('#details-user-first-name').focus();
+                        $('#details-first-name-required').show();
+                    } else if (!($('#details-user-last-name').val())) {
+                        $('#details-user-last-name').focus();
+                        $('#details-last-name-required').show();
                     } else if (!($('#details-company-name').val())) {
                         $('#details-company-name').focus();
                         $('#details-company-required').show();
