@@ -1,26 +1,21 @@
-<div data-role="content" id="feedback">
-    
-</div>
-
-<div id="feedback-dialog" class="mist-dialog" data-role="popup">
     <div data-role="header">
         <h1>Feedback <span id="page-no">(Page 1 of 2)</span></h1>
     </div>
     <div data-role="content" data-theme="c">
         <div class="details-container">
             <div id="page-one">
-                <div class="field-legend">What's your first name: </div>
+                <div class="field-legend">What's your first name? </div>
                 <div class="field-input">
                     <input type="text" id="details-user-first-name" {{bindAttr value="view.firstName"}}  />
                 </div>
                 <div class="details-required" id="details-first-name-required">*required</div>
                 
-                <div class="field-legend">What's your last name: </div>
+                <div class="field-legend">What's your last name? </div>
                 <div class="field-input">
                     <input type="text" id="details-user-last-name" {{bindAttr value="view.lastName"}}  />
                 </div>
                 <div class="details-required" id="details-last-name-required">*required</div>
-                <div class="field-legend">What's your company name: </div>
+                <div class="field-legend">What's your company name? </div>
                 <div class="field-input">
                     <input type="text" id="details-company-name" {{bindAttr value="view.company_name"}} />
                 </div>
@@ -275,7 +270,7 @@
                     </select>
                 </div>
                 <div class="details-required" id="details-country-required">*required</div>
-                <div class="field-legend">How many people work there: </div>
+                <div class="field-legend">How many people work there? </div>
                 <div class="field-input">
                     <select id="details-number_of_people">
                         <option vale="1-5">1-5</option>
@@ -285,7 +280,7 @@
                     </select>
                 </div>
                 <div class="details-required" id="details-number_of_people-required">*required</div>
-                <div class="field-legend">How many servers do you have: </div>
+                <div class="field-legend">How many servers do you have? </div>
                 <div class="field-input">
                     <select id="details-number_of_servers">
                         <option vale="1-5">1-5</option>
@@ -295,25 +290,116 @@
                     </select>
                 </div>
                 <div class="details-required" id="details-number_of_servers-required">*required</div>
+                <div class="field-legend">Where do you host your servers? </div>
+                <div class="field-input" id="details-hosted">
+                    <fieldset data-role="controlgroup">
+                     	<input type="checkbox" name="radio-choice" id="AWS" value="AWS" />
+                     	<label for="AWS">AWS</label>
+                     	<input type="checkbox" name="radio-choice" id="Rackspace" value="Rackspace" />
+                     	<label for="Rackspace">Rackspace</label>
+                     	<input type="checkbox" name="radio-choice" id="Linode" value="Linode" />
+                     	<label for="Linode">Linode</label>
+                     	<input type="checkbox" name="radio-choice" id="Softlayer" value="Softlayer" />
+                     	<label for="Softlayer">Softlayer</label>
+                     	<input type="checkbox" name="radio-choice" id="Compute" value="Compute" />
+                     	<label for="Compute">Compute Engine</label>
+                     	<input type="checkbox" name="radio-choice" id="Ocean" value="Ocean" />
+                     	<label for="Ocean">Digital Ocean</label>
+                     	<input type="checkbox" name="radio-choice" id="Private" value="Private" />
+                     	<label for="Private">Private Data Center</label>
+                     	<input type="checkbox" name="radio-choice" id="other" value="other" {{action "hostedOther" target="view" on="change"}} />
+                     	<label for="other">Other(please specify)</label>
+                        <input type="text" id="hosted-other" disabled="disabled" />
+                    </fieldset>
+                </div>
+                <div class="details-required" id="details-host-required">*required</div>
+
                 <a id="next-page" data-role="button" data-theme="b" {{action "nextPage" target="view"}}>Next</a>
             </div>
             <div id="page-two" style="display:none;">
-                <div class="field-legend">Which features of mist.io did you like most? </div>
-                <div class="field-input">
-                    <textarea cols="40" rows="8" name="textarea" id="details-features-liked"></textarea>
+                <div class="field-legend">How did you discover mist.io? </div>
+                <div class="field-input" id="details-discover">
+                    <fieldset data-role="controlgroup">
+                     	<input type="radio" name="radio-choice" id="blog" value="blog" {{action discoverDisableOther target="view" on="change"}} />
+                     	<label for="blog">Blog</label>
+                     	<input type="radio" name="radio-choice" id="friend" value="friend" {{action discoverDisableOther target="view" on="change"}} />
+                     	<label for="friend">Friend or colleague</label>
+                     	<input type="radio" name="radio-choice" id="search" value="search" {{action discoverDisableOther target="view" on="change"}} />
+                     	<label for="search">Search engine (e.g. Google, Yahoo!)</label>
+                     	<input type="radio" name="radio-choice" id="facebook" value="facebook" {{action discoverDisableOther target="view" on="change"}} />
+                     	<label for="facebook">Facebook</label>
+                     	<input type="radio" name="radio-choice" id="twitter" value="twitter" {{action discoverDisableOther target="view" on="change"}} />
+                     	<label for="twitter">Twitter</label>
+                     	<input type="radio" name="radio-choice" id="other" value="other" {{action discoverOther target="view" on="change"}} />
+                     	<label for="other">Other(please specify)</label>
+                        <input type="text" id="discover-other" disabled="disabled" />
+                    </fieldset>
                 </div>
-                <div class="field-legend">Which features do you think need improvement? </div>
-                <div class="field-input">
-                    <textarea cols="40" rows="8" name="textarea" id="details-features-improve"></textarea>
+
+                <div class="field-legend">How would you feel if you could no longer use mist.io?</div>
+                <div class="field-input" id="details-no-longer">
+                    <fieldset data-role="controlgroup">
+                     	<input type="radio" name="radio-choice" id="very-disappointed" value="very-disappointed" />
+                     	<label for="very-disappointed">Very disappointed</label>
+                     	<input type="radio" name="radio-choice" id="somewhat-disappointed" value="somewhat-disappointed" />
+                     	<label for="somewhat-disappointed">Somewhat disappointed</label>
+                     	<input type="radio" name="radio-choice" id="not-disappointed" value="not-disappointed" />
+                     	<label for="not-disappointed">Not disappointed (it really isn’t that useful)</label>
+                     	<input type="radio" name="radio-choice" id="n-a" value="n-a" />
+                     	<label for="n-a">N/A - I no longer use mist.io</label>
+                     	<label id="label-no-longer" for="no-longer-other">Please help us understand why you selected this answer</label>
+                        <input type="text" id="no-longer-other" />
+                    </fieldset>
                 </div>
-                <div class="field-legend">What feature would you like to see implemented on mist.io next? </div>
-                <div class="field-input">
-                    <textarea cols="40" rows="8" name="textarea" id="details-features-implement"></textarea>
+
+                <div class="field-legend">What would you likely use as an alternative if mist.io were no longer available?</div>
+                <div class="field-input" id="details-alternatives">
+                    <fieldset data-role="controlgroup">
+                     	<input type="radio" name="radio-choice" id="none" value="none" {{action alternativeNone target="view" on="change"}} />
+                     	<label for="none">I probably wouldn’t use an alternative</label>
+                     	<input type="radio" name="radio-choice" id="other" value="other" {{action alternativeOther target="view" on="change"}} />
+                     	<label for="other">I would use:</label>
+                        <input type="text" id="alternatives-other" disabled="disabled" />
+                    </fieldset>
                 </div>
+
+                <div class="field-legend">What is the primary benefit that you have received from mist.io?</div>
+                <div class="field-input">
+                    <textarea cols="40" rows="8" name="textarea" id="details-benefit"></textarea>
+                </div>
+
+                <div class="field-legend">Have you recommended mist.io to anyone?</div>
+                <div class="field-input" id="details-recommended">
+                    <fieldset data-role="controlgroup">
+                     	<input type="radio" name="radio-choice" id="no" value="no" {{action recommendedNo target="view" on="change"}} />
+                     	<label for="no">No</label>
+                     	<input type="radio" name="radio-choice" id="yes" value="yes" {{action recommendedYes target="view" on="change"}} />
+                     	<label for="yes">Yes (Please explain how you described it)</label>
+                        <input type="text" id="recommended-yes" disabled="disabled" />
+                    </fieldset>
+                </div>
+                <div class="field-legend">What type of person do you think would benefit most from mist.io?</div>
+                <div class="field-input">
+                    <textarea cols="40" rows="8" name="textarea" id="details-type-of-person"></textarea>
+                </div>
+
+                <div class="field-legend">How can we improve mist.io to better meet your needs?</div>
+                <div class="field-input">
+                    <textarea cols="40" rows="8" name="textarea" id="details-improve"></textarea>
+                </div>
+
+                <div class="field-legend">Would it be okay if we followed up by email to request a clarification to one or more of your responses?</div>
+                <div class="field-input">
+                    <select id="details-follow-up">
+                        <option vale="no">No</option>
+                        <option vale="yes">Yes</option>
+                    </select>
+                </div>
+
                 <a id="prev-page" data-role="button" data-theme="b" {{action "prevPage" target="view"}}>Previous</a>
                 <a id="send-feedback" data-role="button" data-theme="b" {{action "sendFeedback" target="view"}}>Send</a>
                 <div class="ajax-loader"></div>
             </div>
         </div>
     </div>
-</div>
+    

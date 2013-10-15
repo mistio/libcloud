@@ -34,6 +34,38 @@ define('app/views/feedback', [
                 }
             },
 
+            hostedOther: function() {
+                if ($('#hosted-other').prop('disabled')) {
+                    $('#hosted-other').textinput('enable');
+                } else {
+                    $('#hosted-other').textinput('disable');
+                }
+            },
+
+            discoverOther: function() {
+                $('#discover-other').textinput('enable');
+            },
+
+            discoverDisableOther: function() {
+                $('#discover-other').textinput('disable');
+            },
+
+            alternativeNone: function() {
+                $('#alternatives-other').textinput('disable');
+            },
+
+            alternativeOther: function() {
+                $('#alternatives-other').textinput('enable');
+            },
+
+            recommendedNo: function() {
+                $('#recommended-yes').textinput('disable');
+            },
+
+            recommendedYes: function() {
+                $('#recommended-yes').textinput('enable');
+            },
+
             nextPage: function() {
                 $('#page-one').hide();
                 $('#page-two').show();
@@ -57,6 +89,34 @@ define('app/views/feedback', [
                 if ($('#details-user-first-name').val() && $('#details-user-last-name').val() && $('#details-company-name').val() && $('#details-country').val() && $('#details-number_of_people').val() && $('#details-number_of_servers').val()) {
                     $('#feedback-dialog .ajax-loader').show();
                     $('#send-feedback').addClass('ui-disabled');
+
+                    var hosted = []
+                    for (var i = 0; i < $('#details-hosted input:checked').length; i++) {
+                        if ($($('#details-hosted input:checked')[i]).val() != 'other') {
+                            hosted.push($($('#details-hosted input:checked')[i]).val());
+                        } else {
+                            hosted.push($('#details-hosted #hosted-other').val());
+                        }
+                    }
+
+                    if ($('#details-discover input:checked').val() == 'other') {
+                        var discover = $('#discover-other').val();
+                    } else {
+                        var discover = $('#details-discover input:checked').val();
+                    }
+
+                    if ($('#details-alternatives input:checked').val() == 'other') {
+                        var alternatives = $('#alternatives-other').val();
+                    } else {
+                        var alternatives = $('#details-alternatives input:checked').val();
+                    }
+
+                    if ($('#details-recommended input:checked').val() == 'yes') {
+                        var recommended = $('#recommended-yes').val();
+                    } else {
+                        var recommended = $('#details-recommended input:checked').val();
+                    }
+
                     var payload = {
                         "action": 'update_details', 
                         "first_name": $('#details-user-first-name').val(),
@@ -65,9 +125,16 @@ define('app/views/feedback', [
                         "country": $('#details-country').val(),                        
                         "number_of_servers": $('#details-number_of_servers').val(),
                         "number_of_people": $('#details-number_of_people').val(),
-                        "features_liked": $('#details-features-liked').val(),
-                        "features_improve": $('#details-features-improve').val(),
-                        "features_implement": $('#details-features-implement').val(),
+                        "hosted": hosted,
+                        "discover": discover,
+                        "no_longer": $('#details-no-longer input:checked').val(),
+                        "no_longer_reason": $('#details-no-longer #no-longer-other').val(),
+                        "alternatives": alternatives,
+                        "benefit": $('#details-benefit').val(),
+                        "recommended": recommended,
+                        "type_of_person": $('#details-type-of-person').val(),
+                        "improve": $('#details-improve').val(),
+                        "follow_up": $('#details-follow-up').val(),
                     };
                     $.ajax({
                         url: '/account',

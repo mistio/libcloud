@@ -22,9 +22,14 @@
 
 .details-container {
     background-color: #FFFFFF;
-    height: 320px;
     padding: 20px;
     border: 1px solid #CCCCCC;
+    overflow:hidden;
+    zoom:1;
+}
+
+.field-input textarea {
+    display: inline;
 }
 
 .plan-container {
@@ -62,6 +67,21 @@ td.text-right {
     float: left;
 }
 
+#page-two .field-input {
+    max-width: 100%;
+    width: 100%;
+}
+
+#page-one .field-input {
+    max-width: 100%;
+    width: 100%;
+}
+
+#label-no-longer {
+    padding-left: 10px;
+    padding-top: 10px;
+}
+
 /* Conditional for < 600px */
 @media only screen and  (max-width: 641px) {
 
@@ -82,13 +102,14 @@ td.text-right {
     td.text-right {
         min-width: 0;
     }
-
-    .details-container {
-        height: 560px;
-    }
     
     #save-details {
         margin-top: 7px;
+    }
+    
+    #page-one .field-input {
+        max-width: 100%;
+        width: 100%;
     }
 }
 
@@ -97,6 +118,7 @@ td.text-right {
     float: left;
     clear: left;
     margin-top: 15px;
+    font-weight: bold;
 }
 
 .plan-title {
@@ -130,11 +152,6 @@ td.text-right {
 #feedback-dialog #page-two .field-input textarea {
     width: 430px;
     height: 53px
-}
-
-#feedback-dialog .details-container {
-    height: 370px;
-    width: 450px;
 }
 
 #button-change-card {
