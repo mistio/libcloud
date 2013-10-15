@@ -101,7 +101,6 @@ def main(global_config, **settings):
     config.add_route('privacy', '/privacy')
     config.add_route('login', '/login')
     config.add_route('login_service', 'login/{service}')
-    config.add_route('login_feedback', 'login/account/feedback')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
     config.add_route('confirm', '/confirm')
@@ -129,7 +128,7 @@ def main(global_config, **settings):
     
     config.add_route('manage', '/manage')
     config.add_route('account', '/account')
-    config.add_route('feedback', '/account/feedback')
+    config.add_route('feedback', '/feedback')
     config.add_route('purchase', '/purchase')
     config.add_route('card', '/card')
     config.add_route('promo_code', '/promo_code')

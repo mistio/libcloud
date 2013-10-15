@@ -169,7 +169,7 @@ def account(request):
     with get_user(request, readonly=True) as user:
         if request.path.split('/')[-1] == 'feedback':
             if not user:
-                return HTTPFound('/login/account/feedback', 302)
+                return HTTPFound('/login/feedback', 302)
             else:
                 return HTTPFound('/account#feedback', 302)
         else:
@@ -772,7 +772,6 @@ def home(request):
 
 @view_config(route_name='login', request_method='POST', renderer='json')
 @view_config(route_name='login_service', request_method='POST', renderer='json')
-@view_config(route_name='login_feedback', request_method='POST', renderer='json')
 def login(request):
     session = request.environ['beaker.session']
     email = request.params.get('email', '').lower()
@@ -819,14 +818,13 @@ def login(request):
         redirect = zendesk_sso(user, return_to)
     elif service.lower() == 'account':
         redirect = '/account'
-    elif return_to == '/account#feedback':
-        redirect = return_to
+    elif service.lower() == 'feedback':
+        redirect = '/feedback'
     return {'auth': True, 'redirect': redirect}
 
 
 @view_config(route_name='login', request_method='GET')
 @view_config(route_name='login_service', request_method='GET')
-@view_config(route_name='login_feedback', request_method='GET')
 def login_get(request):
     service = request.matchdict.get('service', '')
     return_to = request.params.get('return_to', '')
@@ -837,8 +835,6 @@ def login_get(request):
                 request = request)
         if service.lower() == 'zendesk':
             return HTTPFound(zendesk_sso(user, return_to), 302)
-        if request.path.split('/')[-1] == 'feedback':
-            return HTTPFound('/account#feedback', 302)
         return HTTPFound('/', 302)
 
 @view_config(route_name='logout')
