@@ -9,35 +9,35 @@ define('app/views/users', [
     function(users_html) {
         return Ember.View.extend({
             tagName: false,
-            
+
             template: Ember.Handlebars.compile(users_html),
 
             init: function() {
                 this._super();
                 // cannot have template in home.pt as pt complains
-                //this.set('template', Ember.Handlebars.compile(users_html)); 
+                //this.set('template', Ember.Handlebars.compile(users_html));
                 var that = this;
                 $(document).ready(function (){
 	                Ember.run.next(function(){
 						$('.ui-input-search input').on('keyup', function() {
 						});
-						//add this $('ul#images-list li.node:visible').length	        
+						//add this $('ul#images-list li.node:visible').length
 		            });
-	            });               
+	            });
                 $(window).bind('scroll', this.didScroll);
-                $(window).on('keydown', function() {
+                $(window).on('keyup', function() {
                     if (window.location.hash == '#users') {
                         that.filterUsers();
                     }
                 });
             },
-            
+
             didInsertElement: function() {},
 
             willDestroyElement: function(){
             	$(window).off('scroll');
    			},
-            
+
             userClick: function(){
                 Mist.set('user', user);
             },
@@ -105,14 +105,14 @@ define('app/views/users', [
             		}
             	}
             },
-            
+
             filterUsers: function(){
             	var term = $('.ui-input-search input').val();
             	if (term.length > 2){
 	            	for (var i =0; i < Mist.usersController.content.length; i++){
-	            		if (Mist.renderedUsers.indexOf(Mist.usersController.content[i]) == -1 && Mist.usersController.content[0].email.indexOf(term) > -1){
+	            		if (Mist.renderedUsers.indexOf(Mist.usersController.content[i]) == -1 && Mist.usersController.content[i].email.indexOf(term) > -1){
 	            			Mist.renderedUsers.unshiftObject(Mist.usersController.content[i]);
-	
+
 	            		}
 	            	}
 					Ember.run.next(function(){
