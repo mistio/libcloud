@@ -777,7 +777,7 @@ def login(request):
     email = request.params.get('email', '').lower()
     password = sha256(request.params.get('password', '')).hexdigest()
 
-    with get_user(request, email=email) as user:
+    with get_user(request, email=email, refresh=True) as user:
         if not (user and user.get('status') == 'confirmed'\
           and password == user.get('password')):
             session['statusmessage'] = 'Unauthorized'
