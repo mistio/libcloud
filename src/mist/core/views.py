@@ -1127,7 +1127,7 @@ def set_password_get(request):
 def set_password_post(request):
     "User visits password set form and submits password"
     key = request.params.get('key', '')
-
+    session = request.environ['beaker.session']
     (token, email) = decrypt(key, request.registry.settings['secret']).split(':')
 
     with get_user(request, email=email) as user:
@@ -1162,6 +1162,9 @@ def set_password_post(request):
         # fix keypairs keyerror
         if user.get('keypairs', False) == False:
             user['keypairs'] = {}
+
+        session['email'] = email
+        session.save()
 
     return Response('OK', 200)
 
