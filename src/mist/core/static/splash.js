@@ -208,6 +208,8 @@ $(document).ready(function() {
 //TODO: DRY!make more generic and merge pwset and pwreset
     // Set password client-side mail validation
     $('#pwset .modal-footer input').click(function(e) {
+        // fire Activation tracking event
+        _gaq.push(['_trackEvent', 'Activation', 'Success']);
         var $this = $(this),
             inputfield = $('#pwset .modal-body input'),
             loader = $('#pwset .modal-footer .ajax-loader'),
