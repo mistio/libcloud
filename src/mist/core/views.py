@@ -297,7 +297,8 @@ def receive_stripe_webhooks(request):
                 email = hook_email
             else:
                 hook_customer = params['data']['object']['customer']
-                connection = MongoClient(request.registry.settings['mongo_uri'])
+                mongo_uri = request.registry.settings['mongo_uri']
+                connection = MongoClient(mongo_uri)
                 users = connection['mist'].users
                 user = users.find_one({'customerId': hook_customer})
                 email = user.get('email')
@@ -317,7 +318,7 @@ def receive_stripe_webhooks(request):
                 disable_monitoring_all(request, email)	
         except:
             action = 'stripeFailed%s' % hook_type
-            log_event(request, action=action, payload=params)
+            log_event(mongo_uri, email, action=action, hook_email=user['email'])
 
     return Response("OK", 200)
     
@@ -897,7 +898,7 @@ def logout(request):
         del session['su']
         session.save()
     else:
-        log_event(request.registry.settings['mongo_uri'], action='logout')
+        log_event(request.registry.settings['mongo_uri'], session.get('email'), action='logout')
         session.delete()
     return HTTPFound('/', 302)
 
