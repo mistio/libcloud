@@ -9,29 +9,31 @@ define('app/views/users', [
     function(users_html) {
         return Ember.View.extend({
             tagName: false,
+            searchMode: false,
 
             template: Ember.Handlebars.compile(users_html),
-
+            
+            flipSearchMode: function(mode) {
+                mode = this.searchMode;
+                this.set('searchMode', !mode);
+                if (!mode) {
+                    $('#search-users').fadeIn(500); 
+                } else {
+                    $('#search-users').fadeOut(500); 
+                }
+                Ember.run.next(function() {
+                    $('.flip-search-button').button();
+                });
+            },
+            
             init: function() {
                 this._super();
                 // cannot have template in home.pt as pt complains
                 //this.set('template', Ember.Handlebars.compile(users_html));
                 var that = this;
-                $(document).ready(function (){
-	                Ember.run.next(function(){
-						$('.ui-input-search input').on('keyup', function() {
-						});
-						//add this $('ul#images-list li.node:visible').length
-		            });
-	            });
                 $(window).bind('scroll', this.didScroll);
-                $(window).on('keyup', function() {
-                    if (window.location.hash == '#users') {
-                        that.filterUsers();
-                    }
-                });
             },
-
+            
             didInsertElement: function() {},
 
             willDestroyElement: function(){
@@ -89,12 +91,13 @@ define('app/views/users', [
 
                 return users;
             },
+
             didScroll: function(){
             	if (Mist.isScrolledToBottom()) {
             		var items = Mist.usersController.content;
             		var counter = 0;
             		for (var i=0; i < items.length; i ++){
-            			if (Mist.renderedUsers.indexOf(items[i])== -1 && counter < 10){
+            			if (Mist.renderedUsers.indexOf(items[i])== -1 && counter < 10) {
             				Mist.renderedUsers.pushObject(items[i]);
             				Ember.run.next(function(){
             				    	$('#users-list').listview('refresh');
@@ -104,23 +107,7 @@ define('app/views/users', [
             			}
             		}
             	}
-            },
-
-            filterUsers: function(){
-            	var term = $('.ui-input-search input').val();
-            	if (term.length > 2){
-	            	for (var i =0; i < Mist.usersController.content.length; i++){
-	            		if (Mist.renderedUsers.indexOf(Mist.usersController.content[i]) == -1 && Mist.usersController.content[i].email.indexOf(term) > -1){
-	            			Mist.renderedUsers.unshiftObject(Mist.usersController.content[i]);
-
-	            		}
-	            	}
-					Ember.run.next(function(){
-					    	$('#users-list').listview('refresh');
-					    	$('.list-item').trigger('create');
-					});
-				}
-            },
+            }
         });
     }
 );

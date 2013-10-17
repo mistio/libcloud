@@ -1,0 +1,34 @@
+<div id="search-users">
+    <div data-role="content">
+        
+        <label for="search-term" id="ApiKeylabel">Text to find:</label>
+        {{view Mist.TextField
+            valueBinding="Mist.userSearchController.searchTerm"
+            name="search-term-input"
+            id="search-term-input"}}
+        
+        <a data-role="button" 
+           class="search-action ui-disabled" 
+           id="search-stop" data-icon="delete" 
+           {{action stopClicked target="view"}}>Stop</a>
+           
+        <a data-role="button" 
+           class="search-action" 
+           id="search-start" 
+           data-icon="search" 
+           data-theme="b" 
+           {{action searchClicked target="view"}}>Search</a>
+           
+        <div class="progress-bar">
+            <input type="range"
+                   id="progress-bar"
+                   value="0"
+                   min="0"
+                   max="100" 
+                   data-highlight="true"
+                   data-mini="true">
+        </div>
+        
+        <div class="ajax-loader"></div>
+    </div>
+</div>

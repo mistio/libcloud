@@ -25,6 +25,7 @@ define( 'app', [
     'jquery',
     'mobile',
     'app/controllers/users',
+    'app/controllers/user_search',
     'app/controllers/confirmation',
     'app/controllers/promos',
     'app/views/home',
@@ -32,6 +33,7 @@ define( 'app', [
     'app/views/users',
     'app/views/user_list_item',
     'app/views/user',
+    'app/views/user_search',
     'app/views/confirmation_dialog',
     'app/views/user_change_status_dialog',
     'app/views/invitation_dialog',
@@ -43,6 +45,7 @@ define( 'app', [
     ], function($,
                 Mobile,
                 UsersController,
+                UserSearchController,
                 ConfirmationController,
                 PromosController,
                 Home,
@@ -50,6 +53,7 @@ define( 'app', [
                 Users,
                 UserList,
                 User,
+                UserSearch,
                 ConfirmationDialog,
                 UserChangeStatusDialog,
                 InvitationDialog,
@@ -64,7 +68,7 @@ define( 'app', [
 
         $(document).bind('pageinit', function() {
             if (mobileinit){
-                return
+                return;
             }
             mobileinit = true;
             var App = Ember.Application.create({
@@ -75,6 +79,11 @@ define( 'app', [
                     this.set(
                         'usersController',
                         UsersController.create()
+                    );
+                    
+                    this.set(
+                        'userSearchController',
+                        UserSearchController.create()
                     );
 
                     this.set(
@@ -106,6 +115,8 @@ define( 'app', [
             App.UserView = User;
             var userView = User.create();
             userView.append();
+            
+            App.UserSearchView = UserSearch;
 
             App.PromosView = Promos;
             var promosView = Promos.create();
@@ -159,6 +170,13 @@ define( 'app', [
        			
        			return top === distanceToTop;
         	};
+
+            App.TextField = Ember.TextField.extend({
+                attributeBindings: [
+                    'name',
+                    'data-theme'
+                ]
+            });
             
             App.set('renderedUsers', Ember.ArrayController.create());
 

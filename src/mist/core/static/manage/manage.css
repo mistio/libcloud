@@ -138,9 +138,9 @@ li.node .status-description {
 }
 
 #mist-invite-users {
+    bottom: 4px;
     float: right;
     right: -6px;
-    top: -8px;
     width: 120px;
 }
 
@@ -150,4 +150,76 @@ li.node .status-description {
 
 #machines .ui-content {
     padding-top: 6px;
+}
+
+.progress-bar {
+    display: none;
+    clear: both;
+    position: relative;
+    top: 6px;
+}
+
+.progress-bar .ui-slider {
+    height: 15px;
+}
+
+.progress-bar input[type=number], .ui-slider-handle {
+    display: none;
+}
+
+.progress-bar .ui-slider-track {
+    margin: 0px;
+}
+
+.flip-search-button {
+    bottom: 4px;
+    float: left;
+    font-weight: normal;
+    margin-left: -1px;
+    margin-right: 8px;
+    position: relative;
+    width: 115px;
+}
+
+#search-users {
+    border: 2px solid #D3D3D3;
+    background-color: #EDEDED;
+    margin-bottom: 15px;
+    display: none;
+}
+
+#search-term-input {
+    width: 99%;
+}
+
+#search-stop {
+    float: left;
+    width: 49%;
+}
+
+#search-start {
+    float: right;
+    width: 49%;
+}
+
+@media only screen and (max-width: 720px) {
+    
+    .flip-search-button {
+        width: 60px;
+        right: -6px;
+        padding: 9px 0;
+    }
+
+    .flip-search-button .ui-icon {
+        left: 21px;
+    }
+    
+    .flip-search-button .ui-btn-inner{
+        border: none;
+    }
+
+    .flip-search-button .ui-btn-text {
+        display: none;
+    }
+
 }
