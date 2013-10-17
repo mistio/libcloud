@@ -384,10 +384,9 @@ def update_user_settings(request, renderer='json'):
             if customerId:
                 try:
                     cu = stripe.Customer.retrieve(customerId)
-                    cu.cancel_subscription()
+                    cu.cancel_subscription(at_period_end=True)
                 except:
                     pass
-            user_plans[-1]['expiration'] = time()
             user['plans'] = user_plans
             log.debug("will now save (plans)")
 
