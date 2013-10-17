@@ -731,6 +731,10 @@ min-height: 38px;
     width: 98px !important;
 }
 
+.social-element.angelist iframe{
+    width: 130px !important;
+}
+
 .social-element.pinterest {
     margin-right: 14px;
 }
