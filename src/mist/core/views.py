@@ -304,15 +304,17 @@ def receive_stripe_webhooks(request):
             with get_user(request, email=email) as user:
                 if not user:
                     action = 'stripeFailed%s' % hook_type
-                    log_event(request, action=action, payload=params)
+                    log_event(mongo_uri, email, action=action, payload=params)
+                    return Response(200, 'OK')
                 else:
                     if hook_type == "customer.subscription.deleted":
                         #stripe has tried 3 times to update subscription and has failed
                         user_plans = user.get('plans')
                         user_plans[-1]['expiration'] = time()
                         user['plans'] = user_plans
-                        #FIXME: disable monitoring
-                        log_event(request, action='stripedeleteSubscription', hook_email=user['email'])
+            log_event(mongo_uri, email, action='stripedeleteSubscription', hook_email=user['email'])
+            with get_user(request, email=email) as user:
+                disable_monitoring_all(request, email)	
         except:
             action = 'stripeFailed%s' % hook_type
             log_event(request, action=action, payload=params)
@@ -1676,6 +1678,23 @@ def disable_monitoring(user, backend_id, machine_id, secret, mongo_uri):
 
     return {}
 
+def disable_monitoring_all(request, email):
+    secret = request.registry.settings['secret']
+    mongo_uri = request.registry.settings['mongo_uri']
+    with get_user(request, email=email, readonly=True) as user:
+        backends = user.get('backends', {})
+        for backend_id in backends:
+            backend = backends[backend_id]
+            machines = backend.get('machines', {})
+            for machine_id in machines:
+                machine = machines[machine_id]
+                if machine.get('hasMonitoring'):
+                    with get_user(request, email=email) as user:
+                        disable_monitoring(user,
+                                           backend_id, 
+                                           machine_id, 
+                                           secret, 
+                                           mongo_uri)
 
 def choose_monitor_server(mongo_uri):
     """Returns the server responsible for monitoring the specified machine.
