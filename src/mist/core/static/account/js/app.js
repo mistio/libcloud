@@ -30,7 +30,7 @@ define( 'app', [
                 NotificationController
                 ) {
     function initialize() {
-        
+
         Ember.LOG_BINDINGS = false;
         $(document).bind("mobileinit", function(){
             $.mobile.ajaxEnabled = false;
@@ -39,14 +39,14 @@ define( 'app', [
             $.mobile.pushStateEnabled = false;
             $('body').css('overflow', '');
         });
-        
+
         App = Ember.Application.create({
             rootElement: 'body',
             LOG_TRANSITIONS: false,
             LOG_STATE_TRANSITIONS: false,
             email: null,
             password: null,
-            
+
             ready: function(){
                 Em.run.next(function(){
                     var id = false;
@@ -75,14 +75,15 @@ define( 'app', [
         App.set('company_name', COMPANY_NAME);
         App.set('current_plan', CURRENT_PLAN);
         App.set('user_plans', USER_PLANS);
+        App.set('mon_count', MON_COUNT);
         App.set('notificationController', NotificationController.create());
 
         App.Router.map(function() {
             this.route('account');
             this.route('feedback');
-        }); 
+        });
 
-        
+
         App.HomeView = Home;
         App.FeedbackView = Feedback;
 

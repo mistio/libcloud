@@ -130,6 +130,7 @@ def main(global_config, **settings):
     config.add_route('account', '/account')
     config.add_route('feedback', '/feedback')
     config.add_route('purchase', '/purchase')
+    config.add_route('get_monitored', '/get_monitored')
     config.add_route('card', '/card')
     config.add_route('promo_code', '/promo_code')
     config.add_route('users', '/users')

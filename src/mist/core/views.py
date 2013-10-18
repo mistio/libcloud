@@ -62,13 +62,13 @@ PLANS = [
         {'title': 'Startup',
          'description': '20 monitored servers',
          'price': '$149/month',
-         'machine_limit': 20         
+         'machine_limit': 20
         },
 
         {'title': 'Basic',
          'description': '5 monitored servers',
          'price': '$39/month',
-         'machine_limit': 5         
+         'machine_limit': 5
         }
 ]
 
@@ -208,6 +208,7 @@ def account(request):
                 'plans': PLANS,
                 'card': user.get('card', ''),
                 'stripe_public_api_key': stripe_public_api_key,
+                'mon_machines': get_mon_count(user),
                 'js_build' : js_build,
                 'js_log_level': js_log_level}
 
@@ -232,7 +233,23 @@ def add_card(request, renderer='json'):
         else:
             return Response('Error updating your card. Contact help desk', 400)
 
+def get_mon_count(user):
+    mon_machines = 0
+    for b_id in user.get('backends', {}):
+        backend = user['backends'][b_id]
+        for m_id in backend.get('machines', {}):
+            machine = backend['machines'][m_id]
+            if machine.get('hasMonitoring'):
+                mon_machines += 1
+    return mon_machines
 
+@view_config(route_name='get_monitored', request_method='GET', renderer='json')
+def get_monitored(request, renderer='json'):
+    with get_user(request) as user:
+        if not user:
+            return Response('Unauthorized', 401)
+        return get_mon_count(user)
+    
 @view_config(route_name='purchase', request_method='POST', renderer='json')
 def purchase_plan(request, renderer='json'):
     with get_user(request) as user:
@@ -253,21 +270,43 @@ def purchase_plan(request, renderer='json'):
             if p.get('title') == plan:
                 PLAN = p
 
+        limit = PLAN['machine_limit']
+        mon_machines = 0
+        for b_id in user.get('backends', {}):
+            backend = user['backends'][b_id]
+            for m_id in backend.get('machines', {}):
+                machine = backend['machines'][m_id]
+                if machine.get('hasMonitoring'):
+                    mon_machines += 1
+        log.error("Trying to change plan. Number of monitored machine is %d, new plan allows %d" % (mon_machines, limit))
+        if mon_machines > limit:
+            #~ payload = {'limit': limit, 'count': mon_machines}
+            #~ request.response.status = '403'
+            #~ return payload
+            return Response('Machine limit', 403)
+
         user_plans = user.get('plans', [])
+        card = params.get('token','')
 
         if customerId:
             #retrieve user and update plan
-            customer = stripe.Customer.retrieve(customerId)
-            customer.update_subscription(
-                plan=plan,
-                card = params.get('token')
-            )
+            if card:
+                customer = stripe.Customer.retrieve(customerId)
+                customer.update_subscription(
+                    plan = plan,
+                    card = card
+                )
+            else:
+                customer = stripe.Customer.retrieve(customerId)
+                customer.update_subscription(
+                    plan = plan
+                )
         else:
             #create user
             customer = stripe.Customer.create(
                 description = user['email'],
                 email = user['email'],
-                card = params.get('token'),
+                card = card,
                 plan = plan
             )
             user['customerId'] = customer.id
@@ -384,11 +423,15 @@ def update_user_settings(request, renderer='json'):
             if customerId:
                 try:
                     cu = stripe.Customer.retrieve(customerId)
-                    cu.cancel_subscription(at_period_end=True)
+                    cancel = cu.cancel_subscription(at_period_end=True)
+                    user_plans[-1]['expiration'] = cancel.get(
+                                 'current_period_end', add_months(1))
+                    #plan will be canceled then 
                 except:
                     pass
             user['plans'] = user_plans
             log.debug("will now save (plans)")
+            return user_plans[-1]
 
         if action == 'update_details':
             user['first_name'] = params.get('first_name', '')

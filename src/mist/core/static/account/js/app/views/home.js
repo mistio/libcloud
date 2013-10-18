@@ -18,6 +18,9 @@ define('app/views/home', [
             company_name: COMPANY_NAME,
             credit_card: CARD,
             logout: true,
+            mon_count: MON_COUNT,
+            allowed_machines: 0,
+            selected_plan: [],
 
             didInsertElement: function() {
                 if (CARD) {
@@ -55,6 +58,15 @@ define('app/views/home', [
                     $('a.Startup.account-trial').show();
                     $('td.pricing.Startup').append(', Free trial for one month (no credit card required)');
                 }
+                if (Mist.current_plan['expiration']) {
+                    var d = new Date(Mist.current_plan['expiration']*1000);
+                    var curr_date = d.getDate();
+                    var curr_month = d.getMonth() + 1; //Months are zero based
+                    var curr_year = d.getFullYear();
+                    var prettyDate = curr_date + "/" + curr_month + "/" + curr_year;
+                    $('tr.' + Mist.current_plan['title'] + ' td.name').text(Mist.current_plan['title'] + ' (expires on ' + prettyDate + ')');
+                    $('a.Free').addClass('ui-disabled');
+                }
                 if (COUNTRY) {
                     $('#details-country').val(COUNTRY);
                 }
@@ -87,12 +99,13 @@ define('app/views/home', [
                     headers: { "cache-control": "no-cache" },
                     data: JSON.stringify(payload),
                     success: function(result) {
-                        $('tr.' + Mist.current_plan['title'] + ' .cancel-plan').hide();
-                        $('a.' + Mist.current_plan['title'] + '.account-plan').show();
-                        $('a.' + Mist.current_plan['title'] + '.account-plan').removeClass('ui-disabled');
-                        $('tr.' + Mist.current_plan['title']).removeClass('current-plan');
-                        $('tr.Free').addClass('current-plan');
-                        Mist.current_plan['has_expired'] = true;
+                        var d = new Date(result['expiration']*1000);
+                        var curr_date = d.getDate();
+                        var curr_month = d.getMonth() + 1; //Months are zero based
+                        var curr_year = d.getFullYear();
+                        var prettyDate = curr_date + "/" + curr_month + "/" + curr_year;
+                        $('tr.' + Mist.current_plan['title'] + ' td.name').text(Mist.current_plan['title'] + ' (expires on ' + prettyDate +')');
+                        Mist.current_plan = result;
                         $('#cancel-dialog .ajax-loader').hide();
                         $('#cancel-dialog button').button('enable');
                         $('a.account-plan span.ui-btn-text').text('Upgrade');
@@ -192,7 +205,7 @@ define('app/views/home', [
                     $('#change-password-dialog .ajax-loader').show();
                     $('#change-password-ok').addClass('ui-disabled');
                     var payload = {
-                        "action": 'update_password', 
+                        "action": 'update_password',
                         "current_password": $('#current-password').val(),
                         "password": $('#new-password').val()
                     };
@@ -230,13 +243,13 @@ define('app/views/home', [
                     $('#account-details .ajax-loader').show();
                     $('#save-details').addClass('ui-disabled');
                     var payload = {
-                        "action": 'update_details', 
+                        "action": 'update_details',
                         "first_name": $('#details-user-first-name').val(),
                         "last_name": $('#details-user-last-name').val(),
                         "company_name": $('#details-company-name').val(),
-                        "country": $('#details-country').val(),                        
+                        "country": $('#details-country').val(),
                         "number_of_servers": $('#details-number_of_servers').val(),
-                        "number_of_people": $('#details-number_of_people').val()                                                
+                        "number_of_people": $('#details-number_of_people').val()
                     };
                     $.ajax({
                         url: '/account',
@@ -288,12 +301,12 @@ define('app/views/home', [
                         "first_name": $('#details-user-first-name').val(),
                         "last_name": $('#details-user-last-name').val(),
                         "company_name": $('#details-company-name').val(),
-                        "country": $('#details-country').val(),                        
+                        "country": $('#details-country').val(),
                         "number_of_servers": $('#details-number_of_servers').val(),
-                        "number_of_people": $('#details-number_of_people').val()                                                
+                        "number_of_people": $('#details-number_of_people').val()
                     };
                     $('#subscription-plans tr.' + plan.title + ' .ajax-loader').show();
-                    $('#subscription-plans a.' + plan.title).addClass('ui-disabled');                        
+                    $('#subscription-plans a.' + plan.title).addClass('ui-disabled');
                     $.ajax({
                         url: '/account',
                         type: "POST",
@@ -340,17 +353,51 @@ define('app/views/home', [
                     } else if (!($('#details-number_of_people').val())) {
                         $('#details-number_of_people').focus();
                         $('#details-number_of_people-required').show();
-                    }                        
+                    }
+                }
+            },
+
+            cancelChangePlan: function() {
+                $("#change-plan-dialog").popup('close');
+            },
+
+            confirmChangePlan: function() {
+                var that = this;
+                this.purchase(that.selected_plan);
+            },
+
+            updatePlanUI: function(plan){
+                $('#payment-form').find('#submit-card').removeClass('ui-disabled');
+                $('#subscription-plans tr.' + plan.title + ' .ajax-loader').hide();
+                $('tr.current-plan a').removeClass('ui-disabled');
+                $('tr.current-plan').removeClass('current-plan');
+                $('tr.' + plan.title).addClass('current-plan');
+                $('tr.' + plan.title + ' td.name').text(plan.title);
+                $('a.account-plan').show();
+                $('a.' + plan.title + ' span.ui-btn-text').text('Your plan');
+                $('a.' + plan.title).addClass('ui-disabled');
+                $('div.pending-plan').hide();
+                $('a.Free span.ui-btn-text').text('Downgrade');
+                $('a.Free').removeClass('ui-disabled');
+                if (plan.title == 'Enterprise') {
+                    $('a.Basic span.ui-btn-text').text('Downgrade');
+                    $('a.Startup span.ui-btn-text').text('Downgrade');
+                } else if (plan.title == 'Startup') {
+                    $('a.Basic span.ui-btn-text').text('Downgrade');
+                    $('a.Enterprise span.ui-btn-text').text('Upgrade');
+                } else if (plan.title == 'Basic') {
+                    $('a.Startup span.ui-btn-text').text('Upgrade');
+                    $('a.Enterprise span.ui-btn-text').text('Upgrade');
                 }
             },
 
             purchase: function(plan){
-                var token = function(res){
-                    $('div.pending-plan h1').text('Updating plan');
-                    $('div.pending-plan').show();
-
+                var that = this;
+                if (CARD) {
+                    $('#change-plan-dialog .ajax-loader').show();
+                    $('#change-plan-dialog button').button('disable');
+                    $('#change-plan-dialog button').button('refresh');
                     var payload = {
-                        "token": res.id,
                         "plan": plan.title
                     };
                     $.ajax({
@@ -360,48 +407,101 @@ define('app/views/home', [
                         headers: { "cache-control": "no-cache" },
                         data: JSON.stringify(payload),
                         success: function(result) {
-                            $('#payment-form').find('#submit-card').removeClass('ui-disabled');
-                            $('#subscription-plans tr.' + plan.title + ' .ajax-loader').hide();
-                            $('tr.current-plan a').removeClass('ui-disabled');
-                            $('tr.current-plan').removeClass('current-plan');
-                            $('tr.' + plan.title).addClass('current-plan');
-                            $('tr.' + plan.title + ' td.name').text(plan.title);
-                            $('a.account-plan').show();
-                            $('a.' + plan.title + ' span.ui-btn-text').text('Your plan');
-                            $('a.' + plan.title).addClass('ui-disabled');
-                            $('div.pending-plan').hide();
-                            $('a.Free span.ui-btn-text').text('Downgrade');
-                            $('a.Free').removeClass('ui-disabled');
-                            if (plan.title == 'Enterprise') {
-                                $('a.Basic span.ui-btn-text').text('Downgrade');
-                                $('a.Startup span.ui-btn-text').text('Downgrade');
-                            } else if (plan.title == 'Startup') {
-                                $('a.Basic span.ui-btn-text').text('Downgrade');
-                                $('a.Enterprise span.ui-btn-text').text('Upgrade');
-                            } else if (plan.title == 'Basic') {
-                                $('a.Startup span.ui-btn-text').text('Upgrade');
-                                $('a.Enterprise span.ui-btn-text').text('Upgrade');
-                            }
-                            Mist.current_plan = result;
+                            $('#change-plan-dialog .ajax-loader').hide();
+                            $("#change-plan-dialog").popup('close');
+                            that.updatePlanUI(plan);
+                            $('#change-plan-dialog button').button('enable');
+                            $('#change-plan-dialog button').button('refresh');
+                            Mist.set('current_plan', result);
                         },
                         error: function(jqXHR, textstate, errorThrown){
+                            $('#change-plan-dialog .ajax-loader').hide();
+                            $("#change-plan-dialog").popup('close');
                             $('div.pending-plan').hide();
+                            $('#change-plan-dialog button').button('enable')
+                            $('#change-plan-dialog button').button('refresh')
                             Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
                             $('#payment-form').find('#submit-card').removeClass('ui-disabled');
                         }
                     });
-                };
+                } else {
+                    var token = function(res){
+                        $('div.pending-plan h1').text('Updating plan');
+                        $('div.pending-plan').show();
 
-                StripeCheckout.open({
-                    key:         STRIPE_PUBLIC_KEY,
-                    address:     true,
-                    amount:      plan.price.split('$')[0] * 100,
-                    currency:    'usd',
-                    name:        'mist.io',
-                    description: plan.title,
-                    panelLabel:  'Checkout',
-                    token:       token
-                });
+                        var payload = {
+                            "token": res.id,
+                            "plan": plan.title
+                        };
+                        $.ajax({
+                            url: '/purchase',
+                            type: "POST",
+                            dataType: "json",
+                            headers: { "cache-control": "no-cache" },
+                            data: JSON.stringify(payload),
+                            success: function(result) {
+                                that.updatePlanUI(plan);
+                                Mist.set('current_plan', result);
+                            },
+                            error: function(jqXHR, textstate, errorThrown){
+                                $('div.pending-plan').hide();
+                                Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
+                                $('#payment-form').find('#submit-card').removeClass('ui-disabled');
+                            }
+                        });
+                    };
+                    StripeCheckout.open({
+                        key:         STRIPE_PUBLIC_KEY,
+                        address:     true,
+                        amount:      plan.price.split('$')[0] * 100,
+                        currency:    'usd',
+                        name:        'mist.io',
+                        description: plan.title,
+                        panelLabel:  'Checkout',
+                        token:       token
+                    });
+                }
+            },
+
+            checkPurchase: function(plan) {
+                $('div.pending-plan h1').text('Checking Monitoring');
+                $('div.pending-plan').show();
+                if (JSON.stringify(Mist.current_plan) === "{}") {
+                    $('div.pending-plan').hide();
+                    this.purchase(plan);
+                }else{
+                    var that = this;
+                    $.ajax({
+                        url: '/get_monitored',
+                        type: "GET",
+                        dataType: "json",
+                        headers: { "cache-control": "no-cache" },
+                        success: function(result) {
+                            $('div.pending-plan').hide();
+                            if (result > plan.machine_limit) {
+                                $('div.pending-plan').hide();
+                                that.set('allowed_machines', plan.machine_limit);
+                                $('#prompt-dialog').popup('open');
+                            } else {
+                                if (CARD) {
+                                    $('#change-plan-dialog').popup('open');
+                                    that.set('selected_plan', plan);
+                                } else {
+                                    that.purchase(plan);
+                                }
+                            }
+                        },
+                        error: function(jqXHR, textstate, errorThrown){
+                            $('div.pending-plan').hide();
+                            that.set('allowed_machines', plan.machine_limit);
+                            $('#prompt-dialog').popup('open');
+                        }
+                    });
+                }
+            },
+
+            closePrompt: function(){
+                $('#prompt-dialog').popup('close');
             },
 
             template: Ember.Handlebars.compile(home_html)

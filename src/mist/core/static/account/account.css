@@ -36,7 +36,7 @@
     background-color: #FFF;
     clear: both;
     width: 100%;
-    text-align: left;    
+    text-align: left;
     color: #666;
     padding-top: 10px;
     border: 1px solid #CCCCCC;
@@ -51,10 +51,10 @@ table.plans {
     width: 25%;
     border-bottom: 1px solid #EEEEEE;
 }
-    
+
 .plan-text {
     float: left;
-    margin-top: 18px; 
+    margin-top: 18px;
 }
 
 td.text-right {
@@ -89,10 +89,10 @@ td.text-right {
 
 /* Conditional for < 740px */
 @media only screen and  (max-width: 740px) {
-    
+
     #account-details .field-input {
         max-width:100%;
-        width: 100%;    
+        width: 100%;
     }
 
     .account-trial {
@@ -102,11 +102,11 @@ td.text-right {
     td.text-right {
         min-width: 0;
     }
-    
+
     #save-details {
         margin-top: 7px;
     }
-    
+
     #page-one .field-input {
         max-width: 100%;
         width: 100%;
@@ -234,7 +234,7 @@ td.text-right {
     margin-top: 10px;
 }
 
-#subscription-plans .ajax-loader, #account-details .ajax-loader, #change-password-dialog .ajax-loader, #purchase-dialog .ajax-loader, #cancel-dialog .ajax-loader, #feedback-dialog .ajax-loader {
+#subscription-plans .ajax-loader, #account-details .ajax-loader, #change-password-dialog .ajax-loader, #purchase-dialog .ajax-loader, #cancel-dialog .ajax-loader, #feedback-dialog .ajax-loader, #change-plan-dialog .ajax-loader {
     float: right;
     margin-right: 20px;
     margin-top: 20px;
@@ -244,6 +244,11 @@ td.text-right {
     background-repeat: no-repeat;
     display: none;
     height: 16px;
+}
+
+#change-plan-dialog .ajax-loader {
+    margin-right: 170px;
+    margin-top: -70px;
 }
 
 #cancel-dialog .ajax-loader {
@@ -259,7 +264,11 @@ td.text-right {
 #subscription-plans .ajax-loader {
     float: left;
 }
-    
+
 .plan-history {
     clear: left;
+}
+
+#prompt-dialog .ui-btn {
+    margin-top: 20px;
 }

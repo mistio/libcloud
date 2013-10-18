@@ -26,6 +26,7 @@
     <script tal:content="string: var STRIPE_PUBLIC_KEY='${stripe_public_api_key}'" />
     <script tal:content="string: var EMAIL='${email}'" />
     <script tal:content="string: var LOGLEVEL=${js_log_level}" />
+    <script tal:content="string: var MON_COUNT=${mon_machines}" />
     <script src="https://checkout.stripe.com/v2/checkout.js"></script>
 
     <script src="core/require/require.js"></script>
