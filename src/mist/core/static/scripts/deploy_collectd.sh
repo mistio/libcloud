@@ -59,7 +59,6 @@ LoadPlugin uuid
                 SecurityLevel Encrypt
                 Username "${MACHINE_UUID}"
                 Password "${COLLECTD_PASSWORD}"
-                Interface "eth0"
         </Server>
 
         MaxPacketSize 1024
