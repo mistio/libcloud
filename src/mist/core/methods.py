@@ -52,7 +52,7 @@ class MethodNotAllowedError(BaseError):
 
 
 class InternalServerError(BaseError):
-    code, msg= 500, 'Internal Server Error'
+    code, msg = 500, 'Internal Server Error'
 
 
 def user_from_email(request, email):
