@@ -5,12 +5,22 @@ from pymongo import MongoClient
 from datetime import datetime as dt
 
 # email settings
-from settings import MAILER_SETTINGS, EMAIL_FROM, SECRET, MONGO_URI
 from pyramid_mailer.mailer import Mailer
 from pyramid_mailer.message import Message
 from email.utils import formatdate
 
 from mist.core.views import disable_monitoring as core_disable_monitoring
+
+try:
+    user_config = {}
+    execfile('settings.py', {}, user_config)
+    MAILER_SETTINGS = user_config.get('MAILER_SETTINGS')
+    EMAIL_FROM = user_config.get('EMAIL_FROM')
+    SECRET = user_config.get('SECRET')
+    MONGO_URI = user_config.get('MONGO_URI')
+except:
+    log.error('Local settings.py not available.')
+    raise IOError
 
 MAIL_TRIAL_EXPIRES_SUBJECT = "Free trial about to expire"
 MAIL_TRIAL_EXPIRES_BODY = \
@@ -122,9 +132,12 @@ has_customer_id = has_field('customerId')
 is_admin = has_field_test('role', eq('Admin'))
 has_mon = has_machine_with_field('hasMonitoring')
 has_curr_plan_trial = has_curr_plan_with_field_test('isTrial', eq(True))
+has_curr_plan_basic = has_curr_plan_with_field_test('title', eq('Basic'))
 has_curr_plan_startup = has_curr_plan_with_field_test('title', eq('Startup'))
+has_curr_plan_enterprise = has_curr_plan_with_field_test('title', eq('Enterprise'))
 has_curr_plan_promo = has_curr_plan_with_field_test('title', eq('PROMO'))
 curr_plan_expired = has_curr_plan_with_field_test('expiration', lte(time()))
+curr_plan_has_expiration = has_curr_plan_with_field_test('expiration', bool)
 
 FILTERS = {
         'has_plan': has_plan,
@@ -136,9 +149,12 @@ FILTERS = {
         'is_admin': is_admin,
         'has_mon': has_mon,
         'has_curr_plan_trial': has_curr_plan_trial,
+        'has_curr_plan_basic': has_curr_plan_basic,
         'has_curr_plan_startup': has_curr_plan_startup,
+        'has_curr_plan_enterprise': has_curr_plan_enterprise,
         'has_curr_plan_promo': has_curr_plan_promo,
         'curr_plan_expired': curr_plan_expired,
+        'curr_plan_has_expiration': curr_plan_has_expiration,
         }
 
 ##### End filters section #####

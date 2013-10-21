@@ -136,7 +136,7 @@ Enter 'exit' or 'quit' to terminate.
         else:
             print "Unrecognised action. Try again."
     
-def main(mongo_uri, expr, action):    
+def main(mongo_uri, expr, action=None):    
     # Initialize mongo connection
     print "Connecting to mongo '%s'" % mongo_uri
     conn = MongoClient(mongo_uri)
@@ -156,10 +156,13 @@ def main(mongo_uri, expr, action):
             raise Exception("Bad filter expression: '%s'" % expr)
         users = filter(f, users)
         print "Number of filtered users: %d." % len(users)
-        if action in ACTIONS:
-            return ACTIONS[action](users, mongo_uri)
+        if action:
+            if action in ACTIONS:
+                return ACTIONS[action](users, mongo_uri)
+            else:
+                raise Exception("Action '%s' not recognised" % action)
         else:
-            raise Exception("Action '%s' not recognised" % action)
+            return users
 
 if __name__ == "__main__":
     args = ap.parse_args()

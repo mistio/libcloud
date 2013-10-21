@@ -26,6 +26,7 @@ from mist.io import main as iomain
 from mist.core.cache import CacheMiddleware
 from mist.core.carbonclient import bulkupdate
 from mist.core.helpers import encrypt
+from mist.core.scripts.user_actions_shell import main as uas_main
 
 log = logging.getLogger('mist.core')
 
@@ -362,7 +363,13 @@ def update_metrics():
             for m in user['backends'][b].get('machines',{}):                
                 if user['backends'][b]['machines'][m].get('hasMonitoring'):
                     monitored_machines+=1
-    
+
+    startup_exp = "not is_admin and has_plan and not has_curr_plan_trial and has_curr_plan_startup and (not curr_plan_has_expiration or not curr_plan_expired)"
+    basic_exp = "not is_admin and has_plan and not has_curr_plan_trial and has_curr_plan_basic and (not curr_plan_has_expiration or not curr_plan_expired)"
+    enterprise_exp = "not is_admin and has_plan and not has_curr_plan_trial and has_curr_plan_enterprise and (not curr_plan_has_expiration or not curr_plan_expired)"
+    promo_exp = "not is_admin and has_plan and not has_curr_plan_trial and has_curr_plan_promo and (not curr_plan_has_expiration or not curr_plan_expired)"
+    trial_exp = "not is_admin and has_plan and has_curr_plan_trial and (not curr_plan_has_expiration or not curr_plan_expired)"
+
     metric = { 'users': users.count(),
                'confirmed_users': confirmed_users.count(),
                'active_users': active_users,
@@ -374,7 +381,12 @@ def update_metrics():
                'machines_created': machines_created.count(),
                'machines_destroyed': machines_destroyed.count(),
                'logins': logins.count(),
-               'logouts': logouts.count(),             
+               'logouts': logouts.count(),
+               'startup_users': len(uas_main(mongo_uri, startup_exp)),
+               'basic_users': len(uas_main(mongo_uri, basic_exp)),
+               'enterprise_users': len(uas_main(mongo_uri, enterprise_exp)),
+               'promo_users': len(uas_main(mongo_uri, promo_exp)),
+               'trial_users': len(uas_main(mongo_uri, trial_exp)),
                }
     
     print metric
