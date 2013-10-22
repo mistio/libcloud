@@ -355,9 +355,10 @@ def receive_stripe_webhooks(request):
             log_event(mongo_uri, email, action='stripedeleteSubscription', hook_email=user['email'])
             with get_user(request, email=email) as user:
                 disable_monitoring_all(request, email)	
-        except:
+        except Exception as e:
             action = 'stripeFailed%s' % hook_type
-            log_event(mongo_uri, email, action=action, hook_email=user['email'])
+            log_event(mongo_uri, email='', action=action)
+            log.error('Stripe -webhook exception: %s', e)
 
     return Response("OK", 200)
     
