@@ -2162,7 +2162,7 @@ def delete_rule(request):
     except:
         return Response('Bad Request', 400)
     
-    with get_user(request) as user:
+    with get_user(request, ext_auth=True) as user:
         if not user:
             return Response('Unauthorized', 401)
         ret = _delete_rule(user, rule_id)
