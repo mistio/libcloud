@@ -37,3 +37,7 @@ class User(UserEngine, UserIo):
     activation_key = StrField()
     invitation_accepted = StrField()
     password_reset_token_ip_addr = StrField()
+
+user = User()
+
+user.get_from_email('dimrozakis@gmail.com')

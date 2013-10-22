@@ -125,10 +125,15 @@ class UserEngine(BaseModel):
     _memcache = None
     _rlock = None
 
-    def __init__(self, mongo_uri=MONGO_URI, memcache_host=MEMCACHED_HOST, _dict={}):
+    def __init__(self,
+                 mongo_uri=MONGO_URI,
+                 memcache_host=MEMCACHED_HOST,
+                 _dict=None):
         """Set the storage resources and initiate the user.
         _dict should be a user dict, as returned by mongo
         """
+        if _dict is None:
+            _dict = {}
         self._reinit(_dict)
         self._mongo_uri = mongo_uri
         self._memcache_host = memcache_host
@@ -136,7 +141,9 @@ class UserEngine(BaseModel):
 
     def _reinit(self, _dict={}):
         """Reinitiate the user object."""
+        log.warn("UserEngine._reinit(%s)", _dict.get('promo_code'))
         super(UserEngine, self).__init__(_dict)
+        log.warn("UserEngine._reinit() -> _dict=%s", _dict.get('promo_code'))
         lock_key = str("%s:%s" % (self.email, 'lock'))
         self._rlock = MemcacheLock(self._memcache, lock_key)
 
@@ -150,7 +157,7 @@ class UserEngine(BaseModel):
         """Returns memcache's key for this instance's user, or the one
         specified by email."""
         email = email or self.email
-        return str("%s:%s" % (self.email, 'user'))
+        return str("%s:%s" % (email, 'user'))
 
     def get_from_field(self, key, value):
         """Get user by a key:value pair.
@@ -186,13 +193,15 @@ class UserEngine(BaseModel):
     def get_from_email(self, email):
         """Find a user by email and load on self."""
         user = self._user_dict_from_email(email)
+        log.warn("get_from_email %s", user['promo_code'])
         self._reinit(user)
 
     def refresh(self, flush=False):
-        """Refresh self data from memcache. If flush is True, then
+        """Refresh self data from mem0cache. If flush is True, then
         flush memcache entry and force a refresh from mongo.
         """
         user = self._user_dict_from_email(self.email, flush)
+        log.warn("refresh %s", user['promo_code'])
         self._dict = user
 
     @contextmanager
