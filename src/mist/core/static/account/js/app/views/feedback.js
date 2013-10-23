@@ -58,14 +58,6 @@ define('app/views/feedback', [
                 $('#alternatives-other').textinput('enable');
             },
 
-            recommendedNo: function() {
-                $('#recommended-yes').textinput('disable');
-            },
-
-            recommendedYes: function() {
-                $('#recommended-yes').textinput('enable');
-            },
-
             nextPage: function() {
                 $('#page-one').hide();
                 $('#page-two').show();
@@ -111,12 +103,6 @@ define('app/views/feedback', [
                         var alternatives = $('#details-alternatives input:checked').val();
                     }
 
-                    if ($('#details-recommended input:checked').val() == 'yes') {
-                        var recommended = $('#recommended-yes').val();
-                    } else {
-                        var recommended = $('#details-recommended input:checked').val();
-                    }
-
                     var payload = {
                         "action": 'update_details', 
                         "first_name": $('#details-user-first-name').val(),
@@ -127,12 +113,8 @@ define('app/views/feedback', [
                         "number_of_people": $('#details-number_of_people').val(),
                         "hosted": hosted,
                         "discover": discover,
-                        "no_longer": $('#details-no-longer input:checked').val(),
-                        "no_longer_reason": $('#details-no-longer #no-longer-other').val(),
+                        "satisfied": $('#details-satisfied').val(),
                         "alternatives": alternatives,
-                        "benefit": $('#details-benefit').val(),
-                        "recommended": recommended,
-                        "type_of_person": $('#details-type-of-person').val(),
                         "improve": $('#details-improve').val(),
                         "follow_up": $('#details-follow-up').val(),
                     };
