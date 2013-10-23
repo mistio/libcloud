@@ -294,7 +294,8 @@ def update_customer_data():
                     
         cio.identify(id = user['email'], 
                      email = user['email'], 
-                     name = user.get('name', None), 
+                     first_name = user.get('first_name', None),
+                     last_name = user.get('last_name', None),
                      status = user.get('status', None),
                      last_login = user.get('last_login', None),
                      #registation_date = user.get('registration_date', None),
