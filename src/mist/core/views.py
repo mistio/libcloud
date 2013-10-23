@@ -412,7 +412,7 @@ def update_user_settings(request, renderer='json'):
                 user['company_name'] = params.get('company_name', '')
                 user['country'] = params.get('country', '')
                 user['number_of_servers'] = params.get('number_of_servers', '')      
-                user['number_of_people'] = params.get('number_of_people', '')                                                                              
+                user['number_of_people'] = params.get('number_of_people', '')
                 log.debug("will now save (plans)")
                 return new_plan
             else:
@@ -952,6 +952,10 @@ def register(request):
     db = connection['mist']    
     email = request.params.get('email', '').lower()
     promo_code = request.params.get('promo_code', '')
+    firstname = request.params.get('firstname', '')
+    lastname = request.params.get('lastname', '')
+    companyname = request.params.get('companyname', '')
+    numberofservers = request.params.get('numberofservers', '')
     banned = request.registry.settings['banned_email_providers']
     if email.split('@')[1] in banned:
         return Response('Email provider is banned', 400)
@@ -975,6 +979,10 @@ def register(request):
     if not user:
         log.debug("will now save (register)")
         users.save({'email': email,
+                    'first_name': firstname,
+                    'last_name': lastname,
+                    'company_name': companyname,
+                    'number_of_servers': numberofservers,
                     'backends': {},
                     'keypairs': {},
                     'activation_key': activation_key,

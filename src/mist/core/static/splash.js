@@ -94,7 +94,24 @@ $(document).ready(function() {
 	//
 	$(document).on('keyup change click', '#signup .modal-body input', function() {
         var mail = $('#signup .modal-body #email').val();
-		if (validateEmail(mail)) {
+        var firstname = $('#signup .modal-body #details-user-first-name').val();
+        var lastname = $('#signup .modal-body #details-user-last-name').val();
+        var companyname = $('#signup .modal-body #details-company-name').val();
+        var numberofservers = $('#signup .modal-body #details-number_of_servers').val();
+		if (validateEmail(mail) && firstname && lastname && companyname && numberofservers) {
+			$('#signup .modal-footer input').button('enable');
+		} else {
+			$('#signup .modal-footer input').button('disable');
+		}
+	});
+
+	$(document).on('change', '#signup .modal-body select', function() {
+        var mail = $('#signup .modal-body #email').val();
+        var firstname = $('#signup .modal-body #details-user-first-name').val();
+        var lastname = $('#signup .modal-body #details-user-last-name').val();
+        var companyname = $('#signup .modal-body #details-company-name').val();
+        var numberofservers = $('#signup .modal-body #details-number_of_servers').val();
+		if (validateEmail(mail) && firstname && lastname && companyname && numberofservers) {
 			$('#signup .modal-footer input').button('enable');
 		} else {
 			$('#signup .modal-footer input').button('disable');
@@ -311,55 +328,64 @@ $(document).ready(function() {
 			ajaxerror = $('#signup .modal-footer .ajax-error');
 		e.preventDefault();
 		e.stopPropagation();
-		if (!$this.hasClass('disabled')) {
-			$this.addClass('disabled');
-			mailfield.attr('disabled', true);
-			promocodefield.attr('disabled', true);
-			loader.fadeIn(200);
-			var mail = mailfield.val(),
+        var firstname = $('#details-user-first-name').val();
+        var lastname = $('#details-user-last-name').val();
+        var companyname = $('#details-company-name').val();
+        var numberofservers = $('#details-number_of_servers').val();
+	    if (!$this.hasClass('disabled')) {
+		    $this.addClass('disabled');
+		    mailfield.attr('disabled', true);
+		    promocodefield.attr('disabled', true);
+		    loader.fadeIn(200);
+		    var mail = mailfield.val(),
             promocode = promocodefield.val();
             $.ajax({
-	            type: "POST",
-	            data: {'email': mail, 'promo_code': promocode },
-	            url: '/register',
-	            headers: { "cache-control": "no-cache" },
-	                success: function(data) {
-	                    loader.fadeOut(200);
-	                    $this.removeClass('disabled');                                 
-	                    mailfield.attr('disabled', false);
-	                    promocodefield.attr('disabled', false);
-	                    $('#signup').dialog('close');
-	                    setTimeout("$.mobile.changePage('#success-signup','none');",300);
-	                    // google analytics, fire tracking event
-	                    _gaq.push(['_trackEvent', 'Register', 'Success']);
-	                },
-	                error: function(jqXHR, textStatus, errorThrown) {
-	                    loader.hide();
-	                    $this.removeClass('disabled');
-	                    mailfield.attr('disabled', false);
-	                    promocodefield.attr('disabled', false);
-	                    if (jqXHR.status == 302){
-	                        ajaxerror.text('Already registered!').show();
-	                        // google analytics, fire tracking event
-	                        _gaq.push(['_trackEvent', 'Register', 'Already registered']);
-	                    } else if (jqXHR.status == 400) {
-	                          ajaxerror.text(jqXHR.responseText).show();
-	                          // google analytics, fire tracking event
-	                          _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
-	                    } else {
-	                        ajaxerror.text('Error while sending request.').show();
-	                        // google analytics, fire tracking event
-	                        _gaq.push(['_trackEvent', 'Register', 'Error']);
-	                    }
+                type: "POST",
+                data: {'email': mail, 
+                       'firstname': firstname,
+                       'lastname': lastname,
+                       'companyname': companyname,
+                       'numberofservers': numberofservers,
+                       'promo_code': promocode
+                },
+                url: '/register',
+                headers: { "cache-control": "no-cache" },
+                    success: function(data) {
+                        loader.fadeOut(200);
+                        $this.removeClass('disabled');                                 
+                        mailfield.attr('disabled', false);
+                        promocodefield.attr('disabled', false);
+                        $('#signup').dialog('close');
+                        setTimeout("$.mobile.changePage('#success-signup','none');",300);
+                        // google analytics, fire tracking event
+                        _gaq.push(['_trackEvent', 'Register', 'Success']);
+                    },
+                    error: function(jqXHR, textStatus, errorThrown) {
+                        loader.hide();
+                        $this.removeClass('disabled');
+                        mailfield.attr('disabled', false);
+                        promocodefield.attr('disabled', false);
+                        if (jqXHR.status == 302){
+                            ajaxerror.text('Already registered!').show();
+                            // google analytics, fire tracking event
+                            _gaq.push(['_trackEvent', 'Register', 'Already registered']);
+                        } else if (jqXHR.status == 400) {
+                              ajaxerror.text(jqXHR.responseText).show();
+                              // google analytics, fire tracking event
+                              _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
+                        } else {
+                            ajaxerror.text('Error while sending request.').show();
+                            // google analytics, fire tracking event
+                            _gaq.push(['_trackEvent', 'Register', 'Error']);
+                        }
                         setTimeout(function() {
                         ajaxerror.fadeOut(200, function() {
-	            		    ajaxerror.text('');
-	            		});
-	            	}, 2000);
-	            }
-	        });
-
-		}
+                		    ajaxerror.text('');
+                		});
+                	}, 2000);
+                }
+            });
+	    }
 	});
 
     // Forgot password client-side mail validation
