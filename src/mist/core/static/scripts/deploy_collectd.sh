@@ -13,6 +13,7 @@ HOSTNAME="$1"
 MACHINE_UUID="$2"
 COLLECTD_PASSWORD="$3"
 
+SUDO_PREFIX=$(command -v sudo)
 
 write_config()
 {
@@ -86,10 +87,10 @@ deploy_suse()
 
 	if [ ! -x /etc/init.d/collectd ]
 	then
-		sudo chmod +x /etc/init.d/collectd
+		$SUDO_PREFIX chmod +x /etc/init.d/collectd
 	fi
 
-	sudo /etc/init.d/collectd start
+	$SUDO_PREFIX /etc/init.d/collectd start
 }
 
 deploy_opensuse()
@@ -98,10 +99,10 @@ deploy_opensuse()
 	CONFIG_FILE=/etc/collectd.config
 	if [ ! -x /etc/init.d/collectd ]
 	then
-		sudo chmod +x /etc/init.d/collectd
+		$SUDO_PREFIX chmod +x /etc/init.d/collectd
 	fi
 
-	sudo /etc/init.d/collectd start
+	$SUDO_PREFIX /etc/init.d/collectd start
 }
 
 deploy_arch()
@@ -110,8 +111,8 @@ deploy_arch()
 	pacman -Syy
 	pacman -S --noconfirm rrdtool collectd
 	write_config
-	sudo systemctl enable collectd.service
-	sudo systemctl start collectd.service
+	$SUDO_PREFIX systemctl enable collectd.service
+	$SUDO_PREFIX systemctl start collectd.service
 }
 
 deploy_debian()
@@ -121,11 +122,11 @@ deploy_debian()
 	write_config
 	if [ ! -x /etc/init.d/collectd ]
 	then
-		sudo chmod +x /etc/init.d/collectd
+		$SUDO_PREFIX chmod +x /etc/init.d/collectd
 	fi
 
-	sudo /etc/init.d/collectd stop
-	sudo /etc/init.d/collectd start
+	$SUDO_PREFIX /etc/init.d/collectd stop
+	$SUDO_PREFIX /etc/init.d/collectd start
 	pgrep collectd
 }
 
@@ -170,10 +171,10 @@ deploy_ami()
 	write_config
 	if [ ! -x /etc/init.d/collectd ]
 	then
-		sudo chmod +x /etc/init.d/collectd
+		$SUDO_PREFIX chmod +x /etc/init.d/collectd
 	fi
-	sudo /etc/init.d/collectd stop
-	sudo /etc/init.d/collectd start
+	$SUDO_PREFIX /etc/init.d/collectd stop
+	$SUDO_PREFIX /etc/init.d/collectd start
 	pgrep collectd
 }
 
