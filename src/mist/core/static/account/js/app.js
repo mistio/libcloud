@@ -21,29 +21,32 @@ require.config({
 define( 'app', [
     'jquery',
     'app/views/home',
+    'app/views/feedback',
     'app/controllers/notification',
     'ember'
     ], function($,
                 Home,
+                Feedback,
                 NotificationController
                 ) {
     function initialize() {
-        
+
         Ember.LOG_BINDINGS = false;
         $(document).bind("mobileinit", function(){
             $.mobile.ajaxEnabled = false;
             $.mobile.hashListeningEnabled = false;
             $.mobile.linkBindingEnabled = false;
+            $.mobile.pushStateEnabled = false;
             $('body').css('overflow', '');
         });
-        
+
         App = Ember.Application.create({
             rootElement: 'body',
             LOG_TRANSITIONS: false,
             LOG_STATE_TRANSITIONS: false,
             email: null,
             password: null,
-            
+
             ready: function(){
                 Em.run.next(function(){
                     var id = false;
@@ -64,21 +67,25 @@ define( 'app', [
 
         App.set('plans', PLANS);
         App.set('email', EMAIL);
-        App.set('name', NAME);
+        App.set('firstName', FIRST_NAME);
+        App.set('lastName', LAST_NAME);
         App.set('country', COUNTRY);
         App.set('number_of_servers', NUMBER_OF_SERVERS);
         App.set('number_of_people', NUMBER_OF_PEOPLE);
         App.set('company_name', COMPANY_NAME);
         App.set('current_plan', CURRENT_PLAN);
         App.set('user_plans', USER_PLANS);
+        App.set('mon_count', MON_COUNT);
         App.set('notificationController', NotificationController.create());
 
         App.Router.map(function() {
             this.route('account');
-        }); 
+            this.route('feedback');
+        });
 
-        
+
         App.HomeView = Home;
+        App.FeedbackView = Feedback;
 
         // Expose the application globally
         window.Mist = App;

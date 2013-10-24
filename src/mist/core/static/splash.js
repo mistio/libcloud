@@ -6,10 +6,15 @@ $(document).bind('pageinit', function(){
 });
 
 $(document).ready(function() {
-
-    $('.modal-header a.ui-btn.ui-corner-top').off('click').on('click', function() {
-        $.mobile.changePage('#main-page', 'none');
+    
+    $('#login .modal-header a.ui-btn').click(function(){
+        window.location='/'; 
     });
+
+    // i think the following doesn't make any difference
+    //~ $('.modal-header a.ui-btn.ui-corner-top').off('click').on('click', function() {
+        //~ $.mobile.changePage('#main-page', 'none');
+    //~ });
 
 	var headerHeight = $('#header').outerHeight(true),
 		focusOffset = headerHeight + $(window).height() / 4;
@@ -116,6 +121,27 @@ $(document).ready(function() {
         }
     });
 
+    $('#promo-container-link').click(function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $('#promo-code-container').show();
+        $('#promo-question').hide();
+    });
+
+    $('#link-to-tos').click(function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $('#signup').dialog('close');
+        setTimeout('window.location = "/#tos";', 300);
+    });
+
+    $('#tos-signup-button').click(function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        $('#tos').dialog('close');
+        setTimeout('window.location = "/#signup";', 300);
+    });
+
     // Reset password client-side mail validation
     $('#pwreset .modal-footer input').click(function(e) {
         var $this = $(this),
@@ -125,58 +151,65 @@ $(document).ready(function() {
         e.preventDefault();
         e.stopPropagation();
         if (!$this.hasClass('disabled')) {
-            $this.addClass('disabled');
-            inputfield.attr('disabled', true);
-            loader.fadeIn(200);
             var pass1 = $("#pwreset input[name='password']").val();
             var pass2 = $("#pwreset input[name='password_confirm']").val();
-            var mail = inputfield.val();
-            var pwreset_key = document.location.search.split('?key=')[1];
-            $.ajax({
-                type: "POST",
-                data: 'password=' + pass1+'&password_confirm='+pass2+'&key='+pwreset_key,
-                url: '/reset_password',
-                headers: { "cache-control": "no-cache" },
-                success: function(data) {
-                    loader.fadeOut(200);
-                    $this.removeClass('disabled');
-                    inputfield.attr('disabled', false);
-                    ajaxerror.text('Success!').show();
-                    setTimeout('window.location = "/#login";', 300);
-                    // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Reset password', 'Success']);
-                },
-                error: function(jqXHR, textStatus, errorThrown) {
-                    loader.hide();
-                    $this.removeClass('disabled');
-                    inputfield.attr('disabled', false);
-                    if (jqXHR.status == 400){
-                        ajaxerror.text('Bad request!').show();
+            if (pass1.length < 6) {
+                ajaxerror.text('Password too short').show();
+            } else if (((!(pass1.match(/([0-9])/))) && (!(pass1.match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!(pass1.match(/([a-zA-Z])/)))) {
+                ajaxerror.text('Password strengh too low').show();
+            } else {
+                $this.addClass('disabled');
+                inputfield.attr('disabled', true);
+                loader.fadeIn(200);
+                var mail = inputfield.val();
+                var pwreset_key = document.location.search.split('?key=')[1];
+                $.ajax({
+                    type: "POST",
+                    data: 'password=' + pass1+'&password_confirm='+pass2+'&key='+pwreset_key,
+                    url: '/reset_password',
+                    headers: { "cache-control": "no-cache" },
+                    success: function(data) {
+                        loader.fadeOut(200);
+                        $this.removeClass('disabled');
+                        inputfield.attr('disabled', false);
+                        ajaxerror.text('Success!').show();
+                        setTimeout('window.location = "/#login";', 300);
                         // google analytics, fire tracking event
-                        _gaq.push(['_trackEvent', 'Forgot', 'Bad request']);
-                    } else if (jqXHR.status == 405) {
-                        ajaxerror.text('User not activated').show();
-                        // google analytics, fire tracking event
-                       _gaq.push(['_trackEvent', 'Reset password', 'Not activated']);
-                    } else {
-                        ajaxerror.text('Error while sending request.').show();
-                        // google analytics, fire tracking event
-                        _gaq.push(['_trackEvent', 'Reset password', 'Error']);
+                        _gaq.push(['_trackEvent', 'Reset password', 'Success']);
+                    },
+                    error: function(jqXHR, textStatus, errorThrown) {
+                        loader.hide();
+                        $this.removeClass('disabled');
+                        inputfield.attr('disabled', false);
+                        if (jqXHR.status == 400){
+                            ajaxerror.text('Bad request!').show();
+                            // google analytics, fire tracking event
+                            _gaq.push(['_trackEvent', 'Forgot', 'Bad request']);
+                        } else if (jqXHR.status == 405) {
+                            ajaxerror.text('User not activated').show();
+                            // google analytics, fire tracking event
+                           _gaq.push(['_trackEvent', 'Reset password', 'Not activated']);
+                        } else {
+                            ajaxerror.text('Error while sending request.').show();
+                            // google analytics, fire tracking event
+                            _gaq.push(['_trackEvent', 'Reset password', 'Error']);
+                        }
+                        setTimeout(function() {
+                            ajaxerror.fadeOut(200, function() {
+                                ajaxerror.text('');
+                            });
+                        }, 2000);
                     }
-                    setTimeout(function() {
-                        ajaxerror.fadeOut(200, function() {
-                            ajaxerror.text('');
-                        });
-                    }, 2000);
-                }
-            });
-
+                });
+            }
         }
     });
 
 //TODO: DRY!make more generic and merge pwset and pwreset
     // Set password client-side mail validation
     $('#pwset .modal-footer input').click(function(e) {
+        // fire Activation tracking event
+        _gaq.push(['_trackEvent', 'Activation', 'Success']);
         var $this = $(this),
             inputfield = $('#pwset .modal-body input'),
             loader = $('#pwset .modal-footer .ajax-loader'),
@@ -184,52 +217,57 @@ $(document).ready(function() {
         e.preventDefault();
         e.stopPropagation();
         if (!$this.hasClass('disabled')) {
-            $this.addClass('disabled');
-            inputfield.attr('disabled', true);
-            loader.fadeIn(200);
             var pass1 = $("#pwset input[name='password']").val();
             var pass2 = $("#pwset input[name='password_confirm']").val();
-            var mail = inputfield.val();
-            var pwset_key = document.location.search.split('?key=')[1];
-            $.ajax({
-                type: "POST",
-                data: 'password=' + pass1+'&password_confirm='+pass2+'&key='+pwset_key,
-                url: '/set_password',
-                headers: { "cache-control": "no-cache" },
-                success: function(data) {
-                    loader.fadeOut(200);
-                    $this.removeClass('disabled');
-                    inputfield.attr('disabled', false);
-                    ajaxerror.text('Success!').show();
-	            window.location = "/";
-                    // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Set password', 'Success']);
-                },
-                error: function(jqXHR, textStatus, errorThrown) {
-                    loader.hide();
-                    $this.removeClass('disabled');
-                    inputfield.attr('disabled', false);
-                    if (jqXHR.status == 400){
-                        ajaxerror.text('Bad request!').show();
+            if (pass1.length < 6) {
+                ajaxerror.text('Password too short').show();
+            } else if (((!(pass1.match(/([0-9])/))) && (!(pass1.match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!(pass1.match(/([a-zA-Z])/)))) {
+                ajaxerror.text('Password strengh too low').show();
+            } else {
+                $this.addClass('disabled');
+                inputfield.attr('disabled', true);
+                loader.fadeIn(200);
+                var mail = inputfield.val();
+                var pwset_key = document.location.search.split('?key=')[1];
+                $.ajax({
+                    type: "POST",
+                    data: 'password=' + pass1+'&password_confirm='+pass2+'&key='+pwset_key,
+                    url: '/set_password',
+                    headers: { "cache-control": "no-cache" },
+                    success: function(data) {
+                        loader.fadeOut(200);
+                        $this.removeClass('disabled');
+                        inputfield.attr('disabled', false);
+                        ajaxerror.text('Success!').show();
+	                window.location = "/";
                         // google analytics, fire tracking event
-                        _gaq.push(['_trackEvent', 'Forgot', 'Bad request']);
-                    } else if (jqXHR.status == 405) {
-                        ajaxerror.text('User not activated').show();
-                        // google analytics, fire tracking event
-                       _gaq.push(['_trackEvent', 'set password', 'Not activated']);
-                    } else {
-                        ajaxerror.text('Error while sending request.').show();
-                        // google analytics, fire tracking event
-                        _gaq.push(['_trackEvent', 'set password', 'Error']);
+                        _gaq.push(['_trackEvent', 'Set password', 'Success']);
+                    },
+                    error: function(jqXHR, textStatus, errorThrown) {
+                        loader.hide();
+                        $this.removeClass('disabled');
+                        inputfield.attr('disabled', false);
+                        if (jqXHR.status == 400){
+                            ajaxerror.text('Bad request!').show();
+                            // google analytics, fire tracking event
+                            _gaq.push(['_trackEvent', 'Forgot', 'Bad request']);
+                        } else if (jqXHR.status == 405) {
+                            ajaxerror.text('User not activated').show();
+                            // google analytics, fire tracking event
+                           _gaq.push(['_trackEvent', 'set password', 'Not activated']);
+                        } else {
+                            ajaxerror.text('Error while sending request.').show();
+                            // google analytics, fire tracking event
+                            _gaq.push(['_trackEvent', 'set password', 'Error']);
+                        }
+                        setTimeout(function() {
+                            ajaxerror.fadeOut(200, function() {
+                                ajaxerror.text('');
+                            });
+                        }, 2000);
                     }
-                    setTimeout(function() {
-                        ajaxerror.fadeOut(200, function() {
-                            ajaxerror.text('');
-                        });
-                    }, 2000);
-                }
-            });
-
+                });
+            }
         }
     });
 
@@ -447,6 +485,8 @@ $(document).ready(function() {
 		var $this = $(this),
 			mailfield = $('#login .modal-body #email'),
 			passfield = $('#login .modal-body #password'),
+            servfield = $('#login #service'),
+            retfield = $('#login #return_to'),
 			loader = $('#login .modal-footer .ajax-loader'),
 			ajaxerror = $('#login .modal-footer .ajax-error');
 		e.preventDefault();
@@ -457,10 +497,12 @@ $(document).ready(function() {
 			passfield.attr('disabled', true);
 			loader.fadeIn(200);
 			var mail = mailfield.val(),
-				pass = passfield.val();
+				pass = passfield.val(),
+                service = servfield.val(),
+                return_to = retfield.val();
 	        $.ajax({
 	            type: "POST",
-	            data: {'email': mail, 'password': pass },
+	            data: {'email': mail, 'password': pass, 'service': service, 'return_to': return_to },
                 headers: { "cache-control": "no-cache" },
 	            url: '/login',
 	            success: function(data) {
@@ -471,7 +513,11 @@ $(document).ready(function() {
 	            	//$('#signup').modal("hide");
 					//$('#success-signup').modal();
 	                // google analytics, fire tracking event
-	                window.location = "/";
+                    if (data['redirect']) {
+                        window.location = data['redirect'];
+                    } else {
+                        window.location = "/";
+                    }
 	                // google analytics, fire tracking event
 	                _gaq.push(['_trackEvent', 'Login', 'Success']);
 	            },

@@ -185,5 +185,6 @@ def machine_deleted_within_timeout(context, text, timeout):
                     if new_machines_count == machines_count - 1:
                         return True
                 end = time()
+                sleep(time_vslow)
             assert False, u'"%s" machine does not have %s tags' % (text, count)
     assert False, u'Unable to find %s machine button' % text

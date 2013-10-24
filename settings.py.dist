@@ -26,12 +26,16 @@ MEMCACHED_HOST = ['127.0.0.1:11211']
 STRIPE_SECRET_APIKEY = "sk_test_ALSdWEVU2WBVh4pdj1EtbouK"
 STRIPE_PUBLIC_APIKEY = "pk_test_u7s8dKkyzAPL1Ne5VD6Vljfz"
 
+GOOGLE_ANALYTICS_ID = ""
+
 NO_CACHE_URLS = [ '/', '/backends', '/login', '/keys' ]
 
 SESSION_OPTS = {
     'session.type': 'ext:memcached',
     'session.url': '127.0.0.1:11211',
     'session.cookie_expires': True,
+    'session.lock_dir': 'var/lock',
+    'session.autosave': False,
 #    'session.auto': True, 
 }
 
@@ -142,6 +146,12 @@ The mist.io bot
 %s
 Down to earth cloud computing
 """
+BACKEND_KEYS = {
+    'EC2': {'api_key' : '',
+            'api_secret' : ''},
+    'Rackspace': {'username' : '',
+                  'api_key' : ''}
+}
 
 MAILER_SETTINGS = {
    'mail.host'      : 'localhost',

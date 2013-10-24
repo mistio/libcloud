@@ -1,0 +1,261 @@
+import requests
+import json
+from time import time
+from pymongo import MongoClient
+from datetime import datetime as dt
+
+# email settings
+from pyramid_mailer.mailer import Mailer
+from pyramid_mailer.message import Message
+from email.utils import formatdate
+
+from mist.core.views import disable_monitoring as core_disable_monitoring
+
+try:
+    user_config = {}
+    execfile('settings.py', {}, user_config)
+    MAILER_SETTINGS = user_config.get('MAILER_SETTINGS')
+    EMAIL_FROM = user_config.get('EMAIL_FROM')
+    SECRET = user_config.get('SECRET')
+    MONGO_URI = user_config.get('MONGO_URI')
+except:
+    log.error('Local settings.py not available.')
+    raise IOError
+
+MAIL_TRIAL_EXPIRES_SUBJECT = "Free trial about to expire"
+MAIL_TRIAL_EXPIRES_BODY = \
+"""Hi %s,
+
+Your free trial period expires %s. To continue monitoring your servers please
+purchase a plan. 
+
+Visit your account page to select the plan that best fits your needs at
+https://mist.io/account.
+
+Best regards,
+The mist.io team
+
+--
+%s
+Cloud management in your pocket
+"""
+
+
+"""Filters are functions that take as input a user dict
+and output a boolean value.
+Actions are functions that take as input a user list and act on them.
+"""
+
+##### Start metrics section #####
+get_field = lambda field: lambda user: user.get(field)
+get_backends_len = lambda user: len(user.get('backends', {}))
+def get_curr_plan(user):
+    plans = user.get('plans', [])
+    if plans:
+        return plans[-1]
+    return {}
+get_plan_exp = lambda user: float(get_curr_plan(user).get('expiration', 0))
+get_plan_exp_in_days = lambda user: (dt.fromtimestamp(get_plan_exp(user)) - dt.today()).days
+#~ def get_plan_exp_in_days(user):
+    #~ exp_dt = dt.fromtimestamp(get_plan_exp(user))
+    #~ now_dt = dt.today()
+    #~ delta = exp_dt - now_dt
+    #~ return delta.days
+
+METRICS = {
+        'email': get_field('email'),
+        'backends_len': get_backends_len,
+        'curr_plan_expiration': get_plan_exp,
+        'curr_plan_expiration_days': get_plan_exp_in_days,
+}
+
+##### End metrics section #####
+
+##### Start filters section #####
+
+### filter constructors (return filter functions) ###
+
+# filter by user field
+has_field_test= lambda field, test: lambda user: test(user.get(field))
+has_field = lambda field: has_field_test(field, bool)
+
+# filter by machine field
+def has_machine_with_field_test(field, test):
+    """Constructor Function"""
+    def f(user):
+        """Filter function that returns True if user has any machines
+        with specified field."""
+        backends = user.get('backends', {})
+        for backend_id in backends:
+            backend = backends[backend_id]
+            machines = backend.get('machines', {})
+            for machine_id in machines:
+                machine = machines[machine_id]
+                if test(machine.get(field)):
+                    return True
+        return False
+    return f
+has_machine_with_field = lambda field: has_machine_with_field_test(field, bool)
+
+# filter by plan field
+def has_curr_plan_with_field_test(field, test):
+    def f(user):
+        plans = user.get('plans', [])
+        if plans:
+            plan = plans[-1]
+            if test(plan.get(field)):
+                return True
+        return False
+    return f
+    
+# logic operations on filters (constructs complex filter out of filters)
+_or = lambda f, g: lambda user: f(user) or g(user)
+_xor = lambda f, g: lambda user: f(user) ^ g(user)
+_and = lambda f, g: lambda user: f(user) and g(user)
+_not = lambda f: lambda user: not f(user)
+
+### test functions ###
+eq = lambda c: lambda x: x == c
+neq = lambda c: lambda x: x != c
+gt = lambda c: lambda x: x > c
+gte = lambda c: lambda x: x >= c
+lt = lambda c: lambda x: x < c
+lte = lambda c: lambda x: x <= c
+
+### filters ###
+has_plan = has_field('plans')
+has_rules = has_field('rules')
+has_keypairs = has_field('keypairs')
+has_backends = has_field('backends')
+has_role = has_field('role')
+has_customer_id = has_field('customerId')
+is_admin = has_field_test('role', eq('Admin'))
+has_mon = has_machine_with_field('hasMonitoring')
+has_curr_plan_trial = has_curr_plan_with_field_test('isTrial', eq(True))
+has_curr_plan_basic = has_curr_plan_with_field_test('title', eq('Basic'))
+has_curr_plan_startup = has_curr_plan_with_field_test('title', eq('Startup'))
+has_curr_plan_enterprise = has_curr_plan_with_field_test('title', eq('Enterprise'))
+has_curr_plan_promo = has_curr_plan_with_field_test('title', eq('PROMO'))
+curr_plan_expired = has_curr_plan_with_field_test('expiration', lte(time()))
+curr_plan_has_expiration = has_curr_plan_with_field_test('expiration', bool)
+
+FILTERS = {
+        'has_plan': has_plan,
+        'has_rules': has_rules,
+        'has_keypairs': has_keypairs,
+        'has_backends': has_backends,
+        'has_role': has_role,
+        'has_customer_id': has_customer_id,
+        'is_admin': is_admin,
+        'has_mon': has_mon,
+        'has_curr_plan_trial': has_curr_plan_trial,
+        'has_curr_plan_basic': has_curr_plan_basic,
+        'has_curr_plan_startup': has_curr_plan_startup,
+        'has_curr_plan_enterprise': has_curr_plan_enterprise,
+        'has_curr_plan_promo': has_curr_plan_promo,
+        'curr_plan_expired': curr_plan_expired,
+        'curr_plan_has_expiration': curr_plan_has_expiration,
+        }
+
+##### End filters section #####
+
+
+##### Start actions section #####
+
+def _get_db(mongo_uri):
+    # Initialize mongo connection
+    print "Connecting to mongo '%s'" % mongo_uri
+    conn = MongoClient(mongo_uri)
+    if not conn:
+        log.error("Can't connect to mongodb.")
+        raise Exception("Can't connect to mongodb.")
+    db = conn['mist']
+    return db
+
+def print_users(users, mongo_uri=None):
+    print "%d users found." % len(users)
+    print '-'*25
+    for user in users:
+        print user.get('email')
+
+def set_trial(users, mongo_uri):
+    db = _get_db(mongo_uri)
+    t = time()
+    new_plan = {'started': t,
+                'title': 'Startup',
+                'machine_limit': 20,
+                'expiration': t + 60*60*24*31,
+                'isTrial': True }
+
+    for user in users:
+        print "User: %s <%s>" % (user.get('name'), user.get('email'))
+        print "    Plans (before): %s" % user.get('plans')
+        if not user.get('plans'):
+            user['plans'] = []
+        user['plans'].append(new_plan)
+        print "    Plans (after): %s" % user.get('plans')
+        c = raw_input("Save edits to user in db? [Y/n]")
+        if c in ['y', 'Y', '']:
+            db.users.save(user, safe=True)
+            print "    ... saved to db."
+        else:
+            print "    ... NOT saved to db."
+    return users
+
+def _send_email(subject, sender, recipients, body):
+    mailer = Mailer.from_settings(MAILER_SETTINGS)
+    extra_headers = {'Date': formatdate(),}
+    message = Message(subject=subject,
+                      sender=sender,
+                      recipients=recipients,
+                      extra_headers=extra_headers,
+                      body=body)
+    try:
+        mailer.send_immediately(message, fail_silently=False)
+    except Exception as e:
+        print "An error occured while trying to send an email: %s" % e
+
+def _send_expires_in(users, when_str):
+    sender = EMAIL_FROM
+    subject = MAIL_TRIAL_EXPIRES_SUBJECT
+
+    for user in users:
+        recipient = user['email']
+        name = user.get('name') or recipient
+        body = MAIL_TRIAL_EXPIRES_BODY % (name, when_str, 'https://mist.io')
+        _send_email(subject, sender, [recipient,], body)
+
+def send_expires_in_5(users, mongo_uri=None):
+    return _send_expires_in(users, 'in 5 days')
+
+def send_expires_in_1(users, mongo_uri=None):
+    return _send_expires_in(users, 'tomorrow')
+
+def send_expires_in_0(users, mongo_uri=None):
+    return _send_expires_in(users, 'today')
+
+def disable_monitoring(users, mongo_uri):
+    db = _get_db(mongo_uri)
+    for user in users:
+        backends = user.get('backends', {})
+        for backend_id in backends:
+            backend = backends[backend_id]
+            machines = backend.get('machines', {})
+            for machine_id in machines:
+                machine = machines[machine_id]
+                if machine.get('hasMonitoring'):
+                    print "Disabling monitoring(%s, %s, %s)" % (user.get('email'), backend_id, machine_id)
+                    core_disable_monitoring(user, backend_id, machine_id, SECRET, MONGO_URI)
+                    db.users.save(user, safe=True)
+    return users
+
+ACTIONS = {
+        'print_users': print_users,
+        'set_trial': set_trial,
+        'send_expires_in_5': send_expires_in_5,
+        'send_expires_in_1': send_expires_in_1,
+        'send_expires_in_0': send_expires_in_5,
+        'disable_monitoring': disable_monitoring,
+}
+
+##### End actions section #####

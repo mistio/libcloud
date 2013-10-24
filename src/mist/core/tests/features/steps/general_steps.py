@@ -1,29 +1,27 @@
-# File : general_steps.py
-#
-#   When:
-#       I click the "{button_text}" button                          |click_button_by_text()
-#       I click the "{button_text}" button in "{parent_header}"     |click_button_by_text_and_parent_header()
-#       I click the "{text}" collapsible                            |click_collapsible_by_text()
-#       I click item no.{index} from "{text}" collapsible list      |click_item_from_collapsible_list()
-#
-#   Then:
-#       "{header}" panel should be {state}                          |check_panel_state() 
-#       "{header}" popup should be {state}                          |check_popup_state()
-#       "{text}" collapsible should be {state}                      |check_collapsible_state()
-#       I should see a list from "{text}" collapsible               |see_list_from_collapsible()
-#       "{element_id}" should be filled                             |element_is_filled()
-#       
-#   Other:
-#       Return a random string                                      |rand_str()
-#
-#   Info:
-#       panel states: open, closed
-#       popup states: active, hidden
-#       collapsible states: enabled, disabled
-#       
-#       element_is_filled() refers to elements like textareas for now...
-#
+"""  File : general_steps.py
 
+   When:
+       I click the "{button_text}" button                          |click_button_by_text()
+       I click the "{button_text}" button in "{parent_header}"     |click_button_by_text_and_parent_header()
+       I click the "{text}" collapsible                            |click_collapsible_by_text()
+       I click item no.{index} from "{text}" collapsible list      |click_item_from_collapsible_list()
+
+   Then:
+       "{header}" panel should be {state}                          |check_panel_state() 
+       "{header}" popup should be {state}                          |check_popup_state()
+       "{text}" collapsible should be {state}                      |check_collapsible_state()
+       I should see a list from "{text}" collapsible               |see_list_from_collapsible()
+       "{element_id}" should be filled                             |element_is_filled()
+       
+   Other:
+       Return a random string                                      |rand_str()
+
+   Info:
+       panel states: open, closed
+       popup states: active, hidden
+       collapsible states: enabled, disabled
+
+"""
 import string
 from behave import *
 from time import sleep
@@ -33,7 +31,6 @@ time_fast = 1
 time_mid  = 3
 time_slow = 5
 time_vslow = 7
-
 
 @when(u'I click the "{button_text}" button')
 def click_button_by_text(context, button_text):
@@ -45,7 +42,7 @@ def click_button_by_text(context, button_text):
             return True  
     buttons_count = context.browser.evaluate_script("$('.ui-btn-text').size()")
     for button_index in range(0, buttons_count):
-        if context.browser.evaluate_script("$('.ui-btn-text').eq(%d).text()" % button_index) == button_text:
+        if context.browser.evaluate_script("$('.ui-btn-text').eq(%d).text()" % button_index).strip() == button_text:
             if context.browser.evaluate_script("$('.ui-btn-text').eq(%d).parent().parent().find('input').size()" % button_index) > 0:
                 context.browser.execute_script("$('.ui-btn-text').eq(%d).parent().parent().find('input').click()" % button_index)
             else:
@@ -59,7 +56,7 @@ def click_button_by_text(context, button_text):
 def click_button_by_text_and_parent_header(context, button_text, parent_header):
     parents_count = context.browser.evaluate_script("$('.ui-header').size()")
     for parent_index in range(0, parents_count):
-        if context.browser.evaluate_script("$('.ui-header').eq(%d).find('.ui-title').text()" % parent_index) == parent_header:     
+        if context.browser.evaluate_script("$('.ui-header').eq(%d).find('.ui-title').text()" % parent_index).strip() == parent_header:     
             script_head = "$('.ui-header').eq(%d).parent().find" % parent_index        
             buttons_count = context.browser.evaluate_script(script_head + "('button').size()")
             for button_index in range(0, buttons_count):
@@ -69,7 +66,7 @@ def click_button_by_text_and_parent_header(context, button_text, parent_header):
                     return True        
             buttons_count = context.browser.evaluate_script(script_head + "('.ui-btn-text').size()")
             for button_index in range(0, buttons_count):
-                if context.browser.evaluate_script(script_head + "('.ui-btn-text').eq(%d).text()" % button_index) == button_text:
+                if context.browser.evaluate_script(script_head + "('.ui-btn-text').eq(%d).text()" % button_index).strip() == button_text:
                     if context.browser.evaluate_script(script_head + "('.ui-btn-text').eq(%d).parent().parent().find('input').size()" % button_index) > 0:
                         context.browser.execute_script(script_head + "('.ui-btn-text').eq(%d).parent().parent().find('input').click()" % button_index)
                     else:
@@ -123,6 +120,18 @@ def type_text_in_field(context, text, label_text):
     assert False, u'Can\'t find "%s" field' % label_text
 
 
+@when(u'I wait until "{header}" popup is {state}')
+def check_popup_state(context, header, state):
+    popups_count = context.browser.evaluate_script("$('.ui-popup-container').size()")
+    for i in range(popups_count):
+        if context.browser.evaluate_script("$('.ui-popup-container').eq(%d).find('.ui-title').text()" % i).strip() == header:
+            while True:
+                if context.browser.evaluate_script("$('.ui-popup-container').eq(%d).hasClass('ui-popup-%s')" % (i, state)):
+                    return True
+                sleep(time_slow)
+    assert False, u'Unable to find "%s" popup' % header
+
+
 @then(u'"{header}" panel should be {state}')
 def check_panel_state(context, header, state):
     panels_count = context.browser.evaluate_script("$('.ui-panel').size()")
@@ -148,8 +157,12 @@ def check_popup_state(context, header, state):
 @then(u'"{text}" collapsible should be {state}')
 def check_collapsible_state(context, text, state):
     collapsibles_count = context.browser.evaluate_script("$('.ui-collapsible').size()")
+    print text
     for i in range(0, collapsibles_count):
-        if text in context.browser.evaluate_script("$('.ui-collapsible').eq(%d).find('.ui-btn-text').eq(0).text()" % i):
+        print i
+        col_text = context.browser.evaluate_script("$('.ui-collapsible').eq(%d).find('.ui-btn-text').eq(0).text()" % i)
+        print col_text
+        if text in col_text:
             if context.browser.evaluate_script("$('.ui-collapsible').eq(%d).hasClass('ui-disabled')" % i):
                 if state == 'disabled':
                     return True
@@ -193,3 +206,18 @@ def field_is_filled(context, label_text):
 
 def rand_str(length=8, chars=string.letters + string.digits):
     return ''.join([choice(chars) for i in range(length)])
+
+
+@when(u'I click the {text} menu button')
+def click_menu_button(context, text):
+    index = -1
+    if text == "Machines":
+        index = 0
+    elif text == "Images":
+        index = 1
+    elif text == "Keys":
+        index = 2
+    
+    context.browser.execute_script("$('#home-menu li a').eq(%d).click()" % index)
+    sleep(time_slow)
+    return True

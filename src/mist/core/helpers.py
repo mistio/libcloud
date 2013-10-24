@@ -3,16 +3,187 @@ import struct
 import logging
 import memcache
 from Crypto.Cipher import AES
-from time import time
+from time import time, sleep
 from pymongo import MongoClient
 from pyramid.response import Response
+import jwt, uuid
+from contextlib import contextmanager
+from copy import deepcopy
+from pyramid.response import Response
+from random import randrange
+from base64 import urlsafe_b64encode, urlsafe_b64decode
 
 log = logging.getLogger('mist.core.helpers')
 
 
+@contextmanager
+def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
+    """Use it like this:
+        with get_user(request) as user:
+            code....
+    It will automagically clean up and save the data to the session and
+    the database.
+    If email argument is passed, it tries to lookup user based on email.
+    Otherwise it checks to see if user is logged in (user in session).
+    If that fails and if ext_auth is set to True, it tries to authenticate
+    the user using an auth_key (io speaking to core).
+    If readonly is set to True, no writes will be performed.
+    
+    """
+    
+    # This is supposed to work with the 'with' statement.
+    # You do a :
+    # with get_user as user:
+    #      do_stuff
+    # When the with statement is used, the part up until the yield is run
+    # and the value yielded is stored in the [as variable]. When the with
+    # block is exited in **any** way, the part after the yield statement
+    # is executed. Any exception happening in the with block, will be
+    # caught in this generator function. About how this works, see also:
+    # http://docs.python.org/release/2.5/whatsnew/pep-343.html
+    # By making this part of code a bit more complicated, we make many
+    # other functions a lot simpler.
+    
+    try:
+        cache_host = request.registry.settings['memcached_host']
+        cache = memcache.Client(cache_host)
+        session = request.environ['beaker.session']
+        lock_key = ''
+        user = {}
+
+        # STEP 1: Find the user (identified by email)
+        ext_auth_used = False
+        su_flag = False
+        # if user email is not specifically given (email opt arg not set)
+        if not email:
+            # check if user logged in (session)
+            if 'email' in session:
+                if session.get('su'):
+                    email = session['su']
+                    su_flag = True
+                else:
+                    email = session['email']
+            # check if user authenticating remotely (via auth_key)
+            elif ext_auth:
+                try:
+                    auth_key = request.json_body.get('auth_key')
+                except:
+                    auth_key = request.params.get('auth_key')
+                auth_key = str(auth_key) # we want string, not unicode
+                try:
+                    decoded_auth_key = urlsafe_b64decode(auth_key)
+                except:
+                    log.error("Auth key is not properly urlsafe_b64encoded.")
+                else:
+                    log.debug("auth key = '%s' , b64_decoded = '%s'" % (auth_key, urlsafe_b64decode(auth_key)))
+                    if decoded_auth_key:
+                        parts = decoded_auth_key.split(':')
+                        if len(parts) == 2:
+                            email, hashed_password = parts
+                            log.debug("email:'%s', password:'%s'" %(email, hashed_password))
+                            ext_auth_used = True
+
+        if email:
+            # STEP 2: Lock the user
+            # locking in memcache (only if write access <=> not readonly)
+            if not readonly:
+                lock_key = str("%s:%s" % (email, 'lock')) # 1 lock/user
+                log.debug("lock_key='%s'" % lock_key)
+                lock_value = "%x" % time()
+                times = 0
+                while cache.get(lock_key):
+                    if not times:
+                        log.debug("Lock is set, sleeping.")
+                    sleep(0.1)
+                    times += 1
+                    if times == 100:
+                        log.critical("Hey, I've been waiting for a lock for 10secs! I'll brake the fucking lock!")
+                        break;
+                cache.set(lock_key, lock_value)
+                if times:
+                    log.debug("Slept for %.1f secs and then acquired write lock." % (times*0.1))
+                else:
+                    log.debug("Acquired write lock.")
+            else:
+                log.debug("Get_user readonly so no lock needed.")
+            
+            # STEP 3: Load the user
+            # search for user in memcache
+            user_key = str("%s:%s" % (email, 'user'))
+            user = cache.get(user_key) or {}
+            
+            # only set up mongo conn if needed
+            # if forced to refresh from mongo, or write access, or not in cache
+            if refresh or not readonly or not user:
+                mongo_uri = request.registry.settings['mongo_uri']
+                connection = MongoClient(mongo_uri)
+                db = connection['mist']
+                users = db.users
+            
+            # if forced to refresh or user not cached, fetch from db
+            if refresh or not user:
+                user = users.find_one({'email': email}) or {}
+                if user:
+                    cache.set(user_key, user)
+            
+            # if remote auth, don't forget to actually authenticate
+            if ext_auth_used:
+                if hashed_password != user['password']:
+                    user = {}
+                    
+        user_copy = deepcopy(user)
+        
+        # STEP 4: Return the user
+        yield user
+        
+    except Exception as e:
+        # This block is executed if an exception is raised in the try
+        # block above or inside the with statement that called this function.
+        # An exception occured. Returning False will reraise it.
+        log.error("Get_user got an exception: %s" % e)
+        raise e
+        
+    else:
+        # This block is executed if the 'with' block that called this function
+        # is exited without an exeption.
+        
+        # STEP 5: Write user
+        # if user existed and write access set
+        if user_copy and not readonly:
+            # lock sanity check
+            lock_obs_value = cache.get(lock_key)
+            if lock_obs_value != lock_value:
+                log.critical("Race condition detected! Aborting! Will not save!")
+                raise Exception('Race condition detected! %s != %s' % (lock_obs_value, lock_value))
+                
+            # All went fine. Save to cache and database.
+            if user != user_copy:
+                log.debug("GET_USER: User dict altered, will save.")
+                users.save(user, safe=True)
+                cache.set(user_key, user)
+            else:
+                log.debug("GET_USER: User dict unaltered, will not save.")
+    finally:
+        # This block is always executed in the end no matter what
+        
+        # STEP 6: Release the lock.
+        if lock_key:
+            # lock sanity check
+            lock_obs_value = cache.get(lock_key)
+            if lock_obs_value != lock_value:
+                log.critical("Race condition detected! Aborting! Will not release lock since we don't have it!")
+                raise Exception('Race condition detected! %s != %s' % (lock_obs_value, lock_value))
+            else:
+                # release lock
+                log.debug("Releasing write lock")
+                cache.delete(lock_key)
+
+        
+def create_ext_auth_key(user):
+    return urlsafe_b64encode("%s:%s" % (user['email'], user['password']))
+    
 class CheckSumError(Exception):
     pass
-
 
 def _lazysecret(secret, blocksize=32, padding='}'):
     """pads secret if not legal AES block size (16, 24, 32)"""
@@ -81,39 +252,29 @@ def set_default_key(request):
     session and the database.
 
     """
-    session = request.environ['beaker.session']
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return Response('Unauthorized', 401)
+    with get_user(request) as user:
+        if not user:
+            return Response('Unauthorized', 401)
 
-    params = request.json_body
-    key_name = params.get('key_id', '')
+        key_id = request.matchdict['key']
+        if not key_id:
+            return Response('Keypair not found', 404)
 
-    keypairs = user['keypairs']
+        keypairs = user['keypairs']
+        for key in keypairs:
+            keypairs[key]['default'] = False
 
-    for key in keypairs:
-        keypairs[key]['default'] = False
+        keypairs[key_id]['default'] = True
 
-    keypairs[key_name]['default'] = True
-
-    users.save(user, safe=True)
-
-    session['keypairs'] = user['keypairs']
-    session.save()
-
-    return {}
+    return Response('OK', 200)
 
 
-def log_event(request, **kwargs):
+def log_event(mongo_uri, email, **kwargs):
     "log dict of the keyword args passed"
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
+    connection = MongoClient(mongo_uri)
     logging = connection['mist'].logging
-    session = request.environ['beaker.session']
-    kwargs['email'] = session.get('email', '')
+    kwargs['email'] = email
     kwargs['time'] = time()
     
     # prevent mongo encoding exception
@@ -126,30 +287,15 @@ def log_event(request, **kwargs):
     except:
         log.warn("failed to log event: %s" % kwargs)
 
-
-def save_settings(request):
-    """Stores keys and backend settings from the session to mongodb
-
-    """
-    session = request.environ['beaker.session']
-    email = session.get('email', None)
-    if not email:
-        return False
-
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']
-    users = db.users
-    user = users.find_one({'email': session['email']})
-    if not user:
-        return False
-
-    user['keypairs'] = session['keypairs']
-    user['backends'] = session['backends']
-    
-    try:
-        users.save(user, safe=True)
-    except:
-        return False
-    
-    return True
-
+def zendesk_sso(user, return_to=''):
+    payload = {
+        'iat': int(time()),
+        'jti': str(uuid.uuid1()),
+        'name': user.get('name') or user.get('email',''),
+        'email': user.get('email',''),
+        'external_id' : str(user.get('_id'))
+    }
+    subdomain = 'mistio'
+    shared_key = 'm62Svl6f9uk66sPVY94IfSMybeWzmVyTlkmsCsRy49ZP4m61'
+    token = jwt.encode(payload, shared_key)
+    return "https://" + subdomain + ".zendesk.com/access/jwt?jwt=" + token + "&return_to=" + return_to

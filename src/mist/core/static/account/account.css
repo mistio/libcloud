@@ -6,13 +6,14 @@
     clear: both;
 }
 
-#user-dialog .ui-content {
-    min-height: 120px;
-}
-
-.account-plan {
+.account-plan, .account-trial {
     width: 150px;
     float: right;
+}
+
+.account-trial {
+    display: none;
+    margin-right: 10px;
 }
 
 .current-plan {
@@ -21,20 +22,23 @@
 
 .details-container {
     background-color: #FFFFFF;
-    height: 250px;
-    margin-top: 20px;
     padding: 20px;
     border: 1px solid #CCCCCC;
+    overflow:hidden;
+    zoom:1;
+}
+
+.field-input textarea {
+    display: inline;
 }
 
 .plan-container {
     background-color: #FFF;
     clear: both;
     width: 100%;
-    text-align: left;    
+    text-align: left;
     color: #666;
-    margin-top: 20px;
-    padding:0;
+    padding-top: 10px;
     border: 1px solid #CCCCCC;
 }
 
@@ -47,10 +51,14 @@ table.plans {
     width: 25%;
     border-bottom: 1px solid #EEEEEE;
 }
-    
+
 .plan-text {
     float: left;
-    margin-top: 18px; 
+    margin-top: 18px;
+}
+
+td.text-right {
+    min-width: 350px;
 }
 
 .field-input {
@@ -59,11 +67,58 @@ table.plans {
     float: left;
 }
 
+#page-two .field-input {
+    max-width: 100%;
+    width: 100%;
+}
+
+#page-one .field-input {
+    max-width: 100%;
+    width: 100%;
+}
+
+#label-no-longer {
+    padding-left: 10px;
+    padding-top: 10px;
+}
+
+/* Conditional for < 600px */
+@media only screen and  (max-width: 641px) {
+
+}
+
+/* Conditional for < 740px */
+@media only screen and  (max-width: 740px) {
+
+    #account-details .field-input {
+        max-width:100%;
+        width: 100%;
+    }
+
+    .account-trial {
+        margin-right: 0;
+    }
+
+    td.text-right {
+        min-width: 0;
+    }
+
+    #save-details {
+        margin-top: 7px;
+    }
+
+    #page-one .field-input {
+        max-width: 100%;
+        width: 100%;
+    }
+}
+
 .details-container .field-legend {
-    min-width: 170px;
+    min-width: 240px;
     float: left;
     clear: left;
     margin-top: 15px;
+    font-weight: bold;
 }
 
 .plan-title {
@@ -75,13 +130,32 @@ table.plans {
     width: 200px;
 }
 
-#save-details {
+#save-details, #next-page, #send-feedback {
     width: 150px;
     float: right;
 }
 
-#button-change-card {
+#next-page {
+    clear: left;
+}
+
+#prev-page {
     width: 150px;
+    float: left;
+    clear: left;
+}
+
+#feedback-dialog #page-two .field-input {
+    clear: left;
+}
+
+#feedback-dialog #page-two .field-input textarea {
+    width: 430px;
+    height: 53px
+}
+
+#button-change-card {
+    width: 200px;
     float: left;
     margin-top: 0px;
     margin-left: 10px;t;
@@ -153,10 +227,14 @@ table.plans {
 }
 
 #change-password-dialog {
-    width: 300px;
+    width: 345px;
 }
 
-#subscription-plans .ajax-loader, #account-details .ajax-loader, #change-password-dialog .ajax-loader, #purchase-dialog .ajax-loader, #cancel-dialog .ajax-loader {
+#change-password-dialog label{
+    margin-top: 10px;
+}
+
+#subscription-plans .ajax-loader, #account-details .ajax-loader, #change-password-dialog .ajax-loader, #purchase-dialog .ajax-loader, #cancel-dialog .ajax-loader, #feedback-dialog .ajax-loader, #change-plan-dialog .ajax-loader {
     float: right;
     margin-right: 20px;
     margin-top: 20px;
@@ -166,6 +244,11 @@ table.plans {
     background-repeat: no-repeat;
     display: none;
     height: 16px;
+}
+
+#change-plan-dialog .ajax-loader {
+    margin-right: 170px;
+    margin-top: -70px;
 }
 
 #cancel-dialog .ajax-loader {
@@ -181,7 +264,11 @@ table.plans {
 #subscription-plans .ajax-loader {
     float: left;
 }
-    
+
 .plan-history {
     clear: left;
+}
+
+#prompt-dialog .ui-btn {
+    margin-top: 20px;
 }

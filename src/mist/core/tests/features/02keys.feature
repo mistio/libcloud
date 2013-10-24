@@ -1,0 +1,45 @@
+Feature: Keys
+
+
+    Background:
+
+        Given a browser
+        When I visit mist.io
+        And I login as admin
+        And I click the Keys menu button
+            Then I should see the Keys menu
+
+
+    @web
+    Scenario: Create Key
+
+        When I press the Create button
+        And I type "TestingKey" in "Name:" field
+        And I click the "Generate" button
+        And I wait for 2 seconds
+        And I click the "Create" button
+            Then I should see the "TestingKey" key button
+
+
+    @web
+    Scenario: Rename Key
+
+        When I click "TestingKey" key button
+        And I click the "Rename" button
+        And I type "RenamedKey" in "New name:" field
+        And I click the "Save" button
+        And I click the "Keys" button
+            Then I should see the "RenamedKey" key button
+            And I should not see the "TestingKey" key button
+
+
+    @web
+    Scenario: Delete Key
+
+            Then I should see the "RenamedKey" key button
+        When I click "RenamedKey" key button
+            Then I should see "Public Key"
+        When I click the "Delete" button
+        And I click the "Yes" button
+            Then I should see "Keys"
+            And I should not see the "RenamedKey" key button

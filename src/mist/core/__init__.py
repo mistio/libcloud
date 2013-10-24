@@ -26,6 +26,7 @@ from mist.io import main as iomain
 from mist.core.cache import CacheMiddleware
 from mist.core.carbonclient import bulkupdate
 from mist.core.helpers import encrypt
+from mist.core.scripts.user_actions_shell import main as uas_main
 
 log = logging.getLogger('mist.core')
 
@@ -44,9 +45,10 @@ def main(global_config, **settings):
 
     # Patch beaker to work with memcached
     # https://bitbucket.org/bbangert/beaker/issue/79/attributeerror-when-accessing-a-memcached
-    MemcachedNamespaceManager.__init__old = MemcachedNamespaceManager.__init__
-    MemcachedNamespaceManager.__init__ = __beaker_memcached_patch
-    log.info("monkey patched beaker's memcached module")
+    MemcachedNamespaceManager.__init__ = MemcachedNamespaceManager.__init__
+    #    MemcachedNamespaceManager.__init__ = __beaker_memcached_patch
+    #log.info("monkey patched beaker's memcached module")
+    log.info("no need to monkey patch beaker's memcached any more")
 
     # Import settings from settings.py
     user_config = {}
@@ -82,6 +84,7 @@ def main(global_config, **settings):
     settings['log_exceptions'] = user_config.get('LOG_EXCEPTIONS', False)
     settings['stripe_secret_api_key'] = user_config['STRIPE_SECRET_APIKEY']
     settings['stripe_public_api_key'] = user_config['STRIPE_PUBLIC_APIKEY']
+    settings['google_analytics_id'] = user_config['GOOGLE_ANALYTICS_ID']
 
     config = Configurator(settings=settings)
 
@@ -95,12 +98,16 @@ def main(global_config, **settings):
     # core app routes
     config.add_static_view('core', 'static', cache_max_age=3600)
     config.add_route('home', '/')
+    config.add_route('tos', '/tos')
+    config.add_route('privacy', '/privacy')
     config.add_route('login', '/login')
+    config.add_route('login_service', 'login/{service}')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
     config.add_route('confirm', '/confirm')
     config.add_route('backends', '/backends')
     config.add_route('backend_action', '/backends/{backend}')
+    config.add_route('images', '/backends/{backend}/images')
     config.add_route('machines', '/backends/{backend}/machines')
     config.add_route('machine', '/backends/{backend}/machines/{machine}')
     config.add_route('alerts', '/backends/{backend}/machines/{machine}/alerts')
@@ -113,14 +120,18 @@ def main(global_config, **settings):
                      '/backends/{backend}/machines/{machine}/metadata')
 
     config.add_route('keys', '/keys')
-    config.add_route('key', '/keys/{key}')
+    config.add_route('key_action', '/keys/{key}')
+    config.add_route('key_generate', '/key_generate')
+    config.add_route('key_association', '/backends/{backend}/machines/{machine}/keys/{key}')
 
     config.add_route('rules', '/rules')
     config.add_route('rule', '/rules/{rule}')
-
+    
     config.add_route('manage', '/manage')
     config.add_route('account', '/account')
+    config.add_route('feedback', '/feedback')
     config.add_route('purchase', '/purchase')
+    config.add_route('get_monitored', '/get_monitored')
     config.add_route('card', '/card')
     config.add_route('promo_code', '/promo_code')
     config.add_route('users', '/users')
@@ -131,6 +142,10 @@ def main(global_config, **settings):
     config.add_route('forgot_password', '/forgot')
     config.add_route('reset_password', '/reset_password')
     config.add_route('check_auth', '/auth')
+    config.add_route('image', '/backends/{backend}/images/{image}')
+    config.add_route('memcache', '/memcache/{key}')
+    config.add_route('su', '/su')
+    config.add_route('stripe', '/stripe')
 
     config.scan()
 
@@ -268,11 +283,14 @@ def update_customer_data():
     cio = CustomerIO(site_id, api_key)
     
     for user in users.find():
+        if not user.get('email'):
+            continue
         monitored_machines = 0
-        for b in user['backends']:
-            for m in user['backends'][b].get('machines',{}):                
-                if user['backends'][b]['machines'][m].get('hasMonitoring'):
-                    monitored_machines+=1
+        if user.get('backends'):
+            for b in user['backends']:
+                for m in user['backends'][b].get('machines',{}):
+                    if user['backends'][b]['machines'][m].get('hasMonitoring'):
+                        monitored_machines+=1
                     
         cio.identify(id = user['email'], 
                      email = user['email'], 
@@ -284,7 +302,11 @@ def update_customer_data():
                      invitation_date = user.get('invitation_date', None),
                      invitation_accepted = user.get('invitation_accepted', None),
                      backends = len(user.get('backends', {})),
-                     keys = len(user.get('keys', {})),
+                     keypairs = len(user.get('keypairs', {})),
+                     plans = user.get('plans', []),
+                     number_of_servers = user.get('number_of_servers', 0),
+                     country = user.get('country', 'N/A'),
+                     number_of_people = user.get('number_of_people', 0),
                      machines = user.get('total_machine_count', 0),
                      monitored_machines = monitored_machines,
                      token = "%s" % encrypt("%s:%s:%s" % (user['_id'], user['email'], timestamp), secret),
@@ -341,7 +363,13 @@ def update_metrics():
             for m in user['backends'][b].get('machines',{}):                
                 if user['backends'][b]['machines'][m].get('hasMonitoring'):
                     monitored_machines+=1
-    
+
+    startup_exp = "not is_admin and has_plan and not has_curr_plan_trial and has_curr_plan_startup and (not curr_plan_has_expiration or not curr_plan_expired)"
+    basic_exp = "not is_admin and has_plan and not has_curr_plan_trial and has_curr_plan_basic and (not curr_plan_has_expiration or not curr_plan_expired)"
+    enterprise_exp = "not is_admin and has_plan and not has_curr_plan_trial and has_curr_plan_enterprise and (not curr_plan_has_expiration or not curr_plan_expired)"
+    promo_exp = "not is_admin and has_plan and not has_curr_plan_trial and has_curr_plan_promo and (not curr_plan_has_expiration or not curr_plan_expired)"
+    trial_exp = "not is_admin and has_plan and has_curr_plan_trial and (not curr_plan_has_expiration or not curr_plan_expired)"
+
     metric = { 'users': users.count(),
                'confirmed_users': confirmed_users.count(),
                'active_users': active_users,
@@ -353,7 +381,12 @@ def update_metrics():
                'machines_created': machines_created.count(),
                'machines_destroyed': machines_destroyed.count(),
                'logins': logins.count(),
-               'logouts': logouts.count(),             
+               'logouts': logouts.count(),
+               'startup_users': len(uas_main(mongo_uri, startup_exp)),
+               'basic_users': len(uas_main(mongo_uri, basic_exp)),
+               'enterprise_users': len(uas_main(mongo_uri, enterprise_exp)),
+               'promo_users': len(uas_main(mongo_uri, promo_exp)),
+               'trial_users': len(uas_main(mongo_uri, trial_exp)),
                }
     
     print metric
@@ -385,7 +418,7 @@ class MistMiddleware(object):
         target = self.app_core
         # check if logged in and request in mist.io valid paths
         if logged_in and self.app_io.routes_mapper(req)['match'] is not None:
-            if req.path in ['/'] or self.app_core.routes_mapper(req)['match'] is None:
+            if self.app_core.routes_mapper(req)['match'] is None:
                 target = self.app_io
                 
         if self.log_exceptions:

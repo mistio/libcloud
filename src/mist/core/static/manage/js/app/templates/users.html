@@ -10,8 +10,26 @@
         <h1>mist.io user management</h1>
 
     </div>
-
+ 
+ 
     <div data-role="content">
+ 
+        {{view Mist.UserSearchView}}
+        
+        {{#if view.searchMode}}
+        <a class="flip-search-button" 
+           data-role="button" 
+           data-icon="arrow-u"
+           data-theme="b"
+           {{action flipSearchMode target="view"}}>Close</a>
+        {{else}}
+        <a class="flip-search-button"
+           data-role="button"
+           data-icon="arrow-d"
+           data-theme="b"
+           {{action flipSearchMode target="view"}}>Search</a>
+        {{/if}}
+        
         <a href="#invitation-dialog"
             id="mist-invite-users"
             data-rel="dialog"
@@ -21,21 +39,21 @@
             data-role="button"
             data-icon="plus"
             {{action inviteUsers}}>Invite</a>
-
+            
         <ul id="users-list"
             data-role="listview"
             data-filter="true"
             data-inset="true"
             data-theme="c"
             data-filter-placeholder="Filter users...">
-            {{#each Mist.usersController}}
+            {{#each Mist.renderedUsers}}
                 {{view Mist.UserListView userBinding="this"}}
             {{/each}}
         </ul>
 
         <div class="bottom-padding"></div>
     </div>
-
+    
     <div class="users-footer" data-role="footer" data-theme="a">
         <div class="actions" data-role="controlgroup" data-type="horizontal">
             <a href="#dialog-confirm"
