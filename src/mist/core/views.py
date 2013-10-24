@@ -479,7 +479,7 @@ def user_current_plan(user):
     if plans:
         #get the latest plan, check if it has expired and return
         current_plan = plans[-1]
-        if current_plan['isTrial']:
+        if current_plan.get('isTrial', False):
             current_plan['isTrial'] = 'True'
         expiration = float(current_plan.get('expiration', 0))
         if expiration and expiration < time():
