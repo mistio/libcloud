@@ -300,6 +300,32 @@
                <label class="modal-label" for="email">E-mail</label>
             </div>
             <input type="text" id="email" name="email" value="" />
+            <div class="field-legend">First name: </div>
+            <div class="field-input">
+                <input type="text" id="details-user-first-name" />
+            </div>
+
+            <div class="field-legend">Last name: </div>
+            <div class="field-input">
+                <input type="text" id="details-user-last-name" />
+            </div>
+
+            <div class="field-legend">Company name: </div>
+            <div class="field-input">
+                <input type="text" id="details-company-name" />
+            </div>
+
+            <div class="field-legend">How many servers do you have: </div>
+            <div class="field-input">
+                <select id="details-number_of_servers">
+                    <option value="">-- Select --</option>
+                    <option vale="1-5">1-5</option>
+                    <option vale="6-20">6-20</option>
+                    <option vale="21-100">21-100</option>
+                    <option vale="100+">100+</option>
+                </select>
+            </div>
+
             <div id="promo-question">
                 Do you have a promo code? 
                 <a href="#" id="promo-container-link">Yes</a>

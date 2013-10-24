@@ -404,7 +404,7 @@ def update_user_settings(request, renderer='json'):
             if not len(user_plans):
                 new_plan = {'started': time(), 'title': plan,
                             'machine_limit': PLAN.get('machine_limit'),
-                            'expiration': add_months(1), 'isTrial': 'True' }
+                            'expiration': add_months(1), 'isTrial': True }
                 user_plans.append(new_plan)                
                 user['plans'] = user_plans
                 user['first_name'] = params.get('first_name', '')
@@ -412,7 +412,7 @@ def update_user_settings(request, renderer='json'):
                 user['company_name'] = params.get('company_name', '')
                 user['country'] = params.get('country', '')
                 user['number_of_servers'] = params.get('number_of_servers', '')      
-                user['number_of_people'] = params.get('number_of_people', '')                                                                              
+                user['number_of_people'] = params.get('number_of_people', '')
                 log.debug("will now save (plans)")
                 return new_plan
             else:
@@ -443,12 +443,8 @@ def update_user_settings(request, renderer='json'):
             user['number_of_people'] = params.get('number_of_people', '')
             user['hosted'] = params.get('hosted', '')
             user['discover'] = params.get('discover', '')
-            user['no_longer'] = params.get('no_longer', '')
-            user['no_longer_reason'] = params.get('no_longer_reason', '')
+            user['satisfied'] = params.get('satisfied', '')
             user['alternatives'] = params.get('alternatives', '')
-            user['benefit'] = params.get('benefit', '')
-            user['recommended'] = params.get('recommended', '')
-            user['type_of_person'] = params.get('type_of_person', '')
             user['improve'] = params.get('improve', '')
             user['follow_up'] = params.get('follow_up', '')
             log.debug("will now save (plans)")
@@ -483,6 +479,8 @@ def user_current_plan(user):
     if plans:
         #get the latest plan, check if it has expired and return
         current_plan = plans[-1]
+        if current_plan.get('isTrial', False):
+            current_plan['isTrial'] = 'True'
         expiration = float(current_plan.get('expiration', 0))
         if expiration and expiration < time():
             current_plan['has_expired'] = 'True'
@@ -952,6 +950,10 @@ def register(request):
     db = connection['mist']    
     email = request.params.get('email', '').lower()
     promo_code = request.params.get('promo_code', '')
+    firstname = request.params.get('firstname', '')
+    lastname = request.params.get('lastname', '')
+    companyname = request.params.get('companyname', '')
+    numberofservers = request.params.get('numberofservers', '')
     banned = request.registry.settings['banned_email_providers']
     if email.split('@')[1] in banned:
         return Response('Email provider is banned', 400)
@@ -975,6 +977,10 @@ def register(request):
     if not user:
         log.debug("will now save (register)")
         users.save({'email': email,
+                    'first_name': firstname,
+                    'last_name': lastname,
+                    'company_name': companyname,
+                    'number_of_servers': numberofservers,
                     'backends': {},
                     'keypairs': {},
                     'activation_key': activation_key,
