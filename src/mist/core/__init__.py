@@ -27,6 +27,7 @@ from mist.core.cache import CacheMiddleware
 from mist.core.carbonclient import bulkupdate
 from mist.core.helpers import encrypt
 from mist.core.scripts.user_actions_shell import main as uas_main
+from mist.core.views import user_current_plan
 
 log = logging.getLogger('mist.core')
 
@@ -291,7 +292,7 @@ def update_customer_data():
                 for m in user['backends'][b].get('machines',{}):
                     if user['backends'][b]['machines'][m].get('hasMonitoring'):
                         monitored_machines+=1
-                    
+
         cio.identify(id = user['email'], 
                      email = user['email'], 
                      first_name = user.get('first_name', None),
@@ -304,7 +305,7 @@ def update_customer_data():
                      invitation_accepted = user.get('invitation_accepted', None),
                      backends = len(user.get('backends', {})),
                      keypairs = len(user.get('keypairs', {})),
-                     plans = user.get('plans', []),
+                     plans = user_current_plan(user).get('title'),
                      number_of_servers = user.get('number_of_servers', 0),
                      country = user.get('country', 'N/A'),
                      number_of_people = user.get('number_of_people', 0),
