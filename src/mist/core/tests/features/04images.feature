@@ -12,7 +12,7 @@ Feature: Images Actions
 
         Given credentials
         Given a EC2 backend
-        Given A key named "Testing Key"  
+        Given a key named "Testing Key"  
         
         
     @web
