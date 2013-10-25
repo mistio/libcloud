@@ -243,13 +243,6 @@ def get_mon_count(user):
                 mon_machines += 1
     return mon_machines
 
-@view_config(route_name='get_monitored', request_method='GET', renderer='json')
-def get_monitored(request, renderer='json'):
-    with get_user(request) as user:
-        if not user:
-            return Response('Unauthorized', 401)
-        return get_mon_count(user)
-    
 @view_config(route_name='purchase', request_method='POST', renderer='json')
 def purchase_plan(request, renderer='json'):
     with get_user(request) as user:
@@ -271,19 +264,11 @@ def purchase_plan(request, renderer='json'):
                 PLAN = p
 
         limit = PLAN['machine_limit']
-        mon_machines = 0
-        for b_id in user.get('backends', {}):
-            backend = user['backends'][b_id]
-            for m_id in backend.get('machines', {}):
-                machine = backend['machines'][m_id]
-                if machine.get('hasMonitoring'):
-                    mon_machines += 1
-        log.error("Trying to change plan. Number of monitored machine is %d, new plan allows %d" % (mon_machines, limit))
+        mon_machines = get_mon_count(user)
+
         if mon_machines > limit:
-            #~ payload = {'limit': limit, 'count': mon_machines}
-            #~ request.response.status = '403'
-            #~ return payload
-            return Response('Machine limit', 403)
+            error_message = 'You have %d monnitored machines, but the new plan allows only %d' % (mon_machines, limit)
+            return Response(error_message, 400)
 
         user_plans = user.get('plans', [])
         card = params.get('token','')

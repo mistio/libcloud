@@ -346,7 +346,7 @@
                     <td {{bindAttr class=":num this.title"}}>{{this.machine_limit}}</td>
                     <td class="text-right">
                         <div class="ajax-loader"></div>
-                        <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action checkPurchase this target="view"}}>Upgrade</a>
+                        <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action openChangePlan this target="view"}}>Upgrade</a>
                         <a {{bindAttr class=":account-trial this.title"}} data-role="button" data-theme="b" {{action getTrial this target="view"}}>Try it</a>
                     </td>
                   </tr>
@@ -451,16 +451,6 @@
         <div class="ajax-loader"></div>
     </div>
     </div>
-</div>
-
-<div id="prompt-dialog" class="mist-dialog" data-role="popup">
-    <div data-role="header">
-        <h1>Warning</h1>
-    </div>
-    <div data-role="content" data-theme="c">
-    <p>You have {{view.mon_count}} monitored machines and this plan allows {{view.allowed_machines}} monitored machines</p>
-    <button data-theme="b" {{action closePrompt target="view"}}>OK</button>
-    <div class="ajax-loader"></div>
 </div>
 
 <div id="change-plan-dialog" class="mist-dialog" data-role="popup">
