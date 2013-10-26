@@ -10,16 +10,18 @@ as class methods.
 """
 
 
+
 from mist.io.dal import StrField, IntField
 from mist.io.dal import FloatField, BoolField
 from mist.io.dal import ListField, DictField
-from mist.io.dal import getModelField, getSeqFieldsField
-from mist.io.dal import BaseModel
+from mist.io.dal import getOODictField
+from mist.io.dal import getFieldsListField, getFieldsDictField
+from mist.io.dal import OODict
 from mist.core.dal import UserEngine
 from mist.io.model import User as UserIo
 
 
-class Rule(BaseModel):
+class Rule(OODict):
     pass
 
 

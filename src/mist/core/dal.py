@@ -33,7 +33,7 @@ from contextlib import contextmanager
 from pymongo import MongoClient
 from memcache import Client as MemcacheClient
 
-from mist.io.dal import BaseModel
+from mist.io.dal import OODict
 
 
 MONGO_URI = 'localhost:27017'
@@ -118,7 +118,7 @@ class MemcacheLock(object):
         return "MemcacheLock(key='%s')" % self.key
 
 
-class UserEngine(BaseModel):
+class UserEngine(OODict):
     _mongo_uri = ''
     _memcache_host = ''
     _mongo_conn = None
