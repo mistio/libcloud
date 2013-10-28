@@ -1,3 +1,6 @@
+// Immediately hide the racks image
+document.getElementById('upper-right-back').style.display = 'none';
+
 $(document).bind('pageinit', function(){
     if (window.location.hash == '#thankyou' || window.location.hash == '#badkey'
         || window.location.hash == 'pwreset') {
@@ -35,7 +38,7 @@ $(document).ready(function() {
 				tp = $(document).scrollTop();
 
 			if (section.offset() && tp >= section.offset().top - focusOffset) {
-				$('.header-item').add('#header-title').removeClass('active')
+				$('.header-item').add('#header-title').removeClass('active');
 				$this.addClass('active');
 			}
 		});
@@ -601,10 +604,11 @@ $(window).load(function() {
                     ';
 
     $('#footer-social').html(social);
-
-	if (!$.browser.msie) {
-		toggleLEDs();
-	}
+    try{
+    	if (!$.browser.msie) {
+    		toggleLEDs();
+    	}
+	} catch(e){}
 });
 
 function toggleLEDs() {
@@ -627,10 +631,10 @@ $(document).on('pageshow', '#signup', function() {
 	$('#signup .modal-footer input').button('disable');
     $('#signup input#email').val('');
     $('#signup input#promo_code').val('');
-    $('#signup input#email').focus();
+    $('#signup input#name').focus();
     //add it in the DOM queue to ensure it runs after drawing the element
     setTimeout(function(){
-        $('#signup input#email').focus();
+        $('#signup input#name').focus();
     },0);
 
 });
