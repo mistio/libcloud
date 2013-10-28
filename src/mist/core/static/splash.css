@@ -100,6 +100,10 @@ cols    1     2      3      4      5      6      7      8      9      10
 px      68    160    252    344    436    528    620    712    804    896    */
 
 
+.ui-corner-all, .ui-btn-corner-all {
+    border-radius: 0.3em;
+}
+
 #header, #upper, .section, #footer {
     width: 960px;
     margin: 0 auto;
@@ -151,7 +155,6 @@ px      68    160    252    344    436    528    620    712    804    896    */
     float: left;
     position: relative;
     top: 3px;
-    vertical-align: center;
     padding: 8px 20px 7px 20px;
     cursor: pointer;
 }
@@ -175,6 +178,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 #header .header-item {
     text-decoration: none;
     color: #ddd;
+    text-shadow: none;
 }
 
 #header .header-item.active {
@@ -395,6 +399,10 @@ span.webfwd-badge {
 }
 
 #features {
+
+}
+
+#howitworks {
     background: #f5f5f5;
     border-top: 1px solid #c7c8c8;
     border-bottom: 1px solid #c7c8c8;
@@ -412,6 +420,12 @@ span.webfwd-badge {
     float: left;
 }
 
+#features .feature {
+    margin: 10px 30px 20px;
+    width: 418px;
+    height: 125px;
+}    
+
 .feature h3 {
     padding: 7px 0 8px 0;
     margin: 7px 0 8px 0;
@@ -426,20 +440,12 @@ span.webfwd-badge {
 
 }
 
-#feature-secure {
-    background: url(features/secure.png) left 13px no-repeat;
-}
-
-#feature-friendly {
-    background: url(features/friendly.png) left 14px no-repeat;
-}
-
 #feature-open {
     background: url(features/open.png) left 15px no-repeat;
 }
 
-#feature-interop {
-    background: url(features/interop.png) left 14px no-repeat;
+#feature-multicloud {
+    background: url(features/multicloud.png) left 14px no-repeat;
 }
 
 #feature-alert {
@@ -775,6 +781,10 @@ min-height: 38px;
     padding: 8px;
 }
 
+#tumblr-badge li {
+    margin-bottom: 10px;
+}
+
 #tumblr-badge .tumblr-post-title {
     color: #333;
     font-weight: bold;
@@ -845,14 +855,16 @@ min-height: 38px;
     color: #6ab42d;
 }
 
-#tos iframe, #privacy iframe {
+#tos, #privacy {
     width: 100%;
     height: 250px;
+    max-width: 400px;
 }
 
-#tos .ui-content, #privacy .ui-content {
-    padding: 0;
-    padding-right: 5px;
+#tos-content, #privacy-content {
+    padding: 10px;
+    overflow-y: scroll;
+    max-height: 250px;
 }
 
 .box-round {
@@ -941,7 +953,7 @@ min-height: 38px;
 .modal-header .ui-title {
     color: #efeff1;
     font-size: 18px !important;
-    margin: .6em 10% .8em;
+    margin: .6em;
 }
 
 .modal-header .ui-btn {
@@ -957,8 +969,12 @@ min-height: 38px;
 }
 
 .modal-body .modal-label {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     margin-top: 8px;
+}
+
+.modal-body div.ui-select, .modal-body div.ui-input-text {
+    margin-bottom: 20px;
 }
 
 .modal-body .modal-label span {
@@ -1050,7 +1066,7 @@ px      68    160    252    344    436    528    620    712    */
     }
 
     #features .feature {
-        height: 180px;
+        height: 90px;
     }
 
     .howitworks-step {
@@ -1089,7 +1105,10 @@ px      68    160    252    344    436    528    620    712    */
         margin: 10px 4px;
     }
 
-
+    #tumblr-badge {
+        float: left;
+        margin-top: 30px;
+    }
 }
 
 
@@ -1242,13 +1261,13 @@ px      68    160    252    */
     }
 
     .pricing-strap {
-margin: 26px auto 0px auto;
-font-size: 20px;
-line-height: 1.17em;
-color: #677;
-float: none;
-width: 340px;
-}
+        margin: 26px auto 0px auto;
+        font-size: 20px;
+        line-height: 1.17em;
+        color: #677;
+        float: none;
+        width: 340px;
+    }
 
 
     #providers .section div {
@@ -1278,6 +1297,9 @@ width: 340px;
         float: none;
     }
 
+    #tumblr-badge {
+        float: left;
+    }
 }
 
 
@@ -1391,15 +1413,21 @@ px      68    160    252    344    436    */
 
 @media only screen and (max-width: 480px) {
     .pricing-strap {
-margin: 26px auto 0px auto;
-font-size: 16px;
-line-height: 1.17em;
-color: #677;
-float: none;
-width: 270px;
-}
+        margin: 26px auto 0px auto;
+        font-size: 16px;
+        line-height: 1.17em;
+        color: #677;
+        float: none;
+        width: 270px;
+    }
 
 
-.ui-body-c, .ui-overlay-c {
-    background-color: #F9F9F9;
+    .ui-body-c, .ui-overlay-c {
+        background-color: #F9F9F9;
+    }
+    
+    #tumblr-badge {
+        float: right;
+        margin-top: 30px;
+    }
 }

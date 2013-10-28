@@ -935,10 +935,9 @@ def register(request):
     db = connection['mist']    
     email = request.params.get('email', '').lower()
     promo_code = request.params.get('promo_code', '')
-    firstname = request.params.get('firstname', '')
-    lastname = request.params.get('lastname', '')
-    companyname = request.params.get('companyname', '')
-    numberofservers = request.params.get('numberofservers', '')
+    name = request.params.get('name', '')
+    company_name = request.params.get('company_name', '')
+    number_of_servers = request.params.get('number_of_servers', '')
     banned = request.registry.settings['banned_email_providers']
     if email.split('@')[1] in banned:
         return Response('Email provider is banned', 400)
@@ -962,10 +961,9 @@ def register(request):
     if not user:
         log.debug("will now save (register)")
         users.save({'email': email,
-                    'first_name': firstname,
-                    'last_name': lastname,
-                    'company_name': companyname,
-                    'number_of_servers': numberofservers,
+                    'name': name,
+                    'company_name': company_name,
+                    'number_of_servers': number_of_servers,
                     'backends': {},
                     'keypairs': {},
                     'activation_key': activation_key,
@@ -993,8 +991,8 @@ def register(request):
         activation_key = None
 
     ip_addr = request.get('HTTP_X_REAL_IP', None ) or \
-        request.get('HTTP_X_FORWARDED_FOR', None ) or \
-        request.get('REMOTE_ADDR','0.0.0.0')
+                request.get('HTTP_X_FORWARDED_FOR', None ) or \
+                request.get('REMOTE_ADDR','0.0.0.0')
     subject = request.registry.settings['confirmation_email_subject']
     sender = request.registry.settings['email_from']
     extra_headers = {'Date': formatdate()}
@@ -1007,10 +1005,10 @@ def register(request):
         log.debug("will now save (register)")
         users.save(user, safe=True)
         message = Message(subject=subject,
-              sender=sender,
-              extra_headers=extra_headers,
-              recipients=[email],
-              body=body % (email, request['HTTP_REFERER'], activation_key, ip_addr, request['HTTP_REFERER']))
+                          sender=sender,
+                          extra_headers=extra_headers,
+                          recipients=[email],
+                          body=body % (email, request['HTTP_REFERER'], activation_key, ip_addr, request['HTTP_REFERER']))
         
         try:
             request.registry['mailer'].send_immediately(message, fail_silently=False)

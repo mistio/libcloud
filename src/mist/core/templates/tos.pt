@@ -6,18 +6,24 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0">
 
-    <link rel="stylesheet" href="core/jquery.mobile-1.3.1.min.css" />
+    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css'>
+
+    <link rel="stylesheet" href="http://code.jquery.com/mobile/1.3.2/jquery.mobile-1.3.2.min.css" />
+
     <link rel="shortcut icon" href="core/favicon.ico">
     <!--[if lt IE 9]>
       <script src="//html5shim.googlecode.com/svn/trunk/html5.js"></script>
     <![endif]-->
 
-    <script src="core/jquery-1.10.1.min.js"></script>
-    <script src="core/jquery.mobile-1.3.1.min.js"></script>
+    <script src="http://code.jquery.com/jquery-1.10.2.min.js"></script>
+    <script src="http://code.jquery.com/mobile/1.3.2/jquery.mobile-1.3.2.js"></script>
     <script src="core/tos.js"></script>
 
-    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css'>
-
+    <style>
+        body {
+           font: 16px/22px 'Open Sans', Helvetica, Arial, sans-serif;
+        }
+    </style>
   </head>
 
   <body lang="en">
