@@ -268,21 +268,16 @@
 
 
     <!--modal signup -->
-    <div data-role="dialog" data-close-btn="none" class="modal fade" id="signup">
+    <div data-role="dialog" class="modal fade" id="signup">
       <div class="modal-header" data-role="header">
           <h4>Welcome to mist.io!</h4>
       </div>
       <div data-role="content">
           <div class="modal-body">
             <div class="modal-label">
-               <label class="modal-label" for="first-name">What's your first name?</label>
+               <label class="modal-label" for="name">What's your name?</label>
             </div>
-            <input type="text" id="first-name" name="first-name" value="" />
-            
-            <div class="modal-label">
-               <label class="modal-label" for="last-name">What's your last name?</label>
-            </div>
-            <input type="text" id="last-name" name="last-name" value="" />
+            <input type="text" id="name" name="name" value="" />
             
             <div class="modal-label">
                <label class="modal-label" for="email">What's your e-mail address?</label>
@@ -290,9 +285,9 @@
             <input type="text" id="email" name="email" value="" />
 
             <div class="modal-label">
-               <label class="modal-label" for="company">What's your company name?</label>
+               <label class="modal-label" for="company_name">What's your company name?</label>
             </div>
-            <input type="text" id="company" name="company" value="" />
+            <input type="text" id="company_name" name="company_name" value="" />
 
             <div class="modal-label">
                <label class="modal-label" for="number_of_servers">How many servers do you have?</label>
