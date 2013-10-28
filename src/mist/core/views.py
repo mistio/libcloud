@@ -973,10 +973,20 @@ def register(request):
     users = db.users
     user = users.find_one({'email': email})
     activation_key = hex(getrandbits(255))[2:-1]
+    
+    name = name.split()
+    if len(name) > 1:
+        first_name = name[0]
+        last_name = name[1]
+    elif name:
+        first_name = name[0]
+        last_name = ''
+    
     if not user:
         log.debug("will now save (register)")
         users.save({'email': email,
-                    'name': name,
+                    'first_name': first_name,
+                    'last_name': last_name,
                     'company_name': company_name,
                     'number_of_servers': number_of_servers,
                     'backends': {},

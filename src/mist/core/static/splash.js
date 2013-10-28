@@ -97,12 +97,11 @@ $(document).ready(function() {
 	//
 	
 	function validateSignupData() {
-        var mail = $('#signup .modal-body #email').val();
-        var firstname = $('#signup .modal-body #first-name').val();
-        var lastname = $('#signup .modal-body #last-name').val();
-        var companyname = $('#signup .modal-body #company').val();
-        var numberofservers = $('#signup .modal-body #number_of_servers').val();
-        if (validateEmail(mail) && firstname && lastname && companyname && numberofservers) {
+        var mail = $('#email').val();
+        var name = $('#name').val();
+        var company_name = $('#company_name').val();
+        var numberofservers = $('#number_of_servers').val();
+        if (validateEmail(mail) && name && company_name && numberofservers) {
             $('#signup-button').button('enable');
         } else {
             $('#signup-button').button('disable');
@@ -325,9 +324,8 @@ $(document).ready(function() {
 			ajaxerror = $('#signup .modal-footer .ajax-error');
 		e.preventDefault();
 		e.stopPropagation();
-        var firstname = $('#first-name').val();
-        var lastname = $('#last-name').val();
-        var companyname = $('#company').val();
+        var name = $('#name').val();
+        var company_name = $('#company_name').val();
         var numberofservers = $('#number_of_servers').val();
 	    if (!$this.hasClass('disabled')) {
 		    $this.addClass('disabled');
@@ -339,10 +337,9 @@ $(document).ready(function() {
             $.ajax({
                 type: "POST",
                 data: {'email': mail, 
-                       'firstname': firstname,
-                       'lastname': lastname,
-                       'companyname': companyname,
-                       'numberofservers': numberofservers,
+                       'name': name,
+                       'company_name': company_name,
+                       'number_of_servers': numberofservers,
                        'promo_code': promocode
                 },
                 url: '/register',
