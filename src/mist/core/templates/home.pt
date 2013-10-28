@@ -275,9 +275,14 @@
       <div data-role="content">
           <div class="modal-body">
             <div class="modal-label">
-               <label class="modal-label" for="name">What's your name?</label>
+               <label class="modal-label" for="first-name">What's your first name?</label>
             </div>
-            <input type="text" id="name" name="name" value="" />
+            <input type="text" id="first-name" name="first-name" value="" />
+            
+            <div class="modal-label">
+               <label class="modal-label" for="last-name">What's your last name?</label>
+            </div>
+            <input type="text" id="last-name" name="last-name" value="" />
             
             <div class="modal-label">
                <label class="modal-label" for="email">What's your e-mail address?</label>
@@ -292,7 +297,7 @@
             <div class="modal-label">
                <label class="modal-label" for="number_of_servers">How many servers do you have?</label>
             </div>
-            <select name="number_of_servers" data-native-menu="false">
+            <select name="number_of_servers" id="number_of_servers" data-native-menu="false">
                 <option value="">- Select -</option>
                 <option vale="1-5">1-5</option>
                 <option vale="6-20">6-20</option>
@@ -303,7 +308,7 @@
           <div class="modal-footer">
             By signing up, you agree to our <a href="#tos" data-rel="popup" data-inline="true" data-transition="pop" data-position-to="window">terms of service</a>.
             
-            <input type="submit" id="signup-button" value="Sign Up" data-theme="c"/>
+            <button id="signup-button" data-theme="c" disabled >Sign Up</button>
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
             

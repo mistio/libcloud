@@ -95,30 +95,24 @@ $(document).ready(function() {
 	//
 	// Signup modal behavior.
 	//
+	
+	function validateSignupData() {
+        var mail = $('#signup .modal-body #email').val();
+        var firstname = $('#signup .modal-body #first-name').val();
+        var lastname = $('#signup .modal-body #last-name').val();
+        var companyname = $('#signup .modal-body #company').val();
+        var numberofservers = $('#signup .modal-body #number_of_servers').val();
+        if (validateEmail(mail) && firstname && lastname && companyname && numberofservers) {
+            $('#signup-button').button('enable');
+        } else {
+            $('#signup-button').button('disable');
+        }
+	}
 	$(document).on('keyup change click', '#signup .modal-body input', function() {
-        var mail = $('#signup .modal-body #email').val();
-        var firstname = $('#signup .modal-body #details-user-first-name').val();
-        var lastname = $('#signup .modal-body #details-user-last-name').val();
-        var companyname = $('#signup .modal-body #details-company-name').val();
-        var numberofservers = $('#signup .modal-body #details-number_of_servers').val();
-		if (validateEmail(mail) && firstname && lastname && companyname && numberofservers) {
-			$('#signup .modal-footer input').button('enable');
-		} else {
-			$('#signup .modal-footer input').button('disable');
-		}
+        validateSignupData();
 	});
-
 	$(document).on('change', '#signup .modal-body select', function() {
-        var mail = $('#signup .modal-body #email').val();
-        var firstname = $('#signup .modal-body #details-user-first-name').val();
-        var lastname = $('#signup .modal-body #details-user-last-name').val();
-        var companyname = $('#signup .modal-body #details-company-name').val();
-        var numberofservers = $('#signup .modal-body #details-number_of_servers').val();
-		if (validateEmail(mail) && firstname && lastname && companyname && numberofservers) {
-			$('#signup .modal-footer input').button('enable');
-		} else {
-			$('#signup .modal-footer input').button('disable');
-		}
+	    validateSignupData();
 	});
 
     $(document).on('keyup change click', '#pwreset .modal-body input', function() {
@@ -323,7 +317,7 @@ $(document).ready(function() {
     });
 
 	// Register client-side mail validation
-	$('#signup .modal-footer input').click(function(e) {
+	$('#signup-button').click(function(e) {
 		var $this = $(this),
             mailfield = $('#signup .modal-body #email'),
             promocodefield = $('#signup .modal-body #promo_code'),
@@ -331,10 +325,10 @@ $(document).ready(function() {
 			ajaxerror = $('#signup .modal-footer .ajax-error');
 		e.preventDefault();
 		e.stopPropagation();
-        var firstname = $('#details-user-first-name').val();
-        var lastname = $('#details-user-last-name').val();
-        var companyname = $('#details-company-name').val();
-        var numberofservers = $('#details-number_of_servers').val();
+        var firstname = $('#first-name').val();
+        var lastname = $('#last-name').val();
+        var companyname = $('#company').val();
+        var numberofservers = $('#number_of_servers').val();
 	    if (!$this.hasClass('disabled')) {
 		    $this.addClass('disabled');
 		    mailfield.attr('disabled', true);
@@ -628,7 +622,7 @@ $(document).on('keyup keydown keypress', '.modal', closeOnEscape);
 $(document).on('keyup keydown keypress', '.modal input', closeOnEscape);
 
 $(document).on('pageshow', '#signup', function() {
-	$('#signup .modal-footer input').button('disable');
+	$('#signup-button').button('disable');
     $('#signup input#email').val('');
     $('#signup input#promo_code').val('');
     $('#signup input#name').focus();
