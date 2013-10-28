@@ -84,23 +84,23 @@ class MemcacheLock(object):
             sleep(self.sleep)
             times += 1
             if times * self.sleep >= self.break_after:
-                logging.critical("Hey, I've been waiting for lock '%s' \
+                log.critical("Hey, I've been waiting for lock '%s' \
                               for %.1f secs! I'll brake the fucking \
                               lock!" % (self.key, self.break_after))
                 break
         self.cache.set(self.key, value)
         self.value = value
         if times:
-            logging.info("Slept for %.1f secs and then acquired \
+            log.info("Slept for %.1f secs and then acquired \
                       lock '%s'." % (times * self.sleep, self.key))
         else:
-            logging.debug("Acquired lock '%s'." % self.key)
+            log.debug("Acquired lock '%s'." % self.key)
 
     def release(self):
         if self.re_counter:
             self.re_counter -= 1
         else:
-            logging.debug("Releasing lock '%s'." % self.key)
+            log.debug("Releasing lock '%s'." % self.key)
             self.cache.delete(self.key)
             self.value = ''
 
@@ -108,7 +108,6 @@ class MemcacheLock(object):
         if self.value:
             if self.cache.get(self.key) == self.value:
                 return True
-        #~ logging.criti
         pass
 
     def isset(self):
@@ -141,9 +140,7 @@ class UserEngine(OODict):
 
     def _reinit(self, _dict={}):
         """Reinitiate the user object."""
-        log.warn("UserEngine._reinit(%s)", _dict.get('promo_code'))
         super(UserEngine, self).__init__(_dict)
-        log.warn("UserEngine._reinit() -> _dict=%s", _dict.get('promo_code'))
         lock_key = str("%s:%s" % (self.email, 'lock'))
         self._rlock = MemcacheLock(self._memcache, lock_key)
 
@@ -193,7 +190,7 @@ class UserEngine(OODict):
     def get_from_email(self, email):
         """Find a user by email and load on self."""
         user = self._user_dict_from_email(email)
-        log.warn("get_from_email %s", user['promo_code'])
+        log.debug("get_from_email %s", email)
         self._reinit(user)
 
     def refresh(self, flush=False):
@@ -201,7 +198,7 @@ class UserEngine(OODict):
         flush memcache entry and force a refresh from mongo.
         """
         user = self._user_dict_from_email(self.email, flush)
-        log.warn("refresh %s", user['promo_code'])
+        log.warn("refreshing %s", self.email)
         self._dict = user
 
     @contextmanager
@@ -219,26 +216,26 @@ class UserEngine(OODict):
         try:
             cache = self._memcache
             self._rlock.acquire()
-            logging.debug("Acquired lock")
+            log.debug("Acquired lock")
             self.refresh()
             yield   # here execution returns to the with statement
         except Exception as e:
             # This block is executed if an exception is raised in the try
             # block above or inside the with statement that called this.
             # Returning False will reraise it.
-            logging.error("lock_n_load got an exception: %s" % e)
+            log.error("lock_n_load got an exception: %s" % e)
             raise e
         finally:
             # This block is always executed in the end no matter what
             # to ensure we always release the lock.
             # lock sanity check
             if not self._rlock.check():
-                logging.critical("Race condition   ! Aborting! Will \
+                log.critical("Race condition   ! Aborting! Will \
                               not release lock since we don't have it!")
                 raise Exception('Race condition')
             else:
                 # release lock
-                logging.debug("Releasing lock")
+                log.debug("Releasing lock")
                 self._rlock.release()
 
     def save(self):
@@ -253,7 +250,7 @@ class UserEngine(OODict):
         cache = self._memcache
         # lock sanity check
         if not self._rlock.check():
-            logging.critical("Race condition! Aborting! Will not save!")
+            log.critical("Race condition! Aborting! Will not save!")
             raise Exception('Race condition detected!')
 
         # All went fine. Save to cache and database.
