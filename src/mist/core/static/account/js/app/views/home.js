@@ -357,6 +357,11 @@ define('app/views/home', [
                 }
             },
 
+            openChangePlan: function(plan) {
+                this.selected_plan = plan;
+                $("#change-plan-dialog").popup('open');
+            },
+
             cancelChangePlan: function() {
                 $("#change-plan-dialog").popup('close');
             },
@@ -367,6 +372,9 @@ define('app/views/home', [
             },
 
             updatePlanUI: function(plan){
+                $('tr.Basic td.name').text('Basic');
+                $('tr.Startup td.name').text('Startup');
+                $('tr.Enterprise td.name').text('Enterprise');
                 $('#payment-form').find('#submit-card').removeClass('ui-disabled');
                 $('#subscription-plans tr.' + plan.title + ' .ajax-loader').hide();
                 $('tr.current-plan a').removeClass('ui-disabled');
@@ -461,47 +469,6 @@ define('app/views/home', [
                         token:       token
                     });
                 }
-            },
-
-            checkPurchase: function(plan) {
-                $('div.pending-plan h1').text('Checking Monitoring');
-                $('div.pending-plan').show();
-                if (JSON.stringify(Mist.current_plan) === "{}") {
-                    $('div.pending-plan').hide();
-                    this.purchase(plan);
-                }else{
-                    var that = this;
-                    $.ajax({
-                        url: '/get_monitored',
-                        type: "GET",
-                        dataType: "json",
-                        headers: { "cache-control": "no-cache" },
-                        success: function(result) {
-                            $('div.pending-plan').hide();
-                            if (result > plan.machine_limit) {
-                                $('div.pending-plan').hide();
-                                that.set('allowed_machines', plan.machine_limit);
-                                $('#prompt-dialog').popup('open');
-                            } else {
-                                if (CARD) {
-                                    $('#change-plan-dialog').popup('open');
-                                    that.set('selected_plan', plan);
-                                } else {
-                                    that.purchase(plan);
-                                }
-                            }
-                        },
-                        error: function(jqXHR, textstate, errorThrown){
-                            $('div.pending-plan').hide();
-                            that.set('allowed_machines', plan.machine_limit);
-                            $('#prompt-dialog').popup('open');
-                        }
-                    });
-                }
-            },
-
-            closePrompt: function(){
-                $('#prompt-dialog').popup('close');
             },
 
             template: Ember.Handlebars.compile(home_html)

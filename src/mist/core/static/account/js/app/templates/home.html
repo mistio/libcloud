@@ -43,7 +43,6 @@
                 <select id="details-country" name="countries">
                     <option value="">-- Select --</option>
                     <option value="Afghanistan">Afghanistan</option>
-                    <option value="Εland Islands">Εland Islands</option>
                     <option value="Albania">Albania</option>
                     <option value="Algeria">Algeria</option>
                     <option value="American Samoa">American Samoa</option>
@@ -346,7 +345,7 @@
                     <td {{bindAttr class=":num this.title"}}>{{this.machine_limit}}</td>
                     <td class="text-right">
                         <div class="ajax-loader"></div>
-                        <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action checkPurchase this target="view"}}>Upgrade</a>
+                        <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action openChangePlan this target="view"}}>Upgrade</a>
                         <a {{bindAttr class=":account-trial this.title"}} data-role="button" data-theme="b" {{action getTrial this target="view"}}>Try it</a>
                     </td>
                   </tr>
@@ -453,16 +452,6 @@
     </div>
 </div>
 
-<div id="prompt-dialog" class="mist-dialog" data-role="popup">
-    <div data-role="header">
-        <h1>Warning</h1>
-    </div>
-    <div data-role="content" data-theme="c">
-    <p>You have {{view.mon_count}} monitored machines and this plan allows {{view.allowed_machines}} monitored machines</p>
-    <button data-theme="b" {{action closePrompt target="view"}}>OK</button>
-    <div class="ajax-loader"></div>
-</div>
-
 <div id="change-plan-dialog" class="mist-dialog" data-role="popup">
     <div data-role="header">
         <h1>Change Subscription</h1>
@@ -492,7 +481,7 @@
         </div>
 
         <div class="support-placeholder">
-            <a href="http://mistio.uservoice.com"
+            <a href="https://mistio.zendesk.com/access/login"
                 class="support-button"
                 data-role="button"
                 target="_blank"
