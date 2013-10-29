@@ -291,7 +291,7 @@ def zendesk_sso(user, return_to=''):
     payload = {
         'iat': int(time()),
         'jti': str(uuid.uuid1()),
-        'name': user.get('name') or user.get('email',''),
+        'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')), 
         'email': user.get('email',''),
         'external_id' : str(user.get('_id'))
     }

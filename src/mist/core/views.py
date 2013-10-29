@@ -111,15 +111,16 @@ def check_auth(request):
         return Response('Unauthorized', 401)
 
     else:
+        feedback = user.get('feedback', {})
         return {
             'auth_key': create_ext_auth_key(user),
             'current_plan': user_current_plan(user),
             'user_details': {
-                'name': str(user.get('name', '')),  
-                'company_name': str(user.get('company_name', '')), 
-                'country': str(user.get('country', '')), 
-                'number_of_servers': str(user.get('number_of_servers', '')), 
-                'number_of_people': str(user.get('number_of_people', '')) 
+                'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')), 
+                'company_name': str(feedback.get('company_name', '')), 
+                'country': str(feedback.get('country', '')), 
+                'number_of_servers': str(feedback.get('number_of_servers', '')), 
+                'number_of_people': str(feedback.get('number_of_people', '')) 
             }
         }
 
@@ -196,13 +197,14 @@ def account(request):
                 if user.get('name'):
                     del user['name']
 
+        feedback = user.get('feedback', {})
         return {'email': user.get('email'),
-                'company_name': user.get('company_name', ''),
+                'company_name': feedback.get('company_name', ''),
                 'first_name': first_name,
                 'last_name': last_name,
-                'country': user.get('country', ''),
-                'number_of_servers': user.get('number_of_servers', ''),
-                'number_of_people': user.get('number_of_people', ''),       
+                'country': feedback.get('country', ''),
+                'number_of_servers': feedback.get('number_of_servers', ''),
+                'number_of_people': feedback.get('number_of_people', ''),       
                 'current_plan': user_current_plan(user),
                 'user_plans': user_plans(user),
                 'plans': PLANS,
@@ -370,6 +372,9 @@ def update_user_settings(request, renderer='json'):
             log.error("params = %s" % params)
             return Response("Bad request", 400)
 
+        if user.get('feedback') is None:
+            user['feedback'] = {}
+        
         if action == 'get_trial':
             plan = params.get('plan', None)
 
@@ -394,10 +399,10 @@ def update_user_settings(request, renderer='json'):
                 user['plans'] = user_plans
                 user['first_name'] = params.get('first_name', '')
                 user['last_name'] = params.get('last_name', '')
-                user['company_name'] = params.get('company_name', '')
-                user['country'] = params.get('country', '')
-                user['number_of_servers'] = params.get('number_of_servers', '')      
-                user['number_of_people'] = params.get('number_of_people', '')
+                user['feedback']['company_name'] = params.get('company_name', '')
+                user['feedback']['country'] = params.get('country', '')
+                user['feedback']['number_of_servers'] = params.get('number_of_servers', '')      
+                user['feedback']['number_of_people'] = params.get('number_of_people', '')
                 log.debug("will now save (plans)")
                 return new_plan
             else:
@@ -422,17 +427,19 @@ def update_user_settings(request, renderer='json'):
         if action == 'update_details':
             user['first_name'] = params.get('first_name', '')
             user['last_name'] = params.get('last_name', '')
-            user['company_name'] = params.get('company_name', '')
-            user['country'] = params.get('country', '')
-            user['number_of_servers'] = params.get('number_of_servers', '')
-            user['number_of_people'] = params.get('number_of_people', '')
-            user['hosted'] = params.get('hosted', '')
-            user['discover'] = params.get('discover', '')
-            user['satisfied'] = params.get('satisfied', '')
-            user['alternatives'] = params.get('alternatives', '')
-            user['improve'] = params.get('improve', '')
-            user['follow_up'] = params.get('follow_up', '')
-            log.debug("will now save (plans)")
+            user['feedback']['company_name'] = params.get('company_name', '')
+            user['feedback']['country'] = params.get('country', '')
+            user['feedback']['number_of_servers'] = params.get('number_of_servers', '')
+            user['feedback']['number_of_people'] = params.get('number_of_people', '')
+            user['feedback']['hosted'] = params.get('hosted', '')
+            user['feedback']['discover'] = params.get('discover', '')
+            user['feedback']['satisfied'] = params.get('satisfied', '')
+            user['feedback']['alternatives'] = params.get('alternatives', '')
+            user['feedback']['improve'] = params.get('improve', '')
+            user['feedback']['follow_up'] = params.get('follow_up', '')
+            if params.get('feedback'):
+                user['feedback']['submitted'] = True
+
 
         if action == 'update_password':
             current_password = params.get('current_password', '')
@@ -969,6 +976,8 @@ def register(request):
     
     if not user:
         log.debug("will now save (register)")
+        feedback = {'company_name': company_name,
+                    'number_of_servers': number_of_servers}
         user = {'email': email,
                 'first_name': first_name,
                 'last_name': last_name,
@@ -978,8 +987,10 @@ def register(request):
                 'keypairs': {},
                 'activation_key': activation_key,
                 'registration_date': time(),
-                'status': 'pending'}
+                'status': 'pending',
+                'feedback': feedback}
         users.save(user)
+
         if promo_code:     
             duration = int(promo_code_dict.get('duration', 1))
             machine_limit = int(promo_code_dict.get('machine_limit', 1))                
@@ -1420,12 +1431,18 @@ def check_monitoring(request):
                 max_value = 100
             rules[r]['max_value'] = max_value
 
+        feedback = user.get('feedback', {})
         ret = {
                'current_plan': user_current_plan(user),
                'auth_key': create_ext_auth_key(user),
                'machines': [],           
                'rules': rules,
-               'user_details': { 'name': str(user.get('name', '')),  'company_name': str(user.get('company_name', '')), 'country': str(user.get('country', '')), 'number_of_servers': str(user.get('number_of_servers', '')), 'number_of_people': str(user.get('number_of_people', '')) },           
+               'user_details': {
+                    'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')), 
+                    'company_name': str(feedback.get('company_name', '')),
+                    'country': str(feedback.get('country', '')),
+                    'number_of_servers': str(feedback.get('number_of_servers', '')),
+                    'number_of_people': str(feedback.get('number_of_people', '')) },           
               }
 
         for backend_id in user['backends']:

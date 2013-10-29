@@ -117,6 +117,7 @@ define('app/views/feedback', [
                         "alternatives": alternatives,
                         "improve": $('#details-improve').val(),
                         "follow_up": $('#details-follow-up').val(),
+                        "feedback": true,
                     };
                     $.ajax({
                         url: '/account',
