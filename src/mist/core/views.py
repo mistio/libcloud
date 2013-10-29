@@ -976,11 +976,11 @@ def register(request):
     
     if not user:
         log.debug("will now save (register)")
-        feedback = {'company_name': companyname,
-                    'number_of_servers': numberofservers}
+        feedback = {'company_name': company_name,
+                    'number_of_servers': number_of_servers}
         users.save({'email': email,
-                    'first_name': firstname,
-                    'last_name': lastname,
+                    'first_name': first_name,
+                    'last_name': last_name,
                     'backends': {},
                     'keypairs': {},
                     'activation_key': activation_key,
