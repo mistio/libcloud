@@ -39,7 +39,7 @@ from mist.io.dal import OODict
 MONGO_URI = 'localhost:27017'
 MEMCACHED_HOST = ['127.0.0.1:11211']
 
-log = logging.getLogger()
+log = logging.getLogger(__name__)
 
 
 ### Persistence handling ###

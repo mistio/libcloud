@@ -10,6 +10,8 @@ as class methods.
 """
 
 
+import logging
+
 
 from mist.io.dal import StrField, IntField
 from mist.io.dal import FloatField, BoolField
@@ -19,6 +21,9 @@ from mist.io.dal import getFieldsListField, getFieldsDictField
 from mist.io.dal import OODict
 from mist.core.dal import UserEngine
 from mist.io.model import User as UserIo
+
+
+log = logging.getLogger(__name__)
 
 
 class Rule(OODict):
@@ -39,7 +44,3 @@ class User(UserEngine, UserIo):
     activation_key = StrField()
     invitation_accepted = StrField()
     password_reset_token_ip_addr = StrField()
-
-user = User()
-
-user.get_from_email('dimrozakis@gmail.com')
