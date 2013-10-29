@@ -255,7 +255,7 @@
             </div>
         </div>
     </div>
-
+    
     <!--modal terms of service -->
     <div data-role="dialog" class="modal fade" id="tos">
       <div class="modal-header" data-role="header">          
@@ -515,9 +515,9 @@
             <button id="signup-button" data-theme="c" disabled >Sign Up</button>
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
-            
+
             <!-- terms of service -->
-            <div data-role="popup" id="tos-popup" data-overlay-theme="a" >
+            <div data-role="popup" class="modal fade" id="tos-popup" data-overlay-theme="a" >
               <div class="modal-header" data-role="header">
                   <h4>Terms of Service</h4>
               </div>
