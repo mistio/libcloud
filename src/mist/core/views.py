@@ -116,7 +116,7 @@ def check_auth(request):
             'auth_key': create_ext_auth_key(user),
             'current_plan': user_current_plan(user),
             'user_details': {
-                'name': str(user.get('name', '')),  
+                'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')), 
                 'company_name': str(feedback.get('company_name', '')), 
                 'country': str(feedback.get('country', '')), 
                 'number_of_servers': str(feedback.get('number_of_servers', '')), 
@@ -1434,7 +1434,7 @@ def check_monitoring(request):
                'machines': [],           
                'rules': rules,
                'user_details': {
-                    'name': str(user.get('name', '')), 
+                    'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')), 
                     'company_name': str(feedback.get('company_name', '')),
                     'country': str(feedback.get('country', '')),
                     'number_of_servers': str(feedback.get('number_of_servers', '')),
