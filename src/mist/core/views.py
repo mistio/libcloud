@@ -984,16 +984,17 @@ def register(request):
     
     if not user:
         log.debug("will now save (register)")
-        users.save({'email': email,
-                    'first_name': first_name,
-                    'last_name': last_name,
-                    'company_name': company_name,
-                    'number_of_servers': number_of_servers,
-                    'backends': {},
-                    'keypairs': {},
-                    'activation_key': activation_key,
-                    'registration_date': time(),
-                    'status': 'pending'})
+        user = {'email': email,
+                'first_name': first_name,
+                'last_name': last_name,
+                'company_name': company_name,
+                'number_of_servers': number_of_servers,
+                'backends': {},
+                'keypairs': {},
+                'activation_key': activation_key,
+                'registration_date': time(),
+                'status': 'pending'}
+        users.save(user)
         if promo_code:     
             duration = int(promo_code_dict.get('duration', 1))
             machine_limit = int(promo_code_dict.get('machine_limit', 1))                
