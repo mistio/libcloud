@@ -374,7 +374,7 @@ def update_user_settings(request, renderer='json'):
 
         if user.get('feedback') is None:
             user['feedback'] = {}
-
+        
         if action == 'get_trial':
             plan = params.get('plan', None)
 
@@ -437,7 +437,9 @@ def update_user_settings(request, renderer='json'):
             user['feedback']['alternatives'] = params.get('alternatives', '')
             user['feedback']['improve'] = params.get('improve', '')
             user['feedback']['follow_up'] = params.get('follow_up', '')
-            log.debug("will now save (plans)")
+            if params.get('feedback'):
+                user['feedback']['submitted'] = True
+
 
         if action == 'update_password':
             current_password = params.get('current_password', '')

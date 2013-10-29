@@ -291,6 +291,13 @@ def update_customer_data():
                 for m in user['backends'][b].get('machines',{}):
                     if user['backends'][b]['machines'][m].get('hasMonitoring'):
                         monitored_machines+=1
+        hasTrial = False
+        if user.get('plans'):
+            plan = user['plans'][-1]
+            exp = float(plan.get('expiration', 0))
+            if not exp or exp > time():
+                if plan.get('isTrial'):
+                    hasTrial = True
 
         cio.identify(id = user['email'], 
                      email = user['email'], 
@@ -305,12 +312,14 @@ def update_customer_data():
                      backends = len(user.get('backends', {})),
                      keypairs = len(user.get('keypairs', {})),
                      plans = user_current_plan(user).get('title'),
+                     feedback = user.get('feedback', {}).get('submitted', False),
                      number_of_servers = user.get('number_of_servers', 0),
                      country = user.get('country', 'N/A'),
                      number_of_people = user.get('number_of_people', 0),
                      machines = user.get('total_machine_count', 0),
                      monitored_machines = monitored_machines,
                      token = "%s" % encrypt("%s:%s:%s" % (user['_id'], user['email'], timestamp), secret),
+                     has_trial = hasTrial,
                      )
 
 
