@@ -855,7 +855,7 @@ min-height: 38px;
     color: #6ab42d;
 }
 
-#tos, #privacy {
+#tos-popup{
     width: 100%;
     height: 250px;
     max-width: 400px;
