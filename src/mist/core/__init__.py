@@ -256,6 +256,10 @@ def dbchange():
 
 def update_customer_data():
     """Update date in customer.io"""
+    #import csv
+
+    #csvfile = open('users.csv', 'wb')
+    #csvwriter = csv.writer(csvfile, delimiter=',')
     try:
         user_config = {}
         execfile(os.getcwd() + '/settings.py',
@@ -281,7 +285,7 @@ def update_customer_data():
     
     from customerio import CustomerIO
     cio = CustomerIO(site_id, api_key)
-    
+    #csvwriter.writerow(['email', 'first_name', 'last_name', 'status', 'last_login', 'activation_date', 'backends', 'keypairs', 'feedback', 'number_of_servers', 'country', 'number_of_people', 'machine_count', 'monitored_machines', 'token', 'has_trial']) 
     for user in users.find():
         if not user.get('email'):
             continue
@@ -321,6 +325,7 @@ def update_customer_data():
                      token = "%s" % encrypt("%s:%s:%s" % (user['_id'], user['email'], timestamp), secret),
                      has_trial = hasTrial,
                      )
+        #csvwriter.writerow([user['email'], user.get('first_name', None), user.get('last_name', None), user.get('status', None), user.get('last_login', None), user.get('activation_date', None), len(user.get('backends', {})), len(user.get('keypairs', {})), user.get('feedback', {}).get('submitted', False), user.get('number_of_servers', 0), user.get('country', 'N/A'), user.get('number_of_people', 0), user.get('total_machine_count', 0), monitored_machines, encrypt("%s:%s:%s" % (user['_id'], user['email'], timestamp), secret), hasTrial])    
 
 
 def update_metrics():
