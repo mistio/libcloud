@@ -1125,7 +1125,7 @@ def forgot_password(request):
     subject = request.registry.settings['reset_password_email_subject']
     sender = request.registry.settings['email_from']
     body = request.registry.settings['reset_password_email_body']
-    body=body % (email, request['HTTP_REFERER'], key, ip_addr, request['HTTP_REFERER'])
+    body=body % (email, 'https://mist.io/', key, ip_addr, request['HTTP_REFERER'])
     send_email(request, subject, sender, [email], body)
 
     return Response('OK', 200)
