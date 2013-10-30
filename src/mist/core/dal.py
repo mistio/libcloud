@@ -36,9 +36,6 @@ from memcache import Client as MemcacheClient
 from mist.io.dal import OODict
 
 
-MONGO_URI = 'localhost:27017'
-MEMCACHED_HOST = ['127.0.0.1:11211']
-
 log = logging.getLogger(__name__)
 
 
@@ -84,15 +81,15 @@ class MemcacheLock(object):
             sleep(self.sleep)
             times += 1
             if times * self.sleep >= self.break_after:
-                log.critical("Hey, I've been waiting for lock '%s' \
-                              for %.1f secs! I'll brake the fucking \
-                              lock!" % (self.key, self.break_after))
+                log.critical("Hey, I've been waiting for lock '%s' "
+                             "for %.1f secs! I'll brake the fucking "
+                             "lock!" % (self.key, self.break_after))
                 break
         self.cache.set(self.key, value)
         self.value = value
         if times:
-            log.info("Slept for %.1f secs and then acquired \
-                      lock '%s'." % (times * self.sleep, self.key))
+            log.info("Slept for %.1f secs and then acquired "
+                    "lock '%s'." % (times * self.sleep, self.key))
         else:
             log.debug("Acquired lock '%s'." % self.key)
 
@@ -124,10 +121,7 @@ class UserEngine(OODict):
     _memcache = None
     _rlock = None
 
-    def __init__(self,
-                 mongo_uri=MONGO_URI,
-                 memcache_host=MEMCACHED_HOST,
-                 _dict=None):
+    def __init__(self, mongo_uri, memcache_host, _dict=None):
         """Set the storage resources and initiate the user.
         _dict should be a user dict, as returned by mongo
         """
@@ -230,8 +224,8 @@ class UserEngine(OODict):
             # to ensure we always release the lock.
             # lock sanity check
             if not self._rlock.check():
-                log.critical("Race condition   ! Aborting! Will \
-                              not release lock since we don't have it!")
+                log.critical("Race condition   ! Aborting! Will "
+                             "not release lock since we don't have it!")
                 raise Exception('Race condition')
             else:
                 # release lock
@@ -244,8 +238,8 @@ class UserEngine(OODict):
         """
 
         if not self._rlock.isset():
-            raise Exception("Attempting to save without prior lock. \
-                             You should be ashamed of yourself.")
+            raise Exception("Attempting to save without prior lock. "
+                            "You should be ashamed of yourself.")
 
         cache = self._memcache
         # lock sanity check
