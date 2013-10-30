@@ -394,7 +394,7 @@ def update_user_settings(request, renderer='json'):
             if not len(user_plans):
                 new_plan = {'started': time(), 'title': plan,
                             'machine_limit': PLAN.get('machine_limit'),
-                            'expiration': add_months(1), 'isTrial': True }
+                            'expiration': time()+60*60*24*15, 'isTrial': True }
                 user_plans.append(new_plan)                
                 user['plans'] = user_plans
                 user['first_name'] = params.get('first_name', '')
