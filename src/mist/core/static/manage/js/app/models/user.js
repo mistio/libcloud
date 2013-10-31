@@ -7,6 +7,9 @@ define('app/models/user', ['ember'],
     function() {
         return Ember.Object.extend({
             _id: null,
+            first_name: null,
+            last_name: null,
+            feedback: null,
             email: null,
             password: null,
             total_machine_count: null,
