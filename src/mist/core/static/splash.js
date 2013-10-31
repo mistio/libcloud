@@ -1,11 +1,35 @@
 // Immediately hide the racks image
-document.getElementById('upper-right-back').style.display = 'none';
+//document.getElementById('upper-right-back').style.display = 'none';
 
 $(document).bind('pageinit', function(){
     if (window.location.hash == '#thankyou' || window.location.hash == '#badkey'
         || window.location.hash == 'pwreset') {
         $.mobile.changePage(window.location.hash);
     }
+    // get the window width and set the proper iframe size
+    var windowWidth = $(window).width();
+    var iframeWidth, iframeHeight;
+    if (windowWidth > 991) {
+        iframeWidth = 560;
+        iframeHeight = 340;
+    } else if (windowWidth > 767) {
+        iframeWidth = 400;
+        iframeHeight = 225;
+    } else if (windowWidth > 479) {
+        iframeWidth = 455;
+        iframeHeight = 256;
+        $("#signup-source-div").hide();
+    }
+     else {
+        iframeWidth = 320;
+        iframeHeight = 180;
+    }
+
+    var videoDiv = '<iframe width="' + iframeWidth + '" ' +
+                   'height="' + iframeHeight + '" ' +
+                   'src="https://www.youtube-nocookie.com/embed/NZbpz1_sNQ8?rel=0&autoplay=1&vq=large" frameborder="0" allowfullscreen></iframe>';
+
+    $("#screencast-popup").append(videoDiv);    
 });
 
 $(document).ready(function() {
@@ -14,20 +38,9 @@ $(document).ready(function() {
         window.location='/'; 
     });
 
-    // i think the following doesn't make any difference
-    //~ $('.modal-header a.ui-btn.ui-corner-top').off('click').on('click', function() {
-        //~ $.mobile.changePage('#main-page', 'none');
-    //~ });
 
 	var headerHeight = $('#header').outerHeight(true),
 		focusOffset = headerHeight + $(window).height() / 4;
-
-	$('#upper-right').css('right', '-10px');
-	$('#upper-right-back').css('right', '-100px');
-
-    // focus on input in modal-body click
-    // we actually don't need this as it will trigger bug #464.
-    //$('.modal-body').click(function(){$(this).children('input').focus();})
 
     $('.modal-backdrop').click(function(){return False;});
 	// Scrollspy-like behavior.
@@ -139,20 +152,6 @@ $(document).ready(function() {
         e.stopPropagation();
         $('#promo-code-container').show();
         $('#promo-question').hide();
-    });
-
-    $('#link-to-tos').click(function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        $('#signup').dialog('close');
-        setTimeout('window.location = "/#tos";', 300);
-    });
-
-    $('#tos-signup-button').click(function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        $('#tos').dialog('close');
-        setTimeout('window.location = "/#signup";', 300);
     });
 
     // Reset password client-side mail validation
@@ -282,37 +281,6 @@ $(document).ready(function() {
                 });
             }
         }
-    });
-
-    //Play screencast
-    $("#screencast-link").click(function(e) {
-        $("#upper-right-back").remove(); //removing this one beause the css overrides .hide()
-        $("#upper-right").hide();
-        $("#upper-right-video").show();
-        // get the window width and set the proper iframe size
-        var windowWidth = $(window).width();
-        var iframeWidth, iframeHeight;
-        if (windowWidth > 991) {
-            iframeWidth = 560;
-            iframeHeight = 340;
-        } else if (windowWidth > 767) {
-            iframeWidth = 400;
-            iframeHeight = 225;
-        } else if (windowWidth > 479) {
-            iframeWidth = 455;
-            iframeHeight = 256;
-            $("#signup-source-div").hide();
-        }
-         else {
-            iframeWidth = 320;
-            iframeHeight = 180;
-        }
-
-        var videoDiv = '<div id="upper-right-video"><iframe width="' + iframeWidth + '" ' +
-                       'height="' + iframeHeight + '" ' +
-                       'src="https://www.youtube-nocookie.com/embed/NZbpz1_sNQ8?rel=0&autoplay=1&vq=large" frameborder="0" allowfullscreen></iframe></div>';
-
-        $("#upper").append(videoDiv);
     });
 
 	// Register client-side mail validation
@@ -565,12 +533,12 @@ $(document).ready(function() {
 $(window).load(function() {
 
 	setTimeout(function() {
-        $('#upper-right').animate({'right' : '65px'}, 500);
-        $('#upper-right-back').fadeIn(100).animate({'right' : '-220px'}, 500, function() {
+        //$('#upper-right').animate({'right' : '65px'}, 500);
+        //$('#upper-right-back').fadeIn(100).animate({'right' : '-220px'}, 500, function() {
             //$('#upper-right .screencast').animate({opacity:'1'}, 1000);
-            }
-        );
-        $('#upper-right .screencast-container').fadeIn(2000)
+        //   }
+        //);
+        //$('#upper-right .screencast-container').fadeIn(2000)
 	}, 700);
 
     var social = '  <div class="social-element facebook">\

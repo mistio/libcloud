@@ -124,35 +124,6 @@ def check_auth(request):
             }
         }
 
-@view_config(route_name='tos', renderer='templates/tos.pt')
-def tos(request):
-    js_log_level = request.registry.settings['js_log_level']
-    js_build = request.registry.settings['js_build']
-    return {'js_build' : js_build,
-            'js_log_level': js_log_level}
-
-
-@view_config(route_name='privacy', renderer='templates/privacy.pt')
-def privacy(request):
-    js_log_level = request.registry.settings['js_log_level']
-    js_build = request.registry.settings['js_build']
-    return {'js_build' : js_build,
-            'js_log_level': js_log_level}
-
-
-@view_config(route_name='tos', renderer='templates/tos.pt')
-def tos(request):
-    js_log_level = request.registry.settings['js_log_level']
-    js_build = request.registry.settings['js_build']
-    return {'js_build' : js_build,
-            'js_log_level': js_log_level}
-
-@view_config(route_name='privacy', renderer='templates/privacy.pt')
-def privacy(request):
-    js_log_level = request.registry.settings['js_log_level']
-    js_build = request.registry.settings['js_build']
-    return {'js_build' : js_build,
-            'js_log_level': js_log_level}
 
 @view_config(route_name='manage', renderer='templates/manage.pt')
 def manage(request):
@@ -163,6 +134,7 @@ def manage(request):
     js_log_level = request.registry.settings['js_log_level']
     js_build = request.registry.settings['js_build']
     return {'js_build' : js_build, 'js_log_level': js_log_level}
+
 
 @view_config(route_name='feedback', renderer='templates/account.pt')
 @view_config(route_name='account', renderer='templates/account.pt')
@@ -235,6 +207,7 @@ def add_card(request, renderer='json'):
         else:
             return Response('Error updating your card. Contact help desk', 400)
 
+
 def get_mon_count(user):
     mon_machines = 0
     for b_id in user.get('backends', {}):
@@ -244,6 +217,7 @@ def get_mon_count(user):
             if machine.get('hasMonitoring'):
                 mon_machines += 1
     return mon_machines
+
 
 @view_config(route_name='purchase', request_method='POST', renderer='json')
 def purchase_plan(request, renderer='json'):
@@ -834,7 +808,11 @@ def promo_codes(request):
 def home(request):
     with get_user(request) as user:
         if not user:
-            return {'project' : 'mist.core'}
+            privacy_policy = request.registry.settings['privacy_policy']
+            tos = request.registry.settings['tos']            
+            return {'project' : 'mist.core',
+                    'privacy_policy': privacy_policy,
+                    'tos': tos,}
 
         core_uri = request.registry.settings['core_uri']
         auth = request.registry.settings.get('auth', 0)
@@ -853,7 +831,8 @@ def home(request):
                                    'auth': auth,
                                    'js_build': js_build,
                                    'js_log_level': js_log_level,
-                                   'google_analytics_id': google_analytics_id},
+                                   'google_analytics_id': google_analytics_id,
+                                   },
                                   request = request)
 
 @view_config(route_name='login', request_method='POST', renderer='json')
