@@ -603,6 +603,9 @@ def users(request):
 
         ret.append({'_id': str(user['_id']),
                     'email': user.get('email', None),
+                    'first_name': user.get('first_name', None),
+                    'last_name': user.get('last_name', None),
+                    'feedback': user.get('feedback', []),
                     'password': user.get('password', None),
                     'total_machine_count': user.get('total_machine_count', None),
                     'activation_date': user.get('activation_date', None),
@@ -981,8 +984,6 @@ def register(request):
         user = {'email': email,
                 'first_name': first_name,
                 'last_name': last_name,
-                'company_name': company_name,
-                'number_of_servers': number_of_servers,
                 'backends': {},
                 'keypairs': {},
                 'activation_key': activation_key,
