@@ -86,6 +86,8 @@ def main(global_config, **settings):
     settings['stripe_secret_api_key'] = user_config['STRIPE_SECRET_APIKEY']
     settings['stripe_public_api_key'] = user_config['STRIPE_PUBLIC_APIKEY']
     settings['google_analytics_id'] = user_config['GOOGLE_ANALYTICS_ID']
+    settings['privacy_policy'] = user_config['PRIVACY_POLICY']
+    settings['tos'] = user_config['TOS']
 
     config = Configurator(settings=settings)
 
@@ -99,8 +101,6 @@ def main(global_config, **settings):
     # core app routes
     config.add_static_view('core', 'static', cache_max_age=3600)
     config.add_route('home', '/')
-    config.add_route('tos', '/tos')
-    config.add_route('privacy', '/privacy')
     config.add_route('login', '/login')
     config.add_route('login_service', 'login/{service}')
     config.add_route('logout', '/logout')
