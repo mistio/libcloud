@@ -49,12 +49,9 @@
           <div id="header">
             <a id="header-title" class="active" href="#wrap-upper"><span id="header-logo"></span></a>
             <span id="header-sections">
-              <a class="header-item" href="#features">Benefits</a>
-              <a class="header-item" href="#howitworks">How it works</a>
-              <a class="header-item" href="#pricing">Pricing</a>
-              <!--<a class="header-item noscroll" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="signup-header-link">Sign Up!</a>-->
-              </span>
-            <a class="header-item noscroll" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#login" id="login-header-link">LOGIN</a>
+              <a class="header-item" href="#">Blog</a>
+              <a class="header-item right button" href="#">Sign Up for Free!</a>
+              <a class="header-item right" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#login" id="login-header-link">Log In</a>
           </div>
         </div>
 
@@ -74,11 +71,6 @@
                 </div>
                 <div id="upper-right">
                     <div id="link-container">
-                        <a id="screencast-link" href="#">
-                            <div class="screencast-container">
-                                <div class="screencast"></div>
-                            </div>
-                        </a>
                     </div>
                 </div>
 
@@ -137,7 +129,7 @@
                         </p>
                       </div>
                       <div class="screencast">
-                          <a href="#screencast-popup" id="screencast-link" data-rel="popup" data-inline="true" data-transition="pop" data-position-to="window">Check out the screencast!</a>
+                          <a href="#screencast-popup" id="screencast-link" class="button" data-rel="popup" data-inline="true" data-transition="pop" data-position-to="window">Check out the screencast!</a>
                           <div data-role="popup" class="modal fade" id="screencast-popup" data-overlay-theme="a">
                             <a href="#" data-rel="back" data-role="button" data-theme="a" data-icon="delete" data-iconpos="notext" class="ui-btn-left">Close</a>
                           </div>
