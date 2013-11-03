@@ -23,6 +23,7 @@ from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.renderers import render_to_response
+from pyramid.renderers import get_renderer
 
 from pyramid_mailer import get_mailer
 from pyramid_mailer.message import Message
@@ -807,13 +808,28 @@ def promo_codes(request):
     return ret
 
 
+def splash_layout():
+    renderer = get_renderer("templates/splash.pt")
+    layout = renderer.implementation().macros['splash']
+    return layout
+
+
+@view_config(route_name='pricing', renderer='templates/pricing.pt')
+def pricing(request):
+    privacy_policy = request.registry.settings['privacy_policy']
+    tos = request.registry.settings['tos']      
+    return {'layout' : splash_layout(),
+            'privacy_policy': privacy_policy,
+            'tos': tos,}
+
+
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
     with get_user(request) as user:
         if not user:
             privacy_policy = request.registry.settings['privacy_policy']
             tos = request.registry.settings['tos']            
-            return {'project' : 'mist.core',
+            return {'layout' : splash_layout(),
                     'privacy_policy': privacy_policy,
                     'tos': tos,}
 

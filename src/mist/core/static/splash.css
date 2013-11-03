@@ -135,14 +135,14 @@ px      68    160    252    344    436    528    620    712    804    896    */
     padding: 0 5px 0 5px;
 }
 
-#header-title {
+.header-title {
     display: block;
     float: left;
     padding: 8px 14px;
     overflow: auto;
 }
 
-#header-title #header-logo {
+.header-title #header-logo {
     display: block;
     margin: 0 auto;
     width: 95px;
@@ -154,7 +154,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
     display: block;
     float: left;
     position: relative;
-    top: 3px;
+    top: 4px;
     padding: 8px 20px 7px 20px;
     cursor: pointer;
     text-decoration: none;
@@ -449,6 +449,13 @@ span.webfwd-badge {
     background: url(features/prompt.png) left 16px no-repeat;
 }
 
+.contact {
+    float: left !important;
+}
+
+.contact p, .contact p strong {
+    color: #fff;
+}
 /* Screencast */
 
 .screencast {
@@ -902,6 +909,7 @@ min-height: 38px;
 .button {
     display: block;
     text-decoration: none;
+    text-transform: uppercase;
 
     background-color: #64b247; /*#2BA859 ; /*#53b940;*/ /* 1CB159*/
 
@@ -1154,7 +1162,7 @@ px      68    160    252    */
         display: none;
     }
 
-    #header-title {
+    .header-title {
         padding-top: 5px;
         padding-bottom: 5px;
     }
@@ -1346,7 +1354,7 @@ px      68    160    252    344    436    */
         display: inline;
     }
 
-    #header-title {
+    .header-title {
         padding: 8px;
     }
 
@@ -1441,7 +1449,10 @@ px      68    160    252    344    436    */
         width: 270px;
     }
 
-
+    #features .feature {
+        width: 280px
+    }
+    
     .ui-body-c, .ui-overlay-c {
         background-color: #F9F9F9;
     }

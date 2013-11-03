@@ -1,0 +1,392 @@
+<!doctype html>
+<html metal:define-macro="splash">
+  <head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0">
+    <meta content="open source multicloud management, monitoring & automation from your mobile phone, tablet or laptop" name="DC.description" />
+    <meta content="open source multicloud management, monitoring & automation from your mobile phone, tablet or laptop" name="description" />
+    <meta content="text/html" name="DC.format" />
+    <meta content="Page" name="DC.type" />
+    <meta content="2013-11-03T14:19:24+03:00" name="DC.date.modified" />
+    <meta content="2012-04-06T13:17:10+03:00" name="DC.date.created" />
+    <meta content="en" name="DC.language" />
+    <meta property="og:image" content="/core/logo_flat.png" />
+    <meta property="og:title" content="mist.io :: cloud management in your pocket ::" />
+    <meta property="og:description" content="Manage and monitor your virtual machines across clouds using any device that can access the web" />
+
+    <metal:block define-slot="head" />
+
+    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css'>
+
+    <link rel="stylesheet" href="https://code.jquery.com/mobile/1.3.2/jquery.mobile-1.3.2.min.css" />
+
+    <link rel="stylesheet" href="/core/splash.css"/>
+    <link rel="shortcut icon" href="/core/favicon.ico">
+
+
+    <script type="text/javascript">
+      var _gaq = _gaq || [];
+      _gaq.push(['_setAccount', 'UA-30476788-1']);
+      _gaq.push(['_trackPageview']);
+
+      (function() {
+        var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+        ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+        var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+      })();
+    </script>
+  </head>
+
+  <body lang="en">
+    <div data-role="page" id="main-page">
+        <div id="wrap-header" data-role="header">
+          <div id="header">
+            <a class="active header-title" href="/"><span id="header-logo"></span></a>
+            <span id="header-sections">
+              <a class="header-item" href="#">About</a>
+              <a class="header-item" href="http://blog.mist.io">Blog</a>
+              <a class="header-item right button" data-rel="dialog" data-transition="pop" href="#signup">Sign Up for Free</a>
+              <a class="header-item right" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#login" id="login-header-link">Log In</a>
+          </div>
+        </div>
+
+        <div data-role="content">
+
+            <metal:block define-slot="content" />
+
+            <div id="footer">
+                <div id="upper-footer">
+                    <div id="footer-logo">
+                      <img src="/core/logo_alt_dark.png" />
+                    </div>
+                    <div id="footer-tweet">
+                        <a class="twitter-timeline" data-chrome="nofooter" width="300" height="300" data-dnt="true" href="https://twitter.com/mist_io"  data-widget-id="318318483739918336">Tweets by @mist_io</a>
+                        <script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script>
+                        <div id="tweet-icon"></div>
+                    </div>
+    
+                    <div id="tumblr-badge" class="box-round">
+                      <div class="tumblr-header">
+                        <h1><a title="mist.io blog" href="http://blog.mist.io" target="_blank">Blog</a></h1>
+                      </div>
+                      <div id="tumblr-content"></div>
+                      <script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>
+                    </div>
+                    <div id="footer-social"></div>
+                </div>               
+                <div id="lower-footer">                    
+                  <div><a href="/#privacy" id="privacy-policy-link" data-rel="dialog" data-transition="none">Privacy Policy</a></div>
+                  <div><a href="/#tos" id="terms-conditions-link" data-rel="dialog" data-transition="none">Terms and Conditions</a></div>
+                  <div><a href="/pricing" id="privacy-policy-link">Pricing</a></div>
+                  <div class="contact">
+                      <p><strong>+1-650-666-9298 <br /> info<img src="/core/at.png" />mist.io</strong></p>
+                      <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>
+                  </div>                   
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!--modal terms of service -->
+    <div data-role="dialog" class="modal fade" id="tos">
+      <div class="modal-header" data-role="header">          
+          <h4>Terms of Service</h4>
+      </div>
+      <div data-role="content">
+          <div id="tos-content" tal:content="structure tos">
+            Terms of Service                   
+          </div>          
+      </div>
+    </div>
+
+    <!--modal privacy policy -->
+    <div data-role="dialog" class="modal fade" id="privacy">
+      <div class="modal-header" data-role="header">          
+          <h4>Mist.io Privacy Policy</h4>
+      </div>
+      <div data-role="content">
+          <div class="privacy-content" tal:content="structure privacy_policy">
+
+          </div>
+      </div>
+    </div>
+
+    <!--modal signup -->
+    <div data-role="dialog" class="modal fade" id="signup">
+      <div class="modal-header" data-role="header">
+          <h4>Welcome to mist.io!</h4>
+      </div>
+      <div data-role="content">
+          <div class="modal-body">
+            <div class="modal-label">
+               <label class="modal-label" for="name">What's your name?</label>
+            </div>
+            <input type="text" id="name" name="name" value="" placeholder="First & Last Name" />
+            
+            <div class="modal-label">
+               <label class="modal-label" for="email">What's your e-mail address?</label>
+            </div>
+            <input type="text" id="email" name="email" value="" placeholder="E-mail" />
+
+            <div class="modal-label">
+               <label class="modal-label" for="company_name">What's your company name?</label>
+            </div>
+            <input type="text" id="company_name" name="company_name" value="" placeholder="Company" />
+
+            <div class="modal-label">
+               <label class="modal-label" for="number_of_servers">How many servers do you have?</label>
+            </div>
+            <select name="number_of_servers" id="number_of_servers" data-native-menu="false">
+                <option value="">- Select -</option>
+                <option vale="1-5">1-5</option>
+                <option vale="6-20">6-20</option>
+                <option vale="21-100">21-100</option>
+                <option vale="100+">100+</option>
+            </select>
+          </div>
+          <div class="modal-footer">
+            <p>By signing up, you agree to our <a href="#tos-popup" data-rel="popup" data-inline="true" data-transition="pop" data-position-to="window">terms of service</a>.</p>
+
+            <button id="signup-button" data-theme="c" disabled >Sign Up</button>
+            <button class="back-button" data-theme="c" disabled >Back</button>            
+
+            <div class="ajax-loader"></div>
+            <div class="ajax-error"></div>
+
+            <!-- terms of service -->
+            <div data-role="popup" class="modal fade" id="tos-popup" data-overlay-theme="a" >
+              <div class="modal-header" data-role="header">
+                  <h4>Terms of Service</h4>
+              </div>
+              <div data-role="content">
+                  <div id="tos-content" tal:content="structure tos">
+                    Terms of Service                
+                  </div>
+              </div>
+            </div>               
+          </div>
+      </div>
+    </div>
+
+    <!--modal success signup -->
+    <div data-role="dialog" class="modal fade" id="success-signup">
+      <div class="modal-header" data-role="header">
+        <h4>Thanks for signing up!</h4>
+      </div>
+        <div data-role="content">
+          <div class="modal-body" data-role="content">
+            <div class="modal-label">
+               <label class="modal-label">You will soon receive an activation email.</label>
+            </div>
+          </div>
+      </div>
+    </div>
+
+    <!--modal success forgot -->
+    <div data-role="dialog" class="modal fade" id="success-forgot">
+      <div class="modal-header" data-role="header">
+        <h4>Password reset requested!</h4>
+      </div>
+        <div data-role="content">
+          <div class="modal-body" data-role="content">
+            <div class="modal-label">
+               <label class="modal-label">You will soon receive an email with further instructions.</label>
+            </div>
+          </div>
+      </div>
+    </div>
+
+    <!--modal thankyou -->
+    <div data-role="dialog" class="modal fade" id="thankyou">
+      <div class="modal-header" data-role="header">
+        <h4>Thank you!</h4>
+      </div>
+      <div data-role="content">
+          <div class="modal-body" data-role="content">
+            <div class="modal-label">
+               <label class="modal-label">We'll let you know when the public beta is available.</label>
+            </div>
+          </div>
+       </div>
+    </div>
+
+    <!--modal bad key -->
+    <div data-role="dialog" class="modal fade" id="badkey">
+      <div class="modal-header" data-role="header">
+        <h4>Bad key!</h4>
+      </div>
+      <div data-role="content">
+          <div class="modal-body" data-role="content">
+            <div class="modal-label">
+               <label class="modal-label">The activation key you supplied is invalid.</label>
+            </div>
+          </div>
+      </div>
+    </div>
+
+    <!--modal pw reset request -->
+    <div data-role="dialog" class="modal fade" id="forgot">
+      <div class="modal-header" data-role="header">
+        <h4>Password reset</h4>
+      </div>
+      <div data-role="content">
+          <div class="modal-body" data-role="content">
+            <div class="modal-label">
+               <label class="modal-label">Enter your email address to request a password reset.</label>
+            </div>
+            <div class="modal-input">
+              <input type="email" id="email" name="email" value="" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <input type="submit" value="OK" data-theme="c"/>
+            <div class="ajax-loader"></div>
+            <div class="ajax-error"></div>
+          </div>
+      </div>
+    </div>
+
+    <!--modal pw reset -->
+    <div data-role="dialog" class="modal fade" id="pwreset">
+      <div class="modal-header" data-role="header">
+        <h4>Password reset</h4>
+      </div>
+      <div data-role="content">
+          <div class="modal-body" data-role="content">
+            <div class="modal-label">
+               <label class="modal-label">Enter new password.</label>
+            </div>
+            <div class="modal-input">
+               <input type="password" id="password" name="password" value="" />
+            </div>
+            <div class="modal-label">
+              <label class="modal-label">Confirm new password</label>
+            </div>
+            <div class="modal-input">
+               <input type="password" id="password_confirm" name="password_confirm" value="" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <input type="submit" value="OK" data-theme="c"/>
+            <div class="ajax-loader"></div>
+            <div class="ajax-error"></div>
+          </div>
+      </div>
+    </div>
+
+    <!--modal pwreset success -->
+    <div data-role="dialog" class="modal fade" id="pwreset_success">
+      <div class="modal-header" data-role="header">
+        <h4>Password reset succesful!</h4>
+      </div>
+      <div data-role="content">
+          <div class="modal-body" data-role="content">
+            <div class="modal-label">
+               <label class="modal-label">You can now <a href="#login">login</a> with your new password!</label>
+            </div>
+          </div>
+       </div>
+    </div>
+
+    <!--modal pw set -->
+    <div data-role="dialog" class="modal fade" id="pwset">
+      <div class="modal-header" data-role="header">
+        <h4>Password set</h4>
+      </div>
+      <div data-role="content">
+          <div class="modal-body" data-role="content">
+            <div class="modal-label">
+               <label class="modal-label">Enter password.</label>
+            </div>
+            <div class="modal-input">
+               <input type="password" id="password" name="password" value="" />
+            </div>
+            <div class="modal-label">
+              <label class="modal-label">Confirm password</label>
+            </div>
+            <div class="modal-input">
+               <input type="password" id="password_confirm" name="password_confirm" value="" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <input type="submit" value="OK" data-theme="c"/>
+            <div class="ajax-loader"></div>
+            <div class="ajax-error"></div>
+          </div>
+      </div>
+    </div>
+
+    <!--modal login -->
+    <div data-role="dialog" class="modal fade" id="login">
+      <div class="modal-header" data-role="header">
+        <h4>Login to your account</h4>
+      </div>
+      <div data-role="content">
+          <form>
+          <input tal:condition="service|nothing" type="hidden" id="service" name="service" value="${service}" />
+          <input tal:condition="return_to|nothing" type="hidden" id="return_to" name="return_to" value="${return_to}" />
+          <div class="modal-body">
+            <div class="modal-label">
+               <label class="modal-label">E-mail</label>
+            </div>
+            <div class="modal-input">
+              <input type="email" id="email" name="email" value="" />
+            </div>
+            <div class="modal-label">
+              <label class="modal-label">Password</label>
+            </div>
+            <div class="modal-input">
+               <input type="password" id="password" name="password" value="" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <input type="submit" value="Login" data-theme="c"/>
+            <div class="ajax-loader"></div>
+            <div class="ajax-error"></div>
+            <div class="forgot-password"><a href="#forgot">Forgot your password?</a></div>
+          </div>
+          </form>
+      </div>
+    </div>
+
+    <script>
+    if(window.location.hash) {
+        //Puts hash in variable, and removes the # character
+        var hash = window.location.hash.substring(1);
+        if (['thankyou','badkey'].indexOf(hash) == -1){
+            window.location.hash = '';
+        }
+
+        // google analytics, fire tracking event
+        //if (hash == 'thankyou') {
+        //    _gaq.push(['_trackEvent', 'Activation', 'Success']);
+        //} else if (hash == 'badkey') {
+        //    _gaq.push(['_trackEvent', 'Activation', 'Failure']);
+        //}
+    }
+    </script>
+    
+    <script src="https://code.jquery.com/jquery-2.0.3.min.js"></script>
+    <script src="https://code.jquery.com/mobile/1.3.2/jquery.mobile-1.3.2.min.js"></script>
+    
+    <script src="/core/splash.js"></script>
+    <script type="text/javascript" tal:condition="pw_reset|nothing">
+        $(document).bind('pageinit', function(){
+            $.mobile.changePage('#pwreset');
+        });
+    </script>
+    <script type="text/javascript" tal:condition="pw_set|nothing">
+        $(document).bind('pageinit', function(){
+            $.mobile.changePage('#pwset');
+        });
+    </script>
+    <script type="text/javascript" tal:condition="login|nothing">
+        $(document).bind('pageinit', function(){
+            $.mobile.changePage('#login');
+        });
+    </script>
+
+  </body>
+
+</html>
