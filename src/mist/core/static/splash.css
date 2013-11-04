@@ -466,14 +466,14 @@ span.webfwd-badge {
 }
 
 #screencast-link {
-    padding: 20px;
+    padding: 10px;
     border-radius: 2px;
     background: #64b247;
     color: #fff;
     text-transform: uppercase;
     font-size: 14px;
     display: block;
-    width: 300px;
+    width: 200px;
     text-align: center;
     text-decoration: none;
     float: none;
@@ -492,35 +492,41 @@ span.webfwd-badge {
     display: block;
 }
 
-#pricing {
-        background: #FAFAFA;
-   /* background: #5D5641; */
-border-bottom: 1px solid #c7c8c8;
+#pricing, #about {
+    background: #FAFAFA;
+    /* background: #5D5641; */
+    border-bottom: 1px solid #c7c8c8;
+    margin-top: 50px;
+}
+
+#story {
+    float:right;
+    width: 300px;
 }
 
 .pricing-top{
-margin: 34px 30px 0px 10px;
-font-size: 23px;
-font-weight: 600;
-color: #677; /*#5DC9B4;*/
-text-align: center;
+    margin: 34px 30px 0px 10px;
+    font-size: 23px;
+    font-weight: 600;
+    color: #677; /*#5DC9B4;*/
+    text-align: center;
 }
 
 .pricing-strap {
-margin: 26px 0px 0px 10px;
-display: block;
-font-size: 24px;
-line-height: 1.17em;
-padding: 0;
-color: #677;
-float: left;
-width: 400px;
+    margin: 26px 0px 0px 10px;
+    display: block;
+    font-size: 24px;
+    line-height: 1.17em;
+    padding: 0;
+    color: #677;
+    float: left;
+    width: 400px;
 }
 
 #pricing-signup-button {
-margin: 20px 10px 10px auto;
-width: 258px;
-float: right;
+    margin: 20px 10px 10px auto;
+    width: 258px;
+    float: right;
 }
 
     .price-grid {
@@ -530,113 +536,112 @@ float: right;
         margin: 15px 10px 40px 10px;
         padding: 0;
    /*     font-family: 'Montserrat Alternates', Helvetica, Arial, sans-serif; */
-        
-    }
-
-    .price-box {
-        padding: 0;
-        margin-bottom: 15px;
-       /* background: #F5F5F5;     #5D5641 dark brown*/
-        background: #EAEAEA;
-    }
-
-    .box-paid {
-        background: #CACACA;
-        font-weight: 600;
-    }
-
-    .box-paid div {
-        padding: 10px 0;
-    }
     
-    .price-grid p {
-        color: #CA8901;
-    }
+}
+
+.price-box {
+    padding: 0;
+    margin-bottom: 15px;
+   /* background: #F5F5F5;     #5D5641 dark brown*/
+    background: #EAEAEA;
+}
+
+.box-paid {
+    background: #CACACA;
+    font-weight: 600;
+}
+
+.box-paid div {
+    padding: 10px 0;
+}
+
+.price-grid p {
+    color: #CA8901;
+}
 
 /* #5DB212 */
 
-    .price-grid h2 {
-        /* color: #CA8901; */
-        color: #677;
-    }
+.price-grid h2 {
+    /* color: #CA8901; */
+    color: #677;
+}
 
 
-    .s_service {
-        font-size: 26px;
-        font-weight: 600;
-        line-height: 1;
-        margin: 25px 0 0 0;
-        padding: 15px 0 15px 0;
-    }
-    
-    .s_number{
-        font-size: 100px; /* 6.25em*/
-        line-height: 1em;
-        font-weight: 500; 
-        margin: 25px 0 0 0;
-        padding: 0;
-    }
+.s_service {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1;
+    margin: 25px 0 0 0;
+    padding: 15px 0 15px 0;
+}
 
-     .s_monitored {
-            font-size: 18px;
-            padding: 0.1em 0 0 0;
-            margin: 0 0 20px 0;
-    }
+.s_number{
+    font-size: 100px; /* 6.25em*/
+    line-height: 1em;
+    font-weight: 500; 
+    margin: 25px 0 0 0;
+    padding: 0;
+}
+
+ .s_monitored {
+        font-size: 18px;
+        padding: 0.1em 0 0 0;
+        margin: 0 0 20px 0;
+}
 
 
-       .price_background {
-        background: #64b247; /*#5DC9B4;*/
-        padding: 25px 0 25px 0;
-        margin: 0;
-    }
+   .price_background {
+    background: #64b247; /*#5DC9B4;*/
+    padding: 25px 0 25px 0;
+    margin: 0;
+}
 
-    .price_background p {
-        color: #FFFFFF;
-    }
+.price_background p {
+    color: #FFFFFF;
+}
 
-    .s_price{
-         font-size: 50px; /* 3.125em */
-         font-weight: 700;
-         margin: 0;
-         padding: 10px 0 15px 0;
-    }
-    .s_month {
-        font-weight: 100;
-        font-size: 14px;
-        margin: 0;
-        padding: 0;
-    }
+.s_price{
+     font-size: 50px; /* 3.125em */
+     font-weight: 700;
+     margin: 0;
+     padding: 10px 0 15px 0;
+}
+.s_month {
+    font-weight: 100;
+    font-size: 14px;
+    margin: 0;
+    padding: 0;
+}
 
-    .price-box ul {
-        list-style-position: outside;
-        list-style-type: none;
-        padding: 0px;
-        margin: auto;
-        text-align: left;
-        color: #FFFFFF;
-    }
+.price-box ul {
+    list-style-position: outside;
+    list-style-type: none;
+    padding: 0px;
+    margin: auto;
+    text-align: left;
+    color: #FFFFFF;
+}
  
-    .price-box ul .box-paid {
-        background: #CDCDCD;
-    }
+.price-box ul .box-paid {
+    background: #CDCDCD;
+}
 
-    .price-box li {
-margin: auto;
-text-align: center;
-font-size: 15px;
-line-height: 1.3em;
-color: #677;
-padding: 20px;
-border-bottom: 1px solid #FAFAFA;
-min-height: 38px;
-    }
+.price-box li {
+    margin: auto;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.3em;
+    color: #677;
+    padding: 20px;
+    border-bottom: 1px solid #FAFAFA;
+    min-height: 38px;
+}
 
 
-    .price-box li:last-child {
-        border-bottom: none;
-        padding-bottom: 20px;
-    }
-
+.price-box li:last-child {
+    border-bottom: none;
+    padding-bottom: 20px;
+}
 
 
 /* Supported Providers */
@@ -737,7 +742,7 @@ min-height: 38px;
     float: left;
 }
 
-#footer-social {
+.footer-social {
     float: right;
     width: 500px;
     clear: both;
@@ -1158,7 +1163,7 @@ px      68    160    252    */
         width: 320px;
     }
 
-    #header-sections {
+    #header-sections .button {
         display: none;
     }
 
