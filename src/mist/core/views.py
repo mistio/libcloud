@@ -813,6 +813,14 @@ def splash_layout():
     layout = renderer.implementation().macros['splash']
     return layout
 
+@view_config(route_name='about', renderer='templates/about.pt')
+def about(request):
+    privacy_policy = request.registry.settings['privacy_policy']
+    tos = request.registry.settings['tos']      
+    return {'layout' : splash_layout(),
+            'privacy_policy': privacy_policy,
+            'tos': tos,}
+
 
 @view_config(route_name='pricing', renderer='templates/pricing.pt')
 def pricing(request):

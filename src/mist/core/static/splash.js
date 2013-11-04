@@ -2,6 +2,8 @@
 //document.getElementById('upper-right-back').style.display = 'none';
 
 $(document).bind('pageinit', function(){
+    $.mobile.linkBindingEnabled = false;
+
     if (window.location.hash == '#thankyou' || window.location.hash == '#badkey'
         || window.location.hash == 'pwreset') {
         $.mobile.changePage(window.location.hash);
@@ -18,7 +20,6 @@ $(document).bind('pageinit', function(){
     } else if (windowWidth > 479) {
         iframeWidth = 455;
         iframeHeight = 256;
-        //$("#signup-source-div").hide();
     }
      else {
         iframeWidth = 320;
@@ -34,28 +35,31 @@ $(document).bind('pageinit', function(){
        $('.screencast').html(videoDiv); 
     });
     
-    var social = '  <div class="social-element facebook">\
-                        <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fmist.io&amp;send=false&amp;locale=en_US&amp;layout=button_count&amp;width=80&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:80px; height:21px;" allowTransparency="true"></iframe>\
-                    </div>\
-                    <div class="social-element gplus">\
-                        <!-- Place this tag where you want the +1 button to render -->\
-                        <g:plusone size="medium" href="http://mist.io"></g:plusone>\
-                        <!-- Place this render call where appropriate -->\
-                        <script type="text/javascript">\
-                          (function() {\
-                            var po = document.createElement("script"); po.type = "text/javascript"; po.async = true;\
-                            po.src = "https://apis.google.com/js/plusone.js";\
-                            var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(po, s);\
-                          })();\
-                        </script>\
-                    </div>\
-                    <div class="social-element angelist">\
-                        <a data-mode="view" href="https://angel.co/mist-io?follow=1&type=Startup&id=162647"></a>\
-                        <script src="https://angel.co/javascripts/embed.js" type="text/javascript"></script>\
-                    </div>\
-                    ';
-
-    $('#footer-social').html(social);
+    $(window).on('pagechange', function(){
+        var social = '  <div class="social-element facebook">\
+                            <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fmist.io&amp;send=false&amp;locale=en_US&amp;layout=button_count&amp;width=80&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:80px; height:21px;" allowTransparency="true"></iframe>\
+                        </div>\
+                        <div class="social-element gplus">\
+                            <!-- Place this tag where you want the +1 button to render -->\
+                            <g:plusone size="medium" href="http://mist.io"></g:plusone>\
+                            <!-- Place this render call where appropriate -->\
+                            <script type="text/javascript">\
+                              (function() {\
+                                var po = document.createElement("script"); po.type = "text/javascript"; po.async = true;\
+                                po.src = "https://apis.google.com/js/plusone.js";\
+                                var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(po, s);\
+                              })();\
+                            </script>\
+                        </div>\
+                        <div class="social-element angelist">\
+                            <a data-mode="view" href="https://angel.co/mist-io?follow=1&type=Startup&id=162647"></a>\
+                            <script src="https://angel.co/javascripts/embed.js" type="text/javascript"></script>\
+                        </div>\
+                        ';
+        $('.footer-social').html(social);    
+        
+        return false;
+    });
     
     try{
         if (!$.browser.msie) {

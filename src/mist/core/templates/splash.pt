@@ -2,10 +2,10 @@
 <html metal:define-macro="splash">
   <head>
     <meta charset="utf-8"/>
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
-    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0">
-    <meta content="open source multicloud management, monitoring & automation from your mobile phone, tablet or laptop" name="DC.description" />
-    <meta content="open source multicloud management, monitoring & automation from your mobile phone, tablet or laptop" name="description" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0" />
+    <meta content="open source multicloud management, monitoring &amp; automation from your mobile phone, tablet or laptop" name="DC.description" />
+    <meta content="open source multicloud management, monitoring &amp; automation from your mobile phone, tablet or laptop" name="description" />
     <meta content="text/html" name="DC.format" />
     <meta content="Page" name="DC.type" />
     <meta content="2013-11-03T14:19:24+03:00" name="DC.date.modified" />
@@ -17,12 +17,12 @@
 
     <metal:block define-slot="head" />
 
-    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css'>
+    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css' />
 
     <link rel="stylesheet" href="https://code.jquery.com/mobile/1.3.2/jquery.mobile-1.3.2.min.css" />
 
-    <link rel="stylesheet" href="/core/splash.css"/>
-    <link rel="shortcut icon" href="/core/favicon.ico">
+    <link rel="stylesheet" href="/core/splash.css" />
+    <link rel="shortcut icon" href="/core/favicon.ico" />
 
 
     <script type="text/javascript">
@@ -44,10 +44,10 @@
           <div id="header">
             <a class="active header-title" href="/"><span id="header-logo"></span></a>
             <span id="header-sections">
-              <a class="header-item" href="#">About</a>
-              <a class="header-item" href="http://blog.mist.io">Blog</a>
               <a class="header-item right button" data-rel="dialog" data-transition="pop" href="#signup">Sign Up for Free</a>
               <a class="header-item right" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#login" id="login-header-link">Log In</a>
+              <a class="header-item right" href="http://blog.mist.io">Blog</a>
+            </span>
           </div>
         </div>
 
@@ -73,7 +73,7 @@
                       <div id="tumblr-content"></div>
                       <script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>
                     </div>
-                    <div id="footer-social"></div>
+                    <div class="footer-social"></div>
                 </div>               
                 <div id="lower-footer">                    
                   <div><a href="/#privacy" id="privacy-policy-link" data-rel="dialog" data-transition="none">Privacy Policy</a></div>
@@ -122,7 +122,7 @@
             <div class="modal-label">
                <label class="modal-label" for="name">What's your name?</label>
             </div>
-            <input type="text" id="name" name="name" value="" placeholder="First & Last Name" />
+            <input type="text" id="name" name="name" value="" placeholder="First &amp; Last Name" />
             
             <div class="modal-label">
                <label class="modal-label" for="email">What's your e-mail address?</label>
@@ -149,7 +149,6 @@
             <p>By signing up, you agree to our <a href="#tos-popup" data-rel="popup" data-inline="true" data-transition="pop" data-position-to="window">terms of service</a>.</p>
 
             <button id="signup-button" data-theme="c" disabled >Sign Up</button>
-            <button class="back-button" data-theme="c" disabled >Back</button>            
 
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>

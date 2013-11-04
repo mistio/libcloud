@@ -8,8 +8,8 @@
         <div metal:fill-slot="content">
             <div id="pricing" class="wrap-section">
                 <div class="section">
-                    <h2 id="pricing-title" class="section-title">Pricing</h2>
-                    <p class="pricing-top">Get more, pay less</p>
+                    <h2 id="pricing-title" class="section-title">Unbeatable pricing</h2>
+                    <p class="pricing-top">15 day free trial. No credit card required, no commitment.</p>
                     <div class="feature price-grid">
                         <div class="price-box">
                             <h2 class="s_service">Lite</h2>
@@ -78,7 +78,7 @@
                     </div>
                     <div class="section pricing-container">
                         <div class="section pricing-cta">
-                            <p class="pricing-strap">15 day free trial. No credit card required, no commitment.</p>
+                            <p class="pricing-strap">Cloud management in your pocket!</p>
                             <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="pricing-signup-button">Sign Up For Free</a>
                         </div>
                     </div>
