@@ -83,16 +83,6 @@
                       </div>
                 </div>
             </div>
-
-            <div id="testimonials" class="wrap-section">
-              <div class="section">
-                <h2 class="section-title">Testimonials</h2>
-                <div>
-                      <h3>Eric Gonzales, Network and Systems Support Specialist at Enspire Learning</h3>
-                      <p><emph>"Since I began using mist.io to monitor our cloud servers, I have been able to respond to alerts and begin isolating issues when they start..."</emph></p>
-                </div>
-              </div>
-            </div>
                 
             <div id="providers" class="wrap-section">
               <div class="section">
