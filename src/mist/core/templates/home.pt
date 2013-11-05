@@ -89,9 +89,12 @@
                 <h2 class="section-title">Supported providers</h2>
                 <div>
                   <span id="prov-amazon" class="provider-icon"></span>
-                  <span id="prov-rackspace" class="provider-icon"></span>
-                  <span id="prov-openstack" class="provider-icon"></span>
-                  <span id="prov-linode" class="provider-icon"></span>
+                  <a href="http://www.rackspace.com"><span id="prov-rackspace" class="provider-icon"></span></a>
+                  <a href="http://www.openstack.org"><span id="prov-openstack" class="provider-icon"></span></a>
+                  <a href="http://www.linode.com"><span id="prov-linode" class="provider-icon"></span></a>
+                  <a href="http://www.digitalocean.com"><span id="prov-digitalocean" class="provider-icon"></span></a>                  
+                  <a href="http://www.softlayer.com"><span id="prov-softlayer" class="provider-icon"></span></a>                  
+                  <a href="http://www.nephoscale.com"><span id="prov-nephoscale" class="provider-icon"></span></a>
                 </div>
                 <div class="section pricing-container">
                     <div class="section pricing-cta">
