@@ -2,7 +2,6 @@
 //document.getElementById('upper-right-back').style.display = 'none';
 
 $(document).bind('pageinit', function(){
-
     if (window.location.hash == '#thankyou' || window.location.hash == '#badkey'
         || window.location.hash == 'pwreset') {
         $.mobile.changePage(window.location.hash);
@@ -25,7 +24,17 @@ $(document).bind('pageinit', function(){
         iframeHeight = 180;
     }
 
+    // Prevent jqm page changes when clicking on pricing link and back
+    $('a#pricing-link').on('click', function(){
+       window.location.href = 'pricing';
+       return false; 
+    });
     
+    $('#header a.header-title').on('click', function(){
+       window.location.href = '/';
+       return false;             
+    });
+        
     var videoDiv = '<div style="margin: 0 auto; width:' + iframeWidth + '"><iframe width="' + iframeWidth + '" ' +
                    'height="' + iframeHeight + '" ' +
                    'src="https://www.youtube-nocookie.com/embed/NZbpz1_sNQ8?rel=0&autoplay=1&vq=large" frameborder="0" allowfullscreen></iframe></div>';
@@ -55,7 +64,7 @@ $(document).bind('pageinit', function(){
                             <script src="https://angel.co/javascripts/embed.js" type="text/javascript"></script>\
                         </div>\
                         ';
-        $('.footer-social').html(social);    
+        $('.footer-social').html(social);
         
         return false;
     });
