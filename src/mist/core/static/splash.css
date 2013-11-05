@@ -686,6 +686,25 @@ span.webfwd-badge {
 }
 
 
+#prov-softlayer {
+    background: url('providers/softlayer.png')  center no-repeat;
+    height: 110px;
+    width: 200px;
+}
+
+#prov-nephoscale {
+    background: url('providers/nephoscale.png')  center no-repeat;
+    height: 110px;
+    width: 200px;
+}
+
+#prov-digitalocean {
+    background: url('providers/digitalocean.png')  center no-repeat;
+    height: 110px;
+    width: 200px;
+    margin-left: 80px;    
+}
+
 /* Bottom Signup button */
 
 #bottom-signup-div-wrap {
@@ -787,7 +806,7 @@ span.webfwd-badge {
     margin-right: 10px;
     width: 300px;
     background: #fff;
-    line-height: 1.34em;
+    line-height: 1.30em;
 }
 
 #tumblr-badge div.tumblr-header {
@@ -1135,7 +1154,7 @@ px      68    160    252    344    436    528    620    712    */
 
 
     .provider-icon {
-        margin: 10px 4px;
+        margin: 10px 4px !important;
     }
 
     #tumblr-badge {
@@ -1310,7 +1329,7 @@ px      68    160    252    */
     .provider-icon {
         clear: both;
         float: none;
-        margin: 6px auto;
+        margin: 6px auto !important;
         left: 0px !important;
         top: 0px !important;
     }
