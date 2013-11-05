@@ -23,6 +23,7 @@ from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.renderers import render_to_response
+from pyramid.renderers import get_renderer
 
 from pyramid_mailer import get_mailer
 from pyramid_mailer.message import Message
@@ -111,47 +112,19 @@ def check_auth(request):
         return Response('Unauthorized', 401)
 
     else:
+        feedback = user.get('feedback', {})
         return {
             'auth_key': create_ext_auth_key(user),
             'current_plan': user_current_plan(user),
             'user_details': {
-                'name': str(user.get('name', '')),  
-                'company_name': str(user.get('company_name', '')), 
-                'country': str(user.get('country', '')), 
-                'number_of_servers': str(user.get('number_of_servers', '')), 
-                'number_of_people': str(user.get('number_of_people', '')) 
+                'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')), 
+                'company_name': str(feedback.get('company_name', '')), 
+                'country': str(feedback.get('country', '')), 
+                'number_of_servers': str(feedback.get('number_of_servers', '')), 
+                'number_of_people': str(feedback.get('number_of_people', '')) 
             }
         }
 
-@view_config(route_name='tos', renderer='templates/tos.pt')
-def tos(request):
-    js_log_level = request.registry.settings['js_log_level']
-    js_build = request.registry.settings['js_build']
-    return {'js_build' : js_build,
-            'js_log_level': js_log_level}
-
-
-@view_config(route_name='privacy', renderer='templates/privacy.pt')
-def privacy(request):
-    js_log_level = request.registry.settings['js_log_level']
-    js_build = request.registry.settings['js_build']
-    return {'js_build' : js_build,
-            'js_log_level': js_log_level}
-
-
-@view_config(route_name='tos', renderer='templates/tos.pt')
-def tos(request):
-    js_log_level = request.registry.settings['js_log_level']
-    js_build = request.registry.settings['js_build']
-    return {'js_build' : js_build,
-            'js_log_level': js_log_level}
-
-@view_config(route_name='privacy', renderer='templates/privacy.pt')
-def privacy(request):
-    js_log_level = request.registry.settings['js_log_level']
-    js_build = request.registry.settings['js_build']
-    return {'js_build' : js_build,
-            'js_log_level': js_log_level}
 
 @view_config(route_name='manage', renderer='templates/manage.pt')
 def manage(request):
@@ -162,6 +135,7 @@ def manage(request):
     js_log_level = request.registry.settings['js_log_level']
     js_build = request.registry.settings['js_build']
     return {'js_build' : js_build, 'js_log_level': js_log_level}
+
 
 @view_config(route_name='feedback', renderer='templates/account.pt')
 @view_config(route_name='account', renderer='templates/account.pt')
@@ -196,13 +170,14 @@ def account(request):
                 if user.get('name'):
                     del user['name']
 
+        feedback = user.get('feedback', {})
         return {'email': user.get('email'),
-                'company_name': user.get('company_name', ''),
+                'company_name': feedback.get('company_name', ''),
                 'first_name': first_name,
                 'last_name': last_name,
-                'country': user.get('country', ''),
-                'number_of_servers': user.get('number_of_servers', ''),
-                'number_of_people': user.get('number_of_people', ''),       
+                'country': feedback.get('country', ''),
+                'number_of_servers': feedback.get('number_of_servers', ''),
+                'number_of_people': feedback.get('number_of_people', ''),       
                 'current_plan': user_current_plan(user),
                 'user_plans': user_plans(user),
                 'plans': PLANS,
@@ -233,6 +208,7 @@ def add_card(request, renderer='json'):
         else:
             return Response('Error updating your card. Contact help desk', 400)
 
+
 def get_mon_count(user):
     mon_machines = 0
     for b_id in user.get('backends', {}):
@@ -243,13 +219,7 @@ def get_mon_count(user):
                 mon_machines += 1
     return mon_machines
 
-@view_config(route_name='get_monitored', request_method='GET', renderer='json')
-def get_monitored(request, renderer='json'):
-    with get_user(request) as user:
-        if not user:
-            return Response('Unauthorized', 401)
-        return get_mon_count(user)
-    
+
 @view_config(route_name='purchase', request_method='POST', renderer='json')
 def purchase_plan(request, renderer='json'):
     with get_user(request) as user:
@@ -271,19 +241,11 @@ def purchase_plan(request, renderer='json'):
                 PLAN = p
 
         limit = PLAN['machine_limit']
-        mon_machines = 0
-        for b_id in user.get('backends', {}):
-            backend = user['backends'][b_id]
-            for m_id in backend.get('machines', {}):
-                machine = backend['machines'][m_id]
-                if machine.get('hasMonitoring'):
-                    mon_machines += 1
-        log.error("Trying to change plan. Number of monitored machine is %d, new plan allows %d" % (mon_machines, limit))
+        mon_machines = get_mon_count(user)
+
         if mon_machines > limit:
-            #~ payload = {'limit': limit, 'count': mon_machines}
-            #~ request.response.status = '403'
-            #~ return payload
-            return Response('Machine limit', 403)
+            error_message = 'You have %d monnitored machines, but the new plan allows only %d' % (mon_machines, limit)
+            return Response(error_message, 400)
 
         user_plans = user.get('plans', [])
         card = params.get('token','')
@@ -385,6 +347,9 @@ def update_user_settings(request, renderer='json'):
             log.error("params = %s" % params)
             return Response("Bad request", 400)
 
+        if user.get('feedback') is None:
+            user['feedback'] = {}
+        
         if action == 'get_trial':
             plan = params.get('plan', None)
 
@@ -404,15 +369,15 @@ def update_user_settings(request, renderer='json'):
             if not len(user_plans):
                 new_plan = {'started': time(), 'title': plan,
                             'machine_limit': PLAN.get('machine_limit'),
-                            'expiration': add_months(1), 'isTrial': 'True' }
+                            'expiration': time()+60*60*24*15, 'isTrial': True }
                 user_plans.append(new_plan)                
                 user['plans'] = user_plans
                 user['first_name'] = params.get('first_name', '')
                 user['last_name'] = params.get('last_name', '')
-                user['company_name'] = params.get('company_name', '')
-                user['country'] = params.get('country', '')
-                user['number_of_servers'] = params.get('number_of_servers', '')      
-                user['number_of_people'] = params.get('number_of_people', '')                                                                              
+                user['feedback']['company_name'] = params.get('company_name', '')
+                user['feedback']['country'] = params.get('country', '')
+                user['feedback']['number_of_servers'] = params.get('number_of_servers', '')      
+                user['feedback']['number_of_people'] = params.get('number_of_people', '')
                 log.debug("will now save (plans)")
                 return new_plan
             else:
@@ -437,21 +402,19 @@ def update_user_settings(request, renderer='json'):
         if action == 'update_details':
             user['first_name'] = params.get('first_name', '')
             user['last_name'] = params.get('last_name', '')
-            user['company_name'] = params.get('company_name', '')
-            user['country'] = params.get('country', '')
-            user['number_of_servers'] = params.get('number_of_servers', '')
-            user['number_of_people'] = params.get('number_of_people', '')
-            user['hosted'] = params.get('hosted', '')
-            user['discover'] = params.get('discover', '')
-            user['no_longer'] = params.get('no_longer', '')
-            user['no_longer_reason'] = params.get('no_longer_reason', '')
-            user['alternatives'] = params.get('alternatives', '')
-            user['benefit'] = params.get('benefit', '')
-            user['recommended'] = params.get('recommended', '')
-            user['type_of_person'] = params.get('type_of_person', '')
-            user['improve'] = params.get('improve', '')
-            user['follow_up'] = params.get('follow_up', '')
-            log.debug("will now save (plans)")
+            user['feedback']['company_name'] = params.get('company_name', '')
+            user['feedback']['country'] = params.get('country', '')
+            user['feedback']['number_of_servers'] = params.get('number_of_servers', '')
+            user['feedback']['number_of_people'] = params.get('number_of_people', '')
+            user['feedback']['hosted'] = params.get('hosted', '')
+            user['feedback']['discover'] = params.get('discover', '')
+            user['feedback']['satisfied'] = params.get('satisfied', '')
+            user['feedback']['alternatives'] = params.get('alternatives', '')
+            user['feedback']['improve'] = params.get('improve', '')
+            user['feedback']['follow_up'] = params.get('follow_up', '')
+            if params.get('feedback'):
+                user['feedback']['submitted'] = True
+
 
         if action == 'update_password':
             current_password = params.get('current_password', '')
@@ -483,6 +446,8 @@ def user_current_plan(user):
     if plans:
         #get the latest plan, check if it has expired and return
         current_plan = plans[-1]
+        if current_plan.get('isTrial', False):
+            current_plan['isTrial'] = 'True'
         expiration = float(current_plan.get('expiration', 0))
         if expiration and expiration < time():
             current_plan['has_expired'] = 'True'
@@ -613,6 +578,9 @@ def users(request):
 
         ret.append({'_id': str(user['_id']),
                     'email': user.get('email', None),
+                    'first_name': user.get('first_name', None),
+                    'last_name': user.get('last_name', None),
+                    'feedback': user.get('feedback', []),
                     'password': user.get('password', None),
                     'total_machine_count': user.get('total_machine_count', None),
                     'activation_date': user.get('activation_date', None),
@@ -840,11 +808,38 @@ def promo_codes(request):
     return ret
 
 
+def splash_layout():
+    renderer = get_renderer("templates/splash.pt")
+    layout = renderer.implementation().macros['splash']
+    return layout
+
+@view_config(route_name='about', renderer='templates/about.pt')
+def about(request):
+    privacy_policy = request.registry.settings['privacy_policy']
+    tos = request.registry.settings['tos']      
+    return {'layout' : splash_layout(),
+            'privacy_policy': privacy_policy,
+            'tos': tos,}
+
+
+@view_config(route_name='pricing', renderer='templates/pricing.pt')
+def pricing(request):
+    privacy_policy = request.registry.settings['privacy_policy']
+    tos = request.registry.settings['tos']      
+    return {'layout' : splash_layout(),
+            'privacy_policy': privacy_policy,
+            'tos': tos,}
+
+
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
     with get_user(request) as user:
         if not user:
-            return {'project' : 'mist.core'}
+            privacy_policy = request.registry.settings['privacy_policy']
+            tos = request.registry.settings['tos']            
+            return {'layout' : splash_layout(),
+                    'privacy_policy': privacy_policy,
+                    'tos': tos,}
 
         core_uri = request.registry.settings['core_uri']
         auth = request.registry.settings.get('auth', 0)
@@ -863,7 +858,8 @@ def home(request):
                                    'auth': auth,
                                    'js_build': js_build,
                                    'js_log_level': js_log_level,
-                                   'google_analytics_id': google_analytics_id},
+                                   'google_analytics_id': google_analytics_id,
+                                   },
                                   request = request)
 
 @view_config(route_name='login', request_method='POST', renderer='json')
@@ -952,6 +948,9 @@ def register(request):
     db = connection['mist']    
     email = request.params.get('email', '').lower()
     promo_code = request.params.get('promo_code', '')
+    name = request.params.get('name', '')
+    company_name = request.params.get('company_name', '')
+    number_of_servers = request.params.get('number_of_servers', '')
     banned = request.registry.settings['banned_email_providers']
     if email.split('@')[1] in banned:
         return Response('Email provider is banned', 400)
@@ -972,14 +971,30 @@ def register(request):
     users = db.users
     user = users.find_one({'email': email})
     activation_key = hex(getrandbits(255))[2:-1]
+    
+    name = name.split()
+    if len(name) > 1:
+        first_name = name[0]
+        last_name = name[1]
+    elif name:
+        first_name = name[0]
+        last_name = ''
+    
     if not user:
         log.debug("will now save (register)")
-        users.save({'email': email,
-                    'backends': {},
-                    'keypairs': {},
-                    'activation_key': activation_key,
-                    'registration_date': time(),
-                    'status': 'pending'})
+        feedback = {'company_name': company_name,
+                    'number_of_servers': number_of_servers}
+        user = {'email': email,
+                'first_name': first_name,
+                'last_name': last_name,
+                'backends': {},
+                'keypairs': {},
+                'activation_key': activation_key,
+                'registration_date': time(),
+                'status': 'pending',
+                'feedback': feedback}
+        users.save(user)
+
         if promo_code:     
             duration = int(promo_code_dict.get('duration', 1))
             machine_limit = int(promo_code_dict.get('machine_limit', 1))                
@@ -1002,8 +1017,8 @@ def register(request):
         activation_key = None
 
     ip_addr = request.get('HTTP_X_REAL_IP', None ) or \
-        request.get('HTTP_X_FORWARDED_FOR', None ) or \
-        request.get('REMOTE_ADDR','0.0.0.0')
+                request.get('HTTP_X_FORWARDED_FOR', None ) or \
+                request.get('REMOTE_ADDR','0.0.0.0')
     subject = request.registry.settings['confirmation_email_subject']
     sender = request.registry.settings['email_from']
     extra_headers = {'Date': formatdate()}
@@ -1016,10 +1031,10 @@ def register(request):
         log.debug("will now save (register)")
         users.save(user, safe=True)
         message = Message(subject=subject,
-              sender=sender,
-              extra_headers=extra_headers,
-              recipients=[email],
-              body=body % (email, request['HTTP_REFERER'], activation_key, ip_addr, request['HTTP_REFERER']))
+                          sender=sender,
+                          extra_headers=extra_headers,
+                          recipients=[email],
+                          body=body % (email, request['HTTP_REFERER'], activation_key, ip_addr, request['HTTP_REFERER']))
         
         try:
             request.registry['mailer'].send_immediately(message, fail_silently=False)
@@ -1114,7 +1129,7 @@ def forgot_password(request):
     subject = request.registry.settings['reset_password_email_subject']
     sender = request.registry.settings['email_from']
     body = request.registry.settings['reset_password_email_body']
-    body=body % (email, request['HTTP_REFERER'], key, ip_addr, request['HTTP_REFERER'])
+    body=body % (email, 'https://mist.io/', key, ip_addr, request['HTTP_REFERER'])
     send_email(request, subject, sender, [email], body)
 
     return Response('OK', 200)
@@ -1420,12 +1435,18 @@ def check_monitoring(request):
                 max_value = 100
             rules[r]['max_value'] = max_value
 
+        feedback = user.get('feedback', {})
         ret = {
                'current_plan': user_current_plan(user),
                'auth_key': create_ext_auth_key(user),
                'machines': [],           
                'rules': rules,
-               'user_details': { 'name': str(user.get('name', '')),  'company_name': str(user.get('company_name', '')), 'country': str(user.get('country', '')), 'number_of_servers': str(user.get('number_of_servers', '')), 'number_of_people': str(user.get('number_of_people', '')) },           
+               'user_details': {
+                    'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')), 
+                    'company_name': str(feedback.get('company_name', '')),
+                    'country': str(feedback.get('country', '')),
+                    'number_of_servers': str(feedback.get('number_of_servers', '')),
+                    'number_of_people': str(feedback.get('number_of_people', '')) },           
               }
 
         for backend_id in user['backends']:

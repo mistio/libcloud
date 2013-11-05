@@ -1,8 +1,72 @@
+// Immediately hide the racks image
+//document.getElementById('upper-right-back').style.display = 'none';
+
 $(document).bind('pageinit', function(){
+    $.mobile.linkBindingEnabled = false;
+
     if (window.location.hash == '#thankyou' || window.location.hash == '#badkey'
         || window.location.hash == 'pwreset') {
         $.mobile.changePage(window.location.hash);
     }
+    // get the window width and set the proper iframe size
+    var windowWidth = $(window).width();
+    var iframeWidth, iframeHeight;
+    if (windowWidth > 991) {
+        iframeWidth = 560;
+        iframeHeight = 340;
+    } else if (windowWidth > 767) {
+        iframeWidth = 400;
+        iframeHeight = 225;
+    } else if (windowWidth > 479) {
+        iframeWidth = 455;
+        iframeHeight = 256;
+    }
+     else {
+        iframeWidth = 320;
+        iframeHeight = 180;
+    }
+
+    
+    var videoDiv = '<div style="margin: 0 auto; width:' + iframeWidth + '"><iframe width="' + iframeWidth + '" ' +
+                   'height="' + iframeHeight + '" ' +
+                   'src="https://www.youtube-nocookie.com/embed/NZbpz1_sNQ8?rel=0&autoplay=1&vq=large" frameborder="0" allowfullscreen></iframe></div>';
+                   
+    $('#screencast-link').on('click', function(){
+       $('.screencast').html(videoDiv); 
+    });
+    
+    $(window).on('pagechange', function(){
+        var social = '  <div class="social-element facebook">\
+                            <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fmist.io&amp;send=false&amp;locale=en_US&amp;layout=button_count&amp;width=80&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:80px; height:21px;" allowTransparency="true"></iframe>\
+                        </div>\
+                        <div class="social-element gplus">\
+                            <!-- Place this tag where you want the +1 button to render -->\
+                            <g:plusone size="medium" href="http://mist.io"></g:plusone>\
+                            <!-- Place this render call where appropriate -->\
+                            <script type="text/javascript">\
+                              (function() {\
+                                var po = document.createElement("script"); po.type = "text/javascript"; po.async = true;\
+                                po.src = "https://apis.google.com/js/plusone.js";\
+                                var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(po, s);\
+                              })();\
+                            </script>\
+                        </div>\
+                        <div class="social-element angelist">\
+                            <a data-mode="view" href="https://angel.co/mist-io?follow=1&type=Startup&id=162647"></a>\
+                            <script src="https://angel.co/javascripts/embed.js" type="text/javascript"></script>\
+                        </div>\
+                        ';
+        $('.footer-social').html(social);    
+        
+        return false;
+    });
+    
+    try{
+        if (!$.browser.msie) {
+            toggleLEDs();
+        }
+    } catch(e){}
+        
 });
 
 $(document).ready(function() {
@@ -11,55 +75,18 @@ $(document).ready(function() {
         window.location='/'; 
     });
 
-    // i think the following doesn't make any difference
-    //~ $('.modal-header a.ui-btn.ui-corner-top').off('click').on('click', function() {
-        //~ $.mobile.changePage('#main-page', 'none');
-    //~ });
 
 	var headerHeight = $('#header').outerHeight(true),
 		focusOffset = headerHeight + $(window).height() / 4;
 
-	$('#upper-right').css('right', '-10px');
-	$('#upper-right-back').css('right', '-100px');
-
-    // focus on input in modal-body click
-    // we actually don't need this as it will trigger bug #464.
-    //$('.modal-body').click(function(){$(this).children('input').focus();})
-
     $('.modal-backdrop').click(function(){return False;});
-	// Scrollspy-like behavior.
-	$(window).scroll(function() {
-		$('.header-item:not(.noscroll)').add('#header-title').each(function(i) {
-			var $this = $(this),
-				section = $($(this).attr('href')),
-				tp = $(document).scrollTop();
-
-			if (section.offset() && tp >= section.offset().top - focusOffset) {
-				$('.header-item').add('#header-title').removeClass('active')
-				$this.addClass('active');
-			}
-		});
-	});
-
-	// Scrollto behavior.
-	$('.header-item:not(.noscroll)').add('#header-title').click(function(e) {
-		var item = $($(this).attr('href'));
-		if (item) {
-			$('html, body').animate({
-	            scrollTop: item.offset() ? item.offset().top - headerHeight + 12: -1
-	        },
-	        300);
-	        e.preventDefault();
-	        return false;
-		}
-	});
 
 	// Scale header a bit
 	var headerPad = parseInt($('.header-item').css('padding-top'), 10);
 
 	$(window).scroll(function() {
 		var subv = Math.max(0, Math.min(10, $(document).scrollTop())) * 0.5;
-		$('.header-item').add('#header-title').css({'padding-top': headerPad - subv, 'padding-bottom': headerPad - subv});
+		$('.header-item').add('.header-title').css({'padding-top': headerPad - subv, 'padding-bottom': headerPad - subv});
 	});
 
 	$('#signup-header-link').bind('click' , function() {
@@ -92,13 +119,23 @@ $(document).ready(function() {
 	//
 	// Signup modal behavior.
 	//
+	
+	function validateSignupData() {
+        var mail = $('#email').val();
+        var name = $('#name').val();
+        var company_name = $('#company_name').val();
+        var numberofservers = $('#number_of_servers').val();
+        if (validateEmail(mail) && name && company_name && numberofservers) {
+            $('#signup-button').button('enable');
+        } else {
+            $('#signup-button').button('disable');
+        }
+	}
 	$(document).on('keyup change click', '#signup .modal-body input', function() {
-        var mail = $('#signup .modal-body #email').val();
-		if (validateEmail(mail)) {
-			$('#signup .modal-footer input').button('enable');
-		} else {
-			$('#signup .modal-footer input').button('disable');
-		}
+        validateSignupData();
+	});
+	$(document).on('change', '#signup .modal-body select', function() {
+	    validateSignupData();
 	});
 
     $(document).on('keyup change click', '#pwreset .modal-body input', function() {
@@ -126,20 +163,6 @@ $(document).ready(function() {
         e.stopPropagation();
         $('#promo-code-container').show();
         $('#promo-question').hide();
-    });
-
-    $('#link-to-tos').click(function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        $('#signup').dialog('close');
-        setTimeout('window.location = "/#tos";', 300);
-    });
-
-    $('#tos-signup-button').click(function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        $('#tos').dialog('close');
-        setTimeout('window.location = "/#signup";', 300);
     });
 
     // Reset password client-side mail validation
@@ -271,39 +294,8 @@ $(document).ready(function() {
         }
     });
 
-    //Play screencast
-    $("#screencast-link").click(function(e) {
-        $("#upper-right-back").remove(); //removing this one beause the css overrides .hide()
-        $("#upper-right").hide();
-        $("#upper-right-video").show();
-        // get the window width and set the proper iframe size
-        var windowWidth = $(window).width();
-        var iframeWidth, iframeHeight;
-        if (windowWidth > 991) {
-            iframeWidth = 560;
-            iframeHeight = 340;
-        } else if (windowWidth > 767) {
-            iframeWidth = 400;
-            iframeHeight = 225;
-        } else if (windowWidth > 479) {
-            iframeWidth = 455;
-            iframeHeight = 256;
-            $("#signup-source-div").hide();
-        }
-         else {
-            iframeWidth = 320;
-            iframeHeight = 180;
-        }
-
-        var videoDiv = '<div id="upper-right-video"><iframe width="' + iframeWidth + '" ' +
-                       'height="' + iframeHeight + '" ' +
-                       'src="https://www.youtube-nocookie.com/embed/NZbpz1_sNQ8?rel=0&autoplay=1&vq=large" frameborder="0" allowfullscreen></iframe></div>';
-
-        $("#upper").append(videoDiv);
-    });
-
 	// Register client-side mail validation
-	$('#signup .modal-footer input').click(function(e) {
+	$('#signup-button').click(function(e) {
 		var $this = $(this),
             mailfield = $('#signup .modal-body #email'),
             promocodefield = $('#signup .modal-body #promo_code'),
@@ -311,55 +303,62 @@ $(document).ready(function() {
 			ajaxerror = $('#signup .modal-footer .ajax-error');
 		e.preventDefault();
 		e.stopPropagation();
-		if (!$this.hasClass('disabled')) {
-			$this.addClass('disabled');
-			mailfield.attr('disabled', true);
-			promocodefield.attr('disabled', true);
-			loader.fadeIn(200);
-			var mail = mailfield.val(),
+        var name = $('#name').val();
+        var company_name = $('#company_name').val();
+        var numberofservers = $('#number_of_servers').val();
+	    if (!$this.hasClass('disabled')) {
+		    $this.addClass('disabled');
+		    mailfield.attr('disabled', true);
+		    promocodefield.attr('disabled', true);
+		    loader.fadeIn(200);
+		    var mail = mailfield.val(),
             promocode = promocodefield.val();
             $.ajax({
-	            type: "POST",
-	            data: {'email': mail, 'promo_code': promocode },
-	            url: '/register',
-	            headers: { "cache-control": "no-cache" },
-	                success: function(data) {
-	                    loader.fadeOut(200);
-	                    $this.removeClass('disabled');                                 
-	                    mailfield.attr('disabled', false);
-	                    promocodefield.attr('disabled', false);
-	                    $('#signup').dialog('close');
-	                    setTimeout("$.mobile.changePage('#success-signup','none');",300);
-	                    // google analytics, fire tracking event
-	                    _gaq.push(['_trackEvent', 'Register', 'Success']);
-	                },
-	                error: function(jqXHR, textStatus, errorThrown) {
-	                    loader.hide();
-	                    $this.removeClass('disabled');
-	                    mailfield.attr('disabled', false);
-	                    promocodefield.attr('disabled', false);
-	                    if (jqXHR.status == 302){
-	                        ajaxerror.text('Already registered!').show();
-	                        // google analytics, fire tracking event
-	                        _gaq.push(['_trackEvent', 'Register', 'Already registered']);
-	                    } else if (jqXHR.status == 400) {
-	                          ajaxerror.text(jqXHR.responseText).show();
-	                          // google analytics, fire tracking event
-	                          _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
-	                    } else {
-	                        ajaxerror.text('Error while sending request.').show();
-	                        // google analytics, fire tracking event
-	                        _gaq.push(['_trackEvent', 'Register', 'Error']);
-	                    }
+                type: "POST",
+                data: {'email': mail, 
+                       'name': name,
+                       'company_name': company_name,
+                       'number_of_servers': numberofservers,
+                       'promo_code': promocode
+                },
+                url: '/register',
+                headers: { "cache-control": "no-cache" },
+                    success: function(data) {
+                        loader.fadeOut(200);
+                        $this.removeClass('disabled');                                 
+                        mailfield.attr('disabled', false);
+                        promocodefield.attr('disabled', false);
+                        $('#signup').dialog('close');
+                        setTimeout("$.mobile.changePage('#success-signup','none');",300);
+                        // google analytics, fire tracking event
+                        _gaq.push(['_trackEvent', 'Register', 'Success']);
+                    },
+                    error: function(jqXHR, textStatus, errorThrown) {
+                        loader.hide();
+                        $this.removeClass('disabled');
+                        mailfield.attr('disabled', false);
+                        promocodefield.attr('disabled', false);
+                        if (jqXHR.status == 302){
+                            ajaxerror.text('Already registered!').show();
+                            // google analytics, fire tracking event
+                            _gaq.push(['_trackEvent', 'Register', 'Already registered']);
+                        } else if (jqXHR.status == 400) {
+                              ajaxerror.text(jqXHR.responseText).show();
+                              // google analytics, fire tracking event
+                              _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
+                        } else {
+                            ajaxerror.text('Error while sending request.').show();
+                            // google analytics, fire tracking event
+                            _gaq.push(['_trackEvent', 'Register', 'Error']);
+                        }
                         setTimeout(function() {
                         ajaxerror.fadeOut(200, function() {
-	            		    ajaxerror.text('');
-	            		});
-	            	}, 2000);
-	            }
-	        });
-
-		}
+                		    ajaxerror.text('');
+                		});
+                	}, 2000);
+                }
+            });
+	    }
 	});
 
     // Forgot password client-side mail validation
@@ -542,45 +541,6 @@ $(document).ready(function() {
 
 });
 
-$(window).load(function() {
-
-	setTimeout(function() {
-        $('#upper-right').animate({'right' : '65px'}, 500);
-        $('#upper-right-back').fadeIn(100).animate({'right' : '-220px'}, 500, function() {
-            //$('#upper-right .screencast').animate({opacity:'1'}, 1000);
-            }
-        );
-        $('#upper-right .screencast-container').fadeIn(2000)
-	}, 700);
-
-    var social = '  <div class="social-element facebook">\
-                        <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fmist.io&amp;send=false&amp;locale=en_US&amp;layout=button_count&amp;width=80&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:80px; height:21px;" allowTransparency="true"></iframe>\
-                    </div>\
-                    <div class="social-element gplus">\
-                        <!-- Place this tag where you want the +1 button to render -->\
-						<g:plusone size="medium" href="http://mist.io"></g:plusone>\
-						<!-- Place this render call where appropriate -->\
-						<script type="text/javascript">\
-						  (function() {\
-						    var po = document.createElement("script"); po.type = "text/javascript"; po.async = true;\
-						    po.src = "https://apis.google.com/js/plusone.js";\
-						    var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(po, s);\
-						  })();\
-						</script>\
-                    </div>\
-                    <div class="social-element angelist">\
-                        <a data-mode="view" href="https://angel.co/mist-io?follow=1&type=Startup&id=162647"></a>\
-                        <script src="https://angel.co/javascripts/embed.js" type="text/javascript"></script>\
-                    </div>\
-                    ';
-
-    $('#footer-social').html(social);
-
-	if (!$.browser.msie) {
-		toggleLEDs();
-	}
-});
-
 function toggleLEDs() {
 	$('#upper-right-back').toggleClass('turnon');
 	setTimeout(toggleLEDs, Math.random() * 100 + 33);
@@ -598,13 +558,13 @@ $(document).on('keyup keydown keypress', '.modal', closeOnEscape);
 $(document).on('keyup keydown keypress', '.modal input', closeOnEscape);
 
 $(document).on('pageshow', '#signup', function() {
-	$('#signup .modal-footer input').button('disable');
+	$('#signup-button').button('disable');
     $('#signup input#email').val('');
     $('#signup input#promo_code').val('');
-    $('#signup input#email').focus();
+    $('#signup input#name').focus();
     //add it in the DOM queue to ensure it runs after drawing the element
     setTimeout(function(){
-        $('#signup input#email').focus();
+        $('#signup input#name').focus();
     },0);
 
 });

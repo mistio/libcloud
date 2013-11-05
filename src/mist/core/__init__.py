@@ -27,6 +27,7 @@ from mist.core.cache import CacheMiddleware
 from mist.core.carbonclient import bulkupdate
 from mist.core.helpers import encrypt
 from mist.core.scripts.user_actions_shell import main as uas_main
+from mist.core.views import user_current_plan
 
 log = logging.getLogger('mist.core')
 
@@ -85,6 +86,8 @@ def main(global_config, **settings):
     settings['stripe_secret_api_key'] = user_config['STRIPE_SECRET_APIKEY']
     settings['stripe_public_api_key'] = user_config['STRIPE_PUBLIC_APIKEY']
     settings['google_analytics_id'] = user_config['GOOGLE_ANALYTICS_ID']
+    settings['privacy_policy'] = user_config['PRIVACY_POLICY']
+    settings['tos'] = user_config['TOS']
 
     config = Configurator(settings=settings)
 
@@ -98,8 +101,8 @@ def main(global_config, **settings):
     # core app routes
     config.add_static_view('core', 'static', cache_max_age=3600)
     config.add_route('home', '/')
-    config.add_route('tos', '/tos')
-    config.add_route('privacy', '/privacy')
+    config.add_route('about', '/about')
+    config.add_route('pricing', '/pricing')
     config.add_route('login', '/login')
     config.add_route('login_service', 'login/{service}')
     config.add_route('logout', '/logout')
@@ -131,7 +134,6 @@ def main(global_config, **settings):
     config.add_route('account', '/account')
     config.add_route('feedback', '/feedback')
     config.add_route('purchase', '/purchase')
-    config.add_route('get_monitored', '/get_monitored')
     config.add_route('card', '/card')
     config.add_route('promo_code', '/promo_code')
     config.add_route('users', '/users')
@@ -256,6 +258,10 @@ def dbchange():
 
 def update_customer_data():
     """Update date in customer.io"""
+    #import csv
+
+    #csvfile = open('users.csv', 'wb')
+    #csvwriter = csv.writer(csvfile, delimiter=',')
     try:
         user_config = {}
         execfile(os.getcwd() + '/settings.py',
@@ -281,7 +287,7 @@ def update_customer_data():
     
     from customerio import CustomerIO
     cio = CustomerIO(site_id, api_key)
-    
+    #csvwriter.writerow(['email', 'first_name', 'last_name', 'status', 'last_login', 'activation_date', 'backends', 'keypairs', 'feedback', 'number_of_servers', 'country', 'number_of_people', 'machine_count', 'monitored_machines', 'token', 'has_trial']) 
     for user in users.find():
         if not user.get('email'):
             continue
@@ -291,10 +297,21 @@ def update_customer_data():
                 for m in user['backends'][b].get('machines',{}):
                     if user['backends'][b]['machines'][m].get('hasMonitoring'):
                         monitored_machines+=1
-                    
+                
+        plan_trial = False
+        plan_title = ''
+        plan_expiration = 0
+        if user.get('plans'):
+            plan = user['plans'][-1]
+            plan_expiration = float(plan.get('expiration', 0))
+            plan_title = str(plan.get('title', ''))
+            plan_trial = bool(plan.get('isTrial', False))
+
+        feedback = user.get('feedback', {})
         cio.identify(id = user['email'], 
                      email = user['email'], 
-                     name = user.get('name', None), 
+                     first_name = user.get('first_name', None),
+                     last_name = user.get('last_name', None),
                      status = user.get('status', None),
                      last_login = user.get('last_login', None),
                      #registation_date = user.get('registration_date', None),
@@ -303,14 +320,18 @@ def update_customer_data():
                      invitation_accepted = user.get('invitation_accepted', None),
                      backends = len(user.get('backends', {})),
                      keypairs = len(user.get('keypairs', {})),
-                     plans = user.get('plans', []),
-                     number_of_servers = user.get('number_of_servers', 0),
-                     country = user.get('country', 'N/A'),
-                     number_of_people = user.get('number_of_people', 0),
+                     feedback = feedback.get('submitted', False),
+                     number_of_servers = feedback.get('number_of_servers', 0),
+                     country = feedback.get('country', 'N/A'),
+                     number_of_people = feedback.get('number_of_people', 0),
                      machines = user.get('total_machine_count', 0),
                      monitored_machines = monitored_machines,
                      token = "%s" % encrypt("%s:%s:%s" % (user['_id'], user['email'], timestamp), secret),
+                     plan_title = plan_title,
+                     plan_trial = plan_trial,
+                     plan_expiration = plan_expiration,
                      )
+        #csvwriter.writerow([user['email'], user.get('first_name', None), user.get('last_name', None), user.get('status', None), user.get('last_login', None), user.get('activation_date', None), len(user.get('backends', {})), len(user.get('keypairs', {})), user.get('feedback', {}).get('submitted', False), user.get('number_of_servers', 0), user.get('country', 'N/A'), user.get('number_of_people', 0), user.get('total_machine_count', 0), monitored_machines, encrypt("%s:%s:%s" % (user['_id'], user['email'], timestamp), secret), hasTrial])    
 
 
 def update_metrics():

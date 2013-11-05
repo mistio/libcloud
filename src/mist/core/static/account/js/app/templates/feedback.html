@@ -25,7 +25,6 @@
                     <select id="details-country" name="countries">
                         <option value="">-- Select --</option>
                         <option value="Afghanistan">Afghanistan</option>
-                        <option value="Εland Islands">Εland Islands</option>
                         <option value="Albania">Albania</option>
                         <option value="Algeria">Algeria</option>
                         <option value="American Samoa">American Samoa</option>
@@ -305,7 +304,7 @@
                      	<input type="checkbox" name="radio-choice" id="Softlayer" value="Softlayer" />
                      	<label for="Softlayer">Softlayer</label>
                      	<input type="checkbox" name="radio-choice" id="Compute" value="Compute" />
-                     	<label for="Compute">Compute Engine</label>
+                     	<label for="Compute">Google Compute Engine</label>
                      	<input type="checkbox" name="radio-choice" id="Ocean" value="Ocean" />
                      	<label for="Ocean">Digital Ocean</label>
                      	<input type="checkbox" name="radio-choice" id="Private" value="Private" />
@@ -339,51 +338,27 @@
                     </fieldset>
                 </div>
 
-                <div class="field-legend">How would you feel if you could no longer use mist.io?</div>
-                <div class="field-input" id="details-no-longer">
-                    <fieldset data-role="controlgroup">
-                     	<input type="radio" name="radio-no-longer" id="very-disappointed" value="very-disappointed" />
-                     	<label for="very-disappointed">Very disappointed</label>
-                     	<input type="radio" name="radio-no-longer" id="somewhat-disappointed" value="somewhat-disappointed" />
-                     	<label for="somewhat-disappointed">Somewhat disappointed</label>
-                     	<input type="radio" name="radio-no-longer" id="not-disappointed" value="not-disappointed" />
-                     	<label for="not-disappointed">Not disappointed (it really isn’t that useful)</label>
-                     	<input type="radio" name="radio-no-longer" id="n-a" value="n-a" />
-                     	<label for="n-a">N/A - I no longer use mist.io</label>
-                     	<label id="label-no-longer" for="no-longer-other">Please help us understand why you selected this answer</label>
-                        <input type="text" id="no-longer-other" />
-                    </fieldset>
+                <div class="field-legend">how satisfied are you with mist.io?</div>
+                <div class="field-input">
+                    <select id="details-satisfied">
+                        <option value="">-- Select --</option>
+                        <option vale="excited">Excited!</option>
+                        <option vale="itworks">It works</option>
+                        <option vale="notsureyet">Not sure yet</option>
+                        <option vale="disappointed">Disappointed</option>
+                        <option vale="verydissapointed">Very disappointed - I no longer use mist.io</option>
+                    </select>
                 </div>
 
-                <div class="field-legend">What would you likely use as an alternative if mist.io were no longer available?</div>
+                <div class="field-legend">Have you considered using similar services?</div>
                 <div class="field-input" id="details-alternatives">
                     <fieldset data-role="controlgroup">
                      	<input type="radio" name="radio-alternatives" id="none" value="none" {{action alternativeNone target="view" on="change"}} />
-                     	<label for="none">I probably wouldn’t use an alternative</label>
+                     	<label for="none">No</label>
                      	<input type="radio" name="radio-alternatives" id="other" value="other" {{action alternativeOther target="view" on="change"}} />
-                     	<label for="other">I would use:</label>
+                     	<label for="other">Yes, I would use:</label>
                         <input type="text" id="alternatives-other" disabled="disabled" />
                     </fieldset>
-                </div>
-
-                <div class="field-legend">What is the primary benefit that you have received from mist.io?</div>
-                <div class="field-input">
-                    <textarea cols="40" rows="8" name="textarea" id="details-benefit"></textarea>
-                </div>
-
-                <div class="field-legend">Have you recommended mist.io to anyone?</div>
-                <div class="field-input" id="details-recommended">
-                    <fieldset data-role="controlgroup">
-                     	<input type="radio" name="radio-recommended" id="no" value="no" {{action recommendedNo target="view" on="change"}} />
-                     	<label for="no">No</label>
-                     	<input type="radio" name="radio-recommended" id="yes" value="yes" {{action recommendedYes target="view" on="change"}} />
-                     	<label for="yes">Yes (Please explain how you described it)</label>
-                        <input type="text" id="recommended-yes" disabled="disabled" />
-                    </fieldset>
-                </div>
-                <div class="field-legend">What type of person do you think would benefit most from mist.io?</div>
-                <div class="field-input">
-                    <textarea cols="40" rows="8" name="textarea" id="details-type-of-person"></textarea>
                 </div>
 
                 <div class="field-legend">How can we improve mist.io to better meet your needs?</div>

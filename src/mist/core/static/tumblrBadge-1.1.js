@@ -3,7 +3,7 @@ var tumblrBadge = function () {
 	// User settings
 	var settings = {
 		userName : "mistio", // Your Tumblr user name
-		itemsToShow : 1, // Number of Tumblr posts to retrieve
+		itemsToShow : 3, // Number of Tumblr posts to retrieve
 		itemToAddBadgeTo : "tumblr-content", // Id of HTML element to put badge code into
 		imageSize : 75, // Values can be 75, 100, 250, 400 or 500
 		shortPublishDate : true, // Whether the publishing date should be cut shorter

@@ -22,21 +22,24 @@ except:
     log.error('Local settings.py not available.')
     raise IOError
 
-MAIL_TRIAL_EXPIRES_SUBJECT = "Free trial about to expire"
+MAIL_TRIAL_EXPIRES_SUBJECT = "Your free trial expires %(when)s"
 MAIL_TRIAL_EXPIRES_BODY = \
-"""Hi %s,
+"""Hi %(who)s,
 
-Your free trial period expires %s. To continue monitoring your servers please
-purchase a plan. 
+Your free trial period expires %(when)s. To continue monitoring your servers please purchase a plan.
 
-Visit your account page to select the plan that best fits your needs at
-https://mist.io/account.
+Visit your account page to select the plan that best fits your needs at:
+
+https://mist.io/account
 
 Best regards,
+
 The mist.io team
 
 --
-%s
+
+https://mist.io
+
 Cloud management in your pocket
 """
 
@@ -221,8 +224,9 @@ def _send_expires_in(users, when_str):
 
     for user in users:
         recipient = user['email']
-        name = user.get('name') or recipient
-        body = MAIL_TRIAL_EXPIRES_BODY % (name, when_str, 'https://mist.io')
+        name = user.get('name') or user.get('first_name') or 'there'
+        subject = MAIL_TRIAL_EXPIRES_SUBJECT % {'when': when_str}
+        body = MAIL_TRIAL_EXPIRES_BODY % {'when': when_str, 'who': name}
         _send_email(subject, sender, [recipient,], body)
 
 def send_expires_in_5(users, mongo_uri=None):

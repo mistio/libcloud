@@ -1,64 +1,11 @@
-<!doctype html>
-<!--[if lt IE 9]><html class="ie"><![endif]-->
-<!--[if gte IE 9]><!--><html><!--<![endif]-->
-  <head>
-    <meta charset="utf-8"/>
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
-    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0">
-    <meta content="Manage and monitor your virtual machines across clouds using any device that can access the web" name="DC.description" />
-    <meta content="Manage and monitor your virtual machines across clouds using any device that can access the web" name="description" />
-    <meta content="text/html" name="DC.format" />
-    <meta content="Page" name="DC.type" />
-    <meta content="2012/04/01 - " name="DC.date.valid_range" />
-    <meta content="2012-04-06T14:19:24+03:00" name="DC.date.modified" />
-    <meta content="2012-04-06T13:17:10+03:00" name="DC.date.created" />
-    <meta content="en" name="DC.language" />
-    <meta property="og:image" content="/core/logo_flat.png" />
-    <meta property="og:title" content="mist.io :: cloud management in your pocket ::" />
-    <meta property="og:description" content="Manage and monitor your virtual machines across clouds using any device that can access the web" />
-
-    <title>mist.io :: cloud management in your pocket ::</title>
-
-    <link rel="stylesheet" href="/core/jquery.mobile-1.2.0.min.css" />
-    <link rel="stylesheet" href="/core/splash.css"/>
-    <link rel="shortcut icon" href="/core/favicon.ico">
-    <!--[if lt IE 9]>
-      <script src="//html5shim.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->
-
-    <script type="text/javascript">
-      var _gaq = _gaq || [];
-      _gaq.push(['_setAccount', 'UA-30476788-1']);
-      _gaq.push(['_trackPageview']);
-
-      (function() {
-        var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-        ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-        var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-      })();
-    </script>
-
-    <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css'>
-
-  </head>
-
-  <body lang="en">
-    <img src="/core/logo_flat.png" style="display: none" />
-    <div data-role="page" id="main-page">
-        <div id="wrap-header" data-role="header">
-          <div id="header">
-            <a id="header-title" class="active" href="#wrap-upper"><span id="header-logo"></span></a>
-            <span id="header-sections">
-              <a class="header-item" href="#howitworks">How it works</a>
-              <a class="header-item" href="#features">Features</a>
-              <a class="header-item" href="#pricing">Pricing</a>
-              <!--<a class="header-item noscroll" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="signup-header-link">Sign Up!</a>-->
-              </span>
-            <a class="header-item noscroll" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#login" id="login-header-link">LOGIN</a>
-          </div>
-        </div>
-
-        <div data-role="content">
+<html metal:use-macro="layout">
+    <head metal:fill-slot="head">
+        <title>
+            mist.io :: cloud management in your pocket ::
+        </title>
+    </head>
+    <body>
+        <div metal:fill-slot="content">
             <div id="wrap-upper">
               <div id="upper">
                 <div id="upper-left">
@@ -68,474 +15,95 @@
                     </h2>
                   </div>
                 </div>
-
+        
                 <div id="upper-right-back" class="turnon">
-                  <script type="text/javascript">
-                      // Immediately hide the racks image
-                      document.getElementById('upper-right-back').style.display = 'none';
-                  </script>
+        
                 </div>
                 <div id="upper-right">
                     <div id="link-container">
-                        <a id="screencast-link" href="#">
-                            <div class="screencast-container">
-                                <div class="screencast"></div>
-                            </div>
-                        </a>
                     </div>
                 </div>
-
+        
                 <div id="signup-source-div">
-                  <a class="button signup-button" data-rel="dialog" data-transition="none" href="#signup" id="top-signup-button">Sign up</a>
+                  <a class="button signup-button" data-rel="dialog" data-transition="none" href="#signup" id="top-signup-button">Sign Up for Free</a>
                   <div class="supported-by">Supported by
                     <a href="https://webfwd.org/portfolio/#mist.io" target="_blank"><span class="webfwd-badge"></span></a>
                   </div>
                 </div>
               </div>
             </div>
-            <div class="wrap-section">
-                <div id="howitworks" class="section">
-                      <h2 id="howitworks-title" class="section-title">How it works</h2>
-                      <div class="feature">
-
-                        <h3><span class="step-h3id">Step 1:</span> Configure</h3>
-                        <div id="howitworks-step1" class="howitworks-step"></div>
-                        <p>Register with <strong>mist.io</strong> for free and add the API keys of the cloud providers you want to manage &amp; monitor. All your virtual machines will be available under a unified interface.</p>
-                      </div>
-                      <div class="feature">
-
-                        <h3><span class="step-h3id">Step 2:</span> Manage</h3>
-                        <div id="howitworks-step2" class="howitworks-step"></div>
-                        <p>Create, reboot or destroy virtual machines. View their metadata, tag and search them. Assign keys and send SSH commands through the web.
-                        </p>
-                      </div>
-                      <div class="feature">
-
-                        <h3><span class="step-h3id">Step 3:</span> Relax</h3>
-                        <div id="howitworks-step3" class="howitworks-step"></div>
-                        <p>Enable monitoring, alerting &amp; automation. You'll know right away if anything goes wrong. You'll be able to address issues from anywhere, using your phone or tablet.
-                        </p>
-                      </div>
-                </div>
-            </div>
+        
             <div id="features" class="wrap-section">
                 <div class="section">
-                  <h2 id="features-title" class="section-title">Features</h2>
-
-                  <div class="feature">
-                    <h3 id="feature-friendly">Friendly</h3>
-                    <p>Adapts to each device to provide the best possible user experience. Enables you to connect from anywhere, anytime.</p>
+                  <h2 id="features-title" class="section-title">Benefits</h2>
+                  <div class="feature">                      
+                    <h3 id="feature-multicloud">Combine clouds</h3>
+                    <p>To optimize spending, security, availability and response times. Supports public, private and hybrid setups.</p>
                   </div>
                   <div class="feature">
-                    <h3 id="feature-secure">Secure</h3>
-                    <p>All traffic uses high grade encryption. Every line of code is regularly audited to ensure the safety of your data.</p>
+                    <h3 id="feature-bce">Control from anywhere</h3>
+                    <p>Send commands to your servers securely from your phone, tablet, laptop, or desktop computer. </p>
                   </div>
                   <div class="feature">
-                    <h3 id="feature-open">Open</h3>
-                    <p>Both the core service and the monitoring agent are Free Software. <a href="https://github.com/mistio/mist.io">Get the source</a> and stay in control!</p>
+                    <h3 id="feature-alert">Monitor everything</h3>
+                    <p>Configure custom metrics, get actionable alerts and set automated responses.</p>
                   </div>
                   <div class="feature">
-                    <h3 id="feature-interop">Interoperable</h3>
-                    <p>Unifies popular public and private cloud computing providers, to help you make the most out of each one.</p>
-                  </div>
-                  <div class="feature">
-                    <h3 id="feature-alert">Alert</h3>
-                    <p>Detects issues in real time and notifies you by email or performs automated actions.</p>
-                  </div>
-                  <div class="feature">
-                    <h3 id="feature-bce">Obedient</h3>
-                    <p>Listens to your commands through the web and forwards them over SSH to your machines. </p>
+                    <h3 id="feature-open">Get the source</h3>
+                    <p>The core of mist.io is open source and <a href="https://github.com/mistio/mist.io">available on github</a> for on-premise setups tailored to your needs.</p>
                   </div>
                 </div>
             </div>
-
-            <div id="pricing" class="wrap-section">
+                        
+            <div class="wrap-section" id="howitworks">
                 <div class="section">
-                    <h2 id="pricing-title" class="section-title">Pricing</h2>
-                        <p class="pricing-top">30 day free trial. No credit card required, no commitment.</p>
-                        <div class="feature price-grid">
-                            <div class="price-box">
-                                <h2 class="s_service">Lite</h2>
-                                <div class="price_background">
-                                    <p class="s_price">free</p>
-                                    <p class="s_month">forever</p>
-                                </div> 
-                                <ul>
-                                  <li>Unlimited backends &amp; managed servers</li>
-                                  <li>Create, reboot, destroy servers</li>
-                                  <li>Filter &amp; tag into groups</li>
-                                  <li>Send commands from anywhere</li>
-                                </ul>    
-                            </div>
-                        </div>
-
-                        <div class="feature price-grid">
-                            <div class="price-box">
-                            <h2 class="s_service">Basic</h2>
-                   
-                            <div class="price_background">
-                                <p class="s_price">$39</p>
-                                <p class="s_month">per month</p>
-                            </div>
-                            <ul>
-                              <li class="box-paid"><div>Lite +</div></li>
-                              <li>Monitoring &amp; automation for 5 servers</li>
-                              <li>5 monitoring rules per server</li>
-                              <li>1 week data retention</li>
-                            </ul>      
-                        </div>
-                    </div>
-
-                    <div class="feature price-grid">
-                      <div class="price-box">
-                            <h2 class="s_service">Startup</h2>
-                         
-                            <div class="price_background">
-                            <p class="s_price">$149</p>
-                            <p class="s_month">per month</p>
-                            </div>
-                            <ul>
-                              <li class="box-paid"><div>Lite +</div></li>
-                              <li>Monitoring &amp; automation for 20 servers</li>
-                              <li>10 monitoring rules per server</li>
-                              <li>1 month data retention</li>
-                            </ul>     
-    
-                      </div>   
-                    </div>
-
-                    <div class="feature price-grid">
-                      <div class="price-box">
-                        <h2 class="s_service">Enterprise</h2>
-                   
-                        <div class="price_background">
-                        <p class="s_price">$1599</p>
-                        <p class="s_month">per month</p>
-                        </div>  
-                        <ul>
-                          <li class="box-paid"><div>Lite +</div></li>
-                          <li>Monitoring &amp; automation for 100 servers</li>
-                          <li>Unlimited monitoring rules per server</li>
-                          <li>1 year data retention</li>
-                        </ul>   
+                      <h2 id="howitworks-title" class="section-title">How it works</h2>
+                      <div class="feature">
+        
+                        <h3><span class="step-h3id">Step 1:</span> Configure</h3>
+                        <div id="howitworks-step1" class="howitworks-step"></div>
+                        <p>Add the API keys of the cloud providers you want to manage &amp; monitor. All your virtual machines will be available under a <b>unified interface</b>.</p>
                       </div>
+                      <div class="feature">
+        
+                        <h3><span class="step-h3id">Step 2:</span> Manage</h3>
+                        <div id="howitworks-step2" class="howitworks-step"></div>
+                        <p>Create, reboot or destroy virtual machines. View their metadata, tag and search them. Assign keys and <b>send shell commands</b> through the web.
+                        </p>
+                      </div>
+                      <div class="feature">
+        
+                        <h3><span class="step-h3id">Step 3:</span> Relax</h3>
+                        <div id="howitworks-step3" class="howitworks-step"></div>
+                        <p>Enable <b>monitoring</b>, <b>alerting</b> &amp; <b>automation</b>. You'll know right away if anything goes wrong. You can <b>address issues from anywhere</b>, using your phone or tablet.
+                        </p>
+                      </div>
+                      <div class="screencast">
+                          <a href="#screencast" id="screencast-link" class="button">Play screencast</a>
+                      </div>
+                </div>
+            </div>
+                
+            <div id="providers" class="wrap-section">
+              <div class="section">
+                <h2 class="section-title">Supported providers</h2>
+                <div>
+                  <span id="prov-amazon" class="provider-icon"></span>
+                  <a href="http://www.rackspace.com"><span id="prov-rackspace" class="provider-icon"></span></a>
+                  <a href="http://www.openstack.org"><span id="prov-openstack" class="provider-icon"></span></a>
+                  <a href="http://www.linode.com"><span id="prov-linode" class="provider-icon"></span></a>
+                  <a href="http://www.digitalocean.com"><span id="prov-digitalocean" class="provider-icon"></span></a>                  
+                  <a href="http://www.softlayer.com"><span id="prov-softlayer" class="provider-icon"></span></a>                  
+                  <a href="http://www.nephoscale.com"><span id="prov-nephoscale" class="provider-icon"></span></a>
+                </div>
+                <div class="section pricing-container">
+                    <div class="section pricing-cta">
+                        <p class="pricing-strap">Cloud management in your pocket!</p>
+                        <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="pricing-signup-button">Sign Up for Free</a>
                     </div>
-                    <div class="section pricing-container">
-                      <div class="section pricing-cta">
-                      <p class="pricing-strap">Cloud management in your pocket!</p>
-                      <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="pricing-signup-button">Sign up</a>
-                    </div>
-                </div>
+                </div>                
+              </div>              
             </div>
         </div>
-        <div id="providers" class="wrap-section">
-          <div class="section">
-            <h2 class="section-title">Supported providers</h2>
-            <div>
-              <span id="prov-amazon" class="provider-icon"></span>
-              <span id="prov-rackspace" class="provider-icon"></span>
-              <span id="prov-openstack" class="provider-icon"></span>
-              <span id="prov-linode" class="provider-icon"></span>
-            </div>
-          </div>
-        </div>
-        <div id="footer">
-            <div id="upper-footer">
-                <div id="footer-logo">
-                  <img src="/core/logo_alt_dark.png" />
-                </div>
-                <div id="footer-tweet">
-                    <a class="twitter-timeline" data-chrome="nofooter" width="300" height="300" data-dnt="true" href="https://twitter.com/mist_io"  data-widget-id="318318483739918336">Tweets by @mist_io</a>
-                    <script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script>
-                    <div id="tweet-icon"></div>
-                </div>
-
-                <div id="tumblr-badge" class="box-round">
-                  <div class="tumblr-header">
-                    <h1><a title="mist.io blog" href="http://blog.mist.io" target="_blank">Blog</a></h1>
-                  </div>
-                  <div id="tumblr-content"></div>
-                  <script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>
-                </div>
-                <div id="footer-social"></div>
-            </div>
-            <div id="lower-footer">
-              <div><a id="privacy-policy-link" data-rel="dialog" data-transition="none">Contact</a>: info<img src="/core/at.png">mist.io</div>
-              <div><a href="/#privacy" id="privacy-policy-link" data-rel="dialog" data-transition="none">Privacy Policy</a></div>
-              <div><a href="/#tos" id="terms-conditions-link" data-rel="dialog" data-transition="none">Terms and Conditions</a></div>
-            </div>
-        </div>
-    </div>
-    </div>
-
-    <!--modal terms of service -->
-    <div data-role="dialog" class="modal fade" id="tos">
-      <div class="modal-header" data-role="header">
-          <h4>Mist.io Terms of Service</h4>
-      </div>
-      <div data-role="content">
-          <iframe src="/tos" id="iframe-tos"></iframe>
-      </div>
-    </div>
-
-    <!--modal terms of service -->
-    <div data-role="dialog" class="modal fade" id="privacy">
-      <div class="modal-header" data-role="header">
-          <h4>Mist.io Privacy Policy</h4>
-      </div>
-      <div data-role="content">
-          <iframe src="/privacy" id="privacy-tos"></iframe>
-      </div>
-    </div>
-
-
-    <!--modal signup -->
-    <div data-role="dialog" class="modal fade" id="signup">
-      <div class="modal-header" data-role="header">
-          <h4>Welcome to the mist.io beta!</h4>
-      </div>
-      <div data-role="content">
-          <div class="modal-body">
-            <div class="modal-label">
-               <label class="modal-label" for="email">E-mail</label>
-            </div>
-            <input type="text" id="email" name="email" value="" />
-            <div id="promo-question">
-                Do you have a promo code? 
-                <a href="#" id="promo-container-link">Yes</a>
-            </div>
-            <div id="promo-code-container" style="display:none;">
-                <div class="modal-label">
-                   <label class="modal-label" for="promo_code">Promo Code <span>(optional)</span></label>
-                </div>
-                <input type="text" id="promo_code" name="promo_code" value="" />
-            </div>
-          </div>
-          <div class="modal-footer">
-            By creating your account, you agree to our <a href="#tos" id="link-to-tos">terms of service</a>.
-            <input type="submit" id="signup-button" value="Sign Up" data-theme="c"/>
-            <div class="ajax-loader"></div>
-            <div class="ajax-error"></div>
-          </div>
-      </div>
-    </div>
-
-    <!--modal success signup -->
-    <div data-role="dialog" class="modal fade" id="success-signup">
-      <div class="modal-header" data-role="header">
-        <h4>Thanks for signing up!</h4>
-      </div>
-        <div data-role="content">
-          <div class="modal-body" data-role="content">
-            <div class="modal-label">
-               <label class="modal-label">You will soon receive an activation email.</label>
-            </div>
-          </div>
-      </div>
-    </div>
-
-    <!--modal success forgot -->
-    <div data-role="dialog" class="modal fade" id="success-forgot">
-      <div class="modal-header" data-role="header">
-        <h4>Password reset requested!</h4>
-      </div>
-        <div data-role="content">
-          <div class="modal-body" data-role="content">
-            <div class="modal-label">
-               <label class="modal-label">You will soon receive an email with further instructions.</label>
-            </div>
-          </div>
-      </div>
-    </div>
-
-    <!--modal thankyou -->
-    <div data-role="dialog" class="modal fade" id="thankyou">
-      <div class="modal-header" data-role="header">
-        <h4>Thank you!</h4>
-      </div>
-      <div data-role="content">
-          <div class="modal-body" data-role="content">
-            <div class="modal-label">
-               <label class="modal-label">We'll let you know when the public beta is available.</label>
-            </div>
-          </div>
-       </div>
-    </div>
-
-    <!--modal bad key -->
-    <div data-role="dialog" class="modal fade" id="badkey">
-      <div class="modal-header" data-role="header">
-        <h4>Bad key!</h4>
-      </div>
-      <div data-role="content">
-          <div class="modal-body" data-role="content">
-            <div class="modal-label">
-               <label class="modal-label">The activation key you supplied is invalid.</label>
-            </div>
-          </div>
-      </div>
-    </div>
-
-    <!--modal pw reset request -->
-    <div data-role="dialog" class="modal fade" id="forgot">
-      <div class="modal-header" data-role="header">
-        <h4>Password reset</h4>
-      </div>
-      <div data-role="content">
-          <div class="modal-body" data-role="content">
-            <div class="modal-label">
-               <label class="modal-label">Enter your email address to request a password reset.</label>
-            </div>
-            <div class="modal-input">
-              <input type="email" id="email" name="email" value="" />
-            </div>
-          </div>
-          <div class="modal-footer">
-            <input type="submit" value="OK" data-theme="c"/>
-            <div class="ajax-loader"></div>
-            <div class="ajax-error"></div>
-          </div>
-      </div>
-    </div>
-
-    <!--modal pw reset -->
-    <div data-role="dialog" class="modal fade" id="pwreset">
-      <div class="modal-header" data-role="header">
-        <h4>Password reset</h4>
-      </div>
-      <div data-role="content">
-          <div class="modal-body" data-role="content">
-            <div class="modal-label">
-               <label class="modal-label">Enter new password.</label>
-            </div>
-            <div class="modal-input">
-               <input type="password" id="password" name="password" value="" />
-            </div>
-            <div class="modal-label">
-              <label class="modal-label">Confirm new password</label>
-            </div>
-            <div class="modal-input">
-               <input type="password" id="password_confirm" name="password_confirm" value="" />
-            </div>
-          </div>
-          <div class="modal-footer">
-            <input type="submit" value="OK" data-theme="c"/>
-            <div class="ajax-loader"></div>
-            <div class="ajax-error"></div>
-          </div>
-      </div>
-    </div>
-
-    <!--modal pwreset success -->
-    <div data-role="dialog" class="modal fade" id="pwreset_success">
-      <div class="modal-header" data-role="header">
-        <h4>Password reset succesful!</h4>
-      </div>
-      <div data-role="content">
-          <div class="modal-body" data-role="content">
-            <div class="modal-label">
-               <label class="modal-label">You can now <a href="#login">login</a> with your new password!</label>
-            </div>
-          </div>
-       </div>
-    </div>
-
-    <!--modal pw set -->
-    <div data-role="dialog" class="modal fade" id="pwset">
-      <div class="modal-header" data-role="header">
-        <h4>Password set</h4>
-      </div>
-      <div data-role="content">
-          <div class="modal-body" data-role="content">
-            <div class="modal-label">
-               <label class="modal-label">Enter password.</label>
-            </div>
-            <div class="modal-input">
-               <input type="password" id="password" name="password" value="" />
-            </div>
-            <div class="modal-label">
-              <label class="modal-label">Confirm password</label>
-            </div>
-            <div class="modal-input">
-               <input type="password" id="password_confirm" name="password_confirm" value="" />
-            </div>
-          </div>
-          <div class="modal-footer">
-            <input type="submit" value="OK" data-theme="c"/>
-            <div class="ajax-loader"></div>
-            <div class="ajax-error"></div>
-          </div>
-      </div>
-    </div>
-
-    <!--modal login -->
-    <div data-role="dialog" class="modal fade" id="login">
-      <div class="modal-header" data-role="header">
-        <h4>Login to your account</h4>
-      </div>
-      <div data-role="content">
-          <form>
-          <input tal:condition="service|nothing" type="hidden" id="service" name="service" value="${service}" />
-          <input tal:condition="return_to|nothing" type="hidden" id="return_to" name="return_to" value="${return_to}" />
-          <div class="modal-body">
-            <div class="modal-label">
-               <label class="modal-label">E-mail</label>
-            </div>
-            <div class="modal-input">
-              <input type="email" id="email" name="email" value="" />
-            </div>
-            <div class="modal-label">
-              <label class="modal-label">Password</label>
-            </div>
-            <div class="modal-input">
-               <input type="password" id="password" name="password" value="" />
-            </div>
-          </div>
-          <div class="modal-footer">
-            <input type="submit" value="Login" data-theme="c"/>
-            <div class="ajax-loader"></div>
-            <div class="ajax-error"></div>
-            <div class="forgot-password"><a href="#forgot">Forgot your password?</a></div>
-          </div>
-          </form>
-      </div>
-    </div>
-
-    <script>
-    if(window.location.hash) {
-        //Puts hash in variable, and removes the # character
-        var hash = window.location.hash.substring(1);
-        if (['thankyou','badkey'].indexOf(hash) == -1){
-            window.location.hash = '';
-        }
-
-        // google analytics, fire tracking event
-        //if (hash == 'thankyou') {
-        //    _gaq.push(['_trackEvent', 'Activation', 'Success']);
-        //} else if (hash == 'badkey') {
-        //    _gaq.push(['_trackEvent', 'Activation', 'Failure']);
-        //}
-    }
-    </script>
-    <script src="/core/jquery-1.8.3.min.js"></script>
-    <script src="/core/jquery.mobile-1.2.0.min.js"></script>
-    <script src="/core/splash.js"></script>
-    <script type="text/javascript" tal:condition="pw_reset|nothing">
-        $(document).bind('pageinit', function(){
-            $.mobile.changePage('#pwreset');
-        });
-    </script>
-    <script type="text/javascript" tal:condition="pw_set|nothing">
-        $(document).bind('pageinit', function(){
-            $.mobile.changePage('#pwset');
-        });
-    </script>
-    <script type="text/javascript" tal:condition="login|nothing">
-        $(document).bind('pageinit', function(){
-            $.mobile.changePage('#login');
-        });
-    </script>
-
-  </body>
-
+    </body>
 </html>
