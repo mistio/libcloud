@@ -2,7 +2,6 @@
 //document.getElementById('upper-right-back').style.display = 'none';
 
 $(document).bind('pageinit', function(){
-    $.mobile.linkBindingEnabled = false;
 
     if (window.location.hash == '#thankyou' || window.location.hash == '#badkey'
         || window.location.hash == 'pwreset') {
