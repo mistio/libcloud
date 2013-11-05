@@ -1,6 +1,3 @@
-// Immediately hide the racks image
-//document.getElementById('upper-right-back').style.display = 'none';
-
 $(document).bind('pageinit', function(){
     if (window.location.hash == '#thankyou' || window.location.hash == '#badkey'
         || window.location.hash == 'pwreset') {
@@ -77,12 +74,12 @@ $(document).bind('pageinit', function(){
         
 });
 
+
 $(document).ready(function() {
     
     $('#login .modal-header a.ui-btn').click(function(){
         window.location='/'; 
     });
-
 
 	var headerHeight = $('#header').outerHeight(true),
 		focusOffset = headerHeight + $(window).height() / 4;
@@ -236,7 +233,7 @@ $(document).ready(function() {
         }
     });
 
-//TODO: DRY!make more generic and merge pwset and pwreset
+    //TODO: DRY!make more generic and merge pwset and pwreset
     // Set password client-side mail validation
     $('#pwset .modal-footer input').click(function(e) {
         // fire Activation tracking event
