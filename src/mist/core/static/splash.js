@@ -2,7 +2,10 @@
 //document.getElementById('upper-right-back').style.display = 'none';
 
 $(document).bind('pageinit', function(){
-    $.mobile.linkBindingEnabled = false;
+    // $.mobile.linkBindingEnabled = false;
+    // $.mobile.hashListeningEnabled = false;
+    // $.mobile.changePage.defaults.changeHash = false;
+    // $.mobile.pushStateEnabled = false;
 
     if (window.location.hash == '#thankyou' || window.location.hash == '#badkey'
         || window.location.hash == 'pwreset') {
