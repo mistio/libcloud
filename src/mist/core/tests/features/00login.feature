@@ -30,8 +30,8 @@ Feature: Sign Up
     @web
     Scenario: Sign Up Failure / Already Signed Up
 
-        When I click on the sign up button
-            Then I should see "Welcome"
+        When I click the link with text "Sign Up for Free"
+            Then I should see "Welcome to mist.io!"
         When I fill in the sign up form
         And I click the "Sign Up" button
             Then I should see "Already registered!"
