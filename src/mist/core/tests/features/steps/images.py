@@ -43,6 +43,17 @@ def see_image(context, image):
     if image.lower() in name.lower():
         return
     assert False, u'The searched image is not found in searched images Or the starred image is not on top of the list'
+
+@then(u'the second image should be {image}')
+def see_image(context, image):
+    length = context.browser.evaluate_script("$('#images-list li').length")
+    name = ""
+    for len in range(0,length):
+        if not context.browser.evaluate_script("$('#images-list li').eq(%d).hasClass('ui-screen-hidden')" %len+1):
+            name = context.browser.evaluate_script("$('.name').eq(%d).text()"%len+1)
+    if image.lower() in name.lower():
+        return
+    assert False, u'The searched image is not found in searched images Or the starred image is not on top of the list'
     
 @then(u'the first result should be {image}')
 def see_result(context, image):

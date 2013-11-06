@@ -54,26 +54,26 @@ Feature: Add Machines
             And the "Test-machine1" machine should be probed within 600 seconds
 
 
-    @web
-    Scenario: Reboot machine
-
-        When I click the Machines menu button
-        And I wait for 5 seconds
-            Then I should see Machines menu
-            And I should see the "Test-machine1" machine button
-            And the "Test-machine1" state label should say "running"
-        When I click "Test-machine1" machine button
-            Then I should see the "Test-machine1" machine menu
-        When I click the "Power" button
-        When I click the "Reboot" button
-            Then "Reboot Machine" popup should be active
-             And "Actions" popup should be hidden
-        When I click the "Yes" button
-            Then "Reboot Machine" popup should be hidden
-            And I should see Machines menu
-            And the "Test-machine1" state label should say "rebooting" within 10 seconds
-            And the "Test-machine1" state label should say "running" within 240 seconds
-                                                                    # max time needed so far : 161 sec
+#    @web
+#    Scenario: Reboot machine
+#
+#        When I click the Machines menu button
+#        And I wait for 5 seconds
+#            Then I should see Machines menu
+#            And I should see the "Test-machine1" machine button
+#            And the "Test-machine1" state label should say "running"
+#        When I click "Test-machine1" machine button
+#            Then I should see the "Test-machine1" machine menu
+#        When I click the "Power" button
+#        When I click the "Reboot" button
+#            Then "Reboot Machine" popup should be active
+#             And "Actions" popup should be hidden
+#        When I click the "Yes" button
+#            Then "Reboot Machine" popup should be hidden
+#            And I should see Machines menu
+#            And the "Test-machine1" state label should say "rebooting" within 10 seconds
+#            And the "Test-machine1" state label should say "running" within 240 seconds
+#                                                                    # max time needed so far : 161 sec
 
 
     @web
@@ -97,47 +97,47 @@ Feature: Add Machines
             And the "Test-machine1" state label should say "stopped" within 20 seconds
 
 
-    @web
-    Scenario: Add tag
+#    @web
+#    Scenario: Add tag
+#
+#        When I click the Machines menu button
+#            Then I should see Machines menu
+#            And I should see the "Test-machine1" machine button
+#            And the "Test-machine1" state label should say "stopped"
+#        When I click "Test-machine1" machine button
+#            Then I should see the "Test-machine1" machine menu
+#        When I click the "Tag" button
+#            Then "Manage Tags" popup should be active
+#        When I type "test-tag" in tag input field
+#         And I click the "Add" button
+#         And I wait for 5 seconds
+#            Then I should see 2 tags
+#        When I click the "Back" button in "Manage Tags"
+#            Then "Manage Tags" popup should be hidden
+#        When I click the "Machines" button
+#            Then I should see Machines menu
+#            And the "Test-machine1" machine should have 3 tags
 
-        When I click the Machines menu button
-            Then I should see Machines menu
-            And I should see the "Test-machine1" machine button
-            And the "Test-machine1" state label should say "stopped"
-        When I click "Test-machine1" machine button
-            Then I should see the "Test-machine1" machine menu
-        When I click the "Tag" button
-            Then "Manage Tags" popup should be active
-        When I type "test-tag" in tag input field
-         And I click the "Add" button
-         And I wait for 5 seconds
-            Then I should see 2 tags
-        When I click the "Back" button in "Manage Tags"
-            Then "Manage Tags" popup should be hidden
-        When I click the "Machines" button
-            Then I should see Machines menu
-            And the "Test-machine1" machine should have 3 tags
 
-
-    @web
-    Scenario: Remove tag
-
-        When I click the Machines menu button
-            Then I should see Machines menu
-            And I should see the "Test-machine1" machine button
-            And the "Test-machine1" state label should say "stopped"
-        When I click "Test-machine1" machine button
-            Then I should see the "Test-machine1" machine menu
-        When I click the "Tag" button 
-            Then "Manage Tags" popup should be active
-        When I click the X button on the no.0 tag
-        And I wait for 10 seconds
-            Then I should see 1 tags
-        When I click the "Back" button in "Manage Tags"
-            Then "Manage Tags" popup should be hidden
-        When I click the "Machines" button
-            Then I should see Machines menu
-             And the "Test-machine1" machine should have 2 tags
+#    @web
+#    Scenario: Remove tag
+#
+#        When I click the Machines menu button
+#            Then I should see Machines menu
+#            And I should see the "Test-machine1" machine button
+#            And the "Test-machine1" state label should say "stopped"
+#        When I click "Test-machine1" machine button
+#            Then I should see the "Test-machine1" machine menu
+#        When I click the "Tag" button 
+#            Then "Manage Tags" popup should be active
+#        When I click the X button on the no.0 tag
+#        And I wait for 10 seconds
+#            Then I should see 1 tags
+#        When I click the "Back" button in "Manage Tags"
+#            Then "Manage Tags" popup should be hidden
+#        When I click the "Machines" button
+#            Then I should see Machines menu
+#             And the "Test-machine1" machine should have 2 tags
 
 
     @web
