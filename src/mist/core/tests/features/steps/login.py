@@ -67,12 +67,11 @@ def login_click_link_in_email(context):
     url = links[0][0]
     context.browser.driver.get(url)
 
-    
+
 @when(u'I fill in my password')
 def login_fillin_password(context):
-    context.browser.execute_script("$('input#password').val('%s')" % context.password)
-    context.browser.execute_script("$('input#password_confirm').val('%s')" % context.password)
-    sleep(time_fast)
+    context.browser.find_by_css('input#password')[1].fill(context.password)
+    context.browser.find_by_css('input#password_confirm')[1].fill(context.password)
 
 
 @when(u'I click the Login button')

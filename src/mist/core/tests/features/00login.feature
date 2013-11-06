@@ -7,7 +7,7 @@ Feature: Sign Up
         When I visit mist.io
             Then I should see "Cloud management in your pocket!"
 
-    @wip
+
     @web
     Scenario: Sign Up Success
 
