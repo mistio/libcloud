@@ -40,11 +40,11 @@ Feature: Sign Up
     @web
     Scenario: Login Success
 
-        When I click the Login button
+        When I click the link with text "Log In"
         And I fill in my email
         And I fill in my password
         And I click the "Login" button
-            Then I should see "Add backend"
+            Then I should see "mist.io"
 
 
     @web

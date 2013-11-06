@@ -53,8 +53,7 @@ def login_fillin_signup_form(context):
 
 @when(u'I fill in my email')
 def login_fillin_email(context):
-    context.browser.execute_script("$('input#email').val('%s')" % context.email)
-    sleep(time_fast)
+    context.browser.find_by_css('input#email')[2].fill(context.email)
 
 
 @when(u'I click the link in the email I received')
@@ -70,8 +69,16 @@ def login_click_link_in_email(context):
 
 @when(u'I fill in my password')
 def login_fillin_password(context):
+    # Log in
+    try:
+        context.browser.find_by_css('input#password')[2].fill(context.password)
+        return
+    except:
+        pass
+    # Password set
     context.browser.find_by_css('input#password')[1].fill(context.password)
     context.browser.find_by_css('input#password_confirm')[1].fill(context.password)
+
 
 
 @when(u'I click the Login button')
