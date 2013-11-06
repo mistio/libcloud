@@ -52,18 +52,38 @@ def click_button_by_text(context, button_text):
             return True       
     assert False, u'Unable to find "%s" button' % button_text
     """
+    #buttons
+    buttons_count = len(context.browser.find_by_css('button'))
+    print buttons_count
+    for button_index in range(buttons_count):
+        if button_text in context.browser.find_by_css('button')[button_index].text.strip():
+            if context.browser.find_by_css('button')[button_index].text == button_text:
+                context.browser.find_by_css('button')[button_index].click()
+                return
+    
+    # ui-btns
+    buttons_count = len(context.browser.find_by_css('.ui-btn'))
+    print buttons_count
+    for button_index in range(buttons_count):
+        print '\t' + str(button_index) + ': ' + context.browser.find_by_css('.ui-btn')[button_index].text.strip() 
+        if button_text in context.browser.find_by_css('.ui-btn')[button_index].text.strip():
+            if context.browser.find_by_css('.ui-btn')[button_index].find_by_css('.ui-btn-text').text == button_text:
+                context.browser.find_by_css('.ui-btn')[button_index].click()
+                context.browser.find_by_css('.ui-btn')[button_index].find_by_css('.ui-btn-text').click()
+                return
+
+    # links
     buttons_count = len(context.browser.find_by_css('.ui-link'))
     found = False
+    print buttons_count
     for button_index in range(buttons_count):
         if context.browser.find_by_css('.ui-link')[button_index].text == button_text:
             print "Found: %s" % button_text
             found = True
             context.browser.find_by_css('.ui-link')[button_index].click()
             break
-    if found:
-        return True
-    else:
-        assert False, u'Could not find %s' % button_text
+        
+    assert False, u'Could not find %s' % button_text
 
     
 

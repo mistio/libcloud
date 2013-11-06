@@ -9,12 +9,6 @@ Feature: Sign Up
 
     @wip
     @web
-    Scenario: test
-        When I click the "SIGN UP FOR FREE" button
-            Then I should see "Welcome to mist.io!"
-
-
-    @web
     Scenario: Sign Up Success
 
         When I click the link with text "Sign Up for Free"
