@@ -1,4 +1,3 @@
-@wip
 Feature: Sign Up
 
 
@@ -6,16 +5,21 @@ Feature: Sign Up
 
         Given a browser
         When I visit mist.io
+            Then I should see "Cloud management in your pocket!"
 
-
-    @web
     @wip
+    @web
+    Scenario: test
+        When I click the "Sign Up" button
+        
+            
+    @slow
+    @web
     Scenario: Sign Up Success
 
-            Then I should see "Cloud management in your pocket!"
-        When I click on the sign up button
+        When I click the link with text "Sign Up for Free"
             Then I should see "Welcome to mist.io!"
-        When I click on the terms link
+        When I click the link with text "terms of service"
             Then I should see "PLEASE READ THE FOLLOWING TERMS"
         When I click outside of the popup
         And I fill in the sign up form
@@ -32,7 +36,6 @@ Feature: Sign Up
     @web
     Scenario: Sign Up Failure / Already Signed Up
 
-            Then I should see "Cloud management in your pocket!"
         When I click on the sign up button
             Then I should see "Welcome"
         When I fill in the sign up form
@@ -43,7 +46,6 @@ Feature: Sign Up
     @web
     Scenario: Login Success
 
-            Then I should see "Cloud management in your pocket!"
         When I click the Login button
         And I fill in my email
         And I fill in my password
@@ -54,7 +56,6 @@ Feature: Sign Up
     @web
     Scenario: Login Failure / Wrong email
 
-            Then I should see "Cloud management in your pocket!"
         When I click the Login button
         And I fill in a random email
         And I fill in my password
@@ -65,7 +66,6 @@ Feature: Sign Up
     @web
     Scenario: Login Failure / Wrong password
 
-            Then I should see "Cloud management in your pocket!"
         When I click the Login button
         And I fill in my email
         And I fill in a random password

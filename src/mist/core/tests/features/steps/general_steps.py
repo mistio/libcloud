@@ -34,6 +34,7 @@ time_vslow = 7
 
 @when(u'I click the "{button_text}" button')
 def click_button_by_text(context, button_text):
+    """
     buttons_count = context.browser.evaluate_script("$('button').size()")
     for button_index in range(0, buttons_count):
         if context.browser.evaluate_script("$('button').eq(%d).text()" % button_index).strip() == button_text:
@@ -50,7 +51,14 @@ def click_button_by_text(context, button_text):
             sleep(time_fast)
             return True       
     assert False, u'Unable to find "%s" button' % button_text
-
+    """
+    buttons_count = len(context.browser.find_by_css('.ui-btn'))
+    print buttons_count
+    for button_index in range(buttons_count):
+        print button_index
+        print context.browser.find_by_css('.ui-btn-text')[button_index].text()
+    
+    
 
 @when(u'I click the "{button_text}" button in "{parent_header}"')
 def click_button_by_text_and_parent_header(context, button_text, parent_header):

@@ -36,22 +36,9 @@ def login_visit_home_page(context):
     context.browser.visit(MIST_URL)
 
 
-@when(u'I click on the sign up button')
-def login_click_signup(context):
-    # TODO: This selects the first link, we should test all signup links
-    context.browser.find_link_by_text('Sign Up for Free')[0].click()
-    sleep(time_fast)
-
-
 @when(u'I click outside of the popup')
 def login_close_tos_popup(context):
     context.browser.find_by_css('#tos-popup-screen').click()
-
-
-@when(u'I click on the terms link')
-def login_click_tos(context):
-    context.browser.find_link_by_text('terms of service').click()
-    sleep(time_fast)
 
 
 @when(u'I fill in the sign up form')
@@ -61,6 +48,7 @@ def login_fillin_signup_form(context):
     context.browser.find_by_css('#company_name').fill(context.company)
     context.browser.find_by_css('#number_of_servers-button').click()
     context.browser.find_by_css('#number_of_servers-menu li')[1].click()
+    sleep(time_fast)
 
 
 @when(u'I fill in my email')
