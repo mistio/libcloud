@@ -61,7 +61,9 @@ $(document).bind('pageinit', function(){
                             <script src="https://angel.co/javascripts/embed.js" type="text/javascript"></script>\
                         </div>\
                         ';
-        $('.footer-social').html(social);
+        if ((!window.location.hash) || (window.location.href.split('/')[3] == 'pricing')) {
+            $('.footer-social').html(social);
+        }
         
         return false;
     });
