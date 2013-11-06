@@ -52,12 +52,19 @@ def click_button_by_text(context, button_text):
             return True       
     assert False, u'Unable to find "%s" button' % button_text
     """
-    buttons_count = len(context.browser.find_by_css('.ui-btn'))
-    print buttons_count
+    buttons_count = len(context.browser.find_by_css('.ui-link'))
+    found = False
     for button_index in range(buttons_count):
-        print button_index
-        print context.browser.find_by_css('.ui-btn-text')[button_index].text()
-    
+        if context.browser.find_by_css('.ui-link')[button_index].text == button_text:
+            print "Found: %s" % button_text
+            found = True
+            context.browser.find_by_css('.ui-link')[button_index].click()
+            break
+    if found:
+        return True
+    else:
+        assert False, u'Could not find %s' % button_text
+
     
 
 @when(u'I click the "{button_text}" button in "{parent_header}"')

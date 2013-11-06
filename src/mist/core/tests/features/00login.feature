@@ -10,10 +10,10 @@ Feature: Sign Up
     @wip
     @web
     Scenario: test
-        When I click the "Sign Up" button
-        
-            
-    @slow
+        When I click the "SIGN UP FOR FREE" button
+            Then I should see "Welcome to mist.io!"
+
+
     @web
     Scenario: Sign Up Success
 
