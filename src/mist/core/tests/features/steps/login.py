@@ -89,14 +89,12 @@ def login_click_login_button(context):
 
 @when(u'I fill in a random email')
 def login_fill_random_mail(context):
-    context.browser.execute_script("$('input#email').val('%s@random.com')" % rand_str())
-    sleep(time_fast)
+    context.browser.find_by_css('input#email')[2].fill( rand_str() + '@random.com')
 
 
 @when(u'I fill in a random password')
 def login_fillin_random_password(context):
-    context.browser.execute_script("$('input#password').val('%s')" % rand_str())
-    sleep(time_fast)
+    context.browser.find_by_css('input#password')[2].fill(rand_str())
 
 
 @then(u'I should receive an email containing "{text}"')

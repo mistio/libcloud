@@ -50,7 +50,7 @@ Feature: Sign Up
     @web
     Scenario: Login Failure / Wrong email
 
-        When I click the Login button
+        When I click the link with text "Log In"
         And I fill in a random email
         And I fill in my password
         And I click the "Login" button
