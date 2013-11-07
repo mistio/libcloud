@@ -371,17 +371,17 @@
     
     <script src="/core/splash.js"></script>
     <script type="text/javascript" tal:condition="pw_reset|nothing">
-        $(document).bind('pageinit', function(){
+        $(document).bind('pageshow', function(){
             $.mobile.changePage('#pwreset');
         });
     </script>
     <script type="text/javascript" tal:condition="pw_set|nothing">
-        $(document).bind('pageinit', function(){
+        $(document).bind('pageshow', function(){
             $.mobile.changePage('#pwset');
         });
     </script>
     <script type="text/javascript" tal:condition="login|nothing">
-        $(document).bind('pageinit', function(){
+        $(document).bind('pageshow', function(){
             $.mobile.changePage('#login');
         });
     </script>
