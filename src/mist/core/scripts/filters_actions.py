@@ -143,6 +143,7 @@ has_curr_plan_enterprise = has_curr_plan_with_field_test('title', eq('Enterprise
 has_curr_plan_promo = has_curr_plan_with_field_test('title', eq('PROMO'))
 curr_plan_expired = has_curr_plan_with_field_test('expiration', lte(time()))
 curr_plan_has_expiration = has_curr_plan_with_field_test('expiration', bool)
+curr_plan_expiration_is_string = has_curr_plan_with_field_test('expiration', lambda exp: type(exp) in [str,unicode])
 
 FILTERS = {
         'has_plan': has_plan,
@@ -160,6 +161,7 @@ FILTERS = {
         'has_curr_plan_promo': has_curr_plan_promo,
         'curr_plan_expired': curr_plan_expired,
         'curr_plan_has_expiration': curr_plan_has_expiration,
+	'curr_plan_expiration_is_string': curr_plan_expiration_is_string,
         }
 
 ##### End filters section #####
@@ -189,7 +191,7 @@ def set_trial(users, mongo_uri):
     new_plan = {'started': t,
                 'title': 'Startup',
                 'machine_limit': 20,
-                'expiration': t + 60*60*24*31,
+                'expiration': t + 60*60*24*7,
                 'isTrial': True }
 
     for user in users:
@@ -198,6 +200,23 @@ def set_trial(users, mongo_uri):
         if not user.get('plans'):
             user['plans'] = []
         user['plans'].append(new_plan)
+        print "    Plans (after): %s" % user.get('plans')
+        c = raw_input("Save edits to user in db? [Y/n]")
+        if c in ['y', 'Y', '']:
+            db.users.save(user, safe=True)
+            print "    ... saved to db."
+        else:
+            print "    ... NOT saved to db."
+    return users
+
+def set_exp_float(users, mongo_uri):
+    db = _get_db(mongo_uri)
+    for user in users:
+        print "User: %s <%s>" % (user.get('name'), user.get('email'))
+        print "    Plans (before): %s" % user.get('plans')
+        if not user.get('plans'):
+            continue
+        user['plans'][-1]['expiration'] = float(user['plans'][-1].get('expiration', 0))
         print "    Plans (after): %s" % user.get('plans')
         c = raw_input("Save edits to user in db? [Y/n]")
         if c in ['y', 'Y', '']:
@@ -262,6 +281,7 @@ ACTIONS = {
         'send_expires_in_1': send_expires_in_1,
         'send_expires_in_0': send_expires_in_5,
         'disable_monitoring': disable_monitoring,
+	'set_exp_float': set_exp_float,
 }
 
 ##### End actions section #####
