@@ -914,9 +914,9 @@ def login(request):
         redirect = '/account'
     elif service.lower() == 'feedback':
         redirect = '/feedback'
-    return {'layout' : splash_layout(), 'auth': True, 'redirect': redirect,
-            'privacy_policy': privacy_policy,
-            'tos': tos,}
+    return {'auth': True, 
+            'redirect': redirect,
+            }
 
 
 
