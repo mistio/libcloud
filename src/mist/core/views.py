@@ -930,11 +930,18 @@ def login_get(request):
     with get_user(request, readonly=True) as user:
         if not user:
             return render_to_response('templates/home.pt', 
-                {'layout' : splash_layout(), 'login': True, 'service':service, 'return_to':return_to, 'privacy_policy': privacy_policy, 'tos': tos,},
-                request = request)
+                                      {'login': True, 
+                                       'service':service, 
+                                       'return_to':return_to,
+                                       'layout' : splash_layout(),
+                                       'privacy_policy': privacy_policy,
+                                       'tos': tos,
+                                       }, 
+                                      request = request)
         if service.lower() == 'zendesk':
             return HTTPFound(zendesk_sso(user, return_to), 302)
         return HTTPFound('/', 302)
+
 
 @view_config(route_name='logout')
 def logout(request):
