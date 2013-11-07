@@ -382,6 +382,7 @@ define('app/views/home', [
                 $('tr.' + plan.title).addClass('current-plan');
                 $('tr.' + plan.title + ' td.name').text(plan.title);
                 $('a.account-plan').show();
+                $('a.account-trial').hide();
                 $('a.' + plan.title + ' span.ui-btn-text').text('Your plan');
                 $('a.' + plan.title).addClass('ui-disabled');
                 $('div.pending-plan').hide();
@@ -448,10 +449,12 @@ define('app/views/home', [
                             headers: { "cache-control": "no-cache" },
                             data: JSON.stringify(payload),
                             success: function(result) {
+                             $("#change-plan-dialog").popup('close');
                                 that.updatePlanUI(plan);
                                 Mist.set('current_plan', result);
                             },
                             error: function(jqXHR, textstate, errorThrown){
+                                $("#change-plan-dialog").popup('close');
                                 $('div.pending-plan').hide();
                                 Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
                                 $('#payment-form').find('#submit-card').removeClass('ui-disabled');

@@ -52,6 +52,7 @@ def remove_admin_user():
     users = conn.mist.users
     users.remove({'email' : ADMIN_EMAIL}, safe=True)
 
+
 def remove_test_user():
     conn = get_mongo_connection()
     if not conn:
@@ -60,12 +61,18 @@ def remove_test_user():
     users = conn.mist.users
     users.remove({'email' : TEST_EMAIL}, safe=True)
 
+
 def before_all(context):
     import behaving
     #context.sms_path = os.path.join(os.path.dirname(behaving.__file__), '../../var/sms/')
     context.mail_path = os.getcwd() +  '/var/mail/'
     benv.before_all(context)
-    TEST_EMAIL = "test%d@mist.io" % int(random()*100000)
+    i = int(random()*100000)
+    TEST_EMAIL = "test%d@mist.io" % i 
+    TEST_NAME = 'John Doe%s' % i 
+    TEST_COMPANY = 'Doe%s Inc' %i 
+    context.name = TEST_NAME
+    context.company = TEST_COMPANY
     context.email = TEST_EMAIL
     context.password = sha256(TEST_PASS).hexdigest()
     create_admin_user()

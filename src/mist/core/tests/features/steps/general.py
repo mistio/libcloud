@@ -32,25 +32,38 @@ time_mid  = 3
 time_slow = 5
 time_vslow = 7
 
-@when(u'I click the "{button_text}" button')
-def click_button_by_text(context, button_text):
-    buttons_count = context.browser.evaluate_script("$('button').size()")
-    for button_index in range(0, buttons_count):
-        if context.browser.evaluate_script("$('button').eq(%d).text()" % button_index).strip() == button_text:
-            context.browser.execute_script("$('button').eq(%d).click()" % button_index) 
-            sleep(time_fast)
-            return True  
-    buttons_count = context.browser.evaluate_script("$('.ui-btn-text').size()")
-    for button_index in range(0, buttons_count):
-        if context.browser.evaluate_script("$('.ui-btn-text').eq(%d).text()" % button_index).strip() == button_text:
-            if context.browser.evaluate_script("$('.ui-btn-text').eq(%d).parent().parent().find('input').size()" % button_index) > 0:
-                context.browser.execute_script("$('.ui-btn-text').eq(%d).parent().parent().find('input').click()" % button_index)
-            else:
-                context.browser.execute_script("$('.ui-btn-text').eq(%d).click()" % button_index) 
-            sleep(time_fast)
-            return True       
-    assert False, u'Unable to find "%s" button' % button_text
+@when(u'I click the "{text}" button')
+def general_click_button_by_text(context, text):
+    #buttons
+    buttons_count = len(context.browser.find_by_css('button'))
+    for button_index in range(buttons_count):
+        if text in context.browser.find_by_css('button')[button_index].text.strip():
+            if context.browser.find_by_css('button')[button_index].text == text:
+                context.browser.find_by_css('button')[button_index].click()
+                return
+    
+    # ui-btns
+    buttons_count = len(context.browser.find_by_css('.ui-btn'))
+    for button_index in range(buttons_count):
+        if text in context.browser.find_by_css('.ui-btn')[button_index].text.strip():
+            if context.browser.find_by_css('.ui-btn')[button_index].find_by_css('.ui-btn-text')[0].text == text:
+                if context.browser.find_by_css('.ui-btn')[button_index].find_by_css('input'):
+                    context.browser.find_by_css('.ui-btn')[button_index].find_by_css('input').click()
+                else:
+                    context.browser.find_by_css('.ui-btn')[button_index].click()
+                    context.browser.find_by_css('.ui-btn')[button_index].find_by_css('.ui-btn-text')[0].click()
+                return
+    
+    # links
+    buttons_count = len(context.browser.find_by_css('.ui-link'))
+    for button_index in range(buttons_count):
+        if context.browser.find_by_css('.ui-link')[button_index].text == text:
+            context.browser.find_by_css('.ui-link')[button_index].click()
+            return
+        
+    assert False, u'Could not find %s' % button_text
 
+    
 
 @when(u'I click the "{button_text}" button in "{parent_header}"')
 def click_button_by_text_and_parent_header(context, button_text, parent_header):
@@ -78,13 +91,12 @@ def click_button_by_text_and_parent_header(context, button_text, parent_header):
 
 
 @when(u'I click the "{text}" collapsible')
-def click_collapsible_by_text(context, text):
-    collapsibles_count = context.browser.evaluate_script("$('.ui-collapsible').size()")
-    for i in range(0, collapsibles_count):
-        if text in context.browser.evaluate_script("$('.ui-collapsible').eq(%d).find('.ui-btn-text').eq(0).text()" % i):
-            context.browser.execute_script("$('.ui-collapsible').eq(%d).find('.ui-btn-text').eq(0).click()" % i)
-            sleep(time_fast)
-            return True
+def general_click_collapsible_by_text(context, text):
+    collapsibles_count = len(context.browser.find_by_css('.ui-collapsible'))
+    for collapsible_index in range(collapsibles_count):
+        if text in context.browser.find_by_css('.ui-collapsible')[collapsible_index].find_by_css('.ui-btn-text').text:
+            context.browser.find_by_css('.ui-collapsible')[collapsible_index].find_by_css('.ui-btn-text').click()
+            return
     assert False, u'Unable to find "%s" collapsible' % text
 
 
@@ -132,16 +144,14 @@ def check_popup_state(context, header, state):
     assert False, u'Unable to find "%s" popup' % header
 
 
-@then(u'"{header}" panel should be {state}')
-def check_panel_state(context, header, state):
-    panels_count = context.browser.evaluate_script("$('.ui-panel').size()")
-    for i in range(0, panels_count):
-        if context.browser.evaluate_script("$('.ui-panel').eq(%d).find('.ui-title').text()" % i).strip() == header:
-            if context.browser.evaluate_script("$('.ui-panel').eq(%d).hasClass('ui-panel-%s')" % (i, state)):
-                return True
-            assert False, u'Panel "%s" is not "%s"' % (header, state)
-    assert False, u'Unable to find "%s" panel' % header    
-
+@then(u'the "{text}" panel should be {state}')
+def check_panel_state(context, text, state):
+    panels_count = len(context.browser.find_by_css('.ui-panel'))
+    for panel_index in range(panels_count):
+        if context.browser.find_by_css('.ui-panel')[panel_index].find_by_css('.ui-header').text.strip() == text:
+            assert context.browser.find_by_css('.ui-panel')[panel_index].has_class('ui-panel-%s' % state), u'"%s" panel is not %s' % (text, state)
+            return
+    assert False, u'Unable to find "%s" panel' % text
 
 @then(u'"{header}" popup should be {state}')
 def check_popup_state(context, header, state):

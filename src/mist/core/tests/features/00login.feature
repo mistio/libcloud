@@ -1,4 +1,3 @@
-@wip
 Feature: Sign Up
 
 
@@ -6,16 +5,18 @@ Feature: Sign Up
 
         Given a browser
         When I visit mist.io
+            Then I should see "Cloud management in your pocket!"
 
 
     @web
-    @wip
     Scenario: Sign Up Success
 
-            Then I should see "Cloud management in your pocket!"
-        When I click on the sign up button
-            Then I should see "Welcome"
-        When I fill in my email
+        When I click the link with text "Sign Up for Free"
+            Then I should see "Welcome to mist.io!"
+        When I click the link with text "terms of service"
+            Then I should see "PLEASE READ THE FOLLOWING TERMS"
+        When I click outside of the popup
+        And I fill in the sign up form
         And I click the "Sign Up" button
             Then I should see "Thanks for signing up!"
             And I should receive an email containing "The mist.io bot"
@@ -29,10 +30,9 @@ Feature: Sign Up
     @web
     Scenario: Sign Up Failure / Already Signed Up
 
-            Then I should see "Cloud management in your pocket!"
-        When I click on the sign up button
-            Then I should see "Welcome"
-        When I fill in my email
+        When I click the link with text "Sign Up for Free"
+            Then I should see "Welcome to mist.io!"
+        When I fill in the sign up form
         And I click the "Sign Up" button
             Then I should see "Already registered!"
 
@@ -40,19 +40,17 @@ Feature: Sign Up
     @web
     Scenario: Login Success
 
-            Then I should see "Cloud management in your pocket!"
-        When I click the Login button
+        When I click the link with text "Log In"
         And I fill in my email
         And I fill in my password
         And I click the "Login" button
-            Then I should see "Add backend"
+            Then I should see "mist.io"
 
 
     @web
     Scenario: Login Failure / Wrong email
 
-            Then I should see "Cloud management in your pocket!"
-        When I click the Login button
+        When I click the link with text "Log In"
         And I fill in a random email
         And I fill in my password
         And I click the "Login" button
@@ -62,8 +60,7 @@ Feature: Sign Up
     @web
     Scenario: Login Failure / Wrong password
 
-            Then I should see "Cloud management in your pocket!"
-        When I click the Login button
+        When I click the link with text "Log In"
         And I fill in my email
         And I fill in a random password
         And I click the "Login" button

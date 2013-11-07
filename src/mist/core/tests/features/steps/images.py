@@ -1,6 +1,6 @@
 from behave import *
 import time
-from general_steps import time_fast, rand_str, time_mid, time_slow
+from general import time_fast, rand_str, time_mid, time_slow
 
 @when(u'the images are loaded')
 def images_loaded(context):
@@ -40,6 +40,17 @@ def see_image(context, image):
     for len in range(0,length):
         if not context.browser.evaluate_script("$('#images-list li').eq(%d).hasClass('ui-screen-hidden')" %len):
             name = context.browser.evaluate_script("$('.name').eq(%d).text()"%len)
+    if image.lower() in name.lower():
+        return
+    assert False, u'The searched image is not found in searched images Or the starred image is not on top of the list'
+
+@then(u'the second image should be {image}')
+def see_image(context, image):
+    length = context.browser.evaluate_script("$('#images-list li').length")
+    name = ""
+    for len in range(0,length):
+        if not context.browser.evaluate_script("$('#images-list li').eq(%d).hasClass('ui-screen-hidden')" %len+1):
+            name = context.browser.evaluate_script("$('.name').eq(%d).text()"%len+1)
     if image.lower() in name.lower():
         return
     assert False, u'The searched image is not found in searched images Or the starred image is not on top of the list'

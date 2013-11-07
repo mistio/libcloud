@@ -37,7 +37,7 @@ html {-webkit-font-smoothing: antialiased;}
     padding: 0px;
 }
 
-#footer  {
+.footer  {
     text-shadow: none !important;
 }
 
@@ -104,7 +104,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
     border-radius: 0.3em;
 }
 
-#header, #upper, .section, #footer {
+#header, #upper, .section, .footer {
     width: 960px;
     margin: 0 auto;
     overflow: auto;
@@ -740,21 +740,21 @@ span.webfwd-badge {
 
 /* footer div */
 
-#footer {
+.footer {
     padding: 0;
     font-size: 13px;
 }
 
-#footer div {
+.footer div {
     color:#FFFFFF;
 }
 
-#upper-footer {
+.upper-footer {
     overflow: hidden;
     padding: 20px 0;
 }
 
-#footer-logo {
+.footer-logo {
     /*background: url(logo_alt_dark.png) center no-repeat;*/
     width: 239px;
     height: 122px;
@@ -806,27 +806,27 @@ span.webfwd-badge {
     margin-right: 10px;
     width: 300px;
     background: #fff;
-    line-height: 1.30em;
+    line-height: 1.34em;
 }
 
-#tumblr-badge div.tumblr-header {
+#tumblr-badge div#tumblr-header {
     border-bottom: 1px solid #E8E8E8;
     padding: 8px;
 }
 
-#tumblr-badge div.tumblr-header h1 {
+#tumblr-badge div#tumblr-header h1 {
     font-size: 14px;
     font-weight: bold;
     line-height: 18px;
     letter-spacing: 0;
 }
 
-#tumblr-badge div.tumblr-header h1 a {
-    color: #333;
+#tumblr-badge div#tumblr-header h1 a {
+    color: #333 !important;
     text-decoration: none;
 }
 
-#tumblr-badge div.tumblr-header h1 a:hover {
+#tumblr-badge div#tumblr-header h1 a:hover {
     text-decoration: underline;
 }
 
@@ -849,7 +849,7 @@ span.webfwd-badge {
     text-decoration: underline;
 }
 
-#footer-tweet {
+.footer-tweet {
     float: right;
     position: relative;
     margin-top: 10px;
@@ -875,38 +875,38 @@ span.webfwd-badge {
     display: none !important;
 }
 
-#footer-tweet #twtr-widget-1 .twtr-tweet a {
+.footer-tweet #twtr-widget-1 .twtr-tweet a {
     font-weight: bold;
 }
 
-#footer-tweet #twtr-widget-1 .twtr-tweet em a{
+.footer-tweet #twtr-widget-1 .twtr-tweet em a{
     font-weight: normal;
 }
 
-#lower-footer {
+.lower-footer {
     overflow: auto;
     padding: 14px 0;
     margin: 0 14px;
     border-top: 1px solid #777;
 }
 
-#lower-footer div {
+.lower-footer div {
     float: right;
     margin: 0  0 0 20px;
 }
 
-#lower-footer #unweb {
+.lower-footer #unweb {
     float: left;
     margin-left: 0;
 }
 
-#lower-footer a {
-    color: #FFFFFF;
+.lower-footer a {
+    color: #FFFFFF !important;
     text-decoration: none;
 }
 
-#lower-footer a:hover {
-    color: #6ab42d;
+.lower-footer a:hover {
+    color: #6ab42d !important;
 }
 
 #tos-popup{
@@ -1079,7 +1079,7 @@ px      68    160    252    344    436    528    620    712    */
 
 @media only screen and (min-width: 768px) and (max-width: 991px) {
 
-    #header, #upper, .section, #footer {
+    #header, #upper, .section, .footer {
         width: 744px;
     }
 
@@ -1178,7 +1178,7 @@ px      68    160    252    */
         overflow-x: hidden;
     }
 
-    #header, #upper, .section, #footer {
+    #header, #upper, .section, .footer {
         width: 320px;
     }
 
@@ -1366,7 +1366,7 @@ px      68    160    252    344    436    */
 
 @media only screen and (min-width: 480px) and (max-width: 767px) {
 
-    #header, #upper, .section, #footer {
+    #header, #upper, .section, .footer {
         width: 455px;
     }
 

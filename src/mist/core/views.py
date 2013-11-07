@@ -1162,7 +1162,12 @@ def reset_password_get(request):
     except:
         return Response('Bad Request', 400)
 
-    return {'pw_reset': True}
+    privacy_policy = request.registry.settings['privacy_policy']
+    tos = request.registry.settings['tos']  
+    return {'layout' : splash_layout(),
+            'privacy_policy': privacy_policy,
+            'tos': tos,
+            'pw_reset': True}
 
 
 @view_config(route_name='reset_password', request_method='POST')
@@ -1231,7 +1236,12 @@ def set_password_get(request):
     except:
         return Response('Bad Request', 400)
 
-    return {'pw_set': True}
+    privacy_policy = request.registry.settings['privacy_policy']
+    tos = request.registry.settings['tos']  
+    return {'layout' : splash_layout(),
+            'privacy_policy': privacy_policy,
+            'tos': tos,
+            'pw_set': True}
 
 
 @view_config(route_name='set_password', request_method='POST')

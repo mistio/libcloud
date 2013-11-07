@@ -6,7 +6,6 @@ Feature: Images Actions
         When I visit mist.io
         And I login as admin
 
-
     @web
     Scenario: Feature prerequisites
 
@@ -43,7 +42,6 @@ Feature: Images Actions
         And I wait for 30 seconds 
             Then the first result should be django 
             
-            
     @web
     Scenario: Star Image
         When the images are loaded
@@ -57,7 +55,6 @@ Feature: Images Actions
         And the images are loaded
         And  i click the Images menu button
             Then the first result should be SUSE
-            
             
     @web
     Scenario: Star Image from advanced search
@@ -73,7 +70,7 @@ Feature: Images Actions
         And I click the "Home" button
         And the images are loaded
         And i click the Images menu button
-            Then the first image should be django
+            Then the second image should be django
             
             
     @web

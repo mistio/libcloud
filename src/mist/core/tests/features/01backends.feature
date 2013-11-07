@@ -13,14 +13,13 @@ Feature: Backend
     Scenario: Add backend
 
         When I click the "Add backend" button
-            Then "Add backend" panel should be open
+            Then the "Add backend" panel should be open
         When I click the "Select provider" collapsible
         And I click item no.0 from "Select provider" collapsible list
         And I use my EC2_CREDENTIALS
         And I click the "Add" Button
-        And I wait for 3 seconds
-            Then "Add backend" panel should be closed
-            And I should see "EC2 AP NORTHEAST"
+            #Then the "Add backend" panel should be closed
+            Then I should see "EC2 AP NORTHEAST"
 
 
     @web

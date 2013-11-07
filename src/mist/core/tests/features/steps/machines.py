@@ -1,6 +1,6 @@
 from behave import *
 from time import sleep, clock, time
-from general_steps import time_fast, time_mid, time_slow, time_vslow
+from general import time_fast, time_mid, time_slow, time_vslow
 
 
 @then(u'I should see Machines menu')
