@@ -1034,7 +1034,7 @@ def register(request):
                           sender=sender,
                           extra_headers=extra_headers,
                           recipients=[email],
-                          body=body % (email, request['HTTP_REFERER'], activation_key, ip_addr, request['HTTP_REFERER']))
+                          body=body % (email, request['HTTP_REFERER'].replace('pricing',''), activation_key, ip_addr, request['HTTP_REFERER'].replace('pricing','')))
         
         try:
             request.registry['mailer'].send_immediately(message, fail_silently=False)
