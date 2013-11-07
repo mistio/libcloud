@@ -9,7 +9,6 @@ Feature: Backend
         And I login as admin
 
 
-    @wip
     @web
     Scenario: Add backend
 
@@ -19,9 +18,8 @@ Feature: Backend
         And I click item no.0 from "Select provider" collapsible list
         And I use my EC2_CREDENTIALS
         And I click the "Add" Button
-        And I wait for 3 seconds
-            Then the "Add backend" panel should be closed
-            And I should see "EC2 AP NORTHEAST"
+            #Then the "Add backend" panel should be closed
+            Then I should see "EC2 AP NORTHEAST"
 
 
     @web

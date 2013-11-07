@@ -146,18 +146,8 @@ def check_popup_state(context, header, state):
 
 @then(u'the "{text}" panel should be {state}')
 def check_panel_state(context, text, state):
-    """
-    panels_count = context.browser.evaluate_script("$('.ui-panel').size()")
-    for i in range(0, panels_count):
-        if context.browser.evaluate_script("$('.ui-panel').eq(%d).find('.ui-title').text()" % i).strip() == header:
-            if context.browser.evaluate_script("$('.ui-panel').eq(%d).hasClass('ui-panel-%s')" % (i, state)):
-                return True
-            assert False, u'Panel "%s" is not "%s"' % (header, state)
-    assert False, u'Unable to find "%s" panel' % header
-    """
     panels_count = len(context.browser.find_by_css('.ui-panel'))
     for panel_index in range(panels_count):
-        print context.browser.find_by_css('.ui-panel')[panel_index].find_by_css('.ui-header').text.strip()
         if context.browser.find_by_css('.ui-panel')[panel_index].find_by_css('.ui-header').text.strip() == text:
             assert context.browser.find_by_css('.ui-panel')[panel_index].has_class('ui-panel-%s' % state), u'"%s" panel is not %s' % (text, state)
             return
