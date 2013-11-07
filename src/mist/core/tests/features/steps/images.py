@@ -1,6 +1,6 @@
 from behave import *
 import time
-from general_steps import time_fast, rand_str, time_mid, time_slow
+from general import time_fast, rand_str, time_mid, time_slow
 
 @when(u'the images are loaded')
 def images_loaded(context):

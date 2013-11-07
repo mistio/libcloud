@@ -28,7 +28,7 @@ import string
 from behave import *
 from time import sleep
 from random import randrange, choice
-from general_steps import time_fast, rand_str
+from general import time_fast, rand_str
 
 EC2_KEY=""
 EC2_SECRET=""

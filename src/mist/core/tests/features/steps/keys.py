@@ -16,7 +16,7 @@
 """
 from behave import *
 from time import sleep
-from general_steps import time_fast, time_mid, time_slow, time_vslow
+from general import time_fast, time_mid, time_slow, time_vslow
 
 
 @when(u'I press the Create button')

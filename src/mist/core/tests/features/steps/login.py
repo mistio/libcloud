@@ -23,7 +23,7 @@ from time import sleep
 from random import randrange
 from behave import given, when, then
 
-from general_steps import time_fast, rand_str
+from general import time_fast, rand_str
 
 from behaving.web.steps import *
 from behaving.mail.steps import *
