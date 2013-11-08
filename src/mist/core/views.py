@@ -905,6 +905,8 @@ def login(request):
 
     service = request.matchdict.get('service') or request.params.get('service') or ''
     return_to = request.params.get('return_to', '')
+    privacy_policy = request.registry.settings['privacy_policy']
+    tos = request.registry.settings['tos']      
     redirect = ''
     if service.lower() == 'zendesk':
         redirect = zendesk_sso(user, return_to)
@@ -912,7 +914,10 @@ def login(request):
         redirect = '/account'
     elif service.lower() == 'feedback':
         redirect = '/feedback'
-    return {'auth': True, 'redirect': redirect}
+    return {'auth': True, 
+            'redirect': redirect,
+            }
+
 
 
 @view_config(route_name='login', request_method='GET')
@@ -920,14 +925,23 @@ def login(request):
 def login_get(request):
     service = request.matchdict.get('service', '')
     return_to = request.params.get('return_to', '')
+    privacy_policy = request.registry.settings['privacy_policy']
+    tos = request.registry.settings['tos']      
     with get_user(request, readonly=True) as user:
         if not user:
             return render_to_response('templates/home.pt', 
-                {'login': True, 'service':service, 'return_to':return_to}, 
-                request = request)
+                                      {'login': True, 
+                                       'service':service, 
+                                       'return_to':return_to,
+                                       'layout' : splash_layout(),
+                                       'privacy_policy': privacy_policy,
+                                       'tos': tos,
+                                       }, 
+                                      request = request)
         if service.lower() == 'zendesk':
             return HTTPFound(zendesk_sso(user, return_to), 302)
         return HTTPFound('/', 302)
+
 
 @view_config(route_name='logout')
 def logout(request):
@@ -1034,7 +1048,7 @@ def register(request):
                           sender=sender,
                           extra_headers=extra_headers,
                           recipients=[email],
-                          body=body % (email, request['HTTP_REFERER'], activation_key, ip_addr, request['HTTP_REFERER']))
+                          body=body % (email, request['HTTP_REFERER'].replace('pricing',''), activation_key, ip_addr, request['HTTP_REFERER'].replace('pricing','')))
         
         try:
             request.registry['mailer'].send_immediately(message, fail_silently=False)

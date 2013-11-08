@@ -261,7 +261,7 @@ $(document).ready(function() {
                 var pwset_key = document.location.search.split('?key=')[1];
                 $.ajax({
                     type: "POST",
-                    data: 'password=' + pass1+'&password_confirm='+pass2+'&key='+pwset_key,
+                    data: 'password=' + encodeURIComponent(pass1)+'&password_confirm='+encodeURIComponent(pass2)+'&key='+pwset_key,
                     url: '/set_password',
                     headers: { "cache-control": "no-cache" },
                     success: function(data) {
