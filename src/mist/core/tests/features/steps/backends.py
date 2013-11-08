@@ -19,7 +19,7 @@
 
     Info:
         credentials type : EC2_CREDENTIALS, RACKSPACE_CREDENTIALS
-        backend switch state : Enabled, Disabled
+        backend switch state : open, closed
         backend state : online, offline
         add backend modes : Amazon, Rackspace, dummy
 
@@ -49,54 +49,42 @@ def backends_credentials(context):
     EC2_SECRET = creds['EC2']['api_secret']
     RACK_USER = creds['Rackspace']['username']
     RACK_KEY = creds['Rackspace']['api_key']
-    
+
 @when(u'I use my {credentials}')
 def backends_use_credentials(context, credentials):
     if credentials == "EC2_CREDENTIALS":
-        context.browser.execute_script("$('input#create-backend-key').eq(0).val('%s').trigger('change')" % EC2_KEY)
-        context.browser.execute_script("$('input#create-backend-secret').eq(0).val('%s').trigger('change')" % EC2_SECRET)
-        sleep(time_fast)
-        return True
+        context.browser.find_by_css('input#create-backend-key').fill(EC2_KEY)
+        context.browser.find_by_css('input#create-backend-secret').fill(EC2_SECRET)
+        return
     elif credentials =="RACKSPACE_CREDENTIALS":
-        context.browser.execute_script("$('input#create-backend-key').eq(0).val('%s').trigger('change')" % RACK_USER)
-        context.browser.execute_script("$('input#create-backend-secret').eq(0).val('%s').trigger('change')" % RACK_KEY)
-        sleep(time_fast)
-        return True
+        context.browser.find_by_css('input#create-backend-key').fill(EC2_USER)
+        context.browser.find_by_css('input#create-backend-secret').fill(EC2_KEY)
+        return
     assert False, u'"%s" credentials not supported'
-
-@when(u'I click the backend button no.{index}')
-def backends_click_backend_by_index(context, index):
-    backend_buttons_count = context.browser.evaluate_script("$('#backend-buttons .backend-button').length")
-    if backend_buttons_count > int(index):
-        context.browser.execute_script("$('#backend-buttons .ui-btn-text').eq(%d).click()" % int(index))
-        sleep(time_fast)
-        return True
-    assert False, u'Index is out of range'
 
 @when(u'I flip the backend switch')
 def backends_flip_switch(context):
-    state = context.browser.evaluate_script("$('.backend-toggle').val()")
+    # TODO: Flip switch without using excecute_script
+    state = context.browser.find_by_css('.backend-toggle').value
     context.browser.execute_script("$('.backend-toggle').val('%s' == '1' ? '0' : '1').slider('refresh').trigger('change')" % state)
     sleep(time_fast)
-    return True
 
 @then(u'backend switch should be {state}')
 def backends_check_switch_state(context, state):
-    if context.browser.evaluate_script("$('#edit-backend .ui-slider-handle').attr('aria-valuetext')") == state:
-        return True
-    assert False, u'Backend switch is not "%s"' % state
+    current_state = 'Enabled' if int(context.browser.find_by_css('.backend-toggle').value) else 'Disabled'
+    assert current_state == state, u'Backend switch is not "%s"' % state
 
 @then(u'backend no.{index} should be {state}')
 def backends_check_backend_state_by_index(context, index, state):
-    if context.browser.evaluate_script("$('#backend-buttons .backend-button').eq(%d).hasClass('%s')" % (int(index), state)):
+    if context.browser.find_by_css('#backend-buttons .backend-button')[int(index)].has_class('%s' % state):
         return True
     assert False, u'Backend no.%s is not %s' % (index, state)
 
 @then(u'I should see {count} backend buttons')
 def backends_see_backend_buttons(context, count):
-    backend_buttons_count = context.browser.evaluate_script("$('#backend-buttons .backend-button').size()")
+    backend_buttons_count = len(context.browser.find_by_css('#backend-buttons .backend-button'))
     if backend_buttons_count == int(count):
-        return True
+        return
     elif backend_buttons_count < int(count):
         assert False, u'There are less than %s backend buttons' % count
     assert False, u'There are more than %s backend buttons' % count

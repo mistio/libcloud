@@ -40,6 +40,7 @@ def general_click_button_by_text(context, text):
         if text in context.browser.find_by_css('button')[button_index].text.strip():
             if context.browser.find_by_css('button')[button_index].text == text:
                 context.browser.find_by_css('button')[button_index].click()
+                sleep(time_fast)
                 return
     
     # ui-btns
@@ -52,6 +53,7 @@ def general_click_button_by_text(context, text):
                 else:
                     context.browser.find_by_css('.ui-btn')[button_index].click()
                     context.browser.find_by_css('.ui-btn')[button_index].find_by_css('.ui-btn-text')[0].click()
+                sleep(time_fast)
                 return
     
     # links
@@ -59,6 +61,7 @@ def general_click_button_by_text(context, text):
     for button_index in range(buttons_count):
         if context.browser.find_by_css('.ui-link')[button_index].text == text:
             context.browser.find_by_css('.ui-link')[button_index].click()
+            sleep(time_fast)
             return
         
     assert False, u'Could not find %s' % button_text
@@ -102,16 +105,15 @@ def general_click_collapsible_by_text(context, text):
 
 @when(u'I click item no.{index} from "{text}" collapsible list')
 def click_item_from_collapsible_list(context, index, text):
-    collapsibles_count = context.browser.evaluate_script("$('.ui-collapsible').size()")
-    for i in range(0, collapsibles_count):
-        if text in context.browser.evaluate_script("$('.ui-collapsible').eq(%d).find('.ui-btn-text').eq(0).text()" % i):
-            if not context.browser.evaluate_script("$('.ui-collapsible').eq(%d).hasClass('ui-collapsible-collapsed')" % i):
-                li_size = context.browser.evaluate_script("$('.ui-collapsible').eq(%d).find('li').size()" % i)
-                if li_size > 0:
-                    if li_size > int(index):
-                        context.browser.execute_script("$('.ui-collapsible').eq(%d).find('li a').eq(%d).click()" % (i, int(index)))
-                        sleep(time_fast)
-                        return True
+    collapsibles_count = len(context.browser.find_by_css('.ui-collapsible'))
+    for collapsible_index in range(collapsibles_count):
+        if text in context.browser.find_by_css('.ui-collapsible')[collapsible_index].find_by_css('.ui-btn-text').text:
+            if not context.browser.find_by_css('.ui-collapsible')[collapsible_index].has_class('ui-collapsible-collapsed'):
+                list_items_count = len(context.browser.find_by_css('.ui-collapsible')[collapsible_index].find_by_css('li'))
+                if list_items_count > 0:
+                    if list_items_count > int(index):
+                        context.browser.find_by_css('.ui-collapsible')[collapsible_index].find_by_css('li a')[int(index)].click()
+                        return
                     assert False, u'Index is out of range : (0, %s)' % index
                 assert False, u'There is no list in "%s" collapsible' % text
             assert False, u'"%s" collapsible is collapsed"' % text
@@ -149,19 +151,24 @@ def check_panel_state(context, text, state):
     panels_count = len(context.browser.find_by_css('.ui-panel'))
     for panel_index in range(panels_count):
         if context.browser.find_by_css('.ui-panel')[panel_index].find_by_css('.ui-header').text.strip() == text:
-            assert context.browser.find_by_css('.ui-panel')[panel_index].has_class('ui-panel-%s' % state), u'"%s" panel is not %s' % (text, state)
-            return
+            if context.browser.find_by_css('.ui-panel')[panel_index].has_class('ui-panel-%s' % state):
+                return
+            assert False, u'"%s" panel is not %s' % (text, state)
     assert False, u'Unable to find "%s" panel' % text
 
-@then(u'"{header}" popup should be {state}')
-def check_popup_state(context, header, state):
-    popups_count = context.browser.evaluate_script("$('.ui-popup-container').size()")
-    for i in range(0, popups_count):
-        if context.browser.evaluate_script("$('.ui-popup-container').eq(%d).find('.ui-title').text()" % i).strip() == header:
-            if context.browser.evaluate_script("$('.ui-popup-container').eq(%d).hasClass('ui-popup-%s')" % (i, state)):
-                return True
-            assert False, u'Popup "%s" is not "%s"' % (header, state)
-    assert False, u'Unable to find "%s" popup' % header
+
+@then(u'the "{text}" popup should be {state}')
+def check_popup_state(context, text, state):
+    popups_count = len(context.browser.find_by_css('.ui-popup-container'))
+    for popup_index in range(popups_count):
+        try:
+            if context.browser.find_by_css('.ui-popup-container')[popup_index].find_by_css('.ui-title').text.strip() == text:
+                if context.browser.find_by_css('.ui-popup-container')[popup_index].has_class('ui-popup-%s' % state):
+                    return
+                assert False, u'"%s" popup is not %s' % (text, state)
+        except:
+            pass
+    assert False, u'Unable to find "%s" popup' % text
 
 
 @then(u'"{text}" collapsible should be {state}')
@@ -184,16 +191,15 @@ def check_collapsible_state(context, text, state):
 
 @then(u'I should see a list from "{text}" collapsible')
 def see_list_from_collapsible(context, text):
-    collapsibles_count = context.browser.evaluate_script("$('.ui-collapsible').size()")
-    for i in range(0, collapsibles_count):
-        if text in context.browser.evaluate_script("$('.ui-collapsible').eq(%d).find('.ui-btn-text').eq(0).text()" % i):
-            if not context.browser.evaluate_script("$('.ui-collapsible').eq(%d).hasClass('ui-collapsible-collapsed')" % i):
-                if context.browser.evaluate_script("$('.ui-collapsible').eq(%d).find('li').size()" % i) > 0:
-                    return True
+    collapsibles_count = len(context.browser.find_by_css('.ui-collapsible'))
+    for collapsible_index in range(collapsibles_count):
+        if text in context.browser.find_by_css('.ui-collapsible')[collapsible_index].find_by_css('.ui-btn-text').text:
+            if not context.browser.find_by_css('.ui-collapsible')[collapsible_index].has_class('ui-collapsible-collapsed'):
+                if len(context.browser.find_by_css('.ui-collapsible')[collapsible_index].find_by_css('li')) > 0:
+                    return
                 assert False, u'There is no list in "%s" collapsible' % text
             assert False, u'"%s" collapsible is collapsed"' % text
     assert False, u'Unable to find "%s" collapsible' % text
-
 
 @then(u'"{label_text}" field should be filled')
 def field_is_filled(context, label_text):
