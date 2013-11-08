@@ -52,7 +52,7 @@ def general_click_button_by_text(context, text):
                     context.browser.find_by_css('.ui-btn')[button_index].find_by_css('input').click()
                 else:
                     context.browser.find_by_css('.ui-btn')[button_index].click()
-                    context.browser.find_by_css('.ui-btn')[button_index].find_by_css('.ui-btn-text')[0].click()
+                    #context.browser.find_by_css('.ui-btn')[button_index].find_by_css('.ui-btn-text')[0].click()
                 sleep(time_fast)
                 return
     
@@ -231,4 +231,4 @@ def click_menu_button(context, text):
         index = 2
     
     context.browser.find_by_css('#home-menu li a')[index].click()
-    sleep(time_slow)
+    sleep(time_mid)

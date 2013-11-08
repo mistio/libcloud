@@ -27,17 +27,18 @@ def keys_press_create_button(context):
 
 @when(u'I click "{text}" key button')
 def keys_click_key_button_by_text(context, text):
-    keys_count = context.browser.evaluate_script("$('#keys-list li').size()")
+    keys_count = len(context.browser.find_by_css('#keys-list li'))
     for i in range(keys_count):
-        if context.browser.evaluate_script("$('#keys-list li').eq(%d).find('div.ui-btn-text .name').text()" % i) == text:
-            context.browser.execute_script("$('#keys-list li').eq(%d).find('div.ui-btn-text .name').click()" % i)
-            sleep(time_fast)
+        if context.browser.find_by_css('#keys-list li')[i].find_by_css('div.ui-btn-text .name').text == text:
+            context.browser.find_by_css('#keys-list li')[i].find_by_css('div.ui-btn-text .name').click()
             return
     assert False, u'Unable to find "%s" key button' % text
+
 
 @then(u'I should see the Keys menu')
 def keys_see_keys_menu(context):
     assert len(context.browser.find_by_css('#keys')) == 1, u'Keys menu is not visible'
+
 
 @then(u'I should see the "{text}" key button')
 def keys_see_key_button(context, text):
@@ -47,13 +48,14 @@ def keys_see_key_button(context, text):
             return
     assert False, u'Unable to find %s key button' % text
 
+
 @then(u'I should not see the "{text}" key button')
 def keys_not_see_key_button(context, text):
-    keys_count = context.browser.evaluate_script("$('#keys-list li').length")
+    keys_count = len(context.browser.find_by_css('#keys-list li'))
     for i in range(keys_count):
-        if context.browser.evaluate_script("$('#keys-list li').eq(%d).find('div.ui-btn-text .name').text()" % i) == text:
+        if context.browser.find_by_css('#keys-list li')[i].find_by_css('div.ui-btn-text .name').text == text:
             assert False, u'Key button %s exists' % text
-    return True
+
 
 @given(u'a key named "{name}"')
 def keys_given_a_key(context, name):
