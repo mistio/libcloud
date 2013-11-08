@@ -147,8 +147,8 @@ def backends_delete_all(context):
             When I click the backend button no.%d
             Then "Edit backend" popup should be active
             When I click the "Delete" button
-            And I click the "Yes" button
-            And I wait until "Edit backend" popup is hidden
+            When I click the "Yes" button
+            When I wait until "Edit backend" popup is hidden
             Then I should see %d backend buttons
         """ % (0, backend_buttons_count - i-1))
         sleep(time_fast)

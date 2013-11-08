@@ -21,7 +21,7 @@ from general import time_fast, time_mid, time_slow, time_vslow
 
 @when(u'I press the Create button')
 def keys_press_create_button(context):
-    context.browser.execute_script("$('#keys .add-button').eq(0).click()")
+    context.browser.find_by_css('#keys .add-button')[0].click()
     sleep(time_fast)
     return True
 
@@ -37,16 +37,14 @@ def keys_click_key_button_by_text(context, text):
 
 @then(u'I should see the Keys menu')
 def keys_see_keys_menu(context):
-    if context.browser.evaluate_script("$('#keys').length") == 1:
-        return True
-    assert False, u'Keys menu is not visible'
+    assert len(context.browser.find_by_css('#keys')) == 1, u'Keys menu is not visible'
 
 @then(u'I should see the "{text}" key button')
 def keys_see_key_button(context, text):
-    keys_count = context.browser.evaluate_script("$('#keys-list li').length")
+    keys_count = len(context.browser.find_by_css('#keys-list li'))
     for i in range(keys_count):
-        if context.browser.evaluate_script("$('#keys-list li').eq(%d).find('div.ui-btn-text .name').text()" % i) == text:
-            return  True
+        if context.browser.find_by_css('#keys-list li')[i].find_by_css('div.ui-btn-text .name').text == text:
+            return
     assert False, u'Unable to find %s key button' % text
 
 @then(u'I should not see the "{text}" key button')

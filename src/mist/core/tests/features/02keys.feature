@@ -9,15 +9,16 @@ Feature: Keys
         And I click the Keys menu button
             Then I should see the Keys menu
 
-
     @web
     Scenario: Create Key
 
         When I press the Create button
-        And I type "TestingKey" in "Name:" field
+            Then the "Create key" popup should be active
+        When I type "TestingKey" in "Name:" field
         And I click the "Generate" button
         And I wait for 2 seconds
         And I click the "Create" button
+        And I wait until "Create key" popup is hidden
             Then I should see the "TestingKey" key button
 
 

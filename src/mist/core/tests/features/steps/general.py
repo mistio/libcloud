@@ -122,15 +122,11 @@ def click_item_from_collapsible_list(context, index, text):
 
 @when(u'I type "{text}" in "{label_text}" field')
 def type_text_in_field(context, text, label_text):
-    labels_count = context.browser.evaluate_script("$('label.ui-input-text').size()")
-    for label_index in range(0, labels_count):
-        if context.browser.evaluate_script("$('label.ui-input-text').eq(%d).text()" % label_index) == label_text:
-            if context.browser.evaluate_script("$('label.ui-input-text').eq(%d).next().find('input').size()" % label_index) == 1:
-                context.browser.execute_script("$('label.ui-input-text').eq(%d).next().find('input').val('%s').trigger('change')" % (label_index, text))
-            else:
-                context.browser.execute_script("$('label.ui-input-text').eq(%d).next().val('%s').trigger('change')" % (label_index, text))
-            sleep(time_fast)
-            return True
+    labels_count = len(context.browser.find_by_css('label.ui-input-text'))
+    for label_index in range(labels_count):
+        if context.browser.find_by_css('label.ui-input-text')[label_index].text == label_text:
+            context.browser.find_by_css('label.ui-input-text + div > input')[label_index].fill(text)
+            return
     assert False, u'Can\'t find "%s" field' % label_text
 
 
@@ -234,6 +230,5 @@ def click_menu_button(context, text):
     elif text == "Keys":
         index = 2
     
-    context.browser.execute_script("$('#home-menu li a').eq(%d).click()" % index)
+    context.browser.find_by_css('#home-menu li a')[index].click()
     sleep(time_slow)
-    return True
