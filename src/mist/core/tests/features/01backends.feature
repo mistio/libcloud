@@ -17,11 +17,10 @@ Feature: Backend
         When I click the "Select provider" collapsible
             Then I should see a list from "Select provider" collapsible
         When I click item no.0 from "Select provider" collapsible list
-        And I use my EC2_CREDENTIALS
+        And I use my EC2 credentials
         And I click the "Add" Button
-        And I wait for 1 seconds
             #Then the "Add backend" panel should be closed
-            Then I should see 1 backend buttons
+            Then I should see 1 backend buttons within 10 seconds
 
 
     @web
@@ -59,4 +58,4 @@ Feature: Backend
         When I click the "Delete" button
         And I click the "Yes" button
         And I wait until "Edit backend" popup is hidden
-            And I should see 0 backend buttons
+            Then I should see 0 backend buttons

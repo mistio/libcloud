@@ -1,39 +1,39 @@
 """  File : backends.py
 
     Given:
-        credentials                                                 |backends_credentials()
+        credentials                                                   |backends_credentials()
 
     When:
-        I use my {credentials}                                      |backends_use_credentials()
-        I click the backend button no.{index}                       |backends_click_backend_by_index()
-        I flip the backend switch                                   |backends_flip_switch()
+        I use my {provider} credentials                               |backends_use_credentials()
+        I flip the backend switch                                     |backends_flip_switch()
 
     Then:
-        backend switch should be {state}                            |backends_check_switch_state() 
-        backend no.{index} should be {state}                        |backends_check_backend_state_by_index()
-        I should see {count} backend buttons                        |backends_see_backend_buttons()
+        I should see {count} backend buttons                          |backends_see_backend_buttons()
+        I should see {count} backend buttons within {timeout} seconds |backends_see_backend_buttons_within_timeout()
+        backend switch should be {state}                              |backends_check_switch_state() 
+        backend no.{index} should be {state}                          |backends_check_backend_state_by_index()
 
     Other:
-        Given a {mode} backend                                      |backends_easy_add_backend()
-        When I delete all backends                                  |backends_delete_all()
+        Given a {provider} backend                                    |backends_given_backend()
+        When I delete all backends                                    |backends_delete_all()
+        When I click the backend button no.{index}                    |backends_click_backend_by_index()
 
     Info:
-        credentials type : EC2_CREDENTIALS, RACKSPACE_CREDENTIALS
-        backend switch state : open, closed
-        backend state : online, offline
-        add backend modes : Amazon, Rackspace, dummy
+        providers : EC2, RACKSPACE
+        switch states : Enabled, Disabled
+        backend states : online, offline
 
 """
 import string
 from behave import *
-from time import sleep
+from time import sleep, time
 from random import randrange, choice
-from general import time_fast, rand_str
+from general import time_fast, time_slow, rand_str
 
-EC2_KEY=""
-EC2_SECRET=""
-RACK_USER=""
-RACK_KEY=""
+EC2_KEY = ""
+EC2_SECRET = ""
+RACK_USER = ""
+RACK_KEY = ""
 
 @given(u'credentials')
 def backends_credentials(context):
@@ -50,17 +50,19 @@ def backends_credentials(context):
     RACK_USER = creds['Rackspace']['username']
     RACK_KEY = creds['Rackspace']['api_key']
 
-@when(u'I use my {credentials}')
-def backends_use_credentials(context, credentials):
-    if credentials == "EC2_CREDENTIALS":
+
+@when(u'I use my {provider} credentials')
+def backends_use_credentials(context, provider):
+    if provider == "EC2":
         context.browser.find_by_css('input#create-backend-key').fill(EC2_KEY)
         context.browser.find_by_css('input#create-backend-secret').fill(EC2_SECRET)
         return
-    elif credentials =="RACKSPACE_CREDENTIALS":
+    elif provider =="RACKSPACE":
         context.browser.find_by_css('input#create-backend-key').fill(EC2_USER)
         context.browser.find_by_css('input#create-backend-secret').fill(EC2_KEY)
         return
     assert False, u'"%s" credentials not supported'
+
 
 @when(u'I flip the backend switch')
 def backends_flip_switch(context):
@@ -69,16 +71,6 @@ def backends_flip_switch(context):
     context.browser.execute_script("$('.backend-toggle').val('%s' == '1' ? '0' : '1').slider('refresh').trigger('change')" % state)
     sleep(time_fast)
 
-@then(u'backend switch should be {state}')
-def backends_check_switch_state(context, state):
-    current_state = 'Enabled' if int(context.browser.find_by_css('.backend-toggle').value) else 'Disabled'
-    assert current_state == state, u'Backend switch is not "%s"' % state
-
-@then(u'backend no.{index} should be {state}')
-def backends_check_backend_state_by_index(context, index, state):
-    if context.browser.find_by_css('#backend-buttons .backend-button')[int(index)].has_class('%s' % state):
-        return True
-    assert False, u'Backend no.%s is not %s' % (index, state)
 
 @then(u'I should see {count} backend buttons')
 def backends_see_backend_buttons(context, count):
@@ -89,39 +81,67 @@ def backends_see_backend_buttons(context, count):
         assert False, u'There are less than %s backend buttons' % count
     assert False, u'There are more than %s backend buttons' % count
 
-@given(u'a {mode} backend')
-def backends_easy_add_backend(context, mode):
-    existing_backends_count = context.browser.evaluate_script("$('#backend-buttons .backend-button').size()")
+
+@then(u'I should see {count} backend buttons within {timeout} seconds')
+def backends_see_backend_buttons_within_timeout(context, count, timeout):
+    begin = time()
+    end = time()
+    while end - begin <= int(timeout):
+        backend_buttons_count = len(context.browser.find_by_css('#backend-buttons .backend-button'))
+        if backend_buttons_count == int(count):
+            return
+        end = time()
+        sleep(time_slow)
+    if backend_buttons_count < int(count):
+        assert False, u'There are less than %s backend buttons' % count
+    assert False, u'There are more than %s backend buttons' % count
+
+
+@then(u'backend switch should be {state}')
+def backends_check_switch_state(context, state):
+    current_state = 'Enabled' if int(context.browser.find_by_css('.backend-toggle').value) else 'Disabled'
+    assert current_state == state, u'Backend switch is not "%s"' % state
+
+
+@then(u'backend no.{index} should be {state}')
+def backends_check_backend_state_by_index(context, index, state):
+    if context.browser.find_by_css('#backend-buttons .backend-button')[int(index)].has_class('%s' % state):
+        return True
+    assert False, u'Backend no.%s is not %s' % (index, state)
+
+
+@given(u'a {provider} backend')
+def backends_given_backend(context, provider):
+    existing_backends_count = len(context.browser.find_by_css('#backend-buttons .backend-button'))
     context.execute_steps(u"""
-        When I click the "Add backend" button
-        Then "Add backend" panel should be open
-        When I click the "Select provider" collapsible""")
-    if mode == 'Rackspace':
+            When I click the "Add backend" button
+            Then the "Add backend" panel should be open
+            When I click the "Select provider" collapsible
+            Then I should see a list from "Select provider" collapsible
+            When I click item no.0 from "Select provider" collapsible list
+        """)
+    if provider == 'Rackspace':
         context.execute_steps(u"""
-        When I click item no.9 from "Select backend" collapsible list
-        And I type a Rackspace apikey
-        And I type a Rackspace apisecret""")
-    elif mode == 'EC2':
+            When I click item no.9 from "Select backend" collapsible list
+            When I use my RACKSPACE credentials
+        """)
+    elif provider == 'EC2':
         context.execute_steps(u"""
-        When I click item no.0 from "Select provider" collapsible list
-        And I use my EC2_CREDENTIALS
-        And I click the "Add" Button
-        Then I should see "EC2 AP NORTHEAST" """)
-    elif mode == 'dummy':
-        context.execute_steps(u"""
-        When I select a random backend from the list
-        And I type a random apikey
-        And I type a random apisecret""")
+            When I click item no.0 from "Select provider" collapsible list
+            When I use my EC2 credentials
+        """)
     else:
-        assert False, u'"%s" is not a valid backend mode' % mode
+        assert False, u'"%s" is not a valid backend provider' % provider
     context.execute_steps(u"""
-        When I click the "Add" button
-        Then "Add backend" panel should be closed
-        And I should see %d backend buttons""" % (existing_backends_count + 1))
+            When I click the "Add" Button
+            Then I should see %d backend buttons within 10 seconds
+        """
+        % (existing_backends_count + 1))
+
 
 @when(u'I delete all backends')
 def backends_delete_all(context):
-    backend_buttons_count = context.browser.evaluate_script("$('#backend-buttons .backend-button').length")
+    backend_buttons_count = len(context.browser.find_by_css('#backend-buttons .backend-button'))
     for i in range(backend_buttons_count):
         context.execute_steps(u"""
             When I click the backend button no.%d
@@ -132,3 +152,13 @@ def backends_delete_all(context):
             Then I should see %d backend buttons
         """ % (0, backend_buttons_count - i-1))
         sleep(time_fast)
+
+
+@when(u'I click the backend button no.{index}')
+def backends_click_backend_by_index(context, index):
+    backend_buttons_count = len(context.browser.find_by_css('#backend-buttons .backend-button'))
+    if backend_buttons_count > int(index):
+        context.browser.execute_script("$('#backend-buttons .ui-btn-text').eq(%d).click()" % int(index))
+        sleep(time_fast)
+        return
+    assert False, u'Index is out of range'
