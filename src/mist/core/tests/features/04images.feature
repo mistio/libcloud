@@ -6,6 +6,9 @@ Feature: Images Actions
         Given a browser
         When I visit mist.io
         And I login as admin
+        And the images are loaded
+        And I click the Images menu button
+            Then I should see a list of images
 
 
     @web
@@ -13,32 +16,20 @@ Feature: Images Actions
 
         Given credentials
         Given a EC2 backend
-        Given a key named "Testing Key"  
+        #Given a key named "Testing Key"  
 
 
     @web
-    Scenario: List Images
+    Scenario: Search Image
 
-        When the images are loaded
-        And I click the Images menu button
-            Then I should see a list of images
-         
-                        
-    @web
-    Scenario: Search for Image
-        When the images are loaded
-        And i click the Images menu button
-            Then I should see a list of images
         When I search for SUSE image
         And I wait for 3 seconds
             Then the first image should be SUSE
-            
+
             
     @web
     Scenario: Advanced Search
-        When the images are loaded
-        And i click the Images menu button
-            Then I should see a list of images
+
         When I search for django image
         And I wait for 2 seconds
         And I click the "Continue search on server..." button
@@ -47,9 +38,7 @@ Feature: Images Actions
             
     @web
     Scenario: Star Image
-        When the images are loaded
-        And i click the Images menu button
-            Then I should see a list of images
+
         When I search for SUSE image
         And I wait for 3 seconds
             Then the first image should be SUSE
@@ -58,12 +47,11 @@ Feature: Images Actions
         And the images are loaded
         And  i click the Images menu button
             Then the first result should be SUSE
-            
+
+
     @web
     Scenario: Star Image from advanced search
-        When the images are loaded
-        And i click the Images menu button
-            Then I should see a list of images
+
         When I search for django image
         And I wait for 2 seconds
         And I click the "Continue search on server..." button
@@ -78,9 +66,7 @@ Feature: Images Actions
             
     @web
     Scenario: Create Machine from starred image
-        When the images are loaded
-        And i click the Images menu button
-            Then I should see a list of images
+
         When I search for Amazon image
         And I wait for 3 seconds
             Then the first image should be Amazon
