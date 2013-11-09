@@ -1,4 +1,4 @@
-"""  File : general_steps.py
+"""  File : general.py
 
    When:
        I click the "{button_text}" button                          |click_button_by_text()

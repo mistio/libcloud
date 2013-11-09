@@ -1,4 +1,3 @@
-@slow
 Feature: Add Machines
 
 
@@ -63,7 +62,7 @@ Feature: Add Machines
 #        When I click the "Power" button
 #        When I click the "Reboot" button
 #            Then "Reboot Machine" popup should be active
-#             And "Actions" popup should be hidden
+#            And "Actions" popup should be hidden
 #        When I click the "Yes" button
 #            Then "Reboot Machine" popup should be hidden
 #            And I should see Machines menu
@@ -74,7 +73,7 @@ Feature: Add Machines
 #    @web
 #    Scenario: Shutdown
 #
-#           Then I should see the "Test-machine1" machine button
+#            Then I should see the "Test-machine1" machine button
 #            And the "Test-machine1" state label should say "running"
 #        When I click "Test-machine1" machine button
 #            Then I should see the "Test-machine1" machine menu
@@ -98,7 +97,7 @@ Feature: Add Machines
 #            Then I should see the "Test-machine1" machine menu
 #        When I click the "Power" button
 #        And I click the "Start" button
-#             Then "Actions" popup should be hidden
+#            Then "Actions" popup should be hidden
 #        When I click the "Machines" button
 #            Then I should see Machines menu
 #            And the "Test-machine1" state label should say "running" within 600 seconds
