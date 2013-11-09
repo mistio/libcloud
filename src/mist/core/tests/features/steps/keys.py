@@ -84,7 +84,7 @@ def keys_delete_all_keys(context):
         Then I should see the Keys menu
     """)
     keys_buttons_count = len(context.browser.find_by_css('#keys-list li'))
-    for i in range(keys_buttons_count+1):
+    for i in range(keys_buttons_count):
         context.browser.find_by_css('#keys-list li')[0].find_by_css('a').click()
         sleep(time_fast)
         context.execute_steps(u"""

@@ -84,8 +84,7 @@ def backends_see_backend_buttons(context, count):
 
 @then(u'I should see {count} backend buttons within {timeout} seconds')
 def backends_see_backend_buttons_within_timeout(context, count, timeout):
-    begin = time()
-    end = time()
+    begin = end = time()
     while end - begin <= int(timeout):
         backend_buttons_count = len(context.browser.find_by_css('#backend-buttons .backend-button'))
         if backend_buttons_count == int(count):
@@ -144,6 +143,7 @@ def backends_delete_all(context):
     backend_buttons_count = len(context.browser.find_by_css('#backend-buttons .backend-button'))
     for i in range(backend_buttons_count):
         context.execute_steps(u"""
+            When I visit mist.io
             When I click the backend button no.0
             Then "Edit backend" popup should be active
             When I click the "Delete" button

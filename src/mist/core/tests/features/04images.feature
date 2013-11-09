@@ -1,10 +1,12 @@
 Feature: Images Actions
 
+
     Background:
     
         Given a browser
         When I visit mist.io
         And I login as admin
+
 
     @web
     Scenario: Feature prerequisites
@@ -12,10 +14,11 @@ Feature: Images Actions
         Given credentials
         Given a EC2 backend
         Given a key named "Testing Key"  
-        
-        
+
+
     @web
     Scenario: List Images
+
         When the images are loaded
         And I click the Images menu button
             Then I should see a list of images

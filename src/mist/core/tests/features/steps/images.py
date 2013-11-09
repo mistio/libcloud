@@ -1,31 +1,24 @@
 from behave import *
-import time
-from general import time_fast, rand_str, time_mid, time_slow
+from time import sleep, time
+from general import time_fast, time_mid, time_slow, rand_str
 
 @when(u'the images are loaded')
 def images_loaded(context):
-    image_counter = context.browser.evaluate_script('$("#home-menu li").eq(1).find(".ui-li-count").text()')
-    abort_after = 30
-    start = time.time()
-    
-    while image_counter == 0:
-        delta = time.time() - start
-        image_counter = context.browser.evaluate_script('$("#home-menu li").eq(1).find(".ui-li-count").text()')        
-        if delta >= abort_after:
-            break
-    
-    if image_counter != 0:
-        return True
-    else:
-        assert False, u'Unable to load Images within 30 seconds'
+    begin = end = time()
+    while end - begin <= 30:
+        image_counter = int(context.browser.find_by_css("#home-menu li")[1].find_by_css(".ui-li-count").text)
+        if image_counter != 0:
+            return
+        end = time()
+        sleep(time_mid)
+    assert False, u'Unable to load Images within 30 seconds'
+        
         
 @then(u'I should see a list of images')
 def list_images (context):
-    images_count = context.browser.evaluate_script('$("#images li").size()')
-    if images_count > 0:
-        return True
-    else:
-        assert False, u'Images not loaded'
+    images_count = len(context.browser.find_by_css("#images li"))
+    assert images_count > 0, u'Images not loaded'
+
 
 @when(u'I search for {image} image')
 def search_image(context, image):

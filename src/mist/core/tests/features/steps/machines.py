@@ -93,8 +93,7 @@ def machines_check_state_label_within_timeout(context, machine_text, label_text,
     machines_count = len(context.browser.find_by_css('#machines #machines-list li'))
     for i in range(machines_count):
         if context.browser.find_by_css('#machines #machines-list li')[i].find_by_css('div.ui-btn-text .name').text == machine_text:
-            begin = time()
-            end = time()
+            begin = end = time()
             while end - begin <= int(timeout):
                 if context.browser.find_by_css('#machines #machines-list li')[i].find_by_css('.caption-wrapper h3').first.text == label_text:
                     return
@@ -109,8 +108,7 @@ def machines_machine_is_probed_within_timeout(context, text, timeout):
     machines_count = len(context.browser.find_by_css('#machines-list li'))
     for i in range(machines_count):
         if context.browser.find_by_css('#machines-list li')[i].find_by_css('div.ui-btn-text .name').text == text:
-            begin = time()
-            end = time()
+            begin = end = time()
             while end - begin <= int(timeout):
                 try:
                     if context.browser.find_by_css('#machines-list li')[i].find_by_css('.ui-li-count').first.has_class('key-icon'):
@@ -158,8 +156,7 @@ def machines_check_number_of_tags(context, text, count):
 
 @then(u'"{text}" should be associated with the machine within {timeout} seconds')
 def machines_key_is_associated_within_timeout(context, text, timeout):
-    begin = time()
-    end = time()
+    begin = end = time()
     while end - begin <= int(timeout):
         associated_keys_count = len(context.browser.find_by_css('.associated-key'))
         for i in range(associated_keys_count):
@@ -172,8 +169,7 @@ def machines_key_is_associated_within_timeout(context, text, timeout):
 
 @then(u'"{text}" should be disassociated from the machine within {timeout} seconds')
 def machines_key_is_disassociated_within_timeout(context, text, timeout):
-    begin = time()
-    end = time()
+    begin = end = time()
     while end - begin <= int(timeout):
         associated_keys_count = len(context.browser.find_by_css('.associated-key'))
         found = False
