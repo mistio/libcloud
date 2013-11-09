@@ -64,7 +64,7 @@ def general_click_button_by_text(context, text):
             sleep(time_fast)
             return
         
-    assert False, u'Could not find %s' % button_text
+    assert False, u'Could not find %s' % text
 
     
 
@@ -170,11 +170,8 @@ def check_popup_state(context, text, state):
 @then(u'"{text}" collapsible should be {state}')
 def check_collapsible_state(context, text, state):
     collapsibles_count = context.browser.evaluate_script("$('.ui-collapsible').size()")
-    print text
     for i in range(0, collapsibles_count):
-        print i
         col_text = context.browser.evaluate_script("$('.ui-collapsible').eq(%d).find('.ui-btn-text').eq(0).text()" % i)
-        print col_text
         if text in col_text:
             if context.browser.evaluate_script("$('.ui-collapsible').eq(%d).hasClass('ui-disabled')" % i):
                 if state == 'disabled':
@@ -231,4 +228,4 @@ def click_menu_button(context, text):
         index = 2
     
     context.browser.find_by_css('#home-menu li a')[index].click()
-    sleep(time_mid)
+    sleep(time_slow)

@@ -61,6 +61,8 @@ def keys_not_see_key_button(context, text):
 @given(u'a key named "{name}"')
 def keys_given_key(context, name):
     context.execute_steps(u"""
+        When I visit mist.io
+        When I click the Keys menu button
         When I press the Create button
         Then "Create key" popup should be active
         When I type "%s" in "Name:" field
@@ -77,11 +79,12 @@ def keys_given_key(context, name):
 @when(u'I delete all keys')
 def keys_delete_all_keys(context):
     context.execute_steps(u"""
+        When I visit mist.io
         When I click the Keys menu button
         Then I should see the Keys menu
     """)
     keys_buttons_count = len(context.browser.find_by_css('#keys-list li'))
-    for i in range(keys_buttons_count):
+    for i in range(keys_buttons_count+1):
         context.browser.find_by_css('#keys-list li')[0].find_by_css('a').click()
         sleep(time_fast)
         context.execute_steps(u"""
