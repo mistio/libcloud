@@ -115,10 +115,9 @@ def backends_given_backend(context, provider):
     existing_backends_count = len(context.browser.find_by_css('#backend-buttons .backend-button'))
     context.execute_steps(u"""
             When I click the "Add backend" button
-            Then the "Add backend" panel should be open
+            Then "Add backend" panel should be open
             When I click the "Select provider" collapsible
             Then I should see a list from "Select provider" collapsible
-            When I click item no.0 from "Select provider" collapsible list
         """)
     if provider == 'Rackspace':
         context.execute_steps(u"""
@@ -144,13 +143,13 @@ def backends_delete_all(context):
     backend_buttons_count = len(context.browser.find_by_css('#backend-buttons .backend-button'))
     for i in range(backend_buttons_count):
         context.execute_steps(u"""
-            When I click the backend button no.%d
+            When I click the backend button no.0
             Then "Edit backend" popup should be active
             When I click the "Delete" button
             When I click the "Yes" button
             When I wait until "Edit backend" popup is hidden
             Then I should see %d backend buttons
-        """ % (0, backend_buttons_count - i-1))
+        """ % (backend_buttons_count - i-1))
         sleep(time_fast)
 
 
@@ -158,7 +157,7 @@ def backends_delete_all(context):
 def backends_click_backend_by_index(context, index):
     backend_buttons_count = len(context.browser.find_by_css('#backend-buttons .backend-button'))
     if backend_buttons_count > int(index):
-        context.browser.execute_script("$('#backend-buttons .ui-btn-text').eq(%d).click()" % int(index))
+        context.browser.find_by_css('#backend-buttons .ui-btn-text')[int(index)].click()
         sleep(time_fast)
         return
     assert False, u'Index is out of range'

@@ -13,13 +13,13 @@ Feature: Backend
     Scenario: Add backend
 
         When I click the "Add backend" button
-            Then the "Add backend" panel should be open
+            Then "Add backend" panel should be open
         When I click the "Select provider" collapsible
             Then I should see a list from "Select provider" collapsible
         When I click item no.0 from "Select provider" collapsible list
         And I use my EC2 credentials
         And I click the "Add" Button
-            #Then the "Add backend" panel should be closed
+            #Then "Add backend" panel should be closed
             Then I should see 1 backend buttons within 10 seconds
 
 
@@ -27,12 +27,12 @@ Feature: Backend
     Scenario: Disable backend
 
         When I click the "EC2 AP NORTHEAST" button
-            Then the "Edit backend" popup should be active
+            Then "Edit backend" popup should be active
             And backend switch should be Enabled
         When I flip the backend switch
             Then backend switch should be Disabled
         When I click the "Back" button in "Edit backend"
-            Then the "Edit backend" popup should be hidden
+            Then "Edit backend" popup should be hidden
             And backend no.0 should be offline
 
 
@@ -40,12 +40,12 @@ Feature: Backend
     Scenario: Enable backend
 
         When I click the "EC2 AP NORTHEAST" button
-            Then the "Edit backend" popup should be active
+            Then "Edit backend" popup should be active
             And backend switch should be Disabled
         When I flip the backend switch
             Then backend switch should be Enabled
         When I click the "Back" button in "Edit backend"
-            Then the "Edit backend" popup should be hidden
+            Then "Edit backend" popup should be hidden
             And backend no.0 should be online
 
 
@@ -53,7 +53,7 @@ Feature: Backend
     Scenario: Delete backend
 
         When I click the "EC2 AP NORTHEAST" button
-            Then the "Edit backend" popup should be active
+            Then "Edit backend" popup should be active
             And backend switch should be Enabled
         When I click the "Delete" button
         And I click the "Yes" button

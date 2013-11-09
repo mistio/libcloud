@@ -23,7 +23,7 @@ Feature: Add Machines
         When I click the "Create" button
             Then "Create Machine" panel should be open
 
-        When I type "Test-machine1" in "1. Name:" field
+        When I type "Test-machine2" in "1. Name:" field
 
             Then "Select Image" collapsible should be enabled
         When I click the "Select Image" collapsible
@@ -47,11 +47,11 @@ Feature: Add Machines
 
             Then the launch button should be enabled
         When I click the "Launch!" button
-            Then "Create Machine" panel should be closed
-            And I should see the "Test-machine1" machine button
-            And the "Test-machine1" state label should say "pending"
-            And the "Test-machine1" state label should say "running" within 600 seconds
-            And the "Test-machine1" machine should be probed within 600 seconds
+            #Then "Create Machine" panel should be closed
+            Then I should see the "Test-machine2" machine button
+            And the "Test-machine2" state label should say "pending"
+            And the "Test-machine2" state label should say "running" within 600 seconds
+            And the "Test-machine2" machine should be probed within 600 seconds
 
 
 #    @web
@@ -60,10 +60,10 @@ Feature: Add Machines
 #        When I click the Machines menu button
 #        And I wait for 5 seconds
 #            Then I should see Machines menu
-#            And I should see the "Test-machine1" machine button
-#            And the "Test-machine1" state label should say "running"
-#        When I click "Test-machine1" machine button
-#            Then I should see the "Test-machine1" machine menu
+#            And I should see the "Test-machine2" machine button
+#            And the "Test-machine2" state label should say "running"
+#        When I click "Test-machine2" machine button
+#            Then I should see the "Test-machine2" machine menu
 #        When I click the "Power" button
 #        When I click the "Reboot" button
 #            Then "Reboot Machine" popup should be active
@@ -71,8 +71,8 @@ Feature: Add Machines
 #        When I click the "Yes" button
 #            Then "Reboot Machine" popup should be hidden
 #            And I should see Machines menu
-#            And the "Test-machine1" state label should say "rebooting" within 10 seconds
-#            And the "Test-machine1" state label should say "running" within 240 seconds
+#            And the "Test-machine2" state label should say "rebooting" within 10 seconds
+#            And the "Test-machine2" state label should say "running" within 240 seconds
 #                                                                    # max time needed so far : 161 sec
 
 
@@ -82,10 +82,10 @@ Feature: Add Machines
         When I click the Machines menu button
         And I wait for 5 seconds
             Then I should see Machines menu
-            And I should see the "Test-machine1" machine button
-            And the "Test-machine1" state label should say "running"
-        When I click "Test-machine1" machine button
-            Then I should see the "Test-machine1" machine menu
+            And I should see the "Test-machine2" machine button
+            And the "Test-machine2" state label should say "running"
+        When I click "Test-machine2" machine button
+            Then I should see the "Test-machine2" machine menu
         When I click the "Power" button
         When I click the "Shutdown" button
             Then "Shutdown Machine" popup should be active
@@ -94,7 +94,7 @@ Feature: Add Machines
             Then "Shutdown Machine" popup should be hidden
         When I click the "Machines" button
             Then I should see Machines menu
-            And the "Test-machine1" state label should say "stopped" within 20 seconds
+            And the "Test-machine2" state label should say "stopped" within 20 seconds
 
 
 #    @web
@@ -102,10 +102,10 @@ Feature: Add Machines
 #
 #        When I click the Machines menu button
 #            Then I should see Machines menu
-#            And I should see the "Test-machine1" machine button
-#            And the "Test-machine1" state label should say "stopped"
-#        When I click "Test-machine1" machine button
-#            Then I should see the "Test-machine1" machine menu
+#            And I should see the "Test-machine2" machine button
+#            And the "Test-machine2" state label should say "stopped"
+#        When I click "Test-machine2" machine button
+#            Then I should see the "Test-machine2" machine menu
 #        When I click the "Tag" button
 #            Then "Manage Tags" popup should be active
 #        When I type "test-tag" in tag input field
@@ -116,7 +116,7 @@ Feature: Add Machines
 #            Then "Manage Tags" popup should be hidden
 #        When I click the "Machines" button
 #            Then I should see Machines menu
-#            And the "Test-machine1" machine should have 3 tags
+#            And the "Test-machine2" machine should have 3 tags
 
 
 #    @web
@@ -124,10 +124,10 @@ Feature: Add Machines
 #
 #        When I click the Machines menu button
 #            Then I should see Machines menu
-#            And I should see the "Test-machine1" machine button
-#            And the "Test-machine1" state label should say "stopped"
-#        When I click "Test-machine1" machine button
-#            Then I should see the "Test-machine1" machine menu
+#            And I should see the "Test-machine2" machine button
+#            And the "Test-machine2" state label should say "stopped"
+#        When I click "Test-machine2" machine button
+#            Then I should see the "Test-machine2" machine menu
 #        When I click the "Tag" button 
 #            Then "Manage Tags" popup should be active
 #        When I click the X button on the no.0 tag
@@ -137,7 +137,7 @@ Feature: Add Machines
 #            Then "Manage Tags" popup should be hidden
 #        When I click the "Machines" button
 #            Then I should see Machines menu
-#             And the "Test-machine1" machine should have 2 tags
+#             And the "Test-machine2" machine should have 2 tags
 
 
     @web
@@ -145,17 +145,17 @@ Feature: Add Machines
 
         When I click the Machines menu button
             Then I should see Machines menu
-            And I should see the "Test-machine1" machine button
-            And the "Test-machine1" state label should say "stopped"
-        When I click "Test-machine1" machine button
-            Then I should see the "Test-machine1" machine menu
+            And I should see the "Test-machine2" machine button
+            And the "Test-machine2" state label should say "stopped"
+        When I click "Test-machine2" machine button
+            Then I should see the "Test-machine2" machine menu
         When I click the "Power" button
         And I click the "Start" button
              Then "Actions" popup should be hidden
         When I click the "Machines" button
             Then I should see Machines menu
-            And the "Test-machine1" state label should say "pending" within 20 seconds
-            And the "Test-machine1" state label should say "running" within 300 seconds
+            And the "Test-machine2" state label should say "pending" within 20 seconds
+            And the "Test-machine2" state label should say "running" within 300 seconds
 
     @web
     Scenario: Associate key / Existing key
@@ -163,10 +163,10 @@ Feature: Add Machines
         Given a key named "ExistingKey"
         When I click the Machines menu button
             Then I should see Machines menu
-            And I should see the "Test-machine1" machine button
-            And the "Test-machine1" state label should say "running"
-        When I click "Test-machine1" machine button
-            Then I should see the "Test-machine1" machine menu
+            And I should see the "Test-machine2" machine button
+            And the "Test-machine2" state label should say "running"
+        When I click "Test-machine2" machine button
+            Then I should see the "Test-machine2" machine menu
         When I click the "1 keys" button
         And I click the "Associate" button
         And I click the "ExistingKey" unassociated key
@@ -178,10 +178,10 @@ Feature: Add Machines
 
         When I click the Machines menu button
             Then I should see Machines menu
-            And I should see the "Test-machine1" machine button
-            And the "Test-machine1" state label should say "running"
-        When I click "Test-machine1" machine button
-            Then I should see the "Test-machine1" machine menu
+            And I should see the "Test-machine2" machine button
+            And the "Test-machine2" state label should say "running"
+        When I click "Test-machine2" machine button
+            Then I should see the "Test-machine2" machine menu
         When I click the "2 keys" button
         And I click the "Associate" button
         And I click the "New key" unassociated key
@@ -198,10 +198,10 @@ Feature: Add Machines
 
         When I click the Machines menu button
             Then I should see Machines menu
-            And I should see the "Test-machine1" machine button
-            And the "Test-machine1" state label should say "running"
-        When I click "Test-machine1" machine button
-            Then I should see the "Test-machine1" machine menu
+            And I should see the "Test-machine2" machine button
+            And the "Test-machine2" state label should say "running"
+        When I click "Test-machine2" machine button
+            Then I should see the "Test-machine2" machine menu
         When I click the "3 keys" button
 
         And I click the "ExistingKey" associated key
@@ -222,10 +222,10 @@ Feature: Add Machines
 
         When I click the Machines menu button
             Then I should see Machines menu
-            And I should see the "Test-machine1" machine button
-            And the "Test-machine1" state label should say "running"
-        When I click "Test-machine1" machine button
-            Then I should see the "Test-machine1" machine menu
+            And I should see the "Test-machine2" machine button
+            And the "Test-machine2" state label should say "running"
+        When I click "Test-machine2" machine button
+            Then I should see the "Test-machine2" machine menu
         When I click the "1 keys" button
 
         And I click the "auto-generated-key" associated key
@@ -245,15 +245,15 @@ Feature: Add Machines
 
         When I click the Machines menu button
             Then I should see Machines menu
-        When I click "Test-machine1" machine button
-            Then I should see the "Test-machine1" machine menu
+        When I click "Test-machine2" machine button
+            Then I should see the "Test-machine2" machine menu
         When I click the "Power" button
         When I click the "Destroy" button
             Then "Destroy Machine" popup should be active
         When I click the "Yes" button
             Then "Destroy Machine" popup should be hidden
             And I should see Machines menu
-            And the "Test-machine1" state label should say "terminated" within 600 seconds
+            And the "Test-machine2" state label should say "terminated" within 600 seconds
 
 
     @web

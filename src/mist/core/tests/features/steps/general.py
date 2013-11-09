@@ -24,7 +24,7 @@
 """
 import string
 from behave import *
-from time import sleep
+from time import sleep, time
 from random import randrange, choice
 
 time_fast = 1
@@ -142,7 +142,7 @@ def check_popup_state(context, header, state):
     assert False, u'Unable to find "%s" popup' % header
 
 
-@then(u'the "{text}" panel should be {state}')
+@then(u'"{text}" panel should be {state}')
 def check_panel_state(context, text, state):
     panels_count = len(context.browser.find_by_css('.ui-panel'))
     for panel_index in range(panels_count):
@@ -153,7 +153,7 @@ def check_panel_state(context, text, state):
     assert False, u'Unable to find "%s" panel' % text
 
 
-@then(u'the "{text}" popup should be {state}')
+@then(u'"{text}" popup should be {state}')
 def check_popup_state(context, text, state):
     popups_count = len(context.browser.find_by_css('.ui-popup-container'))
     for popup_index in range(popups_count):

@@ -14,7 +14,7 @@ Feature: Keys
     Scenario: Create Key
 
         When I press the Create button
-            Then the "Create key" popup should be active
+            Then "Create key" popup should be active
         When I type "TestingKey" in "Name:" field
         And I click the "Generate" button
         And I wait for 2 seconds

@@ -62,13 +62,15 @@ def keys_not_see_key_button(context, text):
 def keys_given_key(context, name):
     context.execute_steps(u"""
         When I press the Create button
-        Then the "Create key" popup should be active
+        Then "Create key" popup should be active
         When I type "%s" in "Name:" field
         When I click the "Generate" button
         When I wait for 2 seconds
         When I click the "Create" button
         When I wait until "Create key" popup is hidden
         Then I should see the "%s" key button
+        When I click the "Home" button
+        Then I should see "mist.io"
     """ % (name, name))
 
 

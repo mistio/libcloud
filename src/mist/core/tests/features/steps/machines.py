@@ -5,9 +5,7 @@ from general import time_fast, time_mid, time_slow, time_vslow
 
 @then(u'I should see Machines menu')
 def key_see_keys_menu(context):
-    if context.browser.evaluate_script("$('#machines').size()") == 1:
-        return True
-    assert False, u'Machines menu is not visible'
+    assert len(context.browser.find_by_css('#machines')) == 1, u'Machines menu is not visible'
     
     
 @when(u'user with keys, Select Key collapsible should be enabeld')
