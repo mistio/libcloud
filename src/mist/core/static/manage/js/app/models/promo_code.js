@@ -1,16 +1,22 @@
 define('app/models/promo_code', ['ember'],
     /**
-     * Promo code model
+     * Promo Code Model
      *
      * @returns Class
      */
     function() {
         return Ember.Object.extend({
-            code: null,
-            machine_limit: null,
-            expiration: null,
+
+            PLANS: { basic:'basic', startup: 'startup'},
+            DURATION_UNITS: { day: 'day', month: 'month'},
+
+            plan: null,
+            users: null,
+            maxUsers: null,
+            discount: null,
             duration: null,
-            users: null
+            expiration: null,
+            durationUnit: null
         });
     }
 );

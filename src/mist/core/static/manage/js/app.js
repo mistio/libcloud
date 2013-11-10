@@ -37,9 +37,9 @@ define( 'app', [
     'app/views/confirmation_dialog',
     'app/views/user_change_status_dialog',
     'app/views/invitation_dialog',
+    'app/views/promo_list_item',
     'app/views/promo_list',
     'app/views/promo',
-    'app/views/promo_list_item',
     'app/views/add_promo_code_dialog',
     'ember'
     ], function($,
