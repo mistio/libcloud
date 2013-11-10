@@ -1,5 +1,5 @@
 define('app/controllers/promos', [
-    'app/models/promo_code',
+    'app/models/promo',
     'ember'
     ],
     /**

@@ -1,5 +1,5 @@
 define('app/views/add_promo_code_dialog', [
-    'app/models/promo_code',
+    'app/models/promo',
     'text!app/templates/add_promo_code_dialog.html',
     'ember'
     ],
@@ -70,14 +70,16 @@ define('app/views/add_promo_code_dialog', [
                     success: function(result) {
                         $('#dialog-add-promo .ajax-loader').hide();  
                         Mist.promosController.pushObject(Promo.create(result));
-                        Ember.run.next(function(){
-                            $('#promos-list').listview('refresh');
+                        Ember.run.next(function() {
+                            $.mobile.changePage('#promos');
+                            Ember.run.next(function() {
+                                $('#promos-list').listview('refresh');
+                            });
                         });
-                        $.mobile.changePage('#promos');
                     },
                     error: function(jqXHR, textstate, errorThrown) {
                         $('#dialog-add-promo .ajax-loader').hide();     
-                        alert(jqXHR.responseText);                                                       
+                        alert(jqXHR.responseText);                                
                     }
                 });
             }

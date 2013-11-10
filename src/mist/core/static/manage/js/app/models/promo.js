@@ -1,4 +1,4 @@
-define('app/models/promo_code', ['ember'],
+define('app/models/promo', ['ember'],
     /**
      * Promo Code Model
      *

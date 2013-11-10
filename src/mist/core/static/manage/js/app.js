@@ -57,9 +57,9 @@ define( 'app', [
                 ConfirmationDialog,
                 UserChangeStatusDialog,
                 InvitationDialog,
+                PromoListItem,
                 PromoList,
                 Promo,
-                PromoListItem,
                 AddPromoCodeDialog
                 ) {
 
