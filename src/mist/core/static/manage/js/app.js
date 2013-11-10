@@ -67,36 +67,19 @@ define( 'app', [
         var mobileinit = false;
 
         $(document).bind('pageinit', function() {
-            if (mobileinit){
+            if (mobileinit) {
                 return;
             }
             mobileinit = true;
             var App = Ember.Application.create({
-                // Constructor
                 init: function() {
                     this._super();
-
-                    this.set(
-                        'usersController',
-                        UsersController.create()
-                    );
+                    this.set('usersController', UsersController.create());
+                    this.set('userSearchController', UserSearchController.create());
+                    this.set('confirmationController', ConfirmationController.create());
+                    this.set('promosController', PromosController.create());
                     
-                    this.set(
-                        'userSearchController',
-                        UserSearchController.create()
-                    );
-
-                    this.set(
-                        'confirmationController',
-                        ConfirmationController.create()
-                    );
-
-                    this.set(
-                        'promosController',
-                        PromosController.create()
-                    );
-
-                    setTimeout(function(){
+                    Ember.run.later(function() {
                         $.mobile.changePage('#home', { transition: 'fade' });
                     }, 2000);
                 }
