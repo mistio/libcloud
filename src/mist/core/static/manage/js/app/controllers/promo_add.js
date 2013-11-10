@@ -32,9 +32,9 @@ define('app/controllers/promo_add', [
                 this.set('newPromoExpiration', null);
                 
                 var d = new Date();
-                this.set('newPromoDay', d.getUTCDate());
-                this.set('newPromoMonth', d.getUTCMonth());
-                this.set('newPromoYear', d.getUTCFullYear());
+                this.set('newPromoDay', d.getDate());
+                this.set('newPromoMonth', d.getMonth());
+                this.set('newPromoYear', d.getFullYear());
                 
                 $('#select-plan-colapsible').trigger('collapse');
                 $('#select-plan-colapsible').collapsible('option', 'collapsedIcon', 'arrow-d');
