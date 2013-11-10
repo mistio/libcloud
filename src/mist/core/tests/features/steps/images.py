@@ -20,54 +20,39 @@ def list_images (context):
     assert images_count > 0, u'Images not loaded'
 
 
-@when(u'I search for {image} image')
-def search_image(context, image):
-    context.browser.execute_script("$('.ui-input-search input').val('%s')" % image)
-    context.browser.execute_script("$('.ui-input-search input').keyup()")    
-    return
+@when(u'I type "{text}" into the filter field')
+def search_image(context, text):
+    context.browser.find_by_css('.ui-input-search input').fill(text)
     
-@then(u'the first image should be {image}')
-def see_image(context, image):
-    length = context.browser.evaluate_script("$('#images-list li').length")
+@then(u'the no.{index} image should be "{image}"')
+def see_image(context, index, image):
+    image_count = len(context.browser.find_by_css('#images-list li'))
+    counter = 0
     name = ""
-    for len in range(0,length):
-        if not context.browser.evaluate_script("$('#images-list li').eq(%d).hasClass('ui-screen-hidden')" %len):
-            name = context.browser.evaluate_script("$('.name').eq(%d).text()"%len)
+    for i in range(image_count):
+        if not context.browser.find_by_css('#images-list li')[i].has_class('ui-screen-hidden'):
+            if counter == int(index):
+                name = context.browser.find_by_css('.name')[i].text
+            counter += 1
     if image.lower() in name.lower():
         return
-    assert False, u'The searched image is not found in searched images Or the starred image is not on top of the list'
+    assert False, u'Could not find "%s" image' % image
 
-@then(u'the second image should be {image}')
-def see_image(context, image):
-    length = context.browser.evaluate_script("$('#images-list li').length")
+@when(u'I star the no.{index} "{image}" image')
+def star_first_image(context, index, image):
+    image_count = len(context.browser.find_by_css('#images-list li'))
+    counter = 0
     name = ""
-    for len in range(0,length):
-        if not context.browser.evaluate_script("$('#images-list li').eq(%d).hasClass('ui-screen-hidden')" %len+1):
-            name = context.browser.evaluate_script("$('.name').eq(%d).text()"%len+1)
-    if image.lower() in name.lower():
-        return
-    assert False, u'The searched image is not found in searched images Or the starred image is not on top of the list'
-    
-@then(u'the first result should be {image}')
-def see_result(context, image):
-    name = context.browser.evaluate_script("$('.name').eq(0).text()")
-    if image.lower() in name.lower():
-        return
-    assert False, u'No results found for %s' %image
-    
-@when(u'I star the first {image} image')
-def star_first_image(context, image):
-    length = context.browser.evaluate_script("$('#images-list li').length")
-    name = ""
-    for len in range(0,length):
-        if not context.browser.evaluate_script("$('#images-list li').eq(%d).hasClass('ui-screen-hidden')" %len):
-            name = context.browser.evaluate_script("$('.name').eq(%d).text()"%len)
+    for i in range(image_count):
+        if not context.browser.find_by_css('#images-list li')[i].has_class('ui-screen-hidden'):
+            name = context.browser.find_by_css('.name')[i].text
             if image.lower() in name.lower():
-                context.browser.execute_script("$('.list-item span.ui-btn-inner').eq(%d).click()" %len)
-                return
+                if counter == int(index):
+                    context.browser.find_by_css('.list-item span.ui-btn-inner')[i].click()
+                    return
+                counter +=1
     assert False, u'Could Not Star Image'
     
-@when(u'I click on the first Image button')
-def click_first_image(context):
-    context.browser.execute_script("$('#images-list li').eq(0).find('div.ui-btn-text .name').click()")
-    return
+@when(u'I click on the no.{index} Image button')
+def click_first_image(context, index):
+    context.browser.find_by_css('#images-list li')[int(index)].find_by_css('div.ui-btn-text .name').click()

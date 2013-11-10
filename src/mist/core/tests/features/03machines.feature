@@ -24,7 +24,6 @@ Feature: Add Machines
             Then "Create Machine" panel should be open
 
         When I type "Test-machine1" in "1. Name:" field
-
             Then "Select Image" collapsible should be enabled
         When I click the "Select Image" collapsible
             Then I should see a list from "Select Image" collapsible
@@ -39,10 +38,10 @@ Feature: Add Machines
         When I click the "Select Location" collapsible
             Then I should see a list from "Select Location" collapsible
         When I click item no.0 from "Select Location" collapsible list
-            
+
         When I click the "Generate Key" collapsible
         And I wait for 5 seconds
-        
+
             Then the launch button should be enabled
         When I click the "Launch!" button
             #Then "Create Machine" panel should be closed
