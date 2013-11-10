@@ -1,16 +1,16 @@
-define('app/views/promos', [
-    'text!app/templates/promos.html',
+define('app/views/promo_list', [
+    'text!app/templates/promo_list.html',
     'ember'],
     /**
      * Promo List View
      *
      * @returns Class
      */
-    function(promos_html) {
+    function(promo_list_html) {
         return Ember.View.extend({
 
             tagName: false,
-            template: Ember.Handlebars.compile(promos_html),
+            template: Ember.Handlebars.compile(promo_list_html),
 
             openPromoDialog: function(){
                 $.mobile.changePage('#dialog-add-promo');

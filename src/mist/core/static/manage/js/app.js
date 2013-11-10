@@ -37,7 +37,7 @@ define( 'app', [
     'app/views/confirmation_dialog',
     'app/views/user_change_status_dialog',
     'app/views/invitation_dialog',
-    'app/views/promos',
+    'app/views/promo_list',
     'app/views/promo',
     'app/views/promo_list_item',
     'app/views/add_promo_code_dialog',
@@ -57,7 +57,7 @@ define( 'app', [
                 ConfirmationDialog,
                 UserChangeStatusDialog,
                 InvitationDialog,
-                Promos,
+                PromoList,
                 Promo,
                 PromoListItem,
                 AddPromoCodeDialog
@@ -101,9 +101,9 @@ define( 'app', [
             
             App.UserSearchView = UserSearch;
 
-            App.PromosView = Promos;
-            var promosView = Promos.create();
-            promosView.append();
+            App.PromoListView = PromoList;
+            var promoListView = PromoList.create();
+            promoListView.append();
 
             App.PromoListItemView = PromoListItem;
 
