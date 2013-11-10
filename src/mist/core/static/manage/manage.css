@@ -45,6 +45,22 @@ li.node .status-description {
     margin-top: -11px;
 }
 
+.select-listmenu {
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.date {
+    width: 27% !important;
+    display: inline !important;
+    text-align: center;
+}
+
+#time-from-now {
+    margin-bottom: 20px;
+    margin-top: 4px;
+}
+
 #user-details {
     margin: 0 auto;
     width: 400px;   
@@ -83,7 +99,11 @@ li.node .status-description {
 }
 
 #add-promo-code {
-    margin-bottom: 20px;
+    float: right;
+}
+
+#select-plan-colapsible {
+    width: 105%;
 }
 
 #dialog-add-promo .ajax-loader, #dialog-change-status .ajax-loader {
@@ -148,9 +168,24 @@ li.node .status-description {
     margin: 0 124px 0 0;
 }
 
+#promos .ui-listview-filter {
+    clear: both;
+}
+
 #machines .ui-content {
     padding-top: 6px;
 }
+
+#dialog-add-promo {
+    width: 400px; 
+    max-width: 400px;
+    display: none;
+}
+
+#select-promo-popup {
+    display: none;
+}
+
 
 .progress-bar {
     display: none;

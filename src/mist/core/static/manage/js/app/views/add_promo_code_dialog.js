@@ -4,84 +4,36 @@ define('app/views/add_promo_code_dialog', [
     'ember'
     ],
     /**
-     *
      * Add promo code dialog
      *
      * @returns Class
      */
     function(Promo, add_promo_code_dialog_html) {
         return Ember.View.extend({
+
             tagName: false,
+            template: Ember.Handlebars.compile(add_promo_code_dialog_html),
 
-            init: function() {
-                this._super();
-                // cannot have template in home.pt as pt complains
-                this.set('template', Ember.Handlebars.compile(add_promo_code_dialog_html));
+            selectPlanClicked: function() {
+                $('#select-promo-popup').show();
+                $('#sselect-promo-popup').popup('open');
             },
 
-            backPromoDialog: function() {
-                $.mobile.changePage('#promos');
+            planClicked: function(event) {
+                var plan = event.target.title;
+                Mist.promoAddController.set('newPromoPlan', plan);
+                $('#select-plan-colapsible').trigger('collapse');
+                $('#select-plan-colapsible span.ui-btn-text').text(plan);
+                $('#select-plan-colapsible').collapsible('option', 'collapsedIcon', 'check');
             },
 
-            savePromo: function() {
+            backClicked: function() {
+                $('#dialog-add-promo').popup('close');
+                $('#dialog-add-promo').hide();
+            },
 
-                if (!($('#promo-title').val())) {
-                    $('#promo-title').focus();
-                    return false;
-                }
-                
-                if (!($('#promo-limit').val())) {
-                    $('#promo-limit').focus();
-                    return false;
-                }
-
-                if (!($('#promo-expiration').val())) {
-                    $('#promo-expiration').focus();
-                    return false;
-                }
-
-                if (!($('#promo-duration').val())) {
-                    $('#promo-duration').focus();
-                    return false;
-                }
-
-                if (!($('#promo-users').val())) {
-                    $('#promo-users').focus();
-                    return false;
-                }
-                                
-                var payload = { 
-                    'promo_code': $('#promo-title').val(),
-                    'machine_limit': $('#promo-limit').val(),
-                    'expiration': $('#promo-expiration').val(),
-                    'duration': $('#promo-duration').val(),
-                    'users': $('#promo-users').val()
-                };
-
-                var that = this;
-                $('#dialog-add-promo .ajax-loader').show();                
-                $.ajax({
-                    url: '/promo_code',
-                    type: 'POST',
-                    contentType: "application/json",
-                    dataType: 'json',
-                    headers: { "cache-control": "no-cache" },
-                    data: JSON.stringify(payload),
-                    success: function(result) {
-                        $('#dialog-add-promo .ajax-loader').hide();  
-                        Mist.promosController.pushObject(Promo.create(result));
-                        Ember.run.next(function() {
-                            $.mobile.changePage('#promos');
-                            Ember.run.next(function() {
-                                $('#promos-list').listview('refresh');
-                            });
-                        });
-                    },
-                    error: function(jqXHR, textstate, errorThrown) {
-                        $('#dialog-add-promo .ajax-loader').hide();     
-                        alert(jqXHR.responseText);                                
-                    }
-                });
+            addClicked: function() {
+                Mist.promoAddController.addPromo();
             }
         });
     }

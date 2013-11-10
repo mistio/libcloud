@@ -50,5 +50,6 @@
     <script type="text/x-handlebars" data-template-name="promos">
         {{view Mist.PromosView}}
     </script>
+</body>
 
 </html>

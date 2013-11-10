@@ -27,6 +27,7 @@ define( 'app', [
     'app/controllers/users',
     'app/controllers/user_search',
     'app/controllers/confirmation',
+    'app/controllers/promo_add',
     'app/controllers/promos',
     'app/views/home',
     'app/views/count',
@@ -47,6 +48,7 @@ define( 'app', [
                 UsersController,
                 UserSearchController,
                 ConfirmationController,
+                PromoAddController,
                 PromosController,
                 Home,
                 Count,
@@ -78,6 +80,7 @@ define( 'app', [
                     this.set('userSearchController', UserSearchController.create());
                     this.set('confirmationController', ConfirmationController.create());
                     this.set('promosController', PromosController.create());
+                    this.set('promoAddController', PromoAddController.create());
                     
                     Ember.run.later(function() {
                         $.mobile.changePage('#home', { transition: 'fade' });

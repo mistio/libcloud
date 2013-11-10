@@ -13,7 +13,9 @@ define('app/views/promo_list', [
             template: Ember.Handlebars.compile(promo_list_html),
 
             openPromoDialog: function(){
-                $.mobile.changePage('#dialog-add-promo');
+                Mist.promoAddController.clear();
+                $('#dialog-add-promo').show();
+                $('#dialog-add-promo').popup('open');
             },
         });
     }

@@ -9,14 +9,14 @@ define('app/models/promo', ['ember'],
 
             PLANS: { basic:'basic', startup: 'startup'},
             DURATION_UNITS: { day: 'day', month: 'month'},
-
+            
             plan: null,
+            title: null,
             users: null,
             maxUsers: null,
             discount: null,
             duration: null,
-            expiration: null,
-            durationUnit: null
+            expiration: null
         });
     }
 );
