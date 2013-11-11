@@ -11,17 +11,14 @@ as class methods.
 
 
 import logging
+from time import time
 
 
-from mist.io.dal import StrField, IntField
-from mist.io.dal import FloatField, BoolField
+from mist.io.dal import StrField, IntField, FloatField, BoolField
 from mist.io.dal import ListField, DictField
-from mist.io.dal import getOODictField
-from mist.io.dal import getFieldsListField, getFieldsDictField
-from mist.io.dal import OODict
-from mist.core.dal import UserEngine
-from mist.io.model import User as UserIo
-
+from mist.io.dal import OODict, FieldsDict, FieldsList, make_field
+from mist.core.dal import MongoMemcacheLockEngine
+import mist.io.model
 
 log = logging.getLogger(__name__)
 
@@ -30,17 +27,162 @@ class Rule(OODict):
     pass
 
 
-class User(UserEngine, UserIo):
+class Rules(FieldsDict):
+    _item_type = make_field(Rule)
+
+
+class Plan(OODict):
+    title = StrField()
+    isTrial = BoolField()
+    machine_limit = IntField()
+    started = FloatField()
+    expiration = FloatField()
+
+    def has_expired(self)
+        return self.expiration != 0 and self.expiration < time()
+
+    def extend(self, days):
+        """Push expiration date that many days in the future.
+
+        If no expiration date is set, it sets it that many days in the future
+        from now.
+
+        """
+        if not self.expiration:
+            self.expiration = time()
+        self.expiration += 60 * 60 * 24 * days
+
+
+class Plans(FieldsList):
+    _item_type = make_field(Plan)
+
+    def get_curr_plan(self):
+        if len(self):
+            return self[-1]
+        else:
+            return None
+
+
+class Feedback(OODict):
+    company_name = StrField()
+    country = StrField()
+    number_of_people = StrField()
+    number_of_server = StrField()
+
+    submitted = BoolField()
+    alternatives = StrField()
+    discover = StrField()
+    follow_up = StrField()  # why not bool?
+    hosted = ListField()
+    improve = StrField()
+    satisfied = StrField()
+
+
+class MonitorServer(OODict):
+    """A monitor server's details in a machine in a backend."""
+
+    status = StrField()
+    uri = StrField()
+    users = IntField()
+
+
+class MonMachine(OODict):
+    """A monitored machine in the machines list of some backend"""
+
+    hasMonitoring = BoolField()
+    uuid = StrField()
+    monitor_server = make_field(MonitorServer)
+    dns_name = StrField()
+    public_ips = ListField()
+    collectd_password = StrField()
+    name = StrField()
+
+
+class MonMachines(FieldsDict):
+    """Collection of monitored machines of a certain backend."""
+
+    _item_type = make_field(MonMachine)
+
+
+class Backend(mist.io.model.Backend):
+    """A cloud vm provider backend"""
+    machines = make_field(MonMachines)()
+
+
+class Backends(FieldsDict):
+
+    _item_type = make_field(Backend)
+
+
+class User(MongoMemcacheLockEngine, mist.io.model.User):
     """The basic model class is User. It contains all the methods
     necessary to find and save users in memcache and in mongo.
     It transforms the user dict into an object with consistent
     attributes instead of inconsistent dict with missing keys.
     """
 
-    promo_code = StrField()
-    password_set_token_created = IntField()
-    activation_date = IntField()
-    password_reset_token = StrField()
+    activation_date = FloatField()
     activation_key = StrField()
-    invitation_accepted = StrField()
-    password_reset_token_ip_addr = StrField()
+    backends = make_field(Backends)()
+    customerId = StrField()
+    email = StrField()
+    feedback = make_field(Feedback)()
+    first_name = StrField()
+    invitation_accepted = FloatField()
+    invitation_date = FloatField()
+    last_login = FloatField()
+    last_name = StrField()
+    password = StrField()
+    password_set_token = StrField()
+    password_set_token_created = FloatField()
+    plans = make_field(Plans)()
+    registration_date = FloatField()
+    role = StrField()
+    rules = make_field(Rules)()
+    status = StrField()
+    total_machine_count = IntField()
+
+    #~ promo_code = StrField()
+    #~ password_reset_token = StrField()
+    #~ password_reset_token_ip_addr = StrField()
+
+    _mongo_id = 'email'
+
+    def get_from_email(self, email):
+        self.get_from_field('email', email)
+
+    def count_mon_machines(self):
+        count = 0
+        for backend_id in self.backends:
+            backend = self.backends[backend_id]
+            for machine_id in backend.machines:
+                if backend.machines[machine_id].hasMonitoring:
+                    count += 1
+        return count
+
+    def get_uuid_entry(self):
+        user2uuid = User2UUID(self._mongo_uri, self._mongo_db, 'user2uuid')
+        user2uuid.get_from_email(self.email)
+        return user2uuid
+
+##############
+
+class User2UUID(MongoEngine):
+
+    email = StrField()
+    machine_list = ListField()
+
+    _mongo_id = email
+
+    def get_from_email(self, email):
+        self.get_from_field('email', email)
+        self.email = email
+
+    def get_from_uuid(self, uuid):
+        entry = self._mongo.find_one({'machine_list': {'$in': [uuid]}}) or {}
+        self._reinit(entry)
+
+    email = user2uuid_entry.get('email', None)
+
+    return email
+

@@ -1,4 +1,3 @@
-import math
 import os
 import subprocess
 import tempfile
@@ -10,13 +9,12 @@ import requests
 import collections
 import memcache
 import stripe
-from bson import json_util
 
-from time import time, sleep
+from time import time
 import datetime
 import calendar
 from hashlib import sha256
-from random import getrandbits, random
+from random import getrandbits
 from logging import getLogger
 
 from pyramid.view import view_config
@@ -25,24 +23,20 @@ from pyramid.response import Response
 from pyramid.renderers import render_to_response
 from pyramid.renderers import get_renderer
 
-from pyramid_mailer import get_mailer
 from pyramid_mailer.message import Message
-
 from pymongo import MongoClient
 
-from libcloud.compute.providers import get_driver
-from libcloud.compute.base import Node
 
-from fabric.api import env, run, sudo
 
-from mist.io.helpers import run_command
-from mist.io.helpers import connect
+
 from mist.io.helpers import generate_backend_id
-from mist.io.helpers import generate_keypair, get_private_key, get_keypair, validate_keypair, generate_public_key, get_public_key
-from mist.io.config import SUPPORTED_PROVIDERS, EC2_IMAGES, EC2_PROVIDERS
+from mist.io.helpers import get_keypair
+from mist.io.config import SUPPORTED_PROVIDERS
+from mist.io.views import associate_key, disassociate_key
+
+
 
 from mist.core.helpers import set_default_key
-from mist.io.views import associate_key, disassociate_key
 
 from mist.core.helpers import encrypt
 from mist.core.helpers import decrypt
@@ -53,6 +47,167 @@ from mist.core.helpers import get_user, create_ext_auth_key
 
 log = getLogger('mist.core')
 
+
+
+from mist.core.helpers import params_from_request, user_from_request
+from mist.io.exceptions import *
+import mist.io.methods
+import mist.io.views
+
+
+### Part 1: Views imported from mist.io ###
+
+
+@view_config(route_name='backends', request_method='GET', renderer='json')
+def list_backends(request):
+    return mist.io.views.list_backends(request)
+
+
+@view_config(route_name='backends', request_method='POST', renderer='json')
+def add_backend(request, renderer='json'):
+    return mist.io.views.add_backend(request)
+
+
+@view_config(route_name='backend_action', request_method='DELETE')
+def delete_backend(request, renderer='json'):
+    ret = mist.io.views.delete_backend(request)
+    user = user_from_request(user)
+    log_event(user.email, action='delBackend',
+              backendId=request.matchdict['backend'])
+    return ret
+
+
+@view_config(route_name='backend_action', request_method='POST')
+def toggle_backend(request):
+    return mist.io.views.toggle_backend_io(request)
+
+
+@view_config(route_name='keys', request_method='GET', renderer='json')
+def list_keys(request):
+    return mist.io.views.list_keys(request)
+
+
+@view_config(route_name='keys', request_method='PUT', renderer='json')
+def add_key(request):
+    return mist.io.views.add_key(request)
+
+
+@view_config(route_name='key_action', request_method='DELETE', renderer='json')
+def delete_key(request):
+    return mist.io.views.delete_key(request)
+
+
+@view_config(route_name='key_action', request_method='PUT')
+def edit_key(request):
+    return mist.io.views.edit_key(request)
+
+
+@view_config(route_name='key_action', request_method='POST')
+def set_default_key(request):
+    return mist.io.views.set_default_key(request)
+
+
+@view_config(route_name='key_action', request_method='GET',
+             request_param='action=private', renderer='json')
+def get_private_key(request):
+    return mist.io.views.get_private_key(request)
+
+
+@view_config(route_name='key_action', request_method='GET',
+             request_param='action=public', renderer='json')
+def get_public_key(request):
+    return mist.io.views.get_public_key(request)
+
+
+@view_config(route_name='keys', request_method='POST', renderer='json')
+def generate_keypair(request):
+    return mist.io.views.generate_keypair(request)
+
+
+@view_config(route_name='key_association', request_method='PUT',
+             renderer='json')
+def associate_key(request):
+    return mist.io.views.associate_key(request)
+
+
+@view_config(route_name='key_association', request_method='DELETE',
+             renderer='json')
+def disassociate_key(request):
+    return mist.io.views.disassociate_key(request)
+
+
+@view_config(route_name='machines', request_method='GET', renderer='json')
+def list_machines(request):
+    ret = mist.io.views.list_machines(request)
+    session = request.environ['beaker.session']
+    backend_id = request.matchdict['backend']
+    if ret.__class__ is list:
+        cache = memcache.Client(request.registry.settings['memcached_host'])
+        jobs = cache.get('metric_jobs') or []
+        jobs.append(['update_machine_count', session['email'],
+                     backend_id, len(ret)])
+        cache.cas('metric_jobs', jobs)
+    return ret
+
+
+@view_config(route_name='machines', request_method='POST', renderer='json')
+def create_machine(request):
+    ret = mist.io.views.create_machine(request)
+    user = user_from_request(request)
+    log_event(user.email, action='create', retVal=ret)
+    return ret
+
+
+@view_config(route_name='machine', request_method='POST')
+def machine_actions(request):
+    return mist.io.views.machine_actions(request)
+
+
+@view_config(route_name='machine_metadata', request_method='POST',
+             renderer='json')
+def set_machine_metadata(request):
+    # need to clear cache after we set the metadata
+    session = request.environ['beaker.session']
+    key = str("%s/backends/%s/machines" % (session['email'],
+                                           request.matchdict['backend']))
+    memcached_host = request.registry.settings['memcached_host']
+    res = mist.io.views.set_machine_metadata(request)
+    clear_cache(memcached_host, key)
+    return res
+
+
+@view_config(route_name='machine_metadata', request_method='DELETE',
+             renderer='json')
+def delete_machine_metadata(request):
+    session = request.environ['beaker.session']
+    key = str("%s/backends/%s/machines" % (session['email'],
+                                           request.matchdict['backend']))
+    memcached_host = request.registry.settings['memcached_host']
+    res = mist.io.views.delete_machine_metadata(request)
+    clear_cache(memcached_host, key)
+    return res
+
+
+@view_config(route_name='images', request_method='POST', renderer='json')
+def list_specific_images(request):
+    return list_images(request)
+
+
+@view_config(route_name='images', request_method='GET', renderer='json')
+def list_images(request):
+    return mist.io.views.list_images(request)
+
+
+@view_config(route_name='image', request_method='POST', renderer='json')
+def star_image(request):
+    """Toggle image as starred."""
+    return mist.io.views.star_image(request)
+
+# what about list_sizes and list_locations? probe?
+
+    
+
+# TODO: Move to settings
 PLANS = [
         {'title': 'Enterprise',
          'description': '100 monitored servers',
@@ -73,7 +228,7 @@ PLANS = [
         }
 ]
 
-
+# TODO: move to helpers
 def send_email(request, subject, sender, recipients, body):
     ""
     extra_headers = {'Date': formatdate(),
@@ -128,10 +283,7 @@ def check_auth(request):
 
 @view_config(route_name='manage', renderer='templates/manage.pt')
 def manage(request):
-    with get_user(request, readonly=True) as user:
-        if not user or user.get('role') != 'Admin':
-            return Response('Unauthorized', 401)
-
+    user = user_from_request(request, admin=True, redirect=True)
     js_log_level = request.registry.settings['js_log_level']
     js_build = request.registry.settings['js_build']
     return {'js_build' : js_build, 'js_log_level': js_log_level}
@@ -209,19 +361,13 @@ def add_card(request, renderer='json'):
             return Response('Error updating your card. Contact help desk', 400)
 
 
-def get_mon_count(user):
-    mon_machines = 0
-    for b_id in user.get('backends', {}):
-        backend = user['backends'][b_id]
-        for m_id in backend.get('machines', {}):
-            machine = backend['machines'][m_id]
-            if machine.get('hasMonitoring'):
-                mon_machines += 1
-    return mon_machines
-
-
 @view_config(route_name='purchase', request_method='POST', renderer='json')
 def purchase_plan(request, renderer='json'):
+    user = user_from_request(request)
+    params = params_from_request(request)
+
+    stripe.api_key = request.registry.settings['stripe_secret_api_key']
+    plan = params.get('plan')
     with get_user(request) as user:
         if not user:
             return Response('Unauthorized', 401)
@@ -326,108 +472,72 @@ def receive_stripe_webhooks(request):
     
 
 @view_config(route_name='account', request_method='POST', renderer='json')
-def update_user_settings(request, renderer='json'):
+def update_user_settings(request):
     """User related actions
        Edit name, company name. 
        Update password
     """
-    with get_user(request, ext_auth=True) as user:
-        if not user:
-            return Response('Unauthorized', 401)
 
-        stripe.api_key = request.registry.settings['stripe_secret_api_key']
+    user = user_from_request(request)
+    params = params_from_request(request)
+    stripe.api_key = request.registry.settings['stripe_secret_api_key']
 
-        try:
-            params = request.json_body
-        except:
-            params = request.params
-        action = params.get('action', '')
-        if action not in ['get_trial', 'update_details', 'update_password', 'cancel_plan']:
-            log.error("Update_user_settings bad action='%s'" % action)
-            log.error("params = %s" % params)
-            return Response("Bad request", 400)
+    action = params.get('action')
+    actions = ['get_trial', 'update_details', 'update_password', 'cancel_plan']
+    if action not in actions:
+        log.error("Update_user_settings bad action='%s'", action)
+        raise BadRequestError('action')
 
-        if user.get('feedback') is None:
-            user['feedback'] = {}
-        
-        if action == 'get_trial':
-            plan = params.get('plan', None)
+    if action == 'cancel_plan':
+        mist.core.methods.cancel_plan(user)
+        return user.plans[-1] # FIXME
 
-            if plan not in [p.get('title') for p in PLANS]:
-                return Response('Plan does not exist', 400) 
+    if action == 'get_trial':
+        plan_name = params.get('plan')
+        mist.core.methods.give_trial(user, plan_name)
+        with user.lock_n_load():
+            user.first_name = params.get('first_name', '')
+            user.last_name = params.get('last_name', '')
+            user.feedback.company_name = params.get('company_name', '')
+            user.feedback.country = params.get('country', '')
+            user.feedback.number_of_servers = params.get('number_of_servers', '')
+            user.feedback.number_of_people = params.get('number_of_people', '')
+            user.save()
+        new_plan = user.plans[-1]
+        return {} #FIXME
 
-            for p in PLANS:
-                if p.get('title') == plan:
-                    PLAN = p
-            user_plans = user.get('plans', [])
-
-            if not plan:
-                return Response('No plan selected', 400)
-            if plan not in [p.get('title') for p in PLANS]:
-                return Response('Plan does not exist', 400)
-
-            if not len(user_plans):
-                new_plan = {'started': time(), 'title': plan,
-                            'machine_limit': PLAN.get('machine_limit'),
-                            'expiration': time()+60*60*24*15, 'isTrial': True }
-                user_plans.append(new_plan)                
-                user['plans'] = user_plans
-                user['first_name'] = params.get('first_name', '')
-                user['last_name'] = params.get('last_name', '')
-                user['feedback']['company_name'] = params.get('company_name', '')
-                user['feedback']['country'] = params.get('country', '')
-                user['feedback']['number_of_servers'] = params.get('number_of_servers', '')      
-                user['feedback']['number_of_people'] = params.get('number_of_people', '')
-                log.debug("will now save (plans)")
-                return new_plan
-            else:
-                return Response('You are not eligible for a free trial: Please purchase a plan', 400)
-
-        if action == 'cancel_plan':
-            user_plans = user.get('plans', [])
-            customerId = user.get('customerId','')
-            if customerId:
-                try:
-                    cu = stripe.Customer.retrieve(customerId)
-                    cancel = cu.cancel_subscription(at_period_end=True)
-                    user_plans[-1]['expiration'] = cancel.get(
-                                 'current_period_end', add_months(1))
-                    #plan will be canceled then 
-                except:
-                    pass
-            user['plans'] = user_plans
-            log.debug("will now save (plans)")
-            return user_plans[-1]
-
-        if action == 'update_details':
-            user['first_name'] = params.get('first_name', '')
-            user['last_name'] = params.get('last_name', '')
-            user['feedback']['company_name'] = params.get('company_name', '')
-            user['feedback']['country'] = params.get('country', '')
-            user['feedback']['number_of_servers'] = params.get('number_of_servers', '')
-            user['feedback']['number_of_people'] = params.get('number_of_people', '')
-            user['feedback']['hosted'] = params.get('hosted', '')
-            user['feedback']['discover'] = params.get('discover', '')
-            user['feedback']['satisfied'] = params.get('satisfied', '')
-            user['feedback']['alternatives'] = params.get('alternatives', '')
-            user['feedback']['improve'] = params.get('improve', '')
-            user['feedback']['follow_up'] = params.get('follow_up', '')
+    if action == 'update_details':
+        with user.lock_n_load():
+            user.first_name = params.get('first_name', '')
+            user.last_name = params.get('last_name', '')
+            user.feedback.company_name = params.get('company_name', '')
+            user.feedback.country = params.get('country', '')
+            user.feedback.number_of_servers = params.get('number_of_servers', '')
+            user.feedback.number_of_people = params.get('number_of_people', '')
+            user.feedback.hosted = params.get('hosted', '')
+            user.feedback.discover = params.get('discover', '')
+            user.feedback.satisfied = params.get('satisfied', '')
+            user.feedback.alternatives = params.get('alternatives', '')
+            user.feedback.improve = params.get('improve', '')
+            user.feedback.follow_up = params.get('follow_up', '')
             if params.get('feedback'):
-                user['feedback']['submitted'] = True
+                user.feedback.submitted = True
+            user.save()
+        return OK
 
-
-        if action == 'update_password':
-            current_password = params.get('current_password', '')
-            password = params.get('password', '')
-            if not current_password or user['password'] != sha256(current_password).hexdigest():
-                return Response('Wrong current password', 401)
-            if not password:
-                return Response('Password can not be blank', 400)
-            else:
-                user['password'] = sha256(params.get('password', '')).hexdigest()
-                log.debug("will now save (plans)")
-
-        return {}
+    if action == 'update_password':
+        current_password = params.get('current_password', '')
+        password = params.get('password', '')
+        if not current_password or \
+                user.password != sha256(current_password).hexdigest():
+            raise UnauthorizedError("Wrong current password.")
+        if not password:
+            raise RequiredParameterMissingError("Password can not be blank")
+        else:
+            with user.lock_n_load():
+                user.password = sha256(params['password']).hexdigest()
+                user.save()
+        return OK
 
 
 def user_current_plan(user):
@@ -819,7 +929,7 @@ def about(request):
     tos = request.registry.settings['tos']      
     return {'layout' : splash_layout(),
             'privacy_policy': privacy_policy,
-            'tos': tos,}
+            'tos': tos}
 
 
 @view_config(route_name='pricing', renderer='templates/pricing.pt')
@@ -828,39 +938,38 @@ def pricing(request):
     tos = request.registry.settings['tos']      
     return {'layout' : splash_layout(),
             'privacy_policy': privacy_policy,
-            'tos': tos,}
+            'tos': tos}
 
 
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
-    with get_user(request) as user:
-        if not user:
-            privacy_policy = request.registry.settings['privacy_policy']
-            tos = request.registry.settings['tos']            
-            return {'layout' : splash_layout(),
-                    'privacy_policy': privacy_policy,
-                    'tos': tos,}
+    try:
+        user = user_from_request(request)
+    except UserUnauthorizedError:
+        privacy_policy = request.registry.settings['privacy_policy']
+        tos = request.registry.settings['tos']            
+        return {'layout' : splash_layout(),
+                'privacy_policy': privacy_policy,
+                'tos': tos}
 
-        core_uri = request.registry.settings['core_uri']
-        auth = request.registry.settings.get('auth', 0)
-        js_build = request.registry.settings['js_build']
-        js_log_level = request.registry.settings['js_log_level']
-        google_analytics_id = request.registry.settings['google_analytics_id']
+    log.warn('rendering mist.io home.pt template')
+    settings = request.registry.settings
+    return render_to_response(
+        '../../mist.io/src/mist/io/templates/home.pt',
+        {
+            'project': 'mist.io',
+            'session': True,
+            'email': user.email,
+            'supported_providers': SUPPORTED_PROVIDERS,
+            'core_uri': settings['core_uri'],
+            'auth': settings.get('auth', 0),
+            'js_build': settings['js_build'],
+            'js_log_level': settings['js_log_level'],
+            'google_analytics_id': settings['google_analytics_id'],
+        },
+        request=request
+    )
 
-        log.warn('rendering mist.io home.pt template')
-        
-        return render_to_response('../../mist.io/src/mist/io/templates/home.pt',
-                                  {'project': 'mist.io',
-                                   'session': True,
-                                   'email': user['email'],
-                                   'supported_providers': SUPPORTED_PROVIDERS,
-                                   'core_uri': core_uri,
-                                   'auth': auth,
-                                   'js_build': js_build,
-                                   'js_log_level': js_log_level,
-                                   'google_analytics_id': google_analytics_id,
-                                   },
-                                  request = request)
 
 @view_config(route_name='login', request_method='POST', renderer='json')
 @view_config(route_name='login_service', request_method='POST', renderer='json')
@@ -1290,113 +1399,7 @@ def set_password_post(request):
     return Response('OK', 200)
 
 
-@view_config(route_name='backends', request_method='POST', renderer='json')
-def add_backend(request, renderer='json'):
-    """Adds a new backend.
-    """
-    from mist.io.views import add_backend as add_backend_io
-    return add_backend_io(request)
 
-@view_config(route_name='backend_action', request_method='DELETE', renderer='json')
-def delete_backend(request, renderer='json'):
-    from mist.io.views import delete_backend as delete_backend_io
-    ret = delete_backend_io(request)
-    if ret.status_code == 200:
-        with get_user(request, readonly=True) as user:
-            email = user.get('email')
-        log_event(request.registry.settings['mongo_uri'], email, action='delBackend', backendId=request.matchdict['backend'])
-    return ret
-
-@view_config(route_name='backend_action', request_method='POST', renderer='json')
-def toggle_backend(request):
-    from mist.io.views import toggle_backend as toggle_backend_io
-    return toggle_backend_io(request)
-
-@view_config(route_name='backends', request_method='GET', renderer='json')
-def list_backends(request):
-
-    from mist.io.views import list_backends as list_backends_io
-    return list_backends_io(request)
-
-
-@view_config(route_name='keys', request_method='GET', renderer='json')
-def list_keys(request):
-    """List keys.
-
-    It is the same as the respective mist.io view. Need to import it from
-    there because mist.core handles this route now, but the code is exactly
-    the same.
-
-    """
-    from mist.io.views import list_keys as list_keys_io
-    return list_keys_io(request)
-
-@view_config(route_name='keys', request_method='PUT', renderer='json')
-def add_key(request):
-    """Creates or edits a keypair.
-
-    It overrides the respective mist.io view. The only diffrence is that it
-    gets data from the database and updates both the session and the database.
-
-    """
-    from mist.io.views import add_key as add_key_io
-    return add_key_io(request)
-
-@view_config(route_name='key_action', request_method='DELETE', renderer='json')
-def delete_key(request):
-    """Deletes a keypair.
-
-    It overrides the respective mist.io view. The only diffrence is that it
-    gets data from the database and updates both the session and the database.
-
-    If the default key gets deleted, it sets the next one as default, provided
-    that at least another key exists. It returns the list of all keys after
-    the deletion, excluding the private keys.
-
-    """
-    from mist.io.views import delete_key as delete_key_io
-    return delete_key_io(request)
-
-@view_config(route_name='key_action', request_method='PUT', renderer='json')
-def edit_key(request):
-    """Creates or edits a keypair.
-
-    It overrides the respective mist.io view. The only diffrence is that it
-    gets data from the database and updates both the session and the database.
-
-    """
-    from mist.io.views import edit_key as edit_key_io
-    return edit_key_io(request)
-
-@view_config(route_name='key_action', request_method='POST', renderer='json')
-def set_default_key_request(request):
-    return set_default_key(request)
-
-@view_config(route_name='key_action', request_method='GET', request_param='action=private', renderer='json')
-def get_private_key_request(request):
-    return get_private_key(request)
-
-@view_config(route_name='key_action', request_method='GET', request_param='action=public', renderer='json')
-def get_public_key_request(request):
-    return get_public_key(request)
-
-@view_config(route_name='keys', request_method='POST', renderer='json')
-def generate_keypair_request(request):
-    return generate_keypair()
-
-@view_config(route_name='key_association', request_method='PUT', renderer='json')
-def associate_key_request(request):
-    return associate_key(request,
-                        request.matchdict['key'],
-                        request.matchdict['backend'],
-                        request.matchdict['machine'])
-
-@view_config(route_name='key_association', request_method='DELETE', renderer='json')
-def disassociate_key_request(request):
-    return disassociate_key(request,
-                            request.matchdict['key'],
-                            request.matchdict['backend'],
-                            request.matchdict['machine'])
 
 @view_config(route_name='alerts', request_method='GET', renderer='json')
 def list_alerts(request, renderer='json'):
@@ -1516,260 +1519,57 @@ def get_loadavg(request, action=None):
 
         return Response('Service Unavailable', 503)
 
+#TODO
+@view_config(route_name='update_monitoring', request_method='POST',
+             renderer='json')
+def update_monitoring(request):
+    """Enable/disable monitoring for this machine."""
 
-@view_config(route_name='update_monitoring', request_method='POST', renderer='json')
-def update_monitoring(request, action=None, email=None, backend_id=None, machine_id=None):
-    """Enable/disable monitoring for this machine.
-    """
-    mongo_uri = request.registry.settings['mongo_uri']
+    user = user_from_request(request, ext_auth=True)
+    params = params_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    action = params.get('action')
+    if not action:
+        raise RequiredParameterMissingError('action')
 
-    with get_user(request, email=email, ext_auth=True) as user:
-        if not user:
-            return Response('Unauthorized', 401)
-        log.debug("Entered update_monitoring, user authenticated")
-        # check if the request is valid
+    # backend not found, perhaps standalone io is trying to enable monitoring
+    # for a machine using the hosted service. in that case, we should have
+    # backend's info in params.
+    if backend_id not in user.backends:
+        backend = Backend()
         try:
-            if not backend_id:
-                backend_id = request.matchdict['backend']
-            if not machine_id:
-                machine_id = request.matchdict['machine']
-            log.debug("update_monitoring: backend id =%s" % backend_id)
-            log.debug("update_monitoring: machine id =%s" % machine_id)
-            #FIXME: try to store useful info for alerting the user afterwards!
-            if not action:
-                try:
-                    action = request.json_body['action']
-                    #name = request.json_body['name']
-                    #public_ips = request.json_body['public_ips']
-                    #dns_name = request.json_body['dns_name']
-                except:
-                    action = request.params['action']
-                    #name = request.params['name']
-                    #public_ips = request.params['public_ips']
-                    #dns_name = request.params['dns_name']
-            else:
-                log.debug("Got triggered by destroy machine")
+            b_id = mist.io.methods.add_backend(user, '',
+                                               params['backend_provider'],
+                                               params['backend_apikey'],
+                                               params['backend_apisecret'],
+                                               '', '')
+        except KeyError:
+            raise BackendNotFoundError(backend_id)
+        log.info("Recieved backend's information from standalone io.")
+        if b_id != backend_id:
+            raise BadRequestError("backend id %s is invalid." % backend_id)
 
-            backend = user['backends'].get(backend_id, None)
-            if not backend:
-                backend = {}
-                backend['provider'] = request.params['backend_provider']
-                backend['region'] = request.params['backend_region']
-                backend['apikey'] = request.params['backend_apikey']
-                backend['apisecret'] = request.params['backend_apisecret']
-
-            # make sure we got a valid backend id
-            assert backend_id == generate_backend_id(backend['provider'], backend['region'], backend['apikey'])
-            user['backends'][backend_id] = backend
-        except:
-            return Response('Bad Request', 400)
-
-        if action == 'enable':
-            log.debug("Enabling monitoring for user=%s, backend=%s, machine=%s"  % (user.get('email', None), backend_id, machine_id))
-            ret = enable_monitoring(request, user, backend_id, machine_id, backend,
-                                     request.registry.settings['secret'], mongo_uri)
-        else:
-            log.debug("Disabling monitoring for user=%s, backend=%s, machine=%s"  % (user.get('email', None), backend_id, machine_id))
-            ret = disable_monitoring(user, backend_id, machine_id,
-                                      request.registry.settings['secret'], mongo_uri)
-        
-        return ret
-
-
-def enable_monitoring(request, user, backend_id, machine_id, backend, secret, mongo_uri):   
-    #get user plan    
-    plan = user_current_plan(user)
-    if not plan:
-        return Response('Please upgrade to a plan to enable monitoring', 402)        
-    if plan.get('has_expired', False):
-        return Response('Plan has expired!Please upgrade to enable monitoring', 402)                    
-
-    plan_monitored_machines = plan.get('machine_limit', 0)
-    # create backend if it does not exist (inside mist.io open source)                
-    if not user['backends'].get(backend_id):
-        user['backends'][backend_id] = backend
-
-    monitored_machines = 0
-    backends = user['backends']
-    # check if there is a machines dict and if the machine is already in it
-    log.debug("Backend id = %s" % backend_id)
-    if not user['backends'][backend_id].has_key('machines'):
-        log.debug("adding the machines dict to backend")
-        user['backends'][backend_id]['machines'] = {}
-
-    machines = user['backends'][backend_id]['machines']
-    if not machines.get(machine_id):
-        log.debug("adding the machine id %s dict to backend" % machine_id)
-        machines[machine_id] = {}
-    else:
-        if machines.get(machine_id, None) and machines[machine_id].get('hasMonitoring', False):
-            return Response('Monitoring is already enabled for this machine. Please refresh your browser', 402)
-                    
-    for b in backends:
-        spec_backend = user['backends'][b]
-        if not spec_backend.get('machines'):
-            continue
-        machines = user['backends'][b]['machines']
-        for m in machines:
-            if machines[m].get('hasMonitoring', False):
-                monitored_machines+=1
-        log.debug("counting monitored machines %d for backend %s" % (monitored_machines, b))
-
-    if monitored_machines >= plan_monitored_machines and user['email'] not in ['mist.io@mist.io']:
-        log.error('User %s tried to enable monitoring for machine %s but there are already %d machines with monitoring enabled in his account' %
-             (user['email'], m, monitored_machines))
-        return Response('Monitoring is limited to %s machines for your plan. Please upgrade your plan.' % plan_monitored_machines, 402)
-    #FIXME: redirect to plans page?
-    
-    #machine_uuid = encrypt("%s:%s:%s" % (user['email'], backend_id, machine_id),
-    #                       secret)
-    machine_uuid = hex(getrandbits(128))[2:-1]
-    user['backends'][backend_id]['machines'][machine_id]['uuid'] = machine_uuid
-    collectd_password = hex(getrandbits(64))[2:-1]
-    monitor_server = choose_monitor_server(mongo_uri)
-    monitor_url = urlparse.urlparse(monitor_server['uri']).hostname
-    payload = {'uuid': machine_uuid, 'passwd': collectd_password, 'monitor_server': monitor_url}
-
-    #FIXME: try to store useful info for alerting the user afterwards!
-    try:
-        name = request.json_body['name']
-        public_ips = request.json_body['public_ips']
-        dns_name = request.json_body['dns_name']
-    except:
-        name = request.params['name']
-        public_ips = request.params['public_ips']
-        dns_name = request.params['dns_name']
-
-    try:
-        req = requests.put(monitor_server['uri'] + "/machines", params=payload)
-        if req.status_code not in [200, 409]:
-            return Response('Service Unavailable', 503)
-    except:
-        return Response('Service Unavailable', 503)
-
-    # we need to reset the machines dict to the specific backend, because we
-    # looped previously to count all monitoring machines... 
-    # took 2-3 days to find what was wrong :S
-    user['backends'][backend_id]['machines'][machine_id] = {
-        'hasMonitoring': True,
-        'monitor_server': monitor_server,
-        'collectd_password': collectd_password,
-        'uuid': machine_uuid,
-        'dns_name': dns_name,
-        'public_ips': public_ips,
-        'name': name,
+    if action == 'enable':
+        log.info("Enabling monitoring for %s, backend %s, machine %s",
+                 user.email, backend_id, machine_id)
+        name = params.get('name')
+        dns_name = params.get('dns_name')
+        public_ips = params.get('public_ips')
+        mist.core.methods.enable_monitoring(user, backend_id, machine_id,
+                                            name, dns_name, public_ips)
+        machine = user.backends[backend_id].machines[machine_id]
+        monitor_uri = machine.monitor_server.uri
+        return {
+            'uuid': machine.uuid,
+            'passwd': machine.collectd_password,
+            'monitor_server': urlparse.urlparse(monitor_uri).hostname
         }
-
-    # update the user to uuid mapping collection
-    # FIXME: pretty ugly
-    email = user.get('email', None)
-    if not email:
-        log.error("Cannot get user's email from dict")
-
-    connection = MongoClient(mongo_uri)
-    db = connection['mist']
-    user2uuid = db.user2uuid
-    user2uuid_entry = user2uuid.find_one({'email': email})
-    if not user2uuid_entry:
-        machine_list = [machine_uuid]
-        user2uuid_entry = {'email': email, 'machine_list': machine_list}
     else:
-        user2uuid_entry['machine_list'].append(machine_uuid)
+        log.debug("Disabling monitoring for %s, backend %s, machine %s",
+                  user.email, backend_id, machine_id)
+        mist.core.methods.disable_monitoring(user, backend_id, machine_id)
 
-    user2uuid.save(user2uuid_entry, safe=True)
-    log_event(request.registry.settings['mongo_uri'], email, action='enableMon', backendId=backend_id, machineId=machine_id, payload=payload)
-
-    ret = push_dummy_rule(users, user, machine_id, backend_id, machine_uuid, collectd_password, monitor_server.get('uri', None))
-    if ret != 0:
-        log.error("Cannot post dummy rule to mist.monitor")
-
-    log.debug("enable user backends = %s" % user.get('backends', None))
-
-    return payload
-
-
-def disable_monitoring(user, backend_id, machine_id, secret, mongo_uri):
-
-    ok = False
-    if backend_id in user.get('backends'):
-        backend = user['backends'][backend_id]
-        if 'machines' in backend:
-            machines = backend['machines']
-            if machine_id in machines:
-                machine = machines[machine_id]
-                if 'uuid' in machine:
-                    machine_uuid = machine['uuid']
-                    if machine.get('hasMonitoring'):
-                        ok = True
-    if not ok:
-        return Response("Doesn't have monitoring enabled")
-
-    # delete all machine rules
-    rules = user.get('rules', {})
-    rules_to_delete = []
-    for rkey in rules:
-        rule = rules[rkey]
-        rule_uuid = rule.get('uuid', None)
-        if machine_uuid == rule_uuid:
-            log.debug(" Removing rule %s as uuids match" % rkey)
-            rules_to_delete.append(rkey)
-            log.error("Deleting rules %s" % rules_to_delete)
-    for rule_id_to_del in rules_to_delete:
-        _delete_rule(user, rule_id=rule_id_to_del)
-
-    # tell monitor server to no longer monitor this uuid
-    try:
-            monitor_server = machine['monitor_server']
-            req = requests.delete(monitor_server['uri']+'/machines/%s' % machine_uuid)
-            if req.status_code != 200:
-                log.error("Monitor Server bad response in disable_monitoring")
-                return Response('Service Unavailable', 503)
-            log.error("Monitor server good response in disable_monitoring")
-    except:
-        log.error("Exception while asking monitor server in disable_monitoring")
-        return Response('Service Unavailable', 503)
-
-    machines[machine_id] = {
-        'hasMonitoring': False,
-        }
-
-    # update the user to uuid mapping collection
-    # FIXME: pretty ugly
-
-    email = user.get('email', None)
-    if not email:
-        log.error("Cannot get user's email from dict")
-    connection = MongoClient(mongo_uri)
-    db = connection['mist']
-    user2uuid = db.user2uuid
-    user2uuid_entry = user2uuid.find_one({'email': email})
-    if not user2uuid_entry:
-        log.error("Cannot find entry for user %s" % email)
-    else:
-        user2uuid_entry['machine_list'].remove(machine_uuid)
-
-    user2uuid.save(user2uuid_entry, safe=True)
-    log_event(mongo_uri, email, action='disableMon', backendId=backend_id, machineId=machine_id)
-
-    return {}
-
-def disable_monitoring_all(request, email):
-    secret = request.registry.settings['secret']
-    mongo_uri = request.registry.settings['mongo_uri']
-    with get_user(request, email=email, readonly=True) as user:
-        backends = user.get('backends', {})
-        for backend_id in backends:
-            backend = backends[backend_id]
-            machines = backend.get('machines', {})
-            for machine_id in machines:
-                machine = machines[machine_id]
-                if machine.get('hasMonitoring'):
-                    with get_user(request, email=email) as user:
-                        disable_monitoring(user,
-                                           backend_id, 
-                                           machine_id, 
-                                           secret, 
-                                           mongo_uri)
 
 def choose_monitor_server(mongo_uri):
     """Returns the server responsible for monitoring the specified machine.
@@ -1885,122 +1685,6 @@ def get_stats(request):
         return Response('Service Unavailable', 503)
 
 
-@view_config(route_name='machine_metadata', request_method='DELETE',
-             renderer='json')
-def delete_machine_metadata(request):
-    from mist.io.views import delete_machine_metadata as delete_machine_metadata_io
-    session = request.environ['beaker.session']
-    key = str("%s/backends/%s/machines" % (session['email'], request.matchdict['backend']))
-    memcached_host = request.registry.settings['memcached_host']
-    res = delete_machine_metadata_io(request)
-    clear_cache(memcached_host, key)
-    return res
-
-
-@view_config(route_name='machine_metadata', request_method='POST',
-             renderer='json')
-def set_machine_metadata(request):
-    "need to clear cache after we set the metadata"
-    from mist.io.views import set_machine_metadata as set_machine_metadata
-    session = request.environ['beaker.session']
-    key = str("%s/backends/%s/machines" % (session['email'], request.matchdict['backend']))
-    memcached_host = request.registry.settings['memcached_host']
-    res = set_machine_metadata(request)
-    clear_cache(memcached_host, key)
-    return res
-
-
-@view_config(route_name='machine', request_method='POST',
-             request_param='action=reboot', renderer='json')
-def reboot_machine(request, backendId=False, machineId=False, email=None):
-    """Reboots a machine on a certain backend."""
-
-    from mist.io.views import reboot_machine
-    ret = reboot_machine(request, backend_id=backendId, machine_id=machineId)
-
-    if not machineId:
-        machineId = request.matchdict['machine']
-    if not backendId:
-        backendId = request.matchdict['backend']
-    with get_user(request, readonly=True) as user:
-        email = user.get('email')
-    log_event(request.registry.settings['mongo_uri'], email, action='reboot', backendId=backendId, machineId=machineId)
-    return ret
-
-
-@view_config(route_name='machine', request_method='POST',
-             request_param='action=start', renderer='json')
-def start_machine(request):
-    from mist.io.views import start_machine
-    ret = start_machine(request)
-
-    machineId = request.matchdict['machine']
-    backendId = request.matchdict['backend']
-    with get_user(request, readonly=True) as user:
-        email = user.get('email')
-    log_event(request.registry.settings['mongo_uri'], email, action='start', backendId=backendId, machineId=machineId)
-    return ret
-
-
-@view_config(route_name='machine', request_method='POST',
-             request_param='action=destroy', renderer='json')
-def destroy_machine(request, backendId=False, machineId=False, email=None):
-    from mist.io.views import destroy_machine
-    ret = destroy_machine(request, backend_id = backendId, machine_id = machineId)
-
-    if not machineId:
-        machineId = request.matchdict['machine']
-    if not backendId:
-        backendId = request.matchdict['backend']
-    with get_user(request, readonly=True) as user:
-        email = user.get('email')
-    log_event(request.registry.settings['mongo_uri'], email, action='destroy', backendId=backendId, machineId=machineId)
-
-    # disable monitoring for this machine, since we destroy it
-    update_monitoring(request, action='disable', email=email, backend_id=backendId, machine_id=machineId)
-
-    return ret
-
-
-@view_config(route_name='machine', request_method='POST',
-             request_param='action=stop', renderer='json')
-def stop_machine(request):
-    from mist.io.views import stop_machine
-    ret = stop_machine(request)
-    machineId = request.matchdict['machine']
-    backendId = request.matchdict['backend']
-    with get_user(request, readonly=True) as user:
-        email = user.get('email')
-    log_event(request.registry.settings['mongo_uri'], email, action='stop', backendId=backendId, machineId=machineId)
-    return ret
-
-
-@view_config(route_name='machines', request_method='POST', renderer='json')
-def create_machine(request):
-    from mist.io.views import create_machine
-    ret = create_machine(request)
-    with get_user(request, readonly=True) as user:
-        email = user.get('email')
-    log_event(request.registry.settings['mongo_uri'], email, action='create', retVal=ret)
-    return ret
-
-
-@view_config(route_name='machines', request_method='GET', renderer='json')
-def list_machines(request):
-    from mist.io.views import list_machines
-    ret = list_machines(request)
-
-    session = request.environ['beaker.session']
-    backend_id = request.matchdict['backend']
-
-    if ret.__class__ is list:
-        cache = memcache.Client(request.registry.settings['memcached_host'])
-        jobs = cache.get('metric_jobs') or []
-        jobs.append(['update_machine_count', session['email'], backend_id, len(ret)])
-        cache.cas('metric_jobs', jobs)
-
-
-    return ret
 
 def add_dummy_rule(backend_id, machine_id):
     """Creates a dummy rule to periodically 
@@ -2204,21 +1888,6 @@ def delete_rule(request):
     return Response('OK', 200)
 
 
-def uuid_to_user(db, uuid):
-    """
-    read request, now query user2uuid map to get the user's email
-    """
-
-    user2uuid = db.user2uuid
-    user2uuid_entry = user2uuid.find_one({'machine_list': {'$in': [uuid]}})
-    if not user2uuid_entry:
-        log.error("Cannot find uuid %s in user2uuid map" % uuid)
-        return None
-
-    email = user2uuid_entry.get('email', None)
-
-    return email
-
 
 alert_mail_template = """
 ================== mist.io alert ===================
@@ -2308,36 +1977,6 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
 
     return send_email(request, subject, sender, [email], body)
 
-
-def run_cmd(host, ssh_user, key_path, command):
-   """
-   """
-
-   outputPrefix = u'[%s] out:' % host
-
-   # run the command as a seperate process using fab
-   cmd = ['./bin/fab','-H', host , '-u', ssh_user, '-k', '-i', key_path, '--no-pty', '--', command]
-   proc = subprocess.Popen(cmd, bufsize=0, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-   ret = {'returncode': -1, 'stdout': [], 'stderr': []}
-   stdout = [] 
-   stderr = [] 
-   while True:
-       # get commands output, line by line
-       line_out = proc.stdout.readline()
-       line_err = proc.stderr.readline()
-       if line_out == '' and proc.poll() != None:
-           break
-       if line_out != '':
-           if outputPrefix.encode('utf-8','ignore') in line_out: # remove logging decorators
-               stdout.append(line_out[len(outputPrefix):])
-               stdout.append(line_err)
-       
-   ret['returncode'] = proc.returncode
-   ret['stdout'] = filter(lambda a: a != '', stdout)
-   ret['stdout'] = filter(lambda a: ' stdin: is not a tty\n' not in a, ret['stdout'])
-   ret['stderr'] = stderr
-
-   return ret
 
 
 def cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email):
@@ -2636,20 +2275,6 @@ def memcache_view(request):
 
     return {key:value, user_key: user_value}
 
-@view_config(route_name='images', request_method='POST', renderer='json')
-def list_specific_images(request):
-    return list_images(request)
-
-@view_config(route_name='images', request_method='GET', renderer='json')
-def list_images(request):
-    from mist.io.views import list_images as list_images_io
-    return list_images_io(request)
-
-@view_config(route_name='image', request_method='POST', renderer='json')
-def star_image(request):
-    """Toggle image as starred."""
-    from mist.io.views import star_image as star_image_io
-    return star_image_io(request)
 
 
 @view_config(route_name='su', request_method='GET')

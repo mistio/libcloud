@@ -16,6 +16,124 @@ from base64 import urlsafe_b64encode, urlsafe_b64decode
 log = logging.getLogger('mist.core.helpers')
 
 
+
+from helpers import urlsafe_b64decode
+
+
+def params_from_request(request):
+    """Get the parameters dict from request.
+
+    Searches if there is a json payload or http parameters and returns
+    the dict.
+
+    """
+    try:
+        params = request.json_body
+    except:
+        params = request.params
+    return params
+
+
+def user_from_email(request, email):
+    """Given request and email, initiate User from request settings
+    and find user by email.
+
+    """
+    user = User(MONGO_URI, 'mist', 'users', MEMCACHED_HOST)
+    user.get_from_email(email)
+    return user
+
+
+def user_from_field(request, key, value):
+    user = User(MONGO_URI, 'mist', 'users', MEMCACHED_HOST)
+    user.get_from_field(key, value)
+    return user
+
+
+def user_from_request(request, ext_auth=False, admin=False, redirect=False):
+    """Given request, initiate User instance (mist.core.model.User)
+
+    This will retrieve storage settings from request object and will create
+    a User instance.
+
+    First thing, it will search if user is logged in via session (cookies).
+    In that case it will fetch the corresponding user's user object.
+
+    If user isn't logged in via session and ext_auth is True, it will also
+    search if the request contains params required for external authentication
+    (standalone io to core) and try to get the corresponding user.
+
+    If user isn't found, an UserUnauthorizedError will be raised. If user was
+    obtained from external authentication and the credentials don't validate,
+    an UserUnauthorizedError will be raised (in case user has a session, he
+    has already authenticated).
+
+    If admin is True, it will check if user obtained is an admin and will raise
+    an AdminUnauthorizedError otherwise.
+
+    If redirect is True and user wasn't in either session or ext_auth,
+    redirect user to login. Once logged in, he will be redirected back to the
+    page he was trying to visit the first time.
+
+    If no exceptions were raised and no redirects made, it returns the user
+    object.
+
+    """
+    
+    settings = request.registry.settings
+    memcache_host = settings['memcached_host']
+    mongo_uri = settings['mongo_uri']
+    mongo_db = 'mist'
+    mongo_coll = 'users'
+    auth_key = ''
+
+    # check if user has cookie session
+    if 'email' in session:
+        email = session.get('su') or session['email']
+    # check if user externally authenticating
+    elif ext_auth:
+        auth_key = params_from_request(request).get('auth_key')
+        auth_key = str(auth_key)  # we want string, not unicode
+        try:
+            decoded_auth_key = urlsafe_b64decode(auth_key)
+        except:
+            log.error("Auth key is not properly urlsafe_b64encoded.")
+        else:
+            log.debug("auth key = '%s' , b64_decoded = '%s'"
+                      % (auth_key, urlsafe_b64decode(auth_key)))
+            if decoded_auth_key:
+                parts = decoded_auth_key.split(':')
+                if len(parts) == 2:
+                    email, hashed_password = parts
+                    log.debug("email:'%s', password:'%s'"
+                              % (email, hashed_password))
+
+    # if couldn't determine user identity
+    if not email:
+        if redirect and not auth_key:
+            pass # redirect to login
+        else:
+            raise UserUnauthorizedError()
+
+    # instantiate user
+    user = User(mongo_uri, mongo_db, mongo_coll, memcache_host)
+    user.get_from_email(email)
+    if not user:
+        # user not found
+        raise UserUnauthorizedError()
+
+    # if external authentication used, please do authenticate!
+    if auth_key:
+        if hashed_password != user.password:
+            raise UserUnauthorizedError()
+
+    # check if admin
+    if admin and user.role != 'Admin':
+        raise AdminUnauthorizedError()
+
+    return user
+
+
 @contextmanager
 def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
     """Use it like this:
@@ -45,140 +163,21 @@ def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
     # other functions a lot simpler.
     
     try:
-        cache_host = request.registry.settings['memcached_host']
-        cache = memcache.Client(cache_host)
-        session = request.environ['beaker.session']
-        lock_key = ''
-        user = {}
-
-        # STEP 1: Find the user (identified by email)
-        ext_auth_used = False
-        su_flag = False
-        # if user email is not specifically given (email opt arg not set)
-        if not email:
-            # check if user logged in (session)
-            if 'email' in session:
-                if session.get('su'):
-                    email = session['su']
-                    su_flag = True
-                else:
-                    email = session['email']
-            # check if user authenticating remotely (via auth_key)
-            elif ext_auth:
-                try:
-                    auth_key = request.json_body.get('auth_key')
-                except:
-                    auth_key = request.params.get('auth_key')
-                auth_key = str(auth_key) # we want string, not unicode
-                try:
-                    decoded_auth_key = urlsafe_b64decode(auth_key)
-                except:
-                    log.error("Auth key is not properly urlsafe_b64encoded.")
-                else:
-                    log.debug("auth key = '%s' , b64_decoded = '%s'" % (auth_key, urlsafe_b64decode(auth_key)))
-                    if decoded_auth_key:
-                        parts = decoded_auth_key.split(':')
-                        if len(parts) == 2:
-                            email, hashed_password = parts
-                            log.debug("email:'%s', password:'%s'" %(email, hashed_password))
-                            ext_auth_used = True
-
         if email:
-            # STEP 2: Lock the user
-            # locking in memcache (only if write access <=> not readonly)
-            if not readonly:
-                lock_key = str("%s:%s" % (email, 'lock')) # 1 lock/user
-                log.debug("lock_key='%s'" % lock_key)
-                lock_value = "%x" % time()
-                times = 0
-                while cache.get(lock_key):
-                    if not times:
-                        log.debug("Lock is set, sleeping.")
-                    sleep(0.1)
-                    times += 1
-                    if times == 100:
-                        log.critical("Hey, I've been waiting for a lock for 10secs! I'll brake the fucking lock!")
-                        break;
-                cache.set(lock_key, lock_value)
-                if times:
-                    log.debug("Slept for %.1f secs and then acquired write lock." % (times*0.1))
-                else:
-                    log.debug("Acquired write lock.")
-            else:
-                log.debug("Get_user readonly so no lock needed.")
-            
-            # STEP 3: Load the user
-            # search for user in memcache
-            user_key = str("%s:%s" % (email, 'user'))
-            user = cache.get(user_key) or {}
-            
-            # only set up mongo conn if needed
-            # if forced to refresh from mongo, or write access, or not in cache
-            if refresh or not readonly or not user:
-                mongo_uri = request.registry.settings['mongo_uri']
-                connection = MongoClient(mongo_uri)
-                db = connection['mist']
-                users = db.users
-            
-            # if forced to refresh or user not cached, fetch from db
-            if refresh or not user:
-                user = users.find_one({'email': email}) or {}
-                if user:
-                    cache.set(user_key, user)
-            
-            # if remote auth, don't forget to actually authenticate
-            if ext_auth_used:
-                if hashed_password != user['password']:
-                    user = {}
-                    
-        user_copy = deepcopy(user)
-        
-        # STEP 4: Return the user
-        yield user
-        
-    except Exception as e:
-        # This block is executed if an exception is raised in the try
-        # block above or inside the with statement that called this function.
-        # An exception occured. Returning False will reraise it.
-        log.error("Get_user got an exception: %s" % e)
-        raise e
-        
+            user = user_from_email(request, email)
+        else:
+            user = user_from_request(request, ext_auth=ext_auth)
+    except UserUnauthorizedError:
+        yield None
     else:
-        # This block is executed if the 'with' block that called this function
-        # is exited without an exeption.
-        
-        # STEP 5: Write user
-        # if user existed and write access set
-        if user_copy and not readonly:
-            # lock sanity check
-            lock_obs_value = cache.get(lock_key)
-            if lock_obs_value != lock_value:
-                log.critical("Race condition detected! Aborting! Will not save!")
-                raise Exception('Race condition detected! %s != %s' % (lock_obs_value, lock_value))
-                
-            # All went fine. Save to cache and database.
-            if user != user_copy:
-                log.debug("GET_USER: User dict altered, will save.")
-                users.save(user, safe=True)
-                cache.set(user_key, user)
-            else:
-                log.debug("GET_USER: User dict unaltered, will not save.")
-    finally:
-        # This block is always executed in the end no matter what
-        
-        # STEP 6: Release the lock.
-        if lock_key:
-            # lock sanity check
-            lock_obs_value = cache.get(lock_key)
-            if lock_obs_value != lock_value:
-                log.critical("Race condition detected! Aborting! Will not release lock since we don't have it!")
-                raise Exception('Race condition detected! %s != %s' % (lock_obs_value, lock_value))
-            else:
-                # release lock
-                log.debug("Releasing write lock")
-                cache.delete(lock_key)
+        if not readonly:
+            with user.lock_n_load():
+                yield user._dict
+                user.save()
+        else:
+            yield user
 
-        
+
 def create_ext_auth_key(user):
     return urlsafe_b64encode("%s:%s" % (user['email'], user['password']))
     
@@ -242,31 +241,6 @@ def clear_cache(memcached_host, key):
     cache = memcache.Client(memcached_host)
     cache.delete(key)
     log.warn("clearing cache for key %s" % key)
-
-
-def set_default_key(request):
-    """Sets a key as default.
-
-    It overrides the respective respective mist.io.helpers function. The only
-    diffrence is that it gets data from the database and updates both the
-    session and the database.
-
-    """
-    with get_user(request) as user:
-        if not user:
-            return Response('Unauthorized', 401)
-
-        key_id = request.matchdict['key']
-        if not key_id:
-            return Response('Keypair not found', 404)
-
-        keypairs = user['keypairs']
-        for key in keypairs:
-            keypairs[key]['default'] = False
-
-        keypairs[key_id]['default'] = True
-
-    return Response('OK', 200)
 
 
 def log_event(mongo_uri, email, **kwargs):

@@ -27,6 +27,7 @@ derivatives or collections of BaseModel derivatives.
 
 
 import logging
+import abc
 from time import time, sleep
 from contextlib import contextmanager
 
@@ -40,6 +41,193 @@ log = logging.getLogger(__name__)
 
 
 ### Persistence handling ###
+
+class OODictEngine(OODict):
+    """ """
+    @abc.abstractmethod
+    def save(self):
+        pass
+
+    @abc.abstractmethod
+    def delete(self):
+        pass
+
+    @abc.abstractmethod
+    def refresh(self):
+        pass
+
+    @abc.abstractmethod
+    def get_from_field(self):
+        pass
+
+
+class MongoEngine(OODict):
+    """Add mongo storage capabilities to and OODict."""
+
+    __metaclass__ = abc.ABCMeta
+
+    def __init__(self, mongo_uri, mongo_db, mongo_coll, _dict=None):
+        self._mongo_uri = mongo_uri
+        self._mongo_db = mongo_db
+        self._mongo_coll = mongo_coll
+        self._mongo_client = None
+        self._reinit(_dict)
+
+    def _reinit(self, _dict=None):
+        super(MongoEngine, self).__init__(_dict=_dict)
+
+    @abc.abstractproperty
+    def _mongo_id(self)
+        return "_id"
+
+    @property
+    def _mongo(self):
+        """Don't actually set up db connection unless it is needed."""
+        if not self._mongo_client:
+            self._mongo_client = MongoClient(self._mongo_uri)
+        db = self._mongo_client[self.mongo_db]
+        collection = db.__getattribute__(self._mongo_coll)
+        return collection
+
+    def get_from_field(self, key, value):
+        """Get user by a key:value pair from mongo"""
+        item = self._mongo.find_one({key: value}) or {}
+        self._reinit(item)
+
+    def refresh(self):
+        """Refresh self data from mongo."""
+        self.get_from_field(self._mongo_id, self._dict[self._mongo_id])
+
+    def save(self):
+        """Save user data to mongo."""
+        self._mongo.save(self._dict, safe=True)
+
+    def delete(self):
+        """Delete user from mongo."""
+        cache = self._memcache
+        self._mongo.remove({self._mongo_id: self._dict[self._mongo_id]})
+
+
+class MongoMemcacheEngine(MongoEngine):
+    """Add memcache caching capabilities to a MongoEngine."""
+
+    def __init__(self, mongo_uri, mongo_db, mongo_coll,
+                 memcache_host, _dict=None):
+        self._memcache_host = memcache_host
+        self._memcache_lock = memache_lock
+        self._memcache = MemcacheClient(memcache_host)
+        super(MongoMemcacheEngine, self).__init__(memcache_host, mongo_db,
+                                                  mongo_coll, _dict=_dict)
+
+    @property
+    def _memcache_key(self, mongo_id = None):
+        return "%s:%s:%s" % (self._mongo_db, self._mongo_coll,
+                             mongo_id or self._dict.get(self._mongo_id, ''))
+
+    def get_from_field(self, key, value, flush=False):
+        """Get user by a key:value pair from mongo or memcache."""
+
+        # if searching by id key, then we can find it in memcache
+        if not flush and key == self._mongo_id:
+            item = self._memcache.get(self._memcache_key(value))
+            if item:
+                return self._reinit(item)
+
+        # didn't find it in memcache, search in mongo and update cache
+        super(MongoMemcacheEngine, self).get_from_field(key, value)
+        item = self._dict
+        if item:
+            self._memcache.set(self._memcache_key, item)
+
+    def refresh(self, flush=False):
+        """Refresh self data from memcache. If flush is True, then
+        flush memcache entry and force a refresh from mongo.
+
+        """
+        self.get_from_field(self._mongo_id, self._dict[self._mongo_id], flush)
+
+    def save(self):
+        """Save user data to storage."""
+
+        self._memcache.set(self._memcache_key, self._dict)
+        super(MongoMemcacheEngine, self).save()
+
+    def delete(self):
+        """Delete user from storage."""
+        self._memcache.delete(self._memcache_key)
+        super(MongoMemcacheEngine, self).delete()
+
+
+class MongoMemcacheLockEngine(MongoMemcacheEngine):
+    """Add locking capabilities to a MongoMemcacheEngine."""
+
+    def _reinit(self, _dict=None):
+        """Reinitiate the user object."""
+        old_key = self._memcache_key
+        super(MongoMemcacheEngine, self)._reinit(_dict)
+        
+        if self._memcache_key != old_key:
+            lock_key = "%s:rlock" % self._memcache_key
+            self._rlock = MemcacheLock(self._memcache, lock_key)
+
+    @contextmanager
+    def lock_n_load(self):
+        """Acquire write lock on user and refresh self data. Afterwards,
+        user data can be edited and saved by calling user.save().
+
+        It must be used with a 'with' statement as follows:
+            with user.lock_n_load():
+                # edit user
+                user.save()
+        Lock is automatically released after exiting the 'with' block.
+        """
+
+        try:
+            self._rlock.acquire()
+            log.debug("Acquired lock")
+            self.refresh()
+            yield   # here execution returns to the with statement
+        except Exception as e:
+            # This block is executed if an exception is raised in the try
+            # block above or inside the with statement that called this.
+            # Returning False will reraise it.
+            log.error("lock_n_load got an exception: %s" % e)
+            raise e
+        finally:
+            # This block is always executed in the end no matter what
+            # to ensure we always release the lock.
+            # lock sanity check
+            if not self._rlock.check():
+                log.critical("Race condition   ! Aborting! Will "
+                             "not release lock since we don't have it!")
+                raise Exception('Race condition')
+            else:
+                # release lock
+                log.debug("Releasing lock")
+                self._rlock.release()
+
+    def save(self):
+        """Save user data to storage. Raises exception if not in a
+        "with user.lock_n_load():" code block.
+        """
+
+        if self._memcache_lock:
+            if not self._rlock.isset():
+                raise Exception("Attempting to save without prior lock. "
+                                "You should be ashamed of yourself.")
+
+            # lock sanity check
+            if not self._rlock.check():
+                log.critical("Race condition! Aborting! Will not save!")
+                raise Exception('Race condition detected!')
+
+        # All went fine. Save to cache and database.
+        super(MongoMemcacheLockEngine, self).save()
+
+    def delete(self):
+        """Delete user from storage."""
+        with self.lock_n_load():
+            super(MongoMemcacheEngineLock, self).delete()
 
 
 class MemcacheLock(object):
@@ -112,152 +300,3 @@ class MemcacheLock(object):
 
     def __repr__(self):
         return "MemcacheLock(key='%s')" % self.key
-
-
-class UserEngine(OODict):
-    _mongo_uri = ''
-    _memcache_host = ''
-    _mongo_conn = None
-    _memcache = None
-    _rlock = None
-
-    def __init__(self, mongo_uri, memcache_host, _dict=None):
-        """Set the storage resources and initiate the user.
-        _dict should be a user dict, as returned by mongo
-        """
-        if _dict is None:
-            _dict = {}
-        self._reinit(_dict)
-        self._mongo_uri = mongo_uri
-        self._memcache_host = memcache_host
-        self._memcache = MemcacheClient(memcache_host)
-
-    def _reinit(self, _dict={}):
-        """Reinitiate the user object."""
-        super(UserEngine, self).__init__(_dict)
-        lock_key = str("%s:%s" % (self.email, 'lock'))
-        self._rlock = MemcacheLock(self._memcache, lock_key)
-
-    def _get_mongo_conn(self):
-        """Don't actually set up db connection unless it is needed."""
-        if not self._mongo_conn:
-            self._mongo_conn = MongoClient(self._mongo_uri)
-        return self._mongo_conn
-
-    def _get_cache_key(self, email=''):
-        """Returns memcache's key for this instance's user, or the one
-        specified by email."""
-        email = email or self.email
-        return str("%s:%s" % (email, 'user'))
-
-    def get_from_field(self, key, value):
-        """Get user by a key:value pair.
-        Get data by user email from memcache. If flush is True, then
-        flush memcache entry and force fetching from mongo.
-        """
-
-        db = self._get_mongo_conn()['mist']
-        user = db.users.find_one({key: value}) or {}
-        if user:
-            email = user.get('email')
-            if email:
-                cache = self._memcache
-                user_key = self._get_cache_key(email)
-                cache.set(user_key, user)
-        self._reinit(user)
-
-    def _user_dict_from_email(self, email, flush=False):
-        """Get user dict by user email from memcache. If flush is True,
-        then flush memcache entry and force fetching from mongo.
-        """
-
-        cache = self._memcache
-        user_key = self._get_cache_key(email)
-        user = cache.get(user_key) or {}
-        if not user or flush:
-            db = self._get_mongo_conn()['mist']
-            user = db.users.find_one({'email': email}) or {}
-            if user:
-                cache.set(user_key, user)
-        return user
-
-    def get_from_email(self, email):
-        """Find a user by email and load on self."""
-        user = self._user_dict_from_email(email)
-        log.debug("get_from_email %s", email)
-        self._reinit(user)
-
-    def refresh(self, flush=False):
-        """Refresh self data from mem0cache. If flush is True, then
-        flush memcache entry and force a refresh from mongo.
-        """
-        user = self._user_dict_from_email(self.email, flush)
-        log.warn("refreshing %s", self.email)
-        self._dict = user
-
-    @contextmanager
-    def lock_n_load(self):
-        """Acquire write lock on user and refresh self data. Afterwards,
-        user data can be edited and saved by calling user.save().
-
-        It must be used with a 'with' statement as follows:
-            with user.lock_n_load():
-                # edit user
-                user.save()
-        Lock is automatically released after exiting the 'with' block.
-        """
-
-        try:
-            cache = self._memcache
-            self._rlock.acquire()
-            log.debug("Acquired lock")
-            self.refresh()
-            yield   # here execution returns to the with statement
-        except Exception as e:
-            # This block is executed if an exception is raised in the try
-            # block above or inside the with statement that called this.
-            # Returning False will reraise it.
-            log.error("lock_n_load got an exception: %s" % e)
-            raise e
-        finally:
-            # This block is always executed in the end no matter what
-            # to ensure we always release the lock.
-            # lock sanity check
-            if not self._rlock.check():
-                log.critical("Race condition   ! Aborting! Will "
-                             "not release lock since we don't have it!")
-                raise Exception('Race condition')
-            else:
-                # release lock
-                log.debug("Releasing lock")
-                self._rlock.release()
-
-    def save(self):
-        """Save user data to storage. Raises exception if not in a
-        "with user.lock_n_load():" code block.
-        """
-
-        if not self._rlock.isset():
-            raise Exception("Attempting to save without prior lock. "
-                            "You should be ashamed of yourself.")
-
-        cache = self._memcache
-        # lock sanity check
-        if not self._rlock.check():
-            log.critical("Race condition! Aborting! Will not save!")
-            raise Exception('Race condition detected!')
-
-        # All went fine. Save to cache and database.
-        db = self._get_mongo_conn()['mist']
-        db.users.save(self._dict, safe=True)
-        user_key = self._get_cache_key()
-        cache.set(user_key, self._dict)
-
-    def delete(self):
-        """Delete user from storage."""
-        cache = self._memcache
-        with self.lock_n_load():
-            user_key = self._get_cache_key()
-            cache.delete(user_key)
-            db = self._get_mongo_conn()['mist']
-            db.users.remove(self._dict)
