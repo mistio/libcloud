@@ -49,7 +49,7 @@ define('app/controllers/promo_add', [
             expirationObserver: function() {
                 // Preparation....
                 var day = parseInt(this.newPromoDay);
-                var month = parseInt(this.newPromoMonth - 1); // For some reason months are counted from 0. Whatever!
+                var month = parseInt(this.newPromoMonth);
                 var year = parseInt(this.newPromoYear);
                 
                 /* There is no need for you to understand how
@@ -59,20 +59,20 @@ define('app/controllers/promo_add', [
                  * expirations' date month.
                  */
                 var date = new Date();
-                var dateDelta = Math.round(((new Date(year, month, day)).getTime() - date.getTime()) / (86400000));  // 1000 * 60 * 60 * 24
-                var daysOfMonth = Math.round((new Date(year, month + 1, 1) - new Date(year, month, 1)) / (86400000));
-                
+                var dateDelta = Math.ceil(((new Date(year, month, day)).getTime() - date.getTime()) / (86400000));  // 1000 * 60 * 60 * 24
+                var daysOfMonth = Math.round((new Date(year, month, 1) - new Date(year, month - 1, 1)) / (86400000));
+
                 // Upper date limit
-                if (day > daysOfMonth) { 
+                if (day > daysOfMonth) {
                     this.set('newPromoDay', daysOfMonth);
                 }
-                if (month > 12) { 
+                if (month > 12) {
                     this.set('newPromoMonth', 12);
                 }
                 
                 // Update timeFromNow
                 if (dateDelta >= 30) {
-                    this.set('timeFromNow', Math.ceil(dateDelta / 30).toString() + 'months');
+                    this.set('timeFromNow', Math.ceil(dateDelta / 30).toString() + ' months');
                     if (dateDelta % 30 == 0) {
                         this.set('timeFromNow', this.timeFromNow + ' from now');
                     } else {
@@ -91,7 +91,7 @@ define('app/controllers/promo_add', [
                 // Set up expiration object
                 this.set('newPromoExpiration', {
                     day: day,
-                    month: month + 1,
+                    month: month,
                     year: year
                 });
                 
