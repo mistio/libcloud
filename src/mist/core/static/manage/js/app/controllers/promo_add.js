@@ -49,7 +49,7 @@ define('app/controllers/promo_add', [
             expirationObserver: function() {
                 // Preparation....
                 var day = parseInt(this.newPromoDay);
-                var month = parseInt(this.newPromoMonth - 1); // For some reason months are counted from 0. Whatever!
+                var month = parseInt(this.newPromoMonth); // For some reason months are counted from 0. Whatever!
                 var year = parseInt(this.newPromoYear);
                 
                 /* There is no need for you to understand how
@@ -59,8 +59,8 @@ define('app/controllers/promo_add', [
                  * expirations' date month.
                  */
                 var date = new Date();
-                var dateDelta = Math.ceil(new Date(year, month, day).getTime() - date.getTime() / (1000 * 60 * 60 * 24));
-                var daysOfMonth = Math.ceil((new Date(year, month + 1, 1) - new Date(year, month, 1)) / (1000 * 60 * 60 * 24));
+                var dateDelta = Math.ceil(((new Date(year, month, day)).getTime() - date.getTime()) / (86400000));  // 1000 * 60 * 60 * 24
+                var daysOfMonth = Math.ceil((new Date(year, month + 1, 1) - new Date(year, month, 1)) / (86400000));
                 
                 // Upper date limit
                 if (day > daysOfMonth) { 
