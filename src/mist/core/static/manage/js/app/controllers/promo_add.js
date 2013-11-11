@@ -22,59 +22,85 @@ define('app/controllers/promo_add', [
             newPromoMonth: null,
             newPromoYear: null,
             timeFromNow: null,
+            generatedTitle: null,
+            randomNumber: null,
 
             clear: function() {
-                this.set('newPromoPlan', null);
-                this.set('newPromoTitle', null);
-                this.set('newPromoMaxUsers', null);
-                this.set('newPromoDiscount', null);
-                this.set('newPromoDuration', null);
-                this.set('newPromoExpiration', null);
+                this.set('newPromoPlan', '');
+                this.set('newPromoTitle', '');
+                this.set('newPromoMaxUsers', '');
+                this.set('newPromoDiscount', '');
+                this.set('newPromoDuration', '');
+                this.set('newPromoExpiration', '');
                 
                 var d = new Date();
                 this.set('newPromoDay', d.getDate());
                 this.set('newPromoMonth', d.getMonth());
                 this.set('newPromoYear', d.getFullYear());
                 
+                this.set('randomNumber',  Math.floor((Math.random()*8999)+1000));
+                
                 $('#select-plan-colapsible').trigger('collapse');
-                $('#select-plan-colapsible').collapsible('option', 'collapsedIcon', 'arrow-d');
+                $('#select-plan-colapsible span.ui-btn-text').text('Select plan');
+                
+                this.newPromoObserver();
             },
 
             expirationObserver: function() {
+                // Preparation....
+                var day = parseInt(this.newPromoDay);
+                var month = parseInt(this.newPromoMonth - 1); // For some reason months are counted from 0. Whatever!
+                var year = parseInt(this.newPromoYear);
+                
+                /* There is no need for you to understand how
+                 * this shit works. The first gets the number of
+                 * days bettween today and the expiration date.
+                 * The second gets the number of days in the
+                 * expirations' date month.
+                 */
+                var date = new Date();
+                var dateDelta = Math.ceil(new Date(year, month, day).getTime() - date.getTime() / (1000 * 60 * 60 * 24));
+                var daysOfMonth = Math.ceil((new Date(year, month + 1, 1) - new Date(year, month, 1)) / (1000 * 60 * 60 * 24));
+                
                 // Upper date limit
-                if (this.newPromoDay > 31) { this.set('newPromoDay', 31); }
-                if (this.newPromoMonth > 12) { this.set('newPromoMonth', 12); }
-                
-                // Update timeFromNow
-                var date1 = new Date();
-                var date2 = new Date(this.newPromoYear, this.newPromoMonth, this.newPromoDay);
-                var timeDiff = date2.getTime() - date1.getTime();
-                var diffDays = Math.ceil(timeDiff / (1000 * 3600 * 24));
-                
-                if (diffDays >= 30) {
-                    if (diffDays % 30 == 0) {
-                        this.set('timeFromNow', Math.ceil(diffDays / 30).toString() + ' months from now');
-                    } else {
-                        this.set('timeFromNow', Math.ceil(diffDays / 30).toString() + ' months and ' + (diffDays % 30).toString() + ' days from now');
-                    }
-                } else {
-                    this.set('timeFromNow', diffDays.toString() + ' days from now');
+                if (day > daysOfMonth) { 
+                    this.set('newPromoDay', daysOfMonth);
+                }
+                if (month > 12) { 
+                    this.set('newPromoMonth', 12);
                 }
                 
-                if (diffDays < 0) {
+                // Update timeFromNow
+                if (dateDelta >= 30) {
+                    this.set('timeFromNow', Math.ceil(dateDelta / 30).toString() + 'months');
+                    if (dateDelta % 30 == 0) {
+                        this.set('timeFromNow', this.timeFromNow + ' from now');
+                    } else {
+                        this.set('timeFromNow', this.timeFromNow + ' and ' + (dateDelta % 30).toString() + ' days from now');
+                    }
+                } else {
+                    this.set('timeFromNow', dateDelta.toString() + ' days from now');
+                }
+                
+                // Invalid expiration date
+                if (dateDelta < 0) {
                     this.set('newPromoExpiration', null);
                     return;
                 }
+                
                 // Set up expiration object
                 this.set('newPromoExpiration', {
-                    day: this.newPromoDay,
-                    month: this.newPromoMonth,
-                    year: this.newPromoYear
+                    day: day,
+                    month: month,
+                    year: year
                 });
+                
             }.observes('newPromoDay', 'newPromoMonth', 'newPromoYear'),
 
             discountObserver: function() {
-                if (this.newPromoDiscount > 100) { this.set('newPromoDiscount', 100); }
+                if (this.newPromoDiscount > 100) {
+                    this.set('newPromoDiscount', 100);
+                }
             }.observes('newPromoDiscount'),
 
             addPromo: function() {
@@ -87,7 +113,7 @@ define('app/controllers/promo_add', [
                     'users': this.newPromoMaxUsers
                 };
                 var that = this;
-                $('#dialog-add-promo .ajax-loader').show();                
+                $('#dialog-add-promo .ajax-loader').show();
                 $.ajax({
                     url: '/promo_code',
                     type: 'POST',
@@ -96,7 +122,7 @@ define('app/controllers/promo_add', [
                     headers: { "cache-control": "no-cache" },
                     data: JSON.stringify(payload),
                     success: function(result) {
-                        $('#dialog-add-promo .ajax-loader').hide();  
+                        $('#dialog-add-promo .ajax-loader').hide();
                         Mist.promosController.pushObject(Promo.create(result));
                         Ember.run.next(function() {
                             $.mobile.changePage('#promos');
@@ -106,13 +132,23 @@ define('app/controllers/promo_add', [
                         });
                     },
                     error: function(jqXHR, textstate, errorThrown) {
-                        $('#dialog-add-promo .ajax-loader').hide();     
-                        alert(jqXHR.responseText);                                
+                        $('#dialog-add-promo .ajax-loader').hide();
+                        alert(jqXHR.responseText);
                     }
                 });
             },
 
             newPromoObserver: function() {
+                try {
+                    this.set('generatedTitle', this.newPromoTitle +
+                                               '_P' + this.newPromoPlan.charAt(0) +
+                                               'DC' + this.newPromoDiscount.toString() +
+                                               'DU' + this.newPromoDuration.toString() +
+                                               'MU' + this.newPromoMaxUsers.toString() +
+                                               '_' + this.randomNumber.toString()
+                    );
+                } catch (e) {}
+                
                 var ready = false;
                 if (this.newPromoPlan && this.newPromoTitle && this.newPromoMaxUsers && this.newPromoDiscount &&
                     this.newPromoDuration && this.newPromoExpiration) {

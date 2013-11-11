@@ -24,7 +24,6 @@ define('app/views/add_promo_code_dialog', [
                 Mist.promoAddController.set('newPromoPlan', plan);
                 $('#select-plan-colapsible').trigger('collapse');
                 $('#select-plan-colapsible span.ui-btn-text').text(plan);
-                $('#select-plan-colapsible').collapsible('option', 'collapsedIcon', 'check');
             },
 
             backClicked: function() {

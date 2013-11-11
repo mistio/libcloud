@@ -57,8 +57,14 @@ li.node .status-description {
 }
 
 #time-from-now {
-    margin-bottom: 20px;
+    left: 5px;
+    margin-bottom: -20px;
     margin-top: 4px;
+    position: relative;
+}
+
+#generated-title {
+    margin-bottom: 10px;
 }
 
 #user-details {
@@ -177,15 +183,14 @@ li.node .status-description {
 }
 
 #dialog-add-promo {
-    width: 400px; 
-    max-width: 400px;
+    width: 363px !important;
+    max-width: 400px !important;
     display: none;
 }
 
 #select-promo-popup {
     display: none;
 }
-
 
 .progress-bar {
     display: none;

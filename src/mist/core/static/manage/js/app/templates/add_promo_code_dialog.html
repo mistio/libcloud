@@ -6,7 +6,11 @@
     <div data-role="content">
 
         <div id="promo-form-container">
-            
+
+            <div id="generated-title">
+                <span>Generated title: {{Mist.promoAddController.generatedTitle}}</span>
+            </div>
+
             <label for="promo-title">Title:</label>
             {{view Mist.TextField
                    id="promo-title"
@@ -39,22 +43,25 @@
      
             <label for="#promo-users">Max number of users:</label>
             {{view Mist.TextField
-                   id="promo-duration"
+                   id="promo-users"
                    valueBinding="Mist.promoAddController.newPromoMaxUsers"}}
 
-            <label for="promo-day">Expiration Date: <span>(DD/MM/YYYY)</span></label>
+            <label for="promo-day">Expiration date: <span>(DD/MM/YYYY)</span></label>
             <div>
                 {{view Mist.TextField
                        id="promo-day"
                        class="date"
+                       type="number"
                        valueBinding="Mist.promoAddController.newPromoDay"}}
                 {{view Mist.TextField
                        id="promo-month"
                        class="date"
+                       type="number"
                        valueBinding="Mist.promoAddController.newPromoMonth"}}
                 {{view Mist.TextField
                        id="promo-year"
                        class="date"
+                       type="number"
                        valueBinding="Mist.promoAddController.newPromoYear"}}
             </div>
             <div id="time-from-now">
