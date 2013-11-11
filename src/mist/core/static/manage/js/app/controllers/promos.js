@@ -27,7 +27,7 @@ define('app/controllers/promos', [
                         data.forEach(function(item){
                             that.pushObject(Promo.create(item));
                         });
-                    }).error(function() {
+                    }).error(function(errorThrown, textstate) {
                         error(textstate, errorThrown, 'when getting promo codes');
                     });
                 });

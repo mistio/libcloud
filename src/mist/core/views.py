@@ -759,31 +759,39 @@ def add_promo_code(request):
     db = connection['mist']
     users = db.users
 
-    params = request.json_body       
+    params = request.json_body
     try:
-        promo_code = params.get('promo_code', '')
-        machine_limit = int(params.get('machine_limit', 1))
-        expiration = int(params.get('expiration', 1))
-        duration = int(params.get('duration', 1))
-        number_of_users = int(params.get('users', 1))
+        plan = params['plan']
+        title = params['title']
+        max_users = int(params['max_users'])
+        discount = int(params['discount'])
+        duration = int(params['duration'])
+        expiration_year = params['expiration']['year']
+        expiration_month = params['expiration']['month']
+        expiration_day = params['expiration']['day']
     except:
         return Response('Make sure the parameters are valid', 503)
-        
-    promo_code_dict = {'promo_code': promo_code, 'title': 'PROMO', 'machine_limit': machine_limit, \
-        'expiration': add_months(expiration), 'duration': duration, 'users': number_of_users
+    
+    promo_code = title + '_P' + plan[0] + 'DC' + str(discount) + 'DU' + str(duration) + 'MU' + \
+                 str(max_users) + '_' + hex(getrandbits(64))[2:-1]
+
+    promo_code_dict = {
+        'promo_code' : promo_code,
+        'plan': plan,
+        'title': title,
+        'max_users': max_users,
+        'discount': discount,
+        'duration': duration,
+        'expiration': float(datetime.date(expiration_year, expiration_month, expiration_day).strftime("%s")),
+        'url_token' : sha256(promo_code).hexdigest(),
     }
+    
+    print promo_code_dict
 
     promo_codes = db.promo_codes
     promo_codes.save(promo_code_dict, safe=True)
 
-    ret = {'_id': str(promo_code_dict['_id']),
-            'promo_code': promo_code,
-            'machine_limit': machine_limit,
-            'expiration': datetime.date.fromtimestamp(float(add_months(expiration))).isoformat(),                    
-            'duration': duration,
-            'users': number_of_users                                                         
-    }
-    return ret
+    return promo_code_dict
 
 
 @view_config(route_name='promo_code', request_method='GET', renderer='json')

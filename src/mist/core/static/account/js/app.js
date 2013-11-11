@@ -82,8 +82,15 @@ define( 'app', [
             this.route('account');
             this.route('feedback');
         });
-
-
+        
+        App.Checkbox = Ember.Checkbox.extend({
+            attributeBindings: [
+                'name',
+                'id',
+                'data-inline'
+            ],
+        });
+        
         App.HomeView = Home;
         App.FeedbackView = Feedback;
 

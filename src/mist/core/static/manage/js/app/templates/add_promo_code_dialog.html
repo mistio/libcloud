@@ -7,28 +7,15 @@
 
         <div id="promo-form-container">
 
-            <div id="generated-title">
-                <span>Generated title: {{Mist.promoAddController.generatedTitle}}</span>
-            </div>
-
             <label for="promo-title">Title:</label>
             {{view Mist.TextField
                    id="promo-title"
                    valueBinding="Mist.promoAddController.newPromoTitle"}}
             
-            <label >Plan:</label>
-            <div id="select-plan-colapsible" data-role="collapsible" data-iconpos="right"
-                data-collapsed-icon="arrow-d" data-expanded-icon="arrow-u">
-                <h2>Select plan</h2>
-                <ul class="select-listmenu" data-role="listview">
-                    <li data-icon="false">
-                        <a href="#" title="Basic" {{action "planClicked" target="view"}}>Basic</a>
-                    </li>
-                    <li data-icon="false">
-                        <a href="#" title="Startup" {{action "planClicked" target="view"}}>Startup</a>
-                    </li>
-                </ul>
-            </div>
+            <label >Plans:</label>
+            <label>{{view Mist.Checkbox checkedBinding="Mist.promoAddController.newPromoHasBasic"}} Basic</label>
+            <label>{{view Mist.Checkbox checkedBinding="Mist.promoAddController.newPromoHasStartup"}} Startup</label>
+            <label>{{view Mist.Checkbox checkedBinding="Mist.promoAddController.newPromoHasEnterprise"}} Enterprise</label>
             
             <label for="promo-discount">Discount: <span>(%)</span></label>
             {{view Mist.TextField

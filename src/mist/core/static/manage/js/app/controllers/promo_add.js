@@ -21,9 +21,11 @@ define('app/controllers/promo_add', [
             newPromoDay: null,
             newPromoMonth: null,
             newPromoYear: null,
+            newPromoHasBasic: false,
+            newPromoHasStartup: false,
+            newPromoHasEnterprise: false,
+
             timeFromNow: null,
-            generatedTitle: null,
-            randomNumber: null,
 
             clear: function() {
                 this.set('newPromoPlan', '');
@@ -37,8 +39,6 @@ define('app/controllers/promo_add', [
                 this.set('newPromoDay', d.getDate());
                 this.set('newPromoMonth', d.getMonth());
                 this.set('newPromoYear', d.getFullYear());
-                
-                this.set('randomNumber',  Math.floor((Math.random()*8999)+1000));
                 
                 $('#select-plan-colapsible').trigger('collapse');
                 $('#select-plan-colapsible span.ui-btn-text').text('Select plan');
@@ -104,24 +104,26 @@ define('app/controllers/promo_add', [
             }.observes('newPromoDiscount'),
 
             addPromo: function() {
-                alert('Add a promo, congrats, yada yada yada');
-                return;
-                var payload = { 
-                    'promo_code': this.newPromoTitle,
-                    'expiration': this.newPromoExpiration,
-                    'duration': this.newPromoDuration,
-                    'users': this.newPromoMaxUsers
+                
+                var payload = {
+                    'plan' : this.newPromoPlan,
+                    'title' : this.newPromoTitle,
+                    'max_users' : this.newPromoMaxUsers,
+                    'discount' : this.newPromoDiscount,
+                    'duration' : this.newPromoDuration,
+                    'expiration' : this.newPromoExpiration 
                 };
+                
                 var that = this;
                 $('#dialog-add-promo .ajax-loader').show();
                 $.ajax({
                     url: '/promo_code',
                     type: 'POST',
-                    contentType: "application/json",
+                    contentType: 'application/json',
                     dataType: 'json',
-                    headers: { "cache-control": "no-cache" },
+                    headers: { 'cache-control': 'no-cache' },
                     data: JSON.stringify(payload),
-                    success: function(result) {
+                    success: function(data) {
                         $('#dialog-add-promo .ajax-loader').hide();
                         Mist.promosController.pushObject(Promo.create(result));
                         Ember.run.next(function() {
@@ -138,17 +140,22 @@ define('app/controllers/promo_add', [
                 });
             },
 
+            newPromoPlanObserver: function() {
+                var newPromoPlan = [];
+                if (this.newPromoHasBasic) {
+                    newPromoPlan.push('Basic');
+                }
+                if (this.newPromoHasStartup) {
+                    newPromoPlan.push('Startup');
+                }
+                if (this.newPromoHasEnterprise) {
+                    newPromoPlan.push('Enterprise');
+                }
+                this.set('newPromoPlan', newPromoPlan.length ? newPromoPlan : null);
+                info(this.newPromoPlan);
+            }.observes('newPromoHasBasic', 'newPromoHasStartup', 'newPromoHasEnterprise'),
+
             newPromoObserver: function() {
-                try {
-                    this.set('generatedTitle', this.newPromoTitle +
-                                               '_P' + this.newPromoPlan.charAt(0) +
-                                               'DC' + this.newPromoDiscount.toString() +
-                                               'DU' + this.newPromoDuration.toString() +
-                                               'MU' + this.newPromoMaxUsers.toString() +
-                                               '_' + this.randomNumber.toString()
-                    );
-                } catch (e) {}
-                
                 var ready = false;
                 if (this.newPromoPlan && this.newPromoTitle && this.newPromoMaxUsers && this.newPromoDiscount &&
                     this.newPromoDuration && this.newPromoExpiration) {

@@ -63,10 +63,6 @@ li.node .status-description {
     position: relative;
 }
 
-#generated-title {
-    margin-bottom: 10px;
-}
-
 #user-details {
     margin: 0 auto;
     width: 400px;   
