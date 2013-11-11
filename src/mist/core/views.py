@@ -777,7 +777,7 @@ def add_promo_code(request):
 
     promo_code_dict = {
         'promo_code' : promo_code,
-        'plan': plan,
+        'plans': plan,
         'title': title,
         'max_users': max_users,
         'discount': discount,
