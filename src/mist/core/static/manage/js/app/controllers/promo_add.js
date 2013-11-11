@@ -127,6 +127,8 @@ define('app/controllers/promo_add', [
                         $('#dialog-add-promo .ajax-loader').hide();
                         Mist.promosController.pushObject(Promo.create(data));
                         Ember.run.next(function() {
+                            $('#dialog-add-promo').hide();
+                            $('#dialog-add-promo').popup('close');
                             Ember.run.next(function() {
                                 $('#promos-list').listview();
                                 $('#promos-list').listview('refresh');

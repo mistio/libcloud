@@ -14,11 +14,6 @@ define('app/views/add_promo_code_dialog', [
             tagName: false,
             template: Ember.Handlebars.compile(add_promo_code_dialog_html),
 
-            selectPlanClicked: function() {
-                $('#select-promo-popup').show();
-                $('#sselect-promo-popup').popup('open');
-            },
-
             planClicked: function(event) {
                 var plan = event.target.title;
                 Mist.promoAddController.set('newPromoPlan', plan);
