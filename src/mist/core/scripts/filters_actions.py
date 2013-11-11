@@ -146,6 +146,7 @@ curr_plan_has_expiration = has_curr_plan_with_field_test('expiration', bool)
 curr_plan_expiration_is_string = has_curr_plan_with_field_test('expiration', lambda exp: type(exp) in [str,unicode])
 
 FILTERS = {
+        'has_feedback': has_field('feedback'),
         'has_plan': has_plan,
         'has_rules': has_rules,
         'has_keypairs': has_keypairs,
