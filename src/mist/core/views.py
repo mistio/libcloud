@@ -761,7 +761,7 @@ def add_promo_code(request):
 
     params = request.json_body
     try:
-        plan = params['plan']
+        plans = params['plans']
         title = params['title']
         max_users = int(params['max_users'])
         discount = int(params['discount'])
@@ -772,12 +772,12 @@ def add_promo_code(request):
     except:
         return Response('Make sure the parameters are valid', 503)
     
-    promo_code = title + '_P' + plan[0] + 'DC' + str(discount) + 'DU' + str(duration) + 'MU' + \
+    promo_code = title + 'DC' + str(discount) + 'DU' + str(duration) + 'MU' + \
                  str(max_users) + '_' + hex(getrandbits(64))[2:-1]
 
     promo_code_dict = {
         'promo_code' : promo_code,
-        'plans': plan,
+        'plans': plans,
         'title': title,
         'max_users': max_users,
         'discount': discount,
@@ -786,12 +786,22 @@ def add_promo_code(request):
         'url_token' : sha256(promo_code).hexdigest(),
     }
     
+    print '-_-_----___--_-___----____--_-_'
     print promo_code_dict
-
+    
     promo_codes = db.promo_codes
     promo_codes.save(promo_code_dict, safe=True)
 
-    return promo_code_dict
+    return {
+        'promo_code' : promo_code,
+        'plans': plans,
+        'title': title,
+        'max_users': max_users,
+        'discount': discount,
+        'duration': duration,
+        'expiration': float(datetime.date(expiration_year, expiration_month, expiration_day).strftime("%s")),
+        'url_token' : sha256(promo_code).hexdigest(),
+    }
 
 
 @view_config(route_name='promo_code', request_method='GET', renderer='json')
@@ -806,13 +816,22 @@ def promo_codes(request):
     promo_codes = db.promo_codes
     ret = []
     for promo_code in promo_codes.find({}):
-        ret.append({'_id': str(promo_code['_id']),
-                    'promo_code': promo_code.get('promo_code', ''),
-                    'machine_limit': promo_code.get('machine_limit', ''),                    
-                    'expiration': datetime.date.fromtimestamp(float(promo_code.get('expiration', '0'))).isoformat(),                    
-                    'duration': promo_code.get('duration', ''),
-                    'users': promo_code.get('users', '')                                                            
-                   })
+        try:
+            promo = {
+                'promo_code' : promo_code['promo_code'],
+                'plans': promo_code['plans'],
+                'title': promo_code['title'],
+                'max_users': promo_code['max_users'],
+                'discount': promo_code['discount'],
+                'duration': promo_code['duration'],
+                'expiration': datetime.date.fromtimestamp(promo_code['expiration']).isoformat(),
+                'url_token' : promo_code['url_token'],
+            }
+            ret.append(promo)
+        except:
+            # TODO: We're dealing with an old promo here, delete it somehow
+            pass
+    
     return ret
 
 

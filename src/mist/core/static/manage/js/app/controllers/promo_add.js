@@ -106,7 +106,7 @@ define('app/controllers/promo_add', [
             addPromo: function() {
                 
                 var payload = {
-                    'plan' : this.newPromoPlan,
+                    'plans' : this.newPromoPlans,
                     'title' : this.newPromoTitle,
                     'max_users' : this.newPromoMaxUsers,
                     'discount' : this.newPromoDiscount,
@@ -125,10 +125,10 @@ define('app/controllers/promo_add', [
                     data: JSON.stringify(payload),
                     success: function(data) {
                         $('#dialog-add-promo .ajax-loader').hide();
-                        Mist.promosController.pushObject(Promo.create(result));
+                        Mist.promosController.pushObject(Promo.create(data));
                         Ember.run.next(function() {
-                            $.mobile.changePage('#promos');
                             Ember.run.next(function() {
+                                $('#promos-list').listview();
                                 $('#promos-list').listview('refresh');
                             });
                         });
@@ -141,28 +141,27 @@ define('app/controllers/promo_add', [
             },
 
             newPromoPlanObserver: function() {
-                var newPromoPlan = [];
+                var newPromoPlans = [];
                 if (this.newPromoHasBasic) {
-                    newPromoPlan.push('Basic');
+                    newPromoPlans.push('Basic');
                 }
                 if (this.newPromoHasStartup) {
-                    newPromoPlan.push('Startup');
+                    newPromoPlans.push('Startup');
                 }
                 if (this.newPromoHasEnterprise) {
-                    newPromoPlan.push('Enterprise');
+                    newPromoPlans.push('Enterprise');
                 }
-                this.set('newPromoPlan', newPromoPlan.length ? newPromoPlan : null);
-                info(this.newPromoPlan);
+                this.set('newPromoPlans', newPromoPlans.length ? newPromoPlans : null);
             }.observes('newPromoHasBasic', 'newPromoHasStartup', 'newPromoHasEnterprise'),
 
             newPromoObserver: function() {
                 var ready = false;
-                if (this.newPromoPlan && this.newPromoTitle && this.newPromoMaxUsers && this.newPromoDiscount &&
+                if (this.newPromoPlans && this.newPromoTitle && this.newPromoMaxUsers && this.newPromoDiscount &&
                     this.newPromoDuration && this.newPromoExpiration) {
                         ready = true;
                 }
                 this.set('newPromoReady', ready);
-            }.observes('newPromoPlan',
+            }.observes('newPromoPlans',
                        'newPromoTitle',
                        'newPromoMaxUsers',
                        'newPromoDiscount',
