@@ -52,8 +52,8 @@
                 </select>
             </div>
             <div data-role="fieldcontain">
-                <label for="details-number_of_people">How many people work there?</label>
-                <select id="details-number_of_people">
+                <label for="details-num-of-people">How many people work there?</label>
+                <select id="details-num-of-people">
                     <option value="">-- Select --</option>
                     <option value="1-5">1-5</option>
                     <option value="6-20">6-20</option>
@@ -62,8 +62,8 @@
                 </select>
             </div>
             <div data-role="fieldcontain">
-                <label for="details-number_of_servers">How many servers do you have?</label>
-                <select id="details-number_of_servers">
+                <label for="details-num-of-servers">How many servers do you have?</label>
+                <select id="details-num-of-servers">
                     <option value="">-- Select --</option>
                     <option value="1-5">1-5</option>
                     <option value="6-20">6-20</option>
@@ -86,38 +86,38 @@
         <h3>Billing</h3>
             <div class="plan-container">
                 <table class="plans">
-                    <thead>
-                    <tr>
-                        <th>Plan</th>
-                        <th>Price</th>
-                        <th>Machines to monitor</th>
-                        <th></th>
-                         </tr>
+                   <thead>
+                        <tr>
+                            <th>Plan</th>
+                            <th>Price</th>
+                            <th>Machines to monitor</th>
+                            <th></th>
+                        </tr>
                     </thead>
-
-                <tbody>
-                {{#each Mist.plans}}
-                  <tr {{bindAttr class=": this.title"}}>
-                    <td {{bindAttr class=":name this.title"}}>{{this.title}}</td>
-                    <td {{bindAttr class=":pricing this.title"}}>{{this.price}}</td>
-                    <td {{bindAttr class=":num this.title"}}>{{this.machine_limit}}</td>
-                    <td class="text-right">
-                        <div class="ajax-loader"></div>
-                        <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action openChangePlan this target="view"}}>Upgrade</a>
-                        <a {{bindAttr class=":account-trial this.title"}} data-role="button" data-theme="b" {{action getTrial this target="view"}}>Try it</a>
-                    </td>
-                  </tr>
-                {{/each}}
-                    <tr class="Free"}}>
-                        <td class="name Free"}}>Free</td>
-                        <td class="pricing Free"}}>$0/month</td>
-                        <td class="num Free"}}>0</td>
-                        <td class="text-right">
-                            <div class="ajax-loader"></div>
-                            <a class="account-plan Free"}} data-role="button" data-theme="b" {{action cancelPlan this target="view"}}>Downgrade</a>
-                        </td>
-                    </tr>
-                </tbody>
+    
+                    <tbody>
+                        {{#each Mist.plans}}
+                        <tr {{bindAttr class=": this.title"}}>
+                            <td {{bindAttr class=":name this.title"}}>{{this.title}}</td>
+                            <td {{bindAttr class=":pricing this.title"}}>{{this.price}}</td>
+                            <td {{bindAttr class=":num this.title"}}>{{this.machine_limit}}</td>
+                            <td class="text-right">
+                                <div class="ajax-loader"></div>
+                                <a {{bindAttr class=":account-plan this.title"}} data-role="button" data-theme="b" {{action "openChangePlan" this target="view"}}>Upgrade</a>
+                                <a {{bindAttr class=":account-trial this.title"}} data-role="button" data-theme="b" {{action "getTrial" this target="view"}}>Try it</a>
+                            </td>
+                        </tr>
+                        {{/each}}
+                        <tr class="Free"}}>
+                            <td class="name Free"}}>Free</td>
+                            <td class="pricing Free"}}>$0/month</td>
+                            <td class="num Free"}}>0</td>
+                            <td class="text-right">
+                                <div class="ajax-loader"></div>
+                                <a class="account-plan Free"}} data-role="button" data-theme="b" {{action cancelPlan this target="view"}}>Downgrade</a>
+                            </td>
+                        </tr>
+                    </tbody>
                 </table>
             </div>
     </div>
@@ -131,15 +131,13 @@
                     {{view Mist.TextField
                            id="current-card"
                            class="ui-disabled"
-                           data-mini="true"
                            valueBinding="Mist.detailsController.creditCardDummy"}}
                     <a data-theme="b" data-role="button" id="change-card" {{action "submitNewCard" target="view"}}>Update credit card</a>
                 </div>
-                
             </div>
-
     </div>
     {{/if}}
+
     {{# if Mist.user_plans.length}}
     <div data-role="collapsible" data-collapsed="true" id="subscription-history">
         <h3>Subscription History</h3>
@@ -221,11 +219,15 @@
     </div>
     <div data-role="content" data-theme="c">
     <p>Are you sure you want to change your subscription?</p>
+    <label for="promo-code">Promo code (optional):</label>
+    {{view Mist.TextField
+       id="promo-code"
+       valueBinding="Mist.detailsController.creditCardDummy"}}
     <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
-        <button data-theme="c" {{action cancelChangePlan target="view"}}>No</button>
-        <button data-theme="b" {{action confirmChangePlan target="view"}}>Yes</button>
-        <div class="ajax-loader"></div>
+        <button data-theme="c" {{action "cancelChangePlan" target="view"}}>No</button>
+        <button data-theme="b" {{action "confirmChangePlan" target="view"}}>Yes</button>
     </div>
+    <div class="ajax-loader"></div>
 </div>
 
 <div id="user-dialog" class="mist-dialog" data-role="popup">

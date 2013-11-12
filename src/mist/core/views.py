@@ -56,7 +56,7 @@ log = getLogger('mist.core')
 PLANS = [
         {'title': 'Enterprise',
          'description': '100 monitored servers',
-         'price': '$1599/month',
+         'price': 'Contact us',
          'machine_limit': 100
         },
 

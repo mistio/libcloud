@@ -25,29 +25,32 @@ define('app/views/home', [
             selected_plan: [],
 
             didInsertElement: function() {
-                if (CARD) {
-                    $('#current-card').val('****-****-****-' + CARD);
-                }
-                if (Mist.current_plan['title']) {
-                    if (!(Mist.current_plan['has_expired'])) {
-                        if (Mist.current_plan['title'] == 'Enterprise') {
+                if (Mist.current_plan.title) {
+                    if (!(Mist.current_plan.has_expired)) {
+                        
+                        // Rename buttons
+                        if (Mist.current_plan.title == 'Enterprise') {
                             $('a.Basic').text('Downgrade');
                             $('a.Startup').text('Downgrade');
-                        } else if (Mist.current_plan['title'] == 'Startup') {
+                        } else if (Mist.current_plan.title == 'Startup') {
                             $('a.Basic').text('Downgrade');
                             $('a.Enterprise').text('Upgrade');
-                        } else if (Mist.current_plan['title'] == 'Basic') {
+                        } else if (Mist.current_plan.title == 'Basic') {
                             $('a.Startup').text('Upgrade');
                             $('a.Enterprise').text('Upgrade');
                         }
-                        $('tr.' + Mist.current_plan['title']).addClass('current-plan');
-                        if (!(Mist.current_plan['isTrial'])) {
-                            $('a.' + Mist.current_plan['title']).addClass('ui-disabled');
+                        
+                        // Bold current plan
+                        $('tr.' + Mist.current_plan.title).addClass('current-plan');
+                        
+                        if (!Mist.current_plan.isTrial) {
+                            $('a.' + Mist.current_plan.title).addClass('ui-disabled');
                         } else {
-                            $('tr.' + Mist.current_plan['title'] + ' td.name').text(Mist.current_plan['title'] + ' (trial)');
+                            $('tr.' + Mist.current_plan.title + ' td.name').text(Mist.current_plan.title + ' (trial)');
                         }
-                        $('a.' + Mist.current_plan['title']).text('Your plan');
-                        $('a.' + Mist.current_plan['title']).addClass('ui-disabled');
+                        
+                        $('a.' + Mist.current_plan.title).text('Your plan');
+                        $('a.' + Mist.current_plan.title).addClass('ui-disabled');
                     } else {
                         $('tr.Free').addClass('current-plan');
                         $('a.Free').addClass('ui-disabled');
@@ -69,15 +72,30 @@ define('app/views/home', [
                     $('tr.' + Mist.current_plan['title'] + ' td.name').text(Mist.current_plan['title'] + ' (expires on ' + prettyDate + ')');
                     $('a.Free').addClass('ui-disabled');
                 }
-                if (Mist.detailsController.detailsBuisnessLocation) {
-                    $('#details-country').val(Mist.detailsController.detailsBuisnessLocation);
+                if (Mist.detailsController.detailsBusinessLocation) {
+                    $('#details-country').val(Mist.detailsController.detailsBusinessLocation);
                 }
                 if (Mist.detailsController.detailsNumOfPeople) {
-                    $('#details-number_of_people').val(Mist.detailsController.detailsNumOfPeople);
+                    $('#details-num-of-people').val(Mist.detailsController.detailsNumOfPeople);
                 }
                 if (Mist.detailsController.detailsNumOfServers) {
-                    $('#details-number_of_servers').val(Mist.detailsController.detailsNumOfServers);
+                    $('#details-num-of-servers').val(Mist.detailsController.detailsNumOfServers);
                 }
+                
+                this.handleDropDowns();
+            },
+            
+            handleDropDowns: function() {
+                var that = this;
+                $('#details-country').on('change', function(event) {
+                    Mist.detailsController.set('detailsBusinessLocation', event.target.value);
+                });
+                $('#details-num-of-people').on('change', function(event) {
+                    Mist.detailsController.set('detailsNumOfPeople', event.target.value);
+                });
+                $('#details-num-of-servers').on('change', function(event) {
+                    Mist.detailsController.set('detailsNumOfServers', event.target.value);
+                });
             },
 
             selectPlan: function(plan) {
@@ -234,62 +252,9 @@ define('app/views/home', [
                  }
             },
 
-            saveDetails: function(){
-                $('#details-first-name-required').hide();
-                $('#details-last-name-required').hide();
-                $('#details-company-required').hide();
-                $('#details-country-required').hide();
-                $('#details-number_of_people-required').hide();
-                $('#details-number_of_servers-required').hide();
-                if ($('#details-user-first-name').val() && $('#details-user-last-name').val() && $('#details-company-name').val() && $('#details-country').val() && $('#details-number_of_people').val() && $('#details-number_of_servers').val()) {
-                    $('#account-details .ajax-loader').show();
-                    $('#save-details').addClass('ui-disabled');
-                    var payload = {
-                        "action": 'update_details',
-                        "first_name": $('#details-user-first-name').val(),
-                        "last_name": $('#details-user-last-name').val(),
-                        "company_name": $('#details-company-name').val(),
-                        "country": $('#details-country').val(),
-                        "number_of_servers": $('#details-number_of_servers').val(),
-                        "number_of_people": $('#details-number_of_people').val()
-                    };
-                    $.ajax({
-                        url: '/account',
-                        type: "POST",
-                        dataType: "json",
-                        headers: { "cache-control": "no-cache" },
-                        data: JSON.stringify(payload),
-                        success: function(result) {
-                            $('#account-details .ajax-loader').hide();
-                            $('#save-details').removeClass('ui-disabled');
-                        },
-                        error: function(jqXHR, textstate, errorThrown){
-                            Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
-                            $('#account-details .ajax-loader').hide();
-                            $('#save-details').removeClass('ui-disabled');
-                        }
-                    });
-                } else {
-                    if (!($('#details-user-first-name').val())) {
-                        $('#details-user-first-name').focus();
-                        $('#details-first-name-required').show();
-                    } else if (!($('#details-user-last-name').val())) {
-                        $('#details-user-last-name').focus();
-                        $('#details-last-name-required').show();
-                    } else if (!($('#details-company-name').val())) {
-                        $('#details-company-name').focus();
-                        $('#details-company-required').show();
-                    } else if (!($('#details-country').val())) {
-                        $('#details-country').focus();
-                        $('#details-country-required').show();
-                    } else if (!($('#details-number_of_servers').val())) {
-                        $('#details-number_of_servers').focus();
-                        $('#details-number_of_servers-required').show();
-                    } else if (!($('#details-number_of_people').val())) {
-                        $('#details-number_of_people').focus();
-                        $('#details-number_of_people-required').show();
-                    }
-                }
+            saveDetails: function() {
+                Mist.detailsController.saveDetails();
+
             },
 
             getTrial: function(plan){

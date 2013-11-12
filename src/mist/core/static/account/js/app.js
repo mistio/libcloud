@@ -25,13 +25,15 @@ define( 'app', [
     'app/views/countries',
     'app/controllers/notification',
     'app/controllers/details',
+    'app/controllers/subscription',
     'ember'
     ], function($,
                 Home,
                 Feedback,
                 Countries,
                 NotificationController,
-                DetailsController
+                DetailsController,
+                SubscriptionController
                 ) {
     function initialize() {
 
@@ -82,6 +84,7 @@ define( 'app', [
         App.set('mon_count', MON_COUNT);
         App.set('notificationController', NotificationController.create());
         App.set('detailsController', DetailsController.create());
+        App.set('subscriptionController', SubscriptionController.create());
 
         App.Router.map(function() {
             this.route('account');
