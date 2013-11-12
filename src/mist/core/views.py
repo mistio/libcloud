@@ -814,17 +814,16 @@ def promo_codes(request):
     ret = []
     for promo_code in promo_codes.find({}):
         try:
-            promo = {
+            ret.append({
                 'promo_code' : promo_code['promo_code'],
                 'plans': promo_code['plans'],
                 'title': promo_code['title'],
-                'max_users': promo_code['max_users'],
+                'maxUsers': promo_code['max_users'],
                 'discount': promo_code['discount'],
                 'duration': promo_code['duration'],
                 'expiration': datetime.date.fromtimestamp(promo_code['expiration']).isoformat(),
                 'url_token' : promo_code['url_token'],
-            }
-            ret.append(promo)
+            })
         except:
             # TODO: We're dealing with an old promo here, delete it somehow
             pass

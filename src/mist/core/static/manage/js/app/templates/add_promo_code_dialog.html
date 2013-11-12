@@ -11,23 +11,22 @@
             {{view Mist.TextField
                    id="promo-title"
                    valueBinding="Mist.promoAddController.newPromoTitle"}}
-            
+
             <label >Plans:</label>
             <label>{{view Mist.Checkbox checkedBinding="Mist.promoAddController.newPromoHasBasic"}} Basic</label>
             <label>{{view Mist.Checkbox checkedBinding="Mist.promoAddController.newPromoHasStartup"}} Startup</label>
             <label>{{view Mist.Checkbox checkedBinding="Mist.promoAddController.newPromoHasEnterprise"}} Enterprise</label>
-            
+
             <label for="promo-discount">Discount: <span>(%)</span></label>
             {{view Mist.TextField
                    id="promo-discount"
                    valueBinding="Mist.promoAddController.newPromoDiscount"}}
-            
 
             <label for="#promo-duration">Duration: <span>(days)</span></label>
             {{view Mist.TextField
                    id="promo-duration"
                    valueBinding="Mist.promoAddController.newPromoDuration"}}
-     
+
             <label for="#promo-users">Max number of users:</label>
             {{view Mist.TextField
                    id="promo-users"

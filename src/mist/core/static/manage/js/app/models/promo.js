@@ -7,10 +7,9 @@ define('app/models/promo', ['ember'],
     function() {
         return Ember.Object.extend({
 
-            PLANS: { basic:'basic', startup: 'startup'},
-            DURATION_UNITS: { day: 'day', month: 'month'},
+            PLANS: { basic:'Basic', startup: 'Startup', enterprise: 'Enterprise'},
             
-            plan: null,
+            plans: null,
             title: null,
             users: null,
             maxUsers: null,
