@@ -762,13 +762,13 @@ def add_promo_code(request):
     params = request.json_body
     try:
         plans = params['plans']
-        title = params['title']
+        title = params['title'].replace(' ', '')
         max_users = int(params['max_users'])
         discount = int(params['discount'])
         duration = int(params['duration'])
-        expiration_year = params['expiration']['year']
-        expiration_month = params['expiration']['month']
-        expiration_day = params['expiration']['day']
+        expiration_year = int(params['expiration']['year'])
+        expiration_month = int(params['expiration']['month'])
+        expiration_day = int(params['expiration']['day'])
     except:
         return Response('Make sure the parameters are valid', 503)
     
@@ -779,6 +779,7 @@ def add_promo_code(request):
         'promo_code' : promo_code,
         'plans': plans,
         'title': title,
+        'users': [],
         'max_users': max_users,
         'discount': discount,
         'duration': duration,
@@ -793,7 +794,8 @@ def add_promo_code(request):
         'promo_code' : promo_code,
         'plans': plans,
         'title': title,
-        'max_users': max_users,
+        'users': [],
+        'maxUsers': max_users,
         'discount': discount,
         'duration': duration,
         'expiration': float(datetime.date(expiration_year, expiration_month, expiration_day).strftime("%s")),
@@ -818,6 +820,7 @@ def promo_codes(request):
                 'promo_code' : promo_code['promo_code'],
                 'plans': promo_code['plans'],
                 'title': promo_code['title'],
+                'users': promo_code['users'],
                 'maxUsers': promo_code['max_users'],
                 'discount': promo_code['discount'],
                 'duration': promo_code['duration'],

@@ -127,14 +127,15 @@ define('app/controllers/promo_add', [
                     success: function(data) {
                         $('#dialog-add-promo .ajax-loader').hide();
                         Mist.promosController.pushObject(Promo.create(data));
-                        that.clear();
+                        $('#dialog-add-promo').hide();
+                        $('#dialog-add-promo').popup('close');
                         Ember.run.next(function() {
-                            $('#dialog-add-promo').hide();
-                            $('#dialog-add-promo').popup('close');
-                            Ember.run.next(function() {
+                            try {
                                 $('#promos-list').listview();
-                                $('#promos-list').listview('refresh');
-                            });
+                                Ember.run.next(function() {
+                                    $('#promos-list').listview('refresh');
+                                });
+                            } catch (e) {}
                         });
                     },
                     error: function(jqXHR) {
@@ -160,6 +161,9 @@ define('app/controllers/promo_add', [
 
             newPromoObserver: function() {
                 var ready = false;
+                if (this.newPromoTitle) {
+                    this.set('newPromoTitle', this.newPromoTitle.replace(/ /g,''));
+                }
                 if (this.newPromoPlans && this.newPromoTitle && this.newPromoMaxUsers && this.newPromoDiscount &&
                     this.newPromoDuration && this.newPromoExpiration) {
                         ready = true;
