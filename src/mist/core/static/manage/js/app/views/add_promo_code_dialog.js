@@ -27,7 +27,11 @@ define('app/views/add_promo_code_dialog', [
             },
 
             addClicked: function() {
-                Mist.promoAddController.addPromo();
+                if (Mist.promoAddController.newPromoReady) {
+                    Mist.promoAddController.addPromo();
+                } else {
+                    alert('Fill all fields');
+                }
             }
         });
     }

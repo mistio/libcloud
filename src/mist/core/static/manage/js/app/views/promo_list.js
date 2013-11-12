@@ -16,6 +16,10 @@ define('app/views/promo_list', [
                 Mist.promoAddController.clear();
                 $('#dialog-add-promo').show();
                 $('#dialog-add-promo').popup('open');
+                Ember.run.next(function() {
+                    $("input[type='checkbox']").checkboxradio();
+                    $("input[type='checkbox']").checkboxradio('refresh');
+                });
             },
         });
     }

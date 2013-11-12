@@ -28,20 +28,21 @@ define('app/controllers/promo_add', [
             timeFromNow: null,
 
             clear: function() {
-                this.set('newPromoPlan', '');
-                this.set('newPromoTitle', '');
-                this.set('newPromoMaxUsers', '');
-                this.set('newPromoDiscount', '');
-                this.set('newPromoDuration', '');
-                this.set('newPromoExpiration', '');
+                this.set('newPromoPlan', null);
+                this.set('newPromoTitle', null);
+                this.set('newPromoMaxUsers', null);
+                this.set('newPromoDiscount', null);
+                this.set('newPromoDuration', null);
+                this.set('newPromoExpiration', null);
                 
                 var d = new Date();
                 this.set('newPromoDay', d.getDate());
                 this.set('newPromoMonth', d.getMonth());
                 this.set('newPromoYear', d.getFullYear());
                 
-                $('#select-plan-colapsible').trigger('collapse');
-                $('#select-plan-colapsible span.ui-btn-text').text('Select plan');
+                this.set('newPromoHasBasic', false);
+                this.set('newPromoHasStartup', false);
+                this.set('newPromoHasEnterprise', false);
                 
                 this.newPromoObserver();
             },
@@ -126,6 +127,7 @@ define('app/controllers/promo_add', [
                     success: function(data) {
                         $('#dialog-add-promo .ajax-loader').hide();
                         Mist.promosController.pushObject(Promo.create(data));
+                        that.clear();
                         Ember.run.next(function() {
                             $('#dialog-add-promo').hide();
                             $('#dialog-add-promo').popup('close');
@@ -135,7 +137,7 @@ define('app/controllers/promo_add', [
                             });
                         });
                     },
-                    error: function(jqXHR, textstate, errorThrown) {
+                    error: function(jqXHR) {
                         $('#dialog-add-promo .ajax-loader').hide();
                         alert(jqXHR.responseText);
                     }
