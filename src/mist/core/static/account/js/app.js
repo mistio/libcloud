@@ -22,12 +22,16 @@ define( 'app', [
     'jquery',
     'app/views/home',
     'app/views/feedback',
+    'app/views/countries',
     'app/controllers/notification',
+    'app/controllers/details',
     'ember'
     ], function($,
                 Home,
                 Feedback,
-                NotificationController
+                Countries,
+                NotificationController,
+                DetailsController
                 ) {
     function initialize() {
 
@@ -77,6 +81,7 @@ define( 'app', [
         App.set('user_plans', USER_PLANS);
         App.set('mon_count', MON_COUNT);
         App.set('notificationController', NotificationController.create());
+        App.set('detailsController', DetailsController.create());
 
         App.Router.map(function() {
             this.route('account');
@@ -90,13 +95,21 @@ define( 'app', [
                 'data-inline'
             ],
         });
+
+        App.TextField = Ember.TextField.extend({
+            attributeBindings: [
+                'name',
+                'data-theme'
+            ]
+        });
         
         App.HomeView = Home;
         App.FeedbackView = Feedback;
+        App.CountriesView = Countries;
 
         // Expose the application globally
         window.Mist = App;
-        return App
+        return App;
     }
 
 

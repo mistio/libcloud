@@ -140,8 +140,8 @@ define('app/views/home', [
         	    $('#change-password-dialog').popup('close');
             },
 
-            openPasswordDialog: function(){
-                $("#change-password-dialog").popup('open', {transition: 'pop'});
+            changePasswordClicked: function(){
+                $("#change-password-dialog").popup('open');
             },
 
             openCardDialog: function(){

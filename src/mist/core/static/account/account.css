@@ -82,18 +82,8 @@ td.text-right {
     padding-top: 10px;
 }
 
-/* Conditional for < 600px */
-@media only screen and  (max-width: 641px) {
-
-}
-
 /* Conditional for < 740px */
 @media only screen and  (max-width: 740px) {
-
-    #account-details .field-input {
-        max-width:100%;
-        width: 100%;
-    }
 
     .account-trial {
         margin-right: 0;
@@ -101,10 +91,6 @@ td.text-right {
 
     td.text-right {
         min-width: 0;
-    }
-
-    #save-details {
-        margin-top: 7px;
     }
 
     #page-one .field-input {
@@ -121,6 +107,77 @@ td.text-right {
     font-weight: bold;
 }
 
+/***************************************
+ * ACCOUNT DETAILS 
+ */
+
+.details-container div.ui-input-text, .details-container div.ui-select {
+    max-width: 70%;
+    float: right;
+    margin-top: 10px;
+}
+
+.details-container .ui-field-contain label {
+    position: relative;
+    top: 20px;
+    width: 235px !important;
+}
+
+#save-details {
+    clear: both;
+    float: right;
+    width: 70%;
+}
+
+@media only screen and  (max-width: 950px) {
+
+    .details-container div.ui-input-text, .details-container div.ui-select {
+        max-width: 60%;
+    }
+
+    #save-details {
+        width: 60%;
+    }
+}
+
+@media only screen and  (max-width: 720px) {
+
+    .details-container div.ui-input-text, .details-container div.ui-select {
+        max-width: 45%;
+    }
+
+    #save-details {
+        width: 45%;
+    }
+}
+
+@media only screen and  (max-width: 620px) {
+
+    .details-container div.ui-input-text, .details-container div.ui-select {
+        min-width: 100%;
+    }
+
+    .details-container .ui-field-contain label {
+        top: 0;
+        margin-top: 12px;
+    }
+
+    #save-details {
+        width: 100%;
+    }
+}
+
+@media only screen and  (max-width: 620px) {
+
+    .details-container .ui-field-contain label {
+        left: -12px;
+    }
+}
+
+/*
+ * EOF ACCOUNT DETAILS 
+ **********************************/
+
 .plan-title {
     font-weight: bold;
 }
@@ -130,7 +187,7 @@ td.text-right {
     width: 200px;
 }
 
-#save-details, #next-page, #send-feedback {
+#next-page, #send-feedback {
     width: 150px;
     float: right;
 }
