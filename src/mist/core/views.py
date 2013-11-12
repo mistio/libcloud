@@ -701,34 +701,31 @@ def update_user(request, renderer='json'):
                 return Response('No Promo code', 400) 
                 
             promo_codes = db.promo_codes
-            promo_code_dict = promo_codes.find_one({'promo_code': promo_code})
+            promo_code = promo_codes.find_one({'title': promo_code})
                         
-            if not promo_code_dict:
-                return Response('Invalid promo code', 400)        
+            if not promo_code:
+                return Response('Promo code not found', 404)        
 
-            if int(promo_code_dict.get('users', 0)) <= 0:
+            max_users = promo_code.setdefault('max_users', 0)
+            users = promo_code.setdefault('users', [])
+            expiration = promo_code.setdefault('expiration', 0)
+            if type(users) is not list:
+                return Response("Old promo code no longer valid.", 400)
+
+            if max_users and len(users) >= max_users:
                 return Response('Promo code has already been used!', 400)                
 
-            expiration = int(promo_code_dict.get('expiration', 0))
-            if time() > expiration:
+            if expiration and time() > int(expiration):
                 return Response('Promo code has expired!', 400)       
                            
-            duration = int(promo_code_dict.get('duration'))
-            machine_limit = int(promo_code_dict.get('machine_limit'))
-
-            promo_code_plan = {'started': time(), 'title': 'PROMO', \
-                    'expiration': add_months(duration) , 'promo_code': promo_code, 'machine_limit': machine_limit}
-
             #save promo code users on the promo code
-            promo_code_dict['users'] = int(promo_code_dict['users']) -1
-            promo_codes.save(promo_code_dict, safe=True)
+            promo_code['users'].append(user['email'])
+            promo_codes.save(promo_code, safe=True)
             
-            update_user_plans = update_user.get('plans', [])
-            update_user_plans.append(promo_code_plan)
-            update_user['plans'] = update_user_plans
+            update_user_promos = update_user.setdefault('promo_codes', [])
+            update_user_promos.append(promo_code['title'])
             log.debug("will now save (promo)")
-            ret =  {'plan': promo_code_plan, 'plans': user_plans(update_user)}            
-            return ret
+            return Response("OK", 200)
                            
         #change status
         if change_status and change_status in ['pending', 'confirmed']:
@@ -771,36 +768,27 @@ def add_promo_code(request):
         expiration_day = int(params['expiration']['day'])
     except:
         return Response('Make sure the parameters are valid', 503)
-    
-    promo_code = title + 'DC' + str(discount) + 'DU' + str(duration) + 'MU' + \
-                 str(max_users) + '_' + hex(getrandbits(64))[2:-1]
 
-    promo_code_dict = {
-        'promo_code' : promo_code,
+    promo_codes = db.promo_codes
+    promo_code = db.promo_codes.find_one({'title': title})
+    if promo_code:
+        return Response("Backend with same name exists", 400)
+
+    promo_code = {
         'plans': plans,
         'title': title,
-        'users': [],
+        'users': [],]
         'max_users': max_users,
         'discount': discount,
         'duration': duration,
         'expiration': float(datetime.date(expiration_year, expiration_month, expiration_day).strftime("%s")),
-        'url_token' : sha256(promo_code).hexdigest(),
+        'url_token' : hex(getrandbits(64))[2:-1]
     }
     
-    promo_codes = db.promo_codes
-    promo_codes.save(promo_code_dict, safe=True)
 
-    return {
-        'promo_code' : promo_code,
-        'plans': plans,
-        'title': title,
-        'users': [],
-        'maxUsers': max_users,
-        'discount': discount,
-        'duration': duration,
-        'expiration': float(datetime.date(expiration_year, expiration_month, expiration_day).strftime("%s")),
-        'url_token' : sha256(promo_code).hexdigest(),
-    }
+    promo_codes.save(promo_code, safe=True)
+
+    return promo_code_dict
 
 
 @view_config(route_name='promo_code', request_method='GET', renderer='json')
@@ -817,11 +805,10 @@ def promo_codes(request):
     for promo_code in promo_codes.find({}):
         try:
             ret.append({
-                'promo_code' : promo_code['promo_code'],
                 'plans': promo_code['plans'],
                 'title': promo_code['title'],
+                'max_users': promo_code['max_users'],
                 'users': promo_code['users'],
-                'maxUsers': promo_code['max_users'],
                 'discount': promo_code['discount'],
                 'duration': promo_code['duration'],
                 'expiration': datetime.date.fromtimestamp(promo_code['expiration']).isoformat(),
@@ -988,6 +975,7 @@ def register(request):
     db = connection['mist']    
     email = request.params.get('email', '').lower()
     promo_code = request.params.get('promo_code', '')
+    token = request.params.get('token', '')
     name = request.params.get('name', '')
     company_name = request.params.get('company_name', '')
     number_of_servers = request.params.get('number_of_servers', '')
@@ -995,18 +983,26 @@ def register(request):
     if email.split('@')[1] in banned:
         return Response('Email provider is banned', 400)
 
-    if promo_code:
-        promo_codes = db.promo_codes
-        promo_code_dict = promo_codes.find_one({'promo_code': promo_code})
-        if not promo_code_dict:
-            return Response('Invalid promo code', 400)        
+    if promo_code or token:
+        if promo_code:
+            promo_code = db.promo_codes.find_one({'title': promo_code})
+        else:
+            promo_code = db.promo_codes.find_one({'url_token': token})
 
-        if int(promo_code_dict.get('users', 0)) <= 0:
+        if not promo_code:
+            return Response('Promo code not found', 404)        
+
+        max_users = promo_code.setdefault('max_users', 0)
+        users = promo_code.setdefault('users', [])
+        expiration = promo_code.setdefault('expiration', 0)
+        if type(users) is not list:
+            return Response("Old promo code no longer valid.", 400)
+
+        if max_users and len(users) >= max_users:
             return Response('Promo code has already been used!', 400)                
 
-        expiration = int(promo_code_dict.get('expiration', 0))
-        if time() > expiration:
-            return Response('Promo code has expired!', 400)                
+        if expiration and time() > int(expiration):
+            return Response('Promo code has expired!', 400)       
 
     users = db.users
     user = users.find_one({'email': email})
@@ -1021,6 +1017,15 @@ def register(request):
         last_name = ''
     
     if not user:
+        if promo_code:
+            #save promo code users on the promo code
+            promo_code['users'].append(user['email'])
+            db.promo_codes.save(promo_code, safe=True)
+            
+            update_user_promos = update_user.setdefault('promo_codes', [])
+            update_user_promos.append(promo_code['title'])
+            log.debug("assigned promo code")
+
         log.debug("will now save (register)")
         feedback = {'company_name': company_name,
                     'number_of_servers': number_of_servers}
@@ -1034,22 +1039,6 @@ def register(request):
                 'status': 'pending',
                 'feedback': feedback}
         users.save(user)
-
-        if promo_code:     
-            duration = int(promo_code_dict.get('duration', 1))
-            machine_limit = int(promo_code_dict.get('machine_limit', 1))                
-
-            promo_code_plan = {'started': time(), 'title': 'PROMO', \
-                    'expiration': add_months(duration) , 'promo_code': promo_code, 'machine_limit': machine_limit}
-
-            user = users.find_one({'activation_key': activation_key})                   
-            user['plans'] = [promo_code_plan]
-            log.debug("will now save (register)")
-            users.save(user, safe=True)
-
-            #save promo code users on the promo code
-            promo_code_dict['users'] = int(promo_code_dict['users']) -1
-            promo_codes.save(promo_code_dict, safe=True)
     
     elif user['status'] == 'pending':
         activation_key = user['activation_key']
