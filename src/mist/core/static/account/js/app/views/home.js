@@ -9,6 +9,7 @@ define('app/views/home', [
     function(home_html) {
         return Ember.View.extend({
             gravatarURL: 'https://www.gravatar.com/avatar/'+md5(EMAIL)+'?d=blank&s=40',
+            /*
             email: EMAIL,
             country: COUNTRY,
             number_of_people: NUMBER_OF_PEOPLE,
@@ -17,6 +18,7 @@ define('app/views/home', [
             lastName: LAST_NAME,
             company_name: COMPANY_NAME,
             credit_card: CARD,
+            */
             logout: true,
             mon_count: MON_COUNT,
             allowed_machines: 0,
@@ -67,14 +69,14 @@ define('app/views/home', [
                     $('tr.' + Mist.current_plan['title'] + ' td.name').text(Mist.current_plan['title'] + ' (expires on ' + prettyDate + ')');
                     $('a.Free').addClass('ui-disabled');
                 }
-                if (COUNTRY) {
-                    $('#details-country').val(COUNTRY);
+                if (Mist.detailsController.detailsBuisnessLocation) {
+                    $('#details-country').val(Mist.detailsController.detailsBuisnessLocation);
                 }
-                if (NUMBER_OF_PEOPLE) {
-                    $('#details-number_of_people').val(NUMBER_OF_PEOPLE);
+                if (Mist.detailsController.detailsNumOfPeople) {
+                    $('#details-number_of_people').val(Mist.detailsController.detailsNumOfPeople);
                 }
-                if (NUMBER_OF_SERVERS) {
-                    $('#details-number_of_servers').val(NUMBER_OF_SERVERS);
+                if (Mist.detailsController.detailsNumOfServers) {
+                    $('#details-number_of_servers').val(Mist.detailsController.detailsNumOfServers);
                 }
             },
 

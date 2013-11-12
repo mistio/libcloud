@@ -9,9 +9,16 @@ define('app/controllers/details', [
     function() {
         return Ember.Object.extend({
 
-            detailsFirstName: null,
-
+            detailsFirstName: FIRST_NAME,
+            detailsLastName: LAST_NAME,
+            detailsEmail: EMAIL,
+            detailsBusinessLocation: COUNTRY,
+            detailsNumOfPeople: NUMBER_OF_PEOPLE,
+            detailsNumOfServers: NUMBER_OF_SERVERS,
+            detailsCompanyName: COMPANY_NAME,
+            detailsCreditCard: CARD,
             
+            creditCardDummy: '****-****-****-' + CARD,
         });
     }
 );

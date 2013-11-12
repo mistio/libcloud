@@ -55,20 +55,20 @@
                 <label for="details-number_of_people">How many people work there?</label>
                 <select id="details-number_of_people">
                     <option value="">-- Select --</option>
-                    <option vale="1-5">1-5</option>
-                    <option vale="6-20">6-20</option>
-                    <option vale="21-100">21-100</option>
-                    <option vale="100+">100+</option>
+                    <option value="1-5">1-5</option>
+                    <option value="6-20">6-20</option>
+                    <option value="21-100">21-100</option>
+                    <option value="100+">100+</option>
                 </select>
             </div>
             <div data-role="fieldcontain">
                 <label for="details-number_of_servers">How many servers do you have?</label>
                 <select id="details-number_of_servers">
                     <option value="">-- Select --</option>
-                    <option vale="1-5">1-5</option>
-                    <option vale="6-20">6-20</option>
-                    <option vale="21-100">21-100</option>
-                    <option vale="100+">100+</option>
+                    <option value="1-5">1-5</option>
+                    <option value="6-20">6-20</option>
+                    <option value="21-100">21-100</option>
+                    <option value="100+">100+</option>
                 </select>
             </div>
 
@@ -122,15 +122,20 @@
             </div>
     </div>
 
-    {{#if view.credit_card}}
+    {{#if Mist.detailsController.detailsCreditCard}}
     <div data-role="collapsible" data-collapsed="true" id="account-details">
         <h3>Invoice and Payments</h3>
-            <div class="details-container">
-                <div class="field-legend">Current Card: </div>
-                <div class="field-input">
-                    <input type="text" data-mini="true" id="current-card" class="ui-disabled" />
+            <div id="credit-card-container" class="details-container">
+                <div data-role="fieldcontain">
+                    <label for="current-card">Current Card:</label>
+                    {{view Mist.TextField
+                           id="current-card"
+                           class="ui-disabled"
+                           data-mini="true"
+                           valueBinding="Mist.detailsController.creditCardDummy"}}
+                    <a data-theme="b" data-role="button" id="change-card" {{action "submitNewCard" target="view"}}>Update credit card</a>
                 </div>
-                <a data-theme="b" data-role="button" id="button-change-card" {{action "submitNewCard" target="view"}}>Update credit card</a>
+                
             </div>
 
     </div>
