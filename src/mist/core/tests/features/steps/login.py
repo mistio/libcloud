@@ -50,9 +50,9 @@ def login_fillin_signup_form(context):
         context.browser.find_by_css('#number_of_servers-button').click()
         context.browser.find_by_css('#number_of_servers-menu li')[1].click()
     except:
-        context.browser.execute_script("$('#name').val(%s)" % context.name)
-        context.browser.execute_script("$('#email').val(%s)" % context.email)
-        context.browser.execute_script("$('#company_name').val(%s)" % context.company)
+        context.browser.execute_script("$('#name').val('%s')" % context.name)
+        context.browser.execute_script("$('#email').val('%s')" % context.email)
+        context.browser.execute_script("$('#company_name').val('%s')" % context.company)
         context.browser.execute_script(" $('#number_of_servers-button').click()")
         context.browser.execute_script("$('#number_of_servers-menu li')[1].click()")
 
