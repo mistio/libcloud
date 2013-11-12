@@ -3,7 +3,7 @@
    When:
        I visit mist.io                                             |login_visit_home_page()
        I click outside of the popup                                |login_click_outside_popup()
-       I fill in the sign up for                                   |login_fillin_signup_form()
+       I fill in the sign up form                                  |login_fillin_signup_form()
        I fill in my email                                          |login_fillin_email()
        I click the link in the email I received                    |login_click_link_in_email()
        I fill in my password                                       |login_fillin_password()
@@ -43,12 +43,18 @@ def login_click_outside_popup(context):
 
 @when(u'I fill in the sign up form')
 def login_fillin_signup_form(context):
-    context.browser.find_by_css('#name').fill(context.name)
-    context.browser.find_by_css('#email').fill(context.email)
-    context.browser.find_by_css('#company_name').fill(context.company)
-    context.browser.find_by_css('#number_of_servers-button').click()
-    context.browser.find_by_css('#number_of_servers-menu li')[1].click()
-
+    try:
+        context.browser.find_by_css('#name').fill(context.name)
+        context.browser.find_by_css('#email').fill(context.email)
+        context.browser.find_by_css('#company_name').fill(context.company)
+        context.browser.find_by_css('#number_of_servers-button').click()
+        context.browser.find_by_css('#number_of_servers-menu li')[1].click()
+    except:
+        context.browser.execute_script("$('#name').val(%s)" % context.name)
+        context.browser.execute_script("$('#email').val(%s)" % context.email)
+        context.browser.execute_script("$('#company_name').val(%s)" % context.company)
+        context.browser.execute_script(" $('#number_of_servers-button').click()")
+        context.browser.execute_script("$('#number_of_servers-menu li')[1].click()")
 
 @when(u'I click the link in the email I received')
 def login_click_link_in_email(context):
