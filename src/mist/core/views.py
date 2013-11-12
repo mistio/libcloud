@@ -786,9 +786,6 @@ def add_promo_code(request):
         'url_token' : sha256(promo_code).hexdigest(),
     }
     
-    print '-_-_----___--_-___----____--_-_'
-    print promo_code_dict
-    
     promo_codes = db.promo_codes
     promo_codes.save(promo_code_dict, safe=True)
 
