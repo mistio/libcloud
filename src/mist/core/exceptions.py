@@ -1,7 +1,6 @@
 from mist.io.exceptions import UnauthorizedError, ServiceUnavailableError
 
 
-
 # PAYMENT REQUIRED (translated as 402 in views)
 class PaymentRequiredError(BaseError):
     msg = "Payment required"

@@ -273,3 +273,50 @@ def zendesk_sso(user, return_to=''):
     shared_key = 'm62Svl6f9uk66sPVY94IfSMybeWzmVyTlkmsCsRy49ZP4m61'
     token = jwt.encode(payload, shared_key)
     return "https://" + subdomain + ".zendesk.com/access/jwt?jwt=" + token + "&return_to=" + return_to
+
+def core_wrapper(func):
+    """This is a decorator function that wraps around certain mist.io.methods.
+
+    It is mainly used to add log event capabilities to methods define in io,
+    without the need to manually redefine them in core.
+
+    """
+    name = func.func_name
+    if name == 'add_backend':
+        def wrapped_func(*args, **kwargs):
+            ret = func(*args, **kwargs)
+            log.event(args[0].email, backend_id=ret, action=name)
+            return ret
+    elif name == 'delete_backend':
+        def wrapped_func(*args, **kwargs):
+            ret = func(*args, **kwargs)
+            log.event(args[0].email, backend_id=args[1], action=name)
+            return ret
+    elif name in ['add_key', 'delete_key']:
+        def wrapped_func(*args, **kwargs):
+            ret = func(*args, **kwargs)
+            log.event(args[0].email, key_id=args[1], action=name)
+            return ret
+    elif name in ['associate_key', 'disassociate_key']:
+        def wrapped_func(*args, **kwargs):
+            ret = func(*args, **kwargs)
+            log.event(args[0].email, key_id=args[1], backend_id=args[2],
+                      machine_id=args[3], deploy=bool(args[4]), action=name)
+            return ret
+    elif name == 'create_machine':
+        def wrapped_func(*args, **kwargs):
+            ret = func(*args, **kwargs)
+            log.event(args[0].email, backend_id=args[1], machine_id=ret['id'],
+                      action=name)
+            return ret
+    elif name == 'destroy_machine':
+        def wrapped_func(*args, **kwargs):
+            ret = func(*args, **kwargs)
+            log.event(args[0].email, backend_id=args[1], machine_id=args[2],
+                      action=name)
+    # should also handle list_machines and set/delete machine metadata
+    else:
+        log.warning("Core_wrapper: %s unrecognised, will not wrap.", name)
+        def wrapped_func(*args, **kwargs):
+            return func(*args, **kwargs)
+    return wrapped_func

@@ -15,7 +15,6 @@ from mist.io.exceptions import *
 from mist.core.exceptions import *
 
 
-
 def enable_monitoring(user, backend_id, machine_id, name='',
                       dns_name='', public_ips=None):
     """Enable monitoring for a machine.
