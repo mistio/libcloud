@@ -772,23 +772,32 @@ def add_promo_code(request):
     promo_codes = db.promo_codes
     promo_code = db.promo_codes.find_one({'title': title})
     if promo_code:
-        return Response("Backend with same name exists", 400)
+        return Response("Promo code with same name exists", 400)
 
     promo_code = {
         'plans': plans,
         'title': title,
         'users': [],
-        'maxUsers': max_users,
+        'max_users': max_users,
         'discount': discount,
         'duration': duration,
         'expiration': float(datetime.date(expiration_year, expiration_month, expiration_day).strftime("%s")),
-        'urlToken' : hex(getrandbits(64))[2:-1]
+        'url_token' : hex(getrandbits(64))[2:-1]
     }
     
 
     promo_codes.save(promo_code, safe=True)
 
-    return promo_code_dict
+    return {
+        'plans': promo_code['plans'],
+        'title': promo_code['title'],
+        'users': promo_code['users'],
+        'maxUsers': promo_code['max_users'],
+        'discount': promo_code['discount'],
+        'duration': promo_code['duration'],
+        'expiration': promo_code['expiration'],
+        'urlToken' : promo_code['url_token']
+    }
 
 
 @view_config(route_name='promo_code', request_method='GET', renderer='json')
