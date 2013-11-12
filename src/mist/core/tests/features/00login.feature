@@ -18,9 +18,9 @@ Feature: Sign Up
             Then I should see "PLEASE READ THE FOLLOWING TERMS"
         When I click outside of the popup
         And I fill in the sign up form
-        And I click the "Sign Up" button
-            Then I should see "Thanks for signing up!"
-            And I should receive an email containing "The mist.io bot"
+        And I press "Sign Up"
+            #Then I should see "Thanks for signing up!"
+            Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
         When I fill in my password
