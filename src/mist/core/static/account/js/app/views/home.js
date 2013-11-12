@@ -2,23 +2,16 @@ define('app/views/home', [
     'text!app/templates/home.html', 'ember'],
     /**
      *
-     * Home page
+     * Home View
      *
      * @returns Class
      */
     function(home_html) {
         return Ember.View.extend({
+
+            template: Ember.Handlebars.compile(home_html),
+
             gravatarURL: 'https://www.gravatar.com/avatar/'+md5(EMAIL)+'?d=blank&s=40',
-            /*
-            email: EMAIL,
-            country: COUNTRY,
-            number_of_people: NUMBER_OF_PEOPLE,
-            number_of_servers: NUMBER_OF_SERVERS,
-            firstName: FIRST_NAME,
-            lastName: LAST_NAME,
-            company_name: COMPANY_NAME,
-            credit_card: CARD,
-            */
             logout: true,
             mon_count: MON_COUNT,
             allowed_machines: 0,
@@ -84,7 +77,7 @@ define('app/views/home', [
                 
                 this.handleDropDowns();
             },
-            
+
             handleDropDowns: function() {
                 var that = this;
                 $('#details-country').on('change', function(event) {
@@ -96,13 +89,6 @@ define('app/views/home', [
                 $('#details-num-of-servers').on('change', function(event) {
                     Mist.detailsController.set('detailsNumOfServers', event.target.value);
                 });
-            },
-
-            selectPlan: function(plan) {
-                $('.select-plan-collapsible').collapsible('option','collapsedIcon','check');
-                $('.select-plan-collapsible span.ui-btn-text').text(plan.title + ' ' + plan.price);
-                $('.select-plan-collapsible').trigger('collapse');
-                return false;
             },
 
             confirmCancelation: function(){
@@ -142,11 +128,11 @@ define('app/views/home', [
             },
 
             rejectCancelation: function(){
-        	    $('#cancel-dialog').popup('close');
+                $('#cancel-dialog').popup('close');
             },
 
             cancelPlan: function() {
-        	    $('#cancel-dialog').popup('open');
+                $('#cancel-dialog').popup('open');
             },
 
             openUserDialog: function(){
@@ -157,7 +143,7 @@ define('app/views/home', [
                 $('#current-password').val('');
                 $('#new-password').val('');
                 $('#repeat-password').val('');
-        	    $('#change-password-dialog').popup('close');
+                $('#change-password-dialog').popup('close');
             },
 
             changePasswordClicked: function(){
@@ -174,10 +160,10 @@ define('app/views/home', [
 
             submitNewCard: function() {
                 var token = function(res){
-
+                    
                     $('div.pending-plan h1').text('Updating card details');
                     $('div.pending-plan').show();
-
+                    
                     var payload = {
                         "token": res.id
                     };
@@ -254,7 +240,6 @@ define('app/views/home', [
 
             saveDetails: function() {
                 Mist.detailsController.saveDetails();
-
             },
 
             getTrial: function(plan){
@@ -325,7 +310,7 @@ define('app/views/home', [
             },
 
             openChangePlan: function(plan) {
-                this.selected_plan = plan;
+                Mist.subscriptionController.set('selectedPlan', plan);
                 $("#change-plan-dialog").popup('open');
             },
 
@@ -334,8 +319,7 @@ define('app/views/home', [
             },
 
             confirmChangePlan: function() {
-                var that = this;
-                this.purchase(that.selected_plan);
+                Mist.subscriptionController.purchase();
             },
 
             updatePlanUI: function(plan){
@@ -365,83 +349,7 @@ define('app/views/home', [
                     $('a.Startup span.ui-btn-text').text('Upgrade');
                     $('a.Enterprise span.ui-btn-text').text('Upgrade');
                 }
-            },
-
-            purchase: function(plan){
-                var that = this;
-                if (CARD) {
-                    $('#change-plan-dialog .ajax-loader').show();
-                    $('#change-plan-dialog button').button('disable');
-                    $('#change-plan-dialog button').button('refresh');
-                    var payload = {
-                        "plan": plan.title
-                    };
-                    $.ajax({
-                        url: '/purchase',
-                        type: "POST",
-                        dataType: "json",
-                        headers: { "cache-control": "no-cache" },
-                        data: JSON.stringify(payload),
-                        success: function(result) {
-                            $('#change-plan-dialog .ajax-loader').hide();
-                            $("#change-plan-dialog").popup('close');
-                            that.updatePlanUI(plan);
-                            $('#change-plan-dialog button').button('enable');
-                            $('#change-plan-dialog button').button('refresh');
-                            Mist.set('current_plan', result);
-                        },
-                        error: function(jqXHR, textstate, errorThrown){
-                            $('#change-plan-dialog .ajax-loader').hide();
-                            $("#change-plan-dialog").popup('close');
-                            $('div.pending-plan').hide();
-                            $('#change-plan-dialog button').button('enable')
-                            $('#change-plan-dialog button').button('refresh')
-                            Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
-                            $('#payment-form').find('#submit-card').removeClass('ui-disabled');
-                        }
-                    });
-                } else {
-                    var token = function(res){
-                        $('div.pending-plan h1').text('Updating plan');
-                        $('div.pending-plan').show();
-
-                        var payload = {
-                            "token": res.id,
-                            "plan": plan.title
-                        };
-                        $.ajax({
-                            url: '/purchase',
-                            type: "POST",
-                            dataType: "json",
-                            headers: { "cache-control": "no-cache" },
-                            data: JSON.stringify(payload),
-                            success: function(result) {
-                             $("#change-plan-dialog").popup('close');
-                                that.updatePlanUI(plan);
-                                Mist.set('current_plan', result);
-                            },
-                            error: function(jqXHR, textstate, errorThrown){
-                                $("#change-plan-dialog").popup('close');
-                                $('div.pending-plan').hide();
-                                Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
-                                $('#payment-form').find('#submit-card').removeClass('ui-disabled');
-                            }
-                        });
-                    };
-                    StripeCheckout.open({
-                        key:         STRIPE_PUBLIC_KEY,
-                        address:     true,
-                        amount:      plan.price.split('$')[0] * 100,
-                        currency:    'usd',
-                        name:        'mist.io',
-                        description: plan.title,
-                        panelLabel:  'Checkout',
-                        token:       token
-                    });
-                }
-            },
-
-            template: Ember.Handlebars.compile(home_html)
+            }
         });
     }
 );

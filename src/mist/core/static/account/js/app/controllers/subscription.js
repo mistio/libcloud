@@ -9,7 +9,90 @@ define('app/controllers/subscription', [
     function() {
         return Ember.Object.extend({
 
+            promoCode: null,
+            selectedPlan: null,
 
+            purchase: function() {
+                
+                if (!Mist.detailsController.allDetailsSubmited()) {
+                    Mist.notificationController.notify('Please provide your account details');
+                    return;
+                }
+                
+                var that = this;
+                if (Mist.detailsController.detailsCreditCard) {
+                    
+                    $('#change-plan-dialog .ajax-loader').show();
+                    $('#change-plan-dialog button').button('disable');
+                    
+                    var payload = {
+                        'plan': this.selectedPlan.title,
+                        'promo': this.promoCode,
+                    };
+                    
+                    $.ajax({
+                        url: '/purchase',
+                        type: 'POST',
+                        dataType: 'json',
+                        headers: { 'cache-control': 'no-cache' },
+                        data: JSON.stringify(payload),
+                        success: function(result) {
+                            $('#change-plan-dialog .ajax-loader').hide();
+                            $('#change-plan-dialog').popup('close');
+                            //that.updatePlanUI(plan);
+                            $('#change-plan-dialog button').button('enable');
+                            Mist.set('current_plan', result);
+                        },
+                        error: function(jqXHR, textstate, errorThrown){
+                            $('#change-plan-dialog .ajax-loader').hide();
+                            $("#change-plan-dialog").popup('close');
+                            $('div.pending-plan').hide();
+                            $('#change-plan-dialog button').button('enable');
+                            Mist.notificationController.notify('Error purchasing plan: ' + jqXHR.responseText);
+                            $('#payment-form').find('#submit-card').removeClass('ui-disabled');
+                        }
+                    });
+                } else {
+                    var token = function(res){
+                        $('div.pending-plan h1').text('Updating plan');
+                        $('div.pending-plan').show();
+                        
+                        var payload = {
+                            'token': res.id,
+                            'plan': this.selectedPlan.title,
+                            'promo': this.promoCode
+                        };
+                        $.ajax({
+                            url: '/purchase',
+                            type: 'POST',
+                            dataType: 'json',
+                            headers: { 'cache-control': 'no-cache' },
+                            data: JSON.stringify(payload),
+                            success: function(result) {
+                             $('#change-plan-dialog').popup('close');
+                                //that.updatePlanUI(plan);
+                                Mist.set('current_plan', result);
+                            },
+                            error: function(jqXHR, textstate, errorThrown){
+                                $('#change-plan-dialog').popup('close');
+                                $('div.pending-plan').hide();
+                                Mist.notificationController.notify('Error: ' + jqXHR.responseText);
+                                $('#payment-form').find('#submit-card').removeClass('ui-disabled');
+                            }
+                        });
+                    };
+                    StripeCheckout.open({
+                        key:         STRIPE_PUBLIC_KEY,
+                        address:     true,
+                        amount:      plan.price.split('$')[0] * 100,
+                        currency:    'usd',
+                        name:        'mist.io',
+                        description: plan.title,
+                        panelLabel:  'Checkout',
+                        token:       token
+                    });
+                }
+            }
         });
     }
 );

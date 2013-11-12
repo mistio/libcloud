@@ -9,6 +9,7 @@ define('app/controllers/details', [
     function() {
         return Ember.Object.extend({
 
+            detailsSaved: null,
             detailsReady: null,
             detailsEmail: EMAIL,
             detailsCreditCard: CARD,
@@ -18,8 +19,21 @@ define('app/controllers/details', [
             detailsBusinessLocation: COUNTRY,
             detailsNumOfPeople: NUMBER_OF_PEOPLE,
             detailsNumOfServers: NUMBER_OF_SERVERS,
-            
+
             creditCardDummy: '****-****-****-' + CARD,
+
+            init: function() {
+                this._super();
+                this.detailsReadyObserver();
+            },
+
+            allDetailsSubmited: function() {
+                if ( this.detailsSaved || (LAST_NAME && FIRST_NAME && COMPANY_NAME && 
+                                           COUNTRY && NUMBER_OF_PEOPLE && NUMBER_OF_SERVERS)) {
+                    return true;
+                }
+                return false;
+            },
 
             saveDetails: function() {
                 if (this.detailsReady) {
@@ -36,6 +50,7 @@ define('app/controllers/details', [
                         'number_of_servers': this.detailsNumOfServers,
                         'number_of_people' : this.detailsNumOfPeople
                     };
+                    var that = this;
                     $.ajax({
                         url: '/account',
                         type: 'POST',
@@ -43,8 +58,10 @@ define('app/controllers/details', [
                         headers: { 'cache-control': 'no-cache' },
                         data: JSON.stringify(payload),
                         success: function(result) {
+                            that.set('detailsSaved', true);
                             $('#account-details .ajax-loader').hide();
                             $('#save-details').removeClass('ui-disabled');
+                            Mist.notificationController.notify('Account details saved!');
                         },
                         error: function(jqXHR, textstate, errorThrown){
                             Mist.notificationController.notify('Error saving details: ' + jqXHR.responseText);
@@ -53,7 +70,7 @@ define('app/controllers/details', [
                         }
                     });
                 } else {
-                    Mist.notificationController.notify('Please fill all availble fields');
+                    Mist.notificationController.notify('Please fill all availble areas');
                 }
             },
 
@@ -61,7 +78,7 @@ define('app/controllers/details', [
                 var ready = false;
                 if (this.detailsLastName && this.detailsFirstName && this.detailsCompanyName &&
                     this.detailsNumOfPeople && this.detailsNumOfServers && this.detailsBusinessLocation) {
-                        ready = true;       
+                        ready = true;
                 }
                 this.set('detailsReady', ready);
             }.observes('detailsLastName',

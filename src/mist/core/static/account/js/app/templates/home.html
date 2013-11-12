@@ -14,15 +14,15 @@
 </div>
 
 <div data-role="content" id="home">
-    
+
     <div id="email-container">
         <h1 id="account-email">{{Mist.email}}</h1>
     </div>
-    
+
     <div id="password-container">
         <a id="change-password" data-role="button" data-theme="b" {{action "changePaswordClicked" target="view"}}>Change Password</a>
     </div>
-    
+
     <div data-role="collapsible" data-collapsed="false" id="account-details">
         <h3>Account Details</h3>
         <div class="details-container">
@@ -94,7 +94,7 @@
                             <th></th>
                         </tr>
                     </thead>
-    
+
                     <tbody>
                         {{#each Mist.plans}}
                         <tr {{bindAttr class=": this.title"}}>
@@ -222,7 +222,7 @@
     <label for="promo-code">Promo code (optional):</label>
     {{view Mist.TextField
        id="promo-code"
-       valueBinding="Mist.detailsController.creditCardDummy"}}
+       valueBinding="Mist.detailsController.promoCode"}}
     <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
         <button data-theme="c" {{action "cancelChangePlan" target="view"}}>No</button>
         <button data-theme="b" {{action "confirmChangePlan" target="view"}}>Yes</button>
