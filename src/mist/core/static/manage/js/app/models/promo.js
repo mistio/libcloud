@@ -15,7 +15,8 @@ define('app/models/promo', ['ember'],
             maxUsers: null,
             discount: null,
             duration: null,
-            expiration: null
+            expiration: null,
+            urlToken: null
         });
     }
 );

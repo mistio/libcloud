@@ -777,12 +777,12 @@ def add_promo_code(request):
     promo_code = {
         'plans': plans,
         'title': title,
-        'users': [],]
-        'max_users': max_users,
+        'users': [],
+        'maxUsers': max_users,
         'discount': discount,
         'duration': duration,
         'expiration': float(datetime.date(expiration_year, expiration_month, expiration_day).strftime("%s")),
-        'url_token' : hex(getrandbits(64))[2:-1]
+        'urlToken' : hex(getrandbits(64))[2:-1]
     }
     
 
@@ -807,12 +807,12 @@ def promo_codes(request):
             ret.append({
                 'plans': promo_code['plans'],
                 'title': promo_code['title'],
-                'max_users': promo_code['max_users'],
+                'maxUsers': promo_code['max_users'],
                 'users': promo_code['users'],
                 'discount': promo_code['discount'],
                 'duration': promo_code['duration'],
                 'expiration': datetime.date.fromtimestamp(promo_code['expiration']).isoformat(),
-                'url_token' : promo_code['url_token'],
+                'urlToken' : promo_code['url_token'],
             })
         except:
             # TODO: We're dealing with an old promo here, delete it somehow
