@@ -1,3 +1,4 @@
+@wip
 Feature: Images Actions
 
 
@@ -91,7 +92,7 @@ Feature: Images Actions
         When I click on the no.1 Image button
             Then "Create Machine" panel should be open
 
-        When I type "Test-machine-images2" in "1. Name:" field
+        When I type "TESTMACHINEIMAGES" in "1. Name:" field
 
             Then "Select Size" collapsible should be enabled
         When I click the "Select Size" collapsible
@@ -109,20 +110,20 @@ Feature: Images Actions
             Then the launch button should be enabled
         When I click the "Launch!" button
             #Then "Create Machine" panel should be closed
-            Then I should see the "Test-machine-images2" machine button
-            And the "Test-machine-images2" state label should say "pending" within 60 seconds
-            And the "Test-machine-images2" state label should say "running" within 600 seconds
-            And the "Test-machine-images2" machine should be probed within 600 seconds
+            Then I should see the "TESTMACHINEIMAGES" machine button
+            And the "TESTMACHINEIMAGES" state label should say "pending" within 60 seconds
+            And the "TESTMACHINEIMAGES" state label should say "running" within 600 seconds
+            And the "TESTMACHINEIMAGES" machine should be probed within 600 seconds
 
-        When I click "Test-machine-images2" machine button
-            Then I should see the "Test-machine-images2" machine menu
+        When I click "TESTMACHINEIMAGES" machine button
+            Then I should see the "TESTMACHINEIMAGES" machine menu
         When I click the "Power" button
         When I click the "Destroy" button
             Then "Destroy Machine" popup should be active
         When I click the "Yes" button
-            Then "Destroy Machine" popup should be hidden
-            And I should see Machines menu
-            And the "Test-machine-images2" state label should say "terminated" within 600 seconds
+            #Then "Destroy Machine" popup should be hidden
+            Then I should see Machines menu
+            And the "TESTMACHINEIMAGES" state label should say "terminated" within 600 seconds
 
 
     @web

@@ -133,7 +133,7 @@ def backends_given_backend(context, provider):
         assert False, u'"%s" is not a valid backend provider' % provider
     context.execute_steps(u"""
             When I click the "Add" Button
-            Then I should see %d backend buttons within 10 seconds
+            #Then I should see %d backend buttons within 10 seconds
         """
         % (existing_backends_count + 1))
 

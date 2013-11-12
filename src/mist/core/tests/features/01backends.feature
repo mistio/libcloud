@@ -32,9 +32,9 @@ Feature: Backend
         When I flip the backend switch
             Then backend switch should be Disabled
         When I click the "Back" button in "Edit backend"
-            Then "Edit backend" popup should be hidden
-            And backend no.0 should be offline
-
+            #Then "Edit backend" popup should be hidden
+            #And backend no.0 should be offline
+            Then backend no.0 should be offline
 
     @web
     Scenario: Enable backend
@@ -45,8 +45,8 @@ Feature: Backend
         When I flip the backend switch
             Then backend switch should be Enabled
         When I click the "Back" button in "Edit backend"
-            Then "Edit backend" popup should be hidden
-            And backend no.0 should be online
+            #Then "Edit backend" popup should be hidden
+            Then backend no.0 should be online
 
 
     @web
@@ -57,5 +57,5 @@ Feature: Backend
             And backend switch should be Enabled
         When I click the "Delete" button
         And I click the "Yes" button
-        And I wait until "Edit backend" popup is hidden
+        #And I wait until "Edit backend" popup is hidden
             Then I should see 0 backend buttons
