@@ -53,14 +53,15 @@ define('app/controllers/subscription', [
                         }
                     });
                 } else {
+                    var that = this;
                     var token = function(res){
                         $('div.pending-plan h1').text('Updating plan');
                         $('div.pending-plan').show();
                         
                         var payload = {
                             'token': res.id,
-                            'plan': this.selectedPlan.title,
-                            'promo_code': this.promoCode
+                            'plan': that.selectedPlan.title,
+                            'promo_code': that.promoCode
                         };
                         $.ajax({
                             url: '/purchase',
@@ -84,10 +85,10 @@ define('app/controllers/subscription', [
                     StripeCheckout.open({
                         key:         STRIPE_PUBLIC_KEY,
                         address:     true,
-                        amount:      this.selectedPlan.price.split('$')[0] * 100,
+                        amount:      that.selectedPlan.price.split('$')[0] * 100,
                         currency:    'usd',
                         name:        'mist.io',
-                        description: this.selectedPlan.title,
+                        description: that.selectedPlan.title,
                         panelLabel:  'Checkout',
                         token:       token
                     });
