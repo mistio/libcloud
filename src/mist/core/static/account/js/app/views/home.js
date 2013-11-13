@@ -44,6 +44,16 @@ define('app/views/home', [
                         
                         $('a.' + Mist.current_plan.title).text('Your plan');
                         $('a.' + Mist.current_plan.title).addClass('ui-disabled');
+                        
+                        if (Mist.current_plan.expiration) {
+                            var d = new Date(Mist.current_plan['expiration']*1000);
+                            var curr_date = d.getDate();
+                            var curr_month = d.getMonth() + 1; //Months are zero based
+                            var curr_year = d.getFullYear();
+                            var prettyDate = curr_date + "/" + curr_month + "/" + curr_year;
+                            $('tr.' + Mist.current_plan.title + ' td.name').text(Mist.current_plan.title + ' (expires on ' + prettyDate + ')');
+                            $('a.Free').addClass('ui-disabled');
+                        }
                     } else {
                         $('tr.Free').addClass('current-plan');
                         $('a.Free').addClass('ui-disabled');
@@ -55,15 +65,6 @@ define('app/views/home', [
                     $('a.Free').text('Your Plan');
                     $('a.Startup.account-trial').show();
                     $('td.pricing.Startup').append(', Free trial for one month (no credit card required)');
-                }
-                if (Mist.current_plan['expiration']) {
-                    var d = new Date(Mist.current_plan['expiration']*1000);
-                    var curr_date = d.getDate();
-                    var curr_month = d.getMonth() + 1; //Months are zero based
-                    var curr_year = d.getFullYear();
-                    var prettyDate = curr_date + "/" + curr_month + "/" + curr_year;
-                    $('tr.' + Mist.current_plan['title'] + ' td.name').text(Mist.current_plan['title'] + ' (expires on ' + prettyDate + ')');
-                    $('a.Free').addClass('ui-disabled');
                 }
                 if (Mist.detailsController.detailsBusinessLocation) {
                     $('#details-country').val(Mist.detailsController.detailsBusinessLocation);
