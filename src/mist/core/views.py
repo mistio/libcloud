@@ -261,7 +261,7 @@ def purchase_plan(request, renderer='json'):
 
         user_plans = user.get('plans', [])
 
-        if not no_stripe:
+        if not nostripe:
             card = params.get('token','')
             stripe.api_key = request.registry.settings['stripe_secret_api_key']
             #Check id user exists, otherwise create user
