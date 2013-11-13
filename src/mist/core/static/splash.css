@@ -780,6 +780,10 @@ span.webfwd-badge {
     margin-right: 3px;
 }
 
+.social-element.geeklist {
+    margin-top: 20px;
+}
+
 .social-element.gplus {
     margin-right: 14px;
     width: 62px !important;

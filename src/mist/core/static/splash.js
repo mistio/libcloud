@@ -40,32 +40,39 @@ $(document).bind('pageinit', function(){
        $('.screencast').html(videoDiv); 
     });
     
-    $(window).on('pagechange', function(){
-        var social = '  <div class="social-element facebook">\
-                            <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fmist.io&amp;send=false&amp;locale=en_US&amp;layout=button_count&amp;width=80&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:80px; height:21px;" allowTransparency="true"></iframe>\
-                        </div>\
-                        <div class="social-element gplus">\
-                            <!-- Place this tag where you want the +1 button to render -->\
-                            <g:plusone size="medium" href="http://mist.io"></g:plusone>\
-                            <!-- Place this render call where appropriate -->\
-                            <script type="text/javascript">\
-                              (function() {\
-                                var po = document.createElement("script"); po.type = "text/javascript"; po.async = true;\
-                                po.src = "https://apis.google.com/js/plusone.js";\
-                                var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(po, s);\
-                              })();\
-                            </script>\
-                        </div>\
-                        <div class="social-element angelist">\
-                            <a data-mode="view" href="https://angel.co/mist-io?follow=1&type=Startup&id=162647"></a>\
-                            <script src="https://angel.co/javascripts/embed.js" type="text/javascript"></script>\
-                        </div>\
-                        ';
-        if ((!window.location.hash) || (window.location.href.split('/')[3] == 'pricing')) {
+    
+    var social = '  <div class="social-element geeklist">\
+                        <a href="javascript:document.getElementsByTagName(\'body\')[0].appendChild(document.createElement(\'script\')).setAttribute(\'src\',\'//geekli.st/javascript/bookmarklet/bookmarklet.js\')"><img src="//geekli.st/images/assets/GeekIt_wFace.png"></a>\
+                    </div>\
+                    <div class="social-element facebook">\
+                        <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fmist.io&amp;send=false&amp;locale=en_US&amp;layout=button_count&amp;width=80&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:80px; height:21px;" allowTransparency="true"></iframe>\
+                    </div>\
+                    <div class="social-element gplus">\
+                        <!-- Place this tag where you want the +1 button to render -->\
+                        <g:plusone size="medium" href="http://mist.io"></g:plusone>\
+                        <!-- Place this render call where appropriate -->\
+                        <script type="text/javascript">\
+                          (function() {\
+                            var po = document.createElement("script"); po.type = "text/javascript"; po.async = true;\
+                            po.src = "https://apis.google.com/js/plusone.js";\
+                            var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(po, s);\
+                          })();\
+                        </script>\
+                    </div>\
+                    <div class="social-element angelist">\
+                        <a data-mode="view" href="https://angel.co/mist-io?follow=1&type=Startup&id=162647"></a>\
+                        <script src="https://angel.co/javascripts/embed.js" type="text/javascript"></script>\
+                    </div>\
+                    ';
+    var social_shown = false;
+    $(document).scroll(function() {
+        var target = $('#providers').offset().top-$(window).height();
+        if (target > 0 && $(window).scrollTop() >= target && !social_shown) {
             $('.footer-social').html(social);
+            $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
+            $('.footer-tweet').html('<a class="twitter-timeline" data-chrome="nofooter" width="300" height="300" data-dnt="true" href="https://twitter.com/mist_io"  data-widget-id="318318483739918336">Tweets by @mist_io</a><script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script><div id="tweet-icon"></div>');
+            social_shown = true;
         }
-        
-        return false;
     });
     
     try{
@@ -626,4 +633,4 @@ $(document).on('pageshow', '#forgot', function() {
 function validateEmail(elementValue){
    var emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
    return emailPattern.test(elementValue);
- }
+}
