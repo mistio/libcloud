@@ -18,7 +18,7 @@ define('app/views/home', [
             selected_plan: [],
 
             didInsertElement: function() {
-                if (Mist.current_plan.title) {
+                if (Mist.current_plan) {
                     if (!(Mist.current_plan.has_expired)) {
                         
                         // Rename buttons
