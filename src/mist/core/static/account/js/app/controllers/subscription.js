@@ -27,7 +27,7 @@ define('app/controllers/subscription', [
                     
                     var payload = {
                         'plan': this.selectedPlan.title,
-                        'promo': this.promoCode,
+                        'promo_code': this.promoCode,
                     };
                     
                     $.ajax({
@@ -60,7 +60,7 @@ define('app/controllers/subscription', [
                         var payload = {
                             'token': res.id,
                             'plan': this.selectedPlan.title,
-                            'promo': this.promoCode
+                            'promo_code': this.promoCode
                         };
                         $.ajax({
                             url: '/purchase',
