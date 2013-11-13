@@ -181,6 +181,7 @@ def account(request):
                 'current_plan': user_current_plan(user),
                 'user_plans': user_plans(user),
                 'plans': PLANS,
+                'promo_codes': [str(promo) for promo in user.get('promo_codes', '')],
                 'card': user.get('card', ''),
                 'stripe_public_api_key': stripe_public_api_key,
                 'mon_machines': get_mon_count(user),

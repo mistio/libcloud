@@ -12,6 +12,7 @@ define('app/controllers/details', [
             detailsSaved: null,
             detailsReady: null,
             detailsEmail: EMAIL,
+            detailsPromos: PROMO_CODES,
             detailsCreditCard: CARD,
             detailsLastName: LAST_NAME,
             detailsFirstName: FIRST_NAME,
