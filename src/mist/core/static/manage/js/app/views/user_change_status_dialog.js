@@ -60,12 +60,13 @@ define('app/views/user_change_status_dialog', [
 
             assignPromoCode: function() {
                 var users = this.getSelectedUsers();
-                users.forEach(function(user){
+                users.forEach(function(user) {
                     user.assign_promo_code($('.promo-collapsible h2 .ui-btn-text').text());
                 });
             },
 
-            selectPromo: function(promo){
+            selectPromo: function(promo) {
+                info(promo);
                 $('.promo-collapsible span.ui-btn-text').text(promo.context);
                 $('.promo-collapsible').trigger('collapse');                
                 return false;               

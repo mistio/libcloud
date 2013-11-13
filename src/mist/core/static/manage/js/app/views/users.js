@@ -87,7 +87,8 @@ define('app/views/users', [
             },
 
             didScroll: function() {
-                try {
+                if ($('#users-list').attr('class')) { // Disables scrolling event on other views
+                    info('hi');
                 	if (Mist.isScrolledToBottom()) {
                 		var items = Mist.usersController.content;
                 		var counter = 0;
@@ -104,7 +105,7 @@ define('app/views/users', [
                 			}
                 		}
                 	}
-            	} catch (e) {}
+            	}
             }
         });
     }
