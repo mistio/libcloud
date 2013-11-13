@@ -16,6 +16,7 @@ define('app/controllers/promo_add', [
             newPromoMaxUsers: null,
             newPromoDiscount: null,
             newPromoDuration: null,
+            newPromoUseStripe: null,
             newPromoExpiration: null,
 
             newPromoDay: null,
@@ -33,6 +34,7 @@ define('app/controllers/promo_add', [
                 this.set('newPromoMaxUsers', null);
                 this.set('newPromoDiscount', null);
                 this.set('newPromoDuration', null);
+                this.set('newPromoUseStripe', true);
                 this.set('newPromoExpiration', null);
                 
                 var d = new Date();
@@ -44,6 +46,8 @@ define('app/controllers/promo_add', [
                 this.set('newPromoHasStartup', false);
                 this.set('newPromoHasEnterprise', false);
                 
+                $('#stripe-toggle').val('Yes').slider('refresh');
+                
                 this.newPromoObserver();
             },
 
@@ -53,11 +57,9 @@ define('app/controllers/promo_add', [
                 var month = parseInt(this.newPromoMonth);
                 var year = parseInt(this.newPromoYear);
                 
-                /* There is no need for you to understand how
-                 * this shit works. The first gets the number of
-                 * days bettween today and the expiration date.
-                 * The second gets the number of days in the
-                 * expirations' date month.
+                /* There is no need for you to understand how this shit works. The first gets the number of
+                 * days bettween today and the expiration date. The second gets the number of days in the
+                 * expiration's date month.
                  */
                 var date = new Date();
                 var dateDelta = Math.ceil(((new Date(year, month, day)).getTime() - date.getTime()) / (86400000));  // 1000 * 60 * 60 * 24
@@ -112,13 +114,14 @@ define('app/controllers/promo_add', [
                     'max_users' : this.newPromoMaxUsers,
                     'discount' : this.newPromoDiscount,
                     'duration' : this.newPromoDuration,
-                    'expiration' : this.newPromoExpiration 
+                    'expiration' : this.newPromoExpiration,
+                    'stripe_coupon': this.newPromoUseStripe
                 };
                 
                 var that = this;
                 $('#dialog-add-promo .ajax-loader').show();
                 $.ajax({
-                    url: '/promo_code',
+                    url: '/promo_codes',
                     type: 'POST',
                     contentType: 'application/json',
                     dataType: 'json',
@@ -165,7 +168,7 @@ define('app/controllers/promo_add', [
                     this.set('newPromoTitle', this.newPromoTitle.replace(/ /g,''));
                 }
                 if (this.newPromoPlans && this.newPromoTitle && this.newPromoMaxUsers && this.newPromoDiscount &&
-                    this.newPromoDuration && this.newPromoExpiration) {
+                    this.newPromoDuration && this.newPromoUseStripe && this.newPromoExpiration) {
                         ready = true;
                 }
                 this.set('newPromoReady', ready);

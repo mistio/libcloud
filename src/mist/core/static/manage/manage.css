@@ -211,6 +211,16 @@ li.node .status-description {
     margin: 0px;
 }
 
+#promo-form-container .ui-slider-handle {
+    display: block !important;
+}
+
+#stripe-toggle-label { /* This is a generated selector */
+    position: relative;
+    top: 8px;
+    width: 54%;
+}
+
 .flip-search-button {
     bottom: 4px;
     float: left;

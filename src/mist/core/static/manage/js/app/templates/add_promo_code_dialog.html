@@ -21,6 +21,14 @@
             {{view Mist.TextField
                    id="promo-discount"
                    valueBinding="Mist.promoAddController.newPromoDiscount"}}
+        
+            <div data-role="fieldcontain">
+                <label for="stripe-toggle">Use stripe for charging:</label>
+                <select id="stripe-toggle" data-role="slider" {{action "useStripeToggled" on="change" target="view"}}>
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                </select>
+            </div>
 
             <label for="#promo-duration">Duration: <span>(days)</span></label>
             {{view Mist.TextField
