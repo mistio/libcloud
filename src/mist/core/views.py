@@ -49,7 +49,8 @@ log = getLogger('mist.core')
 
 
 
-from mist.core.helpers import params_from_request, user_from_request
+from mist.core.helpers import user_from_request, params_from_request
+from mist.core.helpers import send_email
 from mist.io.exceptions import *
 import mist.io.methods
 import mist.io.views
@@ -75,21 +76,6 @@ PLANS = [
         }
 ]
 
-# TODO: move to helpers
-def send_email(request, subject, sender, recipients, body):
-    ""
-    extra_headers = {'Date': formatdate(),
-                    }
-    message = Message(subject=subject,
-                              sender=sender,
-                              recipients=recipients,
-                              extra_headers=extra_headers,
-                              body=body)
-    try:
-        request.registry['mailer'].send_immediately(message, fail_silently=False)
-        return 0
-    except:
-        return 1
 
 
 @view_config(route_name="check_auth", request_method='POST', renderer="json")

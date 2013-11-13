@@ -11,6 +11,9 @@ functions operating on objects imported from mist.core.methods.
 
 """
 
+
+from mist.core.helpers import send_email
+
 from mist.io.exceptions import *
 from mist.core.exceptions import *
 

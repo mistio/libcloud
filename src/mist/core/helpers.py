@@ -320,3 +320,19 @@ def core_wrapper(func):
         def wrapped_func(*args, **kwargs):
             return func(*args, **kwargs)
     return wrapped_func
+
+
+def send_email(request, subject, sender, recipients, body):
+    ""
+    extra_headers = {'Date': formatdate(),
+                    }
+    message = Message(subject=subject,
+                              sender=sender,
+                              recipients=recipients,
+                              extra_headers=extra_headers,
+                              body=body)
+    try:
+        request.registry['mailer'].send_immediately(message, fail_silently=False)
+        return 0
+    except:
+        return 1
