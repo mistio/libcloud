@@ -238,8 +238,8 @@ def purchase_plan(request, renderer='json'):
                 PLAN = p
         promo_code_title = params.get('promo_code', '')
         log.error("plan '%s', promo '%s'", plan, promo_code_title)
-        coupon = ''
         nostripe = False
+        promo_code = {}
         if promo_code_title:
             if promo_code_title not in user.get('promo_codes', []):
                 return Response("user doesn't have this promo_code", 400)
@@ -251,8 +251,6 @@ def purchase_plan(request, renderer='json'):
                 return Response("internal server error", 500)
             if not promo_code['stripe_coupon_id']:
                 nostripe = True
-            else:
-                coupon = promo_code['stripe_coupon_id']
 
         log.error("nostripe %s", nostripe)
 
@@ -284,8 +282,8 @@ def purchase_plan(request, renderer='json'):
             subscription = {'plan': plan}
             if card:
                 subscription['card'] = card
-            if coupon:
-                subscription['coupon'] = coupon
+            if promo_code:
+                subscription['coupon'] = promo_code.get('stripe_coupon_id', '')
             customer = stripe.Customer.retrieve(customerId)
             log.error("subscription: %s", subscription)
             customer.update_subscription(**subscription)
@@ -295,7 +293,7 @@ def purchase_plan(request, renderer='json'):
         if user_plans:
             user_plans[-1]['expiration'] = time()
         #expire previous plan, if it exists
-        new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'promo_code': promo_code_title, 'expiration': 0}
+        new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'promo_code': promo_code.get('title', ''), 'expiration': 0}
         if nostripe:
             new_plan['expiration'] = time() + promo_code['duration'] * 24 * 3600
         user_plans.append(new_plan)
