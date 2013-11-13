@@ -49,6 +49,11 @@ table.plans {
 
 .plan-container tbody td, .plan-container thead th{
     width: 25%;
+    padding: 0 20px;
+    height: 50px;
+}
+
+.plan-container thead th{
     border-bottom: 1px solid #EEEEEE;
 }
 
@@ -183,6 +188,18 @@ td.text-right {
 /*
  * EOF CREDIT CARD 
  **********************************/
+
+.ui-icon-minus {
+    background-position: -36px 0;
+}
+
+.ui-icon-plus {
+    background-position: 0px 0px;
+}
+
+.ui-icon-arrow-d {
+    background-position: -216px 0;
+}
 
 .plan-title {
     font-weight: bold;
