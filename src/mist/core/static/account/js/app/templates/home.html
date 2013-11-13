@@ -240,7 +240,7 @@
     <label for="promo-code">Promo code (optional):</label>
     {{view Mist.TextField
        id="promo-code"
-       valueBinding="Mist.detailsController.promoCode"}}
+       valueBinding="Mist.subscriptionController.promoCode"}}
     <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
         <button data-theme="c" {{action "cancelChangePlan" target="view"}}>No</button>
         <button data-theme="b" {{action "confirmChangePlan" target="view"}}>Yes</button>
