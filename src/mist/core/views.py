@@ -227,18 +227,29 @@ def purchase_plan(request, renderer='json'):
             return Response('Unauthorized', 401)
 
         params = request.json_body
-        stripe.api_key = request.registry.settings['stripe_secret_api_key']
 
-        #Check id user exists, otherwise create user
-        customerId = user.get('customerId','')
         plan=params.get('plan', '')
-
         if plan not in [p.get('title') for p in PLANS]:
             return Response('Plan does not exist', 400) 
-
         for p in PLANS:
             if p.get('title') == plan:
                 PLAN = p
+        promo_code_title = params.get('promo_code', '')
+        coupon = ''
+        if promo_code_title:
+            if promo_code_title not in user.get('promo_codes', []):
+                return Response("user doesn't have this promo_code", 400)
+            connection = MongoClient(request.registry.settings['mongo_uri'])
+            db = connection['mist']
+            promo_codes = db.promo_codes
+            promo_code = db.promo_codes.find_one({'title': promo_code_title})
+            if not promo_code:
+                return Response("internal server error", 500)
+            if promo_code['stripe_coupon_id']:
+                coupon = promo_code['stripe_coupon_id']
+                nostripe = False
+            else:
+                nostripe = True
 
         limit = PLAN['machine_limit']
         mon_machines = get_mon_count(user)
@@ -248,36 +259,37 @@ def purchase_plan(request, renderer='json'):
             return Response(error_message, 400)
 
         user_plans = user.get('plans', [])
-        card = params.get('token','')
 
-        if customerId:
+        if not no_stripe:
+            card = params.get('token','')
+            stripe.api_key = request.registry.settings['stripe_secret_api_key']
+            #Check id user exists, otherwise create user
+            customerId = user.get('customerId','')
+            if not customerId:
+                #create user
+                customer = stripe.Customer.create(
+                    description = user['email'],
+                    email = user['email'],
+                )
+                customerId = customer.id
+                user['customerId'] = customerId
             #retrieve user and update plan
+            subscription = {'plan': plan}
             if card:
-                customer = stripe.Customer.retrieve(customerId)
-                customer.update_subscription(
-                    plan = plan,
-                    card = card
-                )
-            else:
-                customer = stripe.Customer.retrieve(customerId)
-                customer.update_subscription(
-                    plan = plan
-                )
-        else:
-            #create user
-            customer = stripe.Customer.create(
-                description = user['email'],
-                email = user['email'],
-                card = card,
-                plan = plan
-            )
-            user['customerId'] = customer.id
+                subscription['card'] = card
+            if coupon:
+                subscription['coupon'] = coupon
+            customer = stripe.Customer.retrieve(customerId)
+            customer.update_subscription(**subscription)
 
-        user['card'] = customer['cards']['data'][0]['last4']
+            user['card'] = customer['cards']['data'][0]['last4']
+
         if user_plans:
             user_plans[-1]['expiration'] = time()
         #expire previous plan, if it exists
-        new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit')}
+        new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'promo_code': promo_code_title}
+        if nostripe:
+            new_plan['expiration'] = time() + promo_code['duration'] * 24 * 3600
         user_plans.append(new_plan)
         user['plans'] = user_plans
         log.debug("will now save (purchase plan)")
@@ -745,7 +757,7 @@ def update_user(request, renderer='json'):
         return Response('OK', 200)
 
 
-@view_config(route_name='promo_code', request_method='POST', renderer='json')
+@view_config(route_name='promo_codes', request_method='POST', renderer='json')
 def add_promo_code(request):
     "add promo code, for admins through the manage interface"
     with get_user(request, readonly=True) as user:
@@ -762,12 +774,21 @@ def add_promo_code(request):
         title = params['title'].replace(' ', '')
         max_users = int(params['max_users'])
         discount = int(params['discount'])
-        duration = int(params['duration'])
+        duration = int(params['duration']) or 30
         expiration_year = int(params['expiration']['year'])
         expiration_month = int(params['expiration']['month'])
         expiration_day = int(params['expiration']['day'])
+        description = str(params.get('description', ''))
+        use_stripe = bool(params.get('stripe_coupon', ''))
     except:
         return Response('Make sure the parameters are valid', 503)
+
+    if not use_stripe and discount != 100:
+        return Response("Can only create non-stripe promo for 100% discount.", 400)
+
+    if use_stripe:
+        # since stripe charges monthly, stripe coupons durations is given in months
+        duration = math.ceil(float(duration)/31) * 30
 
     promo_codes = db.promo_codes
     promo_code = db.promo_codes.find_one({'title': title})
@@ -782,9 +803,26 @@ def add_promo_code(request):
         'discount': discount,
         'duration': duration,
         'expiration': float(datetime.date(expiration_year, expiration_month, expiration_day).strftime("%s")),
-        'url_token' : hex(getrandbits(64))[2:-1]
+        'url_token' : hex(getrandbits(64))[2:-1],
+        'description': description,
+        'stripe_coupon_id': title
     }
-    
+
+    if use_stripe:
+        stripe.api_key = request.registry.settings['stripe_secret_api_key']
+        coupon = {
+            'id': promo_code['title'],
+            'duration': 'repeating',
+            'duration_in_months': promo_code['duration'] / 30,
+            'percent_off': promo_code['discount'],
+            'redeem_by': promo_code['expiration'],
+        }
+        if promo_code['max_users']:
+            coupon['max_redemptions'] = promo_code['max_users']
+        if promo_code['expiration']:
+            coupon['redeem_by'] = promo_code['expiration']
+        ret = stripe.Coupon.create(**coupon)
+        log.error('stripe create coupon %s', ret)
 
     promo_codes.save(promo_code, safe=True)
 
@@ -796,11 +834,13 @@ def add_promo_code(request):
         'discount': promo_code['discount'],
         'duration': promo_code['duration'],
         'expiration': promo_code['expiration'],
-        'urlToken' : promo_code['url_token']
+        'urlToken' : promo_code['url_token'],
+        'description': promo_code['description'],
+        'stripeCouponId': promo_code['stripe_coupon_id']
     }
 
 
-@view_config(route_name='promo_code', request_method='GET', renderer='json')
+@view_config(route_name='promo_codes', request_method='GET', renderer='json')
 def promo_codes(request):
     "return all promo codes, used in the admin's manage"
     with get_user(request, readonly=True) as user:
@@ -822,6 +862,8 @@ def promo_codes(request):
                 'duration': promo_code['duration'],
                 'expiration': datetime.date.fromtimestamp(promo_code['expiration']).isoformat(),
                 'urlToken' : promo_code['url_token'],
+                'description': promo_code['description'],
+                'stripeCouponId': promo_code['stripe_coupon_id'],
             })
         except:
             # TODO: We're dealing with an old promo here, delete it somehow
