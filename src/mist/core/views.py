@@ -251,6 +251,8 @@ def purchase_plan(request, renderer='json'):
                 return Response("internal server error", 500)
             if not promo_code['stripe_coupon_id']:
                 nostripe = True
+            else:
+                coupon = promo_code['stripe_coupon_id']
 
         log.error("nostripe %s", nostripe)
 
@@ -293,7 +295,7 @@ def purchase_plan(request, renderer='json'):
         if user_plans:
             user_plans[-1]['expiration'] = time()
         #expire previous plan, if it exists
-        new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'promo_code': promo_code_title}
+        new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'promo_code': promo_code_title, 'expiration': 0}
         if nostripe:
             new_plan['expiration'] = time() + promo_code['duration'] * 24 * 3600
         user_plans.append(new_plan)
