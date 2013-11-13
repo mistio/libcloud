@@ -68,9 +68,11 @@ define('app/controllers/promo_add', [
                 // Upper date limit
                 if (day > daysOfMonth) {
                     this.set('newPromoDay', daysOfMonth);
+                    return;
                 }
                 if (month > 12) {
                     this.set('newPromoMonth', 12);
+                    return;
                 }
                 
                 // Update timeFromNow

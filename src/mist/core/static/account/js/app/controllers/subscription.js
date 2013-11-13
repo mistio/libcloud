@@ -84,10 +84,10 @@ define('app/controllers/subscription', [
                     StripeCheckout.open({
                         key:         STRIPE_PUBLIC_KEY,
                         address:     true,
-                        amount:      plan.price.split('$')[0] * 100,
+                        amount:      this.selectedPlan.price.split('$')[0] * 100,
                         currency:    'usd',
                         name:        'mist.io',
-                        description: plan.title,
+                        description: this.selectedPlan.title,
                         panelLabel:  'Checkout',
                         token:       token
                     });
