@@ -223,6 +223,7 @@ def get_mon_count(user):
 
 @view_config(route_name='purchase', request_method='POST', renderer='json')
 def purchase_plan(request, renderer='json'):
+    log.error("purchase plan")
     with get_user(request) as user:
         if not user:
             return Response('Unauthorized', 401)
@@ -236,6 +237,7 @@ def purchase_plan(request, renderer='json'):
             if p.get('title') == plan:
                 PLAN = p
         promo_code_title = params.get('promo_code', '')
+        log.error("plan '%s', promo '%s'", plan, promo_code_title)
         coupon = ''
         nostripe = False
         if promo_code_title:
@@ -249,6 +251,8 @@ def purchase_plan(request, renderer='json'):
                 return Response("internal server error", 500)
             if not promo_code['stripe_coupon_id']:
                 nostripe = True
+
+        log.error("nostripe %s", nostripe)
 
         limit = PLAN['machine_limit']
         mon_machines = get_mon_count(user)
@@ -265,6 +269,7 @@ def purchase_plan(request, renderer='json'):
             #Check id user exists, otherwise create user
             customerId = user.get('customerId','')
             if not customerId:
+                log.error("creating user in stripe")
                 #create user
                 customer = stripe.Customer.create(
                     description = user['email'],
@@ -273,12 +278,14 @@ def purchase_plan(request, renderer='json'):
                 customerId = customer.id
                 user['customerId'] = customerId
             #retrieve user and update plan
+            log.error("updating subscription information on stripe")
             subscription = {'plan': plan}
             if card:
                 subscription['card'] = card
             if coupon:
                 subscription['coupon'] = coupon
             customer = stripe.Customer.retrieve(customerId)
+            log.error("subscription: %s", subscription)
             customer.update_subscription(**subscription)
 
             user['card'] = customer['cards']['data'][0]['last4']
