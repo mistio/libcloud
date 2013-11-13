@@ -170,7 +170,7 @@ define('app/controllers/promo_add', [
                     this.set('newPromoTitle', this.newPromoTitle.replace(/ /g,''));
                 }
                 if (this.newPromoPlans && this.newPromoTitle && this.newPromoMaxUsers && this.newPromoDiscount &&
-                    this.newPromoDuration && this.newPromoUseStripe && this.newPromoExpiration) {
+                    this.newPromoDuration && this.newPromoExpiration) {
                         ready = true;
                 }
                 this.set('newPromoReady', ready);
