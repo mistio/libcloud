@@ -285,8 +285,13 @@ def purchase_plan(request, renderer='json'):
             if promo_code:
                 subscription['coupon'] = promo_code.get('stripe_coupon_id', '')
             customer = stripe.Customer.retrieve(customerId)
+            log.error("%s", customer)
+
             log.error("subscription: %s", subscription)
             customer.update_subscription(**subscription)
+
+            customer = stripe.Customer.retrieve(customerId)
+            log.error("%s", customer)
 
             user['card'] = customer['cards']['data'][0]['last4']
 
@@ -296,6 +301,8 @@ def purchase_plan(request, renderer='json'):
         new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'promo_code': promo_code.get('title', ''), 'expiration': 0}
         if nostripe:
             new_plan['expiration'] = time() + promo_code['duration'] * 24 * 3600
+        if promo_code:
+            user['promo_codes'].remove(promo_code['title'])
         user_plans.append(new_plan)
         user['plans'] = user_plans
         log.debug("will now save (purchase plan)")
