@@ -788,7 +788,7 @@ def add_promo_code(request):
 
     if use_stripe:
         # since stripe charges monthly, stripe coupons durations is given in months
-        duration = math.ceil(float(duration)/31) * 30
+        duration = int(math.ceil(float(duration)/31) * 30)
 
     promo_codes = db.promo_codes
     promo_code = db.promo_codes.find_one({'title': title})
@@ -805,7 +805,7 @@ def add_promo_code(request):
         'expiration': float(datetime.date(expiration_year, expiration_month, expiration_day).strftime("%s")),
         'url_token' : hex(getrandbits(64))[2:-1],
         'description': description,
-        'stripe_coupon_id': title
+        'stripe_coupon_id': title if use_stripe else ''
     }
 
     if use_stripe:
@@ -815,12 +815,10 @@ def add_promo_code(request):
             'duration': 'repeating',
             'duration_in_months': promo_code['duration'] / 30,
             'percent_off': promo_code['discount'],
-            'redeem_by': promo_code['expiration'],
+  #          'redeem_by': int(promo_code['expiration']),
         }
         if promo_code['max_users']:
             coupon['max_redemptions'] = promo_code['max_users']
-        if promo_code['expiration']:
-            coupon['redeem_by'] = promo_code['expiration']
         ret = stripe.Coupon.create(**coupon)
         log.error('stripe create coupon %s', ret)
 
