@@ -237,6 +237,7 @@ def purchase_plan(request, renderer='json'):
                 PLAN = p
         promo_code_title = params.get('promo_code', '')
         coupon = ''
+        nostripe = False
         if promo_code_title:
             if promo_code_title not in user.get('promo_codes', []):
                 return Response("user doesn't have this promo_code", 400)
@@ -246,10 +247,7 @@ def purchase_plan(request, renderer='json'):
             promo_code = db.promo_codes.find_one({'title': promo_code_title})
             if not promo_code:
                 return Response("internal server error", 500)
-            if promo_code['stripe_coupon_id']:
-                coupon = promo_code['stripe_coupon_id']
-                nostripe = False
-            else:
+            if not promo_code['stripe_coupon_id']:
                 nostripe = True
 
         limit = PLAN['machine_limit']
