@@ -299,3 +299,9 @@ def zendesk_sso(user, return_to=''):
     shared_key = 'm62Svl6f9uk66sPVY94IfSMybeWzmVyTlkmsCsRy49ZP4m61'
     token = jwt.encode(payload, shared_key)
     return "https://" + subdomain + ".zendesk.com/access/jwt?jwt=" + token + "&return_to=" + return_to
+
+def describe_promo(promo_code):
+    """Automatically creates a human readable description for some promo code. """
+
+    return ''
+    

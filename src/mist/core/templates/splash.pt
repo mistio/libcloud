@@ -118,6 +118,7 @@
             <div class="modal-label">
                <label class="modal-label" for="name">What's your name?</label>
             </div>
+            <input tal:condition="token|nothing" type="hidden" id="token" name="token" value="${token}" />
             <input type="text" id="name" name="name" value="" placeholder="First &amp; Last Name" />
             
             <div class="modal-label">
@@ -379,6 +380,10 @@
     <script type="text/javascript" tal:condition="login|nothing">
         $(document).bind('pageinit', function(){
             $.mobile.changePage('#login');
+        });
+    <script type="text/javascript" tal:condition="signup|nothing">
+        $(document).bind('pageshow', function(){
+            $.mobile.changePage('#signup');
         });
     </script>
 

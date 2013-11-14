@@ -313,6 +313,7 @@ $(document).ready(function() {
 		var $this = $(this),
             mailfield = $('#signup .modal-body #email'),
             promocodefield = $('#signup .modal-body #promo_code'),
+	    promotokenfield = $(#signup #token)
 			loader = $('#signup .modal-footer .ajax-loader'),
 			ajaxerror = $('#signup .modal-footer .ajax-error');
 		e.preventDefault();
@@ -327,13 +328,15 @@ $(document).ready(function() {
 		    loader.fadeIn(200);
 		    var mail = mailfield.val(),
             promocode = promocodefield.val();
+	    promotoken = promotokenfield.val();
             $.ajax({
                 type: "POST",
                 data: {'email': mail, 
                        'name': name,
                        'company_name': company_name,
                        'number_of_servers': numberofservers,
-                       'promo_code': promocode
+                       'promo_code': promocode,
+		       'token': token,
                 },
                 url: '/register',
                 headers: { "cache-control": "no-cache" },

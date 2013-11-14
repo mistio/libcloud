@@ -10,7 +10,9 @@ from pyramid_mailer.message import Message
 from email.utils import formatdate
 
 from mist.core.views import disable_monitoring as core_disable_monitoring
+import logging
 
+log = logging.getLogger(__name__)
 try:
     user_config = {}
     execfile('settings.py', {}, user_config)

@@ -791,7 +791,6 @@ def add_promo_code(request):
         expiration_year = int(params['expiration']['year'])
         expiration_month = int(params['expiration']['month'])
         expiration_day = int(params['expiration']['day'])
-        description = str(params.get('description', ''))
         use_stripe = bool(params.get('stripe_coupon', ''))
     except:
         return Response('Make sure the parameters are valid', 503)
@@ -817,7 +816,6 @@ def add_promo_code(request):
         'duration': duration,
         'expiration': float(datetime.date(expiration_year, expiration_month, expiration_day).strftime("%s")),
         'url_token' : hex(getrandbits(64))[2:-1],
-        'description': description,
         'stripe_coupon_id': title if use_stripe else ''
     }
 
@@ -846,7 +844,7 @@ def add_promo_code(request):
         'duration': promo_code['duration'],
         'expiration': promo_code['expiration'],
         'urlToken' : promo_code['url_token'],
-        'description': promo_code['description'],
+        'description': describe_promo(promo_code),
         'stripeCouponId': promo_code['stripe_coupon_id']
     }
 
@@ -873,7 +871,7 @@ def promo_codes(request):
                 'duration': promo_code['duration'],
                 'expiration': datetime.date.fromtimestamp(promo_code['expiration']).isoformat(),
                 'urlToken' : promo_code['url_token'],
-                'description': promo_code['description'],
+                'description': describe_promo(promo_code),
                 'stripeCouponId': promo_code['stripe_coupon_id'],
             })
         except:
@@ -1136,6 +1134,25 @@ def register(request):
         return Response('OK', 200)
 
     return Response('Found', 302)
+
+
+@view_config(route_name='register', request_method='GET')
+def register_get(request):
+    privacy_policy = request.registry.settings['privacy_policy']
+    tos = request.registry.settings['tos']
+    token = request.params.get('token', '')
+    with get_user(request, readonly=True) as user:
+        if not user:
+            return render_to_response('templates/home.pt', 
+                                      {'signup': True, 
+                                       'layout' : splash_layout(),
+                                       'privacy_policy': privacy_policy,
+                                       'tos': tos,
+                                       'token': token,
+                                       }, 
+                                      request = request)
+        else:
+            return home(request)
 
 
 @view_config(route_name='confirm', request_method='GET')
