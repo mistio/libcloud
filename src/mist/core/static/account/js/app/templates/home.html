@@ -179,28 +179,6 @@
     </div>
     {{/if}}
 
-    <!-- 
-        
-        PROMOS 
-    
-    -->
-
-    {{#if Mist.detailsController.detailsPromos.length}}
-    <div data-role="collapsible" data-collapsed="true" id="subscription-history">
-        <h3>Promos</h3>
-        <div class="plan-container">
-            <table class="plans">
-                <tbody>
-                    {{#each Mist.detailsController.detailsPromos}}
-                        <tr><td>
-                            <span class="plan-title">{{this}}</span>
-                        </td></tr>
-                    {{/each}}
-                </tbody>
-            </table>
-        </div>
-    </div>
-    {{/if}}
 
 </div>
 
