@@ -229,7 +229,7 @@ define('app/views/home', [
             },
 
             tryItClicked: function(plan) {
-                
+                Mist.subscriptionController.getTrial(plan);
             },
 
             purchaseClicked: function(plan) {
@@ -245,7 +245,7 @@ define('app/views/home', [
                 Mist.subscriptionController.purchase();
             },
 
-            updatePlanUI: function(plan){
+            updatePlanUI: function(plan) {
                 $('tr.Basic td.name').text('Basic');
                 $('tr.Startup td.name').text('Startup');
                 $('tr.Enterprise td.name').text('Enterprise');

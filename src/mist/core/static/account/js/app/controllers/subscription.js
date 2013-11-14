@@ -39,6 +39,7 @@ define('app/controllers/subscription', [
                         $('a.Free span.ui-btn-text').text('Your plan');
                         $('a.Free').addClass('ui-disabled');
                         $('#cancel-dialog').popup('close');
+                        location.reload(); 
                     },
                     error: function(jqXHR, textstate, errorThrown){
                         $('#cancel-dialog button').button('enable');
@@ -46,6 +47,15 @@ define('app/controllers/subscription', [
                         Mist.notificationController.notify('Error: ' + jqXHR.responseText);
                     }
                 });
+            },
+
+            getTrial: function(plan) {
+                this.set('selectedPlan', plan);
+                this.set('promoCode', 'TRIAL');
+                if (!Mist.detailsController.detailsCreditCard) {
+                    Mist.detailsController.set('detailsCreditCard', 1111);
+                }
+                this.purchase();
             },
 
             purchase: function() {
@@ -78,6 +88,7 @@ define('app/controllers/subscription', [
                             //that.updatePlanUI(plan);
                             $('#change-plan-dialog button').button('enable');
                             Mist.set('current_plan', result);
+                            location.reload(); 
                         },
                         error: function(jqXHR, textstate, errorThrown){
                             $('#change-plan-dialog .ajax-loader').hide();
@@ -109,6 +120,7 @@ define('app/controllers/subscription', [
                              $('#change-plan-dialog').popup('close');
                                 //that.updatePlanUI(plan);
                                 Mist.set('current_plan', result);
+                                location.reload(); 
                             },
                             error: function(jqXHR, textstate, errorThrown){
                                 $('#change-plan-dialog').popup('close');

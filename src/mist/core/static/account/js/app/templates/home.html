@@ -95,12 +95,16 @@
         <div class="plan-container">
 
             <table class="plans">
+               <col width="10%">
+               <col width="25%">
+               <col width="25%">
+               <col width="25%">
                <thead>
                     <tr>
-                        <th>Plan</th>
-                        <th>Price</th>
-                        <th>Monitored machines</th>
-                        <th><!-- for purchace buttons --></th> 
+                        <th id="title-column">Plan</th>
+                        <th id="price-column">Price</th>
+                        <th id="machines-column">Monitored machines</th>
+                        <th id="buttons-column"><!-- for purchace buttons --></th> 
                     </tr>
                 </thead>
                 <tbody>
@@ -110,8 +114,8 @@
                         <td>{{this.price}}</td>
                         <td>{{this.machine_limit}}</td>
                         <td>
-                            <a class="account-plan" data-role="button" data-theme="b" {{action "purchaseClicked" this target="view"}}>Upgrade</a>
                             <a class="account-trial" data-role="button" data-theme="b" {{action "tryItClicked" this target="view"}}>Try it</a>
+                            <a class="account-plan" data-role="button" data-theme="b" {{action "purchaseClicked" this target="view"}}>Upgrade</a>
                         </td>
                     </tr>
                     {{/each}}

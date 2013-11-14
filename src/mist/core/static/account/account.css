@@ -6,19 +6,6 @@
     clear: both;
 }
 
-.account-plan, .account-trial {
-    width: 150px;
-    float: right;
-}
-
-.account-trial {
-    display: none;
-    margin-right: 10px;
-}
-
-.current-plan {
-    background-color: #DDD;
-}
 
 .details-container {
     background-color: #FFFFFF;
@@ -48,10 +35,26 @@ table.plans {
 }
 
 .plan-container tbody td, .plan-container thead th{
-    width: 25%;
     padding: 0 20px;
     height: 50px;
 }
+
+#title-column {
+    width: 15%;
+}
+
+#price-column {
+    width: 15%;
+}
+
+#machines-column {
+    width: 15%;
+}
+
+#buttons-column {
+    width: 40%;
+}
+
 
 .plan-container thead th{
     border-bottom: 1px solid #EEEEEE;
@@ -60,10 +63,6 @@ table.plans {
 .plan-text {
     float: left;
     margin-top: 18px;
-}
-
-td.text-right {
-    min-width: 350px;
 }
 
 .field-input {
@@ -94,10 +93,6 @@ td.text-right {
         margin-right: 0;
     }
 
-    td.text-right {
-        min-width: 0;
-    }
-
     #page-one .field-input {
         max-width: 100%;
         width: 100%;
@@ -110,6 +105,40 @@ td.text-right {
     clear: left;
     margin-top: 15px;
     font-weight: bold;
+}
+
+/**********************************
+ *  BILLING 
+ */
+
+.account-plan {
+    width: 59%;
+    float: right;
+}
+
+.account-trial {
+    float: left;
+    width: 35%;
+    display: none;
+    margin-right: 5px;
+}
+
+.current-plan {
+    background-color: #DDD;
+}
+
+
+@media only screen and  (max-width: 1175px) {
+    .account-plan {
+        width: 55%;
+        float: right;
+    }
+    
+    .account-trial {
+        clear: both;
+        width: 35%;
+        margin-right: 5px;
+    }
 }
 
 /**********************************
@@ -184,10 +213,6 @@ td.text-right {
     float: right;
     width: 250px;
 }
-
-/*
- * EOF CREDIT CARD 
- **********************************/
 
 .ui-icon-minus {
     background-position: -36px 0;
