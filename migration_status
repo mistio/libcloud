@@ -1,0 +1,107 @@
+=== Migration Status ===
+
+== Views ==
+
+about():
+account():
+add_backend():                      IO wrapper
+add_card():                         OK
+add_dummy_rule():
+add_key():                          IO wrapper
+add_months():
+add_promo_code():
+alert_action():
+associate_key():                    IO wrapper
+check_auth():
+check_monitoring():
+choose_monitor_server():
+cmd_action():
+confirm():
+count_monitor_active_users():
+create_machine():                   IO wrapper, logging
+delete_backend():                   IO wrapper, logging
+delete_key():                       IO wrapper
+delete_machine_metadata():          IO wrapper, cache
+_delete_rule():
+delete_rule():
+delete_user():
+destroy_action():
+destroy_machine():                  IO wrapper, merged in machine_actions
+dict_convert():
+disable_monitoring():               Done, transferred to methods
+disable_monitoring_all():
+disassociate_key():                 IO wrapper
+edit_key():                         IO wrapper
+enable_monitoring():                Done, transferred to methods
+forgot_password():
+generate_keypair():                 IO wrapper
+get_hostname_from_uri():
+get_loadavg():
+get_mon_count():
+get_private_key():                  IO wrapper
+get_public_key():                   IO wrapper
+get_stats():
+home():
+invite():
+list_alerts():
+list_alert_settings():
+list_backends():                    IO wrapper
+list_images():                      IO wrapper
+list_keys():                        IO wrapper
+list_machines():                    IO wrapper, cache
+list_specific_images():             IO wrapper
+login():
+login_get():
+logout():
+manage():                           OK
+memcache_view():
+metrics():
+nodata_action():
+pricing():
+promo_codes():
+purchase_plan():
+push_dummy_rule():
+reboot_action():                    
+reboot_machine():                   IO wrapper, merged in machine_actions
+receive_stripe_webhooks():
+register():
+reset_password_get():
+reset_password_post():
+rule_triggered():
+run_cmd():
+send_alert():
+send_email():                       To be moved to helpers
+set_default_key():                  IO wrapper
+set_machine_metadata():             IO wrapper, cache
+set_password_get():
+set_password_post():
+splash_layout():
+star_image():                       IO wrapper
+start_machine():                    IO wrapper, merged in machine_actions
+stop_machine():                     IO wrapper, merged in machine_actions
+su():
+toggle_backend():                   IO wrapper
+update_alert():
+update_monitor_active_users():
+update_monitoring():                ALMOST COMPLETE
+update_rule():
+update_user():
+update_user_settings():             IN PROGRESS
+user_current_plan():                deprecated
+user_plans():                       deprecated
+users():                            deprecated
+uuid_to_user():                     became mist.core.model.User method
+
+
+
+== Helpers ==
+
+clear_cache():
+create_ext_auth_key():
+decrypt():
+encrypt():
+get_user():
+_lazysecret():
+log_event():
+set_default_key():
+zendesk_sso():

@@ -45,36 +45,18 @@ from mist.core.helpers import log_event
 from mist.core.helpers import zendesk_sso
 from mist.core.helpers import get_user, create_ext_auth_key
 
-log = getLogger('mist.core')
+log = getLogger(__name__)
 
 
 
 from mist.core.helpers import user_from_request, params_from_request
 from mist.core.helpers import send_email
+
 from mist.io.exceptions import *
+from mist.core.exceptions import *
+
+import mist.core.config as config
 import mist.io.methods
-import mist.io.views
-
-
-PLANS = [
-        {'title': 'Enterprise',
-         'description': '100 monitored servers',
-         'price': '$1599/month',
-         'machine_limit': 100
-        },
-
-        {'title': 'Startup',
-         'description': '20 monitored servers',
-         'price': '$149/month',
-         'machine_limit': 20
-        },
-
-        {'title': 'Basic',
-         'description': '5 monitored servers',
-         'price': '$39/month',
-         'machine_limit': 5
-        }
-]
 
 
 
@@ -91,7 +73,7 @@ def check_auth(request):
     timestamp = request.params.get('timestamp', '')
     hash_key = request.params.get('hash_key', '')
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
+    connection = MongoClient(config.MONGO_URI)
     users = connection['mist'].users
     user = users.find_one({'email': email})
 
@@ -117,9 +99,7 @@ def check_auth(request):
 @view_config(route_name='manage', renderer='templates/manage.pt')
 def manage(request):
     user = user_from_request(request, admin=True, redirect=True)
-    js_log_level = request.registry.settings['js_log_level']
-    js_build = request.registry.settings['js_build']
-    return {'js_build' : js_build, 'js_log_level': js_log_level}
+    return {'js_build' : config.JS_BUILD, 'js_log_level': config.JS_LOG_LEVEL}
 
 
 @view_config(route_name='feedback', renderer='templates/account.pt')
@@ -135,11 +115,6 @@ def account(request):
             if not user:
                 return HTTPFound('/login/account', 302)
 
-        js_log_level = request.registry.settings['js_log_level']
-        stripe_public_api_key = request.registry.settings['stripe_public_api_key']
-        js_build = request.registry.settings['js_build']
-
-        # Backwards compatibility code
         first_name = user.get('first_name', '')
         last_name = user.get('last_name', '')
         if not first_name:
@@ -167,31 +142,33 @@ def account(request):
                 'user_plans': user_plans(user),
                 'plans': PLANS,
                 'card': user.get('card', ''),
-                'stripe_public_api_key': stripe_public_api_key,
+                'stripe_public_api_key': config.STRIPE_PUBLIC_APIKEY,
                 'mon_machines': get_mon_count(user),
-                'js_build' : js_build,
-                'js_log_level': js_log_level}
+                'js_build' : config.JS_BUILD,
+                'js_log_level': config.JS_LOG_LEVEL}
 
 
 @view_config(route_name='card', request_method='POST', renderer='json')
-def add_card(request, renderer='json'):
-    with get_user(request) as user:
-        if not user:
-            return Response('Unauthorized', 401)
-        params = request.json_body
-        stripe.api_key = request.registry.settings['stripe_secret_api_key']
-        customerId = user.get('customerId','')
-
-        if customerId:
-            customer = stripe.Customer.retrieve(customerId)
-            customer.card = params.get('token')
-            customer.save()
-            card_last4 = customer['cards']['data'][0]['last4']
-            user['card'] = card_last4
-            log.debug("will now save (add card)")
-            return card_last4
-        else:
-            return Response('Error updating your card. Contact help desk', 400)
+def add_card(request):
+    """Add a credit card to a user's account in stripe."""
+    user = user_from_request(request)
+    params = params_from_request(request)
+    card = params.get('token', '')
+    if not card:
+        raise RequiredParameterMissingError('token')
+    stripe.api_key = config.STRIPE_SECRET_APIKEY
+    if user.customerId:
+        customer = stripe.Customer.retrieve(user.customerId)
+        customer.card = card
+        customer.save()
+        card_last4 = customer['cards']['data'][0]['last4']
+        with user.lock_n_load():
+            user.card = card_last4
+            user.save()
+        log.info("Updated credit card (%s) for %s.", user.card, user.email)
+        return card_last4
+    else:
+        raise BadRequestError("User doesn't have a customer id set.")
 
 
 @view_config(route_name='purchase', request_method='POST', renderer='json')
@@ -199,14 +176,14 @@ def purchase_plan(request, renderer='json'):
     user = user_from_request(request)
     params = params_from_request(request)
 
-    stripe.api_key = request.registry.settings['stripe_secret_api_key']
+    stripe.api_key = config.STRIPE_SECRET_APIKEY
     plan = params.get('plan')
     with get_user(request) as user:
         if not user:
             return Response('Unauthorized', 401)
 
         params = request.json_body
-        stripe.api_key = request.registry.settings['stripe_secret_api_key']
+        stripe.api_key = config.STRIPE_SECRET_APIKEY
 
         #Check id user exists, otherwise create user
         customerId = user.get('customerId','')
@@ -265,41 +242,47 @@ def purchase_plan(request, renderer='json'):
 
 @view_config(route_name='stripe', request_method='POST')
 def receive_stripe_webhooks(request):
-    "Receives stripe webhooks and performs actions"
-    params = request.json_body
+    """Receive stripe webhooks and performs actions.
+
+    Currently we only treat subscription cancelation notifications.
+
+    """
+    params = params_from_request(request)
     hook_type = params.get('type')
 
-    if hook_type in ['customer.subscription.deleted']:
-        try:
-            hook_created = params.get('created')
-            hook_email = params['data']['object'].get('email', '')
-            if hook_email:
-                email = hook_email
-            else:
-                hook_customer = params['data']['object']['customer']
-                mongo_uri = request.registry.settings['mongo_uri']
-                connection = MongoClient(mongo_uri)
-                users = connection['mist'].users
-                user = users.find_one({'customerId': hook_customer})
-                email = user.get('email')
-            with get_user(request, email=email) as user:
-                if not user:
-                    action = 'stripeFailed%s' % hook_type
-                    log_event(mongo_uri, email, action=action, payload=params)
-                    return Response(200, 'OK')
-                else:
-                    if hook_type == "customer.subscription.deleted":
-                        #stripe has tried 3 times to update subscription and has failed
-                        user_plans = user.get('plans')
-                        user_plans[-1]['expiration'] = time()
-                        user['plans'] = user_plans
-            log_event(mongo_uri, email, action='stripedeleteSubscription', hook_email=user['email'])
-            with get_user(request, email=email) as user:
-                disable_monitoring_all(request, email)	
-        except Exception as e:
-            action = 'stripeFailed%s' % hook_type
-            log_event(mongo_uri, email='', action=action)
-            log.error('Stripe -webhook exception: %s', e)
+    if hook_type not in ['customer.subscription.deleted']:
+        # we don't treat this hook
+        return OK
+        
+    try:
+        hook_created = params.get('created')
+        hook_email = params['data']['object'].get('email', '')
+        if hook_email:
+            email = hook_email
+            user = user_from_email(request, email)
+            if not user:
+                msg = "Couldn't find user with email='%s'" % email
+                log.error(msg)
+                raise NotFoundError(msg)
+        else:
+            hook_customer = params['data']['object']['customer']
+            user = user_from_field(request, 'customerId', hook_customer)
+            if not user:
+                msg = "Couldn't find user with customerId='%s'" % hook_custome
+                log.error(msg)
+                raise NotFoundError(msg)
+            
+        if hook_type == "customer.subscription.deleted":
+            # stripe has tried 3 times to update subscription and has failed
+            with user.lock_n_load():
+                user.plans[-1].expiration = time()
+                user.save()
+        log_event(user.email, action=hook_type)
+        disable_monitoring_all(user)
+    except Exception as e:
+        action = 'stripeFailed%s' % hook_type
+        log_event(email='', action=action)
+        log.error('Stripe -webhook exception: %s', e)
 
     return Response("OK", 200)
     
@@ -313,7 +296,7 @@ def update_user_settings(request):
 
     user = user_from_request(request)
     params = params_from_request(request)
-    stripe.api_key = request.registry.settings['stripe_secret_api_key']
+    stripe.api_key = config.STRIPE_SECRET_APIKEY
 
     action = params.get('action')
     actions = ['get_trial', 'update_details', 'update_password', 'cancel_plan']
@@ -373,70 +356,6 @@ def update_user_settings(request):
         return OK
 
 
-def user_current_plan(user):
-    """Returns the current user plan
-       Returns None if no plan, if the plan has expired return plan with has_expired True
-       user['plans'] = [
-            {'started': '1377254983.631501', 'title': 'Basic', 'expiration': '1377254983.731501'},
-            {'started': '1377254993', 'title': 'Startup'}
-       ]
-    """
-
-    plans = user.get('plans', [])
-
-    customerId = user.get('customerId','')
-
-    if plans:
-        #get the latest plan, check if it has expired and return
-        current_plan = plans[-1]
-        if current_plan.get('isTrial', False):
-            current_plan['isTrial'] = 'True'
-        expiration = float(current_plan.get('expiration', 0))
-        if expiration and expiration < time():
-            current_plan['has_expired'] = 'True'
-        #return str rather than unicode strings, for the sake of js
-        return dict(map(dict_convert, current_plan.iteritems()))
-
-    return {}
-
-
-def user_plans(user):
-    """Returns all user plans, existing and expired, for accounting on the accounts page
-    """
-    plans = user.get('plans', [])
-    user_plans = []
-    for p in plans:
-        title = p.get('title')
-        expiration = float(p.get('expiration', 0))
-        if p.get('started', 0):
-            action = 'started'
-            action_time = datetime.date.fromtimestamp(float(p.get('started'))).isoformat()
-            plan = {'Action': action, 'title': title, 'time': action_time}
-            user_plans.append(dict(map(dict_convert, plan.iteritems())))
-            #return str rather than unicode strings, for the sake of js  
-        if expiration:
-            if expiration < time():
-                action = 'expired'
-            else:
-                action = 'will expire'
-            action_time = datetime.date.fromtimestamp(float(expiration)).isoformat()
-            plan = {'Action': action, 'title': title, 'time': action_time}
-            user_plans.append(dict(map(dict_convert, plan.iteritems())))
-    return user_plans
-
-
-def dict_convert(data):    
-    "convert unicode values/keys to str"
-    if isinstance(data, basestring):
-        return str(data)
-    elif isinstance(data, collections.Mapping):
-        return dict(map(dict_convert, data.iteritems()))
-    elif isinstance(data, collections.Iterable):
-        return type(data)(map(dict_convert, data))
-    else:
-        return data
-
-
 @view_config(route_name='invitation', request_method='POST', renderer='json')
 def invite(request):
     with get_user(request, readonly=True) as user:
@@ -445,8 +364,8 @@ def invite(request):
 
     emails = request.json_body.get('emails', '').split('\n')
     #SOS: This needs a \n separated list with email, in order to work!
-    subject = request.registry.settings['invitation_email_subject']
-    sender = request.registry.settings['email_from']
+    subject = config.INVITATION_EMAIL_SUBJECT
+    sender = config.EMAIL_FROM
 
     for email in emails:
         #TODO: regex check this is email indeed
@@ -483,7 +402,7 @@ def invite(request):
                 user['invitation_date'] = time()
                 user['status'] = 'pending'
 
-            body = request.registry.settings['invitation_email_body']
+            body = config.INVITATION_EMAIL_BODY
             our_url = request['HTTP_REFERER'].replace('manage','')
             body = body % (email, our_url, activation_key, our_url)
             send_email(request, subject, sender, [email], body)
@@ -497,7 +416,7 @@ def users(request):
         if not user or user.get('role') != 'Admin':
             return Response('Unauthorized', 401)
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
+    connection = MongoClient(config.MONGO_URI)
     db = connection['mist']
     users = db.users
     ret = []
@@ -549,7 +468,7 @@ def metrics(request):
         if not user or user.get('role') != 'Admin':
             return Response('Unauthorized', 401)
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
+    connection = MongoClient(config.MONGO_URI)
     db = connection['mist']
     users = db.users
 
@@ -595,7 +514,7 @@ def delete_user(request, renderer='json'):
         if not user or user.get('role') != 'Admin':
             return Response('Unauthorized', 401)
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
+    connection = MongoClient(config.MONGO_URI)
     db = connection['mist']
     users = db.users
 
@@ -623,7 +542,7 @@ def update_user(request, renderer='json'):
         if not user or user.get('role') != 'Admin':
             return Response('Unauthorized', 401)
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
+    connection = MongoClient(config.MONGO_URI)
     db = connection['mist']
     users = db.users
 
@@ -698,7 +617,7 @@ def add_promo_code(request):
         if not user or user.get('role') != 'Admin':
             return Response('Unauthorized', 401)
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
+    connection = MongoClient(config.MONGO_URI)
     db = connection['mist']
     users = db.users
 
@@ -736,7 +655,7 @@ def promo_codes(request):
         if not user or user.get('role') != 'Admin':
             return Response('Unauthorized', 401)
 
-    connection = MongoClient(request.registry.settings['mongo_uri'])
+    connection = MongoClient(config.MONGO_URI)
     db = connection['mist']
     promo_codes = db.promo_codes
     ret = []
@@ -758,8 +677,8 @@ def splash_layout():
 
 @view_config(route_name='about', renderer='templates/about.pt')
 def about(request):
-    privacy_policy = request.registry.settings['privacy_policy']
-    tos = request.registry.settings['tos']      
+    privacy_policy = config.PRIVACY_POLICY
+    tos = config.TOS
     return {'layout' : splash_layout(),
             'privacy_policy': privacy_policy,
             'tos': tos}

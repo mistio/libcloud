@@ -39,13 +39,13 @@ def user_from_email(request, email):
     and find user by email.
 
     """
-    user = User(MONGO_URI, 'mist', 'users', MEMCACHED_HOST)
+    user = User(config.MONGO_URI, 'mist', 'users', config.MEMCACHED_HOST)
     user.get_from_email(email)
     return user
 
 
 def user_from_field(request, key, value):
-    user = User(MONGO_URI, 'mist', 'users', MEMCACHED_HOST)
+    user = User(config.MONGO_URI, 'mist', 'users', config.MEMCACHED_HOST)
     user.get_from_field(key, value)
     return user
 
@@ -79,10 +79,7 @@ def user_from_request(request, ext_auth=False, admin=False, redirect=False):
     object.
 
     """
-    
-    settings = request.registry.settings
-    memcache_host = settings['memcached_host']
-    mongo_uri = settings['mongo_uri']
+
     mongo_db = 'mist'
     mongo_coll = 'users'
     auth_key = ''
@@ -116,7 +113,7 @@ def user_from_request(request, ext_auth=False, admin=False, redirect=False):
             raise UserUnauthorizedError()
 
     # instantiate user
-    user = User(mongo_uri, mongo_db, mongo_coll, memcache_host)
+    user = User(config.MONGO_URI, mongo_db, mongo_coll, config.MEMCACHED_HOST)
     user.get_from_email(email)
     if not user:
         # user not found

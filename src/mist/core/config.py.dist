@@ -1,3 +1,24 @@
+PLANS = [
+    {
+        'title': 'Enterprise',
+        'description': '100 monitored servers',
+        'price': '$1599/month',
+        'machine_limit': 100
+    },
+    {
+        'title': 'Startup',
+        'description': '20 monitored servers',
+        'price': '$149/month',
+        'machine_limit': 20
+    },
+    {
+        'title': 'Basic',
+        'description': '5 monitored servers',
+        'price': '$39/month',
+        'machine_limit': 5
+    }
+]
+
 API_CACHE = True
 
 LOG_EXCEPTIONS = True
@@ -36,7 +57,6 @@ SESSION_OPTS = {
     'session.cookie_expires': True,
     'session.lock_dir': 'var/lock',
     'session.autosave': False,
-#    'session.auto': True, 
 }
 
 #FIXME: increase from 20, investigate if this can be more
