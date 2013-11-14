@@ -303,5 +303,7 @@ def zendesk_sso(user, return_to=''):
 def describe_promo(promo_code):
     """Automatically creates a human readable description for some promo code. """
 
-    return ''
-    
+    duration = promo_code['duration']
+    dicount = promo_code['discount'] # in days
+    desc = "%d%% off for %d days" % (discount, duration)
+    return desc

@@ -1077,15 +1077,6 @@ def register(request):
         last_name = ''
     
     if not user:
-        if promo_code:
-            #save promo code users on the promo code
-            promo_code['users'].append(user['email'])
-            db.promo_codes.save(promo_code, safe=True)
-            
-            update_user_promos = update_user.setdefault('promo_codes', [])
-            update_user_promos.append(promo_code['title'])
-            log.debug("assigned promo code")
-
         log.debug("will now save (register)")
         feedback = {'company_name': company_name,
                     'number_of_servers': number_of_servers}
@@ -1097,7 +1088,15 @@ def register(request):
                 'activation_key': activation_key,
                 'registration_date': time(),
                 'status': 'pending',
-                'feedback': feedback}
+                'feedback': feedback,
+                'promo_codes': []}
+        if promo_code:
+            #save promo code users on the promo code
+            promo_code['users'].append('email')
+            db.promo_codes.save(promo_code, safe=True)
+            
+            user['promo_codes'].append(promo_code['title'])
+            log.debug("assigned promo code")
         users.save(user)
     
     elif user['status'] == 'pending':
