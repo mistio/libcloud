@@ -12,6 +12,42 @@ define('app/controllers/subscription', [
             promoCode: null,
             selectedPlan: null,
 
+            cancelSubscription: function() {
+                $('#cancel-dialog .ajax-loader').show();
+                $('#cancel-dialog button').button('disable');
+                var payload = {
+                    'action': 'cancel_plan'
+                };
+                $.ajax({
+                    url: '/account',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    dataType: 'json',
+                    headers: { 'cache-control': 'no-cache' },
+                    data: JSON.stringify(payload),
+                    success: function(result) {
+                        var d = new Date(result['expiration']*1000);
+                        var curr_date = d.getDate();
+                        var curr_month = d.getMonth() + 1; //Months are zero based
+                        var curr_year = d.getFullYear();
+                        var prettyDate = curr_date + "/" + curr_month + "/" + curr_year;
+                        $('tr.' + Mist.current_plan['title'] + ' td.name').text(Mist.current_plan['title'] + ' (expires on ' + prettyDate +')');
+                        Mist.current_plan = result;
+                        $('#cancel-dialog .ajax-loader').hide();
+                        $('#cancel-dialog button').button('enable');
+                        $('a.account-plan span.ui-btn-text').text('Upgrade');
+                        $('a.Free span.ui-btn-text').text('Your plan');
+                        $('a.Free').addClass('ui-disabled');
+                        $('#cancel-dialog').popup('close');
+                    },
+                    error: function(jqXHR, textstate, errorThrown){
+                        $('#cancel-dialog button').button('enable');
+                        $('#cancel-dialog .ajax-loader').hide();
+                        Mist.notificationController.notify('Error: ' + jqXHR.responseText);
+                    }
+                });
+            },
+
             purchase: function() {
                 
                 if (!Mist.detailsController.allDetailsSubmited()) {

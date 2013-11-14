@@ -308,8 +308,8 @@ $(document).ready(function() {
         }
     });
 
-	// Register client-side mail validation
-	$('#signup-button').click(function(e) {
+    // Register client-side mail validation
+    $('#signup-button').click(function(e) {
         var $this = $(this),
             mailfield = $('#signup .modal-body #email'),
             promocodefield = $('#signup .modal-body #promo_code'),

@@ -82,6 +82,7 @@ define( 'app', [
         App.set('current_plan', CURRENT_PLAN);
         App.set('user_plans', USER_PLANS);
         App.set('mon_count', MON_COUNT);
+        App.set('promo_codes', PROMO_CODES);
         App.set('notificationController', NotificationController.create());
         App.set('detailsController', DetailsController.create());
         App.set('subscriptionController', SubscriptionController.create());
