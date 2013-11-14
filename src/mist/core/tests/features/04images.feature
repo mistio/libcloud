@@ -111,7 +111,9 @@ Feature: Images Actions
             #Then "Create Machine" panel should be closed
             Then I should see the "TESTMACHINEIMAGES" machine button
             And the "TESTMACHINEIMAGES" state label should say "pending" within 60 seconds
+            And I wait for 30 seconds
             And the "TESTMACHINEIMAGES" state label should say "running" within 600 seconds
+            And I wait for 30 seconds
             And the "TESTMACHINEIMAGES" machine should be probed within 600 seconds
 
         When I click "TESTMACHINEIMAGES" machine button
