@@ -313,7 +313,7 @@ $(document).ready(function() {
 		var $this = $(this),
             mailfield = $('#signup .modal-body #email'),
             promocodefield = $('#signup .modal-body #promo_code'),
-	    promotokenfield = $(#signup #token)
+	    promotokenfield = $('#signup #token')
 			loader = $('#signup .modal-footer .ajax-loader'),
 			ajaxerror = $('#signup .modal-footer .ajax-error');
 		e.preventDefault();

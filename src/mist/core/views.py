@@ -49,7 +49,7 @@ from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
 from mist.core.helpers import log_event
 from mist.core.helpers import zendesk_sso
-from mist.core.helpers import get_user, create_ext_auth_key
+from mist.core.helpers import get_user, create_ext_auth_key, describe_promo
 
 log = getLogger('mist.core')
 
