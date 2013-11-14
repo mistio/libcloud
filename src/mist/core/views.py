@@ -799,7 +799,8 @@ def add_promo_code(request):
         return Response("Can only create non-stripe promo for 100% discount.", 400)
 
     if use_stripe:
-        # since stripe charges monthly, stripe coupons durations is given in months
+        # since stripe charges monthly, stripe coupons durations is rounded up
+        # to months
         duration = int(math.ceil(float(duration)/31) * 30)
 
     promo_codes = db.promo_codes
