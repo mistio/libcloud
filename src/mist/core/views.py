@@ -1132,14 +1132,14 @@ def register_get(request):
 @view_config(route_name='confirm', request_method='GET')
 def confirm(request):
     key = request.params.get('key', '')
-    if key:
-        connection = MongoClient(request.registry.settings['mongo_uri'])
-        users = connection['mist'].users
-        user = users.find_one({'activation_key': key})
-
-        if not user:
-            return HTTPFound('/#badkey', 301)
-
+    if not key:
+        return Response("key missing")
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    users = connection['mist'].users
+    user = users.find_one({'activation_key': key})
+    if not user:
+        return HTTPFound('/#badkey', 301)
+    with get_user(request, email=user['email']) as user:
         # user should be either in pending state, or confirmed and invited but not accepted the invitation
         if user.get('status') == 'pending' or \
             (user.get('invitation_date', False) and \
@@ -1161,7 +1161,6 @@ def confirm(request):
                 ret = HTTPFound('/set_password?key=%s' % key, 301)
 
             log.debug("will now save (register)")
-            users.save(user, safe=True)
 
             body = """one step closer to world domination!\n%s/%s confirmed""" \
                     % (users.find({'status':'confirmed'}).count(),
@@ -1293,7 +1292,6 @@ def reset_password_post(request):
 
 @view_config(route_name='set_password', request_method='GET', renderer='templates/home.pt')
 def set_password_get(request):
-    import pdb; pdb.set_trace()
 
     "User visits confirm link and gets to the password set page"
 
