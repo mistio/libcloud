@@ -310,25 +310,25 @@ $(document).ready(function() {
 
 	// Register client-side mail validation
 	$('#signup-button').click(function(e) {
-		var $this = $(this),
+        var $this = $(this),
             mailfield = $('#signup .modal-body #email'),
             promocodefield = $('#signup .modal-body #promo_code'),
-	    promotokenfield = $('#signup #token')
-			loader = $('#signup .modal-footer .ajax-loader'),
-			ajaxerror = $('#signup .modal-footer .ajax-error');
-		e.preventDefault();
-		e.stopPropagation();
+            promotokenfield = $('#signup #token');
+            loader = $('#signup .modal-footer .ajax-loader'),
+            ajaxerror = $('#signup .modal-footer .ajax-error');
+        e.preventDefault();
+        e.stopPropagation();
         var name = $('#name').val();
         var company_name = $('#company_name').val();
         var numberofservers = $('#number_of_servers').val();
-	    if (!$this.hasClass('disabled')) {
-		    $this.addClass('disabled');
-		    mailfield.attr('disabled', true);
-		    promocodefield.attr('disabled', true);
-		    loader.fadeIn(200);
-		    var mail = mailfield.val(),
+        if (!$this.hasClass('disabled')) {
+            $this.addClass('disabled');
+            mailfield.attr('disabled', true);
+            promocodefield.attr('disabled', true);
+            loader.fadeIn(200);
+            var mail = mailfield.val(),
             promocode = promocodefield.val();
-	    promotoken = promotokenfield.val();
+            promotoken = promotokenfield.val();
             $.ajax({
                 type: "POST",
                 data: {'email': mail, 
@@ -336,13 +336,14 @@ $(document).ready(function() {
                        'company_name': company_name,
                        'number_of_servers': numberofservers,
                        'promo_code': promocode,
-		       'token': token,
+                       'token': promotoken,
                 },
                 url: '/register',
                 headers: { "cache-control": "no-cache" },
                     success: function(data) {
+                        console.info('hey');
                         loader.fadeOut(200);
-                        $this.removeClass('disabled');                                 
+                        $this.removeClass('disabled');
                         mailfield.attr('disabled', false);
                         promocodefield.attr('disabled', false);
                         $('#signup').dialog('close');
@@ -370,13 +371,13 @@ $(document).ready(function() {
                         }
                         setTimeout(function() {
                         ajaxerror.fadeOut(200, function() {
-                		    ajaxerror.text('');
-                		});
-                	}, 2000);
+                            ajaxerror.text('');
+                        });
+                    }, 2000);
                 }
             });
-	    }
-	});
+       }
+    });
 
     // Forgot password client-side mail validation
     $(document).on('keyup change click', '#forgot .modal-body input', function() {

@@ -22,6 +22,7 @@ define('app/views/home', [
                     if (!(Mist.current_plan.has_expired)) {
                         
                         // Rename buttons
+                        $('a.' + Mist.current_plan.title).text('Your plan');
                         if (Mist.current_plan.title == 'Enterprise') {
                             $('a.Basic').text('Downgrade');
                             $('a.Startup').text('Downgrade');
