@@ -226,6 +226,7 @@ def purchase_plan(request, renderer='json'):
 
     params = request.json_body
     plan=params.get('plan', '')
+    promo_code_title = params.get('promo_code', '')
     # if the promo used is not already assigned, assign it:
     with get_user(request, readonly=True) as user:
         if promo_code_title not in user.get('promo_codes', []):
@@ -244,7 +245,6 @@ def purchase_plan(request, renderer='json'):
         for p in PLANS:
             if p.get('title') == plan:
                 PLAN = p
-        promo_code_title = params.get('promo_code', '')
         log.error("plan '%s', promo '%s'", plan, promo_code_title)
         nostripe = False
         promo_code = {}
