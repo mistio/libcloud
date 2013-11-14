@@ -317,3 +317,45 @@ def describe_promo(promo_code):
                 duration += 's'
     desc = "%d%% off %s" % (discount, duration)
     return desc
+
+
+def assign_promo(request, email=None, promo_code_title='', promo_code_token='', force=False):
+    """Assign a promo to some user.
+
+    If email is not specified, then find user from request and assign the promo.
+    Else get user from email address.
+    If user has already been assigned the promo, it won't be readded, unless
+    force is true.
+
+    """
+    if not promo_code_title and not promo_code_token:
+        raise Exception("promo not specified")
+
+    # find and check promo
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']    
+    if promo_code_title:
+        promo_code = db.promo_codes.find_one({'title': promo_code_title})
+    else:
+        promo_code = db.promo_codes.find_one({'url_token': promo_code_token})
+    if not promo_code:
+        raise Exception("promo_code_not_found")
+    max_users = promo_code.setdefault('max_users', 0)
+    users = promo_code.setdefault('users', [])
+    expiration = promo_code.setdefault('expiration', 0)
+    if type(users) is not list:
+        raise Exception("Old promo code no longer valid.")
+    if max_users and len(users) >= max_users:
+        raise Exception('Promo code has already been used!')
+    if expiration and time() > int(expiration):
+        raise Exception('Promo code has expired!')
+
+    with get_user(request, email=email) as user:
+        if user['email'] in promo_code['users'] and not force:
+            raise Exception("User has been assigned this promo in the past.")
+        if 'promo_codes' not in user:
+            user['promo_codes'] = []
+        user['promo_codes'].append(promo_code['title'])
+    promo_code['users'].append(user['email'])
+    db.promo_codes.save(promo_code, safe=True)
+

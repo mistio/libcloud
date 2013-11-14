@@ -48,7 +48,7 @@ from mist.core.helpers import encrypt
 from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
 from mist.core.helpers import log_event
-from mist.core.helpers import zendesk_sso
+from mist.core.helpers import zendesk_sso, assign_promo
 from mist.core.helpers import get_user, create_ext_auth_key, describe_promo
 
 log = getLogger('mist.core')
@@ -223,14 +223,22 @@ def get_mon_count(user):
 
 @view_config(route_name='purchase', request_method='POST', renderer='json')
 def purchase_plan(request, renderer='json'):
+
+    params = request.json_body
+    plan=params.get('plan', '')
+    # if the promo used is not already assigned, assign it:
+    with get_user(request, readonly=True) as user:
+        if promo_code_title not in user.get('promo_codes', []):
+            try:
+                assign_promo(request, promo_code_title=promo_code_title)
+            except Exception as e:
+                return Response(str(e), 400)
+
     log.error("purchase plan")
     with get_user(request) as user:
         if not user:
             return Response('Unauthorized', 401)
 
-        params = request.json_body
-
-        plan=params.get('plan', '')
         if plan not in [p.get('title') for p in PLANS]:
             return Response('Plan does not exist', 400) 
         for p in PLANS:
@@ -707,51 +715,29 @@ def update_user(request, renderer='json'):
 
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
-    users = db.users
+
+    params = request.params
+    action = params.get('action', '')               
+    change_status = params.get('change_status', '')
+    grant_admin = params.get('grant_admin', '')
+    promo_code = params.get('promo_code', '')
+
+    if action == 'assign_promo_code':
+        try:
+            assign_promo(request, email=request.matchdict['user'],
+                         promo_code_title=promo_code, force=False)
+                         # change force to true if you want to assign the promo
+                         # even if it has previously been assisgned to the user
+        except Exception as e:
+            return Response(str(e), 400)
+        else:
+            return Response("OK", 200)
 
     #find user to update
     with get_user(request, email=request.matchdict['user']) as update_user:
         if not update_user:
             return Response('NotFound', 404)
 
-        params = request.params
-        action = params.get('action', '')               
-        change_status = params.get('change_status', '')
-        grant_admin = params.get('grant_admin', '')
-
-        #assign promo code
-        if action == 'assign_promo_code':
-            promo_code = params.get('promo_code', '')
-            if not promo_code:
-                return Response('No Promo code', 400) 
-                
-            promo_codes = db.promo_codes
-            promo_code = promo_codes.find_one({'title': promo_code})
-                        
-            if not promo_code:
-                return Response('Promo code not found', 404)        
-
-            max_users = promo_code.setdefault('max_users', 0)
-            users = promo_code.setdefault('users', [])
-            expiration = promo_code.setdefault('expiration', 0)
-            if type(users) is not list:
-                return Response("Old promo code no longer valid.", 400)
-
-            if max_users and len(users) >= max_users:
-                return Response('Promo code has already been used!', 400)                
-
-            if expiration and time() > int(expiration):
-                return Response('Promo code has expired!', 400)       
-                           
-            #save promo code users on the promo code
-            promo_code['users'].append(user['email'])
-            promo_codes.save(promo_code, safe=True)
-            
-            update_user_promos = update_user.setdefault('promo_codes', [])
-            update_user_promos.append(promo_code['title'])
-            log.debug("will now save (promo)")
-            return Response("OK", 200)
-                           
         #change status
         if change_status and change_status in ['pending', 'confirmed']:
             if update_user.get('status', '') == 'pending':
@@ -1044,27 +1030,6 @@ def register(request):
     if email.split('@')[1] in banned:
         return Response('Email provider is banned', 400)
 
-    if promo_code or token:
-        if promo_code:
-            promo_code = db.promo_codes.find_one({'title': promo_code})
-        else:
-            promo_code = db.promo_codes.find_one({'url_token': token})
-
-        if not promo_code:
-            return Response('Promo code not found', 404)        
-
-        max_users = promo_code.setdefault('max_users', 0)
-        users = promo_code.setdefault('users', [])
-        expiration = promo_code.setdefault('expiration', 0)
-        if type(users) is not list:
-            return Response("Old promo code no longer valid.", 400)
-
-        if max_users and len(users) >= max_users:
-            return Response('Promo code has already been used!', 400)                
-
-        if expiration and time() > int(expiration):
-            return Response('Promo code has expired!', 400)       
-
     users = db.users
     user = users.find_one({'email': email})
     activation_key = hex(getrandbits(255))[2:-1]
@@ -1091,14 +1056,22 @@ def register(request):
                 'status': 'pending',
                 'feedback': feedback,
                 'promo_codes': []}
-        if promo_code:
-            #save promo code users on the promo code
-            promo_code['users'].append(email)
-            db.promo_codes.save(promo_code, safe=True)
-            
-            user['promo_codes'].append(promo_code['title'])
-            log.debug("assigned promo code")
         users.save(user)
+
+        # give trial
+        try:
+            assign_promo(request, email=email, promo_code_title="TRIAL")
+        except Exception as e:
+            log.critical("Couldn't assign TRIAL to %s: %r", email, e)
+
+        # give promo
+        if promo_code or token:
+            try:
+                assign_promo(request, email=email, promo_code_title=promo_code,
+                             promo_code_token=token)
+            except Exception as e:
+                log.critical("Couldn't assign %s promo to %s: %r",
+                             promo_code or token, email, e)
     
     elif user['status'] == 'pending':
         activation_key = user['activation_key']
@@ -1126,6 +1099,7 @@ def register(request):
                           body=body % (email, request['HTTP_REFERER'].replace('pricing',''), activation_key, ip_addr, request['HTTP_REFERER'].replace('pricing','')))
         
         try:
+            log.error("sending email to user")
             request.registry['mailer'].send_immediately(message, fail_silently=False)
         except:
             log.error('Failed to send registration mail to %s' % email)
@@ -1319,6 +1293,8 @@ def reset_password_post(request):
 
 @view_config(route_name='set_password', request_method='GET', renderer='templates/home.pt')
 def set_password_get(request):
+    import pdb; pdb.set_trace()
+
     "User visits confirm link and gets to the password set page"
 
     key = request.params.get('key', '')
