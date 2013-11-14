@@ -1092,7 +1092,7 @@ def register(request):
                 'promo_codes': []}
         if promo_code:
             #save promo code users on the promo code
-            promo_code['users'].append('email')
+            promo_code['users'].append(email)
             db.promo_codes.save(promo_code, safe=True)
             
             user['promo_codes'].append(promo_code['title'])
