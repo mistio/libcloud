@@ -12,13 +12,17 @@ Feature: Sign Up
     @web
     Scenario: Sign Up Success
 
+            And I wait for 2 seconds
         When I click the link with text "Sign Up for Free"
             Then I should see "Welcome to mist.io!"
         When I click the link with text "terms of service"
             Then I should see "PLEASE READ THE FOLLOWING TERMS"
         When I click outside of the popup
+        And I wait for 5 seconds
         And I fill in the sign up form
-        And I press "Sign Up"
+        And I wait for 2 seconds
+        And I click the "Sign Up" button in "Welcome to mist.io!"
+        And I wait for 5 seconds
             #Then I should see "Thanks for signing up!"
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
