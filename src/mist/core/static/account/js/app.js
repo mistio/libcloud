@@ -110,7 +110,7 @@ define( 'app', [
         App.HomeView = Home;
         App.FeedbackView = Feedback;
         App.CountriesView = Countries;
-
+        
         /*
          *  PLAN CONFIGURATION FOR BETTER
          *  HANDLEBARS RENDERING (MAINLY)

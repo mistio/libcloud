@@ -240,11 +240,17 @@ define('app/views/home', [
             },
 
             purchaseClicked: function(plan) {
-                info(plan.title);
                 if (plan.title == 'Free') {
                     $('#cancel-dialog').popup('open');
                 } else {
                     Mist.subscriptionController.set('selectedPlan', plan);
+                    if (Mist.current_plan.title == "Enterprise" && (plan.title == "Startup" || plan.title == "Basic")) {
+                        $('#change-plan-action').text('downgrade');
+                    } else if (Mist.current_plan.title == "Startup" && plan.title == "Basic") {
+                        $('#change-plan-action').text('downgrade');
+                    } else {
+                        $('#change-plan-action').text('upgrade');
+                    }
                     $("#change-plan-dialog").popup('open');
                 }
             },
