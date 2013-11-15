@@ -136,11 +136,11 @@ define( 'app', [
         });
         
         App.plans.reverse();
-        
-        if ((!App.current_plan.title) || App.current_plan.has_expired) {
-            App.set('current_plan', App.plans[App.plans.lenth - 1]);
-        }
 
+        if (!App.current_plan.title || App.current_plan.has_expired) {
+            App.set('current_plan', App.plans[0]);
+        }
+        
         // Expose the application globally
         window.Mist = App;
         return App;

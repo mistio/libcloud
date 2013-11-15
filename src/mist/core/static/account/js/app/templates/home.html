@@ -106,7 +106,9 @@
                         <td {{bind-attr class=": this.title :plan-data"}}>
                             <table>
                             <thead>
-                                <tr><th class="plan-header">{{this.title}}</th></tr>
+                                <tr><th class="plan-header">
+                                    <div class="title-area">{{this.title}}</div>
+                               </th></tr>
                             </thead>
                             <tbody class="plan-body">
                                 <tr><td>{{this.price}}</td></tr>
@@ -119,8 +121,14 @@
                                 </td></tr>
                                 <tr class="trial-row"><td>
                                     {{#if this.hasTrial}}
-                                    <a class="trial-btn" data-role="button" data-theme="b">Try it!</a>
+                                    <a class="trial-btn" 
+                                       data-role="button" 
+                                       data-theme="b"
+                                       {{action "tryItClicked" this target="view"}}>Try it!</a>
                                     {{/if}}
+                                </td></tr>
+                                <tr class="expiration-row"><td>
+                                    <div></div>
                                 </td></tr>
                             </tbody>
                             </table>

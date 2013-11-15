@@ -45,9 +45,15 @@ define('app/views/home', [
                 *  Billing
                 */
 
-                // Rename purchase buttons
+                // Show current plan
                 
                 $('.' + Mist.current_plan.title + ' .purchase-btn').text('Your plan').addClass('ui-disabled');
+                
+                // TODO: pick which is worse and comment it out
+                $('.' + Mist.current_plan.title + ' > table').addClass('current-plan');
+                $('.' + Mist.current_plan.title).addClass('current-plan');
+                
+                // Rename purchase buttons
                 
                 if (Mist.current_plan.title == 'Enterprise') {
                     $('.Free .purchase-btn').text('Downgrade').attr('data-theme', 'c');
@@ -60,48 +66,38 @@ define('app/views/home', [
                     $('.Free .purchase-btn').text('Downgrade').attr('data-theme', 'c');
                 }
                 
-               /*
-                $('tr.Startup .account-trial').hide();
+                // Configure trial button
+                
                 Mist.promo_codes.some(function(promo) {
-                    if (promo.title == 'TRIAL') {
-                        $('tr.Startup .account-trial').show();
+                    if (promo == 'TRIAL') {
+                        $('.trial-row').show();
                         return true;
                     }
                 });
                 
-                var currentPlanRowSelector = 'tr.' + Mist.current_plan.title;
-                var planButtonSelector = ' a.account-plan';
-                
-                $(currentPlanRowSelector).addClass('current-plan');
-                $(currentPlanRowSelector + planButtonSelector).text('Your plan');
-                $(currentPlanRowSelector + planButtonSelector).addClass('ui-disabled');
-                
-                if (Mist.current_plan.isTrial) {
-                    $(currentPlanRowSelector + ' td.name').text(Mist.current_plan.title + ' (trial)');
+                if (Mist.current_plan.promo_code) {
+                    if (Mist.current_plan.promo_code == 'TRIAL' && Mist.current_plan.title == 'Startup') {
+                        $('.Startup .title-area').text(Mist.current_plan.title + ' (trial)');
+                        $('.Startup .purchase-btn').text('Get it!').removeClass('ui-disabled');
+                    }
                 }
+                
                 if (Mist.current_plan.expiration) {
                     var d = new Date(Mist.current_plan.expiration*1000);
                     var prettyDate = d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
-                    var newTitle = Mist.current_plan.title + ' (expires on ' + prettyDate + ')';
-                    $(currentPlanRowSelector + ' td').eq(0).text(newTitle);
-                    $('tr.Free a').addClass('ui-disabled');
+                    $('.' + Mist.current_plan.title + ' .expiration-row div').text('expires on ' + prettyDate);
+                    $('.expiration-row').show();
+                    $('.Free .purchase-btn').addClass('ui-disabled');
                 }
                 
-                // Rename purchase buttons
-                if (Mist.current_plan.title == 'Enterprise') {
-                    $('tr.Basic' + planButtonSelector).text('Downgrade');
-                    $('tr.Startup' + planButtonSelector).text('Downgrade');
-                } else if (Mist.current_plan.title == 'Startup') {
-                    $('tr.Basic' + planButtonSelector).text('Downgrade');
-                    $('tr.Enterprise' + planButtonSelector).text('Upgrade');
-                } else if (Mist.current_plan.title == 'Basic') {
-                    $('tr.Startup' + planButtonSelector).text('Upgrade');
-                    $('tr.Enterprise' + planButtonSelector).text('Upgrade');
-                }
+                
+                /*
+                *  Invoice and payments
                 */
-                // Invoice and payments
-                
-                // Subscription history
+               
+                /*
+                *  Subscription history
+                */
                 
             },
 
@@ -245,8 +241,13 @@ define('app/views/home', [
             },
 
             purchaseClicked: function(plan) {
-                Mist.subscriptionController.set('selectedPlan', plan);
-                $("#change-plan-dialog").popup('open');
+                info(plan.title);
+                if (plan.title == 'Free') {
+                    $('#cancel-dialog').popup('open');
+                } else {
+                    Mist.subscriptionController.set('selectedPlan', plan);
+                    $("#change-plan-dialog").popup('open');
+                }
             },
 
             cancelChangePlan: function() {

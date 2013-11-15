@@ -19,16 +19,6 @@
     display: inline;
 }
 
-.plan-container {
-    background-color: #FFF;
-    clear: both;
-    width: 100%;
-    text-align: left;
-    color: #666;
-    padding-top: 10px;
-    border: 1px solid #CCCCCC;
-}
-
 .field-input {
     max-width: 400px;
     width: 35%;
@@ -76,6 +66,21 @@
  */
 
 .plan-container {
+    background-color: #FFF;
+    clear: both;
+    width: 100%;
+    text-align: left;
+    color: #666;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    border: 1px solid #CCCCCC;
+}
+
+.current-plan {
+    background-color: #EFEFF6;    
+}
+
+.plan-container {
     overflow-y: auto;
 }
 
@@ -106,6 +111,14 @@
 
 .plan-data a {
     width: 128px;
+}
+
+.expiration-row, .trial-row {
+    display: none;
+}
+
+.expiration-row {
+    color: #DC888C;
 }
 
 @media only screen and  (max-width: 1100px) {
