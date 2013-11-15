@@ -896,10 +896,13 @@ def home(request):
     with get_user(request) as user:
         if not user:
             privacy_policy = request.registry.settings['privacy_policy']
-            tos = request.registry.settings['tos']            
+            tos = request.registry.settings['tos']
+            token = request.params.get('p', '')
             return {'layout' : splash_layout(),
                     'privacy_policy': privacy_policy,
-                    'tos': tos,}
+                    'tos': tos,
+                    'token': token,
+                    'signup': bool(token)}
 
         core_uri = request.registry.settings['core_uri']
         auth = request.registry.settings.get('auth', 0)
@@ -1070,8 +1073,10 @@ def register(request):
                 assign_promo(request, email=email, promo_code_title=promo_code,
                              promo_code_token=token)
             except Exception as e:
-                log.critical("Couldn't assign %s promo to %s: %r",
+                log.error("Couldn't assign %s promo to %s: %r. "
+                             "Registration failed.",
                              promo_code or token, email, e)
+                return Response("invalid promo code, registration failed", 400)
     
     elif user['status'] == 'pending':
         activation_key = user['activation_key']
@@ -1110,23 +1115,23 @@ def register(request):
     return Response('Found', 302)
 
 
-@view_config(route_name='register', request_method='GET')
-def register_get(request):
-    privacy_policy = request.registry.settings['privacy_policy']
-    tos = request.registry.settings['tos']
-    token = request.params.get('token', '')
-    with get_user(request, readonly=True) as user:
-        if not user:
-            return render_to_response('templates/home.pt', 
-                                      {'signup': True, 
-                                       'layout' : splash_layout(),
-                                       'privacy_policy': privacy_policy,
-                                       'tos': tos,
-                                       'token': token,
-                                       }, 
-                                      request = request)
-        else:
-            return home(request)
+#~ @view_config(route_name='register', request_method='GET')
+#~ def register_get(request):
+    #~ privacy_policy = request.registry.settings['privacy_policy']
+    #~ tos = request.registry.settings['tos']
+    #~ token = request.params.get('token', '')
+    #~ with get_user(request, readonly=True) as user:
+        #~ if not user:
+            #~ return render_to_response('templates/home.pt', 
+                                      #~ {'signup': True, 
+                                       #~ 'layout' : splash_layout(),
+                                       #~ 'privacy_policy': privacy_policy,
+                                       #~ 'tos': tos,
+                                       #~ 'token': token,
+                                       #~ }, 
+                                      #~ request = request)
+        #~ else:
+            #~ return home(request)
 
 
 @view_config(route_name='confirm', request_method='GET')
