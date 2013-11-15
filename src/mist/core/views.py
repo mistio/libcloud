@@ -902,7 +902,8 @@ def home(request):
                     'privacy_policy': privacy_policy,
                     'tos': tos,
                     'token': token,
-                    'signup': bool(token)}
+                    #~ 'signup': bool(token),  # this pops up the reg form
+                    }
 
         core_uri = request.registry.settings['core_uri']
         auth = request.registry.settings.get('auth', 0)
