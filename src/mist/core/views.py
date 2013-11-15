@@ -57,7 +57,7 @@ PLANS = [
         {'title': 'Enterprise',
          'description': '100 monitored servers',
          'price': 'Contact us',
-         'machine_limit': 100
+         'machine_limit': ''
         },
 
         {'title': 'Startup',
@@ -229,7 +229,7 @@ def purchase_plan(request, renderer='json'):
     promo_code_title = params.get('promo_code', '')
     # if the promo used is not already assigned, assign it:
     with get_user(request, readonly=True) as user:
-        if promo_code_title not in user.get('promo_codes', []):
+        if promo_code_title and promo_code_title not in user.get('promo_codes', []):
             try:
                 assign_promo(request, promo_code_title=promo_code_title)
             except Exception as e:

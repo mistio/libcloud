@@ -86,7 +86,7 @@ define( 'app', [
         App.set('notificationController', NotificationController.create());
         App.set('detailsController', DetailsController.create());
         App.set('subscriptionController', SubscriptionController.create());
-
+        
         App.Router.map(function() {
             this.route('account');
             this.route('feedback');
@@ -110,6 +110,36 @@ define( 'app', [
         App.HomeView = Home;
         App.FeedbackView = Feedback;
         App.CountriesView = Countries;
+
+        /*
+         *  PLAN CONFIGURATION FOR BETTER
+         *  HANDLEBARS RENDERING (MAINLY)
+         *
+         */
+        
+        App.plans.push({
+            'expiration': 0,
+            'machine_limit': 0,
+            'promo_code': 0,
+            'price': '$0/month',
+            'started': 0,
+            'title': 'Free',
+            'has_expired': false,
+            'isTrial': false,
+        });
+        
+        App.plans.forEach(function(plan) {
+            plan.machine_limit = plan.machine_limit.toString();
+            if (plan.title == 'Startup') {
+                plan.hasTrial = true;
+            }
+        });
+        
+        App.plans.reverse();
+        
+        if ((!App.current_plan.title) || App.current_plan.has_expired) {
+            App.set('current_plan', App.plans[App.plans.lenth - 1]);
+        }
 
         // Expose the application globally
         window.Mist = App;

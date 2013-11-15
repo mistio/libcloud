@@ -29,42 +29,6 @@
     border: 1px solid #CCCCCC;
 }
 
-table.plans {
-    padding: 10px;
-    width: 100%;
-}
-
-.plan-container tbody td, .plan-container thead th{
-    padding: 0 20px;
-    height: 50px;
-}
-
-#title-column {
-    width: 15%;
-}
-
-#price-column {
-    width: 15%;
-}
-
-#machines-column {
-    width: 15%;
-}
-
-#buttons-column {
-    width: 40%;
-}
-
-
-.plan-container thead th{
-    border-bottom: 1px solid #EEEEEE;
-}
-
-.plan-text {
-    float: left;
-    margin-top: 18px;
-}
-
 .field-input {
     max-width: 400px;
     width: 35%;
@@ -111,38 +75,70 @@ table.plans {
  *  BILLING 
  */
 
-.account-plan {
-    width: 59%;
-    float: right;
+.plan-container {
+    overflow-y: auto;
 }
 
-.account-trial {
-    float: left;
-    width: 35%;
-    display: none;
-    margin-right: 5px;
+.plan-container > table {
+    width: 100%;
 }
 
-.current-plan {
-    background-color: #DDD;
+.plan-column {
+    width: 25%;
 }
 
+.plan-header {
+    border-bottom: 1px solid #EEEEEE;
+}
 
-@media only screen and  (max-width: 1175px) {
-    .account-plan {
-        width: 55%;
-        float: right;
+.plan-data > table {
+    text-align: center;
+    width: 20%;
+}
+
+.plan-data {
+    padding-left: 7%;
+}
+
+.plan-body td {
+    height: 50px;
+}
+
+.plan-data a {
+    width: 128px;
+}
+
+@media only screen and  (max-width: 1100px) {
+    .plan-data {
+        padding-left: 6%;
     }
-    
-    .account-trial {
-        clear: both;
-        width: 35%;
-        margin-right: 5px;
+}
+@media only screen and  (max-width: 950px) {
+    .plan-data {
+        padding-left: 4%;
+    }
+}
+@media only screen and  (max-width: 790px) {
+    .plan-data {
+        padding-left: 1%;
+    }
+}
+@media only screen and  (max-width: 610px) {
+    .plan-data a .ui-btn-inner {
+        padding: 0.4em 10px;
+    }
+    .plan-data a {
+        width: auto;
+    }
+}
+@media only screen and  (max-width: 610px) {
+    .plan-data {
+        padding-left: 2%;
     }
 }
 
 /**********************************
- * ACCOUNT DETAILS 
+ * ACCOUNT DETAILS
  */
 
 .details-container div.ui-input-text, .details-container div.ui-select {

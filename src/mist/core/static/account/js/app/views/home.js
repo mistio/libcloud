@@ -26,7 +26,10 @@ define('app/views/home', [
 
             renderPage: function() {
                 
-                // Account details
+                /*
+                *  Account details
+                */
+                
                 if (Mist.detailsController.detailsBusinessLocation) {
                     $('#details-country').val(Mist.detailsController.detailsBusinessLocation);
                 }
@@ -38,7 +41,26 @@ define('app/views/home', [
                 }
                 this.handleDropDowns();
                 
-                // Billing
+                /*
+                *  Billing
+                */
+
+                // Rename purchase buttons
+                
+                $('.' + Mist.current_plan.title + ' .purchase-btn').text('Your plan').addClass('ui-disabled');
+                
+                if (Mist.current_plan.title == 'Enterprise') {
+                    $('.Free .purchase-btn').text('Downgrade').attr('data-theme', 'c');
+                    $('.Basic .purchase-btn').text('Downgrade').attr('data-theme', 'c');
+                    $('.Startup .purchase-btn').text('Downgrade').attr('data-theme', 'c');
+                } else if (Mist.current_plan.title == 'Startup') {
+                    $('.Free .purchase-btn').text('Downgrade').attr('data-theme', 'c');
+                    $('.Basic .purchase-btn').text('Downgrade').attr('data-theme', 'c');
+                } else if (Mist.current_plan.title == 'Basic') {
+                    $('.Free .purchase-btn').text('Downgrade').attr('data-theme', 'c');
+                }
+                
+               /*
                 $('tr.Startup .account-trial').hide();
                 Mist.promo_codes.some(function(promo) {
                     if (promo.title == 'TRIAL') {
@@ -46,18 +68,6 @@ define('app/views/home', [
                         return true;
                     }
                 });
-                
-                if ((!Mist.current_plan.title) || Mist.current_plan.has_expired) {
-                    Mist.set('current_plan', {
-                        'expiration': 0,
-                        'machine_limit': 0,
-                        'promo_code': 0,
-                        'started': 0,
-                        'title': 'Free',
-                        'has_expired': false,
-                        'isTrial': false,
-                    });
-                }
                 
                 var currentPlanRowSelector = 'tr.' + Mist.current_plan.title;
                 var planButtonSelector = ' a.account-plan';
@@ -76,6 +86,8 @@ define('app/views/home', [
                     $(currentPlanRowSelector + ' td').eq(0).text(newTitle);
                     $('tr.Free a').addClass('ui-disabled');
                 }
+                
+                // Rename purchase buttons
                 if (Mist.current_plan.title == 'Enterprise') {
                     $('tr.Basic' + planButtonSelector).text('Downgrade');
                     $('tr.Startup' + planButtonSelector).text('Downgrade');
@@ -86,7 +98,7 @@ define('app/views/home', [
                     $('tr.Startup' + planButtonSelector).text('Upgrade');
                     $('tr.Enterprise' + planButtonSelector).text('Upgrade');
                 }
-                
+                */
                 // Invoice and payments
                 
                 // Subscription history

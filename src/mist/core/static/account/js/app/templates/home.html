@@ -93,46 +93,44 @@
     <div data-role="collapsible" data-collapsed="false" id="subscription-plans">
         <h3>Billing</h3>
         <div class="plan-container">
-
-            <table class="plans">
-               <col width="10%">
-               <col width="25%">
-               <col width="25%">
-               <col width="25%">
-               <thead>
-                    <tr>
-                        <th id="title-column">Plan</th>
-                        <th id="price-column">Price</th>
-                        <th id="machines-column">Monitored machines</th>
-                        <th id="buttons-column"><!-- for purchace buttons --></th> 
-                    </tr>
-                </thead>
+            <table>
+                <colgroup>
+                   <col class="plan-column"/>
+                   <col class="plan-column"/>
+                   <col class="plan-column"/>
+                   <col class="plan-column"/>
+                </colgroup>
                 <tbody>
+                    <tr>
                     {{#each Mist.plans}}
-                    <tr {{bindAttr class=": this.title"}}>
-                        <td>{{this.title}}</td>
-                        <td>{{this.price}}</td>
-                        <td>{{this.machine_limit}}</td>
-                        <td>
-                            <a class="account-trial" data-role="button" data-theme="b" {{action "tryItClicked" this target="view"}}>Try it</a>
-                            <a class="account-plan" data-role="button" data-theme="b" {{action "purchaseClicked" this target="view"}}>Upgrade</a>
-                        </td>
-                    </tr>
+                        <td {{bind-attr class=": this.title :plan-data"}}>
+                            <table>
+                            <thead>
+                                <tr><th class="plan-header">{{this.title}}</th></tr>
+                            </thead>
+                            <tbody class="plan-body">
+                                <tr><td>{{this.price}}</td></tr>
+                                <tr><td>{{this.machine_limit}} {{#if this.machine_limit}} monitored machines {{/if}}</td></tr>
+                                <tr><td>
+                                    <a class="purchase-btn" 
+                                       data-role="button" 
+                                       data-theme="b"
+                                       {{action "purchaseClicked" this target="view"}}>Upgrade</a>
+                                </td></tr>
+                                <tr class="trial-row"><td>
+                                    {{#if this.hasTrial}}
+                                    <a class="trial-btn" data-role="button" data-theme="b">Try it!</a>
+                                    {{/if}}
+                                </td></tr>
+                            </tbody>
+                            </table>
+                         </td>
                     {{/each}}
-                    <tr class="Free"}}>
-                        <td>Free</td>
-                        <td>$0/month</td>
-                        <td>0</td>
-                        <td>
-                            <a class="account-plan" data-role="button" data-theme="b" {{action "getFreePlanClicked" target="view"}}>Downgrade</a>
-                        </td>
                     </tr>
                 </tbody>
             </table>
-
         </div>
     </div>
-
 
     <!-- 
         

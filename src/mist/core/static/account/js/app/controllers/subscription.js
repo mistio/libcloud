@@ -64,7 +64,7 @@ define('app/controllers/subscription', [
                     Mist.notificationController.notify('Please provide your account details');
                     return;
                 }
-                
+
                 var that = this;
                 if (Mist.detailsController.detailsCreditCard) {
                     
