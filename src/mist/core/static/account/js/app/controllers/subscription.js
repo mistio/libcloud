@@ -53,9 +53,33 @@ define('app/controllers/subscription', [
                 this.set('selectedPlan', plan);
                 this.set('promoCode', 'TRIAL');
                 if (!Mist.detailsController.detailsCreditCard) {
-                    Mist.detailsController.set('detailsCreditCard', 1111);
+                    Mist.detailsController.set('detailsCreditCard', 1111); // Totaly random value
                 }
                 this.purchase();
+            },
+
+            purchaseSubFunction: function(res) {
+                var payload = {
+                    'token': res ? res.id : null,
+                    'plan': Mist.subscriptionController.selectedPlan.title,
+                    'promo_code': Mist.subscriptionController.promoCode
+                };
+                $.ajax({
+                    url: '/purchase',
+                    type: 'POST',
+                    dataType: 'json',
+                    headers: { 'cache-control': 'no-cache' },
+                    data: JSON.stringify(payload),
+                    success: function() {
+                        location.reload(); 
+                    },
+                    error: function(jqXHR){
+                        $('#change-plan-dialog').popup('close');
+                        $('div.pending-plan').hide();
+                        Mist.notificationController.notify('Error: ' + jqXHR.responseText);
+                        $('#payment-form').find('#submit-card').removeClass('ui-disabled');
+                    }
+                });
             },
 
             purchase: function() {
@@ -67,80 +91,21 @@ define('app/controllers/subscription', [
 
                 var that = this;
                 if (Mist.detailsController.detailsCreditCard) {
-                    
-                    $('#change-plan-dialog .ajax-loader').show();
-                    $('#change-plan-dialog button').button('disable');
-                    
-                    var payload = {
-                        'plan': this.selectedPlan.title,
-                        'promo_code': this.promoCode,
-                    };
-                    
-                    $.ajax({
-                        url: '/purchase',
-                        type: 'POST',
-                        dataType: 'json',
-                        headers: { 'cache-control': 'no-cache' },
-                        data: JSON.stringify(payload),
-                        success: function(result) {
-                            $('#change-plan-dialog .ajax-loader').hide();
-                            $('#change-plan-dialog').popup('close');
-                            //that.updatePlanUI(plan);
-                            $('#change-plan-dialog button').button('enable');
-                            Mist.set('current_plan', result);
-                            location.reload(); 
-                        },
-                        error: function(jqXHR, textstate, errorThrown){
-                            $('#change-plan-dialog .ajax-loader').hide();
-                            $("#change-plan-dialog").popup('close');
-                            $('div.pending-plan').hide();
-                            $('#change-plan-dialog button').button('enable');
-                            Mist.notificationController.notify('Error purchasing plan: ' + jqXHR.responseText);
-                            $('#payment-form').find('#submit-card').removeClass('ui-disabled');
-                        }
-                    });
-                } else {
-                    var that = this;
-                    var token = function(res){
-                        $('div.pending-plan h1').text('Updating plan');
-                        $('div.pending-plan').show();
-                        
-                        var payload = {
-                            'token': res.id,
-                            'plan': that.selectedPlan.title,
-                            'promo_code': that.promoCode
-                        };
-                        $.ajax({
-                            url: '/purchase',
-                            type: 'POST',
-                            dataType: 'json',
-                            headers: { 'cache-control': 'no-cache' },
-                            data: JSON.stringify(payload),
-                            success: function(result) {
-                             $('#change-plan-dialog').popup('close');
-                                //that.updatePlanUI(plan);
-                                Mist.set('current_plan', result);
-                                location.reload(); 
-                            },
-                            error: function(jqXHR, textstate, errorThrown){
-                                $('#change-plan-dialog').popup('close');
-                                $('div.pending-plan').hide();
-                                Mist.notificationController.notify('Error: ' + jqXHR.responseText);
-                                $('#payment-form').find('#submit-card').removeClass('ui-disabled');
-                            }
-                        });
-                    };
-                    StripeCheckout.open({
-                        key:         STRIPE_PUBLIC_KEY,
-                        address:     true,
-                        amount:      that.selectedPlan.price.split('$')[0] * 100,
-                        currency:    'usd',
-                        name:        'mist.io',
-                        description: that.selectedPlan.title,
-                        panelLabel:  'Checkout',
-                        token:       token
-                    });
+                    this.purchaseSubFunction();
+                    return;
                 }
+                
+                var that = this;
+                StripeCheckout.open({
+                    key:         STRIPE_PUBLIC_KEY,
+                    address:     true,
+                    amount:      that.selectedPlan.price.split('$')[0] * 100,
+                    currency:    'usd',
+                    name:        'mist.io',
+                    description: that.selectedPlan.title,
+                    panelLabel:  'Checkout',
+                    token:       that.purchaseSubFunction
+                });
             }
         });
     }
