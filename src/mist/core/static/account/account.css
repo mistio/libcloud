@@ -62,7 +62,7 @@
 }
 
 /**********************************
- *  BILLING 
+ *  BILLING
  */
 
 .plan-container {
@@ -74,13 +74,6 @@
     padding-top: 10px;
     padding-bottom: 10px;
     border: 1px solid #CCCCCC;
-}
-
-.current-plan {
-    background-color: #EFEFF6;    
-}
-
-.plan-container {
     overflow-y: auto;
 }
 
@@ -92,25 +85,29 @@
     width: 25%;
 }
 
-.plan-header {
-    border-bottom: 1px solid #EEEEEE;
+.plan {
+    padding-left: 7%;
 }
 
-.plan-data > table {
+.plan a {
+    width: 128px;
+}
+
+.plan > table {
     text-align: center;
     width: 20%;
 }
 
-.plan-data {
-    padding-left: 7%;
+.plan-header {
+    border-bottom: 1px solid #EEEEEE;
 }
 
 .plan-body td {
     height: 50px;
 }
 
-.plan-data a {
-    width: 128px;
+.current-plan {
+    background-color: #EFEFF6;
 }
 
 .expiration-row, .trial-row {
@@ -122,30 +119,30 @@
 }
 
 @media only screen and  (max-width: 1100px) {
-    .plan-data {
+    .plan {
         padding-left: 6%;
     }
 }
 @media only screen and  (max-width: 950px) {
-    .plan-data {
+    .plan {
         padding-left: 4%;
     }
 }
 @media only screen and  (max-width: 790px) {
-    .plan-data {
+    .plan {
         padding-left: 1%;
     }
 }
 @media only screen and  (max-width: 610px) {
-    .plan-data a .ui-btn-inner {
+    .plan a .ui-btn-inner {
         padding: 0.4em 10px;
     }
-    .plan-data a {
+    .plan a {
         width: auto;
     }
 }
 @media only screen and  (max-width: 610px) {
-    .plan-data {
+    .plan {
         padding-left: 2%;
     }
 }

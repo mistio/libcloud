@@ -84,10 +84,10 @@
         </div>
     </div>
     
-    <!-- 
+    <!--
         
-        BILLING 
-    
+        BILLING
+        
     -->
 
     <div data-role="collapsible" data-collapsed="false" id="subscription-plans">
@@ -103,7 +103,7 @@
                 <tbody>
                     <tr>
                     {{#each Mist.plans}}
-                        <td {{bind-attr class=": this.title :plan-data"}}>
+                        <td {{bind-attr class=": this.title :plan"}}>
                             <table>
                             <thead>
                                 <tr><th class="plan-header">
@@ -114,15 +114,15 @@
                                 <tr><td>{{this.price}}</td></tr>
                                 <tr><td>{{this.machine_limit}} {{#if this.machine_limit}} monitored machines {{/if}}</td></tr>
                                 <tr><td>
-                                    <a class="purchase-btn" 
-                                       data-role="button" 
+                                    <a class="purchase-btn"
+                                       data-role="button"
                                        data-theme="b"
                                        {{action "purchaseClicked" this target="view"}}>Upgrade</a>
                                 </td></tr>
                                 <tr class="trial-row"><td>
                                     {{#if this.hasTrial}}
-                                    <a class="trial-btn" 
-                                       data-role="button" 
+                                    <a class="trial-btn"
+                                       data-role="button"
                                        data-theme="b"
                                        {{action "tryItClicked" this target="view"}}>Try it!</a>
                                     {{/if}}
@@ -140,10 +140,10 @@
         </div>
     </div>
 
-    <!-- 
+    <!--
         
-        CREDIT CARD 
-    
+        CREDIT CARD
+        
     -->
 
     {{#if Mist.detailsController.detailsCreditCard}}

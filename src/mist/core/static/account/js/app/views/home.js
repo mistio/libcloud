@@ -44,7 +44,7 @@ define('app/views/home', [
                 /*
                 *  Billing
                 */
-
+                
                 // Show current plan
                 
                 $('.' + Mist.current_plan.title + ' .purchase-btn').text('Your plan').addClass('ui-disabled');
@@ -89,7 +89,6 @@ define('app/views/home', [
                     $('.expiration-row').show();
                     $('.Free .purchase-btn').addClass('ui-disabled');
                 }
-                
                 
                 /*
                 *  Invoice and payments
