@@ -169,6 +169,15 @@ def account(request):
                 user['last_name'] = last_name
                 if user.get('name'):
                     del user['name']
+        
+        connection = MongoClient(request.registry.settings['mongo_uri'])
+        db = connection['mist']
+        
+        user_promos = user.get('promo_codes', {})
+        promo_codes = [{'title': str(promo_code['title']), 
+                        'discount': promo_code['discount'],
+                        'plans': [str(plan) for plan in promo_code['plans']]}
+                       for promo_code in db.promo_codes.find({}) if promo_code['title'] in user_promos]
 
         feedback = user.get('feedback', {})
         return {'email': user.get('email'),
@@ -181,7 +190,7 @@ def account(request):
                 'current_plan': user_current_plan(user),
                 'user_plans': user_plans(user),
                 'plans': PLANS,
-                'promo_codes': [str(promo) for promo in user.get('promo_codes', '')],
+                'promo_codes': promo_codes,
                 'card': user.get('card', ''),
                 'stripe_public_api_key': stripe_public_api_key,
                 'mon_machines': get_mon_count(user),

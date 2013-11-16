@@ -75,12 +75,7 @@ define('app/views/home', [
                     }
                 });
                 
-                if (Mist.current_plan.promo_code) {
-                    if (Mist.current_plan.promo_code == 'TRIAL' && Mist.current_plan.title == 'Startup') {
-                        $('.Startup .title-area').text(Mist.current_plan.title + ' (trial)');
-                        $('.Startup .purchase-btn').text('Get it!').removeClass('ui-disabled');
-                    }
-                }
+                // Inform user about plan expiration
                 
                 if (Mist.current_plan.expiration) {
                     var d = new Date(Mist.current_plan.expiration*1000);
@@ -88,6 +83,45 @@ define('app/views/home', [
                     $('.' + Mist.current_plan.title + ' .expiration-row div').text('expires on ' + prettyDate);
                     $('.expiration-row').show();
                     $('.Free .purchase-btn').addClass('ui-disabled');
+                    $('.' + Mist.current_plan.title + ' .purchase-btn').removeClass('ui-disabled').text('Renew');
+                }
+                
+                // Show available promo codes
+                // MINDFUCK WARNING
+                
+                if (Mist.current_plan.promo_code == 'TRIAL' && Mist.current_plan.title == 'Startup') {
+                    // If user is in trial, let him purchase plan
+                    $('.Startup .title-area').text(Mist.current_plan.title + ' (trial)');
+                    $('.Startup .purchase-btn').text('Get it!').removeClass('ui-disabled');
+                } else if (Mist.promo_codes) {
+                    // If user has been assigned a promo code or currently uses a promo code
+                    // inform him about the new price
+                    Mist.promo_codes.forEach(function(promo) {
+                        var plan = null;
+                        promo.plans.some(function(promo_plan) {
+                            Mist.plans.some(function(mist_plan) {
+                                if (mist_plan.title == promo_plan) {
+                                    plan = mist_plan;
+                                    return true;
+                                }
+                            });
+                            if (plan) {
+                                return true;
+                            }
+                        });
+                        if (!plan) {
+                            return;
+                        }
+                        var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
+                        var newPrice = Math.round(parseInt(price) * (1 - (promo.discount/100)));
+                        var newHTML = '<strike>' + plan.price + '</strike> <br />$' + newPrice + '/month';
+                        $('.' + plan.title + ' .plan-body td').eq(0).html(newHTML);
+                        
+                        // If user does not currently use a promo, but has an assigned promo code, let him get the offer
+                        if ((!Mist.current_plan.promo_code) && plan.title == Mist.current_plan.title ) {
+                            $('.' + plan.title + ' .purchase-btn').removeClass('ui-disabled').text('Get offer!');
+                        }
+                    });
                 }
                 
                 /*

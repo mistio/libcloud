@@ -175,7 +175,9 @@
                 <tbody>
                     {{#each Mist.user_plans}}
                         <tr><td>
-                            <span class="plan-title">{{this.time}}:</span> <span class="plan-title">{{this.title}}</span> plan {{this.Action}}
+                            <span class="plan-title">{{this.time}}:</span>
+                            <span class="plan-title">{{this.title}}</span>
+                            plan {{this.Action}}
                         </td></tr>
                     {{/each}}
                 </tbody>
@@ -225,8 +227,8 @@
     </div>
     <div data-role="content" data-theme="c">
     <p>You are about to <span id="change-plan-action"></span> to another plan. Click yes to continue.</p>
-    <!--<label for="promo-code">Promo code (optional):</label>-->
-    {{!view Mist.TextField
+    <label for="promo-code">Promo code (optional):</label>
+    {{view Mist.TextField
        id="promo-code"
        valueBinding="Mist.subscriptionController.promoCode"}}
     <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
