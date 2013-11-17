@@ -138,6 +138,7 @@ class MongoMemcacheEngine(MongoEngine):
         item = self._dict
         if item:
             self._memcache.set(self._memcache_key, item)
+            return self._reinit(item)
 
     def refresh(self, flush=False):
         """Refresh self data from memcache. If flush is True, then

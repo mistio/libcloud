@@ -507,29 +507,16 @@ def metrics(request):
     return ret
 
 
-@view_config(route_name='user_actions', request_method='DELETE', renderer='json')
+@view_config(route_name='user_actions', request_method='DELETE',
+             renderer='json')
 def delete_user(request, renderer='json'):
-    "delete a user, only for admins"
-    with get_user(request, readonly=True) as user:
-        if not user or user.get('role') != 'Admin':
-            return Response('Unauthorized', 401)
-
-    connection = MongoClient(config.MONGO_URI)
-    db = connection['mist']
-    users = db.users
-
-    #find user to delete
-    delete_user = users.find_one({'email': request.matchdict['user']})
-    if not delete_user:
-        return Response('NotFound', 404)
-
-    try:
-        users.remove({'email': request.matchdict['user']})
-    except:
-        pass
-        #TODO: what happened here
-
-    return Response('OK', 200)
+    "Delete a user, only for admins"
+    user = user_from_request(request, admin=True)
+    email = request.matchdict['user']
+    user = user_from_email(email)
+    with user.lock_n_load():
+        user.delete()
+    return OK
 
 
 @view_config(route_name='user_actions', request_method='POST', renderer='json')

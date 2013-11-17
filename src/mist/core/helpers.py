@@ -34,7 +34,7 @@ def params_from_request(request):
     return params
 
 
-def user_from_email(request, email):
+def user_from_email(email):
     """Given request and email, initiate User from request settings
     and find user by email.
 
@@ -44,7 +44,7 @@ def user_from_email(request, email):
     return user
 
 
-def user_from_field(request, key, value):
+def user_from_field(key, value):
     user = User(config.MONGO_URI, 'mist', 'users', config.MEMCACHED_HOST)
     user.get_from_field(key, value)
     return user

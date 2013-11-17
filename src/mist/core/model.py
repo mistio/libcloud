@@ -17,7 +17,7 @@ from time import time
 from mist.io.dal import StrField, IntField, FloatField, BoolField
 from mist.io.dal import ListField, DictField
 from mist.io.dal import OODict, FieldsDict, FieldsList, make_field
-from mist.core.dal import MongoMemcacheLockEngine
+from mist.core.dal import MongoEngine, MongoMemcacheLockEngine
 import mist.io.model
 
 log = logging.getLogger(__name__)
@@ -147,6 +147,11 @@ class User(MongoMemcacheLockEngine, mist.io.model.User):
     #~ password_reset_token_ip_addr = StrField()
 
     _mongo_id = 'email'
+
+    def get_from_field(self, key, value, flush=False):
+        super(User, self).get_from_field(key, value, flush)
+        if not self:
+            raise UserNotFoundError("%r:%r" % key, value)
 
     def get_from_email(self, email):
         self.get_from_field('email', email)
