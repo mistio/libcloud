@@ -381,8 +381,9 @@
         $(document).bind('pageinit', function(){
             $.mobile.changePage('#login');
         });
+    </script>
     <script type="text/javascript" tal:condition="signup|nothing">
-        $(document).bind('pageshow', function(){
+        $(document).bind('pageinit', function(){
             $.mobile.changePage('#signup');
         });
     </script>

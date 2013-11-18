@@ -174,12 +174,22 @@ def account(request):
         db = connection['mist']
         
         user_promos = user.get('promo_codes', {})
-        promo_codes = [{'title': str(promo_code['title']), 
-                        'discount': promo_code['discount'],
-                        'description' : describe_promo(promo_code),
-                        'plans': [str(plan) for plan in promo_code['plans']]}
+        promo_codes = [dict_convert(promo_code)
                        for promo_code in db.promo_codes.find({}) if promo_code['title'] in user_promos]
-
+        
+        for promo_code in promo_codes:
+            promo_code['description'] = describe_promo(promo_code)
+            del promo_code['_id']
+        
+        current_plan = user_current_plan(user)
+        if current_plan:
+            current_plan['promo_code'] = dict_convert(db.promo_codes.find_one({'title': current_plan['promo_code']}))
+        
+        current_promo_code = current_plan.get('promo_code', {})
+        if current_promo_code:
+            current_promo_code['description'] = describe_promo(current_promo_code)
+            del current_promo_code['_id']
+        
         feedback = user.get('feedback', {})
         return {'email': user.get('email'),
                 'company_name': feedback.get('company_name', ''),
@@ -188,7 +198,7 @@ def account(request):
                 'country': feedback.get('country', ''),
                 'number_of_servers': feedback.get('number_of_servers', ''),
                 'number_of_people': feedback.get('number_of_people', ''),       
-                'current_plan': user_current_plan(user),
+                'current_plan': current_plan,
                 'user_plans': user_plans(user),
                 'plans': PLANS,
                 'promo_codes': promo_codes,

@@ -92,7 +92,24 @@ define('app/views/home', [
                     // If user is in trial, let him purchase plan
                     $('.Startup .title-area').text(Mist.current_plan.title + ' (trial)');
                     $('.Startup .purchase-btn').text('Get it!').removeClass('ui-disabled');
-                } else if (Mist.promo_codes) {
+                } else if (Mist.current_plan.promo_code) {
+                    // If user is using a promo code with his plan
+                    var plan = '';
+                    Mist.plans.some(function(mist_plan) {
+                        if (mist_plan.title == Mist.current_plan.title) {
+                            plan = mist_plan;
+                            return true;
+                        }
+                    });
+                    var promo = Mist.current_plan.promo_code;
+                    var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
+                    var newPrice = Math.round(parseInt(price) * (1 - (promo.discount/100)));
+                    var newHTML = '<strike>' + plan.price + '</strike><br />$' + newPrice + '/month';
+                    $('.discount-row').show();
+                    $('.' + plan.title + ' .plan-body td').eq(0).html(newHTML);
+                    $('.' + plan.title + ' .discount-row div').text(promo.description);
+                }
+                if (Mist.promo_codes) {
                     // If user has been assigned a promo code or currently uses a promo code
                     // inform him about the new price
                     Mist.promo_codes.forEach(function(promo) {
@@ -111,11 +128,15 @@ define('app/views/home', [
                         if (!plan) {
                             return;
                         }
+                        info(promo);
                         var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
                         var newPrice = Math.round(parseInt(price) * (1 - (promo.discount/100)));
-                        var newHTML = '<strike>' + plan.price + '</strike> <br />$' + newPrice + '/month';
+                        var newHTML = '<strike>' + plan.price + '</strike><br />$' + newPrice + '/month';
+                        $('.discount-row').show();
                         $('.' + plan.title + ' .plan-body td').eq(0).html(newHTML);
-                        $('.' + plan.title + ' .discount-row div').text(promo.description).show();
+                        $('.' + plan.title + ' .discount-row div').text(promo.description);
+                        info(plan.title);
+                        info(promo.description);
                         $('.' + plan.title + ' .purchase-btn').removeClass('ui-disabled').text('Get offer!').attr('data-theme', 'b');
                     });
                 }
