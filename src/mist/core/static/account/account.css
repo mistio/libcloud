@@ -110,8 +110,12 @@
     background-color: #EFEFF6;
 }
 
-.expiration-row, .trial-row {
+.expiration-row, .trial-row, .discount-row {
     display: none;
+}
+
+.discount-row {
+    color: #008000;
 }
 
 .expiration-row {

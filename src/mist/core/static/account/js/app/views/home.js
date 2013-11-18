@@ -86,8 +86,7 @@ define('app/views/home', [
                     $('.' + Mist.current_plan.title + ' .purchase-btn').removeClass('ui-disabled').text('Renew');
                 }
                 
-                // Show available promo codes
-                // MINDFUCK WARNING
+                // Show available promo codes (MINDFUCK WARNING)
                 
                 if (Mist.current_plan.promo_code == 'TRIAL' && Mist.current_plan.title == 'Startup') {
                     // If user is in trial, let him purchase plan
@@ -116,11 +115,8 @@ define('app/views/home', [
                         var newPrice = Math.round(parseInt(price) * (1 - (promo.discount/100)));
                         var newHTML = '<strike>' + plan.price + '</strike> <br />$' + newPrice + '/month';
                         $('.' + plan.title + ' .plan-body td').eq(0).html(newHTML);
-                        
-                        // If user does not currently use a promo, but has an assigned promo code, let him get the offer
-                        if ((!Mist.current_plan.promo_code) && plan.title == Mist.current_plan.title ) {
-                            $('.' + plan.title + ' .purchase-btn').removeClass('ui-disabled').text('Get offer!');
-                        }
+                        $('.' + plan.title + ' .discount-row div').text(promo.description).show();
+                        $('.' + plan.title + ' .purchase-btn').removeClass('ui-disabled').text('Get offer!').attr('data-theme', 'b');
                     });
                 }
                 
@@ -277,6 +273,14 @@ define('app/views/home', [
                 if (plan.title == 'Free') {
                     $('#cancel-dialog').popup('open');
                 } else {
+                    // Check if there is an available promo code
+                    Mist.promo_codes.forEach(function(promo) {
+                        promo.plans.forEach(function(promo_plan) {
+                            if (promo_plan == plan.title) {
+                                Mist.subscriptionController.set('promoCode', promo.title);
+                            }
+                        });
+                    });
                     Mist.subscriptionController.set('selectedPlan', plan);
                     if (Mist.current_plan.title == "Enterprise" && (plan.title == "Startup" || plan.title == "Basic")) {
                         $('#change-plan-action').text('downgrade');

@@ -176,6 +176,7 @@ def account(request):
         user_promos = user.get('promo_codes', {})
         promo_codes = [{'title': str(promo_code['title']), 
                         'discount': promo_code['discount'],
+                        'description' : describe_promo(promo_code),
                         'plans': [str(plan) for plan in promo_code['plans']]}
                        for promo_code in db.promo_codes.find({}) if promo_code['title'] in user_promos]
 
