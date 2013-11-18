@@ -172,72 +172,15 @@ def add_card(request):
 
 
 @view_config(route_name='purchase', request_method='POST', renderer='json')
-def purchase_plan(request, renderer='json'):
+def purchase_plan(request):
     user = user_from_request(request)
     params = params_from_request(request)
-
-    stripe.api_key = config.STRIPE_SECRET_APIKEY
-    plan = params.get('plan')
-    with get_user(request) as user:
-        if not user:
-            return Response('Unauthorized', 401)
-
-        params = request.json_body
-        stripe.api_key = config.STRIPE_SECRET_APIKEY
-
-        #Check id user exists, otherwise create user
-        customerId = user.get('customerId','')
-        plan=params.get('plan', '')
-
-        if plan not in [p.get('title') for p in PLANS]:
-            return Response('Plan does not exist', 400) 
-
-        for p in PLANS:
-            if p.get('title') == plan:
-                PLAN = p
-
-        limit = PLAN['machine_limit']
-        mon_machines = get_mon_count(user)
-
-        if mon_machines > limit:
-            error_message = 'You have %d monnitored machines, but the new plan allows only %d' % (mon_machines, limit)
-            return Response(error_message, 400)
-
-        user_plans = user.get('plans', [])
-        card = params.get('token','')
-
-        if customerId:
-            #retrieve user and update plan
-            if card:
-                customer = stripe.Customer.retrieve(customerId)
-                customer.update_subscription(
-                    plan = plan,
-                    card = card
-                )
-            else:
-                customer = stripe.Customer.retrieve(customerId)
-                customer.update_subscription(
-                    plan = plan
-                )
-        else:
-            #create user
-            customer = stripe.Customer.create(
-                description = user['email'],
-                email = user['email'],
-                card = card,
-                plan = plan
-            )
-            user['customerId'] = customer.id
-
-        user['card'] = customer['cards']['data'][0]['last4']
-        if user_plans:
-            user_plans[-1]['expiration'] = time()
-        #expire previous plan, if it exists
-        new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit')}
-        user_plans.append(new_plan)
-        user['plans'] = user_plans
-        log.debug("will now save (purchase plan)")
-        return new_plan
+    plan_title = params.get('plan')
+    card = params.get('token')
+    if not plan_title:
+        raise RequiredParameterMissingError('plan')
+    mist.core.methods.purchase_plan(user, plan_title, card)
+    return OK
 
 
 @view_config(route_name='stripe', request_method='POST')
@@ -664,20 +607,16 @@ def splash_layout():
 
 @view_config(route_name='about', renderer='templates/about.pt')
 def about(request):
-    privacy_policy = config.PRIVACY_POLICY
-    tos = config.TOS
     return {'layout' : splash_layout(),
-            'privacy_policy': privacy_policy,
-            'tos': tos}
+            'privacy_policy': config.PRIVACY_POLICY,
+            'tos': config.TOS}
 
 
 @view_config(route_name='pricing', renderer='templates/pricing.pt')
 def pricing(request):
-    privacy_policy = request.registry.settings['privacy_policy']
-    tos = request.registry.settings['tos']      
     return {'layout' : splash_layout(),
-            'privacy_policy': privacy_policy,
-            'tos': tos}
+            'privacy_policy': config.PRIVACY_POLICY,
+            'tos': config.TOS}
 
 
 @view_config(route_name='home', renderer='templates/home.pt')
@@ -685,13 +624,10 @@ def home(request):
     try:
         user = user_from_request(request)
     except UserUnauthorizedError:
-        privacy_policy = request.registry.settings['privacy_policy']
-        tos = request.registry.settings['tos']            
         return {'layout' : splash_layout(),
-                'privacy_policy': privacy_policy,
-                'tos': tos}
+                'privacy_policy': config.PRIVACY_POLICY,
+                'tos': config.TOS}
 
-    log.warn('rendering mist.io home.pt template')
     settings = request.registry.settings
     return render_to_response(
         '../../mist.io/src/mist/io/templates/home.pt',
@@ -699,12 +635,12 @@ def home(request):
             'project': 'mist.io',
             'session': True,
             'email': user.email,
-            'supported_providers': SUPPORTED_PROVIDERS,
-            'core_uri': settings['core_uri'],
-            'auth': settings.get('auth', 0),
-            'js_build': settings['js_build'],
-            'js_log_level': settings['js_log_level'],
-            'google_analytics_id': settings['google_analytics_id'],
+            'supported_providers': config.SUPPORTED_PROVIDERS,
+            'core_uri': config.CORE_URI,
+            'auth': config.AUTH,
+            'js_build': config.JS_BUILD,
+            'js_log_level': config.JS_LOG_LEVEL,
+            'google_analytics_id': config.GOOGLE_ANALYTICS_ID
         },
         request=request
     )
@@ -897,7 +833,19 @@ def register(request):
 
 @view_config(route_name='confirm', request_method='GET')
 def confirm(request):
-    key = request.params.get('key', '')
+    params = params_from_request(request)
+    key = request.params.get('key')
+    if not key:
+        raise RequiredParameterMissingError('key')
+
+    try:
+        user = user_from_field('activation_key', key)
+    except UserNotFoundError:
+        return HTTPFound('/#badkey', 301)
+
+    if user.status == 'pending' or (user.invitation_date and not user.invitation_accepted) or 
+    
+
     if key:
         connection = MongoClient(request.registry.settings['mongo_uri'])
         users = connection['mist'].users

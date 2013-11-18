@@ -16,6 +16,7 @@ from mist.core.helpers import send_email
 
 from mist.io.exceptions import *
 from mist.core.exceptions import *
+from mist.core import config
 
 
 def enable_monitoring(user, backend_id, machine_id, name='',
@@ -206,3 +207,58 @@ def cancel_plan(user):
             user.save()
     except Exception as e:
         raise ServiceUnavailableError("stripe error: %r" % e)
+
+def purchase_plan(user, plan_title, card=''):
+    if plan_title not in (plan['title'] for plan in config.PLANS):
+        raise NotFoundError("Plan '%s' not found." % plan_title)
+
+    # find plan
+    for plan in config.PLANS:
+        if plan_title = plan['title']:
+            break
+
+    limit = plan['machine_limit']
+    mon_count = get_mon_count(user)
+
+    if mon_count > limit:
+        raise MethodNotAllowedError("You have %d monnitored machines, but the "
+                                    "new plan allows only %d."
+                                    % (mon_count, limit))
+
+    stripe.api_key = config.STRIPE_SECRET_APIKEY
+    if user.customerId:
+        #retrieve user and update plan
+        if card:
+            customer = stripe.Customer.retrieve(user.customerId)
+            customer.update_subscription(
+                plan = plan['title'],
+                card = card
+            )
+        else:
+            customer = stripe.Customer.retrieve(user.customerId)
+            customer.update_subscription(
+                plan = plan['title']
+            )
+    else:
+        #create user
+        customer = stripe.Customer.create(
+            description = user.email,
+            email = user.email,
+            card = card,
+            plan = plan['title']
+        )
+
+    with user.lock_n_load():
+        user.customerId = customer.id
+        user.card = customer['cards']['data'][0]['last4']
+        ####
+        
+        # expire previous plan, if it exists
+        if user.plans:
+            user.plans[-1].expiration = time()
+        new_plan = Plan()
+        new_plan.title = plan['title']
+        new_plan.machine_limit = plan['machine_limit']
+        new_plan.started = time()
+        user.plans.append(new_plan)
+        user.save()
