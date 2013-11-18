@@ -69,7 +69,7 @@ define('app/views/home', [
                 // Configure trial button
                 
                 Mist.promo_codes.some(function(promo) {
-                    if (promo == 'TRIAL') {
+                    if (promo.title == 'TRIAL') {
                         $('.trial-row').show();
                         return true;
                     }
@@ -113,6 +113,9 @@ define('app/views/home', [
                     // If user has been assigned a promo code inform him about the new price
                     Mist.promo_codes.forEach(function(promo) {
                         var plan = null;
+                        if (promo.title == 'TRIAL') {
+                            return;
+                        }
                         promo.plans.some(function(promo_plan) {
                             Mist.plans.some(function(mist_plan) {
                                 if (mist_plan.title == promo_plan) {
@@ -295,9 +298,20 @@ define('app/views/home', [
                 if (plan.title == 'Free') {
                     $('#cancel-dialog').popup('open');
                 } else {
+                    
+                    // User cannot manually get a promo code if he has
+                    // already purchased a plan
+                    
+                    if (Mist.user_plans.length) {
+                        $('#have-promo-link').hide();
+                        $('#purchase-promo-bundle').hide();
+                    } else {
+                        $('#have-promo-link').show();
+                        $('#purchase-promo-bundle').hide();
+                    }
+                    
                     // Check if there is an available promo code
-                    $('#have-promo-link').show();
-                    $('#purchase-promo-bundle').hide();
+                    
                     Mist.promo_codes.forEach(function(promo) {
                         promo.plans.forEach(function(promo_plan) {
                             if (promo_plan == plan.title) {
