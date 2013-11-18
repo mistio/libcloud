@@ -229,15 +229,18 @@
         <h1>Change Subscription</h1>
     </div>
     <div data-role="content" data-theme="c">
-    <p>You are about to <span id="change-plan-action"></span> to another plan. Click yes to continue.</p>
-    <label for="promo-code">Promo code (optional):</label>
-    {{view Mist.TextField
-       id="promo-code"
-       valueBinding="Mist.subscriptionController.promoCode"}}
-    <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
-        <button data-theme="c" {{action "cancelChangePlan" target="view"}}>No</button>
-        <button data-theme="b" {{action "confirmChangePlan" target="view"}}>Yes</button>
-    </div>
+        <p>You are about to <span id="change-plan-action"></span> to another plan. Click yes to continue.</p>
+        <a id="have-promo-link" {{action "havePromoClicked" target="view"}}>Do you have a promo code?</a>
+        <div id="purchase-promo-bundle">
+            <label for="promo-code">Promo code (optional):</label>
+            {{view Mist.TextField
+               id="promo-code"
+               valueBinding="Mist.subscriptionController.promoCode"}}
+        </div>
+        <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
+            <button data-theme="c" {{action "cancelChangePlan" target="view"}}>No</button>
+            <button data-theme="b" {{action "confirmChangePlan" target="view"}}>Yes</button>
+        </div>
     <div class="ajax-loader"></div>
 </div>
 

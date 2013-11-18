@@ -245,6 +245,17 @@
     width: 200px;
 }
 
+#have-promo-link{
+    position: relative;
+    top: 15px;
+}
+
+#purchase-promo-bundle {
+    display: none;
+    position: relative;
+    top: 16px;
+}
+
 #next-page, #send-feedback {
     width: 150px;
     float: right;

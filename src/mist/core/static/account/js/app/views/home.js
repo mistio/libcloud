@@ -93,7 +93,7 @@ define('app/views/home', [
                     $('.Startup .title-area').text(Mist.current_plan.title + ' (trial)');
                     $('.Startup .purchase-btn').text('Get it!').removeClass('ui-disabled');
                 } else if (Mist.current_plan.promo_code) {
-                    // If user is using a promo code with his plan
+                    // If user is using a promo code inform him about the new price
                     var plan = '';
                     Mist.plans.some(function(mist_plan) {
                         if (mist_plan.title == Mist.current_plan.title) {
@@ -110,8 +110,7 @@ define('app/views/home', [
                     $('.' + plan.title + ' .discount-row div').text(promo.description);
                 }
                 if (Mist.promo_codes) {
-                    // If user has been assigned a promo code or currently uses a promo code
-                    // inform him about the new price
+                    // If user has been assigned a promo code inform him about the new price
                     Mist.promo_codes.forEach(function(promo) {
                         var plan = null;
                         promo.plans.some(function(promo_plan) {
@@ -128,16 +127,13 @@ define('app/views/home', [
                         if (!plan) {
                             return;
                         }
-                        info(promo);
                         var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
                         var newPrice = Math.round(parseInt(price) * (1 - (promo.discount/100)));
                         var newHTML = '<strike>' + plan.price + '</strike><br />$' + newPrice + '/month';
                         $('.discount-row').show();
                         $('.' + plan.title + ' .plan-body td').eq(0).html(newHTML);
                         $('.' + plan.title + ' .discount-row div').text(promo.description);
-                        info(plan.title);
-                        info(promo.description);
-                        $('.' + plan.title + ' .purchase-btn').removeClass('ui-disabled').text('Get offer!').attr('data-theme', 'b');
+                        $('.' + plan.title + ' .purchase-btn').removeClass('ui-disabled').text('Get offer!');
                     });
                 }
                 
@@ -197,7 +193,12 @@ define('app/views/home', [
             openCardDialog: function(){
                 $("#change-card-dialog").popup('option', 'positionTo', '#change-card').popup("open", {transition: 'pop'});
             },
-
+            
+            havePromoClicked: function() {
+                $('#purchase-promo-bundle').slideDown();
+                $('#have-promo-link').hide();
+            },
+            
             closeCardDialog: function() {
                 $("#change-card-dialog").popup('close');
             },
@@ -295,10 +296,13 @@ define('app/views/home', [
                     $('#cancel-dialog').popup('open');
                 } else {
                     // Check if there is an available promo code
+                    $('#have-promo-link').show();
+                    $('#purchase-promo-bundle').hide();
                     Mist.promo_codes.forEach(function(promo) {
                         promo.plans.forEach(function(promo_plan) {
                             if (promo_plan == plan.title) {
                                 Mist.subscriptionController.set('promoCode', promo.title);
+                                $('#have-promo-link').hide();
                             }
                         });
                     });
