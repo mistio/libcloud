@@ -1303,6 +1303,14 @@ def set_password_post(request):
 
     return Response('OK', 200)
 
+@view_config(route_name='providers', request_method='GET', renderer='json')
+def list_supported_provides(request):
+    """
+    @param request: A simple GET request
+    @return: Return all of our SUPPORTED PROVIDERS
+    """
+    from mist.io.views import list_supported_providers as list_providers_io
+    return list_providers_io(request)
 
 @view_config(route_name='backends', request_method='POST', renderer='json')
 def add_backend(request, renderer='json'):
