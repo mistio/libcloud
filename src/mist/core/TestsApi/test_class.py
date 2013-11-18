@@ -152,107 +152,107 @@ class TestClass(unittest.TestCase):
         for back in backends.list_backends(self.uri, cookie=self.cookie):
             print back['title']
 
-    #def test_021_add_Rackspace_backend(self):
-    #    """
-    #    --->Add Rackspace Backends
-    #    """
-    #    providers = self.test_config['SUPPORTED_PROVIDERS']
-    #    creds = self.credentials['Rackspace']
-    #    apikey = creds['username']
-    #    apisecret = creds['api_key']
-    #
-    #    if not apikey or not apisecret:
-    #        print "\n>>>Could not find credentials for Rackspace, will not add backend"
-    #        return
-    #
-    #    for prov in providers:
-    #        if "Rack" in prov['title']:
-    #            title = prov['title']
-    #            provider = prov['provider']
-    #            print "\n>>>Adding %s backend" % title
-    #            backend = backends.add_backend(self.uri, title, provider, apikey, apisecret, cookie=self.cookie)
-    #            self.test_config['BACKENDS'][backend['id']] = backend
-    #            #TODO erase the break
-    #            break
-    #
-    #    print"\nList all backends:"
-    #    for back in backends.list_backends(self.uri, cookie=self.cookie):
-    #        print back['title']
-    #
-    #def test_022_add_Nephoscale_backend(self):
-    #    """
-    #    --->Add Nephoscale Backend
-    #    """
-    #    providers = self.test_config['SUPPORTED_PROVIDERS']
-    #    creds = self.credentials['Nephoscale']
-    #    apikey = creds['username']
-    #    apisecret = creds['password']
-    #
-    #    if not apikey or not apisecret:
-    #        print "\n>>>Could not find credentials for Nephoscale, will not add backend"
-    #        return
-    #
-    #    for prov in providers:
-    #        if "Nepho" in prov['title']:
-    #            title = prov['title']
-    #            provider = prov['provider']
-    #            print "\n>>>Addind %s backend" % title
-    #            backend = backends.add_backend(self.uri, title, provider, apikey, apisecret, cookie=self.cookie)
-    #            self.test_config['BACKENDS'][backend['id']] = backend
-    #
-    #    print"\nList all backends:"
-    #    for back in backends.list_backends(self.uri, cookie=self.cookie):
-    #        print back['title']
-    #
-    #def test_023_add_DigitalOcean_backend(self):
-    #    """
-    #    --->Add DigitalOcean Backend
-    #    """
-    #    providers = self.test_config['SUPPORTED_PROVIDERS']
-    #    creds = self.credentials['DigitalOcean']
-    #    apikey = creds['client_id']
-    #    apisecret = creds['api_key']
-    #
-    #    if not apikey or not apisecret:
-    #        print "\n>>>Could not find credentials for DigitalOcean, will not add backend"
-    #        return
-    #
-    #    for prov in providers:
-    #        if "Digital" in prov['title']:
-    #            title = prov['title']
-    #            provider = prov['provider']
-    #            print "\n>>>Addind %s backend" % title
-    #            backend = backends.add_backend(self.uri, title, provider, apikey, apisecret, cookie=self.cookie)
-    #            self.test_config['BACKENDS'][backend['id']] = backend
-    #
-    #    print"\nList all backends:"
-    #    for back in backends.list_backends(self.uri, cookie=self.cookie):
-    #        print back['title']
-    #
-    #def test_024_add_SoftLayer_backend(self):
-    #    """
-    #    --->Add SoftLayer Backend
-    #    """
-    #    providers = self.test_config['SUPPORTED_PROVIDERS']
-    #    creds = self.credentials['SoftLayer']
-    #    apikey = creds['username']
-    #    apisecret = creds['api_key']
-    #
-    #    if not apikey or not apisecret:
-    #        print "\n>>>Could not find credentials for SoftLayer, will not add backend"
-    #        return
-    #
-    #    for prov in providers:
-    #        if "Soft" in prov['title']:
-    #            title = prov['title']
-    #            provider = prov['provider']
-    #            print "\n>>>Addind %s backend" % title
-    #            backend = backends.add_backend(self.uri, title, provider, apikey, apisecret, cookie=self.cookie)
-    #            self.test_config['BACKENDS'][backend['id']] = backend
-    #
-    #    print"\nList all backends:"
-    #    for back in backends.list_backends(self.uri, cookie=self.cookie):
-    #        print back['title']
+    def test_021_add_Rackspace_backend(self):
+        """
+        --->Add Rackspace Backends
+        """
+        providers = self.test_config['SUPPORTED_PROVIDERS']
+        creds = self.credentials['Rackspace']
+        apikey = creds['username']
+        apisecret = creds['api_key']
+
+        if not apikey or not apisecret:
+            print "\n>>>Could not find credentials for Rackspace, will not add backend"
+            return
+
+        for prov in providers:
+            if "Rack" in prov['title']:
+                title = prov['title']
+                provider = prov['provider']
+                print "\n>>>Adding %s backend" % title
+                backend = backends.add_backend(self.uri, title, provider, apikey, apisecret, cookie=self.cookie)
+                self.test_config['BACKENDS'][backend['id']] = backend
+                #TODO erase the break
+                break
+
+        print"\nList all backends:"
+        for back in backends.list_backends(self.uri, cookie=self.cookie):
+            print back['title']
+
+    def test_022_add_Nephoscale_backend(self):
+        """
+        --->Add Nephoscale Backend
+        """
+        providers = self.test_config['SUPPORTED_PROVIDERS']
+        creds = self.credentials['Nephoscale']
+        apikey = creds['username']
+        apisecret = creds['password']
+
+        if not apikey or not apisecret:
+            print "\n>>>Could not find credentials for Nephoscale, will not add backend"
+            return
+
+        for prov in providers:
+            if "Nepho" in prov['title']:
+                title = prov['title']
+                provider = prov['provider']
+                print "\n>>>Addind %s backend" % title
+                backend = backends.add_backend(self.uri, title, provider, apikey, apisecret, cookie=self.cookie)
+                self.test_config['BACKENDS'][backend['id']] = backend
+
+        print"\nList all backends:"
+        for back in backends.list_backends(self.uri, cookie=self.cookie):
+            print back['title']
+
+    def test_023_add_DigitalOcean_backend(self):
+        """
+        --->Add DigitalOcean Backend
+        """
+        providers = self.test_config['SUPPORTED_PROVIDERS']
+        creds = self.credentials['DigitalOcean']
+        apikey = creds['client_id']
+        apisecret = creds['api_key']
+
+        if not apikey or not apisecret:
+            print "\n>>>Could not find credentials for DigitalOcean, will not add backend"
+            return
+
+        for prov in providers:
+            if "Digital" in prov['title']:
+                title = prov['title']
+                provider = prov['provider']
+                print "\n>>>Addind %s backend" % title
+                backend = backends.add_backend(self.uri, title, provider, apikey, apisecret, cookie=self.cookie)
+                self.test_config['BACKENDS'][backend['id']] = backend
+
+        print"\nList all backends:"
+        for back in backends.list_backends(self.uri, cookie=self.cookie):
+            print back['title']
+
+    def test_024_add_SoftLayer_backend(self):
+        """
+        --->Add SoftLayer Backend
+        """
+        providers = self.test_config['SUPPORTED_PROVIDERS']
+        creds = self.credentials['SoftLayer']
+        apikey = creds['username']
+        apisecret = creds['api_key']
+
+        if not apikey or not apisecret:
+            print "\n>>>Could not find credentials for SoftLayer, will not add backend"
+            return
+
+        for prov in providers:
+            if "Soft" in prov['title']:
+                title = prov['title']
+                provider = prov['provider']
+                print "\n>>>Addind %s backend" % title
+                backend = backends.add_backend(self.uri, title, provider, apikey, apisecret, cookie=self.cookie)
+                self.test_config['BACKENDS'][backend['id']] = backend
+
+        print"\nList all backends:"
+        for back in backends.list_backends(self.uri, cookie=self.cookie):
+            print back['title']
 
 ###########KEYS ACTIONS#####################################
 
