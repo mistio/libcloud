@@ -108,7 +108,6 @@ def main(global_config, **settings):
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
     config.add_route('confirm', '/confirm')
-    config.add_route('providers', '/providers')
     config.add_route('backends', '/backends')
     config.add_route('backend_action', '/backends/{backend}')
     config.add_route('images', '/backends/{backend}/images')
