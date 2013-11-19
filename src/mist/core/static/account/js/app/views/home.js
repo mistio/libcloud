@@ -22,6 +22,15 @@ define('app/views/home', [
                 Ember.run.next(this, function() {
                     this.renderPage();
                 });
+                
+                // Call stripe if user registered with a sendToPurchase promo code
+                
+                var promo = Mist.promo_codes[Mist.promo_codes.length - 1];
+                if (promo.send_to_purchase) {
+                    Mist.subscriptionController.set('promoCode', promo.title);
+                    Mist.subscriptionController.set('selectedPlan', promo.plans[0]);
+                    Mist.subscriptionController.purchase();
+                }
             },
 
             renderPage: function() {

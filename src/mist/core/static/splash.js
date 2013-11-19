@@ -277,7 +277,7 @@ $(document).ready(function() {
                         inputfield.attr('disabled', false);
                         ajaxerror.text('Success!').show();
                         if (data.sendToPurchase) {
-                            window.location = "/account";  // TODO: Add special link to let account know it's got to purchase
+                            window.location = "/account";
                         } else {
 	                        window.location = "/";
 	                    }
