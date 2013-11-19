@@ -49,7 +49,8 @@ from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
 from mist.core.helpers import log_event
 from mist.core.helpers import zendesk_sso, assign_promo
-from mist.core.helpers import get_user, create_ext_auth_key, describe_promo
+from mist.core.helpers import get_user, create_ext_auth_key
+from mist.core.helpers import describe_promo, get_promo
 
 log = getLogger('mist.core')
 
@@ -798,6 +799,7 @@ def add_promo_code(request):
         expiration_month = int(params['expiration']['month'])
         expiration_day = int(params['expiration']['day'])
         use_stripe = bool(params.get('stripe_coupon', ''))
+        send_to_purchase = bool(params.get('send_to_purchase'))
     except:
         return Response('Make sure the parameters are valid', 503)
 
@@ -823,7 +825,8 @@ def add_promo_code(request):
         'duration': duration,
         'expiration': float(datetime.date(expiration_year, expiration_month, expiration_day).strftime("%s")),
         'url_token' : hex(getrandbits(64))[2:-1],
-        'stripe_coupon_id': title if use_stripe else ''
+        'stripe_coupon_id': title if use_stripe else '',
+        'send_to_purchase': send_to_purchase
     }
 
     if use_stripe:
@@ -852,7 +855,8 @@ def add_promo_code(request):
         'expiration': promo_code['expiration'],
         'urlToken' : promo_code['url_token'],
         'description': describe_promo(promo_code),
-        'stripeCouponId': promo_code['stripe_coupon_id']
+        'stripeCouponId': promo_code['stripe_coupon_id'],
+        'sendToPurchase': promo_code['send_to_purchase']
     }
 
 
@@ -880,6 +884,7 @@ def promo_codes(request):
                 'urlToken' : promo_code['url_token'],
                 'description': describe_promo(promo_code),
                 'stripeCouponId': promo_code['stripe_coupon_id'],
+                'sendToPurchase': promo_code.get('send_to_purchase', False)
             })
         except:
             # TODO: We're dealing with an old promo here, delete it somehow
@@ -1082,11 +1087,18 @@ def register(request):
                 'promo_codes': []}
         users.save(user)
 
-        # give trial
-        try:
-            assign_promo(request, email=email, promo_code_title="TRIAL")
-        except Exception as e:
-            log.critical("Couldn't assign TRIAL to %s: %r", email, e)
+        no_trial = False
+        if promo_code or token:
+            p = get_promo(request, promo_code, token) or {}
+            if p.get('send_to_purchase'):
+                no_trial = True
+
+        if not no_trial:
+            # give trial, unless registering with send_to_purchase promo
+            try:
+                assign_promo(request, email=email, promo_code_title="TRIAL")
+            except Exception as e:
+                log.critical("Couldn't assign TRIAL to %s: %r", email, e)
 
         # give promo
         if promo_code or token:
@@ -1097,7 +1109,7 @@ def register(request):
                 log.error("Couldn't assign %s promo to %s: %r. "
                              "Registration failed.",
                              promo_code or token, email, e)
-                return Response("invalid promo code, registration failed", 400)
+                #~ return Response("invalid promo code, registration failed", 400)
     
     elif user['status'] == 'pending':
         activation_key = user['activation_key']
@@ -1114,6 +1126,7 @@ def register(request):
     if activation_key:
         body = request.registry.settings['confirmation_email_body']
         user = users.find_one({'activation_key': activation_key})
+        core_uri = request.registry.settings['core_uri']
         user['status'] = 'pending'
         user['invitation_date'] = time()
         log.debug("will now save (register)")
@@ -1122,7 +1135,7 @@ def register(request):
                           sender=sender,
                           extra_headers=extra_headers,
                           recipients=[email],
-                          body=body % (email, request['HTTP_REFERER'].replace('pricing',''), activation_key, ip_addr, request['HTTP_REFERER'].replace('pricing','')))
+                          body=body % (email, core_uri, activation_key, ip_addr, core_uri))
         
         try:
             log.error("sending email to user")

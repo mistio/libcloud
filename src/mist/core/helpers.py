@@ -359,3 +359,15 @@ def assign_promo(request, email=None, promo_code_title='', promo_code_token='', 
     promo_code['users'].append(user['email'])
     db.promo_codes.save(promo_code, safe=True)
 
+
+def get_promo(request, promo_code_title='', promo_code_token=''):
+    if not promo_code_title and not promo_code_token:
+        raise Exception("promo not specified")
+    # find and return promo
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    db = connection['mist']    
+    if promo_code_title:
+        promo_code = db.promo_codes.find_one({'title': promo_code_title})
+    else:
+        promo_code = db.promo_codes.find_one({'url_token': promo_code_token})
+    return promo_code
