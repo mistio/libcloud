@@ -181,6 +181,8 @@ def account(request):
         for promo_code in promo_codes:
             promo_code['description'] = describe_promo(promo_code)
             del promo_code['_id']
+            del promo_code['users']
+            promo_code['send_to_purchase'] = int(promo_code['send_to_purchase'])
         
         current_plan = user_current_plan(user)
         if current_plan:
@@ -191,6 +193,7 @@ def account(request):
             current_promo_code['description'] = describe_promo(current_promo_code)
             del current_promo_code['_id']
             del current_promo_code['users']
+            current_promo_code['send_to_purchase'] = int(current_promo_code['send_to_purchase'])
         
         feedback = user.get('feedback', {})
         return {'email': user.get('email'),
