@@ -186,7 +186,7 @@ def account(request):
         
         current_plan = user_current_plan(user)
         if current_plan:
-            current_plan['promo_code'] = dict_convert(db.promo_codes.find_one({'title': current_plan['promo_code']}))
+            current_plan['promo_code'] = dict_convert(db.promo_codes.find_one({'title': current_plan.get('promo_code', '')}))
             if not current_plan['promo_code']:
                 del current_plan['promo_code']
         
@@ -195,7 +195,7 @@ def account(request):
             current_promo_code['description'] = describe_promo(current_promo_code)
             del current_promo_code['_id']
             del current_promo_code['users']
-            current_promo_code['send_to_purchase'] = int(current_promo_code['send_to_purchase'])
+            current_promo_code['send_to_purchase'] = int(current_promo_code.get('send_to_purchase', False))
         
         feedback = user.get('feedback', {})
         return {'email': user.get('email'),

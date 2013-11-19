@@ -97,11 +97,12 @@ define('app/views/home', [
                 
                 // Show available promo codes (MINDFUCK WARNING)
                 
-                if (Mist.current_plan.promo_code == 'TRIAL' && Mist.current_plan.title == 'Startup') {
+                if (Mist.current_plan.promo_code && Mist.current_plan.promo_code.title == 'TRIAL' && Mist.current_plan.title == 'Startup') {
                     // If user is in trial, let him purchase plan
-                    $('.Startup .title-area').text(Mist.current_plan.title + ' (trial)');
-                    $('.Startup .purchase-btn').text('Get it!').removeClass('ui-disabled');
-                } else if (Mist.current_plan.promo_code) {
+                    $('.' + Mist.current_plan.title + ' .title-area').text(Mist.current_plan.title + ' (trial)');
+                    $('.' + Mist.current_plan.title + ' .purchase-btn').text('Get it!').removeClass('ui-disabled');
+                }
+                if (Mist.current_plan.promo_code) {
                     // If user is using a promo code inform him about the new price
                     var plan = '';
                     Mist.plans.some(function(mist_plan) {
