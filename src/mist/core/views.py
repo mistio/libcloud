@@ -1303,7 +1303,6 @@ def set_password_post(request):
 
     return Response('OK', 200)
 
-
 @view_config(route_name='backends', request_method='POST', renderer='json')
 def add_backend(request, renderer='json'):
     """Adds a new backend.
