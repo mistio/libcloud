@@ -115,9 +115,9 @@ define('app/controllers/promo_add', [
                 var payload = {
                     'plans' : this.newPromoPlans,
                     'title' : this.newPromoTitle,
-                    'max_users' : this.newPromoMaxUsers,
-                    'discount' : this.newPromoDiscount,
-                    'duration' : this.newPromoDuration,
+                    'max_users' : parseInt(this.newPromoMaxUsers),
+                    'discount' : parseInt(this.newPromoDiscount),
+                    'duration' : parseInt(this.newPromoDuration),
                     'expiration' : this.newPromoExpiration,
                     'stripe_coupon': this.newPromoUseStripe,
                     'send_to_purchase': this.newPromoSendToPurchase
