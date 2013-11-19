@@ -1,0 +1,18 @@
+Feature: Rules
+
+    Background:
+    
+        Given a browser
+        When I visit mist.io
+        And I login as admin
+
+
+    @web
+    Scenario: Feature prerequisites
+
+        Given credentials
+        Given a EC2 backend
+        Given a key named "Testing Key"
+        Given a EC2 machine named "Monitored-machine" using key "Testing Key"
+        
+        

@@ -15,46 +15,47 @@ Feature: Backend
         When I click the "Add backend" button
             Then "Add backend" panel should be open
         When I click the "Select provider" collapsible
-        And I click item no.0 from "Select provider" collapsible list
-        And I use my EC2_CREDENTIALS
+            Then I should see a list from "Select provider" collapsible
+        When I click item no.0 from "Select provider" collapsible list
+        And I use my EC2 credentials
         And I click the "Add" Button
-        And I wait for 3 seconds
-            Then "Add backend" panel should be closed
-            And I should see "EC2 AP NORTHEAST"
+            #Then "Add backend" panel should be closed
+            Then I should see 1 backend buttons within 10 seconds
 
 
     @web
     Scenario: Disable backend
 
-        When I click the backend button no.0
+        When I click the "EC2 AP NORTHEAST" button
             Then "Edit backend" popup should be active
             And backend switch should be Enabled
         When I flip the backend switch
             Then backend switch should be Disabled
         When I click the "Back" button in "Edit backend"
-            Then "Edit backend" popup should be hidden
-            And backend no.0 should be offline
-
+            #Then "Edit backend" popup should be hidden
+            #And backend no.0 should be offline
+            Then backend no.0 should be offline
 
     @web
     Scenario: Enable backend
 
-            Then backend no.0 should be offline
-        When I click the backend button no.0
+        When I click the "EC2 AP NORTHEAST" button
             Then "Edit backend" popup should be active
             And backend switch should be Disabled
         When I flip the backend switch
             Then backend switch should be Enabled
         When I click the "Back" button in "Edit backend"
-            Then "Edit backend" popup should be hidden
-            And backend no.0 should be online
+            #Then "Edit backend" popup should be hidden
+            Then backend no.0 should be online
+
 
     @web
     Scenario: Delete backend
 
-        When I click the backend button no.0
+        When I click the "EC2 AP NORTHEAST" button
             Then "Edit backend" popup should be active
+            And backend switch should be Enabled
         When I click the "Delete" button
         And I click the "Yes" button
-            Then "Edit backend" popup should be hidden
-            And I should see 0 backend buttons
+        #And I wait until "Edit backend" popup is hidden
+            Then I should see 0 backend buttons
