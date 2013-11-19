@@ -11,3 +11,4 @@ def login(uri, username, password, cookie=None):
     assert response.ok, u'\nGot %d Response Status: %s \n%s' % (response.status_code, response.reason, response.text)
 
     return response
+

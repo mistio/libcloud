@@ -94,7 +94,7 @@ class TestClass(unittest.TestCase):
         print "Got cookie %s" % cookie
         self.test_config['COOKIE'] = cookie
 
-###########GETTING SUPPORTED PROVIDERS#####################
+    ###########GETTING SUPPORTED PROVIDERS#####################
 
     def test_00_supported_providers(self):
         """
@@ -109,7 +109,7 @@ class TestClass(unittest.TestCase):
         for provider in self.test_config['SUPPORTED_PROVIDERS']:
             print "Provider: %s --> Title: %s " % (provider['provider'], provider['title'])
 
-###########BACKENDS ACTIONS ###############################
+    ###########BACKENDS ACTIONS ###############################
 
     def test_01_list_backends(self):
         """
@@ -254,7 +254,7 @@ class TestClass(unittest.TestCase):
         for back in backends.list_backends(self.uri, cookie=self.cookie):
             print back['title']
 
-###########KEYS ACTIONS#####################################
+    ###########KEYS ACTIONS#####################################
 
     def test_030_list_keys(self):
         """
@@ -349,7 +349,7 @@ class TestClass(unittest.TestCase):
         keypairs.delete_key(self.uri, key_id, cookie=self.cookie)
         del self.test_config['KEYPAIRS'][key_id]
 
-##########IMAGES LOCATIONS SIZES ACTIONS##################
+    ##########IMAGES LOCATIONS SIZES ACTIONS##################
     def test_040_list_images(self):
         """
         --->List Images
@@ -409,7 +409,7 @@ class TestClass(unittest.TestCase):
             for location in locations:
                 print location['name']
 
-###########MACHINES ACTIONS################################
+    ###########MACHINES ACTIONS################################
     def test_050_list_machines(self):
         """
         --->List Machines
@@ -479,9 +479,6 @@ class TestClass(unittest.TestCase):
         for key_id in self.test_config['KEYPAIRS']:
             if self.test_config['KEY_NAME'] in key_id:
                 break
-        #key_id = self.test_config['KEYPAIRS'].keys()[0]
-        #key_id = "Universal"
-        #key_id = None
 
         #If the randomly generated name already exists, generate another one
         while True:
@@ -545,7 +542,7 @@ class TestClass(unittest.TestCase):
                     machines.start_machine(self.uri, backend_id, machine_id, cookie=self.cookie)
                     return True
 
-###########CLEANING UP#####################################
+    ###########CLEANING UP#####################################
 
     def test_055_destroy_machines(self):
         """--->Destroy Machines"""
