@@ -1148,7 +1148,7 @@ def register(request):
     if activation_key:
         body = request.registry.settings['confirmation_email_body']
         user = users.find_one({'activation_key': activation_key})
-        core_uri = request.registry.settings['core_uri']
+        uri = 'https://mist.io/'
         user['status'] = 'pending'
         user['invitation_date'] = time()
         log.debug("will now save (register)")
@@ -1157,7 +1157,7 @@ def register(request):
                           sender=sender,
                           extra_headers=extra_headers,
                           recipients=[email],
-                          body=body % (email, core_uri, activation_key, ip_addr, core_uri))
+                          body=body % (email, uri, activation_key, ip_addr, uri))
         
         try:
             log.error("sending email to user")
