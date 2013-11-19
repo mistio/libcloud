@@ -18,6 +18,7 @@ define('app/controllers/promo_add', [
             newPromoDuration: null,
             newPromoUseStripe: null,
             newPromoExpiration: null,
+            newPromoSendToPurchase: null,
 
             newPromoDay: null,
             newPromoMonth: null,
@@ -36,6 +37,7 @@ define('app/controllers/promo_add', [
                 this.set('newPromoDuration', null);
                 this.set('newPromoUseStripe', true);
                 this.set('newPromoExpiration', null);
+                this.set('newPromoSendToPurchase', false);
                 
                 var d = new Date();
                 this.set('newPromoDay', d.getDate());
@@ -117,7 +119,8 @@ define('app/controllers/promo_add', [
                     'discount' : this.newPromoDiscount,
                     'duration' : this.newPromoDuration,
                     'expiration' : this.newPromoExpiration,
-                    'stripe_coupon': this.newPromoUseStripe
+                    'stripe_coupon': this.newPromoUseStripe,
+                    'send_to_purchase': this.newPromoSendToPurchase
                 };
                 
                 var that = this;
