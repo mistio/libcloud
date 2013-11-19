@@ -276,7 +276,11 @@ $(document).ready(function() {
                         $this.removeClass('disabled');
                         inputfield.attr('disabled', false);
                         ajaxerror.text('Success!').show();
-	                window.location = "/";
+                        if (data.sendToPurchase) {
+                            window.location = "/account";  // TODO: Add special link to let account know it's got to purchase
+                        } else {
+	                        window.location = "/";
+	                    }
                         // google analytics, fire tracking event
                         _gaq.push(['_trackEvent', 'Set password', 'Success']);
                     },

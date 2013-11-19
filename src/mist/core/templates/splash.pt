@@ -251,13 +251,13 @@
       <div data-role="content">
           <div class="modal-body" data-role="content">
             <div class="modal-label">
-               <label class="modal-label">Enter new password.</label>
+               <label class="modal-label">Enter new password:</label>
             </div>
             <div class="modal-input">
                <input type="password" id="password" name="password" value="" />
             </div>
             <div class="modal-label">
-              <label class="modal-label">Confirm new password</label>
+              <label class="modal-label">Confirm new password:</label>
             </div>
             <div class="modal-input">
                <input type="password" id="password_confirm" name="password_confirm" value="" />
@@ -293,13 +293,13 @@
       <div data-role="content">
           <div class="modal-body" data-role="content">
             <div class="modal-label">
-               <label class="modal-label">Enter password.</label>
+               <label class="modal-label">Enter password:</label>
             </div>
             <div class="modal-input">
                <input type="password" id="password" name="password" value="" />
             </div>
             <div class="modal-label">
-              <label class="modal-label">Confirm password</label>
+              <label class="modal-label">Confirm password:</label>
             </div>
             <div class="modal-input">
                <input type="password" id="password_confirm" name="password_confirm" value="" />
