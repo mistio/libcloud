@@ -2248,10 +2248,11 @@ Date: %s
 %s - %s is %s
 %s
 
+%s
 """
 
 
-def alert_action(request, params, action, metric, dns_name, name, public_ips, email, template=None):
+def alert_action(request, params, action, metric, dns_name, name, public_ips, email, machine_id, template=None):
     """
     """
 
@@ -2298,11 +2299,27 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
     
     local_time = datetime.datetime.now().strftime('%a, %d %b %Y %H:%M:%S')
     local_time = "%s PDT (UTC-7)" % local_time
-    secs = int(time() - timestamp)
-    if secs == 1:
-        secs_ago = "%d second ago" % secs
-    else:
-        secs_ago = "%d seconds ago" % secs
+    secs = abs(int(time() - timestamp))
+    m, s = divmod(secs, 60)
+    h, m = divmod(m, 60)
+    time_ago = ""
+    if h > 0:
+        time_ago += "%dh" % h
+    if m > 0:
+        if h > 0:
+            time_ago += ", "
+        time_ago += "%dm" % m
+    #else:
+    #    time_ago += "and %dm " % m
+    if h > 0 or m > 0 and s > 0:
+        time_ago += " and "
+    if s > 0:
+        time_ago += "%ds ago" % s
+
+    #Not sure if we need this, leaving it commented out
+    #if h == 0 and m == 0 and s == 0:
+    #    time_ago += "just now"
+
     if metric == 'cpu':
         formatted_value = '%s%%' % int(value * 100)
     elif metric == 'ram':
@@ -2315,9 +2332,15 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
         hostname = "%s" % ips
     else:
         hostname = "%s (%s)" % (hostname, ips)
+    if machine_id:
+        core_uri = params.get('core_uri', 'https://mist.io')
+        core_uri = core_uri.replace(':443', '')
+        machine_link = "%s/#/machines/%s" % (core_uri, machine_id)
+    else:
+        log.error("machine id is %s" % machine_id)
     if not template:
         template = alert_mail_template
-    body = template % (name, hostname, rule, state, action, local_time, state, metric, formatted_value, secs_ago)
+    body = template % (name, hostname, rule, state, action, local_time, state, metric, formatted_value, time_ago, machine_link)
 
     return send_email(request, subject, sender, [email], body)
 
@@ -2404,7 +2427,7 @@ def cmd_action(request, params, user, machine_id, backend_id, command, metric, d
     else:
         action_string = "%s -- %s\n" % ("command", command)
 
-    alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
+    alert_action(request, params, action_string, metric, dns_name, name, public_ips, email, machine_id)
     
     return 0
 
@@ -2456,9 +2479,9 @@ def nodata_action(request, metric, dns_name, name, public_ips, email, backends, 
     if trigger == 1 and (notified == len(reminder_list) or notified == REMINDER_THRESHOLD):
         request.environ['beaker.session']['backends'] = backends
         update_monitoring(request, action='disable', email=email, backend_id=backendId, machine_id=machineId)
-        alert_action(request, params, "Disable monitoring", "Monitoring stats", dns_name, name, public_ips, email)
+        alert_action(request, params, "Disable monitoring", "Monitoring stats", dns_name, name, public_ips, email, machine_id)
     else:
-        alert_action(request, params, "Alert", "Monitoring stats", dns_name, name, public_ips, email)
+        alert_action(request, params, "Alert", "Monitoring stats", dns_name, name, public_ips, email, machine_id)
 
     #return 
     return Response('OK', 200)
@@ -2573,7 +2596,7 @@ def rule_triggered(request):
             # FIXME: we get here to say OK, but we havent notified for a warning :S
             # BUG BUG BUG BUG
             log.error("Hit on a bug due to alert/rules inconsistency")
-        alert_action(request, params, action, metric, dns_name, name, public_ips, email)
+        alert_action(request, params, action, metric, dns_name, name, public_ips, email, machine_id)
     elif action == 'command':
             command = rule.get('command', None)
             log.debug("Will now execute command %s for user %s in machine %s" % (command, email, name))
@@ -2590,7 +2613,7 @@ def rule_triggered(request):
                 action_string = "%s" % action
             else:
                 action_string = "%s -- Reminder %d" % (action, notified - 1)
-            alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
+            alert_action(request, params, action_string, metric, dns_name, name, public_ips, email, machine_id)
     elif action == 'destroy':
             log.debug("DESTROY machine %s (%s) for user %s " % (name, machine_uuid, email))
             if int(notified) == 1 or trigger != 1 :
@@ -2599,7 +2622,7 @@ def rule_triggered(request):
                     return Response('Backend not found', 404)
                 else:
                     action_string = "%s" % action
-                    alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
+                    alert_action(request, params, action_string, metric, dns_name, name, public_ips, email, machine_id)
             else:
                 log.warning("We still get triggered to destroy, notified = %d" % notified)
     else:

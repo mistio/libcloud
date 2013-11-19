@@ -61,9 +61,6 @@
                       <img src="/core/logo_alt_dark.png" />
                     </div>
                     <div class="footer-tweet">
-                        <a class="twitter-timeline" data-chrome="nofooter" width="300" height="300" data-dnt="true" href="https://twitter.com/mist_io"  data-widget-id="318318483739918336">Tweets by @mist_io</a>
-                        <script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script>
-                        <div id="tweet-icon"></div>
                     </div>
     
                     <div id="tumblr-badge" class="box-round">
@@ -71,7 +68,6 @@
                         <h1><a title="mist.io blog" href="http://blog.mist.io" target="_blank">Blog</a></h1>
                       </div>
                       <div id="tumblr-content"></div>
-                      <script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>
                     </div>
                     <div class="footer-social"></div>
                 </div>               
@@ -371,17 +367,17 @@
     
     <script src="/core/splash.js"></script>
     <script type="text/javascript" tal:condition="pw_reset|nothing">
-        $(document).bind('pageshow', function(){
+        $(document).bind('pageinit', function(){
             $.mobile.changePage('#pwreset');
         });
     </script>
     <script type="text/javascript" tal:condition="pw_set|nothing">
-        $(document).bind('pageshow', function(){
+        $(document).bind('pageinit', function(){
             $.mobile.changePage('#pwset');
         });
     </script>
     <script type="text/javascript" tal:condition="login|nothing">
-        $(document).bind('pageshow', function(){
+        $(document).bind('pageinit', function(){
             $.mobile.changePage('#login');
         });
     </script>
