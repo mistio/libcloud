@@ -190,6 +190,7 @@ def account(request):
         if current_promo_code:
             current_promo_code['description'] = describe_promo(current_promo_code)
             del current_promo_code['_id']
+            del current_promo_code['users']
         
         feedback = user.get('feedback', {})
         return {'email': user.get('email'),
@@ -893,6 +894,27 @@ def promo_codes(request):
     return ret
 
 
+@view_config(route_name='promo_code', request_method='GET', renderer='json')
+def promo_code(request):
+    """Get promo by title or token"""
+    code = request.matchdict['promo_code']
+    promo = get_promo(request, code)
+    if not promo:
+        promo = get_promo(request, '', code)
+    if not promo:
+        return {}
+    return {
+        'plans': promo['plans'],
+        'title': promo['title'],
+        'discount': promo['discount'],
+        'duration': promo['duration'],
+        'expiration': datetime.date.fromtimestamp(promo['expiration']).isoformat(),
+        'urlToken' : promo['url_token'],
+        'description': describe_promo(promo),
+        'sendToPurchase': promo.get('send_to_purchase', False)
+    }
+
+
 def splash_layout():
     renderer = get_renderer("templates/splash.pt")
     layout = renderer.implementation().macros['splash']
@@ -1365,7 +1387,7 @@ def set_password_get(request):
             'pw_set': True}
 
 
-@view_config(route_name='set_password', request_method='POST')
+@view_config(route_name='set_password', request_method='POST', renderer='json')
 def set_password_post(request):
     "User visits password set form and submits password"
     key = request.params.get('key', '')
@@ -1408,7 +1430,10 @@ def set_password_post(request):
         session['email'] = email
         session.save()
 
-    return Response('OK', 200)
+    if user.get('promo_codes', []):
+        promo = get_promo(request, user['promo_codes'][-1])
+        return {'sendToPurchase': promo.get('send_to_purchase', False)}
+    return {}
 
 @view_config(route_name='backends', request_method='POST', renderer='json')
 def add_backend(request, renderer='json'):
