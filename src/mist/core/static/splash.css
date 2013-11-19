@@ -559,6 +559,10 @@ span.webfwd-badge {
     color: #CA8901;
 }
 
+.promo-description {
+    text-align: center;    
+}
+
 /* #5DB212 */
 
 .price-grid h2 {

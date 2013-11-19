@@ -3,6 +3,7 @@ $(document).bind('pageinit', function(){
         || window.location.hash == 'pwreset') {
         $.mobile.changePage(window.location.hash);
     }
+    
     // get the window width and set the proper iframe size
     var windowWidth = $(window).width();
     var iframeWidth, iframeHeight;
@@ -560,7 +561,25 @@ $(document).ready(function() {
 
 		}
 	});
-
+	
+    // Check for promo code url token
+    var promoUrlToken = $('#signup #token').val();
+    if (promoUrlToken) {
+        $.ajax({
+            type: 'GET',
+            url: '/promo_codes/' + promoUrlToken,
+            headers: { "cache-control": "no-cache" },
+            success: function(data) {
+                setTimeout(function() {
+                    $('#promo-code .promo-description').text('Subscribe now and get ' + data.description + '!');
+                    window.location.href = "#promo-code";
+                }, 2000);
+            },
+            error: function(jqXHR) {
+                // Too bad
+            }
+        });
+    }
 });
 
 function toggleLEDs() {
