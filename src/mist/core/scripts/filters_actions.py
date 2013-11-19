@@ -8,6 +8,7 @@ from datetime import datetime as dt
 from pyramid_mailer.mailer import Mailer
 from pyramid_mailer.message import Message
 from email.utils import formatdate
+from copy import deepcopy
 
 from mist.core.views import disable_monitoring as core_disable_monitoring
 import logging
@@ -162,7 +163,8 @@ FILTERS = {
         'has_curr_plan_promo': has_curr_plan_promo,
         'curr_plan_expired': curr_plan_expired,
         'curr_plan_has_expiration': curr_plan_has_expiration,
-	'curr_plan_expiration_is_string': curr_plan_expiration_is_string,
+        'curr_plan_expiration_is_string': curr_plan_expiration_is_string,
+        'all': lambda user: True,
         }
 
 ##### End filters section #####
@@ -209,6 +211,39 @@ def set_trial(users, mongo_uri):
         else:
             print "    ... NOT saved to db."
     return users
+
+
+def migrate_trial(users, mongo_uri):
+    db = _get_db(mongo_uri)
+    for user in users:
+        print "User: %s <%s>" % (user.get('name'), user.get('email'))
+        plans = user.get('plans', [])
+        plans_before = deepcopy(plans)
+        for plan in plans:
+            if plan.get('isTrial'):
+                del plan['isTrial']
+                plan['promo_code'] = 'TRIAL'
+        if plans != plans_before:
+            print "    Plans (before): %s" % plans_before
+            print "    Plans (after): %s" % plans
+            c = raw_input("Save edits to user in db? [Y/n]")
+            if c in ['y', 'Y', '']:
+                db.users.save(user, safe=True)
+                print "    ... saved to db."
+            else:
+                print "    ... NOT saved to db."
+        if not plans and 'TRIAL' not in user.get('promo_codes', []):
+            if not user.get('promo_codes'):
+                user['promo_codes'] = []
+            user['promo_codes'].append('TRIAL')
+            c = raw_input("Assigning TRIAL promo. Save edits to user in db? [Y/n]")
+            if c in ['y', 'Y', '']:
+                db.users.save(user, safe=True)
+                print "    ... saved to db."
+            else:
+                print "    ... NOT saved to db."
+    return users
+
 
 def set_exp_float(users, mongo_uri):
     db = _get_db(mongo_uri)
@@ -282,7 +317,8 @@ ACTIONS = {
         'send_expires_in_1': send_expires_in_1,
         'send_expires_in_0': send_expires_in_5,
         'disable_monitoring': disable_monitoring,
-	'set_exp_float': set_exp_float,
+        'set_exp_float': set_exp_float,
+        'migrate_trial': migrate_trial,
 }
 
 ##### End actions section #####
