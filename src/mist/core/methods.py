@@ -3,9 +3,9 @@
 Here is where all the logic exists. All operations are implemented here.
 They use model classes defined in mist.core.methods.
 
-Here there should be no references to request, session, http redirects, 
-mongo, memcache. Request and session are pyramid related and only 
-referenced in views. Mongo and memcache are persistance related and 
+Here there should be no references to request, session, http redirects,
+mongo, memcache. Request and session are pyramid related and only
+referenced in views. Mongo and memcache are persistance related and
 only referenced in dal. Here there should only exist pure python
 functions operating on objects imported from mist.core.methods.
 
@@ -101,9 +101,9 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     #~ ret = push_dummy_rule(user, backend_id, machine_id)
     #~ if ret != 0:
         #~ log.error("Cannot post dummy rule to mist.monitor")
-#~ 
+#~
     #~ log.debug("enable user backends = %s" % user.get('backends', None))
-#~ 
+#~
     #~ return payload
 
 
@@ -252,7 +252,7 @@ def purchase_plan(user, plan_title, card=''):
         user.customerId = customer.id
         user.card = customer['cards']['data'][0]['last4']
         ####
-        
+
         # expire previous plan, if it exists
         if user.plans:
             user.plans[-1].expiration = time()
@@ -262,3 +262,52 @@ def purchase_plan(user, plan_title, card=''):
         new_plan.started = time()
         user.plans.append(new_plan)
         user.save()
+
+
+def add_card(user, card):
+    """Add a credit card to a user's account in stripe."""
+    stripe.api_key = config.STRIPE_SECRET_APIKEY
+    if user.customerId:
+        customer = stripe.Customer.retrieve(user.customerId)
+        customer.card = card
+        customer.save()
+        card_last4 = customer['cards']['data'][0]['last4']
+        with user.lock_n_load():
+            user.card = card_last4
+            user.save()
+        log.info("Updated credit card (%s) for %s.", user.card, user.email)
+    else:
+        raise BadRequestError("User doesn't have a customer id set.")
+
+
+def get_stats(user, backend_id, machine_id, start, stop, step, expression):
+    """Get all monitor data for this machine
+
+    We contact the monitor server to get all collected data for a certain
+    machine. We send tha data to the client to draw them (js).
+
+    """
+    machine = user.backends[backend_id].machines[machine_id]
+    if not machine.hasMonitoring:
+        raise MethodNotAllowedError("Machine doesn't have monitoring enabled.")
+    if not machine.monitor_server:
+        raise NotFoundError("Monitor server not found.")
+
+    uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)
+    args = ""
+    if expression:
+        args += "expression=%s" % expression
+    if start:
+        args += "start=%s" % start
+    if stop:
+        args += "stop=%s" % stop
+    if step:
+        args += "step=%s" % step
+    if args:
+        uri += "?" + args
+    try:
+        ret = requests.get(uri, timeout=8)
+        return ret.json()
+    except Exception as exc:
+        log.error("Stats not found: %s", exc)
+        return NotFound("Stats")

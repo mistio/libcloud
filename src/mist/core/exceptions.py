@@ -24,3 +24,7 @@ class MonitorServerUnavailableError(ServiceUnavailableError):
 # NOT FOUND (translated as 404 in views)
 class UserNotFoundError(NotFoundError):
     msg = "Couldn't find user"
+
+
+class MonDataNotFoundError(NotFoundError):
+    msg = "Stats not found"

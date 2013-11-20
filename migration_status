@@ -2,8 +2,8 @@
 
 == Views ==
 
-about():
-account():
+about():                            OK
+account():                          OK
 add_backend():                      IO wrapper
 add_card():                         OK
 add_dummy_rule():
@@ -24,7 +24,7 @@ delete_key():                       IO wrapper
 delete_machine_metadata():          IO wrapper, cache
 _delete_rule():
 delete_rule():
-delete_user():
+delete_user():                      OK
 destroy_action():
 destroy_machine():                  IO wrapper, merged in machine_actions
 dict_convert():
@@ -40,11 +40,11 @@ get_loadavg():
 get_mon_count():
 get_private_key():                  IO wrapper
 get_public_key():                   IO wrapper
-get_stats():
-home():
+get_stats():                        OK
+home():                             OK
 invite():
-list_alerts():
-list_alert_settings():
+list_alerts():                      N/A
+list_alert_settings():              N/A
 list_backends():                    IO wrapper
 list_images():                      IO wrapper
 list_keys():                        IO wrapper
@@ -57,19 +57,19 @@ manage():                           OK
 memcache_view():
 metrics():
 nodata_action():
-pricing():
+pricing():                          OK
 promo_codes():
-purchase_plan():
+purchase_plan():                    OK
 push_dummy_rule():
-reboot_action():                    
+reboot_action():
 reboot_machine():                   IO wrapper, merged in machine_actions
-receive_stripe_webhooks():
+receive_stripe_webhooks():          OK
 register():
 reset_password_get():
 reset_password_post():
 rule_triggered():
 run_cmd():
-send_alert():
+send_alert():                       N/A
 send_email():                       To be moved to helpers
 set_default_key():                  IO wrapper
 set_machine_metadata():             IO wrapper, cache
@@ -81,12 +81,12 @@ start_machine():                    IO wrapper, merged in machine_actions
 stop_machine():                     IO wrapper, merged in machine_actions
 su():
 toggle_backend():                   IO wrapper
-update_alert():
+update_alert():                     N/A
 update_monitor_active_users():
-update_monitoring():                ALMOST COMPLETE
+update_monitoring():                OK
 update_rule():
 update_user():
-update_user_settings():             IN PROGRESS
+update_user_settings():             OK (almost)
 user_current_plan():                deprecated
 user_plans():                       deprecated
 users():                            deprecated
@@ -105,3 +105,22 @@ _lazysecret():
 log_event():
 set_default_key():
 zendesk_sso():
+
+
+
+
+
+        first_name = user.get('first_name', '')
+        last_name = user.get('last_name', '')
+        if not first_name:
+            old_name = user.get('name', '').split()
+            if len(old_name) > 1:
+                first_name = old_name[0]
+                last_name = old_name[1]
+            elif old_name:
+                first_name = old_name[0]
+            with get_user(request) as user:
+                user['first_name'] = first_name
+                user['last_name'] = last_name
+                if user.get('name'):
+                    del user['name']
