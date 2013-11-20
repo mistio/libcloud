@@ -1157,7 +1157,7 @@ def register(request):
     if activation_key:
         body = request.registry.settings['confirmation_email_body']
         user = users.find_one({'activation_key': activation_key})
-        uri = request.host_url
+        uri = request.host_url + "/"
         user['status'] = 'pending'
         user['invitation_date'] = time()
         log.debug("will now save (register)")
