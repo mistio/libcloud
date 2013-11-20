@@ -593,6 +593,9 @@ function closeOnEscape(e) {
         var target = $(e.currentTarget).closest('.modal');
         target.dialog('close');
     }
+    if (e.keyCode == 13) {
+        $('#pwreset .modal-footer input:enabled').click()
+    }
 }
 
 $(document).on('keyup keydown keypress', '.modal', closeOnEscape);
