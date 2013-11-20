@@ -61,4 +61,5 @@
     <script type="text/x-handlebars" data-template-name="feedback">
         {{view Mist.FeedbackView}}
     </script>
+</body>
 </html>
