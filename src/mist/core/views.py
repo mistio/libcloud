@@ -48,16 +48,17 @@ from mist.core.helpers import encrypt
 from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
 from mist.core.helpers import log_event
-from mist.core.helpers import zendesk_sso
+from mist.core.helpers import zendesk_sso, assign_promo
 from mist.core.helpers import get_user, create_ext_auth_key
+from mist.core.helpers import describe_promo, get_promo
 
 log = getLogger('mist.core')
 
 PLANS = [
         {'title': 'Enterprise',
          'description': '100 monitored servers',
-         'price': '$1599/month',
-         'machine_limit': 100
+         'price': 'Contact us',
+         'machine_limit': ''
         },
 
         {'title': 'Startup',
@@ -169,7 +170,33 @@ def account(request):
                 user['last_name'] = last_name
                 if user.get('name'):
                     del user['name']
-
+        
+        connection = MongoClient(request.registry.settings['mongo_uri'])
+        db = connection['mist']
+        
+        user_promos = user.get('promo_codes', {})
+        promo_codes = [dict_convert(promo_code)
+                       for promo_code in db.promo_codes.find({}) if promo_code['title'] in user_promos]
+        
+        for promo_code in promo_codes:
+            promo_code['description'] = describe_promo(promo_code)
+            del promo_code['_id']
+            del promo_code['users']
+            promo_code['send_to_purchase'] = int(promo_code.get('send_to_purchase', False))
+        
+        current_plan = user_current_plan(user)
+        if current_plan:
+            current_plan['promo_code'] = dict_convert(db.promo_codes.find_one({'title': current_plan.get('promo_code', '')}))
+            if not current_plan['promo_code']:
+                del current_plan['promo_code']
+        
+        current_promo_code = current_plan.get('promo_code', {})
+        if current_promo_code:
+            current_promo_code['description'] = describe_promo(current_promo_code)
+            del current_promo_code['_id']
+            del current_promo_code['users']
+            current_promo_code['send_to_purchase'] = int(current_promo_code.get('send_to_purchase', False))
+        
         feedback = user.get('feedback', {})
         return {'email': user.get('email'),
                 'company_name': feedback.get('company_name', ''),
@@ -178,9 +205,10 @@ def account(request):
                 'country': feedback.get('country', ''),
                 'number_of_servers': feedback.get('number_of_servers', ''),
                 'number_of_people': feedback.get('number_of_people', ''),       
-                'current_plan': user_current_plan(user),
+                'current_plan': current_plan,
                 'user_plans': user_plans(user),
                 'plans': PLANS,
+                'promo_codes': promo_codes,
                 'card': user.get('card', ''),
                 'stripe_public_api_key': stripe_public_api_key,
                 'mon_machines': get_mon_count(user),
@@ -222,23 +250,48 @@ def get_mon_count(user):
 
 @view_config(route_name='purchase', request_method='POST', renderer='json')
 def purchase_plan(request, renderer='json'):
+
+    params = request.json_body
+    plan=params.get('plan', '')
+    promo_code_title = params.get('promo_code', '')
+    # if the promo used is not already assigned, assign it:
+    with get_user(request, readonly=True) as user:
+        if promo_code_title and promo_code_title not in user.get('promo_codes', []):
+            if user.get('plans'):
+                return Response("Cannot use promo you have not been previously assigned.", 400)
+            try:
+                assign_promo(request, promo_code_title=promo_code_title)
+            except Exception as e:
+                return Response(str(e), 400)
+
+    log.error("purchase plan")
     with get_user(request) as user:
         if not user:
             return Response('Unauthorized', 401)
 
-        params = request.json_body
-        stripe.api_key = request.registry.settings['stripe_secret_api_key']
-
-        #Check id user exists, otherwise create user
-        customerId = user.get('customerId','')
-        plan=params.get('plan', '')
-
         if plan not in [p.get('title') for p in PLANS]:
-            return Response('Plan does not exist', 400) 
-
+            return Response('Plan does not exist', 400)
+        if plan == 'Enterprise':
+            return Response("Contact us", 400)
         for p in PLANS:
             if p.get('title') == plan:
                 PLAN = p
+        log.error("plan '%s', promo '%s'", plan, promo_code_title)
+        nostripe = False
+        promo_code = {}
+        if promo_code_title:
+            if promo_code_title not in user.get('promo_codes', []):
+                return Response("user doesn't have this promo_code", 400)
+            connection = MongoClient(request.registry.settings['mongo_uri'])
+            db = connection['mist']
+            promo_codes = db.promo_codes
+            promo_code = db.promo_codes.find_one({'title': promo_code_title})
+            if not promo_code:
+                return Response("internal server error", 500)
+            if not promo_code['stripe_coupon_id']:
+                nostripe = True
+
+        log.error("nostripe %s", nostripe)
 
         limit = PLAN['machine_limit']
         mon_machines = get_mon_count(user)
@@ -248,36 +301,47 @@ def purchase_plan(request, renderer='json'):
             return Response(error_message, 400)
 
         user_plans = user.get('plans', [])
-        card = params.get('token','')
 
-        if customerId:
+        if not nostripe:
+            card = params.get('token','')
+            stripe.api_key = request.registry.settings['stripe_secret_api_key']
+            #Check id user exists, otherwise create user
+            customerId = user.get('customerId','')
+            if not customerId:
+                log.error("creating user in stripe")
+                #create user
+                customer = stripe.Customer.create(
+                    description = user['email'],
+                    email = user['email'],
+                )
+                customerId = customer.id
+                user['customerId'] = customerId
             #retrieve user and update plan
+            log.error("updating subscription information on stripe")
+            subscription = {'plan': plan}
             if card:
-                customer = stripe.Customer.retrieve(customerId)
-                customer.update_subscription(
-                    plan = plan,
-                    card = card
-                )
-            else:
-                customer = stripe.Customer.retrieve(customerId)
-                customer.update_subscription(
-                    plan = plan
-                )
-        else:
-            #create user
-            customer = stripe.Customer.create(
-                description = user['email'],
-                email = user['email'],
-                card = card,
-                plan = plan
-            )
-            user['customerId'] = customer.id
+                subscription['card'] = card
+            if promo_code:
+                subscription['coupon'] = promo_code.get('stripe_coupon_id', '')
+            customer = stripe.Customer.retrieve(customerId)
+            log.error("%s", customer)
 
-        user['card'] = customer['cards']['data'][0]['last4']
+            log.error("subscription: %s", subscription)
+            customer.update_subscription(**subscription)
+
+            customer = stripe.Customer.retrieve(customerId)
+            log.error("%s", customer)
+
+            user['card'] = customer['cards']['data'][0]['last4']
+
         if user_plans:
             user_plans[-1]['expiration'] = time()
         #expire previous plan, if it exists
-        new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit')}
+        new_plan = {'started': time(), 'title': plan, 'machine_limit': PLAN.get('machine_limit'), 'promo_code': promo_code.get('title', ''), 'expiration': 0}
+        if nostripe:
+            new_plan['expiration'] = time() + promo_code['duration'] * 24 * 3600
+        if promo_code:
+            user['promo_codes'].remove(promo_code['title'])
         user_plans.append(new_plan)
         user['plans'] = user_plans
         log.debug("will now save (purchase plan)")
@@ -682,54 +746,29 @@ def update_user(request, renderer='json'):
 
     connection = MongoClient(request.registry.settings['mongo_uri'])
     db = connection['mist']
-    users = db.users
+
+    params = request.params
+    action = params.get('action', '')               
+    change_status = params.get('change_status', '')
+    grant_admin = params.get('grant_admin', '')
+    promo_code = params.get('promo_code', '')
+
+    if action == 'assign_promo_code':
+        try:
+            assign_promo(request, email=request.matchdict['user'],
+                         promo_code_title=promo_code, force=False)
+                         # change force to true if you want to assign the promo
+                         # even if it has previously been assisgned to the user
+        except Exception as e:
+            return Response(str(e), 400)
+        else:
+            return Response("OK", 200)
 
     #find user to update
     with get_user(request, email=request.matchdict['user']) as update_user:
         if not update_user:
             return Response('NotFound', 404)
 
-        params = request.params
-        action = params.get('action', '')               
-        change_status = params.get('change_status', '')
-        grant_admin = params.get('grant_admin', '')
-
-        #assign promo code
-        if action == 'assign_promo_code':
-            promo_code = params.get('promo_code', '')
-            if not promo_code:
-                return Response('No Promo code', 400) 
-                
-            promo_codes = db.promo_codes
-            promo_code_dict = promo_codes.find_one({'promo_code': promo_code})
-                        
-            if not promo_code_dict:
-                return Response('Invalid promo code', 400)        
-
-            if int(promo_code_dict.get('users', 0)) <= 0:
-                return Response('Promo code has already been used!', 400)                
-
-            expiration = int(promo_code_dict.get('expiration', 0))
-            if time() > expiration:
-                return Response('Promo code has expired!', 400)       
-                           
-            duration = int(promo_code_dict.get('duration'))
-            machine_limit = int(promo_code_dict.get('machine_limit'))
-
-            promo_code_plan = {'started': time(), 'title': 'PROMO', \
-                    'expiration': add_months(duration) , 'promo_code': promo_code, 'machine_limit': machine_limit}
-
-            #save promo code users on the promo code
-            promo_code_dict['users'] = int(promo_code_dict['users']) -1
-            promo_codes.save(promo_code_dict, safe=True)
-            
-            update_user_plans = update_user.get('plans', [])
-            update_user_plans.append(promo_code_plan)
-            update_user['plans'] = update_user_plans
-            log.debug("will now save (promo)")
-            ret =  {'plan': promo_code_plan, 'plans': user_plans(update_user)}            
-            return ret
-                           
         #change status
         if change_status and change_status in ['pending', 'confirmed']:
             if update_user.get('status', '') == 'pending':
@@ -748,7 +787,7 @@ def update_user(request, renderer='json'):
         return Response('OK', 200)
 
 
-@view_config(route_name='promo_code', request_method='POST', renderer='json')
+@view_config(route_name='promo_codes', request_method='POST', renderer='json')
 def add_promo_code(request):
     "add promo code, for admins through the manage interface"
     with get_user(request, readonly=True) as user:
@@ -759,34 +798,79 @@ def add_promo_code(request):
     db = connection['mist']
     users = db.users
 
-    params = request.json_body       
+    params = request.json_body
     try:
-        promo_code = params.get('promo_code', '')
-        machine_limit = int(params.get('machine_limit', 1))
-        expiration = int(params.get('expiration', 1))
-        duration = int(params.get('duration', 1))
-        number_of_users = int(params.get('users', 1))
+        plans = params['plans']
+        title = params['title'].replace(' ', '')
+        max_users = int(params['max_users'])
+        discount = int(params['discount'])
+        duration = int(params['duration']) or 30
+        expiration_year = int(params['expiration']['year'])
+        expiration_month = int(params['expiration']['month'])
+        expiration_day = int(params['expiration']['day'])
+        use_stripe = bool(params.get('stripe_coupon', ''))
+        send_to_purchase = bool(params.get('send_to_purchase'))
     except:
         return Response('Make sure the parameters are valid', 503)
-        
-    promo_code_dict = {'promo_code': promo_code, 'title': 'PROMO', 'machine_limit': machine_limit, \
-        'expiration': add_months(expiration), 'duration': duration, 'users': number_of_users
-    }
+
+    if not use_stripe and discount != 100:
+        return Response("Can only create non-stripe promo for 100% discount.", 400)
+
+    if use_stripe:
+        # since stripe charges monthly, stripe coupons durations is rounded up
+        # to months
+        duration = int(math.ceil(float(duration)/31) * 30)
 
     promo_codes = db.promo_codes
-    promo_codes.save(promo_code_dict, safe=True)
+    promo_code = db.promo_codes.find_one({'title': title})
+    if promo_code:
+        return Response("Promo code with same name exists", 400)
 
-    ret = {'_id': str(promo_code_dict['_id']),
-            'promo_code': promo_code,
-            'machine_limit': machine_limit,
-            'expiration': datetime.date.fromtimestamp(float(add_months(expiration))).isoformat(),                    
-            'duration': duration,
-            'users': number_of_users                                                         
+    promo_code = {
+        'plans': plans,
+        'title': title,
+        'users': [],
+        'max_users': max_users,
+        'discount': discount,
+        'duration': duration,
+        'expiration': float(datetime.date(expiration_year, expiration_month, expiration_day).strftime("%s")),
+        'url_token' : hex(getrandbits(64))[2:-1],
+        'stripe_coupon_id': title if use_stripe else '',
+        'send_to_purchase': send_to_purchase
     }
-    return ret
+
+    if use_stripe:
+        stripe.api_key = request.registry.settings['stripe_secret_api_key']
+        coupon = {
+            'id': promo_code['title'],
+            'duration': 'repeating',
+            'duration_in_months': promo_code['duration'] / 30,
+            'percent_off': promo_code['discount'],
+  #          'redeem_by': int(promo_code['expiration']),
+        }
+        if promo_code['max_users']:
+            coupon['max_redemptions'] = promo_code['max_users']
+        ret = stripe.Coupon.create(**coupon)
+        log.error('stripe create coupon %s', ret)
+
+    promo_codes.save(promo_code, safe=True)
+
+    return {
+        'plans': promo_code['plans'],
+        'title': promo_code['title'],
+        'users': promo_code['users'],
+        'maxUsers': promo_code['max_users'],
+        'discount': promo_code['discount'],
+        'duration': promo_code['duration'],
+        'expiration': promo_code['expiration'],
+        'urlToken' : promo_code['url_token'],
+        'description': describe_promo(promo_code),
+        'stripeCouponId': promo_code['stripe_coupon_id'],
+        'sendToPurchase': promo_code['send_to_purchase']
+    }
 
 
-@view_config(route_name='promo_code', request_method='GET', renderer='json')
+@view_config(route_name='promo_codes', request_method='GET', renderer='json')
 def promo_codes(request):
     "return all promo codes, used in the admin's manage"
     with get_user(request, readonly=True) as user:
@@ -798,14 +882,46 @@ def promo_codes(request):
     promo_codes = db.promo_codes
     ret = []
     for promo_code in promo_codes.find({}):
-        ret.append({'_id': str(promo_code['_id']),
-                    'promo_code': promo_code.get('promo_code', ''),
-                    'machine_limit': promo_code.get('machine_limit', ''),                    
-                    'expiration': datetime.date.fromtimestamp(float(promo_code.get('expiration', '0'))).isoformat(),                    
-                    'duration': promo_code.get('duration', ''),
-                    'users': promo_code.get('users', '')                                                            
-                   })
+        try:
+            ret.append({
+                'plans': promo_code['plans'],
+                'title': promo_code['title'],
+                'maxUsers': promo_code['max_users'],
+                'users': promo_code['users'],
+                'discount': promo_code['discount'],
+                'duration': promo_code['duration'],
+                'expiration': datetime.date.fromtimestamp(promo_code['expiration']).isoformat(),
+                'urlToken' : promo_code['url_token'],
+                'description': describe_promo(promo_code),
+                'stripeCouponId': promo_code['stripe_coupon_id'],
+                'sendToPurchase': promo_code.get('send_to_purchase', False)
+            })
+        except:
+            # TODO: We're dealing with an old promo here, delete it somehow
+            pass
+    
     return ret
+
+
+@view_config(route_name='promo_code', request_method='GET', renderer='json')
+def promo_code(request):
+    """Get promo by title or token"""
+    code = request.matchdict['promo_code']
+    promo = get_promo(request, code)
+    if not promo:
+        promo = get_promo(request, '', code)
+    if not promo:
+        return {}
+    return {
+        'plans': promo['plans'],
+        'title': promo['title'],
+        'discount': promo['discount'],
+        'duration': promo['duration'],
+        'expiration': datetime.date.fromtimestamp(promo['expiration']).isoformat(),
+        'urlToken' : promo['url_token'],
+        'description': describe_promo(promo),
+        'sendToPurchase': promo.get('send_to_purchase', False)
+    }
 
 
 def splash_layout():
@@ -836,10 +952,14 @@ def home(request):
     with get_user(request) as user:
         if not user:
             privacy_policy = request.registry.settings['privacy_policy']
-            tos = request.registry.settings['tos']            
+            tos = request.registry.settings['tos']
+            token = request.params.get('p', '')
             return {'layout' : splash_layout(),
                     'privacy_policy': privacy_policy,
-                    'tos': tos,}
+                    'tos': tos,
+                    'token': token,
+                    #~ 'signup': bool(token),  # this pops up the reg form
+                    }
 
         core_uri = request.registry.settings['core_uri']
         auth = request.registry.settings.get('auth', 0)
@@ -962,25 +1082,13 @@ def register(request):
     db = connection['mist']    
     email = request.params.get('email', '').lower()
     promo_code = request.params.get('promo_code', '')
+    token = request.params.get('token', '')
     name = request.params.get('name', '')
     company_name = request.params.get('company_name', '')
     number_of_servers = request.params.get('number_of_servers', '')
     banned = request.registry.settings['banned_email_providers']
     if email.split('@')[1] in banned:
         return Response('Email provider is banned', 400)
-
-    if promo_code:
-        promo_codes = db.promo_codes
-        promo_code_dict = promo_codes.find_one({'promo_code': promo_code})
-        if not promo_code_dict:
-            return Response('Invalid promo code', 400)        
-
-        if int(promo_code_dict.get('users', 0)) <= 0:
-            return Response('Promo code has already been used!', 400)                
-
-        expiration = int(promo_code_dict.get('expiration', 0))
-        if time() > expiration:
-            return Response('Promo code has expired!', 400)                
 
     users = db.users
     user = users.find_one({'email': email})
@@ -1006,24 +1114,33 @@ def register(request):
                 'activation_key': activation_key,
                 'registration_date': time(),
                 'status': 'pending',
-                'feedback': feedback}
+                'feedback': feedback,
+                'promo_codes': []}
         users.save(user)
 
-        if promo_code:     
-            duration = int(promo_code_dict.get('duration', 1))
-            machine_limit = int(promo_code_dict.get('machine_limit', 1))                
+        no_trial = False
+        if promo_code or token:
+            p = get_promo(request, promo_code, token) or {}
+            if p.get('send_to_purchase'):
+                no_trial = True
 
-            promo_code_plan = {'started': time(), 'title': 'PROMO', \
-                    'expiration': add_months(duration) , 'promo_code': promo_code, 'machine_limit': machine_limit}
+        if not no_trial:
+            # give trial, unless registering with send_to_purchase promo
+            try:
+                assign_promo(request, email=email, promo_code_title="TRIAL")
+            except Exception as e:
+                log.critical("Couldn't assign TRIAL to %s: %r", email, e)
 
-            user = users.find_one({'activation_key': activation_key})                   
-            user['plans'] = [promo_code_plan]
-            log.debug("will now save (register)")
-            users.save(user, safe=True)
-
-            #save promo code users on the promo code
-            promo_code_dict['users'] = int(promo_code_dict['users']) -1
-            promo_codes.save(promo_code_dict, safe=True)
+        # give promo
+        if promo_code or token:
+            try:
+                assign_promo(request, email=email, promo_code_title=promo_code,
+                             promo_code_token=token)
+            except Exception as e:
+                log.error("Couldn't assign %s promo to %s: %r. "
+                             "Registration failed.",
+                             promo_code or token, email, e)
+                #~ return Response("invalid promo code, registration failed", 400)
     
     elif user['status'] == 'pending':
         activation_key = user['activation_key']
@@ -1040,6 +1157,7 @@ def register(request):
     if activation_key:
         body = request.registry.settings['confirmation_email_body']
         user = users.find_one({'activation_key': activation_key})
+        uri = 'https://mist.io/'
         user['status'] = 'pending'
         user['invitation_date'] = time()
         log.debug("will now save (register)")
@@ -1048,9 +1166,10 @@ def register(request):
                           sender=sender,
                           extra_headers=extra_headers,
                           recipients=[email],
-                          body=body % (email, request['HTTP_REFERER'].replace('pricing',''), activation_key, ip_addr, request['HTTP_REFERER'].replace('pricing','')))
+                          body=body % (email, uri, activation_key, ip_addr, uri))
         
         try:
+            log.error("sending email to user")
             request.registry['mailer'].send_immediately(message, fail_silently=False)
         except:
             log.error('Failed to send registration mail to %s' % email)
@@ -1061,17 +1180,36 @@ def register(request):
     return Response('Found', 302)
 
 
+#~ @view_config(route_name='register', request_method='GET')
+#~ def register_get(request):
+    #~ privacy_policy = request.registry.settings['privacy_policy']
+    #~ tos = request.registry.settings['tos']
+    #~ token = request.params.get('token', '')
+    #~ with get_user(request, readonly=True) as user:
+        #~ if not user:
+            #~ return render_to_response('templates/home.pt', 
+                                      #~ {'signup': True, 
+                                       #~ 'layout' : splash_layout(),
+                                       #~ 'privacy_policy': privacy_policy,
+                                       #~ 'tos': tos,
+                                       #~ 'token': token,
+                                       #~ }, 
+                                      #~ request = request)
+        #~ else:
+            #~ return home(request)
+
+
 @view_config(route_name='confirm', request_method='GET')
 def confirm(request):
     key = request.params.get('key', '')
-    if key:
-        connection = MongoClient(request.registry.settings['mongo_uri'])
-        users = connection['mist'].users
-        user = users.find_one({'activation_key': key})
-
-        if not user:
-            return HTTPFound('/#badkey', 301)
-
+    if not key:
+        return Response("key missing")
+    connection = MongoClient(request.registry.settings['mongo_uri'])
+    users = connection['mist'].users
+    user = users.find_one({'activation_key': key})
+    if not user:
+        return HTTPFound('/#badkey', 301)
+    with get_user(request, email=user['email']) as user:
         # user should be either in pending state, or confirmed and invited but not accepted the invitation
         if user.get('status') == 'pending' or \
             (user.get('invitation_date', False) and \
@@ -1093,7 +1231,6 @@ def confirm(request):
                 ret = HTTPFound('/set_password?key=%s' % key, 301)
 
             log.debug("will now save (register)")
-            users.save(user, safe=True)
 
             body = """one step closer to world domination!\n%s/%s confirmed""" \
                     % (users.find({'status':'confirmed'}).count(),
@@ -1225,6 +1362,7 @@ def reset_password_post(request):
 
 @view_config(route_name='set_password', request_method='GET', renderer='templates/home.pt')
 def set_password_get(request):
+
     "User visits confirm link and gets to the password set page"
 
     key = request.params.get('key', '')
@@ -1258,7 +1396,7 @@ def set_password_get(request):
             'pw_set': True}
 
 
-@view_config(route_name='set_password', request_method='POST')
+@view_config(route_name='set_password', request_method='POST', renderer='json')
 def set_password_post(request):
     "User visits password set form and submits password"
     key = request.params.get('key', '')
@@ -1301,7 +1439,10 @@ def set_password_post(request):
         session['email'] = email
         session.save()
 
-    return Response('OK', 200)
+    if user.get('promo_codes', []):
+        promo = get_promo(request, user['promo_codes'][-1])
+        return {'sendToPurchase': promo.get('send_to_purchase', False)}
+    return {}
 
 @view_config(route_name='backends', request_method='POST', renderer='json')
 def add_backend(request, renderer='json'):

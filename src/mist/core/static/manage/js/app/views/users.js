@@ -26,15 +26,9 @@ define('app/views/users', [
                 });
             },
             
-            init: function() {
-                this._super();
-                // cannot have template in home.pt as pt complains
-                //this.set('template', Ember.Handlebars.compile(users_html));
-                var that = this;
-                $(window).bind('scroll', this.didScroll);
+            didInsertElement: function() {
+                $(window).on('scroll', this.didScroll);
             },
-            
-            didInsertElement: function() {},
 
             willDestroyElement: function(){
             	$(window).off('scroll');
@@ -92,20 +86,25 @@ define('app/views/users', [
                 return users;
             },
 
-            didScroll: function(){
-            	if (Mist.isScrolledToBottom()) {
-            		var items = Mist.usersController.content;
-            		var counter = 0;
-            		for (var i=0; i < items.length; i ++){
-            			if (Mist.renderedUsers.indexOf(items[i])== -1 && counter < 10) {
-            				Mist.renderedUsers.pushObject(items[i]);
-            				Ember.run.next(function(){
-            				    	$('#users-list').listview('refresh');
-            				    	$('.list-item').trigger('create');
-            				});
-            				counter ++;
-            			}
-            		}
+            didScroll: function() {
+                if ($('#users-list').attr('class')) { // Disables scrolling event on other views
+                    info('hi');
+                	if (Mist.isScrolledToBottom()) {
+                		var items = Mist.usersController.content;
+                		var counter = 0;
+                		for (var i=0; i < items.length; i ++){
+                			if (Mist.renderedUsers.indexOf(items[i])== -1 && counter < 10) {
+                				Mist.renderedUsers.pushObject(items[i]);
+                				Ember.run.next(function() {
+                				    try{
+                				    	$('#users-list').listview('refresh');
+                				    	$('.list-item').trigger('create');
+                				    } catch (e) {}
+                				});
+                				counter ++;
+                			}
+                		}
+                	}
             	}
             }
         });

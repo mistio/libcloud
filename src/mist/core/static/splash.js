@@ -3,6 +3,7 @@ $(document).bind('pageinit', function(){
         || window.location.hash == 'pwreset') {
         $.mobile.changePage(window.location.hash);
     }
+    
     // get the window width and set the proper iframe size
     var windowWidth = $(window).width();
     var iframeWidth, iframeHeight;
@@ -276,7 +277,11 @@ $(document).ready(function() {
                         $this.removeClass('disabled');
                         inputfield.attr('disabled', false);
                         ajaxerror.text('Success!').show();
-	                window.location = "/";
+                        if (data.sendToPurchase) {
+                            window.location = "/account";
+                        } else {
+	                        window.location = "/";
+	                    }
                         // google analytics, fire tracking event
                         _gaq.push(['_trackEvent', 'Set password', 'Success']);
                     },
@@ -308,38 +313,42 @@ $(document).ready(function() {
         }
     });
 
-	// Register client-side mail validation
-	$('#signup-button').click(function(e) {
-		var $this = $(this),
+    // Register client-side mail validation
+    $('#signup-button').click(function(e) {
+        var $this = $(this),
             mailfield = $('#signup .modal-body #email'),
             promocodefield = $('#signup .modal-body #promo_code'),
-			loader = $('#signup .modal-footer .ajax-loader'),
-			ajaxerror = $('#signup .modal-footer .ajax-error');
-		e.preventDefault();
-		e.stopPropagation();
+            promotokenfield = $('#signup #token');
+            loader = $('#signup .modal-footer .ajax-loader'),
+            ajaxerror = $('#signup .modal-footer .ajax-error');
+        e.preventDefault();
+        e.stopPropagation();
         var name = $('#name').val();
         var company_name = $('#company_name').val();
         var numberofservers = $('#number_of_servers').val();
-	    if (!$this.hasClass('disabled')) {
-		    $this.addClass('disabled');
-		    mailfield.attr('disabled', true);
-		    promocodefield.attr('disabled', true);
-		    loader.fadeIn(200);
-		    var mail = mailfield.val(),
+        if (!$this.hasClass('disabled')) {
+            $this.addClass('disabled');
+            mailfield.attr('disabled', true);
+            promocodefield.attr('disabled', true);
+            loader.fadeIn(200);
+            var mail = mailfield.val(),
             promocode = promocodefield.val();
+            promotoken = promotokenfield.val();
             $.ajax({
                 type: "POST",
                 data: {'email': mail, 
                        'name': name,
                        'company_name': company_name,
                        'number_of_servers': numberofservers,
-                       'promo_code': promocode
+                       'promo_code': promocode,
+                       'token': promotoken,
                 },
                 url: '/register',
                 headers: { "cache-control": "no-cache" },
                     success: function(data) {
+                        console.info('hey');
                         loader.fadeOut(200);
-                        $this.removeClass('disabled');                                 
+                        $this.removeClass('disabled');
                         mailfield.attr('disabled', false);
                         promocodefield.attr('disabled', false);
                         $('#signup').dialog('close');
@@ -367,13 +376,13 @@ $(document).ready(function() {
                         }
                         setTimeout(function() {
                         ajaxerror.fadeOut(200, function() {
-                		    ajaxerror.text('');
-                		});
-                	}, 2000);
+                            ajaxerror.text('');
+                        });
+                    }, 2000);
                 }
             });
-	    }
-	});
+       }
+    });
 
     // Forgot password client-side mail validation
     $(document).on('keyup change click', '#forgot .modal-body input', function() {
@@ -552,7 +561,25 @@ $(document).ready(function() {
 
 		}
 	});
-
+	
+    // Check for promo code url token
+    var promoUrlToken = $('#signup #token').val();
+    if (promoUrlToken) {
+        $.ajax({
+            type: 'GET',
+            url: '/promo_codes/' + promoUrlToken,
+            headers: { "cache-control": "no-cache" },
+            success: function(data) {
+                setTimeout(function() {
+                    $('#promo-code .promo-description').text('Subscribe now and get ' + data.description + '!');
+                    window.location.href = "#promo-code";
+                }, 2000);
+            },
+            error: function(jqXHR) {
+                // Too bad
+            }
+        });
+    }
 });
 
 function toggleLEDs() {

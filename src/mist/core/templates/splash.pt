@@ -108,6 +108,18 @@
       </div>
     </div>
 
+    <!--modal promo code -->
+    <div data-role="dialog" class="modal fade" id="promo-code">
+      <div class="modal-header" data-role="header">          
+          <h4>Discount available</h4>
+      </div>
+      <div data-role="content">
+          <div class="promo-description">
+                
+          </div>
+      </div>
+    </div>
+
     <!--modal signup -->
     <div data-role="dialog" class="modal fade" id="signup">
       <div class="modal-header" data-role="header">
@@ -118,6 +130,7 @@
             <div class="modal-label">
                <label class="modal-label" for="name">What's your name?</label>
             </div>
+            <input tal:condition="token|nothing" type="hidden" id="token" name="token" value="${token}" />
             <input type="text" id="name" name="name" value="" placeholder="First &amp; Last Name" />
             
             <div class="modal-label">
@@ -250,13 +263,13 @@
       <div data-role="content">
           <div class="modal-body" data-role="content">
             <div class="modal-label">
-               <label class="modal-label">Enter new password.</label>
+               <label class="modal-label">Enter new password:</label>
             </div>
             <div class="modal-input">
                <input type="password" id="password" name="password" value="" />
             </div>
             <div class="modal-label">
-              <label class="modal-label">Confirm new password</label>
+              <label class="modal-label">Confirm new password:</label>
             </div>
             <div class="modal-input">
                <input type="password" id="password_confirm" name="password_confirm" value="" />
@@ -292,13 +305,13 @@
       <div data-role="content">
           <div class="modal-body" data-role="content">
             <div class="modal-label">
-               <label class="modal-label">Enter password.</label>
+               <label class="modal-label">Enter password:</label>
             </div>
             <div class="modal-input">
                <input type="password" id="password" name="password" value="" />
             </div>
             <div class="modal-label">
-              <label class="modal-label">Confirm password</label>
+              <label class="modal-label">Confirm password:</label>
             </div>
             <div class="modal-input">
                <input type="password" id="password_confirm" name="password_confirm" value="" />
@@ -379,6 +392,11 @@
     <script type="text/javascript" tal:condition="login|nothing">
         $(document).bind('pageinit', function(){
             $.mobile.changePage('#login');
+        });
+    </script>
+    <script type="text/javascript" tal:condition="signup|nothing">
+        $(document).bind('pageinit', function(){
+            $.mobile.changePage('#signup');
         });
     </script>
 

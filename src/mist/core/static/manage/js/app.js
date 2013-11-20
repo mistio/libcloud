@@ -27,6 +27,7 @@ define( 'app', [
     'app/controllers/users',
     'app/controllers/user_search',
     'app/controllers/confirmation',
+    'app/controllers/promo_add',
     'app/controllers/promos',
     'app/views/home',
     'app/views/count',
@@ -37,9 +38,9 @@ define( 'app', [
     'app/views/confirmation_dialog',
     'app/views/user_change_status_dialog',
     'app/views/invitation_dialog',
-    'app/views/promos',
-    'app/views/promo',
     'app/views/promo_list_item',
+    'app/views/promo_list',
+    'app/views/promo',
     'app/views/add_promo_code_dialog',
     'ember'
     ], function($,
@@ -47,6 +48,7 @@ define( 'app', [
                 UsersController,
                 UserSearchController,
                 ConfirmationController,
+                PromoAddController,
                 PromosController,
                 Home,
                 Count,
@@ -57,9 +59,9 @@ define( 'app', [
                 ConfirmationDialog,
                 UserChangeStatusDialog,
                 InvitationDialog,
-                Promos,
-                Promo,
                 PromoListItem,
+                PromoList,
+                Promo,
                 AddPromoCodeDialog
                 ) {
 
@@ -67,36 +69,20 @@ define( 'app', [
         var mobileinit = false;
 
         $(document).bind('pageinit', function() {
-            if (mobileinit){
+            if (mobileinit) {
                 return;
             }
             mobileinit = true;
             var App = Ember.Application.create({
-                // Constructor
                 init: function() {
                     this._super();
-
-                    this.set(
-                        'usersController',
-                        UsersController.create()
-                    );
+                    this.set('usersController', UsersController.create());
+                    this.set('userSearchController', UserSearchController.create());
+                    this.set('confirmationController', ConfirmationController.create());
+                    this.set('promosController', PromosController.create());
+                    this.set('promoAddController', PromoAddController.create());
                     
-                    this.set(
-                        'userSearchController',
-                        UserSearchController.create()
-                    );
-
-                    this.set(
-                        'confirmationController',
-                        ConfirmationController.create()
-                    );
-
-                    this.set(
-                        'promosController',
-                        PromosController.create()
-                    );
-
-                    setTimeout(function(){
+                    Ember.run.later(function() {
                         $.mobile.changePage('#home', { transition: 'fade' });
                     }, 2000);
                 }
@@ -118,9 +104,9 @@ define( 'app', [
             
             App.UserSearchView = UserSearch;
 
-            App.PromosView = Promos;
-            var promosView = Promos.create();
-            promosView.append();
+            App.PromoListView = PromoList;
+            var promoListView = PromoList.create();
+            promoListView.append();
 
             App.PromoListItemView = PromoListItem;
 

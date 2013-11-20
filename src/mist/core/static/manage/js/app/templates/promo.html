@@ -6,12 +6,12 @@
             data-direction="reverse"
             class="ui-btn-left">Promos</a>
 
-        <h1>mist.io promo management</h1>
+        <h1>{{Mist.promo.title}}</h1>
     </div>
 
     <div class="single-view-header">
 
-        <h3 class="single-view-name">{{Mist.promo.promo_code}}</h3>
+        <h3 class="single-view-name">{{Mist.promo.title}}</h3>
 
     </div>
 
@@ -20,9 +20,29 @@
             <h3>Promo Info</h3>
             <table id="promo-basic-table">
                 <tr>
-                    <td class="key">Machine Limit</td>
+                    <td class="key">Plans</td>
+                    {{#each Mist.promo.plans}}
                     <td class="value">
-                        <span class="tag">{{Mist.promo.machine_limit}}</span>
+                        <span class="tag">{{this}}</span>
+                    </td>
+                    {{/each}}
+                </tr>
+                <tr>
+                    <td class="key">Discount</td>
+                    <td class="value">
+                        <span class="tag">{{Mist.promo.discount}} %</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="key">Duration</td>
+                    <td class="value">
+                        <span class="tag">{{Mist.promo.duration}} days</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="key">Max number of users</td>
+                    <td class="value">
+                        <span class="tag">{{Mist.promo.maxUsers}}</span>
                     </td>
                 </tr>
                 <tr>
@@ -32,19 +52,19 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="key">Duration</td>
+                    <td class="key">Url token</td>
                     <td class="value">
-                        <span class="tag">{{Mist.promo.duration}}</span>
+                        <span class="tag">/?p={{Mist.promo.urlToken}}</span>
                     </td>
                 </tr>
-                <tr>
-                    <td class="key">Number of Users</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.promo.users}}</span>
-                    </td>
-                </tr>             
             </table>
         </div>
+        
+        {{#if Mist.promo.users.length}}
+        <div data-role="collapsible" data-collapsed="false">
+            <h3>Users</h3>
+        </div>
+        {{/if}}
     </div>
 
 </div>
