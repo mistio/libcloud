@@ -141,6 +141,7 @@ def add_card(request):
 
 @view_config(route_name='purchase', request_method='POST', renderer='json')
 def purchase_plan(request):
+    """Subscribe to a plan via stripe."""
     user = user_from_request(request)
     params = params_from_request(request)
     plan_title = params.get('plan')
@@ -160,11 +161,9 @@ def receive_stripe_webhooks(request):
     """
     params = params_from_request(request)
     hook_type = params.get('type')
-
     if hook_type not in ['customer.subscription.deleted']:
         # we don't treat this hook
         return OK
-
     try:
         hook_created = params.get('created')
         hook_email = params['data']['object'].get('email', '')
@@ -179,7 +178,7 @@ def receive_stripe_webhooks(request):
             hook_customer = params['data']['object']['customer']
             user = user_from_field(request, 'customerId', hook_customer)
             if not user:
-                msg = "Couldn't find user with customerId='%s'" % hook_custome
+                msg = "Couldn't find user with customerId='%s'" % hook_customer
                 log.error(msg)
                 raise NotFoundError(msg)
         if hook_type == "customer.subscription.deleted":
@@ -351,7 +350,7 @@ def metrics(request):
 @view_config(route_name='user_actions', request_method='DELETE',
              renderer='json')
 def delete_user(request, renderer='json'):
-    "Delete a user, only for admins"
+    "Delete a user, only for admins, accessible from manage app."
     user = user_from_request(request, admin=True)
     email = request.matchdict['user']
     user = user_from_email(email)
@@ -438,70 +437,12 @@ def update_user(request, renderer='json'):
         return Response('OK', 200)
 
 
-@view_config(route_name='promo_code', request_method='POST', renderer='json')
-def add_promo_code(request):
-    "add promo code, for admins through the manage interface"
-    with get_user(request, readonly=True) as user:
-        if not user or user.get('role') != 'Admin':
-            return Response('Unauthorized', 401)
-
-    connection = MongoClient(config.MONGO_URI)
-    db = connection['mist']
-    users = db.users
-
-    params = request.json_body
-    try:
-        promo_code = params.get('promo_code', '')
-        machine_limit = int(params.get('machine_limit', 1))
-        expiration = int(params.get('expiration', 1))
-        duration = int(params.get('duration', 1))
-        number_of_users = int(params.get('users', 1))
-    except:
-        return Response('Make sure the parameters are valid', 503)
-
-    promo_code_dict = {'promo_code': promo_code, 'title': 'PROMO', 'machine_limit': machine_limit, \
-        'expiration': add_months(expiration), 'duration': duration, 'users': number_of_users
-    }
-
-    promo_codes = db.promo_codes
-    promo_codes.save(promo_code_dict, safe=True)
-
-    ret = {'_id': str(promo_code_dict['_id']),
-            'promo_code': promo_code,
-            'machine_limit': machine_limit,
-            'expiration': datetime.date.fromtimestamp(float(add_months(expiration))).isoformat(),
-            'duration': duration,
-            'users': number_of_users
-    }
-    return ret
-
-
-@view_config(route_name='promo_code', request_method='GET', renderer='json')
-def promo_codes(request):
-    "return all promo codes, used in the admin's manage"
-    with get_user(request, readonly=True) as user:
-        if not user or user.get('role') != 'Admin':
-            return Response('Unauthorized', 401)
-
-    connection = MongoClient(config.MONGO_URI)
-    db = connection['mist']
-    promo_codes = db.promo_codes
-    ret = []
-    for promo_code in promo_codes.find({}):
-        ret.append({'_id': str(promo_code['_id']),
-                    'promo_code': promo_code.get('promo_code', ''),
-                    'machine_limit': promo_code.get('machine_limit', ''),
-                    'expiration': datetime.date.fromtimestamp(float(promo_code.get('expiration', '0'))).isoformat(),
-                    'duration': promo_code.get('duration', ''),
-                    'users': promo_code.get('users', '')
-                   })
-    return ret
-
-
 def splash_layout():
+    """Really unsure about how this works."""
     renderer = get_renderer("templates/splash.pt")
     layout = renderer.implementation().macros['splash']
     return layout
+
 
 @view_config(route_name='about', renderer='templates/about.pt')
 def about(request):
@@ -512,6 +453,7 @@ def about(request):
 
 @view_config(route_name='pricing', renderer='templates/pricing.pt')
 def pricing(request):
+    """User visits pricing page."""
     return {'layout' : splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS}
@@ -519,6 +461,11 @@ def pricing(request):
 
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
+    """User visits home page.
+
+    Redirect to mist app if logged in, splash page otherwise.
+
+    """
     try:
         user = user_from_request(request)
     except UserUnauthorizedError:
@@ -526,7 +473,6 @@ def home(request):
                 'privacy_policy': config.PRIVACY_POLICY,
                 'tos': config.TOS}
 
-    settings = request.registry.settings
     return render_to_response(
         '../../mist.io/src/mist/io/templates/home.pt',
         {
@@ -611,6 +557,7 @@ def login_get(request):
             return HTTPFound(zendesk_sso(user, return_to), 302)
         return HTTPFound('/', 302)
 
+
 @view_config(route_name='logout')
 def logout(request):
     session = request.environ['beaker.session']
@@ -621,7 +568,7 @@ def logout(request):
     else:
         log_event(session.get('email'), action='logout')
         session.delete()
-    return HTTPFound('/', 302)
+    return HTTPFound('/')
 
 
 @view_config(route_name='register', request_method='POST')
@@ -663,26 +610,28 @@ def register(request):
         user.feedback.number_of_servers = number_of_servers
         user.create()
 
-    ip_addr = (request.get('HTTP_X_REAL_IP') or
-               request.get('HTTP_X_FORWARDED_FOR') or
-               request.get('REMOTE_ADDR') or
-               '0.0.0.0')
     sender = config.EMAIL_FROM
     headers = {'Date': formatdate()}
     subject = config.CONFIRMATION_EMAIL_SUBJECT
     body = config.CONFIRMATION_EMAIL_BODY % (email,
                                              request['HTTP_REFERER'],
                                              user.activation_key,
-                                             ip_addr,
+                                             ip_from_request(request),
                                              request['HTTP_REFERER'])
-    if send_email(request, subject, sender, user.email, body)
+    if send_email(request, subject, sender, user.email, body):
         return OK
     raise ServiceUnavailableError()
 
 
-
 @view_config(route_name='confirm', request_method='GET')
 def confirm(request):
+    """Confirm a user's email address when signing up.
+
+    After registering, the user is sent a confirmation email to his email
+    address with a link containing a token that directs the user to this view
+    to confirm his email address.
+
+    """
     params = params_from_request(request)
     key = request.params.get('key')
     if not key:
@@ -691,14 +640,12 @@ def confirm(request):
     try:
         user = user_from_field('activation_key', key)
     except UserNotFoundError:
-        return HTTPFound('/#badkey', 301)
-
+        return HTTPFound('/#badkey')
     if not user.status == 'pending' or user.password:
-        return HTTPFound('/#alreadyconfirmed', 301)
+        return HTTPFound('/#alreadyconfirmed')
 
     token = hex(getrandbits(255))[2:-1]
     key = encrypt("%s:%s" % (token, user.email), config.SECRET)
-
     with user.lock_n_load():
         user.status = 'confirmed'
         user.activation_date = time()
@@ -708,12 +655,12 @@ def confirm(request):
         log.debug("will now save (register)")
         user.save()
 
-    return HTTPFound('/set_password?key=%s' % key, 301)
+    return HTTPFound('/set_password?key=%s' % key)
 
 
 @view_config(route_name='forgot_password', request_method='POST')
 def forgot_password(request):
-    "User visits password forgot form and submits his email"
+    """User visits password forgot form and submits his email."""
     params = params_from_request(request)
     email = params.get('email')
     user = user_from_email(email)
@@ -721,14 +668,10 @@ def forgot_password(request):
         raise MethodNotAllowedError()
 
     token = hex(getrandbits(255))[2:-1]
-    key = encrypt("%s:%s" % (token, email), config.SECRET)
     with user.lock_n_load():)
         user.password_reset_token = token
         user.password_reset_token_created = time()
-        ip_addr = request.get('HTTP_X_REAL_IP') or \
-                  request.get('HTTP_X_FORWARDED_FOR') or \
-                  request.get('REMOTE_ADDR', '0.0.0.0')
-        user.password_reset_token_ip_addr = ip_addr
+        user.password_reset_token_ip_addr = ip_from_request(request)
         log.debug("will now save (forgot)")
         user.save()
 
@@ -736,19 +679,19 @@ def forgot_password(request):
     body = config.RESET_PASSWORD_EMAIL_BODY
     sender = config.EMAIL_FROM
     body = request.registry.settings['reset_password_email_body']
-    body = body % (email,
+    body = body % (user.email,
                    'https://mist.io/',
-                   key,
-                   ip_addr,
+                   encrypt("%s:%s" % (token, email), config.SECRET),
+                   user.password_reset_token_ip_addr,
                    request['HTTP_REFERER'])
-    send_email(request, subject, sender, [email], body)
-
+    if not send_email(request, subject, sender, [email], body):
+        raise ServiceUnavailableError()
     return OK
 
 
-@view_config(route_name='reset_password', request_method='GET', renderer='templates/home.pt')
+@view_config(route_name='reset_password')
 def reset_password_get(request):
-    "User visits password reset page"
+    """User visits reset password form and posts his email address."""
     params = params_from_request(request)
     key = params.get('key')
     (token, email) = decrypt(key, config.SECRET).split(':')
@@ -763,38 +706,32 @@ def reset_password_get(request):
     if delay > config.RESET_PASSWORD_EXPIRATION_TIME:
         raise MethodNotAllowedError("Password reset token has expired.")
 
-    return {'layout' : splash_layout(),
-            'privacy_policy': config.PRIVACY_POLICY,
-            'tos': config.TOS,
-            'pw_reset': True}
+    if request.method == 'GET':
+        return render_to_response(
+            'templates/home.pt',
+            {
+                'layout' : splash_layout(),
+                'privacy_policy': config.PRIVACY_POLICY,
+                'tos': config.TOS,
+                'pw_reset': True
+            },
+            request=request
+        )
+    elif request.method == 'POST':
+        password = params.get('password')  # TODO: Confirm password in js
+        if not password:
+            raise RequiredParameterMissingError('password')
+        #change password
+        with user.lock_n_load():
+            user.password = sha256(password).hexdigest()
+            user.password_reset_token_created = 0
+        return OK
+    raise BadRequestError("Bad method %s" % request.method)
 
 
-@view_config(route_name='reset_password', request_method='POST')
-def reset_password_post(request):
-    "User visits password reset form and submits new password"
-    params = params_from_request(request)
-    key = params.get('key')
-    password = params.get('password')  # TODO: Confirm password in js
-    (token, email) = decrypt(key, config.SECRET).split(':')
 
-    user = user_from_email(email)
-    if user.status != confirmed:
-        # this shouldn't ever happen, but still...
-        raise MethodNotAllowedError()
-    if token != user.password_reset_token:
-        raise BadRequestError("Invalid reset password token.")
-    delay = time() - user.password_reset_token_created
-    if delay > config.RESET_PASSWORD_EXPIRATION_TIME:
-        raise MethodNotAllowedError("Password reset token has expired.")
-
-    #change password
-    with user.lock_n_load():
-        user.password = sha256(password).hexdigest()
-        user.password_reset_token_created = 0
-    return OK
-
-
-@view_config(route_name='set_password', request_method='GET', renderer='templates/home.pt')
+@view_config(route_name='set_password', request_method='GET',
+             renderer='templates/home.pt')
 def set_password_get(request):
     "User visits confirm link and gets to the password set page"
 
@@ -1716,7 +1653,6 @@ def memcache_view(request):
             del value['_id'] #= dict(value['_id'])
 
     return {key:value, user_key: user_value}
-
 
 
 @view_config(route_name='su', request_method='GET')

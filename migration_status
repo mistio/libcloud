@@ -16,7 +16,7 @@ check_auth():
 check_monitoring():
 choose_monitor_server():
 cmd_action():
-confirm():
+confirm():                          OK
 count_monitor_active_users():
 create_machine():                   IO wrapper, logging
 delete_backend():                   IO wrapper, logging
@@ -33,7 +33,7 @@ disable_monitoring_all():
 disassociate_key():                 IO wrapper
 edit_key():                         IO wrapper
 enable_monitoring():                Done, transferred to methods
-forgot_password():
+forgot_password():                  OK
 generate_keypair():                 IO wrapper
 get_hostname_from_uri():
 get_loadavg():
@@ -42,7 +42,7 @@ get_private_key():                  IO wrapper
 get_public_key():                   IO wrapper
 get_stats():                        OK
 home():                             OK
-invite():
+invite():                           Deprecated
 list_alerts():                      N/A
 list_alert_settings():              N/A
 list_backends():                    IO wrapper
@@ -64,9 +64,9 @@ push_dummy_rule():
 reboot_action():
 reboot_machine():                   IO wrapper, merged in machine_actions
 receive_stripe_webhooks():          OK
-register():
-reset_password_get():
-reset_password_post():
+register():                         OK
+reset_password_get():               OK
+reset_password_post():              OK
 rule_triggered():
 run_cmd():
 send_alert():                       N/A

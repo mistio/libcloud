@@ -320,7 +320,7 @@ def core_wrapper(func):
 
 
 def send_email(request, subject, sender, recipients, body):
-    ""
+    """Send email."""
     extra_headers = {'Date': formatdate()}
     message = Message(subject=subject,
                               sender=sender,
@@ -333,3 +333,11 @@ def send_email(request, subject, sender, recipients, body):
         return True
     except:
         return False
+
+
+def ip_from_request(request):
+    """Extract IP address from HTTP Request headers."""
+    return (request.get('HTTP_X_REAL_IP') or
+            request.get('HTTP_X_FORWARDED_FOR') or
+            request.get('REMOTE_ADDR') or
+            '0.0.0.0')
