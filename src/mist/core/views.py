@@ -626,107 +626,59 @@ def logout(request):
 
 @view_config(route_name='register', request_method='POST')
 def register(request):
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']
-    email = request.params.get('email', '').lower()
-    promo_code = request.params.get('promo_code', '')
-    name = request.params.get('name', '')
-    company_name = request.params.get('company_name', '')
-    number_of_servers = request.params.get('number_of_servers', '')
-    banned = request.registry.settings['banned_email_providers']
-    if email.split('@')[1] in banned:
-        return Response('Email provider is banned', 400)
+    params = params_from_request(request)
+    email = params.get('email').lower()
+    promo_code = params.get('promo_code')
+    name = params.get('name')
+    company_name = params.get('company_name')
+    number_of_servers = params.get('number_of_servers')
 
-    if promo_code:
-        promo_codes = db.promo_codes
-        promo_code_dict = promo_codes.find_one({'promo_code': promo_code})
-        if not promo_code_dict:
-            return Response('Invalid promo code', 400)
+    if not email:
+        raise RequiredParameterMissingError('email')
+    if not name:
+        raise RequiredParameterMissingError('name')
+    if not company_name or number_of_server:
+        raise RequiredParameterMissingError('user details')
 
-        if int(promo_code_dict.get('users', 0)) <= 0:
-            return Response('Promo code has already been used!', 400)
-
-        expiration = int(promo_code_dict.get('expiration', 0))
-        if time() > expiration:
-            return Response('Promo code has expired!', 400)
-
-    users = db.users
-    user = users.find_one({'email': email})
-    activation_key = hex(getrandbits(255))[2:-1]
-
-    name = name.split()
-    if len(name) > 1:
-        first_name = name[0]
-        last_name = name[1]
-    elif name:
-        first_name = name[0]
-        last_name = ''
+    try:
+        user = user_from_email(email)
+    except UserNotFoundError:
+        user = None
+    if user and user.status != 'pending':
+        raise ConflictError("User already registered.")
 
     if not user:
-        log.debug("will now save (register)")
-        feedback = {'company_name': company_name,
-                    'number_of_servers': number_of_servers}
-        user = {'email': email,
-                'first_name': first_name,
-                'last_name': last_name,
-                'backends': {},
-                'keypairs': {},
-                'activation_key': activation_key,
-                'registration_date': time(),
-                'status': 'pending',
-                'feedback': feedback}
-        users.save(user)
+        # if not user, create him (if user, just resend conf email)
+        if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
+            raise MethodNotAllowedError("Email provider is banned.")
 
-        if promo_code:
-            duration = int(promo_code_dict.get('duration', 1))
-            machine_limit = int(promo_code_dict.get('machine_limit', 1))
+        user = User()
+        user.email = email
+        name = name.split()
+        user.first_name = first_name = name[0]
+        user.last_name = name[1] if len(name) > 1 else ''
+        user.registration_date = time()
+        user.status = 'pending'
+        user.feedback.company_name = company_name
+        user.feedback.number_of_servers = number_of_servers
+        user.create()
 
-            promo_code_plan = {'started': time(), 'title': 'PROMO', \
-                    'expiration': add_months(duration) , 'promo_code': promo_code, 'machine_limit': machine_limit}
+    ip_addr = (request.get('HTTP_X_REAL_IP') or
+               request.get('HTTP_X_FORWARDED_FOR') or
+               request.get('REMOTE_ADDR') or
+               '0.0.0.0')
+    sender = config.EMAIL_FROM
+    headers = {'Date': formatdate()}
+    subject = config.CONFIRMATION_EMAIL_SUBJECT
+    body = config.CONFIRMATION_EMAIL_BODY % (email,
+                                             request['HTTP_REFERER'],
+                                             activation_key,
+                                             ip_addr,
+                                             request['HTTP_REFERER'])
+    if send_email(request, subject, sender, user.email, body)
+        return OK
+    raise ServiceUnavailableError()
 
-            user = users.find_one({'activation_key': activation_key})
-            user['plans'] = [promo_code_plan]
-            log.debug("will now save (register)")
-            users.save(user, safe=True)
-
-            #save promo code users on the promo code
-            promo_code_dict['users'] = int(promo_code_dict['users']) -1
-            promo_codes.save(promo_code_dict, safe=True)
-
-    elif user['status'] == 'pending':
-        activation_key = user['activation_key']
-    else:
-        activation_key = None
-
-    ip_addr = request.get('HTTP_X_REAL_IP', None ) or \
-                request.get('HTTP_X_FORWARDED_FOR', None ) or \
-                request.get('REMOTE_ADDR','0.0.0.0')
-    subject = request.registry.settings['confirmation_email_subject']
-    sender = request.registry.settings['email_from']
-    extra_headers = {'Date': formatdate()}
-
-    if activation_key:
-        body = request.registry.settings['confirmation_email_body']
-        user = users.find_one({'activation_key': activation_key})
-        user['status'] = 'pending'
-        user['invitation_date'] = time()
-        log.debug("will now save (register)")
-        users.save(user, safe=True)
-        message = Message(subject=subject,
-                          sender=sender,
-                          extra_headers=extra_headers,
-                          recipients=[email],
-                          body=body % (email, request['HTTP_REFERER'], activation_key, ip_addr, request['HTTP_REFERER']))
-
-        try:
-            request.registry['mailer'].send_immediately(message, fail_silently=False)
-        except:
-            log.error('Failed to send registration mail to %s' % email)
-            return Response('Service Unavailable', 503)
-
-        return Response('OK', 200)
-
-    return Response('Found', 302)
 
 
 @view_config(route_name='confirm', request_method='GET')

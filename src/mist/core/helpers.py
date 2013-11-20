@@ -143,9 +143,9 @@ def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
     If that fails and if ext_auth is set to True, it tries to authenticate
     the user using an auth_key (io speaking to core).
     If readonly is set to True, no writes will be performed.
-    
+
     """
-    
+
     # This is supposed to work with the 'with' statement.
     # You do a :
     # with get_user as user:
@@ -158,7 +158,7 @@ def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
     # http://docs.python.org/release/2.5/whatsnew/pep-343.html
     # By making this part of code a bit more complicated, we make many
     # other functions a lot simpler.
-    
+
     try:
         if email:
             user = user_from_email(request, email)
@@ -177,7 +177,7 @@ def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
 
 def create_ext_auth_key(user):
     return urlsafe_b64encode("%s:%s" % (user['email'], user['password']))
-    
+
 class CheckSumError(Exception):
     pass
 
@@ -247,12 +247,12 @@ def log_event(mongo_uri, email, **kwargs):
     logging = connection['mist'].logging
     kwargs['email'] = email
     kwargs['time'] = time()
-    
+
     # prevent mongo encoding exception
     if kwargs.get('retVal', None).__class__ is Response:
         r = kwargs.get('retVal', None)
         kwargs['retVal'] = [r.status_code, r.body]
-    
+
     try:
         logging.save(kwargs)
     except:
@@ -262,7 +262,7 @@ def zendesk_sso(user, return_to=''):
     payload = {
         'iat': int(time()),
         'jti': str(uuid.uuid1()),
-        'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')), 
+        'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')),
         'email': user.get('email',''),
         'external_id' : str(user.get('_id'))
     }
@@ -321,15 +321,15 @@ def core_wrapper(func):
 
 def send_email(request, subject, sender, recipients, body):
     ""
-    extra_headers = {'Date': formatdate(),
-                    }
+    extra_headers = {'Date': formatdate()}
     message = Message(subject=subject,
                               sender=sender,
                               recipients=recipients,
-                              extra_headers=extra_headers,
+                              extra_headers={'Date': formatdate()},
                               body=body)
     try:
-        request.registry['mailer'].send_immediately(message, fail_silently=False)
-        return 0
+        request.registry['mailer'].send_immediately(message,
+                                                    fail_silently=False)
+        return True
     except:
-        return 1
+        return False
