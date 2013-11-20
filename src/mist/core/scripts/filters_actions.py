@@ -3,24 +3,28 @@ import json
 from time import time
 from pymongo import MongoClient
 from datetime import datetime as dt
+import logging
+
+log = logging.getLogger(__name__)
 
 # email settings
 from pyramid_mailer.mailer import Mailer
 from pyramid_mailer.message import Message
 from email.utils import formatdate
 
-from mist.core.views import disable_monitoring as core_disable_monitoring
+#~ from mist.core.views import disable_monitoring as core_disable_monitoring
 
-try:
-    user_config = {}
-    execfile('settings.py', {}, user_config)
-    MAILER_SETTINGS = user_config.get('MAILER_SETTINGS')
-    EMAIL_FROM = user_config.get('EMAIL_FROM')
-    SECRET = user_config.get('SECRET')
-    MONGO_URI = user_config.get('MONGO_URI')
-except:
-    log.error('Local settings.py not available.')
-    raise IOError
+#~ try:
+    #~ user_config = {}
+    #~ execfile('settings.py', {}, user_config)
+    #~ MAILER_SETTINGS = user_config.get('MAILER_SETTINGS')
+    #~ EMAIL_FROM = user_config.get('EMAIL_FROM')
+    #~ SECRET = user_config.get('SECRET')
+    #~ MONGO_URI = user_config.get('MONGO_URI')
+#~ except:
+    #~ log.error('Local settings.py not available.')
+    #~ raise IOError
+
 
 MAIL_TRIAL_EXPIRES_SUBJECT = "Your free trial expires %(when)s"
 MAIL_TRIAL_EXPIRES_BODY = \
@@ -110,7 +114,7 @@ def has_curr_plan_with_field_test(field, test):
                 return True
         return False
     return f
-    
+
 # logic operations on filters (constructs complex filter out of filters)
 _or = lambda f, g: lambda user: f(user) or g(user)
 _xor = lambda f, g: lambda user: f(user) ^ g(user)
@@ -249,7 +253,7 @@ def disable_monitoring(users, mongo_uri):
                 machine = machines[machine_id]
                 if machine.get('hasMonitoring'):
                     print "Disabling monitoring(%s, %s, %s)" % (user.get('email'), backend_id, machine_id)
-                    core_disable_monitoring(user, backend_id, machine_id, SECRET, MONGO_URI)
+                    #~ core_disable_monitoring(user, backend_id, machine_id, SECRET, MONGO_URI)
                     db.users.save(user, safe=True)
     return users
 

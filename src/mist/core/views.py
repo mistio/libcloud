@@ -27,16 +27,14 @@ from pyramid_mailer.message import Message
 from pymongo import MongoClient
 
 
-
-
-from mist.io.helpers import generate_backend_id
-from mist.io.helpers import get_keypair
+#~ from mist.io.helpers import generate_backend_id
+#~ from mist.io.helpers import get_keypair
 from mist.io.config import SUPPORTED_PROVIDERS
 from mist.io.views import associate_key, disassociate_key
 
 
 
-from mist.core.helpers import set_default_key
+#~ from mist.core.helpers import set_default_key
 
 from mist.core.helpers import encrypt
 from mist.core.helpers import decrypt
@@ -55,7 +53,7 @@ from mist.core.helpers import send_email
 from mist.io.exceptions import *
 from mist.core.exceptions import *
 
-import mist.core.config as config
+from mist.core import config
 import mist.io.methods
 
 
@@ -73,31 +71,27 @@ def check_auth(request):
     timestamp = request.params.get('timestamp', '')
     hash_key = request.params.get('hash_key', '')
 
-    connection = MongoClient(config.MONGO_URI)
-    users = connection['mist'].users
-    user = users.find_one({'email': email})
+    user = user_from_email(email)
+    if not (user.status == 'confirmed' and user.password == password):
+        raise UserUnauthorizedError(email)
 
-    if not (user and user.get('status') == 'confirmed'\
-      and password == user.get('password')):
-        return Response('Unauthorized', 401)
-
-    else:
-        feedback = user.get('feedback', {})
-        return {
-            'auth_key': create_ext_auth_key(user),
-            'current_plan': user_current_plan(user),
-            'user_details': {
-                'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')),
-                'company_name': str(feedback.get('company_name', '')),
-                'country': str(feedback.get('country', '')),
-                'number_of_servers': str(feedback.get('number_of_servers', '')),
-                'number_of_people': str(feedback.get('number_of_people', ''))
-            }
+    feedback = user.get('feedback', {})
+    return {
+        'auth_key': create_ext_auth_key(user),
+        'current_plan': user_current_plan(user),
+        'user_details': {
+            'name': user.first_name + ' ' + user.last_name,
+            'company_name': user.feedback.company_name,
+            'country': user.feedback.country,
+            'number_of_servers': user.feedback.number_of_server,
+            'number_of_people': user.feedback.number_of_people
         }
+    }
 
 
 @view_config(route_name='manage', renderer='templates/manage.pt')
 def manage(request):
+    """Manage app main view."""
     user = user_from_request(request, admin=True, redirect=True)
     return {'js_build' : config.JS_BUILD, 'js_log_level': config.JS_LOG_LEVEL}
 
@@ -105,6 +99,7 @@ def manage(request):
 @view_config(route_name='feedback', renderer='templates/account.pt')
 @view_config(route_name='account', renderer='templates/account.pt')
 def account(request):
+    """Account view."""
     user = user_from_request(request, redirect=True)
     if request.path.split('/')[-1] == 'feedback':
         return HTTPFound('/account#feedback')
@@ -252,6 +247,7 @@ def update_user_settings(request):
 
 @view_config(route_name='users', renderer='json')
 def users(request):
+    """Return all users. (used in manage app, available only to admins."""
     with get_user(request, readonly=True) as user:
         if not user or user.get('role') != 'Admin':
             return Response('Unauthorized', 401)
@@ -584,7 +580,7 @@ def register(request):
         raise RequiredParameterMissingError('email')
     if not name:
         raise RequiredParameterMissingError('name')
-    if not company_name or number_of_server:
+    if not company_name or number_of_servers:
         raise RequiredParameterMissingError('user details')
 
     try:
@@ -668,7 +664,7 @@ def forgot_password(request):
         raise MethodNotAllowedError()
 
     token = hex(getrandbits(255))[2:-1]
-    with user.lock_n_load():)
+    with user.lock_n_load():
         user.password_reset_token = token
         user.password_reset_token_created = time()
         user.password_reset_token_ip_addr = ip_from_request(request)
@@ -845,7 +841,19 @@ def update_alert(request, renderer='json'):
 
 @view_config(route_name='monitoring', request_method='GET', renderer='json')
 def check_monitoring(request):
-    """Check which machines have monitoring enabled"""
+    """Check which machines have monitoring enabled."""
+
+    #~ user = user_from_request(request)
+    #~ for rule_id in user.rules:
+        #~ rule = user.rules[rule_id]
+        #~ if rule.metric == 'network-tx':
+            #~ max_value = 12500
+        #~ elif rule.metric == 'disk-write':
+            #~ max_value = 30000
+        #~ else:
+            #~ max_value = 100
+
+
     with get_user(request, readonly=True, ext_auth=True) as user:
         if not user:
             return Response('NotFound', 404)
@@ -885,12 +893,15 @@ def check_monitoring(request):
         return ret
 
 
-@view_config(route_name='loadavg', request_method='GET', renderer='json')
+@view_config(route_name='loadavg', request_method='GET')
 def get_loadavg(request, action=None):
-    """Get the loadavg png
-    """
-    start = request.params.get('start', None)
-    step = request.params.get('step', None)
+    """Get the loadavg png displayed in the machines list view."""
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    params = params_from_request(request)
+    start = params.get('start')
+    step = params.get('step')
+    user = user_from_request(request)
 
     with get_user(request, readonly=True, ext_auth=True) as user:
         if not user:
@@ -1623,57 +1634,26 @@ def add_months(months):
      day = min(sourcedate.day,calendar.monthrange(year,month)[1])
      return float(datetime.date(year,month,day).strftime("%s"))
 
-@view_config(route_name='memcache', request_method='GET', renderer='json')
-def memcache_view(request):
-    """
-    Special view to debug our caching mechanism
-    """
-
-    return Response('Comment out to enable', 401)
-
-    with get_user(request, readonly=True) as user:
-        if not user or user.get('role') != 'Admin':
-            return Response('Unauthorized', 401)
-
-        key = str(request.matchdict['key'])
-        user_key = str("%s:%s" % (user['email'], 'user'))
-        cache_host = request.registry.settings['memcached_host']
-        cache = memcache.Client(cache_host)
-        value = cache.get(key)
-        user_value = cache.get(user_key)
-        for b in user_value.get('backends', {}):
-            for m in user_value['backends'][b].get('machines', {}):
-                if user_value['backends'][b]['machines'][m].get('monitor_server'):
-                    del user_value['backends'][b]['machines'][m]['monitor_server']['_id']
-
-        #response = "cache['%s'] = <br />%s <br /><br /><hr />cache['%s'] = <br />%s" % (key, value, user_key, user_value)
-        if user_value.get('_id'):
-            del user_value['_id'] #= dict(user_value['_id'])
-        if value and value.get('_id'):
-            del value['_id'] #= dict(value['_id'])
-
-    return {key:value, user_key: user_value}
-
 
 @view_config(route_name='su', request_method='GET')
 def su(request):
-    # check requesting user
-    with get_user(request, readonly=True) as user:
-        if not user or user.get('role') != 'Admin':
-            return Response('Unauthorized', 401)
+    """Impesonate another user.
 
-    # check requested user
-    session = request.environ['beaker.session']
-    params = request.params
+    This allows an admin to take the identity of any other user. It is meant to
+    be used strictly for debugging. You can return to your regular user simply
+    by logging out. This won't affect the last login time of the actual user.
+    An email should be immediately sent out to the team, notifying of the 'su'
+    action for security reasons.
+
+    """
+    user = user_from_request(request, admin=True)
+    params = params_from_request(request)
     email = params.get('email')
     if not email:
-        return Response("Bad request", 400)
-    with get_user(request, email=email, readonly=True) as user:
-        if not user:
-            return Response('Not Found')
-
-    # set su flag
+        raise RequiredParameterMissingError('email')
+    user = user_from_email(email)
+    session = request.environ['beaker.session']
     session['su'] = email
     session.save()
-    log.warn('Su login')
+    #TODO: notify team about admin using su
     return HTTPFound('/')

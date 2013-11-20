@@ -1,3 +1,4 @@
+from mist.io.exceptions import BaseError
 from mist.io.exceptions import UnauthorizedError
 from mist.io.exceptions import ServiceUnavailableError
 from mist.io.exceptions import NotFoundError
