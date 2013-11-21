@@ -66,6 +66,7 @@ define('app/controllers/subscription', [
                 if (Mist.detailsController.detailsCreditCard) {
                     this.purchaseSubFunction();
                 } else {
+                    $('#change-plan-dialog-popup').hide();
                     var that = this;
                     StripeCheckout.open({
                         key:         STRIPE_PUBLIC_KEY,
