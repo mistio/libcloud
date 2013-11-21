@@ -46,7 +46,11 @@ $(document).ready(function() {
             $(planElement).find('.s_service').text(plan.title);
             $(planElement).find('.s_price').text(plan.price);
             $(planElement).find('.s_month').text(plan.priceDuration);
-            $(planElement).find('.description-field-1').text(plan.descriptionField1);
+            if (index > 0) { // plan is not Lite
+                $(planElement).find('.description-field-1 div').text(plan.descriptionField1);
+            } else {
+                $(planElement).find('.description-field-1').text(plan.descriptionField1);
+            }
             $(planElement).find('.description-field-2').text(plan.descriptionField2);
             $(planElement).find('.description-field-3').text(plan.descriptionField3);
             $(planElement).find('.description-field-4').text(plan.descriptionField4);
@@ -116,7 +120,7 @@ $(document).ready(function() {
                         'descriptionField1': 'Lite +',
                         'descriptionField2': 'Monitoring & automation for ' + plan.machines_limit + ' servers',
                         'descriptionField3': plan.rules_limit + ' monitoring rules per server',
-                        'descriptionField4': plan.data_retention + ' data retention'
+                        'descriptionField4': plan.data_retention + ' ' + plan.data_retention_unit + ' data retention'
                     };
                     
                     plans.push(intermediatePlan);

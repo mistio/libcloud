@@ -25,30 +25,14 @@
                                 <p class="s_month"></p>
                             </div>
                             <ul>
-                              <li class="description-field-1"></li>
+                              <li class="description-field-1"><div></div></li>
                               <li class="description-field-2"></li>
                               <li class="description-field-3"></li>
                               <li class="description-field-4"></li>
                             </ul>
                         </div>
                     </div>
-                    <!--
-                    <div class="feature price-grid">
-                        <div class="price-box">
-                            <h2 class="s_service">Lite</h2>
-                            <div class="price_background">
-                                <p class="s_price">free</p>
-                                <p class="s_month">forever</p>
-                            </div>
-                            <ul>
-                              <li>Unlimited managed servers</li>
-                              <li>Create, reboot, destroy servers</li>
-                              <li>Filter &amp; tag into groups</li>
-                              <li>Send commands from anywhere</li>
-                            </ul>
-                        </div>
-                    </div>
--->
+
                     <!--
                          Basic Plan
                      -->
@@ -88,24 +72,7 @@
                             </ul>
                         </div>
                     </div>
-<!--
-                    <div class="feature price-grid">
-                        <div class="price-box">
-                            <h2 class="s_service">Startup</h2>
 
-                            <div class="price_background">
-                                <p class="s_price">$149</p>
-                                <p class="s_month">per month</p>
-                            </div>
-                            <ul>
-                              <li class="box-paid"><div>Lite +</div></li>
-                              <li>Monitoring &amp; automation for 20 servers</li>
-                              <li>10 monitoring rules per server</li>
-                              <li>1 month data retention</li>
-                            </ul>
-                        </div>
-                    </div>
--->
                     <!-- 
                          Enterprise Plan
                      -->
@@ -125,25 +92,7 @@
                             </ul>
                         </div>
                     </div>
-
-<!--
-                    <div class="feature price-grid">
-                        <div class="price-box">
-                            <h2 class="s_service">Enterprise</h2>
-
-                            <div class="price_background">
-                                <p class="s_price">call</p>
-                                <p class="s_month">for a quote</p>
-                            </div>
-                            <ul>
-                                <li class="box-paid"><div>Lite +</div></li>
-                                <li>Monitoring &amp; automation for all of your servers</li>
-                                <li>Unlimited monitoring rules per server</li>
-                                <li>Unrestricted data retention</li>
-                            </ul>
-                        </div>
-                    </div>
--->
+                    
                     <div class="section pricing-container">
                         <div class="section pricing-cta">
                             <p class="pricing-strap">Cloud management in your pocket!</p>
