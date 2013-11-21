@@ -360,7 +360,10 @@
     margin-top: 10px;
 }
 
-#subscription-plans .ajax-loader, #account-details .ajax-loader, #change-password-dialog .ajax-loader, #purchase-dialog .ajax-loader, #cancel-dialog .ajax-loader, #feedback-dialog .ajax-loader, #change-plan-dialog .ajax-loader {
+#subscription-plans .ajax-loader, #account-details .ajax-loader,
+#change-password-dialog .ajax-loader, #purchase-dialog .ajax-loader,
+#cancel-dialog .ajax-loader, #feedback-dialog .ajax-loader,
+#change-plan-dialog .ajax-loader {
     float: right;
     margin-right: 20px;
     margin-top: 20px;
@@ -373,14 +376,14 @@
 }
 
 #change-plan-dialog .ajax-loader {
-    margin-right: 170px;
-    margin-top: -70px;
+    margin-right: 234px;
+    margin-top: -86px;
 }
 
 #cancel-dialog .ajax-loader {
     margin-top: -70px;
     float: left;
-    margin-left: 210px;
+    margin-left: 338px;
 }
 
 #purchase-dialog .ajax-loader {

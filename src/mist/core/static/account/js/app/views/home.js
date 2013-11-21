@@ -61,7 +61,10 @@ define('app/views/home', [
                 // TODO: pick which is worse and comment it out
                 $('.' + Mist.current_plan.title + ' > table').addClass('current-plan');
                 $('.' + Mist.current_plan.title).addClass('current-plan');
-                
+
+                //Enterprise Button is 'Info' and triggers a pop-up with contact info
+                $('.Enterprise .purchase-btn').text('Info').attr('data-theme', 'b');
+
                 // Rename purchase buttons
                 
                 if (Mist.current_plan.title == 'Enterprise') {
@@ -177,7 +180,9 @@ define('app/views/home', [
             },
 
             confirmCancelation: function() {
+                $('#cancel-dialog .ajax-loader').show();
                 Mist.subscriptionController.cancelSubscription();
+                $('#cancel-dialog .ajax-loader').hide();
             },
 
             rejectCancelation: function() {
@@ -307,6 +312,8 @@ define('app/views/home', [
             purchaseClicked: function(plan) {
                 if (plan.title == 'Free') {
                     $('#cancel-dialog').popup('open');
+                } else if (plan.title == 'Enterprise') {
+                    $('#contact-info').popup('open');
                 } else {
                     
                     // User cannot manually get a promo code if he has
@@ -347,7 +354,9 @@ define('app/views/home', [
             },
 
             confirmChangePlan: function() {
+                $('#change-plan-dialog .ajax-loader').show();
                 Mist.subscriptionController.purchase();
+                $('#change-plan-dialog .ajax-loader').hide();
             },
 
             updatePlanUI: function(plan) {
@@ -377,6 +386,10 @@ define('app/views/home', [
                     $('a.Startup span.ui-btn-text').text('Upgrade');
                     $('a.Enterprise span.ui-btn-text').text('Upgrade');
                 }
+            },
+
+            closeInfo: function(){
+                $('#contact-info').popup('close');
             }
         });
     }
