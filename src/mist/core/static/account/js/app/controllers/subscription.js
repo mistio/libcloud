@@ -19,10 +19,12 @@ define('app/controllers/subscription', [
                     headers: { 'cache-control': 'no-cache' },
                     data: {'action': 'cancel_plan'},
                     success: function() {
-                        location.reload(); 
+                        location.reload();
+                        $('#cancel-dialog .ajax-loader').hide();
                     },
                     error: function(jqXHR) {
                         Mist.notificationController.notify('Error: ' + jqXHR.responseText);
+                        $('#cancel-dialog .ajax-loader').hide();
                     }
                 });
             },
@@ -49,10 +51,12 @@ define('app/controllers/subscription', [
                     headers: { 'cache-control': 'no-cache' },
                     data: JSON.stringify(payload),
                     success: function() {
-                        location.reload(); 
+                        location.reload();
+                        $('#change-plan-dialog .ajax-loader').hide();
                     },
                     error: function(jqXHR) {
                         Mist.notificationController.notify('Error: ' + jqXHR.responseText);
+                        $('#change-plan-dialog .ajax-loader').hide();
                     }
                 });
             },
@@ -62,6 +66,7 @@ define('app/controllers/subscription', [
                 if (Mist.detailsController.detailsCreditCard) {
                     this.purchaseSubFunction();
                 } else {
+                    $('#change-plan-dialog-popup').hide();
                     var that = this;
                     StripeCheckout.open({
                         key:         STRIPE_PUBLIC_KEY,
@@ -72,6 +77,7 @@ define('app/controllers/subscription', [
                         panelLabel:  'Checkout',
                         description: that.selectedPlan.title
                     });
+                    $('#change-plan-dialog .ajax-loader').hide();
                 }
             }
         });
