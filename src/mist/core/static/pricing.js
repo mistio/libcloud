@@ -151,7 +151,7 @@ $(document).ready(function() {
         var enterprisePlan = {
             'title': 'Enterprise',
             'price': 'call',
-            'priceDuration': 'for a quote',
+            'priceDuration': 'for a quote +1-650-666-9298',
             'descriptionField1': 'Lite +',
             'descriptionField2': 'Monitoring & automation for all of your servers',
             'descriptionField3': 'Unlimited monitoring rules per server',

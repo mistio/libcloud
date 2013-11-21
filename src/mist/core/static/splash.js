@@ -67,9 +67,13 @@ $(document).bind('pageinit', function(){
                     ';
     var social_shown = false;
     $(document).scroll(function() {
+        
         if (!$('#providers').length) {
+        
+            // Prevents the following code from running in pricing page
             return;
         }
+        
         var target = $('#providers').offset().top-$(window).height();
         if (target > 0 && $(window).scrollTop() >= target && !social_shown) {
             $('.footer-social').html(social);

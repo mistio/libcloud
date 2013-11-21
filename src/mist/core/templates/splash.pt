@@ -130,7 +130,6 @@
             <div class="modal-label">
                <label class="modal-label" for="name">What's your name?</label>
             </div>
-            <input type="hidden" id="token" name="token" value="" />
             <input type="text" id="name" name="name" value="" placeholder="First &amp; Last Name" />
             
             <div class="modal-label">
