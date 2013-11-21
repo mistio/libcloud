@@ -104,7 +104,7 @@ $(document).ready(function() {
         }
     } catch (e) {
         // Code gets here when user visits splash page from pricing page
-        if (window.name) {
+        if (window.name && window.name != 'undefined') {
             promoCode = window.name;
         }
     }

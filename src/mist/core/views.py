@@ -911,7 +911,7 @@ def promo_code(request):
     if not promo:
         promo = get_promo(request, '', code)
     if not promo:
-        return {}
+        return Response('Promo code not found', 404)
     return {
         'plans': promo['plans'],
         'title': promo['title'],
