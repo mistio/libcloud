@@ -3,12 +3,13 @@ $(document).ready(function() {
     /**
      *  Global variables
      */
+    var promo = {};
     var plans = [];
     
     
     // Call getAvailablePlans() to update the plans object
     // and have it call the initialize() method when finished
-    getAvailablePlans(plans, initialize);
+    getAvailablePlans(initialize);
     
         
     /**
@@ -18,7 +19,12 @@ $(document).ready(function() {
      *  and such...
      */
     function initialize() {
-        alert('Yo!');
+        
+        clearPricingTable();
+        
+        if ('title' in promo) {
+            updatePricingTable();
+        }
     }
     
     
@@ -27,7 +33,13 @@ $(document).ready(function() {
      *  to normal state.
      *  (meaning no discounts)
      */
-    function clearPricingTable(plans) {
+    function clearPricingTable() {
+        
+        plans.forEach(function(plan) {
+            
+            console.info(plan);
+            
+        });
         
     }
     
@@ -36,7 +48,7 @@ $(document).ready(function() {
      *  Show available discounts
      *  on the pricing table
      */
-    function updatePricingTable(promo) {
+    function updatePricingTable() {
         
     }
 
@@ -46,12 +58,12 @@ $(document).ready(function() {
      *  contains all of the
      *  available plans
      */
-    function getAvailablePlans(plans, callback) {
+    function getAvailablePlans(callback) {
         
-        // Construct free plan
+        // Construct lite plan
         
-        var freePlan = {
-            'title': 'Free',
+        var litePlan = {
+            'title': 'Lite',
             'price': 'free',
             'priceDuration': 'forever',
             'decriptionField1': 'Unlimited managed servers',
@@ -60,7 +72,7 @@ $(document).ready(function() {
             'decriptionField4': 'Send commands from anywhere'
         };
         
-        plans.push(freePlan);
+        plans.push(litePlan);
         
         // Construct enterprise plan
         

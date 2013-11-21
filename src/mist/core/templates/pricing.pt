@@ -12,6 +12,27 @@
                 <div class="section">
                     <h2 id="pricing-title" class="section-title">Pricing</h2>
                     <p class="pricing-top">15 day free trial. No credit card required, no commitment.</p>
+
+                    <!-- 
+                         Lite Plan
+                     -->
+
+                    <div class="feature price-grid">
+                        <div class="price-box">
+                            <h2 class="s_service"></h2>
+                            <div class="price_background">
+                                <p class="s_price"></p>
+                                <p class="s_month"></p>
+                            </div>
+                            <ul>
+                              <li class="description-field-1"><div></div></li>
+                              <li class="description-field-2"></li>
+                              <li class="description-field-3"></li>
+                              <li class="description-field-4"></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!--
                     <div class="feature price-grid">
                         <div class="price-box">
                             <h2 class="s_service">Lite</h2>
@@ -27,23 +48,30 @@
                             </ul>
                         </div>
                     </div>
+-->
+                    <!-- 
+                         Basic Plan
+                     -->
 
                     <div class="feature price-grid">
                         <div class="price-box">
-                            <h2 class="s_service">Basic</h2>
-
+                            <h2 class="s_service"></h2>
                             <div class="price_background">
-                                <p class="s_price">$39</p>
-                                <p class="s_month">per month</p>
+                                <p class="s_price"></p>
+                                <p class="s_month"></p>
                             </div>
                             <ul>
-                              <li class="box-paid"><div>Lite +</div></li>
-                              <li>Monitoring &amp; automation for 5 servers</li>
-                              <li>5 monitoring rules per server</li>
-                              <li>1 week data retention</li>
+                              <li class="description-field-1 box-paid"><div></div></li>
+                              <li class="description-field-2"></li>
+                              <li class="description-field-3"></li>
+                              <li class="description-field-4"></li>
                             </ul>
                         </div>
                     </div>
+
+                    <!-- 
+                         Startup Plan
+                     -->
 
                     <div class="feature price-grid">
                         <div class="price-box">
@@ -61,6 +89,10 @@
                             </ul>
                         </div>
                     </div>
+
+                    <!-- 
+                         Enterprise Plan
+                     -->
 
                     <div class="feature price-grid">
                         <div class="price-box">
