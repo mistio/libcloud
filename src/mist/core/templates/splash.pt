@@ -14,7 +14,7 @@
     <meta property="og:image" content="/core/logo_flat.png" />
     <meta property="og:title" content="mist.io :: cloud management in your pocket ::" />
     <meta property="og:description" content="Manage and monitor your virtual machines across clouds using any device that can access the web" />
-    
+    <script tal:condition="token|nothing" tal:content="string: var PROMO_TOKEN='${token}'" />
     <metal:block define-slot="head" />
 
     <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css' />
@@ -109,7 +109,7 @@
     </div>
 
     <!--modal promo code -->
-    <div data-role="dialog" class="modal fade" id="promo-code">
+    <div data-role="dialog" class="modal fade" id="discount-dialog">
       <div class="modal-header" data-role="header">          
           <h4>Discount available</h4>
       </div>
@@ -130,7 +130,7 @@
             <div class="modal-label">
                <label class="modal-label" for="name">What's your name?</label>
             </div>
-            <input tal:condition="token|nothing" type="hidden" id="token" name="token" value="${token}" />
+            <input type="hidden" id="token" name="token" value="" />
             <input type="text" id="name" name="name" value="" placeholder="First &amp; Last Name" />
             
             <div class="modal-label">

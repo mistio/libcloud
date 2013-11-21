@@ -21,7 +21,7 @@ $(document).bind('pageinit', function(){
         iframeWidth = 320;
         iframeHeight = 180;
     }
-
+    
     // Prevent jqm page changes when clicking on pricing link and back
     $('a#pricing-link').on('click', function(){
        window.location.href = 'pricing';
@@ -89,6 +89,42 @@ $(document).bind('pageinit', function(){
 
 
 $(document).ready(function() {
+
+    /**
+     *  Get promo
+     */
+    
+    var promoCode = null;
+    var promoUrlToken = null;
+    
+    try {
+        // Code gets here when user directly vists splash page
+        if (PROMO_TOKEN) {
+            promoUrlToken = PROMO_TOKEN;
+        }
+    } catch (e) {
+        // Code gets here when user visits splash page from pricing page
+        if (window.name) {
+            promoCode = window.name;
+        }
+    }
+    
+    if ( (window.location.href.indexOf('pricing') == -1) && (promoUrlToken || promoCode)) {
+        var promoInfo = promoUrlToken ? promoUrlToken : promoCode;
+        $.ajax({
+            type: 'GET',
+            url: '/promo_codes/' + promoInfo,
+            headers: { 'cache-control': 'no-cache' },
+            success: function(data) {
+                
+                // Store promo to pass it to pricing page
+                window.name = data.title;
+                
+                $('#discount-dialog .promo-description').text('Subscribe now and get ' + data.description + '!');
+                window.location.href = "#discount-dialog";
+            }
+        });
+    }
     
     $('#login .modal-header a.ui-btn').click(function(){
         window.location='/'; 
@@ -320,8 +356,6 @@ $(document).ready(function() {
     $('#signup-button').click(function(e) {
         var $this = $(this),
             mailfield = $('#signup .modal-body #email'),
-            promocodefield = $('#signup .modal-body #promo_code'),
-            promotokenfield = $('#signup #token');
             loader = $('#signup .modal-footer .ajax-loader'),
             ajaxerror = $('#signup .modal-footer .ajax-error');
         e.preventDefault();
@@ -332,28 +366,23 @@ $(document).ready(function() {
         if (!$this.hasClass('disabled')) {
             $this.addClass('disabled');
             mailfield.attr('disabled', true);
-            promocodefield.attr('disabled', true);
             loader.fadeIn(200);
-            var mail = mailfield.val(),
-            promocode = promocodefield.val();
-            promotoken = promotokenfield.val();
+            var mail = mailfield.val();
             $.ajax({
                 type: "POST",
                 data: {'email': mail, 
                        'name': name,
                        'company_name': company_name,
                        'number_of_servers': numberofservers,
-                       'promo_code': promocode,
-                       'token': promotoken,
+                       'promo_code': promoCode,
+                       'token': promoUrlToken,
                 },
                 url: '/register',
-                headers: { "cache-control": "no-cache" },
+                headers: { 'cache-control': 'no-cache' },
                     success: function(data) {
-                        console.info('hey');
                         loader.fadeOut(200);
                         $this.removeClass('disabled');
                         mailfield.attr('disabled', false);
-                        promocodefield.attr('disabled', false);
                         $('#signup').dialog('close');
                         setTimeout("$.mobile.changePage('#success-signup','none');",300);
                         // google analytics, fire tracking event
@@ -363,7 +392,6 @@ $(document).ready(function() {
                         loader.hide();
                         $this.removeClass('disabled');
                         mailfield.attr('disabled', false);
-                        promocodefield.attr('disabled', false);
                         if (jqXHR.status == 302){
                             ajaxerror.text('Already registered!').show();
                             // google analytics, fire tracking event
@@ -564,29 +592,6 @@ $(document).ready(function() {
 
 		}
 	});
-	
-    // Check for promo code url token
-    var promoUrlToken = $('#signup #token').val();
-    if (promoUrlToken) {
-        $.ajax({
-            type: 'GET',
-            url: '/promo_codes/' + promoUrlToken,
-            headers: { 'cache-control': 'no-cache' },
-            success: function(data) {
-                setTimeout(function() {
-                    $('#promo-code .promo-description').text('Subscribe now and get ' + data.description + '!');
-                    
-                    // Store promo to pass it to pricing page
-                    window.name = data.title;
-                    
-                    window.location.href = "#promo-code";
-                }, 1000);
-            },
-            error: function(jqXHR) {
-                // Too bad
-            }
-        });
-    }
 });
 
 function toggleLEDs() {
@@ -601,7 +606,7 @@ function closeOnEscape(e) {
         target.dialog('close');
     }
     if (e.keyCode == 13) {
-        $('#pwreset .modal-footer input:enabled').click()
+        $('#pwreset .modal-footer input:enabled').click();
     }
 }
 
