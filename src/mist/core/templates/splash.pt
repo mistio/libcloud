@@ -14,7 +14,7 @@
     <meta property="og:image" content="/core/logo_flat.png" />
     <meta property="og:title" content="mist.io :: cloud management in your pocket ::" />
     <meta property="og:description" content="Manage and monitor your virtual machines across clouds using any device that can access the web" />
-
+    
     <metal:block define-slot="head" />
 
     <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css' />

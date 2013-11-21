@@ -575,8 +575,12 @@ $(document).ready(function() {
             success: function(data) {
                 setTimeout(function() {
                     $('#promo-code .promo-description').text('Subscribe now and get ' + data.description + '!');
+                    
+                    // Store promo to pass it to pricing page
+                    window.name = data.title;
+                    
                     window.location.href = "#promo-code";
-                }, 2000);
+                }, 1000);
             },
             error: function(jqXHR) {
                 // Too bad

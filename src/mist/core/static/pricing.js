@@ -3,7 +3,7 @@ $(document).ready(function() {
     /**
      *  Global variables
      */
-    var promo = {};
+    var promo = window.name; // Promo code title is set to this variable from splash.js
     var plans = [];
     
     
@@ -22,9 +22,19 @@ $(document).ready(function() {
         
         clearPricingTable();
         
-        if ('title' in promo) {
-            updatePricingTable();
+        if (promo) {
+            $.ajax({
+                type: 'GET',
+                url: '/promo_codes/' + promo,
+                headers: { 'cache-control': 'no-cache' },
+                success: function(data) {
+                    console.info(data);
+                    promo = data;
+                    updatePricingTable();
+                }
+            });
         }
+        
     }
     
     
@@ -37,24 +47,21 @@ $(document).ready(function() {
         
         plans.forEach(function(plan, index) {
             
-            console.info(plan);
-            
             var planElement = $('.price-box').eq(index);
-            
-            // Set up HTML
             
             $(planElement).find('.s_service').text(plan.title);
             $(planElement).find('.s_price').text(plan.price);
             $(planElement).find('.s_month').text(plan.priceDuration);
+            
             if (index > 0) { // plan is not Lite
                 $(planElement).find('.description-field-1 div').text(plan.descriptionField1);
             } else {
                 $(planElement).find('.description-field-1').text(plan.descriptionField1);
             }
+            
             $(planElement).find('.description-field-2').text(plan.descriptionField2);
             $(planElement).find('.description-field-3').text(plan.descriptionField3);
             $(planElement).find('.description-field-4').text(plan.descriptionField4);
-            
         });
         
     }
@@ -66,6 +73,30 @@ $(document).ready(function() {
      */
     function updatePricingTable() {
         
+        // Find the plans on which promo
+        // code gives discount
+        
+        plans.forEach(function(plan, index) {
+            promo.plans.forEach(function(promo_plan) {
+                if (plan.title == promo_plan) {
+                    
+                    var planElement = $('.price-box').eq(index);
+                    
+                    // Calculate new data
+                    
+                    var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.length);
+                    var newPrice = Math.round(price * (1 - (promo.discount/100)));
+                    var newHTML = '<strike>' + plan.price + '</strike> $' + newPrice;
+                    var newDuration = 'for ' + promo.duration + ' days';
+                    
+                    // Update table
+                    
+                    $(planElement).find('.s_price').html(newHTML);
+                    $(planElement).find('.s_month').text(newDuration);
+                    
+                }
+            });
+        });
     }
 
 
