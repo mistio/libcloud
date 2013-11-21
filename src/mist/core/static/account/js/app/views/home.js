@@ -182,7 +182,6 @@ define('app/views/home', [
             confirmCancelation: function() {
                 $('#cancel-dialog .ajax-loader').show();
                 Mist.subscriptionController.cancelSubscription();
-                $('#cancel-dialog .ajax-loader').hide();
             },
 
             rejectCancelation: function() {
@@ -222,6 +221,7 @@ define('app/views/home', [
             },
 
             submitNewCard: function() {
+                $('#change-plan-dialog .ajax-loader').show();
                 var token = function(res){
                     
                     $('div.pending-plan h1').text('Updating card details');
@@ -238,11 +238,13 @@ define('app/views/home', [
                         data: JSON.stringify(payload),
                         success: function(result) {
                             $('div.pending-plan').hide();
+                            $('#change-plan-dialog .ajax-loader').hide();
                             Mist.notificationController.notify('Card succesfully updated');
                             $('#current-card').val('****-****-****-' + result);
                         },
                         error: function(jqXHR, textstate, errorThrown){
                             $('div.pending-plan').hide();
+                            $('#change-plan-dialog .ajax-loader').hide();
                             Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
                         }
                     });
@@ -356,7 +358,6 @@ define('app/views/home', [
             confirmChangePlan: function() {
                 $('#change-plan-dialog .ajax-loader').show();
                 Mist.subscriptionController.purchase();
-                $('#change-plan-dialog .ajax-loader').hide();
             },
 
             updatePlanUI: function(plan) {
