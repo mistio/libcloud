@@ -570,7 +570,6 @@ span.webfwd-badge {
     color: #677;
 }
 
-
 .s_service {
     font-size: 26px;
     font-weight: 600;
@@ -611,10 +610,15 @@ span.webfwd-badge {
      padding: 10px 0 15px 0;
 }
 
-.s_no_price {
+.no_discount .s_new_price {
     color: #64b247 !important;
 }
 
+.no_discount .s_price {
+    margin-bottom: -16px;
+    margin-top: 16px;
+}
+ 
 .s_month {
     font-weight: 100;
     font-size: 14px;

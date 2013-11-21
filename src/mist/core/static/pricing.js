@@ -121,7 +121,7 @@ $(document).ready(function() {
             });
             if (!planHasPromo) {
                 var planElement = $('.price-box').eq(index);
-                $(planElement).find('.s_new_price').text('0').addClass('s_no_price');
+                $(planElement).addClass('no_discount').find('.s_new_price').text('.');
             }
         });
     }
