@@ -30,6 +30,11 @@ body {
     background: #333;
 }
 
+.ui-overlay-c  {
+    text-shadow: none !important;
+    padding: 1px
+}
+
 html {-webkit-font-smoothing: antialiased;}
 
 .ui-content {
