@@ -19,7 +19,10 @@ $(document).ready(function() {
      *  and such...
      */
     function initialize() {
-        
+
+        //Blog module did not show blog posts, so we added this line
+        $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
+
         clearPricingTable();
         
         if (promo) {
@@ -166,7 +169,7 @@ $(document).ready(function() {
             }
         });
     }
-    
+
 });
 
 
