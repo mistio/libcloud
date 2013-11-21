@@ -25,7 +25,7 @@
                                 <p class="s_month"></p>
                             </div>
                             <ul>
-                              <li class="description-field-1"><div></div></li>
+                              <li class="description-field-1"></li>
                               <li class="description-field-2"></li>
                               <li class="description-field-3"></li>
                               <li class="description-field-4"></li>
@@ -49,7 +49,7 @@
                         </div>
                     </div>
 -->
-                    <!-- 
+                    <!--
                          Basic Plan
                      -->
 
@@ -75,6 +75,22 @@
 
                     <div class="feature price-grid">
                         <div class="price-box">
+                            <h2 class="s_service"></h2>
+                            <div class="price_background">
+                                <p class="s_price"></p>
+                                <p class="s_month"></p>
+                            </div>
+                            <ul>
+                              <li class="description-field-1 box-paid"><div></div></li>
+                              <li class="description-field-2"></li>
+                              <li class="description-field-3"></li>
+                              <li class="description-field-4"></li>
+                            </ul>
+                        </div>
+                    </div>
+<!--
+                    <div class="feature price-grid">
+                        <div class="price-box">
                             <h2 class="s_service">Startup</h2>
 
                             <div class="price_background">
@@ -89,11 +105,28 @@
                             </ul>
                         </div>
                     </div>
-
+-->
                     <!-- 
                          Enterprise Plan
                      -->
 
+                    <div class="feature price-grid">
+                        <div class="price-box">
+                            <h2 class="s_service"></h2>
+                            <div class="price_background">
+                                <p class="s_price"></p>
+                                <p class="s_month"></p>
+                            </div>
+                            <ul>
+                              <li class="description-field-1 box-paid"><div></div></li>
+                              <li class="description-field-2"></li>
+                              <li class="description-field-3"></li>
+                              <li class="description-field-4"></li>
+                            </ul>
+                        </div>
+                    </div>
+
+<!--
                     <div class="feature price-grid">
                         <div class="price-box">
                             <h2 class="s_service">Enterprise</h2>
@@ -110,6 +143,7 @@
                             </ul>
                         </div>
                     </div>
+-->
                     <div class="section pricing-container">
                         <div class="section pricing-cta">
                             <p class="pricing-strap">Cloud management in your pocket!</p>

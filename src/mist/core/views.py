@@ -967,8 +967,8 @@ def list_plans(request):
         'data_retention_unit': "week"
     }
 
-    ret.append(startup)
     ret.append(basic)
+    ret.append(startup)
 
     return ret
 

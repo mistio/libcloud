@@ -35,9 +35,21 @@ $(document).ready(function() {
      */
     function clearPricingTable() {
         
-        plans.forEach(function(plan) {
+        plans.forEach(function(plan, index) {
             
             console.info(plan);
+            
+            var planElement = $('.price-box').eq(index);
+            
+            // Set up HTML
+            
+            $(planElement).find('.s_service').text(plan.title);
+            $(planElement).find('.s_price').text(plan.price);
+            $(planElement).find('.s_month').text(plan.priceDuration);
+            $(planElement).find('.description-field-1').text(plan.descriptionField1);
+            $(planElement).find('.description-field-2').text(plan.descriptionField2);
+            $(planElement).find('.description-field-3').text(plan.descriptionField3);
+            $(planElement).find('.description-field-4').text(plan.descriptionField4);
             
         });
         
@@ -66,13 +78,11 @@ $(document).ready(function() {
             'title': 'Lite',
             'price': 'free',
             'priceDuration': 'forever',
-            'decriptionField1': 'Unlimited managed servers',
-            'decriptionField2': 'Create, reboot, destroy servers',
-            'decriptionField3': 'Filter & tag into groups',
-            'decriptionField4': 'Send commands from anywhere'
+            'descriptionField1': 'Unlimited managed servers',
+            'descriptionField2': 'Create, reboot, destroy servers',
+            'descriptionField3': 'Filter & tag into groups',
+            'descriptionField4': 'Send commands from anywhere'
         };
-        
-        plans.push(litePlan);
         
         // Construct enterprise plan
         
@@ -80,13 +90,11 @@ $(document).ready(function() {
             'title': 'Enterprise',
             'price': 'call',
             'priceDuration': 'for a quote',
-            'decriptionField1': 'Lite +',
-            'decriptionField2': 'Monitoring & automation for all of your servers',
-            'decriptionField3': 'Unlimited monitoring rules per server',
-            'decriptionField4': 'Unrestricted data retention'
+            'descriptionField1': 'Lite +',
+            'descriptionField2': 'Monitoring & automation for all of your servers',
+            'descriptionField3': 'Unlimited monitoring rules per server',
+            'descriptionField4': 'Unrestricted data retention'
         };
-        
-        plans.push(enterprisePlan);
         
         // Get intermediate plans
         
@@ -94,6 +102,8 @@ $(document).ready(function() {
             url: '/plans',
             type: 'GET',
             success: function(data) {
+                
+                plans.push(litePlan);
                 
                 // Construct intermediate plans
                 
@@ -103,14 +113,16 @@ $(document).ready(function() {
                         'title': plan.title,
                         'price': '$' + plan.price,
                         'priceDuration': 'per month',
-                        'decriptionField1': 'Lite +',
-                        'decriptionField2': 'Monitoring & automation for ' + plan.machines_limit + ' servers',
-                        'decriptionField3': plan.rules_limit + ' monitoring rules per server',
-                        'decriptionField4': plan.data_retention + ' data retention'
+                        'descriptionField1': 'Lite +',
+                        'descriptionField2': 'Monitoring & automation for ' + plan.machines_limit + ' servers',
+                        'descriptionField3': plan.rules_limit + ' monitoring rules per server',
+                        'descriptionField4': plan.data_retention + ' data retention'
                     };
                     
                     plans.push(intermediatePlan);
                 });
+                
+                plans.push(enterprisePlan);
                 
                 callback();
             },
