@@ -67,6 +67,9 @@ $(document).bind('pageinit', function(){
                     ';
     var social_shown = false;
     $(document).scroll(function() {
+        if (!$('#providers').length) {
+            return;
+        }
         var target = $('#providers').offset().top-$(window).height();
         if (target > 0 && $(window).scrollTop() >= target && !social_shown) {
             $('.footer-social').html(social);
@@ -568,7 +571,7 @@ $(document).ready(function() {
         $.ajax({
             type: 'GET',
             url: '/promo_codes/' + promoUrlToken,
-            headers: { "cache-control": "no-cache" },
+            headers: { 'cache-control': 'no-cache' },
             success: function(data) {
                 setTimeout(function() {
                     $('#promo-code .promo-description').text('Subscribe now and get ' + data.description + '!');
