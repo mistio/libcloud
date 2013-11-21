@@ -22,6 +22,7 @@
                             <h2 class="s_service"></h2>
                             <div class="price_background">
                                 <p class="s_price"></p>
+                                <p class="s_new_price"></p>
                                 <p class="s_month"></p>
                             </div>
                             <ul>
@@ -42,6 +43,7 @@
                             <h2 class="s_service"></h2>
                             <div class="price_background">
                                 <p class="s_price"></p>
+                                <p class="s_new_price"></p>
                                 <p class="s_month"></p>
                             </div>
                             <ul>
@@ -62,6 +64,7 @@
                             <h2 class="s_service"></h2>
                             <div class="price_background">
                                 <p class="s_price"></p>
+                                <p class="s_new_price"></p>
                                 <p class="s_month"></p>
                             </div>
                             <ul>
@@ -82,6 +85,7 @@
                             <h2 class="s_service"></h2>
                             <div class="price_background">
                                 <p class="s_price"></p>
+                                <p class="s_new_price"></p>
                                 <p class="s_month"></p>
                             </div>
                             <ul>

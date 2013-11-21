@@ -20,10 +20,7 @@ $(document).ready(function() {
      */
     function initialize() {
 
-        //Blog module did not show blog posts, so we added this line
-        $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
-
-        clearPricingTable();
+        fillPricingTable();
         
         if (promo) {
             $.ajax({
@@ -31,22 +28,24 @@ $(document).ready(function() {
                 url: '/promo_codes/' + promo,
                 headers: { 'cache-control': 'no-cache' },
                 success: function(data) {
-                    console.info(data);
                     promo = data;
-                    updatePricingTable();
+                    showPricingTableDiscounts();
+                    normalizePricingTalbe();
                 }
             });
         }
+        
+        // Show blog
+        $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
         
     }
     
     
     /**
-     *  Bring pricing table
-     *  to normal state.
-     *  (meaning no discounts)
+     *  Fill pricing table
+     *  with available plans
      */
-    function clearPricingTable() {
+    function fillPricingTable() {
         
         plans.forEach(function(plan, index) {
             
@@ -74,7 +73,7 @@ $(document).ready(function() {
      *  Show available discounts
      *  on the pricing table
      */
-    function updatePricingTable() {
+    function showPricingTableDiscounts() {
         
         // Find the plans on which promo
         // code gives discount
@@ -89,24 +88,49 @@ $(document).ready(function() {
                     
                     var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.length);
                     var newPrice = Math.round(price * (1 - (promo.discount/100)));
-                    var newHTML = '<strike>' + plan.price + '</strike> $' + newPrice;
+                    var strikedPriceHTML = '<strike>' + plan.price + '</strike>';
                     var newDuration = 'for ' + promo.duration + ' days';
                     
                     // Update table
                     
-                    $(planElement).find('.s_price').html(newHTML);
+                    $(planElement).find('.s_price').html(strikedPriceHTML);
+                    $(planElement).find('.s_new_price').text('$' + newPrice);
                     $(planElement).find('.s_month').text(newDuration);
                     
                 }
             });
         });
     }
+    
+    
+    /**
+     *  Used to create a dummy
+     *  new price to plans that
+     *  don't have a promo discount.
+     *  This way the pricing table 
+     *  look decent.
+     */
+    function normalizePricingTalbe() {
+        var planHasPromo;
+        plans.forEach(function(plan, index) {
+            planHasPromo = false;
+            promo.plans.some(function(promo_plan) {
+                if (plan.title == promo_plan) {
+                    return planHasPromo = true;
+                }
+            });
+            if (!planHasPromo) {
+                var planElement = $('.price-box').eq(index);
+                $(planElement).find('.s_new_price').text('0').addClass('s_no_price');
+            }
+        });
+    }
 
 
     /**
-     *  Returns an object that
-     *  contains all of the
-     *  available plans
+     *  Push all available
+     *  plans to "plans"
+     *  global variable
      */
     function getAvailablePlans(callback) {
         

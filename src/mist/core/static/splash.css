@@ -594,7 +594,7 @@ span.webfwd-badge {
 }
 
 
-   .price_background {
+.price_background {
     background: #64b247; /*#5DC9B4;*/
     padding: 25px 0 25px 0;
     margin: 0;
@@ -604,12 +604,17 @@ span.webfwd-badge {
     color: #FFFFFF;
 }
 
-.s_price{
+.s_price, .s_new_price {
      font-size: 50px; /* 3.125em */
      font-weight: 700;
      margin: 0;
      padding: 10px 0 15px 0;
 }
+
+.s_no_price {
+    color: #64b247 !important;
+}
+
 .s_month {
     font-weight: 100;
     font-size: 14px;
