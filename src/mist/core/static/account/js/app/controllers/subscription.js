@@ -46,7 +46,7 @@ define('app/controllers/subscription', [
             purchaseSubFunction: function(result) {
                 var payload = {
                     'token': result ? result.id : null,
-                    'plan': Mist.subscriptionController.selectedPlan.title,
+                    'plan': Mist.subscriptionController.selectedPlan,
                     'promo_code': Mist.subscriptionController.promoCode
                 };
                 $.ajax({
@@ -102,7 +102,6 @@ define('app/controllers/subscription', [
                                       'months. 30-day money back guarantee';
                     }
 
-                                      
                     StripeCheckout.open({
                         key:         STRIPE_PUBLIC_KEY,
                         name:        name,
