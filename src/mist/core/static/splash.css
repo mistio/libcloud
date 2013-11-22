@@ -534,14 +534,23 @@ span.webfwd-badge {
     float: right;
 }
 
-    .price-grid {
-        width: 220px;
-        text-align: center;
-        text-shadow: none;
-        margin: 15px 10px 40px 10px;
-        padding: 0;
-   /*     font-family: 'Montserrat Alternates', Helvetica, Arial, sans-serif; */
+.price-grid {
+    width: 220px;
+    text-align: center;
+    text-shadow: none;
+    margin: 15px 10px 40px 10px;
+    padding: 0;
+    display: none;
+   /*font-family: 'Montserrat Alternates', Helvetica, Arial, sans-serif; */
     
+}
+
+.plan-buttons {
+    display: none;
+}
+
+.plan-buttons a {
+    display: none;
 }
 
 .price-box {
@@ -575,7 +584,6 @@ span.webfwd-badge {
     color: #677;
 }
 
-
 .s_service {
     font-size: 26px;
     font-weight: 600;
@@ -599,7 +607,7 @@ span.webfwd-badge {
 }
 
 
-   .price_background {
+.price_background {
     background: #64b247; /*#5DC9B4;*/
     padding: 25px 0 25px 0;
     margin: 0;
@@ -609,12 +617,22 @@ span.webfwd-badge {
     color: #FFFFFF;
 }
 
-.s_price{
+.s_price, .s_new_price {
      font-size: 50px; /* 3.125em */
      font-weight: 700;
      margin: 0;
      padding: 10px 0 15px 0;
 }
+
+.no_discount .s_new_price {
+    color: #64b247 !important;
+}
+
+.no_discount .s_price {
+    margin-bottom: -16px;
+    margin-top: 16px;
+}
+ 
 .s_month {
     font-weight: 100;
     font-size: 14px;

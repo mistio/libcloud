@@ -911,7 +911,7 @@ def promo_code(request):
     if not promo:
         promo = get_promo(request, '', code)
     if not promo:
-        return {}
+        return Response('Promo code not found', 404)
     return {
         'plans': promo['plans'],
         'title': promo['title'],
@@ -946,6 +946,31 @@ def pricing(request):
             'privacy_policy': privacy_policy,
             'tos': tos,}
 
+@view_config(route_name='plans', renderer='json')
+def list_plans(request):
+    ret = []
+    startup = {
+        'title': 'Startup',
+        'price': 149,
+        'machines_limit': 20,
+        'rules_limit': 10,
+        'data_retention': 1,
+        'data_retention_unit': "month"
+    }
+
+    basic = {
+        'title': "Basic",
+        'price': 39,
+        'machines_limit': 5,
+        'rules_limit': 5,
+        'data_retention': 1,
+        'data_retention_unit': "week"
+    }
+
+    ret.append(basic)
+    ret.append(startup)
+
+    return ret
 
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
