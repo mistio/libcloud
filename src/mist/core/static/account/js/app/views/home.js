@@ -29,7 +29,10 @@ define('app/views/home', [
                 if (promo && promo.send_to_purchase) {
                     Mist.subscriptionController.set('promoCode', promo.title);
                     Mist.subscriptionController.set('selectedPlan', promo.plans[0]);
-                    Mist.subscriptionController.purchase();
+                    info(promo);
+                    Ember.run.later(function() {
+                        Mist.subscriptionController.purchase();
+                    }, 3000);
                 }
             },
 
@@ -332,13 +335,15 @@ define('app/views/home', [
                     // Check if there is an available promo code
                     
                     Mist.promo_codes.forEach(function(promo) {
-                        promo.plans.forEach(function(promo_plan) {
+                        promo.plans.some(function(promo_plan) {
                             if (promo_plan == plan.title) {
                                 Mist.subscriptionController.set('promoCode', promo.title);
                                 $('#have-promo-link').hide();
+                                return true;
                             }
                         });
                     });
+                    
                     Mist.subscriptionController.set('selectedPlan', plan);
                     if (Mist.current_plan.title == "Enterprise" && (plan.title == "Startup" || plan.title == "Basic")) {
                         $('#change-plan-action').text('downgrade');

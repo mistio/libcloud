@@ -81,12 +81,18 @@ define('app/controllers/subscription', [
                             plan = mist_plan;
                         }
                     });
-                    
+                    var promo = null;
+                    Mist.promo_codes.some(function(promo_code) {
+                        if (that.promoCode == promo_code.title) {
+                            promo = promo_code;
+                            return true;
+                        }
+                    });
                     var name = 'Mist.io - ' + plan.title + ' plan';
                     var description = null;
-                    if (this.promoCode) {
+                    if (promo) {
                         var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
-                        price = Math.round(parseInt(price) * (1 - (this.promoCode.discount/100)));
+                        price = Math.round(parseInt(price) * (1 - (promo.discount/100)));
                         description = 'Monitor up to ' + plan.machine_limit + 
                                       ' servers with $' + price + '/month for ' +
                                       'months. 30-day money back guarantee';
