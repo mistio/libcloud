@@ -32,10 +32,7 @@
                               <li class="description-field-4"></li>
                             </ul>
                         </div>
-                        <div class="plan-buttons">
-                            <a class="upper-btn button signup-button"></a>
-                            <a class="lower-btn button signup-button"></a>
-                        </div>
+                        <a class="button signup-button">Get it!</a>
                     </div>
 
                     <!--
@@ -57,10 +54,7 @@
                               <li class="description-field-4"></li>
                             </ul>
                         </div>
-                        <div class="plan-buttons">
-                            <a class="upper-btn button signup-button"></a>
-                            <a class="lower-btn button signup-button"></a>
-                        </div>
+                        <a class="button signup-button">Get it!</a>
                     </div>
 
                     <!-- 
@@ -82,10 +76,7 @@
                               <li class="description-field-4"></li>
                             </ul>
                         </div>
-                        <div class="plan-buttons">
-                            <a class="upper-btn button signup-button"></a>
-                            <a class="lower-btn button signup-button"></a>
-                        </div>
+                        <a class="button signup-button">Get it!</a>
                     </div>
 
                     <!-- 
@@ -107,10 +98,7 @@
                               <li class="description-field-4"></li>
                             </ul>
                         </div>
-                        <div class="plan-buttons">
-                            <a class="upper-btn button signup-button"></a>
-                            <a class="lower-btn button signup-button"></a>
-                        </div>
+                        <a class="button signup-button">Get it!</a>
                     </div>
                     
                     <div class="section pricing-container">
