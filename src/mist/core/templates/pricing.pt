@@ -40,7 +40,7 @@
                               <li class="description-field-4"></li>
                             </ul>
                         </div>
-                        <a class="button signup-button">Get it!</a>
+                        <a class="button signup-button">Start</a>
                     </div>
 
                     <!--
@@ -62,7 +62,7 @@
                               <li class="description-field-4"></li>
                             </ul>
                         </div>
-                        <a class="button signup-button">Get it!</a>
+                        <a class="button signup-button">Start</a>
                     </div>
 
                     <!-- 
@@ -84,7 +84,7 @@
                               <li class="description-field-4"></li>
                             </ul>
                         </div>
-                        <a class="button signup-button">Get it!</a>
+                        <a class="button signup-button">Start</a>
                     </div>
 
                     <!-- 
@@ -106,7 +106,6 @@
                               <li class="description-field-4"></li>
                             </ul>
                         </div>
-                        <a class="button signup-button">Get it!</a>
                     </div>
                     
                     <div class="section pricing-container">

@@ -217,14 +217,13 @@ $(document).ready(function() {
         // Handle "Get it!" buttons
         $('.price-grid a').click(function(event) {
             
-            // Get plan title 
+            // Get plan title
             var plan = $(event.target).attr('data-plan');
             
             if (plan != 'Lite' && plan != 'Enterprise') {
-                sessionStorage.setItem('selected_plan', plan);
+                _gaq.push(['_trackEvent', 'Singup', plan]);
             }
             $('#header-sections a').eq(0).click(); // Click the top signup button
         });
     }
-
 });

@@ -386,7 +386,6 @@ $(document).ready(function() {
                        'company_name': company_name,
                        'number_of_servers': numberofservers,
                        'token': promoUrlToken,
-                       'selected_plan': sessionStorage.getItem('selected_plan'),
                 },
                 url: '/register',
                 headers: { 'cache-control': 'no-cache' },
