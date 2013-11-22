@@ -545,6 +545,11 @@ span.webfwd-badge {
     
 }
 
+.price-grid .signup-button {
+    width: 86%;
+    margin: 0;
+}
+
 .plan-buttons {
     display: none;
 }
@@ -1205,6 +1210,10 @@ px      68    160    252    344    436    528    620    712    */
         margin-right: 35%;
         width: 30%;
     }
+    
+    .price-grid .signup-button {
+        width: 81%;
+    }
 }
 
 
@@ -1401,7 +1410,11 @@ px      68    160    252    */
         margin-left: 30%;
         margin-right: 30%;
         width: 39%;
-    }    
+    }
+    
+    .price-grid .signup-button {
+        width: 81%;
+    }
 }
 
 
@@ -1516,6 +1529,10 @@ px      68    160    252    344    436    */
         margin-right: 10%;
         width: 80%;
     }
+
+    .price-grid .signup-button {
+        width: 93%;
+    }
 }
 
 @media only screen and (max-width: 480px) {
@@ -1543,6 +1560,10 @@ px      68    160    252    344    436    */
 
     #trial-bundle a {
         margin-left: 0;
+        width: 90%;
+    }
+
+    .price-grid .signup-button {
         width: 90%;
     }
 }
