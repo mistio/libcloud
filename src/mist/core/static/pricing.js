@@ -1,28 +1,24 @@
 $(document).ready(function() {
     
-    /**
-     *  Global variables
-     */
-    var promo = [];
-    var plans = [];
-    
-    // Call getAvailablePlans() to update the plans object
-    // and have it call the initialize() method when finished
-    getAvailablePlans(initialize);
-    
+    initialize();
         
     /**
      *  Starting point.
-     *  Checks if there is
-     *  an available promo
-     *  and such...
+     *  Sets up pricing table,
+     *  chekcs for promo code 
+     *  and shows the blog
      */
     function initialize() {
-
-        fillPricingTable();
         
-        // Show blog
-        $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
+        getAvailablePlans(continueInit);
+        
+        function continueInit(plans) {
+            console.info(plans);
+            fillPricingTable(plans);
+            showPricingTableOffers(getPromoCode(), plans);
+            
+            $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
+        }
     }
     
     
@@ -30,7 +26,7 @@ $(document).ready(function() {
      *  Fill pricing table
      *  with available plans
      */
-    function fillPricingTable() {
+    function fillPricingTable(plans) {
         
         plans.forEach(function(plan, index) {
             
@@ -58,7 +54,10 @@ $(document).ready(function() {
      *  Show available discounts
      *  on the pricing table
      */
-    function showPricingTableDiscounts() {
+    function showPricingTableOffers(promo, plans) {
+        
+        if (!promo) 
+            return;
         
         // Find the plans on which promo
         // code gives discount
@@ -85,6 +84,8 @@ $(document).ready(function() {
                 }
             });
         });
+        
+        normalizePricingTalbe(promo, plans);
     }
     
     
@@ -95,7 +96,10 @@ $(document).ready(function() {
      *  This way the pricing table 
      *  look decent.
      */
-    function normalizePricingTalbe() {
+    function normalizePricingTalbe(promo, plans) {
+        
+        if (!promo) return;
+        
         var planHasPromo;
         plans.forEach(function(plan, index) {
             planHasPromo = false;
@@ -118,6 +122,8 @@ $(document).ready(function() {
      *  global variable
      */
     function getAvailablePlans(callback) {
+        
+        var plans = [];
         
         // Construct lite plan
         
@@ -171,12 +177,22 @@ $(document).ready(function() {
                 
                 plans.push(enterprisePlan);
                 
-                callback();
+                callback(plans);
             },
             error: function(jqXHR) {
-                callback();
+                callback([]);
             }
         });
+    }
+
+    /**
+     *  Check if there is a promo
+     *  code in sessionStorage and
+     *  parse it to "promo" global
+     *  variable
+     */
+    function getPromoCode() {
+        return JSON.parse(sessionStorage.getItem('promo'));
     }
 
 });

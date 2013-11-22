@@ -104,29 +104,27 @@ $(document).ready(function() {
      */
     
     var promoUrlToken = null;
-    try {
-        promoUrlToken = PROMO_TOKEN;
-    } catch (e) {}
     
-    if ((window.location.href.indexOf('pricing') < 0) && promoUrlToken) {
-        $.ajax({
-            type: 'GET',
-            url: '/promo_codes/' + promoUrlToken,
-            headers: { 'cache-control': 'no-cache' },
-            success: function(data) {
-                // Store promo to pass it around the page
-                sessionStorage.setItem('promo', JSON.stringify(data));
-                
-                // Update signup buttons
-                var newSignUpText = 'Sign up (' + data.discount + '% discount)';
-                $('#top-signup-button').text(newSignUpText);
-                $('#header-sections a').eq(0).text(newSignUpText);
-                $('#pricing-signup-button').text(newSignUpText);
-            }
-        });
+    if (window.location.href.indexOf('pricing') < 0) {
+        try {
+            promoUrlToken = PROMO_TOKEN; // Code crashes here if PROMO_TOKEN doesn't exist. That's why it's in a try/catch
+            $.ajax({
+                type: 'GET',
+                url: '/promo_codes/' + promoUrlToken,
+                headers: {'cache-control': 'no-cache'},
+                success: function(data) {
+                    // Store promo to pass it around the page
+                    sessionStorage.setItem('promo', JSON.stringify(data));
+                    // Update signup buttons
+                    var newSignUpText = 'Sign up (' + data.discount + '% discount)';
+                    $('#top-signup-button').text(newSignUpText);
+                    $('#header-sections a').eq(0).text(newSignUpText);
+                    $('#pricing-signup-button').text(newSignUpText);
+                }
+            });
+        } 
+        catch (e) {}
     }
-    
-    
     
     
     $('#login .modal-header a.ui-btn').click(function(){
