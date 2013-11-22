@@ -95,40 +95,39 @@ $(document).bind('pageinit', function(){
 $(document).ready(function() {
 
     /**
-     *  Get promo
+     *  Check if there is a promo hash in 
+     *  the url and get if from the server
+     * 
+     *  Skip the proccess if user is on the
+     *  pricing page (means he has visited
+     *  splash page with promo_url beforehand)
      */
     
-    var promoCode = null;
     var promoUrlToken = null;
-    
     try {
-        // Code gets here when user directly vists splash page
-        if (PROMO_TOKEN) {
-            promoUrlToken = PROMO_TOKEN;
-        }
-    } catch (e) {
-        // Code gets here when user visits splash page from pricing page
-        if (window.name && window.name != 'undefined') {
-            promoCode = window.name;
-        }
-    }
+        promoUrlToken = PROMO_TOKEN;
+    } catch (e) {}
     
-    if ( (window.location.href.indexOf('pricing') == -1) && (promoUrlToken || promoCode)) {
-        var promoInfo = promoUrlToken ? promoUrlToken : promoCode;
+    if ((window.location.href.indexOf('pricing') < 0) && promoUrlToken) {
         $.ajax({
             type: 'GET',
-            url: '/promo_codes/' + promoInfo,
+            url: '/promo_codes/' + promoUrlToken,
             headers: { 'cache-control': 'no-cache' },
             success: function(data) {
+                // Store promo to pass it around the page
+                sessionStorage.setItem('promo', JSON.stringify(data));
                 
-                // Store promo to pass it to pricing page
-                window.name = data.title;
-                
-                $('#discount-dialog .promo-description').text('Subscribe now and get ' + data.description + '!');
-                window.location.href = "#discount-dialog";
+                // Update signup buttons
+                var newSignUpText = 'Sign up (' + data.discount + '% discount)';
+                $('#top-signup-button').text(newSignUpText);
+                $('#header-sections a').eq(0).text(newSignUpText);
+                $('#pricing-signup-button').text(newSignUpText);
             }
         });
     }
+    
+    
+    
     
     $('#login .modal-header a.ui-btn').click(function(){
         window.location='/'; 
@@ -378,7 +377,6 @@ $(document).ready(function() {
                        'name': name,
                        'company_name': company_name,
                        'number_of_servers': numberofservers,
-                       'promo_code': promoCode,
                        'token': promoUrlToken,
                 },
                 url: '/register',

@@ -3,9 +3,8 @@ $(document).ready(function() {
     /**
      *  Global variables
      */
-    var promo = window.name; // Promo code title is set to this variable from splash.js
+    var promo = [];
     var plans = [];
-    
     
     // Call getAvailablePlans() to update the plans object
     // and have it call the initialize() method when finished
@@ -22,22 +21,8 @@ $(document).ready(function() {
 
         fillPricingTable();
         
-        if (promo) {
-            $.ajax({
-                type: 'GET',
-                url: '/promo_codes/' + promo,
-                headers: { 'cache-control': 'no-cache' },
-                success: function(data) {
-                    promo = data;
-                    showPricingTableDiscounts();
-                    normalizePricingTalbe();
-                }
-            });
-        }
-        
         // Show blog
         $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
-        
     }
     
     
