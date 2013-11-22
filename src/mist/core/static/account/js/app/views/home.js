@@ -24,15 +24,11 @@ define('app/views/home', [
                 });
                 
                 // Call stripe if user registered with a sendToPurchase promo code
-                
                 var promo = Mist.promo_codes[Mist.promo_codes.length - 1];
                 if (promo && promo.send_to_purchase) {
                     Mist.subscriptionController.set('promoCode', promo.title);
                     Mist.subscriptionController.set('selectedPlan', promo.plans[0]);
-                    info(promo);
-                    Ember.run.later(function() {
-                        Mist.subscriptionController.purchase();
-                    }, 3000);
+                    Mist.subscriptionController.purchase();
                 }
             },
 
@@ -333,7 +329,7 @@ define('app/views/home', [
                     }
                     
                     // Check if there is an available promo code
-                    
+                    Mist.subscriptionController.set('promoCode', null);
                     Mist.promo_codes.forEach(function(promo) {
                         promo.plans.some(function(promo_plan) {
                             if (promo_plan == plan.title) {
