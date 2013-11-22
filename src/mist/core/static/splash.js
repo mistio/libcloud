@@ -115,15 +115,25 @@ $(document).ready(function() {
                 success: function(data) {
                     // Store promo to pass it around the page
                     sessionStorage.setItem('promo', JSON.stringify(data));
-                    // Update signup buttons
-                    var newSignUpText = 'Sign up (' + data.discount + '% discount)';
-                    $('#top-signup-button').text(newSignUpText);
-                    $('#header-sections a').eq(0).text(newSignUpText);
-                    $('#pricing-signup-button').text(newSignUpText);
+                    updateSignUpButtons(data);
                 }
             });
-        } 
-        catch (e) {}
+        } catch (e) {
+            // Check if promo code exists in session
+            // (occurs when user visits splash page from pricing page)
+            var promo = JSON.parse(sessionStorage.getItem('promo'));
+            if (promo) {
+                promoUrlToken = promo.urlToken;
+                updateSignUpButtons(promo);
+            }
+        }
+    }
+       
+    function updateSignUpButtons(promo) {
+        var newText = 'Sign up (' + promo.discount + '% discount)';
+        $('#top-signup-button').text(newText);
+        $('#header-sections a').eq(0).text(newText);
+        $('#pricing-signup-button').text(newText);
     }
     
     

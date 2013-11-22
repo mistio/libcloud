@@ -2,6 +2,7 @@ $(document).ready(function() {
 
     initialize();
 
+
     /**
      *  Main-like function
      */
@@ -90,7 +91,6 @@ $(document).ready(function() {
 
         normalizePricingTalbe(plans, promo);
     }
-
 
 
     /**
