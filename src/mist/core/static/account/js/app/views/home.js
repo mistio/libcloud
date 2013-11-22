@@ -340,7 +340,7 @@ define('app/views/home', [
                         });
                     });
                     
-                    Mist.subscriptionController.set('selectedPlan', plan);
+                    Mist.subscriptionController.set('selectedPlan', plan.title);
                     if (Mist.current_plan.title == "Enterprise" && (plan.title == "Startup" || plan.title == "Basic")) {
                         $('#change-plan-action').text('downgrade');
                     } else if (Mist.current_plan.title == "Startup" && plan.title == "Basic") {

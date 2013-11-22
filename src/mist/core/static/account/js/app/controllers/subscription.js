@@ -76,7 +76,9 @@ define('app/controllers/subscription', [
                     
                     // Construct description and name
                     var plan = null;
+                    info(that.selectedPlan);
                     Mist.plans.forEach(function(mist_plan) {
+                        info(mist_plan.title);
                         if (mist_plan.title == that.selectedPlan) {
                             plan = mist_plan;
                         }
