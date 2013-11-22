@@ -11,7 +11,14 @@
             <div id="pricing" class="wrap-section">
                 <div class="section">
                     <h2 id="pricing-title" class="section-title">Pricing</h2>
-                    <p class="pricing-top">15 day free trial. No credit card required, no commitment.</p>
+
+                    <div id="trial-bundle">
+                        <p class="pricing-top">15 day free trial. No credit card required, no commitment.</p>
+                        <a class="button signup-button" 
+                           data-rel="dialog" 
+                           data-transition="none" 
+                           data-overlay-theme="C" href="#signup">Get it for Free</a>
+                    </div>
 
                     <!-- 
                          Lite Plan

@@ -577,6 +577,13 @@ span.webfwd-badge {
     text-align: center;    
 }
 
+#trial-bundle a {
+    display: inline-block;
+    margin-left: 40%;
+    margin-right: 40%;
+    width: 20%;
+}
+
 /* #5DB212 */
 
 .price-grid h2 {
@@ -1192,6 +1199,12 @@ px      68    160    252    344    436    528    620    712    */
         float: left;
         margin-top: 30px;
     }
+    
+    #trial-bundle a {
+        margin-left: 35%;
+        margin-right: 35%;
+        width: 30%;
+    }
 }
 
 
@@ -1383,6 +1396,12 @@ px      68    160    252    */
     #tumblr-badge {
         float: left;
     }
+
+    #trial-bundle a {
+        margin-left: 30%;
+        margin-right: 30%;
+        width: 39%;
+    }    
 }
 
 
@@ -1491,7 +1510,12 @@ px      68    160    252    344    436    */
         width: 294px;
         padding: 0;
     }
-
+    
+    #trial-bundle a {
+        margin-left: 10%;
+        margin-right: 10%;
+        width: 80%;
+    }
 }
 
 @media only screen and (max-width: 480px) {
@@ -1515,5 +1539,10 @@ px      68    160    252    344    436    */
     #tumblr-badge {
         float: right;
         margin-top: 30px;
+    }
+
+    #trial-bundle a {
+        margin-left: 0;
+        width: 90%;
     }
 }

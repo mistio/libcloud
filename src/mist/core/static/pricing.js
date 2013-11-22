@@ -21,6 +21,7 @@ $(document).ready(function() {
             displayPricingTable(plans);
             displayOffers(plans, getPromoCode());
             displayBlog();
+            handleButtons();
         }
     }
 
@@ -203,4 +204,21 @@ $(document).ready(function() {
     function displayBlog() {
         $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
     }
+
+
+    /**
+     *  Handles get it and
+     *  get trial buttons
+     */
+    function handleButtons() {
+        
+        // Handle "Get it!" buttons
+        $('#price-grid a').click(function() {
+            
+        });
+        
+        // Handle "Get it for free" button
+        
+    }
+
 });
