@@ -534,13 +534,14 @@ span.webfwd-badge {
     float: right;
 }
 
-    .price-grid {
-        width: 220px;
-        text-align: center;
-        text-shadow: none;
-        margin: 15px 10px 40px 10px;
-        padding: 0;
-   /*     font-family: 'Montserrat Alternates', Helvetica, Arial, sans-serif; */
+.price-grid {
+    width: 220px;
+    text-align: center;
+    text-shadow: none;
+    margin: 15px 10px 40px 10px;
+    padding: 0;
+    display: none;
+   /*font-family: 'Montserrat Alternates', Helvetica, Arial, sans-serif; */
     
 }
 

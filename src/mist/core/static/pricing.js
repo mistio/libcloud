@@ -1,132 +1,138 @@
 $(document).ready(function() {
-    
+
     initialize();
-        
+
     /**
-     *  Starting point.
-     *  Sets up pricing table,
-     *  chekcs for promo code 
-     *  and shows the blog
+     *  Main-like function
      */
     function initialize() {
-        
+
+        // Available plans are being loaded 
+        // through an ajax call. So, we need
+        // to apply a callback logic to
+        // continue initializng the page 
+        // after plans have loaded
+
         getAvailablePlans(continueInit);
-        
+
         function continueInit(plans) {
-            console.info(plans);
-            fillPricingTable(plans);
-            showPricingTableOffers(getPromoCode(), plans);
-            
-            $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
+
+            displayPricingTable(plans);
+            displayOffers(plans, getPromoCode());
+            displayBlog();
         }
     }
-    
-    
+
+
     /**
-     *  Fill pricing table
-     *  with available plans
+     *  Dynamically fill pricing
+     *  information to html tables
+     *  and then make it visible
      */
-    function fillPricingTable(plans) {
-        
+    function displayPricingTable(plans) {
+
+        if (!plans) return;
+
         plans.forEach(function(plan, index) {
-            
+
             var planElement = $('.price-box').eq(index);
-            
+
             $(planElement).find('.s_service').text(plan.title);
             $(planElement).find('.s_price').text(plan.price);
             $(planElement).find('.s_month').text(plan.priceDuration);
-            
+
             if (index > 0) { // plan is not Lite
                 $(planElement).find('.description-field-1 div').text(plan.descriptionField1);
             } else {
                 $(planElement).find('.description-field-1').text(plan.descriptionField1);
             }
-            
+
             $(planElement).find('.description-field-2').text(plan.descriptionField2);
             $(planElement).find('.description-field-3').text(plan.descriptionField3);
             $(planElement).find('.description-field-4').text(plan.descriptionField4);
         });
-        
+
+        // Show up all pricing tables
+        $('#pricing .price-grid').show();
     }
-    
-    
+
+
     /**
-     *  Show available discounts
-     *  on the pricing table
+     *  Extract discounts from
+     *  promo object and display
+     *  them on the pricing table
      */
-    function showPricingTableOffers(promo, plans) {
-        
-        if (!promo) 
-            return;
-        
-        // Find the plans on which promo
+    function displayOffers(plans, promo) {
+
+        if (!promo || !plans) return;
+
+        // Find the plans for which promo
         // code gives discount
-        
         plans.forEach(function(plan, index) {
             promo.plans.forEach(function(promo_plan) {
                 if (plan.title == promo_plan) {
-                    
+
                     var planElement = $('.price-box').eq(index);
-                    
+
                     // Calculate new data
-                    
                     var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.length);
                     var newPrice = Math.round(price * (1 - (promo.discount/100)));
                     var strikedPriceHTML = '<strike>' + plan.price + '</strike>';
                     var newDuration = 'for ' + promo.duration + ' days';
-                    
+
                     // Update table
-                    
                     $(planElement).find('.s_price').html(strikedPriceHTML);
                     $(planElement).find('.s_new_price').text('$' + newPrice);
                     $(planElement).find('.s_month').text(newDuration);
-                    
                 }
             });
         });
-        
-        normalizePricingTalbe(promo, plans);
+
+        normalizePricingTalbe(plans, promo);
     }
-    
-    
+
+
+
     /**
-     *  Used to create a dummy
-     *  new price to plans that
-     *  don't have a promo discount.
-     *  This way the pricing table 
-     *  look decent.
+     *  When discount prices are
+     *  displayed, pricing table
+     *  becomes uneven. This
+     *  function uses css tricks
+     *  to bring it back to normal
      */
-    function normalizePricingTalbe(promo, plans) {
-        
-        if (!promo) return;
-        
-        var planHasPromo;
+    function normalizePricingTalbe(plans, promo) {
+
+       if (!promo || !plans) return;
+
+        var planHasPromo = false;
         plans.forEach(function(plan, index) {
+
+            // Find plans that don't have promo discount
             planHasPromo = false;
             promo.plans.some(function(promo_plan) {
-                if (plan.title == promo_plan) {
+                if (plan.title == promo_plan)
                     return planHasPromo = true;
-                }
             });
+
+            // Normalize plan table
             if (!planHasPromo) {
-                var planElement = $('.price-box').eq(index);
-                $(planElement).addClass('no_discount').find('.s_new_price').text('.');
+                $('.price-box').eq(index).addClass('no_discount').find('.s_new_price').text('.');
             }
         });
     }
 
 
     /**
-     *  Push all available
-     *  plans to "plans"
-     *  global variable
+     *  Create an object that
+     *  contains all pricing
+     *  related information 
+     *  about each plan
      */
     function getAvailablePlans(callback) {
-        
+
         var plans = [];
-        
+
         // Construct lite plan
-        
         var litePlan = {
             'title': 'Lite',
             'price': 'free',
@@ -136,9 +142,8 @@ $(document).ready(function() {
             'descriptionField3': 'Filter & tag into groups',
             'descriptionField4': 'Send commands from anywhere'
         };
-        
+
         // Construct enterprise plan
-        
         var enterprisePlan = {
             'title': 'Enterprise',
             'price': 'call',
@@ -148,21 +153,18 @@ $(document).ready(function() {
             'descriptionField3': 'Unlimited monitoring rules per server',
             'descriptionField4': 'Unrestricted data retention'
         };
-        
+
         // Get intermediate plans
-        
         $.ajax({
             url: '/plans',
             type: 'GET',
             success: function(data) {
-                
+
                 plans.push(litePlan);
-                
+
                 // Construct intermediate plans
-                
                 data.forEach(function(plan) {
-                    
-                    var intermediatePlan = {
+                    plans.push({
                         'title': plan.title,
                         'price': '$' + plan.price,
                         'priceDuration': 'per month',
@@ -170,13 +172,10 @@ $(document).ready(function() {
                         'descriptionField2': 'Monitoring & automation for ' + plan.machines_limit + ' servers',
                         'descriptionField3': plan.rules_limit + ' monitoring rules per server',
                         'descriptionField4': plan.data_retention + ' ' + plan.data_retention_unit + ' data retention'
-                    };
-                    
-                    plans.push(intermediatePlan);
+                    });
                 });
-                
+
                 plans.push(enterprisePlan);
-                
                 callback(plans);
             },
             error: function(jqXHR) {
@@ -185,21 +184,23 @@ $(document).ready(function() {
         });
     }
 
+
     /**
-     *  Check if there is a promo
+     *  Checks if there is a promo
      *  code in sessionStorage and
-     *  parse it to "promo" global
-     *  variable
+     *  return it
      */
     function getPromoCode() {
         return JSON.parse(sessionStorage.getItem('promo'));
     }
 
+
+    /**
+     *  Inject code to display
+     *  blog on the bottom of
+     *  the page,
+     */
+    function displayBlog() {
+        $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
+    }
 });
-
-
-
-
-
-
-
