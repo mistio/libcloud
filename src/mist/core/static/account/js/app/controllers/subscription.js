@@ -68,14 +68,38 @@ define('app/controllers/subscription', [
                 } else {
                     $('#change-plan-dialog-popup').hide();
                     var that = this;
+                    
+                    // Construct description and name
+                    var plan = null;
+                    Mist.plans.forEach(function(mist_plan) {
+                        if (mist_plan.title == that.selectedPlan.title) {
+                            plan = mist_plan;
+                        }
+                    });
+                    
+                    var name = 'Mist.io - ' + plan.title + ' plan';
+                    var description = null;
+                    if (this.promoCode) {
+                        var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
+                        price = Math.round(parseInt(price) * (1 - (this.promoCode.discount/100)));
+                        description = 'Monitor up to ' + plan.machine_limit + 
+                                      ' servers with $' + price + '/month for ' +
+                                      'months. 30-day money back guarantee';
+                    } else {
+                        description = 'Monitor up to ' + plan.machine_limit + 
+                                      ' servers with ' + plan.price + ' for ' +
+                                      'months. 30-day money back guarantee';
+                    }
+
+                                      
                     StripeCheckout.open({
                         key:         STRIPE_PUBLIC_KEY,
-                        name:        'mist.io',
+                        name:        name,
                         token:       that.purchaseSubFunction,
                         address:     true,
                         currency:    'usd',
                         panelLabel:  'Checkout',
-                        description: that.selectedPlan.title
+                        description: description,
                     });
                     $('#change-plan-dialog .ajax-loader').hide();
                 }

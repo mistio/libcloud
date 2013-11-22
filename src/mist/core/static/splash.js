@@ -130,7 +130,7 @@ $(document).ready(function() {
     }
        
     function updateSignUpButtons(promo) {
-        var newText = 'Sign up & get ' + promo.discount + '% discount)';
+        var newText = 'Sign up with ' + promo.discount + '% off';
         $('#top-signup-button').text(newText);
         $('#header-sections a').eq(0).text(newText);
         $('#pricing-signup-button').text(newText);
