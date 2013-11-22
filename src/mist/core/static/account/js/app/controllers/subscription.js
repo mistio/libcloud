@@ -13,6 +13,11 @@ define('app/controllers/subscription', [
             selectedPlan: null,
 
             cancelSubscription: function() {
+                
+                $('#change-plan-dialog p').text('Please wait...');
+                $('#change-plan-dialog button').button('disable');
+                $('#change-plan-dialog .ajax-loader').show();
+                
                 $.ajax({
                     url: '/account',
                     type: 'POST',
