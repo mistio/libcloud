@@ -97,7 +97,7 @@ Cloud management in your pocket
 PROMO_CONFIRMATION_EMAIL_BODY = \
 """Hi %s,
 
-We are excited to invite you to the mist.io private beta! 
+We are excited to invite you to the mist.io private beta!
 
 Please click on the following link to set your password and start using the service:
 
@@ -123,7 +123,7 @@ INVITATION_EMAIL_SUBJECT = u"[mist.io] you are invited to join the private beta"
 INVITATION_EMAIL_BODY = \
 """Hi %s,
 
-We are excited to invite you to the mist.io private beta! 
+We are excited to invite you to the mist.io private beta!
 
 Please click on the following link to set your password and start using the service:
 
@@ -150,7 +150,7 @@ RESET_PASSWORD_EMAIL_SUBJECT = "[mist.io] Password reset request"
 RESET_PASSWORD_EMAIL_BODY = \
 """Hi %s,
 
-We have received a request to change your password. 
+We have received a request to change your password.
 Please click on the following link:
 
 %sreset_password?key=%s
@@ -166,6 +166,25 @@ The mist.io bot
 %s
 Down to earth cloud computing
 """
+
+ALERT_EMAIL_BODY = """
+================== mist.io alert ===================
+
+Machine name: %s
+Host: %s
+Condition: %s
+State: %s
+Action: %s
+Date: %s
+
+===================== Details ======================
+
+%s - %s is %s
+%s
+
+%s
+"""
+
 BACKEND_KEYS = {
     'EC2': {'api_key' : '',
             'api_secret' : ''},
@@ -360,9 +379,9 @@ TOS = """
     <br />
   </li>
   <li><strong>Contact Information.</strong> The services hereunder are offered by Mist.io Inc., located at 620 Folsom St #100 San Francisco, CA 94107. You may contact us by sending correspondence to the foregoing address or by emailing us at support<img src="/core/at.png" />mist.io. If you are a California resident, you may have these Terms mailed to you electronically by sending a letter to the foregoing address with your electronic mail address and a request for these Terms.</li>
-</ol>   
+</ol>
             """
-            
+
 PRIVACY_POLICY = u"""
     <p dir="ltr">Last Updated: September 18, 2013</p>
     <p dir="ltr">Welcome, and thank you for your interest in Mist.io, Inc. (&ldquo;Mist.io&rdquo;, &ldquo;we,&rdquo; or &ldquo;us&rdquo;) and our Web site at <a href="https://mist.io">https://mist.io</a> (the &ldquo;Site&rdquo;). This Privacy Policy applies to this Site and all related web sites and mobile applications (including tablet applications) owned and operated by Mist.io. Mist.io values the privacy of all individuals who visit and use the Site (individually, &ldquo;User&rdquo; and collectively, &ldquo;Users&rdquo;) and makes it a priority to protect any personally identifiable information that it obtains from its Users. This Privacy Policy describes Mist.io&rsquo;s policies regarding what personally identifiable information Mist.io gathers from its Users, how Mist.io uses that information, and what Mist.io does to protect that information. This Privacy Policy is incorporated by reference in the Mist.io Terms of Use, and capitalized terms not defined herein are defined in the Mist.io Terms of Use. [hyperlink to Terms of Use]</p>
@@ -437,5 +456,5 @@ PRIVACY_POLICY = u"""
     <p dir="ltr">This Privacy Policy may be revised periodically without further notice to you and this will be reflected by a &ldquo;last updated&rdquo; date above. Please revisit this page to stay aware of any changes. Your continued use of the Site constitutes your agreement to this Privacy Policy and any future revisions.</p>
     <p dir="ltr"><strong>Contact Information:</strong></p>
     <p dir="ltr">Please contact Mist.io with any questions or comments about this Privacy Policy, your personal information, our third-party disclosure practices, or your consent choices by email at support@mist.io or by mail at: Mist.io, Inc., c/o Todd Carpenter, Esq., Wilson Sonsini Goodrich &amp; Rosati, 139 Townsend Street, Suite 150, San Francisco, CA 94107.</p>
-  
+
 """

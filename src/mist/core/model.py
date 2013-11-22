@@ -187,7 +187,7 @@ class User2UUID(MongoEngine):
         entry = self._mongo.find_one({'machine_list': {'$in': [uuid]}}) or {}
         self._reinit(entry)
 
-    email = user2uuid_entry.get('email', None)
-
-    return email
+    #~ email = user2uuid_entry.get('email', None)
+#~
+    #~ return email
 

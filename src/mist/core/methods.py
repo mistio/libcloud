@@ -214,7 +214,7 @@ def purchase_plan(user, plan_title, card=''):
 
     # find plan
     for plan in config.PLANS:
-        if plan_title = plan['title']:
+        if plan_title == plan['title']:
             break
 
     limit = plan['machine_limit']
@@ -280,7 +280,8 @@ def add_card(user, card):
         raise BadRequestError("User doesn't have a customer id set.")
 
 
-def get_stats(user, backend_id, machine_id, start, stop, step, expression):
+def get_stats(user, backend_id, machine_id,
+              start='', stop='', step='', expression=''):
     """Get all monitor data for this machine
 
     We contact the monitor server to get all collected data for a certain
@@ -304,10 +305,36 @@ def get_stats(user, backend_id, machine_id, start, stop, step, expression):
     if step:
         args += "step=%s" % step
     if args:
-        uri += "?" + args
+        uri += "?%s" % args
     try:
         ret = requests.get(uri, timeout=8)
         return ret.json()
     except Exception as exc:
         log.error("Stats not found: %s", exc)
-        return NotFound("Stats")
+        return ServiceUnavailableError()
+
+
+def get_loadavg(user, backend_id, machine_id, start='', stop=''):
+    """Get the loadavg png displayed in the machines list view."""
+    machine = user.backends[backend_id].machines[machine_id]
+    if not machine.hasMonitoring:
+        raise MethodNotAllowedError("Machine doesn't have monitoring enabled.")
+    if not machine.monitor_server:
+        raise NotFoundError("Monitor server not found.")
+
+    uri = "%s/machines/%s/loadavg" % (machine.monitor_server.uri, machine.uuid)
+    args = ""
+    if start:
+        args += "start=%s" % start
+    if stop:
+        args += "stop=%s" % stop
+    if args:
+        uri += "?%s" % args
+    try:
+        ret = requests.get(uri, timeout=8)
+        headers = {'Content-type': 'image/png', 'Accept': '*/*'}
+        ret = requests.get(str(ret.json()), headers=headers)
+        return ret.content
+    except Exception as exc:
+        log.error("Load average png not found: %s", exc)
+        return ServiceUnavailableError()

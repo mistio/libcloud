@@ -50,6 +50,13 @@ def user_from_field(key, value):
     return user
 
 
+def user_from_uuid(uuid):
+    user2uuid = User2UUID(config.MONGO_URI, 'mist', 'user2uuid')
+    user2uuid.get_from_uuid(uuid)
+    user = user_from_email(user2uuid.email)
+    return user
+
+
 def user_from_request(request, ext_auth=False, admin=False, redirect=False):
     """Given request, initiate User instance (mist.core.model.User)
 
@@ -133,37 +140,11 @@ def user_from_request(request, ext_auth=False, admin=False, redirect=False):
 
 @contextmanager
 def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
-    """Use it like this:
-        with get_user(request) as user:
-            code....
-    It will automagically clean up and save the data to the session and
-    the database.
-    If email argument is passed, it tries to lookup user based on email.
-    Otherwise it checks to see if user is logged in (user in session).
-    If that fails and if ext_auth is set to True, it tries to authenticate
-    the user using an auth_key (io speaking to core).
-    If readonly is set to True, no writes will be performed.
-
-    """
-
-    # This is supposed to work with the 'with' statement.
-    # You do a :
-    # with get_user as user:
-    #      do_stuff
-    # When the with statement is used, the part up until the yield is run
-    # and the value yielded is stored in the [as variable]. When the with
-    # block is exited in **any** way, the part after the yield statement
-    # is executed. Any exception happening in the with block, will be
-    # caught in this generator function. About how this works, see also:
-    # http://docs.python.org/release/2.5/whatsnew/pep-343.html
-    # By making this part of code a bit more complicated, we make many
-    # other functions a lot simpler.
-
     try:
         if email:
             user = user_from_email(request, email)
         else:
-            user = user_from_request(request, ext_auth=ext_auth)
+            user = user_from_request(request)
     except UserUnauthorizedError:
         yield None
     else:
@@ -341,3 +322,22 @@ def ip_from_request(request):
             request.get('HTTP_X_FORWARDED_FOR') or
             request.get('REMOTE_ADDR') or
             '0.0.0.0')
+
+
+def curr_plan_as_dict(user):
+    """Returns the current user plan as a dict to be sent to javascript.
+
+    If no plan exists, it returns an empty dict.
+    If a plan is expired, the has_expired flag is set.
+
+    """
+    if not user.plans:
+        return {}
+    plan = user.plans[-1]
+    return {
+        'title': plan.title,
+        'started': plan.started,
+        'expiration': plan.expiration,
+        'promo_code': plan.promo_code,
+        'has_expired': bool(plan.expiration and plan.expiration < time())
+    }

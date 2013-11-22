@@ -45,10 +45,11 @@ from mist.core.helpers import get_user, create_ext_auth_key
 
 log = getLogger(__name__)
 
+OK = Response("OK", 200)
 
-
-from mist.core.helpers import user_from_request, params_from_request
-from mist.core.helpers import send_email
+from mist.core.helpers import user_from_request, user_from_email, user_from_field
+from mist.core.helpers import params_from_request, ip_from_request
+from mist.core.helpers import send_email, curr_plan_as_dict
 
 from mist.io.exceptions import *
 from mist.core.exceptions import *
@@ -78,7 +79,7 @@ def check_auth(request):
     feedback = user.get('feedback', {})
     return {
         'auth_key': create_ext_auth_key(user),
-        'current_plan': user_current_plan(user),
+        'current_plan': curr_plan_as_dict(user),
         'user_details': {
             'name': user.first_name + ' ' + user.last_name,
             'company_name': user.feedback.company_name,
@@ -111,7 +112,7 @@ def account(request):
         'country': user.feedback.country,
         'number_of_servers': user.feedback.number_of_servers,
         'number_of_people': user.feedback.number_of_people,
-        'current_plan': user_current_plan(user),
+        'current_plan': curr_plan_as_dict(user),
         'user_plans': user_plans(user),
         'plans': config.PLANS,
         'card': user.card,
@@ -287,7 +288,7 @@ def users(request):
                     'invitation_accepted': user.get('invitation_accepted', None),
                     'activation_key': user.get('activation_key', None),
                     'last_login': user.get('last_login', None),
-                    'plan': user_current_plan(user),
+                    'plan': curr_plan_as_dict(user),
                     'plans': user_plans(user),
                     'status': user.get('status', None),
                     'role': user.get('role', None),
@@ -489,73 +490,84 @@ def home(request):
 @view_config(route_name='login', request_method='POST', renderer='json')
 @view_config(route_name='login_service', request_method='POST', renderer='json')
 def login(request):
+    """User posts authentication credentials (email, password).
+
+    If there is a 'return_to' parameter the user will be redirected to this
+    local url upon successfull authentication.
+
+    There is also an optional 'service' parameter, mainly meant to be used for
+    SSO. Currently the only valid value for 'service' is 'zendesk'.
+
+    """
     session = request.environ['beaker.session']
-    email = request.params.get('email', '').lower()
-    password = sha256(request.params.get('password', '')).hexdigest()
+    params = params_from_request(request)
+    email = params.get('email')
+    password = params.get('password')
+    if not email:
+        raise RequiredParameterMissingError('email')
+    if not password:
+        raise RequiredParameterMissingError('password')
+    email = email.lower()
+    password = sha256(password).hexdigest()
 
-    with get_user(request, email=email, refresh=True) as user:
-        if not (user and user.get('status') == 'confirmed'\
-          and password == user.get('password')):
-            session['statusmessage'] = 'Unauthorized'
-            return Response('Unauthorized', 401)
+    user = user_from_email(email)
+    if not user.status == 'confirmed' or password != user.password:
+        raise UserUnauthorizedError()
+    session['email'] = user.email
+    session.save()
+    with user.lock_n_load():
+        user.last_login = time()
+        user.save()
+    log_event(user.email, action='login')
 
-        if request.registry.settings['invite_only'] and not \
-            user.get('invitation_date', False) and user.get('role','') != 'Admin':
-            session['statusmessage'] = 'Wait for an invitation :)'
-            return Response('Unauthorized', 401)
-
-        # fix keypairs keyerror
-        if user.get('keypairs', False) == False:
-            user['keypairs'] = {}
-
-        session['email'] = email
-        session.save()
-
-        user['last_login'] = time()
-
-    log_event(request.registry.settings['mongo_uri'], email, action='login')
-
-    # Notify when someone logs in
-    if request.registry.settings['notification_level'] > 0:
-        subject = 'Someone logged in!'
-        sender = request.registry.settings['email_from']
-        body = 'Someone has just logged in using our credentials. Is it you?'
-        message = Message(subject=subject,
-                          sender=sender,
-                          recipients=["we@mist.io"],
-                          body=body)
-        #request.registry['mailer'].send_immediately(message,
-        #                                            fail_silently=True)
-
-    service = request.matchdict.get('service') or request.params.get('service') or ''
+    service = request.matchdict.get('service') or params.get('service') or ''
     return_to = request.params.get('return_to', '')
     redirect = ''
-    if service.lower() == 'zendesk':
+    if not service:
+        # TODO: check that return_to is a local url
+        redirect = return_to
+    elif service.lower() == 'zendesk':
         redirect = zendesk_sso(user, return_to)
-    elif service.lower() == 'account':
-        redirect = '/account'
-    elif service.lower() == 'feedback':
-        redirect = '/feedback'
+    else:
+        raise BadRequestError("Invalid service '%s'." % service)
     return {'auth': True, 'redirect': redirect}
 
 
-@view_config(route_name='login', request_method='GET')
-@view_config(route_name='login_service', request_method='GET')
+@view_config(route_name='login', request_method='GET',
+             renderer='templates/home.pt')
+@view_config(route_name='login_service', request_method='GET',
+             renderer='templates/home.pt')
 def login_get(request):
+    """User visits login form.
+
+    If there is a 'return_to' parameter the user will be redirected to this
+    local url upon successfull authentication.
+
+    There is also an optional 'service' parameter, mainly meant to be used for
+    SSO. Currently the only valid value for 'service' is 'zendesk'.
+
+    """
     service = request.matchdict.get('service', '')
-    return_to = request.params.get('return_to', '')
-    with get_user(request, readonly=True) as user:
-        if not user:
-            return render_to_response('templates/home.pt',
-                {'login': True, 'service':service, 'return_to':return_to},
-                request = request)
+    params = params_from_request(request)
+    return_to = params.get('return_to', '')
+    try:
+        user = user_from_request(request)
+        if not service:
+            return HTTPFound('/')
         if service.lower() == 'zendesk':
-            return HTTPFound(zendesk_sso(user, return_to), 302)
-        return HTTPFound('/', 302)
+            return HTTPFound(zendesk_sso(user, return_to))
+        raise BadRequestError("Invalid service '%s'." % service)
+    except UserUnauthorizedError:
+        return {'login': True, 'service': service, 'return_to': return_to}
 
 
 @view_config(route_name='logout')
 def logout(request):
+    """User logs out.
+
+    If user is an admin under su, he returns to his regular user.
+
+    """
     session = request.environ['beaker.session']
     if 'su' in session:
         log.warn("Su logout")
@@ -569,6 +581,7 @@ def logout(request):
 
 @view_config(route_name='register', request_method='POST')
 def register(request):
+    """New user signs up."""
     params = params_from_request(request)
     email = params.get('email').lower()
     promo_code = params.get('promo_code')
@@ -686,14 +699,13 @@ def forgot_password(request):
 
 
 @view_config(route_name='reset_password')
-def reset_password_get(request):
+def reset_password(request):
     """User visits reset password form and posts his email address."""
     params = params_from_request(request)
     key = params.get('key')
     (token, email) = decrypt(key, config.SECRET).split(':')
-
     user = user_from_email(email)
-    if user.status != confirmed:
+    if user.status != 'confirmed':
         # this shouldn't ever happen, but still...
         raise MethodNotAllowedError()
     if token != user.password_reset_token:
@@ -725,89 +737,47 @@ def reset_password_get(request):
     raise BadRequestError("Bad method %s" % request.method)
 
 
+@view_config(route_name='set_password')
+def set_password(request):
+    """User visits confirm link and sets password."""
+    params = params_from_request(request)
+    key = params.get('key', '')
+    if not key:
+        raise RequiredParameterMissingError('key')
+    (token, email) = decrypt(key, config.SECRET).split(':')
+    user = user_from_email(email)
+    if user.status != 'confirmed':
+        raise MethodNotAllowedError()
+    if token != user.password_set_token:
+        raise BadRequestError("invalid set password token.")
+    delay = time() - user.password_set_token_created
+    if delay > config.RESET_PASSWORD_EXPIRATION_TIME:
+        raise MethodNotAllowedError("Password set token has expired.")
 
-@view_config(route_name='set_password', request_method='GET',
-             renderer='templates/home.pt')
-def set_password_get(request):
-    "User visits confirm link and gets to the password set page"
-
-    key = request.params.get('key', '')
-
-    (token, email) = decrypt(key, request.registry.settings['secret']).split(':')
-    with get_user(request, email=email, readonly=True) as user:
-        if not user:
-            return Response('Bad Request', 400)
-
-        status = user.get('status', None)
-        token_created = user.get('password_set_token_created', 0)
-
-    if status != 'confirmed':
-        # this shouldn't ever happen, but still...
-        return Response('Method not Allowed', 405)
-
-    if token != user.get('password_set_token', None):
-        return Response('Bad Request', 400)
-
-    try:
-        if time() - request.registry.settings['reset_password_expiration_time'] > token_created:
-            return Response('Gone', 410)
-    except:
-        return Response('Bad Request', 400)
-
-    privacy_policy = request.registry.settings['privacy_policy']
-    tos = request.registry.settings['tos']
-    return {'layout' : splash_layout(),
-            'privacy_policy': privacy_policy,
-            'tos': tos,
-            'pw_set': True}
-
-
-@view_config(route_name='set_password', request_method='POST')
-def set_password_post(request):
-    "User visits password set form and submits password"
-    key = request.params.get('key', '')
-    session = request.environ['beaker.session']
-    (token, email) = decrypt(key, request.registry.settings['secret']).split(':')
-
-    with get_user(request, email=email) as user:
-        if not user:
-            return Response('Bad Request', 400)
-
-        status = user.get('status', None)
-        token_created = user.get('password_set_token_created', 0)
-
-        if status != 'confirmed':
-            # this shouldn't ever happen, but still...
-            return Response('Method not Allowed', 405)
-
-        if token != user.get('password_set_token', None):
-            return Response('Bad Request', 400)
-
-        try:
-            if time() - request.registry.settings['reset_password_expiration_time'] > token_created:
-                return Response('Gone', 410)
-        except:
-            return Response('Bad Request', 400)
-
-        #set password
-        password = request.params.get('password', '')
-        password_confirm = request.params.get('password_confirm', '')
-
-        if not password or password != password_confirm:
-            return Response('Bad Request', 400)
-
-        user['password'] = sha256(password).hexdigest()
-        user['password_set_token_created'] = 0
-        # fix keypairs keyerror
-        if user.get('keypairs', False) == False:
-            user['keypairs'] = {}
-
+    if request.method == 'GET':
+        return render_to_response(
+            'templates/home.pt',
+            {
+                'layout' : splash_layout(),
+                'privacy_policy': config.PRIVACY_POLICY,
+                'tos': config.TOS,
+                'pw_set': True
+            },
+            request=request
+        )
+    elif request.method == 'POST':
+        password = params.get('password')  # TODO: Confirm password in js
+        if not password:
+            raise RequiredParameterMissingError('password')
+        # set password
+        with user.lock_n_load():
+            user.password = sha256(password).hexdigest()
+            user.password_set_token_created = 0
+            user.save()
+        # log in user
+        session = request.environ['beaker.session']
         session['email'] = email
         session.save()
-
-    return Response('OK', 200)
-
-
 
 
 @view_config(route_name='alerts', request_method='GET', renderer='json')
@@ -817,6 +787,7 @@ def list_alerts(request, renderer='json'):
     ret = {}
     return ret
 
+
 @view_config(route_name='alerts', request_method='POST', renderer='json')
 def send_alert(request, renderer='json'):
     """Forwards an alert event"""
@@ -824,12 +795,14 @@ def send_alert(request, renderer='json'):
     ret = {}
     return ret
 
+
 @view_config(route_name='alert_settings', request_method='GET', renderer='json')
 def list_alert_settings(request, renderer='json'):
     """List all the alert rules"""
     #TODO: populate this
     ret = {}
     return ret
+
 
 @view_config(route_name='alert_settings', request_method='POST', renderer='json')
 def update_alert(request, renderer='json'):
@@ -871,7 +844,7 @@ def check_monitoring(request):
 
         feedback = user.get('feedback', {})
         ret = {
-               'current_plan': user_current_plan(user),
+               'current_plan': curr_plan_as_dict(user),
                'auth_key': create_ext_auth_key(user),
                'machines': [],
                'rules': rules,
@@ -900,49 +873,11 @@ def get_loadavg(request, action=None):
     machine_id = request.matchdict['machine']
     params = params_from_request(request)
     start = params.get('start')
-    step = params.get('step')
+    stop = params.get('stop')
     user = user_from_request(request)
-
-    with get_user(request, readonly=True, ext_auth=True) as user:
-        if not user:
-            log.warn('Unauthorized access to get_stats by %s' % user.get('email', ''))
-            return Response('Unauthorized', 401)
-
-        backend_id = request.matchdict['backend']
-        machine_id = request.matchdict['machine']
-        backend = user['backends'].get(backend_id, None)
-        if not backend:
-            return Response('No such backend id %s' % backend_id, 503)
-
-        machines = user['backends'][backend_id].get('machines',{})
-
-        machine = machines.get(machine_id, None)
-        if not machine:
-            return Response('NotFound', 404)
-
-        uri = None
-        if machine.get('monitor_server', None):
-            uuid = machine['uuid']
-            uri = '%s/machines/%s/loadavg?' % (machine['monitor_server']['uri'], uuid)
-            if start:
-                uri = '%s&start=%d' % (uri, int(start))
-            if step:
-                uri = '%s&step=%d' % (uri, int(step))
-
-        timedout = 0
-        for i in range(0,1):
-            try:
-                r = requests.get(uri, timeout=8)
-                headers = {'Content-type': 'image/png', 'Accept': '*/*'}
-                ret = requests.get('%s' % r.json(), headers=headers)
-                response = Response(ret.content, request=request, content_type='image/png')
-                return response
-            except Exception, e:
-                timedout = timedout + 1
-                log.warn('Cannot get loadavg from %s: %s, timeout = %d' % (uri, e, timedout))
-
-        return Response('Service Unavailable', 503)
-
+    img = mist.core.methods.get_loadavg(user, backend_id, machine_id,
+                                        start, stop)
+    return Response(img, content_type='image/png', request=request)
 
 
 @view_config(route_name='update_monitoring', request_method='POST',
@@ -1278,77 +1213,77 @@ def delete_rule(request):
     return Response('OK', 200)
 
 
+def alert_action(user, rule_id, value, trigger,
+                 backend_id='', machine_id='', action=''):
+    """Notify user that alert was triggered.
 
-alert_mail_template = """
-================== mist.io alert ===================
-
-Machine name: %s
-Host: %s
-Condition: %s
-State: %s
-Action: %s
-Date: %s
-
-===================== Details ======================
-
-%s - %s is %s
-%s
-
-"""
-
-
-def alert_action(request, params, action, metric, dns_name, name, public_ips, email, template=None):
-    """
+    params:
+        user: The user object of the user whose alert is being triggered.
+        rule_id: The id of the rule triggered. None if it's a dummy rule.
+        value: The current value of the rules metric. None if no data alert.
+        backend_id, machine_id: Required iff rule_id is None.
+        action: Optional, will override the action string sent by email
+        trigger: Not sure what this is, but it sure is required.
     """
 
-    trigger = params.get('trigger', -2)
-    description = params.get('description', None)
-    timestamp = params.get('timestamp', None)
-    time_to_wait = params.get('time_to_wait', None)
-    if trigger == 1:
-        state = "WARNING"
-    elif trigger == 0:
-        state = "OK"
-    else:
-        log.debug("Trigger is %d" % trigger)
-    value = params.get('value', None)
-    if public_ips:
-        if len(public_ips) > 1:
-            ips = ', '.join(public_ips)
+    if rule_id:
+        # not a dummy rule
+        rule = user.rules[rule_id]
+        backend_id = rule.backend
+        machine_id = rule.machine
+    machine = user.backends[backend_id].machines[machine_id]
+
+    if value is None:
+        # no data alert
+        if not rule_id:
+            # dummy rule
+            condition = "No data"
+            metric = "Monitoring data"
+            value = "unavailable"
         else:
-            ips = public_ips[0]
-
-    sender = 'alert@mist.io'
-    if dns_name != 'n/a':
-        hostname = dns_name
+            # no data for user defined rule
+            condition = "Monitoring data unavailable"
+            metric = "Monitoring data"
+            value = "unavailable"
     else:
-        hostname = None
-    if public_ips:
-        if len(public_ips) > 1:
-            ips = ', '.join(public_ips)
-        else:
-            ips = public_ips[0]
-    rule_id = params.get("rule_id", None)
-    rule = params.get("rule", None)
-    #log.error(rule)
-    if not rule:
-        rule = "No data"
-    elif rule == "No data for alert":
-        rule = "Monitoring stats unavailable"
-        metric = "Monitoring data"
-        value = "unavailable"
+        # regular alert
+        condition = "%s %s %s for %s seconds" % (rule.metric,
+                                                 rule.operator,
+                                                 rule.value,
+                                                 rule.time_to_wait)
+        if not action:
+            action = rule.action
+        metric = rule.metric
+
+    state = "OK" if trigger == 0 else "WARNING"
+    # calculate nice host label
+    ips = ", ".join(machine.public_ips)
+    hostname = machine.dns_name if machine.dns_name != 'n/a' else ''
+    if not hostname:
+        host = ips
     else:
-        rule = "%s %s for %s seconds" % (metric, rule, time_to_wait)
+        host = "%s (%s)" % (hostname, ips)
 
-    subject = '[mist.io] *** %s *** from %s: %s' % (state, name, metric)
-
+    # calculate current time in human readable format
     local_time = datetime.datetime.now().strftime('%a, %d %b %Y %H:%M:%S')
     local_time = "%s PDT (UTC-7)" % local_time
-    secs = int(time() - timestamp)
-    if secs == 1:
-        secs_ago = "%d second ago" % secs
+
+    # calculate time ago in human readable format
+    secs = abs(int(time() - timestamp))
+    mins, secs = divmod(secs, 60)
+    hours, mins = divmod(mins, 60)
+    time_ago = ""
+    if hours:
+        time_ago += "%dh" % hours
+    if mins:
+        time_ago += "%dm" % mins
+    if secs:
+        time_ago += "%ds" % secs
+    if time_ago:
+        time_ago += " ago"
     else:
-        secs_ago = "%d seconds ago" % secs
+        time_ago = "just now"
+
     if metric == 'cpu':
         formatted_value = '%s%%' % int(value * 100)
     elif metric == 'ram':
@@ -1357,15 +1292,27 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
         formatted_value = '%s KB/s' % int(value / 1000)
     else:
         formatted_value = '%s' % value
-    if not hostname:
-        hostname = "%s" % ips
-    else:
-        hostname = "%s (%s)" % (hostname, ips)
-    if not template:
-        template = alert_mail_template
-    body = template % (name, hostname, rule, state, action, local_time, state, metric, formatted_value, secs_ago)
 
-    return send_email(request, subject, sender, [email], body)
+    machine_link = "%s/#/machines/%s" % (config.CORE_URI, machine_id)
+
+    # construct email
+    sender = 'alert@mist.io'
+    subject = "[mist.io] *** %s *** from %s: %s" % (state,
+                                                    machine.name,
+                                                    metric)
+    body = config.ALERT_EMAIL_BODY % (machine.name,
+                                      host,
+                                      condition,
+                                      state,
+                                      action,
+                                      local_time,
+                                      state,
+                                      metric,
+                                      formatted_value,
+                                      time_ago,
+                                      machine_link)
+
+    return send_email(subject, sender, user.email, body)
 
 
 
@@ -1425,36 +1372,6 @@ def cmd_action(request, params, user, machine_id, backend_id, command, metric, d
     return 0
 
 
-def reboot_action(request, backends, backend_id, machine_id, email):
-    """
-    """
-    params = request.json_body
-    trigger = params.get('trigger', -3)
-
-    if trigger == 1:
-        #FIXME: don't know what this is for. D.R.
-        #dirty patch request, to reuse helpers.connect
-        #~ request.environ['beaker.session']['backends'] = backends
-        request.environ['beaker.session']['email'] = email
-        reboot_machine(request, backend_id, machine_id, email=email)
-    return 0
-
-
-def destroy_action(request, backends, backend_id, machine_id, email):
-    """
-    """
-    params = request.json_body
-    trigger = params.get('trigger', -3)
-
-    if trigger == 1:
-        #FIXME: don't know what this is for. D.R.
-        #dirty patch request, to reuse helpers.connect
-        #~ request.environ['beaker.session']['backends'] = backends
-        request.environ['beaker.session']['email'] = email
-        destroy_machine(request, backend_id, machine_id, email=email)
-    return 0
-
-
 def nodata_action(request, metric, dns_name, name, public_ips, email, backends, backendId, machineId):
     """
     """
@@ -1482,147 +1399,79 @@ def nodata_action(request, metric, dns_name, name, public_ips, email, backends, 
 
 @view_config(route_name='rules', request_method='PUT')
 def rule_triggered(request):
-    """Triggers action based on a rule.
-    """
+    """Takes action based on a rule being triggered."""
     session = request.environ['beaker.session']
-    mongo_uri = request.registry.settings['mongo_uri']
-    connection = MongoClient(mongo_uri)
-    db = connection['mist']
-    users = db.users
+    params = params_from_request(request)
+    machine_uuid = params.get('machine_uuid')
+    machine_password = params.get('machine_password')
+    rule_id = params.get('rule_id')
+    description = params.get('description')
+    notified = int(params.get('notified'))
+    trigger = int(params.get('trigger', -2))
+    timestamp = params.get('timestamp')
+    time_to_wait = params.get('time_to_wait')
+    value = params.get('value')
+    # params used in case of dummy rule
+    metric = params.get('metric')
+    backend_id = params.get('backend_id')
+    machine_id = params.get('machine_id')
 
-    try:
-        params = request.json_body
-        machine_uuid = params.get('machine_uuid', None)
-        rule_id = params.get('rule_id', None)
-    except:
-        log.error("bad json %s" % request)
-        return Response('Bad Request', 400)
-
-    email = uuid_to_user(db, machine_uuid)
-
-    # get user
-    if email:
-        user = users.find_one({'email': email})
-
-    if not user:
-        log.error("No such User")
-        return Response('No such user', 401)
-
+    if not machine_uuid:
+        raise RequiredParameterMissingError('machine_uuid')
     if not rule_id:
-        log.error("empty rule_id")
-        return Response('Bad request', 400)
-
-    # Try to find the rule in the user's mongodb object
-    rule = user['rules'].get(rule_id, None)
-    if not rule:
-        # if it's not successful, it means we're talking
-        # about our dummy rules to check for monitoring stats
-        log.info("Cannot find rule_id %s in user's dict" % rule_id)
-        log.info("This means it's an automated rule")
-        metric = params.get('metric', None)
-        backend_id = params.get('backend', None)
-        machine_id = params.get('machine', None)
-    else:
-        # else, we're OK, we get stuff from the mongodb object
-        metric = rule.get('metric', None)
-        backend_id = rule.get('backend', None)
-        machine_id = rule.get('machine', None)
-
-    if not metric or not backend_id or not machine_id:
-        # somehting is wrong, eiter request.json or the rule object are corrupt
-        log.error("Cannot get info from rule/parameters")
-        log.error("metric, backend, machine = %s, %s, %s" % (metric, backend_id, machine_id))
-        return Response('Internal Server Error', 500)
-
-    backends = user['backends']
-    backend = backends.get(backend_id, None)
-    if not backend:
-        log.error('Cannot find backend with id %s' % backend_id)
-        return Response('Internal Server Error', 500)
-
-    machine = backend['machines'].get(machine_id, None)
-    if not machine:
-        log.error('Cannot find machine with id %s' % machine_id)
-        return Response('Internal Server Error', 500)
+        raise RequiredParameterMissingError('rule_id')
+    user = user_from_uuid(machine_uuid)
+    machine = user.backends[backend_id].machines[machine_id]
 
     # Making sure we get triggered by mist.alert. If we don't auth
     # we'll have malicious users triggering arbitrary rules :S
     # FIXME: do proper auth, don't just compare the plaintext password :S
-    machine_password = params.get('machine_password', None)
-    if machine_password != machine['collectd_password']:
-        return Response('Unauthorized', 401);
+    if machine_password != machine.collectd_password:
+        raise UnauthorizedError()
 
-    # get data for the alert mail
-    dns_name = machine.get('dns_name', None)
-    name = machine.get('name', None)
-    public_ips = machine.get('public_ips', None)
-    description = params.get('description', None)
-
-    if not dns_name or not public_ips or not name:
-        log.debug("dns_name, name, public_ips %s %s %s" % (dns_name, name, public_ips))
-        # Can't activate alert without this info
-        return Response('Internal Server Error', 500)
-
-    if not rule:
-        # If we cannot find the rule object in the database,
-        # and we are here, we have to check if its really a
-        # no data alert.
-        log.info("Cannot get action from rule, maybe its a no data alert")
+    # Check for dummy rules and NODATA alerts
+    if rule_id not in user.rules:
         if 'NO DATA' in description:
-            log.info("Handle no data case")
-            return nodata_action(request, metric, dns_name, name, public_ips, email, backends, backend_id, machine_id)
-        else:
-            log.info("No, something is wrong :S")
-            return Response('Internal Server Error', 500)
-    else:
-        action = rule.get('action', None)
-        log.info("our rule action is : %s" % action)
-
+            # dummy rule triggered
+            log.info("Dummy rule triggered for user %s.", user.email)
+            return nodata_action()    # FIXME
+        raise NotFoundError("Rule '%s'." % rule_id)
+    rule = user.rules[rule_id]
     if 'NO DATA' in description:
-        log.debug("Handle no data case, for user-added rules")
-        return nodata_action(request, metric, dns_name, name, public_ips, email, backends, backend_id, machine_id)
+        # user defined rule got no data
+        log.info("User defined rule '%s' for user '%s' got no data.",
+                 rule_id, user.email)
+        return nodata_action(user, rule.backend_id, rule.machine_id) # FIXME
 
-    notified = params.get('notified', None)
-    trigger = params.get('trigger', -2)
-    if action == 'alert':
+    # Process alert
+    if rule.action == 'alert':
         if notified == 0 and trigger == 1:
-            # FIXME: we get here to say OK, but we havent notified for a warning :S
-            # BUG BUG BUG BUG
-            log.error("Hit on a bug due to alert/rules inconsistency")
-        alert_action(request, params, action, metric, dns_name, name, public_ips, email)
-    elif action == 'command':
-            command = rule.get('command', None)
-            log.debug("Will now execute command %s for user %s in machine %s" % (command, email, name))
-            ret = cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email)
-            if ret == 1:
-                return Response('Backend not found', 404)
-    elif action == 'reboot':
-            log.debug("REBOOT machine %s (%s) for user %s " % (name, machine_uuid, email))
-            if int(notified) == 1 or trigger != 1:
-                ret = reboot_action(request, backends, backend_id, machine_id, email)
-                if ret == 1:
-                    log.error("cannot REBOOT machine %s (%s) for user %s, backend not found" % (name, machine_uuid, email))
-                    return Response('Backend not found', 404)
-                action_string = "%s" % action
-            else:
-                action_string = "%s -- Reminder %d" % (action, notified - 1)
-            alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
-    elif action == 'destroy':
-            log.debug("DESTROY machine %s (%s) for user %s " % (name, machine_uuid, email))
-            if int(notified) == 1 or trigger != 1 :
-                ret = destroy_action(request, backends, backend_id, machine_id, email)
-                if ret == 1:
-                    return Response('Backend not found', 404)
-                else:
-                    action_string = "%s" % action
-                    alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
-            else:
-                log.warning("We still get triggered to destroy, notified = %d" % notified)
+            # FIXME: we get here to say OK, but we haven't notified
+            # for a warning :S
+            log.error("Hit on a bug due to alert/rules inconsistency.")
+        alert_action(user, rule_id, value, trigger)
+    elif rule.action == 'command':
+        log.info("Executing command '%s' for machine with uuid '%s' for user "
+                 "%s", rule.command, machine.uuid, user.email)
+        mist.io.methods.ssh_command(user, backend_id, machine_id,
+                                    machine.public_ips[0], rule.command)
+    elif rule.action == 'reboot':
+        if notified == 1 or trigger != 1:
+            log.info("Rebooting machine with uuid '%s' for user '%s'.",
+                     machine.uuid, user.email)
+            try:
+                mist.io.methods.reboot_machine(user,
+                                               rule.backend_id,
+                                               rule.machine_id)
+            except Exception as exc:
+                log.error("Error %r rebooting machine with uuid '%s' for user "
+                          "'%s'.", exc, machine.uuid, user.email)
+        alert_action()
+    elif rule.action == 'destroy':
+        pass
     else:
-        log.error("Unknown action %s for machine %s and user %s" % (action, name, email))
-        return Response('Bad Request', 400)
-
-    return Response('OK', 200)
+        log.error("Invalid rule action: '%s'.", rule.action)
+        raise BadRequestError("Invalid rule action: '%s'." % rule.action)
 
 
 def add_months(months):

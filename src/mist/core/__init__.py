@@ -27,7 +27,7 @@ from mist.core.cache import CacheMiddleware
 from mist.core.carbonclient import bulkupdate
 from mist.core.helpers import encrypt
 from mist.core.scripts.user_actions_shell import main as uas_main
-from mist.core.views import user_current_plan
+from mist.core.views import curr_plan_as_dict
 
 log = logging.getLogger('mist.core')
 
@@ -117,7 +117,7 @@ def main(global_config, **settings):
 
     config.add_route('rules', '/rules')
     config.add_route('rule', '/rules/{rule}')
-    
+
     config.add_route('manage', '/manage')
     config.add_route('account', '/account')
     config.add_route('feedback', '/feedback')
@@ -266,15 +266,15 @@ def update_customer_data():
     db = conn['mist']
     users = db.users
     logging = db.logging
-    
+
     site_id = user_config['CUSTOMERIO_SITEID']
     api_key = user_config['CUSTOMERIO_APIKEY']
     secret = user_config['SECRET']
     timestamp = int(time())
-    
+
     from customerio import CustomerIO
     cio = CustomerIO(site_id, api_key)
-    #csvwriter.writerow(['email', 'first_name', 'last_name', 'status', 'last_login', 'activation_date', 'backends', 'keypairs', 'feedback', 'number_of_servers', 'country', 'number_of_people', 'machine_count', 'monitored_machines', 'token', 'has_trial']) 
+    #csvwriter.writerow(['email', 'first_name', 'last_name', 'status', 'last_login', 'activation_date', 'backends', 'keypairs', 'feedback', 'number_of_servers', 'country', 'number_of_people', 'machine_count', 'monitored_machines', 'token', 'has_trial'])
     for user in users.find():
         if not user.get('email'):
             continue
@@ -284,7 +284,7 @@ def update_customer_data():
                 for m in user['backends'][b].get('machines',{}):
                     if user['backends'][b]['machines'][m].get('hasMonitoring'):
                         monitored_machines+=1
-                
+
         plan_trial = False
         plan_title = ''
         plan_expiration = 0
@@ -295,8 +295,8 @@ def update_customer_data():
             plan_trial = bool(plan.get('isTrial', False))
 
         feedback = user.get('feedback', {})
-        cio.identify(id = user['email'], 
-                     email = user['email'], 
+        cio.identify(id = user['email'],
+                     email = user['email'],
                      first_name = user.get('first_name', None),
                      last_name = user.get('last_name', None),
                      status = user.get('status', None),
@@ -318,7 +318,7 @@ def update_customer_data():
                      plan_trial = plan_trial,
                      plan_expiration = plan_expiration,
                      )
-        #csvwriter.writerow([user['email'], user.get('first_name', None), user.get('last_name', None), user.get('status', None), user.get('last_login', None), user.get('activation_date', None), len(user.get('backends', {})), len(user.get('keypairs', {})), user.get('feedback', {}).get('submitted', False), user.get('number_of_servers', 0), user.get('country', 'N/A'), user.get('number_of_people', 0), user.get('total_machine_count', 0), monitored_machines, encrypt("%s:%s:%s" % (user['_id'], user['email'], timestamp), secret), hasTrial])    
+        #csvwriter.writerow([user['email'], user.get('first_name', None), user.get('last_name', None), user.get('status', None), user.get('last_login', None), user.get('activation_date', None), len(user.get('backends', {})), len(user.get('keypairs', {})), user.get('feedback', {}).get('submitted', False), user.get('number_of_servers', 0), user.get('country', 'N/A'), user.get('number_of_people', 0), user.get('total_machine_count', 0), monitored_machines, encrypt("%s:%s:%s" % (user['_id'], user['email'], timestamp), secret), hasTrial])
 
 
 def update_metrics():
@@ -340,35 +340,35 @@ def update_metrics():
     db = conn['mist']
     users = db.users
     logging = db.logging
-    
+
     all_user_count = users.count()
 
     confirmed_users = users.find({'status': 'confirmed'})
-    
+
     logins = db.logging.find({'action': 'login'})
     logouts = db.logging.find({'action': 'logout'})
-    
+
     machines_created = db.logging.find({'action': 'create'})
     machines_destroyed = db.logging.find({'action': 'destroy'})
-    
+
     backends_added = machines_created = db.logging.find({'action': 'addBackend'})
     backends_deleted = machines_created = db.logging.find({'action': 'delBackend'})
-    
+
     active_users = 0 # users that logged in last week
     seconds_in_week = 60*60*24*7
-    
+
     backends = 0
     machines = 0
     monitored_machines = 0
-    
+
     for user in confirmed_users:
         if time() - seconds_in_week < user.get('last_login', 0):
             active_users+=1
         backends += len(user['backends'])
         machines += user.get('total_machine_count', 0)
-        
+
         for b in user['backends']:
-            for m in user['backends'][b].get('machines',{}):                
+            for m in user['backends'][b].get('machines',{}):
                 if user['backends'][b]['machines'][m].get('hasMonitoring'):
                     monitored_machines+=1
 
@@ -396,7 +396,7 @@ def update_metrics():
                'promo_users': len(uas_main(mongo_uri, promo_exp)),
                'trial_users': len(uas_main(mongo_uri, trial_exp)),
                }
-    
+
     print metric
     # send to graphite
     bulkupdate(carbonserver = 'monitoring.mist.io', carbonport = 2003, group = 'metrics', data = metric)
@@ -428,7 +428,7 @@ class MistMiddleware(object):
         if logged_in and self.app_io.routes_mapper(req)['match'] is not None:
             if self.app_core.routes_mapper(req)['match'] is None:
                 target = self.app_io
-                
+
         if self.log_exceptions:
             try:
                 return target(environ, start_response)
@@ -439,11 +439,11 @@ class MistMiddleware(object):
                     os.makedirs(d)
                 f = open('%s/%s' % (d, int(time())), 'w+')
                 msg = "%s %s %s %s %s %s \n%s %s\n------------\n" % \
-                      (strftime("%Y-%m-%d %H:%M %Z"), 
-                       environ['REMOTE_ADDR'], 
+                      (strftime("%Y-%m-%d %H:%M %Z"),
+                       environ['REMOTE_ADDR'],
                        environ.get('HTTP_X_REAL_IP', '' ),
-                       environ['REQUEST_METHOD'], 
-                       environ['PATH_INFO'], environ['QUERY_STRING'], 
+                       environ['REQUEST_METHOD'],
+                       environ['PATH_INFO'], environ['QUERY_STRING'],
                        session.get('email', 'nobody'),
                        environ['HTTP_USER_AGENT'])
                 f.write(msg)
