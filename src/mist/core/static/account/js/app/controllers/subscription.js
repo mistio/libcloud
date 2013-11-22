@@ -76,9 +76,7 @@ define('app/controllers/subscription', [
                     
                     // Construct description and name
                     var plan = null;
-                    info(that.selectedPlan);
                     Mist.plans.forEach(function(mist_plan) {
-                        info(mist_plan.title);
                         if (mist_plan.title == that.selectedPlan) {
                             plan = mist_plan;
                         }
@@ -96,8 +94,8 @@ define('app/controllers/subscription', [
                         var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
                         price = Math.round(parseInt(price) * (1 - (promo.discount/100)));
                         description = 'Monitor up to ' + plan.machine_limit + 
-                                      ' servers with $' + price + '/month for ' +
-                                      'months. 30-day money back guarantee';
+                                      ' servers with $' + price + '/month for ' + promo.duration / 30 + 
+                                      ' months. 30-day money back guarantee';
                     } else {
                         description = 'Monitor up to ' + plan.machine_limit + 
                                       ' servers with ' + plan.price + ' for ' +
