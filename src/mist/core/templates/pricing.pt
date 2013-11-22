@@ -17,7 +17,8 @@
                         <a class="button signup-button" 
                            data-rel="dialog" 
                            data-transition="none" 
-                           data-overlay-theme="C" href="#signup">Get it for Free</a>
+                           data-overlay-theme="C" 
+                           href="#signup">Get it for Free</a>
                     </div>
 
                     <!-- 

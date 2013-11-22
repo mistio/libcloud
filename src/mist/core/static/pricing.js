@@ -37,7 +37,7 @@ $(document).ready(function() {
 
         plans.forEach(function(plan, index) {
 
-            var planElement = $('.price-box').eq(index);
+            var planElement = $('.price-grid').eq(index);
 
             $(planElement).find('.s_service').text(plan.title);
             $(planElement).find('.s_price').text(plan.price);
@@ -52,6 +52,9 @@ $(document).ready(function() {
             $(planElement).find('.description-field-2').text(plan.descriptionField2);
             $(planElement).find('.description-field-3').text(plan.descriptionField3);
             $(planElement).find('.description-field-4').text(plan.descriptionField4);
+            
+            // store plan title to "Get it" button
+            $(planElement).find('a').attr('data-plan', plan.title);
         });
 
         // Show up all pricing tables
@@ -207,18 +210,21 @@ $(document).ready(function() {
 
 
     /**
-     *  Handles get it and
-     *  get trial buttons
+     *  Handles get it buttons
      */
     function handleButtons() {
-        
+
         // Handle "Get it!" buttons
-        $('#price-grid a').click(function() {
+        $('.price-grid a').click(function(event) {
             
+            // Get plan title 
+            var plan = $(event.target).attr('data-plan');
+            
+            if (plan != 'Lite' && plan != 'Enterprise') {
+                sessionStorage.setItem('selected_plan', plan);
+            }
+            $('#header-sections a').eq(0).click(); // Click the top signup button
         });
-        
-        // Handle "Get it for free" button
-        
     }
 
 });

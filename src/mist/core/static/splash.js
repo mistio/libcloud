@@ -380,12 +380,13 @@ $(document).ready(function() {
             loader.fadeIn(200);
             var mail = mailfield.val();
             $.ajax({
-                type: "POST",
+                type: 'POST',
                 data: {'email': mail, 
                        'name': name,
                        'company_name': company_name,
                        'number_of_servers': numberofservers,
                        'token': promoUrlToken,
+                       'selected_plan': sessionStorage.getItem('selected_plan'),
                 },
                 url: '/register',
                 headers: { 'cache-control': 'no-cache' },
