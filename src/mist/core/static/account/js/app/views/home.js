@@ -348,7 +348,12 @@ define('app/views/home', [
                     } else {
                         $('#change-plan-action').text('upgrade');
                     }
-                    $("#change-plan-dialog").popup('open');
+                    
+                    if (Mist.detailsController.detailsCreditCard) {
+                        $("#change-plan-dialog").popup('open');
+                    } else {
+                        Mist.subscriptionController.purchase();
+                    }
                 }
             },
 
