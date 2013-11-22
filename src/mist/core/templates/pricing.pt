@@ -26,11 +26,15 @@
                                 <p class="s_month"></p>
                             </div>
                             <ul>
-                              <li class="description-field-1"><div></div></li>
+                              <li class="description-field-1"></li>
                               <li class="description-field-2"></li>
                               <li class="description-field-3"></li>
                               <li class="description-field-4"></li>
                             </ul>
+                        </div>
+                        <div class="plan-buttons">
+                            <a class="upper-btn button signup-button"></a>
+                            <a class="lower-btn button signup-button"></a>
                         </div>
                     </div>
 
@@ -53,6 +57,10 @@
                               <li class="description-field-4"></li>
                             </ul>
                         </div>
+                        <div class="plan-buttons">
+                            <a class="upper-btn button signup-button"></a>
+                            <a class="lower-btn button signup-button"></a>
+                        </div>
                     </div>
 
                     <!-- 
@@ -74,6 +82,10 @@
                               <li class="description-field-4"></li>
                             </ul>
                         </div>
+                        <div class="plan-buttons">
+                            <a class="upper-btn button signup-button"></a>
+                            <a class="lower-btn button signup-button"></a>
+                        </div>
                     </div>
 
                     <!-- 
@@ -94,6 +106,10 @@
                               <li class="description-field-3"></li>
                               <li class="description-field-4"></li>
                             </ul>
+                        </div>
+                        <div class="plan-buttons">
+                            <a class="upper-btn button signup-button"></a>
+                            <a class="lower-btn button signup-button"></a>
                         </div>
                     </div>
                     

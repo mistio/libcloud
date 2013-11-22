@@ -545,6 +545,14 @@ span.webfwd-badge {
     
 }
 
+.plan-buttons {
+    display: none;
+}
+
+.plan-buttons a {
+    display: none;
+}
+
 .price-box {
     padding: 0;
     margin-bottom: 15px;
