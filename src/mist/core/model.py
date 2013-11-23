@@ -38,7 +38,7 @@ class Plan(OODict):
     started = FloatField()
     expiration = FloatField()
 
-    def has_expired(self)
+    def has_expired(self):
         return self.expiration != 0 and self.expiration < time()
 
     def extend(self, days):
@@ -170,7 +170,9 @@ class User(MongoMemcacheLockEngine, mist.io.model.User):
         user2uuid.get_from_email(self.email)
         return user2uuid
 
+
 ##############
+
 
 class User2UUID(MongoEngine):
 
@@ -190,4 +192,3 @@ class User2UUID(MongoEngine):
     #~ email = user2uuid_entry.get('email', None)
 #~
     #~ return email
-

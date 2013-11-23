@@ -16,20 +16,23 @@ import logging
 import requests
 import json
 import datetime
+import urlparse
 from time import time
 from random import getrandbits
 
-
 import stripe
 
-
-from mist.core.helpers import send_email, choose_monitor_server
-
-from mist.io.exceptions import *
-from mist.core.exceptions import *
 from mist.core import config
+from mist.core.helpers import send_email, log_event, choose_monitor_server
+from mist.core.model import MonMachine, Rule, Plan
+from mist.io.exceptions import BadRequestError, MethodNotAllowedError
+from mist.io.exceptions import NotFoundError, ServiceUnavailableError
+from mist.core.exceptions import MonitorServerUnavailableError
+from mist.core.exceptions import PaymentRequiredError
+
 
 log = logging.getLogger(__name__)
+
 
 
 def enable_monitoring(user, backend_id, machine_id, name='',
@@ -79,7 +82,8 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     machine.hasMonitoring = True
 
     # attempt to contact monitor server and enable monitoring for the machine
-    monitor_url = urlparse.urlparse(machine.monitor_server.uri).hostname
+    monitor_server = machine.monitor_server
+    monitor_url = urlparse.urlparse(monitor_server.uri).hostname
     payload = {
         'uuid': machine.uuid,
         'passwd': machine.collectd_password,
@@ -103,7 +107,7 @@ def enable_monitoring(user, backend_id, machine_id, name='',
         user.backends[backend_id].machines[machine_id] = machine
         uuid_entry = user.get_uuid_entry()
         uuid_entry.machine_list.append(machine.uuid)
-        uuid._entry.save()
+        uuid_entry.save()
         user.save()
         log.debug("Updating user %s monitor information in mongo.", user.email)
 
@@ -203,7 +207,7 @@ def disable_monitoring_all(user):
 
 def give_trial(user, plan_title, days=15):
     trial_plan = None
-    for plan in PLANS:
+    for plan in config.PLANS:
         if plan_title == plan['title']:
             trial_plan = plan
     if not trial_plan:
@@ -215,7 +219,7 @@ def give_trial(user, plan_title, days=15):
     new_plan.started = time()
     new_plan.extend(days)
     new_plan.isTrial = True
-    with user.lock_n_load(self):
+    with user.lock_n_load():
         user.plans.append(new_plan)
         user.save()
 

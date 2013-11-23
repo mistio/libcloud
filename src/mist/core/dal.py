@@ -77,7 +77,7 @@ class MongoEngine(OODict):
         super(MongoEngine, self).__init__(_dict=_dict)
 
     @abc.abstractproperty
-    def _mongo_id(self)
+    def _mongo_id(self):
         return "_id"
 
     @property
@@ -120,7 +120,7 @@ class MongoMemcacheEngine(MongoEngine):
                                                   mongo_coll, _dict=_dict)
 
     @property
-    def _memcache_key(self, mongo_id = None):
+    def _memcache_key(self, mongo_id=None):
         return "%s:%s:%s" % (self._mongo_db, self._mongo_coll,
                              mongo_id or self._dict.get(self._mongo_id, ''))
 
@@ -166,7 +166,7 @@ class MongoMemcacheLockEngine(MongoMemcacheEngine):
         """Reinitiate the user object."""
         old_key = self._memcache_key
         super(MongoMemcacheEngine, self)._reinit(_dict)
-        
+
         if self._memcache_key != old_key:
             lock_key = "%s:rlock" % self._memcache_key
             self._rlock = MemcacheLock(self._memcache, lock_key)
