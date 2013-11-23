@@ -52,16 +52,10 @@ define('app/views/home', [
                 //  Account details
                 //
                 
-                
-                if (Mist.detailsController.detailsBusinessLocation) {
-                    $('#details-country').val(Mist.detailsController.detailsBusinessLocation);
-                }
-                if (Mist.detailsController.detailsNumOfPeople) {
-                    $('#details-num-of-people').val(Mist.detailsController.detailsNumOfPeople);
-                }
-                if (Mist.detailsController.detailsNumOfServers) {
-                    $('#details-num-of-servers').val(Mist.detailsController.detailsNumOfServers);
-                }
+                var detCtrl = Mist.detailsController;
+                $('#details-country').val(detCtrl.detailsBusinessLocation);
+                $('#details-num-of-people').val(detCtrl.detailsNumOfPeople);
+                $('#details-num-of-servers').val(detCtrl.detailsNumOfServers);
                 this.handleDropDowns();
                 
                 
@@ -72,22 +66,24 @@ define('app/views/home', [
                 
                 // Show current plan
                 
-                $('.' + Mist.current_plan.title + ' .purchase-btn').text('Your plan').addClass('ui-disabled');
-                $('.' + Mist.current_plan.title + ' > table').addClass('current-plan');
-                $('.' + Mist.current_plan.title).addClass('current-plan');
+                var currentPlanTitle = Mist.current_plan.title;
+                
+                $('.' + currentPlanTitle + ' .purchase-btn').text('Your plan').addClass('ui-disabled');
+                $('.' + currentPlanTitle + ' > table').addClass('current-plan');
+                $('.' + currentPlanTitle).addClass('current-plan');
 
                 // Rename purchase buttons
                 
                 $('.Enterprise .purchase-btn').text('Info').attr('data-theme', 'b');
                 
-                if (Mist.current_plan.title == 'Enterprise') {
+                if (currentPlanTitle == 'Enterprise') {
                     $('.Free .purchase-btn').text('Downgrade').attr('data-theme', 'c');
                     $('.Basic .purchase-btn').text('Downgrade').attr('data-theme', 'c');
                     $('.Startup .purchase-btn').text('Downgrade').attr('data-theme', 'c');
-                } else if (Mist.current_plan.title == 'Startup') {
+                } else if (currentPlanTitle == 'Startup') {
                     $('.Free .purchase-btn').text('Downgrade').attr('data-theme', 'c');
                     $('.Basic .purchase-btn').text('Downgrade').attr('data-theme', 'c');
-                } else if (Mist.current_plan.title == 'Basic') {
+                } else if (currentPlanTitle == 'Basic') {
                     $('.Free .purchase-btn').text('Downgrade').attr('data-theme', 'c');
                 }
                 
@@ -102,15 +98,15 @@ define('app/views/home', [
                     // Show expiration message
                     $('.expiration-row').show();
                     $('.Free .purchase-btn').addClass('ui-disabled');
-                    $('.' + Mist.current_plan.title + ' .expiration-row div').text('expires on ' + prettyDate);
-                    $('.' + Mist.current_plan.title + ' .purchase-btn').removeClass('ui-disabled').text('Renew');
+                    $('.' + currentPlanTitle + ' .expiration-row div').text('expires on ' + prettyDate);
+                    $('.' + currentPlanTitle + ' .purchase-btn').removeClass('ui-disabled').text('Renew');
                 }
                 
                 // Show trial plan
 
                 if (Mist.current_plan.isTrial) {
-                    $('.' + Mist.current_plan.title + ' .title-area').text(Mist.current_plan.title + ' (free trial)');
-                    $('.' + Mist.current_plan.title + ' .purchase-btn').text('Get it!').removeClass('ui-disabled');
+                    $('.' + currentPlanTitle + ' .title-area').text(currentPlanTitle + ' (free trial)');
+                    $('.' + currentPlanTitle + ' .purchase-btn').text('Get it!').removeClass('ui-disabled');
                 }
                 
                 // If user is using a promo code inform him about the new price
@@ -118,10 +114,9 @@ define('app/views/home', [
                 if (Mist.current_plan.promo_code) {
 
                     // Get plan price
-                    var planTitle = Mist.current_plan.title;
                     var planPrice = 0;
                     Mist.plans.some(function(mist_plan) {
-                        if (mist_plan.title == planTitle) {
+                        if (mist_plan.title == currentPlanTitle) {
                             var price = mist_plan.price;
                             planPrice = price.substring(price.lastIndexOf('$') + 1, price.lastIndexOf('/'));
                             return true;
@@ -135,8 +130,8 @@ define('app/views/home', [
 
                     // Show stuff
                     $('.discount-row').show();
-                    $('.' + planTitle + ' .plan-body td').eq(0).html(newHTML);
-                    $('.' + planTitle + ' .discount-row div').text(promo.description);
+                    $('.' + currentPlanTitle + ' .plan-body td').eq(0).html(newHTML);
+                    $('.' + currentPlanTitle + ' .discount-row div').text(promo.description);
                 }
 
                 // Show available promo codes (MINDFUCK WARNING)
@@ -147,27 +142,31 @@ define('app/views/home', [
                         promo.plans.forEach(function(promo_plan) {
                             Mist.plans.forEach(function(mist_plan) {
                                 if (mist_plan.title == promo_plan) {
-                                    var plan = mist_plan;
-                                    var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
+                                    
+                                    var price = mist_plan.price.substring(mist_plan.price.lastIndexOf('$') + 1, mist_plan.price.lastIndexOf('/'));
                                     var newPrice = Math.round(parseInt(price) * (1 - (promo.discount/100)));
                                     var newHTML = '<strike>' + plan.price + '</strike><br />$' + newPrice + '/month';
+                                    
                                     $('.discount-row').show();
-                                    $('.' + plan.title + ' .plan-body td').eq(0).html(newHTML);
-                                    $('.' + plan.title + ' .discount-row div').text(promo.description);
-                                    $('.' + plan.title + ' .purchase-btn').removeClass('ui-disabled').text('Get offer!');
+                                    $('.' + mist_plan.title + ' .plan-body td').eq(0).html(newHTML);
+                                    $('.' + mist_plan.title + ' .discount-row div').text(promo.description);
+                                    $('.' + mist_plan.title + ' .purchase-btn').removeClass('ui-disabled').text('Get offer!');
+                                
                                 }
                             });
                         });
                     });
                 }
 
-                /*
-                *  Invoice and payments
-                */
+                //
+                // Invoice and payments
+                //
                
-                /*
-                *  Subscription history
-                */
+                //
+                // Subscription history
+                //
+                
+                // TODO: Show promos used with plans
                 
             },
 
