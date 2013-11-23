@@ -72,6 +72,12 @@ define('app/controllers/subscription', [
                     this.purchaseSubFunction();
                 } else {
                     $('#change-plan-dialog-popup').hide();
+                    
+                    /*
+                     *  Notify user that we wait for stripe
+                     * 
+                     */
+                    
                     var that = this;
                     
                     // Construct description and name
@@ -81,6 +87,7 @@ define('app/controllers/subscription', [
                             plan = mist_plan;
                         }
                     });
+                    
                     var promo = null;
                     Mist.promo_codes.some(function(promo_code) {
                         if (that.promoCode == promo_code.title) {

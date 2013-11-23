@@ -19,24 +19,39 @@ define('app/views/home', [
 
 
             didInsertElement: function() {
+
+                // Call stripe if user registered with a sendToPurchase promo code or selected a plan
+                
+                var promo = Mist.promo_codes[Mist.promo_codes.length - 1];
+                var plan = sessionStorage.getItem('selected_plan');
+                
+                if (promo && promo.send_to_purchase) {
+                    Mist.subscriptionController.set('promoCode', promo.title);
+                    Mist.subscriptionController.set('selectedPlan', promo.plans[0]);
+                }
+                if (plan) {
+                    Mist.subscriptionController.set('selectedPlan', plan);
+                }
+                if ((promo && promo.send_to_purchase) || plan) {
+                    Mist.subscriptionController.purchase();
+                }
+                                
+                // Wait a bit, then start rendering page
+                
                 Ember.run.next(this, function() {
                     this.renderPage();
                 });
                 
-                // Call stripe if user registered with a sendToPurchase promo code
-                var promo = Mist.promo_codes[Mist.promo_codes.length - 1];
-                if (promo && promo.send_to_purchase) {
-                    Mist.subscriptionController.set('promoCode', promo.title);
-                    Mist.subscriptionController.set('selectedPlan', promo.plans[0]);
-                    Mist.subscriptionController.purchase();
-                }
             },
+
 
             renderPage: function() {
                 
-                /*
-                *  Account details
-                */
+                
+                //
+                //  Account details
+                //
+                
                 
                 if (Mist.detailsController.detailsBusinessLocation) {
                     $('#details-country').val(Mist.detailsController.detailsBusinessLocation);
@@ -49,22 +64,21 @@ define('app/views/home', [
                 }
                 this.handleDropDowns();
                 
-                /*
-                *  Billing
-                */
+                
+                //
+                //  Billing
+                //
+                
                 
                 // Show current plan
                 
                 $('.' + Mist.current_plan.title + ' .purchase-btn').text('Your plan').addClass('ui-disabled');
-                
-                // TODO: pick which is worse and comment it out
                 $('.' + Mist.current_plan.title + ' > table').addClass('current-plan');
                 $('.' + Mist.current_plan.title).addClass('current-plan');
 
-                //Enterprise Button is 'Info' and triggers a pop-up with contact info
-                $('.Enterprise .purchase-btn').text('Info').attr('data-theme', 'b');
-
                 // Rename purchase buttons
+                
+                $('.Enterprise .purchase-btn').text('Info').attr('data-theme', 'b');
                 
                 if (Mist.current_plan.title == 'Enterprise') {
                     $('.Free .purchase-btn').text('Downgrade').attr('data-theme', 'c');
@@ -77,81 +91,76 @@ define('app/views/home', [
                     $('.Free .purchase-btn').text('Downgrade').attr('data-theme', 'c');
                 }
                 
-                // Configure trial button
-                
-                Mist.promo_codes.some(function(promo) {
-                    if (promo.title == 'TRIAL') {
-                        $('.trial-row').show();
-                        return true;
-                    }
-                });
-                
                 // Inform user about plan expiration
                 
                 if (Mist.current_plan.expiration) {
+                    
+                    // Calculate expiration date
                     var d = new Date(Mist.current_plan.expiration*1000);
                     var prettyDate = d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
-                    $('.' + Mist.current_plan.title + ' .expiration-row div').text('expires on ' + prettyDate);
+
+                    // Show expiration message
                     $('.expiration-row').show();
                     $('.Free .purchase-btn').addClass('ui-disabled');
+                    $('.' + Mist.current_plan.title + ' .expiration-row div').text('expires on ' + prettyDate);
                     $('.' + Mist.current_plan.title + ' .purchase-btn').removeClass('ui-disabled').text('Renew');
                 }
                 
-                // Show available promo codes (MINDFUCK WARNING)
-                
-                if (Mist.current_plan.promo_code && Mist.current_plan.promo_code.title == 'TRIAL' && Mist.current_plan.title == 'Startup') {
-                    // If user is in trial, let him purchase plan
-                    $('.' + Mist.current_plan.title + ' .title-area').text(Mist.current_plan.title + ' (trial)');
+                // Show trial plan
+
+                if (Mist.current_plan.isTrial) {
+                    $('.' + Mist.current_plan.title + ' .title-area').text(Mist.current_plan.title + ' (free trial)');
                     $('.' + Mist.current_plan.title + ' .purchase-btn').text('Get it!').removeClass('ui-disabled');
                 }
+                
+                // If user is using a promo code inform him about the new price
+                
                 if (Mist.current_plan.promo_code) {
-                    // If user is using a promo code inform him about the new price
-                    var plan = '';
+
+                    // Get plan price
+                    var planTitle = Mist.current_plan.title;
+                    var planPrice = 0;
                     Mist.plans.some(function(mist_plan) {
-                        if (mist_plan.title == Mist.current_plan.title) {
-                            plan = mist_plan;
+                        if (mist_plan.title == planTitle) {
+                            var price = mist_plan.price;
+                            planPrice = price.substring(price.lastIndexOf('$') + 1, price.lastIndexOf('/'));
                             return true;
                         }
                     });
+
+                    // Calculate new price
                     var promo = Mist.current_plan.promo_code;
-                    var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
-                    var newPrice = Math.round(parseInt(price) * (1 - (promo.discount/100)));
-                    var newHTML = '<strike>' + plan.price + '</strike><br />$' + newPrice + '/month';
+                    var newPrice = Math.round(parseInt(planPrice) * (1 - (promo.discount/100)));
+                    var newHTML = '<strike>$' + planPrice + '/month</strike><br />$' + newPrice + '/month';
+
+                    // Show stuff
                     $('.discount-row').show();
-                    $('.' + plan.title + ' .plan-body td').eq(0).html(newHTML);
-                    $('.' + plan.title + ' .discount-row div').text(promo.description);
+                    $('.' + planTitle + ' .plan-body td').eq(0).html(newHTML);
+                    $('.' + planTitle + ' .discount-row div').text(promo.description);
                 }
+
+                // Show available promo codes (MINDFUCK WARNING)
+                
                 if (Mist.promo_codes) {
-                    // If user has been assigned a promo code inform him about the new price
+                    
                     Mist.promo_codes.forEach(function(promo) {
-                        var plan = null;
-                        if (promo.title == 'TRIAL') {
-                            return;
-                        }
-                        promo.plans.some(function(promo_plan) {
-                            Mist.plans.some(function(mist_plan) {
+                        promo.plans.forEach(function(promo_plan) {
+                            Mist.plans.forEach(function(mist_plan) {
                                 if (mist_plan.title == promo_plan) {
-                                    plan = mist_plan;
-                                    return true;
+                                    var plan = mist_plan;
+                                    var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
+                                    var newPrice = Math.round(parseInt(price) * (1 - (promo.discount/100)));
+                                    var newHTML = '<strike>' + plan.price + '</strike><br />$' + newPrice + '/month';
+                                    $('.discount-row').show();
+                                    $('.' + plan.title + ' .plan-body td').eq(0).html(newHTML);
+                                    $('.' + plan.title + ' .discount-row div').text(promo.description);
+                                    $('.' + plan.title + ' .purchase-btn').removeClass('ui-disabled').text('Get offer!');
                                 }
                             });
-                            if (plan) {
-                                return true;
-                            }
                         });
-                        if (!plan) {
-                            return;
-                        }
-                        var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
-                        var newPrice = Math.round(parseInt(price) * (1 - (promo.discount/100)));
-                        var newHTML = '<strike>' + plan.price + '</strike><br />$' + newPrice + '/month';
-                        $('.discount-row').show();
-                        $('.' + plan.title + ' .plan-body td').eq(0).html(newHTML);
-                        $('.' + plan.title + ' .discount-row div').text(promo.description);
-                        $('.' + plan.title + ' .purchase-btn').removeClass('ui-disabled').text('Get offer!');
                     });
                 }
-                
+
                 /*
                 *  Invoice and payments
                 */
