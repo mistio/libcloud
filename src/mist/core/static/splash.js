@@ -138,7 +138,7 @@ $(document).ready(function() {
     
     
     $('#login .modal-header a.ui-btn').click(function(){
-        window.location='/'; 
+        window.location='/';
     });
 
 	var headerHeight = $('#header').outerHeight(true),
@@ -327,7 +327,9 @@ $(document).ready(function() {
                         $this.removeClass('disabled');
                         inputfield.attr('disabled', false);
                         ajaxerror.text('Success!').show();
-                        if (data.sendToPurchase) {
+                        sessionStorage.setItem('promo', null);
+                        if (data.sendToPurchase || data.selected_plan) {
+                            sessionStorage.setItem('selected_plan', data.selected_plan);
                             window.location = "/account";
                         } else {
 	                        window.location = "/";
@@ -381,10 +383,11 @@ $(document).ready(function() {
             var mail = mailfield.val();
             $.ajax({
                 type: 'POST',
-                data: {'email': mail, 
+                data: {'email': mail,
                        'name': name,
                        'company_name': company_name,
                        'number_of_servers': numberofservers,
+                       'selected_plan': sessionStorage.getItem('selected_plan'),
                        'token': promoUrlToken,
                 },
                 url: '/register',
@@ -576,6 +579,7 @@ $(document).ready(function() {
 	            	//$('#signup').modal("hide");
 					//$('#success-signup').modal();
 	                // google analytics, fire tracking event
+	                sessionStorage.setItem('promo', null);
                     if (data['redirect']) {
                         window.location = data['redirect'];
                     } else {

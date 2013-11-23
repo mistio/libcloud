@@ -394,10 +394,13 @@ span.webfwd-badge {
     margin-right: 10px;
     padding: 22px 0 18px 0;
     border-bottom: 1px solid #c4c8c8;
+    clear: both;
 }
 
-#features {
-
+#bottom-padding {
+    display: block;
+    clear: both;
+    height: 45;
 }
 
 #howitworks {

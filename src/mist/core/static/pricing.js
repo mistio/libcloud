@@ -44,7 +44,7 @@ $(document).ready(function() {
             $(planElement).find('.s_month').text(plan.priceDuration);
 
             if (index > 0) { // plan is not Lite
-                $(planElement).find('.description-field-1 div').text(plan.descriptionField1);
+                $(planElement).find('.description-field-1').text(plan.descriptionField1);
             } else {
                 $(planElement).find('.description-field-1').text(plan.descriptionField1);
             }
@@ -58,7 +58,9 @@ $(document).ready(function() {
         });
 
         // Show up all pricing tables
-        $('#pricing .price-grid').show();
+        setTimeout(function() {
+            $('#pricing .price-grid').show();
+        }, 10);
     }
 
 
@@ -210,20 +212,16 @@ $(document).ready(function() {
 
 
     /**
-     *  Handles get it buttons
+     *  Handles "Get it" buttons
      */
     function handleButtons() {
 
-        // Handle "Get it!" buttons
         $('.price-grid a').click(function(event) {
             
-            // Get plan title
-            var plan = $(event.target).attr('data-plan');
-            
-            if (plan != 'Lite' && plan != 'Enterprise') {
-                _gaq.push(['_trackEvent', 'Singup', plan]);
-            }
-            $('#header-sections a').eq(0).click(); // Click the top signup button
+            var plan = $(event.target).attr('data-plan');   // Get plan title
+            sessionStorage.setItem('selected_plan', plan);  // Store it to session
+            _gaq.push(['_trackEvent', 'Singup', plan]);     // Send decision to google analytics
+            $('#header-sections a').eq(0).click();          // Click the top signup button
         });
     }
 });
