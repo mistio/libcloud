@@ -13,6 +13,11 @@ define('app/controllers/subscription', [
             selectedPlan: null,
 
             cancelSubscription: function() {
+                
+                $('#change-plan-dialog p').text('Please wait...');
+                $('#change-plan-dialog button').button('disable');
+                $('#change-plan-dialog .ajax-loader').show();
+                
                 $.ajax({
                     url: '/account',
                     type: 'POST',
@@ -41,7 +46,7 @@ define('app/controllers/subscription', [
             purchaseSubFunction: function(result) {
                 var payload = {
                     'token': result ? result.id : null,
-                    'plan': Mist.subscriptionController.selectedPlan.title,
+                    'plan': Mist.subscriptionController.selectedPlan,
                     'promo_code': Mist.subscriptionController.promoCode
                 };
                 $.ajax({
@@ -68,14 +73,43 @@ define('app/controllers/subscription', [
                 } else {
                     $('#change-plan-dialog-popup').hide();
                     var that = this;
+                    
+                    // Construct description and name
+                    var plan = null;
+                    Mist.plans.forEach(function(mist_plan) {
+                        if (mist_plan.title == that.selectedPlan) {
+                            plan = mist_plan;
+                        }
+                    });
+                    var promo = null;
+                    Mist.promo_codes.some(function(promo_code) {
+                        if (that.promoCode == promo_code.title) {
+                            promo = promo_code;
+                            return true;
+                        }
+                    });
+                    var name = 'Mist.io - ' + plan.title + ' plan';
+                    var description = null;
+                    if (promo) {
+                        var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
+                        price = Math.round(parseInt(price) * (1 - (promo.discount/100)));
+                        description = 'Monitor up to ' + plan.machine_limit + 
+                                      ' servers with $' + price + '/month for ' + promo.duration / 30 + 
+                                      ' months. 30-day money back guarantee';
+                    } else {
+                        description = 'Monitor up to ' + plan.machine_limit + 
+                                      ' servers with ' + plan.price + ' for ' +
+                                      'months. 30-day money back guarantee';
+                    }
+
                     StripeCheckout.open({
                         key:         STRIPE_PUBLIC_KEY,
-                        name:        'mist.io',
+                        name:        name,
                         token:       that.purchaseSubFunction,
                         address:     true,
                         currency:    'usd',
                         panelLabel:  'Checkout',
-                        description: that.selectedPlan.title
+                        description: description,
                     });
                     $('#change-plan-dialog .ajax-loader').hide();
                 }

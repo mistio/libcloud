@@ -24,7 +24,6 @@ define('app/views/home', [
                 });
                 
                 // Call stripe if user registered with a sendToPurchase promo code
-                
                 var promo = Mist.promo_codes[Mist.promo_codes.length - 1];
                 if (promo && promo.send_to_purchase) {
                     Mist.subscriptionController.set('promoCode', promo.title);
@@ -330,16 +329,18 @@ define('app/views/home', [
                     }
                     
                     // Check if there is an available promo code
-                    
+                    Mist.subscriptionController.set('promoCode', null);
                     Mist.promo_codes.forEach(function(promo) {
-                        promo.plans.forEach(function(promo_plan) {
+                        promo.plans.some(function(promo_plan) {
                             if (promo_plan == plan.title) {
                                 Mist.subscriptionController.set('promoCode', promo.title);
                                 $('#have-promo-link').hide();
+                                return true;
                             }
                         });
                     });
-                    Mist.subscriptionController.set('selectedPlan', plan);
+                    
+                    Mist.subscriptionController.set('selectedPlan', plan.title);
                     if (Mist.current_plan.title == "Enterprise" && (plan.title == "Startup" || plan.title == "Basic")) {
                         $('#change-plan-action').text('downgrade');
                     } else if (Mist.current_plan.title == "Startup" && plan.title == "Basic") {
@@ -347,7 +348,12 @@ define('app/views/home', [
                     } else {
                         $('#change-plan-action').text('upgrade');
                     }
-                    $("#change-plan-dialog").popup('open');
+                    
+                    if (Mist.detailsController.detailsCreditCard) {
+                        $("#change-plan-dialog").popup('open');
+                    } else {
+                        Mist.subscriptionController.purchase();
+                    }
                 }
             },
 
