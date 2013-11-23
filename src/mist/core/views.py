@@ -258,7 +258,9 @@ def purchase_plan(request, renderer='json'):
     with get_user(request, readonly=True) as user:
         if promo_code_title and promo_code_title not in user.get('promo_codes', []):
             if user.get('plans'):
-                return Response("Cannot use promo you have not been previously assigned.", 400)
+                for plan in user['plans']:
+                    if not plan.get('isTrial', False):
+                        return Response("Cannot use promo you have not been previously assigned.", 400)
             try:
                 assign_promo(request, promo_code_title=promo_code_title)
             except Exception as e:
