@@ -341,3 +341,20 @@ def curr_plan_as_dict(user):
         'promo_code': plan.promo_code,
         'has_expired': bool(plan.expiration and plan.expiration < time())
     }
+
+
+def choose_monitor_server():
+    """Returns the server responsible for monitoring the specified machine.
+
+    Do some nifty balancing and return the IP of the relevant monitor server.
+    TODO: Replace dummy code
+
+    """
+    connection = MongoClient(config.MONGO_URI)
+    monitors = connection['mist'].monitors.find({'status': 'active'})
+    log.debug("monitor = '%s' (%d)" % (monitors, monitors.count()))
+    best_monitor = monitors[0]
+    for monitor in monitors:
+        if monitor['users'] < best_monitor['users']:
+            best_monitor = monitor
+    return best_monitor

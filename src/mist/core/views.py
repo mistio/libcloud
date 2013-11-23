@@ -214,18 +214,18 @@ def update_user_settings(request):
 
     if action == 'update_details':
         with user.lock_n_load():
-            user.first_name = params.get('first_name', '')
-            user.last_name = params.get('last_name', '')
-            user.feedback.company_name = params.get('company_name', '')
-            user.feedback.country = params.get('country', '')
-            user.feedback.number_of_servers = params.get('number_of_servers', '')
-            user.feedback.number_of_people = params.get('number_of_people', '')
-            user.feedback.hosted = params.get('hosted', '')
-            user.feedback.discover = params.get('discover', '')
-            user.feedback.satisfied = params.get('satisfied', '')
-            user.feedback.alternatives = params.get('alternatives', '')
-            user.feedback.improve = params.get('improve', '')
-            user.feedback.follow_up = params.get('follow_up', '')
+            user.first_name = params.get('first_name')
+            user.last_name = params.get('last_name')
+            user.feedback.company_name = params.get('company_name')
+            user.feedback.country = params.get('country')
+            user.feedback.number_of_servers = params.get('number_of_servers')
+            user.feedback.number_of_people = params.get('number_of_people')
+            user.feedback.hosted = params.get('hosted')
+            user.feedback.discover = params.get('discover')
+            user.feedback.satisfied = params.get('satisfied')
+            user.feedback.alternatives = params.get('alternatives')
+            user.feedback.improve = params.get('improve')
+            user.feedback.follow_up = params.get('follow_up')
             if params.get('feedback'):
                 user.feedback.submitted = True
             user.save()
@@ -931,59 +931,6 @@ def update_monitoring(request):
         mist.core.methods.disable_monitoring(user, backend_id, machine_id)
 
 
-def choose_monitor_server(mongo_uri):
-    """Returns the server responsible for monitoring the specified machine.
-
-    Do some nifty balancing and return the IP of the relevant monitor server.
-
-    TODO: Replace dummy code
-    """
-    connection = MongoClient(mongo_uri)
-    monitors = connection['mist'].monitors
-
-    monitor = monitors.find({'status': 'active'})
-    log.debug("mongo_uri = '%s', monitor = '%s' = count=%d" % (mongo_uri,monitor,monitor.count()))
-    min = monitor[0]
-    for i in monitor:
-        if i['users'] < min['users']:
-            min = i
-
-    if min.get('_id', None):
-        del min['_id']
-
-    return min
-
-
-def count_monitor_active_users(mongo_uri, uri):
-    """Counts active machines monitored by the specific mist.monitor"""
-    connection = MongoClient(mongo_uri)
-    monitors = connection['mist'].monitors
-
-    monitor = monitors.find_one({'uri': uri})
-    active_users = monitor['users']
-
-    return active_users
-
-
-def update_monitor_active_users(mongo_uri, uri):
-    """Counts active machines monitored by the specific mist.monitor"""
-    connection = MongoClient(mongo_uri)
-    monitors = connection['mist'].monitors
-
-    monitor = monitors.find_one({'uri': uri})
-    active_users = monitor['users']
-    r = requests.get(uri+"/machines")
-    if r.status_code == 200:
-        monitor['users'] = len(r.json)
-        monitors.save(monitor, safe=True)
-        ret = True
-    else:
-        ret = False
-        log.error("Could not count users at mist.monitor: " + uri)
-
-    return ret
-
-
 def get_hostname_from_uri(uri):
     """Parses URI to get the hostname"""
     ret = urlparse.urlunparse(urlparse.urlparse(uri)[:2] + ("",) * 4).split("//")[1].split(":")[0]
@@ -1011,309 +958,41 @@ def get_stats(request):
                                        start, stop, step, expression)
 
 
-def add_dummy_rule(backend_id, machine_id):
-    """Creates a dummy rule to periodically
-       check if we get data from the VM
-    """
-
-    metric = 'load'
-    operator = 'gt'
-    value = 100
-    action = 'alert'
-    command = None
-    time_to_wait = 30
-
-    rule = {'rule_id': 'mist-check-%s' % machine_id,
-            'backend': backend_id,
-            'machine': machine_id,
-            'metric' : metric,
-            'operator': operator,
-            'value'  : value,
-            'action': action,
-            'time_to_wait': time_to_wait,
-            'command': command,}
-
-    return rule
-
-
-def push_dummy_rule(users, user, machine_id, backend_id, machine_uuid, machine_password, monitor_uri):
-    """Pushes the a dummy rule to mist.monitor
-    """
-
-    rule = add_dummy_rule(backend_id, machine_id)
-
-    payload = rule
-    if not payload:
-        log.error("Rule does not exist")
-        return 1
-    payload['rule_action'] = 'add'
-    payload['email'] = user.get('email', None)
-    payload['uuid'] = machine_uuid
-    payload['backend_id'] = backend_id
-    payload['machine_id'] = machine_id
-    payload['machine_password'] = machine_password
-    payload['rule_id'] = rule.get('rule_id', None)
-    json_data = json.dumps(payload)
-    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
-    monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
-    req = requests.put(monitor_post_uri, headers=headers, data=json_data)
-
-    return 0
-
 @view_config(route_name='rules', request_method='POST', renderer='json')
 def update_rule(request):
-    """Creates or updates a rule.
-    """
-    with get_user(request, ext_auth=True ) as user:
-        if not user:
-            return Response('Unauthorized', 401)
-        try:
-            params = request.json_body
-        except:
-            params = request.params
-        if not user.get('rules'):
-            user['rules'] = {}
-            user['rule_counter'] = 0
+    """Create or update a rule."""
+    user = user_from_request(request)
+    params = params_from_request(request)
+    rule_id = params.get('id')
+    metric = params.get('metric')
+    operator = params.get('operator')
+    value = params.get('value')
+    action = params.get('action')
+    command = params.get('command')
+    time_to_wait = params.get('time_to_wait', 60)
+    backend_id = params.get('backendId')  # why CamelCase?
+    machine_id = params.get('machineId')
 
-        rule_id = params.get('id', None)
-        metric = params.get('metric', None)
-        operator = params.get('operator', None)
-        value = params.get('value', None)
-        action = params.get('action', None)
-        command = params.get('command', None)
-        time_to_wait = params.get('time_to_wait', 60)
+    if not rule_id:
+        rule_id = mist.core.methods.add_rule(user, backend_id, machine_id,
+                                             metric, operator, value, action,
+                                             time_to_wait, command)
+    else:
+        rule_id = mist.core.methods.update_rule(user, rule_id, metric,
+                                                    operator, value, action,
+                                                    command)
 
-        if metric == 'network-tx':
-            max_value = 12500
-        elif metric == 'disk-write':
-            max_value = 30000
-        else:
-            max_value = 100
-
-        #~ if rule_id and not user['rules'].get(rule_id):
-            #~ #log.error("Something terrible has happened, rules in user are %s,  rules in session are %s" % (user.get('rules'), request.environ['beaker.session']['user'].get('rules')))
-            #~ log.error("Something terrible has happened, rules in user are %s,  rules in session are %s" % (user.get('rules', {}).keys(), request.environ['beaker.session']['user'].get('rules', {}).keys()))
-        if not rule_id: # add new rule
-            rule_id = 'rule%d' % user['rule_counter']
-            rule = {'backend': params.get('backendId', None),
-                    'machine': params.get('machineId', None),
-                    'metric' : metric,
-                    'operator': operator,
-                    'value'  : value,
-                    'action': action,
-                    'time_to_wait': time_to_wait,
-                    'max_value': max_value,
-                    'command': command,}
-            user['rules'][rule_id] = rule
-            user['rule_counter'] += 1
-            log.debug("rules_counter = %d" % user.get('rule_counter', 0))
-        else: #update existing rule
-            if metric:
-                user['rules'][rule_id]['metric'] = metric
-            if operator:
-                user['rules'][rule_id]['operator'] = operator
-            if value:
-                user['rules'][rule_id]['value'] = value
-            if action:
-                user['rules'][rule_id]['action'] = action
-            if command:
-                user['rules'][rule_id]['command'] = command
-
-        rule = user['rules'][rule_id]
-
-        try:
-            backend_id = params.get('backendId') or rule.get('backend')
-            machine_id = params.get('machineId') or rule.get('machine')
-            machines = user['backends'][backend_id]['machines']
-            machine_uuid = machines[machine_id]['uuid']
-            machine_password = machines[machine_id]['collectd_password']
-            monitor_uri = machines[machine_id]['monitor_server']['uri']
-        except:
-            log.error("cannot get machine_uuid")
-            return Response('Bad Request', 400)
-
-        payload = rule
-        payload['rule_action'] = 'add'
-        payload['email'] = user.get('email', None)
-        payload['uuid'] = machine_uuid
-        payload['machine_password'] = machine_password
-        payload['rule_id'] = rule_id
-        json_data = json.dumps(payload)
-        headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
-        monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
-        log.debug(payload)
-        req = requests.put(monitor_post_uri, headers=headers, data=json_data)
-
-        log.debug("I'm in update_rule and will save the rules dict: %s" % user['rules'].keys())
-        ret = {'id': rule_id, 'max_value': max_value}
-        return ret
-
-def _delete_rule(user, rule_id):
-    """Deletes a rule.
-
-    """
-    if not user:
-        return Response('Unauthorized', 401)
-
-    rules = user.get('rules', None)
-    if not rules:
-        log.error("No rules dict for user %s" % user['email'])
-        return 1
-
-    rule = rules.get(rule_id, None)
-    if not rule:
-        log.error("No such rule for user %s" % user['email'])
-        return 1
-
-    try:
-        backend_id = rule.get('backend', None)
-        machine_id = rule.get('machine', None)
-        machines = user['backends'][backend_id]['machines']
-        machine_uuid = machines[machine_id]['uuid']
-        monitor_uri = machines[machine_id]['monitor_server']['uri']
-    except:
-        log.error("cannot get machine_uuid")
-        return Response('Bad Request', 400)
-
-    payload = rule
-    payload['rule_action'] = 'remove'
-    payload['rule_id'] = rule_id
-    payload['uuid'] = machine_uuid
-    json_data = json.dumps(payload)
-    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
-    monitor_post_uri = "%s/machines/%s/rules" % (monitor_uri, machine_uuid)
-    req = requests.put(monitor_post_uri, headers=headers, data=json_data)
-
-    try:
-        del user['rules'][rule_id]
-    except:
-        return 1
-
-    return 0
+    log.debug("I'm in update_rule and will save the rules dict: %s",
+              user.rules.keys())
+    return {'id': rule_id, 'max_value': user.rules[rule_id].max_value}
 
 
 @view_config(route_name='rule', request_method='DELETE')
 def delete_rule(request):
-    """Deletes a rule.
-    """
-
-    try:
-        rule_id = request.matchdict['rule']
-    except:
-        return Response('Bad Request', 400)
-
-    with get_user(request, ext_auth=True) as user:
-        if not user:
-            return Response('Unauthorized', 401)
-        ret = _delete_rule(user, rule_id)
-
-    if ret != 0:
-        return Response('Internal Server Error', 500)
-
-    return Response('OK', 200)
-
-
-def alert_action(user, rule_id, value, trigger,
-                 backend_id='', machine_id='', action=''):
-    """Notify user that alert was triggered.
-
-    params:
-        user: The user object of the user whose alert is being triggered.
-        rule_id: The id of the rule triggered. None if it's a dummy rule.
-        value: The current value of the rules metric. None if no data alert.
-        backend_id, machine_id: Required iff rule_id is None.
-        action: Optional, will override the action string sent by email
-        trigger: Not sure what this is, but it sure is required.
-    """
-
-    if rule_id:
-        # not a dummy rule
-        rule = user.rules[rule_id]
-        backend_id = rule.backend
-        machine_id = rule.machine
-    machine = user.backends[backend_id].machines[machine_id]
-
-    if value is None:
-        # no data alert
-        if not rule_id:
-            # dummy rule
-            condition = "No data"
-            metric = "Monitoring data"
-            value = "unavailable"
-        else:
-            # no data for user defined rule
-            condition = "Monitoring data unavailable"
-            metric = "Monitoring data"
-            value = "unavailable"
-    else:
-        # regular alert
-        condition = "%s %s %s for %s seconds" % (rule.metric,
-                                                 rule.operator,
-                                                 rule.value,
-                                                 rule.time_to_wait)
-        if not action:
-            action = rule.action
-        metric = rule.metric
-
-    state = "OK" if trigger == 0 else "WARNING"
-    # calculate nice host label
-    ips = ", ".join(machine.public_ips)
-    hostname = machine.dns_name if machine.dns_name != 'n/a' else ''
-    if not hostname:
-        host = ips
-    else:
-        host = "%s (%s)" % (hostname, ips)
-
-    # calculate current time in human readable format
-    local_time = datetime.datetime.now().strftime('%a, %d %b %Y %H:%M:%S')
-    local_time = "%s PDT (UTC-7)" % local_time
-
-    # calculate time ago in human readable format
-    secs = abs(int(time() - timestamp))
-    mins, secs = divmod(secs, 60)
-    hours, mins = divmod(mins, 60)
-    time_ago = ""
-    if hours:
-        time_ago += "%dh" % hours
-    if mins:
-        time_ago += "%dm" % mins
-    if secs:
-        time_ago += "%ds" % secs
-    if time_ago:
-        time_ago += " ago"
-    else:
-        time_ago = "just now"
-
-    if metric == 'cpu':
-        formatted_value = '%s%%' % int(value * 100)
-    elif metric == 'ram':
-        formatted_value = '%s%%' % int(value)
-    elif metric == 'network-tx' or metric == 'disk-write':
-        formatted_value = '%s KB/s' % int(value / 1000)
-    else:
-        formatted_value = '%s' % value
-
-    machine_link = "%s/#/machines/%s" % (config.CORE_URI, machine_id)
-
-    # construct email
-    sender = 'alert@mist.io'
-    subject = "[mist.io] *** %s *** from %s: %s" % (state,
-                                                    machine.name,
-                                                    metric)
-    body = config.ALERT_EMAIL_BODY % (machine.name,
-                                      host,
-                                      condition,
-                                      state,
-                                      action,
-                                      local_time,
-                                      state,
-                                      metric,
-                                      formatted_value,
-                                      time_ago,
-                                      machine_link)
-
-    return send_email(subject, sender, user.email, body)
-
+    """Delete a rule."""
+    rule_id = request.matchdict['rule']
+    user = user_from_request(request)
+    mist.core.methods.delete_rule(user, rule_id)
 
 
 def cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email):
@@ -1486,7 +1165,7 @@ def add_months(months):
 
 @view_config(route_name='su', request_method='GET')
 def su(request):
-    """Impesonate another user.
+    """Impersonate another user.
 
     This allows an admin to take the identity of any other user. It is meant to
     be used strictly for debugging. You can return to your regular user simply
@@ -1504,5 +1183,5 @@ def su(request):
     session = request.environ['beaker.session']
     session['su'] = email
     session.save()
-    #TODO: notify team about admin using su
+    # TODO: notify team about admin using su
     return HTTPFound('/')

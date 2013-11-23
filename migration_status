@@ -6,26 +6,26 @@ about():                            OK
 account():                          OK
 add_backend():                      IO wrapper
 add_card():                         OK
-add_dummy_rule():
+add_dummy_rule():                   OK: deprecated
 add_key():                          IO wrapper
 add_months():
 add_promo_code():
-alert_action():
+alert_action():                     OK: migrated and transfered to methods
 associate_key():                    IO wrapper
 check_auth():
 check_monitoring():
-choose_monitor_server():
+choose_monitor_server():            OK: transferred to helpers
 cmd_action():
 confirm():                          OK
-count_monitor_active_users():
+count_monitor_active_users():       OK: was unused, removed
 create_machine():                   IO wrapper, logging
 delete_backend():                   IO wrapper, logging
 delete_key():                       IO wrapper
 delete_machine_metadata():          IO wrapper, cache
-_delete_rule():
-delete_rule():
+_delete_rule():                     OK
+delete_rule():                      OK
 delete_user():                      OK
-destroy_action():
+destroy_action():                   OK: no longer needed
 destroy_machine():                  IO wrapper, merged in machine_actions
 dict_convert():
 disable_monitoring():               Done, transferred to methods
@@ -36,7 +36,7 @@ enable_monitoring():                Done, transferred to methods
 forgot_password():                  OK
 generate_keypair():                 IO wrapper
 get_hostname_from_uri():
-get_loadavg():
+get_loadavg():                      OK
 get_mon_count():
 get_private_key():                  IO wrapper
 get_public_key():                   IO wrapper
@@ -50,9 +50,9 @@ list_images():                      IO wrapper
 list_keys():                        IO wrapper
 list_machines():                    IO wrapper, cache
 list_specific_images():             IO wrapper
-login():
-login_get():
-logout():
+login():                            must implement redirection
+login_get():                        OK
+logout():                           OK
 manage():                           OK
 memcache_view():
 metrics():
@@ -60,31 +60,31 @@ nodata_action():
 pricing():                          OK
 promo_codes():
 purchase_plan():                    OK
-push_dummy_rule():
-reboot_action():
+push_dummy_rule():                  OK: went into enable monitoring
+reboot_action():                    OK: no longer needed
 reboot_machine():                   IO wrapper, merged in machine_actions
 receive_stripe_webhooks():          OK
 register():                         OK
 reset_password_get():               OK
 reset_password_post():              OK
-rule_triggered():
-run_cmd():
+rule_triggered():                   IN PROGRESS
+run_cmd():                          OK: no longer needed
 send_alert():                       N/A
 send_email():                       To be moved to helpers
 set_default_key():                  IO wrapper
 set_machine_metadata():             IO wrapper, cache
-set_password_get():
-set_password_post():
-splash_layout():
+set_password_get():                 OK
+set_password_post():                OK
+splash_layout():                    OK: as is
 star_image():                       IO wrapper
 start_machine():                    IO wrapper, merged in machine_actions
 stop_machine():                     IO wrapper, merged in machine_actions
-su():
+su():                               must implement notification
 toggle_backend():                   IO wrapper
 update_alert():                     N/A
-update_monitor_active_users():
+update_monitor_active_users():      OK: was unused, removed
 update_monitoring():                OK
-update_rule():
+update_rule():                      OK
 update_user():
 update_user_settings():             OK (almost)
 user_current_plan():                deprecated
