@@ -31,6 +31,7 @@ define('app/views/home', [
                 }
                 if (plan) {
                     Mist.subscriptionController.set('selectedPlan', plan);
+                    sessionStorage.setItem('selected_plan', null);
                 }
                 if ((promo && promo.send_to_purchase) || plan) {
                     Mist.subscriptionController.purchase();

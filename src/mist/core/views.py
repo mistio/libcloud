@@ -1446,8 +1446,9 @@ def set_password_post(request):
 
     if user.get('promo_codes', []):
         promo = get_promo(request, user['promo_codes'][-1])
-        return {'sendToPurchase': promo.get('send_to_purchase', False),
-                'selected_plan': selected_plan}
+        return {'hasPromo': promo or False,
+                'sendToPurchase': promo.get('send_to_purchase', False),
+                'selectedPlan': selected_plan}
     return {'selected_plan': selected_plan}
 
 
@@ -1594,7 +1595,7 @@ def check_monitoring(request):
     with get_user(request, readonly=True, ext_auth=True) as user:
         if not user:
             return Response('NotFound', 404)
-            
+        
         rules = user.get('rules', {})
         for r in rules:
             metric = rules[r]['metric']

@@ -65,12 +65,15 @@ define('app/controllers/subscription', [
                     }
                 });
             },
-
+            
             purchase: function() {
                 
                 if (Mist.detailsController.detailsCreditCard) {
                     this.purchaseSubFunction();
                 } else {
+                    
+                    this.startStripeTracker();
+                    
                     $('#change-plan-dialog-popup').hide();
                     
                     /*
@@ -97,8 +100,9 @@ define('app/controllers/subscription', [
                     });
                     var name = 'Mist.io - ' + plan.title + ' plan';
                     var description = null;
+                    var price = null;
                     if (promo) {
-                        var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
+                        price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
                         price = Math.round(parseInt(price) * (1 - (promo.discount/100)));
                         description = 'Monitor up to ' + plan.machine_limit + 
                                       ' servers with $' + price + '/month for ' + promo.duration / 30 + 
@@ -107,6 +111,7 @@ define('app/controllers/subscription', [
                         description = 'Monitor up to ' + plan.machine_limit + 
                                       ' servers with ' + plan.price + ' for ' +
                                       'months. 30-day money back guarantee';
+                        price = plan.price;
                     }
 
                     StripeCheckout.open({
@@ -115,10 +120,62 @@ define('app/controllers/subscription', [
                         token:       that.purchaseSubFunction,
                         address:     true,
                         currency:    'usd',
+                        amoutn:      price,
                         panelLabel:  'Checkout',
                         description: description,
                     });
+
                     $('#change-plan-dialog .ajax-loader').hide();
+                }
+            },
+
+
+            /**
+             *  This is a way of tracking stripe
+             *  checkout form because these lazy-ass
+             *  bitches just can't fire up some
+             *  fucking events! These duchebags also
+             *  leave their shity form sitting there on
+             *  our client's browser when it's closed
+             *  and a new iframe is generated when the
+             *  StripeCheckout.open is called. So I will
+             *  just dispose it manually!
+             */         
+            startStripeTracker: function() {
+                
+                waitForStripeToAppear();
+
+                function waitForStripeToAppear() {
+                    Ember.run.later(this, function() {
+                        isStripeThere(stripeAppeared, waitForStripeToAppear);
+                    }, 500);
+                }
+                
+                function waitForStripeToDissappear() {
+                    Ember.run.later(this, function() {
+                        isStripeThere(waitForStripeToDissappear, stripeDissappeared);
+                    }, 500);
+                }
+                
+                function stripeAppeared() {
+                    // Close background dialog
+                    
+                    waitForStripeToDissappear();
+                }
+                
+                function stripeDissappeared() {
+                    
+                    // Check if user purchased
+                    Ember.run.later(this, function() {
+                        
+                    }, 500);
+                    
+                    // Dispose old stripe iframe
+                    $('.stripe_checkout_app').remove();
+                }
+
+                function isStripeThere(yes, no) {
+                    $('.stripe_checkout_app').css('display') != 'none' ? yes() : no();
                 }
             }
         });

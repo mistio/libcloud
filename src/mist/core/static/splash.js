@@ -318,22 +318,27 @@ $(document).ready(function() {
                 var mail = inputfield.val();
                 var pwset_key = document.location.search.split('?key=')[1];
                 $.ajax({
-                    type: "POST",
+                    type: 'POST',
                     data: 'password=' + encodeURIComponent(pass1)+'&password_confirm='+encodeURIComponent(pass2)+'&key='+pwset_key,
                     url: '/set_password',
-                    headers: { "cache-control": "no-cache" },
+                    headers: {'cache-control': 'no-cache'},
                     success: function(data) {
                         loader.fadeOut(200);
                         $this.removeClass('disabled');
                         inputfield.attr('disabled', false);
                         ajaxerror.text('Success!').show();
+                        
                         sessionStorage.setItem('promo', null);
-                        if (data.sendToPurchase || data.selected_plan) {
-                            sessionStorage.setItem('selected_plan', data.selected_plan);
-                            window.location = "/account";
+                        sessionStorage.setItem('hasPromo', data.hasPromo);
+                        sessionStorage.setItem('selectedPlan', data.selected_plan);
+                        sessionStorage.setItem('sendToPurchase', data.sendToPurchase);
+                        
+                        if (data.sendToPurchase || data.selectedPlan) {
+                            window.location = '/account';
                         } else {
-	                        window.location = "/";
+	                        window.location = '/';
 	                    }
+	                    
                         // google analytics, fire tracking event
                         _gaq.push(['_trackEvent', 'Set password', 'Success']);
                     },
