@@ -221,10 +221,10 @@ def clear_cache(memcached_host, key):
     log.warn("clearing cache for key %s" % key)
 
 
-def log_event(mongo_uri, email, **kwargs):
+def log_event(email, **kwargs):
     "log dict of the keyword args passed"
 
-    connection = MongoClient(mongo_uri)
+    connection = MongoClient(config.MONGO_URI)
     logging = connection['mist'].logging
     kwargs['email'] = email
     kwargs['time'] = time()

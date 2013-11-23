@@ -165,14 +165,14 @@ def receive_stripe_webhooks(request):
         hook_email = params['data']['object'].get('email', '')
         if hook_email:
             email = hook_email
-            user = user_from_email(request, email)
+            user = user_from_email(email)
             if not user:
                 msg = "Couldn't find user with email='%s'" % email
                 log.error(msg)
                 raise NotFoundError(msg)
         else:
             hook_customer = params['data']['object']['customer']
-            user = user_from_field(request, 'customerId', hook_customer)
+            user = user_from_field('customerId', hook_customer)
             if not user:
                 msg = "Couldn't find user with customerId='%s'" % hook_customer
                 log.error(msg)

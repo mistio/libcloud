@@ -7,16 +7,29 @@ Here there should be no references to request, session, http redirects,
 mongo, memcache. Request and session are pyramid related and only
 referenced in views. Mongo and memcache are persistance related and
 only referenced in dal. Here there should only exist pure python
-functions operating on objects imported from mist.core.methods.
+functions operating on objects imported from mist.core.model.
 
 """
 
 
-from mist.core.helpers import send_email
+import logging
+import requests
+import json
+import datetime
+from time import time
+from random import getrandbits
+
+
+import stripe
+
+
+from mist.core.helpers import send_email, choose_monitor_server
 
 from mist.io.exceptions import *
 from mist.core.exceptions import *
 from mist.core import config
+
+log = logging.getLogger(__name__)
 
 
 def enable_monitoring(user, backend_id, machine_id, name='',
@@ -59,7 +72,7 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     machine = MonMachine()
     machine.uuid = hex(getrandbits(128))[2:-1]
     machine.collectd_password = hex(getrandbits(64))[2:-1]
-    machine.monitor_server = choose_monitor_server(mongo_uri)
+    machine.monitor_server = choose_monitor_server()
     machine.dns_name = dns_name
     machine.name = name
     machine.public_ips = public_ips
@@ -103,9 +116,9 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     rule = {'rule_id': 'mist-check-%s' % machine_id,
             'backend': backend_id,
             'machine': machine_id,
-            'metric' : 'load',
+            'metric': 'load',
             'operator': 'gt',
-            'value'  : 100,
+            'value': 100,
             'action': 'alert',
             'time_to_wait': 30,
             'command': None}
@@ -206,9 +219,10 @@ def give_trial(user, plan_title, days=15):
         user.plans.append(new_plan)
         user.save()
 
+
 def cancel_plan(user):
     user_plans = user.get('plans', [])
-    customerId = user.get('customerId','')
+    customerId = user.get('customerId', '')
     if not user.plans:
         raise BadRequestError("user doesn't appear to have any plans.")
     if not user.customerId:
@@ -223,6 +237,7 @@ def cancel_plan(user):
             user.save()
     except Exception as e:
         raise ServiceUnavailableError("stripe error: %r" % e)
+
 
 def purchase_plan(user, plan_title, card=''):
     if plan_title not in (plan['title'] for plan in config.PLANS):
@@ -247,27 +262,26 @@ def purchase_plan(user, plan_title, card=''):
         if card:
             customer = stripe.Customer.retrieve(user.customerId)
             customer.update_subscription(
-                plan = plan['title'],
-                card = card
+                plan=plan['title'],
+                card=card
             )
         else:
             customer = stripe.Customer.retrieve(user.customerId)
             customer.update_subscription(
-                plan = plan['title']
+                plan=plan['title']
             )
     else:
         #create user
         customer = stripe.Customer.create(
-            description = user.email,
-            email = user.email,
-            card = card,
-            plan = plan['title']
+            description=user.email,
+            email=user.email,
+            card=card,
+            plan=plan['title']
         )
 
     with user.lock_n_load():
         user.customerId = customer.id
         user.card = customer['cards']['data'][0]['last4']
-        ####
 
         # expire previous plan, if it exists
         if user.plans:
@@ -357,7 +371,7 @@ def get_loadavg(user, backend_id, machine_id, start='', stop=''):
 
 
 def alert_action(user, rule_id, value, trigger,
-                 backend_id='', machine_id='', action=''):
+                 backend_id='', machine_id='', action='', timestamp=0):
     """Notify user that alert was triggered.
 
     params:
@@ -464,24 +478,14 @@ def delete_rule(user, rule_id):
     machine = user.backends[rule.backend].machines[rule.machine]
     payload = rule.as_dict()
 
-    try:
-        backend_id = rule.get('backend', None)
-        machine_id = rule.get('machine', None)
-        machines = user['backends'][backend_id]['machines']
-        machine_uuid = machines[machine_id]['uuid']
-        monitor_uri = machines[machine_id]['monitor_server']['uri']
-    except:
-        log.error("cannot get machine_uuid")
-        return Response('Bad Request', 400)
-
     # Remove from monitor server.
     payload = rule
     payload['rule_action'] = 'remove'
     payload['rule_id'] = rule_id
-    payload['uuid'] = machine_uuid
+    payload['uuid'] = machine.uuid
     json_data = json.dumps(payload)
     headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
-    uri = "%s/machines/%s/rules" % (machine.monitor_server, machine.uuid)
+    uri = "%s/machines/%s/rules" % (machine.monitor_server.uri, machine.uuid)
     # FIXME: should be DEL
     req = requests.put(uri, headers=headers, data=json_data)
     # TODO: check response?
@@ -492,7 +496,7 @@ def delete_rule(user, rule_id):
 
 
 def add_rule(user, backend_id, machine_id, metric, operator, value, action,
-             time_to_wait=60, command=None)
+             time_to_wait=60, command=None):
     if metric == 'network-tx':
         max_value = 12500
     elif metric == 'disk-write':
@@ -514,11 +518,13 @@ def add_rule(user, backend_id, machine_id, metric, operator, value, action,
     with user.lock_n_load():
         user.rules[rule_id] = rule
         user.rule_counter += 1
+        push_rule(user, rule_id)
         user.save()
+    return rule_id
 
 
 def update_rule(user, rule_id, metric=None, operator=None, value=None,
-                action=None, command=None)
+                action=None, command=None):
     with user.lock_n_load():
         if metric:
             if metric == 'network-tx':
@@ -536,7 +542,9 @@ def update_rule(user, rule_id, metric=None, operator=None, value=None,
             user.rules[rule_id].action = action
         if command:
             user.rules[rule_id].command = command
+        push_rule(user, rule_id)
         user.save()
+    return rule_id
 
 
 def push_rule(user, rule_id):
@@ -552,6 +560,5 @@ def push_rule(user, rule_id):
     headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
     uri = "%s/machines/%s/rules" % (machine.monitor_server.uri, machine.uuid)
     log.debug("Push rule '%s' payload is '%s'", rule_id, payload)
-    req = requests.put(monitor_post_uri, headers=headers, data=json_data)
+    req = requests.put(uri, headers=headers, data=json_data)
     # TODO: check response
-
