@@ -153,6 +153,13 @@ BACKEND_KEYS = {
                   'api_key' : ''}
 }
 
+PROMO_CODES = {
+    'SINGLE_PLAN_NO_PURCHASE' : '',
+    'SINGLE_PLAN_PURCHASE' : '',
+    'DUAL_PLAN_NO_PURCHASE' : '',
+    'DUAL_PLAN_PURCHASE' : ''
+}
+
 MAILER_SETTINGS = {
    'mail.host'      : 'localhost',
    'mail.port'      : '8025',
