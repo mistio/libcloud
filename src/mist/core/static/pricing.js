@@ -219,7 +219,7 @@ $(document).ready(function() {
         $('.price-grid a').click(function(event) {
             
             var plan = $(event.target).attr('data-plan');   // Get plan title
-            sessionStorage.setItem('selected_plan', plan);  // Store it to session
+            sessionStorage.setItem('selectedPlan', plan);  // Store it to session
             _gaq.push(['_trackEvent', 'Singup', plan]);     // Send decision to google analytics
             $('#header-sections a').eq(0).click();          // Click the top signup button
         });

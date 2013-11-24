@@ -1,4 +1,4 @@
-$(document).bind('pageinit', function(){
+$(document).bind('pageinit', function() {
     if (window.location.hash == '#thankyou' || window.location.hash == '#badkey'
         || window.location.hash == 'pwreset') {
         $.mobile.changePage(window.location.hash);
@@ -16,14 +16,13 @@ $(document).bind('pageinit', function(){
     } else if (windowWidth > 479) {
         iframeWidth = 455;
         iframeHeight = 256;
-    }
-     else {
+    } else {
         iframeWidth = 320;
         iframeHeight = 180;
     }
     
     // Prevent jqm page changes when clicking on pricing link and back
-    $('a#pricing-link').on('click', function(){
+    $('a#pricing-link').on('click', function() {
        window.location.href = 'pricing';
        return false; 
     });
@@ -327,13 +326,11 @@ $(document).ready(function() {
                         $this.removeClass('disabled');
                         inputfield.attr('disabled', false);
                         ajaxerror.text('Success!').show();
-                        
-                        sessionStorage.setItem('promo', null);
-                        sessionStorage.setItem('hasPromo', data.hasPromo);
-                        sessionStorage.setItem('selectedPlan', data.selected_plan);
-                        sessionStorage.setItem('sendToPurchase', data.sendToPurchase);
-                        
-                        if (data.sendToPurchase || data.selectedPlan) {
+
+                        sessionStorage.clear();
+                        sessionStorage.setItem('data', JSON.stringify(data));
+
+                        if (data.sendToPurchase || (data.selectedPlan && data.selectedPlan != 'Lite')) {
                             window.location = '/account';
                         } else {
 	                        window.location = '/';
@@ -392,7 +389,7 @@ $(document).ready(function() {
                        'name': name,
                        'company_name': company_name,
                        'number_of_servers': numberofservers,
-                       'selected_plan': sessionStorage.getItem('selected_plan'),
+                       'selected_plan': sessionStorage.getItem('selectedPlan'),
                        'token': promoUrlToken,
                 },
                 url: '/register',

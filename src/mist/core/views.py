@@ -195,7 +195,6 @@ def account(request):
             current_promo_code['description'] = describe_promo(current_promo_code)
             del current_promo_code['_id']
             del current_promo_code['users']
-            current_promo_code['send_to_purchase'] = int(current_promo_code.get('send_to_purchase', False))
         
         feedback = user.get('feedback', {})
         return {'email': user.get('email'),
@@ -1446,10 +1445,9 @@ def set_password_post(request):
 
     if user.get('promo_codes', []):
         promo = get_promo(request, user['promo_codes'][-1])
-        return {'hasPromo': promo or False,
-                'sendToPurchase': promo.get('send_to_purchase', False),
+        return {'sendToPurchase': promo.get('send_to_purchase', False),
                 'selectedPlan': selected_plan}
-    return {'selected_plan': selected_plan}
+    return {'selectedPlan': selected_plan}
 
 
 @view_config(route_name='backends', request_method='POST', renderer='json')

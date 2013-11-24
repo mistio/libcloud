@@ -13,37 +13,26 @@ define('app/controllers/subscription', [
             selectedPlan: null,
 
             cancelSubscription: function() {
-                
-                $('#change-plan-dialog p').text('Please wait...');
-                $('#change-plan-dialog button').button('disable');
-                $('#change-plan-dialog .ajax-loader').show();
-                
+                $('#please-wait h1').text('Updating');
+                $('#please-wait').popup('open');
                 $.ajax({
                     url: '/account',
                     type: 'POST',
-                    headers: { 'cache-control': 'no-cache' },
+                    headers: {'cache-control': 'no-cache'},
                     data: {'action': 'cancel_plan'},
                     success: function() {
                         location.reload();
-                        $('#cancel-dialog .ajax-loader').hide();
                     },
                     error: function(jqXHR) {
                         Mist.notificationController.notify('Error: ' + jqXHR.responseText);
-                        $('#cancel-dialog .ajax-loader').hide();
+                        $('#please-wait').popup('close');
                     }
                 });
             },
 
-            getTrial: function(plan) {
-                this.set('selectedPlan', plan);
-                this.set('promoCode', 'TRIAL');
-                if (!Mist.detailsController.detailsCreditCard) {
-                    Mist.detailsController.set('detailsCreditCard', 1111); // Totaly random value
-                }
-                this.purchase();
-            },
-
             purchaseSubFunction: function(result) {
+                $('#please-wait h1').text('Updating');
+                $('#please-wait').popup('open');
                 var payload = {
                     'token': result ? result.id : null,
                     'plan': Mist.subscriptionController.selectedPlan,
@@ -57,11 +46,10 @@ define('app/controllers/subscription', [
                     data: JSON.stringify(payload),
                     success: function() {
                         location.reload();
-                        $('#change-plan-dialog .ajax-loader').hide();
                     },
                     error: function(jqXHR) {
                         Mist.notificationController.notify('Error: ' + jqXHR.responseText);
-                        $('#change-plan-dialog .ajax-loader').hide();
+                        $('#please-wait').popup('close');
                     }
                 });
             },
@@ -73,13 +61,6 @@ define('app/controllers/subscription', [
                 } else {
                     
                     this.startStripeTracker();
-                    
-                    $('#change-plan-dialog-popup').hide();
-                    
-                    /*
-                     *  Notify user that we wait for stripe
-                     * 
-                     */
                     
                     var that = this;
                     
@@ -124,8 +105,6 @@ define('app/controllers/subscription', [
                         panelLabel:  'Checkout',
                         description: description,
                     });
-
-                    $('#change-plan-dialog .ajax-loader').hide();
                 }
             },
 
@@ -143,37 +122,35 @@ define('app/controllers/subscription', [
              */         
             startStripeTracker: function() {
                 
+                $('#please-wait').popup('open');
                 waitForStripeToAppear();
 
                 function waitForStripeToAppear() {
                     Ember.run.later(this, function() {
                         isStripeThere(stripeAppeared, waitForStripeToAppear);
-                    }, 500);
+                    }, 1000);
                 }
-                
                 function waitForStripeToDissappear() {
                     Ember.run.later(this, function() {
                         isStripeThere(waitForStripeToDissappear, stripeDissappeared);
-                    }, 500);
+                    }, 1000);
                 }
-                
                 function stripeAppeared() {
                     // Close background dialog
-                    
+                    Ember.run.later(function() {
+                        $('#please-wait').popup('close');
+                    }, 1000);
                     waitForStripeToDissappear();
                 }
-                
                 function stripeDissappeared() {
-                    
                     // Check if user purchased
-                    Ember.run.later(this, function() {
-                        
-                    }, 500);
+                    //Ember.run.later(this, function() {
+                    //    
+                    //}, 500);
                     
                     // Dispose old stripe iframe
                     $('.stripe_checkout_app').remove();
                 }
-
                 function isStripeThere(yes, no) {
                     $('.stripe_checkout_app').css('display') != 'none' ? yes() : no();
                 }

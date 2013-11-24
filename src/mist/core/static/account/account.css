@@ -151,10 +151,33 @@
     }
 }
 
-#contact-info .ui-btn {
+#contact-info .ui-btn, #message-box .ui-btn {
     margin-left: 3%;
     margin-right: 3%;
     margin-bottom: 3%;
+}
+
+#message-box {
+    max-width: 500px;
+}
+
+#message-box p {
+    margin-bottom: 20px;
+    margin-top: 5px;
+}
+
+#please-wait {
+    min-width: 200px;
+}
+
+#please-wait p {
+    text-align: center;
+}
+
+#please-wait .ajax-loader {
+    display: block !important;
+    float: none !important;
+    margin: 0 0 0 75px !important;
 }
 
 /**********************************
@@ -369,7 +392,7 @@
 #subscription-plans .ajax-loader, #account-details .ajax-loader,
 #change-password-dialog .ajax-loader, #purchase-dialog .ajax-loader,
 #cancel-dialog .ajax-loader, #feedback-dialog .ajax-loader,
-#change-plan-dialog .ajax-loader {
+#change-plan-dialog .ajax-loader, #please-wait .ajax-loader {
     float: right;
     margin-right: 20px;
     margin-top: 20px;
