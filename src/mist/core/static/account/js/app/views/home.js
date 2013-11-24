@@ -41,7 +41,7 @@ define('app/views/home', [
                             this.renderPage(true);
                             Ember.run.later(function() {
                                 Mist.notificationController.set('msgHeader', 'Welcome to Mist.io!');
-                                Mist.notificationController.set('msgPart1', 'There is an discount waiting just for you! \
+                                Mist.notificationController.set('msgPart1', 'There is a discount waiting just for you! \
                                                                              Go ahead and pick the offer that suit you best!');
                                 Mist.notificationController.set('msgPart2', 'When ready, click the "Home" button.');
                                 Mist.notificationController.showMessagebox();
