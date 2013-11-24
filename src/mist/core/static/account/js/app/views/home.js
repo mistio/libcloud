@@ -27,7 +27,8 @@ define('app/views/home', [
                 if (data) {
 
                     // Here falls the redirected user after registration
-
+                    this.renderPage(true);
+                    
                     var promo = null;
                     var selectedPlan = data.selectedPlan;
                     var sendToPurchase = data.sendToPurchase;
@@ -38,7 +39,6 @@ define('app/views/home', [
 
                         // User has to pick which of the two available offers he'll get
                         if (promo.plans.length > 1) {
-                            this.renderPage(true);
                             Ember.run.later(function() {
                                 Mist.notificationController.set('msgHeader', 'Welcome to Mist.io!');
                                 Mist.notificationController.set('msgPart1', 'There is a discount waiting just for you! \
@@ -101,15 +101,17 @@ define('app/views/home', [
                 // Rename purchase buttons
 
                 $('.Enterprise .purchase-btn div').text('Info');
-                $('.Free .purchase-btn').attr('data-theme', 'c').find('div').text('Downgrade');
-
+                
                 if (!onlyOffers) {
+                    $('.Free .purchase-btn').attr('data-theme', 'c').find('div').text('Downgrade');
                     if (currentPlanTitle == 'Enterprise') {
                         $('.Basic .purchase-btn').attr('data-theme', 'c').find('div').text('Downgrade');
                         $('.Startup .purchase-btn').attr('data-theme', 'c').find('div').text('Downgrade');
                     } else if (currentPlanTitle == 'Startup') {
                         $('.Basic .purchase-btn').attr('data-theme', 'c').find('div').text('Downgrade');
                     }
+                } else {
+                    $('.Free .purchase-btn').attr('data-theme', 'c').find('div').text('Get it');
                 }
                 $('.purchase-btn').mouseover();
 

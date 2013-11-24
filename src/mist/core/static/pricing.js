@@ -212,11 +212,12 @@ $(document).ready(function() {
 
 
     /**
-     *  Handles "Get it" buttons
+     *  Handles "Get it" and
+     *  "Get free trial" buttons
      */
     function handleButtons() {
 
-        $('.price-grid a').click(function(event) {
+        $('.price-grid a, #trial-bundle a').click(function(event) {
             
             var plan = $(event.target).attr('data-plan');   // Get plan title
             sessionStorage.setItem('selectedPlan', plan);  // Store it to session

@@ -15,7 +15,7 @@ define('app/views/messagebox', [
             closeMessage: function() {
                 
                 $('#message-box').popup('close');
-                var controller = Mist.notificatoinController;
+                var controller = Mist.notificationController;
                 if (controller.msgCallback) {
                     controller.msgCallback();
                 }

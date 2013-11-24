@@ -104,11 +104,11 @@
 
                     <div id="trial-bundle">
                         <p class="pricing-top">15 day free trial. No credit card required, no commitment.</p>
-                        <a class="button signup-button" 
+                        <a class="button signup-button"
                            data-rel="dialog" 
                            data-transition="none" 
-                           data-overlay-theme="C" 
-                           href="#signup">Get Free Trial</a>
+                           data-overlay-theme="C"
+                           data-plan="Trial">Get Free Trial</a>
                     </div>
                     <div id="bottom-padding"></div>
                     <div class="section pricing-container">

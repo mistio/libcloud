@@ -329,8 +329,13 @@ $(document).ready(function() {
 
                         sessionStorage.clear();
                         sessionStorage.setItem('data', JSON.stringify(data));
-
-                        if (data.sendToPurchase || (data.selectedPlan && data.selectedPlan != 'Lite')) {
+                        
+                        var planNeedsRedirection = false;
+                        if (data.selectedPlan && (data.selectedPlan != 'Lite' && data.selectedPlan != 'Trial')) {
+                            planNeedsRedirection = true;
+                        }
+                        
+                        if (data.sendToPurchase || planNeedsRedirection) {
                             window.location = '/account';
                         } else {
 	                        window.location = '/';

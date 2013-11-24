@@ -1445,7 +1445,8 @@ def set_password_post(request):
 
     if user.get('promo_codes', []):
         promo = get_promo(request, user['promo_codes'][-1])
-        return {'sendToPurchase': promo.get('send_to_purchase', False),
+        return {'hasPromo': bool(promo),
+                'sendToPurchase': promo.get('send_to_purchase', False),
                 'selectedPlan': selected_plan}
     return {'selectedPlan': selected_plan}
 
