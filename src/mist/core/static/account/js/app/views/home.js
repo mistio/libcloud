@@ -19,55 +19,54 @@ define('app/views/home', [
 
 
             didInsertElement: function() {
-                
+
                 // Get data from registration
                 var data = JSON.parse(sessionStorage.getItem('data'));
                 sessionStorage.clear();
-                
+
                 if (data) {
+
+                    // Here falls the redirected user after registration
+
                     var promo = null;
                     var selectedPlan = data.selectedPlan;
                     var sendToPurchase = data.sendToPurchase;
-                    
-                    if (sendToPurchase) { promo = Mist.promo_codes[Mist.promo_codes.length - 1]; }
-                    
-                    if (selectedPlan && sendToPurchase) {
-                        
-                        return;
-                    } else if (selectedPlan) {
+
+                    if (sendToPurchase) {
+                        promo = Mist.promo_codes[Mist.promo_codes.length - 1]; 
+                        Mist.subscriptionController.set('promoCode', promo);
+
+                        // User has to pick which of the two available offers he'll get
+                        if (promo.plans.length > 1) {
+                            this.renderPage(true);
+                            Ember.run.later(function() {
+                                Mist.notificationController.set('msgHeader', 'Welcome to Mist.io!');
+                                Mist.notificationController.set('msgPart1', 'There is an discount waiting just for you! \
+                                                                             Go ahead and pick the offer that suit you best!');
+                                Mist.notificationController.set('msgPart2', 'When ready, click the "Home" button.');
+                                Mist.notificationController.showMessagebox();
+                            }, 1500);
+                            return;
+                        }
+                    }
+                    if (selectedPlan) {
                         Mist.subscriptionController.set('selectedPlan', selectedPlan);
+                    }
+                    if (selectedPlan || sendToPurchase) {
                         Ember.run.later(function() {
                             Mist.subscriptionController.purchase();
                         }, 1500);
-                        return;
-                    } else if (sendToPurchase) {
-                        
-                        return;
                     }
-                }
-                
-                Ember.run.next(this, function() {
+                } else {
+
+                    // Here falls the regular user that visits his account page
+
+                    Ember.run.next(this, function() {
                         this.renderPage();
-                });
-                return;
-                
-                if (promo && promo.send_to_purchase && !plan) {
-                    if (promo.plans.length > 1) {
-                        this.renderPage(true);
-                        Ember.run.later(function() {
-                            Mist.notificationController.set('msgHeader', 'Welcome to Mist.io!');
-                            Mist.notificationController.set('msgPart1', 'There is an discount waiting just for you! \
-                                                                         Go ahead and pick the offer that suit you best!');
-                            Mist.notificationController.set('msgPart2', 'When ready, click the "Home" button.');
-                            Mist.notificationController.showMessagebox();
-                        }, 1500);
-                    } else {
-                        Mist.subscriptionController.set('promoCode', promo.title);
-                        Mist.subscriptionController.set('selectedPlan', promo.plans[0]);
-                        Mist.subscriptionController.purchase();
-                    }
+                    });
                 }
             },
+
 
             renderPage: function(onlyOffers) {
 
@@ -92,18 +91,18 @@ define('app/views/home', [
                 // Show current plan
 
                 var currentPlanTitle = Mist.current_plan.title;
-                
+
                 if (!onlyOffers) {
                     $('.' + currentPlanTitle + ' .purchase-btn').addClass('ui-disabled').find('div').text('Your plan');
                     $('.' + currentPlanTitle + ' > table').addClass('current-plan');
                     $('.' + currentPlanTitle).addClass('current-plan');
                 }
-                
+
                 // Rename purchase buttons
 
                 $('.Enterprise .purchase-btn div').text('Info');
                 $('.Free .purchase-btn').attr('data-theme', 'c').find('div').text('Downgrade');
-                
+
                 if (!onlyOffers) {
                     if (currentPlanTitle == 'Enterprise') {
                         $('.Basic .purchase-btn').attr('data-theme', 'c').find('div').text('Downgrade');
@@ -113,7 +112,7 @@ define('app/views/home', [
                     }
                 }
                 $('.purchase-btn').mouseover();
-                
+
                 // Inform user about plan expiration
 
                 if (Mist.current_plan.expiration && !onlyOffers) {
@@ -135,7 +134,7 @@ define('app/views/home', [
                     $('.' + currentPlanTitle + ' .title-area').text(currentPlanTitle + ' (trial)');
                     $('.' + currentPlanTitle + ' .purchase-btn').removeClass('ui-disabled').find('div').text('Get it!');
                 }
-                
+
                 // If user is using a promo code inform him about the new price
 
                 if (Mist.current_plan.promo_code && !onlyOffers) {
@@ -158,7 +157,7 @@ define('app/views/home', [
                     $('.' + currentPlanTitle + ' .plan-body td').eq(0).html(newHTML);
                     $('.' + currentPlanTitle + ' .discount-row div').text(promo.description);
                 }
-                
+
                 // Show available promo codes (MINDFUCK WARNING)
 
                 if (Mist.promo_codes) {
@@ -182,15 +181,16 @@ define('app/views/home', [
                         });
                     });
                 }
-                
+
                 //
                 // Subscription history
                 //
 
                 // TODO: Show promos used with plans
-                
+
                 if (onlyOffers) {
-                    
+                    // TODO: Probably remove subscription history to prevent user
+                    //       from confusion
                 }
 
             },
