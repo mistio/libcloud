@@ -117,15 +117,14 @@ $(document).ready(function() {
                     updateSignUpButtons(data);
                 }
             });
-        } catch (e) {
-            // Check if promo code exists in session
-            // (occurs when user visits splash page from pricing page)
-            var promo = JSON.parse(sessionStorage.getItem('promo'));
-            if (promo) {
-                promoUrlToken = promo.urlToken;
-                updateSignUpButtons(promo);
-            }
-        }
+        } catch (e) {}
+    }
+    // Check if promo code exists in session
+    // (occurs when user visits splash page from pricing page)
+    var promo = JSON.parse(sessionStorage.getItem('promo'));
+    if (promo) {
+        promoUrlToken = promo.urlToken;
+        updateSignUpButtons(promo);
     }
        
     function updateSignUpButtons(promo) {
@@ -329,13 +328,16 @@ $(document).ready(function() {
 
                         sessionStorage.clear();
                         sessionStorage.setItem('data', JSON.stringify(data));
-                        
-                        var planNeedsRedirection = false;
-                        if (data.selectedPlan && (data.selectedPlan != 'Lite' && data.selectedPlan != 'Trial')) {
-                            planNeedsRedirection = true;
+
+                        var planAllowsRedirection = true;
+                        var planRequiresRedirection = false;
+                        if (data.selectedPlan && (data.selectedPlan == 'Lite' || data.selectedPlan == 'Trial')) {
+                            planAllowsRedirection = false;
                         }
-                        
-                        if (data.sendToPurchase || planNeedsRedirection) {
+                        if (data.selectedPlan && (data.selectedPlan != 'Lite' && data.selectedPlan != 'Trial')) {
+                            planRequiresRedirection = true;
+                        }
+                        if ((data.sendToPurchase || planRequiresRedirection) && planAllowsRedirection) {
                             window.location = '/account';
                         } else {
 	                        window.location = '/';

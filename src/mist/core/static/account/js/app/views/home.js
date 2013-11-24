@@ -35,7 +35,7 @@ define('app/views/home', [
 
                     if (sendToPurchase) {
                         promo = Mist.promo_codes[Mist.promo_codes.length - 1]; 
-                        Mist.subscriptionController.set('promoCode', promo);
+                        Mist.subscriptionController.set('promoCode', promo.title);
 
                         // User has to pick which of the two available offers he'll get
                         if (promo.plans.length > 1) {
@@ -47,6 +47,8 @@ define('app/views/home', [
                                 Mist.notificationController.showMessagebox();
                             }, 1500);
                             return;
+                        } else {
+                             Mist.subscriptionController.set('selectedPlan', promo.plans[0]);
                         }
                     }
                     if (selectedPlan) {

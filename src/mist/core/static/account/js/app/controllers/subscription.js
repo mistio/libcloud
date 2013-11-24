@@ -61,7 +61,6 @@ define('app/controllers/subscription', [
                 } else {
                     
                     this.startStripeTracker();
-                    
                     var that = this;
                     
                     // Construct description and name
@@ -101,6 +100,7 @@ define('app/controllers/subscription', [
                         token:       that.purchaseSubFunction,
                         address:     true,
                         currency:    'usd',
+                        //image:       '/logo_splash.png',
                         amoutn:      price,
                         panelLabel:  'Checkout',
                         description: description,
@@ -139,8 +139,8 @@ define('app/controllers/subscription', [
                     // Close background dialog
                     Ember.run.later(function() {
                         $('#please-wait').popup('close');
-                    }, 1000);
-                    waitForStripeToDissappear();
+                        waitForStripeToDissappear();
+                    }, 2000);
                 }
                 function stripeDissappeared() {
                     // Check if user purchased
