@@ -22,7 +22,7 @@ define('app/views/home', [
 
                 // Get data from registration
                 var data = JSON.parse(sessionStorage.getItem('data'));
-                sessionStorage.clear();
+                Mist.set('data', data);
 
                 if (data) {
 
@@ -30,14 +30,12 @@ define('app/views/home', [
                     this.renderPage(true);
                     
                     var promo = null;
+                    var hasPromo = data.hasPromo;
                     var selectedPlan = data.selectedPlan;
                     var sendToPurchase = data.sendToPurchase;
+                    promo = Mist.promo_codes[Mist.promo_codes.length - 1];
 
                     if (sendToPurchase) {
-                        promo = Mist.promo_codes[Mist.promo_codes.length - 1]; 
-                        Mist.subscriptionController.set('promoCode', promo.title);
-
-                        // User has to pick which of the two available offers he'll get
                         if (promo.plans.length > 1) {
                             Ember.run.later(function() {
                                 Mist.notificationController.set('msgHeader', 'Welcome to Mist.io!');
@@ -48,10 +46,30 @@ define('app/views/home', [
                             }, 1500);
                             return;
                         } else {
-                             Mist.subscriptionController.set('selectedPlan', promo.plans[0]);
+                            Mist.subscriptionController.set('selectedPlan', promo.plans[0]);
+                            if (selectedPlan) {
+                                promo.plans.some(function(promo_plan) {
+                                    if (promo_plan == selectedPlan) {
+                                        Mist.subscriptionController.set('promoCode', promo.title);
+                                        $('#have-promo-link').hide();
+                                        return true;
+                                    }
+                                });
+                            } else {
+                                Mist.subscriptionController.set('promoCode', promo.title);
+                            }
                         }
                     }
                     if (selectedPlan) {
+                        if (hasPromo) {
+                            promo.plans.some(function(promo_plan) {
+                                if (promo_plan == selectedPlan) {
+                                    Mist.subscriptionController.set('promoCode', promo.title);
+                                    $('#have-promo-link').hide();
+                                    return true;
+                                }
+                            });
+                        }
                         Mist.subscriptionController.set('selectedPlan', selectedPlan);
                     }
                     if (selectedPlan || sendToPurchase) {
