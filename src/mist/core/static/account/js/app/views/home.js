@@ -22,6 +22,7 @@ define('app/views/home', [
 
                 // Get data from registration
                 var data = JSON.parse(sessionStorage.getItem('data'));
+                sessionStorage.clear();
                 Mist.set('data', data);
 
                 if (data) {
@@ -36,12 +37,12 @@ define('app/views/home', [
                     promo = Mist.promo_codes[Mist.promo_codes.length - 1];
 
                     if (sendToPurchase) {
-                        if (promo.plans.length > 1) {
+                        if (promo.plans.length > 1 && !selectedPlan) {
                             Ember.run.later(function() {
                                 Mist.notificationController.set('msgHeader', 'Welcome to Mist.io!');
                                 Mist.notificationController.set('msgPart1', 'There is a discount waiting just for you! \
                                                                              Go ahead and pick the offer that suit you best!');
-                                Mist.notificationController.set('msgPart2', 'When ready, click the "Home" button.');
+                                Mist.notificationController.set('msgPart4', 'When ready, click the "Home" button.');
                                 Mist.notificationController.showMessagebox();
                             }, 1500);
                             return;
@@ -78,9 +79,7 @@ define('app/views/home', [
                         }, 1500);
                     }
                 } else {
-
                     // Here falls the regular user that visits his account page
-
                     Ember.run.next(this, function() {
                         this.renderPage();
                     });

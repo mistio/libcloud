@@ -23,6 +23,7 @@ define('app/views/messagebox', [
                 controller.set('msgPart1', '');
                 controller.set('msgPart2', '');
                 controller.set('msgPart3', '');
+                controller.set('msgPart4', '');
                 controller.set('msgCallback', null);
             },
         });

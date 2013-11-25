@@ -31,8 +31,7 @@ define('app/controllers/subscription', [
             },
 
             purchaseSubFunction: function(result) {
-                $('#please-wait h1').text('Updating');
-                $('#please-wait').popup('open');
+                Mist.subscriptionController.set('didPurchase', true);
                 var payload = {
                     'token': result ? result.id : null,
                     'plan': Mist.subscriptionController.selectedPlan,
@@ -59,7 +58,7 @@ define('app/controllers/subscription', [
                 if (Mist.detailsController.detailsCreditCard) {
                     this.purchaseSubFunction();
                 } else {
-                    
+                    Mist.subscriptionController.set('didPurchase', false);
                     this.startStripeTracker();
                     var that = this;
                     
@@ -144,9 +143,16 @@ define('app/controllers/subscription', [
                 }
                 function stripeDissappeared() {
                     // Check if user purchased
-                    //Ember.run.later(this, function() {
-                    //    
-                    //}, 500);
+                    Ember.run.later(function() {
+                        if (!Mist.subscriptionController.didPurchase && (Mist.data.selectedPlan || Mist.data.sendToPurchase)) {
+                            Mist.notificationController.set('msgHeader', 'Second thoughts ?');
+                            Mist.notificationController.set('msgPart1', 'So it seems like you didn\'t want to get that plan yet.');
+                            Mist.notificationController.set('msgPart2', 'It\'s ok! We will give you a free 15-day trial to get a \
+                                                                         taste of our monitoring services!');
+                            Mist.notificationController.set('msgCallback', function() {location.reload();});
+                            Mist.notificationController.showMessagebox();
+                        }
+                    }, 500);
                     
                     // Dispose old stripe iframe
                     $('.stripe_checkout_app').remove();

@@ -161,6 +161,11 @@
     max-width: 500px;
 }
 
+#message-ps {
+    font-size: 14px;
+    margin: 36px 0 -10px !important;
+}
+
 #message-box p {
     margin-bottom: 20px;
     margin-top: 5px;
