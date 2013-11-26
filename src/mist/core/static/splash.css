@@ -548,6 +548,13 @@ span.webfwd-badge {
     
 }
 
+.old-price {
+    font-size: 20px;
+    font-weight: 100;
+    margin: 0;
+    padding: 0;
+}
+
 .price-grid .signup-button {
     width: 86%;
     margin: 0;
@@ -637,6 +644,10 @@ span.webfwd-badge {
      font-weight: 700;
      margin: 0;
      padding: 10px 0 15px 0;
+}
+
+.s_new_price {
+    font-size: 32px !important;
 }
 
 .no_discount .s_new_price {
