@@ -39,9 +39,9 @@ define('app/views/home', [
                     if (sendToPurchase) {
                         if (promo.plans.length > 1 && !selectedPlan) {
                             Ember.run.later(function() {
-                                Mist.notificationController.set('msgHeader', 'Welcome to Mist.io!');
-                                Mist.notificationController.set('msgPart1', 'There is a discount waiting just for you! \
-                                                                             Go ahead and pick the offer that suit you best!');
+                                Mist.notificationController.set('msgHeader', 'Welcome to mist.io!');
+                                Mist.notificationController.set('msgPart1', 'There is a discount waiting just for you. \
+                                                                             Go ahead and pick the offer that suits you best!');
                                 Mist.notificationController.set('msgPart4', 'When done, click the "Home" button.');
                                 Mist.notificationController.showMessagebox();
                             }, 1500);

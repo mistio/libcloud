@@ -99,7 +99,7 @@
                             </ul>
                         </div>
                     </div>
-
+<!--
                     <h2 class="section-title">Not sure yet ?</h2>
 
                     <div id="trial-bundle">
@@ -110,6 +110,7 @@
                            data-overlay-theme="C"
                            data-plan="Trial">Get Free Trial</a>
                     </div>
+-->
                     <div id="bottom-padding"></div>
                     <div class="section pricing-container">
                         <div class="section pricing-cta">
