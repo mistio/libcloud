@@ -44,7 +44,7 @@ $(document).ready(function() {
             $(planElement).find('.s_month').text(plan.priceDuration);
 
             if (index > 0) { // plan is not Lite
-                $(planElement).find('.description-field-1').text(plan.descriptionField1);
+                $(planElement).find('.description-field-1 div').text(plan.descriptionField1);
             } else {
                 $(planElement).find('.description-field-1').text(plan.descriptionField1);
             }
@@ -84,12 +84,12 @@ $(document).ready(function() {
                     // Calculate new data
                     var price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.length);
                     var newPrice = Math.round(price * (1 - (promo.discount/100)));
-                    var strikedPriceHTML = '<strike>' + plan.price + '</strike>';
+                    var strikedPriceHTML = '<strike class="old-price">' + plan.price + ' /month</strike>';
                     var newDuration = 'for ' + promo.duration + ' days';
 
                     // Update table
                     $(planElement).find('.s_price').html(strikedPriceHTML);
-                    $(planElement).find('.s_new_price').text('$' + newPrice);
+                    $(planElement).find('.s_new_price').text('$' + newPrice + ' /month');
                     $(planElement).find('.s_month').text(newDuration);
                 }
             });
