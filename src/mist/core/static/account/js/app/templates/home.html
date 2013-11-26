@@ -28,7 +28,7 @@
     
     -->
 
-    <div data-role="collapsible" data-collapsed="false" id="account-details">
+    <div data-role="collapsible" data-collapsed="true" id="account-details">
         <h3>Account Details</h3>
         <div class="details-container">
 
@@ -119,7 +119,7 @@
                                     <a class="purchase-btn"
                                        data-role="button"
                                        data-theme="b"
-                                       {{action "purchaseClicked" this target="view"}}>Upgrade</a>
+                                       {{action "purchaseClicked" this target="view"}}><div>Upgrade</div></a>
                                 </td></tr>
                                 <tr class="trial-row"><td>
                                     {{#if this.hasTrial}}
@@ -262,6 +262,19 @@
     </div>
     <button {{action "closeInfo" target="view"}}>OK</button>
     <div class="ajax-loader"></div>
+</div>
+
+{{view Mist.MessageBoxView}}
+
+
+<div id="please-wait" data-role="popup" data-overlay-theme="a" >
+    <div data-role="header">
+        <h1>Loading</h1>
+    </div>
+    <div data-role="content" data-theme="c">
+        <p>Please wait ...</p>
+        <div class="ajax-loader"></div>
+    </div>
 </div>
 
 <div id="user-dialog" class="mist-dialog" data-role="popup">

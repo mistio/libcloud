@@ -195,7 +195,6 @@ def account(request):
             current_promo_code['description'] = describe_promo(current_promo_code)
             del current_promo_code['_id']
             del current_promo_code['users']
-            current_promo_code['send_to_purchase'] = int(current_promo_code.get('send_to_purchase', False))
         
         feedback = user.get('feedback', {})
         return {'email': user.get('email'),
@@ -258,7 +257,9 @@ def purchase_plan(request, renderer='json'):
     with get_user(request, readonly=True) as user:
         if promo_code_title and promo_code_title not in user.get('promo_codes', []):
             if user.get('plans'):
-                return Response("Cannot use promo you have not been previously assigned.", 400)
+                for plan in user['plans']:
+                    if not plan.get('isTrial', False):
+                        return Response("Cannot use promo you have not been previously assigned.", 400)
             try:
                 assign_promo(request, promo_code_title=promo_code_title)
             except Exception as e:
@@ -406,46 +407,13 @@ def update_user_settings(request, renderer='json'):
         except:
             params = request.params
         action = params.get('action', '')
-        if action not in ['get_trial', 'update_details', 'update_password', 'cancel_plan']:
+        if action not in ['update_details', 'update_password', 'cancel_plan']:
             log.error("Update_user_settings bad action='%s'" % action)
             log.error("params = %s" % params)
             return Response("Bad request", 400)
 
         if user.get('feedback') is None:
             user['feedback'] = {}
-        
-        if action == 'get_trial':
-            plan = params.get('plan', None)
-
-            if plan not in [p.get('title') for p in PLANS]:
-                return Response('Plan does not exist', 400) 
-
-            for p in PLANS:
-                if p.get('title') == plan:
-                    PLAN = p
-            user_plans = user.get('plans', [])
-
-            if not plan:
-                return Response('No plan selected', 400)
-            if plan not in [p.get('title') for p in PLANS]:
-                return Response('Plan does not exist', 400)
-
-            if not len(user_plans):
-                new_plan = {'started': time(), 'title': plan,
-                            'machine_limit': PLAN.get('machine_limit'),
-                            'expiration': time()+60*60*24*15, 'isTrial': True }
-                user_plans.append(new_plan)                
-                user['plans'] = user_plans
-                user['first_name'] = params.get('first_name', '')
-                user['last_name'] = params.get('last_name', '')
-                user['feedback']['company_name'] = params.get('company_name', '')
-                user['feedback']['country'] = params.get('country', '')
-                user['feedback']['number_of_servers'] = params.get('number_of_servers', '')      
-                user['feedback']['number_of_people'] = params.get('number_of_people', '')
-                log.debug("will now save (plans)")
-                return new_plan
-            else:
-                return Response('You are not eligible for a free trial: Please purchase a plan', 400)
 
         if action == 'cancel_plan':
             user_plans = user.get('plans', [])
@@ -1112,6 +1080,7 @@ def register(request):
     company_name = request.params.get('company_name', '')
     number_of_servers = request.params.get('number_of_servers', '')
     banned = request.registry.settings['banned_email_providers']
+    selected_plan = request.params.get('selected_plan', '')
     if email.split('@')[1] in banned:
         return Response('Email provider is banned', 400)
 
@@ -1140,21 +1109,29 @@ def register(request):
                 'registration_date': time(),
                 'status': 'pending',
                 'feedback': feedback,
-                'promo_codes': []}
+                'promo_codes': [],
+                'selected_plan': selected_plan}
         users.save(user)
 
         no_trial = False
-        if promo_code or token:
-            p = get_promo(request, promo_code, token) or {}
-            if p.get('send_to_purchase'):
-                no_trial = True
+        #~ if promo_code or token:
+            #~ p = get_promo(request, promo_code, token) or {}
+            #~ if p.get('send_to_purchase'):
+                #~ no_trial = True
 
         if not no_trial:
-            # give trial, unless registering with send_to_purchase promo
-            try:
-                assign_promo(request, email=email, promo_code_title="TRIAL")
-            except Exception as e:
-                log.critical("Couldn't assign TRIAL to %s: %r", email, e)
+            # activate trial plan
+            with get_user(request, email=email) as user:
+                for plan in PLANS:
+                    if plan.get('title') == 'Startup':
+                        break
+                user['plans'] = []
+                new_plan = {'started': time(),
+                            'title': 'Startup',
+                            'machine_limit': plan.get('machine_limit'),
+                            'expiration': time()+60*60*24*15,
+                            'isTrial': True}
+                user['plans'].append(new_plan)
 
         # give promo
         if promo_code or token:
@@ -1460,14 +1437,19 @@ def set_password_post(request):
         # fix keypairs keyerror
         if user.get('keypairs', False) == False:
             user['keypairs'] = {}
-
+        selected_plan = user.get('selected_plan', '')
+        if 'selected_plan' in user:
+            del user['selected_plan']
         session['email'] = email
         session.save()
 
     if user.get('promo_codes', []):
         promo = get_promo(request, user['promo_codes'][-1])
-        return {'sendToPurchase': promo.get('send_to_purchase', False)}
-    return {}
+        return {'hasPromo': bool(promo or False),
+                'sendToPurchase': promo.get('send_to_purchase', False),
+                'selectedPlan': selected_plan}
+    return {'selectedPlan': selected_plan}
+
 
 @view_config(route_name='backends', request_method='POST', renderer='json')
 def add_backend(request, renderer='json'):
@@ -1612,7 +1594,7 @@ def check_monitoring(request):
     with get_user(request, readonly=True, ext_auth=True) as user:
         if not user:
             return Response('NotFound', 404)
-            
+        
         rules = user.get('rules', {})
         for r in rules:
             metric = rules[r]['metric']

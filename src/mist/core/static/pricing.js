@@ -21,6 +21,7 @@ $(document).ready(function() {
             displayPricingTable(plans);
             displayOffers(plans, getPromoCode());
             displayBlog();
+            handleButtons();
         }
     }
 
@@ -36,14 +37,14 @@ $(document).ready(function() {
 
         plans.forEach(function(plan, index) {
 
-            var planElement = $('.price-box').eq(index);
+            var planElement = $('.price-grid').eq(index);
 
             $(planElement).find('.s_service').text(plan.title);
             $(planElement).find('.s_price').text(plan.price);
             $(planElement).find('.s_month').text(plan.priceDuration);
 
             if (index > 0) { // plan is not Lite
-                $(planElement).find('.description-field-1 div').text(plan.descriptionField1);
+                $(planElement).find('.description-field-1').text(plan.descriptionField1);
             } else {
                 $(planElement).find('.description-field-1').text(plan.descriptionField1);
             }
@@ -51,10 +52,15 @@ $(document).ready(function() {
             $(planElement).find('.description-field-2').text(plan.descriptionField2);
             $(planElement).find('.description-field-3').text(plan.descriptionField3);
             $(planElement).find('.description-field-4').text(plan.descriptionField4);
+            
+            // store plan title to "Get it" button
+            $(planElement).find('a').attr('data-plan', plan.title);
         });
 
         // Show up all pricing tables
-        $('#pricing .price-grid').show();
+        setTimeout(function() {
+            $('#pricing .price-grid').show();
+        }, 10);
     }
 
 
@@ -202,5 +208,21 @@ $(document).ready(function() {
      */
     function displayBlog() {
         $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
+    }
+
+
+    /**
+     *  Handles "Get it" and
+     *  "Get free trial" buttons
+     */
+    function handleButtons() {
+
+        $('.price-grid a, #trial-bundle a').click(function(event) {
+            
+            var plan = $(event.target).attr('data-plan');   // Get plan title
+            sessionStorage.setItem('selectedPlan', plan);  // Store it to session
+            _gaq.push(['_trackEvent', 'Singup', plan]);     // Send decision to google analytics
+            $('#header-sections a').eq(0).click();          // Click the top signup button
+        });
     }
 });

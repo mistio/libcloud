@@ -394,10 +394,13 @@ span.webfwd-badge {
     margin-right: 10px;
     padding: 22px 0 18px 0;
     border-bottom: 1px solid #c4c8c8;
+    clear: both;
 }
 
-#features {
-
+#bottom-padding {
+    display: block;
+    clear: both;
+    height: 45;
 }
 
 #howitworks {
@@ -545,6 +548,11 @@ span.webfwd-badge {
     
 }
 
+.price-grid .signup-button {
+    width: 86%;
+    margin: 0;
+}
+
 .plan-buttons {
     display: none;
 }
@@ -575,6 +583,13 @@ span.webfwd-badge {
 
 .promo-description {
     text-align: center;    
+}
+
+#trial-bundle a {
+    display: inline-block;
+    margin-left: 40%;
+    margin-right: 40%;
+    width: 20%;
 }
 
 /* #5DB212 */
@@ -1192,6 +1207,16 @@ px      68    160    252    344    436    528    620    712    */
         float: left;
         margin-top: 30px;
     }
+    
+    #trial-bundle a {
+        margin-left: 35%;
+        margin-right: 35%;
+        width: 30%;
+    }
+    
+    .price-grid .signup-button {
+        width: 81%;
+    }
 }
 
 
@@ -1383,6 +1408,16 @@ px      68    160    252    */
     #tumblr-badge {
         float: left;
     }
+
+    #trial-bundle a {
+        margin-left: 30%;
+        margin-right: 30%;
+        width: 39%;
+    }
+    
+    .price-grid .signup-button {
+        width: 81%;
+    }
 }
 
 
@@ -1491,7 +1526,16 @@ px      68    160    252    344    436    */
         width: 294px;
         padding: 0;
     }
+    
+    #trial-bundle a {
+        margin-left: 10%;
+        margin-right: 10%;
+        width: 80%;
+    }
 
+    .price-grid .signup-button {
+        width: 93%;
+    }
 }
 
 @media only screen and (max-width: 480px) {
@@ -1515,5 +1559,14 @@ px      68    160    252    344    436    */
     #tumblr-badge {
         float: right;
         margin-top: 30px;
+    }
+
+    #trial-bundle a {
+        margin-left: 0;
+        width: 90%;
+    }
+
+    .price-grid .signup-button {
+        width: 90%;
     }
 }

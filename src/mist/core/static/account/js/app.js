@@ -23,6 +23,7 @@ define( 'app', [
     'app/views/home',
     'app/views/feedback',
     'app/views/countries',
+    'app/views/messagebox',
     'app/controllers/notification',
     'app/controllers/details',
     'app/controllers/subscription',
@@ -31,6 +32,7 @@ define( 'app', [
                 Home,
                 Feedback,
                 Countries,
+                MessageBox,
                 NotificationController,
                 DetailsController,
                 SubscriptionController
@@ -110,6 +112,7 @@ define( 'app', [
         App.HomeView = Home;
         App.FeedbackView = Feedback;
         App.CountriesView = Countries;
+        App.MessageBoxView = MessageBox;
         
         /*
          *  PLAN CONFIGURATION FOR BETTER

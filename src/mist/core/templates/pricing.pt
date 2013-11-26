@@ -10,8 +10,8 @@
         <div metal:fill-slot="content">
             <div id="pricing" class="wrap-section">
                 <div class="section">
+
                     <h2 id="pricing-title" class="section-title">Pricing</h2>
-                    <p class="pricing-top">15 day free trial. No credit card required, no commitment.</p>
 
                     <!-- 
                          Lite Plan
@@ -32,10 +32,7 @@
                               <li class="description-field-4"></li>
                             </ul>
                         </div>
-                        <div class="plan-buttons">
-                            <a class="upper-btn button signup-button"></a>
-                            <a class="lower-btn button signup-button"></a>
-                        </div>
+                        <a class="button signup-button">Get it</a>
                     </div>
 
                     <!--
@@ -51,16 +48,13 @@
                                 <p class="s_month"></p>
                             </div>
                             <ul>
-                              <li class="description-field-1 box-paid"><div></div></li>
+                              <li class="description-field-1 box-paid"></li>
                               <li class="description-field-2"></li>
                               <li class="description-field-3"></li>
                               <li class="description-field-4"></li>
                             </ul>
                         </div>
-                        <div class="plan-buttons">
-                            <a class="upper-btn button signup-button"></a>
-                            <a class="lower-btn button signup-button"></a>
-                        </div>
+                        <a class="button signup-button">Get it</a>
                     </div>
 
                     <!-- 
@@ -76,16 +70,13 @@
                                 <p class="s_month"></p>
                             </div>
                             <ul>
-                              <li class="description-field-1 box-paid"><div></div></li>
+                              <li class="description-field-1 box-paid"></li>
                               <li class="description-field-2"></li>
                               <li class="description-field-3"></li>
                               <li class="description-field-4"></li>
                             </ul>
                         </div>
-                        <div class="plan-buttons">
-                            <a class="upper-btn button signup-button"></a>
-                            <a class="lower-btn button signup-button"></a>
-                        </div>
+                        <a class="button signup-button">Get it</a>
                     </div>
 
                     <!-- 
@@ -101,22 +92,29 @@
                                 <p class="s_month"></p>
                             </div>
                             <ul>
-                              <li class="description-field-1 box-paid"><div></div></li>
+                              <li class="description-field-1 box-paid"></li>
                               <li class="description-field-2"></li>
                               <li class="description-field-3"></li>
                               <li class="description-field-4"></li>
                             </ul>
                         </div>
-                        <div class="plan-buttons">
-                            <a class="upper-btn button signup-button"></a>
-                            <a class="lower-btn button signup-button"></a>
-                        </div>
                     </div>
-                    
+<!--
+                    <h2 class="section-title">Not sure yet ?</h2>
+
+                    <div id="trial-bundle">
+                        <p class="pricing-top">15 day free trial. No credit card required, no commitment.</p>
+                        <a class="button signup-button"
+                           data-rel="dialog" 
+                           data-transition="none" 
+                           data-overlay-theme="C"
+                           data-plan="Trial">Get Free Trial</a>
+                    </div>
+-->
+                    <div id="bottom-padding"></div>
                     <div class="section pricing-container">
                         <div class="section pricing-cta">
                             <p class="pricing-strap">Cloud management in your pocket!</p>
-                            <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="pricing-signup-button">Sign Up For Free</a>
                         </div>
                     </div>
                 </div>

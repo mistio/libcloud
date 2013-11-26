@@ -1,4 +1,4 @@
-$(document).bind('pageinit', function(){
+$(document).bind('pageinit', function() {
     if (window.location.hash == '#thankyou' || window.location.hash == '#badkey'
         || window.location.hash == 'pwreset') {
         $.mobile.changePage(window.location.hash);
@@ -16,14 +16,13 @@ $(document).bind('pageinit', function(){
     } else if (windowWidth > 479) {
         iframeWidth = 455;
         iframeHeight = 256;
-    }
-     else {
+    } else {
         iframeWidth = 320;
         iframeHeight = 180;
     }
     
     // Prevent jqm page changes when clicking on pricing link and back
-    $('a#pricing-link').on('click', function(){
+    $('a#pricing-link').on('click', function() {
        window.location.href = 'pricing';
        return false; 
     });
@@ -118,19 +117,18 @@ $(document).ready(function() {
                     updateSignUpButtons(data);
                 }
             });
-        } catch (e) {
-            // Check if promo code exists in session
-            // (occurs when user visits splash page from pricing page)
-            var promo = JSON.parse(sessionStorage.getItem('promo'));
-            if (promo) {
-                promoUrlToken = promo.urlToken;
-                updateSignUpButtons(promo);
-            }
-        }
+        } catch (e) {}
+    }
+    // Check if promo code exists in session
+    // (occurs when user visits splash page from pricing page)
+    var promo = JSON.parse(sessionStorage.getItem('promo'));
+    if (promo) {
+        promoUrlToken = promo.urlToken;
+        updateSignUpButtons(promo);
     }
        
     function updateSignUpButtons(promo) {
-        var newText = 'Sign up with ' + promo.discount + '% off';
+        var newText = 'Sign Up With ' + promo.discount + '% Off';
         $('#top-signup-button').text(newText);
         $('#header-sections a').eq(0).text(newText);
         $('#pricing-signup-button').text(newText);
@@ -138,7 +136,7 @@ $(document).ready(function() {
     
     
     $('#login .modal-header a.ui-btn').click(function(){
-        window.location='/'; 
+        window.location='/';
     });
 
 	var headerHeight = $('#header').outerHeight(true),
@@ -318,20 +316,33 @@ $(document).ready(function() {
                 var mail = inputfield.val();
                 var pwset_key = document.location.search.split('?key=')[1];
                 $.ajax({
-                    type: "POST",
+                    type: 'POST',
                     data: 'password=' + encodeURIComponent(pass1)+'&password_confirm='+encodeURIComponent(pass2)+'&key='+pwset_key,
                     url: '/set_password',
-                    headers: { "cache-control": "no-cache" },
+                    headers: {'cache-control': 'no-cache'},
                     success: function(data) {
                         loader.fadeOut(200);
                         $this.removeClass('disabled');
                         inputfield.attr('disabled', false);
                         ajaxerror.text('Success!').show();
-                        if (data.sendToPurchase) {
-                            window.location = "/account";
+
+                        sessionStorage.clear();
+                        sessionStorage.setItem('data', JSON.stringify(data));
+
+                        var planAllowsRedirection = true;
+                        var planRequiresRedirection = false;
+                        if (data.selectedPlan && (data.selectedPlan == 'Lite' || data.selectedPlan == 'Trial')) {
+                            planAllowsRedirection = false;
+                        }
+                        if (data.selectedPlan && (data.selectedPlan != 'Lite' && data.selectedPlan != 'Trial')) {
+                            planRequiresRedirection = true;
+                        }
+                        if ((data.sendToPurchase || planRequiresRedirection) && planAllowsRedirection) {
+                            window.location = '/account';
                         } else {
-	                        window.location = "/";
+	                        window.location = '/';
 	                    }
+	                    
                         // google analytics, fire tracking event
                         _gaq.push(['_trackEvent', 'Set password', 'Success']);
                     },
@@ -380,11 +391,12 @@ $(document).ready(function() {
             loader.fadeIn(200);
             var mail = mailfield.val();
             $.ajax({
-                type: "POST",
-                data: {'email': mail, 
+                type: 'POST',
+                data: {'email': mail,
                        'name': name,
                        'company_name': company_name,
                        'number_of_servers': numberofservers,
+                       'selected_plan': sessionStorage.getItem('selectedPlan'),
                        'token': promoUrlToken,
                 },
                 url: '/register',
@@ -576,6 +588,7 @@ $(document).ready(function() {
 	            	//$('#signup').modal("hide");
 					//$('#success-signup').modal();
 	                // google analytics, fire tracking event
+	                sessionStorage.setItem('promo', null);
                     if (data['redirect']) {
                         window.location = data['redirect'];
                     } else {

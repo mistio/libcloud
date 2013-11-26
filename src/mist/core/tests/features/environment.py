@@ -67,7 +67,7 @@ def before_all(context):
     #context.sms_path = os.path.join(os.path.dirname(behaving.__file__), '../../var/sms/')
     context.mail_path = os.getcwd() +  '/var/mail/'
     benv.before_all(context)
-    i = int(random()*100000)
+    i = int(random()*10000000)
     TEST_EMAIL = "test%d@mist.io" % i 
     TEST_NAME = 'John Doe%s' % i 
     TEST_COMPANY = 'Doe%s Inc' %i 
