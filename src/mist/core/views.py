@@ -50,12 +50,15 @@ OK = Response("OK", 200)
 from mist.core.helpers import user_from_request, user_from_email, user_from_field
 from mist.core.helpers import params_from_request, ip_from_request
 from mist.core.helpers import send_email, curr_plan_as_dict
+from mist.core.helpers import get_subscription_history
 
 from mist.io.exceptions import *
 from mist.core.exceptions import *
 
 from mist.core import config
+from mist.core.model import User
 import mist.io.methods
+import mist.core.methods
 
 
 
@@ -113,11 +116,11 @@ def account(request):
         'number_of_servers': user.feedback.number_of_servers,
         'number_of_people': user.feedback.number_of_people,
         'current_plan': curr_plan_as_dict(user),
-        'user_plans': user_plans(user),
+        'user_plans': get_subscription_history(user),
         'plans': config.PLANS,
         'card': user.card,
         'stripe_public_api_key': config.STRIPE_PUBLIC_APIKEY,
-        'mon_machines': get_mon_count(user),
+        'mon_machines': None,  # FIXME: get_mon_count(user),
         'js_build' : config.JS_BUILD,
         'js_log_level': config.JS_LOG_LEVEL
     }
@@ -289,7 +292,7 @@ def users(request):
                     'activation_key': user.get('activation_key', None),
                     'last_login': user.get('last_login', None),
                     'plan': curr_plan_as_dict(user),
-                    'plans': user_plans(user),
+                    'plans': get_subscription_history(user),
                     'status': user.get('status', None),
                     'role': user.get('role', None),
                     'backends': backend_ret,
@@ -413,7 +416,8 @@ def update_user(request, renderer='json'):
             update_user_plans.append(promo_code_plan)
             update_user['plans'] = update_user_plans
             log.debug("will now save (promo)")
-            ret =  {'plan': promo_code_plan, 'plans': user_plans(update_user)}
+            ret =  {'plan': promo_code_plan,
+                    'plans': get_subscription_history(update_user)}
             return ret
 
         #change status
@@ -619,7 +623,6 @@ def register(request):
         user.feedback.number_of_servers = number_of_servers
         user.create()
 
-    sender = config.EMAIL_FROM
     headers = {'Date': formatdate()}
     subject = config.CONFIRMATION_EMAIL_SUBJECT
     body = config.CONFIRMATION_EMAIL_BODY % (email,
@@ -627,7 +630,7 @@ def register(request):
                                              user.activation_key,
                                              ip_from_request(request),
                                              request['HTTP_REFERER'])
-    if send_email(request, subject, sender, user.email, body):
+    if send_email(subject, body, user.email):
         return OK
     raise ServiceUnavailableError()
 
@@ -686,14 +689,13 @@ def forgot_password(request):
 
     subject = config.RESET_PASSWORD_EMAIL_SUBJECT
     body = config.RESET_PASSWORD_EMAIL_BODY
-    sender = config.EMAIL_FROM
     body = request.registry.settings['reset_password_email_body']
     body = body % (user.email,
                    'https://mist.io/',
                    encrypt("%s:%s" % (token, email), config.SECRET),
                    user.password_reset_token_ip_addr,
                    request['HTTP_REFERER'])
-    if not send_email(request, subject, sender, [email], body):
+    if not send_email(subject, body, email):
         raise ServiceUnavailableError()
     return OK
 
@@ -995,91 +997,33 @@ def delete_rule(request):
     mist.core.methods.delete_rule(user, rule_id)
 
 
-def cmd_action(request, params, user, machine_id, backend_id, command, metric, dns_name, name, public_ips, email):
-    """
-    """
-
-    trigger = params.get('trigger', -3)
-    notified = params.get('notified', -3)
-    keypairs = user.get('keypairs', None)
-    if not keypairs:
-        log.error("Cannot find keypairs for user")
-
-    if not machine_id or not backend_id:
-        log.error("Cannot find machine")
-
-    if trigger == 1 and notified == 1:
-        # FIXME: get a list of associated keypairs with this machine
-        keypair = get_keypair(keypairs, backend_id, machine_id)
-
-        private_key = keypair.get('private', "")
-        (tmp_key, key_path) = tempfile.mkstemp()
-        key_fd = os.fdopen(tmp_key, 'w+b')
-        key_fd.write(private_key)
-        key_fd.close()
-
-        key_paths = []
-        key_paths.append(key_path)
-
-        # FIXME: get the ssh_user, or a list of relevant login users
-        ssh_users = ['ec2-user', 'ubuntu', 'root']
-
-        # FIXME: get the real address :S
-        if public_ips:
-            #if len(public_ips) > 1:
-            #    ips = ', '.join(public_ips)
-            #else:
-            #    ips = public_ips[0]
-            ips = public_ips[0]
-
-        for key_path,ssh_user in itertools.product(key_paths, ssh_users):
-            ret = run_cmd(ips, ssh_user, key_path, command)
-            returncode = ret.get('returncode', -3)
-            if 'lease login as the' in ret.get('stdout', []):
-                continue
-            if not returncode:
-                break
-
-        action_string = "%s -- %s\nOutput: %s" % ("command", command, "\n".join(ret.get('stdout', None)))
-    elif trigger == 1 and notified > 1:
-        action_string = "%s -- %s -- Reminder %d\n" % ("command", command, notified - 1)
+def nodata_action(user, rule_id, trigger, notified, timestamp,
+                  backend_id='', machine_id=''):
+    """This is called when a dummy rule is triggered or when there is no data
+    for a user defined rule."""
+    if rule_id:
+        backend_id = user.rules[rule_id].backend
+        machine_id = user.rules[rule_id].machine
+    NOTIFICATION_THRESHOLD = 9
+    if trigger == 1 and notified == NOTIFICATION_THRESHOLD:
+        mist.core.methods.disable_monitoring(user, backend_id, machine_id)
+        mist.core.methods.alert_action(user, rule_id, None, trigger, timestamp, backend_id, machine_id, action="Disable monitoring")
     else:
-        action_string = "%s -- %s\n" % ("command", command)
-
-    alert_action(request, params, action_string, metric, dns_name, name, public_ips, email)
-
-    return 0
-
-
-def nodata_action(request, metric, dns_name, name, public_ips, email, backends, backendId, machineId):
-    """
-    """
-    params = request.json_body
-    trigger = params.get('trigger', -3)
-    notified = params.get('notified', -3)
-    reminder_list = params.get('reminder_list', [])
-    REMINDER_THRESHOLD = 9
-
-    # FIXME: we use 9 for the time being. 9 means the 9th value of the
-    # reminder list, present in mist.monitor/rules.py
-    # We could consider something like len(reminder_list) or a value passed
-    # by mist.alert/mist.monitor. We should also notify the user with a
-    # different email template.
-    if trigger == 1 and (notified == len(reminder_list) or notified == REMINDER_THRESHOLD):
-        request.environ['beaker.session']['backends'] = backends
-        update_monitoring(request, action='disable', email=email, backend_id=backendId, machine_id=machineId)
-        alert_action(request, params, "Disable monitoring", "Monitoring stats", dns_name, name, public_ips, email)
-    else:
-        alert_action(request, params, "Alert", "Monitoring stats", dns_name, name, public_ips, email)
-
-    #return
-    return Response('OK', 200)
+        mist.core.methods.alert_action(user, rule_id, None, trigger, timestamp, backend_id, machine_id, action="Alert")
 
 
 @view_config(route_name='rules', request_method='PUT')
 def rule_triggered(request):
-    """Takes action based on a rule being triggered."""
-    session = request.environ['beaker.session']
+    """Takes action based on a rule being triggered.
+
+    machine_uuid: we need it to find the user
+    machine_password: monitor authenticates to us using the same password the
+                      machine uses to authenticate to collectd server
+    notified: int declaring which time this is that the rule is being triggered
+    trigger: 1 => Warning, 0 => back to normal
+
+    """
+
     params = params_from_request(request)
     machine_uuid = params.get('machine_uuid')
     machine_password = params.get('machine_password')
@@ -1087,7 +1031,7 @@ def rule_triggered(request):
     description = params.get('description')
     notified = int(params.get('notified'))
     trigger = int(params.get('trigger', -2))
-    timestamp = params.get('timestamp')
+    timestamp = float(params.get('timestamp'))
     time_to_wait = params.get('time_to_wait')
     value = params.get('value')
     # params used in case of dummy rule
@@ -1113,29 +1057,45 @@ def rule_triggered(request):
         if 'NO DATA' in description:
             # dummy rule triggered
             log.info("Dummy rule triggered for user %s.", user.email)
-            return nodata_action()    # FIXME
+            return nodata_action(user, None, trigger, notified, timestamp,
+                                 backend_id, machine_id)
         raise NotFoundError("Rule '%s'." % rule_id)
     rule = user.rules[rule_id]
     if 'NO DATA' in description:
         # user defined rule got no data
         log.info("User defined rule '%s' for user '%s' got no data.",
                  rule_id, user.email)
-        return nodata_action(user, rule.backend_id, rule.machine_id) # FIXME
+        return nodata_action(user, rule_id, trigger, notified, timestamp)
 
     # Process alert
     if rule.action == 'alert':
         if notified == 0 and trigger == 1:
             # FIXME: we get here to say OK, but we haven't notified
             # for a warning :S
+            # dr: really doubt this is correct
             log.error("Hit on a bug due to alert/rules inconsistency.")
-        alert_action(user, rule_id, value, trigger)
+        mist.core.methods.alert_action(user, rule_id, value,
+                                       trigger, timestamp)
     elif rule.action == 'command':
         log.info("Executing command '%s' for machine with uuid '%s' for user "
                  "%s", rule.command, machine.uuid, user.email)
-        mist.io.methods.ssh_command(user, backend_id, machine_id,
-                                    machine.public_ips[0], rule.command)
+        action = "Command: '%s'" % rule.command
+        if notified == 1 and trigger == 1:
+            try:
+                output = mist.io.methods.ssh_command(
+                    user, backend_id, machine_id,
+                    machine.public_ips[0], rule.command
+                )
+                action += "\nOutput: %s" % output
+            except:
+                raise InternalServerError("Could not execute command.")
+                action += " Error: couldn't execute command."
+        elif trigger == 1 and notified > 1:
+            action += " -- Reminder %d" % (notified - 1)
+        mist.core.methods.alert_action(user, rule_id, value, trigger,
+                                       timestamp, action=action)
     elif rule.action == 'reboot':
-        if notified == 1 or trigger != 1:
+        if notified == 1 and trigger == 1:
             log.info("Rebooting machine with uuid '%s' for user '%s'.",
                      machine.uuid, user.email)
             try:
@@ -1145,9 +1105,29 @@ def rule_triggered(request):
             except Exception as exc:
                 log.error("Error %r rebooting machine with uuid '%s' for user "
                           "'%s'.", exc, machine.uuid, user.email)
-        alert_action()
+                raise InternalServerError()
+            action = rule.action
+        else:
+            action = "%s -- Reminder %d" % (rule.action, notified - 1)
+        mist.core.methods.alert_action(user, rule_id, value, trigger,
+                                       timestamp, action=action)
     elif rule.action == 'destroy':
-        pass
+        if notified == 1 and trigger == 1:
+            log.info("Destroying machine with uuid '%s' for user '%s'.",
+                     machine.uuid, user.email)
+            try:
+                mist.io.methods.destroy_machine(user,
+                                               rule.backend_id,
+                                               rule.machine_id)
+            except Exception as exc:
+                log.error("Error %r rebooting machine with uuid '%s' for user "
+                          "'%s'.", exc, machine.uuid, user.email)
+                raise InternalServerError()
+            mist.core.methods.alert_action(user, rule_id, value, trigger,
+                                           timestamp)
+        else:
+            log.error("We still get triggered to destroy!!!")
+            raise MachineNotFoundError()
     else:
         log.error("Invalid rule action: '%s'.", rule.action)
         raise BadRequestError("Invalid rule action: '%s'." % rule.action)

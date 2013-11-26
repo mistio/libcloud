@@ -114,9 +114,9 @@ class MongoMemcacheEngine(MongoEngine):
     def __init__(self, mongo_uri, mongo_db, mongo_coll,
                  memcache_host, _dict=None):
         self._memcache_host = memcache_host
-        self._memcache_lock = memache_lock
+        #~ self._memcache_lock = memache_lock
         self._memcache = MemcacheClient(memcache_host)
-        super(MongoMemcacheEngine, self).__init__(memcache_host, mongo_db,
+        super(MongoMemcacheEngine, self).__init__(mongo_uri, mongo_db,
                                                   mongo_coll, _dict=_dict)
 
     @property

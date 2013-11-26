@@ -1,3 +1,5 @@
+from mist.io.config import SUPPORTED_PROVIDERS
+
 PLANS = [
     {
         'title': 'Enterprise',

@@ -28,6 +28,8 @@ from mist.core.carbonclient import bulkupdate
 from mist.core.helpers import encrypt
 from mist.core.scripts.user_actions_shell import main as uas_main
 from mist.core.views import curr_plan_as_dict
+from mist.io import add_routes as add_routes_io
+from mist.core.config import SESSION_OPTS
 
 log = logging.getLogger('mist.core')
 
@@ -41,62 +43,13 @@ def main(global_config, **settings):
     # When tested only with the Ubuntu certs under MacOSX, with
     # libcloud.security.CA_CERTS_PATH.append("cacert.pem")
     # no effect. However in Mountain Lion works
-    #import libcloud.security
-    #libcloud.security.VERIFY_SSL_CERT = False
+    # import libcloud.security
+    # libcloud.security.VERIFY_SSL_CERT = False
 
-    # Patch beaker to work with memcached
-    # https://bitbucket.org/bbangert/beaker/issue/79/attributeerror-when-accessing-a-memcached
-    MemcachedNamespaceManager.__init__ = MemcachedNamespaceManager.__init__
-    #    MemcachedNamespaceManager.__init__ = __beaker_memcached_patch
-    #log.info("monkey patched beaker's memcached module")
-    log.info("no need to monkey patch beaker's memcached any more")
+    config = Configurator()
 
-    # Import settings from settings.py
-    user_config = {}
-    execfile(global_config['here'] + '/settings.py',
-            {'Provider': Provider},
-            user_config)
-
-    # Set settings using sensible defaults where applicable
-    settings['api_cache'] = user_config.get('API_CACHE', True)
-    settings['mongo_uri'] = user_config.get('MONGO_URI', '')
-    settings['core_uri'] = user_config.get('CORE_URI', '')
-    settings['js_build'] = user_config.get('JS_BUILD', False)
-    settings['js_log_level'] = user_config.get('JS_LOG_LEVEL', 3)
-    settings['memcached_host'] = user_config.get('MEMCACHED_HOST', ['127.0.0.1:11211'])
-    settings['no_cache_urls'] = user_config.get('NO_CACHE_URLS', ['/'])
-    session_opts = user_config['SESSION_OPTS']
-    settings['jobqueue_limit'] = user_config.get('JOBQUEUE_LIMIT', 20)
-    settings['secret'] = user_config.get('SECRET', 'alatopipero')
-    settings['default_poll_interval'] = user_config['DEFAULT_POLL_INTERVAL']
-    settings['notification_level'] = user_config.get('NOTIFICATION_LEVEL', 0)
-    settings['email_from'] = user_config['EMAIL_FROM']
-    settings['confirmation_email_subject'] = user_config['CONFIRMATION_EMAIL_SUBJECT']
-    settings['confirmation_email_body'] = user_config['CONFIRMATION_EMAIL_BODY']
-    settings['promo_confirmation_email_body'] = user_config['PROMO_CONFIRMATION_EMAIL_BODY']
-    settings['invitation_email_subject'] = user_config['INVITATION_EMAIL_SUBJECT']
-    settings['invitation_email_body'] = user_config['INVITATION_EMAIL_BODY']
-    settings['reset_password_email_subject'] = user_config['RESET_PASSWORD_EMAIL_SUBJECT']
-    settings['reset_password_email_body'] = user_config['RESET_PASSWORD_EMAIL_BODY']
-    settings['reset_password_expiration_time'] = user_config['RESET_PASSWORD_EXPIRATION_TIME']
-    mailer_settings = user_config['MAILER_SETTINGS']
-    settings['banned_email_providers'] = user_config['BANNED_EMAIL_PROVIDERS']
-    settings['invite_only'] = user_config['INVITE_ONLY']
-    settings['log_exceptions'] = user_config.get('LOG_EXCEPTIONS', False)
-    settings['stripe_secret_api_key'] = user_config['STRIPE_SECRET_APIKEY']
-    settings['stripe_public_api_key'] = user_config['STRIPE_PUBLIC_APIKEY']
-    settings['google_analytics_id'] = user_config['GOOGLE_ANALYTICS_ID']
-    settings['privacy_policy'] = user_config['PRIVACY_POLICY']
-    settings['tos'] = user_config['TOS']
-
-    config = Configurator(settings=settings)
-
-    # setup mailer
-    #config.include('pyramid_mailer')
-    config.registry['mailer'] = Mailer.from_settings(mailer_settings)
-
-    # enable jsonp renderer
-    config.add_renderer('jsonp', JSONP(param_name='callback'))
+    # import routes defined in mist.io
+    config.include(add_routes_io)
 
     # core app routes
     config.add_static_view('core', 'static', cache_max_age=3600)
@@ -144,14 +97,8 @@ def main(global_config, **settings):
     # make the core app
     app_core = config.make_wsgi_app()
 
-    # mist.io app should be wrapped by CacheMiddleware
-    app_io = CacheMiddleware(iomain(settings))
-
-    # mist middleware bridges the core and io apps
-    app_mist = MistMiddleware(app_core, app_io)
-
     # session middleware wraps everything
-    app = SessionMiddleware(app_mist, session_opts)
+    app = SessionMiddleware(app_core, SESSION_OPTS)
 
     return app
 
@@ -405,81 +352,3 @@ def update_metrics():
     metric['time'] = time()
     # save to mongo
     db.metrics.save(metric)
-
-
-class MistMiddleware(object):
-    """Mist middleware that selects where to route requests"""
-    def __init__(self, app_core, app_io):
-        #mist.core app
-        self.app_core = app_core
-        #mist.io app
-        self.app_io = app_io
-        self.log_exceptions = app_core.registry.settings.get('log_exceptions', False)
-
-    def __call__(self, environ, start_response):
-        req = Request(environ)
-        session = environ['beaker.session']
-
-        # Check to see if a value is in the session
-        logged_in = 'email' in session
-
-        target = self.app_core
-        # check if logged in and request in mist.io valid paths
-        if logged_in and self.app_io.routes_mapper(req)['match'] is not None:
-            if self.app_core.routes_mapper(req)['match'] is None:
-                target = self.app_io
-
-        if self.log_exceptions:
-            try:
-                return target(environ, start_response)
-            except:
-                import traceback
-                d = 'var/log/exceptions'
-                if not os.path.exists(d):
-                    os.makedirs(d)
-                f = open('%s/%s' % (d, int(time())), 'w+')
-                msg = "%s %s %s %s %s %s \n%s %s\n------------\n" % \
-                      (strftime("%Y-%m-%d %H:%M %Z"),
-                       environ['REMOTE_ADDR'],
-                       environ.get('HTTP_X_REAL_IP', '' ),
-                       environ['REQUEST_METHOD'],
-                       environ['PATH_INFO'], environ['QUERY_STRING'],
-                       session.get('email', 'nobody'),
-                       environ['HTTP_USER_AGENT'])
-                f.write(msg)
-                traceback.print_exc(file=f)
-                f.close()
-                raise
-        else:
-            log.warn('exception logging is off')
-            return target(environ, start_response)
-
-
-# Beaker memcached monkeypatch
-from beaker.container import NamespaceManager
-from beaker.exceptions import MissingCacheParameter
-from beaker.ext.memcached import _client_libs, MemcachedNamespaceManager
-
-def __beaker_memcached_patch(self, namespace, url,
-                        memcache_module='auto',
-                        data_dir=None, lock_dir=None,
-                        **kw):
-        NamespaceManager.__init__(self, namespace)
-
-        _memcache_module = _client_libs[memcache_module]
-
-        if not url:
-            raise MissingCacheParameter("url is required")
-
-        self.lock_dir = None
-        if lock_dir:
-            self.lock_dir = lock_dir
-        elif data_dir:
-            self.lock_dir = data_dir + "/container_mcd_lock"
-        if self.lock_dir:
-            verify_directory(self.lock_dir)
-
-        self.mc = MemcachedNamespaceManager.clients.get(
-                        (memcache_module, url),
-                        _memcache_module.Client,
-                        url.split(';'))

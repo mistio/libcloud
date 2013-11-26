@@ -13,6 +13,10 @@ from pyramid.response import Response
 from random import randrange
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 
+from mist.io.exceptions import *
+from mist.core.exceptions import *
+from mist.core import config
+from mist.core.model import User
 log = logging.getLogger('mist.core.helpers')
 
 
@@ -90,8 +94,10 @@ def user_from_request(request, ext_auth=False, admin=False, redirect=False):
     mongo_db = 'mist'
     mongo_coll = 'users'
     auth_key = ''
+    email = None
 
     # check if user has cookie session
+    session = request.environ['beaker.session']
     if 'email' in session:
         email = session.get('su') or session['email']
     # check if user externally authenticating
@@ -300,20 +306,32 @@ def core_wrapper(func):
     return wrapped_func
 
 
-def send_email(request, subject, sender, recipients, body):
-    """Send email."""
-    extra_headers = {'Date': formatdate()}
-    message = Message(subject=subject,
-                              sender=sender,
-                              recipients=recipients,
-                              extra_headers={'Date': formatdate()},
-                              body=body)
-    try:
-        request.registry['mailer'].send_immediately(message,
-                                                    fail_silently=False)
-        return True
-    except:
-        return False
+def send_email(subject, body, recipients, sender=None):
+    """Send email.
+
+    subject: email's subject
+    body: email's body
+    recipients: an email address as a string or an iterable of email addresses
+    sender: the email address of the sender. default value taken from config
+
+    """
+    raise NotImplementedError("Need to send email without request")
+    if not sender:
+        sender = config.EMAIL_FROM
+
+
+    #~ extra_headers = {'Date': formatdate()}
+    #~ message = Message(subject=subject,
+                              #~ sender=sender,
+                              #~ recipients=recipients,
+                              #~ extra_headers={'Date': formatdate()},
+                              #~ body=body)
+    #~ try:
+        #~ request.registry['mailer'].send_immediately(message,
+                                                    #~ fail_silently=False)
+        #~ return True
+    #~ except:
+        #~ return False
 
 
 def ip_from_request(request):
@@ -358,3 +376,29 @@ def choose_monitor_server():
         if monitor['users'] < best_monitor['users']:
             best_monitor = monitor
     return best_monitor
+
+
+def get_subscription_history(user):
+    """Return the subscription history of the user.
+
+    Returns a list of the subscription events for a user. The list contains
+    dict with 'title', 'action' and 'time' fields. It is used to display
+    a user's subscription history in the account page.
+
+    """
+    history = []
+    for plan in user.plans:
+        if plan.started:
+            history.append({
+                'title': plan.title,
+                'action': 'started',
+                'time': datetime.date.fromtimestamp(plan.started).isoformat()
+            })
+        if plan.expiration:
+            action = 'expired' if plan.expiration < time() else 'will expire'
+            history.append({
+                'title': plan.title,
+                'action': action,
+                'time': datetime.date.fromtimestamp(plan.started).isoformat()
+            })
+    return history

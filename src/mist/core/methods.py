@@ -203,44 +203,42 @@ def disable_monitoring_all(user):
             machine = backend.machines[machine_id]
             if machine.hasMonitoring:
                 disable_monitoring(user, backend_id, machine_id)
-
-
-def give_trial(user, plan_title, days=15):
-    trial_plan = None
-    for plan in config.PLANS:
-        if plan_title == plan['title']:
-            trial_plan = plan
-    if not trial_plan:
-        raise NotFoundError("Plan doesn't exist.")
-
-    new_plan = Plan()
-    new_plan.title = plan['title']
-    new_plan.machine_limit = plan['machine_limit']
-    new_plan.started = time()
-    new_plan.extend(days)
-    new_plan.isTrial = True
-    with user.lock_n_load():
-        user.plans.append(new_plan)
-        user.save()
+#~
+#~
+#~ def give_trial(user, plan_title, days=15):
+    #~ trial_plan = None
+    #~ for plan in config.PLANS:
+        #~ if plan_title == plan['title']:
+            #~ trial_plan = plan
+    #~ if not trial_plan:
+        #~ raise NotFoundError("Plan doesn't exist.")
+#~
+    #~ new_plan = Plan()
+    #~ new_plan.title = plan['title']
+    #~ new_plan.machine_limit = plan['machine_limit']
+    #~ new_plan.started = time()
+    #~ new_plan.extend(days)
+    #~ new_plan.isTrial = True
+    #~ with user.lock_n_load():
+        #~ user.plans.append(new_plan)
+        #~ user.save()
 
 
 def cancel_plan(user):
-    user_plans = user.get('plans', [])
-    customerId = user.get('customerId', '')
     if not user.plans:
         raise BadRequestError("user doesn't appear to have any plans.")
     if not user.customerId:
         raise BadRequestError("user doesn't appear to have any paid plans.")
     try:
-        cu = stripe.Customer.retrieve(customerId)
+        cu = stripe.Customer.retrieve(user.customerId)
         cancel = cu.cancel_subscription(at_period_end=True)
         period_end = cancel.get('current_period_end')
         # plan will be cancelled at end of period
         with user.lock_n_load():
             user.plans[-1].expiration = period_end
             user.save()
-    except Exception as e:
-        raise ServiceUnavailableError("stripe error: %r" % e)
+    except Exception as exc:
+        raise ServiceUnavailableError("stripe error: %r" % exc)
 
 
 def purchase_plan(user, plan_title, card=''):
@@ -248,12 +246,17 @@ def purchase_plan(user, plan_title, card=''):
         raise NotFoundError("Plan '%s' not found." % plan_title)
 
     # find plan
-    for plan in config.PLANS:
-        if plan_title == plan['title']:
+    for p in config.PLANS:
+        if plan_title == p['title']:
+            plan = p
             break
 
     limit = plan['machine_limit']
-    mon_count = get_mon_count(user)
+    mon_count = 0
+    for backend in user.backends.values():
+        for machine in backend.machines.values():
+            if machine.hasMonitoring:
+                mon_count += 1
 
     if mon_count > limit:
         raise MethodNotAllowedError("You have %d monnitored machines, but the "
@@ -374,8 +377,8 @@ def get_loadavg(user, backend_id, machine_id, start='', stop=''):
         return ServiceUnavailableError()
 
 
-def alert_action(user, rule_id, value, trigger,
-                 backend_id='', machine_id='', action='', timestamp=0):
+def alert_action(user, rule_id, value, trigger, timestamp,
+                 backend_id='', machine_id='', action=''):
     """Notify user that alert was triggered.
 
     params:
@@ -501,6 +504,7 @@ def delete_rule(user, rule_id):
 
 def add_rule(user, backend_id, machine_id, metric, operator, value, action,
              time_to_wait=60, command=None):
+    """Create a new rule."""
     if metric == 'network-tx':
         max_value = 12500
     elif metric == 'disk-write':
@@ -519,16 +523,18 @@ def add_rule(user, backend_id, machine_id, metric, operator, value, action,
     rule.command = command
     rule.time_to_wait = time_to_wait
     rule.max_value = max_value
+    rule.action = action
     with user.lock_n_load():
         user.rules[rule_id] = rule
         user.rule_counter += 1
-        push_rule(user, rule_id)
+        _push_rule(user, rule_id)
         user.save()
     return rule_id
 
 
 def update_rule(user, rule_id, metric=None, operator=None, value=None,
                 action=None, command=None):
+    """Update an existing rule."""
     with user.lock_n_load():
         if metric:
             if metric == 'network-tx':
@@ -538,6 +544,7 @@ def update_rule(user, rule_id, metric=None, operator=None, value=None,
             else:
                 max_value = 100
             user.rules[rule_id].metric = metric
+            user.rules[rule_id].max_value = max_value
         if operator:
             user.rules[rule_id].operator = operator
         if value:
@@ -546,12 +553,16 @@ def update_rule(user, rule_id, metric=None, operator=None, value=None,
             user.rules[rule_id].action = action
         if command:
             user.rules[rule_id].command = command
-        push_rule(user, rule_id)
+        _push_rule(user, rule_id)
         user.save()
     return rule_id
 
 
-def push_rule(user, rule_id):
+def _push_rule(user, rule_id):
+    """Push a rule to the monitor server.
+
+    This is called whenever updating or adding a new rule.
+    """
     rule = user.rules[rule_id]
     machine = user.backends[rule.backend].machines[rule.machine]
     payload = rule.as_dict()
