@@ -48,7 +48,7 @@
                                 <p class="s_month"></p>
                             </div>
                             <ul>
-                              <li class="description-field-1 box-paid"></li>
+                              <li class="description-field-1 box-paid"><div></div></li>
                               <li class="description-field-2"></li>
                               <li class="description-field-3"></li>
                               <li class="description-field-4"></li>
@@ -70,7 +70,7 @@
                                 <p class="s_month"></p>
                             </div>
                             <ul>
-                              <li class="description-field-1 box-paid"></li>
+                              <li class="description-field-1 box-paid"><div></div></li>
                               <li class="description-field-2"></li>
                               <li class="description-field-3"></li>
                               <li class="description-field-4"></li>
@@ -92,7 +92,7 @@
                                 <p class="s_month"></p>
                             </div>
                             <ul>
-                              <li class="description-field-1 box-paid"></li>
+                              <li class="description-field-1 box-paid"><div></div></li>
                               <li class="description-field-2"></li>
                               <li class="description-field-3"></li>
                               <li class="description-field-4"></li>
