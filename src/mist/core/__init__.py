@@ -299,6 +299,15 @@ def update_customer_data():
                 for m in user['backends'][b].get('machines',{}):
                     if user['backends'][b]['machines'][m].get('hasMonitoring'):
                         monitored_machines+=1
+        
+        total_rules = 0
+        user_rules = user.get('rules')
+        if user_rules:
+            total_rules = len(user_rules)
+        total_keypairs = 0
+        user_keypairs = user.get('keypairs')
+        if user_keypairs:
+            total_keypairs = len(user_keypairs)
                 
         plan_trial = False
         plan_title = ''
@@ -332,6 +341,8 @@ def update_customer_data():
                      plan_title = plan_title,
                      plan_trial = plan_trial,
                      plan_expiration = plan_expiration,
+                     total_keypairs = total_keypairs,
+                     total_rules = total_rules,
                      )
         #csvwriter.writerow([user['email'], user.get('first_name', None), user.get('last_name', None), user.get('status', None), user.get('last_login', None), user.get('activation_date', None), len(user.get('backends', {})), len(user.get('keypairs', {})), user.get('feedback', {}).get('submitted', False), user.get('number_of_servers', 0), user.get('country', 'N/A'), user.get('number_of_people', 0), user.get('total_machine_count', 0), monitored_machines, encrypt("%s:%s:%s" % (user['_id'], user['email'], timestamp), secret), hasTrial])    
 
@@ -375,13 +386,23 @@ def update_metrics():
     backends = 0
     machines = 0
     monitored_machines = 0
+    total_rules = 0
+    total_keypairs = 0
     
     for user in confirmed_users:
         if time() - seconds_in_week < user.get('last_login', 0):
             active_users+=1
         backends += len(user['backends'])
         machines += user.get('total_machine_count', 0)
+
+        rules = user.get('rules')
+        if rules:
+            total_rules += len(rules)
         
+        keypairs = user.get('keypairs')
+        if keypairs:
+            total_keypairs += len(keypairs)
+
         for b in user['backends']:
             for m in user['backends'][b].get('machines',{}):                
                 if user['backends'][b]['machines'][m].get('hasMonitoring'):
@@ -410,6 +431,8 @@ def update_metrics():
                'enterprise_users': len(uas_main(mongo_uri, enterprise_exp)),
                'promo_users': len(uas_main(mongo_uri, promo_exp)),
                'trial_users': len(uas_main(mongo_uri, trial_exp)),
+               'total_keypairs': total_keypairs,
+               'total_rules': total_rules,
                }
     
     print metric
