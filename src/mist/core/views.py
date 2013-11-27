@@ -482,7 +482,7 @@ def home(request):
             'email': user.email,
             'supported_providers': config.SUPPORTED_PROVIDERS,
             'core_uri': config.CORE_URI,
-            'auth': config.AUTH,
+            'auth': 0,  # FIXME: config.AUTH,
             'js_build': config.JS_BUILD,
             'js_log_level': config.JS_LOG_LEVEL,
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID

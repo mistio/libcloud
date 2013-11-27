@@ -74,7 +74,7 @@ class MongoEngine(OODict):
         self._reinit(_dict)
 
     def _reinit(self, _dict=None):
-        super(MongoEngine, self).__init__(_dict=_dict)
+        super(MongoEngine, self).__init__(_dict)
 
     @abc.abstractproperty
     def _mongo_id(self):
@@ -85,8 +85,8 @@ class MongoEngine(OODict):
         """Don't actually set up db connection unless it is needed."""
         if not self._mongo_client:
             self._mongo_client = MongoClient(self._mongo_uri)
-        db = self._mongo_client[self.mongo_db]
-        collection = db.__getattribute__(self._mongo_coll)
+        db = self._mongo_client[self._mongo_db]
+        collection = db[self._mongo_coll]
         return collection
 
     def get_from_field(self, key, value):
@@ -119,10 +119,9 @@ class MongoMemcacheEngine(MongoEngine):
         super(MongoMemcacheEngine, self).__init__(mongo_uri, mongo_db,
                                                   mongo_coll, _dict=_dict)
 
-    @property
     def _memcache_key(self, mongo_id=None):
-        return "%s:%s:%s" % (self._mongo_db, self._mongo_coll,
-                             mongo_id or self._dict.get(self._mongo_id, ''))
+        return str("%s:%s:%s" % (self._mongo_db, self._mongo_coll,
+                             mongo_id or self._dict.get(self._mongo_id, '')))
 
     def get_from_field(self, key, value, flush=False):
         """Get user by a key:value pair from mongo or memcache."""
@@ -131,13 +130,14 @@ class MongoMemcacheEngine(MongoEngine):
         if not flush and key == self._mongo_id:
             item = self._memcache.get(self._memcache_key(value))
             if item:
+                log.info("Cache hit.")
                 return self._reinit(item)
-
+        log.info("Cache miss.")
         # didn't find it in memcache, search in mongo and update cache
         super(MongoMemcacheEngine, self).get_from_field(key, value)
         item = self._dict
         if item:
-            self._memcache.set(self._memcache_key, item)
+            self._memcache.set(self._memcache_key(), item)
             return self._reinit(item)
 
     def refresh(self, flush=False):
@@ -150,12 +150,12 @@ class MongoMemcacheEngine(MongoEngine):
     def save(self):
         """Save user data to storage."""
 
-        self._memcache.set(self._memcache_key, self._dict)
+        self._memcache.set(self._memcache_key(), self._dict)
         super(MongoMemcacheEngine, self).save()
 
     def delete(self):
         """Delete user from storage."""
-        self._memcache.delete(self._memcache_key)
+        self._memcache.delete(self._memcache_key())
         super(MongoMemcacheEngine, self).delete()
 
 
@@ -164,11 +164,11 @@ class MongoMemcacheLockEngine(MongoMemcacheEngine):
 
     def _reinit(self, _dict=None):
         """Reinitiate the user object."""
-        old_key = self._memcache_key
+        old_key = self._memcache_key()
         super(MongoMemcacheEngine, self)._reinit(_dict)
 
-        if self._memcache_key != old_key:
-            lock_key = "%s:rlock" % self._memcache_key
+        if self._memcache_key() != old_key:
+            lock_key = "%s:rlock" % self._memcache_key()
             self._rlock = MemcacheLock(self._memcache, lock_key)
 
     @contextmanager
@@ -212,15 +212,15 @@ class MongoMemcacheLockEngine(MongoMemcacheEngine):
         "with user.lock_n_load():" code block.
         """
 
-        if self._memcache_lock:
-            if not self._rlock.isset():
-                raise Exception("Attempting to save without prior lock. "
-                                "You should be ashamed of yourself.")
+        #~ if self._memcache_lock:
+        if not self._rlock.isset():
+            raise Exception("Attempting to save without prior lock. "
+                            "You should be ashamed of yourself.")
 
-            # lock sanity check
-            if not self._rlock.check():
-                log.critical("Race condition! Aborting! Will not save!")
-                raise Exception('Race condition detected!')
+        # lock sanity check
+        if not self._rlock.check():
+            log.critical("Race condition! Aborting! Will not save!")
+            raise Exception('Race condition detected!')
 
         # All went fine. Save to cache and database.
         super(MongoMemcacheLockEngine, self).save()
@@ -301,3 +301,7 @@ class MemcacheLock(object):
 
     def __repr__(self):
         return "MemcacheLock(key='%s')" % self.key
+
+
+class UserEngine(MongoMemcacheLockEngine):
+    _mongo_id = 'email'

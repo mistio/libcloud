@@ -18,6 +18,9 @@ from mist.io.dal import StrField, IntField, FloatField, BoolField
 from mist.io.dal import ListField, DictField
 from mist.io.dal import OODict, FieldsDict, FieldsList, make_field
 from mist.core.dal import MongoEngine, MongoMemcacheLockEngine
+from mist.core.exceptions import RuleNotFoundError, UserNotFoundError
+from mist.io.exceptions import MachineNotFoundError
+
 import mist.io.model
 
 log = logging.getLogger(__name__)
@@ -29,6 +32,7 @@ class Rule(OODict):
 
 class Rules(FieldsDict):
     _item_type = make_field(Rule)
+    _key_error = RuleNotFoundError
 
 
 class Plan(OODict):
@@ -102,6 +106,7 @@ class MonMachines(FieldsDict):
     """Collection of monitored machines of a certain backend."""
 
     _item_type = make_field(MonMachine)
+    _key_error = MachineNotFoundError
 
 
 class Backend(mist.io.model.Backend):
@@ -109,12 +114,12 @@ class Backend(mist.io.model.Backend):
     machines = make_field(MonMachines)()
 
 
-class Backends(FieldsDict):
+class Backends(mist.io.model.Backends):
 
     _item_type = make_field(Backend)
 
 
-class User(MongoMemcacheLockEngine, mist.io.model.User):
+class User(mist.io.model.User):
     """The basic model class is User. It contains all the methods
     necessary to find and save users in memcache and in mongo.
     It transforms the user dict into an object with consistent
@@ -146,12 +151,10 @@ class User(MongoMemcacheLockEngine, mist.io.model.User):
     #~ password_reset_token = StrField()
     #~ password_reset_token_ip_addr = StrField()
 
-    _mongo_id = 'email'
-
     def get_from_field(self, key, value, flush=False):
         super(User, self).get_from_field(key, value, flush)
         if not self:
-            raise UserNotFoundError("%r:%r" % key, value)
+            raise UserNotFoundError("%r:%r" % (key, value))
 
     def get_from_email(self, email):
         self.get_from_field('email', email)

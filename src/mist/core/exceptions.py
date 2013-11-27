@@ -29,3 +29,6 @@ class UserNotFoundError(NotFoundError):
 
 class MonDataNotFoundError(NotFoundError):
     msg = "Stats not found"
+
+class RuleNotFoundError(NotFoundError, KeyError):
+    msg = "Rule not found"
