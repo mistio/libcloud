@@ -1126,6 +1126,94 @@ span.webfwd-badge {
     display: none;
 }
 
+.testimonial {
+    padding: 5px 15px;
+    margin-right: -100%;
+    position: relative;
+    left: 100%;
+    width: 99%;
+    display: none;
+}
+
+.testimonial.active {
+    left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    top: 0;
+    overflow:visible;
+    display: inline-block;
+}
+
+.client-logo {
+    float: right;
+    padding: 10px;
+    margin-top: 15px;
+}
+
+.client {
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+.quote blockquote {
+    font-style: italic;
+}
+
+.dots {
+    float: right;
+    margin-top: -30px;
+    margin-right: 50px;
+}
+
+.dots li {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin: 0 4px;
+    
+    text-indent: -999em;
+    
+    border: 2px solid #333;
+    border-radius: 6px;
+    
+    cursor: pointer;
+    opacity: .4;
+    
+    -webkit-transition: background .5s, opacity .5s;
+    -moz-transition: background .5s, opacity .5s;
+    transition: background .5s, opacity .5s;
+}
+
+.dots li.active {
+    background: #fff;
+    opacity: 1;
+}
+
+.notransition,
+.notransition .testimonial {
+    -webkit-transition-duration: 0 !important;
+       -moz-transition-duration: 0 !important;
+        -ms-transition-duration: 0 !important;
+            transition-duration: 0 !important;
+
+    -webkit-transition-delay: 0 !important;
+       -moz-transition-delay: 0 !important;
+        -ms-transition-delay: 0 !important;
+            transition-delay: 0 !important;
+}
+
+@media screen and (max-width: 640px) {
+    .testimonials {
+        width: 100%;
+
+        -webkit-box-sizing: content-box;
+           -moz-box-sizing: content-box;
+            -ms-box-sizing: content-box;
+                box-sizing: content-box;
+    }
+}
+
+
 /*        Tablet Layout: 768px.
         Gutters: 24px.
         Outer margins: 28px.
