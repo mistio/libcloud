@@ -42,8 +42,6 @@ Feature: Promos
         And I click the "OK" button
         And I wait for 4 seconds
             Then I should see "mist.io"
-            Then I should see "In order to give you a taste of our monitoring services, we assigned you a trial."
-            Then I should see "To manage your account settings click "Me" > "My account"."
 
 
     @web
@@ -575,8 +573,8 @@ Feature: Promos
         And I click the "OK" button
         And I wait for 6 seconds
             Then I should see "mist.io - account settings"
-            Then I should see "There is a discount waiting just for you! Go ahead and pick the offer that suits you best!"
-            Then I should see "When ready, click the "Home" button."
+            Then I should see "There is a discount waiting just for you. Go ahead and pick the offer that suits you best!"
+            Then I should see "When done, click the "Home" button."
 
 
 #    @web
