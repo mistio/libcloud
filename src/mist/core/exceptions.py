@@ -1,11 +1,28 @@
-from mist.io.exceptions import BaseError
+from mist.io.exceptions import MistError
+from mist.io.exceptions import BadRequestError
+from mist.io.exceptions import RequiredParameterMissingError
+from mist.io.exceptions import KeypairParameterMissingError
+from mist.io.exceptions import KeyValidationError
 from mist.io.exceptions import UnauthorizedError
-from mist.io.exceptions import ServiceUnavailableError
+from mist.io.exceptions import BackendUnauthorizedError
+from mist.io.exceptions import MachineUnauthorizedError
+from mist.io.exceptions import ForbiddenError
 from mist.io.exceptions import NotFoundError
+from mist.io.exceptions import BackendNotFoundError
+from mist.io.exceptions import KeypairNotFoundError
+from mist.io.exceptions import MachineNotFoundError
+from mist.io.exceptions import MethodNotAllowedError
+from mist.io.exceptions import ConflictError
+from mist.io.exceptions import BackendExistsError
+from mist.io.exceptions import KeypairExistsError
+from mist.io.exceptions import InternalServerError
+from mist.io.exceptions import MachineCreationError
+from mist.io.exceptions import ServiceUnavailableError
+from mist.io.exceptions import BackendUnavailableError
 
 
 # PAYMENT REQUIRED (translated as 402 in views)
-class PaymentRequiredError(BaseError):
+class PaymentRequiredError(MistError):
     msg = "Payment required"
 
 
@@ -29,6 +46,7 @@ class UserNotFoundError(NotFoundError):
 
 class MonDataNotFoundError(NotFoundError):
     msg = "Stats not found"
+
 
 class RuleNotFoundError(NotFoundError, KeyError):
     msg = "Rule not found"

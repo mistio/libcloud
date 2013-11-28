@@ -4,6 +4,7 @@ import logging
 import memcache
 from Crypto.Cipher import AES
 from time import time, sleep
+import datetime
 from pymongo import MongoClient
 from pyramid.response import Response
 import jwt, uuid
@@ -13,15 +14,13 @@ from pyramid.response import Response
 from random import randrange
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 
-from mist.io.exceptions import *
+
 from mist.core.exceptions import *
 from mist.core import config
 from mist.core.model import User
-log = logging.getLogger('mist.core.helpers')
 
 
-
-from helpers import urlsafe_b64decode
+log = logging.getLogger(__name__)
 
 
 def params_from_request(request):
@@ -269,34 +268,34 @@ def core_wrapper(func):
     if name == 'add_backend':
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log.event(args[0].email, backend_id=ret, action=name)
+            log_event(args[0].email, backend_id=ret, action=name)
             return ret
     elif name == 'delete_backend':
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log.event(args[0].email, backend_id=args[1], action=name)
+            log_event(args[0].email, backend_id=args[1], action=name)
             return ret
     elif name in ['add_key', 'delete_key']:
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log.event(args[0].email, key_id=args[1], action=name)
+            log_event(args[0].email, key_id=args[1], action=name)
             return ret
     elif name in ['associate_key', 'disassociate_key']:
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log.event(args[0].email, key_id=args[1], backend_id=args[2],
+            log_event(args[0].email, key_id=args[1], backend_id=args[2],
                       machine_id=args[3], deploy=bool(args[4]), action=name)
             return ret
     elif name == 'create_machine':
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log.event(args[0].email, backend_id=args[1], machine_id=ret['id'],
+            log_event(args[0].email, backend_id=args[1], machine_id=ret['id'],
                       action=name)
             return ret
     elif name == 'destroy_machine':
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log.event(args[0].email, backend_id=args[1], machine_id=args[2],
+            log_event(args[0].email, backend_id=args[1], machine_id=args[2],
                       action=name)
     # should also handle list_machines and set/delete machine metadata
     else:

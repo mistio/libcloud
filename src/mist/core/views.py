@@ -59,7 +59,37 @@ from mist.core import config
 from mist.core.model import User
 import mist.io.methods
 import mist.core.methods
+from mist.io.views import *
 
+
+from mist.core import exceptions
+@view_config(context=exceptions.MistError)
+def exception_handler_mist(exc, request):
+    """Here we catch exceptions and transform them to proper http responses
+
+    This is a special pyramid view that gets triggered whenever an exception
+    is raised from any other view. It catches all exceptions exc where
+    isinstance(exc, context) is True.
+
+    """
+
+    mapping = {
+        exceptions.BadRequestError: 400,
+        exceptions.UnauthorizedError: 401,
+        exceptions.ForbiddenError: 403,
+        exceptions.NotFoundError: 404,
+        exceptions.MethodNotAllowedError: 405,
+        exceptions.ConflictError: 409,
+        exceptions.InternalServerError: 500,
+        exceptions.ServiceUnavailableError: 503,
+    }
+
+    log.warning("MistError: %r", exc)
+    for exc_type in mapping:
+        if isinstance(exc, exc_type):
+            return Response(str(exc), mapping[exc_type])
+    else:
+        return Response(str(exc), 500)
 
 
 @view_config(route_name="check_auth", request_method='POST', renderer="json")
@@ -115,12 +145,12 @@ def account(request):
         'country': user.feedback.country,
         'number_of_servers': user.feedback.number_of_servers,
         'number_of_people': user.feedback.number_of_people,
-        'current_plan': curr_plan_as_dict(user),
+        'current_plan': json.dumps(curr_plan_as_dict(user)),
         'user_plans': get_subscription_history(user),
         'plans': config.PLANS,
         'card': user.card,
         'stripe_public_api_key': config.STRIPE_PUBLIC_APIKEY,
-        'mon_machines': None,  # FIXME: get_mon_count(user),
+        'mon_machines': [],  # FIXME: get_mon_count(user),
         'js_build' : config.JS_BUILD,
         'js_log_level': config.JS_LOG_LEVEL
     }
@@ -827,45 +857,45 @@ def check_monitoring(request):
             #~ max_value = 30000
         #~ else:
             #~ max_value = 100
-
-
-    with get_user(request, readonly=True, ext_auth=True) as user:
-        if not user:
-            return Response('NotFound', 404)
-
-        rules = user.get('rules', {})
-        for r in rules:
-            metric = rules[r]['metric']
-            if metric == 'network-tx':
-                max_value = 12500
-            elif metric == 'disk-write':
-                max_value = 30000
-            else:
-                max_value = 100
-            rules[r]['max_value'] = max_value
-
-        feedback = user.get('feedback', {})
-        ret = {
-               'current_plan': curr_plan_as_dict(user),
-               'auth_key': create_ext_auth_key(user),
-               'machines': [],
-               'rules': rules,
-               'user_details': {
-                    'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')),
-                    'company_name': str(feedback.get('company_name', '')),
-                    'country': str(feedback.get('country', '')),
-                    'number_of_servers': str(feedback.get('number_of_servers', '')),
-                    'number_of_people': str(feedback.get('number_of_people', '')) },
-              }
-
-        for backend_id in user['backends']:
-            machines = user['backends'][backend_id].get('machines',{})
-            log.debug("backend_id, machines %s %s" % (backend_id, machines))
-            for machine_id in machines:
-                log.debug("machine id= %s, hasmonitoring = %s" % (machine_id, machines[machine_id].get('hasMonitoring', False)))
-                if machines[machine_id].get('hasMonitoring', False):
-                    ret['machines'].append([backend_id, machine_id])
-        return ret
+    return OK
+    # FIXME:
+    #~ with get_user(request, readonly=True, ext_auth=True) as user:
+        #~ if not user:
+            #~ return Response('NotFound', 404)
+#~
+        #~ rules = user.get('rules', {})
+        #~ for r in rules:
+            #~ metric = rules[r]['metric']
+            #~ if metric == 'network-tx':
+                #~ max_value = 12500
+            #~ elif metric == 'disk-write':
+                #~ max_value = 30000
+            #~ else:
+                #~ max_value = 100
+            #~ rules[r]['max_value'] = max_value
+#~
+        #~ feedback = user.get('feedback', {})
+        #~ ret = {
+               #~ 'current_plan': curr_plan_as_dict(user),
+               #~ 'auth_key': create_ext_auth_key(user),
+               #~ 'machines': [],
+               #~ 'rules': rules,
+               #~ 'user_details': {
+                    #~ 'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')),
+                    #~ 'company_name': str(feedback.get('company_name', '')),
+                    #~ 'country': str(feedback.get('country', '')),
+                    #~ 'number_of_servers': str(feedback.get('number_of_servers', '')),
+                    #~ 'number_of_people': str(feedback.get('number_of_people', '')) },
+              #~ }
+#~
+        #~ for backend_id in user['backends']:
+            #~ machines = user['backends'][backend_id].get('machines',{})
+            #~ log.debug("backend_id, machines %s %s" % (backend_id, machines))
+            #~ for machine_id in machines:
+                #~ log.debug("machine id= %s, hasmonitoring = %s" % (machine_id, machines[machine_id].get('hasMonitoring', False)))
+                #~ if machines[machine_id].get('hasMonitoring', False):
+                    #~ ret['machines'].append([backend_id, machine_id])
+        #~ return ret
 
 
 @view_config(route_name='loadavg', request_method='GET')

@@ -41,6 +41,7 @@ class Plan(OODict):
     machine_limit = IntField()
     started = FloatField()
     expiration = FloatField()
+    promo_code = StrField()
 
     def has_expired(self):
         return self.expiration != 0 and self.expiration < time()
@@ -71,7 +72,7 @@ class Feedback(OODict):
     company_name = StrField()
     country = StrField()
     number_of_people = StrField()
-    number_of_server = StrField()
+    number_of_servers = StrField()
 
     submitted = BoolField()
     alternatives = StrField()
@@ -146,6 +147,7 @@ class User(mist.io.model.User):
     rules = make_field(Rules)()
     status = StrField()
     total_machine_count = IntField()
+    card = StrField()
 
     #~ promo_code = StrField()
     #~ password_reset_token = StrField()

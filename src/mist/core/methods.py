@@ -34,7 +34,6 @@ from mist.core.exceptions import PaymentRequiredError
 log = logging.getLogger(__name__)
 
 
-
 def enable_monitoring(user, backend_id, machine_id, name='',
                       dns_name='', public_ips=None):
     """Enable monitoring for a machine.
