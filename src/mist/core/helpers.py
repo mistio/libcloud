@@ -284,7 +284,7 @@ def core_wrapper(func):
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
             log_event(args[0].email, key_id=args[1], backend_id=args[2],
-                      machine_id=args[3], deploy=bool(args[4]), action=name)
+                      machine_id=args[3], action=name)  #FIXME Deploy
             return ret
     elif name == 'create_machine':
         def wrapped_func(*args, **kwargs):

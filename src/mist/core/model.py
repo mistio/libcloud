@@ -20,6 +20,7 @@ from mist.io.dal import OODict, FieldsDict, FieldsList, make_field
 from mist.core.dal import MongoEngine, MongoMemcacheLockEngine
 from mist.core.exceptions import RuleNotFoundError, UserNotFoundError
 from mist.io.exceptions import MachineNotFoundError
+from mist.io.model import Keypair
 
 import mist.io.model
 

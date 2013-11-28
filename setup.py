@@ -8,7 +8,7 @@ CHANGES = open(os.path.join(here, 'CHANGES.txt')).read()
 
 requires = ['mist.io', 'beaker', 'python-memcached', 'gevent',
             'pymongo', 'cython', 'pyramid_mailer', 'requests',
-            'behaving', 'customerio','pyjwt']
+            'behaving', 'customerio','pyjwt', 'nose']
 
 setup(name='mist.core',
       version='0.9.12',
