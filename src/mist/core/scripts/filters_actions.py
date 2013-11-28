@@ -294,6 +294,7 @@ def migrate_trial_back(users, mongo_uri):
                     break
             else:
                 print " * activating trial plan"
+                user['plans'] = plans
                 plans.append(trial_plan)
                 c = raw_input("Save edits to user in db? [Y/n]")
                 if c in ['y', 'Y', '']:
@@ -302,6 +303,26 @@ def migrate_trial_back(users, mongo_uri):
                 else:
                     print "    ... NOT saved to db."
 
+        print
+    return users
+
+
+def trial_to_old(users, mongo_uri):
+    db = _get_db(mongo_uri)
+    trial_plan = {
+        'started': time(),
+        'title': 'Startup',
+        'machine_limit': 20,
+        'expiration': time()+60*60*24*15,
+        'isTrial': True
+    }
+    for user in users:
+        plans = user.get('plans')
+        if not plans:
+            print "User: %s <%s> - Activating trial" % (user.get('name'), user.get('email'))
+            user['plans'] = []
+            user['plans'].append(trial_plan)
+            db.users.save(user, safe=True)
         print
     return users
 
@@ -381,6 +402,7 @@ ACTIONS = {
         'set_exp_float': set_exp_float,
         'migrate_trial': migrate_trial,
         'migrate_trial_back': migrate_trial_back,
+        'trial_to_old': trial_to_old,
 }
 
 ##### End actions section #####
