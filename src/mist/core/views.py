@@ -41,7 +41,8 @@ from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
 from mist.core.helpers import log_event
 from mist.core.helpers import zendesk_sso
-from mist.core.helpers import get_user, create_ext_auth_key
+#~ from mist.core.helpers import get_user
+from mist.core.helpers import create_ext_auth_key
 
 log = getLogger(__name__)
 
@@ -51,6 +52,7 @@ from mist.core.helpers import user_from_request, user_from_email, user_from_fiel
 from mist.core.helpers import params_from_request, ip_from_request
 from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
+from mist.core.helpers import get_rand_token
 
 from mist.io.exceptions import *
 from mist.core.exceptions import *
@@ -627,7 +629,7 @@ def register(request):
         raise RequiredParameterMissingError('email')
     if not name:
         raise RequiredParameterMissingError('name')
-    if not company_name or number_of_servers:
+    if not company_name or not number_of_servers:
         raise RequiredParameterMissingError('user details')
 
     try:
@@ -645,24 +647,27 @@ def register(request):
         user = User()
         user.email = email
         name = name.split()
-        user.first_name = first_name = name[0]
+        user.first_name = name[0]
         user.last_name = name[1] if len(name) > 1 else ''
         user.registration_date = time()
         user.status = 'pending'
         user.feedback.company_name = company_name
         user.feedback.number_of_servers = number_of_servers
+        user.activation_key = get_rand_token()
         user.create()
 
-    headers = {'Date': formatdate()}
+    if user.status != 'pending':
+        raise ConflictError("User already registered and confirmed email.")
+
     subject = config.CONFIRMATION_EMAIL_SUBJECT
-    body = config.CONFIRMATION_EMAIL_BODY % (email,
-                                             request['HTTP_REFERER'],
+    body = config.CONFIRMATION_EMAIL_BODY % (user.email,
+                                             config.CORE_URI,
                                              user.activation_key,
                                              ip_from_request(request),
-                                             request['HTTP_REFERER'])
+                                             config.CORE_URI)
     if send_email(subject, body, user.email):
         return OK
-    raise ServiceUnavailableError()
+    raise ServiceUnavailableError("Could not send confirmation email.")
 
 
 @view_config(route_name='confirm', request_method='GET')
@@ -810,6 +815,9 @@ def set_password(request):
         session = request.environ['beaker.session']
         session['email'] = email
         session.save()
+    else:
+        raise BadRequestError("Invalid HTTP method")
+    return OK
 
 
 @view_config(route_name='alerts', request_method='GET', renderer='json')

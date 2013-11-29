@@ -37,6 +37,7 @@ from memcache import Client as MemcacheClient
 
 
 from mist.io.dal import OODict
+from mist.core import config
 
 
 log = logging.getLogger(__name__)
@@ -108,6 +109,10 @@ class MongoEngine(OODict):
         """Delete user from mongo."""
         cache = self._memcache
         self._mongo.remove({self._mongo_id: self._dict[self._mongo_id]})
+
+    def create(self):
+        """Create user data to mongo."""
+        self._mongo.save(self._dict, safe=True)
 
 
 class MongoMemcacheEngine(MongoEngine):
@@ -307,3 +312,12 @@ class MemcacheLock(object):
 
 class UserEngine(MongoMemcacheLockEngine):
     _mongo_id = 'email'
+
+    def __init__(self, _dict=None):
+        return super(UserEngine, self).__init__(
+            config.MONGO_URI,
+            'mist',
+            'users',
+            config.MEMCACHED_HOST,
+            _dict=_dict
+        )

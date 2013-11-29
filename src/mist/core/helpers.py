@@ -13,6 +13,9 @@ from copy import deepcopy
 from pyramid.response import Response
 from random import randrange
 from base64 import urlsafe_b64encode, urlsafe_b64decode
+import smtplib
+from random import getrandbits
+from email.utils import formatdate
 
 
 from mist.core.exceptions import *
@@ -42,13 +45,13 @@ def user_from_email(email):
     and find user by email.
 
     """
-    user = User(config.MONGO_URI, 'mist', 'users', config.MEMCACHED_HOST)
+    user = User()
     user.get_from_email(email)
     return user
 
 
 def user_from_field(key, value):
-    user = User(config.MONGO_URI, 'mist', 'users', config.MEMCACHED_HOST)
+    user = User()
     user.get_from_field(key, value)
     return user
 
@@ -125,7 +128,7 @@ def user_from_request(request, ext_auth=False, admin=False, redirect=False):
             raise UserUnauthorizedError()
 
     # instantiate user
-    user = User(config.MONGO_URI, mongo_db, mongo_coll, config.MEMCACHED_HOST)
+    user = User()
     user.get_from_email(email)
     if not user:
         # user not found
@@ -143,22 +146,22 @@ def user_from_request(request, ext_auth=False, admin=False, redirect=False):
     return user
 
 
-@contextmanager
-def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
-    try:
-        if email:
-            user = user_from_email(request, email)
-        else:
-            user = user_from_request(request)
-    except UserUnauthorizedError:
-        yield None
-    else:
-        if not readonly:
-            with user.lock_n_load():
-                yield user._dict
-                user.save()
-        else:
-            yield user
+#~ @contextmanager
+#~ def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
+    #~ try:
+        #~ if email:
+            #~ user = user_from_email(request, email)
+        #~ else:
+            #~ user = user_from_request(request)
+    #~ except UserUnauthorizedError:
+        #~ yield None
+    #~ else:
+        #~ if not readonly:
+            #~ with user.lock_n_load():
+                #~ yield user._dict
+                #~ user.save()
+        #~ else:
+            #~ yield user
 
 
 def create_ext_auth_key(user):
@@ -314,23 +317,27 @@ def send_email(subject, body, recipients, sender=None):
     sender: the email address of the sender. default value taken from config
 
     """
-    raise NotImplementedError("Need to send email without request")
     if not sender:
         sender = config.EMAIL_FROM
-
-
-    #~ extra_headers = {'Date': formatdate()}
-    #~ message = Message(subject=subject,
-                              #~ sender=sender,
-                              #~ recipients=recipients,
-                              #~ extra_headers={'Date': formatdate()},
-                              #~ body=body)
-    #~ try:
-        #~ request.registry['mailer'].send_immediately(message,
-                                                    #~ fail_silently=False)
-        #~ return True
-    #~ except:
-        #~ return False
+    if isinstance(recipients, basestring):
+        recipients = [recipients]
+    headers = [
+        "From: %s" % sender,
+        "To: %s" % ", ".join(recipients),
+        "Subject: %s" % subject,
+        "Date: %s" % formatdate()
+    ]
+    message = "%s\r\n\r\n%s" % ("\r\n".join(headers), body)
+    host = config.MAILER_SETTINGS['mail.host']
+    port = config.MAILER_SETTINGS['mail.port']
+    try:
+        server = smtplib.SMTP(host, port)
+        ret = server.sendmail(sender, recipients, message)
+        server.quit()
+        return True
+    except smtp.SMTPException as exc:
+        log.error("Could not send email! Error: %r", exc)
+        return False
 
 
 def ip_from_request(request):
@@ -401,3 +408,13 @@ def get_subscription_history(user):
                 'time': datetime.date.fromtimestamp(plan.started).isoformat()
             })
     return history
+
+
+def get_rand_token(bits=256):
+    """Generate a random number of specified length and return its hex string.
+
+    Default is to generate 256 bits = 32 bytes, resulting in a 64 characters
+    token to be generated (since a byte needs 2 hex chars).
+
+    """
+    return hex(getrandbits(bits))[2:-1]
