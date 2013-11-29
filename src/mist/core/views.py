@@ -2462,7 +2462,8 @@ def alert_action(request, params, action, metric, dns_name, name, public_ips, em
     if h > 0 or m > 0 and s > 0:
         time_ago += " and "
     if s > 0:
-        time_ago += "%ds ago" % s
+        time_ago += "%ds" % s
+    time_ago += " ago"
 
     #Not sure if we need this, leaving it commented out
     #if h == 0 and m == 0 and s == 0:
