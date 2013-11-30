@@ -16,7 +16,7 @@ from base64 import urlsafe_b64encode, urlsafe_b64decode
 import smtplib
 from random import getrandbits
 from email.utils import formatdate
-
+import urllib
 
 from mist.core.exceptions import *
 from mist.core import config
@@ -93,8 +93,6 @@ def user_from_request(request, ext_auth=False, admin=False, redirect=False):
 
     """
 
-    mongo_db = 'mist'
-    mongo_coll = 'users'
     auth_key = ''
     email = None
 
@@ -122,17 +120,21 @@ def user_from_request(request, ext_auth=False, admin=False, redirect=False):
 
     # if couldn't determine user identity
     if not email:
-        if redirect and not auth_key:
-            pass # redirect to login
-        else:
-            raise UserUnauthorizedError()
+        # Redirect to login
+        if redirect and not auth_key and request.method == 'GET':
+            url = request.path
+            query = "?" + request.query_string if request.query_string else ''
+            return_to = urllib.quote(request.path + query)
+            url = "/login?return_to=" + return_to
+            raise RedirectError(url)
+        raise UserUnauthorizedError()
 
     # instantiate user
     user = User()
     user.get_from_email(email)
     if not user:
         # user not found
-        raise UserUnauthorizedError()
+        raise UserUnauthorizedError(email)
 
     # if external authentication used, please do authenticate!
     if auth_key:
@@ -141,31 +143,14 @@ def user_from_request(request, ext_auth=False, admin=False, redirect=False):
 
     # check if admin
     if admin and user.role != 'Admin':
-        raise AdminUnauthorizedError()
+        raise AdminUnauthorizedError(user.email)
 
     return user
 
 
-#~ @contextmanager
-#~ def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
-    #~ try:
-        #~ if email:
-            #~ user = user_from_email(request, email)
-        #~ else:
-            #~ user = user_from_request(request)
-    #~ except UserUnauthorizedError:
-        #~ yield None
-    #~ else:
-        #~ if not readonly:
-            #~ with user.lock_n_load():
-                #~ yield user._dict
-                #~ user.save()
-        #~ else:
-            #~ yield user
-
-
 def create_ext_auth_key(user):
-    return urlsafe_b64encode("%s:%s" % (user['email'], user['password']))
+    return urlsafe_b64encode("%s:%s" % (user.email, user.password))
+
 
 class CheckSumError(Exception):
     pass

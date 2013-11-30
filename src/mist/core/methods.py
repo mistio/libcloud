@@ -18,12 +18,12 @@ import json
 import datetime
 import urlparse
 from time import time
-from random import getrandbits
 
 import stripe
 
 from mist.core import config
 from mist.core.helpers import send_email, log_event, choose_monitor_server
+from mist.core.helpers import get_rand_token
 from mist.core.model import MonMachine, Rule, Plan
 from mist.io.exceptions import BadRequestError, MethodNotAllowedError
 from mist.io.exceptions import NotFoundError, ServiceUnavailableError
@@ -72,8 +72,8 @@ def enable_monitoring(user, backend_id, machine_id, name='',
 
     # prepare the machine object
     machine = MonMachine()
-    machine.uuid = hex(getrandbits(128))[2:-1]
-    machine.collectd_password = hex(getrandbits(64))[2:-1]
+    machine.uuid = get_rand_token(128)
+    machine.collectd_password = get_rand_token(64)
     machine.monitor_server = choose_monitor_server()
     machine.dns_name = dns_name
     machine.name = name

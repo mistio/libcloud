@@ -235,7 +235,7 @@ class MongoMemcacheLockEngine(MongoMemcacheEngine):
     def delete(self):
         """Delete user from storage."""
         with self.lock_n_load():
-            super(MongoMemcacheEngineLock, self).delete()
+            super(MongoMemcacheLockEngine, self).delete()
 
 
 class MemcacheLock(object):
@@ -268,7 +268,7 @@ class MemcacheLock(object):
         if self.value:
             if not self.check():
                 pass
-            self.recounter += 1
+            self.re_counter += 1
             return
 
         # lock not already acquired by us

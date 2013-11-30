@@ -50,3 +50,17 @@ class MonDataNotFoundError(NotFoundError):
 
 class RuleNotFoundError(NotFoundError, KeyError):
     msg = "Rule not found"
+
+
+# REDIRET (translated as 302 in views)
+class RedirectError(MistError):
+    """Redirection exception
+
+    This is used exclusively in views to send a 302 HTTP redirection.
+
+    """
+    msg = "Redirecting user to login"
+
+    def __init__(self, url=''):
+        super(RedirectError, self).__init__(url)
+        self.url = url

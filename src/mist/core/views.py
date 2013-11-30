@@ -1,20 +1,13 @@
-import os
-import subprocess
-import tempfile
-import itertools
 import urlparse
 import json
-from email.utils import formatdate
-import requests
-import collections
-import memcache
 import stripe
+import urllib
+import traceback
 
 from time import time
 import datetime
 import calendar
 from hashlib import sha256
-from random import getrandbits
 from logging import getLogger
 
 from pyramid.view import view_config
@@ -23,25 +16,14 @@ from pyramid.response import Response
 from pyramid.renderers import render_to_response
 from pyramid.renderers import get_renderer
 
-from pyramid_mailer.message import Message
 from pymongo import MongoClient
 
-
-#~ from mist.io.helpers import generate_backend_id
-#~ from mist.io.helpers import get_keypair
-from mist.io.config import SUPPORTED_PROVIDERS
-from mist.io.views import associate_key, disassociate_key
-
-
-
-#~ from mist.core.helpers import set_default_key
 
 from mist.core.helpers import encrypt
 from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
 from mist.core.helpers import log_event
 from mist.core.helpers import zendesk_sso
-#~ from mist.core.helpers import get_user
 from mist.core.helpers import create_ext_auth_key
 
 log = getLogger(__name__)
@@ -58,14 +40,14 @@ from mist.io.exceptions import *
 from mist.core.exceptions import *
 
 from mist.core import config
-from mist.core.model import User
+from mist.core.model import User, get_all_users
 import mist.io.methods
 import mist.core.methods
 from mist.io.views import *
 
 
 from mist.core import exceptions
-@view_config(context=exceptions.MistError)
+@view_config(context=Exception)
 def exception_handler_mist(exc, request):
     """Here we catch exceptions and transform them to proper http responses
 
@@ -75,7 +57,7 @@ def exception_handler_mist(exc, request):
 
     """
 
-    mapping = {
+    error_codes = {
         exceptions.BadRequestError: 400,
         exceptions.UnauthorizedError: 401,
         exceptions.ForbiddenError: 403,
@@ -86,10 +68,25 @@ def exception_handler_mist(exc, request):
         exceptions.ServiceUnavailableError: 503,
     }
 
+    # non-mist exceptions. that shouldn't happen! never!
+    if not isinstance(exc, exceptions.MistError):
+        log.critical("Uncaught non-mist exception? WTF!\n%s",
+                     traceback.format_exc())
+        return Response("Internal Server Error", 500)
+
+    # mist exceptions are ok. we'll translate it to HTTP responses
     log.warning("MistError: %r", exc)
-    for exc_type in mapping:
+
+    # if it is a RedirectError, then send an HTTP Redirect
+    if isinstance(exc, exceptions.RedirectError):
+        return HTTPFound(exc.url or '')
+
+    # else send HTTP response based on error_codes dict
+    for exc_type in error_codes:
         if isinstance(exc, exc_type):
-            return Response(str(exc), mapping[exc_type])
+            return Response(str(exc), error_codes[exc_type])
+
+    # if unknown MistError, send Internal Server Error response
     else:
         return Response(str(exc), 500)
 
@@ -102,10 +99,11 @@ def check_auth(request):
 
     """
 
-    email = request.params.get('email', '').lower()
-    password = request.params.get('password', '')
-    timestamp = request.params.get('timestamp', '')
-    hash_key = request.params.get('hash_key', '')
+    params = params_from_request(request)
+    email = params.get('email', '').lower()
+    password = params.get('password', '')
+    timestamp = params.get('timestamp', '')
+    hash_key = params.get('hash_key', '')
 
     user = user_from_email(email)
     if not (user.status == 'confirmed' and user.password == password):
@@ -116,7 +114,7 @@ def check_auth(request):
         'auth_key': create_ext_auth_key(user),
         'current_plan': curr_plan_as_dict(user),
         'user_details': {
-            'name': user.first_name + ' ' + user.last_name,
+            'name': "%s %s" % (user.first_name, user.last_name),
             'company_name': user.feedback.company_name,
             'country': user.feedback.country,
             'number_of_servers': user.feedback.number_of_server,
@@ -163,7 +161,7 @@ def add_card(request):
     """Add a credit card to a user's account in stripe."""
     user = user_from_request(request)
     params = params_from_request(request)
-    card = params.get('token', '')
+    card = params.get('token')
     if not card:
         raise RequiredParameterMissingError('token')
     mist.core.methods.add_card(user, card)
@@ -284,58 +282,53 @@ def update_user_settings(request):
 @view_config(route_name='users', renderer='json')
 def users(request):
     """Return all users. (used in manage app, available only to admins."""
-    with get_user(request, readonly=True) as user:
-        if not user or user.get('role') != 'Admin':
-            return Response('Unauthorized', 401)
 
-    connection = MongoClient(config.MONGO_URI)
-    db = connection['mist']
-    users = db.users
+    user = user_from_request(request, admin=True)
     ret = []
-    for user in users.find({}).sort('activation_date',-1):
-        backends = user.get('backends', {})
-        backend_ret = []
-        for backend_id in backends:
-            backend = backends[backend_id]
-            backend_ret.append({'id': backend_id,
-                        'title': backend.get('title', backend_id),
-                        'provider': backend['provider'],
-                        'poll_interval': backend.get('poll_interval', 10000),
-                        'state': 'wait',
-                        # for Provider.RACKSPACE_FIRST_GEN
-                        'region': backend.get('region', None),
-                        # for Provider.RACKSPACE (the new Nova provider)
-                        'datacenter': backend.get('datacenter', None),
-                        'enabled': backend.get('enabled', True),
-                        'machine_count': backend.get('machine_count', None),
-                         })
-
-        ret.append({'_id': str(user['_id']),
-                    'email': user.get('email', None),
-                    'first_name': user.get('first_name', None),
-                    'last_name': user.get('last_name', None),
-                    'feedback': user.get('feedback', []),
-                    'password': user.get('password', None),
-                    'total_machine_count': user.get('total_machine_count', None),
-                    'activation_date': user.get('activation_date', None),
-                    'registration_date': user.get('registration_date', None),
-                    'invitation_date': user.get('invitation_date', None),
-                    'invitation_accepted': user.get('invitation_accepted', None),
-                    'activation_key': user.get('activation_key', None),
-                    'last_login': user.get('last_login', None),
-                    'plan': curr_plan_as_dict(user),
-                    'plans': get_subscription_history(user),
-                    'status': user.get('status', None),
-                    'role': user.get('role', None),
-                    'backends': backend_ret,
-                    'keypairs': len(user.get('keypairs', {}))
-                   })
-
+    for user in get_all_users():
+        backends_ret = []
+        for backend_id in user.backends:
+            backend = user.backends[backend_id]
+            backends_ret.append({
+                'id': backend_id,
+                'title': backend.title,
+                'provider': backend.provider,
+                'state': 'wait',  # FIXME
+                'poll_interval': backend.poll_interval,
+                # for Provider.RACKSPACE_FIRST_GEN
+                'region': backend.region,
+                # for Provider.RACKSPACE (the new Nova provider)
+                'datacenter': backend.datacenter,
+                'enabled': backend.enabled,
+                'machine_count': backend.machine_count,
+            })
+        ret.append({
+            '_id': str(user._dict['_id']),  # FIXME
+            'email': user.email,
+            'first_name': user.first_name,
+            'last_name': user.last_name,
+            'feedback': user.feedback.as_dict(),
+            'password': user.password,
+            'total_machine_count': user.total_machine_count,
+            'activation_date': user.activation_date,
+            'registration_date': user.registration_date,
+            'invitation_date': user.invitation_date,
+            'invitation_accepted': user.invitation_accepted,
+            'activation_key': user.activation_key,
+            'last_login': user.last_login,
+            'plan': curr_plan_as_dict(user),
+            'plans': get_subscription_history(user),
+            'status': user.status,
+            'role': user.role,
+            'backends': backends_ret,
+            'keypairs': len(user.keypairs)
+        })
     return ret
 
 
 @view_config(route_name='metrics', renderer='json')
 def metrics(request):
+    # FIXME
     with get_user(request, readonly=True) as user:
         if not user or user.get('role') != 'Admin':
             return Response('Unauthorized', 401)
@@ -386,8 +379,7 @@ def delete_user(request, renderer='json'):
     user = user_from_request(request, admin=True)
     email = request.matchdict['user']
     user = user_from_email(email)
-    with user.lock_n_load():
-        user.delete()
+    user.delete()
     return OK
 
 
@@ -397,77 +389,74 @@ def update_user(request, renderer='json'):
        Currently supports change status, from pending to confirmed and vice versa,
        grant/prohibit admin role
     """
-    with get_user(request, readonly=True) as user:
-        if not user or user.get('role') != 'Admin':
-            return Response('Unauthorized', 401)
+    user = user_from_request(request, admin=True)
+    params = params_from_request(request)
+    email = request.matchdict['user']
+    action = params.get('action')
+    change_status = params.get('change_status')
+    grant_admin = params.get('grant_admin')
 
-    connection = MongoClient(config.MONGO_URI)
-    db = connection['mist']
-    users = db.users
+    user = user_from_email(email)
 
-    #find user to update
-    with get_user(request, email=request.matchdict['user']) as update_user:
-        if not update_user:
-            return Response('NotFound', 404)
+    # assign promo code
+    if action == 'assign_promo_code':
+        promo_code = params.get('promo_code')
+        if not promo_code:
+            raise RequiredParameterMissingError("promo_code")
+        raise NotImplementedError("promo codes haven't yet been implemented.")
+        # TODO
+        #~ promo_codes = db.promo_codes
+        #~ promo_code_dict = promo_codes.find_one({'promo_code': promo_code})
+#~
+        #~ if not promo_code_dict:
+            #~ return Response('Invalid promo code', 400)
+#~
+        #~ if int(promo_code_dict.get('users', 0)) <= 0:
+            #~ return Response('Promo code has already been used!', 400)
+#~
+        #~ expiration = int(promo_code_dict.get('expiration', 0))
+        #~ if time() > expiration:
+            #~ return Response('Promo code has expired!', 400)
+#~
+        #~ duration = int(promo_code_dict.get('duration'))
+        #~ machine_limit = int(promo_code_dict.get('machine_limit'))
+#~
+        #~ promo_code_plan = {'started': time(), 'title': 'PROMO', \
+                #~ 'expiration': add_months(duration) , 'promo_code': promo_code, 'machine_limit': machine_limit}
+#~
+        #~ #save promo code users on the promo code
+        #~ promo_code_dict['users'] = int(promo_code_dict['users']) -1
+        #~ promo_codes.save(promo_code_dict, safe=True)
+#~
+        #~ update_user_plans = update_user.get('plans', [])
+        #~ update_user_plans.append(promo_code_plan)
+        #~ update_user['plans'] = update_user_plans
+        #~ log.debug("will now save (promo)")
+        #~ ret =  {'plan': promo_code_plan,
+                #~ 'plans': get_subscription_history(update_user)}
+        #~ return ret
 
-        params = request.params
-        action = params.get('action', '')
-        change_status = params.get('change_status', '')
-        grant_admin = params.get('grant_admin', '')
-
-        #assign promo code
-        if action == 'assign_promo_code':
-            promo_code = params.get('promo_code', '')
-            if not promo_code:
-                return Response('No Promo code', 400)
-
-            promo_codes = db.promo_codes
-            promo_code_dict = promo_codes.find_one({'promo_code': promo_code})
-
-            if not promo_code_dict:
-                return Response('Invalid promo code', 400)
-
-            if int(promo_code_dict.get('users', 0)) <= 0:
-                return Response('Promo code has already been used!', 400)
-
-            expiration = int(promo_code_dict.get('expiration', 0))
-            if time() > expiration:
-                return Response('Promo code has expired!', 400)
-
-            duration = int(promo_code_dict.get('duration'))
-            machine_limit = int(promo_code_dict.get('machine_limit'))
-
-            promo_code_plan = {'started': time(), 'title': 'PROMO', \
-                    'expiration': add_months(duration) , 'promo_code': promo_code, 'machine_limit': machine_limit}
-
-            #save promo code users on the promo code
-            promo_code_dict['users'] = int(promo_code_dict['users']) -1
-            promo_codes.save(promo_code_dict, safe=True)
-
-            update_user_plans = update_user.get('plans', [])
-            update_user_plans.append(promo_code_plan)
-            update_user['plans'] = update_user_plans
-            log.debug("will now save (promo)")
-            ret =  {'plan': promo_code_plan,
-                    'plans': get_subscription_history(update_user)}
-            return ret
-
-        #change status
-        if change_status and change_status in ['pending', 'confirmed']:
-            if update_user.get('status', '') == 'pending':
-                update_user['activation_date'] = time()
+    # change status
+    if change_status and change_status in ['pending', 'confirmed']:
+        with user.lock_n_load():
+            if user.status == 'pending':
+                user.activation_date = time()
             update_user['status'] = change_status
-            log.debug("will now save (status)")
+            user.save()
+        return OK
 
-        #make or revent admin role
-        if grant_admin and grant_admin in ["0","1"]:
+    # make or revent admin role
+    if grant_admin and grant_admin in ["0", "1"]:
+        with user.lock_n_load():
             if grant_admin == "1":
-                update_user['role'] = 'Admin'
+                user.role = 'Admin'
             elif grant_admin == "0":
-                update_user['role'] = ''
-            log.debug("will now save (make or revert)")
+                user.role = ''
+            user.save()
+        log.debug("will now save (make or revert)")
+        return OK
 
-        return Response('OK', 200)
+    raise BadRequestError()
 
 
 def splash_layout():
@@ -539,6 +528,9 @@ def login(request):
     params = params_from_request(request)
     email = params.get('email')
     password = params.get('password')
+    service = request.matchdict.get('service') or params.get('service') or ''
+    return_to = urllib.unquote(params.get('return_to', '/'))
+
     if not email:
         raise RequiredParameterMissingError('email')
     if not password:
@@ -556,8 +548,6 @@ def login(request):
         user.save()
     log_event(user.email, action='login')
 
-    service = request.matchdict.get('service') or params.get('service') or ''
-    return_to = request.params.get('return_to', '')
     redirect = ''
     if not service:
         # TODO: check that return_to is a local url
@@ -589,12 +579,19 @@ def login_get(request):
     try:
         user = user_from_request(request)
         if not service:
-            return HTTPFound('/')
+            return HTTPFound(urllib.unquote(return_to))
         if service.lower() == 'zendesk':
             return HTTPFound(zendesk_sso(user, return_to))
         raise BadRequestError("Invalid service '%s'." % service)
     except UserUnauthorizedError:
-        return {'login': True, 'service': service, 'return_to': return_to}
+        return {
+            'login': True,
+            'service': service,
+            'return_to': return_to,
+            'layout' : splash_layout(),
+            'privacy_policy': config.PRIVACY_POLICY,
+            'tos': config.TOS,
+        }
 
 
 @view_config(route_name='logout')
@@ -691,7 +688,7 @@ def confirm(request):
     if not user.status == 'pending' or user.password:
         return HTTPFound('/#alreadyconfirmed')
 
-    token = hex(getrandbits(255))[2:-1]
+    token = get_rand_token()
     key = encrypt("%s:%s" % (token, user.email), config.SECRET)
     with user.lock_n_load():
         user.status = 'confirmed'
@@ -714,7 +711,7 @@ def forgot_password(request):
     if user.status != 'confirmed':
         raise MethodNotAllowedError()
 
-    token = hex(getrandbits(255))[2:-1]
+    token = get_rand_token()
     with user.lock_n_load():
         user.password_reset_token = token
         user.password_reset_token_created = time()
@@ -726,10 +723,10 @@ def forgot_password(request):
     body = config.RESET_PASSWORD_EMAIL_BODY
     body = request.registry.settings['reset_password_email_body']
     body = body % (user.email,
-                   'https://mist.io/',
+                   config.CORE_URI,
                    encrypt("%s:%s" % (token, email), config.SECRET),
                    user.password_reset_token_ip_addr,
-                   request['HTTP_REFERER'])
+                   config.CORE_URI)
     if not send_email(subject, body, email):
         raise ServiceUnavailableError()
     return OK
@@ -856,54 +853,25 @@ def update_alert(request, renderer='json'):
 def check_monitoring(request):
     """Check which machines have monitoring enabled."""
 
-    #~ user = user_from_request(request)
-    #~ for rule_id in user.rules:
-        #~ rule = user.rules[rule_id]
-        #~ if rule.metric == 'network-tx':
-            #~ max_value = 12500
-        #~ elif rule.metric == 'disk-write':
-            #~ max_value = 30000
-        #~ else:
-            #~ max_value = 100
-    return OK
-    # FIXME:
-    #~ with get_user(request, readonly=True, ext_auth=True) as user:
-        #~ if not user:
-            #~ return Response('NotFound', 404)
-#~
-        #~ rules = user.get('rules', {})
-        #~ for r in rules:
-            #~ metric = rules[r]['metric']
-            #~ if metric == 'network-tx':
-                #~ max_value = 12500
-            #~ elif metric == 'disk-write':
-                #~ max_value = 30000
-            #~ else:
-                #~ max_value = 100
-            #~ rules[r]['max_value'] = max_value
-#~
-        #~ feedback = user.get('feedback', {})
-        #~ ret = {
-               #~ 'current_plan': curr_plan_as_dict(user),
-               #~ 'auth_key': create_ext_auth_key(user),
-               #~ 'machines': [],
-               #~ 'rules': rules,
-               #~ 'user_details': {
-                    #~ 'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')),
-                    #~ 'company_name': str(feedback.get('company_name', '')),
-                    #~ 'country': str(feedback.get('country', '')),
-                    #~ 'number_of_servers': str(feedback.get('number_of_servers', '')),
-                    #~ 'number_of_people': str(feedback.get('number_of_people', '')) },
-              #~ }
-#~
-        #~ for backend_id in user['backends']:
-            #~ machines = user['backends'][backend_id].get('machines',{})
-            #~ log.debug("backend_id, machines %s %s" % (backend_id, machines))
-            #~ for machine_id in machines:
-                #~ log.debug("machine id= %s, hasmonitoring = %s" % (machine_id, machines[machine_id].get('hasMonitoring', False)))
-                #~ if machines[machine_id].get('hasMonitoring', False):
-                    #~ ret['machines'].append([backend_id, machine_id])
-        #~ return ret
+    user = user_from_request(request)
+    monitored_machines = []
+    for backend_id, backend in user.backends.iteritems():
+        for machine_id, machine in backend.machines.iteritems():
+            if machine.hasMonitoring:
+                monitored_machines.append([backend_id, machine_id])
+    rules = {rule_id: user.rules[rule_id].as_dict() for rule_id in user.rules}
+    return {
+        'current_plan': curr_plan_as_dict(user),
+        'machines': monitored_machines,
+        'rules': rules,
+        'user_details': {
+            'name': "%s %s" % (user.first_name, user.last_name),
+            'company_name': user.feedback.company_name,
+            'country': user.feedback.country,
+            'number_of_servers': user.feedback.number_of_servers,
+            'number_of_people': user.feedback.number_of_people
+        }
+    }
 
 
 @view_config(route_name='loadavg', request_method='GET')
@@ -938,16 +906,17 @@ def update_monitoring(request):
     # backend's info in params.
     if backend_id not in user.backends:
         backend = Backend()
-        try:
-            b_id = mist.io.methods.add_backend(user, '',
-                                               params['backend_provider'],
-                                               params['backend_apikey'],
-                                               params['backend_apisecret'],
-                                               '', '')
-        except KeyError:
-            raise BackendNotFoundError(backend_id)
+        for key in ('backend_provider', 'backend_apikey', 'backend_apisecret'):
+            if key not in params:
+                raise RequiredParameterMissingError(key)
+        b_id = mist.io.methods.add_backend(user, '',
+                                           params['backend_provider'],
+                                           params['backend_apikey'],
+                                           params['backend_apisecret'],
+                                           '', '')
         log.info("Recieved backend's information from standalone io.")
         if b_id != backend_id:
+            mist.io.methods.delete_backend(user, b_id)
             raise BadRequestError("backend id %s is invalid." % backend_id)
 
     if action == 'enable':
@@ -969,12 +938,6 @@ def update_monitoring(request):
         log.debug("Disabling monitoring for %s, backend %s, machine %s",
                   user.email, backend_id, machine_id)
         mist.core.methods.disable_monitoring(user, backend_id, machine_id)
-
-
-def get_hostname_from_uri(uri):
-    """Parses URI to get the hostname"""
-    ret = urlparse.urlunparse(urlparse.urlparse(uri)[:2] + ("",) * 4).split("//")[1].split(":")[0]
-    return ret
 
 
 #FIXME: changed to json from jsonp. expect to cause issues with standalone io
@@ -1169,16 +1132,6 @@ def rule_triggered(request):
     else:
         log.error("Invalid rule action: '%s'.", rule.action)
         raise BadRequestError("Invalid rule action: '%s'." % rule.action)
-
-
-def add_months(months):
-     "add a month from today and return time in epoch seconds"
-     sourcedate = datetime.datetime.now()
-     month = sourcedate.month - 1 + int(months)
-     year = sourcedate.year + month / 12
-     month = month % 12 + 1
-     day = min(sourcedate.day,calendar.monthrange(year,month)[1])
-     return float(datetime.date(year,month,day).strftime("%s"))
 
 
 @view_config(route_name='su', request_method='GET')

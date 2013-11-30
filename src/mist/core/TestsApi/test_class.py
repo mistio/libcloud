@@ -8,6 +8,7 @@ import yaml
 from Crypto.PublicKey import RSA
 
 from mist.io.TestsApi import backends, keypairs, machines
+from mist.core import config
 import login as login
 
 
@@ -580,8 +581,7 @@ class TestClass(unittest.TestCase):
         except:
             raise IOError
 
-        mongo_uri = user_config['MONGO_URI']
-        conn = MongoClient(mongo_uri)
+        conn = MongoClient(config.MONGO_URI)
         if not conn:
             print "Can't connect to mongodb"
         users = conn.mist.users

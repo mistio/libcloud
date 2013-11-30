@@ -13,6 +13,7 @@ as class methods.
 import logging
 from time import time
 
+from pymongo import MongoClient
 
 from mist.io.dal import StrField, IntField, FloatField, BoolField
 from mist.io.dal import ListField, DictField
@@ -23,6 +24,7 @@ from mist.io.exceptions import MachineNotFoundError
 from mist.io.model import Keypair
 
 import mist.io.model
+from mist.core import config
 
 log = logging.getLogger(__name__)
 
@@ -175,6 +177,15 @@ class User(mist.io.model.User):
         user2uuid = User2UUID(self._mongo_uri, self._mongo_db, 'user2uuid')
         user2uuid.get_from_email(self.email)
         return user2uuid
+
+
+def get_all_users():
+    conn = MongoClient(config.MONGO_URI)
+    db = conn['mist']
+    ret = []
+    users_cursor = db.users.find().sort('activation_date', -1)
+    users = (User(user) for user in users_cursor)
+    return users
 
 
 ##############
