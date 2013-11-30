@@ -548,7 +548,6 @@ def login(request):
         user.save()
     log_event(user.email, action='login')
 
-    redirect = ''
     if not service:
         # TODO: check that return_to is a local url
         redirect = return_to
@@ -579,7 +578,7 @@ def login_get(request):
     try:
         user = user_from_request(request)
         if not service:
-            return HTTPFound(urllib.unquote(return_to))
+            return HTTPFound(urllib.unquote(return_to) or '/')
         if service.lower() == 'zendesk':
             return HTTPFound(zendesk_sso(user, return_to))
         raise BadRequestError("Invalid service '%s'." % service)

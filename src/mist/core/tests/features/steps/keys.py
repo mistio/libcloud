@@ -10,81 +10,86 @@
         I should not see the "{text}" key button                    |keys_not_see_key_button()
 
     Other:
-        Given a key named "{name}"                                  |keys_given_a_key()
+        Given a key named "{name}"                                  |keys_given_key()
         When I delete all keys                                      |keys_delete_all_keys()
 
 """
 from behave import *
 from time import sleep
-from general_steps import time_fast, time_mid, time_slow, time_vslow
+from general import time_fast, time_mid, time_slow, time_vslow
 
 
 @when(u'I press the Create button')
 def keys_press_create_button(context):
-    context.browser.execute_script("$('#keys .add-button').eq(0).click()")
+    context.browser.find_by_css('#keys .add-button')[0].click()
     sleep(time_fast)
     return True
 
+
 @when(u'I click "{text}" key button')
 def keys_click_key_button_by_text(context, text):
-    keys_count = context.browser.evaluate_script("$('#keys-list li').size()")
+    keys_count = len(context.browser.find_by_css('#keys-list li'))
     for i in range(keys_count):
-        if context.browser.evaluate_script("$('#keys-list li').eq(%d).find('div.ui-btn-text .name').text()" % i) == text:
-            context.browser.execute_script("$('#keys-list li').eq(%d).find('div.ui-btn-text .name').click()" % i)
-            sleep(time_fast)
+        if context.browser.find_by_css('#keys-list li')[i].find_by_css('div.ui-btn-text .name').text == text:
+            context.browser.find_by_css('#keys-list li')[i].find_by_css('div.ui-btn-text .name').click()
             return
     assert False, u'Unable to find "%s" key button' % text
 
+
 @then(u'I should see the Keys menu')
 def keys_see_keys_menu(context):
-    if context.browser.evaluate_script("$('#keys').length") == 1:
-        return True
-    assert False, u'Keys menu is not visible'
+    assert len(context.browser.find_by_css('#keys')) == 1, u'Keys menu is not visible'
+
 
 @then(u'I should see the "{text}" key button')
 def keys_see_key_button(context, text):
-    keys_count = context.browser.evaluate_script("$('#keys-list li').length")
+    keys_count = len(context.browser.find_by_css('#keys-list li'))
     for i in range(keys_count):
-        if context.browser.evaluate_script("$('#keys-list li').eq(%d).find('div.ui-btn-text .name').text()" % i) == text:
-            return  True
+        if context.browser.find_by_css('#keys-list li')[i].find_by_css('div.ui-btn-text .name').text == text:
+            return
     assert False, u'Unable to find %s key button' % text
+
 
 @then(u'I should not see the "{text}" key button')
 def keys_not_see_key_button(context, text):
-    keys_count = context.browser.evaluate_script("$('#keys-list li').length")
+    keys_count = len(context.browser.find_by_css('#keys-list li'))
     for i in range(keys_count):
-        if context.browser.evaluate_script("$('#keys-list li').eq(%d).find('div.ui-btn-text .name').text()" % i) == text:
+        if context.browser.find_by_css('#keys-list li')[i].find_by_css('div.ui-btn-text .name').text == text:
             assert False, u'Key button %s exists' % text
-    return True
+
 
 @given(u'a key named "{name}"')
-def keys_given_a_key(context, name):
+def keys_given_key(context, name):
     context.execute_steps(u"""
+        When I visit mist.io
         When I click the Keys menu button
-        Then I should see the Keys menu
         When I press the Create button
+        Then "Create key" popup should be active
         When I type "%s" in "Name:" field
         When I click the "Generate" button
         When I wait for 2 seconds
         When I click the "Create" button
+        When I wait until "Create key" popup is hidden
         Then I should see the "%s" key button
         When I click the "Home" button
+        Then I should see "mist.io"
     """ % (name, name))
+
 
 @when(u'I delete all keys')
 def keys_delete_all_keys(context):
     context.execute_steps(u"""
+        When I visit mist.io
         When I click the Keys menu button
         Then I should see the Keys menu
     """)
-    keys_buttons_count = context.browser.evaluate_script("$('#keys-list li').length")
+    keys_buttons_count = len(context.browser.find_by_css('#keys-list li'))
     for i in range(keys_buttons_count):
-        context.browser.execute_script("$('#keys-list li').eq(0).find('a').click()")
+        context.browser.find_by_css('#keys-list li')[0].find_by_css('a').click()
         sleep(time_fast)
         context.execute_steps(u"""
-            Then I should see "Public Key"
             When I click the "Delete" button
-            And I click the "Yes" button
-            Then I should see "Keys"
+            When I click the "Yes" button
+            Then I should see the Keys menu
         """)
         sleep(time_fast)
