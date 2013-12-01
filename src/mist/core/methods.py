@@ -17,6 +17,7 @@ import requests
 import json
 import datetime
 import urlparse
+import math
 from time import time
 
 import stripe
@@ -24,7 +25,7 @@ import stripe
 from mist.core import config
 from mist.core.helpers import send_email, log_event, choose_monitor_server
 from mist.core.helpers import get_rand_token
-from mist.core.model import MonMachine, Rule, Plan
+from mist.core.model import MonMachine, Rule, Plan, Promo
 from mist.io.exceptions import BadRequestError, MethodNotAllowedError
 from mist.io.exceptions import NotFoundError, ServiceUnavailableError
 from mist.core.exceptions import MonitorServerUnavailableError
@@ -240,7 +241,7 @@ def cancel_plan(user):
         raise ServiceUnavailableError("stripe error: %r" % exc)
 
 
-def purchase_plan(user, plan_title, card=''):
+def purchase_plan(user, plan_title, promo_code='', card=''):
     if plan_title not in (plan['title'] for plan in config.PLANS):
         raise NotFoundError("Plan '%s' not found." % plan_title)
 
@@ -256,46 +257,66 @@ def purchase_plan(user, plan_title, card=''):
         for machine in backend.machines.values():
             if machine.hasMonitoring:
                 mon_count += 1
-
     if mon_count > limit:
-        raise MethodNotAllowedError("You have %d monnitored machines, but the "
+        raise MethodNotAllowedError("You have %d monitored machines, but the "
                                     "new plan allows only %d."
                                     % (mon_count, limit))
 
-    stripe.api_key = config.STRIPE_SECRET_APIKEY
-    if user.customerId:
-        #retrieve user and update plan
+    no_stripe = False
+    promo = None
+    if promo_code:
+        if promo_code not in user.promo_codes:
+            raise ForbiddenError("User doesn't have '%s' promo assigned.",
+                                  promo_code)
+        promo = Promo()
+        promo.get_from_code(promo_code)
+        if not promo:
+            raise NotFoundError("promo code")
+        if not promo.stripe_coupon_id:
+            # no stripe only in case of non-stripe promo
+            no_stripe = True
+
+    if not no_stripe:
+        stripe.api_key = config.STRIPE_SECRET_APIKEY
+
+        # if user doesn't exist in stripe, create him first
+        if not user.customerId:
+            log.info("Creating user %s in stripe.", user.email)
+            customer = stripe.Customer.create(
+                description = user.email,
+                email = user.email
+            )
+            with user.lock_n_load():
+                user.customerId = customer.id
+                user.save()
+        # retrieve user and update subscription
+        subscription = {'plan': plan_title}
         if card:
-            customer = stripe.Customer.retrieve(user.customerId)
-            customer.update_subscription(
-                plan=plan['title'],
-                card=card
-            )
-        else:
-            customer = stripe.Customer.retrieve(user.customerId)
-            customer.update_subscription(
-                plan=plan['title']
-            )
-    else:
-        #create user
-        customer = stripe.Customer.create(
-            description=user.email,
-            email=user.email,
-            card=card,
-            plan=plan['title']
-        )
+            subscription['card'] = card
+        if promo:
+            subscription['coupon'] = promo.stripe_coupon_id
+        customer = stripe.Customer.retrieve(user.customerId)
+        customer.update_subscription(**subscription)
+        customer = stripe.Customer.retrieve(user.customerId)
+        with user.lock_n_load():
+            user.card = customer['cards']['data'][0]['last4']
+            user.save()
 
     with user.lock_n_load():
-        user.customerId = customer.id
-        user.card = customer['cards']['data'][0]['last4']
-
         # expire previous plan, if it exists
         if user.plans:
             user.plans[-1].expiration = time()
+        # create and append new plan
         new_plan = Plan()
         new_plan.title = plan['title']
         new_plan.machine_limit = plan['machine_limit']
         new_plan.started = time()
+        if no_stripe:
+            # 100% discount non-stripe promo
+            new_plan.expiration = time() + promo.duration * 24 * 60 * 60
+        if promo:
+            new_plan.promo_code = promo.code
+            user.promo_codes.remove(promo.code)
         user.plans.append(new_plan)
         user.save()
 
@@ -576,3 +597,93 @@ def _push_rule(user, rule_id):
     log.debug("Push rule '%s' payload is '%s'", rule_id, payload)
     req = requests.put(uri, headers=headers, data=json_data)
     # TODO: check response
+
+
+def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
+              duration=30, expiration=0,
+              use_stripe=None, send_to_purchase=False):
+    """Add a new promo
+
+    code: the promo's title. will become uppercase, spaces removed
+    discount: int in [1, 100], discount as percentage.
+    max_users: maximum number of users that can user the promo. 0 means inf
+    duration: promo's duration in days. will be rounded to months if stripe
+    expiration: promo's expiration timestamp. 0 means it doesn't expire.
+    stripe: whether this will correspond to a stripe coupon or not.
+            has to be true if discount < 100
+            if None, it defaults to True for discount != 100, else False
+    send_to_purchase: redirect user to buy plan with promo.
+                      promo must be stripe compatible and.
+                      used for register url's with promo tokens
+                      defaults to False
+
+    """
+
+    if discount != 100:
+        if use_stripe is None:
+            use_stripe = True
+        if not use_stripe:
+            raise BadRequestError("Can't create non-stripe promo "
+                                  "for discount < 100%")
+    if not use_stripe and send_to_purchase:
+        raise BadRequestError("send_to_purchase supposes stripe promo.")
+
+    if use_stripe:
+        duration = int(math.ceil(float(duration)/31) * 30)
+
+    promo = Promo()
+    promo.code = code.replace(' ', '').upper()
+    promo.expiration = expiration
+    promo.duration = duration
+    promo.plans = plans
+    promo.discount = discount
+    promo.max_users = max_users
+    promo.url_token = get_rand_token(64)
+
+    if use_stripe:
+        promo.duration = int(math.ceil(float(duration)/31) * 30)
+        promo.stripe_coupon_id = promo.code
+        if send_to_purchase:
+            promo.send_to_purchase = True
+
+        stripe.api_key = config.STRIPE_SECRET_APIKEY
+        coupon = {
+            'id': promo.code,
+            'duration': 'repeating',
+            'duration_in_months': promo.duration,
+            'percent_off': promo.discount,
+            #'redeem_by': promo.expiration,
+        }
+        if promo.max_users:
+            coupon['max_redemptions'] = promo.max_users
+        ret = stripe.Coupon.create(**coupon)
+        log.error('stripe create coupon %s', ret)
+        # TODO: check all went well
+
+    promo.create()
+    return promo
+
+
+def assign_promo(user, promo_code='', promo_token='', force=False):
+    """Assign a promo to some user.
+
+    If user has already been assigned the promo, it won't be readded, unless
+    force is true.
+
+    """
+    if not promo_code and not promo_token:
+        raise RequiredParameterMissingError("promo_code or promo_token")
+    promo = Promo()
+    if promo_code:
+        promo.get_from_code(promo_code)
+    else:
+        promo.get_from_token(promo_token)
+    if not promo:
+        raise NotFoundError("promo")
+    if user.email in promo.users and not force:
+        raise ForbiddenError("user has already been assigned the promo.")
+    with user.lock_n_load():
+        user.promo_codes.append(promo.code)
+        user.save()
+    promo.users.append(user.email)
+    promo.save()

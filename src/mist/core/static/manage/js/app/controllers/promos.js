@@ -1,5 +1,5 @@
 define('app/controllers/promos', [
-    'app/models/promo_code',
+    'app/models/promo',
     'ember'
     ],
     /**
@@ -22,12 +22,12 @@ define('app/controllers/promos', [
 
                 var that = this;
 
-                Ember.run.next(function(){
-                    $.getJSON('/promo_code', function(data) {
+                Ember.run.next(function() {
+                    $.getJSON('/promo_codes', function(data) {
                         data.forEach(function(item){
                             that.pushObject(Promo.create(item));
                         });
-                    }).error(function() {
+                    }).error(function(errorThrown, textstate) {
                         error(textstate, errorThrown, 'when getting promo codes');
                     });
                 });

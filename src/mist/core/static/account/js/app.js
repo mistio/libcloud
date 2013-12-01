@@ -3,11 +3,11 @@ require.config({
     baseUrl: 'core/account/js/',
     waitSeconds: 200,
     paths: {
-        jquery: 'lib/jquery-1.9.1',
+        jquery: 'lib/jquery-2.0.3',
         text: 'lib/require/text',
-        ember: 'lib/ember-1.0.0-rc.3',
-        handlebars: 'lib/handlebars-1.0.0-rc.3',
-        mobile: 'lib/jquery.mobile-1.3.0',
+        ember: 'lib/ember-1.0.0',
+        handlebars: 'lib/handlebars-1.0.0',
+        mobile: 'lib/jquery.mobile-1.3.2',
         md5: 'lib/md5'
     },
     shim: {
@@ -22,12 +22,20 @@ define( 'app', [
     'jquery',
     'app/views/home',
     'app/views/feedback',
+    'app/views/countries',
+    'app/views/messagebox',
     'app/controllers/notification',
+    'app/controllers/details',
+    'app/controllers/subscription',
     'ember'
     ], function($,
                 Home,
                 Feedback,
-                NotificationController
+                Countries,
+                MessageBox,
+                NotificationController,
+                DetailsController,
+                SubscriptionController
                 ) {
     function initialize() {
 
@@ -76,20 +84,69 @@ define( 'app', [
         App.set('current_plan', CURRENT_PLAN);
         App.set('user_plans', USER_PLANS);
         App.set('mon_count', MON_COUNT);
+        App.set('promo_codes', PROMO_CODES);
         App.set('notificationController', NotificationController.create());
-
+        App.set('detailsController', DetailsController.create());
+        App.set('subscriptionController', SubscriptionController.create());
+        
         App.Router.map(function() {
             this.route('account');
             this.route('feedback');
         });
+        
+        App.Checkbox = Ember.Checkbox.extend({
+            attributeBindings: [
+                'name',
+                'id',
+                'data-inline'
+            ],
+        });
 
-
+        App.TextField = Ember.TextField.extend({
+            attributeBindings: [
+                'name',
+                'data-theme'
+            ]
+        });
+        
         App.HomeView = Home;
         App.FeedbackView = Feedback;
+        App.CountriesView = Countries;
+        App.MessageBoxView = MessageBox;
+        
+        /*
+         *  PLAN CONFIGURATION FOR BETTER
+         *  HANDLEBARS RENDERING (MAINLY)
+         *
+         */
+        
+        App.plans.push({
+            'expiration': 0,
+            'machine_limit': 0,
+            'promo_code': 0,
+            'price': '$0/month',
+            'started': 0,
+            'title': 'Free',
+            'has_expired': false,
+            'isTrial': false,
+        });
+        
+        App.plans.forEach(function(plan) {
+            plan.machine_limit = plan.machine_limit.toString();
+            if (plan.title == 'Startup') {
+                plan.hasTrial = true;
+            }
+        });
+        
+        App.plans.reverse();
 
+        if (!App.current_plan.title || App.current_plan.has_expired) {
+            App.set('current_plan', App.plans[0]);
+        }
+        
         // Expose the application globally
         window.Mist = App;
-        return App
+        return App;
     }
 
 

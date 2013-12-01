@@ -12,6 +12,7 @@ as class methods.
 
 import logging
 from time import time
+from datetime import date
 
 from pymongo import MongoClient
 
@@ -151,6 +152,8 @@ class User(mist.io.model.User):
     status = StrField()
     total_machine_count = IntField()
     card = StrField()
+    selected_plan = StrField()
+    promo_codes = ListField()
 
     #~ promo_code = StrField()
     #~ password_reset_token = StrField()
@@ -196,11 +199,11 @@ class User2UUID(MongoEngine):
     email = StrField()
     machine_list = ListField()
 
-    _mongo_id = email
+    _mongo_id = 'email'
 
     def get_from_email(self, email):
         self.get_from_field('email', email)
-        self.email = email
+        #~ self.email = email
 
     def get_from_uuid(self, uuid):
         entry = self._mongo.find_one({'machine_list': {'$in': [uuid]}}) or {}
@@ -209,3 +212,73 @@ class User2UUID(MongoEngine):
     #~ email = user2uuid_entry.get('email', None)
 #~
     #~ return email
+
+
+class Promo(MongoEngine):
+
+    _mongo_id = 'code'
+
+    code = StrField()
+    url_token = StrField()
+    plans = ListField()
+    users = ListField()
+    max_users = IntField()
+    discount = IntField()
+    duration = IntField()
+    expiration = FloatField()
+    stripe_coupon_id = StrField()
+    send_to_purchase = BoolField()
+
+    def get_from_code(self, code):
+        self.get_from_field('code', code)
+
+    def get_from_token(self, token):
+        self.get_from_field('url_token', token)
+
+    def describe(self):
+        """Automatically creates a human readable description for promo."""
+        discount = self.discount
+        days = self.duration
+        duration = "%d days" % days
+        if days >= 30:
+            months = round(float(days)/30)
+            duration = "%d month" % months
+            if months > 1:
+                duration += 's'
+            if not months % 12:
+                years = months/12
+                duration = "%d year" % years
+                if years > 1:
+                    duration += 's'
+        return "%d%% off for %s" % (discount, duration)
+
+    def api_view(self):
+        return {
+            'plans': self.plans,
+            'title': self.code,
+            'users': self.users,
+            'maxUsers': self.max_users,
+            'discount': self.discount,
+            'duration': self.duration,
+            'expiration': date.fromtimestamp(self.expiration).isoformat(),
+            'urlToken' : self.url_token,
+            'description': self.describe(),
+            'stripeCouponId': self.stripe_coupon_id,
+            'sendToPurchase': self.send_to_purchase
+        }
+
+    def __init__(self, _dict=None):
+        return super(Promo, self).__init__(
+            config.MONGO_URI,
+            'mist',
+            'promo_codes',
+            _dict=_dict
+        )
+
+def get_all_promos():
+    conn = MongoClient(config.MONGO_URI)
+    db = conn['mist']
+    ret = []
+    promos_cursor = db.promo_codes.find()
+    promos = (Promo(promo) for promo in promos_cursor)
+    return promos

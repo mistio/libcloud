@@ -45,6 +45,24 @@ li.node .status-description {
     margin-top: -11px;
 }
 
+.select-listmenu {
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.date {
+    width: 27% !important;
+    display: inline !important;
+    text-align: center;
+}
+
+#time-from-now {
+    left: 5px;
+    margin-bottom: -20px;
+    margin-top: 4px;
+    position: relative;
+}
+
 #user-details {
     margin: 0 auto;
     width: 400px;   
@@ -82,8 +100,16 @@ li.node .status-description {
     font-size: 90%;
 }
 
+#promo-form-container .ui-checkbox {
+    margin-top: -8px;
+}
+
 #add-promo-code {
-    margin-bottom: 20px;
+    float: right;
+}
+
+#select-plan-colapsible {
+    width: 105%;
 }
 
 #dialog-add-promo .ajax-loader, #dialog-change-status .ajax-loader {
@@ -148,8 +174,22 @@ li.node .status-description {
     margin: 0 124px 0 0;
 }
 
+#promos .ui-listview-filter {
+    clear: both;
+}
+
 #machines .ui-content {
     padding-top: 6px;
+}
+
+#dialog-add-promo {
+    width: 363px !important;
+    max-width: 400px !important;
+    display: none;
+}
+
+#select-promo-popup {
+    display: none;
 }
 
 .progress-bar {
@@ -169,6 +209,16 @@ li.node .status-description {
 
 .progress-bar .ui-slider-track {
     margin: 0px;
+}
+
+#promo-form-container .ui-slider-handle {
+    display: block !important;
+}
+
+#stripe-toggle-label { /* This is a generated selector */
+    position: relative;
+    top: 8px;
+    width: 54%;
 }
 
 .flip-search-button {

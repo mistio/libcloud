@@ -56,6 +56,7 @@ def login_fillin_signup_form(context):
         context.browser.execute_script(" $('#number_of_servers-button').click()")
         context.browser.execute_script("$('#number_of_servers-menu li')[1].click()")
 
+
 @when(u'I click the link in the email I received')
 def login_click_link_in_email(context):
     mails = context.mail.user_messages(context.email)

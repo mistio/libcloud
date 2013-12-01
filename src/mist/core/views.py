@@ -5,7 +5,7 @@ import urllib
 import traceback
 
 from time import time
-import datetime
+from datetime import date
 import calendar
 from hashlib import sha256
 from logging import getLogger
@@ -40,7 +40,7 @@ from mist.io.exceptions import *
 from mist.core.exceptions import *
 
 from mist.core import config
-from mist.core.model import User, get_all_users
+from mist.core.model import User, Promo, Plan, get_all_users, get_all_promos
 import mist.io.methods
 import mist.core.methods
 from mist.io.views import *
@@ -87,8 +87,7 @@ def exception_handler_mist(exc, request):
             return Response(str(exc), error_codes[exc_type])
 
     # if unknown MistError, send Internal Server Error response
-    else:
-        return Response(str(exc), 500)
+    return Response(str(exc), 500)
 
 
 @view_config(route_name="check_auth", request_method='POST', renderer="json")
@@ -137,6 +136,31 @@ def account(request):
     user = user_from_request(request, redirect=True)
     if request.path.split('/')[-1] == 'feedback':
         return HTTPFound('/account#feedback')
+
+    def promo_reduced_view(promo):
+        return {
+            'plans': promo.plans,
+            'title': promo.code,
+            'discount': promo.discount,
+            'duration': promo.duration,
+            'expiration': date.fromtimestamp(promo.expiration).isoformat(),
+            'description': promo.describe(),
+            'stripe_coupon_id': promo.stripe_coupon_id,
+            'send_to_purchase': promo.send_to_purchase
+        }
+
+    promos = []
+    for promo_code in user.promo_codes:
+        promo = Promo()
+        promo.get_from_code(promo_code)
+        promos.append(promo_reduced_view(promo))
+    curr_plan = curr_plan_as_dict(user)
+    if curr_plan['promo_code']:
+        code = curr_plan['promo_code']
+        promo = Promo()
+        promo.get_from_code(code)
+        curr_plan['promo_code'] = promo_reduced_view(promo)
+
     return {
         'email': user.email,
         'company_name': user.feedback.company_name,
@@ -145,9 +169,10 @@ def account(request):
         'country': user.feedback.country,
         'number_of_servers': user.feedback.number_of_servers,
         'number_of_people': user.feedback.number_of_people,
-        'current_plan': json.dumps(curr_plan_as_dict(user)),
+        'current_plan': json.dumps(curr_plan),
         'user_plans': get_subscription_history(user),
         'plans': config.PLANS,
+        'promo_codes': json.dumps(promos),
         'card': user.card,
         'stripe_public_api_key': config.STRIPE_PUBLIC_APIKEY,
         'mon_machines': [],  # FIXME: get_mon_count(user),
@@ -175,9 +200,19 @@ def purchase_plan(request):
     params = params_from_request(request)
     plan_title = params.get('plan')
     card = params.get('token')
+    promo_code = params.get('promo_code')
     if not plan_title:
         raise RequiredParameterMissingError('plan')
-    mist.core.methods.purchase_plan(user, plan_title, card)
+    if promo_code:
+        # if promo not already assigned, assign it if allowed
+        if promo_code not in user.promo_codes:
+            if user.plans:
+                for plan in user.plans:
+                    if not plan.isTrial:
+                        raise ForbiddenError("Cannot use a promo you have not "
+                                             "previously been assigned.")
+            mist.core.methods.assign_promo(user, promo_code)
+    mist.core.methods.purchase_plan(user, plan_title, promo_code, card)
     return OK
 
 
@@ -243,7 +278,7 @@ def update_user_settings(request):
 
     if action == 'cancel_plan':
         mist.core.methods.cancel_plan(user)
-        return user.plans[-1] # FIXME
+        return user.plans[-1]  # FIXME
 
     if action == 'update_details':
         with user.lock_n_load():
@@ -395,46 +430,16 @@ def update_user(request, renderer='json'):
     action = params.get('action')
     change_status = params.get('change_status')
     grant_admin = params.get('grant_admin')
+    promo_code = params.get('promo_code')
 
     user = user_from_email(email)
 
     # assign promo code
     if action == 'assign_promo_code':
-        promo_code = params.get('promo_code')
         if not promo_code:
             raise RequiredParameterMissingError("promo_code")
-        raise NotImplementedError("promo codes haven't yet been implemented.")
-        # TODO
-        #~ promo_codes = db.promo_codes
-        #~ promo_code_dict = promo_codes.find_one({'promo_code': promo_code})
-#~
-        #~ if not promo_code_dict:
-            #~ return Response('Invalid promo code', 400)
-#~
-        #~ if int(promo_code_dict.get('users', 0)) <= 0:
-            #~ return Response('Promo code has already been used!', 400)
-#~
-        #~ expiration = int(promo_code_dict.get('expiration', 0))
-        #~ if time() > expiration:
-            #~ return Response('Promo code has expired!', 400)
-#~
-        #~ duration = int(promo_code_dict.get('duration'))
-        #~ machine_limit = int(promo_code_dict.get('machine_limit'))
-#~
-        #~ promo_code_plan = {'started': time(), 'title': 'PROMO', \
-                #~ 'expiration': add_months(duration) , 'promo_code': promo_code, 'machine_limit': machine_limit}
-#~
-        #~ #save promo code users on the promo code
-        #~ promo_code_dict['users'] = int(promo_code_dict['users']) -1
-        #~ promo_codes.save(promo_code_dict, safe=True)
-#~
-        #~ update_user_plans = update_user.get('plans', [])
-        #~ update_user_plans.append(promo_code_plan)
-        #~ update_user['plans'] = update_user_plans
-        #~ log.debug("will now save (promo)")
-        #~ ret =  {'plan': promo_code_plan,
-                #~ 'plans': get_subscription_history(update_user)}
-        #~ return ret
+        mist.core.methods.assign_promo(user, promo_code)
+        return OK
 
     # change status
     if change_status and change_status in ['pending', 'confirmed']:
@@ -459,6 +464,58 @@ def update_user(request, renderer='json'):
     raise BadRequestError()
 
 
+@view_config(route_name='promo_codes', request_method='POST', renderer='json')
+def add_promo_code(request):
+    "add promo code, for admins through the manage interface"
+    user = user_from_request(request, admin=True)
+    params = params_from_request(request)
+    try:
+        plans = params['plans']
+        title = params['title'].replace(' ', '')
+        max_users = int(params['max_users'])
+        discount = int(params['discount'])
+        duration = int(params['duration']) or 30
+        expiration_year = int(params['expiration']['year'])
+        expiration_month = int(params['expiration']['month'])
+        expiration_day = int(params['expiration']['day'])
+        exp_date = date(expiration_year, expiration_month, expiration_day)
+        expiration = float(exp_date.strftime("%s"))
+        use_stripe = bool(params.get('stripe_coupon', ''))
+        send_to_purchase = bool(params.get('send_to_purchase'))
+    except:
+        raise BadRequestError("Bad parameters.")
+
+    if not use_stripe and discount != 100:
+        raise BadRequestError("Can only create non-stripe promo "
+                              "for 100% discount.")
+
+    promo = mist.core.methods.add_promo(title, discount, plans, max_users,
+                                        duration, expiration,
+                                        use_stripe, send_to_purchase)
+
+    return promo.api_view()
+
+
+@view_config(route_name='promo_codes', request_method='GET', renderer='json')
+def promo_codes(request):
+    "return all promo codes, used in the admin's manage"
+    user = user_from_request(request, admin=True)
+    return [promo.api_view() for promo in get_all_promos()]
+
+
+@view_config(route_name='promo_code', request_method='GET', renderer='json')
+def promo_code(request):
+    """Get promo by title or token"""
+    code = request.matchdict['promo_code']
+    promo = Promo()
+    promo.get_from_code(code)
+    if not promo:
+        promo.get_from_token(code)
+    if not promo:
+        raise NotFoundError("promo '%s'" % code)
+    return promo.api_view()
+
+
 def splash_layout():
     """Really unsure about how this works."""
     renderer = get_renderer("templates/splash.pt")
@@ -480,6 +537,27 @@ def pricing(request):
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS}
 
+@view_config(route_name='plans', renderer='json')
+def list_plans(request):
+    return [
+        {
+            'title': 'Startup',
+            'price': 149,
+            'machines_limit': 20,
+            'rules_limit': 10,
+            'data_retention': 1,
+            'data_retention_unit': "month"
+        },
+        {
+            'title': "Basic",
+            'price': 39,
+            'machines_limit': 5,
+            'rules_limit': 5,
+            'data_retention': 1,
+            'data_retention_unit': "week"
+        }
+    ]
+
 
 @view_config(route_name='home', renderer='templates/home.pt')
 def home(request):
@@ -488,12 +566,18 @@ def home(request):
     Redirect to mist app if logged in, splash page otherwise.
 
     """
+    params = params_from_request(request)
+    token = params.get('p', '')
     try:
         user = user_from_request(request)
     except UserUnauthorizedError:
-        return {'layout' : splash_layout(),
-                'privacy_policy': config.PRIVACY_POLICY,
-                'tos': config.TOS}
+        return {
+            'layout' : splash_layout(),
+            'privacy_policy': config.PRIVACY_POLICY,
+            'tos': config.TOS,
+            'token': token,
+            #~ 'signup': bool(token)
+        }
 
     return render_to_response(
         '../../mist.io/src/mist/io/templates/home.pt',
@@ -620,6 +704,8 @@ def register(request):
     name = params.get('name')
     company_name = params.get('company_name')
     number_of_servers = params.get('number_of_servers')
+    token = params.get('token')
+    selected_plan = params.get('selected_plan')
 
     if not email:
         raise RequiredParameterMissingError('email')
@@ -650,7 +736,21 @@ def register(request):
         user.feedback.company_name = company_name
         user.feedback.number_of_servers = number_of_servers
         user.activation_key = get_rand_token()
+        user.selected_plan = selected_plan
+
+        # activate trial
+        plan = Plan()
+        plan.title = 'Startup'
+        plan.machine_limit = 20
+        plan.expiration = time() + 60 * 60 * 24 * 15
+        plan.isTrial = True
+        user.plans.append(plan)
+
         user.create()
+
+        # assign promo if applicable
+        if promo_code or token:
+            mist.core.methods.assign_promo(user, promo_code, token)
 
     if user.status != 'pending':
         raise ConflictError("User already registered and confirmed email.")
@@ -806,11 +906,21 @@ def set_password(request):
         with user.lock_n_load():
             user.password = sha256(password).hexdigest()
             user.password_set_token_created = 0
+            selected_plan = user.selected_plan
+            user.selected_plan = ''
             user.save()
         # log in user
         session = request.environ['beaker.session']
         session['email'] = email
         session.save()
+        ret = {'selectedPlan': selected_plan}
+        if user.promo_codes:
+            promo_code = user.promo_codes[-1]
+            promo = Promo()
+            promo.get_from_code(promo_code)
+            ret['hasPromo'] = True
+            ret['sendToPurchase'] = promo.send_to_purchase
+        return render_to_response('json', ret, request)
     else:
         raise BadRequestError("Invalid HTTP method")
     return OK
@@ -1007,9 +1117,12 @@ def nodata_action(user, rule_id, trigger, notified, timestamp,
     NOTIFICATION_THRESHOLD = 9
     if trigger == 1 and notified == NOTIFICATION_THRESHOLD:
         mist.core.methods.disable_monitoring(user, backend_id, machine_id)
-        mist.core.methods.alert_action(user, rule_id, None, trigger, timestamp, backend_id, machine_id, action="Disable monitoring")
+        mist.core.methods.alert_action(user, rule_id, None, trigger, timestamp,
+                                       backend_id, machine_id,
+                                       action="Disable monitoring")
     else:
-        mist.core.methods.alert_action(user, rule_id, None, trigger, timestamp, backend_id, machine_id, action="Alert")
+        mist.core.methods.alert_action(user, rule_id, None, trigger, timestamp,
+                                       backend_id, machine_id, action="Alert")
 
 
 @view_config(route_name='rules', request_method='PUT')

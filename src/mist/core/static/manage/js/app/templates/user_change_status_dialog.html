@@ -10,7 +10,7 @@
                 <ul class="select-listmenu" id="select-promo-code" data-role="listview" data-divider-theme="d" data-corners="true">
                     {{#each Mist.promosController.content}}
                     <li data-icon="false" data-corners="true">
-                        <a href="#" {{bindAttr title="promo_code"}} {{action selectPromo promo_code}}>{{promo_code}}</a>
+                        <a href="#" {{bindAttr title="promo_code"}} {{action selectPromo title}}>{{title}}</a>
                     </li>
                     {{/each}}
                 </ul>

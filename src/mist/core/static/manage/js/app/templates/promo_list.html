@@ -7,17 +7,18 @@
             data-direction="reverse"
             class="ui-btn-left">Home</a>
 
-        <h1>mist.io - promo codes</h1>
+        <h1>Promo codes</h1>
     </div>
 
     <div data-role="content">
+
         <a href="#"
             id="add-promo-code"
             data-theme="b"
             data-inline="true"
             data-role="button"
             data-icon="plus"
-            {{action openPromoDialog}}>Add promo</a>
+            {{action "openPromoDialog" target="view"}}>Create</a>
 
         <ul id="promos-list"
             data-role="listview"
@@ -30,4 +31,7 @@
             {{/each}}
         </ul>
     </div>
+
+    {{view Mist.AddPromoCodeDialogView}}
+
 </div>

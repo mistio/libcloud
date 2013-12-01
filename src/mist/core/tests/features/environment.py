@@ -6,6 +6,8 @@ from behaving import environment as benv
 from libcloud.compute.types import Provider
 from pymongo import MongoClient
 
+from mist.core import config
+
 ADMIN_EMAIL = 'mockadmin@mist.io'
 ADMIN_PASS = 'mockadminpass'
 TEST_EMAIL = ''
@@ -13,17 +15,7 @@ TEST_PASS = 'test_pass'
 
 
 def get_mongo_connection():
-    try:
-        user_config = {}
-        execfile(os.getcwd() + '/settings.py',
-                {'Provider': Provider},
-                user_config)
-    except:
-        raise IOError
-    
-    mongo_uri = user_config['MONGO_URI']
-    conn = MongoClient(mongo_uri)
-    return conn
+    return MongoClient(config.MONGO_URI)
 
 
 def create_admin_user():
@@ -67,10 +59,10 @@ def before_all(context):
     #context.sms_path = os.path.join(os.path.dirname(behaving.__file__), '../../var/sms/')
     context.mail_path = os.getcwd() +  '/var/mail/'
     benv.before_all(context)
-    i = int(random()*100000)
-    TEST_EMAIL = "test%d@mist.io" % i 
-    TEST_NAME = 'John Doe%s' % i 
-    TEST_COMPANY = 'Doe%s Inc' %i 
+    i = int(random()*10000000)
+    TEST_EMAIL = "test%d@mist.io" % i
+    TEST_NAME = 'John Doe%s' % i
+    TEST_COMPANY = 'Doe%s Inc' %i
     context.name = TEST_NAME
     context.company = TEST_COMPANY
     context.email = TEST_EMAIL

@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width; initial-scale=1; maximum-scale=1.0; user-scalable=0;" />
     <title>mist.io - account settings</title>
     <link type="text/css" href="resources/ui-smoothness/jquery-ui-1.9.1.custom.css" rel="stylesheet" />
-    <link rel="stylesheet" href="core/jquery.mobile-1.3.1.min.css" />
+    <link rel="stylesheet" href="core/jquery.mobile-1.3.2.min.css" />
     <link rel="stylesheet" href="resources/main.css" />
     <link rel="stylesheet" href="core/account/account.css" />
     <link rel="icon" href="core/favicon.ico" />
@@ -22,6 +22,7 @@
     <script tal:content="string: var COMPANY_NAME='${company_name}'" />
     <script tal:content="string: var CURRENT_PLAN=${current_plan}" />
     <script tal:content="string: var USER_PLANS=${user_plans}" />
+    <script tal:content="string: var PROMO_CODES=${promo_codes}" />
     <script tal:content="string: var CARD='${card}'" />
     <script tal:content="string: var STRIPE_PUBLIC_KEY='${stripe_public_api_key}'" />
     <script tal:content="string: var EMAIL='${email}'" />
@@ -60,4 +61,5 @@
     <script type="text/x-handlebars" data-template-name="feedback">
         {{view Mist.FeedbackView}}
     </script>
+</body>
 </html>

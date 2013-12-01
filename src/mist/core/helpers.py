@@ -232,6 +232,7 @@ def log_event(email, **kwargs):
     except:
         log.warn("failed to log event: %s" % kwargs)
 
+
 def zendesk_sso(user, return_to=''):
     payload = {
         'iat': int(time()),
@@ -244,6 +245,7 @@ def zendesk_sso(user, return_to=''):
     shared_key = 'm62Svl6f9uk66sPVY94IfSMybeWzmVyTlkmsCsRy49ZP4m61'
     token = jwt.encode(payload, shared_key)
     return "https://" + subdomain + ".zendesk.com/access/jwt?jwt=" + token + "&return_to=" + return_to
+
 
 def core_wrapper(func):
     """This is a decorator function that wraps around certain mist.io.methods.

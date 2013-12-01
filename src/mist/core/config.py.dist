@@ -1,11 +1,11 @@
-from mist.io.config import SUPPORTED_PROVIDERS
+from mist.io.config import *
 
 PLANS = [
     {
         'title': 'Enterprise',
         'description': '100 monitored servers',
-        'price': '$1599/month',
-        'machine_limit': 100
+        'price': 'Contact us',
+        'machine_limit': ''
     },
     {
         'title': 'Startup',
@@ -35,7 +35,7 @@ MONITOR_URI = 'http://monitor.mist.io:6545'
 
 MONGO_URI = 'localhost:27017'
 
-CORE_URI = ''
+CORE_URI = 'localhost:6543'
 
 JS_BUILD = False
 
@@ -81,7 +81,7 @@ I received a registration request to mist.io from this email address.
 
 To activate your account, please click on the following link:
 
-%sconfirm?key=%s
+%s/confirm?key=%s
 
 In the meantime, stay up-to-date by following us on https://twitter.com/mist_io
 
@@ -103,7 +103,7 @@ We are excited to invite you to the mist.io private beta!
 
 Please click on the following link to set your password and start using the service:
 
-    %sconfirm?key=%s
+    %s/confirm?key=%s
 
 We're looking forward to your feedback. Please send us an email at feedback@mist.io
 
@@ -129,7 +129,7 @@ We are excited to invite you to the mist.io private beta!
 
 Please click on the following link to set your password and start using the service:
 
-    %sconfirm?key=%s
+    %s/confirm?key=%s
 
 We're looking forward to your feedback. Please send us an email at feedback@mist.io
 
@@ -155,7 +155,7 @@ RESET_PASSWORD_EMAIL_BODY = \
 We have received a request to change your password.
 Please click on the following link:
 
-%sreset_password?key=%s
+%s/reset_password?key=%s
 
 This request originated from the IP address %s. If it wasn't you, simply ignore
 this message. Your password has not been changed.
@@ -192,6 +192,13 @@ BACKEND_KEYS = {
             'api_secret' : ''},
     'Rackspace': {'username' : '',
                   'api_key' : ''}
+}
+
+PROMO_CODES = {
+    'SINGLE_PLAN_NO_PURCHASE' : '',
+    'SINGLE_PLAN_PURCHASE' : '',
+    'DUAL_PLAN_NO_PURCHASE' : '',
+    'DUAL_PLAN_PURCHASE' : ''
 }
 
 MAILER_SETTINGS = {
@@ -458,5 +465,4 @@ PRIVACY_POLICY = u"""
     <p dir="ltr">This Privacy Policy may be revised periodically without further notice to you and this will be reflected by a &ldquo;last updated&rdquo; date above. Please revisit this page to stay aware of any changes. Your continued use of the Site constitutes your agreement to this Privacy Policy and any future revisions.</p>
     <p dir="ltr"><strong>Contact Information:</strong></p>
     <p dir="ltr">Please contact Mist.io with any questions or comments about this Privacy Policy, your personal information, our third-party disclosure practices, or your consent choices by email at support@mist.io or by mail at: Mist.io, Inc., c/o Todd Carpenter, Esq., Wilson Sonsini Goodrich &amp; Rosati, 139 Townsend Street, Suite 150, San Francisco, CA 94107.</p>
-
 """

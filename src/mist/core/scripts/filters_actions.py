@@ -11,6 +11,7 @@ log = logging.getLogger(__name__)
 from pyramid_mailer.mailer import Mailer
 from pyramid_mailer.message import Message
 from email.utils import formatdate
+from copy import deepcopy
 
 #~ from mist.core.views import disable_monitoring as core_disable_monitoring
 
@@ -145,8 +146,10 @@ has_curr_plan_enterprise = has_curr_plan_with_field_test('title', eq('Enterprise
 has_curr_plan_promo = has_curr_plan_with_field_test('title', eq('PROMO'))
 curr_plan_expired = has_curr_plan_with_field_test('expiration', lte(time()))
 curr_plan_has_expiration = has_curr_plan_with_field_test('expiration', bool)
+curr_plan_expiration_is_string = has_curr_plan_with_field_test('expiration', lambda exp: type(exp) in [str,unicode])
 
 FILTERS = {
+        'has_feedback': has_field('feedback'),
         'has_plan': has_plan,
         'has_rules': has_rules,
         'has_keypairs': has_keypairs,
@@ -162,6 +165,8 @@ FILTERS = {
         'has_curr_plan_promo': has_curr_plan_promo,
         'curr_plan_expired': curr_plan_expired,
         'curr_plan_has_expiration': curr_plan_has_expiration,
+        'curr_plan_expiration_is_string': curr_plan_expiration_is_string,
+        'all': lambda user: True,
         }
 
 ##### End filters section #####
@@ -191,7 +196,7 @@ def set_trial(users, mongo_uri):
     new_plan = {'started': t,
                 'title': 'Startup',
                 'machine_limit': 20,
-                'expiration': t + 60*60*24*31,
+                'expiration': t + 60*60*24*7,
                 'isTrial': True }
 
     for user in users:
@@ -200,6 +205,138 @@ def set_trial(users, mongo_uri):
         if not user.get('plans'):
             user['plans'] = []
         user['plans'].append(new_plan)
+        print "    Plans (after): %s" % user.get('plans')
+        c = raw_input("Save edits to user in db? [Y/n]")
+        if c in ['y', 'Y', '']:
+            db.users.save(user, safe=True)
+            print "    ... saved to db."
+        else:
+            print "    ... NOT saved to db."
+    return users
+
+
+def migrate_trial(users, mongo_uri):
+    db = _get_db(mongo_uri)
+    for user in users:
+        print "User: %s <%s>" % (user.get('name'), user.get('email'))
+        plans = user.get('plans', [])
+        plans_before = deepcopy(plans)
+        for plan in plans:
+            if plan.get('isTrial'):
+                del plan['isTrial']
+                plan['promo_code'] = 'TRIAL'
+        if plans != plans_before:
+            print "    Plans (before): %s" % plans_before
+            print "    Plans (after): %s" % plans
+            c = raw_input("Save edits to user in db? [Y/n]")
+            if c in ['y', 'Y', '']:
+                db.users.save(user, safe=True)
+                print "    ... saved to db."
+            else:
+                print "    ... NOT saved to db."
+        if not plans and 'TRIAL' not in user.get('promo_codes', []):
+            if not user.get('promo_codes'):
+                user['promo_codes'] = []
+            user['promo_codes'].append('TRIAL')
+            c = raw_input("Assigning TRIAL promo. Save edits to user in db? [Y/n]")
+            if c in ['y', 'Y', '']:
+                db.users.save(user, safe=True)
+                print "    ... saved to db."
+            else:
+                print "    ... NOT saved to db."
+    return users
+
+
+def migrate_trial_back(users, mongo_uri):
+    db = _get_db(mongo_uri)
+    trial_plan = {
+        'started': time(),
+        'title': 'Startup',
+        'machine_limit': 20,
+        'expiration': time()+60*60*24*15,
+        'isTrial': True
+    }
+    for user in users:
+        print "User: %s <%s>" % (user.get('name'), user.get('email'))
+        plans = user.get('plans', [])
+
+        plans_before = deepcopy(plans)
+        # change trial from promo_code to flag in plan for all plans in user
+        for plan in plans:
+            if plan.get('promo_code') == 'TRIAL':
+                del plan['promo_code']
+                plan['isTrial'] = True
+        if plans != plans_before:
+            print "    Plans (before): %s" % plans_before
+            print "    Plans (after): %s" % plans
+            c = raw_input("Save edits to user in db? [Y/n]")
+            if c in ['y', 'Y', '']:
+                db.users.save(user, safe=True)
+                print "    ... saved to db."
+            else:
+                print "    ... NOT saved to db."
+
+        # remove TRIAL from assigned promo_codes
+        if 'TRIAL' in user.get('promo_codes', []):
+            print " * removing TRIAL from user promo_codes"
+            user['promo_codes'].remove('TRIAL')
+            if plans:
+                print " WARNING: user had TRIAL promo but also has plans %s" % plans
+                while True:
+                    c = raw_input("Give trial? [y/n]")
+                    if c in ['y', 'Y']:
+                        plans.append(trial_plan)
+                        user['plans'] = plans
+                        db.users.save(user, safe=True)
+                        print "    ... saved to db."
+                    elif c in ['n', 'N']:
+                        print "    ... NOT saved to db."
+                    else:
+                        continue
+                    break
+            else:
+                print " * activating trial plan"
+                user['plans'] = plans
+                plans.append(trial_plan)
+                c = raw_input("Save edits to user in db? [Y/n]")
+                if c in ['y', 'Y', '']:
+                    db.users.save(user, safe=True)
+                    print "    ... saved to db."
+                else:
+                    print "    ... NOT saved to db."
+
+        print
+    return users
+
+
+def trial_to_old(users, mongo_uri):
+    db = _get_db(mongo_uri)
+    trial_plan = {
+        'started': time(),
+        'title': 'Startup',
+        'machine_limit': 20,
+        'expiration': time()+60*60*24*15,
+        'isTrial': True
+    }
+    for user in users:
+        plans = user.get('plans')
+        if not plans:
+            print "User: %s <%s> - Activating trial" % (user.get('name'), user.get('email'))
+            user['plans'] = []
+            user['plans'].append(trial_plan)
+            db.users.save(user, safe=True)
+        print
+    return users
+
+
+def set_exp_float(users, mongo_uri):
+    db = _get_db(mongo_uri)
+    for user in users:
+        print "User: %s <%s>" % (user.get('name'), user.get('email'))
+        print "    Plans (before): %s" % user.get('plans')
+        if not user.get('plans'):
+            continue
+        user['plans'][-1]['expiration'] = float(user['plans'][-1].get('expiration', 0))
         print "    Plans (after): %s" % user.get('plans')
         c = raw_input("Save edits to user in db? [Y/n]")
         if c in ['y', 'Y', '']:
@@ -264,6 +401,10 @@ ACTIONS = {
         'send_expires_in_1': send_expires_in_1,
         'send_expires_in_0': send_expires_in_5,
         'disable_monitoring': disable_monitoring,
+        'set_exp_float': set_exp_float,
+        'migrate_trial': migrate_trial,
+        'migrate_trial_back': migrate_trial_back,
+        'trial_to_old': trial_to_old,
 }
 
 ##### End actions section #####

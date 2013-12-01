@@ -30,6 +30,11 @@ body {
     background: #333;
 }
 
+.ui-overlay-c  {
+    text-shadow: none !important;
+    padding: 1px
+}
+
 html {-webkit-font-smoothing: antialiased;}
 
 .ui-content {
@@ -389,10 +394,13 @@ span.webfwd-badge {
     margin-right: 10px;
     padding: 22px 0 18px 0;
     border-bottom: 1px solid #c4c8c8;
+    clear: both;
 }
 
-#features {
-
+#bottom-padding {
+    display: block;
+    clear: both;
+    height: 45;
 }
 
 #howitworks {
@@ -529,14 +537,35 @@ span.webfwd-badge {
     float: right;
 }
 
-    .price-grid {
-        width: 220px;
-        text-align: center;
-        text-shadow: none;
-        margin: 15px 10px 40px 10px;
-        padding: 0;
-   /*     font-family: 'Montserrat Alternates', Helvetica, Arial, sans-serif; */
+.price-grid {
+    width: 220px;
+    text-align: center;
+    text-shadow: none;
+    margin: 15px 10px 40px 10px;
+    padding: 0;
+    display: none;
+   /*font-family: 'Montserrat Alternates', Helvetica, Arial, sans-serif; */
     
+}
+
+.old-price {
+    font-size: 20px;
+    font-weight: 100;
+    margin: 0;
+    padding: 0;
+}
+
+.price-grid .signup-button {
+    width: 86%;
+    margin: 0;
+}
+
+.plan-buttons {
+    display: none;
+}
+
+.plan-buttons a {
+    display: none;
 }
 
 .price-box {
@@ -559,13 +588,23 @@ span.webfwd-badge {
     color: #CA8901;
 }
 
+.promo-description {
+    text-align: center;    
+}
+
+#trial-bundle a {
+    display: inline-block;
+    margin-left: 40%;
+    margin-right: 40%;
+    width: 20%;
+}
+
 /* #5DB212 */
 
 .price-grid h2 {
     /* color: #CA8901; */
     color: #677;
 }
-
 
 .s_service {
     font-size: 26px;
@@ -590,7 +629,7 @@ span.webfwd-badge {
 }
 
 
-   .price_background {
+.price_background {
     background: #64b247; /*#5DC9B4;*/
     padding: 25px 0 25px 0;
     margin: 0;
@@ -600,12 +639,26 @@ span.webfwd-badge {
     color: #FFFFFF;
 }
 
-.s_price{
+.s_price, .s_new_price {
      font-size: 50px; /* 3.125em */
      font-weight: 700;
      margin: 0;
      padding: 10px 0 15px 0;
 }
+
+.s_new_price {
+    font-size: 32px !important;
+}
+
+.no_discount .s_new_price {
+    color: #64b247 !important;
+}
+
+.no_discount .s_price {
+    margin-bottom: -16px;
+    margin-top: 16px;
+}
+ 
 .s_month {
     font-weight: 100;
     font-size: 14px;
@@ -1073,6 +1126,94 @@ span.webfwd-badge {
     display: none;
 }
 
+.testimonial {
+    padding: 5px 15px;
+    margin-right: -100%;
+    position: relative;
+    left: 100%;
+    width: 99%;
+    display: none;
+}
+
+.testimonial.active {
+    left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    top: 0;
+    overflow:visible;
+    display: inline-block;
+}
+
+.client-logo {
+    float: right;
+    padding: 10px;
+    margin-top: 15px;
+}
+
+.client {
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+.quote blockquote {
+    font-style: italic;
+}
+
+.dots {
+    float: right;
+    margin-top: -30px;
+    margin-right: 50px;
+}
+
+.dots li {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin: 0 4px;
+    
+    text-indent: -999em;
+    
+    border: 2px solid #333;
+    border-radius: 6px;
+    
+    cursor: pointer;
+    opacity: .4;
+    
+    -webkit-transition: background .5s, opacity .5s;
+    -moz-transition: background .5s, opacity .5s;
+    transition: background .5s, opacity .5s;
+}
+
+.dots li.active {
+    background: #fff;
+    opacity: 1;
+}
+
+.notransition,
+.notransition .testimonial {
+    -webkit-transition-duration: 0 !important;
+       -moz-transition-duration: 0 !important;
+        -ms-transition-duration: 0 !important;
+            transition-duration: 0 !important;
+
+    -webkit-transition-delay: 0 !important;
+       -moz-transition-delay: 0 !important;
+        -ms-transition-delay: 0 !important;
+            transition-delay: 0 !important;
+}
+
+@media screen and (max-width: 640px) {
+    .testimonials {
+        width: 100%;
+
+        -webkit-box-sizing: content-box;
+           -moz-box-sizing: content-box;
+            -ms-box-sizing: content-box;
+                box-sizing: content-box;
+    }
+}
+
+
 /*        Tablet Layout: 768px.
         Gutters: 24px.
         Outer margins: 28px.
@@ -1164,6 +1305,16 @@ px      68    160    252    344    436    528    620    712    */
     #tumblr-badge {
         float: left;
         margin-top: 30px;
+    }
+    
+    #trial-bundle a {
+        margin-left: 35%;
+        margin-right: 35%;
+        width: 30%;
+    }
+    
+    .price-grid .signup-button {
+        width: 81%;
     }
 }
 
@@ -1356,6 +1507,16 @@ px      68    160    252    */
     #tumblr-badge {
         float: left;
     }
+
+    #trial-bundle a {
+        margin-left: 30%;
+        margin-right: 30%;
+        width: 39%;
+    }
+    
+    .price-grid .signup-button {
+        width: 81%;
+    }
 }
 
 
@@ -1464,7 +1625,16 @@ px      68    160    252    344    436    */
         width: 294px;
         padding: 0;
     }
+    
+    #trial-bundle a {
+        margin-left: 10%;
+        margin-right: 10%;
+        width: 80%;
+    }
 
+    .price-grid .signup-button {
+        width: 93%;
+    }
 }
 
 @media only screen and (max-width: 480px) {
@@ -1488,5 +1658,14 @@ px      68    160    252    344    436    */
     #tumblr-badge {
         float: right;
         margin-top: 30px;
+    }
+
+    #trial-bundle a {
+        margin-left: 0;
+        width: 90%;
+    }
+
+    .price-grid .signup-button {
+        width: 90%;
     }
 }

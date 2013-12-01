@@ -113,6 +113,7 @@ class MongoEngine(OODict):
     def create(self):
         """Create user data to mongo."""
         self._mongo.save(self._dict, safe=True)
+        self._reinit(self._dict)
 
 
 class MongoMemcacheEngine(MongoEngine):
@@ -169,12 +170,14 @@ class MongoMemcacheEngine(MongoEngine):
 class MongoMemcacheLockEngine(MongoMemcacheEngine):
     """Add locking capabilities to a MongoMemcacheEngine."""
 
+    _rlock = None
+
     def _reinit(self, _dict=None):
         """Reinitiate the user object."""
         old_key = self._memcache_key()
         super(MongoMemcacheEngine, self)._reinit(_dict)
 
-        if self._memcache_key() != old_key:
+        if self._memcache_key() != old_key or not self._rlock:
             lock_key = "%s:rlock" % self._memcache_key()
             self._rlock = MemcacheLock(self._memcache, lock_key)
 
@@ -195,12 +198,12 @@ class MongoMemcacheLockEngine(MongoMemcacheEngine):
             log.debug("Acquired lock")
             self.refresh()
             yield   # here execution returns to the with statement
-        except Exception as e:
+        except Exception as exc:
             # This block is executed if an exception is raised in the try
             # block above or inside the with statement that called this.
             # Returning False will reraise it.
-            log.error("lock_n_load got an exception: %s" % e)
-            raise e
+            log.error("lock_n_load got an exception: %r" % exc)
+            raise
         finally:
             # This block is always executed in the end no matter what
             # to ensure we always release the lock.

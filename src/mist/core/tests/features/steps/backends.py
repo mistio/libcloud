@@ -10,7 +10,7 @@
     Then:
         I should see {count} backend buttons                          |backends_see_backend_buttons()
         I should see {count} backend buttons within {timeout} seconds |backends_see_backend_buttons_within_timeout()
-        backend switch should be {state}                              |backends_check_switch_state() 
+        backend switch should be {state}                              |backends_check_switch_state()
         backend no.{index} should be {state}                          |backends_check_backend_state_by_index()
 
     Other:
@@ -30,6 +30,8 @@ from time import sleep, time
 from random import randrange, choice
 from general import time_fast, time_slow, rand_str
 
+from mist.core import config
+
 EC2_KEY = ""
 EC2_SECRET = ""
 RACK_USER = ""
@@ -38,17 +40,12 @@ RACK_KEY = ""
 @given(u'credentials')
 def backends_credentials(context):
     import os
-    
-    global EC2_KEY,EC2_SECRET,RACK_USER,RACK_KEY
-    
-    user_config = {}
-    file = os.getcwd() + "/settings.py"
-    execfile (file, user_config)
-    creds = user_config['BACKEND_KEYS']
-    EC2_KEY = creds['EC2']['api_key']
-    EC2_SECRET = creds['EC2']['api_secret']
-    RACK_USER = creds['Rackspace']['username']
-    RACK_KEY = creds['Rackspace']['api_key']
+
+    global EC2_KEY, EC2_SECRET, RACK_USER, RACK_KEY
+    EC2_KEY = config.BACKEND_KEYS['EC2']['api_key']
+    EC2_SECRET = config.BACKEND_KEYS['EC2']['api_secret']
+    RACK_USER = config.BACKEND_KEYS['Rackspace']['username']
+    RACK_KEY = config.BACKEND_KEYS['Rackspace']['api_key']
 
 
 @when(u'I use my {provider} credentials')

@@ -11,6 +11,10 @@ define('app/controllers/notification', [
         return Ember.Object.extend({
 
             timeout: false,
+            msgHeader: '',
+            msgPart1: '',
+            msgPart2: '',
+            msgPart3: '',
 
             notify: function(message){
                 if(this.timeout){
@@ -40,6 +44,15 @@ define('app/controllers/notification', [
                 this.timeout = setTimeout("$.mobile.loading( 'hide' )", 5000);
             },
             
+            showMessagebox: function() {
+                $('#message-box').popup('open').popup('reposition', {positionTo: 'window'});
+                Ember.run.next(function() {
+                    $('#message-box').popup('reposition', {positionTo: 'window'});
+                    Ember.run.later(function() {
+                        $('#message-box').popup('reposition', {positionTo: 'window'});
+                    }, 300);
+                });
+            }
         });
     }
 );
