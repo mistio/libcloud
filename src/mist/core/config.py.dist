@@ -35,7 +35,7 @@ MONITOR_URI = 'http://monitor.mist.io:6545'
 
 MONGO_URI = 'localhost:27017'
 
-CORE_URI = 'localhost:6543'
+CORE_URI = 'http://localhost:6543'
 
 JS_BUILD = False
 
