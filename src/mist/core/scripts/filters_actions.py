@@ -54,6 +54,8 @@ Actions are functions that take as input a user list and act on them.
 
 ##### Start metrics section #####
 get_field = lambda field: lambda user: user.get(field)
+get_email = lambda user: user.get('email', '')
+get_last_login = lambda user: float(user.get('last_login', 0))
 get_backends_len = lambda user: len(user.get('backends', {}))
 def get_curr_plan(user):
     plans = user.get('plans', [])
@@ -69,10 +71,11 @@ get_plan_exp_in_days = lambda user: (dt.fromtimestamp(get_plan_exp(user)) - dt.t
     #~ return delta.days
 
 METRICS = {
-        'email': get_field('email'),
+        'email': get_email,
         'backends_len': get_backends_len,
         'curr_plan_expiration': get_plan_exp,
         'curr_plan_expiration_days': get_plan_exp_in_days,
+        'last_login': get_last_login
 }
 
 ##### End metrics section #####
@@ -187,6 +190,23 @@ def print_users(users, mongo_uri=None):
     print '-'*25
     for user in users:
         print user.get('email')
+
+
+def print_users_tab(users, mongo_uri=None):
+    print "%d users found." % len(users)
+    print '-'*25
+    for user in users:
+        email = user.get('email', '')
+        if user.get('name'):
+            name_parts = user.get('name', '').split()
+            if name_parts:
+                first_name = name_parts[0]
+            if len(name_parts) > 1:
+                last_name = name_parts[1]
+        else:
+            first_name = user.get('first_name', '')
+            last_name = user.get('last_name', '')
+        print "%s\t%s\t%s" % (email, first_name, last_name)
 
 def set_trial(users, mongo_uri):
     db = _get_db(mongo_uri)
@@ -392,6 +412,25 @@ def disable_monitoring(users, mongo_uri):
                     db.users.save(user, safe=True)
     return users
 
+def assign_promo(users, mongo_uri, code):
+    db = _get_db(mongo_uri)
+    promo = db.promo_codes.find_one({'title': code})
+    if not promo:
+        raise Exception("promo_code_not_found")
+    promo_users = promo.setdefault('users', [])
+
+    for user in users:
+        user_promos = user.setdefault('promo_codes', [])
+        user_promos.append(code)
+        promo_users.append(user.get('email', ''))
+        db.users.save(user, safe=True)
+    db.promo_codes.save(promo, safe=True)
+
+
+def assign_CYBERMONDAY2013(users, mongo_uri):
+    assign_promo(users, mongo_uri, 'CYBERMONDAY2013')
+
+
 ACTIONS = {
         'print_users': print_users,
         'set_trial': set_trial,
@@ -403,6 +442,8 @@ ACTIONS = {
         'migrate_trial': migrate_trial,
         'migrate_trial_back': migrate_trial_back,
         'trial_to_old': trial_to_old,
+        'print_users_tab': print_users_tab,
+        'assign_CYBERMONDAY2013': assign_CYBERMONDAY2013,
 }
 
 ##### End actions section #####
