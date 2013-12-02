@@ -63,6 +63,11 @@
         {{#if Mist.promo.users.length}}
         <div data-role="collapsible" data-collapsed="false">
             <h3>Users</h3>
+            <ol>
+            {{#each Mist.promo.users}}
+                <li>{{this}}</li>
+            {{/each}}
+            </ol>
         </div>
         {{/if}}
     </div>
