@@ -7,7 +7,7 @@ from pymongo import MongoClient
 import yaml
 from Crypto.PublicKey import RSA
 
-from mist.io.TestsApi import backends, keypairs, machines
+from mist.io.tests import backends, keypairs, machines
 from mist.core import config
 import login as login
 
@@ -39,7 +39,7 @@ class TestClass(unittest.TestCase):
         a test is run the self.test_config dict is a replica of the
         yaml file.
         """
-        self.path = os.getcwd() + "/src/mist/core/TestsApi/tests_config.yaml"
+        self.path = os.getcwd() + "/src/mist/core/tests/apitests/tests_config.yaml"
         config_file = open(self.path, 'r')
         self.test_config = yaml.load(config_file) or {}
         config_file.close()
