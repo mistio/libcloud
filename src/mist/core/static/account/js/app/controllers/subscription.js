@@ -31,6 +31,8 @@ define('app/controllers/subscription', [
             },
 
             purchaseSubFunction: function(result) {
+                $('#please-wait h1').text('Updating');
+                $('#please-wait').popup('open');
                 Mist.subscriptionController.set('didPurchase', true);
                 var payload = {
                     'token': result ? result.id : null,
