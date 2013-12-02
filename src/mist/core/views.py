@@ -197,22 +197,24 @@ def account(request):
             del current_promo_code['users']
         
         feedback = user.get('feedback', {})
-        return {'email': user.get('email'),
-                'company_name': feedback.get('company_name', ''),
-                'first_name': first_name,
-                'last_name': last_name,
-                'country': feedback.get('country', ''),
-                'number_of_servers': feedback.get('number_of_servers', ''),
-                'number_of_people': feedback.get('number_of_people', ''),       
-                'current_plan': current_plan,
-                'user_plans': user_plans(user),
-                'plans': PLANS,
-                'promo_codes': promo_codes,
-                'card': user.get('card', ''),
-                'stripe_public_api_key': stripe_public_api_key,
-                'mon_machines': get_mon_count(user),
-                'js_build' : js_build,
-                'js_log_level': js_log_level}
+        return {
+            'email': user.get('email'),
+            'company_name': feedback.get('company_name', ''),
+            'first_name': first_name,
+            'last_name': last_name,
+            'country': feedback.get('country', ''),
+            'number_of_servers': feedback.get('number_of_servers', ''),
+            'number_of_people': feedback.get('number_of_people', ''),       
+            'current_plan': json.dumps(current_plan),
+            'user_plans': user_plans(user),
+            'plans': PLANS,
+            'promo_codes': promo_codes,
+            'card': user.get('card', ''),
+            'stripe_public_api_key': stripe_public_api_key,
+            'mon_machines': get_mon_count(user),
+            'js_build' : js_build,
+            'js_log_level': js_log_level
+        }
 
 
 @view_config(route_name='card', request_method='POST', renderer='json')
