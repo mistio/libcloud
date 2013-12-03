@@ -549,7 +549,6 @@ Feature: Promos
         When I wait for 5 seconds
             Then I should not see "Loading"
 
-    @wip
     @web
     Scenario: Dual Plan Promo / Checkout /  Sign Up With Discount
 
