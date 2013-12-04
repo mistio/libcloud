@@ -12,6 +12,7 @@ Feature: Add Machines
 
 
     @web
+    @machine
     Scenario: Feature prerequisites
 
         Given credentials
@@ -19,6 +20,7 @@ Feature: Add Machines
 
 
     @web
+    @machine
     Scenario: Create Machine
 
         When I click the "Create" button
@@ -48,8 +50,8 @@ Feature: Add Machines
             #Then "Create Machine" panel should be closed
             Then I should see the "TESTMACHINE" machine button
             And the "TESTMACHINE" state label should say "pending" within 60 seconds
-            And the "TESTMACHINE" state label should say "running" within 400 seconds
-            And the "TESTMACHINE" machine should be probed within 400 seconds
+#            And the "TESTMACHINE" state label should say "running" within 400 seconds
+            And the "TESTMACHINE" machine should be probed within 800 seconds
 
 
 #    @web
