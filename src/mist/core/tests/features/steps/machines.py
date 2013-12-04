@@ -90,20 +90,25 @@ def machines_see_machine_button(context, text):
 
 @then(u'the "{machine_text}" state label should say "{label_text}" within {timeout} seconds')
 def machines_check_state_label_within_timeout(context, machine_text, label_text, timeout):
-    machines_count = len(context.browser.find_by_css('#machines-list li'))
-    for i in range(machines_count):
-        if context.browser.find_by_css('#machines-list li')[i].find_by_css('div.ui-btn-text .name').text == machine_text:
-            begin = end = time()
-            while end - begin <= int(timeout):
-                try:
+    begin = end = time()
+    exce = "Could not find %s or %s is not running" % (machine_text, machine_text)
+
+    while end - begin <= int(timeout):
+        try:
+            machines_count = len(context.browser.find_by_css('#machines-list li'))
+            for i in range(machines_count):
+                if context.browser.find_by_css('#machines-list li')[i].find_by_css('div.ui-btn-text .name').text == machine_text:
                     if context.browser.find_by_css('#machines-list li')[i].find_by_css('.caption-wrapper h3').first.text == label_text:
                         return
-                except:
-                    pass
-                end = time()
-                sleep(time_vslow)
-            assert False, u"Label doesn't say %s" % label_text
-    assert False, u'Unable to find %s machine button' % machine_text
+        except Exception as e:
+            end = time()
+            sleep(time_vslow)
+            context.execute_steps(u"""
+            When I click the "Home" button
+            When I click the Machines menu button
+            """)
+            exce = e
+    assert False, u"Caught exception %s " % exce
 
 
 @then(u'the "{text}" machine should be probed within {timeout} seconds')
