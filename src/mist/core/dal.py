@@ -64,29 +64,27 @@ class OODictEngine(OODict):
         pass
 
 
-class MongoEngine(OODict):
-    """Add mongo storage capabilities to and OODict."""
+class OODictMongo(OODict):
+    """Add mongo storage capabilities to OODict."""
 
     __metaclass__ = abc.ABCMeta
 
-    def __init__(self, mongo_uri, mongo_db, mongo_coll, _dict=None):
+    def __init__(self, mongo_uri, mongo_db, mongo_coll, mongo_id="_id",
+                 mongo_client=None, _dict=None):
+        super(OODictMongo, self).__init__(_dict)
         self._mongo_uri = mongo_uri
         self._mongo_db = mongo_db
         self._mongo_coll = mongo_coll
-        self._mongo_client = None
-        self._reinit(_dict)
+        self._mongo_client = mongo_client
+        self._mongo_id = mongo_id
 
     def _reinit(self, _dict=None):
-        super(MongoEngine, self).__init__(_dict)
+        super(OODictMongo, self).__init__(_dict)
 
-    @abc.abstractproperty
-    def _mongo_id(self):
-        return "_id"
-
-    @property
-    def _mongo(self):
+    def _get_mongo_coll(self):
         """Don't actually set up db connection unless it is needed."""
         if not self._mongo_client:
+            log.error("Starting new mongo connection.")
             self._mongo_client = MongoClient(self._mongo_uri)
         db = self._mongo_client[self._mongo_db]
         collection = db[self._mongo_coll]
@@ -94,7 +92,7 @@ class MongoEngine(OODict):
 
     def get_from_field(self, key, value):
         """Get user by a key:value pair from mongo"""
-        item = self._mongo.find_one({key: value}) or {}
+        item = self._get_mongo_coll().find_one({key: value}) or {}
         self._reinit(item)
 
     def refresh(self):
@@ -103,29 +101,34 @@ class MongoEngine(OODict):
 
     def save(self):
         """Save user data to mongo."""
-        self._mongo.save(self._dict, safe=True)
+        self._get_mongo_coll().save(self._dict, safe=True)
 
     def delete(self):
         """Delete user from mongo."""
-        cache = self._memcache
-        self._mongo.remove({self._mongo_id: self._dict[self._mongo_id]})
+        self._get_mongo_coll().remove({self._mongo_id: self._dict[self._mongo_id]})
 
     def create(self):
         """Create user data to mongo."""
-        self._mongo.save(self._dict, safe=True)
+        self._get_mongo_coll().save(self._dict, safe=True)
         self._reinit(self._dict)
 
+    def __del__(self):
+        if self._mongo_client:
+            self._mongo_client.close()
 
-class MongoMemcacheEngine(MongoEngine):
-    """Add memcache caching capabilities to a MongoEngine."""
 
-    def __init__(self, mongo_uri, mongo_db, mongo_coll,
-                 memcache_host, _dict=None):
+class OODictMongoMemcache(OODictMongo):
+    """Add memcache caching capabilities to a OODictMongo."""
+
+    def __init__(self, memcache_host, mongo_uri, mongo_db, mongo_coll,
+                 mongo_id="_id", mongo_client=None, _dict=None):
+        super(OODictMongoMemcache, self).__init__(
+            mongo_uri, mongo_db, mongo_coll, mongo_id,
+            mongo_client, _dict
+        )
         self._memcache_host = memcache_host
-        #~ self._memcache_lock = memache_lock
+        ## self._memcache_lock = memache_lock
         self._memcache = MemcacheClient(memcache_host)
-        super(MongoMemcacheEngine, self).__init__(mongo_uri, mongo_db,
-                                                  mongo_coll, _dict=_dict)
 
     def _memcache_key(self, mongo_id=None):
         return str("%s:%s:%s" % (self._mongo_db, self._mongo_coll,
@@ -142,7 +145,7 @@ class MongoMemcacheEngine(MongoEngine):
                 return self._reinit(item)
         log.info("Cache miss.")
         # didn't find it in memcache, search in mongo and update cache
-        super(MongoMemcacheEngine, self).get_from_field(key, value)
+        super(OODictMongoMemcache, self).get_from_field(key, value)
         item = self._dict
         if item:
             self._memcache.set(self._memcache_key(), item)
@@ -159,27 +162,33 @@ class MongoMemcacheEngine(MongoEngine):
         """Save user data to storage."""
 
         self._memcache.set(self._memcache_key(), self._dict)
-        super(MongoMemcacheEngine, self).save()
+        super(OODictMongoMemcache, self).save()
 
     def delete(self):
         """Delete user from storage."""
         self._memcache.delete(self._memcache_key())
-        super(MongoMemcacheEngine, self).delete()
+        super(OODictMongoMemcache, self).delete()
 
 
-class MongoMemcacheLockEngine(MongoMemcacheEngine):
+class OODictMongoMemcacheLock(OODictMongoMemcache):
     """Add locking capabilities to a MongoMemcacheEngine."""
 
     _rlock = None
 
+    def __init__(self, memcache_host, mongo_uri, mongo_db, mongo_coll,
+                 mongo_id="_id", mongo_client=None, _dict=None):
+        super(OODictMongoMemcacheLock, self).__init__(
+            memcache_host, mongo_uri, mongo_db, mongo_coll, mongo_id,
+            mongo_client, _dict
+        )
+        lock_key = "%s:rlock" % self._memcache_key()
+        self._rlock = MemcacheLock(self._memcache, lock_key)
+
     def _reinit(self, _dict=None):
         """Reinitiate the user object."""
-        old_key = self._memcache_key()
-        super(MongoMemcacheEngine, self)._reinit(_dict)
-
-        if self._memcache_key() != old_key or not self._rlock:
-            lock_key = "%s:rlock" % self._memcache_key()
-            self._rlock = MemcacheLock(self._memcache, lock_key)
+        super(OODictMongoMemcacheLock, self)._reinit(_dict)
+        lock_key = "%s:rlock" % self._memcache_key()
+        self._rlock.reset(lock_key)
 
     @contextmanager
     def lock_n_load(self):
@@ -222,7 +231,7 @@ class MongoMemcacheLockEngine(MongoMemcacheEngine):
         "with user.lock_n_load():" code block.
         """
 
-        #~ if self._memcache_lock:
+        ## if self._memcache_lock:
         if not self._rlock.isset():
             raise Exception("Attempting to save without prior lock. "
                             "You should be ashamed of yourself.")
@@ -233,12 +242,12 @@ class MongoMemcacheLockEngine(MongoMemcacheEngine):
             raise Exception('Race condition detected!')
 
         # All went fine. Save to cache and database.
-        super(MongoMemcacheLockEngine, self).save()
+        super(OODictMongoMemcacheLock, self).save()
 
     def delete(self):
         """Delete user from storage."""
         with self.lock_n_load():
-            super(MongoMemcacheLockEngine, self).delete()
+            super(OODictMongoMemcacheLock, self).delete()
 
 
 class MemcacheLock(object):
@@ -263,6 +272,10 @@ class MemcacheLock(object):
         self.cache = memcache_client
         self.value = ''
         self.re_counter = 0
+
+    def reset(self, key):
+        if self.key != key:
+            self.__init__(self.cache, key)
 
     def acquire(self):
         value = "%x" % time()
@@ -313,14 +326,15 @@ class MemcacheLock(object):
         return "MemcacheLock(key='%s')" % self.key
 
 
-class UserEngine(MongoMemcacheLockEngine):
-    _mongo_id = 'email'
+class User(OODictMongoMemcacheLock):
 
-    def __init__(self, _dict=None):
-        return super(UserEngine, self).__init__(
+    def __init__(self, _dict=None, mongo_client=None):
+        return super(User, self).__init__(
+            config.MEMCACHED_HOST,
             config.MONGO_URI,
             'mist',
             'users',
-            config.MEMCACHED_HOST,
+            mongo_id='email',
+            mongo_client=mongo_client,
             _dict=_dict
         )

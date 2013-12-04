@@ -203,25 +203,25 @@ def disable_monitoring_all(user):
             machine = backend.machines[machine_id]
             if machine.hasMonitoring:
                 disable_monitoring(user, backend_id, machine_id)
-#~
-#~
-#~ def give_trial(user, plan_title, days=15):
-    #~ trial_plan = None
-    #~ for plan in config.PLANS:
-        #~ if plan_title == plan['title']:
-            #~ trial_plan = plan
-    #~ if not trial_plan:
-        #~ raise NotFoundError("Plan doesn't exist.")
-#~
-    #~ new_plan = Plan()
-    #~ new_plan.title = plan['title']
-    #~ new_plan.machine_limit = plan['machine_limit']
-    #~ new_plan.started = time()
-    #~ new_plan.extend(days)
-    #~ new_plan.isTrial = True
-    #~ with user.lock_n_load():
-        #~ user.plans.append(new_plan)
-        #~ user.save()
+##
+##
+## def give_trial(user, plan_title, days=15):
+    ## trial_plan = None
+    ## for plan in config.PLANS:
+        ## if plan_title == plan['title']:
+            ## trial_plan = plan
+    ## if not trial_plan:
+        ## raise NotFoundError("Plan doesn't exist.")
+##
+    ## new_plan = Plan()
+    ## new_plan.title = plan['title']
+    ## new_plan.machine_limit = plan['machine_limit']
+    ## new_plan.started = time()
+    ## new_plan.extend(days)
+    ## new_plan.isTrial = True
+    ## with user.lock_n_load():
+        ## user.plans.append(new_plan)
+        ## user.save()
 
 
 def cancel_plan(user):

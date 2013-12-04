@@ -1,3 +1,5 @@
+"""This is an expression parser."""
+
 import logging
 
 log = logging.getLogger('ExprParser')
@@ -5,11 +7,11 @@ log = logging.getLogger('ExprParser')
 class TreeNode():
     value = ''
     operands = []
-    
+
     def __init__(self, value, operands):
         self.value = value
         self.operands = operands
-    
+
     def __str__(self, depth=0):
         if not depth:
             ret = "Printing expression as a tree:"
@@ -23,7 +25,7 @@ class TreeNode():
         # Print 2nd operand
         if self.operands and len(self.operands) == 2:
             ret += self.operands[1].__str__(depth + 1)
-            
+
         return ret
 
 
@@ -57,7 +59,7 @@ class ExprParser():
     def parse(self, text):
         """Parses text and returns a TreeNode instance
         """
-        
+
         log.debug("text: '%s'" % text)
         words = self._preparse_text(text)
         log.debug("words = %s" % words)
@@ -98,14 +100,14 @@ class ExprParser():
                 nest_words.append(word)
             i += 1
         return nest_words
-        
+
     def _make_tree(self, nest_words):
         ops = self.ops
         get_names = lambda ops: [op.name for op in ops]
         # get rid off multiple nesting due to redundant grouping
         while len(nest_words) == 1 and type(nest_words) == list:
             nest_words = nest_words.pop()
-            
+
         # check if in a tree leaf (variable, not operator)
         if type(nest_words) == str:
             word = nest_words
@@ -117,14 +119,14 @@ class ExprParser():
         pris = sorted([op.pri for op in ops], reverse=True)
         get_ops_w_pri = lambda pri: filter(lambda op: op.pri == pri, ops)
         get_op_w_name = lambda name: filter(lambda op: op.name == name, ops)[0]
-        
+
         for pri in pris:
             ops_w_pri = get_ops_w_pri(pri)
             log.debug("ops_w_pri = %s" % ','.join([str(op) for op in ops_w_pri]))
             i = 0
             while i < len(nest_words):
                 word = nest_words[i]
-                log.debug("word = '%s'" % word) 
+                log.debug("word = '%s'" % word)
                 if type(word) == str and word in get_names(ops_w_pri):
                     op = filter(lambda op: op.name == word, ops)[0]
                     operands = []
@@ -140,7 +142,7 @@ class ExprParser():
                     operands.append(right)
                     return TreeNode(value=op.name, operands=operands)
                 i += 1
-                    
+
     def __str__(self):
         ret = "operands: "
         for op in self.ops:

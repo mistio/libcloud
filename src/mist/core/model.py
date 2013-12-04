@@ -19,7 +19,7 @@ from pymongo import MongoClient
 from mist.io.dal import StrField, IntField, FloatField, BoolField
 from mist.io.dal import ListField, DictField
 from mist.io.dal import OODict, FieldsDict, FieldsList, make_field
-from mist.core.dal import MongoEngine, MongoMemcacheLockEngine
+from mist.core.dal import OODictMongo, OODictMongoMemcacheLock
 from mist.core.exceptions import RuleNotFoundError, UserNotFoundError
 from mist.io.exceptions import MachineNotFoundError
 from mist.io.model import Keypair
@@ -48,7 +48,7 @@ class Plan(OODict):
     promo_code = StrField()
 
     def has_expired(self):
-        return self.expiration != 0 and self.expiration < time()
+        return self.expiration and self.expiration < time()
 
     def extend(self, days):
         """Push expiration date that many days in the future.
@@ -100,7 +100,7 @@ class MonMachine(OODict):
 
     hasMonitoring = BoolField()
     uuid = StrField()
-    monitor_server = make_field(MonitorServer)
+    monitor_server = make_field(MonitorServer)()
     dns_name = StrField()
     public_ips = ListField()
     collectd_password = StrField()
@@ -155,9 +155,9 @@ class User(mist.io.model.User):
     selected_plan = StrField()
     promo_codes = ListField()
 
-    #~ promo_code = StrField()
-    #~ password_reset_token = StrField()
-    #~ password_reset_token_ip_addr = StrField()
+    ## promo_code = StrField()
+    ## password_reset_token = StrField()
+    ## password_reset_token_ip_addr = StrField()
 
     def get_from_field(self, key, value, flush=False):
         super(User, self).get_from_field(key, value, flush)
@@ -182,19 +182,18 @@ class User(mist.io.model.User):
         return user2uuid
 
 
-def get_all_users():
-    conn = MongoClient(config.MONGO_URI)
+def get_all_users(mongo_uri=None):
+    conn = MongoClient(mongo_uri or config.MONGO_URI)
     db = conn['mist']
     ret = []
     users_cursor = db.users.find().sort('activation_date', -1)
-    users = (User(user) for user in users_cursor)
-    return users
+    return (User(user_dict, conn) for user_dict in users_cursor)
 
 
 ##############
 
 
-class User2UUID(MongoEngine):
+class User2UUID(OODictMongo):
 
     email = StrField()
     machine_list = ListField()
@@ -203,18 +202,18 @@ class User2UUID(MongoEngine):
 
     def get_from_email(self, email):
         self.get_from_field('email', email)
-        #~ self.email = email
+        ## self.email = email
 
     def get_from_uuid(self, uuid):
         entry = self._mongo.find_one({'machine_list': {'$in': [uuid]}}) or {}
         self._reinit(entry)
 
-    #~ email = user2uuid_entry.get('email', None)
-#~
-    #~ return email
+    ## email = user2uuid_entry.get('email', None)
+##
+    ## return email
 
 
-class Promo(MongoEngine):
+class Promo(OODictMongo):
 
     _mongo_id = 'code'
 

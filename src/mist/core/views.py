@@ -4,7 +4,7 @@ import stripe
 import urllib
 import traceback
 
-from time import time
+from time import time, strftime
 from datetime import date
 import calendar
 from hashlib import sha256
@@ -43,7 +43,7 @@ from mist.core import config
 from mist.core.model import User, Promo, Plan, get_all_users, get_all_promos
 import mist.io.methods
 import mist.core.methods
-from mist.io.views import *
+## from mist.io.views import *
 
 
 from mist.core import exceptions
@@ -70,8 +70,20 @@ def exception_handler_mist(exc, request):
 
     # non-mist exceptions. that shouldn't happen! never!
     if not isinstance(exc, exceptions.MistError):
-        log.critical("Uncaught non-mist exception? WTF!\n%s",
-                     traceback.format_exc())
+        trace = traceback.format_exc()
+        log.critical("Uncaught non-mist exception? WTF!\n%s", trace)
+        if config.LOG_EXCEPTIONS:
+            msg = "%s %s %s %s %s %s \n%s %s\n----------\n%s\n==========" % (
+                strftime("%Y-%m-%d %H:%M %Z"),
+                request.environ['REMOTE_ADDR'],
+                request.environ.get('HTTP_X_REAL_IP', ''),
+                request.environ['REQUEST_METHOD'],
+                request.environ['PATH_INFO'],
+                request.environ['QUERY_STRING'],
+                request.environ['beaker.session'].get('email', 'nobody'),
+                request.environ['HTTP_USER_AGENT'],
+                trace
+            )
         return Response("Internal Server Error", 500)
 
     # mist exceptions are ok. we'll translate it to HTTP responses
@@ -155,7 +167,7 @@ def account(request):
         promo.get_from_code(promo_code)
         promos.append(promo_reduced_view(promo))
     curr_plan = curr_plan_as_dict(user)
-    if curr_plan['promo_code']:
+    if curr_plan:
         code = curr_plan['promo_code']
         promo = Promo()
         promo.get_from_code(code)
@@ -576,7 +588,7 @@ def home(request):
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS,
             'token': token,
-            #~ 'signup': bool(token)
+            ## 'signup': bool(token)
         }
 
     return render_to_response(

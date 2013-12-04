@@ -12,36 +12,38 @@ from pyramid.request import Request
 from gevent import Greenlet
 from mist.io import main as iomain
 
-log = logging.getLogger('mist.core.cache')
+from mist.core import config
+
+log = logging.getLogger(__name__)
 
 
 class CacheMiddleware(object):
     """Middleware that retrieves cached responses from memached"""
-    def __init__(self, app = None):
+    def __init__(self, app=None):
         self.app = app
         self.routes_mapper = app.routes_mapper
-        self.host = app.registry.settings['memcached_host']
+        self.host = config.MEMCACHED_HOST
         self.cache = memcache.Client(self.host)
-        self.queue_limit = app.registry.settings['jobqueue_limit']
-        self.no_cache_urls = app.registry.settings['no_cache_urls']
-        if not app.registry.settings.get('api_cache', True):
+        self.queue_limit = config.JOBQUEUE_LIMIT
+        self.no_cache_urls = config.NO_CACHE_URLS
+        if not config.API_CACHE:
             log.warn("API caching is off")
             self.cache = False
         elif not self.check_cache():
-            log.warn('memcached not running on %s. API results will not be cached'\
-                     % self.host)
+            log.warn("memcached not running on %s. API results will not be "
+                     "cached", self.host)
             self.cache = False
         else:
             log.info('memcached up and running. API results will be cached')
 
     def __call__(self, environ, start_response):
-        if environ['REQUEST_METHOD'] != "GET" or\
-          environ['PATH_INFO'] in self.no_cache_urls or\
-          environ['PATH_INFO'].startswith('/static') or\
-          environ['PATH_INFO'].startswith('/resources') or\
-          environ['PATH_INFO'].startswith('/keys') or\
-          environ['PATH_INFO'].endswith('/shell') or\
-          not self.cache:
+        if environ['REQUEST_METHOD'] != "GET" or \
+                environ['PATH_INFO'] in self.no_cache_urls or \
+                environ['PATH_INFO'].startswith('/static') or \
+                environ['PATH_INFO'].startswith('/resources') or \
+                environ['PATH_INFO'].startswith('/keys') or \
+                environ['PATH_INFO'].endswith('/shell') or \
+                not self.cache:
             # don't cache /static, non-GETs and the list provided
             return self.app(environ, start_response)
         else:
@@ -72,11 +74,12 @@ class CacheMiddleware(object):
                 jobs = self.cache.get('jobs') or []
 
                 if len(jobs) > self.queue_limit:
-                    log.warn('Too many jobs in the queue. Cache updating disabled!')
+                    log.warn("Too many jobs in the queue. "
+                             "Cache updating disabled!")
                 else:
                     jobs.append(job)
                     if not self.cache.cas('jobs', jobs):
-                        log.warn('Failed to update job queue for %s' % key)
+                        log.warn("Failed to update job queue for %s" % key)
 
                 start_response('200 OK',
                                [('Content-type', 'application/json'),])
@@ -85,8 +88,8 @@ class CacheMiddleware(object):
                 log.info('cache miss %s' % key)
                 task = MistGreenlet(self.app, job)
                 task.start()
-                result = task.get() #self.app(environ, start_response)
-                if result == ['Backend unavailable']  or not self.cache.set(key, result):
+                result = task.get()  # self.app(environ, start_response)
+                if result == ['Backend unavailable'] or not self.cache.set(key, result):
                     log.warn('Failed to update the cache for key %s' % key)
                     start_response('503 Backend unavailable', [])
                 else:
@@ -95,8 +98,8 @@ class CacheMiddleware(object):
                 return result
 
     def check_cache(self):
-        testkey = 'test%d' % int(random.random()*100000)
-        self.cache.set(testkey,'success')
+        testkey = 'test%d' % int(random.random() * 100000)
+        self.cache.set(testkey, 'success')
         if self.cache.get(testkey) != 'success':
             log.error('memcache client is down!')
             return False
@@ -117,8 +120,9 @@ class CacheMiddleware(object):
         else:
             log.error('Failed to remove job from queue')
             return False
-        
+
     def update_metrics(self):
+        # FIXME: this is bad. it doesn't lock user so weird things can happen
         log.debug('updating metrics')
         jobs = self.cache.get('metric_jobs') or []
         if not jobs:
@@ -130,7 +134,7 @@ class CacheMiddleware(object):
                 email = job[1]
                 backend_id = job[2]
                 machine_count = job[3]
-                connection = MongoClient(self.app.registry.settings['mongo_uri'])
+                connection = MongoClient(config.MONGO_URI)
                 db = connection['mist']
                 users = db.users
                 user = users.find_one({'email': email})
@@ -144,7 +148,7 @@ class CacheMiddleware(object):
                         user['total_machine_count'] = total_machine_count
                         users.save(user)
                         log.info('updated machine count for user %s' % email)
-                            
+
                     return True
                 except:
                     log.warn('something went wrong when updating machine count for user %s' % email)
@@ -154,7 +158,7 @@ class CacheMiddleware(object):
                 return False
         else:
             log.error('Failed to remove job from metric queue')
-            return False        
+            return False
 
 
 class MistGreenlet(Greenlet):
@@ -165,7 +169,7 @@ class MistGreenlet(Greenlet):
         key = self.email + self.environ['PATH_INFO']
         self.key = key.encode('utf-8')
         self.app = app
-        self.host = app.registry.settings['memcached_host']
+        self.host = config.MEMCACHED_HOST
         self.cache = memcache.Client(self.host)
 
     def _run(self):
@@ -206,20 +210,7 @@ def run():
     monkey.patch_all()
     log.info('patched')
 
-    # Import settings from settings.py
-    user_config = {}
-    execfile(os.getcwd() + '/settings.py',
-            {'Provider': Provider},
-            user_config)
-
-    # Set settings using sensible defaults where applicable
-    settings = {}
-    settings['memcached_host'] = user_config.get('MEMCACHED_HOST', ['127.0.0.1:11211'])
-    settings['no_cache_urls'] = user_config.get('NO_CACHE_URLS', ['/'])
-    settings['jobqueue_limit'] = user_config.get('JOBQUEUE_LIMIT', 20)
-    settings['mongo_uri'] = user_config.get('MONGO_URI', 'localhost:27017')
-
-    app = CacheMiddleware(iomain(settings))
+    app = CacheMiddleware(iomain({}))
     while True:
         if not app.update_cache():
             time.sleep(.1)
