@@ -9,7 +9,7 @@ Feature: Backend
         When I visit mist.io
         And I login as admin
 
-
+    @geo 
     @web
     Scenario: Add backend
 
@@ -17,7 +17,7 @@ Feature: Backend
             Then "Add backend" panel should be open
         When I click the "Select provider" collapsible
             Then I should see a list from "Select provider" collapsible
-        When I click item no.0 from "Select provider" collapsible list
+        When I click "EC2 AP NORTHEAST" from "Select provider" collapsible list
         And I use my EC2 credentials
         And I click the "Add" Button
             #Then "Add backend" panel should be closed
