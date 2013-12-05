@@ -30,7 +30,8 @@ log = getLogger(__name__)
 
 OK = Response("OK", 200)
 
-from mist.core.helpers import user_from_request, user_from_email, user_from_field
+from mist.core.helpers import user_from_request, user_from_email
+from mist.core.helpers import user_from_field, user_from_uuid
 from mist.core.helpers import params_from_request, ip_from_request
 from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history

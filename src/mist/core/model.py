@@ -31,7 +31,18 @@ log = logging.getLogger(__name__)
 
 
 class Rule(OODict):
-    pass
+    rule_action = StrField()
+    uuid = StrField()
+    max_value = IntField()
+    metric = StrField()
+    value = StrField()
+    machine = StrField()  # should be machine_id
+    backend = StrField()  # sould be backend_id
+    machine_password = StrField()
+    operator = StrField()
+    command = StrField()
+    action = StrField()
+    time_to_wait = IntField()
 
 
 class Rules(FieldsDict):
@@ -149,6 +160,7 @@ class User(mist.io.model.User):
     registration_date = FloatField()
     role = StrField()
     rules = make_field(Rules)()
+    rule_counter = IntField()
     status = StrField()
     total_machine_count = IntField()
     card = StrField()
