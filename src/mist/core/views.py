@@ -167,7 +167,7 @@ def account(request):
         promo.get_from_code(promo_code)
         promos.append(promo_reduced_view(promo))
     curr_plan = curr_plan_as_dict(user)
-    if curr_plan:
+    if curr_plan.get('promo_code'):
         code = curr_plan['promo_code']
         promo = Promo()
         promo.get_from_code(code)
