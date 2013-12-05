@@ -35,6 +35,7 @@ Feature: Promos
         And I wait for 2 seconds
         And I click the "Sign Up" button in "Welcome to mist.io!"
         And I wait for 5 seconds
+            Then I should see "Thanks for signing up!" within 60 seconds
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
@@ -62,6 +63,7 @@ Feature: Promos
         And I wait for 2 seconds
         And I click the "Sign Up" button in "Welcome to mist.io!"
         And I wait for 5 seconds
+            Then I should see "Thanks for signing up!" within 60 seconds
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
@@ -92,6 +94,7 @@ Feature: Promos
         And I wait for 2 seconds
         And I click the "Sign Up" button in "Welcome to mist.io!"
         And I wait for 5 seconds
+            Then I should see "Thanks for signing up!" within 60 seconds
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
@@ -122,6 +125,7 @@ Feature: Promos
         And I wait for 2 seconds
         And I click the "Sign Up" button in "Welcome to mist.io!"
         And I wait for 5 seconds
+            Then I should see "Thanks for signing up!" within 60 seconds
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
@@ -188,6 +192,7 @@ Feature: Promos
         And I wait for 2 seconds
         And I click the "Sign Up" button in "Welcome to mist.io!"
         And I wait for 5 seconds
+            Then I should see "Thanks for signing up!" within 60 seconds
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
@@ -219,6 +224,7 @@ Feature: Promos
         And I wait for 2 seconds
         And I click the "Sign Up" button in "Welcome to mist.io!"
         And I wait for 5 seconds
+            Then I should see "Thanks for signing up!" within 60 seconds
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
@@ -251,6 +257,7 @@ Feature: Promos
         And I wait for 2 seconds
         And I click the "Sign Up" button in "Welcome to mist.io!"
         And I wait for 5 seconds
+            Then I should see "Thanks for signing up!" within 60 seconds
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
@@ -282,6 +289,7 @@ Feature: Promos
         And I wait for 2 seconds
         And I click the "Sign Up" button in "Welcome to mist.io!"
         And I wait for 5 seconds
+            Then I should see "Thanks for signing up!" within 60 seconds
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
@@ -313,6 +321,7 @@ Feature: Promos
         And I wait for 2 seconds
         And I click the "Sign Up" button in "Welcome to mist.io!"
         And I wait for 5 seconds
+            Then I should see "Thanks for signing up!" within 60 seconds
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
@@ -383,6 +392,7 @@ Feature: Promos
         And I wait for 2 seconds
         And I click the "Sign Up" button in "Welcome to mist.io!"
         And I wait for 5 seconds
+            Then I should see "Thanks for signing up!" within 60 seconds
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
@@ -414,6 +424,7 @@ Feature: Promos
         And I wait for 2 seconds
         And I click the "Sign Up" button in "Welcome to mist.io!"
         And I wait for 5 seconds
+            Then I should see "Thanks for signing up!" within 60 seconds
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
@@ -446,6 +457,7 @@ Feature: Promos
         And I wait for 2 seconds
         And I click the "Sign Up" button in "Welcome to mist.io!"
         And I wait for 5 seconds
+            Then I should see "Thanks for signing up!" within 60 seconds
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
@@ -477,6 +489,7 @@ Feature: Promos
         And I wait for 2 seconds
         And I click the "Sign Up" button in "Welcome to mist.io!"
         And I wait for 5 seconds
+            Then I should see "Thanks for signing up!" within 60 seconds
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
@@ -507,6 +520,7 @@ Feature: Promos
         And I wait for 2 seconds
         And I click the "Sign Up" button in "Welcome to mist.io!"
         And I wait for 5 seconds
+            Then I should see "Thanks for signing up!" within 60 seconds
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
@@ -538,6 +552,7 @@ Feature: Promos
         And I wait for 2 seconds
         And I click the "Sign Up" button in "Welcome to mist.io!"
         And I wait for 5 seconds
+            Then I should see "Thanks for signing up!" within 60 seconds
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
@@ -565,6 +580,7 @@ Feature: Promos
         And I wait for 2 seconds
         And I click the "Sign Up" button in "Welcome to mist.io!"
         And I wait for 5 seconds
+            Then I should see "Thanks for signing up!" within 60 seconds
             Then I should receive an email containing "The mist.io bot"
         When I click the link in the email I received
             Then I should see "Password set"
