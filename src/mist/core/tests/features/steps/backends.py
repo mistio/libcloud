@@ -113,7 +113,7 @@ def backends_check_backend_state_by_index(context, index, state):
 def backends_given_backend(context, provider):
     existing_backends_count = len(context.browser.find_by_css('#backend-buttons .backend-button'))
     context.execute_steps(u"""
-            When I visit mist.io
+            When I click the "Home" button
             When I click the "Add backend" button
             Then "Add backend" panel should be open
             When I click the "Select provider" collapsible
@@ -126,7 +126,7 @@ def backends_given_backend(context, provider):
         """)
     elif provider == 'EC2':
         context.execute_steps(u"""
-            When I click item no.0 from "Select provider" collapsible list
+            When I click "EC2 AP NORTHEAST" from "Select provider" collapsible list
             When I use my EC2 credentials
         """)
     else:

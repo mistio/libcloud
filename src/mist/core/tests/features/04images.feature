@@ -1,3 +1,4 @@
+@wip
 Feature: Images Actions
 
 
@@ -12,6 +13,7 @@ Feature: Images Actions
     Scenario: Feature prerequisites
 
         Given credentials
+        When I click the Images menu button
         Given a EC2 backend
         #Given a key named "Testing Key"
 
