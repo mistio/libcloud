@@ -352,15 +352,16 @@ def get_stats(user, backend_id, machine_id,
         raise NotFoundError("Monitor server not found.")
 
     uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)
-    args = ""
+    args = []
     if expression:
-        args += "expression=%s" % expression
+        args.append("expression=%s" % expression)
     if start:
-        args += "start=%s" % start
+        args.append("start=%s" % start)
     if stop:
-        args += "stop=%s" % stop
+        args.append("stop=%s" % stop)
     if step:
-        args += "step=%s" % step
+        args.append("step=%s" % step)
+    args = '&'.join(args)
     if args:
         uri += "?%s" % args
     try:
@@ -380,11 +381,12 @@ def get_loadavg(user, backend_id, machine_id, start='', stop=''):
         raise NotFoundError("Monitor server not found.")
 
     uri = "%s/machines/%s/loadavg" % (machine.monitor_server.uri, machine.uuid)
-    args = ""
+    args = []
     if start:
-        args += "start=%s" % start
+        args.append("start=%s" % start)
     if stop:
-        args += "stop=%s" % stop
+        args.append("stop=%s" % stop)
+    args = '&'.join(args)
     if args:
         uri += "?%s" % args
     try:
