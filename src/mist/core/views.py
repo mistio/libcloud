@@ -1721,8 +1721,13 @@ def update_monitoring(request, action=None, email=None, backend_id=None, machine
                 backend['apikey'] = request.params['backend_apikey']
                 backend['apisecret'] = request.params['backend_apisecret']
 
-            # make sure we got a valid backend id
-            assert backend_id == generate_backend_id(backend['provider'], backend['region'], backend['apikey'])
+            #make sure we got a valid backend id
+            #on bare metal, the backend id is generated from provider, '' and title, which is the machine's hostname
+            if backend['provider'] == 'bare_metal':
+                assert backend_id == generate_backend_id(backend['provider'], '', backend['title'])
+            else:
+                assert backend_id == generate_backend_id(backend['provider'], backend['region'], backend['apikey'])
+
             user['backends'][backend_id] = backend
         except:
             return Response('Bad Request', 400)
