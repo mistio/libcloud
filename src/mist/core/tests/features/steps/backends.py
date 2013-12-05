@@ -126,7 +126,7 @@ def backends_given_backend(context, provider):
         """)
     elif provider == 'EC2':
         context.execute_steps(u"""
-            When I click item no.1 from "Select provider" collapsible list
+            When I click item no.0 from "Select provider" collapsible list
             When I use my EC2 credentials
         """)
     else:
