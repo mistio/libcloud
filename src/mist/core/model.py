@@ -189,7 +189,7 @@ class User(mist.io.model.User):
         return count
 
     def get_uuid_entry(self):
-        user2uuid = User2UUID(self._mongo_uri, self._mongo_db, 'user2uuid')
+        user2uuid = User2UUID()
         user2uuid.get_from_email(self.email)
         return user2uuid
 
@@ -210,24 +210,27 @@ class User2UUID(OODictMongo):
     email = StrField()
     machine_list = ListField()
 
-    _mongo_id = 'email'
-
     def get_from_email(self, email):
         self.get_from_field('email', email)
         ## self.email = email
 
     def get_from_uuid(self, uuid):
-        entry = self._mongo.find_one({'machine_list': {'$in': [uuid]}}) or {}
+        entry = self._get_mongo_coll().find_one({'machine_list': {'$in': [uuid]}}) or {}
         self._reinit(entry)
 
-    ## email = user2uuid_entry.get('email', None)
-##
-    ## return email
+
+    def __init__(self, _dict=None, mongo_client=None):
+        return super(User2UUID, self).__init__(
+            mongo_uri=config.MONGO_URI,
+            mongo_db='mist',
+            mongo_coll='user2uuid',
+            mongo_id='email',
+            mongo_client=mongo_client,
+            _dict=_dict
+        )
 
 
 class Promo(OODictMongo):
-
-    _mongo_id = 'code'
 
     code = StrField()
     url_token = StrField()
@@ -278,11 +281,13 @@ class Promo(OODictMongo):
             'sendToPurchase': self.send_to_purchase
         }
 
-    def __init__(self, _dict=None):
+    def __init__(self, _dict=None, mongo_client=None):
         return super(Promo, self).__init__(
-            config.MONGO_URI,
-            'mist',
-            'promo_codes',
+            mongo_uri=config.MONGO_URI,
+            mongo_db='mist',
+            mongo_coll='promo_codes',
+            mongo_id='code',
+            mongo_client=mongo_client,
             _dict=_dict
         )
 

@@ -20,7 +20,7 @@ import urllib
 
 from mist.core.exceptions import *
 from mist.core import config
-from mist.core.model import User
+from mist.core.model import User, User2UUID
 
 
 log = logging.getLogger(__name__)
@@ -57,7 +57,7 @@ def user_from_field(key, value):
 
 
 def user_from_uuid(uuid):
-    user2uuid = User2UUID(config.MONGO_URI, 'mist', 'user2uuid')
+    user2uuid = User2UUID()
     user2uuid.get_from_uuid(uuid)
     user = user_from_email(user2uuid.email)
     return user

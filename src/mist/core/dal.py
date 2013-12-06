@@ -330,10 +330,10 @@ class User(OODictMongoMemcacheLock):
 
     def __init__(self, _dict=None, mongo_client=None):
         return super(User, self).__init__(
-            config.MEMCACHED_HOST,
-            config.MONGO_URI,
-            'mist',
-            'users',
+            memcache_host=config.MEMCACHED_HOST,
+            mongo_uri=config.MONGO_URI,
+            mongo_db='mist',
+            mongo_coll='users',
             mongo_id='email',
             mongo_client=mongo_client,
             _dict=_dict
