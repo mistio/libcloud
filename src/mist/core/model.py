@@ -18,7 +18,8 @@ from pymongo import MongoClient
 
 from mist.io.dal import StrField, IntField, FloatField, BoolField
 from mist.io.dal import ListField, DictField
-from mist.io.dal import OODict, FieldsDict, FieldsList, make_field
+from mist.io.dal import OODict, FieldsList, make_field
+from mist.core.dal import FieldsDict  # escapes mongo dots
 from mist.core.dal import OODictMongo, OODictMongoMemcacheLock
 from mist.core.exceptions import RuleNotFoundError, UserNotFoundError
 from mist.io.exceptions import MachineNotFoundError

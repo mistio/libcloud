@@ -36,35 +36,43 @@ from pymongo import MongoClient
 from memcache import Client as MemcacheClient
 
 
-from mist.io.dal import OODict
+import mist.io.dal
 from mist.core import config
 
 
 log = logging.getLogger(__name__)
 
 
+### Data Access Object ###
+
+
+class FieldsDict(mist.io.dal.FieldsDict):
+    """Override FieldsDict so that '.' in keys are escaped.
+
+    This is due to mongo's limitation on dict keys. We transparently replace
+    all '.' with '^' when reading/writing from/to mongo.
+
+    """
+
+    def __getitem__(self, key):
+        return super(FieldsDict, self).__getitem__(key.replace('.', '^'))
+
+    def __setitem__(self, key, value):
+        return super(FieldsDict, self).__setitem__(key.replace('.', '^'),
+                                                   value)
+
+    def __delitem__(self, key):
+        return super(FieldsDict, self).__delitem__(key.replace('.', '^'))
+
+    def __iter__(self):
+        return (key.replace('^', '.')
+                for key in super(FieldsDict, self).__iter__())
+
+
 ### Persistence handling ###
 
-class OODictEngine(OODict):
-    """ """
-    @abc.abstractmethod
-    def save(self):
-        pass
 
-    @abc.abstractmethod
-    def delete(self):
-        pass
-
-    @abc.abstractmethod
-    def refresh(self):
-        pass
-
-    @abc.abstractmethod
-    def get_from_field(self):
-        pass
-
-
-class OODictMongo(OODict):
+class OODictMongo(mist.io.dal.OODict):
     """Add mongo storage capabilities to OODict."""
 
     __metaclass__ = abc.ABCMeta
