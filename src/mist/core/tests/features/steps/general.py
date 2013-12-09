@@ -120,6 +120,25 @@ def click_item_from_collapsible_list(context, index, text):
     assert False, u'Unable to find "%s" collapsible' % text
 
 
+@when(u'I click "{item_text}" from "{text}" collapsible list')
+def click_item_from_collapsible_list(context, item_text, text):
+    collapsibles_count = len(context.browser.find_by_css('.ui-collapsible'))
+    for collapsible_index in range(collapsibles_count):
+        if text in context.browser.find_by_css('.ui-collapsible')[collapsible_index].find_by_css('.ui-btn-text').text:
+            if not context.browser.find_by_css('.ui-collapsible')[collapsible_index].has_class('ui-collapsible-collapsed'):
+                list_items_count = len(context.browser.find_by_css('.ui-collapsible')[collapsible_index].find_by_css('li'))
+                if list_items_count > 0:
+                    items_count = len(context.browser.find_by_css('.ui-collapsible')[collapsible_index].find_by_css('li a'))
+                    for item_index in range(items_count):
+                        if context.browser.find_by_css('.ui-collapsible')[collapsible_index].find_by_css('li a')[int(item_index)].text == item_text:
+                            context.browser.find_by_css('.ui-collapsible')[collapsible_index].find_by_css('li a')[int(item_index)].click()
+                            return
+                    assert False, u'There is no item "%s"' % item_text
+                assert False, u'There is no list in "%s" collapsible' % text
+            assert False, u'"%s" collapsible is collapsed"' % text
+    assert False, u'Unable to find "%s" collapsible' % text
+
+
 @when(u'I type "{text}" in "{label_text}" field')
 def type_text_in_field(context, text, label_text):
     labels_count = len(context.browser.find_by_css('label.ui-input-text'))
