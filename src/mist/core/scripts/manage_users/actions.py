@@ -8,6 +8,7 @@ They should take as input a collection of User instances.
 
 from mist.core.model import Promo
 from mist.core.scripts.manage_users.base import action
+from mist.core.scripts.manage_users.chaos_migration import migrate_chaos
 
 
 @action
