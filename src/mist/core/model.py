@@ -107,28 +107,24 @@ class MonitorServer(OODict):
     users = IntField()
 
 
-class MonMachine(OODict):
+class Machine(mist.io.model.Machine):
     """A monitored machine in the machines list of some backend"""
 
     hasMonitoring = BoolField()
-    uuid = StrField()
     monitor_server = make_field(MonitorServer)()
-    dns_name = StrField()
-    public_ips = ListField()
     collectd_password = StrField()
-    name = StrField()
 
 
-class MonMachines(FieldsDict):
+class Machines(FieldsDict):
     """Collection of monitored machines of a certain backend."""
 
-    _item_type = make_field(MonMachine)
+    _item_type = make_field(Machine)
     _key_error = MachineNotFoundError
 
 
 class Backend(mist.io.model.Backend):
     """A cloud vm provider backend"""
-    machines = make_field(MonMachines)()
+    machines = make_field(Machines)()
 
 
 class Backends(mist.io.model.Backends):

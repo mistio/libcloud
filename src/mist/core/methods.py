@@ -25,7 +25,7 @@ import stripe
 from mist.core import config
 from mist.core.helpers import send_email, log_event, choose_monitor_server
 from mist.core.helpers import get_rand_token
-from mist.core.model import MonMachine, Rule, Plan, Promo
+from mist.core.model import Machine, Rule, Plan, Promo
 from mist.io.exceptions import BadRequestError, MethodNotAllowedError
 from mist.io.exceptions import NotFoundError, ServiceUnavailableError
 from mist.core.exceptions import MonitorServerUnavailableError
@@ -72,7 +72,7 @@ def enable_monitoring(user, backend_id, machine_id, name='',
         #TODO: redirect to plans page?
 
     # prepare the machine object
-    machine = MonMachine()
+    machine = Machine()
     machine.uuid = get_rand_token(128)
     machine.collectd_password = get_rand_token(64)
     machine.monitor_server = choose_monitor_server()
