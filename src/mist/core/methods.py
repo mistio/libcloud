@@ -508,7 +508,7 @@ def delete_rule(user, rule_id):
     payload = rule.as_dict()
 
     # Remove from monitor server.
-    payload = rule
+    # payload = rule
     payload['rule_action'] = 'remove'
     payload['rule_id'] = rule_id
     payload['uuid'] = machine.uuid
@@ -522,6 +522,7 @@ def delete_rule(user, rule_id):
     # Delete rule from local mongo
     with user.lock_n_load():
         del user.rules[rule_id]
+        user.save()
 
 
 def add_rule(user, backend_id, machine_id, metric, operator, value, action,
