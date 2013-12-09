@@ -536,8 +536,8 @@ def add_rule(user, backend_id, machine_id, metric, operator, value, action,
     rule_id = 'rule%d' % user.rule_counter
     # update rule locally
     rule = Rule()
-    rule.backend_id = backend_id
-    rule.machine_id = machine_id
+    rule.backend = backend_id
+    rule.machine = machine_id
     rule.rule_id = rule_id
     rule.metric = metric
     rule.operator = operator

@@ -329,7 +329,7 @@ class TestClass(unittest.TestCase):
     def test_035_add_second_key(self):
         """--->Add second Key"""
         print "\n>>>Asking mist.io to generate private key"
-        priv_key = keypairs.generate_keypair(self.uri)
+        priv_key = keypairs.generate_keypair(self.uri, cookie=self.cookie)
         private = priv_key['priv']
 
         #If the randomly generated key name already exists, generate another one
