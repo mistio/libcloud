@@ -211,9 +211,9 @@ class OODictMongoMemcacheLock(OODictMongoMemcache):
         """
 
         try:
-            self._rlock.acquire()
+            # don't refresh if reentering lock
+            self._rlock.acquire() and self.refresh()
             log.debug("Acquired lock")
-            self.refresh()
             yield   # here execution returns to the with statement
         except Exception as exc:
             # This block is executed if an exception is raised in the try
@@ -279,7 +279,7 @@ class MemcacheLock(object):
         self.key = key
         self.cache = memcache_client
         self.value = ''
-        self.re_counter = 0
+        self.re_counter = 0  # reentrant counter
 
     def reset(self, key):
         if self.key != key:
@@ -291,9 +291,9 @@ class MemcacheLock(object):
         # lock already acquired
         if self.value:
             if not self.check():
-                pass
+                pass  # FIXME : someone broke the lock?
             self.re_counter += 1
-            return
+            return False
 
         # lock not already acquired by us
         times = 0
@@ -312,6 +312,7 @@ class MemcacheLock(object):
                     "lock '%s'." % (times * self.sleep, self.key))
         else:
             log.debug("Acquired lock '%s'." % self.key)
+        return True
 
     def release(self):
         if self.re_counter:
