@@ -71,14 +71,23 @@ def enable_monitoring(user, backend_id, machine_id, name='',
                                    % mon_count)
         #TODO: redirect to plans page?
 
-    # prepare the machine object
-    machine = Machine()
-    machine.uuid = get_rand_token(128)
-    machine.collectd_password = get_rand_token(64)
-    machine.monitor_server = choose_monitor_server()
+    # if machine has an entry, just update it
+    if machine_id in user.backends[backend_id].machines:
+        machine = user.backends[backend_id].machines[machine_id]
+    else:
+    # else create the machine object
+        machine = Machine()
+    if not machine.monitor_server:
+        machine.monitor_server = choose_monitor_server()
+    if not machine.uuid:
+        machine.uuid = get_rand_token(128)
+    if not machine.collectd_password:
+        machine.collectd_password = get_rand_token(64)
     machine.dns_name = dns_name
     machine.name = name
     machine.public_ips = public_ips
+    if not machine.dns_name and machine.public_ips:
+        machine.dns_name = machine.public_ips[0]
     machine.hasMonitoring = True
 
     # attempt to contact monitor server and enable monitoring for the machine
