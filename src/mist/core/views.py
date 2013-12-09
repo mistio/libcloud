@@ -1047,6 +1047,8 @@ def update_monitoring(request):
                  user.email, backend_id, machine_id)
         name = params.get('name')
         dns_name = params.get('dns_name')
+        if dns_name == 'n/a':
+            dns_name = ''
         public_ips = params.get('public_ips')
         mist.core.methods.enable_monitoring(user, backend_id, machine_id,
                                             name, dns_name, public_ips)
