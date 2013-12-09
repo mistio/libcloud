@@ -396,7 +396,7 @@ def get_loadavg(user, backend_id, machine_id, start='', stop=''):
         return ret.content
     except Exception as exc:
         log.error("Load average png not found: %s", exc)
-        return ServiceUnavailableError()
+        raise ServiceUnavailableError()
 
 
 def alert_action(user, rule_id, value, trigger, timestamp,
