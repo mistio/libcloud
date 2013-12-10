@@ -114,14 +114,13 @@ def check_auth(request):
     params = params_from_request(request)
     email = params.get('email', '').lower()
     password = params.get('password', '')
-    timestamp = params.get('timestamp', '')
-    hash_key = params.get('hash_key', '')
+    #timestamp = params.get('timestamp', '')
+    #hash_key = params.get('hash_key', '')
 
     user = user_from_email(email)
     if not (user.status == 'confirmed' and user.password == password):
         raise UserUnauthorizedError(email)
 
-    feedback = user.get('feedback', {})
     return {
         'auth_key': create_ext_auth_key(user),
         'current_plan': curr_plan_as_dict(user),
@@ -129,7 +128,7 @@ def check_auth(request):
             'name': "%s %s" % (user.first_name, user.last_name),
             'company_name': user.feedback.company_name,
             'country': user.feedback.country,
-            'number_of_servers': user.feedback.number_of_server,
+            'number_of_servers': user.feedback.number_of_servers,
             'number_of_people': user.feedback.number_of_people
         }
     }
