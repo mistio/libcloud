@@ -405,7 +405,7 @@ def get_loadavg(user, backend_id, machine_id, start='', stop=''):
         return ret.content
     except Exception as exc:
         log.error("Load average png not found: %s", exc)
-        return ServiceUnavailableError()
+        raise ServiceUnavailableError()
 
 
 def alert_action(user, rule_id, value, trigger, timestamp,
@@ -517,7 +517,7 @@ def delete_rule(user, rule_id):
     payload = rule.as_dict()
 
     # Remove from monitor server.
-    payload = rule
+    # payload = rule
     payload['rule_action'] = 'remove'
     payload['rule_id'] = rule_id
     payload['uuid'] = machine.uuid
@@ -531,6 +531,7 @@ def delete_rule(user, rule_id):
     # Delete rule from local mongo
     with user.lock_n_load():
         del user.rules[rule_id]
+        user.save()
 
 
 def add_rule(user, backend_id, machine_id, metric, operator, value, action,
@@ -545,8 +546,8 @@ def add_rule(user, backend_id, machine_id, metric, operator, value, action,
     rule_id = 'rule%d' % user.rule_counter
     # update rule locally
     rule = Rule()
-    rule.backend_id = backend_id
-    rule.machine_id = machine_id
+    rule.backend = backend_id
+    rule.machine = machine_id
     rule.rule_id = rule_id
     rule.metric = metric
     rule.operator = operator

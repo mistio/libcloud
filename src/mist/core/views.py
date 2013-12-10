@@ -1121,6 +1121,7 @@ def delete_rule(request):
     rule_id = request.matchdict['rule']
     user = user_from_request(request)
     mist.core.methods.delete_rule(user, rule_id)
+    return OK
 
 
 def nodata_action(user, rule_id, trigger, notified, timestamp,
