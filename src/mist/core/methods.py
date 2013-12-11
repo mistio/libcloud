@@ -378,7 +378,7 @@ def get_stats(user, backend_id, machine_id,
         return ret.json()
     except Exception as exc:
         log.error("Stats not found: %s", exc)
-        return ServiceUnavailableError()
+        raise ServiceUnavailableError()
 
 
 def get_loadavg(user, backend_id, machine_id, start='', stop=''):
