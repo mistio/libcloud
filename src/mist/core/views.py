@@ -41,7 +41,7 @@ from mist.io.exceptions import *
 from mist.core.exceptions import *
 
 from mist.core import config
-from mist.core.model import User, Promo, Plan, get_all_users, get_all_promos
+from mist.core.model import User, Promo, Plan, get_all_users, get_all_promos, Backend
 import mist.io.methods
 import mist.core.methods
 ## from mist.io.views import *
