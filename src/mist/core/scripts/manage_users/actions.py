@@ -41,21 +41,6 @@ def assign_promo_cybermonday(users):
 
 
 @action
-def migrate_name_to_first_last(users):
-    """Migrate name field to first_name, last_name fields."""
-    for user in users:
-        if not user.first_name and not user.last_name and 'name' in user._dict:
-            name = user._dict['name']
-            name_parts = name.split()
-            if name_parts:
-                with user.lock_n_load():
-                    print "saving"
-                    user.first_name = name_parts[0]
-                    user.last_name = ' '.join(name_parts[1:])
-                    user.save()
-
-
-@action
 def disable_monitoring(users):
     """Disable monitoring for all machines."""
     from mist.core.methods import disable_monitoring_all
