@@ -1004,7 +1004,7 @@ def get_loadavg(request, action=None):
     params = params_from_request(request)
     start = params.get('start')
     stop = params.get('stop')
-    user = user_from_request(request)
+    user = user_from_request(request, ext_auth=True)
     img = mist.core.methods.get_loadavg(user, backend_id, machine_id,
                                         start, stop)
     return Response(img, content_type='image/png', request=request)
