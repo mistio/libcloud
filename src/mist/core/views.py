@@ -599,7 +599,7 @@ def home(request):
             'email': user.email,
             'supported_providers': config.SUPPORTED_PROVIDERS,
             'core_uri': config.CORE_URI,
-            'auth': 0,  # FIXME: config.AUTH,
+            'auth': True,
             'js_build': config.JS_BUILD,
             'js_log_level': config.JS_LOG_LEVEL,
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
@@ -975,7 +975,7 @@ def update_alert(request, renderer='json'):
 def check_monitoring(request):
     """Check which machines have monitoring enabled."""
 
-    user = user_from_request(request)
+    user = user_from_request(request, ext_auth=True)
     monitored_machines = []
     for backend_id, backend in user.backends.iteritems():
         for machine_id, machine in backend.machines.iteritems():
