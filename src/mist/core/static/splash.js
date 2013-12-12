@@ -420,7 +420,7 @@ $(document).ready(function() {
                         loader.hide();
                         $this.removeClass('disabled');
                         mailfield.attr('disabled', false);
-                        if (jqXHR.status == 302){
+                        if (jqXHR.status == 409){
                             ajaxerror.text('Already registered!').show();
                             // google analytics, fire tracking event
                             _gaq.push(['_trackEvent', 'Register', 'Already registered']);
