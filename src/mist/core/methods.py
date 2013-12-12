@@ -106,6 +106,8 @@ def enable_monitoring(user, backend_id, machine_id, name='',
             log.info("Machine already exists in monitor server.")
             # continue since for some reason it didn't exist in our db
         else:
+            log.error("disable_monitoring: Monitor server bad response %d:%s",
+                      ret.status_code, ret.text)
             raise MonitorServerUnavailableError()
     except:
         raise MonitorServerUnavailableError()
@@ -174,12 +176,13 @@ def disable_monitoring(user, backend_id, machine_id):
         url = "%s/machines/%s" % (machine.monitor_server.uri, machine.uuid)
         req = requests.delete(url)
         if req.status_code != 200:  # FIXME: handle this better
-            log.error("Monitor server bad response in disable_monitoring")
+            log.error("disable_monitoring: Monitor server bad response %d:%s",
+                      ret.status_code, ret.text)
             raise MonitorServerUnavailableError()
         log.debug("Monitor server good response in disable_monitoring")
-    except Exception as e:
+    except Exception as exc:
         log.error("Exception %s while asking monitor server in "
-                  "disable_monitoring", e)
+                  "disable_monitoring", exc)
         raise MonitorServerUnavailableError()
 
     # since we succesfully disabled in monitor server, update local database
