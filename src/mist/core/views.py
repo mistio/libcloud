@@ -1165,8 +1165,8 @@ def rule_triggered(request):
     value = params.get('value')
     # params used in case of dummy rule
     metric = params.get('metric')
-    backend_id = params.get('backend_id')
-    machine_id = params.get('machine_id')
+    backend = params.get('backend_id')
+    machine = params.get('machine_id')
 
     if not machine_uuid:
         raise RequiredParameterMissingError('machine_uuid')
