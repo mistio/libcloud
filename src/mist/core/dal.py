@@ -73,7 +73,7 @@ class FieldsDict(mist.io.dal.FieldsDict):
         for key in super(FieldsDict, self).__iter__():
             if isinstance(key, basestring):
                 key = key.replace('^', '.')
-            return key
+            yield key
 
 
 ### Persistence handling ###
