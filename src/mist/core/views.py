@@ -1080,7 +1080,7 @@ def get_stats(request):
     expression = params.get('expression')
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
-    user = user_from_request(request)
+    user = user_from_request(request, ext_auth=True)
     return mist.core.methods.get_stats(user, backend_id, machine_id,
                                        start, stop, step, expression)
 
