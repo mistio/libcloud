@@ -55,18 +55,25 @@ class FieldsDict(mist.io.dal.FieldsDict):
     """
 
     def __getitem__(self, key):
-        return super(FieldsDict, self).__getitem__(key.replace('.', '^'))
+        if isinstance(key, basestring):
+            key = key.replace('.', '^')
+        return super(FieldsDict, self).__getitem__(key)
 
     def __setitem__(self, key, value):
-        return super(FieldsDict, self).__setitem__(key.replace('.', '^'),
-                                                   value)
+        if isinstance(key, basestring):
+            key = key.replace('.', '^')
+        return super(FieldsDict, self).__setitem__(key, value)
 
     def __delitem__(self, key):
-        return super(FieldsDict, self).__delitem__(key.replace('.', '^'))
+        if isinstance(key, basestring):
+            key = key.replace('.', '^')
+        return super(FieldsDict, self).__delitem__(key)
 
     def __iter__(self):
-        return (key.replace('^', '.')
-                for key in super(FieldsDict, self).__iter__())
+        for key in super(FieldsDict, self).__iter__():
+            if isinstance(key, basestring):
+                key = key.replace('^', '.')
+            return key
 
 
 ### Persistence handling ###
