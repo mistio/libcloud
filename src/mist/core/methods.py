@@ -445,10 +445,7 @@ def alert_action(user, rule_id, value, trigger, timestamp,
             value = "unavailable"
     else:
         # regular alert
-        condition = "%s %s %s for %s seconds" % (rule.metric,
-                                                 rule.operator,
-                                                 rule.value,
-                                                 rule.time_to_wait)
+        condition = str(rule)
         if not action:
             action = rule.action
         metric = rule.metric

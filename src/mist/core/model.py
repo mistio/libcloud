@@ -45,6 +45,18 @@ class Rule(OODict):
     action = StrField()
     time_to_wait = IntField()
 
+    def __str__(self):
+        if self.operator == 'lt':
+            operator = "less than"
+        elif self.operator == 'gt':
+            operator = "greater than"
+        else:
+            raise Exception("wtf, don't know operator %s" % self.operator)
+        condition = "%s %s %s for %s seconds" % (self.metric,
+                                                 operator,
+                                                 self.value,
+                                                 self.time_to_wait)
+        return condition
 
 class Rules(FieldsDict):
     _item_type = make_field(Rule)
