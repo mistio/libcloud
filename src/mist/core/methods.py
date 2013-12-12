@@ -99,10 +99,10 @@ def enable_monitoring(user, backend_id, machine_id, name='',
         'monitor_server': monitor_url
     }
     try:
-        req = requests.put(monitor_server.uri + "/machines", params=payload)
-        if req.status_code == 200:
+        ret = requests.put(monitor_server.uri + "/machines", params=payload)
+        if ret.status_code == 200:
             log.info("Added machine to monitor server.")
-        elif req.status_code == 409:
+        elif ret.status_code == 409:
             log.info("Machine already exists in monitor server.")
             # continue since for some reason it didn't exist in our db
         else:
@@ -174,8 +174,8 @@ def disable_monitoring(user, backend_id, machine_id):
     # tell monitor server to no longer monitor this uuid
     try:
         url = "%s/machines/%s" % (machine.monitor_server.uri, machine.uuid)
-        req = requests.delete(url)
-        if req.status_code != 200:  # FIXME: handle this better
+        ret = requests.delete(url)
+        if ret.status_code != 200:  # FIXME: handle this better
             log.error("disable_monitoring: Monitor server bad response %d:%s",
                       ret.status_code, ret.text)
             raise MonitorServerUnavailableError()
