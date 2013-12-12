@@ -1260,6 +1260,7 @@ def rule_triggered(request):
     else:
         log.error("Invalid rule action: '%s'.", rule.action)
         raise BadRequestError("Invalid rule action: '%s'." % rule.action)
+    return OK
 
 
 @view_config(route_name='su', request_method='GET')
