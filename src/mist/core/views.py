@@ -1062,7 +1062,7 @@ def update_monitoring(request):
         log.debug("Disabling monitoring for %s, backend %s, machine %s",
                   user.email, backend_id, machine_id)
         mist.core.methods.disable_monitoring(user, backend_id, machine_id)
-        return OK
+        return {}
 
 
 #FIXME: changed to json from jsonp. expect to cause issues with standalone io
