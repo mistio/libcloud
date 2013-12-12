@@ -193,7 +193,7 @@ def disable_monitoring(user, backend_id, machine_id):
         for rule_id in ids_to_delete:
             del user.rules[rule_id]
         # update monitoring information
-        machine.hasMonitoring = False
+        user.backends[backend_id].machines[machine_id].hasMonitoring = False
         user.save()
         # delete uuid_entry
         uuid_entry = user.get_uuid_entry()
