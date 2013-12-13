@@ -1031,11 +1031,17 @@ def update_monitoring(request):
         for key in ('backend_provider', 'backend_apikey', 'backend_apisecret'):
             if key not in params:
                 raise RequiredParameterMissingError(key)
-        b_id = mist.io.methods.add_backend(user, '',
-                                           params['backend_provider'],
-                                           params['backend_apikey'],
-                                           params['backend_apisecret'],
-                                           '', '')
+        b_id = mist.io.methods.add_backend(
+            user,
+            params['backend_title'],
+            params['backend_provider'],
+            params['backend_apikey'],
+            params['backend_apisecret'],
+            '',
+            '',
+            params['backend_title'],
+            remove_on_error = params['backend_provider'] != 'bare_metal'
+            )
         log.info("Recieved backend's information from standalone io.")
         if b_id != backend_id:
             mist.io.methods.delete_backend(user, b_id)
