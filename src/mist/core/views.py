@@ -1095,7 +1095,7 @@ def get_stats(request):
 @view_config(route_name='rules', request_method='POST', renderer='json')
 def update_rule(request):
     """Create or update a rule."""
-    user = user_from_request(request)
+    user = user_from_request(request, ext_auth=True)
     params = params_from_request(request)
     rule_id = params.get('id')
     metric = params.get('metric')
@@ -1125,7 +1125,7 @@ def update_rule(request):
 def delete_rule(request):
     """Delete a rule."""
     rule_id = request.matchdict['rule']
-    user = user_from_request(request)
+    user = user_from_request(request, ext_auth=True)
     mist.core.methods.delete_rule(user, rule_id)
     return OK
 
