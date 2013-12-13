@@ -7,8 +7,7 @@ Metrics can return any value.
 """
 
 
-import time
-import datetime
+from datetime import datetime
 
 from mist.core.scripts.manage_users.base import Metric, Filter
 
@@ -22,7 +21,7 @@ def plan_exp_ts(user):
 @Metric
 def plan_exp_days(user):
     """Get last plan's expiration as number of days from today."""
-    return (datetime.fromtimestamp(plan_exp_ts(user)) - datetime.today()).days()
+    return (datetime.fromtimestamp(plan_exp_ts(user)) - datetime.today()).days
 
 
 @Metric
@@ -88,16 +87,6 @@ def all(user):
 def plan_trial(user):
     """Returns True if last plan is trial."""
     return user.plans and user.plans[-1].isTrial or False
-
-
-## @Filter
-## def has_mon(user):
-    ## """Return True if user has any machines with monitoring enabled."""
-    ## for backend in user.backends.values():
-        ## for machine in backend.machines.values():
-            ## if machine.hasMonitoring:
-                ## return True
-    ## return False
 
 
 @Filter

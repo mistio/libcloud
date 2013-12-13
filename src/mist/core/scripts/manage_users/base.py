@@ -90,7 +90,14 @@ class Metric(Filter):
             return Filter(lambda user: oper(self(user), other(user)))
         if isinstance(other, Filter):
             raise TypeError("Can't compare metric with filter!")
-        return Filter(lambda user: oper(self(user), other))
+        def f(user):
+            metric = self(user)
+            value = other
+            cast = type(metric)
+            if not isinstance(other, cast):
+                value = cast(value)
+            return oper(metric, value)
+        return Filter(f)
 
     def __lt__(self, other):
         return self._cmp(other, operator.lt)

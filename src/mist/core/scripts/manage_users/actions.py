@@ -54,6 +54,14 @@ def migrate_name_to_first_last(users):
                     user.save()
 
 
+@action
+def disable_monitoring(users):
+    """Disable monitoring for all machines."""
+    from mist.core.methods import disable_monitoring_all
+    for user in users:
+        disable_monitoring_all(user)
+
+
 ## @action
 ## def stress(users):
     ## counter = 0

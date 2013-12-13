@@ -345,7 +345,6 @@ def users(request):
                 # for Provider.RACKSPACE_FIRST_GEN
                 'region': backend.region,
                 # for Provider.RACKSPACE (the new Nova provider)
-                'datacenter': backend.datacenter,
                 'enabled': backend.enabled,
                 'machine_count': backend.machine_count,
             })
@@ -370,52 +369,6 @@ def users(request):
             'backends': backends_ret,
             'keypairs': len(user.keypairs)
         })
-    return ret
-
-
-@view_config(route_name='metrics', renderer='json')
-def metrics(request):
-    # FIXME
-    with get_user(request, readonly=True) as user:
-        if not user or user.get('role') != 'Admin':
-            return Response('Unauthorized', 401)
-
-    connection = MongoClient(config.MONGO_URI)
-    db = connection['mist']
-    users = db.users
-
-    ret = []
-
-    ret.append({'all users': users.count()})
-    confirmed_users = users.find({'status': 'confirmed'})
-    confirmed_users = [user for user in confirmed_users if user.get('password', None)]
-    weektime = 60*60*24*7
-    active_users = [user for user in confirmed_users if time() - weektime < user.get('last_login', 0)]
-
-    keypairs = 0
-    backends = 0
-    number_of_machines = 0
-    for user in confirmed_users:
-        keypairs += len(user.get('keypairs', {}))
-        backends += len(user.get('backends', {}))
-        user_backends = user.get('backends', {})
-        for user_backend in user_backends:
-            number_of_machines += user_backends[user_backend].get('number_of_machines', 0)
-
-    #TODO: make queries in mongo where possible (map-reduce)
-    ret.append({'confirmed users': len(confirmed_users)})
-    ret.append({'active users': len(active_users)})
-    ret.append({'backends': backends})
-    ret.append({'keypairs': keypairs})
-    ret.append({'machines': number_of_machines})
-    ret.append({'monitored machines': 'TODO'}) #query mongo for number of monitored machines
-    ret.append({'users with monitored machines': 'TODO'}) #query mongo for users with monitored machines
-
-    logging = db.logging
-
-    logging.save({'time': time(),
-                    'metrics': ret,
-                 })
     return ret
 
 
