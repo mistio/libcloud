@@ -1720,6 +1720,7 @@ def update_monitoring(request, action=None, email=None, backend_id=None, machine
                 backend['region'] = request.params['backend_region']
                 backend['apikey'] = request.params['backend_apikey']
                 backend['apisecret'] = request.params['backend_apisecret']
+                backend['title'] = request.params['backend_title']
 
             #make sure we got a valid backend id
             #on bare metal, the backend id is generated from provider, '' and title, which is the machine's hostname
