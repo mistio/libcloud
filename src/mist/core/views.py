@@ -1146,15 +1146,17 @@ def rule_triggered(request):
         if 'NO DATA' in description:
             # dummy rule triggered
             log.info("Dummy rule triggered for user %s.", user.email)
-            return nodata_action(user, None, trigger, notified, timestamp,
-                                 backend_id, machine_id)
+            nodata_action(user, None, trigger, notified, timestamp,
+                          backend_id, machine_id)
+            return OK
         raise NotFoundError("Rule '%s'." % rule_id)
     rule = user.rules[rule_id]
     if 'NO DATA' in description:
         # user defined rule got no data
         log.info("User defined rule '%s' for user '%s' got no data.",
                  rule_id, user.email)
-        return nodata_action(user, rule_id, trigger, notified, timestamp)
+        nodata_action(user, rule_id, trigger, notified, timestamp)
+        return OK
 
     # Process alert
     if rule.action == 'alert':
