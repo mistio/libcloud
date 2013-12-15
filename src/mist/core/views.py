@@ -1191,8 +1191,8 @@ def rule_triggered(request):
                      machine.uuid, user.email)
             try:
                 mist.io.methods.reboot_machine(user,
-                                               rule.backend_id,
-                                               rule.machine_id)
+                                               rule.backend,
+                                               rule.machine)
             except Exception as exc:
                 log.error("Error %r rebooting machine with uuid '%s' for user "
                           "'%s'.", exc, machine.uuid, user.email)
@@ -1208,8 +1208,8 @@ def rule_triggered(request):
                      machine.uuid, user.email)
             try:
                 mist.io.methods.destroy_machine(user,
-                                               rule.backend_id,
-                                               rule.machine_id)
+                                               rule.backend,
+                                               rule.machine)
             except Exception as exc:
                 log.error("Error %r rebooting machine with uuid '%s' for user "
                           "'%s'.", exc, machine.uuid, user.email)
