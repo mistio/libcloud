@@ -29,6 +29,7 @@ def migrate_name_to_first_last(user):
                 print "saving"
                 user.first_name = name_parts[0]
                 user.last_name = ' '.join(name_parts[1:])
+                del user._dict['name']
                 user.save()
 
 
@@ -82,5 +83,8 @@ def migrate_chaos(users):
         i += 1
         print "Running action %d/%d: %s" % (i, len(ACTIONS), action.__doc__)
         for user in users:
-            action(user)
+            try:
+                action(user)
+            except Exception as exc:
+                print " *** Error %r for user %s" % (exc, user.email)
         print
