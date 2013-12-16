@@ -122,6 +122,7 @@ def shell(mongo_uri=config.MONGO_URI):
 
 
 def run(expression, action=None, mongo_uri=config.MONGO_URI):
+    users = get_all_users(mongo_uri)
     filter_func = compose_filter(expression)
     if not filter_func:
         raise Exception("Invalid filter expression: '%s'." % expression)

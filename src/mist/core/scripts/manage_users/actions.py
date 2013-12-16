@@ -8,6 +8,7 @@ They should take as input a collection of User instances.
 
 from mist.core.model import Promo
 from mist.core.scripts.manage_users.base import action
+from mist.core.scripts.manage_users.chaos_migration import migrate_chaos
 
 
 @action
@@ -37,21 +38,6 @@ def assign_promo(users, code):
 def assign_promo_cybermonday(users):
     """Assign promo code CYBERMONDAY2013."""
     return assign_promo(users, "CYBERMONDAY2013")
-
-
-@action
-def migrate_name_to_first_last(users):
-    """Migrate name field to first_name, last_name fields."""
-    for user in users:
-        if not user.first_name and not user.last_name and 'name' in user._dict:
-            name = user._dict['name']
-            name_parts = name.split()
-            if name_parts:
-                with user.lock_n_load():
-                    print "saving"
-                    user.first_name = name_parts[0]
-                    user.last_name = ' '.join(name_parts[1:])
-                    user.save()
 
 
 @action
