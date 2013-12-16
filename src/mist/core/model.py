@@ -15,6 +15,7 @@ from time import time
 from datetime import date
 
 from pymongo import MongoClient
+from memcache import Client as MemcacheClient
 
 from mist.io.dal import StrField, IntField, FloatField, BoolField
 from mist.io.dal import ListField, DictField
@@ -208,7 +209,8 @@ def get_all_users(mongo_uri=None):
     db = conn['mist']
     ret = []
     users_cursor = db.users.find().sort('activation_date', -1)
-    return (User(user_dict, conn) for user_dict in users_cursor)
+    cache = MemcacheClient(config.MEMCACHED_HOST)
+    return (User(user_dict, conn, cache) for user_dict in users_cursor)
 
 
 ##############

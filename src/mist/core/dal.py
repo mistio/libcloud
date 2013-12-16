@@ -136,14 +136,18 @@ class OODictMongoMemcache(OODictMongo):
     """Add memcache caching capabilities to a OODictMongo."""
 
     def __init__(self, memcache_host, mongo_uri, mongo_db, mongo_coll,
-                 mongo_id="_id", mongo_client=None, _dict=None):
+                 mongo_id="_id", mongo_client=None, memcache_client=None,
+                 _dict=None):
         super(OODictMongoMemcache, self).__init__(
             mongo_uri, mongo_db, mongo_coll, mongo_id,
             mongo_client, _dict
         )
         self._memcache_host = memcache_host
         ## self._memcache_lock = memache_lock
-        self._memcache = MemcacheClient(memcache_host)
+        if memcache_client is None:
+            self._memcache = MemcacheClient(memcache_host)
+        else:
+            self._memcache = memcache_client
 
     def _memcache_key(self, mongo_id=None):
         return str("%s:%s:%s" % (self._mongo_db, self._mongo_coll,
@@ -191,10 +195,11 @@ class OODictMongoMemcacheLock(OODictMongoMemcache):
     _rlock = None
 
     def __init__(self, memcache_host, mongo_uri, mongo_db, mongo_coll,
-                 mongo_id="_id", mongo_client=None, _dict=None):
+                 mongo_id="_id", mongo_client=None, memcache_client,
+                 _dict=None):
         super(OODictMongoMemcacheLock, self).__init__(
             memcache_host, mongo_uri, mongo_db, mongo_coll, mongo_id,
-            mongo_client, _dict
+            mongo_client, memcache_client, _dict
         )
         lock_key = "%s:rlock" % self._memcache_key()
         self._rlock = MemcacheLock(self._memcache, lock_key)
@@ -293,7 +298,7 @@ class MemcacheLock(object):
             self.__init__(self.cache, key)
 
     def acquire(self):
-        value = "%x" % time()
+        value = "%f" % time()
 
         # lock already acquired
         if self.value:
@@ -344,7 +349,7 @@ class MemcacheLock(object):
 
 class User(OODictMongoMemcacheLock):
 
-    def __init__(self, _dict=None, mongo_client=None):
+    def __init__(self, _dict=None, mongo_client=None, memcache_client=None):
         return super(User, self).__init__(
             memcache_host=config.MEMCACHED_HOST,
             mongo_uri=config.MONGO_URI,
@@ -352,5 +357,6 @@ class User(OODictMongoMemcacheLock):
             mongo_coll='users',
             mongo_id='email',
             mongo_client=mongo_client,
+            memcache_client=memcache_client,
             _dict=_dict
         )
