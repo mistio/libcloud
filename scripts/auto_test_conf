@@ -28,7 +28,7 @@ function auto_config {
     cp ${CONFIGDIR}/config.py.dist ${CONFIGDIR}/config.py
     diff ${CONFIGDIR}/config.py ${HARDCODEDDIR}/config.py | patch ${CONFIGDIR}/config.py
     
-    BEHAVEDIR=${CONFIGDIR}/src/mist/core/tests/features
+    BEHAVEDIR=${MISTDIR}/src/mist/core/tests/features
     sed -i s/TESTMACHINE/TESTMACHINE$RANDOM/ ${BEHAVEDIR}/03machines.feature
     sed -i s/TESTINGKEY/TESTINGKEY$RANDOM/ ${BEHAVEDIR}/02keys.feature
     sed -i s/TESTMACHINEIMAGES/TESTMACHINEIMAGES$RANDOM/ ${BEHAVEDIR}/04images.feature
