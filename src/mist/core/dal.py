@@ -195,7 +195,7 @@ class OODictMongoMemcacheLock(OODictMongoMemcache):
     _rlock = None
 
     def __init__(self, memcache_host, mongo_uri, mongo_db, mongo_coll,
-                 mongo_id="_id", mongo_client=None, memcache_client,
+                 mongo_id="_id", mongo_client=None, memcache_client=None,
                  _dict=None):
         super(OODictMongoMemcacheLock, self).__init__(
             memcache_host, mongo_uri, mongo_db, mongo_coll, mongo_id,
