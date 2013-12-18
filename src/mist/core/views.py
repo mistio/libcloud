@@ -1260,4 +1260,33 @@ def star_image(request):
     backend_id = request.matchdict['backend']
     key = "%s/backends/%s/images" % (email, backend_id)
     clear_cache(key)
+
+    return response
+
+
+@view_config(route_name='machine_metadata', request_method='DELETE',
+             renderer='json')
+def delete_machine_metadata(request):
+
+    response = mist.io.views.delete_machine_metadata(request)
+
+    email = request.environ['beaker.session']['email']
+    backend_id = request.matchdict['backend']
+    key = "%s/backends/%s/machines" % (email, backend_id)
+    clear_cache(key)
+
+    return response
+
+
+@view_config(route_name='machine_metadata', request_method='POST',
+             renderer='json')
+def set_machine_metadata(request):
+
+    response = mist.io.views.set_machine_metadata(request)
+
+    email = request.environ['beaker.session']['email']
+    backend_id = request.matchdict['backend']
+    key = "%s/backends/%s/machines" % (email, backend_id)
+    clear_cache(key)
+
     return response

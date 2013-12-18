@@ -52,6 +52,8 @@ def main(global_config, **settings):
     config.add_route('monitoring', '/monitoring')
 
     config.add_route('image', '/backends/{backend}/images/{image}')
+    config.add_route('machine_metadata',
+                     '/backends/{backend}/machines/{machine}/metadata')
 
     config.add_route('rules', '/rules')
     config.add_route('rule', '/rules/{rule}')
