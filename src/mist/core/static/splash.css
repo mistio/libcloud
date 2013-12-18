@@ -228,7 +228,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 .tablet-big {
     background:  url('images/tablet-medium.png') no-repeat top left transparent;
-    height: 400px;
+    height: 600px;
     margin-top: -380px;
     margin-left: -9px
 }
@@ -349,8 +349,11 @@ span.webfwd-badge {
 }
 
 #testimonials {
-    height: 400px;
+    height: 500px;
     background-color: #ffffff;
+}
+
+.testimonials {
     width:75%;
     margin: 0 auto;
 }
@@ -384,6 +387,7 @@ span.webfwd-badge {
 .section {
     min-height: 30px;
     overflow: visible;
+    padding-left: 30px;
 }
 
 .section-title {
@@ -432,6 +436,7 @@ span.webfwd-badge {
 
 #monitor {
     background: #fafafa;
+    margin-top: 50px;
 }
 
 #monitor h2 {
@@ -1192,9 +1197,9 @@ span.webfwd-badge {
 }
 
 .dots {
-    float: right;
-    margin-top: -30px;
-    margin-right: 50px;
+    width: 25%;
+    margin: 20px auto;
+    padding-left: 20px;
 }
 
 .dots li {
