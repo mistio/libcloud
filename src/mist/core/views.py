@@ -44,6 +44,7 @@ from mist.core import config
 from mist.core.model import User, Promo, Plan, get_all_users, get_all_promos, Backend
 import mist.io.methods
 import mist.core.methods
+import mist.io.views
 ## from mist.io.views import *
 
 
@@ -1247,3 +1248,16 @@ def su(request):
     session.save()
     # TODO: notify team about admin using su
     return HTTPFound('/')
+
+
+@view_config(route_name='image', request_method='POST', renderer='json')
+def star_image(request):
+    """Toggle image as starred."""
+
+    response = mist.io.views.star_image(request)
+
+    email = request.environ['beaker.session']['email']
+    backend_id = request.matchdict['backend']
+    key = "%s/backends/%s/images" % (email, backend_id)
+    clear_cache(key)
+    return response

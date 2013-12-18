@@ -205,13 +205,13 @@ def decrypt(ciphertext, secret, lazy=True, checksum=True):
     return plaintext
 
 
-def clear_cache(memcached_host, key):
+def clear_cache(key):
     """Clear cached response for key.
 
     """
-    cache = memcache.Client(memcached_host)
-    cache.delete(key)
-    log.warn("clearing cache for key %s" % key)
+    cache = memcache.Client(config.MEMCACHED_HOST)
+    cache.delete(str(key))
+    log.info("clearing cache for key %s" % key)
 
 
 def log_event(email, **kwargs):
