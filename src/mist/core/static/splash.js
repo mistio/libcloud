@@ -41,10 +41,7 @@ $(document).bind('pageinit', function() {
     });
     
     
-    var social = '  <div class="social-element geeklist">\
-                        <a href="javascript:document.getElementsByTagName(\'body\')[0].appendChild(document.createElement(\'script\')).setAttribute(\'src\',\'//geekli.st/javascript/bookmarklet/bookmarklet.js\')"><img src="//geekli.st/images/assets/GeekIt_wFace.png"></a>\
-                    </div>\
-                    <div class="social-element facebook">\
+    var social = '  <div class="social-element facebook">\
                         <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fmist.io&amp;send=false&amp;locale=en_US&amp;layout=button_count&amp;width=80&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:80px; height:21px;" allowTransparency="true"></iframe>\
                     </div>\
                     <div class="social-element gplus">\
@@ -58,10 +55,6 @@ $(document).bind('pageinit', function() {
                             var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(po, s);\
                           })();\
                         </script>\
-                    </div>\
-                    <div class="social-element angelist">\
-                        <a data-mode="view" href="https://angel.co/mist-io?follow=1&type=Startup&id=162647"></a>\
-                        <script src="https://angel.co/javascripts/embed.js" type="text/javascript"></script>\
                     </div>\
                     ';
     var social_shown = false;
@@ -81,13 +74,6 @@ $(document).bind('pageinit', function() {
             social_shown = true;
         }
     });
-    
-    try{
-        if (!$.browser.msie) {
-            toggleLEDs();
-        }
-    } catch(e){}
-        
 });
 
 
@@ -1503,4 +1489,4 @@ $(document)
 
 setInterval(function(){
     slides.eq(i).trigger('swipeleft');
-}, 6000);
+}, 10000);

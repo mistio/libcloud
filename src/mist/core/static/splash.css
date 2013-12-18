@@ -184,22 +184,55 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #wrap-upper {
-    background: #fafafa;
+    background: #ffffff;
     border-bottom: 2px solid #a4a6a6;
 }
 
 #upper {
-    padding-top: 96px;
+    padding-top: 110px;
     position: relative;
     overflow: hidden;
-    background: #fafafa;
-    height: 425px;
     z-index: 0;
 }
 
-div.supported-by {
-    margin: 55px 14px 8px;
+.laptop {
+    background: url('images/laptop-medium.png') no-repeat top center transparent;
+    height: 500px;
+    z-index: 0;
+    margin-top: 20px;
+    margin-left: -90px;
 }
+
+.tablet {
+    background: url('images/tablet-medium.png') no-repeat top center transparent;
+    height: 364px;
+    margin-top: -368px;
+    margin-right: -230px;
+    z-index: 1;    
+}
+
+.phone {
+    background:  url('images/phone-medium.png') no-repeat top center transparent;
+    z-index: 2;
+    height: 190px;
+    margin-right: -670px;
+    margin-top: -190px
+}
+
+.phone-big {
+    background:  url('images/phone.png') no-repeat top right transparent;
+    height: 330px;
+    margin-top: -275px;
+}
+
+
+.tablet-big {
+    background:  url('images/tablet-medium.png') no-repeat top left transparent;
+    height: 400px;
+    margin-top: -380px;
+    margin-left: -9px
+}
+
 
 span.webfwd-badge {
     background: url('webfwd.png') no-repeat scroll center transparent;
@@ -212,25 +245,7 @@ span.webfwd-badge {
 #upper-left {
     position: absolute;
     left: 50px;
-    top: 60px;
-    width: 330px;
-}
-
-#upper-right {
-    position: absolute;
-    right: 60px;
-    top: 110px;
-    width: 700px;
-    height: 450px;
-    background: url('bg_splash2.png') 0 10px no-repeat;
-    z-index: 0;
-}
-
-#upper-right-video {
-    position: absolute;
-    right: 0px;
-    top: 132px;
-    z-index: 0;
+    top: 80px;
 }
 
 #link-container {
@@ -240,63 +255,35 @@ span.webfwd-badge {
     height: 382px;
 }
 
-#upper-right .screencast-container {
-    background: rgba(255,255,255,0.2);
-    width: 90px;
-    height: 90px;
-    margin-left: 165px;
-    margin-top: 140px;
-    display: none;
-    border-radius: 12px;
-}
-
-#upper-right .screencast-container:hover {
-    background: rgba(255,255,255,0.3);
-}
-
-#upper-right a .screencast {
-    background: url("play.png") no-repeat scroll 0 0 transparent;
-    margin-left: 30px;
-    border: 0;
-    height: 100px;
-    width: 100%;
-}
-
-#upper-right-back {
-    position: absolute;
-    right: -220px;
-    top: 180px;
-    width: 700px;
-    height: 450px;
-    background: url('bg_splash4.png') 0 30px no-repeat;
-    z-index: 0;
-}
-
-#upper-right-back.turnon {
-    background: url('bg_splash3.png') 0 30px no-repeat;
-}
-
 #description {
-    float: left;
-    width: 330px;
-    font-weight: 800;
-    font-size: 26px;
+    margin: 0 auto;
+    width: auto;
+    text-align: center;
+}
+
+#description .signup-button {
+    width: 200px;    
+    margin: 20px auto;
+    padding: 20px 40px;
+}
+
+#description h1 {
+    font-size: 36px;
+    margin-bottom: 15px;
 }
 
 #description h2 {
-    font-size: 30px;
-    text-align: left;
-    margin-top: 65px;
-    line-height: 37px;
+    font-size: 20px;
+    line-height: 55px;
 }
 
 #signup-source-div {
     position: absolute;
     display: block;
-    top: 315px;
-    left: 40px;
+    top: 410px;
+    left: 250;
     width: 320px;
-    height: 200px;
+    height: 100px;
     margin: 0;
 }
 
@@ -357,9 +344,19 @@ span.webfwd-badge {
 
 .wrap-section {
     overflow: auto;
-    background: #fdfdfd url('project-bg.jpg') top left repeat;
-    padding-bottom: 30px;
+    background-color: #fdfdfd;
     border-top: 1px solid #fff;
+}
+
+#testimonials {
+    height: 400px;
+    background-color: #ffffff;
+    width:75%;
+    margin: 0 auto;
+}
+
+#combine {
+    background: transparent;
 }
 
 .howitworks-step {
@@ -390,11 +387,16 @@ span.webfwd-badge {
 }
 
 .section-title {
-    margin-left: 10px;
-    margin-right: 10px;
-    padding: 22px 0 18px 0;
-    border-bottom: 1px solid #c4c8c8;
+    padding: 50px 0 20px 0;
     clear: both;
+    font-weight: bold;
+    font-size: 30px;
+}
+
+.section h2 {
+    clear: left;
+    margin: 10px 0;
+    text-align: center;
 }
 
 #bottom-padding {
@@ -403,10 +405,42 @@ span.webfwd-badge {
     height: 45;
 }
 
-#howitworks {
-    background: #f5f5f5;
+#control {
+    background: #333434;
     border-top: 1px solid #c7c8c8;
     border-bottom: 1px solid #c7c8c8;
+    text-shadow: none;
+    color: #ffffff;
+}
+
+
+#control h2 {
+    text-align: left;   
+}
+
+#control * {
+    color: #ffffff;    
+}
+
+.wrap-section ul {
+    list-style: none;
+    margin-left: 3px;
+    font-size: 20px;
+    font-weight: 300;
+    line-height: 60px;
+}
+
+#monitor {
+    background: #fafafa;
+}
+
+#monitor h2 {
+    text-align: left;
+    margin-left: 610px;
+}
+
+#monitor ul {
+    margin-left: 612px;
 }
 
 .inner-section {
@@ -415,17 +449,16 @@ span.webfwd-badge {
     overflow: auto;
 }
 
-.feature {
-    width: 260px;
-    margin: 10px 30px 20px 30px;
-    float: left;
+#features {
+    margin-top: 30px;
 }
 
-#features .feature {
-    margin: 10px 30px 20px;
-    width: 418px;
-    height: 125px;
-}    
+.feature {
+    width: 500px;
+    margin: 10px 0px 10px 2px;
+    float: left;
+}
+  
 
 .feature h3 {
     padding: 7px 0 8px 0;
@@ -435,10 +468,6 @@ span.webfwd-badge {
 #features .feature h3 {
     padding: 12px 0 0px 26px;
     margin: 9px 0 14px 0;
-}
-
-.feature p {
-
 }
 
 #feature-open {
@@ -464,6 +493,7 @@ span.webfwd-badge {
 .contact p, .contact p strong {
     color: #fff;
 }
+
 /* Screencast */
 
 .screencast {
@@ -543,9 +573,7 @@ span.webfwd-badge {
     text-shadow: none;
     margin: 15px 10px 40px 10px;
     padding: 0;
-    display: none;
-   /*font-family: 'Montserrat Alternates', Helvetica, Arial, sans-serif; */
-    
+    display: none;    
 }
 
 .old-price {
@@ -571,7 +599,6 @@ span.webfwd-badge {
 .price-box {
     padding: 0;
     margin-bottom: 15px;
-   /* background: #F5F5F5;     #5D5641 dark brown*/
     background: #EAEAEA;
 }
 
@@ -700,7 +727,12 @@ span.webfwd-badge {
 /* Supported Providers */
 
 #providers {
-    padding-bottom: 10px;
+    padding-bottom: 40px;
+    background: #f5f5f5;
+}
+
+.provider-list {
+    margin-bottom: 10px;
 }
 
 .provider-icon {
@@ -1239,20 +1271,6 @@ px      68    160    252    344    436    528    620    712    */
         top: 40px;
     }
 
-    #upper-right {
-        right: -60px !important;
-        top: 90px;
-    }
-
-    #upper-right-back {
-        right: -290px !important;
-        top: 160px;
-    }
-
-    #upper-right-video {
-        top: 115px;
-    }
-
     .feature {
         width: 188px;
     }
@@ -1371,10 +1389,6 @@ px      68    160    252    */
         width: 320px;
     }
 
-    #upper-right-video {
-        top: 220px;
-    }
-
     #description h2 {
         margin-top: 30px;
         font-size: 22px;
@@ -1397,36 +1411,11 @@ px      68    160    252    */
         display: block;
     }
 
-    #upper-right {
-        top: 194px;
-        left: -165px;
-        z-index: 0;
-        background: url('bg_splash2_s.png') 0 10px no-repeat;
-    }
-
-    #upper-right-back {
-        display: block !important;
-        left: 25px;
-        top: 260px;
-        width: 400px;
-        height: 177px;
-        background: url('bg_splash3_s.png') 0 10px no-repeat;
-    }
-
-    #upper-right-back.turnon {
-        background: url('bg_splash4_s.png') 0 10px no-repeat;
-    }
-
     #link-container {
         position: relative;
         left: 195px;
         width: 380px;
         height: 382px;
-    }
-
-    #upper-right .screencast-container {
-        margin-left: 100px;
-        margin-top: 87px;
     }
 
     .section {
@@ -1577,22 +1566,6 @@ px      68    160    252    344    436    */
     #description h2 {
         margin: 30px 0;
         text-align: left;
-    }
-
-    #upper-right {
-        top: 104px;
-        left: 60px;
-    }
-
-    #upper-right-video {
-        top: 100px;
-        z-index: 100;
-    }
-
-    #upper-right-back {
-        display: block !important;
-        left: 224px;
-        top: 170px;
     }
 
     #signup-source-div {
