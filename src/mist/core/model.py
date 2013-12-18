@@ -1,0 +1,311 @@
+"""Mist Core Model
+
+Here we define the schema of our data structure in an object oriented
+way. Mist.core.model imports and extends mist.io.model.
+
+Simple, low level, helper functions can also be added to the
+following classes. (eg user.get_num_mon_machines(), user.keys.unused()).
+It is recommended that only pure functions (no side-effects) are used
+as class methods.
+"""
+
+
+import logging
+from time import time
+from datetime import date
+
+from pymongo import MongoClient
+from memcache import Client as MemcacheClient
+
+from mist.io.dal import StrField, IntField, FloatField, BoolField
+from mist.io.dal import ListField, DictField
+from mist.io.dal import OODict, FieldsList, make_field
+from mist.core.dal import FieldsDict  # escapes mongo dots
+from mist.core.dal import OODictMongo, OODictMongoMemcacheLock
+from mist.core.exceptions import RuleNotFoundError, UserNotFoundError
+from mist.io.exceptions import MachineNotFoundError
+from mist.io.model import Keypair
+
+import mist.io.model
+from mist.core import config
+
+log = logging.getLogger(__name__)
+
+
+class Rule(OODict):
+    rule_action = StrField()
+    uuid = StrField()
+    max_value = IntField()
+    metric = StrField()
+    value = StrField()
+    machine = StrField()  # should be machine_id
+    backend = StrField()  # sould be backend_id
+    machine_password = StrField()
+    operator = StrField()
+    command = StrField()
+    action = StrField()
+    time_to_wait = IntField()
+
+    def __str__(self):
+        if self.operator == 'lt':
+            operator = "less than"
+        elif self.operator == 'gt':
+            operator = "greater than"
+        else:
+            raise Exception("wtf, don't know operator %s" % self.operator)
+        condition = "%s %s %s for %s seconds" % (self.metric,
+                                                 operator,
+                                                 self.value,
+                                                 self.time_to_wait)
+        return condition
+
+class Rules(FieldsDict):
+    _item_type = make_field(Rule)
+    _key_error = RuleNotFoundError
+
+
+class Plan(OODict):
+    title = StrField()
+    isTrial = BoolField()
+    machine_limit = IntField()
+    started = FloatField()
+    expiration = FloatField()
+    promo_code = StrField()
+
+    def has_expired(self):
+        return self.expiration and self.expiration < time()
+
+    def extend(self, days):
+        """Push expiration date that many days in the future.
+
+        If no expiration date is set, it sets it that many days in the future
+        from now.
+
+        """
+        if not self.expiration:
+            self.expiration = time()
+        self.expiration += 60 * 60 * 24 * days
+
+
+class Plans(FieldsList):
+    _item_type = make_field(Plan)
+
+    def get_curr_plan(self):
+        if len(self):
+            return self[-1]
+        else:
+            return None
+
+
+class Feedback(OODict):
+    company_name = StrField()
+    country = StrField()
+    number_of_people = StrField()
+    number_of_servers = StrField()
+
+    submitted = BoolField()
+    alternatives = StrField()
+    discover = StrField()
+    follow_up = StrField()  # why not bool?
+    hosted = ListField()
+    improve = StrField()
+    satisfied = StrField()
+
+
+class MonitorServer(OODict):
+    """A monitor server's details in a machine in a backend."""
+
+    status = StrField()
+    uri = StrField()
+    users = IntField()
+
+
+class Machine(mist.io.model.Machine):
+    """A monitored machine in the machines list of some backend"""
+
+    hasMonitoring = BoolField()
+    monitor_server = make_field(MonitorServer)()
+    collectd_password = StrField()
+
+
+class Machines(FieldsDict):
+    """Collection of monitored machines of a certain backend."""
+
+    _item_type = make_field(Machine)
+    _key_error = MachineNotFoundError
+
+
+class Backend(mist.io.model.Backend):
+    """A cloud vm provider backend"""
+    machines = make_field(Machines)()
+
+
+class Backends(mist.io.model.Backends):
+
+    _item_type = make_field(Backend)
+
+
+class User(mist.io.model.User):
+    """The basic model class is User. It contains all the methods
+    necessary to find and save users in memcache and in mongo.
+    It transforms the user dict into an object with consistent
+    attributes instead of inconsistent dict with missing keys.
+    """
+
+    activation_date = FloatField()
+    activation_key = StrField()
+    backends = make_field(Backends)()
+    customerId = StrField()
+    email = StrField()
+    feedback = make_field(Feedback)()
+    first_name = StrField()
+    invitation_accepted = FloatField()
+    invitation_date = FloatField()
+    last_login = FloatField()
+    last_name = StrField()
+    password = StrField()
+    password_set_token = StrField()
+    password_set_token_created = FloatField()
+    plans = make_field(Plans)()
+    registration_date = FloatField()
+    role = StrField()
+    rules = make_field(Rules)()
+    rule_counter = IntField()
+    status = StrField()
+    total_machine_count = IntField()
+    card = StrField()
+    selected_plan = StrField()
+    promo_codes = ListField()
+
+    ## promo_code = StrField()
+    ## password_reset_token = StrField()
+    ## password_reset_token_ip_addr = StrField()
+
+    def get_from_field(self, key, value, flush=False):
+        super(User, self).get_from_field(key, value, flush)
+        if not self:
+            raise UserNotFoundError("%r:%r" % (key, value))
+
+    def get_from_email(self, email):
+        self.get_from_field('email', email)
+
+    def count_mon_machines(self):
+        count = 0
+        for backend_id in self.backends:
+            backend = self.backends[backend_id]
+            for machine_id in backend.machines:
+                if backend.machines[machine_id].hasMonitoring:
+                    count += 1
+        return count
+
+    def get_uuid_entry(self):
+        user2uuid = User2UUID()
+        user2uuid.get_from_email(self.email)
+        return user2uuid
+
+
+def get_all_users(mongo_uri=None):
+    conn = MongoClient(mongo_uri or config.MONGO_URI)
+    db = conn['mist']
+    ret = []
+    users_cursor = db.users.find().sort('activation_date', -1)
+    cache = MemcacheClient(config.MEMCACHED_HOST)
+    return (User(user_dict, conn, cache) for user_dict in users_cursor)
+
+
+##############
+
+
+class User2UUID(OODictMongo):
+
+    email = StrField()
+    machine_list = ListField()
+
+    def get_from_email(self, email):
+        self.get_from_field('email', email)
+        ## self.email = email
+
+    def get_from_uuid(self, uuid):
+        entry = self._get_mongo_coll().find_one({'machine_list': {'$in': [uuid]}}) or {}
+        self._reinit(entry)
+
+
+    def __init__(self, _dict=None, mongo_client=None):
+        return super(User2UUID, self).__init__(
+            mongo_uri=config.MONGO_URI,
+            mongo_db='mist',
+            mongo_coll='user2uuid',
+            mongo_id='email',
+            mongo_client=mongo_client,
+            _dict=_dict
+        )
+
+
+class Promo(OODictMongo):
+
+    code = StrField()
+    url_token = StrField()
+    plans = ListField()
+    users = ListField()
+    max_users = IntField()
+    discount = IntField()
+    duration = IntField()
+    expiration = FloatField()
+    stripe_coupon_id = StrField()
+    send_to_purchase = BoolField()
+
+    def get_from_code(self, code):
+        self.get_from_field('code', code)
+
+    def get_from_token(self, token):
+        self.get_from_field('url_token', token)
+
+    def describe(self):
+        """Automatically creates a human readable description for promo."""
+        discount = self.discount
+        days = self.duration
+        duration = "%d days" % days
+        if days >= 30:
+            months = round(float(days)/30)
+            duration = "%d month" % months
+            if months > 1:
+                duration += 's'
+            if not months % 12:
+                years = months/12
+                duration = "%d year" % years
+                if years > 1:
+                    duration += 's'
+        return "%d%% off for %s" % (discount, duration)
+
+    def api_view(self):
+        return {
+            'plans': self.plans,
+            'title': self.code,
+            'users': self.users,
+            'maxUsers': self.max_users,
+            'discount': self.discount,
+            'duration': self.duration,
+            'expiration': date.fromtimestamp(self.expiration).isoformat(),
+            'urlToken' : self.url_token,
+            'description': self.describe(),
+            'stripeCouponId': self.stripe_coupon_id,
+            'sendToPurchase': self.send_to_purchase
+        }
+
+    def __init__(self, _dict=None, mongo_client=None):
+        return super(Promo, self).__init__(
+            mongo_uri=config.MONGO_URI,
+            mongo_db='mist',
+            mongo_coll='promo_codes',
+            mongo_id='code',
+            mongo_client=mongo_client,
+            _dict=_dict
+        )
+
+def get_all_promos():
+    conn = MongoClient(config.MONGO_URI)
+    db = conn['mist']
+    ret = []
+    promos_cursor = db.promo_codes.find()
+    promos = (Promo(promo) for promo in promos_cursor)
+    return promos

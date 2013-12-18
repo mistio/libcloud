@@ -1,3 +1,4 @@
+@wip
 Feature: Add Machines
 
 
@@ -11,6 +12,7 @@ Feature: Add Machines
 
 
     @web
+    @machine
     Scenario: Feature prerequisites
 
         Given credentials
@@ -18,6 +20,7 @@ Feature: Add Machines
 
 
     @web
+    @machine
     Scenario: Create Machine
 
         When I click the "Create" button
@@ -26,6 +29,7 @@ Feature: Add Machines
         When I type "TESTMACHINE" in "1. Name:" field
             Then "Select Image" collapsible should be enabled
         When I click the "Select Image" collapsible
+        And I wait for 10 seconds
             Then I should see a list from "Select Image" collapsible
         When I click item no.0 from "Select Image" collapsible list
 

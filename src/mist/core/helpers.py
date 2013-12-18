@@ -4,6 +4,7 @@ import logging
 import memcache
 from Crypto.Cipher import AES
 from time import time, sleep
+import datetime
 from pymongo import MongoClient
 from pyramid.response import Response
 import jwt, uuid
@@ -12,176 +13,145 @@ from copy import deepcopy
 from pyramid.response import Response
 from random import randrange
 from base64 import urlsafe_b64encode, urlsafe_b64decode
+import smtplib
+from random import getrandbits
+from email.utils import formatdate
+import urllib
 
-log = logging.getLogger('mist.core.helpers')
+from mist.core.exceptions import *
+from mist.core import config
+from mist.core.model import User, User2UUID
 
 
-@contextmanager
-def get_user(request, readonly=False, refresh=False, ext_auth=False, email=''):
-    """Use it like this:
-        with get_user(request) as user:
-            code....
-    It will automagically clean up and save the data to the session and
-    the database.
-    If email argument is passed, it tries to lookup user based on email.
-    Otherwise it checks to see if user is logged in (user in session).
-    If that fails and if ext_auth is set to True, it tries to authenticate
-    the user using an auth_key (io speaking to core).
-    If readonly is set to True, no writes will be performed.
-    
+log = logging.getLogger(__name__)
+
+
+def params_from_request(request):
+    """Get the parameters dict from request.
+
+    Searches if there is a json payload or http parameters and returns
+    the dict.
+
     """
-    
-    # This is supposed to work with the 'with' statement.
-    # You do a :
-    # with get_user as user:
-    #      do_stuff
-    # When the with statement is used, the part up until the yield is run
-    # and the value yielded is stored in the [as variable]. When the with
-    # block is exited in **any** way, the part after the yield statement
-    # is executed. Any exception happening in the with block, will be
-    # caught in this generator function. About how this works, see also:
-    # http://docs.python.org/release/2.5/whatsnew/pep-343.html
-    # By making this part of code a bit more complicated, we make many
-    # other functions a lot simpler.
-    
     try:
-        cache_host = request.registry.settings['memcached_host']
-        cache = memcache.Client(cache_host)
-        session = request.environ['beaker.session']
-        lock_key = ''
-        user = {}
+        params = request.json_body
+    except:
+        params = request.params
+    return params
 
-        # STEP 1: Find the user (identified by email)
-        ext_auth_used = False
-        su_flag = False
-        # if user email is not specifically given (email opt arg not set)
-        if not email:
-            # check if user logged in (session)
-            if 'email' in session:
-                if session.get('su'):
-                    email = session['su']
-                    su_flag = True
-                else:
-                    email = session['email']
-            # check if user authenticating remotely (via auth_key)
-            elif ext_auth:
-                try:
-                    auth_key = request.json_body.get('auth_key')
-                except:
-                    auth_key = request.params.get('auth_key')
-                auth_key = str(auth_key) # we want string, not unicode
-                try:
-                    decoded_auth_key = urlsafe_b64decode(auth_key)
-                except:
-                    log.error("Auth key is not properly urlsafe_b64encoded.")
-                else:
-                    log.debug("auth key = '%s' , b64_decoded = '%s'" % (auth_key, urlsafe_b64decode(auth_key)))
-                    if decoded_auth_key:
-                        parts = decoded_auth_key.split(':')
-                        if len(parts) == 2:
-                            email, hashed_password = parts
-                            log.debug("email:'%s', password:'%s'" %(email, hashed_password))
-                            ext_auth_used = True
 
-        if email:
-            # STEP 2: Lock the user
-            # locking in memcache (only if write access <=> not readonly)
-            if not readonly:
-                lock_key = str("%s:%s" % (email, 'lock')) # 1 lock/user
-                log.debug("lock_key='%s'" % lock_key)
-                lock_value = "%x" % time()
-                times = 0
-                while cache.get(lock_key):
-                    if not times:
-                        log.debug("Lock is set, sleeping.")
-                    sleep(0.1)
-                    times += 1
-                    if times == 100:
-                        log.critical("Hey, I've been waiting for a lock for 10secs! I'll brake the fucking lock!")
-                        break;
-                cache.set(lock_key, lock_value)
-                if times:
-                    log.debug("Slept for %.1f secs and then acquired write lock." % (times*0.1))
-                else:
-                    log.debug("Acquired write lock.")
-            else:
-                log.debug("Get_user readonly so no lock needed.")
-            
-            # STEP 3: Load the user
-            # search for user in memcache
-            user_key = str("%s:%s" % (email, 'user'))
-            user = cache.get(user_key) or {}
-            
-            # only set up mongo conn if needed
-            # if forced to refresh from mongo, or write access, or not in cache
-            if refresh or not readonly or not user:
-                mongo_uri = request.registry.settings['mongo_uri']
-                connection = MongoClient(mongo_uri)
-                db = connection['mist']
-                users = db.users
-            
-            # if forced to refresh or user not cached, fetch from db
-            if refresh or not user:
-                user = users.find_one({'email': email}) or {}
-                if user:
-                    cache.set(user_key, user)
-            
-            # if remote auth, don't forget to actually authenticate
-            if ext_auth_used:
-                if hashed_password != user['password']:
-                    user = {}
-                    
-        user_copy = deepcopy(user)
-        
-        # STEP 4: Return the user
-        yield user
-        
-    except Exception as e:
-        # This block is executed if an exception is raised in the try
-        # block above or inside the with statement that called this function.
-        # An exception occured. Returning False will reraise it.
-        log.error("Get_user got an exception: %s" % e)
-        raise e
-        
-    else:
-        # This block is executed if the 'with' block that called this function
-        # is exited without an exeption.
-        
-        # STEP 5: Write user
-        # if user existed and write access set
-        if user_copy and not readonly:
-            # lock sanity check
-            lock_obs_value = cache.get(lock_key)
-            if lock_obs_value != lock_value:
-                log.critical("Race condition detected! Aborting! Will not save!")
-                raise Exception('Race condition detected! %s != %s' % (lock_obs_value, lock_value))
-                
-            # All went fine. Save to cache and database.
-            if user != user_copy:
-                log.debug("GET_USER: User dict altered, will save.")
-                users.save(user, safe=True)
-                cache.set(user_key, user)
-            else:
-                log.debug("GET_USER: User dict unaltered, will not save.")
-    finally:
-        # This block is always executed in the end no matter what
-        
-        # STEP 6: Release the lock.
-        if lock_key:
-            # lock sanity check
-            lock_obs_value = cache.get(lock_key)
-            if lock_obs_value != lock_value:
-                log.critical("Race condition detected! Aborting! Will not release lock since we don't have it!")
-                raise Exception('Race condition detected! %s != %s' % (lock_obs_value, lock_value))
-            else:
-                # release lock
-                log.debug("Releasing write lock")
-                cache.delete(lock_key)
+def user_from_email(email):
+    """Given request and email, initiate User from request settings
+    and find user by email.
 
-        
+    """
+    user = User()
+    user.get_from_email(email)
+    return user
+
+
+def user_from_field(key, value):
+    user = User()
+    user.get_from_field(key, value)
+    return user
+
+
+def user_from_uuid(uuid):
+    user2uuid = User2UUID()
+    user2uuid.get_from_uuid(uuid)
+    user = user_from_email(user2uuid.email)
+    return user
+
+
+def user_from_request(request, ext_auth=False, admin=False, redirect=False):
+    """Given request, initiate User instance (mist.core.model.User)
+
+    This will retrieve storage settings from request object and will create
+    a User instance.
+
+    First thing, it will search if user is logged in via session (cookies).
+    In that case it will fetch the corresponding user's user object.
+
+    If user isn't logged in via session and ext_auth is True, it will also
+    search if the request contains params required for external authentication
+    (standalone io to core) and try to get the corresponding user.
+
+    If user isn't found, an UserUnauthorizedError will be raised. If user was
+    obtained from external authentication and the credentials don't validate,
+    an UserUnauthorizedError will be raised (in case user has a session, he
+    has already authenticated).
+
+    If admin is True, it will check if user obtained is an admin and will raise
+    an AdminUnauthorizedError otherwise.
+
+    If redirect is True and user wasn't in either session or ext_auth,
+    redirect user to login. Once logged in, he will be redirected back to the
+    page he was trying to visit the first time.
+
+    If no exceptions were raised and no redirects made, it returns the user
+    object.
+
+    """
+
+    auth_key = ''
+    email = None
+
+    # check if user has cookie session
+    session = request.environ['beaker.session']
+    if 'email' in session:
+        email = session.get('su') or session['email']
+    # check if user externally authenticating
+    elif ext_auth:
+        auth_key = params_from_request(request).get('auth_key')
+        auth_key = str(auth_key)  # we want string, not unicode
+        try:
+            decoded_auth_key = urlsafe_b64decode(auth_key)
+        except:
+            log.error("Auth key is not properly urlsafe_b64encoded.")
+        else:
+            log.debug("auth key = '%s' , b64_decoded = '%s'"
+                      % (auth_key, urlsafe_b64decode(auth_key)))
+            if decoded_auth_key:
+                parts = decoded_auth_key.split(':')
+                if len(parts) == 2:
+                    email, hashed_password = parts
+                    log.debug("email:'%s', password:'%s'"
+                              % (email, hashed_password))
+
+    # if couldn't determine user identity
+    if not email:
+        # Redirect to login
+        if redirect and not auth_key and request.method == 'GET':
+            url = request.path
+            query = "?" + request.query_string if request.query_string else ''
+            return_to = urllib.quote(request.path + query)
+            url = "/login?return_to=" + return_to
+            raise RedirectError(url)
+        raise UserUnauthorizedError()
+
+    # instantiate user
+    user = User()
+    user.get_from_email(email)
+    if not user:
+        # user not found
+        raise UserUnauthorizedError(email)
+
+    # if external authentication used, please do authenticate!
+    if auth_key:
+        if hashed_password != user.password:
+            raise UserUnauthorizedError()
+
+    # check if admin
+    if admin and user.role != 'Admin':
+        raise AdminUnauthorizedError(user.email)
+
+    return user
+
+
 def create_ext_auth_key(user):
-    return urlsafe_b64encode("%s:%s" % (user['email'], user['password']))
-    
+    return urlsafe_b64encode("%s:%s" % (user.email, user.password))
+
+
 class CheckSumError(Exception):
     pass
 
@@ -244,54 +214,30 @@ def clear_cache(memcached_host, key):
     log.warn("clearing cache for key %s" % key)
 
 
-def set_default_key(request):
-    """Sets a key as default.
-
-    It overrides the respective respective mist.io.helpers function. The only
-    diffrence is that it gets data from the database and updates both the
-    session and the database.
-
-    """
-    with get_user(request) as user:
-        if not user:
-            return Response('Unauthorized', 401)
-
-        key_id = request.matchdict['key']
-        if not key_id:
-            return Response('Keypair not found', 404)
-
-        keypairs = user['keypairs']
-        for key in keypairs:
-            keypairs[key]['default'] = False
-
-        keypairs[key_id]['default'] = True
-
-    return Response('OK', 200)
-
-
-def log_event(mongo_uri, email, **kwargs):
+def log_event(email, **kwargs):
     "log dict of the keyword args passed"
 
-    connection = MongoClient(mongo_uri)
+    connection = MongoClient(config.MONGO_URI)
     logging = connection['mist'].logging
     kwargs['email'] = email
     kwargs['time'] = time()
-    
+
     # prevent mongo encoding exception
     if kwargs.get('retVal', None).__class__ is Response:
         r = kwargs.get('retVal', None)
         kwargs['retVal'] = [r.status_code, r.body]
-    
+
     try:
         logging.save(kwargs)
     except:
         log.warn("failed to log event: %s" % kwargs)
 
+
 def zendesk_sso(user, return_to=''):
     payload = {
         'iat': int(time()),
         'jti': str(uuid.uuid1()),
-        'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')), 
+        'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')),
         'email': user.get('email',''),
         'external_id' : str(user.get('_id'))
     }
@@ -300,74 +246,162 @@ def zendesk_sso(user, return_to=''):
     token = jwt.encode(payload, shared_key)
     return "https://" + subdomain + ".zendesk.com/access/jwt?jwt=" + token + "&return_to=" + return_to
 
-def describe_promo(promo_code):
-    """Automatically creates a human readable description for some promo code. """
-    discount = promo_code['discount']
-    days = promo_code['duration']
-    duration = "for %d days" % days
-    if days >= 30:
-        months = round(float(days)/30)
-        duration = "for %d month" % months
-        if months > 1:
-            duration += 's'
-        if not months % 12:
-            years = months/12
-            duration = "for %d year" % years
-            if years > 1:
-                duration += 's'
-    desc = "%d%% off %s" % (discount, duration)
-    return desc
 
+def core_wrapper(func):
+    """This is a decorator function that wraps around certain mist.io.methods.
 
-def assign_promo(request, email=None, promo_code_title='', promo_code_token='', force=False):
-    """Assign a promo to some user.
-
-    If email is not specified, then find user from request and assign the promo.
-    Else get user from email address.
-    If user has already been assigned the promo, it won't be readded, unless
-    force is true.
+    It is mainly used to add log event capabilities to methods define in io,
+    without the need to manually redefine them in core.
 
     """
-    if not promo_code_title and not promo_code_token:
-        raise Exception("promo not specified")
-
-    # find and check promo
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']    
-    if promo_code_title:
-        promo_code = db.promo_codes.find_one({'title': promo_code_title})
+    name = func.func_name
+    if name == 'add_backend':
+        def wrapped_func(*args, **kwargs):
+            ret = func(*args, **kwargs)
+            log_event(args[0].email, backend_id=ret, action=name)
+            return ret
+    elif name == 'delete_backend':
+        def wrapped_func(*args, **kwargs):
+            ret = func(*args, **kwargs)
+            log_event(args[0].email, backend_id=args[1], action=name)
+            return ret
+    elif name in ['add_key', 'delete_key']:
+        def wrapped_func(*args, **kwargs):
+            ret = func(*args, **kwargs)
+            log_event(args[0].email, key_id=args[1], action=name)
+            return ret
+    elif name in ['associate_key', 'disassociate_key']:
+        def wrapped_func(*args, **kwargs):
+            ret = func(*args, **kwargs)
+            log_event(args[0].email, key_id=args[1], backend_id=args[2],
+                      machine_id=args[3], action=name)  #FIXME Deploy
+            return ret
+    elif name == 'create_machine':
+        def wrapped_func(*args, **kwargs):
+            ret = func(*args, **kwargs)
+            log_event(args[0].email, backend_id=args[1], machine_id=ret['id'],
+                      action=name)
+            return ret
+    elif name == 'destroy_machine':
+        def wrapped_func(*args, **kwargs):
+            ret = func(*args, **kwargs)
+            log_event(args[0].email, backend_id=args[1], machine_id=args[2],
+                      action=name)
+    # should also handle list_machines and set/delete machine metadata
     else:
-        promo_code = db.promo_codes.find_one({'url_token': promo_code_token})
-    if not promo_code:
-        raise Exception("promo_code_not_found")
-    max_users = promo_code.setdefault('max_users', 0)
-    users = promo_code.setdefault('users', [])
-    expiration = promo_code.setdefault('expiration', 0)
-    if type(users) is not list:
-        raise Exception("Old promo code no longer valid.")
-    if max_users and len(users) >= max_users:
-        raise Exception('Promo code has already been used!')
-    if expiration and time() > int(expiration):
-        raise Exception('Promo code has expired!')
-
-    with get_user(request, email=email) as user:
-        if user['email'] in promo_code['users'] and not force:
-            raise Exception("User has been assigned this promo in the past.")
-        if 'promo_codes' not in user:
-            user['promo_codes'] = []
-        user['promo_codes'].append(promo_code['title'])
-    promo_code['users'].append(user['email'])
-    db.promo_codes.save(promo_code, safe=True)
+        log.warning("Core_wrapper: %s unrecognised, will not wrap.", name)
+        def wrapped_func(*args, **kwargs):
+            return func(*args, **kwargs)
+    return wrapped_func
 
 
-def get_promo(request, promo_code_title='', promo_code_token=''):
-    if not promo_code_title and not promo_code_token:
-        raise Exception("promo not specified")
-    # find and return promo
-    connection = MongoClient(request.registry.settings['mongo_uri'])
-    db = connection['mist']    
-    if promo_code_title:
-        promo_code = db.promo_codes.find_one({'title': promo_code_title})
-    else:
-        promo_code = db.promo_codes.find_one({'url_token': promo_code_token})
-    return promo_code
+def send_email(subject, body, recipients, sender=None):
+    """Send email.
+
+    subject: email's subject
+    body: email's body
+    recipients: an email address as a string or an iterable of email addresses
+    sender: the email address of the sender. default value taken from config
+
+    """
+    if not sender:
+        sender = config.EMAIL_FROM
+    if isinstance(recipients, basestring):
+        recipients = [recipients]
+    headers = [
+        "From: %s" % sender,
+        "To: %s" % ", ".join(recipients),
+        "Subject: %s" % subject,
+        "Date: %s" % formatdate()
+    ]
+    message = "%s\r\n\r\n%s" % ("\r\n".join(headers), body)
+    host = config.MAILER_SETTINGS['mail.host']
+    port = config.MAILER_SETTINGS['mail.port']
+    try:
+        server = smtplib.SMTP(host, port)
+        ret = server.sendmail(sender, recipients, message)
+        server.quit()
+        return True
+    except smtp.SMTPException as exc:
+        log.error("Could not send email! Error: %r", exc)
+        return False
+
+
+def ip_from_request(request):
+    """Extract IP address from HTTP Request headers."""
+    return (request.get('HTTP_X_REAL_IP') or
+            request.get('HTTP_X_FORWARDED_FOR') or
+            request.get('REMOTE_ADDR') or
+            '0.0.0.0')
+
+
+def curr_plan_as_dict(user):
+    """Returns the current user plan as a dict to be sent to javascript.
+
+    If no plan exists, it returns an empty dict.
+    If a plan is expired, the has_expired flag is set.
+
+    """
+    if not user.plans:
+        return {}
+    plan = user.plans[-1]
+    return {
+        'title': plan.title,
+        'started': plan.started,
+        'expiration': plan.expiration,
+        'promo_code': plan.promo_code,
+        'has_expired': bool(plan.expiration and plan.expiration < time())
+    }
+
+
+def choose_monitor_server():
+    """Returns the server responsible for monitoring the specified machine.
+
+    Do some nifty balancing and return the IP of the relevant monitor server.
+    TODO: Replace dummy code
+
+    """
+    connection = MongoClient(config.MONGO_URI)
+    monitors = connection['mist'].monitors.find({'status': 'active'})
+    log.debug("monitor = '%s' (%d)" % (monitors, monitors.count()))
+    best_monitor = monitors[0]
+    for monitor in monitors:
+        if monitor['users'] < best_monitor['users']:
+            best_monitor = monitor
+    return best_monitor
+
+
+def get_subscription_history(user):
+    """Return the subscription history of the user.
+
+    Returns a list of the subscription events for a user. The list contains
+    dict with 'title', 'action' and 'time' fields. It is used to display
+    a user's subscription history in the account page.
+
+    """
+    history = []
+    for plan in user.plans:
+        if plan.started:
+            history.append({
+                'title': plan.title,
+                'action': 'started',
+                'time': datetime.date.fromtimestamp(plan.started).isoformat()
+            })
+        if plan.expiration:
+            action = 'expired' if plan.expiration < time() else 'will expire'
+            history.append({
+                'title': plan.title,
+                'action': action,
+                'time': datetime.date.fromtimestamp(plan.started).isoformat()
+            })
+    return history
+
+
+def get_rand_token(bits=256):
+    """Generate a random number of specified length and return its hex string.
+
+    Default is to generate 256 bits = 32 bytes, resulting in a 64 characters
+    token to be generated (since a byte needs 2 hex chars).
+
+    """
+    return hex(getrandbits(bits))[2:-1]

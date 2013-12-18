@@ -1,0 +1,66 @@
+from mist.io.exceptions import MistError
+from mist.io.exceptions import BadRequestError
+from mist.io.exceptions import RequiredParameterMissingError
+from mist.io.exceptions import KeypairParameterMissingError
+from mist.io.exceptions import KeyValidationError
+from mist.io.exceptions import UnauthorizedError
+from mist.io.exceptions import BackendUnauthorizedError
+from mist.io.exceptions import MachineUnauthorizedError
+from mist.io.exceptions import ForbiddenError
+from mist.io.exceptions import NotFoundError
+from mist.io.exceptions import BackendNotFoundError
+from mist.io.exceptions import KeypairNotFoundError
+from mist.io.exceptions import MachineNotFoundError
+from mist.io.exceptions import MethodNotAllowedError
+from mist.io.exceptions import ConflictError
+from mist.io.exceptions import BackendExistsError
+from mist.io.exceptions import KeypairExistsError
+from mist.io.exceptions import InternalServerError
+from mist.io.exceptions import MachineCreationError
+from mist.io.exceptions import ServiceUnavailableError
+from mist.io.exceptions import BackendUnavailableError
+
+
+# PAYMENT REQUIRED (translated as 402 in views)
+class PaymentRequiredError(MistError):
+    msg = "Payment required"
+
+
+# UNAUTHORIZED (translated as 401 in views)
+class UserUnauthorizedError(UnauthorizedError):
+    msg = "User not authenticated. Please log in"
+
+
+class AdminUnauthorizedError(UserUnauthorizedError):
+    msg = "User is not authorized as an administrator"
+
+
+class MonitorServerUnavailableError(ServiceUnavailableError):
+    msg = "Couldn't connect to monitor server"
+
+
+# NOT FOUND (translated as 404 in views)
+class UserNotFoundError(NotFoundError):
+    msg = "Couldn't find user"
+
+
+class MonDataNotFoundError(NotFoundError):
+    msg = "Stats not found"
+
+
+class RuleNotFoundError(NotFoundError, KeyError):
+    msg = "Rule not found"
+
+
+# REDIRET (translated as 302 in views)
+class RedirectError(MistError):
+    """Redirection exception
+
+    This is used exclusively in views to send a 302 HTTP redirection.
+
+    """
+    msg = "Redirecting user to login"
+
+    def __init__(self, url=''):
+        super(RedirectError, self).__init__(url)
+        self.url = url
