@@ -201,6 +201,8 @@ class User(mist.io.model.User):
     def get_uuid_entry(self):
         user2uuid = User2UUID()
         user2uuid.get_from_email(self.email)
+        if not user2uuid:
+            user2uuid.email = self.email
         return user2uuid
 
 
