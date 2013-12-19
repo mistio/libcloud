@@ -315,14 +315,21 @@ def send_email(subject, body, recipients, sender=None):
         "Date: %s" % formatdate()
     ]
     message = "%s\r\n\r\n%s" % ("\r\n".join(headers), body)
-    host = config.MAILER_SETTINGS['mail.host']
-    port = config.MAILER_SETTINGS['mail.port']
+    mail_settings = config.MAILER_SETTINGS                    
+    host = mail_settings.get('mail.host')                     
+    port = mail_settings.get('mail.port', '5555')             
+    username = mail_settings.get('mail.username')             
+    password = mail_settings.get('mail.password')             
+    tls = mail_settings.get('mail.tls')                       
     try:
         server = smtplib.SMTP(host, port)
+        if tls:
+            server.starttls()
+            server.login(username, password)
         ret = server.sendmail(sender, recipients, message)
         server.quit()
         return True
-    except smtp.SMTPException as exc:
+    except smtplib.SMTPException as exc:
         log.error("Could not send email! Error: %r", exc)
         return False
 

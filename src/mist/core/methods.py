@@ -490,7 +490,7 @@ def alert_action(user, rule_id, value, trigger, timestamp,
                                       time_ago,
                                       machine_link)
 
-    return send_email(subject, sender, user.email, body)
+    return send_email(subject, body, user.email, sender)
 
 
 def delete_rule(user, rule_id):
