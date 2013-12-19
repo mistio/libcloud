@@ -1,0 +1,66 @@
+#!/bin/bash
+
+function print_usage {
+cat<<EOF
+usage: $0 options
+
+This is a simle script to pull the branches you want
+
+-h      Show this message
+-d      The directory where the hardcoded files are
+-m      The mist.core root directory
+
+**Important**
+There needs to be a tests_config.yaml and a config.py in the hardcoded dir
+EOF
+}
+
+function auto_config {
+    cp ${TESTSDIR}/tests_config.yaml.dist ${TESTSDIR}/tests_config.yaml
+    diff ${TESTSDIR}/tests_config.yaml ${HARDCODEDDIR}/tests_config.yaml | patch ${TESTSDIR}/tests_config.yaml
+    
+    TESTSYAML=${TESTSDIR}/tests_config.yaml
+    sed -i s/NinjaTests/NinjaTests$RANDOM/ $TESTSYAML
+    sed -i s/NinjaTestsKey/NinjaTestsKey$RANDOM/ $TESTSYAML
+    sed -i s/REPLACEMAIL/stagingtest@mist.io/ $TESTSYAML
+    sed -i s/REPLACEPASSWORD/stagingpassword/ $TESTSYAML
+    
+    cp ${CONFIGDIR}/config.py.dist ${CONFIGDIR}/config.py
+    diff ${CONFIGDIR}/config.py ${HARDCODEDDIR}/config.py | patch ${CONFIGDIR}/config.py
+    
+    BEHAVEDIR=${MISTDIR}/src/mist/core/tests/features
+    sed -i s/TESTMACHINE/TESTMACHINE$RANDOM/ ${BEHAVEDIR}/03machines.feature
+    sed -i s/TESTINGKEY/TESTINGKEY$RANDOM/ ${BEHAVEDIR}/02keys.feature
+    sed -i s/TESTMACHINEIMAGES/TESTMACHINEIMAGES$RANDOM/ ${BEHAVEDIR}/04images.feature
+
+    exit 0
+}
+
+while getopts ":hd:m:" opt; do
+    case $opt in
+    h) 
+        print_usage
+        exit 
+        ;; 
+    d) 
+        HARDCODEDDIR=$OPTARG
+        ;;
+    m)
+	MISTDIR=$OPTARG
+	TESTSDIR=${MISTDIR}/src/mist/core/tests/apitests
+	CONFIGDIR=${MISTDIR}/src/mist/core
+	;;
+    \?)
+        echo "Invalid option: -$OPTARG" >&2
+        echo "mistpull -h for help"
+        exit 1
+        ;;
+    :)
+        echo "Option -$OPTARG requires an argument" >&2
+        exit 1
+        ;;
+
+    esac
+done
+
+auto_config

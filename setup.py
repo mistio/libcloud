@@ -6,9 +6,19 @@ here = os.path.abspath(os.path.dirname(__file__))
 README = open(os.path.join(here, 'README.txt')).read()
 CHANGES = open(os.path.join(here, 'CHANGES.txt')).read()
 
-requires = ['mist.io', 'beaker', 'python-memcached', 'gevent',
-            'pymongo', 'cython', 'pyramid_mailer', 'requests',
-            'behaving', 'customerio','pyjwt', 'nose']
+requires = [
+    'mist.io',
+    'beaker',
+    'python-memcached',
+    'gevent',
+    'pymongo',
+    'cython',
+    'requests',
+    'behaving',
+    'customerio',
+    'pyjwt',
+    'nose',
+]
 
 setup(name='mist.core',
       version='0.9.12',
@@ -20,12 +30,12 @@ setup(name='mist.core',
         "Topic :: Internet :: WWW/HTTP",
         "Topic :: Internet :: WWW/HTTP :: WSGI :: Application",
         ],
-      author='unweb.me',
-      author_email='info@unweb.me',
+      author='mist.io',
+      author_email='info@mist.io',
       url='https://mist.io',
       keywords='web cloud mobile amazon rackspace openstack libcloud',
       packages=find_packages('src'),
-      package_dir = {'':'src'},
+      package_dir={'':'src'},
       namespace_packages=['mist'],
       include_package_data=True,
       zip_safe=False,
@@ -35,10 +45,11 @@ setup(name='mist.core',
       entry_points={
          'console_scripts': [
             'cacher = mist.core.cache:run',
-            'dbinit = mist.core:dbinit',
-            'dbchange = mist.core:dbchange',
-            'update_metrics = mist.core:update_metrics',
-            'update_customer_data = mist.core:update_customer_data'
+            'dbinit = mist.core.scripts.helpers:dbinit',
+            'dbchange = mist.core.scripts.helpers:dbchange',
+            'update_metrics = mist.core.scripts.helpers:update_metrics',
+            'update_customer_data = mist.core.scripts.customer_io:update_customer_data',
+            'manage_users = mist.core.scripts.manage_users.script:main',
          ],
         'paste.app_factory': [
             'main = mist.core:main',

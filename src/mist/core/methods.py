@@ -1,0 +1,684 @@
+"""Mist Core Methods
+
+Here is where all the logic exists. All operations are implemented here.
+They use model classes defined in mist.core.methods.
+
+Here there should be no references to request, session, http redirects,
+mongo, memcache. Request and session are pyramid related and only
+referenced in views. Mongo and memcache are persistance related and
+only referenced in dal. Here there should only exist pure python
+functions operating on objects imported from mist.core.model.
+
+"""
+
+
+import logging
+import requests
+import json
+import datetime
+import urlparse
+import math
+from time import time
+
+import stripe
+
+from mist.core import config
+from mist.core.helpers import send_email, log_event, choose_monitor_server
+from mist.core.helpers import get_rand_token
+from mist.core.model import Machine, Rule, Plan, Promo
+from mist.io.exceptions import BadRequestError, MethodNotAllowedError
+from mist.io.exceptions import NotFoundError, ServiceUnavailableError
+from mist.core.exceptions import MonitorServerUnavailableError
+from mist.core.exceptions import PaymentRequiredError
+
+
+log = logging.getLogger(__name__)
+
+
+def enable_monitoring(user, backend_id, machine_id, name='',
+                      dns_name='', public_ips=None):
+    """Enable monitoring for a machine.
+
+    * Notifies monitor server to enable monitoring for machine.
+    * Adds the machine on the monitored machines dict of the backend and adds
+      a uuid entry in user2uuid.
+
+    """
+
+    log.info("%s: Enabling monitoring for machine '%s' in backend '%s'.",
+             user.email, machine_id, backend_id)
+
+    # check if monitoring already enabled
+    if machine_id in user.backends[backend_id].machines:
+        machine = user.backends[backend_id].machines[machine_id]
+        if machine.hasMonitoring:
+            raise BadRequestError("Machine already has monitoring enabled.")
+
+    # check if plan allows to enable monitoring
+    plan = user.plans.get_curr_plan()
+    if plan is None:
+        PaymentRequiredError("Please upgrade to a plan to enable monitoring.")
+    if plan.has_expired():
+        PaymentRequiredError("Plan has expired. Please upgrade to a plan "
+                             "to enable monitoring.")
+    mon_count = user.count_mon_machines()
+    if mon_count >= plan.machine_limit:
+        log.error("User %s tried to enable monitoring for a machine but "
+                  "there are already %d machines with monitoring enabled.",
+                  user.email, mon_count)
+        raise PaymentRequiredError("Monitoring is limited to %s machines for "
+                                   "your plan. Please upgrade your plan."
+                                   % mon_count)
+        #TODO: redirect to plans page?
+
+    # if machine has an entry, just update it
+    if machine_id in user.backends[backend_id].machines:
+        machine = user.backends[backend_id].machines[machine_id]
+    else:
+    # else create the machine object
+        machine = Machine()
+    if not machine.monitor_server:
+        machine.monitor_server = choose_monitor_server()
+    if not machine.uuid:
+        machine.uuid = get_rand_token(128)
+    if not machine.collectd_password:
+        machine.collectd_password = get_rand_token(64)
+    machine.dns_name = dns_name
+    machine.name = name
+    machine.public_ips = public_ips
+    if not machine.dns_name and machine.public_ips:
+        machine.dns_name = machine.public_ips[0]
+    machine.hasMonitoring = True
+
+    # attempt to contact monitor server and enable monitoring for the machine
+    monitor_server = machine.monitor_server
+    monitor_url = urlparse.urlparse(monitor_server.uri).hostname
+    payload = {
+        'uuid': machine.uuid,
+        'passwd': machine.collectd_password,
+        'monitor_server': monitor_url
+    }
+    try:
+        ret = requests.put(monitor_server.uri + "/machines", params=payload)
+        if ret.status_code == 200:
+            log.info("Added machine to monitor server.")
+        elif ret.status_code == 409:
+            log.info("Machine already exists in monitor server.")
+            # continue since for some reason it didn't exist in our db
+        else:
+            log.error("disable_monitoring: Monitor server bad response %d:%s",
+                      ret.status_code, ret.text)
+            raise MonitorServerUnavailableError()
+    except:
+        raise MonitorServerUnavailableError()
+
+    # since we succesfully added the machine to the monitor server, save to db
+    # also create an entry in user2uuid
+    with user.lock_n_load():
+        user.backends[backend_id].machines[machine_id] = machine
+        uuid_entry = user.get_uuid_entry()
+        uuid_entry.machine_list.append(machine.uuid)
+        uuid_entry.save()
+        user.save()
+        log.debug("Updating user %s monitor information in mongo.", user.email)
+
+    log_event(user.email, action='enableMon', backendId=backend_id,
+              machineId=machine_id, payload=payload)
+
+    # create a dummy rule to periodically check if we get data from the
+    # machine and push it to mist.monitor (don't actually add it as a rule
+    # in local mongo).
+    rule = {'rule_id': 'mist-check-%s' % machine_id,
+            'backend': backend_id,
+            'machine': machine_id,
+            'metric': 'load',
+            'operator': 'gt',
+            'value': 100,
+            'action': 'alert',
+            'time_to_wait': 30,
+            'command': None}
+    payload = rule
+    payload['rule_action'] = 'add'
+    payload['email'] = user.email
+    payload['uuid'] = machine.uuid
+    payload['backend_id'] = backend_id
+    payload['machine_id'] = machine_id
+    payload['machine_password'] = machine.collectd_password
+    json_data = json.dumps(payload)
+    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
+    uri = "%s/machines/%s/rules" % (machine.monitor_server.uri,
+                                    machine.uuid)
+    req = requests.put(uri, headers=headers, data=json_data)
+
+
+def disable_monitoring(user, backend_id, machine_id):
+    """Disable monitoring for a machine.
+
+    * Notifies monitor server to disable monitoring for machine.
+    * Deletes all rules for machine from db. Rules on monitor server were
+      automatically deleted on monitor when disabling monitoring.
+    * Unsets the hasMonitoring flag for the machine on db and deletes the uuid
+      entry on user2uuid.
+
+    """
+
+    log.info("%s: Disabling monitoring for machine '%s' in backend '%s'.",
+             user.email, machine_id, backend_id)
+
+    # check if machine has monitoring enabled
+    machine = user.backends[backend_id].machines[machine_id]
+    if not machine.hasMonitoring:
+        raise BadRequestError("Machine doesn't appear to have "
+                              "monitoring enabled.")
+
+    # tell monitor server to no longer monitor this uuid
+    try:
+        url = "%s/machines/%s" % (machine.monitor_server.uri, machine.uuid)
+        ret = requests.delete(url)
+        if ret.status_code != 200:  # FIXME: handle this better
+            log.error("disable_monitoring: Monitor server bad response %d:%s",
+                      ret.status_code, ret.text)
+            raise MonitorServerUnavailableError()
+        log.debug("Monitor server good response in disable_monitoring")
+    except Exception as exc:
+        log.error("Exception %s while asking monitor server in "
+                  "disable_monitoring", exc)
+        raise MonitorServerUnavailableError()
+
+    # since we succesfully disabled in monitor server, update local database
+    with user.lock_n_load():
+        # delete rules
+        ids_to_delete = [rule_id for rule_id in user.rules
+                         if user.rules[rule_id].uuid == machine.uuid]
+        for rule_id in ids_to_delete:
+            del user.rules[rule_id]
+        # update monitoring information
+        user.backends[backend_id].machines[machine_id].hasMonitoring = False
+        user.save()
+        # delete uuid_entry
+        uuid_entry = user.get_uuid_entry()
+        if machine.uuid in uuid_entry.machine_list:
+            uuid_entry.machine_list.remove(machine.uuid)
+            uuid_entry.save()
+        else:
+            log.error("While disabling monitoring, couldn't find uuid in "
+                      "user2uuid table.")
+
+    log_event(user.email, action='disableMon', backendId=backend_id,
+              machineId=machine_id)
+
+
+def disable_monitoring_all(user):
+    for backend_id, backend in user.backends.items():
+        for machine_id, machine in backend.machines.items():
+            if machine.hasMonitoring:
+                try:
+                    disable_monitoring(user, backend_id, machine_id)
+                except Exception as exc:
+                    log.error("While disabling all monitoring for %s, we got "
+                              "error %r. Will continue.", user.email, exc)
+
+
+def cancel_plan(user):
+    if not user.plans:
+        raise BadRequestError("user doesn't appear to have any plans.")
+    if not user.customerId:
+        raise BadRequestError("user doesn't appear to have any paid plans.")
+    try:
+        cu = stripe.Customer.retrieve(user.customerId)
+        cancel = cu.cancel_subscription(at_period_end=True)
+        period_end = cancel.get('current_period_end')
+        # plan will be cancelled at end of period
+        with user.lock_n_load():
+            user.plans[-1].expiration = period_end
+            user.save()
+    except Exception as exc:
+        raise ServiceUnavailableError("stripe error: %r" % exc)
+
+
+def purchase_plan(user, plan_title, promo_code='', card=''):
+    if plan_title not in (plan['title'] for plan in config.PLANS):
+        raise NotFoundError("Plan '%s' not found." % plan_title)
+
+    # find plan
+    for p in config.PLANS:
+        if plan_title == p['title']:
+            plan = p
+            break
+
+    limit = plan['machine_limit']
+    mon_count = 0
+    for backend in user.backends.values():
+        for machine in backend.machines.values():
+            if machine.hasMonitoring:
+                mon_count += 1
+    if mon_count > limit:
+        raise MethodNotAllowedError("You have %d monitored machines, but the "
+                                    "new plan allows only %d."
+                                    % (mon_count, limit))
+
+    no_stripe = False
+    promo = None
+    if promo_code:
+        if promo_code not in user.promo_codes:
+            raise ForbiddenError("User doesn't have '%s' promo assigned.",
+                                  promo_code)
+        promo = Promo()
+        promo.get_from_code(promo_code)
+        if not promo:
+            raise NotFoundError("promo code")
+        if not promo.stripe_coupon_id:
+            # no stripe only in case of non-stripe promo
+            no_stripe = True
+
+    if not no_stripe:
+        stripe.api_key = config.STRIPE_SECRET_APIKEY
+
+        # if user doesn't exist in stripe, create him first
+        if not user.customerId:
+            log.info("Creating user %s in stripe.", user.email)
+            customer = stripe.Customer.create(
+                description = user.email,
+                email = user.email
+            )
+            with user.lock_n_load():
+                user.customerId = customer.id
+                user.save()
+        # retrieve user and update subscription
+        subscription = {'plan': plan_title}
+        if card:
+            subscription['card'] = card
+        if promo:
+            subscription['coupon'] = promo.stripe_coupon_id
+        customer = stripe.Customer.retrieve(user.customerId)
+        customer.update_subscription(**subscription)
+        customer = stripe.Customer.retrieve(user.customerId)
+        with user.lock_n_load():
+            user.card = customer['cards']['data'][0]['last4']
+            user.save()
+
+    with user.lock_n_load():
+        # expire previous plan, if it exists
+        if user.plans:
+            user.plans[-1].expiration = time()
+        # create and append new plan
+        new_plan = Plan()
+        new_plan.title = plan['title']
+        new_plan.machine_limit = plan['machine_limit']
+        new_plan.started = time()
+        if no_stripe:
+            # 100% discount non-stripe promo
+            new_plan.expiration = time() + promo.duration * 24 * 60 * 60
+        if promo:
+            new_plan.promo_code = promo.code
+            user.promo_codes.remove(promo.code)
+        user.plans.append(new_plan)
+        user.save()
+
+
+def add_card(user, card):
+    """Add a credit card to a user's account in stripe."""
+    stripe.api_key = config.STRIPE_SECRET_APIKEY
+    if user.customerId:
+        customer = stripe.Customer.retrieve(user.customerId)
+        customer.card = card
+        customer.save()
+        card_last4 = customer['cards']['data'][0]['last4']
+        with user.lock_n_load():
+            user.card = card_last4
+            user.save()
+        log.info("Updated credit card (%s) for %s.", user.card, user.email)
+    else:
+        raise BadRequestError("User doesn't have a customer id set.")
+
+
+def get_stats(user, backend_id, machine_id,
+              start='', stop='', step='', expression=''):
+    """Get all monitor data for this machine
+
+    We contact the monitor server to get all collected data for a certain
+    machine. We send tha data to the client to draw them (js).
+
+    """
+    machine = user.backends[backend_id].machines[machine_id]
+    if not machine.hasMonitoring:
+        raise MethodNotAllowedError("Machine doesn't have monitoring enabled.")
+    if not machine.monitor_server:
+        raise NotFoundError("Monitor server not found.")
+
+    uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)
+    args = []
+    if expression:
+        args.append("expression=%s" % expression)
+    if start:
+        args.append("start=%s" % start)
+    if stop:
+        args.append("stop=%s" % stop)
+    if step:
+        args.append("step=%s" % step)
+    args = '&'.join(args)
+    if args:
+        uri += "?%s" % args
+    try:
+        ret = requests.get(uri, timeout=8)
+        return ret.json()
+    except Exception as exc:
+        log.error("Stats not found: %s", exc)
+        raise ServiceUnavailableError()
+
+
+def get_loadavg(user, backend_id, machine_id, start='', stop=''):
+    """Get the loadavg png displayed in the machines list view."""
+    machine = user.backends[backend_id].machines[machine_id]
+    if not machine.hasMonitoring:
+        raise MethodNotAllowedError("Machine doesn't have monitoring enabled.")
+    if not machine.monitor_server:
+        raise NotFoundError("Monitor server not found.")
+
+    uri = "%s/machines/%s/loadavg" % (machine.monitor_server.uri, machine.uuid)
+    args = []
+    if start:
+        args.append("start=%s" % start)
+    if stop:
+        args.append("stop=%s" % stop)
+    args = '&'.join(args)
+    if args:
+        uri += "?%s" % args
+    try:
+        ret = requests.get(uri, timeout=8)
+        headers = {'Content-type': 'image/png', 'Accept': '*/*'}
+        ret = requests.get(str(ret.json()), headers=headers)
+        return ret.content
+    except Exception as exc:
+        log.error("Load average png not found: %s", exc)
+        raise ServiceUnavailableError()
+
+
+def alert_action(user, rule_id, value, trigger, timestamp,
+                 backend_id='', machine_id='', action=''):
+    """Notify user that alert was triggered.
+
+    params:
+        user: The user object of the user whose alert is being triggered.
+        rule_id: The id of the rule triggered. None if it's a dummy rule.
+        value: The current value of the rules metric. None if no data alert.
+        backend_id, machine_id: Required iff rule_id is None.
+        action: Optional, will override the action string sent by email
+        trigger: Not sure what this is, but it sure is required.
+    """
+
+    if rule_id:
+        # not a dummy rule
+        rule = user.rules[rule_id]
+        backend_id = rule.backend
+        machine_id = rule.machine
+    machine = user.backends[backend_id].machines[machine_id]
+
+    if value is None:
+        # no data alert
+        if not rule_id:
+            # dummy rule
+            condition = "No data"
+            metric = "Monitoring data"
+            value = "unavailable"
+        else:
+            # no data for user defined rule
+            condition = "Monitoring data unavailable"
+            metric = "Monitoring data"
+            value = "unavailable"
+    else:
+        # regular alert
+        condition = str(rule)
+        if not action:
+            action = rule.action
+        metric = rule.metric
+
+    state = "OK" if trigger == 0 else "WARNING"
+    # calculate nice host label
+    ips = ", ".join(machine.public_ips)
+    hostname = machine.dns_name if machine.dns_name != 'n/a' else ''
+    if not hostname:
+        host = ips
+    else:
+        host = "%s (%s)" % (hostname, ips)
+
+    # calculate current time in human readable format
+    local_time = datetime.datetime.now().strftime('%a, %d %b %Y %H:%M:%S')
+    local_time = "%s PDT (UTC-7)" % local_time
+
+    # calculate time ago in human readable format
+    secs = abs(int(time() - timestamp))
+    mins, secs = divmod(secs, 60)
+    hours, mins = divmod(mins, 60)
+    time_ago = ""
+    if hours:
+        time_ago += "%dh" % hours
+    if mins:
+        time_ago += "%dm" % mins
+    if secs:
+        time_ago += "%ds" % secs
+    if time_ago:
+        time_ago += " ago"
+    else:
+        time_ago = "just now"
+
+    if metric == 'cpu':
+        formatted_value = '%s%%' % int(value * 100)
+    elif metric == 'ram':
+        formatted_value = '%s%%' % int(value)
+    elif metric == 'network-tx' or metric == 'disk-write':
+        formatted_value = '%s KB/s' % int(value / 1000)
+    else:
+        formatted_value = '%s' % value
+
+    machine_link = "%s/#/machines/%s" % (config.CORE_URI, machine_id)
+
+    # construct email
+    sender = 'alert@mist.io'
+    subject = "[mist.io] *** %s *** from %s: %s" % (state,
+                                                    machine.name,
+                                                    metric)
+    body = config.ALERT_EMAIL_BODY % (machine.name,
+                                      host,
+                                      condition,
+                                      state,
+                                      action,
+                                      local_time,
+                                      state,
+                                      metric,
+                                      formatted_value,
+                                      time_ago,
+                                      machine_link)
+
+    return send_email(subject, sender, user.email, body)
+
+
+def delete_rule(user, rule_id):
+    """Delete a rule."""
+    rule = user.rules[rule_id]
+    machine = user.backends[rule.backend].machines[rule.machine]
+    payload = rule.as_dict()
+
+    # Remove from monitor server.
+    # payload = rule
+    payload['rule_action'] = 'remove'
+    payload['rule_id'] = rule_id
+    payload['uuid'] = machine.uuid
+    json_data = json.dumps(payload)
+    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
+    uri = "%s/machines/%s/rules" % (machine.monitor_server.uri, machine.uuid)
+    # FIXME: should be DEL
+    req = requests.put(uri, headers=headers, data=json_data)
+    # TODO: check response?
+
+    # Delete rule from local mongo
+    with user.lock_n_load():
+        del user.rules[rule_id]
+        user.save()
+
+
+def add_rule(user, backend_id, machine_id, metric, operator, value, action,
+             time_to_wait=60, command=None):
+    """Create a new rule."""
+    if metric == 'network-tx':
+        max_value = 12500
+    elif metric == 'disk-write':
+        max_value = 30000
+    else:
+        max_value = 100
+    rule_id = 'rule%d' % user.rule_counter
+    # update rule locally
+    rule = Rule()
+    rule.backend = backend_id
+    rule.machine = machine_id
+    rule.rule_id = rule_id
+    rule.metric = metric
+    rule.operator = operator
+    rule.value = value
+    rule.command = command
+    rule.time_to_wait = time_to_wait
+    rule.max_value = max_value
+    rule.action = action
+    with user.lock_n_load():
+        user.rules[rule_id] = rule
+        user.rule_counter += 1
+        _push_rule(user, rule_id)
+        user.save()
+    return rule_id
+
+
+def update_rule(user, rule_id, metric=None, operator=None, value=None,
+                action=None, command=None):
+    """Update an existing rule."""
+    with user.lock_n_load():
+        if metric:
+            if metric == 'network-tx':
+                max_value = 12500
+            elif metric == 'disk-write':
+                max_value = 30000
+            else:
+                max_value = 100
+            user.rules[rule_id].metric = metric
+            user.rules[rule_id].max_value = max_value
+        if operator:
+            user.rules[rule_id].operator = operator
+        if value:
+            user.rules[rule_id].value = value
+        if action:
+            user.rules[rule_id].action = action
+        if command:
+            user.rules[rule_id].command = command
+        _push_rule(user, rule_id)
+        user.save()
+    return rule_id
+
+
+def _push_rule(user, rule_id):
+    """Push a rule to the monitor server.
+
+    This is called whenever updating or adding a new rule.
+    """
+    rule = user.rules[rule_id]
+    machine = user.backends[rule.backend].machines[rule.machine]
+    payload = rule.as_dict()
+    payload['rule_action'] = 'add'
+    payload['email'] = user.email
+    payload['uuid'] = machine.uuid
+    payload['machine_password'] = machine.collectd_password
+    payload['rule_id'] = rule_id
+    json_data = json.dumps(payload)
+    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
+    uri = "%s/machines/%s/rules" % (machine.monitor_server.uri, machine.uuid)
+    log.debug("Push rule '%s' payload is '%s'", rule_id, payload)
+    req = requests.put(uri, headers=headers, data=json_data)
+    # TODO: check response
+
+
+def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
+              duration=30, expiration=0,
+              use_stripe=None, send_to_purchase=False):
+    """Add a new promo
+
+    code: the promo's title. will become uppercase, spaces removed
+    discount: int in [1, 100], discount as percentage.
+    max_users: maximum number of users that can user the promo. 0 means inf
+    duration: promo's duration in days. will be rounded to months if stripe
+    expiration: promo's expiration timestamp. 0 means it doesn't expire.
+    stripe: whether this will correspond to a stripe coupon or not.
+            has to be true if discount < 100
+            if None, it defaults to True for discount != 100, else False
+    send_to_purchase: redirect user to buy plan with promo.
+                      promo must be stripe compatible and.
+                      used for register url's with promo tokens
+                      defaults to False
+
+    """
+
+    if discount != 100:
+        if use_stripe is None:
+            use_stripe = True
+        if not use_stripe:
+            raise BadRequestError("Can't create non-stripe promo "
+                                  "for discount < 100%")
+    if not use_stripe and send_to_purchase:
+        raise BadRequestError("send_to_purchase supposes stripe promo.")
+
+    if use_stripe:
+        duration = int(math.ceil(float(duration)/31) * 30)
+
+    promo = Promo()
+    promo.code = code.replace(' ', '').upper()
+    promo.expiration = expiration
+    promo.duration = duration
+    promo.plans = plans
+    promo.discount = discount
+    promo.max_users = max_users
+    promo.url_token = get_rand_token(64)
+
+    if use_stripe:
+        promo.duration = int(math.ceil(float(duration)/31) * 30)
+        promo.stripe_coupon_id = promo.code
+        if send_to_purchase:
+            promo.send_to_purchase = True
+
+        stripe.api_key = config.STRIPE_SECRET_APIKEY
+        coupon = {
+            'id': promo.code,
+            'duration': 'repeating',
+            'duration_in_months': promo.duration,
+            'percent_off': promo.discount,
+            #'redeem_by': promo.expiration,
+        }
+        if promo.max_users:
+            coupon['max_redemptions'] = promo.max_users
+        ret = stripe.Coupon.create(**coupon)
+        log.error('stripe create coupon %s', ret)
+        # TODO: check all went well
+
+    promo.create()
+    return promo
+
+
+def assign_promo(user, promo_code='', promo_token='', force=False):
+    """Assign a promo to some user.
+
+    If user has already been assigned the promo, it won't be readded, unless
+    force is true.
+
+    """
+    if not promo_code and not promo_token:
+        raise RequiredParameterMissingError("promo_code or promo_token")
+    promo = Promo()
+    if promo_code:
+        promo.get_from_code(promo_code)
+    else:
+        promo.get_from_token(promo_token)
+    if not promo:
+        raise NotFoundError("promo")
+    if user.email in promo.users and not force:
+        raise ForbiddenError("user has already been assigned the promo.")
+    with user.lock_n_load():
+        user.promo_codes.append(promo.code)
+        user.save()
+    promo.users.append(user.email)
+    promo.save()

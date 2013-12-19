@@ -239,7 +239,10 @@ $(document).ready(function() {
         if (!$this.hasClass('disabled')) {
             var pass1 = $("#pwreset input[name='password']").val();
             var pass2 = $("#pwreset input[name='password_confirm']").val();
-            if (pass1.length < 6) {
+            if (pass1.length && pass1 != pass2) {
+                $('#pwreset .modal-footer input').button('disable');
+            }
+            else if (pass1.length < 6) {
                 ajaxerror.text('Password too short').show();
             } else if (((!(pass1.match(/([0-9])/))) && (!(pass1.match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!(pass1.match(/([a-zA-Z])/)))) {
                 ajaxerror.text('Password strengh too low').show();
@@ -251,7 +254,7 @@ $(document).ready(function() {
                 var pwreset_key = document.location.search.split('?key=')[1];
                 $.ajax({
                     type: "POST",
-                    data: 'password=' + pass1+'&password_confirm='+pass2+'&key='+pwreset_key,
+                    data: 'password=' + encodeURIComponent(pass1) + '&key=' + pwreset_key,
                     url: '/reset_password',
                     headers: { "cache-control": "no-cache" },
                     success: function(data) {
@@ -305,7 +308,10 @@ $(document).ready(function() {
         if (!$this.hasClass('disabled')) {
             var pass1 = $("#pwset input[name='password']").val();
             var pass2 = $("#pwset input[name='password_confirm']").val();
-            if (pass1.length < 6) {
+            if (pass1.length && pass1 != pass2) {
+                $('#pwreset .modal-footer input').button('disable');
+            }
+            else if (pass1.length < 6) {
                 ajaxerror.text('Password too short').show();
             } else if (((!(pass1.match(/([0-9])/))) && (!(pass1.match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!(pass1.match(/([a-zA-Z])/)))) {
                 ajaxerror.text('Password strengh too low').show();
@@ -317,7 +323,7 @@ $(document).ready(function() {
                 var pwset_key = document.location.search.split('?key=')[1];
                 $.ajax({
                     type: 'POST',
-                    data: 'password=' + encodeURIComponent(pass1)+'&password_confirm='+encodeURIComponent(pass2)+'&key='+pwset_key,
+                    data: 'password=' + encodeURIComponent(pass1) + '&key=' + pwset_key,
                     url: '/set_password',
                     headers: {'cache-control': 'no-cache'},
                     success: function(data) {
@@ -414,7 +420,7 @@ $(document).ready(function() {
                         loader.hide();
                         $this.removeClass('disabled');
                         mailfield.attr('disabled', false);
-                        if (jqXHR.status == 302){
+                        if (jqXHR.status == 409){
                             ajaxerror.text('Already registered!').show();
                             // google analytics, fire tracking event
                             _gaq.push(['_trackEvent', 'Register', 'Already registered']);

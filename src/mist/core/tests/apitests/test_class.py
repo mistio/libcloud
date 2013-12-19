@@ -7,7 +7,8 @@ from pymongo import MongoClient
 import yaml
 from Crypto.PublicKey import RSA
 
-from mist.io.TestsApi import backends, keypairs, machines
+from mist.io.tests import backends, keypairs, machines
+from mist.core import config
 import login as login
 
 
@@ -38,7 +39,7 @@ class TestClass(unittest.TestCase):
         a test is run the self.test_config dict is a replica of the
         yaml file.
         """
-        self.path = os.getcwd() + "/src/mist/core/TestsApi/tests_config.yaml"
+        self.path = os.getcwd() + "/src/mist/core/tests/apitests/tests_config.yaml"
         config_file = open(self.path, 'r')
         self.test_config = yaml.load(config_file) or {}
         config_file.close()
@@ -328,7 +329,7 @@ class TestClass(unittest.TestCase):
     def test_035_add_second_key(self):
         """--->Add second Key"""
         print "\n>>>Asking mist.io to generate private key"
-        priv_key = keypairs.generate_keypair(self.uri)
+        priv_key = keypairs.generate_keypair(self.uri, cookie=self.cookie)
         private = priv_key['priv']
 
         #If the randomly generated key name already exists, generate another one
@@ -580,8 +581,7 @@ class TestClass(unittest.TestCase):
         except:
             raise IOError
 
-        mongo_uri = user_config['MONGO_URI']
-        conn = MongoClient(mongo_uri)
+        conn = MongoClient(config.MONGO_URI)
         if not conn:
             print "Can't connect to mongodb"
         users = conn.mist.users

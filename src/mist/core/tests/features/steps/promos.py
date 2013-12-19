@@ -4,7 +4,7 @@
        I fill in a random password                                 |login_fillin_random_password()
 
    Then:
-       I should receive an email containing "{text}"               |login_receive_email_containing_text() 
+       I should receive an email containing "{text}"               |login_receive_email_containing_text()
 
 
 """
@@ -14,6 +14,8 @@ from behave import given, when, then
 
 from general import time_fast, rand_str
 from login import MIST_URL
+
+from mist.core import config
 
 #PROMOS
 promos = {}
@@ -26,24 +28,21 @@ promos = {}
 @given(u'promos')
 def backends_credentials(context):
     import os
-    
+
     global promos
-    
-    user_config = {}
-    file = os.getcwd() + "/settings.py"
-    execfile (file, user_config)
-    promos = user_config['PROMO_CODES']
-    
+
+    promos = config.PROMO_CODES
+
     #SINGLE_PLAN_NO_PURCHASE = promos['SINGLE_PLAN_NO_PURCHASE']
     #SINGLE_PLAN_PURCHASE = promos['SINGLE_PLAN_PURCHASE']
     #DUAL_PLAN_NO_PURCHASE = promos['DUAL_PLAN_NO_PURCHASE']
     #DUAL_PLAN_PURCHASE = promos['DUAL_PLAN_PURCHASE']
-    
-    
+
+
 @given(u'a new random mail')
 def given_new_random_mail(context):
     i = int(random()*10000000)
-    context.email = "test%d@mist.io" % i 
+    context.email = "test%d@mist.io" % i
 
 
 @when(u'I visit a "{promo_type}" promo link')

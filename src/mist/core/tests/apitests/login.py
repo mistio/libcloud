@@ -1,4 +1,4 @@
-from mist.io.TestsApi.MyRequestsClass import MyRequests
+from mist.io.tests.MyRequestsClass import MyRequests
 
 
 def login(uri, username, password, cookie=None):

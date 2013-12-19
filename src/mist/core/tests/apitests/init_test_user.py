@@ -3,10 +3,11 @@ import os
 from pymongo import MongoClient
 from libcloud.compute.types import Provider
 import yaml
+from mist.core import config
 
 
 def main():
-    path = os.getcwd() + "/src/mist/core/TestsApi/tests_config.yaml"
+    path = os.getcwd() + "/src/mist/core/tests/apitests/tests_config.yaml"
     config_file = open(path, 'r')
     test_config = yaml.load(config_file) or {}
     config_file.close()
@@ -14,17 +15,8 @@ def main():
     username = test_config['USERNAME']
     password = test_config['PASSWORD']
 
-    try:
-        user_config = {}
-        execfile(os.getcwd() + '/settings.py',
-                {'Provider': Provider},
-                user_config)
-    except:
-        raise IOError
 
-    # Write fixtures
-    mongo_uri = user_config['MONGO_URI']
-    with MongoClient(mongo_uri) as conn:
+    with MongoClient(config.MONGO_URI) as conn:
         if not conn:
             print "Can't connect to mongodb"
 
