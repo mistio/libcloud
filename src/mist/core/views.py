@@ -832,6 +832,7 @@ def reset_password(request):
         with user.lock_n_load():
             user.password = sha256(password).hexdigest()
             user.password_reset_token_created = 0
+            user.save()
         return OK
     raise BadRequestError("Bad method %s" % request.method)
 
