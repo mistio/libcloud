@@ -237,9 +237,9 @@ def zendesk_sso(user, return_to=''):
     payload = {
         'iat': int(time()),
         'jti': str(uuid.uuid1()),
-        'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')),
-        'email': user.get('email',''),
-        'external_id' : str(user.get('_id'))
+        'name': str(user.first_name + ' ' + user.last_name),
+        'email': user.email
+        #'external_id' : str(user.email)
     }
     subdomain = 'mistio'
     shared_key = 'm62Svl6f9uk66sPVY94IfSMybeWzmVyTlkmsCsRy49ZP4m61'
