@@ -310,7 +310,7 @@ def update_user_settings(request):
             if params.get('feedback'):
                 user.feedback.submitted = True
             user.save()
-        return OK
+        return {}
 
     if action == 'update_password':
         current_password = params.get('current_password', '')
@@ -324,7 +324,7 @@ def update_user_settings(request):
             with user.lock_n_load():
                 user.password = sha256(params['password']).hexdigest()
                 user.save()
-        return OK
+        return {}
 
 
 @view_config(route_name='users', renderer='json')
