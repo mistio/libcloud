@@ -41,7 +41,7 @@ from mist.io.exceptions import *
 from mist.core.exceptions import *
 
 from mist.core import config
-from mist.core.model import User, Promo, Plan, get_all_users, get_all_promos, Backend
+from mist.core.model import User, Promo, Plan, get_all_users, get_users_count, get_all_promos, Backend
 import mist.io.methods
 import mist.core.methods
 import mist.io.views
@@ -764,6 +764,12 @@ def confirm(request):
         user.last_login = time()
         log.debug("will now save (register)")
         user.save()
+
+        body = """one step closer to world domination!\n%s/%s confirmed""" \
+                    % (get_users_count(confirmed=True),
+                       get_users_count())
+        subject='[mist.io] new user: %s' % user.email,
+        send_email(subject, body, 'we@mist.io')
 
     return HTTPFound('/set_password?key=%s' % key)
 
