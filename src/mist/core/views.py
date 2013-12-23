@@ -793,7 +793,6 @@ def forgot_password(request):
 
     subject = config.RESET_PASSWORD_EMAIL_SUBJECT
     body = config.RESET_PASSWORD_EMAIL_BODY
-    body = request.registry.settings['reset_password_email_body']
     body = body % (user.email,
                    config.CORE_URI,
                    encrypt("%s:%s" % (token, email), config.SECRET),
@@ -839,6 +838,7 @@ def reset_password(request):
         with user.lock_n_load():
             user.password = sha256(password).hexdigest()
             user.password_reset_token_created = 0
+            user.save()
         return OK
     raise BadRequestError("Bad method %s" % request.method)
 
