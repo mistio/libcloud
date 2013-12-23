@@ -39,7 +39,7 @@ def update_customer_data():
             # TODO: wtf is this token for?
             ## token = "%s" % encrypt("%s:%s:%s" % (user['_id'], user['email'],\
             ## timestamp), secret),
-            plan_title = plan.code if plan else '',
+            plan_title = plan.title if plan else '',
             plan_trial = plan.isTrial if plan else '',
             plan_expiration = plan.expiration if plan else '',
         )
