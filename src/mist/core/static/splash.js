@@ -636,6 +636,8 @@ function closeOnEscape(e) {
     }
     if (e.keyCode == 13) {
         $('#pwreset .modal-footer input:enabled').click();
+        $('#pwset .modal-footer input:enabled').click();
+        $('#forgot .modal-footer input:enabled').click();
     }
 }
 
