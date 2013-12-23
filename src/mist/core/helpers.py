@@ -238,8 +238,8 @@ def zendesk_sso(user, return_to=''):
         'iat': int(time()),
         'jti': str(uuid.uuid1()),
         'name': str(user.first_name + ' ' + user.last_name),
-        'email': user.email
-        #'external_id' : str(user.email)
+        'email': user.email,
+        'external_id' : str(user._dict.get('_id'))
     }
     subdomain = 'mistio'
     shared_key = 'm62Svl6f9uk66sPVY94IfSMybeWzmVyTlkmsCsRy49ZP4m61'
