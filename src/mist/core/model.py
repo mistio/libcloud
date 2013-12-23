@@ -214,6 +214,15 @@ def get_all_users(mongo_uri=None):
     cache = MemcacheClient(config.MEMCACHED_HOST)
     return (User(user_dict, conn, cache) for user_dict in users_cursor)
 
+def get_users_count(mongo_uri=None, confirmed=False):
+    "return the number of all users, optionally confirmed only users"
+    conn = MongoClient(mongo_uri or config.MONGO_URI)
+    db = conn['mist']
+    if confirmed:
+        users_count = db.users.find({'status':'confirmed'})
+    else:
+        users_count = db.users.find()
+    return users_count.count()
 
 ##############
 
