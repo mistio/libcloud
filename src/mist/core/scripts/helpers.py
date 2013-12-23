@@ -77,7 +77,7 @@ def update_metrics():
         if user.status != 'confirmed':
             continue
         confirmed_users += 1
-        if time() - user.last_login > 60 * 60 * 24 * 7:
+        if time() - user.last_login < 60 * 60 * 24 * 7:
             active_users += 1
         backends += len(user.backends)
         keypairs += len(user.keypairs)
