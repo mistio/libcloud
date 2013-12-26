@@ -226,7 +226,7 @@ def purchase_plan(request):
                                              "previously been assigned.")
             mist.core.methods.assign_promo(user, promo_code)
     mist.core.methods.purchase_plan(user, plan_title, promo_code, card)
-    return OK
+    return {}
 
 
 @view_config(route_name='stripe', request_method='POST')
@@ -291,7 +291,7 @@ def update_user_settings(request):
 
     if action == 'cancel_plan':
         mist.core.methods.cancel_plan(user)
-        return user.plans[-1]  # FIXME
+        return {}
 
     if action == 'update_details':
         with user.lock_n_load():
