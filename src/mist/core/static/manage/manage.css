@@ -86,9 +86,9 @@ li.node .status-description {
     clear: left;
 }
 
-#input-promo-container {
+#input-promo-container, #extend-plan-bundle {
     display: none;
-    padding-bottom: 45px;    
+    padding-bottom: 10px;    
 }
 
 #promo-form-container {
