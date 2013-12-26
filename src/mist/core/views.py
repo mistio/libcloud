@@ -397,6 +397,7 @@ def update_user(request, renderer='json'):
     change_status = params.get('change_status')
     grant_admin = params.get('grant_admin')
     promo_code = params.get('promo_code')
+    days = params.get('days')
 
     user = user_from_email(email)
 
@@ -426,6 +427,17 @@ def update_user(request, renderer='json'):
             user.save()
         log.debug("will now save (make or revert)")
         return OK
+
+    # extend current plan by given number of days
+    if action == "extend_plan":
+        if not days:
+            raise RequiredParameterMissingError("days")
+        if not user.plans:
+            raise BadRequestError("User doesn't have any plans.")
+        with user.lock_n_load():
+            user.plans[-1].extend(float(days))
+            user.save()
+            return OK
 
     raise BadRequestError()
 
