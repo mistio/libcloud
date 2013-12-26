@@ -709,6 +709,7 @@ def register(request):
         plan = Plan()
         plan.title = 'Startup'
         plan.machine_limit = 20
+        plan.started = time()
         plan.expiration = time() + 60 * 60 * 24 * 15
         plan.isTrial = True
         user.plans.append(plan)
