@@ -13,6 +13,12 @@ from mist.core.scripts.manage_users.base import Metric, Filter
 
 
 @Metric
+def email(user):
+    """Get a user's email"""
+    return user.email
+
+
+@Metric
 def plan_exp_ts(user):
     """Get last plan's expiration as a timestamp."""
     return user.plans and user.plans[-1].expiration or 0
