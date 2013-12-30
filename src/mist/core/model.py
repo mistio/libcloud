@@ -316,6 +316,7 @@ class Promo(OODictMongo):
             _dict=_dict
         )
 
+
 def get_all_promos():
     conn = MongoClient(config.MONGO_URI)
     db = conn['mist']
