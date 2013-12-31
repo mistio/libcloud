@@ -30,6 +30,7 @@ from mist.io.exceptions import BadRequestError, MethodNotAllowedError
 from mist.io.exceptions import NotFoundError, ServiceUnavailableError
 from mist.core.exceptions import MonitorServerUnavailableError
 from mist.core.exceptions import PaymentRequiredError
+from mist.core.model import pwd_context
 
 
 log = logging.getLogger(__name__)
@@ -682,3 +683,32 @@ def assign_promo(user, promo_code='', promo_token='', force=False):
         user.save()
     promo.users.append(user.email)
     promo.save()
+
+
+def set_password(user, password):
+    """Update user's password."""
+    # could perform strength measuring first
+    hashed_pwd = pwd_context.encrypt(password)
+    with user.lock_n_load():
+        user.password = hashed_pwd
+        user.save()
+
+
+def check_password(user, password):
+    """Return True if password matches, False otherwise.
+
+    This will also update the password if it's using a deprecated scheme.
+
+    """
+
+    ok, new_hash = pwd_context.verify_and_update(password, user.password)
+    if not ok:
+        return False
+    if new_hash:
+        # hashed password was using a deprecated scheme, update it
+        log.info("Updating user's password.")
+        with user.lock_n_load():
+            user.password = new_hash
+            user.save()
+    return True
+

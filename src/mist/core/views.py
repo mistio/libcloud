@@ -316,15 +316,17 @@ def update_user_settings(request):
     if action == 'update_password':
         current_password = params.get('current_password', '')
         password = params.get('password', '')
-        if not current_password or \
-                user.password != sha256(current_password).hexdigest():
-            raise UnauthorizedError("Wrong current password.")
+        # check if current_password provided
+        if not current_password:
+            raise RequiredParameterMissingError("Current password")
+        # check if current_password valid
+        if not mist.core.methods.check_password(user, current_password):
+            raise UserUnauthorizedError("Bad password")
+        # check if new password provided
         if not password:
-            raise RequiredParameterMissingError("Password can not be blank")
-        else:
-            with user.lock_n_load():
-                user.password = sha256(params['password']).hexdigest()
-                user.save()
+            raise RequiredParameterMissingError("New password")
+        # set new password
+        mist.core.methods.set_password(user, password)
         return {}
 
 
@@ -356,7 +358,7 @@ def users(request):
             'first_name': user.first_name,
             'last_name': user.last_name,
             'feedback': user.feedback.as_dict(),
-            'password': user.password,
+            # 'password': user.password,
             'total_machine_count': user.total_machine_count,
             'activation_date': user.activation_date,
             'registration_date': user.registration_date,
@@ -591,7 +593,7 @@ def login(request):
     session = request.environ['beaker.session']
     params = params_from_request(request)
     email = params.get('email')
-    password = params.get('password')
+    password = params.get('password', '')
     service = request.matchdict.get('service') or params.get('service') or ''
     return_to = urllib.unquote(params.get('return_to', '/'))
 
@@ -600,7 +602,6 @@ def login(request):
     if not password:
         raise RequiredParameterMissingError('password')
     email = email.lower()
-    password = sha256(password).hexdigest()
 
     try:
         user = user_from_email(email)
@@ -631,7 +632,7 @@ def login(request):
             if secs > 0:
                 raise LoginThrottledError("Try again in %d seconds." % secs)
 
-    if password != user.password:
+    if not mist.core.methods.check_password(user, password):
         # log failed log in attempt
         timestamp = time()
         log_event(user.email, action="bad_login", ip=ip_from_request(request),
@@ -892,12 +893,12 @@ def reset_password(request):
             request=request
         )
     elif request.method == 'POST':
-        password = params.get('password')  # TODO: Confirm password in js
+        password = params.get('password', '')
         if not password:
             raise RequiredParameterMissingError('password')
-        #change password
+        # change password
+        mist.core.methods.set_password(user, password)
         with user.lock_n_load():
-            user.password = sha256(password).hexdigest()
             user.password_reset_token_created = 0
             user.save()
         return OK
@@ -933,12 +934,12 @@ def set_password(request):
             request=request
         )
     elif request.method == 'POST':
-        password = params.get('password')  # TODO: Confirm password in js
+        password = params.get('password', '')
         if not password:
             raise RequiredParameterMissingError('password')
         # set password
+        mist.core.methods.set_password(user, password)
         with user.lock_n_load():
-            user.password = sha256(password).hexdigest()
             user.password_set_token_created = 0
             selected_plan = user.selected_plan
             user.selected_plan = ''

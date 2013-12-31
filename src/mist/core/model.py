@@ -16,6 +16,7 @@ from datetime import date
 
 from pymongo import MongoClient
 from memcache import Client as MemcacheClient
+from passlib.context import CryptContext
 
 from mist.io.dal import StrField, IntField, FloatField, BoolField
 from mist.io.dal import ListField, DictField
@@ -324,3 +325,19 @@ def get_all_promos():
     promos_cursor = db.promo_codes.find()
     promos = (Promo(promo) for promo in promos_cursor)
     return promos
+
+
+# Passwords settings
+# Here we define the password manager used for user's passwords
+# It's very extensible, so that at any point we can migrate to other hashing
+# functions, raise the number of iterations etc.
+# User's passwords will be updated upon first succesful login.
+# hex_sha256 corresponds to the old (unsalted) way of storing passwords which
+# we deprecate for security reasons. The new scheme is PBKDF2 using SHA-512 as
+# as hash function with a minimum of 20000 rounds.
+pwd_context = CryptContext(
+    schemes=["pbkdf2_sha512", "hex_sha256"],
+    default="pbkdf2_sha512",
+    deprecated=["hex_sha256"],
+    pbkdf2_sha512__min_rounds=20000
+)
