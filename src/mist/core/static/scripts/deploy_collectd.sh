@@ -1,5 +1,6 @@
 #!/bin/bash -x
 
+PREFIX=/opt/mistio-collectd
 ARCH=$(uname -m | sed 's/x86_//;s/i[3-6]86/32/')
 PKG_NAME=collectd
 DEB_PKG_NAME=$PKG_NAME
@@ -7,7 +8,7 @@ YUM_PKG_NAME=$PKG_NAME
 ARCH_PKG_NAME=$PKG_NAME
 SUSE_PKG_NAME=$PKG_NAME
 RH_PKG_NAME=$PKG_NAME
-CONFIG_FILE=/etc/collectd/collectd.conf
+CONFIG_FILE=$PREFIX/collectd.conf
 
 HOSTNAME="$1"
 MACHINE_UUID="$2"
@@ -17,8 +18,9 @@ SUDO_PREFIX=$(command -v sudo)
 
 write_config()
 {
+	$SUDO_PREFIX mkdir -p $PREFIX
 #echo "Configuring collectd to send data to MIST.IO's servers..."
-echo -n ${MACHINE_UUID} > /etc/uuid
+echo -n ${MACHINE_UUID} > $PREFIX/uuid
 
 cat > $CONFIG_FILE << EOF
 FQDNLookup false
@@ -46,12 +48,8 @@ LoadPlugin swap
 LoadPlugin users
 LoadPlugin uuid
 
-#<Plugin rrdtool>
-#	DataDir "/var/lib/collectd/rrd"
-#</Plugin>
-
 <Plugin uuid>
-	UUIDFile "/etc/uuid"
+	UUIDFile "$PREFIX/uuid"
 </Plugin>
 
 <Plugin network>
@@ -82,7 +80,7 @@ deploy_suse()
 	zypper addrepo -f http://download.opensuse.org/repositories/YaST:Web/SLE_11_SP3/YaST:Web.repo
 	zypper --no-gpg-checks refresh
 	zypper in -y collectd
-	CONFIG_FILE=/etc/collectd.conf
+	CONFIG_FILE=$PREFIX/collectd.conf
 	write_config
 
 	if [ ! -x /etc/init.d/collectd ]
@@ -96,7 +94,7 @@ deploy_suse()
 deploy_opensuse()
 {
 	zypper in -y collectd
-	CONFIG_FILE=/etc/collectd.config
+	CONFIG_FILE=$PREFIX/collectd.config
 	if [ ! -x /etc/init.d/collectd ]
 	then
 		$SUDO_PREFIX chmod +x /etc/init.d/collectd
@@ -133,7 +131,7 @@ deploy_debian()
 deploy_fedora()
 {
 	yum install -y collectd
-	CONFIG_FILE=/etc/collectd.conf
+	CONFIG_FILE=$PREFIX/collectd.conf
 	write_config
 	systemctl enable collectd.service
 	systemctl start	collectd.service
@@ -141,10 +139,11 @@ deploy_fedora()
 
 deploy_rh()
 {
-        CONFIG_FILE=/etc/collectd.conf
+        CONFIG_FILE=$PREFIX/collectd.conf
+        $SUDO_PREFIX mkdir -p $PREFIX/tmp
         if [ $ARCH -eq 64 ]
         then
-		cd /tmp
+		cd $PREFIX/tmp
                 wget http://ftp.cc.uoc.gr/pub/epel/6/i386/epel-release-6-8.noarch.rpm
                 wget http://dl.fedoraproject.org/pub/epel/6/x86_64/collectd-4.10.9-1.el6.x86_64.rpm
                 rpm -ivh epel-release*.rpm
@@ -153,7 +152,7 @@ deploy_rh()
                 write_config
                 /etc/init.d/collectd restart
         else
-		cd /tmp
+		cd $PREFIX/tmp
                 wget http://ftp.cc.uoc.gr/pub/epel/6/i386/epel-release-6-8.noarch.rpm
                 wget http://dl.fedoraproject.org/pub/epel/6/i386/collectd-4.10.9-1.el6.i686.rpm
                 rpm -ivh epel-release*.rpm
@@ -167,7 +166,7 @@ deploy_rh()
 deploy_ami()
 {
 	yum install -y collectd
-	CONFIG_FILE=/etc/collectd.conf
+	CONFIG_FILE=$PREFIX/collectd.conf
 	write_config
 	if [ ! -x /etc/init.d/collectd ]
 	then
