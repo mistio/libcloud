@@ -16,6 +16,29 @@ COLLECTD_PASSWORD="$3"
 
 SUDO_PREFIX=$(command -v sudo)
 
+PID_FILE=$PREFIX/collectd.pid
+
+CRON_FILE=/etc/cron.d/mistio-collectd
+
+DAEMON=/usr/sbin/collectd
+
+add_cron()
+{
+cat > $CRON_FILE << EOF
+@reboot $DAEMON -C $CONFIG_FILE -P $PID_FILE
+EOF
+}
+
+start_collectd()
+{
+$DAEMON -C $CONFIG_FILE -P $PID_FILE
+}
+
+stop_collectd()
+{
+kill -9 `cat $PID_FILE`
+}
+
 write_config()
 {
 	$SUDO_PREFIX mkdir -p $PREFIX
@@ -83,24 +106,13 @@ deploy_suse()
 	CONFIG_FILE=$PREFIX/collectd.conf
 	write_config
 
-	if [ ! -x /etc/init.d/collectd ]
-	then
-		$SUDO_PREFIX chmod +x /etc/init.d/collectd
-	fi
-
-	$SUDO_PREFIX /etc/init.d/collectd start
 }
 
 deploy_opensuse()
 {
 	zypper in -y collectd
 	CONFIG_FILE=$PREFIX/collectd.config
-	if [ ! -x /etc/init.d/collectd ]
-	then
-		$SUDO_PREFIX chmod +x /etc/init.d/collectd
-	fi
 
-	$SUDO_PREFIX /etc/init.d/collectd start
 }
 
 deploy_arch()
@@ -109,8 +121,6 @@ deploy_arch()
 	pacman -Syy
 	pacman -S --noconfirm rrdtool collectd
 	write_config
-	$SUDO_PREFIX systemctl enable collectd.service
-	$SUDO_PREFIX systemctl start collectd.service
 }
 
 deploy_debian()
@@ -123,9 +133,6 @@ deploy_debian()
 		$SUDO_PREFIX chmod +x /etc/init.d/collectd
 	fi
 
-	$SUDO_PREFIX /etc/init.d/collectd stop
-	$SUDO_PREFIX /etc/init.d/collectd start
-	pgrep collectd
 }
 
 deploy_fedora()
@@ -133,8 +140,6 @@ deploy_fedora()
 	yum install -y collectd
 	CONFIG_FILE=$PREFIX/collectd.conf
 	write_config
-	systemctl enable collectd.service
-	systemctl start	collectd.service
 }
 
 deploy_rh()
@@ -150,7 +155,6 @@ deploy_rh()
                 yum install -y yajl
                 rpm -ivh collectd-*.rpm
                 write_config
-                /etc/init.d/collectd restart
         else
 		cd $PREFIX/tmp
                 wget http://ftp.cc.uoc.gr/pub/epel/6/i386/epel-release-6-8.noarch.rpm
@@ -159,7 +163,6 @@ deploy_rh()
                 yum install -y yajl
                 rpm -ivh collectd-*.rpm
                 write_config
-                /etc/init.d/collectd restart
         fi
 }
 
@@ -172,9 +175,6 @@ deploy_ami()
 	then
 		$SUDO_PREFIX chmod +x /etc/init.d/collectd
 	fi
-	$SUDO_PREFIX /etc/init.d/collectd stop
-	$SUDO_PREFIX /etc/init.d/collectd start
-	pgrep collectd
 }
 
 if [ -f /etc/debian_version ]
@@ -212,3 +212,6 @@ then
         deploy_ami
 fi
 
+add_cron
+start_collectd
+pgrep collectd
