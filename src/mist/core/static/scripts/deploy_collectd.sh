@@ -24,9 +24,9 @@ DAEMON=/usr/sbin/collectd
 
 add_cron()
 {
-cat > $CRON_FILE << EOF
-@reboot $DAEMON -C $CONFIG_FILE -P $PID_FILE
-EOF
+$(command -v sudo) su - root -c "cat > $CRON_FILE << EOF
+@reboot root $DAEMON -C $CONFIG_FILE -P $PID_FILE
+EOF"
 }
 
 start_collectd()
