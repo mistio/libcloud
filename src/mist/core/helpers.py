@@ -287,7 +287,7 @@ def core_wrapper(func):
             ret = func(*args, **kwargs)
             log_event(args[0].email, backend_id=args[1], machine_id=args[2],
                       action=name)
-    # should also handle list_machines and set/delete machine metadata
+            return ret
     else:
         log.warning("Core_wrapper: %s unrecognised, will not wrap.", name)
         def wrapped_func(*args, **kwargs):
@@ -315,12 +315,12 @@ def send_email(subject, body, recipients, sender=None):
         "Date: %s" % formatdate()
     ]
     message = "%s\r\n\r\n%s" % ("\r\n".join(headers), body)
-    mail_settings = config.MAILER_SETTINGS                    
-    host = mail_settings.get('mail.host')                     
-    port = mail_settings.get('mail.port', '5555')             
-    username = mail_settings.get('mail.username')             
-    password = mail_settings.get('mail.password')             
-    tls = mail_settings.get('mail.tls')                       
+    mail_settings = config.MAILER_SETTINGS
+    host = mail_settings.get('mail.host')
+    port = mail_settings.get('mail.port', '5555')
+    username = mail_settings.get('mail.username')
+    password = mail_settings.get('mail.password')
+    tls = mail_settings.get('mail.tls')
     try:
         server = smtplib.SMTP(host, port)
         if tls:
