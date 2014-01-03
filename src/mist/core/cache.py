@@ -131,28 +131,27 @@ class CacheMiddleware(object):
         job = jobs[0]
         if self.cache.cas('metric_jobs',jobs[1:]):
             if job[0] == 'update_machine_count':
-                email = job[1]
-                backend_id = job[2]
-                machine_count = job[3]
-                connection = MongoClient(config.MONGO_URI)
-                db = connection['mist']
-                users = db.users
-                user = users.find_one({'email': email})
-                try:
-                    backend = user['backends'][backend_id]
-                    if backend.get('machine_count', 0) != machine_count:
-                        backend['machine_count'] = machine_count
-                        total_machine_count = 0
-                        for b in user['backends']:
-                            total_machine_count += user['backends'][b].get('machine_count', 0)
-                        user['total_machine_count'] = total_machine_count
-                        users.save(user)
-                        log.info('updated machine count for user %s' % email)
-
-                    return True
-                except:
-                    log.warn('something went wrong when updating machine count for user %s' % email)
-                    return False
+                pass
+                ## email = job[1]
+                ## backend_id = job[2]
+                ## machine_count = job[3]
+                ## user = user_from_email(email)
+                ## if not user:
+                    ## return False
+                ## with user.lock_n_load():
+                    ## backend = user.backends[backend_id]
+                    ## if backend.machine_count != machine_count:
+                        ## backend.machine_count = machine_count
+                        ## total_machine_count = 0
+                        ## for b in user.backends:
+                            ## total_machine_count += user.backends[b].machine_count
+                        ## user.total_machine_count = total_machine_count
+                        ## log.info('updated machine count for user %s' % email)
+                        ## user.save()
+                    ## return True
+                ## except:
+                    ## log.warn('something went wrong when updating machine count for user %s' % email)
+                    ## return False
             else:
                 log.warn('unknown metric job type: %s' % job[0])
                 return False
