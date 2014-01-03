@@ -1309,3 +1309,20 @@ def set_machine_metadata(request):
     clear_cache(key)
 
     return response
+
+
+@view_config(route_name='machines', request_method='GET', renderer='json')
+def list_machines(request):
+    """Gets machines and their metadata from a backend."""
+
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machines = mist.io.methods.list_machines(user, backend_id)
+    with user.lock_n_load():
+        if user.backends[backend_id].machine_count != len(machines):
+            user.backends[backend_id].machine_count = len(machines)
+            user.total_machine_count = sum(
+                backend.machine_count for backend in user.backends.values()
+            )
+            user.save()
+    return machines
