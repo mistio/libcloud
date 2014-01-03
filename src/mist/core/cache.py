@@ -13,7 +13,6 @@ from gevent import Greenlet
 from mist.io import main as iomain
 
 from mist.core import config
-from mist.core.helpers import user_from_email
 
 log = logging.getLogger(__name__)
 
