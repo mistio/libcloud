@@ -106,10 +106,10 @@ def update_metrics():
     # 2. Logging events metrics
     logins = db.logging.find({'action': 'login'}).count()
     logouts = db.logging.find({'action': 'logout'}).count()
-    machines_created = db.logging.find({'action': 'create_machine'}).count()
-    machines_destroyed = db.logging.find({'action': 'destroy_machine'}).count()
-    backends_added = db.logging.find({'action': 'add_backend'}).count()
-    backends_deleted = db.logging.find({'action': 'del_backend'}).count()
+    machines_created = db.logging.find({'action': {'$in': ['create', 'create_machine']}}).count()
+    machines_destroyed = db.logging.find({'action': {'$in': ['destroy', 'destroy_machine']}}).count()
+    backends_added = db.logging.find({'action': {'$in': ['addBackend', 'add_backend']}}).count()
+    backends_deleted = db.logging.find({'action': {'$in': ['delBackend', 'delete_backend']}}).count()
 
     metric = {
         'users': all_users,
