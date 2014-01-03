@@ -1327,3 +1327,8 @@ def list_machines(request):
             )
             user.save()
     return machines
+
+
+@view_config(route_name='machines', request_method='POST', renderer='json')
+def create_machine(request):
+    return mist.io.views.create_machine(request)
