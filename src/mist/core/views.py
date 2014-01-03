@@ -987,7 +987,6 @@ def get_loadavg(request, action=None):
              renderer='json')
 def update_monitoring(request):
     """Enable/disable monitoring for this machine."""
-
     user = user_from_request(request, ext_auth=True)
     params = params_from_request(request)
     backend_id = request.matchdict['backend']
@@ -1010,9 +1009,10 @@ def update_monitoring(request):
             params['backend_provider'],
             params['backend_apikey'],
             params['backend_apisecret'],
-            '',
-            '',
+            params.get('backend_apiurl',''),
+            params.get('backend_tenant_name',''),
             params['backend_title'],
+            params.get('backend_region',''),
             remove_on_error = params['backend_provider'] != 'bare_metal'
             )
         log.info("Recieved backend's information from standalone io.")
