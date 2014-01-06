@@ -1010,9 +1010,10 @@ def update_monitoring(request):
             params['backend_provider'],
             params['backend_apikey'],
             params['backend_apisecret'],
-            '',
-            '',
+            params.get('backend_apiurl', ''),
+            params.get('backend_tenant_name', ''),
             params['backend_title'],
+            params.get('backend_region', ''),
             remove_on_error = params['backend_provider'] != 'bare_metal'
             )
         log.info("Recieved backend's information from standalone io.")
