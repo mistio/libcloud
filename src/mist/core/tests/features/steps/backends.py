@@ -159,3 +159,10 @@ def backends_click_backend_by_index(context, index):
         sleep(time_fast)
         return
     assert False, u'Index is out of range'
+
+@when(u'I change the name of the backend to "{new_name}"')
+def rename_backend(context, new_name):
+    try:
+        context.browser.find_by_css('#edit-backend input.ui-input-text').fill(new_name)
+    except:
+        assert False, u'Could not fill in new name'
