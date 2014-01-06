@@ -10,7 +10,7 @@ import calendar
 from hashlib import sha256
 from logging import getLogger
 
-from pyramid.view import view_config
+## from pyramid.view import view_config as pyramid_view_config
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.renderers import render_to_response
@@ -30,6 +30,7 @@ log = getLogger(__name__)
 
 OK = Response("OK", 200)
 
+from mist.core.helpers import view_config
 from mist.core.helpers import user_from_request, user_from_email
 from mist.core.helpers import user_from_field, user_from_uuid
 from mist.core.helpers import params_from_request, ip_from_request
@@ -46,9 +47,9 @@ import mist.io.methods
 import mist.core.methods
 import mist.io.views
 ## from mist.io.views import *
-
-
 from mist.core import exceptions
+
+
 @view_config(context=Exception)
 def exception_handler_mist(exc, request):
     """Here we catch exceptions and transform them to proper http responses
@@ -263,11 +264,11 @@ def receive_stripe_webhooks(request):
             with user.lock_n_load():
                 user.plans[-1].expiration = time()
                 user.save()
-        log_event(user.email, action=hook_type)
+        # log_event(user.email, action=hook_type)
         disable_monitoring_all(user)
     except Exception as e:
         action = 'stripeFailed%s' % hook_type
-        log_event(email='', action=action)
+        # log_event(email='', action=action)
         log.error('Stripe -webhook exception: %s', e)
     return OK
 
@@ -609,7 +610,7 @@ def login(request):
     with user.lock_n_load():
         user.last_login = time()
         user.save()
-    log_event(user.email, action='login')
+    # log_event(user.email, action='login')
 
     if not service:
         # TODO: check that return_to is a local url
@@ -669,7 +670,7 @@ def logout(request):
         del session['su']
         session.save()
     else:
-        log_event(session.get('email'), action='logout')
+        # log_event(session.get('email'), action='logout')
         session.delete()
     return HTTPFound('/')
 
