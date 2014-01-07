@@ -84,7 +84,7 @@ def logging_view_decorator(func):
             response_body=response.body if response.status_code != 200 else '',
         )
 
-        log.critical("API EVENT: %s", log_dict)
+        log.debug("API EVENT: %s", log_dict)
         log_event(**log_dict)
 
         return response
