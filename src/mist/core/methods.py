@@ -123,7 +123,7 @@ def enable_monitoring(user, backend_id, machine_id, name='',
         log.debug("Updating user %s monitor information in mongo.", user.email)
 
     log_event(user.email, action='enableMon', backendId=backend_id,
-              machineId=machine_id, payload=payload)
+              machineId=machine_id, payload=payload, mode="method_logging")
 
     # create a dummy rule to periodically check if we get data from the
     # machine and push it to mist.monitor (don't actually add it as a rule
@@ -205,7 +205,7 @@ def disable_monitoring(user, backend_id, machine_id):
                       "user2uuid table.")
 
     log_event(user.email, action='disableMon', backendId=backend_id,
-              machineId=machine_id)
+              machineId=machine_id, mode="method_logging")
 
 
 def disable_monitoring_all(user):
