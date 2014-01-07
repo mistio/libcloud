@@ -10,7 +10,7 @@ import calendar
 from hashlib import sha256
 from logging import getLogger
 
-from pyramid.view import view_config
+## from pyramid.view import view_config as pyramid_view_config
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.renderers import render_to_response
@@ -30,6 +30,7 @@ log = getLogger(__name__)
 
 OK = Response("OK", 200)
 
+from mist.core.helpers import view_config
 from mist.core.helpers import user_from_request, user_from_email
 from mist.core.helpers import user_from_field, user_from_uuid
 from mist.core.helpers import params_from_request, ip_from_request
@@ -46,9 +47,9 @@ import mist.io.methods
 import mist.core.methods
 import mist.io.views
 ## from mist.io.views import *
-
-
 from mist.core import exceptions
+
+
 @view_config(context=Exception)
 def exception_handler_mist(exc, request):
     """Here we catch exceptions and transform them to proper http responses
@@ -263,11 +264,11 @@ def receive_stripe_webhooks(request):
             with user.lock_n_load():
                 user.plans[-1].expiration = time()
                 user.save()
-        log_event(user.email, action=hook_type)
+        # log_event(user.email, action=hook_type)
         disable_monitoring_all(user)
     except Exception as e:
         action = 'stripeFailed%s' % hook_type
-        log_event(email='', action=action)
+        # log_event(email='', action=action)
         log.error('Stripe -webhook exception: %s', e)
     return OK
 
@@ -610,7 +611,7 @@ def login(request):
     max_logins_period = 60    # in that many seconds
     block_period = 60         # after that block for that many seconds
     # we get the last max_logins failed login attempts in chronological order
-    logins = list(get_log_events(user.email, limit=max_logins, event="bad_login"))
+    logins = list(get_log_events(user.email, limit=max_logins, action="bad_login"))
     if len(logins) == max_logins:
         first_failure = logins[-1]['time']
         last_failure = logins[0]['time']
@@ -623,7 +624,7 @@ def login(request):
 
     if password != user.password:
         # log failed log in attempt
-        log_event(user.email, event="bad_login", ip=ip_from_request(request))
+        log_event(user.email, action="bad_login", ip=ip_from_request(request))
         raise UserUnauthorizedError()
 
     session['email'] = user.email
@@ -631,7 +632,7 @@ def login(request):
     with user.lock_n_load():
         user.last_login = time()
         user.save()
-    log_event(user.email, action='login', ip=ip_from_request(request))
+    # log_event(user.email, action='login', ip=ip_from_request(request))
 
     if not service:
         # TODO: check that return_to is a local url
@@ -691,7 +692,7 @@ def logout(request):
         del session['su']
         session.save()
     else:
-        log_event(session.get('email'), action='logout')
+        # log_event(session.get('email'), action='logout')
         session.delete()
     return HTTPFound('/')
 
@@ -1032,9 +1033,10 @@ def update_monitoring(request):
             params['backend_provider'],
             params['backend_apikey'],
             params['backend_apisecret'],
-            '',
-            '',
+            params.get('backend_apiurl', ''),
+            params.get('backend_tenant_name', ''),
             params['backend_title'],
+            params.get('backend_region', ''),
             remove_on_error = params['backend_provider'] != 'bare_metal'
             )
         log.info("Recieved backend's information from standalone io.")
@@ -1331,3 +1333,26 @@ def set_machine_metadata(request):
     clear_cache(key)
 
     return response
+
+
+@view_config(route_name='machines', request_method='GET', renderer='json')
+def list_machines(request):
+    """Gets machines and their metadata from a backend."""
+
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machines = mist.io.methods.list_machines(user, backend_id)
+    with user.lock_n_load():
+        backend = user.backends[backend_id]
+        if backend.machine_count != len(machines):
+            backend.machine_count = len(machines)
+            user.total_machine_count = sum(
+                [backend.machine_count for backend in user.backends.values()]
+            )
+            user.save()
+    return machines
+
+
+@view_config(route_name='machines', request_method='POST', renderer='json')
+def create_machine(request):
+    return mist.io.views.create_machine(request)
