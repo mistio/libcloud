@@ -1,4 +1,5 @@
 @wip
+@backends
 Feature: Backend
 
 
@@ -9,7 +10,7 @@ Feature: Backend
         When I visit mist.io
         And I login as admin
 
-    @geo 
+
     @web
     Scenario: Add backend
 
@@ -51,9 +52,19 @@ Feature: Backend
 
 
     @web
-    Scenario: Delete backend
+    Scenario: Rename backend
 
         When I click the "EC2 AP NORTHEAST" button
+            Then "Edit backend" popup should be active
+        When I change the name of the backend to "Renamed Backend"
+        And I wait for 2 seconds
+        And I click the "Back" button
+            Then I should see "Renamed Backend"
+
+    @web
+    Scenario: Delete backend
+
+        When I click the "Renamed Backend" button
             Then "Edit backend" popup should be active
             And backend switch should be Enabled
         When I click the "Delete" button

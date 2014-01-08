@@ -10,7 +10,7 @@ import calendar
 from hashlib import sha256
 from logging import getLogger
 
-from pyramid.view import view_config
+## from pyramid.view import view_config as pyramid_view_config
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.renderers import render_to_response
@@ -30,6 +30,7 @@ log = getLogger(__name__)
 
 OK = Response("OK", 200)
 
+from mist.core.helpers import view_config
 from mist.core.helpers import user_from_request, user_from_email
 from mist.core.helpers import user_from_field, user_from_uuid
 from mist.core.helpers import params_from_request, ip_from_request
@@ -41,14 +42,14 @@ from mist.io.exceptions import *
 from mist.core.exceptions import *
 
 from mist.core import config
-from mist.core.model import User, Promo, Plan, get_all_users, get_all_promos, Backend
+from mist.core.model import User, Promo, Plan, get_all_users, get_users_count, get_all_promos, Backend
 import mist.io.methods
 import mist.core.methods
 import mist.io.views
 ## from mist.io.views import *
-
-
 from mist.core import exceptions
+
+
 @view_config(context=Exception)
 def exception_handler_mist(exc, request):
     """Here we catch exceptions and transform them to proper http responses
@@ -226,7 +227,7 @@ def purchase_plan(request):
                                              "previously been assigned.")
             mist.core.methods.assign_promo(user, promo_code)
     mist.core.methods.purchase_plan(user, plan_title, promo_code, card)
-    return OK
+    return {}
 
 
 @view_config(route_name='stripe', request_method='POST')
@@ -263,11 +264,11 @@ def receive_stripe_webhooks(request):
             with user.lock_n_load():
                 user.plans[-1].expiration = time()
                 user.save()
-        log_event(user.email, action=hook_type)
+        # log_event(user.email, action=hook_type)
         disable_monitoring_all(user)
     except Exception as e:
         action = 'stripeFailed%s' % hook_type
-        log_event(email='', action=action)
+        # log_event(email='', action=action)
         log.error('Stripe -webhook exception: %s', e)
     return OK
 
@@ -291,7 +292,7 @@ def update_user_settings(request):
 
     if action == 'cancel_plan':
         mist.core.methods.cancel_plan(user)
-        return user.plans[-1]  # FIXME
+        return {}
 
     if action == 'update_details':
         with user.lock_n_load():
@@ -310,7 +311,7 @@ def update_user_settings(request):
             if params.get('feedback'):
                 user.feedback.submitted = True
             user.save()
-        return OK
+        return {}
 
     if action == 'update_password':
         current_password = params.get('current_password', '')
@@ -324,7 +325,7 @@ def update_user_settings(request):
             with user.lock_n_load():
                 user.password = sha256(params['password']).hexdigest()
                 user.save()
-        return OK
+        return {}
 
 
 @view_config(route_name='users', renderer='json')
@@ -397,6 +398,7 @@ def update_user(request, renderer='json'):
     change_status = params.get('change_status')
     grant_admin = params.get('grant_admin')
     promo_code = params.get('promo_code')
+    days = params.get('days')
 
     user = user_from_email(email)
 
@@ -426,6 +428,17 @@ def update_user(request, renderer='json'):
             user.save()
         log.debug("will now save (make or revert)")
         return OK
+
+    # extend current plan by given number of days
+    if action == "extend_plan":
+        if not days:
+            raise RequiredParameterMissingError("days")
+        if not user.plans:
+            raise BadRequestError("User doesn't have any plans.")
+        with user.lock_n_load():
+            user.plans[-1].extend(float(days))
+            user.save()
+            return OK
 
     raise BadRequestError()
 
@@ -597,7 +610,7 @@ def login(request):
     with user.lock_n_load():
         user.last_login = time()
         user.save()
-    log_event(user.email, action='login')
+    # log_event(user.email, action='login')
 
     if not service:
         # TODO: check that return_to is a local url
@@ -657,7 +670,7 @@ def logout(request):
         del session['su']
         session.save()
     else:
-        log_event(session.get('email'), action='logout')
+        # log_event(session.get('email'), action='logout')
         session.delete()
     return HTTPFound('/')
 
@@ -709,6 +722,7 @@ def register(request):
         plan = Plan()
         plan.title = 'Startup'
         plan.machine_limit = 20
+        plan.started = time()
         plan.expiration = time() + 60 * 60 * 24 * 15
         plan.isTrial = True
         user.plans.append(plan)
@@ -765,6 +779,12 @@ def confirm(request):
         log.debug("will now save (register)")
         user.save()
 
+        body = """one step closer to world domination!\n%s/%s confirmed""" \
+                    % (get_users_count(confirmed=True),
+                       get_users_count())
+        subject='[mist.io] new user: %s' % user.email,
+        send_email(subject, body, 'we@mist.io')
+
     return HTTPFound('/set_password?key=%s' % key)
 
 
@@ -787,7 +807,6 @@ def forgot_password(request):
 
     subject = config.RESET_PASSWORD_EMAIL_SUBJECT
     body = config.RESET_PASSWORD_EMAIL_BODY
-    body = request.registry.settings['reset_password_email_body']
     body = body % (user.email,
                    config.CORE_URI,
                    encrypt("%s:%s" % (token, email), config.SECRET),
@@ -833,6 +852,7 @@ def reset_password(request):
         with user.lock_n_load():
             user.password = sha256(password).hexdigest()
             user.password_reset_token_created = 0
+            user.save()
         return OK
     raise BadRequestError("Bad method %s" % request.method)
 
@@ -991,9 +1011,10 @@ def update_monitoring(request):
             params['backend_provider'],
             params['backend_apikey'],
             params['backend_apisecret'],
-            '',
-            '',
+            params.get('backend_apiurl', ''),
+            params.get('backend_tenant_name', ''),
             params['backend_title'],
+            params.get('backend_region', ''),
             remove_on_error = params['backend_provider'] != 'bare_metal'
             )
         log.info("Recieved backend's information from standalone io.")
@@ -1290,3 +1311,26 @@ def set_machine_metadata(request):
     clear_cache(key)
 
     return response
+
+
+@view_config(route_name='machines', request_method='GET', renderer='json')
+def list_machines(request):
+    """Gets machines and their metadata from a backend."""
+
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machines = mist.io.methods.list_machines(user, backend_id)
+    with user.lock_n_load():
+        backend = user.backends[backend_id]
+        if backend.machine_count != len(machines):
+            backend.machine_count = len(machines)
+            user.total_machine_count = sum(
+                [backend.machine_count for backend in user.backends.values()]
+            )
+            user.save()
+    return machines
+
+
+@view_config(route_name='machines', request_method='POST', renderer='json')
+def create_machine(request):
+    return mist.io.views.create_machine(request)

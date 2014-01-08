@@ -177,9 +177,12 @@ class User(mist.io.model.User):
     selected_plan = StrField()
     promo_codes = ListField()
 
+    #WHY IS THIS COMMENTED???
+
     ## promo_code = StrField()
-    ## password_reset_token = StrField()
-    ## password_reset_token_ip_addr = StrField()
+    password_reset_token_ip_addr = StrField()
+    password_reset_token = StrField()
+    password_reset_token_created = FloatField()
 
     def get_from_field(self, key, value, flush=False):
         super(User, self).get_from_field(key, value, flush)
@@ -214,6 +217,15 @@ def get_all_users(mongo_uri=None):
     cache = MemcacheClient(config.MEMCACHED_HOST)
     return (User(user_dict, conn, cache) for user_dict in users_cursor)
 
+def get_users_count(mongo_uri=None, confirmed=False):
+    "return the number of all users, optionally confirmed only users"
+    conn = MongoClient(mongo_uri or config.MONGO_URI)
+    db = conn['mist']
+    if confirmed:
+        users_count = db.users.find({'status':'confirmed'})
+    else:
+        users_count = db.users.find()
+    return users_count.count()
 
 ##############
 
