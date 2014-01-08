@@ -611,20 +611,34 @@ def login(request):
     max_logins_period = 60    # in that many seconds
     block_period = 60         # after that block for that many seconds
     # we get the last max_logins failed login attempts in chronological order
-    logins = list(get_log_events(user.email, limit=max_logins, action="bad_login"))
-    if len(logins) == max_logins:
-        first_failure = logins[-1]['time']
-        last_failure = logins[0]['time']
-        # if threshold exceeded
-        if last_failure - first_failure <= max_logins_period:
-            # if block period hasn't passed block login, else proceed
-            secs = int(last_failure + block_period - time())
+    logins = list(get_log_events(user.email,
+                                 limit=max_logins,
+                                 action="bad_login",
+                                 ip=ip_from_request(request)))
+    last_times = [event['time'] for event in reversed(logins)]
+    if last_times:
+        last_time = last_times[-1]
+        last_times = filter(
+            lambda other_time: last_time - other_time <= max_logins_period,
+            last_times
+        )
+        # if maximum failed login attempts in specified interval reached, throttle
+        if len(last_times) == max_logins:
+            secs = int(last_time + block_period - time()) or 1
             if secs > 0:
                 raise LoginThrottledError("Try again in %d seconds." % secs)
 
     if password != user.password:
         # log failed log in attempt
-        log_event(user.email, action="bad_login", ip=ip_from_request(request))
+        timestamp = time()
+        log_event(user.email, action="bad_login", ip=ip_from_request(request),
+                  mode="method_logging", time=timestamp)
+        # check if this triggered rate limiting
+        last_times.append(timestamp)
+        if len(last_times) == max_logins:
+            if timestamp - last_times[0] <= max_logins_period:
+                # alert
+                print "THROTTLING LEVEL REACHED"
         raise UserUnauthorizedError()
 
     session['email'] = user.email
@@ -632,7 +646,7 @@ def login(request):
     with user.lock_n_load():
         user.last_login = time()
         user.save()
-    # log_event(user.email, action='login', ip=ip_from_request(request))
+    # log_event(user.email, action='login', ip=ip_from_request(request), mode="method_logging")
 
     if not service:
         # TODO: check that return_to is a local url
