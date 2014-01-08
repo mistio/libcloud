@@ -25,8 +25,8 @@ function auto_config {
     sed -i s/REPLACEMAIL/stagingtest@mist.io/ $TESTSYAML
     sed -i s/REPLACEPASSWORD/stagingpassword/ $TESTSYAML
     
-    cp ${CONFIGDIR}/config.py.dist ${CONFIGDIR}/config.py
-    diff ${CONFIGDIR}/config.py ${HARDCODEDDIR}/config.py | patch ${CONFIGDIR}/config.py
+    cp ${MISTDIR}/settings.py.dist ${MISTDIR}/settings.py
+    diff ${MISTDIR}/settings.py ${HARDCODEDDIR}/settings.py | patch ${MISTDIR}/settings.py
     
     BEHAVEDIR=${MISTDIR}/src/mist/core/tests/features
     sed -i s/TESTMACHINE/TESTMACHINE$RANDOM/ ${BEHAVEDIR}/03machines.feature

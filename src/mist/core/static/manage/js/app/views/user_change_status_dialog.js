@@ -12,6 +12,31 @@ define('app/views/user_change_status_dialog', [
         return Ember.View.extend({
             tagName: false,
 
+            extendCurrentPlan: function() {
+                $('#extend-plan-bundle').slideDown();
+            },
+            
+            extendCurrentPlanOk: function() {
+                var days = $('#extend-plan-bundle input').val();
+                var users = this.getSelectedUsers();
+                users.forEach(function(user) {
+                    $.ajax({
+                        url: '/users/' + user.email,
+                        type: 'POST',
+                        data: JSON.stringify({
+                            'action': 'extend_plan',
+                            'days': days,
+                        }),
+                        success: function(data) {
+                            $('#extend-plan-bundle').slideUp();
+                        },
+                        error: function(jqXHR) {
+                            alert(jqXHR.responseText);
+                        }
+                    });
+                });
+            },            
+
             grant_admin: function() {
                 var users = this.getSelectedUsers();
                 users.forEach(function(user){

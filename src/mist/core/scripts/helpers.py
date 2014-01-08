@@ -77,7 +77,7 @@ def update_metrics():
         if user.status != 'confirmed':
             continue
         confirmed_users += 1
-        if time() - user.last_login > 60 * 60 * 24 * 7:
+        if time() - user.last_login < 60 * 60 * 24 * 7:
             active_users += 1
         backends += len(user.backends)
         keypairs += len(user.keypairs)
@@ -106,10 +106,10 @@ def update_metrics():
     # 2. Logging events metrics
     logins = db.logging.find({'action': 'login'}).count()
     logouts = db.logging.find({'action': 'logout'}).count()
-    machines_created = db.logging.find({'action': 'create'}).count()
-    machines_destroyed = db.logging.find({'action': 'destroy'}).count()
-    backends_added = db.logging.find({'action': 'addBackend'}).count()
-    backends_deleted = db.logging.find({'action': 'delBackend'}).count()
+    machines_created = db.logging.find({'action': {'$in': ['create', 'create_machine']}}).count()
+    machines_destroyed = db.logging.find({'action': {'$in': ['destroy', 'destroy_machine']}}).count()
+    backends_added = db.logging.find({'action': {'$in': ['addBackend', 'add_backend']}}).count()
+    backends_deleted = db.logging.find({'action': {'$in': ['delBackend', 'delete_backend']}}).count()
 
     metric = {
         'users': all_users,

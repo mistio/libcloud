@@ -1,0 +1,46 @@
+"""User defined settings"""
+
+# CORE_URI = "http://localhost:6543"
+# MONGO_URI = "localhost:27017"
+# MONITOR_URI = "http://monitor.mist.io:6545"
+# MEMCACHED_HOST = ["127.0.0.1:11211"]
+# MAILER_SETTINGS = {
+   # 'mail.host': 'localhost',
+   # 'mail.port': '8025',
+# }
+# 
+# EMAIL_FROM = "mist.io <we@mist.io>"
+# 
+# SECRET = "alatopipero"
+
+# API_CACHE = True
+# LOG_EXCEPTIONS = True
+# INVITE_ONLY = False
+# COMMAND_TIMEOUT = 20
+# JOBQUEUE_LIMIT = 200
+# DEFAULT_POLL_INTERVAL = 10000
+# NOTIFICATION_LEVEL = 0
+
+# CUSTOMERIO_SITEID = "cfbfb51ae14ccdaaa06d"
+# CUSTOMERIO_APIKEY = "7272c8f71c2652a09eb1"
+
+# STRIPE_SECRET_APIKEY = "sk_test_ALSdWEVU2WBVh4pdj1EtbouK"
+# STRIPE_PUBLIC_APIKEY = "pk_test_u7s8dKkyzAPL1Ne5VD6Vljfz"
+
+# GOOGLE_ANALYTICS_ID = ""
+
+# JS_BUILD = False
+# JS_LOG_LEVEL = 3
+
+# BACKENDS = {}
+# KEYPAIRS = {}
+# BACKEND_KEYS = {
+    # 'EC2': {
+        # 'api_key' : '',
+        # 'api_secret' : ''
+    # },
+    # 'Rackspace': {
+        # 'username' : '',
+        # 'api_key' : ''
+    # }
+# }

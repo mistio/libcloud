@@ -6,11 +6,9 @@ from Crypto.Cipher import AES
 from time import time, sleep
 import datetime
 from pymongo import MongoClient
-from pyramid.response import Response
 import jwt, uuid
 from contextlib import contextmanager
 from copy import deepcopy
-from pyramid.response import Response
 from random import randrange
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 import smtplib
@@ -18,12 +16,85 @@ from random import getrandbits
 from email.utils import formatdate
 import urllib
 
+from pyramid.response import Response
+from pyramid.view import view_config as pyramid_view_config
+
 from mist.core.exceptions import *
 from mist.core import config
 from mist.core.model import User, User2UUID
 
 
 log = logging.getLogger(__name__)
+
+
+def logging_view_decorator(func):
+    """Decorator that logs a view function's request and response."""
+    def logging_view(context, request):
+        """Call view function and log API request and its response.
+
+        If an exception is raised inside a view, then the exception handler
+        view will be activated and the request along with its error response
+        will be handled there.
+
+        """
+
+        # hack to preserve view function's name if an exception is raised
+        # and handled by exception handler (otherwise we got 'exception_handler'
+        # as view_name
+        if not hasattr(request, 'real_view_name'):
+            request.real_view_name = func.func_name
+
+        response = func(context, request)
+
+        if request.method == 'GET':
+            return response
+
+        log_dict = {}
+
+        ### log request ###
+        session = request.environ['beaker.session']
+        effective_user = session.get('su') or session.get('email') or ''
+        real_user = session.get('email', '')
+
+        params = dict(params_from_request(request))
+        anon_params = ['priv', 'password', 'new_password']
+        for key in anon_params:
+            if key in params:
+                params[key] = "***CENSORED***"
+
+        log_dict.update(
+            email=effective_user,
+            ip=ip_from_request(request),
+            path_info=request.path_info,
+            query_string=request.query_string,
+            user_agent=request.user_agent,
+            params=params,
+            method=request.method,
+            action=request.real_view_name,
+            matchdict=request.matchdict,
+        )
+
+        # log sudoer info if any
+        if effective_user != real_user:
+            log_dict['sudoer'] = real_user
+
+        ### log response ###
+        log_dict.update(
+            status_code=response.status_code,
+            response_body=response.body if response.status_code != 200 else '',
+        )
+
+        log.debug("API EVENT: %s", log_dict)
+        log_event(**log_dict)
+
+        return response
+
+    return logging_view
+
+
+def view_config(*args, **kwargs):
+    """Override pyramid's view_config to log API requests and responses."""
+    return pyramid_view_config(*args, decorator=logging_view_decorator, **kwargs)
 
 
 def params_from_request(request):
@@ -214,13 +285,14 @@ def clear_cache(key):
     log.info("clearing cache for key %s" % key)
 
 
-def log_event(email, **kwargs):
+def log_event(email='', **kwargs):
     "log dict of the keyword args passed"
 
     connection = MongoClient(config.MONGO_URI)
     logging = connection['mist'].logging
     kwargs['email'] = email
-    kwargs['time'] = time()
+    if time not in kwargs:
+        kwargs['time'] = time()
 
     # prevent mongo encoding exception
     if kwargs.get('retVal', None).__class__ is Response:
@@ -255,39 +327,42 @@ def core_wrapper(func):
 
     """
     name = func.func_name
+    method_log_event = lambda *args, **kwargs: log_event(
+        *args, mode="method_logging", **kwargs
+    )
     if name == 'add_backend':
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log_event(args[0].email, backend_id=ret, action=name)
+            method_log_event(args[0].email, backend_id=ret, action=name)
             return ret
     elif name == 'delete_backend':
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log_event(args[0].email, backend_id=args[1], action=name)
+            method_log_event(args[0].email, backend_id=args[1], action=name)
             return ret
     elif name in ['add_key', 'delete_key']:
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log_event(args[0].email, key_id=args[1], action=name)
+            method_log_event(args[0].email, key_id=args[1], action=name)
             return ret
     elif name in ['associate_key', 'disassociate_key']:
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log_event(args[0].email, key_id=args[1], backend_id=args[2],
-                      machine_id=args[3], action=name)  #FIXME Deploy
+            method_log_event(args[0].email, key_id=args[1], backend_id=args[2],
+                             machine_id=args[3], action=name)  #FIXME Deploy
             return ret
     elif name == 'create_machine':
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log_event(args[0].email, backend_id=args[1], machine_id=ret['id'],
-                      action=name)
+            method_log_event(args[0].email, backend_id=args[1],
+                             machine_id=ret['id'], action=name)
             return ret
     elif name == 'destroy_machine':
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log_event(args[0].email, backend_id=args[1], machine_id=args[2],
-                      action=name)
-    # should also handle list_machines and set/delete machine metadata
+            method_log_event(args[0].email, backend_id=args[1],
+                             machine_id=args[2], action=name)
+            return ret
     else:
         log.warning("Core_wrapper: %s unrecognised, will not wrap.", name)
         def wrapped_func(*args, **kwargs):
@@ -315,12 +390,12 @@ def send_email(subject, body, recipients, sender=None):
         "Date: %s" % formatdate()
     ]
     message = "%s\r\n\r\n%s" % ("\r\n".join(headers), body)
-    mail_settings = config.MAILER_SETTINGS                    
-    host = mail_settings.get('mail.host')                     
-    port = mail_settings.get('mail.port', '5555')             
-    username = mail_settings.get('mail.username')             
-    password = mail_settings.get('mail.password')             
-    tls = mail_settings.get('mail.tls')                       
+    mail_settings = config.MAILER_SETTINGS
+    host = mail_settings.get('mail.host')
+    port = mail_settings.get('mail.port', '5555')
+    username = mail_settings.get('mail.username')
+    password = mail_settings.get('mail.password')
+    tls = mail_settings.get('mail.tls')
     try:
         server = smtplib.SMTP(host, port)
         if tls:
