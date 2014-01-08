@@ -1311,7 +1311,11 @@ def su(request):
     session = request.environ['beaker.session']
     session['su'] = email
     session.save()
-    # TODO: notify team about admin using su
+
+    # alert admins
+    subject = "Some admin used su"
+    body = "Admin: %s\nUser: %s" % (session['email'], session['su'])
+    send_email(subject, body, config.NOTIFICATION_EMAIL)
     return HTTPFound('/')
 
 
