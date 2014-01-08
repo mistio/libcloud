@@ -43,6 +43,7 @@ COMMAND_TIMEOUT = settings.get("COMMAND_TIMEOUT", 20)
 JOBQUEUE_LIMIT = settings.get("JOBQUEUE_LIMIT", 200)
 DEFAULT_POLL_INTERVAL = settings.get("DEFAULT_POLL_INTERVAL", 10000)
 NOTIFICATION_LEVEL = settings.get("NOTIFICATION_LEVEL", 0)
+NOTIFICATION_EMAIL = settings.get("NOTIFICATION_EMAIL", "team@mist.io")
 
 CUSTOMERIO_SITEID = settings.get("CUSTOMERIO_SITEID", "cfbfb51ae14ccdaaa06d")
 CUSTOMERIO_APIKEY = settings.get("CUSTOMERIO_APIKEY", "7272c8f71c2652a09eb1")
@@ -73,6 +74,14 @@ BACKEND_KEYS = settings.get(
     }
 )
 
+FAILED_LOGIN_RATE_LIMIT = settings.get(
+    "FAILED_LOGIN_RATE_LIMIT",
+    {
+        'max_logins': 5,            # allow that many failed login attempts
+        'max_logins_period': 60,    # in that many seconds
+        'block_period': 60          # after that block for that many seconds
+    }
+)
 
 ##### mist.core constants #####
 
@@ -220,6 +229,22 @@ Date: %s
 %s
 
 %s
+"""
+
+FAILED_LOGIN_ATTEMPTS_EMAIL_SUBJECT = "[mist.io] Failed login attempts warning"
+
+FAILED_LOGIN_ATTEMPTS_EMAIL_BODY = """
+================= Failed login attempts warning =================
+
+Too many failed login attempts for the same account and from the same IP
+address occurred. Future login attempts for this user/ip will be
+temporarily blocked to thwart a brute-force attack.
+
+User: %s
+IP address: %s
+Number of failed attempts: %s
+Time period of failed login attempts: %s
+Blocking period: %s
 """
 
 PROMO_CODES = {

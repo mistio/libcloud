@@ -8,9 +8,9 @@
    # 'mail.host': 'localhost',
    # 'mail.port': '8025',
 # }
-# 
+#
 # EMAIL_FROM = "mist.io <we@mist.io>"
-# 
+#
 # SECRET = "alatopipero"
 
 # API_CACHE = True
@@ -20,6 +20,7 @@
 # JOBQUEUE_LIMIT = 200
 # DEFAULT_POLL_INTERVAL = 10000
 # NOTIFICATION_LEVEL = 0
+# NOTIFICATION_EMAIL = "team@mist.io"
 
 # CUSTOMERIO_SITEID = "cfbfb51ae14ccdaaa06d"
 # CUSTOMERIO_APIKEY = "7272c8f71c2652a09eb1"
@@ -43,4 +44,10 @@
         # 'username' : '',
         # 'api_key' : ''
     # }
+# }
+
+# FAILED_LOGIN_RATE_LIMIT = {
+#     'max_logins': 5,            # allow that many failed login attempts
+#     'max_logins_period': 60,    # in that many seconds
+#     'block_period': 60          # after that block for that many seconds
 # }

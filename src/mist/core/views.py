@@ -607,9 +607,9 @@ def login(request):
         raise UserUnauthorizedError("User account has not been confirmed.")
 
     # rate limit user logins
-    max_logins = 5          # allow that many failed login attempts
-    max_logins_period = 60    # in that many seconds
-    block_period = 60         # after that block for that many seconds
+    max_logins = config.FAILED_LOGIN_RATE_LIMIT['max_logins']
+    max_logins_period = config.FAILED_LOGIN_RATE_LIMIT['max_logins_period']
+    block_period = config.FAILED_LOGIN_RATE_LIMIT['block_period']
     # we get the last max_logins failed login attempts in chronological order
     logins = list(get_log_events(user.email,
                                  limit=max_logins,
@@ -637,8 +637,16 @@ def login(request):
         last_times.append(timestamp)
         if len(last_times) == max_logins:
             if timestamp - last_times[0] <= max_logins_period:
-                # alert
-                print "THROTTLING LEVEL REACHED"
+                # alert admins something nasty is going on
+                subject = config.FAILED_LOGIN_ATTEMPTS_EMAIL_SUBJECT
+                body = config.FAILED_LOGIN_ATTEMPTS_EMAIL_BODY % (
+                    user.email,
+                    ip_from_request(request),
+                    max_logins,
+                    max_logins_period,
+                    block_period
+                )
+                send_email(subject, body, config.NOTIFICATION_EMAIL)
         raise UserUnauthorizedError()
 
     session['email'] = user.email
