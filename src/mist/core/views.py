@@ -602,7 +602,10 @@ def login(request):
     email = email.lower()
     password = sha256(password).hexdigest()
 
-    user = user_from_email(email)
+    try:
+        user = user_from_email(email)
+    except UserNotFoundError:
+        raise UserUnauthorizedError()
     if not user.status == 'confirmed':
         raise UserUnauthorizedError("User account has not been confirmed.")
 
