@@ -22,7 +22,7 @@ from pymongo import MongoClient
 from mist.core.helpers import encrypt
 from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
-from mist.core.helpers import log_event
+from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import zendesk_sso
 from mist.core.helpers import create_ext_auth_key
 
@@ -603,14 +603,58 @@ def login(request):
     password = sha256(password).hexdigest()
 
     user = user_from_email(email)
-    if not user.status == 'confirmed' or password != user.password:
+    if not user.status == 'confirmed':
+        raise UserUnauthorizedError("User account has not been confirmed.")
+
+    # rate limit user logins
+    max_logins = config.FAILED_LOGIN_RATE_LIMIT['max_logins']
+    max_logins_period = config.FAILED_LOGIN_RATE_LIMIT['max_logins_period']
+    block_period = config.FAILED_LOGIN_RATE_LIMIT['block_period']
+    # we get the last max_logins failed login attempts in chronological order
+    logins = list(get_log_events(user.email,
+                                 limit=max_logins,
+                                 action="bad_login",
+                                 ip=ip_from_request(request)))
+    last_times = [event['time'] for event in reversed(logins)]
+    if last_times:
+        last_time = last_times[-1]
+        last_times = filter(
+            lambda other_time: last_time - other_time <= max_logins_period,
+            last_times
+        )
+        # if maximum failed login attempts in specified interval reached, throttle
+        if len(last_times) == max_logins:
+            secs = int(last_time + block_period - time()) or 1
+            if secs > 0:
+                raise LoginThrottledError("Try again in %d seconds." % secs)
+
+    if password != user.password:
+        # log failed log in attempt
+        timestamp = time()
+        log_event(user.email, action="bad_login", ip=ip_from_request(request),
+                  mode="method_logging", time=timestamp)
+        # check if this triggered rate limiting
+        last_times.append(timestamp)
+        if len(last_times) == max_logins:
+            if timestamp - last_times[0] <= max_logins_period:
+                # alert admins something nasty is going on
+                subject = config.FAILED_LOGIN_ATTEMPTS_EMAIL_SUBJECT
+                body = config.FAILED_LOGIN_ATTEMPTS_EMAIL_BODY % (
+                    user.email,
+                    ip_from_request(request),
+                    max_logins,
+                    max_logins_period,
+                    block_period
+                )
+                send_email(subject, body, config.NOTIFICATION_EMAIL)
         raise UserUnauthorizedError()
+
     session['email'] = user.email
     session.save()
     with user.lock_n_load():
         user.last_login = time()
         user.save()
-    # log_event(user.email, action='login')
+    # log_event(user.email, action='login', ip=ip_from_request(request), mode="method_logging")
 
     if not service:
         # TODO: check that return_to is a local url

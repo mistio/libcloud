@@ -286,7 +286,7 @@ def clear_cache(key):
 
 
 def log_event(email='', **kwargs):
-    "log dict of the keyword args passed"
+    """Log dict of the keyword arguments passed"""
 
     connection = MongoClient(config.MONGO_URI)
     logging = connection['mist'].logging
@@ -303,6 +303,31 @@ def log_event(email='', **kwargs):
         logging.save(kwargs)
     except:
         log.warn("failed to log event: %s" % kwargs)
+
+
+def get_log_events(email='', limit=0, newest=True, **kwargs):
+    """Get logging events.
+
+    email: email of user to whom the events correspond. empty email will
+           return all user's log events
+    limit: only return that many events. 0 doens't impose a limit
+    newest: if true (default), return them in reverse chronological order
+    kwargs: filter events by these fields.
+
+    returns a cursor of dicts, each dict being a logged event
+
+    """
+
+    connection = MongoClient(config.MONGO_URI)
+    logging = connection['mist'].logging
+
+    if email:
+        kwargs['email'] = email
+    order = -1 if newest is True else None
+
+    cursor = logging.find(kwargs).sort('time', order).limit(limit)
+
+    return cursor
 
 
 def zendesk_sso(user, return_to=''):

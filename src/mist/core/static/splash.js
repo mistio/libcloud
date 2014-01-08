@@ -3,7 +3,7 @@ $(document).bind('pageinit', function() {
         || window.location.hash == 'pwreset') {
         $.mobile.changePage(window.location.hash);
     }
-    
+
     // get the window width and set the proper iframe size
     var windowWidth = $(window).width();
     var iframeWidth, iframeHeight;
@@ -20,27 +20,27 @@ $(document).bind('pageinit', function() {
         iframeWidth = 320;
         iframeHeight = 180;
     }
-    
+
     // Prevent jqm page changes when clicking on pricing link and back
     $('a#pricing-link').on('click', function() {
        window.location.href = 'pricing';
-       return false; 
+       return false;
     });
-    
+
     $('#header a.header-title').on('click', function(){
        window.location.href = '/';
-       return false;             
+       return false;
     });
-        
+
     var videoDiv = '<div style="margin: 0 auto; width:' + iframeWidth + '"><iframe width="' + iframeWidth + '" ' +
                    'height="' + iframeHeight + '" ' +
                    'src="https://www.youtube-nocookie.com/embed/NZbpz1_sNQ8?rel=0&autoplay=1&vq=large" frameborder="0" allowfullscreen></iframe></div>';
-                   
+
     $('#screencast-link').on('click', function(){
-       $('.screencast').html(videoDiv); 
+       $('.screencast').html(videoDiv);
     });
-    
-    
+
+
     var social = '  <div class="social-element geeklist">\
                         <a href="javascript:document.getElementsByTagName(\'body\')[0].appendChild(document.createElement(\'script\')).setAttribute(\'src\',\'//geekli.st/javascript/bookmarklet/bookmarklet.js\')"><img src="//geekli.st/images/assets/GeekIt_wFace.png"></a>\
                     </div>\
@@ -66,13 +66,13 @@ $(document).bind('pageinit', function() {
                     ';
     var social_shown = false;
     $(document).scroll(function() {
-        
+
         if (!$('#providers').length) {
-        
+
             // Prevents the following code from running in pricing page
             return;
         }
-        
+
         var target = $('#providers').offset().top-$(window).height();
         if (target > 0 && $(window).scrollTop() >= target && !social_shown) {
             $('.footer-social').html(social);
@@ -81,29 +81,29 @@ $(document).bind('pageinit', function() {
             social_shown = true;
         }
     });
-    
+
     try{
         if (!$.browser.msie) {
             toggleLEDs();
         }
     } catch(e){}
-        
+
 });
 
 
 $(document).ready(function() {
 
     /**
-     *  Check if there is a promo hash in 
+     *  Check if there is a promo hash in
      *  the url and get if from the server
-     * 
+     *
      *  Skip the proccess if user is on the
      *  pricing page (means he has visited
      *  splash page with promo_url beforehand)
      */
-    
+
     var promoUrlToken = null;
-    
+
     if (window.location.href.indexOf('pricing') < 0) {
         try {
             promoUrlToken = PROMO_TOKEN; // Code crashes here if PROMO_TOKEN doesn't exist. That's why it's in a try/catch
@@ -126,64 +126,64 @@ $(document).ready(function() {
         promoUrlToken = promo.urlToken;
         updateSignUpButtons(promo);
     }
-       
+
     function updateSignUpButtons(promo) {
         var newText = 'Sign Up With ' + promo.discount + '% Off';
         $('#top-signup-button').text(newText);
         $('#header-sections a').eq(0).text(newText);
         $('#pricing-signup-button').text(newText);
     }
-    
-    
+
+
     $('#login .modal-header a.ui-btn').click(function(){
         window.location='/';
     });
 
-	var headerHeight = $('#header').outerHeight(true),
-		focusOffset = headerHeight + $(window).height() / 4;
+    var headerHeight = $('#header').outerHeight(true),
+        focusOffset = headerHeight + $(window).height() / 4;
 
     $('.modal-backdrop').click(function(){return False;});
 
-	// Scale header a bit
-	var headerPad = parseInt($('.header-item').css('padding-top'), 10);
+    // Scale header a bit
+    var headerPad = parseInt($('.header-item').css('padding-top'), 10);
 
-	$(window).scroll(function() {
-		var subv = Math.max(0, Math.min(10, $(document).scrollTop())) * 0.5;
-		$('.header-item').add('.header-title').css({'padding-top': headerPad - subv, 'padding-bottom': headerPad - subv});
-	});
+    $(window).scroll(function() {
+        var subv = Math.max(0, Math.min(10, $(document).scrollTop())) * 0.5;
+        $('.header-item').add('.header-title').css({'padding-top': headerPad - subv, 'padding-bottom': headerPad - subv});
+    });
 
-	$('#signup-header-link').bind('click' , function() {
+    $('#signup-header-link').bind('click' , function() {
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Singup', 'Menu']);
-	});
+    });
 
-	$('#login-header-link').click(function(e) {
-		// google analytics, fire tracking event
+    $('#login-header-link').click(function(e) {
+        // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Login', 'Menu']);
-	});
+    });
 
     $('#bottom-signup-button').bind('click' , function() {
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Singup', 'Bottom']);
-	});
+    });
 
     $('#top-signup-button').bind('click' , function() {
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Singup', 'Top']);
-	});
+    });
 
-	$('#privacy-policy-link').click(function() {
-		$('#privacy-policy').modal();
+    $('#privacy-policy-link').click(function() {
+        $('#privacy-policy').modal();
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Privacy Policy', 'Footer']);
         return false;
-	});
+    });
 
-	//
-	// Signup modal behavior.
-	//
-	
-	function validateSignupData() {
+    //
+    // Signup modal behavior.
+    //
+
+    function validateSignupData() {
         var mail = $('#email').val();
         var name = $('#name').val();
         var company_name = $('#company_name').val();
@@ -193,13 +193,13 @@ $(document).ready(function() {
         } else {
             $('#signup-button').button('disable');
         }
-	}
-	$(document).on('keyup change click', '#signup .modal-body input', function() {
+    }
+    $(document).on('keyup change click', '#signup .modal-body input', function() {
         validateSignupData();
-	});
-	$(document).on('change', '#signup .modal-body select', function() {
-	    validateSignupData();
-	});
+    });
+    $(document).on('change', '#signup .modal-body select', function() {
+        validateSignupData();
+    });
 
     $(document).on('keyup change click', '#pwreset .modal-body input', function() {
         var pass1 = $("#pwreset input[name='password']").val();
@@ -346,9 +346,9 @@ $(document).ready(function() {
                         if ((data.sendToPurchase || planRequiresRedirection) && planAllowsRedirection) {
                             window.location = '/account';
                         } else {
-	                        window.location = '/';
-	                    }
-	                    
+                            window.location = '/';
+                        }
+
                         // google analytics, fire tracking event
                         _gaq.push(['_trackEvent', 'Set password', 'Success']);
                     },
@@ -508,124 +508,128 @@ $(document).ready(function() {
         }
     });
 
-	//
-	// Login modal behavior.
-	//
-	
-	// Plug in to detect browser autofill 
-	(function($) {
-	    $.fn.listenForChange = function(options) {
-	        settings = $.extend({
-	            interval: 700
-	        }, options);
-	 
-	        var jquery_object = this;
-	        var current_focus = null;
-	 
-	        jquery_object.focus( function() {
-	            current_focus = this;
-	        }).blur( function() {
-	            current_focus = null;
-	        });
-	 
-	        setInterval(function() {
-	            jquery_object.each(function() {
-	                if ($(this).data('change_listener') == undefined) {
-	                    $(this).data('change_listener', $(this).val());
-	                    return;
-	                }
-	                if ($(this).data('change_listener') == $(this).val()) {
-	                    return;
-	                }
-	                if (this == current_focus) {
-	                    return;
-	                }
-	                $(this).trigger('change');
-	                $(this).data('change_listener', $(this).val());
-	            });
-	        }, settings.interval);
-	        return this;
-	    };
-	})(jQuery);
-	
-	$('#login .modal-body #email').listenForChange();
-	$('#login .modal-body #password').listenForChange();
-	
-	$(document).on('keyup change blur', '#login .modal-body input', function() {
-		var mail = $('#login .modal-body #email').val(),
-			pass = $('#login .modal-body #password').val();
-		if (validateEmail(mail) && pass && pass.length > 0) {
-			$('#login .modal-footer input').button('enable');
-		} else {
-			$('#login .modal-footer input').button('disable');
-		}
-	});
+    //
+    // Login modal behavior.
+    //
 
-	// Client side login mail validation + ajax request
-	$('#login form').submit(function(e) {
-		var $this = $(this),
-			mailfield = $('#login .modal-body #email'),
-			passfield = $('#login .modal-body #password'),
+    // Plug in to detect browser autofill
+    (function($) {
+        $.fn.listenForChange = function(options) {
+            settings = $.extend({
+                interval: 700
+            }, options);
+
+            var jquery_object = this;
+            var current_focus = null;
+
+            jquery_object.focus( function() {
+                current_focus = this;
+            }).blur( function() {
+                current_focus = null;
+            });
+
+            setInterval(function() {
+                jquery_object.each(function() {
+                    if ($(this).data('change_listener') == undefined) {
+                        $(this).data('change_listener', $(this).val());
+                        return;
+                    }
+                    if ($(this).data('change_listener') == $(this).val()) {
+                        return;
+                    }
+                    if (this == current_focus) {
+                        return;
+                    }
+                    $(this).trigger('change');
+                    $(this).data('change_listener', $(this).val());
+                });
+            }, settings.interval);
+            return this;
+        };
+    })(jQuery);
+
+    $('#login .modal-body #email').listenForChange();
+    $('#login .modal-body #password').listenForChange();
+
+    $(document).on('keyup change blur', '#login .modal-body input', function() {
+        var mail = $('#login .modal-body #email').val(),
+            pass = $('#login .modal-body #password').val();
+        if (validateEmail(mail) && pass && pass.length > 0) {
+            $('#login .modal-footer input').button('enable');
+        } else {
+            $('#login .modal-footer input').button('disable');
+        }
+    });
+
+    // Client side login mail validation + ajax request
+    $('#login form').submit(function(e) {
+        var $this = $(this),
+            mailfield = $('#login .modal-body #email'),
+            passfield = $('#login .modal-body #password'),
             servfield = $('#login #service'),
             retfield = $('#login #return_to'),
-			loader = $('#login .modal-footer .ajax-loader'),
-			ajaxerror = $('#login .modal-footer .ajax-error');
-		e.preventDefault();
-		e.stopPropagation();
-		if (!$this.hasClass('disabled')) {
-			$this.addClass('disabled');
-			mailfield.attr('disabled', true);
-			passfield.attr('disabled', true);
-			loader.fadeIn(200);
-			var mail = mailfield.val(),
-				pass = passfield.val(),
+            loader = $('#login .modal-footer .ajax-loader'),
+            ajaxerror = $('#login .modal-footer .ajax-error');
+        e.preventDefault();
+        e.stopPropagation();
+        if (!$this.hasClass('disabled')) {
+            $this.addClass('disabled');
+            mailfield.attr('disabled', true);
+            passfield.attr('disabled', true);
+            loader.fadeIn(200);
+            var mail = mailfield.val(),
+                pass = passfield.val(),
                 service = servfield.val(),
                 return_to = retfield.val();
-	        $.ajax({
-	            type: "POST",
-	            data: {'email': mail, 'password': pass, 'service': service, 'return_to': return_to },
+            $.ajax({
+                type: "POST",
+                data: {'email': mail, 'password': pass, 'service': service, 'return_to': return_to },
                 headers: { "cache-control": "no-cache" },
-	            url: '/login',
-	            success: function(data) {
-	            	//loader.fadeOut(200);
-	            	//$this.removeClass('disabled');
-					//mailfield.attr('disabled', false);
-					//passfield.attr('disabled', false);
-	            	//$('#signup').modal("hide");
-					//$('#success-signup').modal();
-	                // google analytics, fire tracking event
-	                sessionStorage.setItem('promo', null);
+                url: '/login',
+                success: function(data) {
+                    //loader.fadeOut(200);
+                    //$this.removeClass('disabled');
+                    //mailfield.attr('disabled', false);
+                    //passfield.attr('disabled', false);
+                    //$('#signup').modal("hide");
+                    //$('#success-signup').modal();
+                    // google analytics, fire tracking event
+                    sessionStorage.setItem('promo', null);
                     if (data['redirect']) {
                         window.location = data['redirect'];
                     } else {
                         window.location = "/";
                     }
-	                // google analytics, fire tracking event
-	                _gaq.push(['_trackEvent', 'Login', 'Success']);
-	            },
-	            error: function(jqXHR, textStatus, errorThrown) {
-	            	loader.hide();
-	            	$this.removeClass('disabled');
-					mailfield.attr('disabled', false);
-					passfield.attr('disabled', false);
-	            	ajaxerror.text('Authentication failed.').show();
-	            	setTimeout(function() {
-	            		ajaxerror.fadeOut(200, function() {
-	            			ajaxerror.text('');
-	            		});
-	            	}, 2000);
-	                // google analytics, fire tracking event
-	                _gaq.push(['_trackEvent', 'Login', 'Failure']);
-	            }
-	        });
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Login', 'Success']);
+                },
+                error: function(jqXHR, textStatus, errorThrown) {
+                    loader.hide();
+                    $this.removeClass('disabled');
+                    mailfield.attr('disabled', false);
+                    passfield.attr('disabled', false);
+                    if (jqXHR.status == 401) {
+                        ajaxerror.text('Authentication failed.').show();
+                    } else {
+                        ajaxerror.text(jqXHR.responseText).show();
+                    }
+                    setTimeout(function() {
+                        ajaxerror.fadeOut(200, function() {
+                            ajaxerror.text('');
+                        });
+                    }, 5000);
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Login', 'Failure']);
+                }
+            });
 
-		}
-	});
+        }
+    });
 });
 
 function toggleLEDs() {
-	$('#upper-right-back').toggleClass('turnon');
-	setTimeout(toggleLEDs, Math.random() * 100 + 33);
+    $('#upper-right-back').toggleClass('turnon');
+    setTimeout(toggleLEDs, Math.random() * 100 + 33);
 }
 
 // Close modals on escape
@@ -645,7 +649,7 @@ $(document).on('keyup keydown keypress', '.modal', closeOnEscape);
 $(document).on('keyup keydown keypress', '.modal input', closeOnEscape);
 
 $(document).on('pageshow', '#signup', function() {
-	$('#signup-button').button('disable');
+    $('#signup-button').button('disable');
     $('#signup input#email').val('');
     $('#signup input#promo_code').val('');
     $('#signup input#name').focus();
@@ -681,7 +685,7 @@ $(document).on('pageshow', '#pwset', function() {
 });
 
 $(document).on('pageshow', '#login', function() {
-	$('#login .modal-footer input').button('disable');
+    $('#login .modal-footer input').button('disable');
     $('#login input#email').val('');
     $('#login input#password').val('');
     $('#login input#email').focus();
@@ -746,9 +750,9 @@ function validateEmail(elementValue){
         var // Number of pixels a pressed pointer travels before movestart
             // event is fired.
             threshold = 6,
-        
+
             add = jQuery.event.add,
-        
+
             remove = jQuery.event.remove,
 
             // Just sugar, so we can have arguments in the same order as
@@ -773,20 +777,20 @@ function validateEmail(elementValue){
                             }
                     );
             })(),
-            
+
             ignoreTags = {
                     textarea: true,
                     input: true,
                     select: true,
                     button: true
             },
-            
+
             mouseevents = {
                     move: 'mousemove',
                     cancel: 'mouseup dragstart',
                     end: 'mouseup'
             },
-            
+
             touchevents = {
                     move: 'touchmove',
                     cancel: 'touchend',
@@ -795,12 +799,12 @@ function validateEmail(elementValue){
 
 
         // Constructors
-        
+
         function Timer(fn){
                 var callback = fn,
                     active = false,
                     running = false;
-                
+
                 function trigger(time) {
                         if (active){
                                 callback();
@@ -812,17 +816,17 @@ function validateEmail(elementValue){
                                 running = false;
                         }
                 }
-                
+
                 this.kick = function(fn) {
                         active = true;
                         if (!running) { trigger(); }
                 };
-                
+
                 this.end = function(fn) {
                         var cb = callback;
-                        
+
                         if (!fn) { return; }
-                        
+
                         // If the timer is not running, simply call the end callback.
                         if (!running) {
                                 fn();
@@ -832,9 +836,9 @@ function validateEmail(elementValue){
                         // just the end callback.
                         else {
                                 callback = active ?
-                                        function(){ cb(); fn(); } : 
+                                        function(){ cb(); fn(); } :
                                         fn ;
-                                
+
                                 active = true;
                         }
                 };
@@ -842,23 +846,23 @@ function validateEmail(elementValue){
 
 
         // Functions
-        
+
         function returnTrue() {
                 return true;
         }
-        
+
         function returnFalse() {
                 return false;
         }
-        
+
         function preventDefault(e) {
                 e.preventDefault();
         }
-        
+
         function preventIgnoreTags(e) {
                 // Don't prevent interaction with form elements.
                 if (ignoreTags[ e.target.tagName.toLowerCase() ]) { return; }
-                
+
                 e.preventDefault();
         }
 
@@ -874,13 +878,13 @@ function validateEmail(elementValue){
                 if (touchList.identifiedTouch) {
                         return touchList.identifiedTouch(id);
                 }
-                
+
                 // touchList.identifiedTouch() does not exist in
                 // webkit yet… we must do the search ourselves...
-                
+
                 i = -1;
                 l = touchList.length;
-                
+
                 while (++i < l) {
                         if (touchList[i].identifier === id) {
                                 return touchList[i];
@@ -904,7 +908,7 @@ function validateEmail(elementValue){
 
 
         // Handlers that decide when the first movestart is triggered
-        
+
         function mousedown(e){
                 var data;
 
@@ -943,7 +947,7 @@ function validateEmail(elementValue){
                 if (ignoreTags[ e.target.tagName.toLowerCase() ]) { return; }
 
                 touch = e.changedTouches[0];
-                
+
                 // iOS live updates the touch objects whereas Android gives us copies.
                 // That means we can't trust the touchstart object to stay the same,
                 // so we must copy the data. This object acts as a template for
@@ -1034,7 +1038,7 @@ function validateEmail(elementValue){
                 // The _handled method is fired to tell the default movestart
                 // handler that one of the move events is bound.
                 template._handled = handled;
-                        
+
                 // Pass the touchmove event so it can be prevented if or when
                 // movestart is handled.
                 template._preventTouchmoveDefault = function() {
@@ -1062,7 +1066,7 @@ function validateEmail(elementValue){
         function activeMouseend(e) {
                 var event = e.data.event,
                     timer = e.data.timer;
-                
+
                 removeActiveMouse();
 
                 endEvent(event, timer, function() {
@@ -1123,7 +1127,7 @@ function validateEmail(elementValue){
                 event.distY =  touch.pageY - event.startY;
                 event.deltaX = touch.pageX - event.pageX;
                 event.deltaY = touch.pageY - event.pageY;
-                
+
                 // Average the velocity of the last few events using a decay
                 // curve to even out spurious jumps in values.
                 event.velocityX = 0.3 * event.velocityX + 0.7 * event.deltaX / time;
@@ -1137,7 +1141,7 @@ function validateEmail(elementValue){
                         event.type = 'moveend';
 
                         trigger(event.target, event);
-                        
+
                         return fn && fn();
                 });
         }
@@ -1148,49 +1152,49 @@ function validateEmail(elementValue){
         function setup(data, namespaces, eventHandle) {
                 // Stop the node from being dragged
                 //add(this, 'dragstart.move drag.move', preventDefault);
-                
+
                 // Prevent text selection and touch interface scrolling
                 //add(this, 'mousedown.move', preventIgnoreTags);
-                
+
                 // Tell movestart default handler that we've handled this
                 add(this, 'movestart.move', flagAsHandled);
 
                 // Don't bind to the DOM. For speed.
                 return true;
         }
-        
+
         function teardown(namespaces) {
                 remove(this, 'dragstart drag', preventDefault);
                 remove(this, 'mousedown touchstart', preventIgnoreTags);
                 remove(this, 'movestart', flagAsHandled);
-                
+
                 // Don't bind to the DOM. For speed.
                 return true;
         }
-        
+
         function addMethod(handleObj) {
                 // We're not interested in preventing defaults for handlers that
                 // come from internal move or moveend bindings
                 if (handleObj.namespace === "move" || handleObj.namespace === "moveend") {
                         return;
                 }
-                
+
                 // Stop the node from being dragged
                 add(this, 'dragstart.' + handleObj.guid + ' drag.' + handleObj.guid, preventDefault, undefined, handleObj.selector);
-                
+
                 // Prevent text selection and touch interface scrolling
                 add(this, 'mousedown.' + handleObj.guid, preventIgnoreTags, undefined, handleObj.selector);
         }
-        
+
         function removeMethod(handleObj) {
                 if (handleObj.namespace === "move" || handleObj.namespace === "moveend") {
                         return;
                 }
-                
+
                 remove(this, 'dragstart.' + handleObj.guid + ' drag.' + handleObj.guid);
                 remove(this, 'mousedown.' + handleObj.guid);
         }
-        
+
         jQuery.event.special.movestart = {
                 setup: setup,
                 teardown: teardown,
@@ -1199,7 +1203,7 @@ function validateEmail(elementValue){
 
                 _default: function(e) {
                         var event, data;
-                        
+
                         // If no move events were bound to any ancestors of this
                         // target, high tail it out of here.
                         if (!e._handled()) { return; }
@@ -1233,7 +1237,7 @@ function validateEmail(elementValue){
                                 touch: undefined,
                                 timeStamp: undefined
                         };
-                        
+
                         if (e.identifier === undefined) {
                                 // We're dealing with a mouse
                                 // Stop clicks from propagating during a move
@@ -1257,19 +1261,19 @@ function validateEmail(elementValue){
                         // setup that decides whether other move events are fired.
                         add(this, 'movestart.move', jQuery.noop);
                 },
-                
+
                 teardown: function() {
                         remove(this, 'movestart.move', jQuery.noop);
                 }
         };
-        
+
         jQuery.event.special.moveend = {
                 setup: function() {
                         // Bind a noop to movestart. Why? It's the movestart
                         // setup that decides whether other move events are fired.
                         add(this, 'movestart.moveend', jQuery.noop);
                 },
-                
+
                 teardown: function() {
                         remove(this, 'movestart.moveend', jQuery.noop);
                 }
@@ -1286,7 +1290,7 @@ function validateEmail(elementValue){
                 (function(jQuery, undefined){
                         var props = ["changedTouches", "targetTouches"],
                             l = props.length;
-                        
+
                         while (l--) {
                                 if (jQuery.event.props.indexOf(props[l]) === -1) {
                                         jQuery.event.props.push(props[l]);
@@ -1321,7 +1325,7 @@ function validateEmail(elementValue){
         }
 })(function(jQuery, undefined){
         var add = jQuery.event.add,
-           
+
             remove = jQuery.event.remove,
 
             // Just sugar, so we can have arguments in the same order as
@@ -1387,12 +1391,12 @@ function validateEmail(elementValue){
 
         function getData(node) {
                 var data = jQuery.data(node, 'event_swipe');
-                
+
                 if (!data) {
                         data = { count: 0 };
                         jQuery.data(node, 'event_swipe', data);
                 }
-                
+
                 return data;
         }
 
@@ -1432,7 +1436,7 @@ var wrap = jQuery('.testimonials'),
             active = slides.filter('.active'),
             i = slides.index(active),
             width = wrap.width();
-                    
+
 var slides = jQuery('.testimonial'),
     i = 0;
 
@@ -1441,10 +1445,10 @@ slides
     if (i+1>=slides.length){
         i=-1;
     }
-    slides.eq(i + 1).trigger('activate');  
+    slides.eq(i + 1).trigger('activate');
 })
 .on('swiperight', function(e) {
-    slides.eq(i - 1).trigger('activate');  
+    slides.eq(i - 1).trigger('activate');
 })
 .on('activate', function(e) {
     slides.eq(i).removeClass('active');
@@ -1491,9 +1495,9 @@ slides
 })
 .on('moveend', function(e) {
     wrap.removeClass('notransition');
-    
+
     slides[i].style.left = '';
-    
+
     if (slides[i+1]) {
         slides[i+1].style.left = '';
     }

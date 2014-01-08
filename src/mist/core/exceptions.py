@@ -52,6 +52,11 @@ class RuleNotFoundError(NotFoundError, KeyError):
     msg = "Rule not found"
 
 
+# FORBIDDEN (translated as 403 in views)
+class LoginThrottledError(ForbiddenError):
+    msg = "Maximum number of failed login attempts reached"
+
+
 # REDIRET (translated as 302 in views)
 class RedirectError(MistError):
     """Redirection exception
