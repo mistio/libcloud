@@ -1077,20 +1077,21 @@ def update_monitoring(request):
         if dns_name == 'n/a':
             dns_name = ''
         public_ips = params.get('public_ips')
-        mist.core.methods.enable_monitoring(user, backend_id, machine_id,
+        ret = mist.core.methods.enable_monitoring(user, backend_id, machine_id,
                                             name, dns_name, public_ips)
         machine = user.backends[backend_id].machines[machine_id]
         monitor_uri = machine.monitor_server.uri
         return {
             'uuid': machine.uuid,
             'passwd': machine.collectd_password,
-            'monitor_server': urlparse.urlparse(monitor_uri).hostname
+            'monitor_server': urlparse.urlparse(monitor_uri).hostname,
+            'cmd_output': ret.get('output', ''),
         }
     else:
         log.debug("Disabling monitoring for %s, backend %s, machine %s",
                   user.email, backend_id, machine_id)
-        mist.core.methods.disable_monitoring(user, backend_id, machine_id)
-        return {}
+        ret = mist.core.methods.disable_monitoring(user, backend_id, machine_id)
+        return {'cmd_output': ret.get('output', '')}
 
 
 #FIXME: changed to json from jsonp. expect to cause issues with standalone io

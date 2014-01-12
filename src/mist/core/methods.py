@@ -115,9 +115,9 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     shell.autoconfigure(user, backend_id, machine_id)
     # FIXME:parse output and let the client know about the progress/status
     stdout = shell.command(prepare_dirs)
-    stdout = shell.command(get_script)
-    stdout = shell.command(make_exec)
-    stdout = shell.command(exec_script)
+    stdout += shell.command(get_script)
+    stdout += shell.command(make_exec)
+    stdout += shell.command(exec_script)
 
     # attempt to contact monitor server and enable monitoring for the machine
     payload = {
@@ -176,6 +176,7 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     uri = "%s/machines/%s/rules" % (machine.monitor_server.uri,
                                     machine.uuid)
     req = requests.put(uri, headers=headers, data=json_data)
+    return {'output': stdout}
 
 
 def disable_monitoring(user, backend_id, machine_id):
@@ -241,6 +242,7 @@ def disable_monitoring(user, backend_id, machine_id):
 
     log_event(user.email, action='disableMon', backendId=backend_id,
               machineId=machine_id, mode="method_logging")
+    return {'output': stdout}
 
 
 def disable_monitoring_all(user):
