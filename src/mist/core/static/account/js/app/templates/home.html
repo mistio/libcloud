@@ -92,53 +92,37 @@
     <div data-role="collapsible" data-collapsed="false" id="subscription-plans">
         <h3>Billing</h3>
         <div class="plan-container">
-            <table>
-                <colgroup>
-                   <col class="plan-column"/>
-                   <col class="plan-column"/>
-                   <col class="plan-column"/>
-                   <col class="plan-column"/>
-                </colgroup>
-                <tbody>
-                    <tr>
-                    {{#each Mist.plans}}
-                        <td {{bind-attr class=": this.title :plan"}}>
-                            <table>
-                            <thead>
-                                <tr><th class="plan-header">
-                                    <div class="title-area">{{this.title}}</div>
-                               </th></tr>
-                            </thead>
-                            <tbody class="plan-body">
-                                <tr><td>{{this.price}}</td></tr>
-                                <tr><td>{{this.machine_limit}} {{#if this.machine_limit}}monitored machines{{/if}}</td></tr>
-                                <tr class="discount-row"><td>
-                                    <div></div>
-                                </td></tr>
-                                <tr><td>
-                                    <a class="purchase-btn"
-                                       data-role="button"
-                                       data-theme="b"
-                                       {{action "purchaseClicked" this target="view"}}><div>Upgrade</div></a>
-                                </td></tr>
-                                <tr class="trial-row"><td>
-                                    {{#if this.hasTrial}}
-                                    <a class="trial-btn"
-                                       data-role="button"
-                                       data-theme="b"
-                                       {{action "tryItClicked" this target="view"}}>Try it!</a>
-                                    {{/if}}
-                                </td></tr>
-                                <tr class="expiration-row"><td>
-                                    <div></div>
-                                </td></tr>
-                            </tbody>
-                            </table>
-                         </td>
-                    {{/each}}
-                    </tr>
-                </tbody>
-            </table>
+            {{#each Mist.plans}}
+                <div {{bind-attr class=": this.title :plan"}}>
+                    <div class="title-area">
+                        <div class="plan-title">
+                            {{this.title}}
+                        </div>
+                    </div>
+                    <div class="plan-body">
+                        <div class="plan-price">
+                            {{this.price}}
+                        </div>
+                        <div class="plan-limit">
+                             {{this.machine_limit}} {{#if this.machine_limit}}monitored machines{{/if}}
+                        </div>
+                    </div>
+                    <div class="discount-row">
+                        <div></div>
+                    </div>
+                    <div class="purchase-row">
+                        <div class="purchase-container">
+                            <a class="purchase-btn"
+                                data-role="button"
+                                data-theme="b"
+                                {{action "purchaseClicked" this target="view"}}><div>Upgrade</div></a>
+                        </div>
+                    </div>
+                    <div class="expiration-row">
+                        <div></div>
+                    </div>
+                </div>
+            {{/each}}
         </div>
     </div>
 

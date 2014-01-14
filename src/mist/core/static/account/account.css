@@ -77,33 +77,58 @@
     overflow-y: auto;
 }
 
-.plan-container > table {
-    width: 100%;
-}
-
-.plan-column {
-    width: 25%;
-}
-
 .plan {
-    padding-left: 7%;
+    float: left;
+    text-align: center;
+    position: relative;
+    width: 20%;
+    height: 250px;
+    margin-left: 5%;
+    min-width: 150px;
+}
+
+.plan-separator {
+    width: 4%;
+    float: left;
+    height: 200px;
+}
+
+.plan-title {
+    font-weight: bold;
+    width: 50%;
+    margin: 0 auto;
+    border-bottom: 1px solid #EEE;
+    padding-bottom: 3px;
+    margin-top: 10px;
+}
+
+.plan-limit {
+    padding-top: 10px;
+}
+
+.plan-body {
+    padding-top: 10px;
+}
+
+.plan .title-area {
+    font-weight: bold;
+}
+
+.purchase-row {
+    position: absolute;
+    bottom: 10px;
+    width: 175px;
+    left: 50%;
+    margin-left: -100px;
+}
+
+.purchase-container {
+    width: 100px;
+    margin: 0 auto;
 }
 
 .plan a {
     width: 128px;
-}
-
-.plan > table {
-    text-align: center;
-    width: 20%;
-}
-
-.plan-header {
-    border-bottom: 1px solid #EEEEEE;
-}
-
-.plan-body td {
-    height: 50px;
 }
 
 .current-plan {
@@ -120,35 +145,6 @@
 
 .expiration-row {
     color: #DC888C;
-}
-
-@media only screen and  (max-width: 1100px) {
-    .plan {
-        padding-left: 6%;
-    }
-}
-@media only screen and  (max-width: 950px) {
-    .plan {
-        padding-left: 4%;
-    }
-}
-@media only screen and  (max-width: 790px) {
-    .plan {
-        padding-left: 1%;
-    }
-}
-@media only screen and  (max-width: 610px) {
-    .plan a .ui-btn-inner {
-        padding: 0.4em 10px;
-    }
-    .plan a {
-        width: auto;
-    }
-}
-@media only screen and  (max-width: 610px) {
-    .plan {
-        padding-left: 2%;
-    }
 }
 
 #contact-info .ui-btn, #message-box .ui-btn {
@@ -268,10 +264,6 @@
 
 .ui-icon-arrow-d {
     background-position: -216px 0;
-}
-
-.plan-title {
-    font-weight: bold;
 }
 
 #change-password {
