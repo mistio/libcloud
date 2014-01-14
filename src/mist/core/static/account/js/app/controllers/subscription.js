@@ -102,9 +102,10 @@ define('app/controllers/subscription', [
                         address:     true,
                         currency:    'usd',
                         //image:       '/logo_splash.png',
-                        amoutn:      price,
+                        amount:      price,
                         panelLabel:  'Checkout',
                         description: description,
+                        email:       Mist.email,
                     });
                 }
             },
