@@ -54,16 +54,16 @@ define('app/controllers/subscription', [
                     }
                 });
             },
-            
+
             purchase: function() {
-                
+
                 if (Mist.detailsController.detailsCreditCard) {
                     this.purchaseSubFunction();
                 } else {
                     Mist.subscriptionController.set('didPurchase', false);
                     this.startStripeTracker();
                     var that = this;
-                    
+
                     // Construct description and name
                     var plan = null;
                     Mist.plans.forEach(function(mist_plan) {
@@ -71,7 +71,7 @@ define('app/controllers/subscription', [
                             plan = mist_plan;
                         }
                     });
-                    
+
                     var promo = null;
                     Mist.promo_codes.some(function(promo_code) {
                         if (that.promoCode == promo_code.title) {
@@ -85,11 +85,11 @@ define('app/controllers/subscription', [
                     if (promo) {
                         price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
                         price = Math.round(parseInt(price) * (1 - (promo.discount/100)));
-                        description = 'Monitor up to ' + plan.machine_limit + 
-                                      ' servers with $' + price + '/month for ' + promo.duration / 30 + 
+                        description = 'Monitor up to ' + plan.machine_limit +
+                                      ' servers with $' + price + '/month for ' + promo.duration / 30 +
                                       ' months. 30-day money back guarantee';
                     } else {
-                        description = 'Monitor up to ' + plan.machine_limit + 
+                        description = 'Monitor up to ' + plan.machine_limit +
                                       ' servers with ' + plan.price + ' for ' +
                                       'months. 30-day money back guarantee';
                         price = plan.price;
@@ -102,9 +102,10 @@ define('app/controllers/subscription', [
                         address:     true,
                         currency:    'usd',
                         //image:       '/logo_splash.png',
-                        amoutn:      price,
+                        amount:      price,
                         panelLabel:  'Checkout',
-                        description: description,
+                        description:  description,
+                        email:        Mist.email,
                     });
                 }
             },
@@ -120,9 +121,9 @@ define('app/controllers/subscription', [
              *  and a new iframe is generated when the
              *  StripeCheckout.open is called. So I will
              *  just dispose it manually!
-             */         
+             */
             startStripeTracker: function() {
-                
+
                 $('#please-wait').popup('open');
                 waitForStripeToAppear();
 
@@ -155,7 +156,7 @@ define('app/controllers/subscription', [
                             Mist.notificationController.showMessagebox();
                         }
                     }, 500);
-                    
+
                     // Dispose old stripe iframe
                     $('.stripe_checkout_app').remove();
                 }
