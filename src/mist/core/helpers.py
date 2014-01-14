@@ -457,7 +457,8 @@ def curr_plan_as_dict(user):
         'started': plan.started,
         'expiration': plan.expiration,
         'promo_code': plan.promo_code,
-        'has_expired': bool(plan.expiration and plan.expiration < time())
+        'has_expired': plan.has_expired(),
+        'isTrial': plan.isTrial,
     }
 
 
