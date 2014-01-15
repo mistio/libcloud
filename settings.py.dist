@@ -46,10 +46,10 @@
     # },
     # 'BareMetal' : {
     # 'Hostname': '',
-    # 'User':, '',
+    # 'User': '',
     # 'Key': {
     #    'name':'',
-    #    'public':''
+    #    'private':''
     #    }
     # }
 # }

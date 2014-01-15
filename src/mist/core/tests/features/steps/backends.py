@@ -190,4 +190,9 @@ def add_ssh_key(context):
     When I press the Create button
     Then "Create key" popup should be active
     When I type "%s" in "Name:" field
-    """ % BARE_KEY )
+    And I type "%s" in "Private Key:" field
+    And I click the "Create" button
+    And I wait until "Create key" popup is hidden
+    Then I should see the "%s" key button
+    And I visit mist.io
+    """ % (BARE_KEY, BARE_PRIVATE, BARE_KEY) )
