@@ -184,15 +184,12 @@ def rename_backend(context, new_name):
 
 @when(u'I add my ssh Key')
 def add_ssh_key(context):
-    context.execute_steps(u"""
-    When I click the Keys menu button
-    Then I should see the Keys menu
-    When I press the Create button
-    Then "Create key" popup should be active
-    When I type "%s" in "Name:" field
-    And I type "%s" in "Private Key:" field
-    And I click the "Create" button
-    And I wait until "Create key" popup is hidden
-    Then I should see the "%s" key button
-    And I visit mist.io
-    """ % (BARE_KEY, BARE_PRIVATE, BARE_KEY) )
+    try:
+        from mist.core.helpers import user_from_email
+        from mist.io.methods import add_key
+        user = user_from_email('mockadmin@mist.io')
+        with user.lock_n_load():
+            add_key(user, BARE_KEY, BARE_PRIVATE)
+        return
+    except Exception as e:
+        raise e

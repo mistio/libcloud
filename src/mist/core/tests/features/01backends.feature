@@ -77,6 +77,7 @@ Feature: Backend
     Scenario: Add Bare Metal
 
         When I add my ssh Key
+        And I visit mist.io
 
         When I click the "Add backend" button
             Then "Add backend" panel should be open
