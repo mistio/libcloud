@@ -71,3 +71,19 @@ Feature: Backend
         And I click the "Yes" button
         #And I wait until "Edit backend" popup is hidden
             Then I should see 0 backend buttons
+
+    @web
+    @chris
+    Scenario: Add Bare Metal
+
+        When I add my ssh Key
+
+        When I click the "Add backend" button
+            Then "Add backend" panel should be open
+        When I click the "Select provider" collapsible
+            Then I should see a list from "Select provider" collapsible
+        When I click "Bare Metal Server" from "Select provider" collapsible list
+        And I wait for 2 seconds
+        And I use my BAREMETAL credentials
+        And I click the "Add" Button
+            Then I should see 1 backend buttons within 2 seconds
