@@ -73,7 +73,6 @@ Feature: Backend
             Then I should see 0 backend buttons
 
     @web
-    @baremetal
     Scenario: Add Bare Metal
 
         When I add my ssh Key
@@ -90,7 +89,6 @@ Feature: Backend
             Then I should see 1 backend buttons within 2 seconds
 
     @web
-    @baremetal
     Scenario: Delete Bare Metal backend
 
         When I click the "localhost" button
