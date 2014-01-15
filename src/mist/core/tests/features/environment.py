@@ -79,10 +79,11 @@ def after_all(context):
 def before_feature(context, feature):
     benv.before_feature(context, feature)
     create_admin_user()
-    remove_admin_user()
+
 
 def after_feature(context, feature):
     benv.after_feature(context, feature)
+    remove_admin_user()
 
 
 def before_scenario(context, scenario):
