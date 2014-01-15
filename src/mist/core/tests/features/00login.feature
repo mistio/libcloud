@@ -1,4 +1,5 @@
 @wip
+@login
 Feature: Sign Up
 
 

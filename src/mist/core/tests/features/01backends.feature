@@ -100,3 +100,8 @@ Feature: Backend
         And I click the "Yes" button
         #And I wait until "Edit backend" popup is hidden
             Then I should see 0 backend buttons
+
+    @web
+    Scenario: Delete SSH Key
+
+        When I delete all keys
