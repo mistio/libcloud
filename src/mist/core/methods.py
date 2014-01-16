@@ -200,11 +200,13 @@ def disable_monitoring(user, backend_id, machine_id):
                               "monitoring enabled.")
 
     #FIXME: do not hard-code stuff!
+    check_collectd_dist = "$(command -v sudo) chmod -x /etc/init.d/collectd"
     disable_collectd = "$(command -v sudo) rm -f /etc/cron.d/mistio-collectd && $(command -v sudo) kill -9 `cat /opt/mistio-collectd/collectd.pid`"
 
     shell = Shell(machine.dns_name)
     shell.autoconfigure(user, backend_id, machine_id)
     #FIXME: parse output and check for success/failure
+    stdout = shell.command(check_collectd_dist)
     stdout = shell.command(disable_collectd)
 
     # tell monitor server to no longer monitor this uuid
