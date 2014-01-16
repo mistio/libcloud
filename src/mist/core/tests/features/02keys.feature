@@ -40,4 +40,11 @@ Feature: Keys
     @web
     Scenario: Delete Key
 
+            Then I should see the "RenamedKey" key button
+        When I click "RenamedKey" key button
+            Then I should see "Public Key"
+        When I click the "Delete" button
+        And I click the "Yes" button
+            Then I should see the Keys menu
+            And I should not see the "RenamedKey" key button
 
