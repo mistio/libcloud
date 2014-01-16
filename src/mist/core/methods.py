@@ -200,7 +200,7 @@ def disable_monitoring(user, backend_id, machine_id):
                               "monitoring enabled.")
 
     #FIXME: do not hard-code stuff!
-    check_collectd_dist = "if [ ! -d /opt/mistio-collectd/ ]; then $(command -v sudo) chmod -x /etc/init.d/collectd ; fi"
+    check_collectd_dist = "if [ ! -d /opt/mistio-collectd/ ]; then $(command -v sudo) /etc/init.d/collectd stop ; $(command -v sudo) chmod -x /etc/init.d/collectd ; fi"
     disable_collectd = (
         "$(command -v sudo) rm -f /etc/cron.d/mistio-collectd "
         "&& $(command -v sudo) kill -9 " 
