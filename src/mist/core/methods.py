@@ -201,7 +201,11 @@ def disable_monitoring(user, backend_id, machine_id):
 
     #FIXME: do not hard-code stuff!
     check_collectd_dist = "$(command -v sudo) chmod -x /etc/init.d/collectd"
-    disable_collectd = "$(command -v sudo) rm -f /etc/cron.d/mistio-collectd && $(command -v sudo) kill -9 `cat /opt/mistio-collectd/collectd.pid`"
+    disable_collectd = (
+        "$(command -v sudo) rm -f /etc/cron.d/mistio-collectd "
+        "&& $(command -v sudo) kill -9 " 
+        "`cat /opt/mistio-collectd/collectd.pid`"
+    )
 
     shell = Shell(machine.dns_name)
     shell.autoconfigure(user, backend_id, machine_id)
