@@ -178,12 +178,11 @@ class User(mist.io.model.User):
     selected_plan = StrField()
     promo_codes = ListField()
 
-    #WHY IS THIS COMMENTED???
-
-    ## promo_code = StrField()
     password_reset_token_ip_addr = StrField()
     password_reset_token = StrField()
     password_reset_token_created = FloatField()
+
+    mist_api_token = StrField()
 
     def get_from_field(self, key, value, flush=False):
         super(User, self).get_from_field(key, value, flush)

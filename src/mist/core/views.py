@@ -24,7 +24,6 @@ from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
 from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import zendesk_sso
-from mist.core.helpers import create_ext_auth_key
 
 log = getLogger(__name__)
 
@@ -108,7 +107,7 @@ def exception_handler_mist(exc, request):
 @view_config(route_name="check_auth", request_method='POST', renderer="json")
 def check_auth(request):
     """Used by io to authenticate to core (when running separately.
-    Io sends user's email and hashed password. We return an auth_key
+    Io sends user's email and password. We return an access token
     that will be used to authenticate any further communications.
 
     """
@@ -116,15 +115,31 @@ def check_auth(request):
     params = params_from_request(request)
     email = params.get('email', '').lower()
     password = params.get('password', '')
-    #timestamp = params.get('timestamp', '')
-    #hash_key = params.get('hash_key', '')
 
-    user = user_from_email(email)
-    if not (user.status == 'confirmed' and user.password == password):
-        raise UserUnauthorizedError(email)
+    try:
+        # check if user is authenticating with token and just return info
+        user = user_from_request(request, ext_auth=True)
+    except UserUnauthorizedError:
+        # maybe user is using email/password to obtain token
+        if not email or not password:
+            raise UserUnauthorizedError(email)
+        try:
+            user = user_from_email(email)
+        except UserNotFoundError:
+            raise UserUnauthorizedError(email)
+        if user.status != 'confirmed':
+            raise UserUnauthorizedError(email)
+        if not mist.core.methods.check_password(user, password):
+            raise UserUnauthorizedError(email)
+
+    # if user doesn't have an api token to talk to the service, autogenerate it
+    if not user.mist_api_token:
+        with user.lock_n_load():
+            user.mist_api_token = get_rand_token()
+            user.save()
 
     return {
-        'auth_key': create_ext_auth_key(user),
+        'mist_api_token': user.mist_api_token,
         'current_plan': curr_plan_as_dict(user),
         'user_details': {
             'name': "%s %s" % (user.first_name, user.last_name),

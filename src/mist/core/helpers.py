@@ -164,35 +164,41 @@ def user_from_request(request, ext_auth=False, admin=False, redirect=False):
 
     """
 
-    auth_key = ''
     email = None
+    check_api_token = False
+    mist_api_token = ""
 
     # check if user has cookie session
     session = request.environ['beaker.session']
     if 'email' in session:
         email = session.get('su') or session['email']
-    # check if user externally authenticating
+    # else check if user externally authenticating (api)
     elif ext_auth:
-        auth_key = params_from_request(request).get('auth_key')
-        auth_key = str(auth_key)  # we want string, not unicode
-        try:
-            decoded_auth_key = urlsafe_b64decode(auth_key)
-        except:
-            log.error("Auth key is not properly urlsafe_b64encoded.")
+
+        auth_header = request.headers.get('Authorization', '').lower()
+        if not auth_header:
+            raise UserUnauthorizedError()
+        parts = auth_header.split(" ", 1)
+        mist_label = parts[0]
+        if not mist_label.startswith('mist_'):
+            raise UserUnauthorizedError()
+        if len(parts) == 1:
+            raise BadRequestError()
+        api_version = mist_label[5:]
+        header_content = parts[1]
+        if api_version == "1":
+            parts = header_content.split(":")
+            if len(parts) != 2:
+                raise BadRequestError()
+            email, mist_api_token = parts
         else:
-            log.debug("auth key = '%s' , b64_decoded = '%s'"
-                      % (auth_key, urlsafe_b64decode(auth_key)))
-            if decoded_auth_key:
-                parts = decoded_auth_key.split(':')
-                if len(parts) == 2:
-                    email, hashed_password = parts
-                    log.debug("email:'%s', password:'%s'"
-                              % (email, hashed_password))
+            raise BadRequestError("Wrong API version.")
+        check_api_token = True
 
     # if couldn't determine user identity
     if not email:
         # Redirect to login
-        if redirect and not auth_key and request.method == 'GET':
+        if redirect and not check_api_token and request.method == 'GET':
             url = request.path
             query = "?" + request.query_string if request.query_string else ''
             return_to = urllib.quote(request.path + query)
@@ -201,26 +207,21 @@ def user_from_request(request, ext_auth=False, admin=False, redirect=False):
         raise UserUnauthorizedError()
 
     # instantiate user
-    user = User()
-    user.get_from_email(email)
-    if not user:
-        # user not found
+    try:
+        user = user_from_email(email)
+    except UserNotFoundError:
         raise UserUnauthorizedError(email)
 
     # if external authentication used, please do authenticate!
-    if auth_key:
-        if hashed_password != user.password:
-            raise UserUnauthorizedError()
+    if check_api_token:
+        if not user.mist_api_token or user.mist_api_token != mist_api_token:
+            raise UserUnauthorizedError(user.email)
 
     # check if admin
     if admin and user.role != 'Admin':
         raise AdminUnauthorizedError(user.email)
 
     return user
-
-
-def create_ext_auth_key(user):
-    return urlsafe_b64encode("%s:%s" % (user.email, user.password))
 
 
 class CheckSumError(Exception):
