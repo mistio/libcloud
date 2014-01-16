@@ -129,7 +129,7 @@ def check_auth(request):
             raise UserUnauthorizedError(email)
         if user.status != 'confirmed':
             raise UserUnauthorizedError(email)
-        if not mist.core.methods.check_password(user, password):
+        if not user.check_password(password):
             raise UserUnauthorizedError(email)
 
     # if user doesn't have an api token to talk to the service, autogenerate it
@@ -335,13 +335,13 @@ def update_user_settings(request):
         if not current_password:
             raise RequiredParameterMissingError("Current password")
         # check if current_password valid
-        if not mist.core.methods.check_password(user, current_password):
+        if not user.check_password(current_password):
             raise UserUnauthorizedError("Bad password")
         # check if new password provided
         if not password:
             raise RequiredParameterMissingError("New password")
         # set new password
-        mist.core.methods.set_password(user, password)
+        user.set_password(password)
         return {}
 
 
@@ -647,7 +647,7 @@ def login(request):
             if secs > 0:
                 raise LoginThrottledError("Try again in %d seconds." % secs)
 
-    if not mist.core.methods.check_password(user, password):
+    if not user.check_password(password):
         # log failed log in attempt
         timestamp = time()
         log_event(user.email, action="bad_login", ip=ip_from_request(request),
@@ -912,7 +912,7 @@ def reset_password(request):
         if not password:
             raise RequiredParameterMissingError('password')
         # change password
-        mist.core.methods.set_password(user, password)
+        user.set_password(password)
         with user.lock_n_load():
             user.password_reset_token_created = 0
             user.save()
@@ -953,7 +953,7 @@ def set_password(request):
         if not password:
             raise RequiredParameterMissingError('password')
         # set password
-        mist.core.methods.set_password(user, password)
+        user.set_password(password)
         with user.lock_n_load():
             user.password_set_token_created = 0
             selected_plan = user.selected_plan
