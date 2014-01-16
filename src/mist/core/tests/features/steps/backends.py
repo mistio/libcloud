@@ -189,7 +189,7 @@ def add_ssh_key(context):
         from mist.io.methods import add_key
         from mist.core.exceptions import KeypairExistsError
 
-        user = user_from_email('mockadmin@mist.io')
+        user = user_from_email('backendsmockadmin@mist.io')
         with user.lock_n_load():
             add_key(user, BARE_KEY, BARE_PRIVATE)
         return

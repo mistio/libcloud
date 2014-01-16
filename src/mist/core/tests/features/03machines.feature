@@ -1,4 +1,5 @@
 @wip
+@machines
 Feature: Add Machines
 
 
@@ -6,7 +7,7 @@ Feature: Add Machines
 
         Given a browser
         When I visit mist.io
-        And I login as admin
+        And I login as "images" admin
         When I click the Machines menu button
             Then I should see Machines menu
 

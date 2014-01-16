@@ -8,7 +8,7 @@ Feature: Backend
         Given a browser
         Given credentials
         When I visit mist.io
-        And I login as admin
+        And I login as "backends" admin
 
 
     @web
