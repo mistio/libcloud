@@ -1092,7 +1092,9 @@ def update_monitoring(request):
         dns_name = params.get('dns_name')
         if dns_name == 'n/a':
             dns_name = ''
-        public_ips = params.get('public_ips', '').split(",")
+        public_ips = params.get('public_ips', [])
+        if isinstance(public_ips, basestring):
+            public_ips = str(public_ips).split(',')
         mist.core.methods.enable_monitoring(user, backend_id, machine_id,
                                             name, dns_name, public_ips)
         machine = user.backends[backend_id].machines[machine_id]
