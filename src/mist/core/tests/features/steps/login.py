@@ -118,6 +118,20 @@ def login_login_as_admin(context):
     """)
 
 
+@when(u'I login as "{feature}" admin')
+def login_as_feature_admin(context, feature):
+    from mist.core.tests.features.environment import ADMIN_EMAIL, ADMIN_PASS
+    context.execute_steps(u"""
+        When I click the link with text "Log In"
+    """)
+    context.browser.find_by_css('input#email')[2].fill(feature+ADMIN_EMAIL)
+    context.browser.find_by_css('input#password')[2].fill(feature+ADMIN_PASS)
+    context.execute_steps(u"""
+        When I click the "Login" button
+        Then I should see "mist.io"
+    """)
+
+
 @when(u'I login as user')
 def login_login_as_user(context):
     context.execute_steps(u"""
