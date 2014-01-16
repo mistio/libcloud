@@ -16,6 +16,7 @@ from datetime import date
 
 from pymongo import MongoClient
 from memcache import Client as MemcacheClient
+from passlib.context import CryptContext
 
 from mist.io.dal import StrField, IntField, FloatField, BoolField
 from mist.io.dal import ListField, DictField
@@ -30,6 +31,22 @@ import mist.io.model
 from mist.core import config
 
 log = logging.getLogger(__name__)
+
+
+# Passwords settings
+# Here we define the password manager used for user's passwords
+# It's very extensible, so that at any point we can migrate to other hashing
+# functions, raise the number of iterations etc.
+# User's passwords will be updated upon first succesful login.
+# hex_sha256 corresponds to the old (unsalted) way of storing passwords which
+# we deprecate for security reasons. The new scheme is PBKDF2 using SHA-512 as
+# as hash function with a minimum of 20000 rounds.
+pwd_context = CryptContext(
+    schemes=["pbkdf2_sha512", "hex_sha256"],
+    default="pbkdf2_sha512",
+    deprecated=["hex_sha256"],
+    pbkdf2_sha512__min_rounds=20000
+)
 
 
 class Rule(OODict):
@@ -177,12 +194,11 @@ class User(mist.io.model.User):
     selected_plan = StrField()
     promo_codes = ListField()
 
-    #WHY IS THIS COMMENTED???
-
-    ## promo_code = StrField()
     password_reset_token_ip_addr = StrField()
     password_reset_token = StrField()
     password_reset_token_created = FloatField()
+
+    mist_api_token = StrField()
 
     def get_from_field(self, key, value, flush=False):
         super(User, self).get_from_field(key, value, flush)
@@ -208,6 +224,31 @@ class User(mist.io.model.User):
             user2uuid.email = self.email
         return user2uuid
 
+    def set_password(self, password):
+        """Update user's password."""
+        # could perform strength measuring first
+        hashed_pwd = pwd_context.encrypt(password)
+        with self.lock_n_load():
+            self.password = hashed_pwd
+            self.save()
+
+    def check_password(self, password):
+        """Return True if password matches, False otherwise.
+
+        This will also update the password if it's using a deprecated scheme.
+
+        """
+        ok, new_hash = pwd_context.verify_and_update(password, self.password)
+        if not ok:
+            return False
+        if new_hash:
+            # hashed password was using a deprecated scheme, update it
+            log.info("Updating user's password.")
+            with self.lock_n_load():
+                self.password = new_hash
+                self.save()
+        return True
+
 
 def get_all_users(mongo_uri=None):
     conn = MongoClient(mongo_uri or config.MONGO_URI)
@@ -216,6 +257,7 @@ def get_all_users(mongo_uri=None):
     users_cursor = db.users.find().sort('activation_date', -1)
     cache = MemcacheClient(config.MEMCACHED_HOST)
     return (User(user_dict, conn, cache) for user_dict in users_cursor)
+
 
 def get_users_count(mongo_uri=None, confirmed=False):
     "return the number of all users, optionally confirmed only users"
