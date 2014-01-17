@@ -1,4 +1,5 @@
 @wip
+@keys
 Feature: Keys
 
 
@@ -6,7 +7,7 @@ Feature: Keys
 
         Given a browser
         When I visit mist.io
-        And I login as admin
+        And I login as "keys" admin
         And I click the Keys menu button
             Then I should see the Keys menu
 
@@ -46,3 +47,4 @@ Feature: Keys
         And I click the "Yes" button
             Then I should see the Keys menu
             And I should not see the "RenamedKey" key button
+

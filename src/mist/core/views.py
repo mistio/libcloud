@@ -24,7 +24,6 @@ from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
 from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import zendesk_sso
-from mist.core.helpers import create_ext_auth_key
 
 log = getLogger(__name__)
 
@@ -108,7 +107,7 @@ def exception_handler_mist(exc, request):
 @view_config(route_name="check_auth", request_method='POST', renderer="json")
 def check_auth(request):
     """Used by io to authenticate to core (when running separately.
-    Io sends user's email and hashed password. We return an auth_key
+    Io sends user's email and password. We return an access token
     that will be used to authenticate any further communications.
 
     """
@@ -116,15 +115,31 @@ def check_auth(request):
     params = params_from_request(request)
     email = params.get('email', '').lower()
     password = params.get('password', '')
-    #timestamp = params.get('timestamp', '')
-    #hash_key = params.get('hash_key', '')
 
-    user = user_from_email(email)
-    if not (user.status == 'confirmed' and user.password == password):
-        raise UserUnauthorizedError(email)
+    try:
+        # check if user is authenticating with token and just return info
+        user = user_from_request(request, ext_auth=True)
+    except UserUnauthorizedError:
+        # maybe user is using email/password to obtain token
+        if not email or not password:
+            raise UserUnauthorizedError(email)
+        try:
+            user = user_from_email(email)
+        except UserNotFoundError:
+            raise UserUnauthorizedError(email)
+        if user.status != 'confirmed':
+            raise UserUnauthorizedError(email)
+        if not user.check_password(password):
+            raise UserUnauthorizedError(email)
+
+    # if user doesn't have an api token to talk to the service, autogenerate it
+    if not user.mist_api_token:
+        with user.lock_n_load():
+            user.mist_api_token = get_rand_token()
+            user.save()
 
     return {
-        'auth_key': create_ext_auth_key(user),
+        'mist_api_token': user.mist_api_token,
         'current_plan': curr_plan_as_dict(user),
         'user_details': {
             'name': "%s %s" % (user.first_name, user.last_name),
@@ -316,15 +331,17 @@ def update_user_settings(request):
     if action == 'update_password':
         current_password = params.get('current_password', '')
         password = params.get('password', '')
-        if not current_password or \
-                user.password != sha256(current_password).hexdigest():
-            raise UnauthorizedError("Wrong current password.")
+        # check if current_password provided
+        if not current_password:
+            raise RequiredParameterMissingError("Current password")
+        # check if current_password valid
+        if not user.check_password(current_password):
+            raise UserUnauthorizedError("Bad password")
+        # check if new password provided
         if not password:
-            raise RequiredParameterMissingError("Password can not be blank")
-        else:
-            with user.lock_n_load():
-                user.password = sha256(params['password']).hexdigest()
-                user.save()
+            raise RequiredParameterMissingError("New password")
+        # set new password
+        user.set_password(password)
         return {}
 
 
@@ -356,7 +373,7 @@ def users(request):
             'first_name': user.first_name,
             'last_name': user.last_name,
             'feedback': user.feedback.as_dict(),
-            'password': user.password,
+            # 'password': user.password,
             'total_machine_count': user.total_machine_count,
             'activation_date': user.activation_date,
             'registration_date': user.registration_date,
@@ -591,7 +608,7 @@ def login(request):
     session = request.environ['beaker.session']
     params = params_from_request(request)
     email = params.get('email')
-    password = params.get('password')
+    password = params.get('password', '')
     service = request.matchdict.get('service') or params.get('service') or ''
     return_to = urllib.unquote(params.get('return_to', '/'))
 
@@ -600,7 +617,6 @@ def login(request):
     if not password:
         raise RequiredParameterMissingError('password')
     email = email.lower()
-    password = sha256(password).hexdigest()
 
     try:
         user = user_from_email(email)
@@ -631,7 +647,7 @@ def login(request):
             if secs > 0:
                 raise LoginThrottledError("Try again in %d seconds." % secs)
 
-    if password != user.password:
+    if not user.check_password(password):
         # log failed log in attempt
         timestamp = time()
         log_event(user.email, action="bad_login", ip=ip_from_request(request),
@@ -892,12 +908,12 @@ def reset_password(request):
             request=request
         )
     elif request.method == 'POST':
-        password = params.get('password')  # TODO: Confirm password in js
+        password = params.get('password', '')
         if not password:
             raise RequiredParameterMissingError('password')
-        #change password
+        # change password
+        user.set_password(password)
         with user.lock_n_load():
-            user.password = sha256(password).hexdigest()
             user.password_reset_token_created = 0
             user.save()
         return OK
@@ -933,12 +949,12 @@ def set_password(request):
             request=request
         )
     elif request.method == 'POST':
-        password = params.get('password')  # TODO: Confirm password in js
+        password = params.get('password', '')
         if not password:
             raise RequiredParameterMissingError('password')
         # set password
+        user.set_password(password)
         with user.lock_n_load():
-            user.password = sha256(password).hexdigest()
             user.password_set_token_created = 0
             selected_plan = user.selected_plan
             user.selected_plan = ''
@@ -1076,7 +1092,9 @@ def update_monitoring(request):
         dns_name = params.get('dns_name')
         if dns_name == 'n/a':
             dns_name = ''
-        public_ips = params.get('public_ips')
+        public_ips = params.get('public_ips', [])
+        if isinstance(public_ips, basestring):
+            public_ips = str(public_ips).split(',')
         ret = mist.core.methods.enable_monitoring(user, backend_id, machine_id,
                                             name, dns_name, public_ips)
         machine = user.backends[backend_id].machines[machine_id]

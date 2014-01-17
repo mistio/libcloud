@@ -12,7 +12,7 @@ ADMIN_EMAIL = 'mockadmin@mist.io'
 ADMIN_PASS = 'mockadminpass'
 TEST_EMAIL = ''
 TEST_PASS = 'test_pass'
-
+scenarios = ["login", "backends", "keys", "machines", "images"]
 
 def get_mongo_connection():
     return MongoClient(config.MONGO_URI)
@@ -36,6 +36,24 @@ def create_admin_user():
     users.save(user, safe=True)
 
 
+def create_feature_user(feature):
+    conn = get_mongo_connection()
+    if not conn:
+        print "Can't connect to mongodb"
+
+    users = conn.mist.users
+    users.remove({'email' : feature+ADMIN_EMAIL})
+
+    user = {'email'     : feature+ADMIN_EMAIL,
+            'password'  : sha256(feature+ADMIN_PASS).hexdigest(),
+            'status'    : 'confirmed',
+            'backends'  : {},
+            'keypairs'  : {},
+            'role'      : 'Admin'
+            }
+    users.save(user, safe=True)
+
+
 def remove_admin_user():
     conn = get_mongo_connection()
     if not conn:
@@ -43,6 +61,15 @@ def remove_admin_user():
 
     users = conn.mist.users
     users.remove({'email' : ADMIN_EMAIL}, safe=True)
+
+
+def remove_feature_user(feature):
+    conn = get_mongo_connection()
+    if not conn:
+        print "Can't connect to mongodb"
+
+    users = conn.mist.users
+    users.remove({'email' : feature+ADMIN_EMAIL}, safe=True)
 
 
 def remove_test_user():
@@ -69,19 +96,27 @@ def before_all(context):
     context.password = sha256(TEST_PASS).hexdigest()
     create_admin_user()
 
+    for feature in scenarios:
+        create_feature_user(feature)
+
 
 def after_all(context):
     benv.after_all(context)
     remove_admin_user()
     remove_test_user()
 
+    for feature in scenarios:
+        remove_feature_user(feature)
+
 
 def before_feature(context, feature):
     benv.before_feature(context, feature)
+    create_admin_user()
 
 
 def after_feature(context, feature):
     benv.after_feature(context, feature)
+    remove_admin_user()
 
 
 def before_scenario(context, scenario):
