@@ -113,7 +113,6 @@ define('app/views/home', [
 
                 if (!onlyOffers) {
                     $('.' + currentPlanTitle + ' .purchase-btn').addClass('ui-disabled').find('div').text('Your plan');
-                    $('.' + currentPlanTitle + ' > table').addClass('current-plan');
                     $('.' + currentPlanTitle).addClass('current-plan');
                 }
 
@@ -152,7 +151,7 @@ define('app/views/home', [
                 // Show trial plan
 
                 if (Mist.current_plan.isTrial && !onlyOffers) {
-                    $('.' + currentPlanTitle + ' .title-area').text(currentPlanTitle + ' (trial)');
+                    $('.' + currentPlanTitle + ' .plan-title').text(currentPlanTitle + ' (trial)');
                     $('.' + currentPlanTitle + ' .purchase-btn').removeClass('ui-disabled').find('div').text('Get it!');
                 }
 
@@ -175,7 +174,7 @@ define('app/views/home', [
                     var newHTML = '<strike>$' + planPrice + '/month</strike><br />$' + newPrice + '/month';
 
                     $('.discount-row').show();
-                    $('.' + currentPlanTitle + ' .plan-body td').eq(0).html(newHTML);
+                    $('.' + currentPlanTitle + ' .plan-body div.plan-price').eq(0).html(newHTML);
                     $('.' + currentPlanTitle + ' .discount-row div').text(promo.description);
                 }
 
@@ -193,7 +192,7 @@ define('app/views/home', [
                                     var newHTML = '<strike>' + mist_plan.price + '</strike><br />$' + newPrice + '/month';
 
                                     $('.discount-row').show();
-                                    $('.' + mist_plan.title + ' .plan-body td').eq(0).html(newHTML);
+                                    $('.' + mist_plan.title + ' .plan-price').eq(0).html(newHTML);
                                     $('.' + mist_plan.title + ' .discount-row div').text(promo.description);
                                     $('.' + mist_plan.title + ' .purchase-btn').removeClass('ui-disabled').find('div').text('Get offer!');
 
@@ -308,7 +307,8 @@ define('app/views/home', [
                     name:        'mist.io',
                     description: 'Update credit card',
                     panelLabel:  'Update Card',
-                    token:       token
+                    token:       token,
+                    email:       Mist.email
                 });
             },
 
@@ -418,35 +418,6 @@ define('app/views/home', [
             confirmChangePlan: function() {
                 $("#change-plan-dialog").popup('close');
                 Mist.subscriptionController.purchase();
-            },
-
-            updatePlanUI: function(plan) {
-                $('tr.Basic td.name').text('Basic');
-                $('tr.Startup td.name').text('Startup');
-                $('tr.Enterprise td.name').text('Enterprise');
-                $('#payment-form').find('#submit-card').removeClass('ui-disabled');
-                $('#subscription-plans tr.' + plan.title + ' .ajax-loader').hide();
-                $('tr.current-plan a').removeClass('ui-disabled');
-                $('tr.current-plan').removeClass('current-plan');
-                $('tr.' + plan.title).addClass('current-plan');
-                $('tr.' + plan.title + ' td.name').text(plan.title);
-                $('a.account-plan').show();
-                $('a.account-trial').hide();
-                $('a.' + plan.title + ' span.ui-btn-text').text('Your plan');
-                $('a.' + plan.title).addClass('ui-disabled');
-                $('div.pending-plan').hide();
-                $('a.Free span.ui-btn-text').text('Downgrade');
-                $('a.Free').removeClass('ui-disabled');
-                if (plan.title == 'Enterprise') {
-                    $('a.Basic span.ui-btn-text').text('Downgrade');
-                    $('a.Startup span.ui-btn-text').text('Downgrade');
-                } else if (plan.title == 'Startup') {
-                    $('a.Basic span.ui-btn-text').text('Downgrade');
-                    $('a.Enterprise span.ui-btn-text').text('Upgrade');
-                } else if (plan.title == 'Basic') {
-                    $('a.Startup span.ui-btn-text').text('Upgrade');
-                    $('a.Enterprise span.ui-btn-text').text('Upgrade');
-                }
             },
 
             closeInfo: function(){
