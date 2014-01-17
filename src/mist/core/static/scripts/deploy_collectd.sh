@@ -1,5 +1,6 @@
 #!/bin/bash -x
 
+PREFIX=/opt/mistio-collectd
 ARCH=$(uname -m | sed 's/x86_//;s/i[3-6]86/32/')
 PKG_NAME=collectd
 DEB_PKG_NAME=$PKG_NAME
@@ -7,7 +8,7 @@ YUM_PKG_NAME=$PKG_NAME
 ARCH_PKG_NAME=$PKG_NAME
 SUSE_PKG_NAME=$PKG_NAME
 RH_PKG_NAME=$PKG_NAME
-CONFIG_FILE=/etc/collectd/collectd.conf
+CONFIG_FILE=$PREFIX/collectd.conf
 
 HOSTNAME="$1"
 MACHINE_UUID="$2"
@@ -15,10 +16,34 @@ COLLECTD_PASSWORD="$3"
 
 SUDO_PREFIX=$(command -v sudo)
 
+PID_FILE=$PREFIX/collectd.pid
+
+CRON_FILE=/etc/cron.d/mistio-collectd
+
+DAEMON=/usr/sbin/collectd
+
+add_cron()
+{
+$(command -v sudo) su - root -c "cat > $CRON_FILE << EOF
+@reboot root $DAEMON -C $CONFIG_FILE -P $PID_FILE
+EOF"
+}
+
+start_collectd()
+{
+$DAEMON -C $CONFIG_FILE -P $PID_FILE
+}
+
+stop_collectd()
+{
+kill -9 `cat $PID_FILE`
+}
+
 write_config()
 {
+	$SUDO_PREFIX mkdir -p $PREFIX
 #echo "Configuring collectd to send data to MIST.IO's servers..."
-echo -n ${MACHINE_UUID} > /etc/uuid
+echo -n ${MACHINE_UUID} > $PREFIX/uuid
 
 cat > $CONFIG_FILE << EOF
 FQDNLookup false
@@ -46,12 +71,8 @@ LoadPlugin swap
 LoadPlugin users
 LoadPlugin uuid
 
-#<Plugin rrdtool>
-#	DataDir "/var/lib/collectd/rrd"
-#</Plugin>
-
 <Plugin uuid>
-	UUIDFile "/etc/uuid"
+	UUIDFile "$PREFIX/uuid"
 </Plugin>
 
 <Plugin network>
@@ -82,27 +103,16 @@ deploy_suse()
 	zypper addrepo -f http://download.opensuse.org/repositories/YaST:Web/SLE_11_SP3/YaST:Web.repo
 	zypper --no-gpg-checks refresh
 	zypper in -y collectd
-	CONFIG_FILE=/etc/collectd.conf
+	CONFIG_FILE=$PREFIX/collectd.conf
 	write_config
 
-	if [ ! -x /etc/init.d/collectd ]
-	then
-		$SUDO_PREFIX chmod +x /etc/init.d/collectd
-	fi
-
-	$SUDO_PREFIX /etc/init.d/collectd start
 }
 
 deploy_opensuse()
 {
 	zypper in -y collectd
-	CONFIG_FILE=/etc/collectd.config
-	if [ ! -x /etc/init.d/collectd ]
-	then
-		$SUDO_PREFIX chmod +x /etc/init.d/collectd
-	fi
+	CONFIG_FILE=$PREFIX/collectd.config
 
-	$SUDO_PREFIX /etc/init.d/collectd start
 }
 
 deploy_arch()
@@ -111,8 +121,6 @@ deploy_arch()
 	pacman -Syy
 	pacman -S --noconfirm rrdtool collectd
 	write_config
-	$SUDO_PREFIX systemctl enable collectd.service
-	$SUDO_PREFIX systemctl start collectd.service
 }
 
 deploy_debian()
@@ -125,57 +133,48 @@ deploy_debian()
 		$SUDO_PREFIX chmod +x /etc/init.d/collectd
 	fi
 
-	$SUDO_PREFIX /etc/init.d/collectd stop
-	$SUDO_PREFIX /etc/init.d/collectd start
-	pgrep collectd
 }
 
 deploy_fedora()
 {
 	yum install -y collectd
-	CONFIG_FILE=/etc/collectd.conf
+	CONFIG_FILE=$PREFIX/collectd.conf
 	write_config
-	systemctl enable collectd.service
-	systemctl start	collectd.service
 }
 
 deploy_rh()
 {
-        CONFIG_FILE=/etc/collectd.conf
+        CONFIG_FILE=$PREFIX/collectd.conf
+        $SUDO_PREFIX mkdir -p $PREFIX/tmp
         if [ $ARCH -eq 64 ]
         then
-		cd /tmp
+		cd $PREFIX/tmp
                 wget http://ftp.cc.uoc.gr/pub/epel/6/i386/epel-release-6-8.noarch.rpm
                 wget http://dl.fedoraproject.org/pub/epel/6/x86_64/collectd-4.10.9-1.el6.x86_64.rpm
                 rpm -ivh epel-release*.rpm
                 yum install -y yajl
                 rpm -ivh collectd-*.rpm
                 write_config
-                /etc/init.d/collectd restart
         else
-		cd /tmp
+		cd $PREFIX/tmp
                 wget http://ftp.cc.uoc.gr/pub/epel/6/i386/epel-release-6-8.noarch.rpm
                 wget http://dl.fedoraproject.org/pub/epel/6/i386/collectd-4.10.9-1.el6.i686.rpm
                 rpm -ivh epel-release*.rpm
                 yum install -y yajl
                 rpm -ivh collectd-*.rpm
                 write_config
-                /etc/init.d/collectd restart
         fi
 }
 
 deploy_ami()
 {
 	yum install -y collectd
-	CONFIG_FILE=/etc/collectd.conf
+	CONFIG_FILE=$PREFIX/collectd.conf
 	write_config
 	if [ ! -x /etc/init.d/collectd ]
 	then
 		$SUDO_PREFIX chmod +x /etc/init.d/collectd
 	fi
-	$SUDO_PREFIX /etc/init.d/collectd stop
-	$SUDO_PREFIX /etc/init.d/collectd start
-	pgrep collectd
 }
 
 if [ -f /etc/debian_version ]
@@ -213,3 +212,6 @@ then
         deploy_ami
 fi
 
+add_cron
+start_collectd
+pgrep collectd

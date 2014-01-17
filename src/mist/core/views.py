@@ -1050,13 +1050,19 @@ def get_loadavg(request, action=None):
 @view_config(route_name='update_monitoring', request_method='POST',
              renderer='json')
 def update_monitoring(request):
-    """Enable/disable monitoring for this machine."""
+    """Enable/disable monitoring for this machine.
+
+    An optional "no_ssh" boolean param will change monitoring in db and monitor
+    server without actually connecting to the vm to deploy/undeploy collectd.
+
+    """
 
     user = user_from_request(request, ext_auth=True)
     params = params_from_request(request)
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
     action = params.get('action')
+    no_ssh = bool(params.get('no_ssh'))
     if not action:
         raise RequiredParameterMissingError('action')
 
@@ -1095,23 +1101,34 @@ def update_monitoring(request):
         public_ips = params.get('public_ips', [])
         if isinstance(public_ips, basestring):
             public_ips = str(public_ips).split(',')
-        mist.core.methods.enable_monitoring(user, backend_id, machine_id,
-                                            name, dns_name, public_ips)
+        output = mist.core.methods.enable_monitoring(
+            user=user,
+            backend_id=backend_id,
+            machine_id=machine_id,
+            name=name,
+            dns_name=dns_name,
+            public_ips=public_ips,
+            no_ssh=no_ssh
+        )
         machine = user.backends[backend_id].machines[machine_id]
         monitor_uri = machine.monitor_server.uri
         return {
             'uuid': machine.uuid,
             'passwd': machine.collectd_password,
-            'monitor_server': urlparse.urlparse(monitor_uri).hostname
+            'monitor_server': urlparse.urlparse(monitor_uri).hostname,
+            'cmd_output': output,
+            'host': machine.dns_name
         }
     else:
         log.debug("Disabling monitoring for %s, backend %s, machine %s",
                   user.email, backend_id, machine_id)
-        mist.core.methods.disable_monitoring(user, backend_id, machine_id)
-        return {}
+        output = mist.core.methods.disable_monitoring(
+            user, backend_id, machine_id, no_ssh=no_ssh
+        )
+        host = user.backends[backend_id].machines[machine_id].dns_name
+        return {'cmd_output': output, 'host': host}
 
 
-#FIXME: changed to json from jsonp. expect to cause issues with standalone io
 @view_config(route_name='stats', request_method='GET', renderer='json')
 def get_stats(request):
     """Get all monitor data for this machine

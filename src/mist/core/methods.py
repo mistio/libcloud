@@ -31,17 +31,19 @@ from mist.io.exceptions import NotFoundError, ServiceUnavailableError
 from mist.core.exceptions import MonitorServerUnavailableError
 from mist.core.exceptions import PaymentRequiredError
 
+from mist.io.methods import _deploy_collectd, _undeploy_collectd
 
 log = logging.getLogger(__name__)
 
 
 def enable_monitoring(user, backend_id, machine_id, name='',
-                      dns_name='', public_ips=None):
+                      dns_name='', public_ips=None, no_ssh=False):
     """Enable monitoring for a machine.
 
     * Notifies monitor server to enable monitoring for machine.
     * Adds the machine on the monitored machines dict of the backend and adds
       a uuid entry in user2uuid.
+    * If not no_ssh, connect to machine via SSH and deploy collectd.
 
     """
 
@@ -90,9 +92,18 @@ def enable_monitoring(user, backend_id, machine_id, name='',
         machine.dns_name = machine.public_ips[0]
     machine.hasMonitoring = True
 
-    # attempt to contact monitor server and enable monitoring for the machine
     monitor_server = machine.monitor_server
     monitor_url = urlparse.urlparse(monitor_server.uri).hostname
+
+    stdout = ""
+    if not no_ssh:
+        # install collectd to the machine
+        stdout = _deploy_collectd(
+            user, backend_id, machine_id, machine.dns_name,
+            monitor_url, machine.uuid, machine.collectd_password
+        )
+
+    # attempt to contact monitor server and enable monitoring for the machine
     payload = {
         'uuid': machine.uuid,
         'passwd': machine.collectd_password,
@@ -149,9 +160,10 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     uri = "%s/machines/%s/rules" % (machine.monitor_server.uri,
                                     machine.uuid)
     req = requests.put(uri, headers=headers, data=json_data)
+    return stdout
 
 
-def disable_monitoring(user, backend_id, machine_id):
+def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
     """Disable monitoring for a machine.
 
     * Notifies monitor server to disable monitoring for machine.
@@ -159,6 +171,7 @@ def disable_monitoring(user, backend_id, machine_id):
       automatically deleted on monitor when disabling monitoring.
     * Unsets the hasMonitoring flag for the machine on db and deletes the uuid
       entry on user2uuid.
+    * If not no_ssh connect to machine via SSH and undeploy collectd.
 
     """
 
@@ -170,6 +183,10 @@ def disable_monitoring(user, backend_id, machine_id):
     if not machine.hasMonitoring:
         raise BadRequestError("Machine doesn't appear to have "
                               "monitoring enabled.")
+
+    stdout = ""
+    if not no_ssh:
+        stdout = _undeploy_collectd(user, backend_id, machine_id, machine.dns_name)
 
     # tell monitor server to no longer monitor this uuid
     try:
@@ -206,6 +223,7 @@ def disable_monitoring(user, backend_id, machine_id):
 
     log_event(user.email, action='disableMon', backendId=backend_id,
               machineId=machine_id, mode="method_logging")
+    return stdout
 
 
 def disable_monitoring_all(user):
