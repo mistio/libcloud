@@ -31,8 +31,6 @@ from mist.io.exceptions import NotFoundError, ServiceUnavailableError
 from mist.core.exceptions import MonitorServerUnavailableError
 from mist.core.exceptions import PaymentRequiredError
 
-from mist.io.shell import Shell
-
 
 log = logging.getLogger(__name__)
 
@@ -95,29 +93,8 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     # install collectd to the machine
     monitor_server = machine.monitor_server
     monitor_url = urlparse.urlparse(monitor_server.uri).hostname
-
-    #FIXME: do not hard-code stuff!
-    filename = 'deploy_collectd.sh'
-    uri = config.CORE_URI + '/core/scripts/%s' % filename
-    prefix = '/opt/mistio-collectd'
-    prepare_dirs = '$(command -v sudo) mkdir -p %s' % prefix
-    get_script = (
-        "$(command -v sudo) su root -c \"wget --no-check-certificate " 
-        "%s -O - > %s/%s\"" % (uri, prefix, filename)
-    )
-    make_exec = "$(command -v sudo) chmod +x %s/%s" % (prefix, filename)
-    exec_script = (
-        "$(command -v sudo) %s/%s %s %s %s" % 
-        (prefix, filename, monitor_url, machine.uuid, machine.collectd_password)
-    )
-    
-    shell = Shell(machine.dns_name)
-    shell.autoconfigure(user, backend_id, machine_id)
-    # FIXME:parse output and let the client know about the progress/status
-    stdout = shell.command(prepare_dirs)
-    stdout += shell.command(get_script)
-    stdout += shell.command(make_exec)
-    stdout += shell.command(exec_script)
+    stdout = _deploy_collectd(user, backend_id, machine_id, machine.dns_name,
+                              monitor_url, machine.uuid, machine.collectd_password)
 
     # attempt to contact monitor server and enable monitoring for the machine
     payload = {
@@ -199,19 +176,7 @@ def disable_monitoring(user, backend_id, machine_id):
         raise BadRequestError("Machine doesn't appear to have "
                               "monitoring enabled.")
 
-    #FIXME: do not hard-code stuff!
-    check_collectd_dist = "if [ ! -d /opt/mistio-collectd/ ]; then $(command -v sudo) /etc/init.d/collectd stop ; $(command -v sudo) chmod -x /etc/init.d/collectd ; fi"
-    disable_collectd = (
-        "$(command -v sudo) rm -f /etc/cron.d/mistio-collectd "
-        "&& $(command -v sudo) kill -9 " 
-        "`cat /opt/mistio-collectd/collectd.pid`"
-    )
-
-    shell = Shell(machine.dns_name)
-    shell.autoconfigure(user, backend_id, machine_id)
-    #FIXME: parse output and check for success/failure
-    stdout = shell.command(check_collectd_dist)
-    stdout = shell.command(disable_collectd)
+    stdout = _undeploy_collectd(user, backend_id, machine_id, machine.dns_name)
 
     # tell monitor server to no longer monitor this uuid
     try:
