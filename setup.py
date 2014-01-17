@@ -18,6 +18,7 @@ requires = [
     'customerio',
     'pyjwt',
     'nose',
+    'passlib',
 ]
 
 setup(name='mist.core',

@@ -104,8 +104,8 @@ define('app/controllers/subscription', [
                         //image:       '/logo_splash.png',
                         amount:      price,
                         panelLabel:  'Checkout',
-                        description:  description,
-                        email:        Mist.email,
+                        description: description,
+                        email:       Mist.email
                     });
                 }
             },
