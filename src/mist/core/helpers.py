@@ -1,9 +1,10 @@
+import os
 import zlib
 import struct
 import logging
 import memcache
 from Crypto.Cipher import AES
-from time import time, sleep
+from time import time, sleep, strftime
 import datetime
 from pymongo import MongoClient
 import jwt, uuid
@@ -15,6 +16,7 @@ import smtplib
 from random import getrandbits
 from email.utils import formatdate
 import urllib
+import traceback
 
 from pyramid.response import Response
 from pyramid.view import view_config as pyramid_view_config
@@ -46,6 +48,31 @@ def logging_view_decorator(func):
 
         response = func(context, request)
 
+        ### log exceptions in file ###
+        if (config.LOG_EXCEPTIONS and isinstance(context, Exception) and
+            not isinstance(context, MistError)):
+            trace = traceback.format_exc()
+            msg = "%s %s %s %s %s %s \n%s %s\n----------\n%s\n==========" % (
+                strftime("%Y-%m-%d %H:%M %Z"),
+                request.environ['REMOTE_ADDR'],
+                request.environ.get('HTTP_X_REAL_IP', ''),
+                request.environ['REQUEST_METHOD'],
+                request.environ['PATH_INFO'],
+                request.environ['QUERY_STRING'],
+                request.environ['beaker.session'].get('email', 'nobody'),
+                request.environ['HTTP_USER_AGENT'],
+                trace
+            )
+            print msg
+            directory = "var/log/exceptions"
+            if not os.path.exists(directory):
+                os.makedirs(directory)
+            filename = "%s/%s" % (directory, int(time()))
+            with open(filename, 'w+') as f:
+                f.write(msg)
+                ## traceback.print_exc(file=f)
+
+        # only continue with non GET requests
         if request.method == 'GET':
             return response
 

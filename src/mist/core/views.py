@@ -59,49 +59,21 @@ def exception_handler_mist(exc, request):
 
     """
 
-    error_codes = {
-        exceptions.BadRequestError: 400,
-        exceptions.UnauthorizedError: 401,
-        exceptions.ForbiddenError: 403,
-        exceptions.NotFoundError: 404,
-        exceptions.MethodNotAllowedError: 405,
-        exceptions.ConflictError: 409,
-        exceptions.InternalServerError: 500,
-        exceptions.ServiceUnavailableError: 503,
-    }
-
     # non-mist exceptions. that shouldn't happen! never!
     if not isinstance(exc, exceptions.MistError):
         trace = traceback.format_exc()
         log.critical("Uncaught non-mist exception? WTF!\n%s", trace)
-        if config.LOG_EXCEPTIONS:
-            msg = "%s %s %s %s %s %s \n%s %s\n----------\n%s\n==========" % (
-                strftime("%Y-%m-%d %H:%M %Z"),
-                request.environ['REMOTE_ADDR'],
-                request.environ.get('HTTP_X_REAL_IP', ''),
-                request.environ['REQUEST_METHOD'],
-                request.environ['PATH_INFO'],
-                request.environ['QUERY_STRING'],
-                request.environ['beaker.session'].get('email', 'nobody'),
-                request.environ['HTTP_USER_AGENT'],
-                trace
-            )
         return Response("Internal Server Error", 500)
 
-    # mist exceptions are ok. we'll translate it to HTTP responses
-    log.warning("MistError: %r", exc)
+    # mist exceptions are ok.
+    log.info("MistError: %r", exc)
 
     # if it is a RedirectError, then send an HTTP Redirect
     if isinstance(exc, exceptions.RedirectError):
         return HTTPFound(exc.url or '')
 
-    # else send HTTP response based on error_codes dict
-    for exc_type in error_codes:
-        if isinstance(exc, exc_type):
-            return Response(str(exc), error_codes[exc_type])
-
-    # if unknown MistError, send Internal Server Error response
-    return Response(str(exc), 500)
+    # else translate it to HTTP response based on http_code attribute
+    return Response(str(exc), exc.http_code)
 
 
 @view_config(route_name="check_auth", request_method='POST', renderer="json")
