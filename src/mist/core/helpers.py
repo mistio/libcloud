@@ -1,9 +1,10 @@
+import os
 import zlib
 import struct
 import logging
 import memcache
 from Crypto.Cipher import AES
-from time import time, sleep
+from time import time, sleep, strftime
 import datetime
 from pymongo import MongoClient
 import jwt, uuid
@@ -15,6 +16,7 @@ import smtplib
 from random import getrandbits
 from email.utils import formatdate
 import urllib
+import traceback
 
 from pyramid.response import Response
 from pyramid.view import view_config as pyramid_view_config
@@ -40,13 +42,20 @@ def logging_view_decorator(func):
 
         # hack to preserve view function's name if an exception is raised
         # and handled by exception handler (otherwise we got 'exception_handler'
-        # as view_name
+        # as view_name)
         if not hasattr(request, 'real_view_name'):
             request.real_view_name = func.func_name
 
+        # send request to view and get response
         response = func(context, request)
 
-        if request.method == 'GET':
+        # check if exception occured
+        exc_flag = (config.LOG_EXCEPTIONS and
+                    isinstance(context, Exception) and
+                    not isinstance(context, MistError))
+
+        # only continue to log non GET requests (that didn't raise exceptions)
+        if request.method == 'GET' and not exc_flag:
             return response
 
         log_dict = {}
@@ -55,13 +64,11 @@ def logging_view_decorator(func):
         session = request.environ['beaker.session']
         effective_user = session.get('su') or session.get('email') or ''
         real_user = session.get('email', '')
-
         params = dict(params_from_request(request))
         anon_params = ['priv', 'password', 'new_password']
         for key in anon_params:
             if key in params:
                 params[key] = "***CENSORED***"
-
         log_dict.update(
             email=effective_user,
             ip=ip_from_request(request),
@@ -73,7 +80,6 @@ def logging_view_decorator(func):
             action=request.real_view_name,
             matchdict=request.matchdict,
         )
-
         # log sudoer info if any
         if effective_user != real_user:
             log_dict['sudoer'] = real_user
@@ -84,8 +90,34 @@ def logging_view_decorator(func):
             response_body=response.body if response.status_code != 200 else '',
         )
 
+        # we save log_dict in mongo logging collection
         log.debug("API EVENT: %s", log_dict)
         log_event(**log_dict)
+
+        # if a bad exception didn't occur then return, else log it to file
+        if not exc_flag:
+            return response
+
+        # log bad exception to file
+        log.info("Bad exception occured, logging to file")
+        lines = []
+        lines.append("Exception: %r" % context)
+        lines.append("Exception type: %r" % type(context))
+        lines.append("Time: %s" % strftime("%Y-%m-%d %H:%M %Z"))
+        lines += (
+            ["%s: %s" % (key, value) for key, value in log_dict.items() if value]
+        )
+        lines.append("-" * 10)
+        lines.append(traceback.format_exc())
+        lines.append("=" * 10)
+        msg = "\n".join(lines) + "\n"
+        directory = "var/log/exceptions"
+        if not os.path.exists(directory):
+            os.makedirs(directory)
+        filename = "%s/%s" % (directory, int(time()))
+        with open(filename, 'w+') as f:
+            f.write(msg)
+            ## traceback.print_exc(file=f)
 
         return response
 
