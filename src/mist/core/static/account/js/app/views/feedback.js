@@ -116,7 +116,6 @@ define('app/views/feedback', [
                         "satisfied": $('#details-satisfied').val(),
                         "alternatives": alternatives,
                         "improve": $('#details-improve').val(),
-                        "follow_up": $('#details-follow-up').val(),
                         "feedback": true,
                     };
                     $.ajax({

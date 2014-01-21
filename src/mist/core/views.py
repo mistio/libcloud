@@ -294,7 +294,6 @@ def update_user_settings(request):
             user.feedback.satisfied = params.get('satisfied')
             user.feedback.alternatives = params.get('alternatives')
             user.feedback.improve = params.get('improve')
-            user.feedback.follow_up = params.get('follow_up')
             if params.get('feedback'):
                 user.feedback.submitted = True
             user.save()
