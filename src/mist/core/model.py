@@ -51,7 +51,7 @@ pwd_context = CryptContext(
 
 class Rule(OODict):
     rule_action = StrField()
-    uuid = StrField()
+    ## uuid = StrField()
     max_value = IntField()
     metric = StrField()
     value = StrField()
