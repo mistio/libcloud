@@ -356,11 +356,15 @@ def get_stats(user, backend_id, machine_id,
     if args:
         uri += "?%s" % args
     try:
-        ret = requests.get(uri, timeout=8)
-        return ret.json()
+        resp = requests.get(uri, timeout=8)
     except Exception as exc:
-        log.error("Stats not found: %s", exc)
+        log.error("Error getting stats: %r", exc)
         raise ServiceUnavailableError()
+    if resp.status_code != 200:
+        log.error("Error getting stats: %d: %s",
+                  resp.status_code, resp.text)
+        raise ServiceUnavailableError()
+    return resp.json()
 
 
 def get_loadavg(user, backend_id, machine_id, start='', stop=''):
