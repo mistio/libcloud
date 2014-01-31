@@ -31,6 +31,8 @@ from mist.io.exceptions import NotFoundError, ServiceUnavailableError
 from mist.core.exceptions import MonitorServerUnavailableError
 from mist.core.exceptions import PaymentRequiredError
 
+from mist.io.methods import ssh_command
+from mist.io.methods import reboot_machine, destroy_machine
 from mist.io.methods import _deploy_collectd, _undeploy_collectd
 
 log = logging.getLogger(__name__)
@@ -412,7 +414,7 @@ def get_loadavg(user, backend_id, machine_id, start='', stop=''):
         raise ServiceUnavailableError()
 
 
-def alert_action(user, rule_id, value, trigger, timestamp,
+def _alert_action(user, rule_id, value, triggered, timestamp,
                  backend_id='', machine_id='', action=''):
     """Notify user that alert was triggered.
 
@@ -426,7 +428,7 @@ def alert_action(user, rule_id, value, trigger, timestamp,
     """
 
     if rule_id:
-        # not a dummy rule
+        # not a nodata rule
         rule = user.rules[rule_id]
         backend_id = rule.backend
         machine_id = rule.machine
@@ -434,16 +436,9 @@ def alert_action(user, rule_id, value, trigger, timestamp,
 
     if value is None:
         # no data alert
-        if not rule_id:
-            # dummy rule
-            condition = "No data"
-            metric = "Monitoring data"
-            value = "unavailable"
-        else:
-            # no data for user defined rule
-            condition = "Monitoring data unavailable"
-            metric = "Monitoring data"
-            value = "unavailable"
+        condition = "Monitoring data unavailable"
+        metric = "Monitoring data"
+        value = "unavailable"
     else:
         # regular alert
         condition = str(rule)
@@ -451,7 +446,7 @@ def alert_action(user, rule_id, value, trigger, timestamp,
             action = rule.action
         metric = rule.metric
 
-    state = "OK" if trigger == 0 else "WARNING"
+    state = "WARNING" if triggered else "OK"
     # calculate nice host label
     ips = ", ".join(machine.public_ips)
     hostname = machine.dns_name if machine.dns_name != 'n/a' else ''
@@ -481,11 +476,11 @@ def alert_action(user, rule_id, value, trigger, timestamp,
         time_ago = "just now"
 
     if metric == 'cpu':
-        formatted_value = '%s%%' % int(value * 100)
+        formatted_value = '%s%%' % int(float(value) * 100)
     elif metric == 'ram':
-        formatted_value = '%s%%' % int(value)
+        formatted_value = '%s%%' % int(float(value))
     elif metric == 'network-tx' or metric == 'disk-write':
-        formatted_value = '%s KB/s' % int(value / 1000)
+        formatted_value = '%s KB/s' % int(float(value) / 1000)
     else:
         formatted_value = '%s' % value
 
@@ -509,6 +504,100 @@ def alert_action(user, rule_id, value, trigger, timestamp,
                                       machine_link)
 
     return send_email(subject, body, user.email, sender)
+
+
+def _nodata_action(user, backend_id, machine_id, notification_level, timestamp):
+    """This is called when a nodata rule is triggered or when there is no data
+    for a user defined rule."""
+    NOTIFICATION_THRESHOLD = 9
+    if notification_level == NOTIFICATION_THRESHOLD:
+        mist.core.methods.disable_monitoring(user, backend_id, machine_id)
+        action = "Disable monitoring"
+    else:
+        action = "Alert"
+
+    mist.core.methods.alert_action(
+        user,
+        rule_id=None,
+        value=None,
+        triggered=True,
+        timestamp=timestamp,
+        backend_id=backend_id,
+        machine_id=machine_id,
+        action=action
+    )
+
+
+def rule_triggered(user, backend_id, machine_id, rule_id,
+                   value, triggered, timestamp, notification_level):
+    machine = user.backends[backend_id].machines[machine_id]
+    # Check for nodata alerts
+    if rule_id == "nodata":
+        log.info("NoData rule triggered for user %s.", user.email)
+        return _nodata_action(user, backend_id, machine_id,
+                              notification_level, timestamp)
+    if rule_id not in user.rules:
+        raise NotFoundError("Rule '%s'." % rule_id)
+
+    # Process alert
+    rule = user.rules[rule_id]
+    if rule.action == 'alert':
+        _alert_action(
+            user, rule_id, value, triggered, timestamp, notification_level
+        )
+    elif rule.action == 'command':
+        log.info("Executing command '%s' for machine with uuid '%s' for user "
+                 "%s", rule.command, machine.uuid, user.email)
+        action = "Command: '%s'" % rule.command
+        if triggered:
+            if notification_level == 0:
+                try:
+                    output = ssh_command(user, backend_id, machine_id,
+                                         machine.public_ips[0], rule.command)
+                    action += "\nOutput: %s" % output
+                except:
+                    raise InternalServerError("Could not execute command.")
+                    action += " Error: couldn't execute command."
+            else:
+                action += " -- Reminder %d" % (notified - 1)
+        _alert_action(user, rule_id, value, triggered,
+                      timestamp, notification_level, action=action)
+    elif rule.action == 'reboot':
+        if triggered:
+            if notification_level == 0:
+                log.info("Rebooting machine with uuid '%s' for user '%s'.",
+                         machine.uuid, user.email)
+                try:
+                    reboot_machine(user, rule.backend, rule.machine)
+                except Exception as exc:
+                    log.error("Error %r rebooting machine with uuid '%s' for user "
+                              "'%s'.", exc, machine.uuid, user.email)
+                    raise InternalServerError()
+                action = rule.action
+            else:
+                action = "%s -- Reminder %d" % (rule.action, notified - 1)
+            _alert_action(user, rule_id, value, triggered,
+                          timestamp, notification_level,
+                          action=action)
+    elif rule.action == 'destroy':
+        if triggered:
+            if notification_level == 0:
+                log.info("Destroying machine with uuid '%s' for user '%s'.",
+                         machine.uuid, user.email)
+                try:
+                    destroy_machine(user, rule.backend, rule.machine)
+                except Exception as exc:
+                    log.error("Error %r rebooting machine with uuid '%s' for "
+                              "user '%s'.", exc, machine.uuid, user.email)
+                    raise InternalServerError()
+                _alert_action(user, rule_id, value, triggered,
+                              timestamp, notification_level)
+            else:
+                log.error("We still get triggered to destroy!!!")
+                raise MachineNotFoundError()
+    else:
+        log.error("Invalid rule action: '%s'.", rule.action)
+        raise BadRequestError("Invalid rule action: '%s'." % rule.action)
 
 
 def delete_rule(user, rule_id):

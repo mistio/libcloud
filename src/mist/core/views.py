@@ -1158,24 +1158,6 @@ def delete_rule(request):
     return OK
 
 
-def nodata_action(user, rule_id, trigger, notified, timestamp,
-                  backend_id='', machine_id=''):
-    """This is called when a dummy rule is triggered or when there is no data
-    for a user defined rule."""
-    if rule_id:
-        backend_id = user.rules[rule_id].backend
-        machine_id = user.rules[rule_id].machine
-    NOTIFICATION_THRESHOLD = 9
-    if trigger == 1 and notified == NOTIFICATION_THRESHOLD:
-        mist.core.methods.disable_monitoring(user, backend_id, machine_id)
-        mist.core.methods.alert_action(user, rule_id, None, trigger, timestamp,
-                                       backend_id, machine_id,
-                                       action="Disable monitoring")
-    else:
-        mist.core.methods.alert_action(user, rule_id, None, trigger, timestamp,
-                                       backend_id, machine_id, action="Alert")
-
-
 @view_config(route_name='rules', request_method='PUT')
 def rule_triggered(request):
     """Takes action based on a rule being triggered.
@@ -1183,120 +1165,41 @@ def rule_triggered(request):
     machine_uuid: we need it to find the user
     machine_password: monitor authenticates to us using the same password the
                       machine uses to authenticate to collectd server
-    notified: int declaring which time this is that the rule is being triggered
-    trigger: 1 => Warning, 0 => back to normal
+    notification_level: int declaring which time this is that the rule is
+                being triggered
+    triggered: True => Warning, False => back to normal
+    since: state since this timestamp
+    value: current value of condition metric
 
     """
 
     params = params_from_request(request)
-    machine_uuid = params.get('machine_uuid')
-    machine_password = params.get('machine_password')
-    rule_id = params.get('rule_id')
-    description = params.get('description')
-    notified = int(params.get('notified'))
-    trigger = int(params.get('trigger', -2))
-    timestamp = float(params.get('timestamp'))
-    time_to_wait = params.get('time_to_wait')
-    value = params.get('value')
-    # params used in case of dummy rule
-    metric = params.get('metric')
-    backend_id = params.get('backend')
-    machine_id = params.get('machine')
+    keys = ['machine_uuid', 'machine_password', 'rule_id', 'value',
+            'triggered', 'since', 'notification_level']
+    for key in keys:
+        if key not in params:
+            raise RequiredParameterMissingError(key)
 
-    if not machine_uuid:
-        raise RequiredParameterMissingError('machine_uuid')
-    if not rule_id:
-        raise RequiredParameterMissingError('rule_id')
+    machine_uuid = params['machine_uuid']
+    machine_password = params['machine_password']
+    rule_id = params['rule_id']
+    value = params['value']
+    triggered = bool(int(params['triggered']))
+    timestamp = int(float(params['since']))
+    notification_level = int(params['notification_level'])
+
     user = user_from_uuid(machine_uuid)
+    backend_id, machine_id = user.resolve_uuid(machine_uuid)
     machine = user.backends[backend_id].machines[machine_id]
-
     # Making sure we get triggered by mist.alert. If we don't auth
     # we'll have malicious users triggering arbitrary rules :S
     # FIXME: do proper auth, don't just compare the plaintext password :S
     if machine_password != machine.collectd_password:
         raise UnauthorizedError()
 
-    # Check for dummy rules and NODATA alerts
-    if rule_id not in user.rules:
-        if 'NO DATA' in description:
-            # dummy rule triggered
-            log.info("Dummy rule triggered for user %s.", user.email)
-            nodata_action(user, None, trigger, notified, timestamp,
-                          backend_id, machine_id)
-            return OK
-        raise NotFoundError("Rule '%s'." % rule_id)
-    rule = user.rules[rule_id]
-    if 'NO DATA' in description:
-        # user defined rule got no data
-        log.info("User defined rule '%s' for user '%s' got no data.",
-                 rule_id, user.email)
-        nodata_action(user, rule_id, trigger, notified, timestamp)
-        return OK
-
-    # Process alert
-    if rule.action == 'alert':
-        if notified == 0 and trigger == 1:
-            # FIXME: we get here to say OK, but we haven't notified
-            # for a warning :S
-            # dr: really doubt this is correct
-            log.error("Hit on a bug due to alert/rules inconsistency.")
-        mist.core.methods.alert_action(user, rule_id, value,
-                                       trigger, timestamp)
-    elif rule.action == 'command':
-        log.info("Executing command '%s' for machine with uuid '%s' for user "
-                 "%s", rule.command, machine.uuid, user.email)
-        action = "Command: '%s'" % rule.command
-        if notified == 1 and trigger == 1:
-            try:
-                output = mist.io.methods.ssh_command(
-                    user, backend_id, machine_id,
-                    machine.public_ips[0], rule.command
-                )
-                action += "\nOutput: %s" % output
-            except:
-                raise InternalServerError("Could not execute command.")
-                action += " Error: couldn't execute command."
-        elif trigger == 1 and notified > 1:
-            action += " -- Reminder %d" % (notified - 1)
-        mist.core.methods.alert_action(user, rule_id, value, trigger,
-                                       timestamp, action=action)
-    elif rule.action == 'reboot':
-        if notified == 1 and trigger == 1:
-            log.info("Rebooting machine with uuid '%s' for user '%s'.",
-                     machine.uuid, user.email)
-            try:
-                mist.io.methods.reboot_machine(user,
-                                               rule.backend,
-                                               rule.machine)
-            except Exception as exc:
-                log.error("Error %r rebooting machine with uuid '%s' for user "
-                          "'%s'.", exc, machine.uuid, user.email)
-                raise InternalServerError()
-            action = rule.action
-        else:
-            action = "%s -- Reminder %d" % (rule.action, notified - 1)
-        mist.core.methods.alert_action(user, rule_id, value, trigger,
-                                       timestamp, action=action)
-    elif rule.action == 'destroy':
-        if notified == 1 and trigger == 1:
-            log.info("Destroying machine with uuid '%s' for user '%s'.",
-                     machine.uuid, user.email)
-            try:
-                mist.io.methods.destroy_machine(user,
-                                               rule.backend,
-                                               rule.machine)
-            except Exception as exc:
-                log.error("Error %r rebooting machine with uuid '%s' for user "
-                          "'%s'.", exc, machine.uuid, user.email)
-                raise InternalServerError()
-            mist.core.methods.alert_action(user, rule_id, value, trigger,
-                                           timestamp)
-        else:
-            log.error("We still get triggered to destroy!!!")
-            raise MachineNotFoundError()
-    else:
-        log.error("Invalid rule action: '%s'.", rule.action)
-        raise BadRequestError("Invalid rule action: '%s'." % rule.action)
+    mist.core.methods.rule_triggered(user, backend_id, machine_id, rule_id,
+                                     value, triggered, timestamp,
+                                     notification_level)
     return OK
 
 

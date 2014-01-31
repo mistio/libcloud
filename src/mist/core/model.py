@@ -249,6 +249,13 @@ class User(mist.io.model.User):
                 self.save()
         return True
 
+    def resolve_uuid(self, uuid):
+        for backend_id, backend in self.backends.items():
+            for machine_id, machine in backend.machines.items():
+                if machine.uuid == uuid:
+                    return backend_id, machine_id
+        raise MachineNotFoundError("uuid:%s" % uuid)
+
 
 def get_all_users(mongo_uri=None):
     conn = MongoClient(mongo_uri or config.MONGO_URI)
