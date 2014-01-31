@@ -138,30 +138,6 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     log_event(user.email, action='enableMon', backendId=backend_id,
               machineId=machine_id, payload=payload, mode="method_logging")
 
-    # create a dummy rule to periodically check if we get data from the
-    # machine and push it to mist.monitor (don't actually add it as a rule
-    # in local mongo).
-    rule = {'rule_id': 'mist-check-%s' % machine_id,
-            'backend': backend_id,
-            'machine': machine_id,
-            'metric': 'load',
-            'operator': 'gt',
-            'value': 100,
-            'action': 'alert',
-            'time_to_wait': 30,
-            'command': None}
-    payload = rule
-    payload['rule_action'] = 'add'
-    payload['email'] = user.email
-    payload['uuid'] = machine.uuid
-    payload['backend_id'] = backend_id
-    payload['machine_id'] = machine_id
-    payload['machine_password'] = machine.collectd_password
-    json_data = json.dumps(payload)
-    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
-    uri = "%s/machines/%s/rules" % (machine.monitor_server.uri,
-                                    machine.uuid)
-    req = requests.put(uri, headers=headers, data=json_data)
     return stdout
 
 
