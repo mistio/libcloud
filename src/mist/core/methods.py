@@ -490,12 +490,12 @@ def _nodata_action(user, backend_id, machine_id, notification_level, timestamp):
     for a user defined rule."""
     NOTIFICATION_THRESHOLD = 9
     if notification_level == NOTIFICATION_THRESHOLD:
-        mist.core.methods.disable_monitoring(user, backend_id, machine_id)
+        disable_monitoring(user, backend_id, machine_id)
         action = "Disable monitoring"
     else:
         action = "Alert"
 
-    mist.core.methods.alert_action(
+    _alert_action(
         user,
         rule_id=None,
         value=None,
@@ -512,9 +512,13 @@ def rule_triggered(user, backend_id, machine_id, rule_id,
     machine = user.backends[backend_id].machines[machine_id]
     # Check for nodata alerts
     if rule_id == "nodata":
-        log.info("NoData rule triggered for user %s.", user.email)
-        return _nodata_action(user, backend_id, machine_id,
-                              notification_level, timestamp)
+        if triggered:
+            log.info("NoData rule triggered for user %s.", user.email)
+            return _nodata_action(user, backend_id, machine_id,
+                                  notification_level, timestamp)
+        else:
+            log.info("NoData rule: back to normal")
+            return
     if rule_id not in user.rules:
         raise NotFoundError("Rule '%s'." % rule_id)
 
