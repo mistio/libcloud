@@ -61,7 +61,7 @@ class Rule(OODict):
     operator = StrField()
     command = StrField()
     action = StrField()
-    time_to_wait = IntField()
+    time_to_wait = IntField(60)  # currently unused
 
     def __str__(self):
         if self.operator == 'lt':

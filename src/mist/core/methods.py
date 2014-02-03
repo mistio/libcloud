@@ -94,8 +94,7 @@ def enable_monitoring(user, backend_id, machine_id, name='',
         machine.dns_name = machine.public_ips[0]
     machine.hasMonitoring = True
 
-    monitor_server = machine.monitor_server
-    monitor_url = urlparse.urlparse(monitor_server.uri).hostname
+    monitor_url = urlparse.urlparse(machine.monitor_server.uri).hostname
 
     stdout = ""
     if not no_ssh:
@@ -106,18 +105,17 @@ def enable_monitoring(user, backend_id, machine_id, name='',
         )
 
     # attempt to contact monitor server and enable monitoring for the machine
-    payload = {
-        'uuid': machine.uuid,
-        'passwd': machine.collectd_password,
-        'monitor_server': monitor_url
-    }
+    payload = {'passwd': machine.collectd_password}
     try:
-        ret = requests.put(monitor_server.uri + "/machines", params=payload)
+        uri = "%s/machines/%s" % (machine.monitor_server.uri, machine.uuid)
+        ret = requests.put(uri, params=payload)
         if ret.status_code == 200:
             log.info("Added machine to monitor server.")
         elif ret.status_code == 409:
             log.info("Machine already exists in monitor server.")
             # continue since for some reason it didn't exist in our db
+            # update: monitor server will no longer return 409
+            # and will update the collectd password
         else:
             log.error("disable_monitoring: Monitor server bad response %d:%s",
                       ret.status_code, ret.text)
@@ -584,18 +582,11 @@ def delete_rule(user, rule_id):
     """Delete a rule."""
     rule = user.rules[rule_id]
     machine = user.backends[rule.backend].machines[rule.machine]
-    payload = rule.as_dict()
 
     # Remove from monitor server.
-    # payload = rule
-    payload['rule_action'] = 'remove'
-    payload['rule_id'] = rule_id
-    payload['uuid'] = machine.uuid
-    json_data = json.dumps(payload)
-    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
-    uri = "%s/machines/%s/rules" % (machine.monitor_server.uri, machine.uuid)
-    # FIXME: should be DEL
-    req = requests.put(uri, headers=headers, data=json_data)
+    uri = "%s/machines/%s/rules/%s" % \
+        (machine.monitor_server.uri, machine.uuid, rule_id)
+    req = requests.delete(uri)
     # TODO: check response?
 
     # Delete rule from local mongo
@@ -605,7 +596,7 @@ def delete_rule(user, rule_id):
 
 
 def add_rule(user, backend_id, machine_id, metric, operator, value, action,
-             time_to_wait=60, command=None):
+             command=''):
     """Create a new rule."""
     if metric == 'network-tx':
         max_value = 12500
@@ -623,7 +614,6 @@ def add_rule(user, backend_id, machine_id, metric, operator, value, action,
     rule.operator = operator
     rule.value = value
     rule.command = command
-    rule.time_to_wait = time_to_wait
     rule.max_value = max_value
     rule.action = action
     with user.lock_n_load():
@@ -634,8 +624,8 @@ def add_rule(user, backend_id, machine_id, metric, operator, value, action,
     return rule_id
 
 
-def update_rule(user, rule_id, metric=None, operator=None, value=None,
-                action=None, command=None):
+def update_rule(user, rule_id, metric='', operator='', value='',
+                action='', command=''):
     """Update an existing rule."""
     with user.lock_n_load():
         if metric:
@@ -667,15 +657,16 @@ def _push_rule(user, rule_id):
     """
     rule = user.rules[rule_id]
     machine = user.backends[rule.backend].machines[rule.machine]
-    payload = rule.as_dict()
-    payload['rule_action'] = 'add'
-    payload['email'] = user.email
-    payload['uuid'] = machine.uuid
-    payload['machine_password'] = machine.collectd_password
-    payload['rule_id'] = rule_id
+    payload = {
+        'metric': rule.metric,
+        'operator': rule.operator,
+        'value': rule.value,
+        'reminder_list': [],  # not yet implemented
+    }
     json_data = json.dumps(payload)
     headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
-    uri = "%s/machines/%s/rules" % (machine.monitor_server.uri, machine.uuid)
+    uri = "%s/machines/%s/rules/%s" % \
+        (machine.monitor_server.uri, machine.uuid, rule_id)
     log.debug("Push rule '%s' payload is '%s'", rule_id, payload)
     req = requests.put(uri, headers=headers, data=json_data)
     # TODO: check response

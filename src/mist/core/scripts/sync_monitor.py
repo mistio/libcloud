@@ -48,12 +48,12 @@ def reset(key):
             data[uuid]['rules'][rule_id] = {
                 'metric': rule.metric,
                 'operator': rule.operator,
-                'value': rule.value,  # what about max_value
-                'time_to_wait': rule.time_to_wait,
+                'value': rule.value,
+                'reminder_list': None,
             }
     print_data(data)
     ## # send request
-    resp = requests.put(
+    resp = requests.post(
         "%s/reset" % (config.MONITOR_URI),
         headers={'Content-type': 'application/json', 'Accept': 'text/plain'},
         data=json.dumps({'data': data, 'key': key})
@@ -71,7 +71,7 @@ def print_data(data):
             print "  rules: {"
             for rule_id, rule_dict in machine_dict['rules'].iteritems():
                 print "    '%s': {" % rule_id
-                for key in ['metric', 'operator', 'value', 'time_to_wait']:
+                for key in ['metric', 'operator', 'value', 'reminder_list']:
                     print "      %s: '%s'" % (key, rule_dict[key])
                 print "    }"
             print "  }"

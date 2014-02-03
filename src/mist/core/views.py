@@ -1125,24 +1125,34 @@ def update_rule(request):
     """Create or update a rule."""
     user = user_from_request(request, ext_auth=True)
     params = params_from_request(request)
-    rule_id = params.get('id')
     metric = params.get('metric')
     operator = params.get('operator')
     value = params.get('value')
     action = params.get('action')
     command = params.get('command')
-    time_to_wait = params.get('time_to_wait', 60)
+    # backend/machine id's are only sent when creating rule for the first time
     backend_id = params.get('backendId')  # why CamelCase?
     machine_id = params.get('machineId')
+    # rule_id is only sent when updating existing rule
+    rule_id = params.get('id')
 
     if not rule_id:
-        rule_id = mist.core.methods.add_rule(user, backend_id, machine_id,
-                                             metric, operator, value, action,
-                                             time_to_wait, command)
+        rule_id = mist.core.methods.add_rule(user,
+                                             backend_id=backend_id,
+                                             machine_id=machine_id,
+                                             metric=metric,
+                                             operator=operator,
+                                             value=value,
+                                             action=action,
+                                             command)
     else:
-        rule_id = mist.core.methods.update_rule(user, rule_id, metric,
-                                                    operator, value, action,
-                                                    command)
+        rule_id = mist.core.methods.update_rule(user,
+                                                rule_id=rule_id,
+                                                metric=metric,
+                                                operator=operator,
+                                                value=value,
+                                                action=action,
+                                                command=command)
 
     log.debug("I'm in update_rule and will save the rules dict: %s",
               user.rules.keys())
