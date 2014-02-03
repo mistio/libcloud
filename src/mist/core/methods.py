@@ -455,7 +455,7 @@ def _alert_action(user, rule_id, value, triggered, timestamp,
         time_ago = "just now"
 
     if metric == 'cpu':
-        formatted_value = '%s%%' % int(float(value) * 100)
+        formatted_value = '%.1f%%' % float(value)
     elif metric == 'ram':
         formatted_value = '%s%%' % int(float(value))
     elif metric == 'network-tx' or metric == 'disk-write':
