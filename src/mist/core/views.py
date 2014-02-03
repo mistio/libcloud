@@ -1144,7 +1144,7 @@ def update_rule(request):
                                              operator=operator,
                                              value=value,
                                              action=action,
-                                             command)
+                                             command=command)
     else:
         rule_id = mist.core.methods.update_rule(user,
                                                 rule_id=rule_id,

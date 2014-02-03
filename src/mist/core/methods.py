@@ -168,7 +168,9 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
     try:
         url = "%s/machines/%s" % (machine.monitor_server.uri, machine.uuid)
         ret = requests.delete(url)
-        if ret.status_code != 200:  # FIXME: handle this better
+        if ret.status_code == 404:
+            log.warning("Monitor server couldn't find uuid, continuing..")
+        elif ret.status_code != 200:
             log.error("disable_monitoring: Monitor server bad response %d:%s",
                       ret.status_code, ret.text)
             raise MonitorServerUnavailableError()
@@ -181,10 +183,9 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
     # since we succesfully disabled in monitor server, update local database
     with user.lock_n_load():
         # delete rules
-        ids_to_delete = [rule_id for rule_id in user.rules
-                         if user.rules[rule_id].uuid == machine.uuid]
-        for rule_id in ids_to_delete:
-            del user.rules[rule_id]
+        for rule_id, rule in user.rules.items():
+            if rule.backend == backend_id and rule.machine == machine_id:
+                del user.rules[rule_id]
         # update monitoring information
         user.backends[backend_id].machines[machine_id].hasMonitoring = False
         user.save()
