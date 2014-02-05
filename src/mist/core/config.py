@@ -55,6 +55,7 @@ STRIPE_PUBLIC_APIKEY = settings.get("STRIPE_PUBLIC_APIKEY",
 
 GOOGLE_ANALYTICS_ID = settings.get("GOOGLE_ANALYTICS_ID", "")
 
+CSS_BUILD = settings.get("CSS_BUILD", False)
 JS_BUILD = settings.get("JS_BUILD", False)
 JS_LOG_LEVEL = settings.get("JS_LOG_LEVEL", 3)
 

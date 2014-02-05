@@ -555,6 +555,7 @@ def home(request):
             'supported_providers': config.SUPPORTED_PROVIDERS,
             'core_uri': config.CORE_URI,
             'auth': 1,
+            'css_build': config.CSS_BUILD,
             'js_build': config.JS_BUILD,
             'js_log_level': config.JS_LOG_LEVEL,
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
