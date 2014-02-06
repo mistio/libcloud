@@ -94,7 +94,7 @@ def main(global_config, **settings):
     app = MistMiddleware(app_core, app_io)
 
     # csrf protection
-    app = CsrfMiddleware(app)
+    ## app = CsrfMiddleware(app)
 
     # session middleware wraps everything
     app = SessionMiddleware(app, SESSION_OPTS)
