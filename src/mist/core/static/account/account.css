@@ -266,6 +266,10 @@
     background-position: -216px 0;
 }
 
+.ui-btn, .ui-collapsible, .ui-input-text {
+    border-radius: 5px;
+}
+
 #change-password {
     clear: left;
     width: 200px;
