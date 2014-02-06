@@ -557,6 +557,7 @@ def home(request):
             'supported_providers': json.dumps(config.SUPPORTED_PROVIDERS),
             'core_uri': json.dumps(config.CORE_URI),
             'auth': json.dumps(True),
+            'css_build': config.CSS_BUILD,
             'js_build': config.JS_BUILD,
             'js_log_level': json.dumps(config.JS_LOG_LEVEL),
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
