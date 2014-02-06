@@ -562,6 +562,7 @@ def home(request):
             'js_log_level': json.dumps(config.JS_LOG_LEVEL),
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
             'is_core': json.dumps(True),
+            'csrf_token': request.environ['beaker.session']['csrf_token'],
         },
         request=request
     )
