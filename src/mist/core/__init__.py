@@ -133,6 +133,7 @@ class CsrfMiddleware(object):
         session = environ['beaker.session']
         if 'csrf_token' not in session:
             session['csrf_token'] = get_rand_token()
+            session.save()
         logged_in = 'email' in session
         if logged_in and request.method != 'GET':
             try:
@@ -141,6 +142,7 @@ class CsrfMiddleware(object):
                 params = request.params
             csrf_token = params.get('csrf_token')
             if csrf_token != session['csrf_token']:
+                log.error("Bad CSRF token '%s'", csrf_token)
                 start_response('401 Unauthorized', [('Content-Type', 'text/plain')])
                 return ["Invalid csrf token\n"]
 

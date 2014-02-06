@@ -334,8 +334,8 @@ def log_event(email='', **kwargs):
 
     try:
         logging.save(kwargs)
-    except:
-        log.warn("failed to log event: %s" % kwargs)
+    except Exception as exc:
+        log.warn("failed to log event: %s Error %r", kwargs, exc)
 
 
 def get_log_events(email='', limit=0, newest=True, **kwargs):
