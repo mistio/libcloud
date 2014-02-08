@@ -7,6 +7,7 @@ from beaker.middleware import SessionMiddleware
 
 from mist.io import main as iomain
 from mist.core.cache import CacheMiddleware
+from mist.core.helpers import get_rand_token
 ## from mist.core.helpers import encrypt
 ## from mist.io import add_routes as add_routes_io
 from mist.core.config import SESSION_OPTS
@@ -90,10 +91,13 @@ def main(global_config, **settings):
     app_io = CacheMiddleware(iomain(global_config))
 
     # mist middleware bridges the core and io apps
-    app_mist = MistMiddleware(app_core, app_io)
+    app = MistMiddleware(app_core, app_io)
+
+    # csrf protection
+    ## app = CsrfMiddleware(app)
 
     # session middleware wraps everything
-    app = SessionMiddleware(app_mist, SESSION_OPTS)
+    app = SessionMiddleware(app, SESSION_OPTS)
 
     return app
 
@@ -117,3 +121,29 @@ class MistMiddleware(object):
                 target = self.app_io
 
         return target(environ, start_response)
+
+
+class CsrfMiddleware(object):
+    """Middleware that performs CSRF token validation."""
+    def __init__(self, app):
+        self.app = app
+
+    def __call__(self, environ, start_response):
+        request = Request(environ)
+        session = environ['beaker.session']
+        if 'csrf_token' not in session:
+            session['csrf_token'] = get_rand_token()
+            session.save()
+        logged_in = 'email' in session
+        if logged_in and request.method != 'GET':
+            try:
+                params = request.json_body
+            except:
+                params = request.params
+            csrf_token = params.get('csrf_token')
+            if csrf_token != session['csrf_token']:
+                log.error("Bad CSRF token '%s'", csrf_token)
+                start_response('401 Unauthorized', [('Content-Type', 'text/plain')])
+                return ["Invalid csrf token\n"]
+
+        return self.app(environ, start_response)

@@ -18,7 +18,8 @@ from pymongo import MongoClient
 from memcache import Client as MemcacheClient
 from passlib.context import CryptContext
 
-from mist.io.dal import StrField, IntField, FloatField, BoolField
+from mist.io.dal import StrField, HtmlSafeStrField
+from mist.io.dal import IntField, FloatField, BoolField
 from mist.io.dal import ListField, DictField
 from mist.io.dal import OODict, FieldsList, make_field
 from mist.core.dal import FieldsDict  # escapes mongo dots
@@ -115,18 +116,18 @@ class Plans(FieldsList):
 
 
 class Feedback(OODict):
-    company_name = StrField()
-    country = StrField()
-    number_of_people = StrField()
-    number_of_servers = StrField()
+    company_name = HtmlSafeStrField()
+    country = HtmlSafeStrField()
+    number_of_people = HtmlSafeStrField()
+    number_of_servers = HtmlSafeStrField()
 
     submitted = BoolField()
-    alternatives = StrField()
-    discover = StrField()
-    follow_up = StrField()  # why not bool?
+    alternatives = HtmlSafeStrField()
+    discover = HtmlSafeStrField()
+    follow_up = HtmlSafeStrField()  # why not bool?
     hosted = ListField()
-    improve = StrField()
-    satisfied = StrField()
+    improve = HtmlSafeStrField()
+    satisfied = HtmlSafeStrField()
 
 
 class MonitorServer(OODict):
@@ -173,13 +174,13 @@ class User(mist.io.model.User):
     activation_key = StrField()
     backends = make_field(Backends)()
     customerId = StrField()
-    email = StrField()
+    email = HtmlSafeStrField()
     feedback = make_field(Feedback)()
-    first_name = StrField()
+    first_name = HtmlSafeStrField()
     invitation_accepted = FloatField()
     invitation_date = FloatField()
     last_login = FloatField()
-    last_name = StrField()
+    last_name = HtmlSafeStrField()
     password = StrField()
     password_set_token = StrField()
     password_set_token_created = FloatField()

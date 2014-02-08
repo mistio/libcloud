@@ -127,7 +127,10 @@ def check_auth(request):
 def manage(request):
     """Manage app main view."""
     user = user_from_request(request, admin=True, redirect=True)
-    return {'js_build' : config.JS_BUILD, 'js_log_level': config.JS_LOG_LEVEL}
+    return {
+        'js_build' : config.JS_BUILD,
+        'js_log_level': json.dumps(config.JS_LOG_LEVEL),
+    }
 
 
 @view_config(route_name='feedback', renderer='templates/account.pt')
@@ -163,22 +166,22 @@ def account(request):
         curr_plan['promo_code'] = promo_reduced_view(promo)
 
     return {
-        'email': user.email,
-        'company_name': user.feedback.company_name,
-        'first_name': user.first_name,
-        'last_name': user.last_name,
-        'country': user.feedback.country,
-        'number_of_servers': user.feedback.number_of_servers,
-        'number_of_people': user.feedback.number_of_people,
+        'email': json.dumps(user.email),
+        'company_name': json.dumps(user.feedback.company_name),
+        'first_name': json.dumps(user.first_name),
+        'last_name': json.dumps(user.last_name),
+        'country': json.dumps(user.feedback.country),
+        'number_of_servers': json.dumps(user.feedback.number_of_servers),
+        'number_of_people': json.dumps(user.feedback.number_of_people),
         'current_plan': json.dumps(curr_plan),
-        'user_plans': get_subscription_history(user),
-        'plans': config.PLANS,
+        'user_plans': json.dumps(get_subscription_history(user)),
+        'plans': json.dumps(config.PLANS),
         'promo_codes': json.dumps(promos),
-        'card': user.card,
-        'stripe_public_api_key': config.STRIPE_PUBLIC_APIKEY,
-        'mon_machines': [],  # FIXME: get_mon_count(user),
+        'card': json.dumps(user.card),
+        'stripe_public_api_key': json.dumps(config.STRIPE_PUBLIC_APIKEY),
+        'mon_machines': json.dumps([]),  # FIXME: get_mon_count(user),
         'js_build' : config.JS_BUILD,
-        'js_log_level': config.JS_LOG_LEVEL
+        'js_log_level': json.dumps(config.JS_LOG_LEVEL),
     }
 
 
@@ -550,15 +553,16 @@ def home(request):
         '../../mist.io/src/mist/io/templates/home.pt',
         {
             'project': 'mist.io',
-            'session': 1,
-            'email': user.email,
-            'supported_providers': config.SUPPORTED_PROVIDERS,
-            'core_uri': config.CORE_URI,
-            'auth': 1,
+            'email': json.dumps(user.email),
+            'supported_providers': json.dumps(config.SUPPORTED_PROVIDERS),
+            'core_uri': json.dumps(config.CORE_URI),
+            'auth': json.dumps(True),
+            'css_build': config.CSS_BUILD,
             'js_build': config.JS_BUILD,
-            'js_log_level': config.JS_LOG_LEVEL,
+            'js_log_level': json.dumps(config.JS_LOG_LEVEL),
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
-            'is_core': 1
+            'is_core': json.dumps(True),
+            'csrf_token': json.dumps(request.environ['beaker.session'].get('csrf_token', '')),
         },
         request=request
     )

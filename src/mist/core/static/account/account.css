@@ -77,6 +77,10 @@
     overflow-y: auto;
 }
 
+.plan-container td {
+    padding: 1em;
+}
+
 .plan {
     float: left;
     text-align: center;
@@ -264,6 +268,10 @@
 
 .ui-icon-arrow-d {
     background-position: -216px 0;
+}
+
+.ui-btn, .ui-collapsible, .ui-input-text {
+    border-radius: 5px;
 }
 
 #change-password {
