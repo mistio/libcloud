@@ -6,14 +6,33 @@
 @import url('../jquery.mobile.icons.min.css');
 @import url('../jquery.mobile.structure-1.4.0.min.css');
 
-#user-details {
-    display: none;
+
+/* Splash
+-----------------------------------------------------------------------------------------------------------*/
+#splash {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    background: linear-gradient( #3c3c3c /*{a-bar-background-start}*/, #111 /*{a-bar-background-end}*/) /*{b-bar-background-color}*/;
+    z-index: 100000;
+}
+.mist-logo {
+    width: 280px;
+    height: 280px;
+    background: url("logo_splash.png") center no-repeat;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin-left: -140px;
+    margin-top: -140px;
 }
 
-#account-details, #subscription-plans, #subscription-history, #current-status {
+
+#account-details, #subscription-plans, #subscription-history {
     clear: both;
 }
-
 
 .details-container {
     background-color: #FFFFFF;
@@ -278,9 +297,10 @@
     background-position: -216px 0;
 }
 
+/*
 .ui-btn, .ui-collapsible, .ui-input-text {
     border-radius: 5px;
-}
+}*/
 
 #change-password {
     clear: left;
@@ -443,3 +463,12 @@
 #prompt-dialog .ui-btn {
     margin-top: 20px;
 }
+
+/* Rules that seem invalid
+-----------------------------------------------------------------------------------------------------------*/
+/*
+#user-details {
+    display: none;
+}
+
+*/

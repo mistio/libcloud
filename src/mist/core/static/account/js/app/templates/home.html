@@ -1,15 +1,9 @@
-<div data-role="header">
-    <a href="/"
-        data-icon="home"
-        data-direction="reverse"
-        class="ui-btn-left">Home</a>
+<div data-role="header" data-theme="b">
+
+    <a href="/" class="responsive-button" data-icon="home">Home</a>
     <h1>mist.io - account settings</h1>
-    <button
-        id="me-btn"
-        class="ui-btn-right"
-        data-icon="check"
-        data-iconpos="right"
-        {{action openUserDialog target="view"}}>me</button>
+    {{view Mist.UserMenuView}}
+
 </div>
 
 <div data-role="content" id="home">

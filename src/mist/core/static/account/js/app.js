@@ -24,6 +24,7 @@ define( 'app', [
     'app/views/feedback',
     'app/views/countries',
     'app/views/messagebox',
+    'app/views/user_menu',
     'app/controllers/notification',
     'app/controllers/details',
     'app/controllers/subscription',
@@ -33,46 +34,41 @@ define( 'app', [
                 Feedback,
                 Countries,
                 MessageBox,
+                UserMenu,
                 NotificationController,
                 DetailsController,
                 SubscriptionController
                 ) {
     function initialize() {
 
-        Ember.LOG_BINDINGS = false;
-        $(document).bind("mobileinit", function(){
+        // JQM init event
+
+        $(document).bind('mobileinit', function() {
+            $('#splash').fadeOut(650);
             $.mobile.ajaxEnabled = false;
-            $.mobile.hashListeningEnabled = false;
-            $.mobile.linkBindingEnabled = false;
             $.mobile.pushStateEnabled = false;
-            $('body').css('overflow', '');
+            $.mobile.linkBindingEnabled = false;
+            $.mobile.hashListeningEnabled = false;
+            $.mobile.panel.prototype._bindUpdateLayout = function(){};
+            $('body').css('overflow','auto');
         });
+        
+        // Hide error boxes on page unload
+        window.onbeforeunload = function() {
+            $('.ui-loader').hide();
+        };
+        
+
+        // Ember Application
 
         App = Ember.Application.create({
-            rootElement: 'body',
-            LOG_TRANSITIONS: false,
-            LOG_STATE_TRANSITIONS: false,
-            email: null,
-            password: null,
-
-            ready: function(){
-                Em.run.next(function(){
-                    var id = false;
-                    for(key in Ember.View.views) {
-                        if("application" == Ember.View.views[key].renderedName) {
-                            id = key;
-                        }
-                    }
-                    if(id){
-                        $("#" + id).attr('data-role', 'page');
-                        require(['mobile'], function(){
-                            console.log('jqm loaded');
-                        });
-                    }
-                });
+            ready: function() {
+                require(['mobile']);
             }
         });
 
+        // Globals
+        
         App.set('plans', PLANS);
         App.set('email', EMAIL);
         App.set('firstName', FIRST_NAME);
@@ -109,6 +105,7 @@ define( 'app', [
             ]
         });
         
+        App.UserMenuView = UserMenu
         App.HomeView = Home;
         App.FeedbackView = Feedback;
         App.CountriesView = Countries;
