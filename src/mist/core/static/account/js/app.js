@@ -22,9 +22,9 @@ define( 'app', [
     'jquery',
     'app/views/home',
     'app/views/feedback',
+    'app/views/user_menu',
     'app/views/countries',
     'app/views/messagebox',
-    'app/views/user_menu',
     'app/controllers/notification',
     'app/controllers/details',
     'app/controllers/subscription',
@@ -32,9 +32,9 @@ define( 'app', [
     ], function($,
                 Home,
                 Feedback,
+                UserMenu,
                 Countries,
                 MessageBox,
-                UserMenu,
                 NotificationController,
                 DetailsController,
                 SubscriptionController
@@ -68,7 +68,7 @@ define( 'app', [
         });
 
         // Globals
-        
+
         App.set('plans', PLANS);
         App.set('email', EMAIL);
         App.set('firstName', FIRST_NAME);

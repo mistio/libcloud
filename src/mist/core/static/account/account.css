@@ -30,6 +30,21 @@
 }
 
 
+/* User menu
+-----------------------------------------------------------------------------------------------------------*/
+#me-btn {
+    background: transparent;
+    height: 36px;
+    padding: 0px;
+    border-width: 0px;
+    margin-right: 6px;
+}
+
+#me-btn img {
+    border-radius: 2em;
+}
+
+
 #account-details, #subscription-plans, #subscription-history {
     clear: both;
 }
