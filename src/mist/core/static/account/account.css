@@ -49,11 +49,18 @@
     clear: both;
 }
 
+.ui-collapsible-inset .ui-collapsible-content {
+    padding: 0px;
+    margin-top: -1px;
+    overflow: auto;
+}
+
 .details-container {
     background-color: #FFFFFF;
     padding: 20px;
     border: 1px solid #CCCCCC;
     overflow:hidden;
+    margin-top: -20px;
     zoom:1;
 }
 
@@ -246,7 +253,7 @@
 #save-details {
     clear: both;
     float: right;
-    width: 70%;
+    width: 68%;
 }
 
 @media only screen and  (max-width: 950px) {
@@ -256,7 +263,7 @@
     }
 
     #save-details {
-        width: 60%;
+        width: 56%;
     }
 }
 
@@ -267,7 +274,7 @@
     }
 
     #save-details {
-        width: 45%;
+        width: 39%;
     }
 }
 
@@ -283,7 +290,7 @@
     }
 
     #save-details, #change-card {
-        width: 100% !important;
+        width: 90% !important;
     }
 }
 
