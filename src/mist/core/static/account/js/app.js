@@ -3,12 +3,12 @@ require.config({
     baseUrl: 'core/account/js/',
     waitSeconds: 200,
     paths: {
-        jquery: 'lib/jquery-2.0.3',
+        jquery: 'lib/jquery-1.10.2',
         text: 'lib/require/text',
-        ember: 'lib/ember-1.0.0',
+        ember: 'lib/ember-1.1.2',
         handlebars: 'lib/handlebars-1.0.0',
-        mobile: 'lib/jquery.mobile-1.3.2',
-        md5: 'lib/md5'
+        mobile: 'lib/jquery.mobile-1.4.0-rc.1',
+        md5: 'lib/md5',
     },
     shim: {
         'ember': {
