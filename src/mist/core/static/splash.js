@@ -1515,4 +1515,4 @@ $(document)
 
 setInterval(function(){
     slides.eq(i).trigger('swipeleft');
-}, 6000);
+}, 10000);
