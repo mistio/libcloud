@@ -21,6 +21,10 @@ except Exception as exc:
     log.error("Error parsing settings py: %r", exc)
 
 CORE_URI = settings.get("CORE_URI", "http://localhost:6543")
+## SSL_VERIFY mainly affects the io app. The only time (currently) that also
+## affects core is to pass the --no-check-certificate to the wget command
+## to deploy collectd (in io code but used from core)
+SSL_VERIFY = settings.get("SSL_VERIFY", True)
 MONGO_URI = settings.get("MONGO_URI", "localhost:27017")
 MONITOR_URI = settings.get("MONITOR_URI", "http://monitor.mist.io:6545")
 MEMCACHED_HOST = settings.get("MEMCACHED_HOST", ["127.0.0.1:11211"])
