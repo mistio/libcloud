@@ -18,6 +18,12 @@
             <a data-role="button" data-theme="b" {{action assignPromoCode}}>Assign</a>
             <div class="ajax-loader"></div>                    
         </div>
+        <a data-role="button" {{action extendCurrentPlan}}>Extend Current Plan</a>
+        <div id="extend-plan-bundle">
+            <label>Additional days:</label>
+            <input type="number" val="0"/> 
+            <a data-role="button" {{action extendCurrentPlanOk}}>OK</a>
+        </div>
         <a data-role="button" {{action grant_admin}}>Grant admin</a>
         <a data-role="button" {{action remove_admin}}>Revoke admin</a>
         <a data-role="button" {{action make_pending}}>Make pending</a>

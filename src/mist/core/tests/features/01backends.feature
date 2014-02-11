@@ -1,4 +1,5 @@
 @wip
+@backends
 Feature: Backend
 
 
@@ -7,9 +8,9 @@ Feature: Backend
         Given a browser
         Given credentials
         When I visit mist.io
-        And I login as admin
+        And I login as "backends" admin
 
-    @geo 
+
     @web
     Scenario: Add backend
 
@@ -51,12 +52,54 @@ Feature: Backend
 
 
     @web
-    Scenario: Delete backend
+    Scenario: Rename backend
 
         When I click the "EC2 AP NORTHEAST" button
+            Then "Edit backend" popup should be active
+        When I change the name of the backend to "Renamed Backend"
+        And I wait for 2 seconds
+        And I click the "Back" button
+            Then I should see "Renamed Backend"
+
+    @web
+    Scenario: Delete backend
+
+        When I click the "Renamed Backend" button
             Then "Edit backend" popup should be active
             And backend switch should be Enabled
         When I click the "Delete" button
         And I click the "Yes" button
         #And I wait until "Edit backend" popup is hidden
             Then I should see 0 backend buttons
+
+    @web
+    Scenario: Add Bare Metal
+
+        When I add my ssh Key
+        And I visit mist.io
+
+        When I click the "Add backend" button
+            Then "Add backend" panel should be open
+        When I click the "Select provider" collapsible
+            Then I should see a list from "Select provider" collapsible
+        When I click "Bare Metal Server" from "Select provider" collapsible list
+        And I wait for 2 seconds
+        And I use my BAREMETAL credentials
+        And I click the "Add" Button
+            Then I should see 1 backend buttons within 2 seconds
+
+    @web
+    Scenario: Delete Bare Metal backend
+
+        When I click the "localhost" button
+            Then "Edit backend" popup should be active
+            And backend switch should be Enabled
+        When I click the "Delete" button
+        And I click the "Yes" button
+        #And I wait until "Edit backend" popup is hidden
+            Then I should see 0 backend buttons
+
+    @web
+    Scenario: Delete SSH Key
+
+        When I delete all keys

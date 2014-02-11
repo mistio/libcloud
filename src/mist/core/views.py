@@ -10,7 +10,7 @@ import calendar
 from hashlib import sha256
 from logging import getLogger
 
-from pyramid.view import view_config
+## from pyramid.view import view_config as pyramid_view_config
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.renderers import render_to_response
@@ -22,14 +22,14 @@ from pymongo import MongoClient
 from mist.core.helpers import encrypt
 from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
-from mist.core.helpers import log_event
+from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import zendesk_sso
-from mist.core.helpers import create_ext_auth_key
 
 log = getLogger(__name__)
 
 OK = Response("OK", 200)
 
+from mist.core.helpers import view_config
 from mist.core.helpers import user_from_request, user_from_email
 from mist.core.helpers import user_from_field, user_from_uuid
 from mist.core.helpers import params_from_request, ip_from_request
@@ -41,13 +41,14 @@ from mist.io.exceptions import *
 from mist.core.exceptions import *
 
 from mist.core import config
-from mist.core.model import User, Promo, Plan, get_all_users, get_all_promos, Backend
+from mist.core.model import User, Promo, Plan, get_all_users, get_users_count, get_all_promos, Backend
 import mist.io.methods
 import mist.core.methods
+import mist.io.views
 ## from mist.io.views import *
-
-
 from mist.core import exceptions
+
+
 @view_config(context=Exception)
 def exception_handler_mist(exc, request):
     """Here we catch exceptions and transform them to proper http responses
@@ -58,55 +59,27 @@ def exception_handler_mist(exc, request):
 
     """
 
-    error_codes = {
-        exceptions.BadRequestError: 400,
-        exceptions.UnauthorizedError: 401,
-        exceptions.ForbiddenError: 403,
-        exceptions.NotFoundError: 404,
-        exceptions.MethodNotAllowedError: 405,
-        exceptions.ConflictError: 409,
-        exceptions.InternalServerError: 500,
-        exceptions.ServiceUnavailableError: 503,
-    }
-
     # non-mist exceptions. that shouldn't happen! never!
     if not isinstance(exc, exceptions.MistError):
         trace = traceback.format_exc()
         log.critical("Uncaught non-mist exception? WTF!\n%s", trace)
-        if config.LOG_EXCEPTIONS:
-            msg = "%s %s %s %s %s %s \n%s %s\n----------\n%s\n==========" % (
-                strftime("%Y-%m-%d %H:%M %Z"),
-                request.environ['REMOTE_ADDR'],
-                request.environ.get('HTTP_X_REAL_IP', ''),
-                request.environ['REQUEST_METHOD'],
-                request.environ['PATH_INFO'],
-                request.environ['QUERY_STRING'],
-                request.environ['beaker.session'].get('email', 'nobody'),
-                request.environ['HTTP_USER_AGENT'],
-                trace
-            )
         return Response("Internal Server Error", 500)
 
-    # mist exceptions are ok. we'll translate it to HTTP responses
-    log.warning("MistError: %r", exc)
+    # mist exceptions are ok.
+    log.info("MistError: %r", exc)
 
     # if it is a RedirectError, then send an HTTP Redirect
     if isinstance(exc, exceptions.RedirectError):
         return HTTPFound(exc.url or '')
 
-    # else send HTTP response based on error_codes dict
-    for exc_type in error_codes:
-        if isinstance(exc, exc_type):
-            return Response(str(exc), error_codes[exc_type])
-
-    # if unknown MistError, send Internal Server Error response
-    return Response(str(exc), 500)
+    # else translate it to HTTP response based on http_code attribute
+    return Response(str(exc), exc.http_code)
 
 
 @view_config(route_name="check_auth", request_method='POST', renderer="json")
 def check_auth(request):
     """Used by io to authenticate to core (when running separately.
-    Io sends user's email and hashed password. We return an auth_key
+    Io sends user's email and password. We return an access token
     that will be used to authenticate any further communications.
 
     """
@@ -114,15 +87,31 @@ def check_auth(request):
     params = params_from_request(request)
     email = params.get('email', '').lower()
     password = params.get('password', '')
-    #timestamp = params.get('timestamp', '')
-    #hash_key = params.get('hash_key', '')
 
-    user = user_from_email(email)
-    if not (user.status == 'confirmed' and user.password == password):
-        raise UserUnauthorizedError(email)
+    try:
+        # check if user is authenticating with token and just return info
+        user = user_from_request(request, ext_auth=True)
+    except UserUnauthorizedError:
+        # maybe user is using email/password to obtain token
+        if not email or not password:
+            raise UserUnauthorizedError(email)
+        try:
+            user = user_from_email(email)
+        except UserNotFoundError:
+            raise UserUnauthorizedError(email)
+        if user.status != 'confirmed':
+            raise UserUnauthorizedError(email)
+        if not user.check_password(password):
+            raise UserUnauthorizedError(email)
+
+    # if user doesn't have an api token to talk to the service, autogenerate it
+    if not user.mist_api_token:
+        with user.lock_n_load():
+            user.mist_api_token = get_rand_token()
+            user.save()
 
     return {
-        'auth_key': create_ext_auth_key(user),
+        'mist_api_token': user.mist_api_token,
         'current_plan': curr_plan_as_dict(user),
         'user_details': {
             'name': "%s %s" % (user.first_name, user.last_name),
@@ -225,7 +214,7 @@ def purchase_plan(request):
                                              "previously been assigned.")
             mist.core.methods.assign_promo(user, promo_code)
     mist.core.methods.purchase_plan(user, plan_title, promo_code, card)
-    return OK
+    return {}
 
 
 @view_config(route_name='stripe', request_method='POST')
@@ -262,11 +251,11 @@ def receive_stripe_webhooks(request):
             with user.lock_n_load():
                 user.plans[-1].expiration = time()
                 user.save()
-        log_event(user.email, action=hook_type)
+        # log_event(user.email, action=hook_type)
         disable_monitoring_all(user)
     except Exception as e:
         action = 'stripeFailed%s' % hook_type
-        log_event(email='', action=action)
+        # log_event(email='', action=action)
         log.error('Stripe -webhook exception: %s', e)
     return OK
 
@@ -290,7 +279,7 @@ def update_user_settings(request):
 
     if action == 'cancel_plan':
         mist.core.methods.cancel_plan(user)
-        return user.plans[-1]  # FIXME
+        return {}
 
     if action == 'update_details':
         with user.lock_n_load():
@@ -305,25 +294,26 @@ def update_user_settings(request):
             user.feedback.satisfied = params.get('satisfied')
             user.feedback.alternatives = params.get('alternatives')
             user.feedback.improve = params.get('improve')
-            user.feedback.follow_up = params.get('follow_up')
             if params.get('feedback'):
                 user.feedback.submitted = True
             user.save()
-        return OK
+        return {}
 
     if action == 'update_password':
         current_password = params.get('current_password', '')
         password = params.get('password', '')
-        if not current_password or \
-                user.password != sha256(current_password).hexdigest():
-            raise UnauthorizedError("Wrong current password.")
+        # check if current_password provided
+        if not current_password:
+            raise RequiredParameterMissingError("Current password")
+        # check if current_password valid
+        if not user.check_password(current_password):
+            raise UserUnauthorizedError("Bad password")
+        # check if new password provided
         if not password:
-            raise RequiredParameterMissingError("Password can not be blank")
-        else:
-            with user.lock_n_load():
-                user.password = sha256(params['password']).hexdigest()
-                user.save()
-        return OK
+            raise RequiredParameterMissingError("New password")
+        # set new password
+        user.set_password(password)
+        return {}
 
 
 @view_config(route_name='users', renderer='json')
@@ -354,7 +344,7 @@ def users(request):
             'first_name': user.first_name,
             'last_name': user.last_name,
             'feedback': user.feedback.as_dict(),
-            'password': user.password,
+            # 'password': user.password,
             'total_machine_count': user.total_machine_count,
             'activation_date': user.activation_date,
             'registration_date': user.registration_date,
@@ -396,6 +386,7 @@ def update_user(request, renderer='json'):
     change_status = params.get('change_status')
     grant_admin = params.get('grant_admin')
     promo_code = params.get('promo_code')
+    days = params.get('days')
 
     user = user_from_email(email)
 
@@ -425,6 +416,17 @@ def update_user(request, renderer='json'):
             user.save()
         log.debug("will now save (make or revert)")
         return OK
+
+    # extend current plan by given number of days
+    if action == "extend_plan":
+        if not days:
+            raise RequiredParameterMissingError("days")
+        if not user.plans:
+            raise BadRequestError("User doesn't have any plans.")
+        with user.lock_n_load():
+            user.plans[-1].extend(float(days))
+            user.save()
+            return OK
 
     raise BadRequestError()
 
@@ -553,6 +555,7 @@ def home(request):
             'supported_providers': config.SUPPORTED_PROVIDERS,
             'core_uri': config.CORE_URI,
             'auth': 1,
+            'css_build': config.CSS_BUILD,
             'js_build': config.JS_BUILD,
             'js_log_level': config.JS_LOG_LEVEL,
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
@@ -577,7 +580,7 @@ def login(request):
     session = request.environ['beaker.session']
     params = params_from_request(request)
     email = params.get('email')
-    password = params.get('password')
+    password = params.get('password', '')
     service = request.matchdict.get('service') or params.get('service') or ''
     return_to = urllib.unquote(params.get('return_to', '/'))
 
@@ -586,17 +589,63 @@ def login(request):
     if not password:
         raise RequiredParameterMissingError('password')
     email = email.lower()
-    password = sha256(password).hexdigest()
 
-    user = user_from_email(email)
-    if not user.status == 'confirmed' or password != user.password:
+    try:
+        user = user_from_email(email)
+    except UserNotFoundError:
         raise UserUnauthorizedError()
+    if not user.status == 'confirmed':
+        raise UserUnauthorizedError("User account has not been confirmed.")
+
+    # rate limit user logins
+    max_logins = config.FAILED_LOGIN_RATE_LIMIT['max_logins']
+    max_logins_period = config.FAILED_LOGIN_RATE_LIMIT['max_logins_period']
+    block_period = config.FAILED_LOGIN_RATE_LIMIT['block_period']
+    # we get the last max_logins failed login attempts in chronological order
+    logins = list(get_log_events(user.email,
+                                 limit=max_logins,
+                                 action="bad_login",
+                                 ip=ip_from_request(request)))
+    last_times = [event['time'] for event in reversed(logins)]
+    if last_times:
+        last_time = last_times[-1]
+        last_times = filter(
+            lambda other_time: last_time - other_time <= max_logins_period,
+            last_times
+        )
+        # if maximum failed login attempts in specified interval reached, throttle
+        if len(last_times) == max_logins:
+            secs = int(last_time + block_period - time()) or 1
+            if secs > 0:
+                raise LoginThrottledError("Try again in %d seconds." % secs)
+
+    if not user.check_password(password):
+        # log failed log in attempt
+        timestamp = time()
+        log_event(user.email, action="bad_login", ip=ip_from_request(request),
+                  mode="method_logging", time=timestamp)
+        # check if this triggered rate limiting
+        last_times.append(timestamp)
+        if len(last_times) == max_logins:
+            if timestamp - last_times[0] <= max_logins_period:
+                # alert admins something nasty is going on
+                subject = config.FAILED_LOGIN_ATTEMPTS_EMAIL_SUBJECT
+                body = config.FAILED_LOGIN_ATTEMPTS_EMAIL_BODY % (
+                    user.email,
+                    ip_from_request(request),
+                    max_logins,
+                    max_logins_period,
+                    block_period
+                )
+                send_email(subject, body, config.NOTIFICATION_EMAIL)
+        raise UserUnauthorizedError()
+
     session['email'] = user.email
     session.save()
     with user.lock_n_load():
         user.last_login = time()
         user.save()
-    log_event(user.email, action='login')
+    # log_event(user.email, action='login', ip=ip_from_request(request), mode="method_logging")
 
     if not service:
         # TODO: check that return_to is a local url
@@ -656,7 +705,7 @@ def logout(request):
         del session['su']
         session.save()
     else:
-        log_event(session.get('email'), action='logout')
+        # log_event(session.get('email'), action='logout')
         session.delete()
     return HTTPFound('/')
 
@@ -708,6 +757,7 @@ def register(request):
         plan = Plan()
         plan.title = 'Startup'
         plan.machine_limit = 20
+        plan.started = time()
         plan.expiration = time() + 60 * 60 * 24 * 15
         plan.isTrial = True
         user.plans.append(plan)
@@ -764,6 +814,12 @@ def confirm(request):
         log.debug("will now save (register)")
         user.save()
 
+        body = """one step closer to world domination!\n%s/%s confirmed""" \
+                    % (get_users_count(confirmed=True),
+                       get_users_count())
+        subject='[mist.io] new user: %s' % user.email,
+        send_email(subject, body, 'we@mist.io')
+
     return HTTPFound('/set_password?key=%s' % key)
 
 
@@ -786,7 +842,6 @@ def forgot_password(request):
 
     subject = config.RESET_PASSWORD_EMAIL_SUBJECT
     body = config.RESET_PASSWORD_EMAIL_BODY
-    body = request.registry.settings['reset_password_email_body']
     body = body % (user.email,
                    config.CORE_URI,
                    encrypt("%s:%s" % (token, email), config.SECRET),
@@ -825,13 +880,14 @@ def reset_password(request):
             request=request
         )
     elif request.method == 'POST':
-        password = params.get('password')  # TODO: Confirm password in js
+        password = params.get('password', '')
         if not password:
             raise RequiredParameterMissingError('password')
-        #change password
+        # change password
+        user.set_password(password)
         with user.lock_n_load():
-            user.password = sha256(password).hexdigest()
             user.password_reset_token_created = 0
+            user.save()
         return OK
     raise BadRequestError("Bad method %s" % request.method)
 
@@ -865,12 +921,12 @@ def set_password(request):
             request=request
         )
     elif request.method == 'POST':
-        password = params.get('password')  # TODO: Confirm password in js
+        password = params.get('password', '')
         if not password:
             raise RequiredParameterMissingError('password')
         # set password
+        user.set_password(password)
         with user.lock_n_load():
-            user.password = sha256(password).hexdigest()
             user.password_set_token_created = 0
             selected_plan = user.selected_plan
             user.selected_plan = ''
@@ -966,13 +1022,19 @@ def get_loadavg(request, action=None):
 @view_config(route_name='update_monitoring', request_method='POST',
              renderer='json')
 def update_monitoring(request):
-    """Enable/disable monitoring for this machine."""
+    """Enable/disable monitoring for this machine.
+
+    An optional "no_ssh" boolean param will change monitoring in db and monitor
+    server without actually connecting to the vm to deploy/undeploy collectd.
+
+    """
 
     user = user_from_request(request, ext_auth=True)
     params = params_from_request(request)
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
     action = params.get('action')
+    no_ssh = bool(params.get('no_ssh'))
     if not action:
         raise RequiredParameterMissingError('action')
 
@@ -990,9 +1052,10 @@ def update_monitoring(request):
             params['backend_provider'],
             params['backend_apikey'],
             params['backend_apisecret'],
-            '',
-            '',
+            params.get('backend_apiurl', ''),
+            params.get('backend_tenant_name', ''),
             params['backend_title'],
+            params.get('backend_region', ''),
             remove_on_error = params['backend_provider'] != 'bare_metal'
             )
         log.info("Recieved backend's information from standalone io.")
@@ -1007,24 +1070,37 @@ def update_monitoring(request):
         dns_name = params.get('dns_name')
         if dns_name == 'n/a':
             dns_name = ''
-        public_ips = params.get('public_ips')
-        mist.core.methods.enable_monitoring(user, backend_id, machine_id,
-                                            name, dns_name, public_ips)
+        public_ips = params.get('public_ips', [])
+        if isinstance(public_ips, basestring):
+            public_ips = str(public_ips).split(',')
+        output = mist.core.methods.enable_monitoring(
+            user=user,
+            backend_id=backend_id,
+            machine_id=machine_id,
+            name=name,
+            dns_name=dns_name,
+            public_ips=public_ips,
+            no_ssh=no_ssh
+        )
         machine = user.backends[backend_id].machines[machine_id]
         monitor_uri = machine.monitor_server.uri
         return {
             'uuid': machine.uuid,
             'passwd': machine.collectd_password,
-            'monitor_server': urlparse.urlparse(monitor_uri).hostname
+            'monitor_server': urlparse.urlparse(monitor_uri).hostname,
+            'cmd_output': output,
+            'host': machine.dns_name
         }
     else:
         log.debug("Disabling monitoring for %s, backend %s, machine %s",
                   user.email, backend_id, machine_id)
-        mist.core.methods.disable_monitoring(user, backend_id, machine_id)
-        return {}
+        output = mist.core.methods.disable_monitoring(
+            user, backend_id, machine_id, no_ssh=no_ssh
+        )
+        host = user.backends[backend_id].machines[machine_id].dns_name
+        return {'cmd_output': output, 'host': host}
 
 
-#FIXME: changed to json from jsonp. expect to cause issues with standalone io
 @view_config(route_name='stats', request_method='GET', renderer='json')
 def get_stats(request):
     """Get all monitor data for this machine
@@ -1245,5 +1321,74 @@ def su(request):
     session = request.environ['beaker.session']
     session['su'] = email
     session.save()
-    # TODO: notify team about admin using su
+
+    # alert admins
+    subject = "Some admin used su"
+    body = "Admin: %s\nUser: %s" % (session['email'], session['su'])
+    send_email(subject, body, config.NOTIFICATION_EMAIL)
     return HTTPFound('/')
+
+
+@view_config(route_name='image', request_method='POST', renderer='json')
+def star_image(request):
+    """Toggle image as starred."""
+
+    response = mist.io.views.star_image(request)
+
+    email = request.environ['beaker.session']['email']
+    backend_id = request.matchdict['backend']
+    key = "%s/backends/%s/images" % (email, backend_id)
+    clear_cache(key)
+
+    return response
+
+
+@view_config(route_name='machine_metadata', request_method='DELETE',
+             renderer='json')
+def delete_machine_metadata(request):
+
+    response = mist.io.views.delete_machine_metadata(request)
+
+    email = request.environ['beaker.session']['email']
+    backend_id = request.matchdict['backend']
+    key = "%s/backends/%s/machines" % (email, backend_id)
+    clear_cache(key)
+
+    return response
+
+
+@view_config(route_name='machine_metadata', request_method='POST',
+             renderer='json')
+def set_machine_metadata(request):
+
+    response = mist.io.views.set_machine_metadata(request)
+
+    email = request.environ['beaker.session']['email']
+    backend_id = request.matchdict['backend']
+    key = "%s/backends/%s/machines" % (email, backend_id)
+    clear_cache(key)
+
+    return response
+
+
+@view_config(route_name='machines', request_method='GET', renderer='json')
+def list_machines(request):
+    """Gets machines and their metadata from a backend."""
+
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machines = mist.io.methods.list_machines(user, backend_id)
+    with user.lock_n_load():
+        backend = user.backends[backend_id]
+        if backend.machine_count != len(machines):
+            backend.machine_count = len(machines)
+            user.total_machine_count = sum(
+                [backend.machine_count for backend in user.backends.values()]
+            )
+            user.save()
+    return machines
+
+
+@view_config(route_name='machines', request_method='POST', renderer='json')
+def create_machine(request):
+    return mist.io.views.create_machine(request)

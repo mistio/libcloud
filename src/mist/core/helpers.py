@@ -1,22 +1,25 @@
+import os
 import zlib
 import struct
 import logging
 import memcache
 from Crypto.Cipher import AES
-from time import time, sleep
+from time import time, sleep, strftime
 import datetime
 from pymongo import MongoClient
-from pyramid.response import Response
 import jwt, uuid
 from contextlib import contextmanager
 from copy import deepcopy
-from pyramid.response import Response
 from random import randrange
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 import smtplib
 from random import getrandbits
 from email.utils import formatdate
 import urllib
+import traceback
+
+from pyramid.response import Response
+from pyramid.view import view_config as pyramid_view_config
 
 from mist.core.exceptions import *
 from mist.core import config
@@ -24,6 +27,106 @@ from mist.core.model import User, User2UUID
 
 
 log = logging.getLogger(__name__)
+
+
+def logging_view_decorator(func):
+    """Decorator that logs a view function's request and response."""
+    def logging_view(context, request):
+        """Call view function and log API request and its response.
+
+        If an exception is raised inside a view, then the exception handler
+        view will be activated and the request along with its error response
+        will be handled there.
+
+        """
+
+        # hack to preserve view function's name if an exception is raised
+        # and handled by exception handler (otherwise we got 'exception_handler'
+        # as view_name)
+        if not hasattr(request, 'real_view_name'):
+            request.real_view_name = func.func_name
+
+        # send request to view and get response
+        response = func(context, request)
+
+        # check if exception occured
+        exc_flag = (config.LOG_EXCEPTIONS and
+                    isinstance(context, Exception) and
+                    not isinstance(context, MistError))
+
+        # only continue to log non GET requests (that didn't raise exceptions)
+        if request.method == 'GET' and not exc_flag:
+            return response
+
+        log_dict = {}
+
+        ### log request ###
+        session = request.environ['beaker.session']
+        effective_user = session.get('su') or session.get('email') or ''
+        real_user = session.get('email', '')
+        params = dict(params_from_request(request))
+        anon_params = ['priv', 'password', 'new_password']
+        for key in anon_params:
+            if key in params:
+                params[key] = "***CENSORED***"
+        log_dict.update(
+            email=effective_user,
+            ip=ip_from_request(request),
+            path_info=request.path_info,
+            query_string=request.query_string,
+            user_agent=request.user_agent,
+            params=params,
+            method=request.method,
+            action=request.real_view_name,
+            matchdict=request.matchdict,
+        )
+        # log sudoer info if any
+        if effective_user != real_user:
+            log_dict['sudoer'] = real_user
+
+        ### log response ###
+        log_dict.update(
+            status_code=response.status_code,
+            response_body=response.body if response.status_code != 200 else '',
+        )
+
+        # we save log_dict in mongo logging collection
+        log.debug("API EVENT: %s", log_dict)
+        log_event(**log_dict)
+
+        # if a bad exception didn't occur then return, else log it to file
+        if not exc_flag:
+            return response
+
+        # log bad exception to file
+        log.info("Bad exception occured, logging to file")
+        lines = []
+        lines.append("Exception: %r" % context)
+        lines.append("Exception type: %r" % type(context))
+        lines.append("Time: %s" % strftime("%Y-%m-%d %H:%M %Z"))
+        lines += (
+            ["%s: %s" % (key, value) for key, value in log_dict.items() if value]
+        )
+        lines.append("-" * 10)
+        lines.append(traceback.format_exc())
+        lines.append("=" * 10)
+        msg = "\n".join(lines) + "\n"
+        directory = "var/log/exceptions"
+        if not os.path.exists(directory):
+            os.makedirs(directory)
+        filename = "%s/%s" % (directory, int(time()))
+        with open(filename, 'w+') as f:
+            f.write(msg)
+            ## traceback.print_exc(file=f)
+
+        return response
+
+    return logging_view
+
+
+def view_config(*args, **kwargs):
+    """Override pyramid's view_config to log API requests and responses."""
+    return pyramid_view_config(*args, decorator=logging_view_decorator, **kwargs)
 
 
 def params_from_request(request):
@@ -93,35 +196,41 @@ def user_from_request(request, ext_auth=False, admin=False, redirect=False):
 
     """
 
-    auth_key = ''
     email = None
+    check_api_token = False
+    mist_api_token = ""
 
     # check if user has cookie session
     session = request.environ['beaker.session']
     if 'email' in session:
         email = session.get('su') or session['email']
-    # check if user externally authenticating
+    # else check if user externally authenticating (api)
     elif ext_auth:
-        auth_key = params_from_request(request).get('auth_key')
-        auth_key = str(auth_key)  # we want string, not unicode
-        try:
-            decoded_auth_key = urlsafe_b64decode(auth_key)
-        except:
-            log.error("Auth key is not properly urlsafe_b64encoded.")
+
+        auth_header = request.headers.get('Authorization', '').lower()
+        if not auth_header:
+            raise UserUnauthorizedError()
+        parts = auth_header.split(" ", 1)
+        mist_label = parts[0]
+        if not mist_label.startswith('mist_'):
+            raise UserUnauthorizedError()
+        if len(parts) == 1:
+            raise BadRequestError()
+        api_version = mist_label[5:]
+        header_content = parts[1]
+        if api_version == "1":
+            parts = header_content.split(":")
+            if len(parts) != 2:
+                raise BadRequestError()
+            email, mist_api_token = parts
         else:
-            log.debug("auth key = '%s' , b64_decoded = '%s'"
-                      % (auth_key, urlsafe_b64decode(auth_key)))
-            if decoded_auth_key:
-                parts = decoded_auth_key.split(':')
-                if len(parts) == 2:
-                    email, hashed_password = parts
-                    log.debug("email:'%s', password:'%s'"
-                              % (email, hashed_password))
+            raise BadRequestError("Wrong API version.")
+        check_api_token = True
 
     # if couldn't determine user identity
     if not email:
         # Redirect to login
-        if redirect and not auth_key and request.method == 'GET':
+        if redirect and not check_api_token and request.method == 'GET':
             url = request.path
             query = "?" + request.query_string if request.query_string else ''
             return_to = urllib.quote(request.path + query)
@@ -130,26 +239,21 @@ def user_from_request(request, ext_auth=False, admin=False, redirect=False):
         raise UserUnauthorizedError()
 
     # instantiate user
-    user = User()
-    user.get_from_email(email)
-    if not user:
-        # user not found
+    try:
+        user = user_from_email(email)
+    except UserNotFoundError:
         raise UserUnauthorizedError(email)
 
     # if external authentication used, please do authenticate!
-    if auth_key:
-        if hashed_password != user.password:
-            raise UserUnauthorizedError()
+    if check_api_token:
+        if not user.mist_api_token or user.mist_api_token != mist_api_token:
+            raise UserUnauthorizedError(user.email)
 
     # check if admin
     if admin and user.role != 'Admin':
         raise AdminUnauthorizedError(user.email)
 
     return user
-
-
-def create_ext_auth_key(user):
-    return urlsafe_b64encode("%s:%s" % (user.email, user.password))
 
 
 class CheckSumError(Exception):
@@ -205,22 +309,23 @@ def decrypt(ciphertext, secret, lazy=True, checksum=True):
     return plaintext
 
 
-def clear_cache(memcached_host, key):
+def clear_cache(key):
     """Clear cached response for key.
 
     """
-    cache = memcache.Client(memcached_host)
-    cache.delete(key)
-    log.warn("clearing cache for key %s" % key)
+    cache = memcache.Client(config.MEMCACHED_HOST)
+    cache.delete(str(key))
+    log.info("clearing cache for key %s" % key)
 
 
-def log_event(email, **kwargs):
-    "log dict of the keyword args passed"
+def log_event(email='', **kwargs):
+    """Log dict of the keyword arguments passed"""
 
     connection = MongoClient(config.MONGO_URI)
     logging = connection['mist'].logging
     kwargs['email'] = email
-    kwargs['time'] = time()
+    if time not in kwargs:
+        kwargs['time'] = time()
 
     # prevent mongo encoding exception
     if kwargs.get('retVal', None).__class__ is Response:
@@ -233,13 +338,38 @@ def log_event(email, **kwargs):
         log.warn("failed to log event: %s" % kwargs)
 
 
+def get_log_events(email='', limit=0, newest=True, **kwargs):
+    """Get logging events.
+
+    email: email of user to whom the events correspond. empty email will
+           return all user's log events
+    limit: only return that many events. 0 doens't impose a limit
+    newest: if true (default), return them in reverse chronological order
+    kwargs: filter events by these fields.
+
+    returns a cursor of dicts, each dict being a logged event
+
+    """
+
+    connection = MongoClient(config.MONGO_URI)
+    logging = connection['mist'].logging
+
+    if email:
+        kwargs['email'] = email
+    order = -1 if newest is True else None
+
+    cursor = logging.find(kwargs).sort('time', order).limit(limit)
+
+    return cursor
+
+
 def zendesk_sso(user, return_to=''):
     payload = {
         'iat': int(time()),
         'jti': str(uuid.uuid1()),
-        'name': str(user.get('first_name', '') + ' ' + user.get('last_name', '')),
-        'email': user.get('email',''),
-        'external_id' : str(user.get('_id'))
+        'name': str(user.first_name + ' ' + user.last_name),
+        'email': user.email,
+        'external_id' : str(user._dict.get('_id'))
     }
     subdomain = 'mistio'
     shared_key = 'm62Svl6f9uk66sPVY94IfSMybeWzmVyTlkmsCsRy49ZP4m61'
@@ -255,39 +385,42 @@ def core_wrapper(func):
 
     """
     name = func.func_name
+    method_log_event = lambda *args, **kwargs: log_event(
+        *args, mode="method_logging", **kwargs
+    )
     if name == 'add_backend':
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log_event(args[0].email, backend_id=ret, action=name)
+            method_log_event(args[0].email, backend_id=ret, action=name)
             return ret
     elif name == 'delete_backend':
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log_event(args[0].email, backend_id=args[1], action=name)
+            method_log_event(args[0].email, backend_id=args[1], action=name)
             return ret
     elif name in ['add_key', 'delete_key']:
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log_event(args[0].email, key_id=args[1], action=name)
+            method_log_event(args[0].email, key_id=args[1], action=name)
             return ret
     elif name in ['associate_key', 'disassociate_key']:
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log_event(args[0].email, key_id=args[1], backend_id=args[2],
-                      machine_id=args[3], action=name)  #FIXME Deploy
+            method_log_event(args[0].email, key_id=args[1], backend_id=args[2],
+                             machine_id=args[3], action=name)  #FIXME Deploy
             return ret
     elif name == 'create_machine':
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log_event(args[0].email, backend_id=args[1], machine_id=ret['id'],
-                      action=name)
+            method_log_event(args[0].email, backend_id=args[1],
+                             machine_id=ret['id'], action=name)
             return ret
     elif name == 'destroy_machine':
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
-            log_event(args[0].email, backend_id=args[1], machine_id=args[2],
-                      action=name)
-    # should also handle list_machines and set/delete machine metadata
+            method_log_event(args[0].email, backend_id=args[1],
+                             machine_id=args[2], action=name)
+            return ret
     else:
         log.warning("Core_wrapper: %s unrecognised, will not wrap.", name)
         def wrapped_func(*args, **kwargs):
@@ -315,14 +448,21 @@ def send_email(subject, body, recipients, sender=None):
         "Date: %s" % formatdate()
     ]
     message = "%s\r\n\r\n%s" % ("\r\n".join(headers), body)
-    host = config.MAILER_SETTINGS['mail.host']
-    port = config.MAILER_SETTINGS['mail.port']
+    mail_settings = config.MAILER_SETTINGS
+    host = mail_settings.get('mail.host')
+    port = mail_settings.get('mail.port', '5555')
+    username = mail_settings.get('mail.username')
+    password = mail_settings.get('mail.password')
+    tls = mail_settings.get('mail.tls')
     try:
         server = smtplib.SMTP(host, port)
+        if tls:
+            server.starttls()
+            server.login(username, password)
         ret = server.sendmail(sender, recipients, message)
         server.quit()
         return True
-    except smtp.SMTPException as exc:
+    except smtplib.SMTPException as exc:
         log.error("Could not send email! Error: %r", exc)
         return False
 
@@ -350,7 +490,8 @@ def curr_plan_as_dict(user):
         'started': plan.started,
         'expiration': plan.expiration,
         'promo_code': plan.promo_code,
-        'has_expired': bool(plan.expiration and plan.expiration < time())
+        'has_expired': plan.has_expired(),
+        'isTrial': plan.isTrial,
     }
 
 

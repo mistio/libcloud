@@ -19,11 +19,7 @@ from mist.io.exceptions import InternalServerError
 from mist.io.exceptions import MachineCreationError
 from mist.io.exceptions import ServiceUnavailableError
 from mist.io.exceptions import BackendUnavailableError
-
-
-# PAYMENT REQUIRED (translated as 402 in views)
-class PaymentRequiredError(MistError):
-    msg = "Payment required"
+from mist.io.exceptions import PaymentRequiredError
 
 
 # UNAUTHORIZED (translated as 401 in views)
@@ -50,6 +46,11 @@ class MonDataNotFoundError(NotFoundError):
 
 class RuleNotFoundError(NotFoundError, KeyError):
     msg = "Rule not found"
+
+
+# FORBIDDEN (translated as 403 in views)
+class LoginThrottledError(ForbiddenError):
+    msg = "Maximum number of failed login attempts reached"
 
 
 # REDIRET (translated as 302 in views)

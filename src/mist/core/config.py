@@ -1,4 +1,90 @@
-from mist.io.config import *
+import logging
+
+
+# import constants from io
+from mist.io.config import EC2_IMAGES
+from mist.io.config import EC2_PROVIDERS
+from mist.io.config import EC2_SECURITYGROUP
+from mist.io.config import LINODE_DATACENTERS
+from mist.io.config import STATES
+from mist.io.config import SUPPORTED_PROVIDERS
+
+
+# Parse user defined settings from settings.py in the top level project dir
+log = logging.getLogger(__name__)
+settings = {}
+try:
+    execfile("settings.py", settings)
+except IOError:
+    log.warning("No settings.py file found.")
+except Exception as exc:
+    log.error("Error parsing settings py: %r", exc)
+
+CORE_URI = settings.get("CORE_URI", "http://localhost:6543")
+MONGO_URI = settings.get("MONGO_URI", "localhost:27017")
+MONITOR_URI = settings.get("MONITOR_URI", "http://monitor.mist.io:6545")
+MEMCACHED_HOST = settings.get("MEMCACHED_HOST", ["127.0.0.1:11211"])
+MAILER_SETTINGS = settings.get(
+    "MAILER_SETTINGS",
+    {
+        'mail.host': 'localhost',
+        'mail.port': '8025',
+    }
+)
+
+EMAIL_FROM = settings.get("EMAIL_FROM", "mist.io <we@mist.io>")
+
+SECRET = settings.get("SECRET", "alatopipero")
+
+API_CACHE = settings.get("API_CACHE", True)
+LOG_EXCEPTIONS = settings.get("LOG_EXCEPTIONS", True)
+INVITE_ONLY = settings.get("INVITE_ONLY", False)
+COMMAND_TIMEOUT = settings.get("COMMAND_TIMEOUT", 20)
+JOBQUEUE_LIMIT = settings.get("JOBQUEUE_LIMIT", 200)
+DEFAULT_POLL_INTERVAL = settings.get("DEFAULT_POLL_INTERVAL", 10000)
+NOTIFICATION_LEVEL = settings.get("NOTIFICATION_LEVEL", 0)
+NOTIFICATION_EMAIL = settings.get("NOTIFICATION_EMAIL", "team@mist.io")
+
+CUSTOMERIO_SITEID = settings.get("CUSTOMERIO_SITEID", "cfbfb51ae14ccdaaa06d")
+CUSTOMERIO_APIKEY = settings.get("CUSTOMERIO_APIKEY", "7272c8f71c2652a09eb1")
+
+STRIPE_SECRET_APIKEY = settings.get("STRIPE_SECRET_APIKEY",
+                                    "sk_test_ALSdWEVU2WBVh4pdj1EtbouK")
+STRIPE_PUBLIC_APIKEY = settings.get("STRIPE_PUBLIC_APIKEY",
+                                    "pk_test_u7s8dKkyzAPL1Ne5VD6Vljfz")
+
+GOOGLE_ANALYTICS_ID = settings.get("GOOGLE_ANALYTICS_ID", "")
+
+CSS_BUILD = settings.get("CSS_BUILD", False)
+JS_BUILD = settings.get("JS_BUILD", False)
+JS_LOG_LEVEL = settings.get("JS_LOG_LEVEL", 3)
+
+BACKENDS = settings.get("BACKENDS", {})
+KEYPAIRS = settings.get("KEYPAIRS", {})
+BACKEND_KEYS = settings.get(
+    "BACKEND_KEYS",
+    {
+        'EC2': {
+            'api_key' : '',
+            'api_secret' : ''
+        },
+        'Rackspace': {
+            'username' : '',
+            'api_key' : ''
+        }
+    }
+)
+
+FAILED_LOGIN_RATE_LIMIT = settings.get(
+    "FAILED_LOGIN_RATE_LIMIT",
+    {
+        'max_logins': 5,            # allow that many failed login attempts
+        'max_logins_period': 60,    # in that many seconds
+        'block_period': 60          # after that block for that many seconds
+    }
+)
+
+##### mist.core constants #####
 
 PLANS = [
     {
@@ -21,36 +107,6 @@ PLANS = [
     }
 ]
 
-API_CACHE = True
-
-LOG_EXCEPTIONS = True
-
-INVITE_ONLY = False
-
-CUSTOMERIO_SITEID = 'cfbfb51ae14ccdaaa06d'
-
-CUSTOMERIO_APIKEY = '7272c8f71c2652a09eb1'
-
-MONITOR_URI = 'http://monitor.mist.io:6545'
-
-MONGO_URI = 'localhost:27017'
-
-CORE_URI = 'http://localhost:6543'
-
-JS_BUILD = False
-
-JS_LOG_LEVEL = 3
-
-BACKENDS = {}
-KEYPAIRS = {}
-
-MEMCACHED_HOST = ['127.0.0.1:11211']
-
-STRIPE_SECRET_APIKEY = "sk_test_ALSdWEVU2WBVh4pdj1EtbouK"
-STRIPE_PUBLIC_APIKEY = "pk_test_u7s8dKkyzAPL1Ne5VD6Vljfz"
-
-GOOGLE_ANALYTICS_ID = ""
-
 NO_CACHE_URLS = [ '/', '/backends', '/login', '/keys' ]
 
 SESSION_OPTS = {
@@ -60,17 +116,6 @@ SESSION_OPTS = {
     'session.lock_dir': 'var/lock',
     'session.autosave': False,
 }
-
-#FIXME: increase from 20, investigate if this can be more
-JOBQUEUE_LIMIT = 200
-
-SECRET = "alatopipero"
-
-DEFAULT_POLL_INTERVAL = 10000
-
-NOTIFICATION_LEVEL = 0
-
-EMAIL_FROM = "mist.io <we@mist.io>"
 
 CONFIRMATION_EMAIL_SUBJECT = "[mist.io] Confirm your registration"
 
@@ -187,23 +232,27 @@ Date: %s
 %s
 """
 
-BACKEND_KEYS = {
-    'EC2': {'api_key' : '',
-            'api_secret' : ''},
-    'Rackspace': {'username' : '',
-                  'api_key' : ''}
-}
+FAILED_LOGIN_ATTEMPTS_EMAIL_SUBJECT = "[mist.io] Failed login attempts warning"
+
+FAILED_LOGIN_ATTEMPTS_EMAIL_BODY = """
+================= Failed login attempts warning =================
+
+Too many failed login attempts for the same account and from the same IP
+address occurred. Future login attempts for this user/ip will be
+temporarily blocked to thwart a brute-force attack.
+
+User: %s
+IP address: %s
+Number of failed attempts: %s
+Time period of failed login attempts: %s
+Blocking period: %s
+"""
 
 PROMO_CODES = {
     'SINGLE_PLAN_NO_PURCHASE' : '',
     'SINGLE_PLAN_PURCHASE' : '',
     'DUAL_PLAN_NO_PURCHASE' : '',
     'DUAL_PLAN_PURCHASE' : ''
-}
-
-MAILER_SETTINGS = {
-   'mail.host'      : 'localhost',
-   'mail.port'      : '8025',
 }
 
 BANNED_EMAIL_PROVIDERS = [

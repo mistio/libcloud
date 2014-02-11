@@ -42,10 +42,15 @@ def backends_credentials(context):
     import os
 
     global EC2_KEY, EC2_SECRET, RACK_USER, RACK_KEY
+    global BARE_HOSTNAME, BARE_USER, BARE_KEY, BARE_PRIVATE
     EC2_KEY = config.BACKEND_KEYS['EC2']['api_key']
     EC2_SECRET = config.BACKEND_KEYS['EC2']['api_secret']
     RACK_USER = config.BACKEND_KEYS['Rackspace']['username']
     RACK_KEY = config.BACKEND_KEYS['Rackspace']['api_key']
+    BARE_HOSTNAME = config.BACKEND_KEYS['BareMetal']['Hostname']
+    BARE_USER = config.BACKEND_KEYS['BareMetal']['User']
+    BARE_KEY = config.BACKEND_KEYS['BareMetal']['Key']['name']
+    BARE_PRIVATE = config.BACKEND_KEYS['BareMetal']['Key']['private']
 
 
 @when(u'I use my {provider} credentials')
@@ -57,6 +62,16 @@ def backends_use_credentials(context, provider):
     elif provider =="RACKSPACE":
         context.browser.find_by_css('input#create-backend-key').fill(EC2_USER)
         context.browser.find_by_css('input#create-backend-secret').fill(EC2_KEY)
+        return
+    elif provider =="BAREMETAL":
+        context.browser.find_by_css('input#create-bareserver-ip').fill(BARE_HOSTNAME)
+        context.browser.find_by_css('input#ROOTcreate-bareserver-user').fill(BARE_USER)
+        context.execute_steps(u"""
+        When I click the "Select Key" collapsible
+        Then I should see a list from "Select Key" collapsible
+        When I click "%s" from "Select Key" collapsible list
+        And I wait for 2 seconds
+        """ % BARE_KEY)
         return
     assert False, u'"%s" credentials not supported'
 
@@ -159,3 +174,24 @@ def backends_click_backend_by_index(context, index):
         sleep(time_fast)
         return
     assert False, u'Index is out of range'
+
+@when(u'I change the name of the backend to "{new_name}"')
+def rename_backend(context, new_name):
+    try:
+        context.browser.find_by_css('#edit-backend input.ui-input-text').fill(new_name)
+    except:
+        assert False, u'Could not fill in new name'
+
+@when(u'I add my ssh Key')
+def add_ssh_key(context):
+    try:
+        from mist.core.helpers import user_from_email
+        from mist.io.methods import add_key
+        from mist.core.exceptions import KeypairExistsError
+
+        user = user_from_email('backendsmockadmin@mist.io')
+        with user.lock_n_load():
+            add_key(user, BARE_KEY, BARE_PRIVATE)
+        return
+    except KeypairExistsError:
+        pass
