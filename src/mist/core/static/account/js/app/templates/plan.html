@@ -1,0 +1,27 @@
+<div class="plan">
+    <div class="plan-title">
+        {{view.plan.title}}
+    </div>
+    <div class="plan-body">
+        <div class="plan-price">
+            {{view.plan.price}}
+        </div>
+        <div class="plan-limit">
+             {{view.plan.machine_limit}}
+             {{#if view.plan.machine_limit}}
+                 monitored machines
+             {{/if}}
+        </div>
+    </div>
+    <div class="plan-discount">
+    </div>
+    <div class="plan-button">
+        <a class="purchase-btn"
+           data-role="button"
+           data-theme="b"
+           {{action "purchaseClicked" this target="view"}}><div>Upgrade</div></a>
+    </div>
+    <div class="plan-expiration">
+        <div></div>
+    </div>
+</div>
