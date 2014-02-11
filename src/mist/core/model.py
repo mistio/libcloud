@@ -100,7 +100,7 @@ class Plan(OODict):
         from now.
 
         """
-        if not self.expiration:
+        if not self.expiration or self.expiration < time():
             self.expiration = time()
         self.expiration += 60 * 60 * 24 * days
 
