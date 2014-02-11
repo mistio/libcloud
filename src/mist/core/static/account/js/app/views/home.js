@@ -1,5 +1,5 @@
 define('app/views/home', [
-    'text!app/templates/home.html', 'ember', 'jquery'],
+    'text!app/templates/home.html', 'ember'],
     /**
      *
      * Home View
@@ -10,13 +10,6 @@ define('app/views/home', [
         return Ember.View.extend({
 
             template: Ember.Handlebars.compile(home_html),
-
-            gravatarURL: 'https://www.gravatar.com/avatar/'+md5(EMAIL)+'?d=blank&s=40',
-            logout: true,
-            mon_count: MON_COUNT,
-            allowed_machines: 0,
-            selected_plan: [],
-
 
             didInsertElement: function() {
 
@@ -29,7 +22,7 @@ define('app/views/home', [
 
                     // Here falls the redirected user after registration
                     this.renderPage(true);
-                    
+    
                     var promo = null;
                     var hasPromo = data.hasPromo;
                     var selectedPlan = data.selectedPlan;
@@ -195,7 +188,6 @@ define('app/views/home', [
                                     $('.' + mist_plan.title + ' .plan-price').eq(0).html(newHTML);
                                     $('.' + mist_plan.title + ' .discount-row div').text(promo.description);
                                     $('.' + mist_plan.title + ' .purchase-btn').removeClass('ui-disabled').find('div').text('Get offer!');
-
                                 }
                             });
                         });

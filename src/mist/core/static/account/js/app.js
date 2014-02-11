@@ -20,21 +20,27 @@ require.config({
 // Load our app
 define( 'app', [
     'jquery',
+    'app/models/plan',
     'app/views/home',
+    'app/views/plan',
     'app/views/feedback',
     'app/views/user_menu',
     'app/views/countries',
     'app/views/messagebox',
+    'app/controllers/plans',
     'app/controllers/notification',
     'app/controllers/details',
     'app/controllers/subscription',
     'ember'
     ], function($,
+                PlanModel,
                 Home,
+                Plan,
                 Feedback,
                 UserMenu,
                 Countries,
                 MessageBox,
+                PlansController,
                 NotificationController,
                 DetailsController,
                 SubscriptionController
@@ -57,7 +63,6 @@ define( 'app', [
         window.onbeforeunload = function() {
             $('.ui-loader').hide();
         };
-        
 
         // Ember Application
 
@@ -81,6 +86,8 @@ define( 'app', [
         App.set('user_plans', USER_PLANS);
         App.set('mon_count', MON_COUNT);
         App.set('promo_codes', PROMO_CODES);
+
+        //App.set('plansController', PlansController.create());
         App.set('notificationController', NotificationController.create());
         App.set('detailsController', DetailsController.create());
         App.set('subscriptionController', SubscriptionController.create());
@@ -105,8 +112,9 @@ define( 'app', [
             ]
         });
         
-        App.UserMenuView = UserMenu
+        App.PlanView = Plan;
         App.HomeView = Home;
+        App.UserMenuView = UserMenu;
         App.FeedbackView = Feedback;
         App.CountriesView = Countries;
         App.MessageBoxView = MessageBox;
@@ -116,7 +124,7 @@ define( 'app', [
          *  HANDLEBARS RENDERING (MAINLY)
          *
          */
-        
+        /*
         App.plans.push({
             'expiration': 0,
             'machine_limit': 0,
@@ -124,7 +132,7 @@ define( 'app', [
             'price': '$0/month',
             'started': 0,
             'title': 'Free',
-            'has_expired': false,
+            'has_expired': false,M
             'isTrial': false,
         });
         
@@ -139,7 +147,7 @@ define( 'app', [
 
         if (!App.current_plan.title || App.current_plan.has_expired) {
             App.set('current_plan', App.plans[0]);
-        }
+        }*/
         
         // Expose the application globally
         window.Mist = App;
