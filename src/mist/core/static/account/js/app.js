@@ -20,7 +20,6 @@ require.config({
 // Load our app
 define( 'app', [
     'jquery',
-    'app/models/plan',
     'app/views/home',
     'app/views/plan',
     'app/views/feedback',
@@ -33,7 +32,6 @@ define( 'app', [
     'app/controllers/subscription',
     'ember'
     ], function($,
-                PlanModel,
                 Home,
                 Plan,
                 Feedback,
@@ -60,6 +58,7 @@ define( 'app', [
         });
         
         // Hide error boxes on page unload
+
         window.onbeforeunload = function() {
             $('.ui-loader').hide();
         };
@@ -74,7 +73,9 @@ define( 'app', [
 
         // Globals
 
-        App.set('plans', PLANS);
+        window.Mist = App;
+
+        App.set('plans', PLANS ? PLANS : []);
         App.set('email', EMAIL);
         App.set('firstName', FIRST_NAME);
         App.set('lastName', LAST_NAME);
@@ -87,9 +88,11 @@ define( 'app', [
         App.set('mon_count', MON_COUNT);
         App.set('promo_codes', PROMO_CODES);
 
-        //App.set('plansController', PlansController.create());
-        App.set('notificationController', NotificationController.create());
+        // Ember controllers
+
+        App.set('plansController', PlansController.create());
         App.set('detailsController', DetailsController.create());
+        App.set('notificationController', NotificationController.create());
         App.set('subscriptionController', SubscriptionController.create());
         
         App.Router.map(function() {
@@ -150,7 +153,7 @@ define( 'app', [
         }*/
         
         // Expose the application globally
-        window.Mist = App;
+        
         return App;
     }
 

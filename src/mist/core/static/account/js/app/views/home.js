@@ -11,6 +11,7 @@ define('app/views/home', [
 
             template: Ember.Handlebars.compile(home_html),
 
+/*
             didInsertElement: function() {
 
                 // Get data from registration
@@ -78,8 +79,8 @@ define('app/views/home', [
                     });
                 }
             },
-
-
+*/
+/*
             renderPage: function(onlyOffers) {
 
 
@@ -206,7 +207,7 @@ define('app/views/home', [
                 }
 
             },
-
+*/
             handleDropDowns: function() {
                 $('#details-country').off('change');
                 $('#details-num-of-people').off('change');
@@ -356,52 +357,6 @@ define('app/views/home', [
                 Mist.subscriptionController.getTrial(plan);
             },
 
-            purchaseClicked: function(plan) {
-                if (plan.title == 'Free') {
-                    $('#cancel-dialog').popup('open');
-                } else if (plan.title == 'Enterprise') {
-                    $('#contact-info').popup('open');
-                } else {
-                    
-                    // User cannot manually get a promo code if he has
-                    // already purchased a plan
-                    
-                    if (Mist.user_plans.length) {
-                        $('#have-promo-link').hide();
-                        $('#purchase-promo-bundle').hide();
-                    } else {
-                        $('#have-promo-link').show();
-                        $('#purchase-promo-bundle').hide();
-                    }
-                    
-                    // Check if there is an available promo code
-                    Mist.subscriptionController.set('promoCode', null);
-                    Mist.promo_codes.forEach(function(promo) {
-                        promo.plans.some(function(promo_plan) {
-                            if (promo_plan == plan.title) {
-                                Mist.subscriptionController.set('promoCode', promo.title);
-                                $('#have-promo-link').hide();
-                                return true;
-                            }
-                        });
-                    });
-                    
-                    Mist.subscriptionController.set('selectedPlan', plan.title);
-                    if (Mist.current_plan.title == "Enterprise" && (plan.title == "Startup" || plan.title == "Basic")) {
-                        $('#change-plan-action').text('downgrade');
-                    } else if (Mist.current_plan.title == "Startup" && plan.title == "Basic") {
-                        $('#change-plan-action').text('downgrade');
-                    } else {
-                        $('#change-plan-action').text('upgrade');
-                    }
-                    
-                    if (Mist.detailsController.detailsCreditCard) {
-                        $("#change-plan-dialog").popup('open');
-                    } else {
-                        Mist.subscriptionController.purchase();
-                    }
-                }
-            },
 
             cancelChangePlan: function() {
                 $("#change-plan-dialog").popup('close');

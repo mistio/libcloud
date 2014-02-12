@@ -44,6 +44,85 @@
     border-radius: 2em;
 }
 
+/* Popups
+-----------------------------------------------------------------------------------------------------------*/
+.ui-popup {
+    width: 355px !important;
+    max-width: 99%;
+}
+.ui-popup  .ok-cancel a,
+.ui-popup .ok-cancel button {
+    width: 127px !important;
+}
+
+.ui-popup.text-align p {
+    text-align: center;
+}
+
+@media only screen and  (max-width: 386px) {
+    .ui-popup .ok-cancel button {
+        width: 93px !important;
+    }
+}
+
+/* Billing
+-----------------------------------------------------------------------------------------------------------*/
+
+.plan {
+    float: left;
+    margin: 15px 1%;
+    text-align: center;
+    width: 23%;
+}
+
+.plan-title {
+    border-bottom: 1px solid #CACACA;
+    border-top: 1px solid #CACACA;
+    height: 30px;
+    padding-top: 10px;
+    font-weight: bold;
+}
+
+.purchase-btn, .plan-title {
+    margin: 0 16px 10px;
+}
+
+.plan-price, .plan-description, .plan-expiration {
+    height: 25px;
+}
+
+.plan-discount-description {
+    height: 50px;
+}
+
+.plan-expiration {
+    color: #DC888C;
+}
+
+@media only screen and  (max-width: 720px) {
+    
+    .plan {
+        width: 46%;
+        margin: 15px 2%;
+    }
+
+    .plan-title, .purchase-btn {
+        margin: 0 50px 10px;
+    }
+}
+
+@media only screen and  (max-width: 460px) {
+    
+    .plan {
+        width: 96%;
+    }
+
+    .plan-title, .purchase-btn {
+        margin: 10px 20px;
+    }
+}
+
+/* EOF Billing */
 
 #account-details, #subscription-plans, #subscription-history {
     clear: both;
@@ -114,6 +193,7 @@
  *  BILLING
  */
 
+/*
 .plan-container {
     background-color: #FFF;
     clear: both;
@@ -233,7 +313,7 @@
     float: none !important;
     margin: 0 0 0 75px !important;
 }
-
+*/
 /**********************************
  * ACCOUNT DETAILS
  */

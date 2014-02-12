@@ -88,7 +88,7 @@
     <div id="billing" data-role="collapsible" data-collapsed="false">
         <h3>Billing</h3>
         <div>
-            {{#each Mist.plans}}
+            {{#each Mist.plansController.content}}
                 {{view Mist.PlanView planBinding="this"}}
             {{/each}}
         </div>
@@ -162,19 +162,20 @@
     </div>
 </div>
 
-<div id="cancel-dialog" class="mist-dialog" data-role="popup">
-    <div data-role="header">
-        <h1>Cancel Subscription</h1>
+<div id="cancel-plan-popup" class="text-align" data-role="popup" data-overlay-theme="b" data-transition="flip">
+    <div data-role="header" data-theme="b">
+        <h1>Cancel plan</h1>
     </div>
-    <div data-role="content" data-theme="c">
-    <p>By downgrading to the free plan, monitoring and automation will be disabled for all of your machines. <br /> Do you want to continue?</p>
-    <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
-        <button data-theme="c" {{action rejectCancelation target="view"}}>No</button>
-        <button data-theme="b" {{action confirmCancelation target="view"}}>Yes</button>
-        <div class="ajax-loader"></div>
-    </div>
+    <div data-role="content" data-theme="a">
+        <p>By downgrading to the lite plan, monitoring and automation will be disabled for all of your machines.</p>
+        <p>Do you want to continue?</p>
+        <div class="ok-cancel" data-role="controlgroup" data-type="horizontal">
+            <button data-theme="d" {{action "rejectCancelation" target="view"}}>No</button>
+            <button {{action "confirmCancelation" target="view"}}>Yes</button>
+        </div>
     </div>
 </div>
+
 
 <div id="change-plan-dialog" class="mist-dialog" data-role="popup">
     <div data-role="header">
@@ -197,7 +198,7 @@
     <div class="ajax-loader"></div>
 </div>
 
-<div id="contact-info" data-role="popup" data-overlay-theme="a" data-transition="pop">
+<div id="info-popup" data-role="popup" data-overlay-theme="a" data-transition="pop">
     <div data-role="header">
         <h1>Contact info</h1>
     </div>
