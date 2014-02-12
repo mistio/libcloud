@@ -33,6 +33,10 @@ def print_long(users):
 
 
 def _print_plan(users):
+    """Helper functions that prints user plans"""
+    # first sort users based on their plans expiration date
+    expiration = lambda user: user.plans[-1].expiration if user.plans else 0
+    users = sorted(users, key=expiration, reverse=True)
     index = 1
     msg = ""
     for user in users:
@@ -58,6 +62,9 @@ def print_plan(users):
 def email_plan(users):
     """Like print plan only also sends the output with email to admins."""
     msg = _print_plan(users)
+    if not msg:
+        print "No matching users found, will not send email"
+        return
     print msg
     print
     print "Sending email to admins..."
