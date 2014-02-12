@@ -546,3 +546,10 @@ def get_rand_token(bits=256):
 
     """
     return hex(getrandbits(bits))[2:-1]
+
+
+def ts_to_str(timestamp):
+    """Return a timestamp as a nicely formated datetime string."""
+    date = datetime.datetime.fromtimestamp(timestamp)
+    date_string = date.strftime("%d/%m/%Y %H:%M %Z")
+    return date_string

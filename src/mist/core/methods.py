@@ -234,12 +234,13 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
     return stdout
 
 
-def disable_monitoring_all(user):
+def disable_monitoring_all(user, no_ssh=False):
     for backend_id, backend in user.backends.items():
         for machine_id, machine in backend.machines.items():
             if machine.hasMonitoring:
                 try:
-                    disable_monitoring(user, backend_id, machine_id)
+                    disable_monitoring(user, backend_id, machine_id,
+                                       no_ssh=no_ssh)
                 except Exception as exc:
                     log.error("While disabling all monitoring for %s, we got "
                               "error %r. Will continue.", user.email, exc)

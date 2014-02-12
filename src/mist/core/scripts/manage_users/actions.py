@@ -5,12 +5,13 @@ They should take as input a collection of User instances.
 
 """
 
-from datetime import datetime
 
-
+from mist.core.helpers import send_email
 from mist.core.model import Promo
 from mist.core.scripts.manage_users.base import action
 from mist.core.scripts.manage_users.chaos_migration import migrate_chaos
+
+from mist.core import config
 
 
 @action
@@ -31,31 +32,38 @@ def print_long(users):
         print
 
 
-def ts_to_str(timestamp):
-    """Return a timestamp as a nicely formated datetime string."""
-    date = datetime.fromtimestamp(timestamp)
-    date_string = date.strftime("%d/%m/%Y %H:%M %Z")
-    return date_string
+def _print_plan(users):
+    index = 1
+    msg = ""
+    for user in users:
+        msg += "%3d: %s - %s %s\n" % (index, user.email, user.first_name, user.last_name)
+        if user.plans:
+            msg += str(user.plans[-1]) + "\n"
+            msg += "monitored machines: %d\n" % user.count_mon_machines()
+        else:
+            msg += "no plans found\n"
+        msg += "\n"
+        index += 1
+    return msg
 
 
 @action
 def print_plan(users):
-    """Print all users."""
-    index = 1
-    for user in users:
-        print "%3d: %s %s %s" % (index, user.email, user.first_name, user.last_name)
-        if user.plans:
-            plan = user.plans[-1]
-            print "title: %s" % plan.title
-            print "trial: %s" % plan.isTrial
-            print "machine_limit: %s" % plan.machine_limit
-            print "promo: %s" % plan.promo_code
-            print "started: %s (%s)" % (plan.started, ts_to_str(plan.started))
-            print "expires: %s (%s)" % (plan.expiration, ts_to_str(plan.expiration))
-        else:
-            print "no plans found"
-        print
-        index += 1
+    """Print current plan of users."""
+    print _print_plan(users)
+    print
+
+
+@action
+def email_plan(users):
+    """Like print plan only also sends the output with email to admins."""
+    msg = _print_plan(users)
+    print msg
+    print
+    print "Sending email to admins..."
+    subject = "Plans status (from manage_users script)"
+    body = msg
+    send_email(subject, body, config.NOTIFICATION_EMAIL)
     print
 
 
@@ -80,10 +88,11 @@ def assign_promo_cybermonday(users):
 
 @action
 def disable_monitoring(users):
-    """Disable monitoring for all machines."""
+    """Disable monitoring for all machines (will disable in mist but will not
+    run SSH command to undeploy collectd)."""
     from mist.core.methods import disable_monitoring_all
     for user in users:
-        disable_monitoring_all(user)
+        disable_monitoring_all(user, no_ssh=True)
 
 
 @action

@@ -254,8 +254,14 @@ def receive_stripe_webhooks(request):
             with user.lock_n_load():
                 user.plans[-1].expiration = time()
                 user.save()
-        # log_event(user.email, action=hook_type)
-        disable_monitoring_all(user)
+            # log_event(user.email, action=hook_type)
+            ## Currently we don't disable monitoring, we simply notify admins
+            subject = "Plan subscription expired (stripe webhook)"
+            body = "User: %s\nMonitored machines: %d\nPlan:\n%s" % \
+                   (user.email, user.count_mon_machines(), user.plans[-1])
+            send_email(subject, body, config.NOTIFICATION_EMAIL)
+            # mist.core.methods.disable_monitoring_all(user, no_ssh=True)
+
     except Exception as e:
         action = 'stripeFailed%s' % hook_type
         # log_event(email='', action=action)
@@ -1171,7 +1177,8 @@ def nodata_action(user, rule_id, trigger, notified, timestamp,
         machine_id = user.rules[rule_id].machine
     NOTIFICATION_THRESHOLD = 9
     if trigger == 1 and notified == NOTIFICATION_THRESHOLD:
-        mist.core.methods.disable_monitoring(user, backend_id, machine_id)
+        mist.core.methods.disable_monitoring(user, backend_id, machine_id,
+                                             no_ssh=True)
         mist.core.methods.alert_action(user, rule_id, None, trigger, timestamp,
                                        backend_id, machine_id,
                                        action="Disable monitoring")
