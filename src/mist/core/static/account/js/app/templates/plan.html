@@ -1,4 +1,4 @@
-<div class="plan">
+<div {{bind-attr class=":plan isCurrentPlan:current"}}>
     <div class="plan-title">
         {{view.plan.title}}
         {{#unless view.plan.promo}}
@@ -13,12 +13,12 @@
                 <strike>
                     {{view.priceText}}
                 </strike>
-                <div>
-                    {{view.discountedPriceText}}
-                </div>
             {{else}}
                 {{view.priceText}}
             {{/if}}
+        </div>
+        <div class="plan-discount-price">
+            {{view.discountedPriceText}}
         </div>
         <div class="plan-description">
             {{view.plan.description}}

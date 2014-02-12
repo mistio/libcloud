@@ -75,6 +75,10 @@
     width: 23%;
 }
 
+.plan.current {
+    background-color: #ECECF5
+}
+
 .plan-title {
     border-bottom: 1px solid #CACACA;
     border-top: 1px solid #CACACA;
@@ -84,15 +88,19 @@
 }
 
 .purchase-btn, .plan-title {
-    margin: 0 16px 10px;
+    margin: 10px 16px;
 }
 
-.plan-price, .plan-description, .plan-expiration {
+.plan-price, .plan-description, .plan-expiration, .plan-discount-price {
     height: 25px;
 }
 
 .plan-discount-description {
-    height: 50px;
+    height: 35px;
+}
+
+.plan-discount-description, .plan-discount-price {
+    color: green;
 }
 
 .plan-expiration {
@@ -107,7 +115,7 @@
     }
 
     .plan-title, .purchase-btn {
-        margin: 0 50px 10px;
+        margin: 10px 50px;
     }
 }
 
