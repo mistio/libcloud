@@ -119,7 +119,7 @@
     }
 }
 
-@media only screen and  (max-width: 460px) {
+@media only screen and  (max-width: 510px) {
     
     .plan {
         width: 96%;
@@ -197,131 +197,6 @@
     font-weight: bold;
 }
 
-/**********************************
- *  BILLING
- */
-
-/*
-.plan-container {
-    background-color: #FFF;
-    clear: both;
-    width: 100%;
-    text-align: left;
-    color: #666;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    border: 1px solid #CCCCCC;
-    overflow-y: auto;
-}
-
-.plan-container td {
-    padding: 1em;
-}
-
-.plan {
-    float: left;
-    text-align: center;
-    position: relative;
-    width: 20%;
-    height: 250px;
-    margin-left: 5%;
-    min-width: 150px;
-}
-
-.plan-separator {
-    width: 4%;
-    float: left;
-    height: 200px;
-}
-
-.plan-title {
-    font-weight: bold;
-    width: 50%;
-    margin: 0 auto;
-    border-bottom: 1px solid #EEE;
-    padding-bottom: 3px;
-    margin-top: 10px;
-}
-
-.plan-limit {
-    padding-top: 10px;
-}
-
-.plan-body {
-    padding-top: 10px;
-}
-
-.plan .title-area {
-    font-weight: bold;
-}
-
-.purchase-row {
-    position: absolute;
-    bottom: 10px;
-    width: 175px;
-    left: 50%;
-    margin-left: -100px;
-}
-
-.purchase-container {
-    width: 100px;
-    margin: 0 auto;
-}
-
-.plan a {
-    width: 128px;
-}
-
-.current-plan {
-    background-color: #EFEFF6;
-}
-
-.expiration-row, .trial-row, .discount-row {
-    display: none;
-}
-
-.discount-row {
-    color: #008000;
-}
-
-.expiration-row {
-    color: #DC888C;
-}
-
-#contact-info .ui-btn, #message-box .ui-btn {
-    margin-left: 3%;
-    margin-right: 3%;
-    margin-bottom: 3%;
-}
-
-#message-box {
-    max-width: 450px;
-}
-
-#message-ps {
-    font-size: 14px;
-    margin: 36px 0 -10px !important;
-}
-
-#message-box p {
-    margin-bottom: 20px;
-    margin-top: 5px;
-}
-
-#please-wait {
-    min-width: 200px;
-}
-
-#please-wait p {
-    text-align: center;
-}
-
-#please-wait .ajax-loader {
-    display: block !important;
-    float: none !important;
-    margin: 0 0 0 75px !important;
-}
-*/
 /**********************************
  * ACCOUNT DETAILS
  */
