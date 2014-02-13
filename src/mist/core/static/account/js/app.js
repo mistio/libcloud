@@ -75,6 +75,7 @@ define( 'app', [
 
         window.Mist = App;
 
+        App.set('ajax', new AJAX(''));
         App.set('plans', PLANS ? PLANS : []);
         App.set('email', EMAIL);
         App.set('firstName', FIRST_NAME);
@@ -121,42 +122,82 @@ define( 'app', [
         App.FeedbackView = Feedback;
         App.CountriesView = Countries;
         App.MessageBoxView = MessageBox;
-        
-        /*
-         *  PLAN CONFIGURATION FOR BETTER
-         *  HANDLEBARS RENDERING (MAINLY)
-         *
-         */
-        /*
-        App.plans.push({
-            'expiration': 0,
-            'machine_limit': 0,
-            'promo_code': 0,
-            'price': '$0/month',
-            'started': 0,
-            'title': 'Free',
-            'has_expired': false,M
-            'isTrial': false,
-        });
-        
-        App.plans.forEach(function(plan) {
-            plan.machine_limit = plan.machine_limit.toString();
-            if (plan.title == 'Startup') {
-                plan.hasTrial = true;
-            }
-        });
-        
-        App.plans.reverse();
 
-        if (!App.current_plan.title || App.current_plan.has_expired) {
-            App.set('current_plan', App.plans[0]);
-        }*/
-        
-        // Expose the application globally
-        
         return App;
     }
 
+
+    /**
+     * 
+     *  Ajax wrapper constructor
+     * 
+     */
+
+    function AJAX (csrfToken) {
+
+        this.GET = function(url, data) {
+            return this.ajax('GET', url, data);
+        };
+        this.PUT = function(url, data) {
+            return this.ajax('PUT', url, data);
+        };
+        this.POST = function(url, data) {
+            return this.ajax('POST', url, data);
+        };
+        this.DELETE = function(url, data) {
+            return this.ajax('DELETE', url, data);
+        };
+        this.ajax = function(type, url, data) {
+
+            var ret = {};
+            var call = {};
+
+            call.success = function(callback) {
+                ret.success = callback;
+                return call;
+            };
+            call.error = function(callback) {
+                ret.error = callback;
+                return call;
+            };
+            call.complete = function(callback) {
+                ret.complete = callback;
+                return call;
+            };
+            call.ajax = function() {
+
+                if (type != 'GET') {
+                    if (data) { data.csrf_token = csrfToken; }
+                    else { data = {'csrf_token': csrfToken}; }
+                }
+
+                var ajaxObject = {
+                    url: url,
+                    type: type,
+                    data: JSON.stringify(data),
+                    complete: function(jqXHR) {
+                        if (jqXHR.status == 200) {
+                            if (ret.success)
+                                ret.success(jqXHR.responseJSON);
+                        } else if (ret.error) {
+                            ret.error(jqXHR.responseText);
+                        }
+                        if (ret.complete)
+                            ret.complete(jqXHR.status == 200, jqXHR.responseJSON);
+                    }
+                }
+
+                if (Object.keys(data).length === 0) {
+                    delete ajaxObject.data;
+                }
+
+                $.ajax(ajaxObject);
+
+                return call;
+            };
+            return call.ajax();
+        };
+    }
 
     var allImgs = [],
         imgUrls = [],

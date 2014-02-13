@@ -15,18 +15,14 @@ define('app/controllers/subscription', [
             cancelSubscription: function() {
                 $('#please-wait h1').text('Updating');
                 $('#please-wait').popup('open');
-                $.ajax({
-                    url: '/account',
-                    type: 'POST',
-                    headers: {'cache-control': 'no-cache'},
-                    data: {'action': 'cancel_plan'},
-                    success: function() {
-                        location.reload();
-                    },
-                    error: function(jqXHR) {
-                        Mist.notificationController.notify('Error: ' + jqXHR.responseText);
-                        $('#please-wait').popup('close');
-                    }
+                Mist.ajax.POST('/account', {
+                    'action': 'cancel_plan'
+                }).success(function() {
+                    location.reload();
+                }).error(function(message) {
+                    Mist.notificationController.notify('Error: ' + message);
+                }).complete(function() {
+                    $('#please-wait').popup('close');
                 });
             },
 
@@ -34,24 +30,16 @@ define('app/controllers/subscription', [
                 $('#please-wait h1').text('Updating');
                 $('#please-wait').popup('open');
                 Mist.subscriptionController.set('didPurchase', true);
-                var payload = {
+                Mist.ajax.POST('/purchase', {
                     'token': result ? result.id : null,
                     'plan': Mist.subscriptionController.selectedPlan,
                     'promo_code': Mist.subscriptionController.promoCode
-                };
-                $.ajax({
-                    url: '/purchase',
-                    type: 'POST',
-                    dataType: 'json',
-                    headers: { 'cache-control': 'no-cache' },
-                    data: JSON.stringify(payload),
-                    success: function() {
-                        location.reload();
-                    },
-                    error: function(jqXHR) {
-                        Mist.notificationController.notify('Error: ' + jqXHR.responseText);
-                        $('#please-wait').popup('close');
-                    }
+                }).success(function() {
+                    location.reload();
+                }).error(function(message) {
+                    Mist.notificationController.notify('Error: ' + message);
+                }).complete(function() {
+                    $('#please-wait').popup('close');
                 });
             },
 

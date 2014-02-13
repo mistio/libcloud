@@ -103,7 +103,8 @@ define('app/views/feedback', [
                         var alternatives = $('#details-alternatives input:checked').val();
                     }
 
-                    var payload = {
+                    var payload = ;
+                    Mist.ajax.POST('/account', {
                         "action": 'update_details', 
                         "first_name": $('#details-user-first-name').val(),
                         "last_name": $('#details-user-last-name').val(),
@@ -117,25 +118,15 @@ define('app/views/feedback', [
                         "alternatives": alternatives,
                         "improve": $('#details-improve').val(),
                         "feedback": true,
-                    };
-                    $.ajax({
-                        url: '/account',
-                        type: "POST",
-                        dataType: "json",
-                        headers: { "cache-control": "no-cache" },
-                        data: JSON.stringify(payload),
-                        success: function(result) {
-                            $('#feedback-dialog .ajax-loader').hide();
-                            $('#send-feedback').removeClass('ui-disabled');
-                            $('#feedback-dialog').popup('close');
-                            window.location.replace("/");
-                        },
-                        error: function(jqXHR, textstate, errorThrown){
-                            Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
-                            $('#feedback-dialog .ajax-loader').hide();
-                            $('#send-feedback').removeClass('ui-disabled');
-                        }
-                    });
+                    }).success(function() {
+                        $('#feedback-dialog').popup('close');
+                        window.location.replace("/");
+                    }).error(function(message) {
+                        Mist.notificationController.notify('Error: ' + message);
+                    }).complete(function() {
+                        $('#feedback-dialog .ajax-loader').hide();
+                        $('#send-feedback').removeClass('ui-disabled');
+                    })
                 } else {
                     if (!($('#details-user-first-name').val())) {
                         $('#page-one').show();

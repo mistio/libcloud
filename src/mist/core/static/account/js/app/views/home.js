@@ -133,27 +133,18 @@ define('app/views/home', [
                         $('div.pending-plan h1').text('Updating card details');
                         $('div.pending-plan').show();
                         
-                        var payload = {
-                            "token": res.id
-                        };
-                        $.ajax({
-                            url: '/card',
-                            type: "POST",
-                            dataType: "json",
-                            headers: { "cache-control": "no-cache" },
-                            data: JSON.stringify(payload),
-                            success: function(result) {
-                                $('div.pending-plan').hide();
-                                $('#change-plan-dialog .ajax-loader').hide();
-                                Mist.notificationController.notify('Card succesfully updated');
-                                $('#current-card').val('****-****-****-' + result);
-                            },
-                            error: function(jqXHR, textstate, errorThrown){
-                                $('div.pending-plan').hide();
-                                $('#change-plan-dialog .ajax-loader').hide();
-                                Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
-                            }
-                        });
+                        Mist.ajax.POST('/card', {
+                            'token': res.id
+                        }).success(function(result) {
+                            $('div.pending-plan').hide();
+                            $('#change-plan-dialog .ajax-loader').hide();
+                            Mist.notificationController.notify('Card succesfully updated');
+                            $('#current-card').val('****-****-****-' + result);
+                        }).error(function(message) {
+                            $('div.pending-plan').hide();
+                            $('#change-plan-dialog .ajax-loader').hide();
+                            Mist.notificationController.notify('Error: ' + message);
+                        })
                     };
 
                     StripeCheckout.open({
@@ -191,30 +182,21 @@ define('app/views/home', [
                     } else {
                         $('#change-password-dialog .ajax-loader').show();
                         $('#change-password-ok').addClass('ui-disabled');
-                        var payload = {
+                        Mist.ajax.POST('/account', {
                             "action": 'update_password',
                             "current_password": $('#current-password').val(),
                             "password": $('#new-password').val()
-                        };
-                        $.ajax({
-                            url: '/account',
-                            type: "POST",
-                            dataType: "json",
-                            headers: { "cache-control": "no-cache" },
-                            data: JSON.stringify(payload),
-                            success: function(result) {
-                                $('#change-password-dialog .ajax-loader').hide();
-                                $('#change-password-ok').removeClass('ui-disabled');
-                                $('#current-password').val('');
-                                $('#new-password').val('');
-                                $('#repeat-password').val('');
-                                $('#change-password-dialog').popup('close');
-                            },
-                            error: function(jqXHR, textstate, errorThrown){
-                                Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
-                                $('#change-password-dialog .ajax-loader').hide();
-                                $('#change-password-ok').removeClass('ui-disabled');
-                            }
+                        }).success(function() {
+                            $('#change-password-dialog .ajax-loader').hide();
+                            $('#change-password-ok').removeClass('ui-disabled');
+                            $('#current-password').val('');
+                            $('#new-password').val('');
+                            $('#repeat-password').val('');
+                            $('#change-password-dialog').popup('close');
+                        }).error(function(message)) {
+                            Mist.notificationController.notify('Error: ' + message);
+                            $('#change-password-dialog .ajax-loader').hide();
+                            $('#change-password-ok').removeClass('ui-disabled');
                         });
                      }
                 },
@@ -249,7 +231,7 @@ define('app/views/home', [
 
 
                 closeInfo: function(){
-                    $('#contact-info').popup('close');
+                    $('#info-popup').popup('close');
                 }
             }
         });

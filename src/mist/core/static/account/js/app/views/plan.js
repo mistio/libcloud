@@ -79,7 +79,7 @@ define('app/views/plan', ['text!app/templates/plan.html', 'ember'],
                         
                         // User cannot manually get a promo code if he has
                         // already purchased a plan
-                        
+
                         if (Mist.user_plans.length) {
                             $('#have-promo-link').hide();
                             $('#purchase-promo-bundle').hide();
@@ -87,28 +87,25 @@ define('app/views/plan', ['text!app/templates/plan.html', 'ember'],
                             $('#have-promo-link').show();
                             $('#purchase-promo-bundle').hide();
                         }
-                        
+
                         // Check if there is an available promo code
-                        Mist.subscriptionController.set('promoCode', null);
-                        Mist.promo_codes.forEach(function(promo) {
-                            promo.plans.some(function(promo_plan) {
-                                if (promo_plan == plan.title) {
-                                    Mist.subscriptionController.set('promoCode', promo.title);
-                                    $('#have-promo-link').hide();
-                                    return true;
-                                }
-                            });
-                        });
-                        
-                        Mist.subscriptionController.set('selectedPlan', plan.title);
-                        if (Mist.current_plan.title == "Enterprise" && (plan.title == "Startup" || plan.title == "Basic")) {
-                            $('#change-plan-action').text('downgrade');
-                        } else if (Mist.current_plan.title == "Startup" && plan.title == "Basic") {
-                            $('#change-plan-action').text('downgrade');
+                        if (plan.promo && plan.promo.notUsed) {
+                            Mist.subscriptionController.set('promoCode', plan.promo.title);
+                            $('#have-promo-link').hide();
                         } else {
-                            $('#change-plan-action').text('upgrade');
+                            Mist.subscriptionController.set('promoCode', null);
+                        }
+
+                        // Update popup text
+                        if (plan.weightIndex > Mist.plansController.currentPlan.weightIndex) {
+                            $('#change-plan-action').text('upgrade to another plan');
+                        } else if (plan.weightIndex < Mist.plansController.currentPlan.weightIndex) {
+                            $('#change-plan-action').text('downgrade to another plan');
+                        } else {
+                            $('#change-plan-action').text('renew your plan');
                         }
                         
+                        Mist.subscriptionController.set('selectedPlan', plan.title);
                         if (Mist.detailsController.detailsCreditCard) {
                             $("#change-plan-dialog").popup('open');
                         } else {

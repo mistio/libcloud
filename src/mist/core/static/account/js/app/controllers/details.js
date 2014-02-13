@@ -37,12 +37,14 @@ define('app/controllers/details', [
             },
 
             saveDetails: function() {
+
                 if (this.detailsReady) {
                     
                     $('#account-details .ajax-loader').show();
                     $('#save-details').addClass('ui-disabled');
-                    
-                    var payload = {
+
+                    var that = this;
+                    Mist.ajax.POST('/account', {
                         'action'           : 'update_details',
                         'first_name'       : this.detailsFirstName,
                         'last_name'        : this.detailsLastName,
@@ -50,26 +52,16 @@ define('app/controllers/details', [
                         'country'          : this.detailsBusinessLocation,
                         'number_of_servers': this.detailsNumOfServers,
                         'number_of_people' : this.detailsNumOfPeople
-                    };
-                    var that = this;
-                    $.ajax({
-                        url: '/account',
-                        type: 'POST',
-                        dataType: 'json',
-                        headers: { 'cache-control': 'no-cache' },
-                        data: JSON.stringify(payload),
-                        success: function(result) {
-                            that.set('detailsSaved', true);
-                            $('#account-details .ajax-loader').hide();
-                            $('#save-details').removeClass('ui-disabled');
-                            Mist.notificationController.notify('Account details saved!');
-                        },
-                        error: function(jqXHR, textstate, errorThrown){
-                            Mist.notificationController.notify('Error saving details: ' + jqXHR.responseText);
-                            $('#account-details .ajax-loader').hide();
-                            $('#save-details').removeClass('ui-disabled');
-                        }
+                    }).success(function() {
+                        that.set('detailsSaved', true);
+                        Mist.notificationController.notify('Account details saved!');
+                    }).error(function(message) {
+                        Mist.notificationController.notify('Error saving details: ' + message);
+                    }).complete(function() {
+                        $('#account-details .ajax-loader').hide();
+                        $('#save-details').removeClass('ui-disabled');
                     });
+
                 } else {
                     Mist.notificationController.notify('Please fill all availble areas');
                 }

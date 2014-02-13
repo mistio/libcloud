@@ -143,6 +143,7 @@
 
 </div>
 
+
 <div id="change-password-dialog" class="mist-dialog" data-role="popup" data-overlay-theme="a" data-transition="pop">
     <div data-role="header">
         <h1>Change password</h1>
@@ -161,6 +162,7 @@
         </div>
     </div>
 </div>
+
 
 <div id="cancel-plan-popup" class="text-align" data-role="popup" data-overlay-theme="b" data-transition="flip">
     <div data-role="header" data-theme="b">
@@ -182,7 +184,7 @@
         <h1>Change Subscription</h1>
     </div>
     <div data-role="content" data-theme="a">
-        <p>You are about to <span id="change-plan-action"></span> to another plan. Click yes to continue.</p>
+        <p>You are about to <span id="change-plan-action"></span>. Click yes to continue.</p>
         <a id="have-promo-link" {{action "havePromoClicked" target="view"}}>Do you have a promo code?</a>
         <div id="purchase-promo-bundle">
             <label for="promo-code">Promo code (optional):</label>
@@ -198,23 +200,23 @@
     <div class="ajax-loader"></div>
 </div>
 
-<div id="info-popup" data-role="popup" data-overlay-theme="a" data-transition="pop">
-    <div data-role="header">
+
+<div id="info-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
+    <div data-role="header" data-theme="b">
         <h1>Contact info</h1>
     </div>
-    <div data-role="content" data-theme="c">
+    <div data-role="content" data-theme="a">
         <p>Your Enterpirse plan is just around the corner!</p>
         <p>Contact us in the most conventient way for you:</p>
-        <br />
-        Phone: <b>+1-650-666-9298</b>
-        <br />
-        Email: <b>info@mist.io</b>
-        <br />
-        <br />
-        Mist.io Inc, 620 Folsom St, San Francisco, CA 94107
+        <p></p>
+        <p>Phone: <b>+1-650-666-9298</b></p>
+        <p></p>
+        <p>Email: <b>info@mist.io</b></p>
+        <p></p>
+        <p></p>
+        <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>
+        <button {{action "closeInfo" target="view"}}>OK</button>
     </div>
-    <button {{action "closeInfo" target="view"}}>OK</button>
-    <div class="ajax-loader"></div>
 </div>
 
 {{view Mist.MessageBoxView}}
