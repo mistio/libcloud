@@ -9,6 +9,9 @@ define('app/controllers/details', [
     function() {
         return Ember.Object.extend({
 
+
+            savingDetails: null,
+
             detailsSaved: null,
             detailsReady: null,
             detailsEmail: EMAIL,
@@ -40,10 +43,8 @@ define('app/controllers/details', [
 
                 if (this.detailsReady) {
                     
-                    $('#account-details .ajax-loader').show();
-                    $('#save-details').addClass('ui-disabled');
-
                     var that = this;
+                    this.set('savingDetails', true);
                     Mist.ajax.POST('/account', {
                         'action'           : 'update_details',
                         'first_name'       : this.detailsFirstName,
@@ -56,10 +57,9 @@ define('app/controllers/details', [
                         that.set('detailsSaved', true);
                         Mist.notificationController.notify('Account details saved!');
                     }).error(function(message) {
-                        Mist.notificationController.notify('Error saving details: ' + message);
+                        Mist.notificationController.notify('Failed to save details: ' + message);
                     }).complete(function() {
-                        $('#account-details .ajax-loader').hide();
-                        $('#save-details').removeClass('ui-disabled');
+                        that.set('savingDetails', false);
                     });
 
                 } else {

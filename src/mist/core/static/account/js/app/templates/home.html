@@ -1,7 +1,9 @@
 <div data-role="header" data-theme="b">
 
-    <a href="/" class="responsive-button" data-icon="home">Home</a>
+    <a class="responsive-button" data-icon="home" href="/">Home</a>
+
     <h1>mist.io - account settings</h1>
+
     {{view Mist.UserMenuView}}
 
 </div>
@@ -72,10 +74,18 @@
                     <option value="100+">100+</option>
                 </select>
             </div>
-
-            <a id="save-details" data-role="button" data-theme="d" {{action "saveDetails" target="view"}}>Save Details</a>
-            <div class="ajax-loader"></div>
-
+            <div data-role="fieldcontain">
+                <label id="details-loader" for="save-details">
+                    {{#if Mist.detailsController.savingDetails}}
+                        <div class="ajax-loader"></div>
+                    {{/if}}
+                </label>
+                <div id="save-details">
+                    <a data-role="button"
+                       data-theme="d"
+                       {{action "saveDetails" target="view"}}>Save Details</a>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -110,7 +120,7 @@
                        id="current-card"
                        class="ui-disabled"
                        valueBinding="Mist.detailsController.creditCardDummy"}}
-                <a data-theme="b" data-role="button" id="change-card" {{action "submitNewCard" target="view"}}>Update credit card</a>
+                <a data-theme="d" data-role="button" id="change-card" {{action "submitNewCard" target="view"}}>Update credit card</a>
             </div>
         </div>
     </div>
