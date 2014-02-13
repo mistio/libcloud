@@ -492,6 +492,7 @@ def curr_plan_as_dict(user):
         'promo_code': plan.promo_code,
         'has_expired': plan.has_expired(),
         'isTrial': plan.isTrial,
+        'machine_limit': plan.machine_limit,
     }
 
 
@@ -526,14 +527,18 @@ def get_subscription_history(user):
             history.append({
                 'title': plan.title,
                 'action': 'started',
-                'time': datetime.date.fromtimestamp(plan.started).isoformat()
+                'time': plan.started,
+                'promo_code': plan.promo_code,
+                'isTrial': plan.isTrial,
             })
         if plan.expiration:
             action = 'expired' if plan.expiration < time() else 'will expire'
             history.append({
                 'title': plan.title,
                 'action': action,
-                'time': datetime.date.fromtimestamp(plan.started).isoformat()
+                'time': plan.started,
+                'promo_code': plan.promo_code,
+                'isTrial': plan.isTrial,
             })
     return history
 
