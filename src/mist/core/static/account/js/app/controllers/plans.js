@@ -23,7 +23,11 @@ define('app/controllers/plans', ['app/models/plan', 'ember'],
                     });
                 });
 
-            }.on('init')
+            }.on('init'),
+
+            getPlan: function(title) {
+                return this.content.findBy('title', title);
+            }
         });
     }
 );

@@ -85,7 +85,7 @@ define( 'app', [
         App.set('number_of_people', NUMBER_OF_PEOPLE);
         App.set('company_name', COMPANY_NAME);
         App.set('current_plan', CURRENT_PLAN);
-        App.set('user_plans', USER_PLANS);
+        App.set('plan_records', USER_PLANS ? USER_PLANS : []);
         App.set('mon_count', MON_COUNT);
         App.set('promo_codes', PROMO_CODES);
 

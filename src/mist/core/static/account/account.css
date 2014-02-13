@@ -135,7 +135,29 @@
     }
 }
 
-/* EOF Billing */
+/* Subscription history
+-----------------------------------------------------------------------------------------------------------*/
+
+#subscription-history .plan-records, #subscription-history .plan-record {
+    width: 100%;
+}
+
+#subscription-history .plan-record {
+    padding: 15px 18px;
+}
+
+#subscription-history .plan-end {
+    border-bottom: 1px solid #CACACA;
+}
+
+#subscription-history .action {
+    color: #026302;
+}
+
+#subscription-history .plan-end .action {
+    color: #883438 !important;
+}
+
 
 #account-details, #subscription-plans, #subscription-history {
     clear: both;

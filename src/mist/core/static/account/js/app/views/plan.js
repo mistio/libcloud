@@ -80,7 +80,7 @@ define('app/views/plan', ['text!app/templates/plan.html', 'ember'],
                         // User cannot manually get a promo code if he has
                         // already purchased a plan
 
-                        if (Mist.user_plans.length) {
+                        if (Mist.plan_records.length) {
                             $('#have-promo-link').hide();
                             $('#purchase-promo-bundle').hide();
                         } else {

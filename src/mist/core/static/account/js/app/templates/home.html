@@ -122,21 +122,16 @@
     
     -->
 
-    {{# if Mist.user_plans.length}}
-    <div data-role="collapsible" data-collapsed="true" id="subscription-history">
+    {{# if Mist.plan_records}}
+    <div id="subscription-history" data-role="collapsible" data-collapsed="true">
         <h3>Subscription History</h3>
-        <div class="plan-container">
-            <table class="plans">
-                <tbody>
-                    {{#each Mist.user_plans}}
-                        <tr><td>
-                            <span class="plan-title">{{this.time}}:</span>
-                            <span class="plan-title">{{this.title}}</span>
-                            plan {{this.Action}}
-                        </td></tr>
-                    {{/each}}
-                </tbody>
-            </table>
+        <div class="plan-records">
+            {{#each Mist.subscriptionController.content}}
+                <div {{bind-attr class=":plan-record this.isStart::plan-end"}}>
+                    <b>{{this.time}}</b> : {{this.title}} plan
+                    <span class="action">{{this.planAction}}</span>
+                </div>
+            {{/each}}
         </div>
     </div>
     {{/if}}

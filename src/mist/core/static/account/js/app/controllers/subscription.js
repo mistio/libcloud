@@ -1,16 +1,22 @@
-define('app/controllers/subscription', [
-    'ember',
-    ],
+define('app/controllers/subscription', ['app/models/plan_record', 'ember'],
     /**
-     * Subscription Controller
+     *  Subscription Controller
      *
-     * @returns Class
+     *  @returns Class
      */
-    function() {
+    function(PlanRecord) {
         return Ember.Object.extend({
 
+            content: [],
             promoCode: null,
             selectedPlan: null,
+
+            load: function() {
+                var that = this;
+                Mist.plan_records.forEach(function(planRecord) {
+                    that.content.pushObject(PlanRecord.create(planRecord));
+                });
+            }.on('init'),
 
             cancelSubscription: function() {
                 $('#please-wait h1').text('Updating');
