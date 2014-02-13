@@ -1,18 +1,26 @@
-define('app/views/home', [
-    'text!app/templates/home.html', 'ember'],
+define('app/views/home', ['text!app/templates/home.html', 'ember'],
     /**
+     *  Home View
      *
-     * Home View
-     *
-     * @returns Class
+     *  @returns Class
      */
     function(home_html) {
         return Ember.View.extend({
 
+            /**
+             *  Properties
+             */
+
             template: Ember.Handlebars.compile(home_html),
 
 
-            didInsertElement: function() {
+            /**
+             *
+             *  Initialization
+             *
+             */
+
+            load: function() {
 
                 // Get data from registration
                 var data = JSON.parse(sessionStorage.getItem('data'));
@@ -78,10 +86,10 @@ define('app/views/home', [
                         this.renderPage();
                     });
                 }
-            },
+            }.on('didInsertElement'),
 
 
-            renderPage: function(onlyOffers) {
+            renderPage: function() {
 
                 var detCtrl = Mist.detailsController;
                 $('#details-country').val(detCtrl.detailsBusinessLocation);
@@ -91,6 +99,7 @@ define('app/views/home', [
             },
 
             handleDropDowns: function() {
+
                 $('#details-country').off('change');
                 $('#details-num-of-people').off('change');
                 $('#details-num-of-servers').off('change');
@@ -166,7 +175,7 @@ define('app/views/home', [
                 },
 
 
-                submitPassword: function(){
+                submitPassword: function() {
                     if (!($('#current-password').val() && $('#new-password').val() && $('#repeat-password').val())) {
                         Mist.notificationController.notify('Error: Password is empty');
                         $('#current-password').focus();
@@ -193,7 +202,7 @@ define('app/views/home', [
                             $('#new-password').val('');
                             $('#repeat-password').val('');
                             $('#change-password-dialog').popup('close');
-                        }).error(function(message)) {
+                        }).error(function(message) {
                             Mist.notificationController.notify('Error: ' + message);
                             $('#change-password-dialog .ajax-loader').hide();
                             $('#change-password-ok').removeClass('ui-disabled');

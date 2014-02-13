@@ -72,18 +72,18 @@
 /* Billing
 -----------------------------------------------------------------------------------------------------------*/
 
-.plan {
+#billing .plan {
     float: left;
     margin: 15px 1%;
     text-align: center;
     width: 23%;
 }
 
-.plan.current {
+#billing .plan.current {
     background-color: #ECECF5
 }
 
-.plan-title {
+#billing .plan-title {
     border-bottom: 1px solid #CACACA;
     border-top: 1px solid #CACACA;
     height: 30px;
@@ -91,45 +91,46 @@
     font-weight: bold;
 }
 
-.purchase-btn, .plan-title {
+#billing .purchase-btn, .plan-title {
     margin: 10px 16px;
 }
 
-.plan-price, .plan-description, .plan-expiration, .plan-discount-price {
+#billing .plan-price, #billing .plan-description,
+#billing .plan-expiration, #billing .plan-discount-price {
     height: 25px;
 }
 
-.plan-discount-description {
+#billing .plan-discount-description {
     height: 35px;
 }
 
-.plan-discount-description, .plan-discount-price {
+#billing .plan-discount-description, #billing .plan-discount-price {
     color: green;
 }
 
-.plan-expiration {
+#billing .plan-expiration {
     color: #DC888C;
 }
 
 @media only screen and  (max-width: 720px) {
     
-    .plan {
+    #billing .plan {
         width: 46%;
         margin: 15px 2%;
     }
 
-    .plan-title, .purchase-btn {
+    #billing .plan-title, #billing .purchase-btn {
         margin: 10px 50px;
     }
 }
 
 @media only screen and  (max-width: 510px) {
     
-    .plan {
+    #billing .plan {
         width: 96%;
     }
 
-    .plan-title, .purchase-btn {
+    #billing .plan-title, #billing .purchase-btn {
         margin: 10px 20px;
     }
 }

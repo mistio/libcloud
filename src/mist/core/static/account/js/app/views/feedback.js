@@ -103,7 +103,6 @@ define('app/views/feedback', [
                         var alternatives = $('#details-alternatives input:checked').val();
                     }
 
-                    var payload = ;
                     Mist.ajax.POST('/account', {
                         "action": 'update_details', 
                         "first_name": $('#details-user-first-name').val(),

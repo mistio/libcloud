@@ -28,7 +28,9 @@ define('app/controllers/subscription', [
 
             purchaseSubFunction: function(result) {
                 $('#please-wait h1').text('Updating');
-                $('#please-wait').popup('open');
+                Ember.run.later(function() {
+                    $('#please-wait').popup('open');
+                }, 300);
                 Mist.subscriptionController.set('didPurchase', true);
                 Mist.ajax.POST('/purchase', {
                     'token': result ? result.id : null,
