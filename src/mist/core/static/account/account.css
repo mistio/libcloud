@@ -151,6 +151,7 @@
 
 #subscription-history .plan-record span {
     display: inline-block;
+    vertical-align: top;
     text-align: left;
 }
 
@@ -183,6 +184,8 @@
         text-align: center;
     }
 }
+
+/* EOF Subscription history */
 
 #account-details, #subscription-plans, #subscription-history {
     clear: both;

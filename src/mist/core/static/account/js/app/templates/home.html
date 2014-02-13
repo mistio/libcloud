@@ -134,7 +134,13 @@
             {{#each Mist.subscriptionController.content}}
                 <div {{bind-attr class=":plan-record this.isStart::plan-end"}}>
                     <span class="plan-date">{{this.date}}</span>
-                    <span class="plan-title">{{this.title}}</span>
+                    <span class="plan-title">{{this.title}}
+                    {{#if this.isTrial}}
+                        (trial)
+                    {{else}} {{#if this.promo_code}}
+                        (promo)
+                    {{/if}} {{/if}}
+                    </span>
                     <span class="plan-action">{{this.planAction}}</span>
                 </div>
             {{/each}}
