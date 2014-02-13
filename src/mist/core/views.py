@@ -299,6 +299,12 @@ def update_user_settings(request):
             user.feedback.improve = params.get('improve')
             if params.get('feedback'):
                 user.feedback.submitted = True
+                subject = "User submitted feedback"
+                body = "User %s (%s %s) submitted feedback\n" % \
+                    (user.email, user.first_name, user.last_name)
+                for key, value in user.feedback.as_dict().items():
+                    body += "%s: %s\n" % (key, value)
+                send_email(subject, body, config.NOTIFICATION_EMAIL)
             user.save()
         return {}
 
