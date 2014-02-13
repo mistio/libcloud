@@ -11,7 +11,7 @@ define('app/views/home', [
 
             template: Ember.Handlebars.compile(home_html),
 
-/*
+
             didInsertElement: function() {
 
                 // Get data from registration
@@ -79,135 +79,17 @@ define('app/views/home', [
                     });
                 }
             },
-*/
-/*
+
+
             renderPage: function(onlyOffers) {
-
-
-                //
-                //  Account details
-                //
-
 
                 var detCtrl = Mist.detailsController;
                 $('#details-country').val(detCtrl.detailsBusinessLocation);
                 $('#details-num-of-people').val(detCtrl.detailsNumOfPeople);
                 $('#details-num-of-servers').val(detCtrl.detailsNumOfServers);
                 this.handleDropDowns();
-
-
-                //
-                //  Billing
-                //
-
-
-                // Show current plan
-
-                var currentPlanTitle = Mist.current_plan.title;
-
-                if (!onlyOffers) {
-                    $('.' + currentPlanTitle + ' .purchase-btn').addClass('ui-disabled').find('div').text('Your plan');
-                    $('.' + currentPlanTitle).addClass('current-plan');
-                }
-
-                // Rename purchase buttons
-
-                $('.Enterprise .purchase-btn div').text('Info');
-                
-                if (!onlyOffers) {
-                    $('.Free .purchase-btn').attr('data-theme', 'c').find('div').text('Downgrade');
-                    if (currentPlanTitle == 'Enterprise') {
-                        $('.Basic .purchase-btn').attr('data-theme', 'c').find('div').text('Downgrade');
-                        $('.Startup .purchase-btn').attr('data-theme', 'c').find('div').text('Downgrade');
-                    } else if (currentPlanTitle == 'Startup') {
-                        $('.Basic .purchase-btn').attr('data-theme', 'c').find('div').text('Downgrade');
-                    }
-                } else {
-                    $('.Free .purchase-btn').attr('data-theme', 'c').find('div').text('Get it');
-                }
-                $('.purchase-btn').mouseover();
-
-                // Inform user about plan expiration
-
-                if (Mist.current_plan.expiration && !onlyOffers) {
-
-                    // Calculate expiration date
-                    var d = new Date(Mist.current_plan.expiration*1000);
-                    var prettyDate = d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
-
-                    // Show expiration message
-                    $('.expiration-row').show();
-                    $('.Free .purchase-btn').addClass('ui-disabled');
-                    $('.' + currentPlanTitle + ' .expiration-row div').text('expires on ' + prettyDate);
-                    $('.' + currentPlanTitle + ' .purchase-btn').removeClass('ui-disabled').find('div').text('Renew');
-                }
-
-                // Show trial plan
-
-                if (Mist.current_plan.isTrial && !onlyOffers) {
-                    $('.' + currentPlanTitle + ' .plan-title').text(currentPlanTitle + ' (trial)');
-                    $('.' + currentPlanTitle + ' .purchase-btn').removeClass('ui-disabled').find('div').text('Get it!');
-                }
-
-                // If user is using a promo code inform him about the new price
-
-                if (Mist.current_plan.promo_code && !onlyOffers) {
-
-                    // Get plan price
-                    var planPrice = 0;
-                    Mist.plans.some(function(mist_plan) {
-                        if (mist_plan.title == currentPlanTitle) {
-                            var price = mist_plan.price;
-                            planPrice = price.substring(price.lastIndexOf('$') + 1, price.lastIndexOf('/'));
-                            return true;
-                        }
-                    });
-
-                    var promo = Mist.current_plan.promo_code;
-                    var newPrice = Math.round(parseInt(planPrice) * (1 - (promo.discount/100)));
-                    var newHTML = '<strike>$' + planPrice + '/month</strike><br />$' + newPrice + '/month';
-
-                    $('.discount-row').show();
-                    $('.' + currentPlanTitle + ' .plan-body div.plan-price').eq(0).html(newHTML);
-                    $('.' + currentPlanTitle + ' .discount-row div').text(promo.description);
-                }
-
-                // Show available promo codes (MINDFUCK WARNING)
-
-                if (Mist.promo_codes) {
-
-                    Mist.promo_codes.forEach(function(promo) {
-                        promo.plans.forEach(function(promo_plan) {
-                            Mist.plans.forEach(function(mist_plan) {
-                                if (mist_plan.title == promo_plan) {
-
-                                    var price = mist_plan.price.substring(mist_plan.price.lastIndexOf('$') + 1, mist_plan.price.lastIndexOf('/'));
-                                    var newPrice = Math.round(parseInt(price) * (1 - (promo.discount/100)));
-                                    var newHTML = '<strike>' + mist_plan.price + '</strike><br />$' + newPrice + '/month';
-
-                                    $('.discount-row').show();
-                                    $('.' + mist_plan.title + ' .plan-price').eq(0).html(newHTML);
-                                    $('.' + mist_plan.title + ' .discount-row div').text(promo.description);
-                                    $('.' + mist_plan.title + ' .purchase-btn').removeClass('ui-disabled').find('div').text('Get offer!');
-                                }
-                            });
-                        });
-                    });
-                }
-
-                //
-                // Subscription history
-                //
-
-                // TODO: Show promos used with plans
-
-                if (onlyOffers) {
-                    // TODO: Probably remove subscription history to prevent user
-                    //       from confusion
-                }
-
             },
-*/
+
             handleDropDowns: function() {
                 $('#details-country').off('change');
                 $('#details-num-of-people').off('change');
@@ -224,151 +106,151 @@ define('app/views/home', [
                 });
             },
 
-            confirmCancelation: function() {
-                $('#cancel-dialog .ajax-loader').show();
-                Mist.subscriptionController.cancelSubscription();
-            },
 
-            rejectCancelation: function() {
-                $('#cancel-dialog').popup('close');
-            },
+            /**
+             *
+             *  Actions
+             *
+             */
 
-            getFreePlanClicked: function() {
-                $('#cancel-dialog').popup('open');
-            },
+            actions: {
 
-            openUserDialog: function() {
-                $("#user-dialog").popup('option', 'positionTo', '#me-btn').popup('open');
-            },
 
-            closePasswordDialog: function() {
-                $('#current-password').val('');
-                $('#new-password').val('');
-                $('#repeat-password').val('');
-                $('#change-password-dialog').popup('close');
-            },
+                changePasswordClicked: function(){
+                    $("#change-password-dialog").popup('open');
+                },
 
-            changePasswordClicked: function(){
-                $("#change-password-dialog").popup('open');
-            },
 
-            openCardDialog: function(){
-                $("#change-card-dialog").popup('option', 'positionTo', '#change-card').popup("open", {transition: 'pop'});
-            },
-            
-            havePromoClicked: function() {
-                $('#purchase-promo-bundle').slideDown();
-                $('#have-promo-link').hide();
-            },
-            
-            closeCardDialog: function() {
-                $("#change-card-dialog").popup('close');
-            },
+                saveDetails: function() {
+                    Mist.detailsController.saveDetails();
+                },
 
-            submitNewCard: function() {
-                $('#change-plan-dialog .ajax-loader').show();
-                var token = function(res){
-                    
-                    $('div.pending-plan h1').text('Updating card details');
-                    $('div.pending-plan').show();
-                    
-                    var payload = {
-                        "token": res.id
+
+                submitNewCard: function() {
+                    $('#change-plan-dialog .ajax-loader').show();
+                    var token = function(res){
+                        
+                        $('div.pending-plan h1').text('Updating card details');
+                        $('div.pending-plan').show();
+                        
+                        var payload = {
+                            "token": res.id
+                        };
+                        $.ajax({
+                            url: '/card',
+                            type: "POST",
+                            dataType: "json",
+                            headers: { "cache-control": "no-cache" },
+                            data: JSON.stringify(payload),
+                            success: function(result) {
+                                $('div.pending-plan').hide();
+                                $('#change-plan-dialog .ajax-loader').hide();
+                                Mist.notificationController.notify('Card succesfully updated');
+                                $('#current-card').val('****-****-****-' + result);
+                            },
+                            error: function(jqXHR, textstate, errorThrown){
+                                $('div.pending-plan').hide();
+                                $('#change-plan-dialog .ajax-loader').hide();
+                                Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
+                            }
+                        });
                     };
-                    $.ajax({
-                        url: '/card',
-                        type: "POST",
-                        dataType: "json",
-                        headers: { "cache-control": "no-cache" },
-                        data: JSON.stringify(payload),
-                        success: function(result) {
-                            $('div.pending-plan').hide();
-                            $('#change-plan-dialog .ajax-loader').hide();
-                            Mist.notificationController.notify('Card succesfully updated');
-                            $('#current-card').val('****-****-****-' + result);
-                        },
-                        error: function(jqXHR, textstate, errorThrown){
-                            $('div.pending-plan').hide();
-                            $('#change-plan-dialog .ajax-loader').hide();
-                            Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
-                        }
+
+                    StripeCheckout.open({
+                        key:         STRIPE_PUBLIC_KEY,
+                        name:        'mist.io',
+                        description: 'Update credit card',
+                        panelLabel:  'Update Card',
+                        token:       token,
+                        email:       Mist.email
                     });
-                };
-
-                StripeCheckout.open({
-                    key:         STRIPE_PUBLIC_KEY,
-                    name:        'mist.io',
-                    description: 'Update credit card',
-                    panelLabel:  'Update Card',
-                    token:       token,
-                    email:       Mist.email
-                });
-            },
-
-            submitPassword: function(){
-                if (!($('#current-password').val() && $('#new-password').val() && $('#repeat-password').val())) {
-                    Mist.notificationController.notify('Error: Password is empty');
-                    $('#current-password').focus();
-                } else if ($('#new-password').val() !== $('#repeat-password').val()) {
-                    Mist.notificationController.notify('Error: Passwords do not mach');
-                    $('#new-password').focus();
-                } else if ($('#new-password').val().length < 6) {
-                    Mist.notificationController.notify('Error: Password too short');
-                    $('#new-password').focus();
-                } else if (((!($('#new-password').val().match(/([0-9])/))) && (!($('#new-password').val().match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!($('#new-password').val().match(/([a-zA-Z])/)))) {
-                    Mist.notificationController.notify('Error: Password should have at least one special character or number and a letter');
-                    $('#new-password').focus();
-                } else {
-                    $('#change-password-dialog .ajax-loader').show();
-                    $('#change-password-ok').addClass('ui-disabled');
-                    var payload = {
-                        "action": 'update_password',
-                        "current_password": $('#current-password').val(),
-                        "password": $('#new-password').val()
-                    };
-                    $.ajax({
-                        url: '/account',
-                        type: "POST",
-                        dataType: "json",
-                        headers: { "cache-control": "no-cache" },
-                        data: JSON.stringify(payload),
-                        success: function(result) {
-                            $('#change-password-dialog .ajax-loader').hide();
-                            $('#change-password-ok').removeClass('ui-disabled');
-                            $('#current-password').val('');
-                            $('#new-password').val('');
-                            $('#repeat-password').val('');
-                            $('#change-password-dialog').popup('close');
-                        },
-                        error: function(jqXHR, textstate, errorThrown){
-                            Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
-                            $('#change-password-dialog .ajax-loader').hide();
-                            $('#change-password-ok').removeClass('ui-disabled');
-                        }
-                    });
-                 }
-            },
-
-            saveDetails: function() {
-                Mist.detailsController.saveDetails();
-            },
-
-            tryItClicked: function(plan) {
-                Mist.subscriptionController.getTrial(plan);
-            },
+                },
 
 
-            cancelChangePlan: function() {
-                $("#change-plan-dialog").popup('close');
-            },
+                closePasswordDialog: function() {
+                    $('#current-password').val('');
+                    $('#new-password').val('');
+                    $('#repeat-password').val('');
+                    $('#change-password-dialog').popup('close');
+                },
 
-            confirmChangePlan: function() {
-                $("#change-plan-dialog").popup('close');
-                Mist.subscriptionController.purchase();
-            },
 
-            closeInfo: function(){
-                $('#contact-info').popup('close');
+                submitPassword: function(){
+                    if (!($('#current-password').val() && $('#new-password').val() && $('#repeat-password').val())) {
+                        Mist.notificationController.notify('Error: Password is empty');
+                        $('#current-password').focus();
+                    } else if ($('#new-password').val() !== $('#repeat-password').val()) {
+                        Mist.notificationController.notify('Error: Passwords do not mach');
+                        $('#new-password').focus();
+                    } else if ($('#new-password').val().length < 6) {
+                        Mist.notificationController.notify('Error: Password too short');
+                        $('#new-password').focus();
+                    } else if (((!($('#new-password').val().match(/([0-9])/))) && (!($('#new-password').val().match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!($('#new-password').val().match(/([a-zA-Z])/)))) {
+                        Mist.notificationController.notify('Error: Password should have at least one special character or number and a letter');
+                        $('#new-password').focus();
+                    } else {
+                        $('#change-password-dialog .ajax-loader').show();
+                        $('#change-password-ok').addClass('ui-disabled');
+                        var payload = {
+                            "action": 'update_password',
+                            "current_password": $('#current-password').val(),
+                            "password": $('#new-password').val()
+                        };
+                        $.ajax({
+                            url: '/account',
+                            type: "POST",
+                            dataType: "json",
+                            headers: { "cache-control": "no-cache" },
+                            data: JSON.stringify(payload),
+                            success: function(result) {
+                                $('#change-password-dialog .ajax-loader').hide();
+                                $('#change-password-ok').removeClass('ui-disabled');
+                                $('#current-password').val('');
+                                $('#new-password').val('');
+                                $('#repeat-password').val('');
+                                $('#change-password-dialog').popup('close');
+                            },
+                            error: function(jqXHR, textstate, errorThrown){
+                                Mist.notificationController.notify('Error: ' + jqXHR['responseText']);
+                                $('#change-password-dialog .ajax-loader').hide();
+                                $('#change-password-ok').removeClass('ui-disabled');
+                            }
+                        });
+                     }
+                },
+
+
+                rejectCancelation: function() {
+                    $('#cancel-plan-popup').popup('close');
+                },
+
+
+                confirmCancelation: function() {
+                    $('#cancel-plan-popup.ajax-loader').show();
+                    Mist.subscriptionController.cancelSubscription();
+                },
+
+
+                havePromoClicked: function() {
+                    $('#purchase-promo-bundle').slideDown();
+                    $('#have-promo-link').hide();
+                },
+
+
+                cancelChangePlan: function() {
+                    $("#change-plan-dialog").popup('close');
+                },
+
+
+                confirmChangePlan: function() {
+                    $("#change-plan-dialog").popup('close');
+                    Mist.subscriptionController.purchase();
+                },
+
+
+                closeInfo: function(){
+                    $('#contact-info').popup('close');
+                }
             }
         });
     }

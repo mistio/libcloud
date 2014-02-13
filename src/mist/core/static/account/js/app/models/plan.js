@@ -6,7 +6,27 @@ define('app/models/plan', ['ember'],
      */
     function() {
         return Ember.Object.extend({
-            
+
+            /**
+             *  Properties
+             */
+
+            promo: null,
+            started: null,
+            isTrial: null,
+            isUpgrade: null,
+            isUpgrade: null,
+            expiration: null,
+            hasExpired: null,
+            isCurrentPlan: null,
+
+
+            /**
+             * 
+             *  Initialization
+             *
+             */
+
             load: function() {
 
                 var currentPlan = Mist.current_plan;
@@ -46,7 +66,33 @@ define('app/models/plan', ['ember'],
                     });
                 });
 
-            }.on('init')
+            }.on('init'),
+
+
+            /**
+             * 
+             *  Methods
+             *
+             */
+
+            reload: function() {
+                this.clear();
+                this.load();
+            },
+
+
+            clear: function() {
+                Ember.run(this, function() {               
+                    this.set('promo', null);
+                    this.set('started', null);
+                    this.set('isTrial', null);
+                    this.set('isUpgrade', null);
+                    this.set('isUpgrade', null);
+                    this.set('expiration', null);
+                    this.set('hasExpired', null);
+                    this.set('isCurrentPlan', null);
+                });
+            },
         });
     }
 );

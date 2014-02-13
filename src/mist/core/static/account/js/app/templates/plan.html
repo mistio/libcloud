@@ -1,11 +1,18 @@
 <div {{bind-attr class=":plan isCurrentPlan:current"}}>
     <div class="plan-title">
+
         {{view.plan.title}}
+
         {{#unless view.plan.promo}}
             {{#if view.plan.isTrial}}
                 (trial)
             {{/if}}
+        {{else}}
+            {{#unless view.plan.promo.notUsed}}
+                (promo)
+            {{/unless}}
         {{/unless}}
+
     </div>
     <div class="plan-body">
         <div class="plan-price">
@@ -53,11 +60,11 @@
 
             <!--
                 Next, we have the plans that have a price. You might say:
-                "Hey, every plan has a price!". That's true my friend, however
-                we do not show a price for the Enterprise plan. But what if
-                the name of this plan changes for some reason? In order to stay
-                out of trouble, only the price is being checked. If the price
-                exists, you can buy it on the spot.
+                "Hey, every plan has a price, even the Lite ($0)!".That's true
+                my friend, however we do not show a price for the Enterprise plan.
+                But what if the name of this plan changes for some reason?
+                In order to stay away from trouble, only the price is being
+                checked. If the price exists, you can buy it on the spot.
             -->
 
             {{#if view.plan.isUpgrade}}
@@ -68,11 +75,27 @@
                        <div>Upgrade</div>
                 </a>
             {{else}} {{#if view.plan.isCurrentPlan}}
-                <a class="purchase-btn ui-state-disabled"
-                   data-role="button"
-                   data-theme="d">
-                       <div>Your plan</div>
-                </a>
+
+                <!--
+                    If the users plan is about to expire,
+                    let him renew it. Otherwise disable the button
+                -->
+
+                {{#if view.expirationDate}}
+                    <a class="purchase-btn"
+                       data-role="button"
+                       data-theme="d"
+                       {{action "purchaseClicked" this target="view"}}>
+                           <div>Renew</div>
+                    </a>
+                {{else}}
+                    <a class="purchase-btn ui-state-disabled"
+                       data-role="button"
+                       data-theme="d">
+                           <div>Your plan</div>
+                    </a>
+                {{/if}}
+
             {{else}}
                 <a class="purchase-btn"
                    data-role="button"
@@ -86,7 +109,7 @@
 
             <!--
                 Finally, we have the plan(s) that do not have a price.
-                And the only way to purchase them is to get in touch 
+                And the only way to purchase them is to get in touch
                 with us!
             -->
 

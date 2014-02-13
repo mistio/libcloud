@@ -164,10 +164,10 @@
 
 <div id="cancel-plan-popup" class="text-align" data-role="popup" data-overlay-theme="b" data-transition="flip">
     <div data-role="header" data-theme="b">
-        <h1>Cancel plan</h1>
+        <h1>Cancel subscription</h1>
     </div>
     <div data-role="content" data-theme="a">
-        <p>By downgrading to the lite plan, monitoring and automation will be disabled for all of your machines.</p>
+        <p>By downgrading to the Lite plan, monitoring and automation will be disabled for all of your machines.</p>
         <p>Do you want to continue?</p>
         <div class="ok-cancel" data-role="controlgroup" data-type="horizontal">
             <button data-theme="d" {{action "rejectCancelation" target="view"}}>No</button>
@@ -177,11 +177,11 @@
 </div>
 
 
-<div id="change-plan-dialog" class="mist-dialog" data-role="popup">
-    <div data-role="header">
+<div id="change-plan-dialog" class="text-align" data-role="popup" data-overlay-theme="b" data-transition="flip">
+    <div data-role="header" data-theme="b">
         <h1>Change Subscription</h1>
     </div>
-    <div data-role="content" data-theme="c">
+    <div data-role="content" data-theme="a">
         <p>You are about to <span id="change-plan-action"></span> to another plan. Click yes to continue.</p>
         <a id="have-promo-link" {{action "havePromoClicked" target="view"}}>Do you have a promo code?</a>
         <div id="purchase-promo-bundle">
@@ -191,8 +191,8 @@
                valueBinding="Mist.subscriptionController.promoCode"}}
         </div>
         <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
-            <button data-theme="c" {{action "cancelChangePlan" target="view"}}>No</button>
-            <button data-theme="b" {{action "confirmChangePlan" target="view"}}>Yes</button>
+            <button {{action "cancelChangePlan" target="view"}}>No</button>
+            <button data-theme="d" {{action "confirmChangePlan" target="view"}}>Yes</button>
         </div>
     </div>
     <div class="ajax-loader"></div>
@@ -227,43 +227,5 @@
     <div data-role="content" data-theme="c">
         <p>Please wait ...</p>
         <div class="ajax-loader"></div>
-    </div>
-</div>
-
-<div id="user-dialog" class="mist-dialog" data-role="popup">
-    <div data-role="content" data-theme="b">
-        {{#if view.email}}
-        <img class="gravatar-image" {{bindAttr src="view.gravatarURL"}} />
-        <div class="userEmail">{{view.email}}</div>
-        {{/if}}
-        <div class="account-placeholder">
-            <a href="/account"
-                class="account-button"
-                data-role="button"
-                data-mini="true"
-                data-theme="a"
-                data-ajax="false">My account</a>
-        </div>
-
-        <div class="support-placeholder">
-            <a href="https://mistio.zendesk.com/access/login"
-                class="support-button"
-                data-role="button"
-                target="_blank"
-                data-mini="true"
-                data-theme="a"
-                data-ajax="false">Support</a>
-        </div>
-
-        {{#if view.logout}}
-        <div class="logout-placeholder">
-            <a href="logout"
-                class="logout-button"
-                data-role="button"
-                data-mini="true"
-                data-theme="a"
-                data-ajax="false">Logout</a>
-        </div>
-        {{/if}}
     </div>
 </div>

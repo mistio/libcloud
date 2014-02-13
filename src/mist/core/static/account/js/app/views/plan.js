@@ -46,6 +46,22 @@ define('app/views/plan', ['text!app/templates/plan.html', 'ember'],
 
             /**
              *
+             *  Methods
+             *
+             */
+
+            renderButton: function() {
+                var elementId = this.elementId;
+                $('#' + elementId + ' .plan *').fadeOut(10);
+                Ember.run.later(function() {
+                    $('.purchase-btn').parent().trigger('create');
+                    $('#' + elementId + ' .plan *').fadeIn();
+                }, 300);
+            },
+
+
+            /**
+             *
              *  Actions
              *
              */
@@ -104,7 +120,18 @@ define('app/views/plan', ['text!app/templates/plan.html', 'ember'],
                 infoClicked: function() {
                     $('#info-popup').popup('open');
                 }
-            }
+            },
+
+
+            /**
+             *
+             *  Observers
+             *
+             */
+
+            buttonFactorsObserver: function() {
+                Ember.run.once(this, 'renderButton');
+            }.observes('plan', 'plan.promo', 'plan.isUpgrade', 'plan.isCurrentPlan', 'plan.expiration')
         });
     }
 );

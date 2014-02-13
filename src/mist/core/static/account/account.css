@@ -59,6 +59,10 @@
     text-align: center;
 }
 
+.ui-popup .ui-title {
+    margin: 0 auto;
+}
+
 @media only screen and  (max-width: 386px) {
     .ui-popup .ok-cancel button {
         width: 93px !important;
