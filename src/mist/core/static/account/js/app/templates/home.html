@@ -111,16 +111,23 @@
     -->
 
     {{#if Mist.detailsController.detailsCreditCard}}
-    <div data-role="collapsible" data-collapsed="true">
+    <div id="invoice" data-role="collapsible" data-collapsed="true">
         <h3>Invoice and Payments</h3>
-        <div id="credit-card-container" class="details-container">
+        <div class="details-container">
             <div data-role="fieldcontain">
-                <label for="current-card">Current Card:</label>
+                <label for="current-card">Your credit card:</label>
                 {{view Mist.TextField
                        id="current-card"
                        class="ui-disabled"
                        valueBinding="Mist.detailsController.creditCardDummy"}}
-                <a data-theme="d" data-role="button" id="change-card" {{action "submitNewCard" target="view"}}>Update credit card</a>
+            </div>
+            <div data-role="fieldcontain">
+                <label for="change-card"></label>
+                <div id="change-card">
+                    <a data-theme="d"
+                       data-role="button"
+                       {{action "submitNewCard" target="view"}}>Change credit card</a>
+                </div>
             </div>
         </div>
     </div>

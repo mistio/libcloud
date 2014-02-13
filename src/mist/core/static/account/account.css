@@ -146,6 +146,58 @@
 }
 
 
+/* Invoice and payments
+-----------------------------------------------------------------------------------------------------------*/
+
+#invoice .ui-field-contain > div {
+    max-width: 70%;
+    float: right;
+    margin-top: 10px;
+}
+
+#invoice .ui-field-contain label {
+    position: relative;
+    top: 20px;
+    width: 235px !important;
+}
+
+#change-card {
+    width: 100%;
+}
+
+@media only screen and  (max-width: 950px) {
+
+    #invoice .ui-field-contain > div {
+        max-width: 60%;
+    }
+}
+
+@media only screen and  (max-width: 720px) {
+
+    #invoice .ui-field-contain > div {
+        max-width: 45%;
+    }
+}
+
+@media only screen and  (max-width: 620px) {
+
+    #invoice .ui-field-contain > div {
+        min-width: 100%;
+    }
+
+    #invoice .ui-field-contain label {
+        top: 0;
+        margin-top: 12px;
+    }
+}
+
+@media only screen and  (max-width: 450px) {
+
+    #invoice .ui-field-contain .ui-input-text {
+        padding: 0 !important; /* Overrides jqm css */
+    }
+}
+
 /* Billing
 -----------------------------------------------------------------------------------------------------------*/
 
@@ -331,11 +383,6 @@
     font-weight: bold;
 }
 
-#change-card {
-    clear: both;
-    float: right;
-    width: 250px;
-}
 
 .ui-icon-minus {
     background-position: -36px 0;
@@ -394,12 +441,6 @@
     height: 53px
 }
 
-#button-change-card {
-    width: 200px;
-    float: left;
-    margin-top: 0px;
-    margin-left: 10px;t;
-}
 
 #email-container {
     float: left;
