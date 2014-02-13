@@ -10,9 +10,8 @@
               <div id="upper">
                   <div id="description" class="medium">
                     <h1>CLOUD MANAGEMENT IN YOUR POCKET</h1>
-                    <h2>Stay on top of your servers while you do what makes you happy</h2>
+                    <h2>Stay on top of your servers while doing what makes you happy!</h2>
                     <a class="button signup-button" data-rel="dialog" data-transition="none" href="#signup" id="top-signup-button">Sign Up for Free</a>
-                    <div>No credit card required</div>
                     <div class="laptop">
                     </div>
                     <div class="tablet">
@@ -26,15 +25,16 @@
             <div id="providers" class="wrap-section">
               <div class="section">
                 <h2 class="section-title">COMBINE CLOUDS &amp; BARE METAL SERVERS</h2>
-                <h2>To optimize spending, security, availability and performance</h2>
+                <h2 class="lighter">To optimize spending, security, availability and performance</h2>
                 <div class="provider-list">
                   <span id="prov-amazon" class="provider-icon"></span>
                   <a href="http://www.rackspace.com"><span id="prov-rackspace" class="provider-icon"></span></a>
-                  <a href="http://www.openstack.org"><span id="prov-openstack" class="provider-icon"></span></a>
-                  <a href="http://www.linode.com"><span id="prov-linode" class="provider-icon"></span></a>
                   <a href="http://www.digitalocean.com"><span id="prov-digitalocean" class="provider-icon"></span></a>                  
                   <a href="http://www.softlayer.com"><span id="prov-softlayer" class="provider-icon"></span></a>                  
                   <a href="http://www.nephoscale.com"><span id="prov-nephoscale" class="provider-icon"></span></a>
+                  <span id="prov-linode" class="provider-icon"></span>
+                  <a href="http://www.hpcloud.com"><span id="prov-hp" class="provider-icon"></span></a>
+                  <a href="http://www.openstack.org"><span id="prov-openstack" class="provider-icon"></span></a>
                 </div> 
               </div>
             </div>
