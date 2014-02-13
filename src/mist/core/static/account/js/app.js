@@ -73,6 +73,12 @@ define( 'app', [
 
         // Globals
 
+        App.getMonthName = function(date) {
+            var m = ['January','February','March','April','May','June','July',
+            'August','September','October','November','December'];
+            return m[date.getMonth()];
+        }
+
         window.Mist = App;
 
         App.set('ajax', new AJAX(''));

@@ -91,7 +91,7 @@
     font-weight: bold;
 }
 
-#billing .purchase-btn, .plan-title {
+#billing .purchase-btn, #billing  .plan-title {
     margin: 10px 16px;
 }
 
@@ -138,26 +138,51 @@
 /* Subscription history
 -----------------------------------------------------------------------------------------------------------*/
 
-#subscription-history .plan-records, #subscription-history .plan-record {
+#subscription-history .plan-record {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-left: 10px;
     width: 100%;
 }
 
-#subscription-history .plan-record {
-    padding: 15px 18px;
+#subscription-history .plan-record.head {
+    background-color: #DBDBDB;
+}
+
+#subscription-history .plan-record span {
+    display: inline-block;
+    text-align: left;
+}
+
+#subscription-history .plan-record .plan-date {
+    font-weight: bold;
+    width: 45%;
+}
+
+#subscription-history .plan-record .plan-title, 
+#subscription-history .plan-record .plan-action {
+    width: 24%;
 }
 
 #subscription-history .plan-end {
     border-bottom: 1px solid #CACACA;
 }
 
-#subscription-history .action {
+#subscription-history .plan-action {
     color: #026302;
 }
 
-#subscription-history .plan-end .action {
+#subscription-history .plan-end .plan-action {
     color: #883438 !important;
 }
 
+@media only screen and  (max-width: 340px) {
+    
+    #subscription-history .plan-record {
+        padding-left: 0;
+        text-align: center;
+    }
+}
 
 #account-details, #subscription-plans, #subscription-history {
     clear: both;

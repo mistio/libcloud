@@ -126,10 +126,16 @@
     <div id="subscription-history" data-role="collapsible" data-collapsed="true">
         <h3>Subscription History</h3>
         <div class="plan-records">
+            <div class="plan-record plan-end head">
+                <span class="plan-date">Date</span>
+                <span class="plan-title">Plan</span>
+                <span class="plan-title">Action</span>
+            </div>
             {{#each Mist.subscriptionController.content}}
                 <div {{bind-attr class=":plan-record this.isStart::plan-end"}}>
-                    <b>{{this.time}}</b> : {{this.title}} plan
-                    <span class="action">{{this.planAction}}</span>
+                    <span class="plan-date">{{this.date}}</span>
+                    <span class="plan-title">{{this.title}}</span>
+                    <span class="plan-action">{{this.planAction}}</span>
                 </div>
             {{/each}}
         </div>

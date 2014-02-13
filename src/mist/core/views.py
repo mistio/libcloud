@@ -161,7 +161,7 @@ def get_all_user_plan_info(user):
             promo.get_from_code(code)
             curr_plan['promo_code'] = promo_reduced_view(promo)
         else:
-            curr_plan['promo_code'] = {}
+            curr_plan['promo_code'] = None
 
     return curr_plan, promos
 
