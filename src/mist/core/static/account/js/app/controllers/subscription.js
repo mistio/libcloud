@@ -77,15 +77,12 @@ define('app/controllers/subscription', ['app/models/plan_record', 'ember'],
                     });
                     var name = 'Monitor up to ' + plan.machine_limit + ' servers';
                     var description = '30-day money back guarantee';
-                    var price = null;
+                    var price = plan.price;
 
                     if (promo) {
-                        price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
-                        price = Math.round(parseInt(price) * (1 - (promo.discount/100)));
-                    } else {
-                        price = plan.price;
+                        price = Math.round(parseInt(plan.price) * (1 - (promo.discount/100)));
                     }
-                    price = parseInt(price.split('/')[0].split('$')[1]) * 100;
+                    price *= 100;
 
                     StripeCheckout.open({
                         key:         STRIPE_PUBLIC_KEY,
@@ -93,7 +90,7 @@ define('app/controllers/subscription', ['app/models/plan_record', 'ember'],
                         token:       that.purchaseSubFunction,
                         address:     true,
                         currency:    'usd',
-                        //image:       '/logo_splash.png',
+                        //image:       '/resources/logo_splash.png', // looks bad
                         amount:      price,
                         panelLabel:  'Checkout',
                         description: description,
