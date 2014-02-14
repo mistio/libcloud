@@ -2,6 +2,7 @@ import logging
 
 from pyramid.config import Configurator
 from pyramid.request import Request
+from pyramid.renderers import JSON
 
 from beaker.middleware import SessionMiddleware
 
@@ -28,6 +29,12 @@ def main(global_config, **settings):
 
     config = Configurator()
 
+    # Add custom adapter to the JSON renderer to avoid serialization errors
+    json_renderer = JSON()
+    def string_adapter(obj, request):
+        return str(obj)
+    json_renderer.add_adapter(object, string_adapter)
+    
     # import routes defined in mist.io
     ## config.include(add_routes_io)
 
