@@ -112,6 +112,13 @@ def extend_plan_week(users):
                 user.save()
 
 
+@action
+def delete_users(users):
+    """Delete users from database"""
+    for user in users:
+        user.delete()
+
+
 ## @action
 ## def stress(users):
     ## counter = 0
