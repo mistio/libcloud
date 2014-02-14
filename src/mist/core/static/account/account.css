@@ -295,11 +295,17 @@
     width: 24%;
 }
 
+#subscription-history .plan-head-action {
+    color: black !important;
+    text-align: right !important;
+}
+
 #subscription-history .plan-end {
     border-bottom: 1px solid #CACACA;
 }
 
 #subscription-history .plan-action {
+    text-align: right !important;
     color: #026302;
 }
 
@@ -317,7 +323,7 @@
 
 /* EOF Subscription history */
 
-#account-details, #subscription-plans, #subscription-history {
+#account-details, #subscription-plans, #credit-card, #invoice {
     clear: both;
 }
 
@@ -327,6 +333,10 @@
     padding: 0px;
     margin-top: -1px;
     overflow: auto;
+}
+
+#invoice .ui-collapsible-inset .ui-collapsible-content {
+    overflow: hidden !important;
 }
 
 .details-container {
