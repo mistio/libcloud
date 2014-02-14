@@ -79,21 +79,17 @@ define('app/controllers/subscription', [
                             return true;
                         }
                     });
-                    var name = 'Mist.io - ' + plan.title + ' plan';
-                    var description = null;
+                    var name = 'Monitor up to ' + plan.machine_limit + ' servers';
+                    var description = '30-day money back guarantee';
                     var price = null;
+
                     if (promo) {
                         price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
                         price = Math.round(parseInt(price) * (1 - (promo.discount/100)));
-                        description = 'Monitor up to ' + plan.machine_limit +
-                                      ' servers with $' + price + '/month for ' + promo.duration / 30 +
-                                      ' months. 30-day money back guarantee';
                     } else {
-                        description = 'Monitor up to ' + plan.machine_limit +
-                                      ' servers with ' + plan.price + ' for ' +
-                                      'months. 30-day money back guarantee';
                         price = plan.price;
                     }
+                    price = parseInt(price.split('/')[0].split('$')[1]) * 100;
 
                     StripeCheckout.open({
                         key:         STRIPE_PUBLIC_KEY,
@@ -113,14 +109,7 @@ define('app/controllers/subscription', [
 
             /**
              *  This is a way of tracking stripe
-             *  checkout form because these lazy-ass
-             *  bitches just can't fire up some
-             *  fucking events! These duchebags also
-             *  leave their shity form sitting there on
-             *  our client's browser when it's closed
-             *  and a new iframe is generated when the
-             *  StripeCheckout.open is called. So I will
-             *  just dispose it manually!
+             *  checkout form
              */
             startStripeTracker: function() {
 
