@@ -18,13 +18,22 @@ define('app/controllers/subscription', ['app/models/plan_record', 'ember'],
                 });
             }.on('init'),
 
-            cancelSubscription: function() {
+            reload: function() {
+                this.set('content', []);
+                this.load();
+            },
+
+            cancelSubscription: function(callback) {
                 $('#please-wait h1').text('Updating');
                 $('#please-wait').popup('open');
                 Mist.ajax.POST('/account', {
                     'action': 'cancel_plan'
-                }).success(function() {
-                    location.reload();
+                }).success(function(result) {
+                    Mist.set('plan_records', result.user_plans);
+                    Mist.set('promo_codes', result.promo_codes);
+                    Mist.set('current_plan', result.current_plan);
+                    Mist.subscriptionController.reload();
+                    Mist.plansController.reload();
                 }).error(function(message) {
                     Mist.notificationController.notify('Error: ' + message);
                 }).complete(function() {
@@ -42,8 +51,12 @@ define('app/controllers/subscription', ['app/models/plan_record', 'ember'],
                     'token': result ? result.id : null,
                     'plan': Mist.subscriptionController.selectedPlan,
                     'promo_code': Mist.subscriptionController.promoCode
-                }).success(function() {
-                    location.reload();
+                }).success(function(result) {
+                    Mist.set('plan_records', result.user_plans);
+                    Mist.set('promo_codes', result.promo_codes);
+                    Mist.set('current_plan', result.current_plan);
+                    Mist.subscriptionController.reload();
+                    Mist.plansController.reload();
                 }).error(function(message) {
                     Mist.notificationController.notify('Error: ' + message);
                 }).complete(function() {
@@ -124,20 +137,22 @@ define('app/controllers/subscription', ['app/models/plan_record', 'ember'],
                     Ember.run.later(function() {
                         $('#please-wait').popup('close');
                         waitForStripeToDissappear();
-                    }, 2000);
+                    }, 3000);
                 }
                 function stripeDissappeared() {
                     // Check if user purchased
-                    Ember.run.later(function() {
-                        if (!Mist.subscriptionController.didPurchase && (Mist.data.selectedPlan || Mist.data.sendToPurchase)) {
-                            Mist.notificationController.set('msgHeader', 'Second thoughts ?');
-                            Mist.notificationController.set('msgPart1', 'So it seems like you didn\'t want to get that plan yet.');
-                            Mist.notificationController.set('msgPart2', 'It\'s ok! We will give you a free 15-day trial to get a \
-                                                                         taste of our monitoring services!');
-                            Mist.notificationController.set('msgCallback', function() {location.reload();});
-                            Mist.notificationController.showMessagebox();
-                        }
-                    }, 500);
+                    if (Mist.data) {
+                        Ember.run.later(function() {
+                            if (!Mist.subscriptionController.didPurchase && (Mist.data.selectedPlan || Mist.data.sendToPurchase)) {
+                                Mist.notificationController.set('msgHeader', 'Second thoughts ?');
+                                Mist.notificationController.set('msgPart1', 'So it seems like you didn\'t want to get that plan yet.');
+                                Mist.notificationController.set('msgPart2', 'It\'s ok! We will give you a free 15-day trial to get a \
+                                                                             taste of our monitoring services!');
+                                Mist.notificationController.set('msgCallback', function() {location.reload();});
+                                Mist.notificationController.showMessagebox();
+                            }
+                        }, 500);
+                    }
 
                     // Dispose old stripe iframe
                     $('.stripe_checkout_app').remove();

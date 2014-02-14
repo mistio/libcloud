@@ -15,7 +15,6 @@ define('app/models/plan', ['ember'],
             started: null,
             isTrial: null,
             isUpgrade: null,
-            isUpgrade: null,
             expiration: null,
             hasExpired: null,
             isCurrentPlan: null,
@@ -86,7 +85,6 @@ define('app/models/plan', ['ember'],
                     this.set('promo', null);
                     this.set('started', null);
                     this.set('isTrial', null);
-                    this.set('isUpgrade', null);
                     this.set('isUpgrade', null);
                     this.set('expiration', null);
                     this.set('hasExpired', null);

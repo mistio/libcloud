@@ -25,6 +25,11 @@ define('app/controllers/plans', ['app/models/plan', 'ember'],
 
             }.on('init'),
 
+            reload: function() {
+                this.set('content', []);
+                this.load();
+            },
+
             getPlan: function(title) {
                 return this.content.findBy('title', title);
             }

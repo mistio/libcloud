@@ -52,7 +52,7 @@
             <a class="purchase-btn"
                data-role="button"
                data-theme="d"
-               {{action "purchaseClicked" this target="view"}}>
+               {{action "purchaseClicked" target="view"}}>
                    <div>Get it!</div>
             </a>
 
@@ -71,7 +71,7 @@
                 <a class="purchase-btn"
                    data-role="button"
                    data-theme="d"
-                   {{action "purchaseClicked" this target="view"}}>
+                   {{action "purchaseClicked" target="view"}}>
                        <div>Upgrade</div>
                 </a>
             {{else}} {{#if view.plan.isCurrentPlan}}
@@ -85,7 +85,7 @@
                     <a class="purchase-btn"
                        data-role="button"
                        data-theme="d"
-                       {{action "purchaseClicked" this target="view"}}>
+                       {{action "purchaseClicked" target="view"}}>
                            <div>Renew</div>
                     </a>
                 {{else}}
@@ -100,7 +100,7 @@
                 <a class="purchase-btn"
                    data-role="button"
                    data-theme="a"
-                   {{action "purchaseClicked" this target="view"}}>
+                   {{action "purchaseClicked" target="view"}}>
                        <div>Downgrade</div>
                 </a>
             {{/if}} {{/if}}

@@ -52,12 +52,12 @@ define('app/views/plan', ['text!app/templates/plan.html', 'ember'],
 
             renderButton: function() {
                 var elementId = this.elementId;
-                $('#' + elementId + ' .plan *').fadeOut(10);
+                $('#' + elementId + ' .plan').fadeOut(10);
                 Ember.run.later(function() {
-                    $('.purchase-btn').parent().trigger('create');
-                    $('#' + elementId + ' .plan *').fadeIn();
+                    $('.purchase-btn').parent().parent().trigger('create');
+                    $('#' + elementId + ' .plan').fadeIn();
                 }, 300);
-            },
+            }.on('didInsertElement'),
 
 
             /**
@@ -69,7 +69,9 @@ define('app/views/plan', ['text!app/templates/plan.html', 'ember'],
             actions: {
 
 
-                purchaseClicked: function(plan) {
+                purchaseClicked: function() {
+
+                    var plan = this.plan;
 
                     if (plan.weightIndex == 0) {
 

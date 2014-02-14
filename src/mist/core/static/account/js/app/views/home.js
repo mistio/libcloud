@@ -136,23 +136,19 @@ define('app/views/home', ['text!app/templates/home.html', 'ember'],
 
 
                 submitNewCard: function() {
-                    $('#change-plan-dialog .ajax-loader').show();
+                    Mist.subscriptionController.startStripeTracker();
                     var token = function(res){
-                        
-                        $('div.pending-plan h1').text('Updating card details');
-                        $('div.pending-plan').show();
-                        
+                        $('#please-wait h1').text('Updating');
+                        $('#please-wait').popup('open');
                         Mist.ajax.POST('/card', {
                             'token': res.id
                         }).success(function(result) {
-                            $('div.pending-plan').hide();
-                            $('#change-plan-dialog .ajax-loader').hide();
                             Mist.notificationController.notify('Card succesfully updated');
-                            $('#current-card').val('****-****-****-' + result);
+                            Mist.detailsController.set('creditCardDummy', '****-****-****-' + result);
                         }).error(function(message) {
-                            $('div.pending-plan').hide();
-                            $('#change-plan-dialog .ajax-loader').hide();
                             Mist.notificationController.notify('Error: ' + message);
+                        }).complete(function() {
+                            $('#please-wait').popup('close');
                         })
                     };
 
@@ -222,8 +218,12 @@ define('app/views/home', ['text!app/templates/home.html', 'ember'],
 
 
                 confirmCancelation: function() {
-                    $('#cancel-plan-popup.ajax-loader').show();
-                    Mist.subscriptionController.cancelSubscription();
+                    $('#cancel-plan-popup').popup('close');
+                    Ember.run.later(function() {
+                        $('#please-wait h1').text('Updating');
+                        $('#please-wait').popup('open');
+                        Mist.subscriptionController.cancelSubscription();
+                    }, 250);
                 },
 
 
