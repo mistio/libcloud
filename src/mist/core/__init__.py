@@ -34,7 +34,8 @@ def main(global_config, **settings):
     def string_adapter(obj, request):
         return str(obj)
     json_renderer.add_adapter(object, string_adapter)
-    
+    config.add_renderer('json', json_renderer)
+
     # import routes defined in mist.io
     ## config.include(add_routes_io)
 
