@@ -168,27 +168,29 @@
 </div>
 
 
-<div id="change-password-dialog" class="mist-dialog" data-role="popup" data-overlay-theme="a" data-transition="pop">
-    <div data-role="header">
+<div id="change-password-dialog" class="large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
+    <div data-role="header" data-theme="b">
         <h1>Change password</h1>
     </div>
-    <div data-role="content" data-theme="c">
+    <div data-role="content" data-theme="a">
         <label for="current-password">Current Password:</label>
         <input type="password" data-mini="true" id="current-password"/>
         <label for="new-password">New Password:</label>
         <input type="password" data-mini="true" id="new-password"/>
         <label for="repeat-password">Confirm New Password:</label>
         <input type="password" data-mini="true" id="repeat-password"/>
-        <div class="ajax-loader"></div>
+        {{#if view.savingPassword}}
+            <div class="ajax-loader"></div>
+        {{/if}}
         <div class="btn-full ok-cancel" data-role="controlgroup" data-type="horizontal">
-            <button data-theme="c" id="button-back-password" {{action "closePasswordDialog" target="view"}}>Back</button>
-            <button data-theme="b" id="button-change-password" {{action "submitPassword" target="view"}}>Save</button>
+            <button id="button-back-password" {{action "closePasswordDialog" target="view"}}>Back</button>
+            <button data-theme="d" id="button-change-password" {{action "submitPassword" target="view"}}>Save</button>
         </div>
     </div>
 </div>
 
 
-<div id="cancel-plan-popup" class="text-align" data-role="popup" data-overlay-theme="b" data-transition="flip">
+<div id="cancel-plan-popup" class="text-align large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
     <div data-role="header" data-theme="b">
         <h1>Cancel subscription</h1>
     </div>
@@ -203,7 +205,7 @@
 </div>
 
 
-<div id="change-plan-dialog" class="text-align" data-role="popup" data-overlay-theme="b" data-transition="flip">
+<div id="change-plan-dialog" class="text-align large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
     <div data-role="header" data-theme="b">
         <h1>Change Subscription</h1>
     </div>
@@ -221,7 +223,6 @@
             <button data-theme="d" {{action "confirmChangePlan" target="view"}}>Yes</button>
         </div>
     </div>
-    <div class="ajax-loader"></div>
 </div>
 
 
@@ -246,11 +247,11 @@
 {{view Mist.MessageBoxView}}
 
 
-<div id="please-wait" data-role="popup" data-overlay-theme="a" data-dismissible="false">
-    <div data-role="header">
+<div id="please-wait" class="text-align" data-role="popup" data-overlay-theme="a" data-dismissible="false">
+    <div data-role="header" data-theme="b">
         <h1>Loading</h1>
     </div>
-    <div data-role="content" data-theme="c">
+    <div data-role="content" data-theme="a">
         <p>Please wait ...</p>
         <div class="ajax-loader"></div>
     </div>

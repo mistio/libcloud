@@ -191,6 +191,9 @@ define('app/views/home', ['text!app/templates/home.html', 'ember'],
                     } else {
                         $('#change-password-dialog .ajax-loader').show();
                         $('#change-password-ok').addClass('ui-disabled');
+
+                        var that = this;
+                        this.set('savingPassword', true);
                         Mist.ajax.POST('/account', {
                             "action": 'update_password',
                             "current_password": $('#current-password').val(),
@@ -206,6 +209,8 @@ define('app/views/home', ['text!app/templates/home.html', 'ember'],
                             Mist.notificationController.notify('Error: ' + message);
                             $('#change-password-dialog .ajax-loader').hide();
                             $('#change-password-ok').removeClass('ui-disabled');
+                        }).complete(function() {
+                            that.set('savingPassword', false);
                         });
                      }
                 },

@@ -57,6 +57,7 @@
     width: 16px;
 }
 
+
 /* Popups
 -----------------------------------------------------------------------------------------------------------*/
 .large-popup.ui-popup {
@@ -68,7 +69,7 @@
     width: 127px !important;
 }
 
-.large-popup.ui-popup.text-align p {
+.text-align p {
     text-align: center;
 }
 
