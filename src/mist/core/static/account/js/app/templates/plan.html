@@ -1,0 +1,143 @@
+<div {{bind-attr class=":plan isCurrentPlan:current"}}>
+    <div class="plan-title">
+
+        {{view.plan.title}}
+
+        {{#unless view.plan.promo}}
+            {{#if view.plan.isTrial}}
+                (trial)
+            {{/if}}
+        {{else}}
+            {{#unless view.plan.promo.notUsed}}
+                (promo)
+            {{/unless}}
+        {{/unless}}
+
+    </div>
+    <div class="plan-body">
+        <div class="plan-price">
+            {{#if view.plan.promo}}
+                <strike>
+                    {{view.priceText}}
+                </strike>
+            {{else}}
+                {{view.priceText}}
+            {{/if}}
+        </div>
+        <div class="plan-discount-price">
+            {{view.discountedPriceText}}
+        </div>
+        <div class="plan-description">
+            {{view.plan.description}}
+        </div>
+        <div class="plan-discount-description">
+            {{#if view.plan.promo}}
+                {{view.plan.promo.description}}
+            {{/if}}
+        </div>
+    </div>
+    <div class="plan-button">
+
+        <!--
+            This thing is confusing, so let's take it one step at a time
+        -->
+
+        {{#if view.plan.promo.notUsed}}
+
+            <!--
+                It's a priority to show promo offers on the button.
+                So, if there is an available promo, we show "Get it!" no matter what.
+            -->
+
+            <a class="purchase-btn"
+               data-role="button"
+               data-theme="d"
+               {{action "purchaseClicked" target="view"}}>
+                   <div>Get it!</div>
+            </a>
+
+        {{else}} {{#if view.priceText}}
+
+            <!--
+                Next, we have the plans that have a price. You might say:
+                "Hey, every plan has a price, even the Lite ($0)!".That's true
+                my friend, however we do not show a price for the Enterprise plan.
+                But what if the name of this plan changes for some reason?
+                In order to stay away from trouble, only the price is being
+                checked. If the price exists, you can buy it on the spot.
+            -->
+
+            {{#if view.plan.isUpgrade}}
+                <a class="purchase-btn"
+                   data-role="button"
+                   data-theme="d"
+                   {{action "purchaseClicked" target="view"}}>
+                       <div>Upgrade</div>
+                </a>
+            {{else}} {{#if view.plan.isCurrentPlan}}
+
+                <!--
+                    If the users plan is about to expire,
+                    let him renew it. Otherwise disable the button
+                -->
+
+                {{#if view.expirationDate}}
+                    <a class="purchase-btn"
+                       data-role="button"
+                       data-theme="d"
+                       {{action "purchaseClicked" target="view"}}>
+                           <div>Renew</div>
+                    </a>
+                {{else}}
+                    <a class="purchase-btn ui-state-disabled"
+                       data-role="button"
+                       data-theme="d">
+                           <div>Your plan</div>
+                    </a>
+                {{/if}}
+
+            {{else}}
+                <a class="purchase-btn"
+                   data-role="button"
+                   data-theme="a"
+                   {{action "purchaseClicked" target="view"}}>
+                       <div>Downgrade</div>
+                </a>
+            {{/if}} {{/if}}
+
+        {{else}}
+
+            <!--
+                Finally, we have the plan(s) that do not have a price.
+                And the only way to purchase them is to get in touch
+                with us!
+            -->
+
+            {{#if view.plan.isCurrentPlan}}
+                <a class="purchase-btn ui-state-disabled"
+                   data-role="button"
+                   data-theme="d">
+                       <div>Your plan</div>
+                </a>
+            {{else}}
+                <a class="purchase-btn"
+                   data-role="button"
+                   data-theme="d"
+                   {{action "infoClicked" target="view"}}>
+                       <div>Info</div>
+                </a>
+            {{/if}}
+
+        {{/if}} {{/if}}
+
+        <!--
+            And that concludes your tutorial on the plan button
+        -->
+
+    </div>
+    <div class="plan-expiration">
+        {{#if view.expirationDate}}
+            expires on {{view.expirationDate}}
+        {{/if}}
+    </div>
+</div>

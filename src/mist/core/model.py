@@ -93,7 +93,7 @@ class Plan(OODict):
     promo_code = StrField()
 
     def has_expired(self):
-        return self.expiration and self.expiration < time()
+        return bool(self.expiration and self.expiration < time())
 
     def extend(self, days):
         """Push expiration date that many days in the future.

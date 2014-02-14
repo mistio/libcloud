@@ -88,22 +88,28 @@ FAILED_LOGIN_RATE_LIMIT = settings.get(
 
 PLANS = [
     {
-        'title': 'Enterprise',
-        'description': '100 monitored servers',
-        'price': 'Contact us',
-        'machine_limit': ''
-    },
-    {
-        'title': 'Startup',
-        'description': '20 monitored servers',
-        'price': '$149/month',
-        'machine_limit': 20
+        'title': 'Lite',
+        'description': '0 monitored servers',
+        'price': 0,
+        'machine_limit': 0
     },
     {
         'title': 'Basic',
         'description': '5 monitored servers',
-        'price': '$39/month',
+        'price': 39,
         'machine_limit': 5
+    },
+    {
+        'title': 'Startup',
+        'description': '20 monitored servers',
+        'price': 149,
+        'machine_limit': 20
+    },
+    {
+        'title': 'Enterprise',
+        'description': 'Contact us',
+        'price': None,
+        'machine_limit': None
     }
 ]
 

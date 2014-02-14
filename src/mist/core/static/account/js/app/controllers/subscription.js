@@ -1,57 +1,66 @@
-define('app/controllers/subscription', [
-    'ember',
-    ],
+define('app/controllers/subscription', ['app/models/plan_record', 'ember'],
     /**
-     * Subscription Controller
+     *  Subscription Controller
      *
-     * @returns Class
+     *  @returns Class
      */
-    function() {
+    function(PlanRecord) {
         return Ember.Object.extend({
 
+            content: [],
             promoCode: null,
             selectedPlan: null,
 
-            cancelSubscription: function() {
+            load: function() {
+                var that = this;
+                Mist.plan_records.forEach(function(planRecord) {
+                    that.content.pushObject(PlanRecord.create(planRecord));
+                });
+            }.on('init'),
+
+            reload: function() {
+                this.set('content', []);
+                this.load();
+            },
+
+            cancelSubscription: function(callback) {
                 $('#please-wait h1').text('Updating');
                 $('#please-wait').popup('open');
-                $.ajax({
-                    url: '/account',
-                    type: 'POST',
-                    headers: {'cache-control': 'no-cache'},
-                    data: {'action': 'cancel_plan'},
-                    success: function() {
-                        location.reload();
-                    },
-                    error: function(jqXHR) {
-                        Mist.notificationController.notify('Error: ' + jqXHR.responseText);
-                        $('#please-wait').popup('close');
-                    }
+                Mist.ajax.POST('/account', {
+                    'action': 'cancel_plan'
+                }).success(function(result) {
+                    Mist.set('plan_records', result.user_plans);
+                    Mist.set('promo_codes', result.promo_codes);
+                    Mist.set('current_plan', result.current_plan);
+                    Mist.subscriptionController.reload();
+                    Mist.plansController.reload();
+                }).error(function(message) {
+                    Mist.notificationController.notify('Error: ' + message);
+                }).complete(function() {
+                    $('#please-wait').popup('close');
                 });
             },
 
             purchaseSubFunction: function(result) {
                 $('#please-wait h1').text('Updating');
-                $('#please-wait').popup('open');
+                Ember.run.later(function() {
+                    $('#please-wait').popup('open');
+                }, 300);
                 Mist.subscriptionController.set('didPurchase', true);
-                var payload = {
+                Mist.ajax.POST('/purchase', {
                     'token': result ? result.id : null,
                     'plan': Mist.subscriptionController.selectedPlan,
                     'promo_code': Mist.subscriptionController.promoCode
-                };
-                $.ajax({
-                    url: '/purchase',
-                    type: 'POST',
-                    dataType: 'json',
-                    headers: { 'cache-control': 'no-cache' },
-                    data: JSON.stringify(payload),
-                    success: function() {
-                        location.reload();
-                    },
-                    error: function(jqXHR) {
-                        Mist.notificationController.notify('Error: ' + jqXHR.responseText);
-                        $('#please-wait').popup('close');
-                    }
+                }).success(function(result) {
+                    Mist.set('plan_records', result.user_plans);
+                    Mist.set('promo_codes', result.promo_codes);
+                    Mist.set('current_plan', result.current_plan);
+                    Mist.subscriptionController.reload();
+                    Mist.plansController.reload();
+                }).error(function(message) {
+                    Mist.notificationController.notify('Error: ' + message);
+                }).complete(function() {
+                    $('#please-wait').popup('close');
                 });
             },
 
@@ -81,15 +90,12 @@ define('app/controllers/subscription', [
                     });
                     var name = 'Monitor up to ' + plan.machine_limit + ' servers';
                     var description = '30-day money back guarantee';
-                    var price = null;
+                    var price = plan.price;
 
                     if (promo) {
-                        price = plan.price.substring(plan.price.lastIndexOf('$') + 1, plan.price.lastIndexOf('/'));
-                        price = Math.round(parseInt(price) * (1 - (promo.discount/100)));
-                    } else {
-                        price = plan.price;
+                        price = Math.round(parseInt(plan.price) * (1 - (promo.discount/100)));
                     }
-                    price = parseInt(price.split('/')[0].split('$')[1]) * 100;
+                    price *= 100;
 
                     StripeCheckout.open({
                         key:         STRIPE_PUBLIC_KEY,
@@ -97,7 +103,7 @@ define('app/controllers/subscription', [
                         token:       that.purchaseSubFunction,
                         address:     true,
                         currency:    'usd',
-                        //image:       '/logo_splash.png',
+                        //image:       '/resources/logo_splash.png', // looks bad
                         amount:      price,
                         panelLabel:  'Checkout',
                         description: description,
@@ -131,20 +137,22 @@ define('app/controllers/subscription', [
                     Ember.run.later(function() {
                         $('#please-wait').popup('close');
                         waitForStripeToDissappear();
-                    }, 2000);
+                    }, 3000);
                 }
                 function stripeDissappeared() {
                     // Check if user purchased
-                    Ember.run.later(function() {
-                        if (!Mist.subscriptionController.didPurchase && (Mist.data.selectedPlan || Mist.data.sendToPurchase)) {
-                            Mist.notificationController.set('msgHeader', 'Second thoughts ?');
-                            Mist.notificationController.set('msgPart1', 'So it seems like you didn\'t want to get that plan yet.');
-                            Mist.notificationController.set('msgPart2', 'It\'s ok! We will give you a free 15-day trial to get a \
-                                                                         taste of our monitoring services!');
-                            Mist.notificationController.set('msgCallback', function() {location.reload();});
-                            Mist.notificationController.showMessagebox();
-                        }
-                    }, 500);
+                    if (Mist.data) {
+                        Ember.run.later(function() {
+                            if (!Mist.subscriptionController.didPurchase && (Mist.data.selectedPlan || Mist.data.sendToPurchase)) {
+                                Mist.notificationController.set('msgHeader', 'Second thoughts ?');
+                                Mist.notificationController.set('msgPart1', 'So it seems like you didn\'t want to get that plan yet.');
+                                Mist.notificationController.set('msgPart2', 'It\'s ok! We will give you a free 15-day trial to get a \
+                                                                             taste of our monitoring services!');
+                                Mist.notificationController.set('msgCallback', function() {location.reload();});
+                                Mist.notificationController.showMessagebox();
+                            }
+                        }, 500);
+                    }
 
                     // Dispose old stripe iframe
                     $('.stripe_checkout_app').remove();
