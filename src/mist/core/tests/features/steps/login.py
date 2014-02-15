@@ -23,7 +23,6 @@ from time import sleep
 from random import randrange
 from behave import given, when, then
 
-from general import time_fast, rand_str
 
 from behaving.web.steps import *
 from behaving.mail.steps import *
@@ -31,10 +30,10 @@ from behaving.mail.steps import *
 MIST_URL = 'http://127.0.0.1:6543'
 
 
-@when(u'I visit mist.io')
-def login_visit_home_page(context):
-    context.browser.visit(MIST_URL)
-
+# @when(u'I visit mist.io')
+# def login_visit_home_page(context):
+#     context.browser.visit(MIST_URL)
+#
 
 @when(u'I click outside of the popup')
 def login_click_outside_popup(context):
