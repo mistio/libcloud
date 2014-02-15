@@ -133,14 +133,9 @@ def manage(request):
     }
 
 
-@view_config(route_name='feedback', renderer='templates/account.pt')
-@view_config(route_name='account', renderer='templates/account.pt')
-def account(request):
-    """Account view."""
-    user = user_from_request(request, redirect=True)
-    if request.path.split('/')[-1] == 'feedback':
-        return HTTPFound('/account#feedback')
-
+def get_all_user_plan_info(user):
+    """Helper function that returns a view of user current plan and available
+    promo codes"""
     def promo_reduced_view(promo):
         return {
             'plans': promo.plans,
@@ -152,18 +147,40 @@ def account(request):
             'stripe_coupon_id': promo.stripe_coupon_id,
             'send_to_purchase': promo.send_to_purchase
         }
-
     promos = []
     for promo_code in user.promo_codes:
         promo = Promo()
         promo.get_from_code(promo_code)
-        promos.append(promo_reduced_view(promo))
+        if promo.expiration > time():
+            promos.append(promo_reduced_view(promo))
     curr_plan = curr_plan_as_dict(user)
-    if curr_plan.get('promo_code'):
-        code = curr_plan['promo_code']
-        promo = Promo()
-        promo.get_from_code(code)
-        curr_plan['promo_code'] = promo_reduced_view(promo)
+    if curr_plan:
+        if curr_plan.get('promo_code'):
+            code = curr_plan['promo_code']
+            promo = Promo()
+            promo.get_from_code(code)
+            curr_plan['promo_code'] = promo_reduced_view(promo)
+        else:
+            curr_plan['promo_code'] = None
+
+    return curr_plan, promos
+
+
+@view_config(route_name='feedback', renderer='templates/account.pt')
+@view_config(route_name='account', renderer='templates/account.pt')
+def account(request):
+    """Account view."""
+    user = user_from_request(request, redirect=True)
+    if request.path.split('/')[-1] == 'feedback':
+        return HTTPFound('/account#feedback')
+
+    monitored_machines = []
+    for backend_id, backend in user.backends.iteritems():
+        for machine_id, machine in backend.machines.iteritems():
+            if machine.hasMonitoring:
+                monitored_machines.append([backend_id, machine_id])
+
+    curr_plan, promos = get_all_user_plan_info(user)
 
     return {
         'email': json.dumps(user.email),
@@ -179,7 +196,7 @@ def account(request):
         'promo_codes': json.dumps(promos),
         'card': json.dumps(user.card),
         'stripe_public_api_key': json.dumps(config.STRIPE_PUBLIC_APIKEY),
-        'mon_machines': json.dumps([]),  # FIXME: get_mon_count(user),
+        'mon_machines': json.dumps(monitored_machines),
         'js_build' : config.JS_BUILD,
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
     }
@@ -217,7 +234,12 @@ def purchase_plan(request):
                                              "previously been assigned.")
             mist.core.methods.assign_promo(user, promo_code)
     mist.core.methods.purchase_plan(user, plan_title, promo_code, card)
-    return {}
+    curr_plan, promos = get_all_user_plan_info(user)
+    return {
+        'current_plan': curr_plan,
+        'user_plans': get_subscription_history(user),
+        'promo_codes': promos,
+    }
 
 
 @view_config(route_name='stripe', request_method='POST')
@@ -254,8 +276,14 @@ def receive_stripe_webhooks(request):
             with user.lock_n_load():
                 user.plans[-1].expiration = time()
                 user.save()
-        # log_event(user.email, action=hook_type)
-        disable_monitoring_all(user)
+            # log_event(user.email, action=hook_type)
+            ## Currently we don't disable monitoring, we simply notify admins
+            subject = "Plan subscription expired (stripe webhook)"
+            body = "User: %s\nMonitored machines: %d\nPlan:\n%s" % \
+                   (user.email, user.count_mon_machines(), user.plans[-1])
+            send_email(subject, body, config.NOTIFICATION_EMAIL)
+            # mist.core.methods.disable_monitoring_all(user, no_ssh=True)
+
     except Exception as e:
         action = 'stripeFailed%s' % hook_type
         # log_event(email='', action=action)
@@ -282,7 +310,12 @@ def update_user_settings(request):
 
     if action == 'cancel_plan':
         mist.core.methods.cancel_plan(user)
-        return {}
+        curr_plan, promos = get_all_user_plan_info(user)
+        return {
+            'current_plan': curr_plan,
+            'user_plans': get_subscription_history(user),
+            'promo_codes': promos,
+        }
 
     if action == 'update_details':
         with user.lock_n_load():
@@ -299,6 +332,12 @@ def update_user_settings(request):
             user.feedback.improve = params.get('improve')
             if params.get('feedback'):
                 user.feedback.submitted = True
+                subject = "User submitted feedback"
+                body = "User %s (%s %s) submitted feedback\n" % \
+                    (user.email, user.first_name, user.last_name)
+                for key, value in user.feedback.as_dict().items():
+                    body += "%s: %s\n" % (key, value)
+                send_email(subject, body, config.NOTIFICATION_EMAIL)
             user.save()
         return {}
 

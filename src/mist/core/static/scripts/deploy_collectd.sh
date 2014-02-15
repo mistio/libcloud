@@ -29,6 +29,11 @@ $(command -v sudo) su - root -c "cat > $CRON_FILE << EOF
 EOF"
 }
 
+add_rc_local()
+{
+$(command -v sudo) su - root -c "echo '$DAEMON -C $CONFIG_FILE -P $PID_FILE;' >> /etc/rc.local"
+}
+
 start_collectd()
 {
 $DAEMON -C $CONFIG_FILE -P $PID_FILE
@@ -246,6 +251,11 @@ then
         deploy_ami
 fi
 
-add_cron
+if [ "$(ps aux|grep cron|grep -v 'grep')" ]
+then
+    add_cron
+else
+    add_rc_local
+fi
 start_collectd
 pgrep collectd

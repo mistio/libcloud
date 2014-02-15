@@ -3,12 +3,12 @@ require.config({
     baseUrl: 'core/account/js/',
     waitSeconds: 200,
     paths: {
-        jquery: 'lib/jquery-2.0.3',
+        jquery: 'lib/jquery-1.10.2',
         text: 'lib/require/text',
-        ember: 'lib/ember-1.0.0',
+        ember: 'lib/ember-1.1.2.min',
         handlebars: 'lib/handlebars-1.0.0',
-        mobile: 'lib/jquery.mobile-1.3.2',
-        md5: 'lib/md5'
+        mobile: 'lib/jquery.mobile-1.4.0-rc.1',
+        md5: 'lib/md5',
     },
     shim: {
         'ember': {
@@ -21,59 +21,68 @@ require.config({
 define( 'app', [
     'jquery',
     'app/views/home',
+    'app/views/plan',
     'app/views/feedback',
+    'app/views/user_menu',
     'app/views/countries',
     'app/views/messagebox',
+    'app/controllers/plans',
     'app/controllers/notification',
     'app/controllers/details',
     'app/controllers/subscription',
     'ember'
     ], function($,
                 Home,
+                Plan,
                 Feedback,
+                UserMenu,
                 Countries,
                 MessageBox,
+                PlansController,
                 NotificationController,
                 DetailsController,
                 SubscriptionController
                 ) {
     function initialize() {
 
-        Ember.LOG_BINDINGS = false;
-        $(document).bind("mobileinit", function(){
+        // JQM init event
+
+        $(document).bind('mobileinit', function() {
+            $('#splash').fadeOut(650);
             $.mobile.ajaxEnabled = false;
-            $.mobile.hashListeningEnabled = false;
-            $.mobile.linkBindingEnabled = false;
             $.mobile.pushStateEnabled = false;
-            $('body').css('overflow', '');
+            $.mobile.linkBindingEnabled = false;
+            $.mobile.hashListeningEnabled = false;
+            $.mobile.panel.prototype._bindUpdateLayout = function(){};
+            $('body').css('overflow','auto');
         });
+        
+        // Hide error boxes on page unload
+
+        window.onbeforeunload = function() {
+            $('.ui-loader').hide();
+        };
+
+        // Ember Application
 
         App = Ember.Application.create({
-            rootElement: 'body',
-            LOG_TRANSITIONS: false,
-            LOG_STATE_TRANSITIONS: false,
-            email: null,
-            password: null,
-
-            ready: function(){
-                Em.run.next(function(){
-                    var id = false;
-                    for(key in Ember.View.views) {
-                        if("application" == Ember.View.views[key].renderedName) {
-                            id = key;
-                        }
-                    }
-                    if(id){
-                        $("#" + id).attr('data-role', 'page');
-                        require(['mobile'], function(){
-                            console.log('jqm loaded');
-                        });
-                    }
-                });
+            ready: function() {
+                require(['mobile']);
             }
         });
 
-        App.set('plans', PLANS);
+        // Globals
+
+        App.getMonthName = function(date) {
+            var m = ['January','February','March','April','May','June','July',
+            'August','September','October','November','December'];
+            return m[date.getMonth()];
+        }
+
+        window.Mist = App;
+
+        App.set('ajax', new AJAX(''));
+        App.set('plans', PLANS ? PLANS : []);
         App.set('email', EMAIL);
         App.set('firstName', FIRST_NAME);
         App.set('lastName', LAST_NAME);
@@ -82,11 +91,15 @@ define( 'app', [
         App.set('number_of_people', NUMBER_OF_PEOPLE);
         App.set('company_name', COMPANY_NAME);
         App.set('current_plan', CURRENT_PLAN);
-        App.set('user_plans', USER_PLANS);
+        App.set('plan_records', USER_PLANS ? USER_PLANS : []);
         App.set('mon_count', MON_COUNT);
         App.set('promo_codes', PROMO_CODES);
-        App.set('notificationController', NotificationController.create());
+
+        // Ember controllers
+
+        App.set('plansController', PlansController.create());
         App.set('detailsController', DetailsController.create());
+        App.set('notificationController', NotificationController.create());
         App.set('subscriptionController', SubscriptionController.create());
         
         App.Router.map(function() {
@@ -109,46 +122,88 @@ define( 'app', [
             ]
         });
         
+        App.PlanView = Plan;
         App.HomeView = Home;
+        App.UserMenuView = UserMenu;
         App.FeedbackView = Feedback;
         App.CountriesView = Countries;
         App.MessageBoxView = MessageBox;
-        
-        /*
-         *  PLAN CONFIGURATION FOR BETTER
-         *  HANDLEBARS RENDERING (MAINLY)
-         *
-         */
-        
-        App.plans.push({
-            'expiration': 0,
-            'machine_limit': 0,
-            'promo_code': 0,
-            'price': '$0/month',
-            'started': 0,
-            'title': 'Free',
-            'has_expired': false,
-            'isTrial': false,
-        });
-        
-        App.plans.forEach(function(plan) {
-            plan.machine_limit = plan.machine_limit.toString();
-            if (plan.title == 'Startup') {
-                plan.hasTrial = true;
-            }
-        });
-        
-        App.plans.reverse();
 
-        if (!App.current_plan.title || App.current_plan.has_expired) {
-            App.set('current_plan', App.plans[0]);
-        }
-        
-        // Expose the application globally
-        window.Mist = App;
         return App;
     }
 
+
+    /**
+     * 
+     *  Ajax wrapper constructor
+     * 
+     */
+
+    function AJAX (csrfToken) {
+
+        this.GET = function(url, data) {
+            return this.ajax('GET', url, data);
+        };
+        this.PUT = function(url, data) {
+            return this.ajax('PUT', url, data);
+        };
+        this.POST = function(url, data) {
+            return this.ajax('POST', url, data);
+        };
+        this.DELETE = function(url, data) {
+            return this.ajax('DELETE', url, data);
+        };
+        this.ajax = function(type, url, data) {
+
+            var ret = {};
+            var call = {};
+
+            call.success = function(callback) {
+                ret.success = callback;
+                return call;
+            };
+            call.error = function(callback) {
+                ret.error = callback;
+                return call;
+            };
+            call.complete = function(callback) {
+                ret.complete = callback;
+                return call;
+            };
+            call.ajax = function() {
+
+                if (type != 'GET') {
+                    if (data) { data.csrf_token = csrfToken; }
+                    else { data = {'csrf_token': csrfToken}; }
+                }
+
+                var ajaxObject = {
+                    url: url,
+                    type: type,
+                    data: JSON.stringify(data),
+                    complete: function(jqXHR) {
+                        if (jqXHR.status == 200) {
+                            if (ret.success)
+                                ret.success(jqXHR.responseJSON);
+                        } else if (ret.error) {
+                            ret.error(jqXHR.responseText);
+                        }
+                        if (ret.complete)
+                            ret.complete(jqXHR.status == 200, jqXHR.responseJSON);
+                    }
+                }
+
+                if (Object.keys(data).length === 0) {
+                    delete ajaxObject.data;
+                }
+
+                $.ajax(ajaxObject);
+
+                return call;
+            };
+            return call.ajax();
+        };
+    }
 
     var allImgs = [],
         imgUrls = [],
