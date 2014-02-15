@@ -2,12 +2,19 @@ from mist.io.tests.features.steps import general
 
 from behave import *
 from time import sleep
+from random import choice
+
+import string
 
 MIST_URL = 'http://127.0.0.1:6543/'
 time_fast = 1
 time_mid  = 3
 time_slow = 5
 time_vslow = 7
+
+
+def rand_str(length=8, chars=string.letters + string.digits):
+    return ''.join([choice(chars) for i in range(length)])
 
 @when(u'I click the "{button_text}" button in "{parent_header}"')
 def click_button_by_text_and_parent_header(context, button_text, parent_header):
