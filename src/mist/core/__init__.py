@@ -2,6 +2,7 @@ import logging
 
 from pyramid.config import Configurator
 from pyramid.request import Request
+from pyramid.renderers import JSON
 
 from beaker.middleware import SessionMiddleware
 
@@ -27,6 +28,13 @@ def main(global_config, **settings):
     # libcloud.security.VERIFY_SSL_CERT = False
 
     config = Configurator()
+
+    # Add custom adapter to the JSON renderer to avoid serialization errors
+    json_renderer = JSON()
+    def string_adapter(obj, request):
+        return str(obj)
+    json_renderer.add_adapter(object, string_adapter)
+    config.add_renderer('json', json_renderer)
 
     # import routes defined in mist.io
     ## config.include(add_routes_io)

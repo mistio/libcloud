@@ -28,7 +28,9 @@ from mist.core.exceptions import RuleNotFoundError, UserNotFoundError
 from mist.io.exceptions import MachineNotFoundError
 from mist.io.model import Keypair
 
+
 import mist.io.model
+import mist.core.helpers
 from mist.core import config
 
 log = logging.getLogger(__name__)
@@ -70,7 +72,7 @@ class Rule(OODict):
         elif self.operator == 'gt':
             operator = "greater than"
         else:
-            raise Exception("wtf, don't know operator %s" % self.operator)
+            operator = "?"
         condition = "%s %s %s for %s seconds" % (self.metric,
                                                  operator,
                                                  self.value,
@@ -91,7 +93,7 @@ class Plan(OODict):
     promo_code = StrField()
 
     def has_expired(self):
-        return self.expiration and self.expiration < time()
+        return bool(self.expiration and self.expiration < time())
 
     def extend(self, days):
         """Push expiration date that many days in the future.
@@ -100,9 +102,17 @@ class Plan(OODict):
         from now.
 
         """
-        if not self.expiration:
+        if not self.expiration or self.expiration < time():
             self.expiration = time()
         self.expiration += 60 * 60 * 24 * days
+
+    def __str__(self):
+        return "\n".join([
+            "title: %s (trial=%s, promo=%s)" % (self.title, self.isTrial, self.promo_code),
+            "machine_limit: %s" % self.machine_limit,
+            "started: %s" % mist.core.helpers.ts_to_str(self.started),
+            "expires: %s" % mist.core.helpers.ts_to_str(self.expiration),
+        ])
 
 
 class Plans(FieldsList):
