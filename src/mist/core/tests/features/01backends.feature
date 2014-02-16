@@ -3,7 +3,6 @@ Feature: Backend
 
 
     Background:
-        #Given a browser
         Given "NinjaTester" as the persona
         When I visit mist.io
         And I login as admin
