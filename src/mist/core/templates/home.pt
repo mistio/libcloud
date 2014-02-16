@@ -48,7 +48,9 @@
                   <li>Send commands securely from your phone or tablet.</li>
                   <li>Spin up and bootstrap new servers.</li>
                   <li>Tag server groups and manage ssh keys</li>                 
-                </ul>            
+                </ul>  
+                <a class="button signup-button" data-rel="popup" href="#signup" id="control-signup-button">Get Started Now</a>
+                          
               </div>
             </div>
             
@@ -62,7 +64,8 @@
                   <li>Real time graphs.</li>
                   <li>Get actionable alerts.</li>
                   <li>Set automated responses</li>
-                </ul>                
+                </ul>  
+                <a class="button signup-button" data-rel="popup" href="#signup" id="monitor-signup-button">Start Free Trial</a>
               </div>
             </div>
             
@@ -75,12 +78,13 @@
                   <li>Get <a target="_new" href="https://github.com/mistio/mist.io">the source</a>.</li>
                   <li>Write custom plugins</li>
                 </ul>
+                <a class="button signup-button" data-rel="popup" href="#signup" id="monitor-signup-button">Start Hacking!</a>                
               </div>
             </div>
             
             <div id="testimonials" class="wrap-section">
               <div class="section">
-                <h2 class="section-title">DON'T TAKE OUR WORD FOR IT?</h2>
+                <h2 class="section-title">DON'T JUST TAKE OUR WORD FOR IT.</h2>
                 <h2>See what some of our users say</h2>
                 <ol class="dots">
                     <li class="dot active">1</li>
@@ -157,26 +161,23 @@
                       <h2 id="howitworks-title" class="section-title">How it works</h2>
                       <div class="feature">
         
-                        <h3><span class="step-h3id">Step 1:</span> Configure</h3>
+                        <h3>Configure</h3>
                         <div id="howitworks-step1" class="howitworks-step"></div>
                         <p>Add the API keys of the cloud providers you want to manage &amp; monitor. All your virtual machines will be available under a <b>unified interface</b>.</p>
                       </div>
                       <div class="feature">
         
-                        <h3><span class="step-h3id">Step 2:</span> Manage</h3>
+                        <h3>Manage</h3>
                         <div id="howitworks-step2" class="howitworks-step"></div>
                         <p>Create, reboot or destroy virtual machines. View their metadata, tag and search them. Assign keys and <b>send shell commands</b> through the web.
                         </p>
                       </div>
                       <div class="feature">
         
-                        <h3><span class="step-h3id">Step 3:</span> Stay on top</h3>
+                        <h3>Stay on top</h3>
                         <div id="howitworks-step3" class="howitworks-step"></div>
                         <p>Enable <b>monitoring</b>, <b>alerting</b> &amp; <b>automation</b>. You'll know right away if anything goes wrong. You can <b>address issues from anywhere</b>, using your phone or tablet.
                         </p>
-                      </div>
-                      <div class="screencast">
-                          <a href="#screencast" id="screencast-link" class="button">Play screencast</a>
                       </div>
                 </div>
                <div class="section pricing-container">

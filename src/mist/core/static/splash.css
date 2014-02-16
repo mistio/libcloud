@@ -395,12 +395,12 @@ px      68    160    252    344    436    528    620    712    804    896    */
     background-color: #444;
 }
 
-#header .header-item.blog {
+#header .header-item.blog, #header .header-item.about {
     font-weight: normal;
     line-height: 24px;
 }
 
-#header .header-item.blog:hover {
+#header .header-item.blog:hover, #header .header-item.about:hover {
     font-weight: bold;
 }
 
@@ -640,15 +640,14 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #control *, #extend * {
     color: #ffffff;
-    font-weight: 400;  
 }
 
 .wrap-section ul {
     list-style: none;
     margin-left: 3px;
     font-size: 20px;
-    font-weight: 300;
-    line-height: 60px;
+    font-weight: 400;
+    line-height: 50px;    
 }
 
 #monitor {
@@ -673,10 +672,10 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #extend {
-    background: #8c8c8e url('images/background_laptop.png') top right no-repeat;    
+    background: #fdfdfd url('images/background_laptop.png') top right no-repeat;    
     text-shadow: #333 1px 1px 1px;
     color: #ffffff;
-    height: 500px;    
+    height: 521px;    
 }
 
 #extend .section {
@@ -695,8 +694,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 .feature {
-    width: 500px;
-    margin: 10px 0px 10px 2px;
+    width: 280px;
+    margin: 20px;
     float: left;
 }
   
