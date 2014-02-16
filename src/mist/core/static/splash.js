@@ -142,6 +142,20 @@ $(document).ready(function() {
         _gaq.push(['_trackEvent', 'Singup', 'Menu']);
     });
 
+    $('.signup-tos-btn').click(function () {
+        if ($('#signup-form').css('display') == 'none') {
+            $('#signup-form').show();
+            $('#signup-tos').hide();
+            // google analytics, fire tracking event
+            _gaq.push(['_trackEvent', 'BackSignUpTos', 'Menu']);
+        } else {
+            $('#signup-tos').show();
+            $('#signup-form').hide();
+            // google analytics, fire tracking event
+            _gaq.push(['_trackEvent', 'SignUp-Tos', 'Menu']);
+        }
+
+    })
     $('#login-header-link').click(function(e) {
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Login', 'Menu']);
