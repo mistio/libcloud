@@ -146,6 +146,7 @@
                     Terms of Service
                 </div>
             </div>
+            <a data-role="button" data-rel="back">Back</a>
         </div>
 
 
@@ -158,6 +159,7 @@
             <div class="ui-content" data-theme="a">
                 <div tal:content="structure privacy_policy"></div>
             </div>
+            <a data-role="button" data-rel="back">Back</a>
         </div> 
 
     <!-- Signup Popup --

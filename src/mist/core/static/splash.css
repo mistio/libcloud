@@ -13,7 +13,19 @@
 -----------------------------------------------------------------------------------------------------------*/
 
 #tos, #privacy {
-    width: 320px;
+    width: 70%;
+    margin: auto;
+}
+
+@media screen and (max-width: 600px) {
+    #tos, #privacy {
+        width: 300px;
+        max-width: 100%;
+    }
+}
+
+#tos .ui-btn, #privacy .ui-btn {
+    margin: 1em;
 }
 
 #tos .ui-header h1, #privacy .ui-header h1 {
@@ -27,7 +39,7 @@
     background-color: #FFFFFF;
     padding: 1em;
     overflow-y: scroll;
-    height: 300px;
+    height: 280px;
 }
 
 #tos li {
