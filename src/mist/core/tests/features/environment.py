@@ -3,6 +3,8 @@ from random import random
 from hashlib import sha256
 
 from behaving import environment as benv
+from behaving.personas.steps import *
+from behaving.web.steps import *
 from libcloud.compute.types import Provider
 from pymongo import MongoClient
 
