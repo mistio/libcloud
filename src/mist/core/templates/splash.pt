@@ -63,7 +63,7 @@
             </a>
 
             <span id="header-sections">
-              <a class="header-item right button" data-rel="dialog" data-transition="pop" href="#signup">Sign Up</a>
+              <a class="header-item right button" data-rel="popup" href="#signup">Sign Up</a>
               <a class="header-item right button signin" data-rel="dialog" data-transition="pop" data-overlay-theme="C" href="#login" id="login-header-link">Sign In</a>
               <a class="header-item right blog" href="http://blog.mist.io">BLOG</a>
             </span>
@@ -162,42 +162,44 @@
             <a data-role="button" data-rel="back">Back</a>
         </div> 
 
-    <!-- Signup Popup --
+        <!-- Signup Popup -->
 
-    <div id="signup" data-role="popup" data-transition="pop" data-position-to="window">
+        <div id="signup" data-role="popup" data-transition="pop"
+             data-position-to="window" data-overlay-theme="b">
 
-        <div data-role="header" data-theme="b">
-            <h1>Welcome to mist.io!</h1>
-        </div>
+            <div data-role="header" data-theme="b">
+                <h1>Welcome to mist.io!</h1>
+            </div>
 
-        <div data-role="content">
+            <div class="ui-content">
 
-            <label for="name">What's your name?</label>
-            <input type="text" id="name" placeholder="First &amp; Last Name" />
+                <label for="name">What's your name?</label>
+                <input type="text" id="name" placeholder="First &amp; Last Name" />
 
-            <label for="email">What's your e-mail address?</label>
-            <input type="text" id="email" placeholder="E-mail" />
+                <label for="email">What's your e-mail address?</label>
+                <input type="text" id="email" placeholder="E-mail" />
 
-            <p>By signing up, you agree to our <a href="#tos-popup" data-rel="popup" data-inline="true" data-transition="pop" data-position-to="window">terms of service</a>.</p>
+                <p>By signing up, you agree to our <a href="#tos-popup" data-rel="popup" data-inline="true" data-transition="pop" data-position-to="window">terms of service</a>.</p>
 
-            <button id="signup-button" data-theme="d">Sign Up</button>
+                <a class="ui-btn ui-corner-all ui-btn-a" data-rel="back">Back</a>
+                <a class="ui-btn ui-corner-all ui-btn-d" id="signup-button">Sign Up</a>
 
-            <div class="ajax-loader"></div>
-            <div class="ajax-error"></div>
+                <div class="ajax-loader"></div>
+                <div class="ajax-error"></div>
 
-            <!-- terms of service
-            <div data-role="popup" class="modal fade" id="tos-popup" data-overlay-theme="a" >
-                <div class="modal-header" data-role="header">
-                    <h4>Terms of Service</h4>
-                </div>
-                <div data-role="content">
-                    <div id="tos-content" tal:content="structure tos">
-                    Terms of Service                
+                <!-- terms of service
+                <div data-role="popup" class="modal fade" id="tos-popup" data-overlay-theme="a" >
+                    <div class="modal-header" data-role="header">
+                        <h4>Terms of Service</h4>
                     </div>
-                </div>
-            </div> --
+                    <div data-role="content">
+                        <div id="tos-content" tal:content="structure tos">
+                        Terms of Service
+                        </div>
+                    </div>
+                </div> -->
+            </div>
         </div>
-    </div> -->
 
     <!--modal success signup --
     <div data-role="dialog" class="modal fade" id="success-signup">

@@ -2,14 +2,14 @@
 /* Import css files
 -----------------------------------------------------------------------------------------------------------*/
 
-/*
+
 @import url('theme.css');
 /*
 @import url('jquery.mobile.icons.min.css');
 @import url('jquery.mobile.structure-1.4.0.min.css');
 */
 
-/* TOS / Privacy Popup
+/* TOS / Privacy / SIGNUP Popup
 -----------------------------------------------------------------------------------------------------------*/
 
 #tos, #privacy {
@@ -24,11 +24,11 @@
     }
 }
 
-#tos .ui-btn, #privacy .ui-btn {
+#tos .ui-btn, #privacy .ui-btn, #signup .ui-btn {
     margin: 1em;
 }
 
-#tos .ui-header h1, #privacy .ui-header h1 {
+#tos .ui-header h1, #privacy .ui-header h1, #signup .ui-header h1 {
     line-height: 18px;
     letter-spacing: 0;
     color: #FFFFFF;
@@ -42,6 +42,23 @@
     height: 280px;
 }
 
+#signup .ui-content {
+    background-color: #FFFFFF;
+    padding: 1em;
+}
+
+#signup .ui-btn {
+    display: inline-block;
+    margin: 0;
+    width: 137px;
+    margin-top: 24px;
+}
+
+@media screen and (max-width: 400px) {
+    #signup .ui-btn {
+        width: 92px;
+    }
+}
 #tos li {
     list-style-type: none;
 }
