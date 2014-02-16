@@ -1,4 +1,7 @@
 $(document).bind('pageinit', function() {
+
+    console.info('pageinit');
+
     if (window.location.hash == '#thankyou' || window.location.hash == '#badkey'
         || window.location.hash == 'pwreset') {
         $.mobile.changePage(window.location.hash);
@@ -171,9 +174,9 @@ $(document).ready(function() {
         var company_name = $('#company_name').val();
         var numberofservers = $('#number_of_servers').val();
         if (validateEmail(mail) && name && company_name && numberofservers) {
-            $('#signup-button').button('enable');
+            //$('#signup-button').button('enable');
         } else {
-            $('#signup-button').button('disable');
+            //$('#signup-button').button('disable');
         }
     }
     $(document).on('keyup change click', '#signup .modal-body input', function() {
@@ -187,9 +190,9 @@ $(document).ready(function() {
         var pass1 = $("#pwreset input[name='password']").val();
         var pass2 = $("#pwreset input[name='password_confirm']").val();
         if (pass1.length && pass1==pass2) {
-            $('#pwreset .modal-footer input').button('enable');
+            //$('#pwreset .modal-footer input').button('enable');
         } else {
-            $('#pwreset .modal-footer input').button('disable');
+            //$('#pwreset .modal-footer input').button('disable');
         }
     });
 
@@ -197,9 +200,9 @@ $(document).ready(function() {
         var pass1 = $("#pwset input[name='password']").val();
         var pass2 = $("#pwset input[name='password_confirm']").val();
         if (pass1.length && pass1==pass2) {
-            $('#pwset .modal-footer input').button('enable');
+            //$('#pwset .modal-footer input').button('enable');
         } else {
-            $('#pwset .modal-footer input').button('disable');
+            //$('#pwset .modal-footer input').button('disable');
         }
     });
 

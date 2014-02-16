@@ -1,6 +1,7 @@
 <!doctype html>
 <html metal:define-macro="splash">
-  <head>
+<head>
+
     <meta charset="utf-8"/>
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0" />
@@ -18,7 +19,13 @@
     <script tal:condition="token|nothing" tal:content="string: var PROMO_TOKEN='${token}'" />
     <metal:block define-slot="head" />
 
+    <link href='https://code.jquery.com/mobile/1.4.1/jquery.mobile-1.4.1.min.css' rel='stylesheet' type='text/css'/>
+    <script src="https://code.jquery.com/jquery-2.0.3.min.js"></script>
+    <script src="http://code.jquery.com/mobile/1.4.1/jquery.mobile-1.4.1.min.js"></script>
+
+
     <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css' />
+    
     <link rel="stylesheet" href="/core/splash.css" />
     <link rel="shortcut icon" href="/core/favicon.ico" />
 
@@ -34,135 +41,165 @@
         var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
       })();
     </script>
-  </head>
+</head>
 
-  <body lang="en">
-    <div data-role="page" id="main-page">
+<body lang="en">
+
+    <div id="main-page" data-role="page">
+
+
+        <!--
+
+            HEADER
+
+        -->
+
         <div id="wrap-header" data-role="header">
+
           <div id="header">
-            <a class="active header-title" href="/"><span id="header-logo"></span></a>
+
+            <a class="active header-title" href="/">
+                <span id="header-logo"></span>
+            </a>
+
             <span id="header-sections">
               <a class="header-item right button" data-rel="dialog" data-transition="pop" href="#signup">Sign Up</a>
               <a class="header-item right button signin" data-rel="dialog" data-transition="pop" data-overlay-theme="C" href="#login" id="login-header-link">Sign In</a>
               <a class="header-item right blog" href="http://blog.mist.io">BLOG</a>
             </span>
+
           </div>
+
+        </div> <!-- HEADER -->
+
+
+        <!-- 
+            CONTENT
+        -->
+
+        <div role="main" data-role="content">
+
+            <metal:block define-slot="content" />
+
+        </div> <!-- CONTENT -->
+
+
+        <!--
+            FOOTER
+        -->
+
+        <div data-role="footer" data-id="myfooter">
+
+            <div class="upper-footer">
+
+                <div class="footer-logo">
+                  <img src="/core/logo_alt_dark.png" />
+                </div>
+                <div class="footer-tweet"></div>
+
+                <div id="tumblr-badge" class="box-round">
+                  <div id="tumblr-header">
+                    <h1>
+                        <a title="mist.io blog" href="http://blog.mist.io" target="_blank">Blog</a>
+                    </h1>
+                  </div>
+                  <div id="tumblr-content"></div>
+                </div>
+                <div class="footer-social"></div>
+
+            </div>
+
+            <div class="lower-footer">
+
+                <div>
+                    <a href="#privacy"
+                       id="privacy-policy-link"
+                       data-rel="popup">Privacy Policy</a>
+                </div>
+                <div>
+                    <a href="#tos"
+                       id="terms-conditions-link"
+                       data-rel="popup">Terms and Conditions</a>
+                </div>
+                <div>
+                    <a href="pricing"
+                       id="pricing-link">Pricing</a>
+                </div>
+                <div class="contact">
+                    <p><strong>+1-650-666-9298 <br /> info<img src="/core/at.png" />mist.io</strong></p>
+                    <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>
+                </div>
+
+            </div>
+
+        </div> <!-- FOOTER -->
+
+
+        <!-- Terms Of Service Popup -->
+
+        <div id="tos" data-role="popup" data-transition="pop" data-overlay-theme="b" data-position-to="window">
+            <div data-role="header" data-theme="b">
+                <h1>Terms of Service</h1>
+            </div>
+            <div class="ui-content" data-theme="a">
+                <div tal:content="structure tos">
+                Terms of Service
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Privacy Policy Popup -->
+
+        <div id="privacy" data-role="popup" data-transition="pop" data-overlay-theme="b" data-position-to="window">
+            <div data-role="header" data-theme="b">
+                <h1>Mist.io Privacy Policy</h1>
+            </div>
+            <div class="ui-content" data-theme="a">
+                <div class="privacy-content" tal:content="structure privacy_policy">
+
+                </div>
+            </div>
+        </div>
+
+    <!-- Signup Popup --
+
+    <div id="signup" data-role="popup" data-transition="pop" data-position-to="window">
+
+        <div data-role="header" data-theme="b">
+            <h1>Welcome to mist.io!</h1>
         </div>
 
         <div data-role="content">
 
-            <metal:block define-slot="content" />
+            <label for="name">What's your name?</label>
+            <input type="text" id="name" placeholder="First &amp; Last Name" />
 
-            <div class="footer" data-id="myfooter">
-                <div class="upper-footer">
-                    <div class="footer-logo">
-                      <img src="/core/logo_alt_dark.png" />
-                    </div>
-                    <div class="footer-tweet">
-                    </div>
-    
-                    <div id="tumblr-badge" class="box-round">
-                      <div id="tumblr-header">
-                        <h1><a title="mist.io blog" href="http://blog.mist.io" target="_blank">Blog</a></h1>
-                      </div>
-                      <div id="tumblr-content"></div>
-                    </div>
-                    <div class="footer-social"></div>
-                </div>               
-                <div class="lower-footer">                    
-                  <div><a href="#privacy" id="privacy-policy-link" data-rel="dialog" data-transition="none">Privacy Policy</a></div>
-                  <div><a href="#tos" id="terms-conditions-link" data-rel="dialog" data-transition="none">Terms and Conditions</a></div>
-                  <div><a href="pricing" id="pricing-link">Pricing</a></div>
-                  <div class="contact">
-                      <p><strong>+1-650-666-9298 <br /> info<img src="/core/at.png" />mist.io</strong></p>
-                      <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>
-                  </div>                   
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <!--modal terms of service -->
-    <div data-role="dialog" class="modal fade" id="tos">
-      <div class="modal-header" data-role="header">          
-          <h4>Terms of Service</h4>
-      </div>
-      <div data-role="content">
-          <div id="tos-content" tal:content="structure tos">
-            Terms of Service                   
-          </div>          
-      </div>
-    </div>
+            <label for="email">What's your e-mail address?</label>
+            <input type="text" id="email" placeholder="E-mail" />
 
-    <!--modal privacy policy -->
-    <div data-role="dialog" class="modal fade" id="privacy">
-      <div class="modal-header" data-role="header">          
-          <h4>Mist.io Privacy Policy</h4>
-      </div>
-      <div data-role="content">
-          <div class="privacy-content" tal:content="structure privacy_policy">
-
-          </div>
-      </div>
-    </div>
-
-    <!--modal signup -->
-    <div data-role="dialog" class="modal fade" id="signup">
-      <div class="modal-header" data-role="header">
-          <h4>Welcome to mist.io!</h4>
-      </div>
-      <div data-role="content">
-          <div class="modal-body">
-            <div class="modal-label">
-               <label class="modal-label" for="name">What's your name?</label>
-            </div>
-            <input type="text" id="name" name="name" value="" placeholder="First &amp; Last Name" />
-            
-            <div class="modal-label">
-               <label class="modal-label" for="email">What's your e-mail address?</label>
-            </div>
-            <input type="text" id="email" name="email" value="" placeholder="E-mail" />
-
-            <div class="modal-label">
-               <label class="modal-label" for="company_name">What's your company name?</label>
-            </div>
-            <input type="text" id="company_name" name="company_name" value="" placeholder="Company" />
-
-            <div class="modal-label">
-               <label class="modal-label" for="number_of_servers">How many servers do you have?</label>
-            </div>
-            <select name="number_of_servers" id="number_of_servers" data-native-menu="false">
-                <option value="">- Select -</option>
-                <option vale="1-5">1-5</option>
-                <option vale="6-20">6-20</option>
-                <option vale="21-100">21-100</option>
-                <option vale="100+">100+</option>
-            </select>
-          </div>
-          <div class="modal-footer">
             <p>By signing up, you agree to our <a href="#tos-popup" data-rel="popup" data-inline="true" data-transition="pop" data-position-to="window">terms of service</a>.</p>
 
-            <button id="signup-button" data-theme="c" disabled >Sign Up</button>
+            <button id="signup-button" data-theme="d">Sign Up</button>
 
             <div class="ajax-loader"></div>
             <div class="ajax-error"></div>
 
-            <!-- terms of service -->
+            <!-- terms of service
             <div data-role="popup" class="modal fade" id="tos-popup" data-overlay-theme="a" >
-              <div class="modal-header" data-role="header">
-                  <h4>Terms of Service</h4>
-              </div>
-              <div data-role="content">
-                  <div id="tos-content" tal:content="structure tos">
+                <div class="modal-header" data-role="header">
+                    <h4>Terms of Service</h4>
+                </div>
+                <div data-role="content">
+                    <div id="tos-content" tal:content="structure tos">
                     Terms of Service                
-                  </div>
-              </div>
-            </div>               
-          </div>
-      </div>
-    </div>
+                    </div>
+                </div>
+            </div> --
+        </div>
+    </div> -->
 
-    <!--modal success signup -->
+    <!--modal success signup --
     <div data-role="dialog" class="modal fade" id="success-signup">
       <div class="modal-header" data-role="header">
         <h4>Thanks for signing up!</h4>
@@ -174,9 +211,9 @@
             </div>
           </div>
       </div>
-    </div>
+    </div> -->
 
-    <!--modal success forgot -->
+    <!--modal success forgot --
     <div data-role="dialog" class="modal fade" id="success-forgot">
       <div class="modal-header" data-role="header">
         <h4>Password reset requested!</h4>
@@ -188,9 +225,9 @@
             </div>
           </div>
       </div>
-    </div>
+    </div> -->
 
-    <!--modal thankyou -->
+    <!--modal thankyou --
     <div data-role="dialog" class="modal fade" id="thankyou">
       <div class="modal-header" data-role="header">
         <h4>Thank you!</h4>
@@ -202,9 +239,9 @@
             </div>
           </div>
        </div>
-    </div>
+    </div> -->
 
-    <!--modal bad key -->
+    <!--modal bad key --
     <div data-role="dialog" class="modal fade" id="badkey">
       <div class="modal-header" data-role="header">
         <h4>Bad key!</h4>
@@ -216,9 +253,9 @@
             </div>
           </div>
       </div>
-    </div>
+    </div> -->
 
-    <!--modal pw reset request -->
+    <!--modal pw reset request --
     <div data-role="dialog" class="modal fade" id="forgot">
       <div class="modal-header" data-role="header">
         <h4>Password reset</h4>
@@ -238,9 +275,9 @@
             <div class="ajax-error"></div>
           </div>
       </div>
-    </div>
+    </div> -->
 
-    <!--modal pw reset -->
+    <!--modal pw reset --
     <div data-role="dialog" class="modal fade" id="pwreset">
       <div class="modal-header" data-role="header">
         <h4>Password reset</h4>
@@ -266,9 +303,9 @@
             <div class="ajax-error"></div>
           </div>
       </div>
-    </div>
+    </div> -->
 
-    <!--modal pwreset success -->
+    <!--modal pwreset success --
     <div data-role="dialog" class="modal fade" id="pwreset_success">
       <div class="modal-header" data-role="header">
         <h4>Password reset succesful!</h4>
@@ -280,9 +317,9 @@
             </div>
           </div>
        </div>
-    </div>
+    </div> -->
 
-    <!--modal pw set -->
+    <!--modal pw set --
     <div data-role="dialog" class="modal fade" id="pwset">
       <div class="modal-header" data-role="header">
         <h4>Password set</h4>
@@ -308,9 +345,9 @@
             <div class="ajax-error"></div>
           </div>
       </div>
-    </div>
+    </div> -->
 
-    <!--modal login -->
+    <!--modal login --
     <div data-role="dialog" class="modal fade" id="login">
       <div class="modal-header" data-role="header">
         <h4>Login to your account</h4>
@@ -341,8 +378,8 @@
           </div>
           </form>
       </div>
-    </div>
-
+    </div>-->
+</div>
     <script>
     if(window.location.hash) {
         //Puts hash in variable, and removes the # character
@@ -360,10 +397,8 @@
     }
     </script>
     
-    <script src="https://code.jquery.com/jquery-2.0.3.min.js"></script>
-    <script src="http://code.jquery.com/mobile/1.4.0-rc.1/jquery.mobile-1.4.0-rc.1.min.js"></script>
-    
     <script src="/core/splash.js"></script>
+
     <script type="text/javascript" tal:condition="pw_reset|nothing">
         $(document).bind('pageinit', function(){
             $.mobile.changePage('#pwreset');
@@ -406,6 +441,5 @@ loader: "static.olark.com/jsclient/loader0.js",name:"olark",methods:["configure"
 olark.identify('5179-329-10-7357');/*]]>*/</script><noscript><a href="https://www.olark.com/site/5179-329-10-7357/contact" title="Contact us" target="_blank">Questions? Feedback?</a> powered by <a href="http://www.olark.com?welcome" title="Olark live chat software">Olark live chat software</a></noscript>
 <!-- end olark code -->
 
-  </body>
-
+</body>
 </html>
