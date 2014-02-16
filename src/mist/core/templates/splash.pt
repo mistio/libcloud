@@ -89,6 +89,7 @@
         -->
 
         <div data-role="footer" data-id="myfooter">
+          <div class="footer">
 
             <div class="upper-footer">
 
@@ -131,7 +132,7 @@
                 </div>
 
             </div>
-
+          </div>
         </div> <!-- FOOTER -->
 
 

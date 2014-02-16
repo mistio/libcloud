@@ -384,7 +384,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #upper {
-    padding-top: 110px;
+    padding-top: 170px;
     position: relative;
     overflow: hidden;
     z-index: 0;
@@ -534,7 +534,6 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #testimonials {
     height: 500px;
-    background-color: #ffffff;
 }
 
 .testimonials {
@@ -594,24 +593,25 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #control {
-    background: #fafafa url('images/background_phone.png') right no-repeat;    
+    background: #fafafa url('images/background_phone.png') top right no-repeat;    
     text-shadow: #333 1px 1px 1px;
     color: #ffffff;
-    height: 522px;
+    height: 500px;
 }
 
 #control .section {
-    background: transparent url('images/phone_hands.png') right top no-repeat;
+    background: transparent url('images/phone_hands.png') top right no-repeat;
     height: 462px;    
 }
-#control h2 {
+
+#control h2, #extend h2 {
     text-align: left;   
     padding-top: 36px;
     padding-bottom: 24px;
     font-weight: bold;
 }
 
-#control * {
+#control *, #extend * {
     color: #ffffff;
     font-weight: 400;  
 }
@@ -625,16 +625,36 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #monitor {
-    background: #fafafa;
+    background: #8c8c8e url('images/background_tablet.png') top right no-repeat;    
+    height: 500px;
+}
+
+#monitor .section {
+    background: transparent url('images/tablet_hands.png') top left no-repeat;
+    height: 461px;    
 }
 
 #monitor h2 {
     text-align: left;
     margin-left: 610px;
+    padding-top: 35px;
+    padding-bottom: 10px;
 }
 
 #monitor ul {
     margin-left: 612px;
+}
+
+#extend {
+    background: #8c8c8e url('images/background_laptop.png') top right no-repeat;    
+    text-shadow: #333 1px 1px 1px;
+    color: #ffffff;
+    height: 500px;    
+}
+
+#extend .section {
+    background: transparent url('images/laptop_hands.png') top right no-repeat;
+    height: 462px;    
 }
 
 .inner-section {
@@ -1038,6 +1058,10 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 
 /* footer div */
+
+.ui-footer {
+    background-color: #333 !important;
+}
 
 .footer {
     padding: 0;

@@ -41,6 +41,7 @@ def main(global_config, **settings):
 
     # core app routes
     config.add_static_view('core', 'static', cache_max_age=3600)
+    config.add_static_view('docs', path='../../mist.io/docs/build/')    
     config.add_route('home', '/')
     config.add_route('about', '/about')
     config.add_route('pricing', '/pricing')

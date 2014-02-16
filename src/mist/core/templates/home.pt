@@ -48,29 +48,36 @@
                   <li>Send commands securely from your phone or tablet.</li>
                   <li>Spin up and bootstrap new servers.</li>
                   <li>Tag server groups and manage ssh keys</li>                 
-                </ul>
-                
-                <div class="phone-big">
-                </div>                
+                </ul>            
               </div>
             </div>
             
             <div id="monitor" class="wrap-section">
               <div class="section">
 
-                <h2 class="section-title">MONITOR EVERYTHING</h2>
+                <h2 class="section-title">Monitor everything</h2>
                     
                 <ul>
                   <li>System and application metrics.</li>
                   <li>Real time graphs.</li>
                   <li>Get actionable alerts.</li>
                   <li>Set automated responses</li>
-                </ul>
-                <div class="tablet-big">
-                </div>                
+                </ul>                
               </div>
             </div>
-                        
+            
+            <div id="extend" class="wrap-section">
+              <div class="section">
+                <h2 class="section-title">Integrate &amp; extend</h2>
+                    
+                <ul>
+                  <li>Use <a target="_new" href="/docs/index.html">the API.</li>
+                  <li>Get <a target="_new" href="https://github.com/mistio/mist.io">the source</a>.</li>
+                  <li>Write custom plugins</li>
+                </ul>
+              </div>
+            </div>
+            
             <div id="testimonials" class="wrap-section">
               <div class="section">
                 <h2 class="section-title">DON'T TAKE OUR WORD FOR IT?</h2>
