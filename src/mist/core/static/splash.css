@@ -54,9 +54,36 @@
     margin-top: 24px;
 }
 
-@media screen and (max-width: 400px) {
+#signup {
+    max-width: 380px;
+    width: 380px;
+}
+
+#signup #signup-tos {
+    display: none;
+}
+
+#signup #signup-tos #tos-content {
+    height: 178px;
+    width: 100%;
+    overflow-y: scroll;
+}
+
+#signup #signup-tos .ui-btn {
+    width: 314px;
+}
+
+@media screen and (max-width: 420px) {
+    #signup {
+        max-width: 100%;
+    }
+
     #signup .ui-btn {
         width: 92px;
+    }
+
+    #signup #signup-tos .ui-btn {
+        width: 224px;
     }
 }
 #tos li {
