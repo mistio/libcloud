@@ -307,9 +307,17 @@ px      68    160    252    344    436    528    620    712    804    896    */
     background-color: #333;
 }
 
-#header .header-item:hover {
-    color: #fff;
-    background-color: #333;
+#header .header-item.signin:hover {
+    background-color: #444;
+}
+
+#header .header-item.blog {
+    font-weight: normal;
+    line-height: 24px;
+}
+
+#header .header-item.blog:hover {
+    font-weight: bold;
 }
 
 #wrap-upper {
@@ -465,7 +473,6 @@ px      68    160    252    344    436    528    620    712    804    896    */
 .wrap-section {
     overflow: auto;
     background-color: #fdfdfd;
-    border-top: 1px solid #fff;
 }
 
 #testimonials {
@@ -530,20 +537,26 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #control {
-    background: #333434;
-    border-top: 1px solid #c7c8c8;
-    border-bottom: 1px solid #c7c8c8;
-    text-shadow: none;
+    background: #fafafa url('images/background_phone.png') right no-repeat;    
+    text-shadow: #333 1px 1px 1px;
     color: #ffffff;
+    height: 522px;
 }
 
-
+#control .section {
+    background: transparent url('images/phone_hands.png') right top no-repeat;
+    height: 462px;    
+}
 #control h2 {
     text-align: left;   
+    padding-top: 36px;
+    padding-bottom: 24px;
+    font-weight: bold;
 }
 
 #control * {
-    color: #ffffff;    
+    color: #ffffff;
+    font-weight: 400;  
 }
 
 .wrap-section ul {
