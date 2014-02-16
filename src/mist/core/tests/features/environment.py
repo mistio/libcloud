@@ -19,6 +19,7 @@ TEST_EMAIL = ''
 TEST_PASS = 'test_pass'
 scenarios = ["login", "backends", "keys", "machines", "images"]
 
+
 def get_mongo_connection():
     return MongoClient(config.MONGO_URI)
 
@@ -46,24 +47,6 @@ def create_admin_user():
 
     user.create()
     user.set_password(ADMIN_PASS)
-    # user = User()
-    # user.email = ADMIN_EMAIL
-    #
-    # conn = get_mongo_connection()
-    # if not conn:
-    #     print "Can't connect to mongodb"
-    #
-    # users = conn.mist.users
-    # users.remove({'email' : ADMIN_EMAIL})
-    #
-    # user = {'email'     : ADMIN_EMAIL,
-    #         'password'  : sha256(ADMIN_PASS).hexdigest(),
-    #         'status'    : 'confirmed',
-    #         'backends'  : {},
-    #         'keypairs'  : {},
-    #         'role'      : 'Admin'
-    #         }
-    # users.save(user, safe=True)
 
 
 def create_feature_user(feature):
@@ -135,7 +118,6 @@ def after_all(context):
 
 def before_feature(context, feature):
     benv.before_feature(context, feature)
-    # create_admin_user()
 
     pickle_file = "src/mist.io/src/mist/io/tests/features/persona.pickle"
     PERSONAS = pickle.load(open(pickle_file, "rb"))
@@ -145,7 +127,6 @@ def before_feature(context, feature):
 
 def after_feature(context, feature):
     benv.after_feature(context, feature)
-    # remove_admin_user()
 
 
 def before_scenario(context, scenario):
