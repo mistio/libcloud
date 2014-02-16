@@ -447,7 +447,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #description .signup-button {
-    width: 200px;    
+    width: 210px;    
     margin: 1.25em auto;
     padding: .75em 1.75em;
 }
@@ -1059,8 +1059,9 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 /* footer div */
 
-.ui-footer {
+.ui-footer.ui-bar-inherit {
     background-color: #333 !important;
+    background-image: none !important;
 }
 
 .footer {
