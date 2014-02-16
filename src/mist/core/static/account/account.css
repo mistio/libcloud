@@ -1,17 +1,350 @@
-#user-details {
-    display: none;
+
+/* Import css files
+-----------------------------------------------------------------------------------------------------------*/
+
+@import url('../theme.css');
+@import url('../jquery.mobile.icons.min.css');
+@import url('../jquery.mobile.structure-1.4.0.min.css');
+
+
+/* Splash
+-----------------------------------------------------------------------------------------------------------*/
+#splash {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    background: linear-gradient( #3c3c3c /*{a-bar-background-start}*/, #111 /*{a-bar-background-end}*/) /*{b-bar-background-color}*/;
+    z-index: 100000;
 }
 
-#account-details, #subscription-plans, #subscription-history, #current-status {
+.mist-logo {
+    width: 280px;
+    height: 280px;
+    background: url("logo_splash.png") center no-repeat;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin-left: -140px;
+    margin-top: -140px;
+}
+
+
+/* User menu
+-----------------------------------------------------------------------------------------------------------*/
+#me-btn {
+    background: transparent;
+    height: 36px;
+    padding: 0px;
+    border-width: 0px;
+    margin-right: 6px;
+}
+
+#me-btn img {
+    border-radius: 2em;
+}
+
+
+/* Ajax loader
+-----------------------------------------------------------------------------------------------------------*/
+.ajax-loader {
+    background-image: url("../ajax-loader.gif");
+    background-position: center !important;
+    background-repeat: no-repeat;
+    margin: 0 auto;
+    height: 16px;
+    width: 16px;
+}
+
+
+/* Popups
+-----------------------------------------------------------------------------------------------------------*/
+.large-popup.ui-popup {
+    width: 355px !important;
+    max-width: 99%;
+}
+.large-popup.ui-popup  .ok-cancel a,
+.large-popup.ui-popup .ok-cancel button {
+    width: 127px !important;
+}
+
+.text-align p {
+    text-align: center;
+}
+
+.large-popup.ui-popup .ui-title {
+    margin: 0 auto;
+}
+
+@media only screen and  (max-width: 386px) {
+    .large-popup.ui-popup .ok-cancel button {
+        width: 93px !important;
+    }
+}
+
+
+/* Account details
+-----------------------------------------------------------------------------------------------------------*/
+
+#account-details .ui-field-contain > div {
+    max-width: 70%;
+    float: right;
+    margin-top: 10px;
+}
+
+#account-details .ui-field-contain label {
+    position: relative;
+    top: 20px;
+    width: 235px !important;
+}
+
+#account-details .ajax-loader {
+    left: -4px;
+    position: relative;
+    top: 5px;
+}
+
+#save-details {
+    width: 100%;
+}
+
+@media only screen and  (max-width: 950px) {
+
+    #account-details .ui-field-contain > div {
+        max-width: 60%;
+    }
+}
+
+@media only screen and  (max-width: 720px) {
+
+    #account-details .ui-field-contain > div {
+        max-width: 45%;
+    }
+}
+
+@media only screen and  (max-width: 620px) {
+
+    #account-details .ui-field-contain > div {
+        min-width: 100%;
+    }
+
+    #account-details .ui-field-contain label {
+        top: 0;
+        margin-top: 12px;
+    }
+
+    #account-details #details-loader {
+        width: 100% !important;
+    }
+}
+
+@media only screen and  (max-width: 450px) {
+
+    #account-details .ui-field-contain .ui-input-text {
+        padding: 0 !important; /* Overrides jqm css */
+    }
+}
+
+
+/* Invoice and payments
+-----------------------------------------------------------------------------------------------------------*/
+
+#invoice .ui-field-contain > div {
+    max-width: 70%;
+    float: right;
+    margin-top: 10px;
+}
+
+#invoice .ui-field-contain label {
+    position: relative;
+    top: 20px;
+    width: 235px !important;
+}
+
+#change-card {
+    width: 100%;
+}
+
+@media only screen and  (max-width: 950px) {
+
+    #invoice .ui-field-contain > div {
+        max-width: 60%;
+    }
+}
+
+@media only screen and  (max-width: 720px) {
+
+    #invoice .ui-field-contain > div {
+        max-width: 45%;
+    }
+}
+
+@media only screen and  (max-width: 620px) {
+
+    #invoice .ui-field-contain > div {
+        min-width: 100%;
+    }
+
+    #invoice .ui-field-contain label {
+        top: 0;
+        margin-top: 12px;
+    }
+}
+
+@media only screen and  (max-width: 450px) {
+
+    #invoice .ui-field-contain .ui-input-text {
+        padding: 0 !important; /* Overrides jqm css */
+    }
+}
+
+/* Billing
+-----------------------------------------------------------------------------------------------------------*/
+
+#billing .plan {
+    float: left;
+    margin: 15px 1%;
+    text-align: center;
+    width: 23%;
+}
+
+#billing .plan.current {
+    background-color: #ECECF5
+}
+
+#billing .plan-title {
+    border-bottom: 1px solid #CACACA;
+    border-top: 1px solid #CACACA;
+    height: 30px;
+    padding-top: 10px;
+    font-weight: bold;
+}
+
+#billing .purchase-btn, #billing  .plan-title {
+    margin: 10px 16px;
+}
+
+#billing .plan-price, #billing .plan-description,
+#billing .plan-expiration, #billing .plan-discount-price {
+    height: 25px;
+}
+
+#billing .plan-discount-description {
+    height: 35px;
+}
+
+#billing .plan-discount-description, #billing .plan-discount-price {
+    color: green;
+}
+
+#billing .plan-expiration {
+    color: #DC888C;
+}
+
+@media only screen and  (max-width: 720px) {
+    
+    #billing .plan {
+        width: 46%;
+        margin: 15px 2%;
+    }
+
+    #billing .plan-title, #billing .purchase-btn {
+        margin: 10px 50px;
+    }
+}
+
+@media only screen and  (max-width: 510px) {
+    
+    #billing .plan {
+        width: 96%;
+    }
+
+    #billing .plan-title, #billing .purchase-btn {
+        margin: 10px 20px;
+    }
+}
+
+/* Subscription history
+-----------------------------------------------------------------------------------------------------------*/
+
+#subscription-history .plan-record {
+    padding-bottom: 10px;
+    padding-left: 10px;
+    padding-top: 10px;
+    width: 100%;
+}
+
+#subscription-history .plan-record.head {
+    background-color: #E4E4E4;
+}
+
+#subscription-history .plan-record span {
+    display: inline-block;
+    vertical-align: top;
+    text-align: left;
+}
+
+#subscription-history .plan-record .plan-date {
+    font-weight: bold;
+    width: 45%;
+}
+
+#subscription-history .plan-record .plan-title, 
+#subscription-history .plan-record .plan-action {
+    width: 24%;
+}
+
+#subscription-history .plan-head-action {
+    color: black !important;
+    text-align: right !important;
+}
+
+#subscription-history .plan-end {
+    border-bottom: 1px solid #CACACA;
+}
+
+#subscription-history .plan-action {
+    text-align: right !important;
+    color: #026302;
+}
+
+#subscription-history .plan-end .plan-action {
+    color: #883438 !important;
+}
+
+@media only screen and  (max-width: 340px) {
+    
+    #subscription-history .plan-record {
+        padding-left: 0;
+        text-align: center;
+    }
+}
+
+/* EOF Subscription history */
+
+#account-details, #subscription-plans, #credit-card, #invoice {
     clear: both;
 }
 
+.ui-collapsible-inset .ui-collapsible-content {
+    background-color: #FFFFFF;
+    background: none;
+    padding: 0px;
+    margin-top: -1px;
+    overflow: auto;
+}
+
+#invoice .ui-collapsible-inset .ui-collapsible-content {
+    overflow: hidden !important;
+}
 
 .details-container {
-    background-color: #FFFFFF;
+    background-color: #FFFFFF !important;
     padding: 20px;
     border: 1px solid #CCCCCC;
     overflow:hidden;
+    margin-top: -20px;
     zoom:1;
 }
 
@@ -61,198 +394,6 @@
     font-weight: bold;
 }
 
-/**********************************
- *  BILLING
- */
-
-.plan-container {
-    background-color: #FFF;
-    clear: both;
-    width: 100%;
-    text-align: left;
-    color: #666;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    border: 1px solid #CCCCCC;
-    overflow-y: auto;
-}
-
-.plan {
-    float: left;
-    text-align: center;
-    position: relative;
-    width: 20%;
-    height: 250px;
-    margin-left: 5%;
-    min-width: 150px;
-}
-
-.plan-separator {
-    width: 4%;
-    float: left;
-    height: 200px;
-}
-
-.plan-title {
-    font-weight: bold;
-    width: 50%;
-    margin: 0 auto;
-    border-bottom: 1px solid #EEE;
-    padding-bottom: 3px;
-    margin-top: 10px;
-}
-
-.plan-limit {
-    padding-top: 10px;
-}
-
-.plan-body {
-    padding-top: 10px;
-}
-
-.plan .title-area {
-    font-weight: bold;
-}
-
-.purchase-row {
-    position: absolute;
-    bottom: 10px;
-    width: 175px;
-    left: 50%;
-    margin-left: -100px;
-}
-
-.purchase-container {
-    width: 100px;
-    margin: 0 auto;
-}
-
-.plan a {
-    width: 128px;
-}
-
-.current-plan {
-    background-color: #EFEFF6;
-}
-
-.expiration-row, .trial-row, .discount-row {
-    display: none;
-}
-
-.discount-row {
-    color: #008000;
-}
-
-.expiration-row {
-    color: #DC888C;
-}
-
-#contact-info .ui-btn, #message-box .ui-btn {
-    margin-left: 3%;
-    margin-right: 3%;
-    margin-bottom: 3%;
-}
-
-#message-box {
-    max-width: 450px;
-}
-
-#message-ps {
-    font-size: 14px;
-    margin: 36px 0 -10px !important;
-}
-
-#message-box p {
-    margin-bottom: 20px;
-    margin-top: 5px;
-}
-
-#please-wait {
-    min-width: 200px;
-}
-
-#please-wait p {
-    text-align: center;
-}
-
-#please-wait .ajax-loader {
-    display: block !important;
-    float: none !important;
-    margin: 0 0 0 75px !important;
-}
-
-/**********************************
- * ACCOUNT DETAILS
- */
-
-.details-container div.ui-input-text, .details-container div.ui-select {
-    max-width: 70%;
-    float: right;
-    margin-top: 10px;
-}
-
-.details-container .ui-field-contain label {
-    position: relative;
-    top: 20px;
-    width: 235px !important;
-}
-
-#save-details {
-    clear: both;
-    float: right;
-    width: 70%;
-}
-
-@media only screen and  (max-width: 950px) {
-
-    .details-container div.ui-input-text, .details-container div.ui-select {
-        max-width: 60%;
-    }
-
-    #save-details {
-        width: 60%;
-    }
-}
-
-@media only screen and  (max-width: 720px) {
-
-    .details-container div.ui-input-text, .details-container div.ui-select {
-        max-width: 45%;
-    }
-
-    #save-details {
-        width: 45%;
-    }
-}
-
-@media only screen and  (max-width: 620px) {
-
-    .details-container div.ui-input-text, .details-container div.ui-select {
-        min-width: 100%;
-    }
-
-    .details-container .ui-field-contain label {
-        top: 0;
-        margin-top: 12px;
-    }
-
-    #save-details, #change-card {
-        width: 100% !important;
-    }
-}
-
-@media only screen and  (max-width: 450px) {
-
-    .details-container div.ui-input-text {
-        padding: 0 !important; /* Overrides jqm css */
-    }
-}
-
-#change-card {
-    clear: both;
-    float: right;
-    width: 250px;
-}
 
 .ui-icon-minus {
     background-position: -36px 0;
@@ -265,6 +406,11 @@
 .ui-icon-arrow-d {
     background-position: -216px 0;
 }
+
+/*
+.ui-btn, .ui-collapsible, .ui-input-text {
+    border-radius: 5px;
+}*/
 
 #change-password {
     clear: left;
@@ -306,12 +452,6 @@
     height: 53px
 }
 
-#button-change-card {
-    width: 200px;
-    float: left;
-    margin-top: 0px;
-    margin-left: 10px;t;
-}
 
 #email-container {
     float: left;
@@ -386,6 +526,7 @@
     margin-top: 10px;
 }
 
+/*
 #subscription-plans .ajax-loader, #account-details .ajax-loader,
 #change-password-dialog .ajax-loader, #purchase-dialog .ajax-loader,
 #cancel-dialog .ajax-loader, #feedback-dialog .ajax-loader,
@@ -400,6 +541,7 @@
     display: none;
     height: 16px;
 }
+*/
 
 #change-plan-dialog .ajax-loader {
     margin-right: 234px;
@@ -427,3 +569,12 @@
 #prompt-dialog .ui-btn {
     margin-top: 20px;
 }
+
+/* Rules that seem invalid
+-----------------------------------------------------------------------------------------------------------*/
+/*
+#user-details {
+    display: none;
+}
+
+*/

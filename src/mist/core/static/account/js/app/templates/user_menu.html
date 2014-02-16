@@ -1,0 +1,25 @@
+<a id="me-btn"
+   class="ui-btn-right"
+   data-role="button"
+   {{action "meClicked" target="view"}}>
+    {{#if view.gravatarURL}}
+        <img class="gravatar-image" {{bind-attr src="view.gravatarURL"}}/>
+    {{else}}
+        <img class="gravatar-image" src="resources/images/user.png" />
+    {{/if}}
+    &nbsp;</a>
+
+<div id="user-menu-popup" data-role="popup" data-position-to="#me-btn" data-theme="b" data-overlay-theme="b" data-transition="flip">
+
+    <div data-role="content">
+
+        <a href="https://mistio.zendesk.com/access/login"
+           target="_blank"
+           data-role="button"
+           data-mini="true">Support</a>
+
+        <button data-mini="true" {{action "logoutClicked" target="view"}}>Logout</a>
+
+    </div>
+
+</div>

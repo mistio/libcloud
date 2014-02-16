@@ -1,9 +1,9 @@
 <html metal:use-macro="layout">
-    <head metal:fill-slot="head">
-        <title>
-            mist.io :: cloud management in your pocket ::
-        </title>
-    </head>
+    <tal:head metal:fill-slot="head">
+    <title>
+        mist.io :: cloud management in your pocket ::
+    </title>
+    </tal:head>
     <body>
         <div metal:fill-slot="content">
             <div id="wrap-upper">

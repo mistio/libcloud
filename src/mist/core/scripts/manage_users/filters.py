@@ -107,3 +107,9 @@ def plan_active(user):
 def admin(user):
     """Return True if user is admin."""
     return user.role == 'Admin'
+
+
+@Metric
+def last_login_days(user):
+    """Get user's last login as number of days from today."""
+    return (datetime.fromtimestamp(user.last_login) - datetime.today()).days

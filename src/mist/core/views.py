@@ -127,17 +127,15 @@ def check_auth(request):
 def manage(request):
     """Manage app main view."""
     user = user_from_request(request, admin=True, redirect=True)
-    return {'js_build' : config.JS_BUILD, 'js_log_level': config.JS_LOG_LEVEL}
+    return {
+        'js_build' : config.JS_BUILD,
+        'js_log_level': json.dumps(config.JS_LOG_LEVEL),
+    }
 
 
-@view_config(route_name='feedback', renderer='templates/account.pt')
-@view_config(route_name='account', renderer='templates/account.pt')
-def account(request):
-    """Account view."""
-    user = user_from_request(request, redirect=True)
-    if request.path.split('/')[-1] == 'feedback':
-        return HTTPFound('/account#feedback')
-
+def get_all_user_plan_info(user):
+    """Helper function that returns a view of user current plan and available
+    promo codes"""
     def promo_reduced_view(promo):
         return {
             'plans': promo.plans,
@@ -149,36 +147,58 @@ def account(request):
             'stripe_coupon_id': promo.stripe_coupon_id,
             'send_to_purchase': promo.send_to_purchase
         }
-
     promos = []
     for promo_code in user.promo_codes:
         promo = Promo()
         promo.get_from_code(promo_code)
-        promos.append(promo_reduced_view(promo))
+        if promo.expiration > time():
+            promos.append(promo_reduced_view(promo))
     curr_plan = curr_plan_as_dict(user)
-    if curr_plan.get('promo_code'):
-        code = curr_plan['promo_code']
-        promo = Promo()
-        promo.get_from_code(code)
-        curr_plan['promo_code'] = promo_reduced_view(promo)
+    if curr_plan:
+        if curr_plan.get('promo_code'):
+            code = curr_plan['promo_code']
+            promo = Promo()
+            promo.get_from_code(code)
+            curr_plan['promo_code'] = promo_reduced_view(promo)
+        else:
+            curr_plan['promo_code'] = None
+
+    return curr_plan, promos
+
+
+@view_config(route_name='feedback', renderer='templates/account.pt')
+@view_config(route_name='account', renderer='templates/account.pt')
+def account(request):
+    """Account view."""
+    user = user_from_request(request, redirect=True)
+    if request.path.split('/')[-1] == 'feedback':
+        return HTTPFound('/account#feedback')
+
+    monitored_machines = []
+    for backend_id, backend in user.backends.iteritems():
+        for machine_id, machine in backend.machines.iteritems():
+            if machine.hasMonitoring:
+                monitored_machines.append([backend_id, machine_id])
+
+    curr_plan, promos = get_all_user_plan_info(user)
 
     return {
-        'email': user.email,
-        'company_name': user.feedback.company_name,
-        'first_name': user.first_name,
-        'last_name': user.last_name,
-        'country': user.feedback.country,
-        'number_of_servers': user.feedback.number_of_servers,
-        'number_of_people': user.feedback.number_of_people,
+        'email': json.dumps(user.email),
+        'company_name': json.dumps(user.feedback.company_name),
+        'first_name': json.dumps(user.first_name),
+        'last_name': json.dumps(user.last_name),
+        'country': json.dumps(user.feedback.country),
+        'number_of_servers': json.dumps(user.feedback.number_of_servers),
+        'number_of_people': json.dumps(user.feedback.number_of_people),
         'current_plan': json.dumps(curr_plan),
-        'user_plans': get_subscription_history(user),
-        'plans': config.PLANS,
+        'user_plans': json.dumps(get_subscription_history(user)),
+        'plans': json.dumps(config.PLANS),
         'promo_codes': json.dumps(promos),
-        'card': user.card,
-        'stripe_public_api_key': config.STRIPE_PUBLIC_APIKEY,
-        'mon_machines': [],  # FIXME: get_mon_count(user),
+        'card': json.dumps(user.card),
+        'stripe_public_api_key': json.dumps(config.STRIPE_PUBLIC_APIKEY),
+        'mon_machines': json.dumps(monitored_machines),
         'js_build' : config.JS_BUILD,
-        'js_log_level': config.JS_LOG_LEVEL
+        'js_log_level': json.dumps(config.JS_LOG_LEVEL),
     }
 
 
@@ -214,7 +234,12 @@ def purchase_plan(request):
                                              "previously been assigned.")
             mist.core.methods.assign_promo(user, promo_code)
     mist.core.methods.purchase_plan(user, plan_title, promo_code, card)
-    return {}
+    curr_plan, promos = get_all_user_plan_info(user)
+    return {
+        'current_plan': curr_plan,
+        'user_plans': get_subscription_history(user),
+        'promo_codes': promos,
+    }
 
 
 @view_config(route_name='stripe', request_method='POST')
@@ -251,8 +276,14 @@ def receive_stripe_webhooks(request):
             with user.lock_n_load():
                 user.plans[-1].expiration = time()
                 user.save()
-        # log_event(user.email, action=hook_type)
-        disable_monitoring_all(user)
+            # log_event(user.email, action=hook_type)
+            ## Currently we don't disable monitoring, we simply notify admins
+            subject = "Plan subscription expired (stripe webhook)"
+            body = "User: %s\nMonitored machines: %d\nPlan:\n%s" % \
+                   (user.email, user.count_mon_machines(), user.plans[-1])
+            send_email(subject, body, config.NOTIFICATION_EMAIL)
+            # mist.core.methods.disable_monitoring_all(user, no_ssh=True)
+
     except Exception as e:
         action = 'stripeFailed%s' % hook_type
         # log_event(email='', action=action)
@@ -279,7 +310,12 @@ def update_user_settings(request):
 
     if action == 'cancel_plan':
         mist.core.methods.cancel_plan(user)
-        return {}
+        curr_plan, promos = get_all_user_plan_info(user)
+        return {
+            'current_plan': curr_plan,
+            'user_plans': get_subscription_history(user),
+            'promo_codes': promos,
+        }
 
     if action == 'update_details':
         with user.lock_n_load():
@@ -296,6 +332,12 @@ def update_user_settings(request):
             user.feedback.improve = params.get('improve')
             if params.get('feedback'):
                 user.feedback.submitted = True
+                subject = "User submitted feedback"
+                body = "User %s (%s %s) submitted feedback\n" % \
+                    (user.email, user.first_name, user.last_name)
+                for key, value in user.feedback.as_dict().items():
+                    body += "%s: %s\n" % (key, value)
+                send_email(subject, body, config.NOTIFICATION_EMAIL)
             user.save()
         return {}
 
@@ -550,16 +592,16 @@ def home(request):
         '../../mist.io/src/mist/io/templates/home.pt',
         {
             'project': 'mist.io',
-            'session': 1,
-            'email': user.email,
-            'supported_providers': config.SUPPORTED_PROVIDERS,
-            'core_uri': config.CORE_URI,
-            'auth': 1,
+            'email': json.dumps(user.email),
+            'supported_providers': json.dumps(config.SUPPORTED_PROVIDERS),
+            'core_uri': json.dumps(config.CORE_URI),
+            'auth': json.dumps(True),
             'css_build': config.CSS_BUILD,
             'js_build': config.JS_BUILD,
-            'js_log_level': config.JS_LOG_LEVEL,
+            'js_log_level': json.dumps(config.JS_LOG_LEVEL),
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
-            'is_core': 1
+            'is_core': json.dumps(True),
+            'csrf_token': json.dumps(request.environ['beaker.session'].get('csrf_token', '')),
         },
         request=request
     )
@@ -1168,7 +1210,8 @@ def nodata_action(user, rule_id, trigger, notified, timestamp,
         machine_id = user.rules[rule_id].machine
     NOTIFICATION_THRESHOLD = 9
     if trigger == 1 and notified == NOTIFICATION_THRESHOLD:
-        mist.core.methods.disable_monitoring(user, backend_id, machine_id)
+        mist.core.methods.disable_monitoring(user, backend_id, machine_id,
+                                             no_ssh=True)
         mist.core.methods.alert_action(user, rule_id, None, trigger, timestamp,
                                        backend_id, machine_id,
                                        action="Disable monitoring")

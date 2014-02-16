@@ -1,15 +1,11 @@
-<div data-role="header">
-    <a href="/"
-        data-icon="home"
-        data-direction="reverse"
-        class="ui-btn-left">Home</a>
+<div data-role="header" data-theme="b">
+
+    <a class="responsive-button" data-icon="home" href="/">Home</a>
+
     <h1>mist.io - account settings</h1>
-    <button
-        id="me-btn"
-        class="ui-btn-right"
-        data-icon="check"
-        data-iconpos="right"
-        {{action openUserDialog target="view"}}>me</button>
+
+    {{view Mist.UserMenuView}}
+
 </div>
 
 <div data-role="content" id="home">
@@ -19,7 +15,10 @@
     </div>
 
     <div id="password-container">
-        <a id="change-password" data-role="button" data-theme="b" {{action "changePasswordClicked" target="view"}}>Change Password</a>
+        <a id="change-password"
+           data-role="button"
+           data-theme="d"
+           {{action "changePasswordClicked" target="view"}}>Change Password</a>
     </div>
 
     <!-- 
@@ -28,10 +27,9 @@
     
     -->
 
-    <div data-role="collapsible" data-collapsed="true" id="account-details">
+    <div id="account-details" data-role="collapsible" data-collapsed="true">
         <h3>Account Details</h3>
         <div class="details-container">
-
             <div data-role="fieldcontain">
                 <label for="details-first-name">What's your first name?</label>
                 {{view Mist.TextField
@@ -76,10 +74,18 @@
                     <option value="100+">100+</option>
                 </select>
             </div>
-
-            <a id="save-details" data-role="button" data-theme="b" {{action "saveDetails" target="view"}}>Save Details</a>
-            <div class="ajax-loader"></div>
-
+            <div data-role="fieldcontain">
+                <label id="details-loader" for="save-details">
+                    {{#if Mist.detailsController.savingDetails}}
+                        <div class="ajax-loader"></div>
+                    {{/if}}
+                </label>
+                <div id="save-details">
+                    <a data-role="button"
+                       data-theme="d"
+                       {{action "saveDetails" target="view"}}>Save Details</a>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -89,39 +95,11 @@
         
     -->
 
-    <div data-role="collapsible" data-collapsed="false" id="subscription-plans">
+    <div id="billing" data-role="collapsible" data-collapsed="false">
         <h3>Billing</h3>
-        <div class="plan-container">
-            {{#each Mist.plans}}
-                <div {{bind-attr class=": this.title :plan"}}>
-                    <div class="title-area">
-                        <div class="plan-title">
-                            {{this.title}}
-                        </div>
-                    </div>
-                    <div class="plan-body">
-                        <div class="plan-price">
-                            {{this.price}}
-                        </div>
-                        <div class="plan-limit">
-                             {{this.machine_limit}} {{#if this.machine_limit}}monitored machines{{/if}}
-                        </div>
-                    </div>
-                    <div class="discount-row">
-                        <div></div>
-                    </div>
-                    <div class="purchase-row">
-                        <div class="purchase-container">
-                            <a class="purchase-btn"
-                                data-role="button"
-                                data-theme="b"
-                                {{action "purchaseClicked" this target="view"}}><div>Upgrade</div></a>
-                        </div>
-                    </div>
-                    <div class="expiration-row">
-                        <div></div>
-                    </div>
-                </div>
+        <div>
+            {{#each Mist.plansController.content}}
+                {{view Mist.PlanView planBinding="this"}}
             {{/each}}
         </div>
     </div>
@@ -133,16 +111,23 @@
     -->
 
     {{#if Mist.detailsController.detailsCreditCard}}
-    <div data-role="collapsible" data-collapsed="true" id="account-details">
+    <div id="invoice" data-role="collapsible" data-collapsed="true">
         <h3>Invoice and Payments</h3>
-        <div id="credit-card-container" class="details-container">
+        <div class="details-container">
             <div data-role="fieldcontain">
-                <label for="current-card">Current Card:</label>
+                <label for="current-card">Your credit card:</label>
                 {{view Mist.TextField
                        id="current-card"
                        class="ui-disabled"
                        valueBinding="Mist.detailsController.creditCardDummy"}}
-                <a data-theme="b" data-role="button" id="change-card" {{action "submitNewCard" target="view"}}>Update credit card</a>
+            </div>
+            <div data-role="fieldcontain">
+                <label for="change-card"></label>
+                <div id="change-card">
+                    <a data-theme="d"
+                       data-role="button"
+                       {{action "submitNewCard" target="view"}}>Change credit card</a>
+                </div>
             </div>
         </div>
     </div>
@@ -154,66 +139,78 @@
     
     -->
 
-    {{# if Mist.user_plans.length}}
-    <div data-role="collapsible" data-collapsed="true" id="subscription-history">
+    {{# if Mist.plan_records}}
+    <div id="subscription-history" data-role="collapsible" data-collapsed="true">
         <h3>Subscription History</h3>
-        <div class="plan-container">
-            <table class="plans">
-                <tbody>
-                    {{#each Mist.user_plans}}
-                        <tr><td>
-                            <span class="plan-title">{{this.time}}:</span>
-                            <span class="plan-title">{{this.title}}</span>
-                            plan {{this.Action}}
-                        </td></tr>
-                    {{/each}}
-                </tbody>
-            </table>
+        <div class="plan-records">
+            <div class="plan-record plan-end head">
+                <span class="plan-date">Date</span>
+                <span class="plan-title">Plan</span>
+                <span class="plan-head-action plan-title">Action</span>
+            </div>
+            {{#each Mist.subscriptionController.content}}
+                <div {{bind-attr class=":plan-record this.isStart::plan-end"}}>
+                    <span class="plan-date">{{this.date}}</span>
+                    <span class="plan-title">{{this.title}}
+                    {{#if this.isTrial}}
+                        (trial)
+                    {{else}} {{#if this.promo_code}}
+                        (promo)
+                    {{/if}} {{/if}}
+                    </span>
+                    <span class="plan-action">{{this.planAction}}</span>
+                </div>
+            {{/each}}
         </div>
     </div>
     {{/if}}
 
 </div>
 
-<div id="change-password-dialog" class="mist-dialog" data-role="popup" data-overlay-theme="a" data-transition="pop">
-    <div data-role="header">
+
+<div id="change-password-dialog" class="large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
+    <div data-role="header" data-theme="b">
         <h1>Change password</h1>
     </div>
-    <div data-role="content" data-theme="c">
+    <div data-role="content" data-theme="a">
         <label for="current-password">Current Password:</label>
         <input type="password" data-mini="true" id="current-password"/>
         <label for="new-password">New Password:</label>
         <input type="password" data-mini="true" id="new-password"/>
         <label for="repeat-password">Confirm New Password:</label>
         <input type="password" data-mini="true" id="repeat-password"/>
-        <div class="ajax-loader"></div>
+        {{#if view.savingPassword}}
+            <div class="ajax-loader"></div>
+        {{/if}}
         <div class="btn-full ok-cancel" data-role="controlgroup" data-type="horizontal">
-            <button data-theme="c" id="button-back-password" {{action "closePasswordDialog" target="view"}}>Back</button>
-            <button data-theme="b" id="button-change-password" {{action "submitPassword" target="view"}}>Save</button>
+            <button id="button-back-password" {{action "closePasswordDialog" target="view"}}>Back</button>
+            <button data-theme="d" id="button-change-password" {{action "submitPassword" target="view"}}>Save</button>
         </div>
     </div>
 </div>
 
-<div id="cancel-dialog" class="mist-dialog" data-role="popup">
-    <div data-role="header">
-        <h1>Cancel Subscription</h1>
+
+<div id="cancel-plan-popup" class="text-align large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
+    <div data-role="header" data-theme="b">
+        <h1>Cancel subscription</h1>
     </div>
-    <div data-role="content" data-theme="c">
-    <p>By downgrading to the free plan, monitoring and automation will be disabled for all of your machines. <br /> Do you want to continue?</p>
-    <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
-        <button data-theme="c" {{action rejectCancelation target="view"}}>No</button>
-        <button data-theme="b" {{action confirmCancelation target="view"}}>Yes</button>
-        <div class="ajax-loader"></div>
-    </div>
+    <div data-role="content" data-theme="a">
+        <p>By downgrading to the Lite plan, monitoring and automation will be disabled for all of your machines.</p>
+        <p>Do you want to continue?</p>
+        <div class="ok-cancel" data-role="controlgroup" data-type="horizontal">
+            <button data-theme="d" {{action "rejectCancelation" target="view"}}>No</button>
+            <button {{action "confirmCancelation" target="view"}}>Yes</button>
+        </div>
     </div>
 </div>
 
-<div id="change-plan-dialog" class="mist-dialog" data-role="popup">
-    <div data-role="header">
+
+<div id="change-plan-dialog" class="text-align large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
+    <div data-role="header" data-theme="b">
         <h1>Change Subscription</h1>
     </div>
-    <div data-role="content" data-theme="c">
-        <p>You are about to <span id="change-plan-action"></span> to another plan. Click yes to continue.</p>
+    <div data-role="content" data-theme="a">
+        <p>You are about to <span id="change-plan-action"></span>. Click yes to continue.</p>
         <a id="have-promo-link" {{action "havePromoClicked" target="view"}}>Do you have a promo code?</a>
         <div id="purchase-promo-bundle">
             <label for="promo-code">Promo code (optional):</label>
@@ -222,79 +219,40 @@
                valueBinding="Mist.subscriptionController.promoCode"}}
         </div>
         <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
-            <button data-theme="c" {{action "cancelChangePlan" target="view"}}>No</button>
-            <button data-theme="b" {{action "confirmChangePlan" target="view"}}>Yes</button>
+            <button {{action "cancelChangePlan" target="view"}}>No</button>
+            <button data-theme="d" {{action "confirmChangePlan" target="view"}}>Yes</button>
         </div>
     </div>
-    <div class="ajax-loader"></div>
 </div>
 
-<div id="contact-info" data-role="popup" data-overlay-theme="a" data-transition="pop">
-    <div data-role="header">
+
+<div id="info-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
+    <div data-role="header" data-theme="b">
         <h1>Contact info</h1>
     </div>
-    <div data-role="content" data-theme="c">
-        <p>Your Enterpirse plan is just around the corner!</p>
-        <p>Contact us in the most conventient way for you:</p>
-        <br />
-        Phone: <b>+1-650-666-9298</b>
-        <br />
-        Email: <b>info@mist.io</b>
-        <br />
-        <br />
-        Mist.io Inc, 620 Folsom St, San Francisco, CA 94107
+    <div data-role="content" data-theme="a">
+        <p>Your Enterprise plan is just around the corner!</p>
+        <p>Contact us in the most conventient way for you</p>
+        <p></p>
+        <p><strong>Phone: </strong>+1-650-666-9298</p>
+        <p></p>
+        <p><strong>Email: </strong>info@mist.io</p>
+        <p></p>
+        <p></p>
+        <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>
+        <button {{action "closeInfo" target="view"}}>OK</button>
     </div>
-    <button {{action "closeInfo" target="view"}}>OK</button>
-    <div class="ajax-loader"></div>
 </div>
 
 {{view Mist.MessageBoxView}}
 
 
-<div id="please-wait" data-role="popup" data-overlay-theme="a" data-dismissible="false">
-    <div data-role="header">
+<div id="please-wait" class="text-align" data-role="popup" data-overlay-theme="a" data-dismissible="false">
+    <div data-role="header" data-theme="b">
         <h1>Loading</h1>
     </div>
-    <div data-role="content" data-theme="c">
+    <div data-role="content" data-theme="a">
         <p>Please wait ...</p>
         <div class="ajax-loader"></div>
-    </div>
-</div>
-
-<div id="user-dialog" class="mist-dialog" data-role="popup">
-    <div data-role="content" data-theme="b">
-        {{#if view.email}}
-        <img class="gravatar-image" {{bindAttr src="view.gravatarURL"}} />
-        <div class="userEmail">{{view.email}}</div>
-        {{/if}}
-        <div class="account-placeholder">
-            <a href="/account"
-                class="account-button"
-                data-role="button"
-                data-mini="true"
-                data-theme="a"
-                data-ajax="false">My account</a>
-        </div>
-
-        <div class="support-placeholder">
-            <a href="https://mistio.zendesk.com/access/login"
-                class="support-button"
-                data-role="button"
-                target="_blank"
-                data-mini="true"
-                data-theme="a"
-                data-ajax="false">Support</a>
-        </div>
-
-        {{#if view.logout}}
-        <div class="logout-placeholder">
-            <a href="logout"
-                class="logout-button"
-                data-role="button"
-                data-mini="true"
-                data-theme="a"
-                data-ajax="false">Logout</a>
-        </div>
-        {{/if}}
     </div>
 </div>
