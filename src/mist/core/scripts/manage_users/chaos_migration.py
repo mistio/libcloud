@@ -13,7 +13,6 @@ ACTIONS = []
 
 def register_action(func):
     """Decorator used to register an action to be run by migrate_all."""
-    print "registering", func.func_name
     ACTIONS.append(func)
     return func
 

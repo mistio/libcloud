@@ -29,6 +29,11 @@ $(command -v sudo) su - root -c "cat > $CRON_FILE << EOF
 EOF"
 }
 
+add_rc_local()
+{
+$(command -v sudo) su - root -c "echo '$DAEMON -C $CONFIG_FILE -P $PID_FILE;' >> /etc/rc.local"
+}
+
 start_collectd()
 {
 $DAEMON -C $CONFIG_FILE -P $PID_FILE
@@ -142,10 +147,39 @@ deploy_fedora()
 	write_config
 }
 
+deploy_centos()
+{
+
+	yum install -y collectd
+        #for recent CentOS
+
+        CONFIG_FILE=$PREFIX/collectd.conf
+        $SUDO_PREFIX mkdir -p $PREFIX/tmp
+
+        if [ "$(cat /etc/redhat-release | grep 'release 5')" ]
+        then
+                cd $PREFIX/tmp
+                wget http://download.fedoraproject.org/pub/epel/5/i386/epel-release-5-4.noarch.rpm
+                rpm -ivh epel-release-5*.rpm
+	        yum install -y collectd
+
+        elif [ "$(cat /etc/redhat-release | grep 'release 6')" ]
+        then 
+                cd $PREFIX/tmp
+                wget http://download.fedoraproject.org/pub/epel/6/i386/epel-release-6-8.noarch.rpm
+                rpm -ivh epel-release-6*.rpm
+	        yum install -y collectd
+
+        fi
+	write_config
+
+}
+
 deploy_rh()
 {
         CONFIG_FILE=$PREFIX/collectd.conf
         $SUDO_PREFIX mkdir -p $PREFIX/tmp
+
         if [ $ARCH -eq 64 ]
         then
 		cd $PREFIX/tmp
@@ -204,7 +238,12 @@ elif [ -f /etc/redhat-release ]
 then
         OS=Redhat
         VER=$(cat /etc/redhat-release)
-        deploy_rh
+        if [ "$(cat /etc/redhat-release | grep -i centos)" ]
+	then
+		deploy_centos
+	else	
+		deploy_rh
+	fi
 elif [ -f /etc/system-release ]
 then
         OS=Amazon
@@ -212,6 +251,11 @@ then
         deploy_ami
 fi
 
-add_cron
+if [ "$(ps aux|grep cron|grep -v 'grep')" ]
+then
+    add_cron
+else
+    add_rc_local
+fi
 start_collectd
 pgrep collectd

@@ -25,7 +25,7 @@ define('app/controllers/notification', [
                             text: message,
                             textVisible: true,
                             textonly: true,
-                            theme: $.mobile.pageLoadErrorMessageTheme
+                            theme: "b"
                 });
                 this.timeout = setTimeout("$.mobile.loading( 'hide' )", 2000);
             },
