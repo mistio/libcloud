@@ -6,6 +6,9 @@ from behaving import environment as benv
 from libcloud.compute.types import Provider
 from pymongo import MongoClient
 
+from shutil import copyfile
+import pickle
+
 from mist.core import config
 
 ADMIN_EMAIL = 'mockadmin@mist.io'
@@ -113,6 +116,11 @@ def before_feature(context, feature):
     benv.before_feature(context, feature)
     create_admin_user()
 
+    pickle_file = "src/mist.io/src/mist/io/tests/features/persona.pickle"
+    PERSONAS = pickle.load(open(pickle_file, "rb"))
+
+    context.personas = PERSONAS
+
 
 def after_feature(context, feature):
     benv.after_feature(context, feature)
@@ -122,6 +130,10 @@ def after_feature(context, feature):
 def before_scenario(context, scenario):
     benv.before_scenario(context, scenario)
 
+    pickle_file = "src/mist.io/src/mist/io/tests/features/persona.pickle"
+    PERSONAS = pickle.load(open(pickle_file, "rb"))
+
+    context.personas = PERSONAS
 
 def after_scenario(context, scenario):
     benv.after_scenario(context, scenario)
