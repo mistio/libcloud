@@ -11,7 +11,7 @@
                   <div id="description" class="medium">
                     <h1>CLOUD MANAGEMENT IN YOUR POCKET</h1>
                     <h2>Stay on top of your servers while doing what makes you happy!</h2>
-                    <a class="button signup-button" data-rel="dialog" data-transition="none" href="#signup" id="top-signup-button">Try Now for Free</a>
+                    <a class="button signup-button" data-rel="popup" href="#signup" id="top-signup-button">Try Now for Free</a>
                     <div class="laptop">
                     </div>
                     <div class="tablet">
