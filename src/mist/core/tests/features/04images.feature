@@ -5,7 +5,6 @@ Feature: Images
         Given "NinjaTester" as the persona
         When i visit mist.io
         And I login as admin
-            Then I should see "mist.io"
 
 
     @web

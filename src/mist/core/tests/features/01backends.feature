@@ -6,7 +6,6 @@ Feature: Backend
         Given "NinjaTester" as the persona
         When I visit mist.io
         And I login as admin
-            Then I should see "mist.io"
 
 
     @web
