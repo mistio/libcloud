@@ -129,12 +129,9 @@ $(document).ready(function() {
 
     $('.modal-backdrop').click(function(){return False;});
 
-    // Scale header a bit
-    var headerPad = parseInt($('.header-item').css('padding-top'), 10);
-
     $(window).scroll(function() {
-        var subv = Math.max(0, Math.min(10, $(document).scrollTop())) * 0.5;
-        $('.header-item').add('.header-title').css({'padding-top': headerPad - subv, 'padding-bottom': headerPad - subv});
+        var subv = Math.max(0, Math.min(10, $(document).scrollTop()))*0.7;
+        $('#header').css({'padding-top': 10 - subv, 'padding-bottom': 10 - subv});
     });
 
     $('#signup-header-link').bind('click' , function() {

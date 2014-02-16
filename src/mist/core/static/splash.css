@@ -258,15 +258,15 @@ px      68    160    252    344    436    528    620    712    804    896    */
 .header-title {
     display: block;
     float: left;
-    padding: 8px 14px;
+    padding: 0 5px;
     overflow: auto;
 }
 
 .header-title #header-logo {
     display: block;
     margin: 0 auto;
-    width: 95px;
-    height: 29px;
+    width: 140px;
+    height: 60px;
     background: url('logo_header.png') center no-repeat;
 }
 
@@ -278,24 +278,29 @@ px      68    160    252    344    436    528    620    712    804    896    */
     padding: 8px 20px 7px 20px;
     cursor: pointer;
     text-decoration: none;
-    color: #e3e3e3;
+    color: #333;
     text-shadow: none;
     font-size: 13px;
 }
 
 #header .header-item.right {
     float: right;
+    margin: 8px;
 }
 
 #header .header-item.button {
     font-size: 12px;
     text-transform: uppercase;
     padding: 8px 16px;
-    margin: 0px;
+}
+
+#header .header-item.signin {
+    background-color: #333;
 }
 
 #header .header-item:hover {
     color: #fff;
+    background-color: #333;
 }
 
 #wrap-upper {
