@@ -19,9 +19,6 @@
     <metal:block define-slot="head" />
 
     <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css' />
-
-    <link rel="stylesheet" href="https://code.jquery.com/mobile/1.4.0-rc.1/jquery.mobile-1.4.0-rc.1.min.css" />
-
     <link rel="stylesheet" href="/core/splash.css" />
     <link rel="shortcut icon" href="/core/favicon.ico" />
 
