@@ -45,7 +45,7 @@
           <div id="header">
             <a class="active header-title" href="/"><span id="header-logo"></span></a>
             <span id="header-sections">
-              <a class="header-item right button" data-rel="dialog" data-transition="pop" href="#signup">Sign Up for Free</a>
+              <a class="header-item right button" data-rel="dialog" data-transition="pop" href="#signup">Sign Up</a>
               <a class="header-item right" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#login" id="login-header-link">Log In</a>
               <a class="header-item right" href="http://blog.mist.io">Blog</a>
             </span>

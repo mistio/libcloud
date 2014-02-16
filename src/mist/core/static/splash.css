@@ -242,13 +242,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #wrap-header {
     overflow: auto;
-    background: #333434;
-    background-image: -webkit-gradient(linear, left top, left bottom, from(#444444), to(#222222)); /* Saf4+, Chrome */
-    background-image: -webkit-linear-gradient(#444444, #222222); /* Chrome 10+, Saf5.1+ */
-    background-image:    -moz-linear-gradient(#444444, #222222); /* FF3.6 */
-    background-image:     -ms-linear-gradient(#444444, #222222); /* IE10 */
-    background-image:      -o-linear-gradient(#444444, #222222); /* Opera 11.10+ */
-    background-image:         linear-gradient(#444444, #222222);
+    background: #fff;
     position: fixed;
     width: 100%;
     z-index: 1000;
@@ -318,50 +312,40 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 .laptop {
-    background: url('images/laptop-medium.png') no-repeat top center transparent;
-    height: 500px;
+    background: url('images/laptop.png') no-repeat top center transparent;
+    height: 420px;
     z-index: 0;
-    margin-top: 20px;
-    margin-left: -90px;
+    margin-top: 40px;
 }
 
 .tablet {
-    background: url('images/tablet-medium.png') no-repeat top center transparent;
+    background: url('images/tablet.png') no-repeat top center transparent;
     height: 364px;
-    margin-top: -368px;
-    margin-right: -230px;
+    margin-top: -300px;
+    margin-right: 356px;
     z-index: 1;    
 }
 
 .phone {
-    background:  url('images/phone-medium.png') no-repeat top center transparent;
+    background:  url('images/phone.png') no-repeat top center transparent;
     z-index: 2;
-    height: 190px;
-    margin-right: -670px;
-    margin-top: -190px
+    height: 250;
+    margin-right: -570px;
+    margin-top: -315px
 }
 
-.phone-big {
-    background:  url('images/phone.png') no-repeat top right transparent;
+.phone-hands {
+    background:  url('images/phone-hands.png') no-repeat top right transparent;
     height: 330px;
     margin-top: -275px;
 }
 
 
-.tablet-big {
-    background:  url('images/tablet-medium.png') no-repeat top left transparent;
+.tablet-hands {
+    background:  url('images/tablet-hands.png') no-repeat top left transparent;
     height: 600px;
     margin-top: -380px;
     margin-left: -9px
-}
-
-
-span.webfwd-badge {
-    background: url('webfwd.png') no-repeat scroll center transparent;
-    height: 66px;
-    display: block;
-    margin-left: 105px;
-    margin-top: -45px;
 }
 
 #upper-left {
