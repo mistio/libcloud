@@ -114,14 +114,12 @@
                 <div>
                     <a href="#privacy"
                        id="privacy-policy-link"
-                       data-rel="dialog"
-                       data-transition="none">Privacy Policy</a>
+                       data-rel="popup">Privacy Policy</a>
                 </div>
                 <div>
                     <a href="#tos"
                        id="terms-conditions-link"
-                       data-rel="dialog"
-                       data-transition="none">Terms and Conditions</a>
+                       data-rel="popup">Terms and Conditions</a>
                 </div>
                 <div>
                     <a href="pricing"
@@ -137,32 +135,30 @@
         </div> <!-- FOOTER -->
 
 
-    <!-- Terms Of Service Popup -->
+        <!-- Terms Of Service Popup -->
 
-    <div id="tos" data-role="popup">
-      <div data-role="header" data-theme="b">
-          <h1>Terms of Service</h1>
-      </div>
-      <div class="ui-content" data-theme="a">
-          <div tal:content="structure tos">
-            Terms of Service                   
-          </div>
-      </div>
-    </div>
+        <div id="tos" data-role="popup" data-transition="pop" data-overlay-theme="b" data-position-to="window">
+            <div data-role="header" data-theme="b">
+                <h1>Terms of Service</h1>
+            </div>
+            <div class="ui-content" data-theme="a">
+                <div tal:content="structure tos">
+                    Terms of Service
+                </div>
+            </div>
+        </div>
 
 
-    <!-- Privacy Policy Popup -->
+        <!-- Privacy Policy Popup -->
 
-    <div id="privacy" data-role="popup">
-      <div data-role="header">          
-          <h1>Mist.io Privacy Policy</h1>
-      </div>
-      <div class="ui-content">
-          <div class="privacy-content" tal:content="structure privacy_policy">
-
-          </div>
-      </div>
-    </div> 
+        <div id="privacy" data-role="popup" data-transition="pop" data-overlay-theme="b" data-position-to="window">
+            <div data-role="header" data-theme="b">
+                <h1>Mist.io Privacy Policy</h1>
+            </div>
+            <div class="ui-content" data-theme="a">
+                <div tal:content="structure privacy_policy"></div>
+            </div>
+        </div> 
 
     <!-- Signup Popup --
 
