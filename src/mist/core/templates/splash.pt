@@ -63,7 +63,7 @@
             </a>
 
             <span id="header-sections">
-              <a class="header-item right button" data-rel="popup" href="#signup">Sign Up</a>
+              <!--a class="header-item right button" data-rel="popup" href="#signup">Sign Up</a-->
               <a class="header-item right button signin" data-rel="popup" href="#signin" id="login-header-link">Sign In</a>
               <a class="header-item right blog" href="http://blog.mist.io">BLOG</a>
             </span>

@@ -110,7 +110,7 @@
                     <div class="testimonial active" id="enspire">
                         <div class="quote">
                             <blockquote>
-                                "Since I began using mist.io, I have been able to respond to alerts and begin isolating issues when they start. This has improved our response times greatly and prevented situations from escalating, because I can begin implementing changes before any customer impact is experienced. The ability to launch, control, and manage our Amazon instances from any device is a leap above any other cloud management or monitoring services. To top it all off, the support team is extremely knowledgable, responsive, and willing to spend as much time as is needed to resolve all of my support requests. Thank you mist.io team for your pioneering and diligent attitudes!"
+                                "Since I began using mist.io, I have been able to respond to alerts and begin isolating issues and implementing changes before any customer impact is experienced. The ability to launch, control, and manage our Amazon instances from any device is a leap above any other cloud management or monitoring services."
                             </blockquote>
                             <div class="quote-line"></div>
                             <div class="client">
@@ -206,7 +206,7 @@
                     <ul>
                       <li>HTTPS everywhere.</li>
                       <li>Continuous auditing of code &amp; infrastructure.</li>
-                      <li>Enforces secure password policies.</li>
+                      <li>Secure password policies.</li>
                       <li>CSRF protection &amp; rate limiting.</li>
                       <li>Secure internal processses.</li>
                       <li>Two factor authentication coming soon.</li>
@@ -220,10 +220,7 @@
                    <a class="button signup-button" data-rel="popup" data-overlay-theme="C" href="#signup" id="boss-signup-button">GET STARTED RIGHT NOW</a>
                    <p>No credit card required</p>
                 </div>   
-            </div>
-           
-            
-            
+            </div>          
         </div>
     </body>
 </html>
