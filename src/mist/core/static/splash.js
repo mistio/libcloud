@@ -164,6 +164,37 @@ $(document).ready(function() {
 
 
     /**
+     *  Popup open event handler
+     *  
+     *  Clears information on signup form and notifies
+     *  us about someone trying to register
+     */
+    $('#signup-button').on('popupafteropen', function() {
+
+        clearSignupFormData();
+        validateSignupFormData();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Register', 'Open']);
+    });
+
+
+    /**
+     *  Popup close event handler
+     *  
+     *  Clears information on signup form and notifies
+     *  us about our failure to get a potential customer
+     */
+    $('#signup-button').on('popupafterclose', function() {
+
+        clearSignupFormData();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Register', 'Close']);
+    });
+
+
+    /**
      *  Input field event handler
      *  
      *  Calls validateSignupFormData uppon input change
@@ -198,17 +229,6 @@ $(document).ready(function() {
             // google analytics, fire tracking event
             _gaq.push(['_trackEvent', 'RegisterTOS', 'From']);
         }
-    });
-
-
-    /**
-     *  Back button event handler
-     *  
-     *  Notifies cpsaltis about our failure to get a potential customer
-     */
-    $('#signup-back').click(function() {
-        // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Register', 'Cancel']);
     });
 
 

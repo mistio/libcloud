@@ -185,8 +185,8 @@
                     <div class="ajax-loader"></div>
                     <div class="ajax-error"></div>
 
-                    <a class="ui-btn ui-corner-all ui-btn-a" id="signup-back" data-rel="back">Back</a>
-                    <a class="ui-btn ui-corner-all ui-btn-d ui-state-disabled" id="signup-button">Sign Up</a>
+                    <a class="ui-btn ui-corner-all ui-btn-a" data-rel="back">Back</a>
+                    <a class="ui-btn ui-corner-all ui-btn-d" id="signup-button">Sign Up</a>
 
                 </div>
                 <div id="signup-tos">
