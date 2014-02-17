@@ -47,7 +47,7 @@
                 <ul>
                   <li>Send commands securely from your phone or tablet.</li>
                   <li>Spin up and bootstrap new servers.</li>
-                  <li>Tag server groups and manage ssh keys</li>                 
+                  <li>Tag server groups and manage ssh keys.</li>
                 </ul>  
                 <a class="button signup-button" data-rel="popup" href="#signup" id="control-signup-button">Get Started Now</a>
                           

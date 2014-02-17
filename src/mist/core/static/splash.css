@@ -2112,6 +2112,7 @@ px      68    160    252    344    436    */
     }
 }
 
+/*MEDIA MAX WIDTH 980px*/
 @media screen and (max-width: 980px) {
     #upper {
         padding-top: 142px !important;
@@ -2220,4 +2221,52 @@ px      68    160    252    344    436    */
         margin-right: -440px;
         margin-top: -191px
     }    
+}
+
+/*MEDIA MAX WIDTH 800px*/
+@media screen and (max-width: 800px){
+        #control h2, #control li{
+        margin-left: -18px;
+        padding-top: 0;
+    }
+
+    #control li {
+        font-size: 0.85em;
+    }
+
+    #control .section a {
+        position: absolute;
+        left: 17px;
+    }
+
+    #monitor h2 {
+        margin-left: 432px;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    #monitor li {
+        font-size: 0.85em;
+        margin-right: 27px;
+    }
+
+    #monitor .section a {
+        width: 192px;
+    }
+
+    #extend .section {
+        background: url("images/laptop_hands_medium.png") no-repeat scroll 231px 84px rgba(0, 0, 0, 0);
+    }
+
+    #extend h2, #extend li {
+        margin-left: 26px;
+    }
+
+    #security {
+        background: url("images/security_medium.png") no-repeat scroll 99% center #FAFAFA;
+    }
+
+    #security li {
+        font-size: 0.85em;
+    }
 }
