@@ -2192,6 +2192,11 @@ px      68    160    252    344    436    */
         margin-top: 80px;
     }
 
+    #security {
+        background: url("images/security_medium.png") no-repeat scroll 93% center #FAFAFA;
+        height: 450px;
+    }
+
     .laptop {
         background: url('images/laptop_medium.png') no-repeat top center transparent;
         height: 315px;
