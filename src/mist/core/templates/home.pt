@@ -195,7 +195,7 @@
                <div class="section">
                    <h3>Run server ops like a boss!</h3>
                    <h2>SIGN UP TODAY &nbsp;&nbsp;&gt;&gt;</h2>
-                   <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="boss-signup-button">GET STARTED RIGHT NOW</a>
+                   <a class="button signup-button" data-rel="popup" data-overlay-theme="C" href="#signup" id="boss-signup-button">GET STARTED RIGHT NOW</a>
                    <p>No credit card required</p>
                 </div>   
             </div>
