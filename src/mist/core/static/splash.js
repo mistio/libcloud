@@ -124,6 +124,7 @@ $(document).ready(function() {
     }
 
 
+
     /* Signup Popup
     -----------------------------------------------------------------------------------------------------------*/
 
@@ -307,6 +308,158 @@ $(document).ready(function() {
     });
 
 
+
+    /* Password Set Popup
+    -----------------------------------------------------------------------------------------------------------*/
+
+
+    /**
+     *  Function: clearPasswordSetData
+     *  
+     *  Clears all input fields on the password set form
+     */
+    function clearPasswordSetFormData() {
+        $('#pwset-password').val('');
+        $('#pwset-confirm').val('');
+    }
+
+
+    /**
+     *  Function: validatePasswordSetFormData
+     *  
+     *  Checks whether the user has filled in both input
+     *  fields on the password set form. If everything is ok,
+     *  the "OK" button gets enabled, else, it gets disabled.
+     */
+    function validatePasswordSetFormData() {
+
+        // Get values from required fields
+        var password = $('#pwset-password').val();
+        var confirmPass = $('#pwset-confirm').val();
+
+        // Check password strength
+        var hasNumber = password.match(/([0-9])/);
+        var hasLetter = password.match(/([a-zA-Z])/);
+        var hasSpecialChar = password.match(/([!,%,&,@,#,$,^,*,?,_,~])/);
+
+        var error = '';
+        if (password.length < 6) {
+            error = 'Password should contain at least 7 characters';
+        } else if (!hasNumber) {
+            error = 'Password should contain at least 1 number';
+        } else if (!hasLetter && !hasSpecialChar) {
+            error = 'Password should contain letters or special characters';
+        } else if (confirmPass && (password != confirmPass)) {
+            error = "Passwords don't match";
+        } else {
+            $('#pwset-button').removeClass('ui-state-disabled');
+            $('#pwset .ajax-error').hide();
+            return true;
+        }
+
+        $('#pwset-button').addClass('ui-state-disabled');
+        $('#pwset .ajax-error').text(error).show();
+        return false;
+    }
+
+
+    /**
+     *  Password set button event handler
+     *  
+     *  Sends ajax call to set user's password
+     */
+    $('#pwset-button').click(function() {
+
+        if (!validatePasswordSetFormData()) {
+            return false;
+        }
+
+        // Get password information
+        var password = $('#pwset-password').val();
+        var passwordKey = document.location.search.split('?key=')[1];
+
+        // fire Activation tracking event
+        //_gaq.push(['_trackEvent', 'Activation', 'Success']);
+
+        // Disable fields on password set form and show loader
+        $('#pwset .ajax-loader').fadeIn();
+        $('#pwset #pwset-password').addClass('ui-state-disabled');
+        $('#pwset #pwset-confirm').addClass('ui-state-disabled');
+        $('#pwset #pwset-button').addClass('ui-state-disabled');
+
+        $.ajax({
+            url: '/set_password',
+            type: 'POST',
+            data: 'password=' + encodeURIComponent(password) + '&key=' + passwordKey,
+            success: function(data) {
+
+                ajaxerror.text('Success!').show();
+
+                sessionStorage.clear();
+                sessionStorage.setItem('data', JSON.stringify(data));
+
+                var planAllowsRedirection = true;
+                var planRequiresRedirection = false;
+                if (data.selectedPlan && (data.selectedPlan == 'Lite' || data.selectedPlan == 'Trial')) {
+                    planAllowsRedirection = false;
+                }
+                if (data.selectedPlan && (data.selectedPlan != 'Lite' && data.selectedPlan != 'Trial')) {
+                    planRequiresRedirection = true;
+                }
+                if ((data.sendToPurchase || planRequiresRedirection) && planAllowsRedirection) {
+                    window.location = '/account';
+                } else {
+                    window.location = '/';
+                }
+
+                // google analytics, fire tracking event
+                _gaq.push(['_trackEvent', 'Set password', 'Success']);
+            },
+            error: function(jqXHR) {
+
+                var ajaxerror = $('#signup .ajax-error');
+
+                // Show errors
+                if (jqXHR.status == 400){
+                    ajaxerror.text('Bad request!').show();
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Forgot', 'Bad request']);
+                } else if (jqXHR.status == 405) {
+                    ajaxerror.text('User not activated').show();
+                    // google analytics, fire tracking event
+                   _gaq.push(['_trackEvent', 'set password', 'Not activated']);
+                } else {
+                    ajaxerror.text('Error while sending request.').show();
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'set password', 'Error']);
+                }
+                setTimeout(function() {
+                    ajaxerror.fadeOut(200, function() {
+                        ajaxerror.text('');
+                    });
+                }, 2000);
+            },
+            complete: function() {
+
+                // Enable fields on password set form and hide loader
+                $('#pwset .ajax-loader').fadeOut();
+                $('#pwset #pwset-password').removeClass('ui-state-disabled');
+                $('#pwset #pwset-confirm').removeClass('ui-state-disabled');
+                $('#pwset #pwset-button').removeClass('ui-state-disabled');
+            }
+        });
+    });
+
+
+
+
+
+
+
+
+
+
+
     $('#login .modal-header a.ui-btn').click(function(){
         window.location='/';
     });
@@ -348,9 +501,6 @@ $(document).ready(function() {
         return false;
     });
 
-    //
-    // Signup modal behavior.
-    //
 
     $(document).on('keyup change click', '#pwreset .modal-body input', function() {
         var pass1 = $("#pwreset input[name='password']").val();
@@ -445,91 +595,6 @@ $(document).ready(function() {
         }
     });
 
-    //TODO: DRY!make more generic and merge pwset and pwreset
-    // Set password client-side mail validation
-    $('#pwset .modal-footer input').click(function(e) {
-        // fire Activation tracking event
-        _gaq.push(['_trackEvent', 'Activation', 'Success']);
-        var $this = $(this),
-            inputfield = $('#pwset .modal-body input'),
-            loader = $('#pwset .modal-footer .ajax-loader'),
-            ajaxerror = $('#pwset .modal-footer .ajax-error');
-        e.preventDefault();
-        e.stopPropagation();
-        if (!$this.hasClass('disabled')) {
-            var pass1 = $("#pwset input[name='password']").val();
-            var pass2 = $("#pwset input[name='password_confirm']").val();
-            if (pass1.length && pass1 != pass2) {
-                $('#pwreset .modal-footer input').button('disable');
-            }
-            else if (pass1.length < 6) {
-                ajaxerror.text('Password too short').show();
-            } else if (((!(pass1.match(/([0-9])/))) && (!(pass1.match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!(pass1.match(/([a-zA-Z])/)))) {
-                ajaxerror.text('Password strengh too low').show();
-            } else {
-                $this.addClass('disabled');
-                inputfield.attr('disabled', true);
-                loader.fadeIn(200);
-                var mail = inputfield.val();
-                var pwset_key = document.location.search.split('?key=')[1];
-                $.ajax({
-                    type: 'POST',
-                    data: 'password=' + encodeURIComponent(pass1) + '&key=' + pwset_key,
-                    url: '/set_password',
-                    headers: {'cache-control': 'no-cache'},
-                    success: function(data) {
-                        loader.fadeOut(200);
-                        $this.removeClass('disabled');
-                        inputfield.attr('disabled', false);
-                        ajaxerror.text('Success!').show();
-
-                        sessionStorage.clear();
-                        sessionStorage.setItem('data', JSON.stringify(data));
-
-                        var planAllowsRedirection = true;
-                        var planRequiresRedirection = false;
-                        if (data.selectedPlan && (data.selectedPlan == 'Lite' || data.selectedPlan == 'Trial')) {
-                            planAllowsRedirection = false;
-                        }
-                        if (data.selectedPlan && (data.selectedPlan != 'Lite' && data.selectedPlan != 'Trial')) {
-                            planRequiresRedirection = true;
-                        }
-                        if ((data.sendToPurchase || planRequiresRedirection) && planAllowsRedirection) {
-                            window.location = '/account';
-                        } else {
-                            window.location = '/';
-                        }
-
-                        // google analytics, fire tracking event
-                        _gaq.push(['_trackEvent', 'Set password', 'Success']);
-                    },
-                    error: function(jqXHR, textStatus, errorThrown) {
-                        loader.hide();
-                        $this.removeClass('disabled');
-                        inputfield.attr('disabled', false);
-                        if (jqXHR.status == 400){
-                            ajaxerror.text('Bad request!').show();
-                            // google analytics, fire tracking event
-                            _gaq.push(['_trackEvent', 'Forgot', 'Bad request']);
-                        } else if (jqXHR.status == 405) {
-                            ajaxerror.text('User not activated').show();
-                            // google analytics, fire tracking event
-                           _gaq.push(['_trackEvent', 'set password', 'Not activated']);
-                        } else {
-                            ajaxerror.text('Error while sending request.').show();
-                            // google analytics, fire tracking event
-                            _gaq.push(['_trackEvent', 'set password', 'Error']);
-                        }
-                        setTimeout(function() {
-                            ajaxerror.fadeOut(200, function() {
-                                ajaxerror.text('');
-                            });
-                        }, 2000);
-                    }
-                });
-            }
-        }
-    });
 
     // Forgot password client-side mail validation
     $(document).on('keyup change click', '#forgot .modal-body input', function() {

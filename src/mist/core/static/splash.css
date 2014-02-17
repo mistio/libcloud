@@ -18,18 +18,18 @@
 }
 
 @media screen and (max-width: 600px) {
-    #tos, #privacy,  #success-signup {
+    #tos, #privacy {
         width: 300px;
         max-width: 100%;
     }
 }
 
-#tos .ui-btn, #privacy .ui-btn, #signup .ui-btn {
+#tos .ui-btn, #privacy .ui-btn, #signup .ui-btn, #pwset .ui-btn {
     margin: 1em;
 }
 
 #tos .ui-header h1, #privacy .ui-header h1, #signup .ui-header h1,
-#success-signup .ui-header h1 {
+#success-signup .ui-header h1, #pwset .ui-header h1 {
     line-height: 18px;
     letter-spacing: 0;
     color: #FFFFFF;
@@ -43,7 +43,7 @@
     height: 280px;
 }
 
-#signup .ui-content, #success-signup .ui-content {
+#signup .ui-content, #success-signup .ui-content, #pwset .ui-content {
     background-color: #FFFFFF;
     padding: 1em;
 }
@@ -55,7 +55,7 @@
     margin-top: 24px;
 }
 
-#signup, #success-signup {
+#signup, #success-signup, #pwset {
     max-width: 380px;
     width: 380px;
 }
@@ -75,7 +75,7 @@
 }
 
 @media screen and (max-width: 420px) {
-    #signup, #success-signup {
+    #signup, #success-signup, #pwset {
         max-width: 100%;
     }
 
