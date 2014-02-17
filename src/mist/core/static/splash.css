@@ -1384,28 +1384,22 @@ px      68    160    252    344    436    528    620    712    804    896    */
     margin-bottom: 5px;
 }
 
-.modal-footer .ajax-error {
-    margin:0;
+.ajax-error {
     display: none;
     padding: 5px 18px;
     margin-top: 24px;
     background: #f53;
     color: #fff;
-    float: left;
-    -webkit-border-radius: 7px !important;
-    -moz-border-radius: 7px !important;
     border-radius: 7px !important;
+    text-align: center;
 }
 
-.modal-footer .ajax-loader {
+.ajax-loader {
     background: url(ajax-loader.gif) center no-repeat;
-    float: right;
     display: none;
     width: 16px;
     height: 16px;
-    margin-top: 31px;
-    margin-right: 10px;
-    margin-left: 10px;
+    margin: auto;
 }
 
 #thankyou .modal-footer {
