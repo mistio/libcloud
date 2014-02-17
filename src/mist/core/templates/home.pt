@@ -100,6 +100,9 @@
                         <li>
                             <img src="core/images/eric_1.png" />
                         </li>
+                        <li>
+                            <img src="core/images/adam.png">
+                        </li>
                     </ol>
                 </div>
                 <div id="quote"><img src="core/images/quote.png"></div>
@@ -154,7 +157,20 @@
                                 <span>Co-founder and CEO at Nudge</span>
                             </div>
                         </div>
-                    </div>   
+                    </div>
+                    <div class="testimonial" id="nudge">
+                        <div class="quote">
+                            <blockquote>
+                                "I love mist.io because their service does what I am expecting in a simple way.
+                                 I love the service from mist.io because their support (If needed) is simple and useful!"
+                            </blockquote>
+                            <div class="quote-line"></div>
+                            <div class="client">
+                                <div><strong>Adam Jensen</strong></div>
+                                <span>Owner of a42.dk</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>             
               </div>              
             </div>

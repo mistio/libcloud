@@ -1580,6 +1580,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #quote {
     text-align: center;
+    margin-bottom: 5px;
 }
 /*.dots {*/
     /*width: 25%;*/
