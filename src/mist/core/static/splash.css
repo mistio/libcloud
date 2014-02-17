@@ -2084,10 +2084,12 @@ px      68    160    252    344    436    */
     #upper {
         padding-top: 142px !important;
     }
+
     #description h1 {
         font-size: 2.25em !important;
         margin-top: 1px;
     }
+
     #description h2 {
         font-size: 1.15em !important;
         line-height: 36px !important;
@@ -2141,6 +2143,25 @@ px      68    160    252    344    436    */
     #monitor .section a {
         margin: 54px -341px;
         width: 218px;
+    }
+
+    #extend {
+    }
+
+    #extend h2, #extend li {
+        margin-left: -67px;
+        padding-top: 0;
+    }
+
+    #extend #extend-signup-button {
+        position: absolute;
+        left: 60px;
+        width: 218px;
+    }
+
+    #extend .section {
+        background: url("images/laptop_hands_medium.png") no-repeat scroll 255px 60px rgba(0, 0, 0, 0);
+        margin-top: 80px;
     }
 
     .laptop {
