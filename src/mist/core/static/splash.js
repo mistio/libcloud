@@ -626,6 +626,112 @@ $(document).ready(function() {
     });
 
 
+
+    /* Testimonials functionality
+    -----------------------------------------------------------------------------------------------------------*/
+
+
+    var wrap = $('.testimonials');
+    var slides = wrap.find('.testimonial');
+    var active = slides.filter('.active');
+    var width = wrap.width();
+
+    var slides = jQuery('.testimonial');
+    var i = 0;
+
+    slides.on('swipeleft', function(e) {
+
+        if (i + 1 >= slides.length) {
+            i = -1;
+        }
+        slides.eq(i + 1).trigger('activate');
+
+    }).on('swiperight', function(e) {
+
+        slides.eq(i - 1).trigger('activate');
+
+    }).on('activate', function(e) {
+
+        slides.eq(i).removeClass('active');
+        $(e.target).addClass('active');
+
+        // Update the active slide index
+        i = slides.index(e.target);
+        $('.nuggets li').removeClass('active');
+        $('.nuggets li').eq(i).addClass('active');
+
+    }).on('movestart', function(e) {
+
+        // If the movestart heads off in a upwards or downwards
+        // direction, prevent it so that the browser scrolls normally.
+        if ((e.distX > e.distY && e.distX < -e.distY) ||
+            (e.distX < e.distY && e.distX > -e.distY)) {
+            e.preventDefault();
+            return;
+        }
+
+        // To allow the slide to keep step with the finger,
+        // temporarily disable transitions.
+        wrap.addClass('notransition');
+
+    }).on('move', function(e) {
+        var left = 100 * e.distX / wrap.width();
+        // Move slides with the finger
+        if (e.distX < 0) {
+            if (slides[i+1]) {
+                slides[i].style.left = left + '%';
+            slides[i+1].style.left = (left+100)+'%';
+        }
+        else {
+            slides[i].style.left = left/4 + '%';
+            }
+        }
+        if (e.distX > 0) {
+            if (slides[i-1]) {
+                slides[i].style.left = left + '%';
+            slides[i-1].style.left = (left-100)+'%';
+        }
+        else {
+            slides[i].style.left = left/5 + '%';
+                }
+            }
+    }).on('moveend', function(e) {
+        wrap.removeClass('notransition');
+
+        slides[i].style.left = '';
+
+        if (slides[i+1]) {
+            slides[i+1].style.left = '';
+        }
+        if (slides[i-1]) {
+            slides[i-1].style.left = '';
+            }
+    });
+
+    $(document).on('click', '.nuggets li', function(e) {
+        var target = $('.nuggets li').index(e.currentTarget);
+        slides.eq(target).trigger('activate');
+        e.preventDefault();
+    });
+
+    setInterval(function(){
+        slides.eq(i).trigger('swipeleft');
+    }, 10000);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     $('#login .modal-header a.ui-btn').click(function(){
         window.location='/';
     });
@@ -1685,89 +1791,3 @@ function validateEmail(elementValue){
                 settings: settings
         };
 });
-
-var wrap = jQuery('.testimonials'),
-            slides = wrap.find('.testimonial'),
-            active = slides.filter('.active'),
-            i = slides.index(active),
-            width = wrap.width();
-
-var slides = jQuery('.testimonial'),
-    i = 0;
-
-slides
-.on('swipeleft', function(e) {
-    if (i+1>=slides.length){
-        i=-1;
-    }
-    slides.eq(i + 1).trigger('activate');
-})
-.on('swiperight', function(e) {
-    slides.eq(i - 1).trigger('activate');
-})
-.on('activate', function(e) {
-    slides.eq(i).removeClass('active');
-    jQuery(e.target).addClass('active');
-    // Update the active slide index
-    i = slides.index(e.target);
-    $('.dot').removeClass('active');
-    $('.dot').eq(i).addClass('active');
-})
-.on('movestart', function(e) {
-    // If the movestart heads off in a upwards or downwards
-    // direction, prevent it so that the browser scrolls normally.
-    if ((e.distX > e.distY && e.distX < -e.distY) ||
-        (e.distX < e.distY && e.distX > -e.distY)) {
-        e.preventDefault();
-        return;
-    }
-
-    // To allow the slide to keep step with the finger,
-    // temporarily disable transitions.
-    wrap.addClass('notransition');
-})
-.on('move', function(e) {
-    var left = 100 * e.distX / wrap.width();
-    // Move slides with the finger
-    if (e.distX < 0) {
-        if (slides[i+1]) {
-            slides[i].style.left = left + '%';
-        slides[i+1].style.left = (left+100)+'%';
-    }
-    else {
-        slides[i].style.left = left/4 + '%';
-        }
-    }
-    if (e.distX > 0) {
-        if (slides[i-1]) {
-            slides[i].style.left = left + '%';
-        slides[i-1].style.left = (left-100)+'%';
-    }
-    else {
-        slides[i].style.left = left/5 + '%';
-            }
-        }
-})
-.on('moveend', function(e) {
-    wrap.removeClass('notransition');
-
-    slides[i].style.left = '';
-
-    if (slides[i+1]) {
-        slides[i+1].style.left = '';
-    }
-    if (slides[i-1]) {
-        slides[i-1].style.left = '';
-        }
-});
-
-$(document)
-.on('click', '.dot', function(e) {
-    var target = $('.dot').index(e.currentTarget);
-    slides.eq(target).trigger('activate');
-    e.preventDefault();
-});
-
-setInterval(function(){
-    slides.eq(i).trigger('swipeleft');
-}, 10000);
