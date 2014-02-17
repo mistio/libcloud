@@ -579,6 +579,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #testimonials {
     height: 500px;
+    text-align: center;
 }
 
 #testimonials h3 {
@@ -1510,6 +1511,23 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 .quote blockquote {
     font-style: italic;
+}
+
+.quote .client {
+    font-size: 1.25em;
+    line-height: 30px;
+}
+
+.quote .client span {
+    font-style: italic;
+    color: #666;
+}
+
+.quote-line {
+    background-color: #C5CBD3;
+    height: 4px;
+    margin: 20px auto -5px;
+    width: 20%;
 }
 
 .nuggets img {

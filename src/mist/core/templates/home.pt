@@ -105,59 +105,54 @@
                 <div id="quote"><img src="core/images/quote.png"></div>
                 <div class="testimonials">
                     <div class="testimonial active" id="enspire">
-                        <div class="client-logo">
-                            <img src="core/images/enspire.gif" />
-                        </div>
                         <div class="quote">
-                            <div class="client">
-                                <strong>Eric Gonzales</strong>, 
-                                <span>Network and Systems Support Specialist at Enspire Learning</span>
-                            </div>
                             <blockquote>
                                 "Since I began using mist.io, I have been able to respond to alerts and begin isolating issues when they start. This has improved our response times greatly and prevented situations from escalating, because I can begin implementing changes before any customer impact is experienced. The ability to launch, control, and manage our Amazon instances from any device is a leap above any other cloud management or monitoring services. To top it all off, the support team is extremely knowledgable, responsive, and willing to spend as much time as is needed to resolve all of my support requests. Thank you mist.io team for your pioneering and diligent attitudes!"
                             </blockquote>
+                            <div class="quote-line"></div>
+                            <div class="client">
+                                <div><strong>Eric Gonzales</strong></div>
+                                <span>Network and Systems Support Specialist at Enspire Learning</span>
+                            </div>
                         </div>
                     </div>
                     
                     <div class="testimonial" id="syndicatepro">
-                        <div class="client-logo">
-                            <img src="core/images/syndicatepro.png" />
-                        </div>
                         <div class="quote">
-                            <div class="client">
-                                <strong>AJ Bahnken</strong>, 
-                                <span>Co-founder and Chief Architect at SyndicatePro</span>
-                            </div>
                             <blockquote>
                                 "I'm extremely excited for Mist.io. Finally a piece of software that is going to allow me to easily control and watch over my production environment, at any hour, in any location. I've needed this for awhile, am I am glad to see it going from a group dedicated to openness and usability."
                             </blockquote>
+                            <div class="quote-line"></div>
+                            <div class="client">
+                                <div><strong>AJ Bahnken</strong></div>
+                                <span>Co-founder and Chief Architect at SyndicatePro</span>
+                            </div>
                         </div>
                     </div>
                   
                     <div class="testimonial" id="pccc">
-                        <div class="client-logo">
-                            <img src="core/images/pccc.jpg" />
-                        </div>
                         <div class="quote">
-                            <div class="client">
-                                <strong>Ethan Jucovy</strong>, 
-                                <span>Lead Technical Architect at Progressive Change Campaign Committee</span>
-                            </div>
                             <blockquote>
                                 "This really looks like EXACTLY what I need. I showed the screencast to my boss and he's also pretty excited. It could basically save us the equivalent of 1-1.5 full time salaries (and management overhead)"
                             </blockquote>
+                            <div class="quote-line"></div>
+                            <div class="client">
+                                <div><strong>Ethan Jucovy</strong></div>
+                                <span>Lead Technical Architect at Progressive Change Campaign Committee</span>
+                            </div>
                         </div>
                     </div>                
                   
                     <div class="testimonial" id="nudge">
                         <div class="quote">
-                            <div class="client">
-                                <strong>Breck Yunits</strong>, 
-                                <span>Co-founder and CEO at Nudge</span>
-                            </div>
                             <blockquote>
                                 "It's very cool because this is a problem that I now have and will have every week for the next few years at least. You guys are building a toothbrush that will be a real help for a lot of people everyday!"
                             </blockquote>
+                            <div class="quote-line"></div>
+                            <div class="client">
+                                <div><strong>Breck Yunits</strong></div>
+                                <span>Co-founder and CEO at Nudge</span>
+                            </div>
                         </div>
                     </div>   
                 </div>             
