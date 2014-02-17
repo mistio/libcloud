@@ -580,6 +580,12 @@ px      68    160    252    344    436    528    620    712    804    896    */
     height: 500px;
 }
 
+#testimonials h3 {
+    font-weight: 500;
+    color: #666;
+    text-align: center;
+}
+
 .testimonials {
     width:75%;
     margin: 0 auto;
@@ -1521,7 +1527,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
     border: 4px solid #FFFFFF;
     border-radius: 100%;
     opacity: .4;
-    height: 108px;
+    height: 95px;
     filter: grayscale(100%); /* Current draft standard */
     -webkit-filter: grayscale(100%); /* New WebKit */
     -moz-filter: grayscale(100%);
@@ -1533,6 +1539,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 .nuggets-parent {
     text-align: center;
+    margin-top: 26px;
 }
 
 .nuggets li {
@@ -1549,7 +1556,11 @@ px      68    160    252    344    436    528    620    712    804    896    */
     filter: none; /* IE */
     -webkit-filter: grayscale(0); /* Old WebKit */
     opacity: 1;
-    height: 130px;
+    height: 110px;
+}
+
+#quote {
+    text-align: center;
 }
 /*.dots {*/
     /*width: 25%;*/

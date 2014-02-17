@@ -84,7 +84,7 @@
             <div id="testimonials" class="wrap-section">
               <div class="section">
                 <h2 class="section-title">DON'T JUST TAKE OUR WORD FOR IT.</h2>
-                <h2>See what some of our users say</h2>
+                <h3>See what some of our users say</h3>
                 <div class="nuggets-parent">
                     <ol class="nuggets">
                         <li>
@@ -101,6 +101,7 @@
                         </li>
                     </ol>
                 </div>
+                <div id="quote"><img src="core/images/quote.png"></div>
                 <div class="testimonials">
                     <div class="testimonial active" id="enspire">
                         <div class="client-logo">
@@ -148,9 +149,6 @@
                     </div>                
                   
                     <div class="testimonial" id="nudge">
-                        <div class="client-logo">
-                            <img src="core/images/eric_1.png" />
-                        </div>
                         <div class="quote">
                             <div class="client">
                                 <strong>Breck Yunits</strong>, 
