@@ -1,7 +1,5 @@
 $(document).bind('pageinit', function() {
 
-    console.info('pageinit');
-
     if (window.location.hash == '#thankyou' || window.location.hash == '#badkey'
         || window.location.hash == 'pwreset') {
         $.mobile.changePage(window.location.hash);
@@ -267,7 +265,7 @@ $(document).ready(function() {
 
                 // Redirect user
                 setTimeout(function() {
-                    $.mobile.changePage('#success-signup');   
+                    $('#success-signup').popup('open');
                 },300);
 
                 // google analytics, fire tracking event

@@ -9,16 +9,16 @@
 @import url('jquery.mobile.structure-1.4.0.min.css');
 */
 
-/* TOS / Privacy / SIGNUP Popup
+/* TOS / Privacy / Signup / Signup-Success Popups
 -----------------------------------------------------------------------------------------------------------*/
 
-#tos, #privacy {
+#tos, #privacy, #success-signup {
     width: 70%;
     margin: auto;
 }
 
 @media screen and (max-width: 600px) {
-    #tos, #privacy {
+    #tos, #privacy,  #success-signup {
         width: 300px;
         max-width: 100%;
     }
@@ -28,7 +28,8 @@
     margin: 1em;
 }
 
-#tos .ui-header h1, #privacy .ui-header h1, #signup .ui-header h1 {
+#tos .ui-header h1, #privacy .ui-header h1, #signup .ui-header h1,
+#success-signup .ui-header h1 {
     line-height: 18px;
     letter-spacing: 0;
     color: #FFFFFF;
@@ -42,7 +43,7 @@
     height: 280px;
 }
 
-#signup .ui-content {
+#signup .ui-content, #success-signup .ui-content {
     background-color: #FFFFFF;
     padding: 1em;
 }
@@ -54,7 +55,7 @@
     margin-top: 24px;
 }
 
-#signup {
+#signup, #success-signup {
     max-width: 380px;
     width: 380px;
 }
@@ -74,7 +75,7 @@
 }
 
 @media screen and (max-width: 420px) {
-    #signup {
+    #signup, #success-signup {
         max-width: 100%;
     }
 

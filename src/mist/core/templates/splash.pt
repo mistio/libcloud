@@ -63,9 +63,9 @@
             </a>
 
             <span id="header-sections">
+              <a class="header-item right button" data-rel="popup" href="#signup">Sign Up</a>
               <a class="header-item right button signin" data-rel="dialog" data-transition="pop" data-overlay-theme="C" href="#login" id="login-header-link">Sign In</a>
               <a class="header-item right blog" href="http://blog.mist.io">BLOG</a>
-              <a class="header-item right about" href="about">ABOUT</a>
             </span>
 
           </div>
@@ -138,7 +138,9 @@
 
         <!-- Terms Of Service Popup -->
 
-        <div id="tos" data-role="popup" data-transition="pop" data-overlay-theme="b" data-position-to="window">
+        <div id="tos" data-role="popup" data-transition="pop"
+            data-overlay-theme="b" data-position-to="window">
+
             <div data-role="header" data-theme="b">
                 <h1>Terms of Service</h1>
             </div>
@@ -153,7 +155,9 @@
 
         <!-- Privacy Policy Popup -->
 
-        <div id="privacy" data-role="popup" data-transition="pop" data-overlay-theme="b" data-position-to="window">
+        <div id="privacy" data-role="popup" data-transition="pop"
+            data-overlay-theme="b" data-position-to="window">
+
             <div data-role="header" data-theme="b">
                 <h1>Mist.io Privacy Policy</h1>
             </div>
@@ -162,6 +166,7 @@
             </div>
             <a data-role="button" data-rel="back">Back</a>
         </div> 
+
 
         <!-- Signup Popup -->
 
@@ -198,19 +203,19 @@
             </div>
         </div>
 
-    <!--modal success signup --
-    <div data-role="dialog" class="modal fade" id="success-signup">
-      <div class="modal-header" data-role="header">
-        <h4>Thanks for signing up!</h4>
-      </div>
-        <div data-role="content">
-          <div class="modal-body" data-role="content">
-            <div class="modal-label">
-               <label class="modal-label">You will soon receive an activation email.</label>
+
+        <!-- Signup Success Popup -->
+
+        <div id="success-signup" data-role="popup" data-transition="pop"
+             data-position-to="window" data-overlay-theme="b">
+
+            <div data-role="header" data-theme="b">
+                <h1>Thanks for signing up!</h1>
             </div>
-          </div>
-      </div>
-    </div> -->
+            <div class="ui-content" data-theme="a">
+                <label>You will soon receive an activation email.</label>
+            </div>
+        </div>
 
     <!--modal success forgot --
     <div data-role="dialog" class="modal fade" id="success-forgot">
