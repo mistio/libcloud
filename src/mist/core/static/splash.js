@@ -219,7 +219,7 @@ $(document).ready(function() {
             $('#signup-tos').hide();
 
             // google analytics, fire tracking event
-            _gaq.push(['_trackEvent', 'RegisterTOS', 'To']);
+            _gaq.push(['_trackEvent', 'Register', 'OpenTOS']);
         } else {
 
             // Show signup form and hide ToS
@@ -227,7 +227,7 @@ $(document).ready(function() {
             $('#signup-form').hide();
 
             // google analytics, fire tracking event
-            _gaq.push(['_trackEvent', 'RegisterTOS', 'From']);
+            _gaq.push(['_trackEvent', 'Register', 'CloseTOS']);
         }
     });
 
@@ -307,20 +307,6 @@ $(document).ready(function() {
             }
         });
     });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     $('#login .modal-header a.ui-btn').click(function(){
