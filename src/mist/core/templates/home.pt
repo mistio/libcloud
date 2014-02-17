@@ -76,6 +76,7 @@
                 <ul>
                   <li>Use <a target="_new" href="/docs/index.html">the API</a>.</li>
                   <li>Get <a target="_new" href="https://github.com/mistio/mist.io">the source</a>.</li>
+                  <li>Write custom plugins.</li>
                 </ul>
                 <a class="button signup-button" data-rel="popup" href="#signup" id="extend-signup-button">Start Hacking Now</a>                
               </div>
@@ -201,7 +202,7 @@
            </div>
            <div class="wrap-section" id="likeaboss">
                <div class="section">
-                   <h3>Run server ops like a boss!</h3>
+                   <h3>Run server ops like a boss</h3>
                    <h2>SIGN UP TODAY &nbsp;&nbsp;&gt;&gt;</h2>
                    <a class="button signup-button" data-rel="popup" data-overlay-theme="C" href="#signup" id="boss-signup-button">GET STARTED RIGHT NOW</a>
                    <p>No credit card required</p>

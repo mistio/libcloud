@@ -573,7 +573,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 /* Main Content */
 
 .wrap-section {
-    overflow: auto;
+    overflow: hidden;
     background-color: #fdfdfd;
 }
 
@@ -598,10 +598,17 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #howitworks {
     background-color: #939394;
+    padding: 20px 0px 80px;    
+}
+
+#howitworks h2 {
+    text-shadow: #333 1px 1px 1px;  
+    font-size: 2.25em;  
 }
     
 #howitworks * {
     color: #fff;
+    text-align: center;
 }
 
 .howitworks-step {
@@ -615,19 +622,19 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #howitworks-step1 {
-    background: transparent url('images/how1.png')  center no-repeat;
+    background: transparent url('images/how1.png') 78px no-repeat;
 }
 
 #howitworks-step2 {
-    background: transparent url('images/how2.png')  center no-repeat;
+    background: transparent url('images/how2.png') 78px no-repeat;
 }
 
 #howitworks-step3 {
-    background: transparent url('images/how3.png')  center no-repeat;
+    background: transparent url('images/how3.png') 78px no-repeat;
 }
 
 #security {
-    background: #fafafa url('images/security.png')  500px -459px no-repeat;    
+    background: #fafafa url('images/security.png') 75% center no-repeat;    
     height: 500px;
 }
 
@@ -697,7 +704,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #control {
-    background: #fafafa url('images/background_phone.png') top right no-repeat;    
+    background: #fdfdfd url('images/background_phone.png') top center no-repeat;    
     text-shadow: #333 1px 1px 1px;
     color: #ffffff;
     height: 500px;
@@ -728,7 +735,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #monitor {
-    background: #8c8c8e url('images/background_tablet.png') top right no-repeat;    
+    background: #fdfdfd url('images/background_tablet.png') top center no-repeat;    
     height: 500px;
 }
 
@@ -758,7 +765,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #extend {
-    background: #fdfdfd url('images/background_laptop.png') top right no-repeat;    
+    background: #fdfdfd url('images/background_laptop.png') top center no-repeat;    
     text-shadow: #333 1px 1px 1px;
     color: #ffffff;
     height: 521px;    
@@ -784,32 +791,13 @@ px      68    160    252    344    436    528    620    712    804    896    */
     margin: 20px;
     float: left;
 }
-  
 
 .feature h3 {
-    padding: 7px 0 8px 0;
-    margin: 7px 0 8px 0;
-}
-
-#features .feature h3 {
-    padding: 12px 0 0px 26px;
-    margin: 9px 0 14px 0;
-}
-
-#feature-open {
-    background: url(features/open.png) left 15px no-repeat;
-}
-
-#feature-multicloud {
-    background: url(features/multicloud.png) left 14px no-repeat;
-}
-
-#feature-alert {
-    background: url(features/alert.png) left 15px no-repeat;
-}
-
-#feature-bce {
-    background: url(features/prompt.png) left 16px no-repeat;
+    padding: 7px 0px 8px 0;
+    margin: 7px 0px 8px 0;
+    text-align: center;
+    font-size: 1.8em;
+    text-shadow: #333 1px 1px 1px;    
 }
 
 .contact {
