@@ -314,7 +314,7 @@ $(document).ready(function() {
 
 
     /**
-     *  Function: clearPasswordSetData
+     *  Function: clearPasswordSetFormData
      *  
      *  Clears all input fields on the password set form
      */
@@ -364,6 +364,36 @@ $(document).ready(function() {
 
 
     /**
+     *  Popup open event handler
+     *  
+     *  Clears fields on password set form and notifies
+     *  us about someone trying to activate his account
+     */
+    $('#pwset').on('popupafteropen', function() {
+
+        clearPasswordSetFormData();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Activation', 'Open']);
+    });
+
+
+    /**
+     *  Popup close event handler
+     *  
+     *  Clears fields on password set form and notifies
+     *  us about our failure to get a potential customer
+     */
+    $('#pwset').on('popupafterclose', function() {
+
+        clearSignupFormData();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Activation', 'Close']);
+    });
+
+
+    /**
      *  Password set button event handler
      *  
      *  Sends ajax call to set user's password
@@ -379,7 +409,7 @@ $(document).ready(function() {
         var passwordKey = document.location.search.split('?key=')[1];
 
         // fire Activation tracking event
-        //_gaq.push(['_trackEvent', 'Activation', 'Success']);
+        _gaq.push(['_trackEvent', 'Activation', 'Success']);
 
         // Disable fields on password set form and show loader
         $('#pwset .ajax-loader').fadeIn();
@@ -450,12 +480,152 @@ $(document).ready(function() {
 
 
 
+    /* Sign In Popup
+    -----------------------------------------------------------------------------------------------------------*/
 
 
+    /**
+     *  Function: clearSigninFormData
+     *  
+     *  Clears all input fields on the signin form
+     */
+    function clearSigninFormData() {
+        $('#signin-email').val('');
+        $('#signin-password').val('');
+    }
 
 
+    /**
+     *  Function: validateSigninFormData
+     *  
+     *  Checks whether the user has filled in the required
+     *  fields on the signin form. If everything is ok, the
+     *  "Sign In" button gets enabled, else, it gets disabled.
+     */
+    function validateSigninFormData() {
+
+        // Get values from required fields
+        var email = $('#signin-email').val();
+        var password = $('#signin-password').val();
+
+        // Check that everything is ok
+        if (email && password) {
+            $('#signin-button').removeClass('ui-state-disabled');
+        } else {
+            $('#signin-button').addClass('ui-state-disabled');
+        }
+    }
 
 
+    /**
+     *  Popup open event handler
+     *  
+     *  Clears information on signin form and notifies
+     *  us about someone trying to signin
+     */
+    $('#signin').on('popupafteropen', function() {
+
+        clearSigninFormData();
+        validateSigninFormData();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Signin', 'Open']);
+    });
+
+
+    /**
+     *  Popup close event handler
+     *  
+     *  Clears information on signin form and notifies
+     *  us about someone who closed signin
+     */
+    $('#signin').on('popupafterclose', function() {
+
+        clearSignupFormData();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Register', 'Close']);
+    });
+
+
+    /**
+     *  Input field event handler
+     *  
+     *  Calls validateSigninFormData uppon input change
+     */
+    $(document).on('keyup change click', '#signin input', function() {
+        validateSigninFormData();
+    });
+
+
+    /**
+     *  Sign In button event handler
+     *  
+     *  Sends ajax call to sign in user
+     */
+    $('#signin-button').click(function() {
+
+        // Get signin information
+        var email = $('#signin-email').val();
+        var service = $('#signin-service').val();
+        var returnTo = $('#signin-return').val();
+        var password = $('#signin-password').val();
+
+        // Disable fields on signin form and show loader
+        $('#signin .ajax-loader').fadeIn();
+        $('#signin-email').addClass('ui-state-disabled');
+        $('#signin-button').addClass('ui-state-disabled');
+        $('#signin-password').addClass('ui-state-disabled');
+        
+        $.ajax({
+            url: '/login',
+            type: 'POST',
+            data: JSON.stringify({
+                'email': email,
+                'password': password,
+                'service': service,
+                'return_to': returnTo
+            }),
+            success: function(data) {
+
+                sessionStorage.setItem('promo', null);
+                if (data.redirect) {
+                    window.location = data.redirect;
+                } else {
+                    window.location = "/";
+                }
+
+                // google analytics, fire tracking event
+                _gaq.push(['_trackEvent', 'Login', 'Success']);
+            },
+            error: function(jqXHR) {
+
+                var ajaxerror = $('#signin .ajax-error');
+
+                if (jqXHR.status == 401) {
+                    ajaxerror.text('Authentication failed.').show();
+                } else {
+                    ajaxerror.text(jqXHR.responseText).show();
+                }
+                setTimeout(function() {
+                    ajaxerror.fadeOut(200, function() {
+                        ajaxerror.text('');
+                    });
+                }, 5000);
+
+                // google analytics, fire tracking event
+                _gaq.push(['_trackEvent', 'Login', 'Failure']);
+            },
+            complete: function() {
+
+                // Enable fields on signin form and hide loader
+                $('#signin .ajax-loader').fadeOut();
+                $('#signin-email').removeClass('ui-state-disabled');
+                $('#signin-button').removeClass('ui-state-disabled');
+                $('#signin-password').removeClass('ui-state-disabled');
+            }
+        });
+    });
 
 
     $('#login .modal-header a.ui-btn').click(function(){
@@ -712,70 +882,6 @@ $(document).ready(function() {
         }
     });
 
-    // Client side login mail validation + ajax request
-    $('#login form').submit(function(e) {
-        var $this = $(this),
-            mailfield = $('#login .modal-body #email'),
-            passfield = $('#login .modal-body #password'),
-            servfield = $('#login #service'),
-            retfield = $('#login #return_to'),
-            loader = $('#login .modal-footer .ajax-loader'),
-            ajaxerror = $('#login .modal-footer .ajax-error');
-        e.preventDefault();
-        e.stopPropagation();
-        if (!$this.hasClass('disabled')) {
-            $this.addClass('disabled');
-            mailfield.attr('disabled', true);
-            passfield.attr('disabled', true);
-            loader.fadeIn(200);
-            var mail = mailfield.val(),
-                pass = passfield.val(),
-                service = servfield.val(),
-                return_to = retfield.val();
-            $.ajax({
-                type: "POST",
-                data: {'email': mail, 'password': pass, 'service': service, 'return_to': return_to },
-                headers: { "cache-control": "no-cache" },
-                url: '/login',
-                success: function(data) {
-                    //loader.fadeOut(200);
-                    //$this.removeClass('disabled');
-                    //mailfield.attr('disabled', false);
-                    //passfield.attr('disabled', false);
-                    //$('#signup').modal("hide");
-                    //$('#success-signup').modal();
-                    // google analytics, fire tracking event
-                    sessionStorage.setItem('promo', null);
-                    if (data['redirect']) {
-                        window.location = data['redirect'];
-                    } else {
-                        window.location = "/";
-                    }
-                    // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Login', 'Success']);
-                },
-                error: function(jqXHR, textStatus, errorThrown) {
-                    loader.hide();
-                    $this.removeClass('disabled');
-                    mailfield.attr('disabled', false);
-                    passfield.attr('disabled', false);
-                    if (jqXHR.status == 401) {
-                        ajaxerror.text('Authentication failed.').show();
-                    } else {
-                        ajaxerror.text(jqXHR.responseText).show();
-                    }
-                    setTimeout(function() {
-                        ajaxerror.fadeOut(200, function() {
-                            ajaxerror.text('');
-                        });
-                    }, 5000);
-                    // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Login', 'Failure']);
-                }
-            });
-
-        }
-    });
 });
 
 function toggleLEDs() {

@@ -64,7 +64,7 @@
 
             <span id="header-sections">
               <a class="header-item right button" data-rel="popup" href="#signup">Sign Up</a>
-              <a class="header-item right button signin" data-rel="dialog" data-transition="pop" data-overlay-theme="C" href="#login" id="login-header-link">Sign In</a>
+              <a class="header-item right button signin" data-rel="popup" href="#signin" id="login-header-link">Sign In</a>
               <a class="header-item right blog" href="http://blog.mist.io">BLOG</a>
             </span>
 
@@ -243,19 +243,48 @@
         </div>
 
 
-    <!--modal success forgot --
-    <div data-role="dialog" class="modal fade" id="success-forgot">
-      <div class="modal-header" data-role="header">
-        <h4>Password reset requested!</h4>
-      </div>
-        <div data-role="content">
-          <div class="modal-body" data-role="content">
-            <div class="modal-label">
-               <label class="modal-label">You will soon receive an email with further instructions.</label>
+        <!-- Signin Popup -->
+
+        <div id="signin" data-role="popup" data-transition="pop"
+             data-position-to="window" data-overlay-theme="b">
+
+            <div data-role="header" data-theme="b">
+                <h1>Sign in to your account</h1>
             </div>
-          </div>
-      </div>
-    </div> -->
+            <div class="ui-content" data-theme="a">
+
+                <label class="modal-label">E-mail :</label>
+                <input type="email" id="signin-email" />
+
+                <label class="modal-label">Password :</label>
+                <input type="password" id="signin-password" />
+
+                <a id="signin-forgot">Forgot your password?</a>
+
+                <div class="ajax-loader"></div>
+                <div class="ajax-error"></div>
+            </div>
+
+            <a id="signin-button" class="ui-btn ui-corner-all ui-btn-d">Sign in</a>
+
+            <!-- Hidden inputs -->
+            <input tal:condition="service|nothing" type="hidden" id="signin-service" value="${service}" />
+            <input tal:condition="return_to|nothing" type="hidden" id="signin-return" value="${return_to}" />
+        </div>
+
+
+        <!-- Forgot Password Success Popup --
+
+        <div id="success-forgot" data-role="popup" data-transition="pop"
+             data-position-to="window" data-overlay-theme="b">
+
+            <div data-role="header" data-theme="b">
+                <h1>Password reset requested!</h1>
+            </div>
+            <div class="ui-content" data-theme="a">
+                <label>You will soon receive an email with further instructions.</label>
+            </div>
+        </div> -->
 
     <!--modal bad key --
     <div data-role="dialog" class="modal fade" id="badkey">
@@ -335,38 +364,6 @@
        </div>
     </div> -->
 
-    <!--modal login --
-    <div data-role="dialog" class="modal fade" id="login">
-      <div class="modal-header" data-role="header">
-        <h4>Login to your account</h4>
-      </div>
-      <div data-role="content">
-          <form>
-          <input tal:condition="service|nothing" type="hidden" id="service" name="service" value="${service}" />
-          <input tal:condition="return_to|nothing" type="hidden" id="return_to" name="return_to" value="${return_to}" />
-          <div class="modal-body">
-            <div class="modal-label">
-               <label class="modal-label">E-mail</label>
-            </div>
-            <div class="modal-input">
-              <input type="email" id="email" name="email" value="" />
-            </div>
-            <div class="modal-label">
-              <label class="modal-label">Password</label>
-            </div>
-            <div class="modal-input">
-               <input type="password" id="password" name="password" value="" />
-            </div>
-          </div>
-          <div class="modal-footer">
-            <input type="submit" value="Login" data-theme="c"/>
-            <div class="ajax-loader"></div>
-            <div class="ajax-error"></div>
-            <div class="forgot-password"><a href="#forgot">Forgot your password?</a></div>
-          </div>
-          </form>
-      </div>
-    </div>-->
 </div>
     <script>
     if(window.location.hash) {
