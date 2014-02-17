@@ -74,11 +74,10 @@
                 <h2 class="section-title">Integrate &amp; extend</h2>
                     
                 <ul>
-                  <li>Use <a target="_new" href="/docs/index.html">the API.</li>
+                  <li>Use <a target="_new" href="/docs/index.html">the API</a>.</li>
                   <li>Get <a target="_new" href="https://github.com/mistio/mist.io">the source</a>.</li>
-                  <li>Write custom plugins</li>
                 </ul>
-                <a class="button signup-button" data-rel="popup" href="#signup" id="monitor-signup-button">Start Hacking!</a>                
+                <a class="button signup-button" data-rel="popup" href="#signup" id="extend-signup-button">Start Hacking Now</a>                
               </div>
             </div>
             
@@ -158,7 +157,7 @@
     
             <div class="wrap-section" id="howitworks">
                 <div class="section">
-                      <h2 id="howitworks-title" class="section-title">How it works</h2>
+                      <h2 id="howitworks-title" class="section-title">HOW MIST.IO WORKS FOR YOU</h2>
                       <div class="feature">
         
                         <h3>Configure</h3>
@@ -180,11 +179,24 @@
                         </p>
                       </div>
                 </div>
-               <div class="section pricing-container">
-                    <div class="section pricing-cta">
-                        <p class="pricing-strap">Cloud management in your pocket!</p>
-                        <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="pricing-signup-button">Sign Up for Free</a>
-                    </div>
+            </div>
+            <div class="wrap-section" id="security">
+                <div class="section">
+                    <h2 class="section-title">Security is everything</h2>
+                        
+                    <ul>
+                      <li>Encryption everywhere.</li>
+                      <li>Continuous code &amp; infrastructure auditing.</li>
+                      <li>Enforcing secure policies.</li>
+                    </ul>                     
+                </div>
+           </div>
+           <div class="wrap-section" id="likeaboss">
+               <div class="section">
+                   <h3>Run server ops like a boss!</h3>
+                   <h2>SIGN UP TODAY &nbsp;&nbsp;&gt;&gt;</h2>
+                   <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="boss-signup-button">GET STARTED RIGHT NOW</a>
+                   <p>No credit card required</p>
                 </div>   
             </div>
            

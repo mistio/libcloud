@@ -473,8 +473,11 @@ px      68    160    252    344    436    528    620    712    804    896    */
     text-align: center;
 }
 
+.signup-button {
+    width: 250px;    
+}
+
 #description .signup-button {
-    width: 210px;    
     margin: 1.25em auto;
     padding: .75em 1.75em;
 }
@@ -572,6 +575,14 @@ px      68    160    252    344    436    528    620    712    804    896    */
     background: transparent;
 }
 
+#howitworks {
+    background-color: #939394;
+}
+    
+#howitworks * {
+    color: #fff;
+}
+
 .howitworks-step {
     margin: 0 auto 8px auto;
     padding: 12px 0;
@@ -583,15 +594,60 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #howitworks-step1 {
-    background: transparent url('steps/mist_step1.png')  center no-repeat;
+    background: transparent url('images/how1.png')  center no-repeat;
 }
 
 #howitworks-step2 {
-    background: transparent url('steps/mist_step2.png')  center no-repeat;
+    background: transparent url('images/how2.png')  center no-repeat;
 }
 
 #howitworks-step3 {
-    background: transparent url('steps/mist_step3.png')  center no-repeat;
+    background: transparent url('images/how3.png')  center no-repeat;
+}
+
+#security {
+    background: #fafafa url('images/security.png')  500px -459px no-repeat;    
+    height: 500px;
+}
+
+#security .section {
+    background-color: transparent;
+    height: 461px;    
+}
+
+#security h2 {
+    text-align: left;
+}
+
+#likeaboss {
+    background-color: #fff;
+}
+
+#likeaboss h3 {
+    margin-top: 30px;
+    color: #666;
+}
+
+#likeaboss h2 {
+    float: left;
+    font-size: 2.5em;
+    font-weight: bolder;  
+    margin-top: 0px;  
+}
+
+#likeaboss p {
+    float: right;
+    clear: both;
+    font-size: 13px;
+    margin-right: 25px;
+    margin-bottom: 10px;
+    margin-top: -12px;    
+}
+
+#boss-signup-button {
+    margin: -10px 25px 10px auto;
+    width: 300px;
+    float: right;
 }
 
 .section {
@@ -634,7 +690,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 #control h2, #extend h2 {
     text-align: left;   
     padding-top: 36px;
-    padding-bottom: 24px;
+    padding-bottom: 4px;
     font-weight: bold;
 }
 
@@ -669,6 +725,15 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #monitor ul {
     margin-left: 612px;
+}
+
+#monitor-signup-button {
+    float:right;
+    background-color: #333;
+}
+
+#monitor-signup-button:hover{
+    background-color: #444;    
 }
 
 #extend {
@@ -1289,7 +1354,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
     font-size: 20px;
     -webkit-font-smoothing: antialiased;
     font-weight: bold;
-    margin: 20px 14px 8px 14px;
+    margin: 20px 0px 8px 0px;
     outline: none;
     padding: 16px;
     text-align: center;
