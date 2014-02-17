@@ -393,8 +393,6 @@ $(document).ready(function() {
             data: 'password=' + encodeURIComponent(password) + '&key=' + passwordKey,
             success: function(data) {
 
-                ajaxerror.text('Success!').show();
-
                 sessionStorage.clear();
                 sessionStorage.setItem('data', JSON.stringify(data));
 
@@ -417,7 +415,7 @@ $(document).ready(function() {
             },
             error: function(jqXHR) {
 
-                var ajaxerror = $('#signup .ajax-error');
+                var ajaxerror = $('#pwset .ajax-error');
 
                 // Show errors
                 if (jqXHR.status == 400){

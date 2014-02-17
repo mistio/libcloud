@@ -221,7 +221,8 @@
         <!-- Set Password Popup -->
 
         <div id="pwset" data-role="popup" data-transition="pop"
-             data-position-to="window" data-overlay-theme="b">
+             data-position-to="window" data-overlay-theme="b"
+             data-dismissible="false">
 
             <div data-role="header" data-theme="b">
                 <h1>Password set</h1>
@@ -254,20 +255,6 @@
             </div>
           </div>
       </div>
-    </div> -->
-
-    <!--modal thankyou --
-    <div data-role="dialog" class="modal fade" id="thankyou">
-      <div class="modal-header" data-role="header">
-        <h4>Thank you!</h4>
-      </div>
-      <div data-role="content">
-          <div class="modal-body" data-role="content">
-            <div class="modal-label">
-               <label class="modal-label">We'll let you know when the public beta is available.</label>
-            </div>
-          </div>
-       </div>
     </div> -->
 
     <!--modal bad key --
@@ -406,8 +393,10 @@
         });
     </script>
     <script type="text/javascript" tal:condition="pw_set|nothing">
-        $(document).bind('pageinit', function(){
-            $.mobile.changePage('#pwset');
+        $(document).bind('pageinit', function() {
+            setTimeout(function() {
+                $('#pwset').popup('open');
+            }, 200);
         });
     </script>
     <script type="text/javascript" tal:condition="login|nothing">
