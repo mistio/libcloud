@@ -1752,15 +1752,19 @@ px      68    160    252    344    436    528    620    712    */
     }
 
     #howitworks-step1 {
-        background: transparent url('steps/mist_step1_small.png')  center no-repeat;
+        background: transparent url('images/how1_medium.png')  center no-repeat;
     }
 
     #howitworks-step2 {
-        background: transparent url('steps/mist_step2_small.png')  center no-repeat;
+        background: transparent url('images/how2_medium.png')  center no-repeat;
     }
 
     #howitworks-step3 {
-        background: transparent url('steps/mist_step3_small.png')  center no-repeat;
+        background: transparent url('images/how3_medium.png')  center no-repeat;
+    }
+
+    .howitworks-step {
+        margin-left: 29px;
     }
 
     .price-grid {
@@ -2104,7 +2108,7 @@ px      68    160    252    344    436    */
     }
 }
 
-@media screen and (max-width: 960px) {
+@media screen and (max-width: 980px) {
     #upper {
         padding-top: 142px !important;
     }
