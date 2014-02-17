@@ -282,7 +282,7 @@
 
         <!-- Password Reset Request Popup -->
 
-        <div id="pwreset-request" data-role="popup" data-transition="pop"
+        <div id="pwreset-request" data-role="popup" class="small-popup" data-transition="pop"
              data-position-to="window" data-overlay-theme="b">
 
             <div data-role="header" data-theme="b">
@@ -295,12 +295,40 @@
 
                 <div class="ajax-loader"></div>
                 <div class="ajax-error"></div>
-            </div>
 
-            <a class="ui-btn ui-corner-all ui-btn-a" data-rel="back">Back</a>
-            <a id="pwreset-request-button" class="ui-btn ui-corner-all ui-btn-d">OK</a>
+                <div data-role="controlgroup" data-type="horizontal">
+                    <a class="ui-btn ui-corner-all ui-btn-a" data-rel="back">Back</a>
+                    <a id="pwreset-request-button" class="ui-btn ui-corner-all ui-btn-d">OK</a>
+                </div>
+            </div>
         </div>
 
+
+        <!-- Password Reset Popup -->
+
+        <div id="pwreset" data-role="popup" class="small-popup" data-transition="pop"
+             data-position-to="window" data-overlay-theme="b">
+
+            <div data-role="header" data-theme="b">
+                <h1>Password reset</h1>
+            </div>
+            <div class="ui-content" data-theme="a">
+
+                <label>Enter new password:</label>
+                <input type="password" id="pwreset-password"/>
+
+                <label class="modal-label">Confirm new password:</label>
+                <input type="password" id="pwreset-confirm" />
+
+                <div class="ajax-loader"></div>
+                <div class="ajax-error"></div>
+
+                <div data-role="controlgroup" data-type="horizontal">
+                    <a class="ui-btn ui-corner-all ui-btn-a" data-rel="back">Back</a>
+                    <a id="pwreset-button" class="ui-btn ui-corner-all ui-btn-d">OK</a>
+                </div>
+            </div>
+        </div>
 
         <!-- Forgot Password Success Popup --
 
@@ -325,34 +353,6 @@
             <div class="modal-label">
                <label class="modal-label">The activation key you supplied is invalid.</label>
             </div>
-          </div>
-      </div>
-    </div> -->
-
-    <!--modal pw reset --
-    <div data-role="dialog" class="modal fade" id="pwreset">
-      <div class="modal-header" data-role="header">
-        <h4>Password reset</h4>
-      </div>
-      <div data-role="content">
-          <div class="modal-body" data-role="content">
-            <div class="modal-label">
-               <label class="modal-label">Enter new password:</label>
-            </div>
-            <div class="modal-input">
-               <input type="password" id="password" name="password" value="" />
-            </div>
-            <div class="modal-label">
-              <label class="modal-label">Confirm new password:</label>
-            </div>
-            <div class="modal-input">
-               <input type="password" id="password_confirm" name="password_confirm" value="" />
-            </div>
-          </div>
-          <div class="modal-footer">
-            <input type="submit" value="OK" data-theme="c"/>
-            <div class="ajax-loader"></div>
-            <div class="ajax-error"></div>
           </div>
       </div>
     </div> -->
@@ -393,7 +393,9 @@
 
     <script type="text/javascript" tal:condition="pw_reset|nothing">
         $(document).bind('pageinit', function(){
-            $.mobile.changePage('#pwreset');
+            setTimeout(function() {
+                $('#pwreset').popup('open');
+            }, 200);
         });
     </script>
     <script type="text/javascript" tal:condition="pw_set|nothing">

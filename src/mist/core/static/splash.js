@@ -384,7 +384,7 @@ $(document).ready(function() {
      */
     $('#pwset').on('popupafterclose', function() {
 
-        clearSignupFormData();
+        clearPasswordSetFormData();
 
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Activation', 'Close']);
@@ -539,7 +539,7 @@ $(document).ready(function() {
      */
     $('#signin').on('popupafterclose', function() {
 
-        clearSignupFormData();
+        clearSigninFormData();
 
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Register', 'Close']);
@@ -553,6 +553,20 @@ $(document).ready(function() {
      */
     $(document).on('keyup change click', '#signin input', function() {
         validateSigninFormData();
+    });
+
+
+    /**
+     *  Forgot password link event handler
+     *  
+     *  Closes this popup and opens password reset
+     *  request popup
+     */
+    $('#signin-forgot').click(function() {
+        $('#signin').popup('close');
+        setTimeout(function() {
+            $('#pwreset-request').popup('open');
+        }, 300);
     });
 
 
@@ -621,6 +635,299 @@ $(document).ready(function() {
                 $('#signin-email').removeClass('ui-state-disabled');
                 $('#signin-button').removeClass('ui-state-disabled');
                 $('#signin-password').removeClass('ui-state-disabled');
+            }
+        });
+    });
+
+
+
+    /* Password Reset Request Popup
+    -----------------------------------------------------------------------------------------------------------*/
+
+
+    /**
+     *  Function: clearPasswordResetRequestFormData
+     *  
+     *  Clears all input fields on the password reset request form
+     */
+    function clearPasswordResetRequestFormData() {
+        $('#pwreset-request-email').val('');
+    }
+
+
+    /**
+     *  Function: validatePasswordResetRequestFormData
+     *  
+     *  Checks whether the user has filled in the email
+     *  field on the password reset request form.
+     */
+    function validatePasswordResetRequestFormData() {
+
+        // Get values from required fields
+        var email = $('#pwreset-request-email').val();
+
+        // Check that everything is ok
+        if (validateEmail(email)) {
+            $('#pwreset-request-button').removeClass('ui-state-disabled');
+        } else {
+            $('#pwreset-request-button').addClass('ui-state-disabled');
+        }
+    }
+
+
+    /**
+     *  Popup open event handler
+     *  
+     *  Clears information on passowrd reset request
+     *  form and notifies us about someone trying to reset
+     *  his password
+     */
+    $('#pwreset-request').on('popupafteropen', function() {
+
+        clearPasswordResetRequestFormData();
+        validatePasswordResetRequestFormData();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Reset password request', 'Open']);
+    });
+
+
+    /**
+     *  Popup open event handler
+     *  
+     *  Clears information on passowrd reset request
+     *  form and notifies us ....
+     */
+    $('#pwreset-request').on('popupafterclose', function() {
+
+        clearPasswordResetRequestFormData();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Reset password request', 'Close']);
+    });
+
+
+    /**
+     *  Input field event handler
+     *  
+     *  Calls validatePasswordResetRequestFormData uppon input change
+     */
+    $(document).on('keyup change click', '#pwreset-request input', function() {
+        validatePasswordResetRequestFormData();
+    });
+
+
+    $('#pwreset-request-button').click(function() {
+
+        // Get password reset request information
+        var email = $('#pwreset-request-email').val();
+
+        // Disable fields on passowrd reset request form and show loader
+        $('#pwreset-request .ajax-loader').show();
+        $('#pwreset-request-email').addClass('ui-state-disabled');
+        $('#pwreset-request-button').addClass('ui-state-disabled');
+
+        $.ajax({
+            url: '/forgot',
+            type: 'POST',
+            data: JSON.stringify({
+                'email': email
+            }),
+            success: function() {
+
+                $('#pwreset-request').popup('close');
+
+                setTimeout(function() {
+                    $('#success-forgot').popup('open');
+                }, 300);
+
+                // google analytics, fire tracking event
+                _gaq.push(['_trackEvent', 'Reset password request', 'Success']);
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+
+                var ajaxerror = $('#pwreset-request .ajax-error');
+
+                if (jqXHR.status == 400){
+                    ajaxerror.text('Bad request!').show();
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Reset password request', 'Bad request']);
+                } else if (jqXHR.status == 405) {
+                    ajaxerror.text('User not activated').show();
+                    // google analytics, fire tracking event
+                   _gaq.push(['_trackEvent', 'Reset password request', 'Not activated']);
+                } else {
+                    ajaxerror.text('Error while sending request.').show();
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Reset password request', 'Error']);
+                }
+                setTimeout(function() {
+                    ajaxerror.fadeOut(200, function() {
+                        ajaxerror.text('');
+                    });
+                }, 2000);
+            },
+            complete: function() {
+
+                // Enable fields on passowrd reset request form and hide loader
+                $('#pwreset-request .ajax-loader').hide();
+                $('#pwreset-request-email').removeClass('ui-state-disabled');
+                $('#pwreset-request-button').removeClass('ui-state-disabled');
+            }
+        });
+    });
+
+
+
+    /* Password Reset Popup
+    -----------------------------------------------------------------------------------------------------------*/
+
+
+    /**
+     *  Function: clearPasswordResetFormData
+     *  
+     *  Clears all input fields on the password reset form
+     */
+    function clearPasswordResetFormData() {
+        $('#pwreset-password').val('');
+        $('#pwreset-confirm').val('');
+    }
+
+
+    /**
+     *  Function: validatePasswordResetFormData
+     *  
+     *  Checks whether the user has filled in both input
+     *  fields on the password reset form. If everything is ok,
+     *  the "OK" button gets enabled, else, it gets disabled.
+     */
+    function validatePasswordResetFormData() {
+
+        // Get values from required fields
+        var password = $('#pwreset-password').val();
+        var confirmPass = $('#pwreset-confirm').val();
+
+        // Check password strength
+        var hasNumber = password.match(/([0-9])/);
+        var hasLetter = password.match(/([a-zA-Z])/);
+        var hasSpecialChar = password.match(/([!,%,&,@,#,$,^,*,?,_,~])/);
+
+        var error = '';
+        if (password.length < 6) {
+            error = 'Password should contain at least 7 characters';
+        } else if (!hasNumber) {
+            error = 'Password should contain at least 1 number';
+        } else if (!hasLetter && !hasSpecialChar) {
+            error = 'Password should contain letters or special characters';
+        } else if (confirmPass && (password != confirmPass)) {
+            error = "Passwords don't match";
+        } else {
+            $('#pwreset .ajax-error').hide();
+            return true;
+        }
+
+        $('#pwreset .ajax-error').text(error).show();
+        return false;
+    }
+
+
+    /**
+     *  Popup open event handler
+     *  
+     *  Clears fields on password reset form and notifies
+     *  us about someone trying to reset his password
+     */
+    $('#pwreset').on('popupafteropen', function() {
+
+        clearPasswordResetFormData();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Reset password', 'Open']);
+    });
+
+
+    /**
+     *  Popup close event handler
+     *  
+     *  Clears fields on password reset form and notifies
+     *  us about our failure to get a potential customer
+     */
+    $('#pwreset').on('popupafterclose', function() {
+
+        clearPasswordResetFormData();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Reset password', 'Close']);
+    });
+
+
+    /**
+     *  Password reset button event handler
+     *  
+     *  Sends ajax call to reset user's password
+     */
+    $('#pwreset-button').click(function() {
+
+        if (!validatePasswordResetFormData()) {
+            return false;
+        }
+
+        // Get password information
+        var password = $('#pwreset-password').val();
+        var passwordKey = document.location.search.split('?key=')[1];
+
+        // Disable fields on password set form and show loader
+        $('#pwreset .ajax-loader').show();
+        $('#pwreset-password').addClass('ui-state-disabled');
+        $('#pwreset-confirm').addClass('ui-state-disabled');
+        $('#pwsreet-button').addClass('ui-state-disabled');
+
+        $.ajax({
+            url: '/set_password',
+            type: 'POST',
+            data: 'password=' + encodeURIComponent(password) + '&key=' + passwordKey,
+            success: function(data) {
+
+                $('#pwreset').popup('close');
+
+                setTimeout(function() {
+                    $('#signin').popup('open');
+                }, 300);
+
+                // google analytics, fire tracking event
+                _gaq.push(['_trackEvent', 'Reset password', 'Success']);
+            },
+            error: function(jqXHR) {
+
+                var ajaxerror = $('#pwset .ajax-error');
+
+                // Show errors
+                if (jqXHR.status == 400){
+                    ajaxerror.text('Bad request!').show();
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Reset password', 'Bad request']);
+                } else if (jqXHR.status == 405) {
+                    ajaxerror.text('User not activated').show();
+                    // google analytics, fire tracking event
+                   _gaq.push(['_trackEvent', 'Reset password', 'Not activated']);
+                } else {
+                    ajaxerror.text('Error while sending request.').show();
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Reset password', 'Error']);
+                }
+                setTimeout(function() {
+                    ajaxerror.fadeOut(200, function() {
+                        ajaxerror.text('');
+                    });
+                }, 2000);
+            },
+            complete: function() {
+
+                // Enable fields on password reset form and hide loader
+                $('#pwreset .ajax-loader').fadeOut();
+                $('#pwreset-password').removeClass('ui-state-disabled');
+                $('#pwreset-confirm').removeClass('ui-state-disabled');
+                $('#pwreset-button').removeClass('ui-state-disabled');
             }
         });
     });
@@ -893,60 +1200,6 @@ $(document).ready(function() {
         }
     });
 
-    // Forgot password client-side mail validation
-    $('#forgot .modal-footer input').click(function(e) {
-        var $this = $(this),
-            inputfield = $('#forgot .modal-body input'),
-            loader = $('#forgot .modal-footer .ajax-loader'),
-            ajaxerror = $('#forgot .modal-footer .ajax-error');
-        e.preventDefault();
-        e.stopPropagation();
-        if (!$this.hasClass('disabled')) {
-            $this.addClass('disabled');
-            inputfield.attr('disabled', true);
-            loader.fadeIn(200);
-            var mail = inputfield.val();
-            $.ajax({
-                type: "POST",
-                data: 'email=' + mail,
-                url: '/forgot',
-                headers: { "cache-control": "no-cache" },
-                success: function(data) {
-                    loader.fadeOut(200);
-                    $this.removeClass('disabled');
-                    inputfield.attr('disabled', false);
-                    $('#forgot').dialog('close');
-                    setTimeout("$.mobile.changePage('#success-forgot','none');",300);
-                    // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Forgot', 'Success']);
-                },
-                error: function(jqXHR, textStatus, errorThrown) {
-                    loader.hide();
-                    $this.removeClass('disabled');
-                    inputfield.attr('disabled', false);
-                    if (jqXHR.status == 400){
-                        ajaxerror.text('Bad request!').show();
-                        // google analytics, fire tracking event
-                        _gaq.push(['_trackEvent', 'Forgot', 'Bad request']);
-                    } else if (jqXHR.status == 405) {
-                        ajaxerror.text('User not activated').show();
-                        // google analytics, fire tracking event
-                       _gaq.push(['_trackEvent', 'Forgot', 'Not activated']);
-                    } else {
-                        ajaxerror.text('Error while sending request.').show();
-                        // google analytics, fire tracking event
-                        _gaq.push(['_trackEvent', 'Forgot', 'Error']);
-                    }
-                    setTimeout(function() {
-                        ajaxerror.fadeOut(200, function() {
-                            ajaxerror.text('');
-                        });
-                    }, 2000);
-                }
-            });
-
-        }
-    });
 
     //
     // Login modal behavior.
