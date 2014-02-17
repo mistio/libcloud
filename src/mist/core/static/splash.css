@@ -1228,6 +1228,10 @@ px      68    160    252    344    436    528    620    712    804    896    */
     margin-right: 14px;
 }
 
+#tumblr-content {
+    font-weight: normal;
+}
+
 #tumblr-badge {
     float: right;
     position: relative;
