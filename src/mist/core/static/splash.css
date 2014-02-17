@@ -418,6 +418,19 @@ px      68    160    252    344    436    528    620    712    804    896    */
     z-index: 0;
 }
 
+@media screen and (max-width: 960px) {
+    #upper {
+        padding-top: 142px !important;
+    }
+    #description h1 {
+        font-size: 2.25em !important;
+        margin-top: 1px;
+    }
+    #description h2 {
+        font-size: 1.15em !important;
+        line-height: 36px !important;
+    }
+}
 .laptop {
     background: url('images/laptop.png') no-repeat top center transparent;
     height: 420px;
