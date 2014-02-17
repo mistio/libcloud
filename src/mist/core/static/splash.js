@@ -352,12 +352,10 @@ $(document).ready(function() {
         } else if (confirmPass && (password != confirmPass)) {
             error = "Passwords don't match";
         } else {
-            $('#pwset-button').removeClass('ui-state-disabled');
             $('#pwset .ajax-error').hide();
             return true;
         }
 
-        $('#pwset-button').addClass('ui-state-disabled');
         $('#pwset .ajax-error').text(error).show();
         return false;
     }
@@ -576,7 +574,7 @@ $(document).ready(function() {
         $('#signin-email').addClass('ui-state-disabled');
         $('#signin-button').addClass('ui-state-disabled');
         $('#signin-password').addClass('ui-state-disabled');
-        
+
         $.ajax({
             url: '/login',
             type: 'POST',
