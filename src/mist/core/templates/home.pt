@@ -84,11 +84,11 @@
             
             <div id="testimonials" class="wrap-section">
               <div class="section">
-                <h2 class="section-title">DON'T JUST TAKE OUR WORD FOR IT.</h2>
+                <h2 class="section-title">DON'T JUST TAKE OUR WORD FOR IT</h2>
                 <h3>See what some of our users say</h3>
                 <div class="nuggets-parent">
                     <ol class="nuggets">
-                        <li>
+                        <li class="active">
                             <img src="core/images/eric_1.png" />
                         </li>
                         <li>
