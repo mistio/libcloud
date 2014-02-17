@@ -2039,7 +2039,25 @@ px      68    160    252    344    436    */
     #wrap-upper {
         background: #fff url('images/bg_medium.png') center 0px repeat;
     }
-    
+
+    #control {
+        height: 375px;
+    }
+
+    #control h2, #control li{
+        margin-left: -67px;
+        padding-top: 0;
+    }
+
+    #control .section a {
+        position: absolute;
+        left: 60px;
+    }
+
+    #control .section {
+        background: url("images/phone_hands_medium.png") no-repeat scroll right top rgba(0, 0, 0, 0);
+    }
+
     .laptop {
         background: url('images/laptop_medium.png') no-repeat top center transparent;
         height: 315px;
