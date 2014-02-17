@@ -203,12 +203,14 @@
             <div class="wrap-section" id="security">
                 <div class="section">
                     <h2 class="section-title">Security is everything</h2>
-                        
                     <ul>
-                      <li>Encryption everywhere.</li>
-                      <li>Continuous code &amp; infrastructure auditing.</li>
-                      <li>Enforcing secure policies.</li>
-                    </ul>                     
+                      <li>HTTPS everywhere.</li>
+                      <li>Continuous auditing of code &amp; infrastructure.</li>
+                      <li>Enforces secure password policies.</li>
+                      <li>CSRF protection &amp; rate limiting.</li>
+                      <li>Secure internal processses.</li>
+                      <li>Two factor authentication coming soon.</li>
+                    </ul>    
                 </div>
            </div>
            <div class="wrap-section" id="likeaboss">

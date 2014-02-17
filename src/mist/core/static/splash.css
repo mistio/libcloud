@@ -419,19 +419,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
     z-index: 0;
 }
 
-@media screen and (max-width: 960px) {
-    #upper {
-        padding-top: 142px !important;
-    }
-    #description h1 {
-        font-size: 2.25em !important;
-        margin-top: 1px;
-    }
-    #description h2 {
-        font-size: 1.15em !important;
-        line-height: 36px !important;
-    }
-}
+
+
 .laptop {
     background: url('images/laptop.png') no-repeat top center transparent;
     height: 420px;
@@ -1653,7 +1642,7 @@ px      68    160    252    344    436    528    620    712    */
 
     #upper {
         padding-top: 80px;
-        height: 420px;
+        height: 501px;
     }
 
     #upper-left {
@@ -2032,4 +2021,42 @@ px      68    160    252    344    436    */
     .price-grid .signup-button {
         width: 90%;
     }
+}
+
+@media screen and (max-width: 960px) {
+    #upper {
+        padding-top: 142px !important;
+    }
+    #description h1 {
+        font-size: 2.25em !important;
+        margin-top: 1px;
+    }
+    #description h2 {
+        font-size: 1.15em !important;
+        line-height: 36px !important;
+    }
+    
+    #wrap-upper {
+        background: #fff url('images/bg_medium.png') center 0px repeat;
+    }
+    
+    .laptop {
+        background: url('images/laptop_medium.png') no-repeat top center transparent;
+        height: 315px;
+        margin-top: 40px;
+    }
+    
+    .tablet {
+        background: url('images/tablet_medium.png') no-repeat top center transparent;
+        height: 225px;
+        margin-top: -233px;
+        margin-right: 272px;
+    }
+    
+    .phone {
+        background:  url('images/phone_medium.png') no-repeat top center transparent;
+        height: 250px;
+        margin-right: -440px;
+        margin-top: -191px
+    }    
 }
