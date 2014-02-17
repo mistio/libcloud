@@ -164,7 +164,7 @@ $(document).ready(function() {
 
     /**
      *  Popup open event handler
-     *  
+     *  §
      *  Clears information on signup form and notifies
      *  us about someone trying to register
      */
@@ -243,7 +243,7 @@ $(document).ready(function() {
         var email = $('#signup-email').val();
 
         // Disable fields on signup form and show loader
-        $('#signup .ajax-loader').fadeIn();
+        $('#signup .ajax-loader').show();
         $('#signup #signup-name').addClass('ui-state-disabled');
         $('#signup #signup-email').addClass('ui-state-disabled');
         $('#signup #signup-button').addClass('ui-state-disabled');
@@ -299,7 +299,7 @@ $(document).ready(function() {
             complete: function() {
 
                 // Enable fields in signup form and hide loader
-                $('#signup .ajax-loader').fadeOut();
+                $('#signup .ajax-loader').hide();
                 $('#signup #signup-name').removeClass('ui-state-disabled');
                 $('#signup #signup-email').removeClass('ui-state-disabled');
                 $('#signup #signup-button').removeClass('ui-state-disabled');
@@ -715,6 +715,23 @@ $(document).ready(function() {
     setInterval(function(){
         slides.eq(i).trigger('swipeleft');
     }, 10000);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

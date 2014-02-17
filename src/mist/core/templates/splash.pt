@@ -170,7 +170,7 @@
 
         <!-- Signup Popup -->
 
-        <div id="signup" data-role="popup" data-transition="pop"
+        <div id="signup" data-role="popup" class="small-popup" data-transition="pop"
              data-position-to="window" data-overlay-theme="b">
 
             <div data-role="header" data-theme="b">
@@ -190,9 +190,10 @@
                     <div class="ajax-loader"></div>
                     <div class="ajax-error"></div>
 
-                    <a class="ui-btn ui-corner-all ui-btn-a" data-rel="back">Back</a>
-                    <a class="ui-btn ui-corner-all ui-btn-d" id="signup-button">Sign Up</a>
-
+                    <div data-role="controlgroup" data-type="horizontal">
+                        <a class="ui-btn ui-corner-all ui-btn-a" data-rel="back">Back</a>
+                        <a class="ui-btn ui-corner-all ui-btn-d" id="signup-button">Sign Up</a>
+                    </div>
                 </div>
                 <div id="signup-tos">
                     <div id="tos-content" tal:content="structure tos">
@@ -206,7 +207,7 @@
 
         <!-- Signup Success Popup -->
 
-        <div id="success-signup" data-role="popup" data-transition="pop"
+        <div id="success-signup" data-role="popup" class="small-popup" data-transition="pop"
              data-position-to="window" data-overlay-theme="b">
 
             <div data-role="header" data-theme="b">
@@ -220,7 +221,7 @@
 
         <!-- Set Password Popup -->
 
-        <div id="pwset" data-role="popup" data-transition="pop"
+        <div id="pwset" data-role="popup" data-transition="pop" class="small-popup"
              data-position-to="window" data-overlay-theme="b"
              data-dismissible="false">
 
@@ -236,16 +237,18 @@
 
                 <div class="ajax-loader"></div>
                 <div class="ajax-error"></div>
+
+                <div data-role="controlgroup" data-type="horizontal">
+                    <a class="ui-btn ui-corner-all ui-btn-a" data-rel="back">Back</a>
+                    <a id="pwset-button" class="ui-btn ui-corner-all ui-btn-d">OK</a>
+                </div>
             </div>
-
-            <a id="pwset-button" class="ui-btn ui-corner-all ui-btn-d">OK</a>
-
         </div>
 
 
         <!-- Signin Popup -->
 
-        <div id="signin" data-role="popup" data-transition="pop"
+        <div id="signin" data-role="popup" class="small-popup" data-transition="pop"
              data-position-to="window" data-overlay-theme="b">
 
             <div data-role="header" data-theme="b">
@@ -263,13 +266,37 @@
 
                 <div class="ajax-loader"></div>
                 <div class="ajax-error"></div>
+                <div data-role="controlgroup" data-type="horizontal">
+                    <a class="ui-btn ui-corner-all ui-btn-a" data-rel="back">Back</a>
+                    <a id="signin-button" class="ui-btn ui-corner-all ui-btn-d">Sign in</a>
+                </div>
             </div>
-
-            <a id="signin-button" class="ui-btn ui-corner-all ui-btn-d">Sign in</a>
 
             <!-- Hidden inputs -->
             <input tal:condition="service|nothing" type="hidden" id="signin-service" value="${service}" />
             <input tal:condition="return_to|nothing" type="hidden" id="signin-return" value="${return_to}" />
+        </div>
+
+
+        <!-- Password Reset Request Popup -->
+
+        <div id="pwreset-request" data-role="popup" data-transition="pop"
+             data-position-to="window" data-overlay-theme="b">
+
+            <div data-role="header" data-theme="b">
+                <h1>Password reset</h1>
+            </div>
+            <div class="ui-content" data-theme="a">
+
+                <label>Enter your email address to request a password reset.</label>
+                <input type="email" id="pwreset-request-email"/>
+
+                <div class="ajax-loader"></div>
+                <div class="ajax-error"></div>
+            </div>
+
+            <a class="ui-btn ui-corner-all ui-btn-a" data-rel="back">Back</a>
+            <a id="pwreset-request-button" class="ui-btn ui-corner-all ui-btn-d">OK</a>
         </div>
 
 
@@ -296,28 +323,6 @@
             <div class="modal-label">
                <label class="modal-label">The activation key you supplied is invalid.</label>
             </div>
-          </div>
-      </div>
-    </div> -->
-
-    <!--modal pw reset request --
-    <div data-role="dialog" class="modal fade" id="forgot">
-      <div class="modal-header" data-role="header">
-        <h4>Password reset</h4>
-      </div>
-      <div data-role="content">
-          <div class="modal-body" data-role="content">
-            <div class="modal-label">
-               <label class="modal-label">Enter your email address to request a password reset.</label>
-            </div>
-            <div class="modal-input">
-              <input type="email" id="email" name="email" value="" />
-            </div>
-          </div>
-          <div class="modal-footer">
-            <input type="submit" value="OK" data-theme="c"/>
-            <div class="ajax-loader"></div>
-            <div class="ajax-error"></div>
           </div>
       </div>
     </div> -->

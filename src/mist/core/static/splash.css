@@ -9,9 +9,79 @@
 @import url('jquery.mobile.structure-1.4.0.min.css');
 */
 
-/* TOS / Privacy / Signup / Signup-Success / Signin Popups
+/* Popups
 -----------------------------------------------------------------------------------------------------------*/
 
+/* All popups*/
+
+.ui-popup .ui-header h1 {
+    line-height: 18px;
+    letter-spacing: 0;
+    color: #FFFFFF;
+    margin: 0;
+}
+
+.ui-popup, .ui-popup .ui-content {
+    background: none;
+}
+
+.ui-popup .ui-content {
+    background-color: #FFFFFF;
+    padding: 1em;
+}
+
+/* Small popups */
+
+.small-popup {
+    width: 400px;
+    max-width: 400px;
+    min-width: 400px;
+}
+
+.small-popup .ui-controlgroup .ui-btn {
+    width: 150px;
+}
+
+@media screen and (max-width: 430px) {
+
+    .small-popup {
+        width: 295px;
+        max-width: 295px;
+        min-width: 295px;
+    }
+
+    .small-popup .ui-controlgroup .ui-btn {
+        width: 98px;
+    }
+}
+
+/* Large popups */
+
+
+
+/* Signup popup
+-----------------------------------------------------------------------------------------------------------*/
+
+#signup-tos {
+    display: none;
+}
+
+#signup-tos #tos-content {
+    overflow-y: scroll;
+    height: 172px;
+}
+
+@media screen and (max-width: 430px) {
+
+    #signup-tos #tos-content {
+        height: 194px;
+    }
+}
+
+
+/* TOS / Privacy / Signup / Signup-Success / Signin / Password-Reset-Request Popups
+-----------------------------------------------------------------------------------------------------------*/
+/*
 #tos, #privacy, #success-signup {
     width: 70%;
     margin: auto;
@@ -28,28 +98,13 @@
     margin: 1em;
 }
 
-#tos .ui-header h1, #privacy .ui-header h1, #signup .ui-header h1,
-#success-signup .ui-header h1, #pwset .ui-header h1, #signin .ui-header h1 {
-    line-height: 18px;
-    letter-spacing: 0;
-    color: #FFFFFF;
-    margin: 0;
-}
-
 #tos .ui-content, #privacy .ui-content {
-    background-color: #FFFFFF;
     padding: 1em;
     overflow-y: scroll;
     height: 280px;
 }
 
-#signup .ui-content, #success-signup .ui-content, #pwset .ui-content,
-#signin .ui-content {
-    background-color: #FFFFFF;
-    padding: 1em;
-}
-
-#signup .ui-btn {
+#signup .ui-btn, #pwreset-request .ui-btn {
     display: inline-block;
     margin: 0;
     width: 137px;
@@ -91,7 +146,7 @@
 #tos li {
     list-style-type: none;
 }
-
+*/
 /****/
 
 /*    Resets
@@ -1452,12 +1507,14 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 .ajax-error {
-    display: none;
-    padding: 5px 18px;
-    margin-top: 24px;
-    background: #f53;
-    color: #fff;
+    background-color: #FF5533;
     border-radius: 7px !important;
+    color: #FFFFFF;
+    display: none;
+    margin-bottom: 5px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 5px;
     text-align: center;
 }
 
@@ -1466,7 +1523,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
     display: none;
     width: 16px;
     height: 16px;
-    margin: auto;
+    margin: 5px auto;
 }
 
 #thankyou .modal-footer {
