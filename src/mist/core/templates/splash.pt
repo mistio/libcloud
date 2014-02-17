@@ -138,7 +138,7 @@
 
         <!-- Terms Of Service Popup -->
 
-        <div id="tos" data-role="popup" data-transition="pop"
+        <div id="tos" data-role="popup" class="large-popup" data-transition="pop"
             data-overlay-theme="b" data-position-to="window">
 
             <div data-role="header" data-theme="b">
@@ -155,7 +155,7 @@
 
         <!-- Privacy Policy Popup -->
 
-        <div id="privacy" data-role="popup" data-transition="pop"
+        <div id="privacy" data-role="popup" class="large-popup" data-transition="pop"
             data-overlay-theme="b" data-position-to="window">
 
             <div data-role="header" data-theme="b">
@@ -192,7 +192,7 @@
 
                     <div data-role="controlgroup" data-type="horizontal">
                         <a class="ui-btn ui-corner-all ui-btn-a" data-rel="back">Back</a>
-                        <a class="ui-btn ui-corner-all ui-btn-d" id="signup-button">Sign Up</a>
+                        <a class="ui-btn ui-corner-all ui-btn-d ui-state-disabled" id="signup-button">Sign Up</a>
                     </div>
                 </div>
                 <div id="signup-tos">
@@ -221,7 +221,7 @@
 
         <!-- Set Password Popup -->
 
-        <div id="pwset" data-role="popup" data-transition="pop" class="small-popup"
+        <div id="pwset" data-role="popup" class="small-popup" data-transition="pop"
              data-position-to="window" data-overlay-theme="b"
              data-dismissible="false">
 
@@ -268,7 +268,7 @@
                 <div class="ajax-error"></div>
                 <div data-role="controlgroup" data-type="horizontal">
                     <a class="ui-btn ui-corner-all ui-btn-a" data-rel="back">Back</a>
-                    <a id="signin-button" class="ui-btn ui-corner-all ui-btn-d">Sign in</a>
+                    <a id="signin-button" class="ui-btn ui-corner-all ui-btn-d ui-state-disabled">Sign in</a>
                 </div>
             </div>
 

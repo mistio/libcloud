@@ -22,6 +22,7 @@
 }
 
 .ui-popup, .ui-popup .ui-content {
+    background-color: #FFFFFF;
     background: none;
 }
 
@@ -57,6 +58,17 @@
 
 /* Large popups */
 
+.large-popup {
+    width: 70%;
+    margin: auto;
+}
+
+@media screen and (max-width: 600px) {
+    .large-popup {
+        width: 300px;
+        max-width: 100%;
+    }
+}
 
 
 /* Signup popup
@@ -78,6 +90,18 @@
     }
 }
 
+
+/* ToS / Privacy popup
+-----------------------------------------------------------------------------------------------------------*/
+#tos .ui-content, #privacy .ui-content {
+    padding: 1em;
+    overflow-y: scroll;
+    height: 280px;
+}
+
+#tos .ui-btn, #privacy .ui-btn {
+    margin: 1em;
+}
 
 /* TOS / Privacy / Signup / Signup-Success / Signin / Password-Reset-Request Popups
 -----------------------------------------------------------------------------------------------------------*/
