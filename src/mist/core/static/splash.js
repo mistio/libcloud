@@ -636,7 +636,7 @@ $(document).ready(function() {
     var active = slides.filter('.active');
     var width = wrap.width();
 
-    var slides = jQuery('.testimonial');
+    var slides = $('.testimonial');
     var i = 0;
 
     slides.on('swipeleft', function(e) {
@@ -675,37 +675,35 @@ $(document).ready(function() {
         wrap.addClass('notransition');
 
     }).on('move', function(e) {
+
         var left = 100 * e.distX / wrap.width();
+
         // Move slides with the finger
         if (e.distX < 0) {
-            if (slides[i+1]) {
+            if (slides[i + 1]) {
                 slides[i].style.left = left + '%';
-            slides[i+1].style.left = (left+100)+'%';
-        }
-        else {
-            slides[i].style.left = left/4 + '%';
+                slides[i + 1].style.left = (left + 100) + '%';
+            } else {
+                slides[i].style.left = left/4 + '%';
             }
         }
         if (e.distX > 0) {
-            if (slides[i-1]) {
+            if (slides[i - 1]) {
                 slides[i].style.left = left + '%';
-            slides[i-1].style.left = (left-100)+'%';
-        }
-        else {
-            slides[i].style.left = left/5 + '%';
-                }
+                slides[i - 1].style.left = (left-100)+'%';
+            } else {
+                slides[i].style.left = left/5 + '%';
             }
+        }
     }).on('moveend', function(e) {
         wrap.removeClass('notransition');
 
         slides[i].style.left = '';
 
-        if (slides[i+1]) {
+        if (slides[i+1])
             slides[i+1].style.left = '';
-        }
-        if (slides[i-1]) {
+        if (slides[i-1])
             slides[i-1].style.left = '';
-            }
     });
 
     $(document).on('click', '.nuggets li', function(e) {
