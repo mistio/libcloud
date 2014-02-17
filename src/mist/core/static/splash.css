@@ -2058,6 +2058,34 @@ px      68    160    252    344    436    */
         background: url("images/phone_hands_medium.png") no-repeat scroll right top rgba(0, 0, 0, 0);
     }
 
+    #monitor {
+        height: 448px;
+    }
+
+    #monitor .section {
+        background: url("images/tablet_hands_medium.png") no-repeat scroll left top rgba(0, 0, 0, 0);
+        position: relative;
+        top: 24px;
+    }
+
+    #monitor h2 {
+        margin-left: 455px;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    #monitor li {
+        float: right;
+        padding-top: 0;
+        text-align: right;
+        width: 340px;
+    }
+
+    #monitor .section a {
+        margin: 54px -341px;
+        width: 218px;
+    }
+
     .laptop {
         background: url('images/laptop_medium.png') no-repeat top center transparent;
         height: 315px;
