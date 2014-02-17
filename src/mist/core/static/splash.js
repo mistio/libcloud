@@ -169,7 +169,7 @@ $(document).ready(function() {
      *  Clears information on signup form and notifies
      *  us about someone trying to register
      */
-    $('#signup-button').on('popupafteropen', function() {
+    $('#signup').on('popupafteropen', function() {
 
         clearSignupFormData();
         validateSignupFormData();
@@ -185,7 +185,7 @@ $(document).ready(function() {
      *  Clears information on signup form and notifies
      *  us about our failure to get a potential customer
      */
-    $('#signup-button').on('popupafterclose', function() {
+    $('#signup').on('popupafterclose', function() {
 
         clearSignupFormData();
 
