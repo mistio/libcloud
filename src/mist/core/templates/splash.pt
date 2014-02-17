@@ -175,18 +175,19 @@
             <div class="ui-content">
                 <div id="signup-form">
                     <label for="name">What's your name?</label>
-                    <input type="text" id="name" placeholder="First &amp; Last Name" />
+                    <input type="text" id="signup-name" placeholder="First &amp; Last Name" />
 
                     <label for="email">What's your e-mail address?</label>
-                    <input type="text" id="email" placeholder="E-mail" />
+                    <input type="text" id="signup-email" placeholder="E-mail" />
 
                     <p>By signing up, you agree to our <a class="signup-tos-btn" data-inline="true">terms of service</a>.</p>
+
+                    <div class="ajax-loader"></div>
+                    <div class="ajax-error"></div>
 
                     <a class="ui-btn ui-corner-all ui-btn-a" data-rel="back">Back</a>
                     <a class="ui-btn ui-corner-all ui-btn-d" id="signup-button">Sign Up</a>
 
-                    <div class="ajax-loader"></div>
-                    <div class="ajax-error"></div>
                 </div>
                 <div id="signup-tos">
                     <div id="tos-content" tal:content="structure tos">
@@ -194,17 +195,6 @@
                     </div>
                     <a class="ui-btn ui-corner-all ui-btn-a signup-tos-btn">Back</a>
                 </div>
-                <!-- terms of service
-                <div data-role="popup" class="modal fade" id="tos-popup" data-overlay-theme="a" >
-                    <div class="modal-header" data-role="header">
-                        <h4>Terms of Service</h4>
-                    </div>
-                    <div data-role="content">
-                        <div id="tos-content" tal:content="structure tos">
-                        Terms of Service
-                        </div>
-                    </div>
-                </div> -->
             </div>
         </div>
 

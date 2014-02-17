@@ -81,7 +81,9 @@ $(document).bind('pageinit', function() {
 
 $(document).ready(function() {
 
-    /**
+    /*----------------------------------------------------------------------------------------------------*
+     *  PROMOS
+     *
      *  Check if there is a promo hash in
      *  the url and get if from the server
      *
@@ -107,6 +109,7 @@ $(document).ready(function() {
             });
         } catch (e) {}
     }
+
     // Check if promo code exists in session
     // (occurs when user visits splash page from pricing page)
     var promo = JSON.parse(sessionStorage.getItem('promo'));
@@ -121,6 +124,203 @@ $(document).ready(function() {
         $('#header-sections a').eq(0).text(newText);
         $('#pricing-signup-button').text(newText);
     }
+
+
+    /* Signup Popup
+    -----------------------------------------------------------------------------------------------------------*/
+
+
+    /**
+     *  Function: clearSignupFormData
+     *  
+     *  Clears all input fields on the signup form
+     */
+    function clearSignupFormData() {
+        $('#signup-name').val('');
+        $('#signup-email').val('');
+    }
+
+
+    /**
+     *  Function: validateSignupFormData
+     *  
+     *  Checks whether the user has filled in the required
+     *  fields on the signup form. If everything is ok, the
+     *  "Sign Up" button gets enabled, else, it gets disabled.
+     */
+    function validateSignupFormData() {
+
+        // Get values from required fields
+        var name = $('#signup-name').val();
+        var email = $('#signup-email').val();
+
+        // Check that everything is ok
+        if (validateEmail(email) && name) {
+            $('#signup-button').removeClass('ui-state-disabled');
+        } else {
+            $('#signup-button').addClass('ui-state-disabled');
+        }
+    }
+
+
+    /**
+     *  Popup open event handler
+     *  
+     *  Clears information on signup form and notifies
+     *  us about someone trying to register
+     */
+    $('#signup').on('popupafteropen', function() {
+
+        clearSignupFormData();
+        validateSignupFormData();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Register', 'Open']);
+    });
+
+
+    /**
+     *  Popup close event handler
+     *  
+     *  Clears information on signup form and notifies
+     *  us about our failure to get a potential customer
+     */
+    $('#signup').on('popupafterclose', function() {
+
+        clearSignupFormData();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Register', 'Close']);
+    });
+
+
+    /**
+     *  Input field event handler
+     *  
+     *  Calls validateSignupFormData uppon input change
+     */
+    $(document).on('keyup change click', '#signup input', function() {
+        validateSignupFormData();
+    });
+
+
+    /**
+     *  ToS buttons event handler
+     *  
+     *  Shows/Hides terms of services
+     */
+    $('.signup-tos-btn').click(function () {
+
+        // Check if signup form is hidden
+        if ($('#signup-form').css('display') == 'none') {
+
+            // Show ToS and hide signup form
+            $('#signup-form').show();
+            $('#signup-tos').hide();
+
+            // google analytics, fire tracking event
+            _gaq.push(['_trackEvent', 'RegisterTOS', 'To']);
+        } else {
+
+            // Show signup form and hide ToS
+            $('#signup-tos').show();
+            $('#signup-form').hide();
+
+            // google analytics, fire tracking event
+            _gaq.push(['_trackEvent', 'RegisterTOS', 'From']);
+        }
+    });
+
+
+    /**
+     *  Signup button event handler
+     *  
+     *  Sends ajax call to register new user
+     */
+    $('#signup-button').click(function() {
+
+        // Get registration information
+        var name = $('#signup-name').val();
+        var email = $('#signup-email').val();
+
+        // Disable fields on signup form and show loader
+        $('#signup .ajax-loader').fadeIn();
+        $('#signup #signup-name').addClass('ui-state-disabled');
+        $('#signup #signup-email').addClass('ui-state-disabled');
+        $('#signup #signup-button').addClass('ui-state-disabled');
+
+        // Make ajax call
+        $.ajax({
+            url: '/register',
+            type: 'POST',
+            data: JSON.stringify({
+                'name': name,
+                'email': email,
+                'token': promoUrlToken,
+                'selected_plan': sessionStorage.getItem('selectedPlan'),
+            }),
+            success: function() {
+
+                // Close signup popup
+                $('#signup').popup('close');
+                clearSignupFormData();
+
+                // Redirect user
+                setTimeout(function() {
+                    $.mobile.changePage('#success-signup');   
+                },300);
+
+                // google analytics, fire tracking event
+                _gaq.push(['_trackEvent', 'Register', 'Success']);
+            },
+            error: function(jqXHR) {
+
+                var ajaxerror = $('#signup .ajax-error');
+
+                // Show errors
+                if (jqXHR.status == 409){
+                    ajaxerror.text('Already registered!').show();
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Register', 'Already registered']);
+                } else if (jqXHR.status == 400) {
+                      ajaxerror.text(jqXHR.responseText).show();
+                      // google analytics, fire tracking event
+                      _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
+                } else {
+                    ajaxerror.text('Error while sending request.').show();
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Register', 'Error']);
+                }
+                setTimeout(function() {
+                    ajaxerror.fadeOut(200, function() {
+                        ajaxerror.text('');
+                    });
+                }, 2000);
+            },
+            complete: function() {
+
+                // Enable fields in signup form and hide loader
+                $('#signup .ajax-loader').fadeOut();
+                $('#signup #signup-name').removeClass('ui-state-disabled');
+                $('#signup #signup-email').removeClass('ui-state-disabled');
+                $('#signup #signup-button').removeClass('ui-state-disabled');
+            }
+        });
+    });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     $('#login .modal-header a.ui-btn').click(function(){
@@ -142,20 +342,6 @@ $(document).ready(function() {
         _gaq.push(['_trackEvent', 'Singup', 'Menu']);
     });
 
-    $('.signup-tos-btn').click(function () {
-        if ($('#signup-form').css('display') == 'none') {
-            $('#signup-form').show();
-            $('#signup-tos').hide();
-            // google analytics, fire tracking event
-            _gaq.push(['_trackEvent', 'BackSignUpTos', 'Menu']);
-        } else {
-            $('#signup-tos').show();
-            $('#signup-form').hide();
-            // google analytics, fire tracking event
-            _gaq.push(['_trackEvent', 'SignUp-Tos', 'Menu']);
-        }
-
-    })
     $('#login-header-link').click(function(e) {
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Login', 'Menu']);
@@ -181,24 +367,6 @@ $(document).ready(function() {
     //
     // Signup modal behavior.
     //
-
-    function validateSignupData() {
-        var mail = $('#email').val();
-        var name = $('#name').val();
-        var company_name = $('#company_name').val();
-        var numberofservers = $('#number_of_servers').val();
-        if (validateEmail(mail) && name && company_name && numberofservers) {
-            //$('#signup-button').button('enable');
-        } else {
-            //$('#signup-button').button('disable');
-        }
-    }
-    $(document).on('keyup change click', '#signup .modal-body input', function() {
-        validateSignupData();
-    });
-    $(document).on('change', '#signup .modal-body select', function() {
-        validateSignupData();
-    });
 
     $(document).on('keyup change click', '#pwreset .modal-body input', function() {
         var pass1 = $("#pwreset input[name='password']").val();
@@ -377,69 +545,6 @@ $(document).ready(function() {
                 });
             }
         }
-    });
-
-    // Register client-side mail validation
-    $('#signup-button').click(function(e) {
-        var $this = $(this),
-            mailfield = $('#signup .modal-body #email'),
-            loader = $('#signup .modal-footer .ajax-loader'),
-            ajaxerror = $('#signup .modal-footer .ajax-error');
-        e.preventDefault();
-        e.stopPropagation();
-        var name = $('#name').val();
-        var company_name = $('#company_name').val();
-        var numberofservers = $('#number_of_servers').val();
-        if (!$this.hasClass('disabled')) {
-            $this.addClass('disabled');
-            mailfield.attr('disabled', true);
-            loader.fadeIn(200);
-            var mail = mailfield.val();
-            $.ajax({
-                type: 'POST',
-                data: {'email': mail,
-                       'name': name,
-                       'company_name': company_name,
-                       'number_of_servers': numberofservers,
-                       'selected_plan': sessionStorage.getItem('selectedPlan'),
-                       'token': promoUrlToken,
-                },
-                url: '/register',
-                headers: { 'cache-control': 'no-cache' },
-                    success: function(data) {
-                        loader.fadeOut(200);
-                        $this.removeClass('disabled');
-                        mailfield.attr('disabled', false);
-                        $('#signup').dialog('close');
-                        setTimeout("$.mobile.changePage('#success-signup','none');",300);
-                        // google analytics, fire tracking event
-                        _gaq.push(['_trackEvent', 'Register', 'Success']);
-                    },
-                    error: function(jqXHR, textStatus, errorThrown) {
-                        loader.hide();
-                        $this.removeClass('disabled');
-                        mailfield.attr('disabled', false);
-                        if (jqXHR.status == 409){
-                            ajaxerror.text('Already registered!').show();
-                            // google analytics, fire tracking event
-                            _gaq.push(['_trackEvent', 'Register', 'Already registered']);
-                        } else if (jqXHR.status == 400) {
-                              ajaxerror.text(jqXHR.responseText).show();
-                              // google analytics, fire tracking event
-                              _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
-                        } else {
-                            ajaxerror.text('Error while sending request.').show();
-                            // google analytics, fire tracking event
-                            _gaq.push(['_trackEvent', 'Register', 'Error']);
-                        }
-                        setTimeout(function() {
-                        ajaxerror.fadeOut(200, function() {
-                            ajaxerror.text('');
-                        });
-                    }, 2000);
-                }
-            });
-       }
     });
 
     // Forgot password client-side mail validation
