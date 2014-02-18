@@ -103,6 +103,9 @@
                         <li>
                             <img src="core/images/adam.png">
                         </li>
+                        <li>
+                            <img src="core/images/varga.png">
+                        </li>
                     </ol>
                 </div>
                 <div id="quote"><img src="core/images/quote.png"></div>
@@ -168,6 +171,22 @@
                             <div class="client">
                                 <div><strong>Adam Jensen</strong></div>
                                 <span>Owner of a42.dk</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial" id="nudge">
+                        <div class="quote">
+                            <blockquote>
+                                "We are managing several of our client's servers and it is vital for us to
+                                be able to monitor and control them from a single app. With the help of mist.io
+                                we reduced the time spent on such management and by using their simple and clean
+                                interface we can quickly respond to any server issues. mist.io created a tool
+                                which provides great help for managing cloud servers on a daily basis."
+                            </blockquote>
+                            <div class="quote-line"></div>
+                            <div class="client">
+                                <div><strong>Gergely Varga</strong></div>
+                                <span>Technical Director at 42droids Ltd</span>
                             </div>
                         </div>
                     </div>
