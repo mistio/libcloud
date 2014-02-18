@@ -59,17 +59,16 @@ $(document).bind('pageinit', function() {
                     ';
     var social_shown = false;
     $(document).scroll(function() {
-
         if (!$('#providers').length) {
 
             // Prevents the following code from running in pricing page
             return;
         }
-
         var target = $('#providers').offset().top-$(window).height();
-        if (target > 0 && $(window).scrollTop() >= target && !social_shown) {
+        if ($(window).scrollTop() >= target && !social_shown) {
             $('.footer-social').html(social);
             $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
+            
             $('.footer-tweet').html('<a class="twitter-timeline" data-chrome="nofooter" width="300" height="300" data-dnt="true" href="https://twitter.com/mist_io"  data-widget-id="318318483739918336">Tweets by @mist_io</a><script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script><div id="tweet-icon"></div>');
             social_shown = true;
         }
@@ -182,10 +181,10 @@ $(document).ready(function() {
     /**
      *  Signup popup input fields event handler
      */
-    $('#signup input').on('keypress change click', function(e) {
+    $('#signup input').on('keypress keydown keyup change click', function(e) {
 
         validateSignupForm();
-        
+
         // Click "sign up" button on Enter keypress
         if (e.handleObj.type == 'keypress' && e.keyCode == 13) {
             $('#signup-button').click();
@@ -523,7 +522,7 @@ $(document).ready(function() {
     /**
      *  Signin popup input fields event handler
      */
-    $('#signin input').on('keypress change click', function(e) {
+    $('#signin input').on('keypress keydown keyup change click', function(e) {
 
         validateSigninForm();
 
