@@ -390,12 +390,16 @@
     </script>
     <script type="text/javascript" tal:condition="login|nothing">
         $(document).bind('pageshow', function(){
-            $.mobile.changePage('#login');
+            setTimeout(function() {
+                $('#signin').popup('open');
+            }, 500);
         });
     </script>
     <script type="text/javascript" tal:condition="signup|nothing">
         $(document).bind('pageshow', function(){
-            $.mobile.changePage('#signup');
+            setTimeout(function() {
+                $('#signup').popup('open');
+            }, 500);
         });
     </script>
 
