@@ -130,30 +130,25 @@ $(document).ready(function() {
 
 
     /**
-     *  Function: clearSignupFormData
-     *  
-     *  Clears all input fields on the signup form
+     *  Clears name and email fields on the signup form
      */
-    function clearSignupFormData() {
+    function clearSignupForm() {
         $('#signup-name').val('');
         $('#signup-email').val('');
     }
 
 
     /**
-     *  Function: validateSignupFormData
-     *  
-     *  Checks whether the user has filled in the required
-     *  fields on the signup form. If everything is ok, the
-     *  "Sign Up" button gets enabled, else, it gets disabled.
+     *  Checks whether the user has given a name and
+     *  provided a valid email on the signup form
      */
-    function validateSignupFormData() {
+    function validateSignupForm() {
 
-        // Get values from required fields
+        // Get values
         var name = $('#signup-name').val();
         var email = $('#signup-email').val();
 
-        // Check that everything is ok
+        // Validate values
         if (validateEmail(email) && name) {
             $('#signup-button').removeClass('ui-state-disabled');
         } else {
@@ -163,15 +158,12 @@ $(document).ready(function() {
 
 
     /**
-     *  Popup open event handler
-     *  §
-     *  Clears information on signup form and notifies
-     *  us about someone trying to register
+     *  Signup popup open event handler
      */
     $('#signup').on('popupafteropen', function() {
 
-        clearSignupFormData();
-        validateSignupFormData();
+        clearSignupForm();
+        validateSignupForm();
 
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Register', 'Open']);
@@ -179,14 +171,11 @@ $(document).ready(function() {
 
 
     /**
-     *  Popup close event handler
-     *  
-     *  Clears information on signup form and notifies
-     *  us about our failure to get a potential customer
+     *  Signup popup close event handler
      */
     $('#signup').on('popupafterclose', function() {
 
-        clearSignupFormData();
+        clearSignupForm();
 
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Register', 'Close']);
@@ -194,19 +183,21 @@ $(document).ready(function() {
 
 
     /**
-     *  Input field event handler
-     *  
-     *  Calls validateSignupFormData uppon input change
+     *  Signup popup input fields event handler
      */
-    $(document).on('keyup change click', '#signup input', function() {
-        validateSignupFormData();
+    $('#signup input').on('keyup keydown keypress change click', function(e) {
+
+        validateSignupForm();
+
+        // Click "sign up" button on Enter keypress
+        if (e.keyCode == 13) {
+            $('#signup-button').click();
+        }
     });
 
 
     /**
-     *  ToS buttons event handler
-     *  
-     *  Shows/Hides terms of services
+     *  ToS buttons click event handler
      */
     $('.signup-tos-btn').click(function () {
 
@@ -218,7 +209,7 @@ $(document).ready(function() {
             $('#signup-tos').hide();
 
             // google analytics, fire tracking event
-            _gaq.push(['_trackEvent', 'Register', 'OpenTOS']);
+            _gaq.push(['_trackEvent', 'Register', 'Open TOS']);
         } else {
 
             // Show signup form and hide ToS
@@ -226,15 +217,13 @@ $(document).ready(function() {
             $('#signup-form').hide();
 
             // google analytics, fire tracking event
-            _gaq.push(['_trackEvent', 'Register', 'CloseTOS']);
+            _gaq.push(['_trackEvent', 'Register', 'Close TOS']);
         }
     });
 
 
     /**
-     *  Signup button event handler
-     *  
-     *  Sends ajax call to register new user
+     *  Signup button click event handler
      */
     $('#signup-button').click(function() {
 
@@ -244,9 +233,9 @@ $(document).ready(function() {
 
         // Disable fields on signup form and show loader
         $('#signup .ajax-loader').show();
-        $('#signup #signup-name').addClass('ui-state-disabled');
-        $('#signup #signup-email').addClass('ui-state-disabled');
-        $('#signup #signup-button').addClass('ui-state-disabled');
+        $('#signup-name').addClass('ui-state-disabled');
+        $('#signup-email').addClass('ui-state-disabled');
+        $('#signup-button').addClass('ui-state-disabled');
 
         // Make ajax call
         $.ajax({
@@ -262,12 +251,12 @@ $(document).ready(function() {
 
                 // Close signup popup
                 $('#signup').popup('close');
-                clearSignupFormData();
+                clearSignupForm();
 
                 // Redirect user
                 setTimeout(function() {
                     $('#success-signup').popup('open');
-                },300);
+                }, 500);
 
                 // google analytics, fire tracking event
                 _gaq.push(['_trackEvent', 'Register', 'Success']);
@@ -300,9 +289,9 @@ $(document).ready(function() {
 
                 // Enable fields in signup form and hide loader
                 $('#signup .ajax-loader').hide();
-                $('#signup #signup-name').removeClass('ui-state-disabled');
-                $('#signup #signup-email').removeClass('ui-state-disabled');
-                $('#signup #signup-button').removeClass('ui-state-disabled');
+                $('#signup-name').removeClass('ui-state-disabled');
+                $('#signup-email').removeClass('ui-state-disabled');
+                $('#signup-button').removeClass('ui-state-disabled');
             }
         });
     });
@@ -1022,34 +1011,6 @@ $(document).ready(function() {
     setInterval(function(){
         slides.eq(i).trigger('swipeleft');
     }, 10000);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
