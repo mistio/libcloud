@@ -2620,46 +2620,77 @@ px      68    160    252    344    436    */
 
     #control .section {
         background: none;
-        width:302px;
-        margin-left: 6px;
-        margin-right: 10px;
+        width:100%;
+        margin-left: 0px;
+        margin-right: 0px;
         text-align: center;
+        padding-left: 0px;
+
     }
 
     #control h2 {
         font-size: 1.6em;
-        margin-left: -24px;
+        margin: 0 auto;
+        text-align: center;
         padding-bottom: 22px;
     }
 
     #control li {
-        margin-left: -34px;
+        margin-left: 0px;
+    }
+
+    #control ul {
+        width: 100%;
     }
 
     #control .section a {
-        margin-left: 27px;
-        margin-top: 44px;
+        margin: 44px auto 0;
+        left: 0px;
+        position: relative;
     }
 
     #monitor .section {
-        margin-left: -100px;
-        margin-top: 67px;
+        margin-left: 0;
+        left: 0;
+        width: 100%;
+        padding-left: 0;
     }
 
     #monitor h2 {
         font-size: 1.6em;
-        margin-left: 143px;
+        margin: 0 auto;
+        padding-top: 38px;
+        text-align: center;
+        padding-bottom: 0px;
+    }
+
+    #monitor li, #monitor ul {
+        margin: -11px auto 0;
+    }
+
+    #monitor li {
+        float: none;
     }
 
     #monitor .section a {
-        margin: 74px -266px;
+        margin: 0 auto;
+    }
+
+    #monitor-signup-button {
+        float: none;
     }
 
     #extend .section {
         background: none;
         text-align: center;
+        margin: 0 auto;
         margin-top: 80px;
-        margin-left: -158px;
+        padding-left: 0px;
+        width: 100%;
+    }
+
+    #extend ul {
+        margin-left: 0;
     }
 
     #extend h2 {
@@ -2668,9 +2699,14 @@ px      68    160    252    344    436    */
         padding-bottom: 28px;
     }
 
+    #extend li {
+        margin:  0 auto;
+    }
+
     #extend #extend-signup-button {
-        left: 32px;
-        margin-top: 58px;
+        left: 0px;
+        position: relative;
+        margin: 58px auto 0;
     }
 
     .nuggets li.active img {
@@ -2686,12 +2722,27 @@ px      68    160    252    344    436    */
         height: 800px;
     }
 
+    .testimonial {
+        padding: 0px;
+    }
+
+    #testimonials h2 {
+        margin: 0 auto;
+        width: 90%;
+    }
     #testimonials blockquote {
-        width: 288px;
+        width: 90%;
+        margin: 0 auto;
     }
 
     #howitworks {
         height: 1179px;
+        margin: 0 auto;
+        width: 100%;
+    }
+
+    #howitworks .section {
+        padding-left: 0px;
     }
 
     #howitworks p {
@@ -2708,7 +2759,8 @@ px      68    160    252    344    436    */
     }
 
     #security .section {
-        margin-left: -27px;
+        margin: 0 auto;
+        width: 100%;
     }
 
     #security h2 {
@@ -2717,7 +2769,9 @@ px      68    160    252    344    436    */
     }
 
     #likeaboss .section {
-        margin-left: -20px;
+        margin: 0 auto;
+        width: 100%;
+        padding: 0;
     }
 
     #likeaboss p {
