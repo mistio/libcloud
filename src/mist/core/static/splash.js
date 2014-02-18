@@ -188,9 +188,9 @@ $(document).ready(function() {
     $('#signup input').on('keyup keydown keypress change click', function(e) {
 
         validateSignupForm();
-
+        
         // Click "sign up" button on Enter keypress
-        if (e.keyCode == 13) {
+        if (e.handleObj.type == 'keypress' && e.keyCode == 13) {
             $('#signup-button').click();
         }
     });
@@ -303,26 +303,20 @@ $(document).ready(function() {
 
 
     /**
-     *  Function: clearPasswordSetFormData
-     *  
-     *  Clears all input fields on the password set form
+     *  Clears password fields on the password set form
      */
-    function clearPasswordSetFormData() {
+    function clearPasswordSetForm() {
         $('#pwset-password').val('');
         $('#pwset-confirm').val('');
     }
 
 
     /**
-     *  Function: validatePasswordSetFormData
-     *  
-     *  Checks whether the user has filled in both input
-     *  fields on the password set form. If everything is ok,
-     *  the "OK" button gets enabled, else, it gets disabled.
+     *  Checks whether the user has provided two valid passwords
      */
-    function validatePasswordSetFormData() {
+    function validatePasswordSetForm() {
 
-        // Get values from required fields
+        // Get passwords
         var password = $('#pwset-password').val();
         var confirmPass = $('#pwset-confirm').val();
 
@@ -351,14 +345,11 @@ $(document).ready(function() {
 
 
     /**
-     *  Popup open event handler
-     *  
-     *  Clears fields on password set form and notifies
-     *  us about someone trying to activate his account
+     *  Password set popup open event handler
      */
     $('#pwset').on('popupafteropen', function() {
 
-        clearPasswordSetFormData();
+        clearPasswordSetForm();
 
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Activation', 'Open']);
@@ -366,14 +357,11 @@ $(document).ready(function() {
 
 
     /**
-     *  Popup close event handler
-     *  
-     *  Clears fields on password set form and notifies
-     *  us about our failure to get a potential customer
+     *  Password set popup close event handler
      */
     $('#pwset').on('popupafterclose', function() {
 
-        clearPasswordSetFormData();
+        clearPasswordSetForm();
 
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Activation', 'Close']);
@@ -381,33 +369,46 @@ $(document).ready(function() {
 
 
     /**
-     *  Password set button event handler
-     *  
-     *  Sends ajax call to set user's password
+     *  Password set popup input fields event handler
+     */
+    $('#pwset input').on('keypress', function(e) {
+
+        // Click "Ok" button on Enter keypress
+        if (e.keyCode == 13) {
+            $('#pwset-button').click();
+        }
+    });
+
+
+    /**
+     *  Password set button click event handler
      */
     $('#pwset-button').click(function() {
 
-        if (!validatePasswordSetFormData()) {
+        if (!validatePasswordSetForm()) {
             return false;
         }
-
-        // Get password information
-        var password = $('#pwset-password').val();
-        var passwordKey = document.location.search.split('?key=')[1];
 
         // fire Activation tracking event
         _gaq.push(['_trackEvent', 'Activation', 'Success']);
 
+        // Get password and password key
+        var password = $('#pwset-password').val();
+        var passwordKey = document.location.search.split('?key=')[1];
+
         // Disable fields on password set form and show loader
         $('#pwset .ajax-loader').fadeIn();
-        $('#pwset #pwset-password').addClass('ui-state-disabled');
-        $('#pwset #pwset-confirm').addClass('ui-state-disabled');
-        $('#pwset #pwset-button').addClass('ui-state-disabled');
+        $('#pwset-password').addClass('ui-state-disabled');
+        $('#pwset-confirm').addClass('ui-state-disabled');
+        $('#pwset-button').addClass('ui-state-disabled');
 
         $.ajax({
             url: '/set_password',
             type: 'POST',
-            data: 'password=' + encodeURIComponent(password) + '&key=' + passwordKey,
+            data: JSON.stringify({
+                'password': password,
+                'key' : passwordKey
+            }),
             success: function(data) {
 
                 sessionStorage.clear();
@@ -438,15 +439,15 @@ $(document).ready(function() {
                 if (jqXHR.status == 400){
                     ajaxerror.text('Bad request!').show();
                     // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Forgot', 'Bad request']);
+                    _gaq.push(['_trackEvent', 'Set password', 'Bad request']);
                 } else if (jqXHR.status == 405) {
                     ajaxerror.text('User not activated').show();
                     // google analytics, fire tracking event
-                   _gaq.push(['_trackEvent', 'set password', 'Not activated']);
+                   _gaq.push(['_trackEvent', 'Set password', 'Not activated']);
                 } else {
                     ajaxerror.text('Error while sending request.').show();
                     // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'set password', 'Error']);
+                    _gaq.push(['_trackEvent', 'Set password', 'Error']);
                 }
                 setTimeout(function() {
                     ajaxerror.fadeOut(200, function() {
@@ -458,9 +459,9 @@ $(document).ready(function() {
 
                 // Enable fields on password set form and hide loader
                 $('#pwset .ajax-loader').fadeOut();
-                $('#pwset #pwset-password').removeClass('ui-state-disabled');
-                $('#pwset #pwset-confirm').removeClass('ui-state-disabled');
-                $('#pwset #pwset-button').removeClass('ui-state-disabled');
+                $('#pwset-password').removeClass('ui-state-disabled');
+                $('#pwset-confirm').removeClass('ui-state-disabled');
+                $('#pwset-button').removeClass('ui-state-disabled');
             }
         });
     });
@@ -472,8 +473,6 @@ $(document).ready(function() {
 
 
     /**
-     *  Function: clearSigninFormData
-     *  
      *  Clears all input fields on the signin form
      */
     function clearSigninFormData() {
@@ -1067,16 +1066,6 @@ $(document).ready(function() {
         }
     });
 
-    $(document).on('keyup change click', '#pwset .modal-body input', function() {
-        var pass1 = $("#pwset input[name='password']").val();
-        var pass2 = $("#pwset input[name='password_confirm']").val();
-        if (pass1.length && pass1==pass2) {
-            //$('#pwset .modal-footer input').button('enable');
-        } else {
-            //$('#pwset .modal-footer input').button('disable');
-        }
-    });
-
     $('#promo-container-link').click(function(e) {
         e.preventDefault();
         e.stopPropagation();
@@ -1155,22 +1144,6 @@ function toggleLEDs() {
     $('#upper-right-back').toggleClass('turnon');
     setTimeout(toggleLEDs, Math.random() * 100 + 33);
 }
-
-// Close modals on escape
-function closeOnEscape(e) {
-    if (e.keyCode == 27) {
-        var target = $(e.currentTarget).closest('.modal');
-        target.dialog('close');
-    }
-    if (e.keyCode == 13) {
-        $('#pwreset .modal-footer input:enabled').click();
-        $('#pwset .modal-footer input:enabled').click();
-        $('#forgot .modal-footer input:enabled').click();
-    }
-}
-
-$(document).on('keyup keydown keypress', '.modal', closeOnEscape);
-$(document).on('keyup keydown keypress', '.modal input', closeOnEscape);
 
 $(document).on('pageshow', '#signup', function() {
     $('#signup-button').button('disable');
