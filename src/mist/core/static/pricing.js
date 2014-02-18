@@ -166,7 +166,7 @@ $(document).ready(function() {
             type: 'GET',
             success: function(data) {
 
-                plans.push(litePlan);
+                plans.push(enterprisePlan);
 
                 // Construct intermediate plans
                 data.forEach(function(plan) {
@@ -181,7 +181,9 @@ $(document).ready(function() {
                     });
                 });
 
-                plans.push(enterprisePlan);
+                plans.push(litePlan);
+                plans.reverse();
+
                 callback(plans);
             },
             error: function(jqXHR) {
