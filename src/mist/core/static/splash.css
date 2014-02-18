@@ -2270,3 +2270,139 @@ px      68    160    252    344    436    */
         font-size: 0.85em;
     }
 }
+
+/*MEDIA MAX WIDTH 640px*/
+@media screen and (max-width: 640px){
+
+    #wrap-upper {
+        height: 721px;
+    }
+
+    #description h2 {
+        text-align: center;
+    }
+
+    #description {
+        left: -61px;
+        position: absolute;
+        width:533;
+    }
+
+    .tablet {
+        margin-right: 160px;
+        margin-top: -222px;
+    }
+
+    .phone {
+        height: 224px;
+        margin-top: -224px;
+    }
+
+    .provider-icon {
+        display: inline-block;
+        padding-left: 10px;
+    }
+
+    #control .section {
+        background: url("images/phone_hands_medium.png") no-repeat scroll 112% top rgba(0, 0, 0, 0);
+        width: 578px;
+    }
+
+    #control h2 {
+        margin-left: -28px;
+        font-size: 1.8em;
+    }
+
+    #control ul{
+        width: 274px;
+    }
+
+    #control li {
+        font-size: 0.8em;
+        margin-left: -28px;
+    }
+
+    #control .section a {
+        width: 196px;
+    }
+
+    #monitor .section {
+        width: 578px;
+        left: -30px;
+        top: 50px
+    }
+
+    #monitor h2 {
+        font-size: 1.8em;
+        margin-left: 325px;
+        position: relative;
+        top: -56px;
+    }
+
+    #monitor ul {
+        margin-top: -71px;
+    }
+
+    #monitor li {
+        font-size: 0.8em;
+    }
+
+    #monitor .section a{
+        font-size: 0.9em;
+        width: 143px;
+    }
+
+    #extend .section {
+        background: url("images/laptop_hands_medium.png") no-repeat scroll 89px 121px rgba(0, 0, 0, 0);
+        width: 578px;
+    }
+
+    #testimonials {
+        height: 665px;
+    }
+
+    #howitworks h2 {
+        font-size: 2em;
+    }
+
+    .howitworks-step {
+        position: relative;
+        left: 78px;
+    }
+
+    #security .section {
+        width: 578px;
+    }
+
+    #security h2 {
+        font-size: 1.8em;
+    }
+
+    #security ul {
+        width: 300px;
+    }
+
+    #security li {
+        font-size: 0.8em;
+    }
+
+    #likeaboss {
+        text-align: center;
+    }
+
+    #likeaboss h2 {
+        display: none;
+        margin-bottom: 10px;
+    }
+
+    #likeaboss p {
+        margin: 0 auto;
+        float: none;
+    }
+    #boss-signup-button {
+        float: none;
+        margin: 0 auto;
+        margin-top: 10px;
+        width: 263px;
+    }
+}
