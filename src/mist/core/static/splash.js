@@ -501,7 +501,7 @@ $(document).ready(function() {
 
         clearSigninForm();
         validateSigninForm();
-
+        $('#signin-email').focus();
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Login', 'Open']);
     });
