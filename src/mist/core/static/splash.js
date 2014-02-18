@@ -119,8 +119,7 @@ $(document).ready(function() {
     function updateSignUpButtons(promo) {
         var newText = 'Sign Up With ' + promo.discount + '% Off';
         $('#top-signup-button').text(newText);
-        $('#header-sections a').eq(0).text(newText);
-        $('#pricing-signup-button').text(newText);
+        $('#boss-signup-button').text(newText);
     }
 
 
