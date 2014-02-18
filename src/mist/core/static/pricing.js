@@ -222,7 +222,7 @@ $(document).ready(function() {
             var plan = $(event.target).attr('data-plan');   // Get plan title
             sessionStorage.setItem('selectedPlan', plan);  // Store it to session
             _gaq.push(['_trackEvent', 'Singup', plan]);     // Send decision to google analytics
-            $('#header-sections a').eq(0).click();          // Click the top signup button
+            $('#signup').popup('open');          // Click the top signup button
         });
     }
 });
