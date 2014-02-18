@@ -2402,7 +2402,11 @@ px      68    160    252    344    436    */
     }
 
     #testimonials {
-        height: 665px;
+        height: 800px;
+    }
+
+    .nuggets li {
+        padding-top: 11px;
     }
 
     #howitworks h2 {
@@ -2524,6 +2528,10 @@ px      68    160    252    344    436    */
     #testimonials {
         height: 700px;
     }
+
+        .nuggets li {
+            padding-top: 11px;
+        }
 
     #testimonials .section {
         width: 100%;
