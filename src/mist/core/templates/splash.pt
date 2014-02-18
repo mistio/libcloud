@@ -127,6 +127,10 @@
                     <a href="pricing"
                        id="pricing-link">Pricing</a>
                 </div>
+                <div>
+                    <a href="about"
+                       id="about-link">About</a>
+                </div>
                 <div class="contact">
                     <p><strong>+1-650-666-9298 <br /> info<img src="/core/at.png" />mist.io</strong></p>
                     <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>
