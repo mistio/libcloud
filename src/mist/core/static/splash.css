@@ -925,6 +925,44 @@ px      68    160    252    344    436    528    620    712    804    896    */
     padding-top: 50px;
 }
 
+#about td {
+    padding: 1em;
+    text-align: left;
+    vertical-align: top;
+}
+
+#about td.date {
+    font-weight: bold;
+    text-align: right;
+    width: 100px;
+}
+
+#team {
+    width: 60%;
+    float: left;
+    text-align: right;
+    margin-top: 1em;
+}
+
+#about h1 {
+    font-size: 2.75em;
+    margin-top: 1em;
+}
+
+#about h1, #about h2 {
+    text-align: center;
+}
+
+#about h2 {
+    margin-bottom: 2em;
+}
+
+#about table {
+    float: right;
+    width: 40%;
+    margin-bottom: 40px;
+}
+
 #story {
     float:right;
     width: 300px;
