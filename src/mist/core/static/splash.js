@@ -144,11 +144,9 @@ $(document).ready(function() {
      */
     function validateSignupForm() {
 
-        // Get values
         var name = $('#signup-name').val();
         var email = $('#signup-email').val();
 
-        // Validate values
         if (validateEmail(email) && name) {
             $('#signup-button').removeClass('ui-state-disabled');
         } else {
@@ -185,7 +183,7 @@ $(document).ready(function() {
     /**
      *  Signup popup input fields event handler
      */
-    $('#signup input').on('keyup keydown keypress change click', function(e) {
+    $('#signup input').on('keypress change click', function(e) {
 
         validateSignupForm();
         
@@ -473,28 +471,23 @@ $(document).ready(function() {
 
 
     /**
-     *  Clears all input fields on the signin form
+     *  Clears email and password on the signin form
      */
-    function clearSigninFormData() {
+    function clearSigninForm() {
         $('#signin-email').val('');
         $('#signin-password').val('');
     }
 
 
     /**
-     *  Function: validateSigninFormData
-     *  
-     *  Checks whether the user has filled in the required
-     *  fields on the signin form. If everything is ok, the
-     *  "Sign In" button gets enabled, else, it gets disabled.
+     *  Checks whether the user has filled the email and
+     *  password fields on the signin form
      */
-    function validateSigninFormData() {
+    function validateSigninForm() {
 
-        // Get values from required fields
         var email = $('#signin-email').val();
         var password = $('#signin-password').val();
 
-        // Check that everything is ok
         if (email && password) {
             $('#signin-button').removeClass('ui-state-disabled');
         } else {
@@ -504,64 +497,56 @@ $(document).ready(function() {
 
 
     /**
-     *  Popup open event handler
-     *  
-     *  Clears information on signin form and notifies
-     *  us about someone trying to signin
+     *  Signin popup open event handler
      */
     $('#signin').on('popupafteropen', function() {
 
-        clearSigninFormData();
-        validateSigninFormData();
+        clearSigninForm();
+        validateSigninForm();
 
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Signin', 'Open']);
+        _gaq.push(['_trackEvent', 'Login', 'Open']);
     });
 
 
     /**
-     *  Popup close event handler
-     *  
-     *  Clears information on signin form and notifies
-     *  us about someone who closed signin
+     *  Signin popup close event handler
      */
     $('#signin').on('popupafterclose', function() {
 
-        clearSigninFormData();
+        clearSigninForm();
 
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Register', 'Close']);
+        _gaq.push(['_trackEvent', 'Login', 'Close']);
     });
 
 
     /**
-     *  Input field event handler
-     *  
-     *  Calls validateSigninFormData uppon input change
+     *  Signin popup input fields event handler
      */
-    $(document).on('keyup change click', '#signin input', function() {
-        validateSigninFormData();
+    $('#signin input').on('keypress change click', function(e) {
+
+        validateSigninForm();
+
+        if (e.handleObj.type == 'keypress' && e.keyCode == 13) {
+            $('#signin-button').click();
+        }
     });
 
 
     /**
-     *  Forgot password link event handler
-     *  
-     *  Closes this popup and opens password reset
-     *  request popup
+     *  Forgot password link click event handler
      */
     $('#signin-forgot').click(function() {
         $('#signin').popup('close');
         setTimeout(function() {
             $('#pwreset-request').popup('open');
-        }, 300);
+        }, 500);
     });
 
 
     /**
-     *  Sign In button event handler
-     *  
-     *  Sends ajax call to sign in user
+     *  Sign In button click event handler
      */
     $('#signin-button').click(function() {
 
@@ -589,6 +574,8 @@ $(document).ready(function() {
             success: function(data) {
 
                 sessionStorage.setItem('promo', null);
+
+                // Redirect user
                 if (data.redirect) {
                     window.location = data.redirect;
                 } else {
@@ -634,27 +621,21 @@ $(document).ready(function() {
 
 
     /**
-     *  Function: clearPasswordResetRequestFormData
-     *  
-     *  Clears all input fields on the password reset request form
+     *  Clears email field on the password reset request form
      */
-    function clearPasswordResetRequestFormData() {
+    function clearPasswordResetRequestForm() {
         $('#pwreset-request-email').val('');
     }
 
 
     /**
-     *  Function: validatePasswordResetRequestFormData
-     *  
      *  Checks whether the user has filled in the email
-     *  field on the password reset request form.
+     *  field on the password reset request form
      */
-    function validatePasswordResetRequestFormData() {
+    function validatePasswordResetRequestForm() {
 
-        // Get values from required fields
         var email = $('#pwreset-request-email').val();
 
-        // Check that everything is ok
         if (validateEmail(email)) {
             $('#pwreset-request-button').removeClass('ui-state-disabled');
         } else {
@@ -664,16 +645,12 @@ $(document).ready(function() {
 
 
     /**
-     *  Popup open event handler
-     *  
-     *  Clears information on passowrd reset request
-     *  form and notifies us about someone trying to reset
-     *  his password
+     *  Password reset request popup open event handler
      */
     $('#pwreset-request').on('popupafteropen', function() {
 
-        clearPasswordResetRequestFormData();
-        validatePasswordResetRequestFormData();
+        clearPasswordResetRequestForm();
+        validatePasswordResetRequestForm();
 
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Reset password request', 'Open']);
@@ -681,14 +658,11 @@ $(document).ready(function() {
 
 
     /**
-     *  Popup open event handler
-     *  
-     *  Clears information on passowrd reset request
-     *  form and notifies us ....
+     *  Password reset request popup close event handler
      */
     $('#pwreset-request').on('popupafterclose', function() {
 
-        clearPasswordResetRequestFormData();
+        clearPasswordResetRequestForm();
 
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Reset password request', 'Close']);
@@ -696,18 +670,21 @@ $(document).ready(function() {
 
 
     /**
-     *  Input field event handler
-     *  
-     *  Calls validatePasswordResetRequestFormData uppon input change
+     *  Password reset request popup input field event handler
      */
-    $(document).on('keyup change click', '#pwreset-request input', function() {
-        validatePasswordResetRequestFormData();
+    $('#pwreset-request input').on('keypress change click', function(e) {
+
+        validatePasswordResetRequestForm();
+
+        if (e.handleObj.type == 'keypress' && e.keyCode == 13) {
+            $('#pwreset-request-button').click();
+        }        
     });
 
 
     $('#pwreset-request-button').click(function() {
 
-        // Get password reset request information
+        // Get email
         var email = $('#pwreset-request-email').val();
 
         // Disable fields on passowrd reset request form and show loader
@@ -723,8 +700,10 @@ $(document).ready(function() {
             }),
             success: function() {
 
+                // Close popup
                 $('#pwreset-request').popup('close');
 
+                // Redirect user
                 setTimeout(function() {
                     $('#success-forgot').popup('open');
                 }, 300);
@@ -772,26 +751,20 @@ $(document).ready(function() {
 
 
     /**
-     *  Function: clearPasswordResetFormData
-     *  
-     *  Clears all input fields on the password reset form
+     *  Clears password fields on the password reset form
      */
-    function clearPasswordResetFormData() {
+    function clearPasswordResetForm() {
         $('#pwreset-password').val('');
         $('#pwreset-confirm').val('');
     }
 
 
     /**
-     *  Function: validatePasswordResetFormData
-     *  
-     *  Checks whether the user has filled in both input
-     *  fields on the password reset form. If everything is ok,
-     *  the "OK" button gets enabled, else, it gets disabled.
+     *  Checks whether the user has provided two valid passwords
      */
-    function validatePasswordResetFormData() {
+    function validatePasswordResetForm() {
 
-        // Get values from required fields
+        // Get passwords
         var password = $('#pwreset-password').val();
         var confirmPass = $('#pwreset-confirm').val();
 
@@ -820,14 +793,11 @@ $(document).ready(function() {
 
 
     /**
-     *  Popup open event handler
-     *  
-     *  Clears fields on password reset form and notifies
-     *  us about someone trying to reset his password
+     *  Reset password popup open event handler
      */
     $('#pwreset').on('popupafteropen', function() {
 
-        clearPasswordResetFormData();
+        clearPasswordResetForm();
 
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Reset password', 'Open']);
@@ -835,14 +805,11 @@ $(document).ready(function() {
 
 
     /**
-     *  Popup close event handler
-     *  
-     *  Clears fields on password reset form and notifies
-     *  us about our failure to get a potential customer
+     *  Reset password popup close event handler
      */
     $('#pwreset').on('popupafterclose', function() {
 
-        clearPasswordResetFormData();
+        clearPasswordResetForm();
 
         // google analytics, fire tracking event
         _gaq.push(['_trackEvent', 'Reset password', 'Close']);
@@ -850,13 +817,22 @@ $(document).ready(function() {
 
 
     /**
-     *  Password reset button event handler
-     *  
-     *  Sends ajax call to reset user's password
+     *  Passowrd reset popup input fields event handler
+     */
+    $('#pwreset input').on('keypress change click', function(e) {
+
+        if (e.handleObj.type == 'keypress' && e.keyCode == 13) {
+            $('#pwreset-button').click();
+        }
+    });
+
+
+    /**
+     *  Password reset button click event handler
      */
     $('#pwreset-button').click(function() {
 
-        if (!validatePasswordResetFormData()) {
+        if (!validatePasswordResetForm()) {
             return false;
         }
 
@@ -873,11 +849,16 @@ $(document).ready(function() {
         $.ajax({
             url: '/reset_password',
             type: 'POST',
-            data: 'password=' + encodeURIComponent(password) + '&key=' + passwordKey,
+            data: JSON.stringify({
+                'password': password,
+                'key' : passwordKey
+            }),
             success: function(data) {
 
+                // Close popup
                 $('#pwreset').popup('close');
 
+                // Redirect user
                 setTimeout(function() {
                     $('#signin').popup('open');
                 }, 300);
@@ -1071,17 +1052,6 @@ $(document).ready(function() {
         e.stopPropagation();
         $('#promo-code-container').show();
         $('#promo-question').hide();
-    });
-
-
-    // Forgot password client-side mail validation
-    $(document).on('keyup change click', '#forgot .modal-body input', function() {
-        var mail = $(this).val();
-        if (validateEmail(mail)) {
-            $('#forgot .modal-footer input').button('enable');
-        } else {
-            $('#forgot .modal-footer input').button('disable');
-        }
     });
 
 

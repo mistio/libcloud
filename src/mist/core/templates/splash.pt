@@ -328,9 +328,9 @@
             </div>
         </div>
 
-        <!-- Forgot Password Success Popup --
+        <!-- Forgot Password Success Popup -->
 
-        <div id="success-forgot" data-role="popup" data-transition="pop"
+        <div id="success-forgot" data-role="popup" class="small-popup" data-transition="pop"
              data-position-to="window" data-overlay-theme="b">
 
             <div data-role="header" data-theme="b">
@@ -339,7 +339,7 @@
             <div class="ui-content" data-theme="a">
                 <label>You will soon receive an email with further instructions.</label>
             </div>
-        </div> -->
+        </div>
 
     <!--modal bad key --
     <div data-role="dialog" class="modal fade" id="badkey">
