@@ -370,46 +370,30 @@
     </div> -->
 
     </div>
-    <script>
-    if(window.location.hash) {
-        //Puts hash in variable, and removes the # character
-        var hash = window.location.hash.substring(1);
-        if (['thankyou','badkey'].indexOf(hash) == -1){
-            window.location.hash = '';
-        }
-
-        // google analytics, fire tracking event
-        //if (hash == 'thankyou') {
-        //    _gaq.push(['_trackEvent', 'Activation', 'Success']);
-        //} else if (hash == 'badkey') {
-        //    _gaq.push(['_trackEvent', 'Activation', 'Failure']);
-        //}
-    }
-    </script>
-    
+ 
     <script src="/core/splash.js"></script>
 
     <script type="text/javascript" tal:condition="pw_reset|nothing">
-        $(document).bind('pageinit', function(){
+        $(document).bind('pageshow', function(){
             setTimeout(function() {
                 $('#pwreset').popup('open');
             }, 200);
         });
     </script>
     <script type="text/javascript" tal:condition="pw_set|nothing">
-        $(document).bind('pageinit', function() {
+        $(document).bind('pageshow', function() {
             setTimeout(function() {
                 $('#pwset').popup('open');
             }, 200);
         });
     </script>
     <script type="text/javascript" tal:condition="login|nothing">
-        $(document).bind('pageinit', function(){
+        $(document).bind('pageshow', function(){
             $.mobile.changePage('#login');
         });
     </script>
     <script type="text/javascript" tal:condition="signup|nothing">
-        $(document).bind('pageinit', function(){
+        $(document).bind('pageshow', function(){
             $.mobile.changePage('#signup');
         });
     </script>

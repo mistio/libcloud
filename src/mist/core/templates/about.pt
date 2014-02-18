@@ -6,28 +6,22 @@
     </head>
     <body>    
         <div metal:fill-slot="content">
-          <div id="about" class="wrap-section">
-            <div id="story">
-                <div class="price-box">               
-                    <div class="price_background">
-                        <h2>Our story</h2>
-                    </div>
-                    <table>
-                        <tr><td>10/2009</td><td>Founded unweb.me</td></tr>
-                        <tr><td>11/2011</td><td>Started developing mist.io as a side project</td></tr>
-                        <tr><td>01/2013</td><td>WebFWD</td></tr>
-                        <tr><td>05/2013</td><td>Launched private beta</td></tr>
-                        <tr><td>06/2013</td><td>Got selected as one of the top-12 EU startups by the European Commision's Tech All Stars</td></tr>
-                        <tr><td>08/2013</td><td>Seed funded by StartupMonthly</td></tr>
-                        <tr><td>11/2013</td><td>Launched public beta</td></tr>
-                    </table>      
-                </div>        
-              </div>                 
-              <div class="section">
+          <div id="about" class="wrap-section">            
+            <div class="section">
                 <h1>
                   About mist.io
                 </h1>
                 <p>How we came to be...</p>
+                <table>
+                    <tr><td>10/2009</td><td>Chris, Dimitris, Markos &amp; Mike co-founded <a href="https://unweb.me">unweb.me</a></td></tr>
+                    <tr><td>11/2011</td><td>We started developing mist.io as a side project</td></tr>
+                    <tr><td>01/2013</td><td>We joined the 3rd cohort of the <a href="https://webfwd.org/portfolio/">Mozilla WebFWD</a> startup accelerator program</td></tr>
+                    <tr><td>05/2013</td><td>Launched private beta to </td></tr>
+                    <tr><td>06/2013</td><td>Got selected as one of the top-12 EU startups by the European Commision's Tech All Stars</td></tr>
+                    <tr><td>08/2013</td><td>Seed funded by StartupMonthly</td></tr>
+                    
+                    <tr><td>11/2013</td><td>Launched public beta</td></tr>
+                </table>                 
                 <!--img src="core/images/team/cpsaltis.jpg" />
                 <img src="core/images/team/dimo.jpg" />
                 <img src="core/images/team/markos.png" />
@@ -44,12 +38,7 @@
                 <img src="core/images/team/geva.jpg" /-->                
                 <!--p>After going through every cloud management and server monitoring solution, we decided to take matters in our own hands.</p-->
    
-              </div>
-              <div class="section">
-                <h2 class="section-title">
-                  The team
-                </h2>   
-              </div>
+            </div>
             </div>
         </div>
     </body>
