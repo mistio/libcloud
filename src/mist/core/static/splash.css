@@ -2552,3 +2552,184 @@ px      68    160    252    344    436    */
         background: url("images/security_medium.png") no-repeat scroll 285% center #FAFAFA;
     }
 }
+
+
+@media screen and (max-width: 479px) {
+    .tablet {
+        background: url("images/tablet_small.png") no-repeat scroll 21% top rgba(0, 0, 0, 0);
+    }
+
+    #wrap-upper {
+        height: 688px;
+    }
+
+    #header {
+        width: 310px;
+    }
+
+    #header .blog {
+        padding-left: 0;
+    }
+
+    #description .signup-button {
+        padding-left: 0;
+        padding-right: 0;
+        padding-top: 0.75em;
+    }
+
+    #prov-amazon {
+        background: url("providers/amazon_small.png") no-repeat scroll center center rgba(0, 0, 0, 0);
+    }
+
+    #prov-rackspace {
+        background: url("providers/rackspace_small.png") no-repeat scroll center center rgba(0, 0, 0, 0);
+    }
+
+    #prov-digitalocean {
+        background: url("providers/digitalocean_small.png") no-repeat scroll center center rgba(0, 0, 0, 0);
+    }
+
+    #prov-softlayer {
+        background: url("providers/softlayer_small.png") no-repeat scroll center center rgba(0, 0, 0, 0);
+    }
+
+    #prov-nephoscale {
+        background: url("providers/nephoscale_small.png") no-repeat scroll center center rgba(0, 0, 0, 0);
+    }
+
+    #prov-linode {
+        background: url("providers/linode_small.png") no-repeat scroll center center rgba(0, 0, 0, 0);
+    }
+
+    #prov-hp {
+        background: url("providers/hp_small.png") no-repeat scroll center center rgba(0, 0, 0, 0);
+    }
+
+    #prov-openstack {
+        background: url("providers/openstack_small.png") no-repeat scroll center center rgba(0, 0, 0, 0);
+    }
+
+    .provider-icon{
+        padding: 0;
+        width: 49% !important;
+    }
+
+    #providers {
+        height: 696px;
+    }
+
+    #control .section {
+        background: none;
+        width:302px;
+        margin-left: 6px;
+        margin-right: 10px;
+        text-align: center;
+    }
+
+    #control h2 {
+        font-size: 1.6em;
+        margin-left: -24px;
+        padding-bottom: 22px;
+    }
+
+    #control li {
+        margin-left: -34px;
+    }
+
+    #control .section a {
+        margin-left: 27px;
+        margin-top: 44px;
+    }
+
+    #monitor .section {
+        margin-left: -100px;
+        margin-top: 67px;
+    }
+
+    #monitor h2 {
+        font-size: 1.6em;
+        margin-left: 143px;
+    }
+
+    #monitor .section a {
+        margin: 74px -266px;
+    }
+
+    #extend .section {
+        background: none;
+        text-align: center;
+        margin-top: 80px;
+        margin-left: -158px;
+    }
+
+    #extend h2 {
+        font-size: 1.6em;
+        text-align: center;
+        padding-bottom: 28px;
+    }
+
+    #extend #extend-signup-button {
+        left: 32px;
+        margin-top: 58px;
+    }
+
+    .nuggets li.active img {
+        height: 95px;
+        top: 0px;
+    }
+
+    .nuggets-parent {
+        padding: 12px;
+    }
+
+    #testimonials {
+        height: 800px;
+    }
+
+    #testimonials blockquote {
+        width: 288px;
+    }
+
+    #howitworks {
+        height: 1179px;
+    }
+
+    #howitworks p {
+        margin-left: 15px;
+    }
+
+    .howitworks-step {
+        left: 8px;
+    }
+
+    #security {
+        background: #FAFAFA;
+        text-align: center;
+    }
+
+    #security .section {
+        margin-left: -27px;
+    }
+
+    #security h2 {
+        font-size: 1.6em;
+        margin-left: 30px;
+    }
+
+    #likeaboss .section {
+        margin-left: -20px;
+    }
+
+    #likeaboss p {
+        padding-bottom: 24px;
+        padding-top: 10px;
+    }
+
+    .lower-footer {
+        text-align: center;
+    }
+
+    .lower-footer div {
+        float: left;
+    }
+}
