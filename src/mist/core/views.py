@@ -759,8 +759,6 @@ def register(request):
     email = params.get('email').lower()
     promo_code = params.get('promo_code')
     name = params.get('name')
-    company_name = params.get('company_name')
-    number_of_servers = params.get('number_of_servers')
     token = params.get('token')
     selected_plan = params.get('selected_plan')
 
@@ -768,8 +766,6 @@ def register(request):
         raise RequiredParameterMissingError('email')
     if not name:
         raise RequiredParameterMissingError('name')
-    if not company_name or not number_of_servers:
-        raise RequiredParameterMissingError('user details')
 
     try:
         user = user_from_email(email)
@@ -790,8 +786,6 @@ def register(request):
         user.last_name = name[1] if len(name) > 1 else ''
         user.registration_date = time()
         user.status = 'pending'
-        user.feedback.company_name = company_name
-        user.feedback.number_of_servers = number_of_servers
         user.activation_key = get_rand_token()
         user.selected_plan = selected_plan
 

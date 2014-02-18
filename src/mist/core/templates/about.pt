@@ -6,45 +6,47 @@
     </head>
     <body>    
         <div metal:fill-slot="content">
-          <div id="about" class="wrap-section">
-            <div id="story">
-                <div class="price-box">               
-                    <div class="price_background">
-                        <p class="s_month">Our story</p>
-                    </div>
-                    <ul>
-                      <li>10/2009: Founded unweb.me</li>
-                      <li>11/2011: Started developing mist.io as a side project</li>
-                      <li>01/2013: Accepted to WebFWD</li>
-                      <li>05/2013: Launched private beta</li>
-                      <li>06/2013: Got selected as one of the top-12 EU startups by the European Commision's Tech All Stars</li>
-                      <li>08/2013: Seed funded by StartupMonthly</li>
-                      <li>11/2013: Launched public beta</li>
-                    </ul>      
-                </div>        
-              </div>                 
-              <div class="section">
-                <h2 class="section-title">
-                  About mist.io
-                </h2>
-                <p>After going through every cloud management and server monitoring solution, we decided to take matters in our own hands.</p>
-   
-              </div>
-              <div class="section">
-                <h2 class="section-title">
-                  The team
-                </h2>   
-              </div>
-
-              <div class="section">  
-                <div class="section pricing-container">
-                    <div class="section pricing-cta">
-                        <p class="pricing-strap">Cloud management in your pocket!</p>
-                        <a class="button signup-button" data-rel="dialog" data-transition="none" data-overlay-theme="C" href="#signup" id="pricing-signup-button">Sign Up For Free</a>
-                    </div>
+          <div id="about" class="wrap-section">            
+            <div class="section">
+                <h1>
+                  ABOUT MIST.IO
+                </h1>
+                <h2>How we came to be...</h2>
+                <div id="team">
+                    <a title="Chris" target="_blank" href="http://gr.linkedin.com/in/chpsaltis"><img src="core/images/team/cpsaltis.jpg" /></a>
+                    <a title="Dimitris" target="_blank" href="http://www.linkedin.com/in/dimmo/"><img src="core/images/team/dimo.jpg" /></a>
+                    <a title="Markos" target="_blank" href="http://gr.linkedin.com/in/mgogoulos"><img src="core/images/team/markos.png" /></a>
+                    <a title="Mike" target="_blank" href="http://gr.linkedin.com/in/muzurakis"><img src="core/images/team/mike.jpg" /></a>
+                    <!--a title="Tassos" target="_blank" href="http://gr.linkedin.com/in/ananos"><img src="core/images/team/ananos.jpg" /></a-->
+                    <a title="Yiannis" target="_blank" href="http://tr.linkedin.com/in/yconst"><img src="core/images/team/yconst.jpg" /></a>
+                    <a title="Stephane" target="_blank" href="http://be.linkedin.com/in/stephanekonstantaropoulos"><img src="core/images/team/stephane.jpg" /></a>
+                    <a title="Allen" target="_blank" href="http://www.linkedin.com/pub/allen-wirfs-brock/1/a29/373"><img src="core/images/team/allen.jpg" /></a>
+                    <a title="David" target="_blank" href="http://www.linkedin.com/in/davidhecht"><img src="core/images/team/david.jpg" /></a>
+                    <a title="George" target="_blank" href="http://gr.linkedin.com/in/georgetsopanoglou"><img src="core/images/team/gtsop.png" /></a>
+                    <a title="Commixon" target="_blank" href="https://github.com/commixon"><img src="core/images/team/commixon.jpg" /></a>
+                    <a title="Dr Chaos" target="_blank" href="https://github.com/dimrozakis"><img src="core/images/team/drchaos.jpg" /></a>
+                    <a title="Geocool" target="_blank" href="https://github.com/geocool"><img src="core/images/team/geocool.jpg" /></a>
+                    <a title="Geva" target="_blank" href="http://www.linkedin.com/in/gevaperry"><img src="core/images/team/geva.jpg" /></a>                      
                 </div>
-              </div>
+                <table>
+                    <tr><td class="date">10/2009</td><td><a target="_blank" href="http://gr.linkedin.com/in/chpsaltis">Chris</a>, <a target="_blank" href="http://www.linkedin.com/in/dimmo/">Dimitris</a>, <a target="_blank" href="http://gr.linkedin.com/in/mgogoulos">Markos</a> &amp; <a target="_blank" href="http://gr.linkedin.com/in/muzurakis">Mike</a> co-founded <a href="https://unweb.me">unweb.me</a></td></tr>
+                    <tr><td class="date">11/2011</td><td>We started developing mist.io as a side project to scratch our own itch, along with <!--a target="_blank" href="http://gr.linkedin.com/in/ananos">Tassos</a>,--> <a target="_blank" href="http://tr.linkedin.com/in/yconst">Yiannis</a> &amp; <a target="_blank" href="http://be.linkedin.com/in/stephanekonstantaropoulos">Stephane</a></td></tr>
+                    <tr><td class="date">02/2013</td><td>We joined the 3rd cohort of the <a href="https://webfwd.org/portfolio/">Mozilla WebFWD</a> startup accelerator program</td></tr>
+                    <tr><td class="date">04/2013</td><td><a target="_blank" href="http://www.linkedin.com/pub/allen-wirfs-brock/1/a29/373">Allen</a> &amp; <a target="_blank" href="http://www.linkedin.com/in/davidhecht">David</a> became our first advisors</td></tr> 
+                    <tr><td class="date">05/2013</td><td>Launched private mist.io beta to a limited crowd of brave testers</td></tr>
+                    <tr><td class="date">06/2013</td><td>Got selected as one of the top-12 EU startups by the European Commision's Tech All Stars!</td></tr>
+                    <tr><td class="date">07/2013</td><td><a target="_blank" href="http://gr.linkedin.com/in/georgetsopanoglou">George</a> became our first intern</td></tr>
+                    <tr><td class="date">08/2013</td><td>Seed funded by <a target="_blank" href="http://www.startupmonthly.org/">StartupMonthly</a></td></tr>
+                    <tr><td class="date">09/2013</td><td><a target="_blank" href="https://github.com/commixon">Commixon</a>, <a target="_blank" href="https://github.com/dimrozakis">Dr Chaos</a> &amp; <a target="_blank" href="https://github.com/geocool">Geocool</a> joined the team!</td></tr>                                       
+                    <tr><td class="date">11/2013</td><td>Launched public beta, <a target="_blank" href="http://www.linkedin.com/in/gevaperry">Geva</a> became our third advisor</td></tr>
+                    <tr><td class="date">01/2014</td><td>First revenue!</td></tr>
+                    <tr><td class="date">03/2014</td><td>To release version 1.0</td></tr>                    
+                </table>                 
+              
+                <!--p>After going through every cloud management and server monitoring solution, we decided to take matters in our own hands.</p-->
+   
             </div>
+          </div>
         </div>
     </body>
 </html>    
