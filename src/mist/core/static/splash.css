@@ -2275,8 +2275,8 @@ px      68    160    252    344    436    */
     }
 }
 
-/*MEDIA MAX WIDTH 640px*/
-@media screen and (max-width: 640px){
+/*MEDIA MAX WIDTH 760px*/
+@media screen and (max-width: 767px){
 
     #wrap-upper {
         height: 721px;
@@ -2410,5 +2410,107 @@ px      68    160    252    344    436    */
         margin: 0 auto;
         margin-top: 10px;
         width: 263px;
+    }
+}
+
+/*MEDIA MAX WIDTH 480px*/
+@media screen and (max-width: 600px){
+
+    #description {
+        width: 100%;
+        left: 0px;
+    }
+
+    #wrap-upper {
+        height: 656px;
+    }
+
+    .laptop {
+        display: none;
+    }
+
+    .phone {
+        display: none;
+    }
+
+    .tablet {
+        width: 100%;
+        top: 228px;
+        position: relative;
+        left: 7px;
+    }
+
+    #providers {
+        width: 100%;
+    }
+
+    #providers .section {
+        padding-left: 0;
+    }
+
+    #monitor .section {
+        background: none;
+    }
+
+    #monitor h2 {
+        margin: 0 auto;
+        width: 314px;
+        padding-bottom: 30px;
+    }
+
+    #monitor li {
+        margin-right: 187px;
+        text-align: center;
+    }
+
+    #monitor .section a {
+        font-size: 1em;
+        width: 153px;
+        margin: 74px -256px;
+    }
+
+    #extend .section {
+        background: url("images/laptop_hands_medium.png") no-repeat scroll 49px 164px rgba(0, 0, 0, 0);
+        margin-top: 41px;
+    }
+
+    #extend h2, #extend li {
+        margin-left: -10px;
+
+    }
+
+    #extend #extend-signup-button {
+        left: 22px;
+    }
+
+    #testimonials {
+        height: 621px;
+    }
+
+    #testimonials .section {
+        width: 100%;
+        margin-left: -34px;
+    }
+
+    #testimonials h2 {
+        font-size: 1.7em;
+    }
+
+    #testimonials blockquote {
+        width: 450px;
+    }
+
+    #howitworks {
+        padding: 0;
+        height: 1049px;
+        margin-left: -55px;
+    }
+
+    #howitworks h2 {
+        margin-left: 19px;
+    }
+
+    #security {
+        background: url("images/security_medium.png") no-repeat scroll 285% center #FAFAFA;
     }
 }
