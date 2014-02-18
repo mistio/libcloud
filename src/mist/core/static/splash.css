@@ -2556,7 +2556,7 @@ px      68    160    252    344    436    */
 
 @media screen and (max-width: 479px) {
     .tablet {
-        background: url("images/tablet_small.png") no-repeat scroll 21% top rgba(0, 0, 0, 0);
+        background: url("images/tablet_small.png") no-repeat scroll 21% -309% rgba(0, 0, 0, 0);
     }
 
     #wrap-upper {
@@ -2747,6 +2747,8 @@ px      68    160    252    344    436    */
 
     #howitworks p {
         margin-left: 15px;
+        margin-top: -14px;
+        padding-bottom: 22px;
     }
 
     .howitworks-step {
