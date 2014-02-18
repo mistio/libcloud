@@ -536,7 +536,7 @@ def get_subscription_history(user):
             history.append({
                 'title': plan.title,
                 'action': action,
-                'time': plan.started,
+                'time': plan.expiration,
                 'promo_code': plan.promo_code,
                 'isTrial': plan.isTrial,
             })
