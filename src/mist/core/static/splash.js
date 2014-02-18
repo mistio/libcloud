@@ -670,7 +670,7 @@ $(document).ready(function() {
     /**
      *  Password reset request popup input field event handler
      */
-    $('#pwreset-request input').on('keypress change click', function(e) {
+    $('#pwreset-request input').on('keypress change click keyup keydown', function(e) {
 
         validatePasswordResetRequestForm();
 
