@@ -198,6 +198,10 @@ a img {
     border: 0;
 }
 
+a {
+    cursor: pointer;
+}
+
 body {
     -webkit-text-size-adjust: 100%; /* Stops Mobile Safari from auto-adjusting font-sizes */
     background: #333;
@@ -2318,8 +2322,10 @@ px      68    160    252    344    436    */
     }
 
     #control li {
-        font-size: 0.8em;
+        font-size: .8em;
         margin-left: -28px;
+        line-height: 1.5em;
+        margin-bottom: .8em;        
     }
 
     #control .section a {
