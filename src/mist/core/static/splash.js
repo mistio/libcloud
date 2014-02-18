@@ -883,7 +883,7 @@ $(document).ready(function() {
         $('#pwsreet-button').addClass('ui-state-disabled');
 
         $.ajax({
-            url: '/set_password',
+            url: '/reset_password',
             type: 'POST',
             data: 'password=' + encodeURIComponent(password) + '&key=' + passwordKey,
             success: function(data) {
@@ -1121,72 +1121,6 @@ $(document).ready(function() {
         e.stopPropagation();
         $('#promo-code-container').show();
         $('#promo-question').hide();
-    });
-
-    // Reset password client-side mail validation
-    $('#pwreset .modal-footer input').click(function(e) {
-        var $this = $(this),
-            inputfield = $('#pwreset .modal-body input'),
-            loader = $('#pwreset .modal-footer .ajax-loader'),
-            ajaxerror = $('#pwreset .modal-footer .ajax-error');
-        e.preventDefault();
-        e.stopPropagation();
-        if (!$this.hasClass('disabled')) {
-            var pass1 = $("#pwreset input[name='password']").val();
-            var pass2 = $("#pwreset input[name='password_confirm']").val();
-            if (pass1.length && pass1 != pass2) {
-                $('#pwreset .modal-footer input').button('disable');
-            }
-            else if (pass1.length < 6) {
-                ajaxerror.text('Password too short').show();
-            } else if (((!(pass1.match(/([0-9])/))) && (!(pass1.match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!(pass1.match(/([a-zA-Z])/)))) {
-                ajaxerror.text('Password strengh too low').show();
-            } else {
-                $this.addClass('disabled');
-                inputfield.attr('disabled', true);
-                loader.fadeIn(200);
-                var mail = inputfield.val();
-                var pwreset_key = document.location.search.split('?key=')[1];
-                $.ajax({
-                    type: "POST",
-                    data: 'password=' + encodeURIComponent(pass1) + '&key=' + pwreset_key,
-                    url: '/reset_password',
-                    headers: { "cache-control": "no-cache" },
-                    success: function(data) {
-                        loader.fadeOut(200);
-                        $this.removeClass('disabled');
-                        inputfield.attr('disabled', false);
-                        ajaxerror.text('Success!').show();
-                        setTimeout('window.location = "/#login";', 300);
-                        // google analytics, fire tracking event
-                        _gaq.push(['_trackEvent', 'Reset password', 'Success']);
-                    },
-                    error: function(jqXHR, textStatus, errorThrown) {
-                        loader.hide();
-                        $this.removeClass('disabled');
-                        inputfield.attr('disabled', false);
-                        if (jqXHR.status == 400){
-                            ajaxerror.text('Bad request!').show();
-                            // google analytics, fire tracking event
-                            _gaq.push(['_trackEvent', 'Forgot', 'Bad request']);
-                        } else if (jqXHR.status == 405) {
-                            ajaxerror.text('User not activated').show();
-                            // google analytics, fire tracking event
-                           _gaq.push(['_trackEvent', 'Reset password', 'Not activated']);
-                        } else {
-                            ajaxerror.text('Error while sending request.').show();
-                            // google analytics, fire tracking event
-                            _gaq.push(['_trackEvent', 'Reset password', 'Error']);
-                        }
-                        setTimeout(function() {
-                            ajaxerror.fadeOut(200, function() {
-                                ajaxerror.text('');
-                            });
-                        }, 2000);
-                    }
-                });
-            }
-        }
     });
 
 
