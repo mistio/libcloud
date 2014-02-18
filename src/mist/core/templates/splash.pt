@@ -20,7 +20,7 @@
     <metal:block define-slot="head" />
 
     <link href='https://code.jquery.com/mobile/1.4.1/jquery.mobile-1.4.1.min.css' rel='stylesheet' type='text/css'/>
-    <script src="https://code.jquery.com/jquery-2.0.3.min.js"></script>
+    <script src="http://code.jquery.com/jquery-1.11.0.min.js"></script>
     <script src="https://code.jquery.com/mobile/1.4.1/jquery.mobile-1.4.1.min.js"></script>
 
 
@@ -377,14 +377,14 @@
         $(document).bind('pageshow', function(){
             setTimeout(function() {
                 $('#pwreset').popup('open');
-            }, 200);
+            }, 500);
         });
     </script>
     <script type="text/javascript" tal:condition="pw_set|nothing">
         $(document).bind('pageshow', function() {
             setTimeout(function() {
                 $('#pwset').popup('open');
-            }, 200);
+            }, 500);
         });
     </script>
     <script type="text/javascript" tal:condition="login|nothing">
