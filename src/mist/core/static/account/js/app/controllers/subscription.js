@@ -60,13 +60,15 @@ define('app/controllers/subscription', ['app/models/plan_record', 'ember'],
                 }).error(function(message) {
                     Mist.notificationController.notify('Error: ' + message);
                 }).complete(function() {
-                    $('#please-wait').popup('close');
+                    Ember.run.later(function() {
+                        $('#please-wait').popup('close');
+                    }, 300);
                 });
             },
 
             purchase: function() {
 
-                if (Mist.detailsController.detailsCreditCard) {
+                if (Mist.detailsController.detailsCreditCard || (plan.promo && !plan.promo_stripe_id)) {
                     this.purchaseSubFunction();
                 } else {
                     Mist.subscriptionController.set('didPurchase', false);
