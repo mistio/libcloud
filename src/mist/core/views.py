@@ -1092,8 +1092,8 @@ def update_monitoring(request):
             params.get('backend_tenant_name', ''),
             params['backend_title'],
             params.get('backend_region', ''),
-            remove_on_error = params['backend_provider'] != 'bare_metal'
-            )
+            remove_on_error = False,  # params['backend_provider'] != 'bare_metal'
+        )
         log.info("Recieved backend's information from standalone io.")
         if b_id != backend_id:
             mist.io.methods.delete_backend(user, b_id)
