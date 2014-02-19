@@ -37,7 +37,6 @@ from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_rand_token
 
-from mist.io.exceptions import *
 from mist.core.exceptions import *
 
 from mist.core import config

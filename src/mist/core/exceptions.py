@@ -17,6 +17,7 @@ from mist.io.exceptions import BackendExistsError
 from mist.io.exceptions import KeypairExistsError
 from mist.io.exceptions import InternalServerError
 from mist.io.exceptions import MachineCreationError
+from mist.io.exceptions import SSLError
 from mist.io.exceptions import ServiceUnavailableError
 from mist.io.exceptions import BackendUnavailableError
 from mist.io.exceptions import PaymentRequiredError
