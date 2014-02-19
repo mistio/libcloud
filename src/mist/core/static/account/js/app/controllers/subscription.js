@@ -68,7 +68,9 @@ define('app/controllers/subscription', ['app/models/plan_record', 'ember'],
 
             purchase: function() {
 
-                if (Mist.detailsController.detailsCreditCard || (plan.promo && !plan.promo_stripe_id)) {
+                var plan = Mist.plansController.getPlan(this.selectedPlan);
+
+                if (Mist.detailsController.detailsCreditCard || (plan.promo && !plan.promo.stripe_coupon_id)) {
                     this.purchaseSubFunction();
                 } else {
                     Mist.subscriptionController.set('didPurchase', false);
