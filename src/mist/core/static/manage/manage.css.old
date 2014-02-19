@@ -1,0 +1,275 @@
+.ui-li-heading {
+    max-width: 100% !important;
+}
+
+li.node .confirmed {
+    color: #396B9E !important;
+}
+
+.activated {
+    background-color: #339900;
+}
+
+.users-footer.ui-footer div.actions a {
+    width: 49%;
+}
+
+.users-footer {
+    display: none;
+}
+
+li.node .Admin {
+    color: rgb(206, 87, 87) !important;
+    font-size: 12px;
+    margin-right: 65px;
+}
+
+li.node .role-description {
+    position: absolute;
+    right: 156px;
+    top: 50%;
+    margin-top: -11px;
+}
+
+li.node .login-description {
+    position: absolute;
+    right: 210px;
+    top: 50%;
+    margin-top: -11px;
+}
+
+li.node .status-description {
+    position: absolute;
+    right: 76px;
+    top: 50%;
+    margin-top: -11px;
+}
+
+.select-listmenu {
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.date {
+    width: 27% !important;
+    display: inline !important;
+    text-align: center;
+}
+
+#time-from-now {
+    left: 5px;
+    margin-bottom: -20px;
+    margin-top: 4px;
+    position: relative;
+}
+
+#user-details {
+    margin: 0 auto;
+    width: 400px;   
+}
+
+#user-details .user-detail {
+    margin-bottom: 10px;
+}
+
+#user-details .user-legend {
+    float: left;
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+#user-details .user-backend-title {
+    
+}
+
+#user-details .user-backends {
+    clear: left;
+}
+
+#input-promo-container, #extend-plan-bundle {
+    display: none;
+    padding-bottom: 10px;    
+}
+
+#promo-form-container {
+    width: 320px;
+}
+
+#promo-form-container span {
+    color: #666;
+    font-size: 90%;
+}
+
+#promo-form-container .ui-checkbox {
+    margin-top: -8px;
+}
+
+#add-promo-code {
+    float: right;
+}
+
+#select-plan-colapsible {
+    width: 105%;
+}
+
+#dialog-add-promo .ajax-loader, #dialog-change-status .ajax-loader {
+   background: url("/resources/images/spinner.gif") no-repeat center;
+    float: right;
+    display: none;
+    width: 100%;
+    height: 16px;
+    margin-top: 31px;
+    margin-right: 10px;
+    margin-left: 10px;
+}
+
+#dialog-change-status .ajax-loader {
+    margin-top: 0px;
+}
+
+#promo-basic-table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 10px;
+    background: #fff;
+}
+
+#promo-basic-table td {
+    font-size: 14px;
+    padding: 10px 12px;
+    margin: 0;
+    border: none;
+}
+
+#promo-basic-table .key {
+    font-weight: 300;
+    width: 40%;
+}
+
+#promo-basic-table tr {
+    border: 1px solid #ccc;
+}
+
+#promo-basic-table .tag {
+    border: 1px solid #c3c3c4;
+    color: #555 !important;
+    font-weight: normal !important;
+    display: block;
+    float: left;
+    padding: 2px 7px;
+    margin-right: 6px;
+    -webkit-border-radius: 14px;
+    -moz-border-radius: 14px;
+    border-radius: 14px;
+}
+
+#mist-invite-users {
+    bottom: 4px;
+    float: right;
+    right: -6px;
+    width: 120px;
+}
+
+#users .ui-listview-filter-inset {
+    margin: 0 124px 0 0;
+}
+
+#promos .ui-listview-filter {
+    clear: both;
+}
+
+#machines .ui-content {
+    padding-top: 6px;
+}
+
+#dialog-add-promo {
+    width: 363px !important;
+    max-width: 400px !important;
+    display: none;
+}
+
+#select-promo-popup {
+    display: none;
+}
+
+.progress-bar {
+    display: none;
+    clear: both;
+    position: relative;
+    top: 6px;
+}
+
+.progress-bar .ui-slider {
+    height: 15px;
+}
+
+.progress-bar input[type=number], .ui-slider-handle {
+    display: none;
+}
+
+.progress-bar .ui-slider-track {
+    margin: 0px;
+}
+
+#promo-form-container .ui-slider-handle {
+    display: block !important;
+}
+
+#stripe-toggle-label { /* This is a generated selector */
+    position: relative;
+    top: 8px;
+    width: 54%;
+}
+
+.flip-search-button {
+    bottom: 4px;
+    float: left;
+    font-weight: normal;
+    margin-left: -1px;
+    margin-right: 8px;
+    position: relative;
+    width: 115px;
+}
+
+#search-users {
+    border: 2px solid #D3D3D3;
+    background-color: #EDEDED;
+    margin-bottom: 15px;
+    display: none;
+}
+
+#search-term-input {
+    width: 99%;
+}
+
+#search-stop {
+    float: left;
+    width: 49%;
+}
+
+#search-start {
+    float: right;
+    width: 49%;
+}
+
+@media only screen and (max-width: 720px) {
+    
+    .flip-search-button {
+        width: 60px;
+        right: -6px;
+        padding: 9px 0;
+    }
+
+    .flip-search-button .ui-icon {
+        left: 21px;
+    }
+    
+    .flip-search-button .ui-btn-inner{
+        border: none;
+    }
+
+    .flip-search-button .ui-btn-text {
+        display: none;
+    }
+
+}

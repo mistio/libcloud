@@ -18,8 +18,6 @@ define('app/controllers/promos', [
 
 
             init: function() {
-                this._super();
-
                 var that = this;
 
                 Ember.run.next(function() {

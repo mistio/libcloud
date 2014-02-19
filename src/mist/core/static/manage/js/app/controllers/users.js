@@ -44,7 +44,6 @@ define('app/controllers/users', [
             },
 
             init: function() {
-                this._super();
 
                 var that = this;
 

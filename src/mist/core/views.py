@@ -128,7 +128,7 @@ def manage(request):
     """Manage app main view."""
     user = user_from_request(request, admin=True, redirect=True)
     return {
-        'js_build' : config.JS_BUILD,
+        'js_build' : json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
     }
 

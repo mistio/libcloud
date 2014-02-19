@@ -1,20 +1,18 @@
-define('app/views/home', [
-    'text!app/templates/home.html', 'ember'],
+define('app/views/home', ['app/views/page', 'text!app/templates/home.html', 'ember'],
     /**
      *
      * Home page
      *
      * @returns Class
      */
-    function(home_html) {
-        return Ember.View.extend({
-            tagName: false,
+    function(PageView, home_html) {
+        return PageView.extend({
 
-            init: function() {
-                this._super();
-                // cannot have template in home.pt as pt complains
-                this.set('template', Ember.Handlebars.compile(home_html));
-            },
+            template: Ember.Handlebars.compile(home_html),
+
+            load: function() {
+                info('hello');
+            }.on('didInsertElement')
         });
     }
 );

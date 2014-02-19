@@ -98,7 +98,6 @@ define('app/views/user_change_status_dialog', [
             },
 
             init: function() {
-                this._super();
                 // cannot have template in home.pt as pt complains
                 this.set('template', Ember.Handlebars.compile(user_change_status_dialog_html));
             },

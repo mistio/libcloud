@@ -1,21 +1,17 @@
-location.hash = '#splash';
-
 // Define libraries
 require.config({
     baseUrl: 'core/manage/js/',
+    waitSeconds: 200,
     paths: {
-        jquery: 'lib/jquery-1.8.3',
         text: 'lib/require/text',
-        ember: 'lib/ember-1.0.0-pre.2',
-        mobile: 'lib/jquery.mobile-1.2.0',
-        handlebars: 'lib/handlebars-1.0.rc.1'
-        },
+        ember: 'lib/ember-1.4.1',
+        jquery: 'lib/jquery-2.1.0',
+        mobile: 'lib/jquery.mobile-1.4.1',
+        handlebars: 'lib/handlebars-1.3.0',
+    },
     shim: {
         'ember': {
-            deps: ['text', 'handlebars','jquery', 'mobile']
-        },
-        'mobile': {
-            deps: ['jquery' ]
+            deps: ['handlebars', 'text', 'jquery']
         }
     }
 });
@@ -23,48 +19,86 @@ require.config({
 // Load our app
 define( 'app', [
     'jquery',
-    'mobile',
-    'app/controllers/users',
-    'app/controllers/user_search',
-    'app/controllers/confirmation',
-    'app/controllers/promo_add',
+    /*'app/controllers/users',
     'app/controllers/promos',
+    'app/controllers/promo_add',
+    'app/controllers/user_search',
+    'app/controllers/confirmation',*/
     'app/views/home',
-    'app/views/count',
+    /*'app/views/user',
     'app/views/users',
-    'app/views/user_list_item',
-    'app/views/user',
-    'app/views/user_search',
-    'app/views/confirmation_dialog',
-    'app/views/user_change_status_dialog',
-    'app/views/invitation_dialog',
-    'app/views/promo_list_item',
-    'app/views/promo_list',
     'app/views/promo',
+    'app/views/promo_list',
+    'app/views/user_search',
+    'app/views/user_list_item',
+    'app/views/promo_list_item',
+    'app/views/invitation_dialog',
+    'app/views/confirmation_dialog',
     'app/views/add_promo_code_dialog',
+    'app/views/user_change_status_dialog',*/
     'ember'
     ], function($,
-                Mobile,
-                UsersController,
-                UserSearchController,
-                ConfirmationController,
-                PromoAddController,
+                /*UsersController,
                 PromosController,
-                Home,
-                Count,
-                Users,
-                UserList,
-                User,
-                UserSearch,
-                ConfirmationDialog,
-                UserChangeStatusDialog,
-                InvitationDialog,
-                PromoListItem,
-                PromoList,
-                Promo,
-                AddPromoCodeDialog
+                PromoAddController,
+                UserSearchController,
+                ConfirmationController,*/
+                HomeView
+                /*UserView,
+                UserListView,
+                PromoView,
+                PromoListView,
+                UserSearchView,
+                UserListItemView,
+                PromoListItemView,
+                InvitationView,
+                ConfirmationView,
+                PromoAddView,
+                UserStatusView*/
                 ) {
 
+    function initialize() {
+
+        // JQM init event
+
+        $(document).bind('mobileinit', function() {
+            $('#splash').fadeOut(650);
+            $.mobile.ajaxEnabled = false;
+            $.mobile.pushStateEnabled = false;
+            $.mobile.linkBindingEnabled = false;
+            $.mobile.hashListeningEnabled = false;
+            $.mobile.panel.prototype._bindUpdateLayout = function(){};
+            $('body').css('overflow','auto');
+        });
+
+
+        // Hide error boxes on page unload
+
+        window.onbeforeunload = function() {
+            $('.ui-loader').hide();
+        };
+
+
+        // Ember Application
+
+        App = Ember.Application.create({
+            ready: function() {
+                require(['mobile']);
+            }
+        });
+
+
+        // Globals
+        window.Mist = App;
+
+
+        // Ember views
+
+        App.set('homeView', HomeView);
+
+        return App;
+    }
+    /*
         // Prevent double rendering of views
         var mobileinit = false;
 
@@ -75,7 +109,6 @@ define( 'app', [
             mobileinit = true;
             var App = Ember.Application.create({
                 init: function() {
-                    this._super();
                     this.set('usersController', UsersController.create());
                     this.set('userSearchController', UserSearchController.create());
                     this.set('confirmationController', ConfirmationController.create());
@@ -141,16 +174,6 @@ define( 'app', [
             });
             
         	App.isScrolledToBottom = function(){
-	            /*var distanceToViewportTop = (
-	                $(document).height() - $(window).height());
-	            var viewPortTop = $(document).scrollTop();
-	        
-	            if (viewPortTop === 0) {
-	                // if we are at the top of the page, don't do
-	                // the infinite scroll thing
-	                return false;
-	            }
-	            return (viewPortTop - distanceToViewportTop === 0);*/
 	            var distanceToTop = $(document).height() - $(window).height(),
        			top = $(document).scrollTop();
        			
@@ -171,8 +194,9 @@ define( 'app', [
             App.initialize();
             return App;
         });
-    }
-);
+        */
+    initialize();
+});
 
 //LOGLEVEL comes from home python view and home.pt
 function log() {
