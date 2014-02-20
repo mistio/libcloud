@@ -19,7 +19,8 @@ def print_users(users):
     """Print all users."""
     index = 1
     for user in users:
-        print "%3d: %s %s %s" % (index, user.email, user.first_name, user.last_name)
+        print "%3d: %s %s %s" % (index, user.email,
+                                 user.first_name, user.last_name)
         index += 1
     print
 
@@ -40,7 +41,8 @@ def _print_plan(users):
     index = 1
     msg = ""
     for user in users:
-        msg += "%3d: %s - %s %s\n" % (index, user.email, user.first_name, user.last_name)
+        msg += "%3d: %s - %s %s\n" % (index, user.email,
+                                      user.first_name, user.last_name)
         if user.plans:
             msg += str(user.plans[-1]) + "\n"
             msg += "monitored machines: %d\n" % user.count_mon_machines()
@@ -74,41 +76,49 @@ def email_plan(users):
     print
 
 
-def assign_promo(users, code):
-    """Helper function to create promo assignment actions."""
-    promo = Promo()
-    promo.get_from_code(code)
-    if not promo:
-        raise Exception("promo_code_not_found")
+@action
+def assign_promo(users):
+    """Assign specified promo to selected users."""
+    while True:
+        code = raw_input("Specify promo's code:")
+        promo = Promo()
+        promo.get_from_code(code)
+        if promo:
+            break
+        print "Promo not found, try again.."
     for user in users:
-        user.promo_codes.append(promo.code)
+        with user.lock_n_load():
+            user.promo_codes.append(promo.code)
+            user.save()
         promo.users.append(user.email)
-        user.save()
     promo.save()
+    print
 
 
 @action
-def assign_promo_cybermonday(users):
-    """Assign promo code CYBERMONDAY2013."""
-    return assign_promo(users, "CYBERMONDAY2013")
-
-
-@action
-def disable_monitoring(users):
+def disable_monitoring_all(users):
     """Disable monitoring for all machines (will disable in mist but will not
     run SSH command to undeploy collectd)."""
-    from mist.core.methods import disable_monitoring_all
+    from mist.core.methods import disable_monitoring_all as _disable_monitoring_all
     for user in users:
-        disable_monitoring_all(user, no_ssh=True)
+        _disable_monitoring_all(user, no_ssh=True)
 
 
 @action
-def extend_plan_week(users):
-    """Extend current plan for a week."""
+def extend_plan(users):
+    """Extend current plan for a given number of days."""
+    days = None
+    while days is None:
+        resp = raw_input("Specify number of days:")
+        try:
+            days = int(resp)
+        except Exception as exc:
+            print repr(exc)
+            print "Try again.."
     for user in users:
         if user.plans:
             with user.lock_n_load():
-                user.plans[-1].extend(7)
+                user.plans[-1].extend(days)
                 user.save()
 
 
@@ -119,12 +129,124 @@ def delete_users(users):
         user.delete()
 
 
-## @action
-## def stress(users):
-    ## counter = 0
-    ## for user in users:
-        ## with user.lock_n_load():
-            ## user.first_name = '1'
-            ## user.save()
-        ## counter += 1
-        ## print counter
+def prompt(question, default=None):
+    if default is None:
+        choises = "[y/n]"
+    elif default:
+        choises = "[Y/n]"
+    else:
+        choises = "[y/N]"
+    msg = "%s %s:" % (question, choises)
+    ret = None
+    while ret is None:
+        resp = raw_input(msg)
+        if not resp:
+            ret = default
+        elif resp in ('y', 'Y'):
+            ret = True
+        elif resp in ('n', 'N'):
+            ret = False
+    return ret
+
+
+@action
+def check_monitoring(users):
+    """Check inconsistencies with monitored machines and optionally try to fix them."""
+
+    import logging
+    from time import time
+
+    from mist.core.methods import get_stats
+    from mist.core.methods import disable_monitoring as _disable_monitoring
+
+    # printing logging information of mist.core.methods is useful
+    methods_log = logging.getLogger('mist.core.methods')
+    sh = logging.StreamHandler()
+    methods_log.addHandler(sh)
+
+    # simply check and report or try to fix issues?
+    dry_run = prompt("Run in read-only mode?", True)
+    if not dry_run:
+        always_confirm = prompt(
+            "Do you want to be asked for each machine that the script "
+            "believes it should disable monitoring? (In any case confirmation "
+            "will be asked if the script is unsure about how to proceed)"
+        )
+    else:
+        always_confirm = True
+
+    def disable_monitoring(user, backend_id, machine_id):
+        """Wrapper of core's disable_monitoring"""
+        print "Disabling monitoring!"
+        try:
+            _disable_monitoring(user, backend_id, machine_id, no_ssh=True)
+            return True
+        except Exception as exc:
+            print "Error disabling monitoring: %r" % exc
+            return False
+
+    def has_data(x):
+        """Checks if the stats returned by monitor server contain data."""
+        ignore_keys = ('disks', 'cores')
+        if type(x) not in (dict, list):
+            return bool(x)
+        if type(x) is dict:
+            vals = [x[key] for key in x if key not in ignore_keys]
+        else:
+            vals = x
+        data_found = False
+        for val in vals:
+            data_found |= has_data(val)
+        return data_found
+
+    def check_monitored_machine(user, backend_id, machine_id):
+
+        machine = user.backends[backend_id].machines[machine_id]
+
+        if not machine.hasMonitoring:
+            print "Machine doesn't appear to have monitoring enabled."
+            return
+
+        # try to see if we have any recent monitoring data for the machine
+        stop = int(time())  # until now
+        start = stop - 60 * 60 * 24 * 10  # since 10 days ago
+        step = 1000 * 60 * 5  # with 5 minutes step (step is in ms)
+        try:
+            stats = get_stats(user, backend_id, machine_id,
+                              start=start, stop=stop, step=step)
+        except Exception as exc:
+            print "Error fetching stats for %s/%s/%s: %r" % (user.email,
+                                                             backend_id,
+                                                             machine_id, exc)
+            if not dry_run:
+                if prompt("Disable monitoring for machine?", False):
+                    disable_monitoring(user, backend_id, machine_id)
+            return
+        else:
+            if not has_data(stats):
+                print "No data for %s/%s/%s" % (user.email, backend_id,
+                                                machine_id)
+                if not dry_run:
+                    if not always_confirm or prompt("Disable monitoring for machine?", False):
+                        disable_monitoring(user, backend_id, machine_id)
+                return
+
+        # if all went well, check also that machine's uuid exists in user2uuid
+        uuid_entry = user.get_uuid_entry()
+        if machine.uuid not in uuid_entry.machine_list:
+            print "No uuid entry for %s/%s/%s" % (user.email, backend_id,
+                                                  machine_id)
+            if not dry_run:
+                print "Adding uuid entry"
+                with user.lock_n_load():
+                    uuid_entry.machine_list.append(machine.uuid)
+                    uuid_entry.save()
+            return
+
+        print "All seems good for %s/%s/%s" % (user.email, backend_id, machine_id)
+
+    for user in users:
+        for backend_id, backend in user.backends.items():
+            for machine_id, machine in backend.machines.items():
+                if machine.hasMonitoring:
+                    check_monitored_machine(user, backend_id, machine_id)
