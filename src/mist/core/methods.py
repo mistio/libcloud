@@ -205,12 +205,12 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
         if ret.status_code != 200:  # FIXME: handle this better
             log.error("disable_monitoring: Monitor server bad response %d:%s",
                       ret.status_code, ret.text)
-            raise MonitorServerUnavailableError()
+            ## raise MonitorServerUnavailableError()
         log.debug("Monitor server good response in disable_monitoring")
     except Exception as exc:
         log.error("Exception %s while asking monitor server in "
                   "disable_monitoring", exc)
-        raise MonitorServerUnavailableError()
+        ## raise MonitorServerUnavailableError()
 
     # since we succesfully disabled in monitor server, update local database
     with user.lock_n_load():
