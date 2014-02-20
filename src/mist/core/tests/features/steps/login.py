@@ -93,12 +93,12 @@ def login_receive_email_containing_text(context, text):
 def login_login_as_admin(context):
     from mist.core.tests.features.environment import ADMIN_EMAIL, ADMIN_PASS
     context.execute_steps(u"""
-        When I click the link with text "Log In"
+        When I click the "SIGN IN" button
     """)
     context.browser.find_by_css('#signin-email').fill(ADMIN_EMAIL)
     context.browser.find_by_css('#signin-password').fill(ADMIN_PASS)
     context.execute_steps(u"""
-        When I click the "Login" button
+        When I click the "Sign in" button
         Then I should see "mist.io"
     """)
 
