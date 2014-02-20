@@ -6,18 +6,19 @@ Feature: Sign Up
 
         Given a browser
         When I visit mist.io
-            Then I should see "Cloud management in your pocket!"
+            Then I should see "CLOUD MANAGEMENT IN YOUR POCKET"
 
 
     @web
     Scenario: Sign Up Success
 
             And I wait for 2 seconds
-        When I click the link with text "Sign Up for Free"
+        When I click the "TRY NOW FOR FREE" button
+        #When I click the link with text "TRY NOW FOR FREE"
             Then I should see "Welcome to mist.io!"
         When I click the link with text "terms of service"
             Then I should see "PLEASE READ THE FOLLOWING TERMS"
-        When I click outside of the popup
+        When I click the "Back" button
         And I wait for 5 seconds
         And I fill in the sign up form
         And I wait for 2 seconds

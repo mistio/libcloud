@@ -37,17 +37,17 @@ def login_click_outside_popup(context):
 @when(u'I fill in the sign up form')
 def login_fillin_signup_form(context):
     try:
-        context.browser.find_by_css('#name').fill(context.name)
-        context.browser.find_by_css('#email').fill(context.email)
-        context.browser.find_by_css('#company_name').fill(context.company)
-        context.browser.find_by_css('#number_of_servers-button').click()
-        context.browser.find_by_css('#number_of_servers-menu li')[1].click()
+        context.browser.find_by_css('#signup-name').fill(context.name)
+        context.browser.find_by_css('#signup-email').fill(context.email)
+        # context.browser.find_by_css('#company_name').fill(context.company)
+        # context.browser.find_by_css('#number_of_servers-button').click()
+        # context.browser.find_by_css('#number_of_servers-menu li')[1].click()
     except:
-        context.browser.execute_script("$('#name').val('%s')" % context.name)
-        context.browser.execute_script("$('#email').val('%s')" % context.email)
-        context.browser.execute_script("$('#company_name').val('%s')" % context.company)
-        context.browser.execute_script(" $('#number_of_servers-button').click()")
-        context.browser.execute_script("$('#number_of_servers-menu li')[1].click()")
+        context.browser.execute_script("$('#signup-name').val('%s')" % context.name)
+        context.browser.execute_script("$('#signup-email').val('%s')" % context.email)
+        # context.browser.execute_script("$('#company_name').val('%s')" % context.company)
+        # context.browser.execute_script(" $('#number_of_servers-button').click()")
+        # context.browser.execute_script("$('#number_of_servers-menu li')[1].click()")
 
 
 @when(u'I click the link in the email I received')
