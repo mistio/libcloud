@@ -105,14 +105,6 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     monitor_server = machine.monitor_server
     monitor_url = urlparse.urlparse(monitor_server.uri).hostname
 
-    stdout = ""
-    if not no_ssh:
-        # install collectd to the machine
-        stdout = _deploy_collectd(
-            user, backend_id, machine_id, machine.dns_name,
-            monitor_url, machine.uuid, machine.collectd_password
-        )
-
     # attempt to contact monitor server and enable monitoring for the machine
     payload = {
         'uuid': machine.uuid,
@@ -132,6 +124,14 @@ def enable_monitoring(user, backend_id, machine_id, name='',
             raise MonitorServerUnavailableError()
     except:
         raise MonitorServerUnavailableError()
+
+    stdout = ""
+    if not no_ssh:
+        # install collectd to the machine
+        stdout = _deploy_collectd(
+            user, backend_id, machine_id, machine.dns_name,
+            monitor_url, machine.uuid, machine.collectd_password
+        )
 
     # since we succesfully added the machine to the monitor server, save to db
     # also create an entry in user2uuid
