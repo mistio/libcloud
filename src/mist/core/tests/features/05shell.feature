@@ -8,7 +8,7 @@ Feature: Shell
 
 
     @web
-    Scenario: Create Machine For Monitoring
+    Scenario: Create Machine For Shell tests
         When I click the "Add backend" button
         And I wait for 1 seconds
         And I click the "Select provider" button
