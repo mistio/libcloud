@@ -26,10 +26,12 @@ from mist.core import config
 from mist.core.helpers import send_email, log_event, choose_monitor_server
 from mist.core.helpers import get_rand_token
 from mist.core.model import Machine, Rule, Plan, Promo
-from mist.io.exceptions import BadRequestError, MethodNotAllowedError
-from mist.io.exceptions import NotFoundError, ServiceUnavailableError
+from mist.core.exceptions import BadRequestError, MethodNotAllowedError
+from mist.core.exceptions import NotFoundError, ServiceUnavailableError
 from mist.core.exceptions import MonitorServerUnavailableError
 from mist.core.exceptions import PaymentRequiredError
+from mist.core.exceptions import RequiredParameterMissingError
+from mist.core.exceptions import ForbiddenError
 
 from mist.io.methods import _deploy_collectd, _undeploy_collectd
 

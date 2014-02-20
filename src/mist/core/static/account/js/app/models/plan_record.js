@@ -26,7 +26,7 @@ define('app/models/plan_record', ['ember'],
                 this.set('planAction', this.action);
 
                 var date = new Date(this.time * 1000);
-                this.set('date', Mist.getMonthName(date) + ' ' + date.getDay() + ', ' + date.getFullYear());
+                this.set('date', Mist.getMonthName(date) + ' ' + date.getDate() + ', ' + date.getFullYear());
 
             }.on('init')
 
