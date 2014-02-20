@@ -32,6 +32,13 @@ def print_long(users):
         print
 
 
+@action
+def print_csv(users):
+    """Print user information in csv format (to import to mailchimp)"""
+    for user in users:
+        print "%s,%s,%s" % (user.email, user.first_name, user.last_name)
+
+
 def _print_plan(users):
     """Helper functions that prints user plans"""
     # first sort users based on their plans expiration date
