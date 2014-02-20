@@ -19,16 +19,16 @@ require.config({
 // Load our app
 define( 'app', [
     'jquery',
-    /*'app/controllers/users',
-    'app/controllers/promos',
+    /*'app/controllers/users',*/
+    'app/controllers/promos',/*
     'app/controllers/promo_add',
     'app/controllers/user_search',
     'app/controllers/confirmation',*/
     'app/views/home',
     /*'app/views/user',
     'app/views/users',
-    'app/views/promo',
-    'app/views/promo_list',
+    'app/views/promo',*/
+    'app/views/promo_list',/*
     'app/views/user_search',
     'app/views/user_list_item',
     'app/views/promo_list_item',
@@ -38,16 +38,16 @@ define( 'app', [
     'app/views/user_change_status_dialog',*/
     'ember'
     ], function($,
-                /*UsersController,
-                PromosController,
+                /*UsersController,*/
+                PromosController,/*
                 PromoAddController,
                 UserSearchController,
                 ConfirmationController,*/
-                HomeView
+                HomeView,
                 /*UserView,
                 UserListView,
-                PromoView,
-                PromoListView,
+                PromoView,*/
+                PromoListView/*
                 UserSearchView,
                 UserListItemView,
                 PromoListItemView,
@@ -89,14 +89,104 @@ define( 'app', [
 
 
         // Globals
+
         window.Mist = App;
+        App.set('ajax', new AJAX());
+
+
+        // Ember routes and routers
+
+        App.Router.map(function() {
+            this.route('promos');
+            //this.route('promo', {
+            //    path : '/promos/:promo_id',
+            //});
+        });
 
 
         // Ember views
 
         App.set('homeView', HomeView);
+        App.set('promoListView', PromoListView);
+
+
+        // Ember Controllers
+
+        App.set('promosController', PromosController.create());
 
         return App;
+    }
+
+    /**
+     * 
+     *  Ajax wrapper constructor
+     * 
+     */
+
+    function AJAX (csrfToken) {
+
+        this.GET = function(url, data) {
+            return this.ajax('GET', url, data);
+        };
+        this.PUT = function(url, data) {
+            return this.ajax('PUT', url, data);
+        };
+        this.POST = function(url, data) {
+            return this.ajax('POST', url, data);
+        };
+        this.DELETE = function(url, data) {
+            return this.ajax('DELETE', url, data);
+        };
+        this.ajax = function(type, url, data) {
+
+            var ret = {};
+            var call = {};
+
+            call.success = function(callback) {
+                ret.success = callback;
+                return call;
+            };
+            call.error = function(callback) {
+                ret.error = callback;
+                return call;
+            };
+            call.complete = function(callback) {
+                ret.complete = callback;
+                return call;
+            };
+            call.ajax = function() {
+
+                if (type != 'GET') {
+                    if (data) { data.csrf_token = csrfToken; }
+                    else { data = {'csrf_token': csrfToken}; }
+                }
+
+                var ajaxObject = {
+                    url: url,
+                    type: type,
+                    data: JSON.stringify(data),
+                    complete: function(jqXHR) {
+                        if (jqXHR.status == 200) {
+                            if (ret.success)
+                                ret.success(jqXHR.responseJSON);
+                        } else if (ret.error) {
+                            ret.error(jqXHR.responseText);
+                        }
+                        if (ret.complete)
+                            ret.complete(jqXHR.status == 200, jqXHR.responseJSON);
+                    }
+                }
+
+                if (Object.keys(data).length === 0) {
+                    delete ajaxObject.data;
+                }
+
+                $.ajax(ajaxObject);
+
+                return call;
+            };
+            return call.ajax();
+        };
     }
     /*
         // Prevent double rendering of views

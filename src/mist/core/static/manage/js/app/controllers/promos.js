@@ -1,33 +1,62 @@
-define('app/controllers/promos', [
-    'app/models/promo',
-    'ember'
-    ],
+define('app/controllers/promos', ['app/models/promo', 'ember'],
     /**
-     * Promo codes controller
+     *  Promos Controller
      *
-     * @returns Class
+     *  @returns Class
      */
     function(Promo) {
-        return Ember.ArrayController.extend({
-            content: [],
-            promoCount: 0,
+        return Ember.ArrayController.extend(Ember.Evented, {
 
-            getPromoCount: function(){
-                this.set('promoCount', this.content.length);
+            /**
+             *  Properties
+             */
+
+            content: [],
+            loadingPromos: null,
+
+            /**
+             *
+             *  Initialization
+             *
+             */
+
+            load: function(callback) {
+                var that = this;
+                this.set('loading', true);
+                Mist.ajax.GET('/promo_codes', {
+                }).success(function(promos) {
+                    that._setContent(promos);
+                }).error(function() {
+                    that._reload();
+                    Mist.notificationController.notify('Failed to load promos');
+                }).complete(function(success, promos) {
+                    that.set('loading', false);
+                    if (callback) that.callback(success, promos);
+                });
+            }.on('init'),
+
+
+            /**
+             *
+             *  Pseudo-Private Methods
+             *
+             */
+
+            _reload: function() {
+                Ember.run.later(this, function() {
+                    this.load();
+                }, 2000);
             },
 
 
-            init: function() {
-                var that = this;
-
-                Ember.run.next(function() {
-                    $.getJSON('/promo_codes', function(data) {
-                        data.forEach(function(item){
-                            that.pushObject(Promo.create(item));
-                        });
-                    }).error(function(errorThrown, textstate) {
-                        error(textstate, errorThrown, 'when getting promo codes');
+            _setContent: function(promos) {
+                Ember.run(this, function() {
+                    var newContent = [];
+                    promos.forEach(function(promo) {
+                        newContent.push(promo);
                     });
+                    this.set('content', newContent);
+                    //this.trigger('onPromoListChange');
                 });
             }
         });

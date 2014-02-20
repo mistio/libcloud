@@ -11,7 +11,7 @@ define('app/views/home', ['app/views/page', 'text!app/templates/home.html', 'emb
             template: Ember.Handlebars.compile(home_html),
 
             load: function() {
-                info('hello');
+                info('home');
             }.on('didInsertElement')
         });
     }

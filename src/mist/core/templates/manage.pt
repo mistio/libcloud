@@ -56,6 +56,9 @@
     <script type="text/x-handlebars" data-template-name="index">
         {{view Mist.homeView}}
     </script>
+    <script type="text/x-handlebars" data-template-name="promos">
+        {{view Mist.promoListView}}
+    </script>
 
 </body>
 

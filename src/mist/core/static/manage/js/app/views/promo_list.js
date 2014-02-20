@@ -1,16 +1,17 @@
-define('app/views/promo_list', [
-    'text!app/templates/promo_list.html',
-    'ember'],
+define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list.html', 'ember'],
     /**
      * Promo List View
      *
      * @returns Class
      */
-    function(promo_list_html) {
-        return Ember.View.extend({
+    function(PageView, promo_list_html) {
+        return PageView.extend({
 
-            tagName: false,
             template: Ember.Handlebars.compile(promo_list_html),
+
+            load: function() {
+                info('promo_list');
+            }.on('didInsertElement'),
 
             openPromoDialog: function(){
                 Mist.promoAddController.clear();
