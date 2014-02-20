@@ -58,28 +58,27 @@ def login_click_link_in_email(context):
 def login_fillin_password(context):
     # Log in
     try:
-        context.browser.find_by_css('input#password')[2].fill(context.password)
+        context.browser.find_by_css('#pwset-password').fill(context.password)
+        context.browser.find_by_css('#pwset-confirm').fill(context.password)
         return
     except:
-        pass
-    # Password set
-    context.browser.find_by_css('#pwset-password').fill(context.password)
-    context.browser.find_by_css('#pwset-confirm').fill(context.password)
+        context.browser.find_by_css('#signin-password').fill(context.password)
+        return
 
 
 @when(u'I fill in my email')
 def login_fillin_email(context):
-    context.browser.find_by_css('input#email')[2].fill(context.email)
+    context.browser.find_by_css('#signin-email').fill(context.email)
 
 
 @when(u'I fill in a random email')
 def login_fill_random_mail(context):
-    context.browser.find_by_css('input#email')[2].fill( rand_str() + '@random.com')
+    context.browser.find_by_css('#signin-email').fill( rand_str() + '@random.com')
 
 
 @when(u'I fill in a random password')
 def login_fillin_random_password(context):
-    context.browser.find_by_css('input#password')[2].fill(rand_str())
+    context.browser.find_by_css('#signin-password').fill(rand_str())
 
 
 @then(u'I should receive an email containing "{text}"')
@@ -96,8 +95,8 @@ def login_login_as_admin(context):
     context.execute_steps(u"""
         When I click the link with text "Log In"
     """)
-    context.browser.find_by_css('input#email')[2].fill(ADMIN_EMAIL)
-    context.browser.find_by_css('input#password')[2].fill(ADMIN_PASS)
+    context.browser.find_by_css('#signin-email').fill(ADMIN_EMAIL)
+    context.browser.find_by_css('#signin-password').fill(ADMIN_PASS)
     context.execute_steps(u"""
         When I click the "Login" button
         Then I should see "mist.io"
@@ -110,8 +109,8 @@ def login_as_feature_admin(context, feature):
     context.execute_steps(u"""
         When I click the link with text "Log In"
     """)
-    context.browser.find_by_css('input#email')[2].fill(feature+ADMIN_EMAIL)
-    context.browser.find_by_css('input#password')[2].fill(feature+ADMIN_PASS)
+    context.browser.find_by_css('#signin-email')[2].fill(feature+ADMIN_EMAIL)
+    context.browser.find_by_css('#signin-password').fill(feature+ADMIN_PASS)
     context.execute_steps(u"""
         When I click the "Login" button
         Then I should see "mist.io"

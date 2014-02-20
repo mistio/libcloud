@@ -39,6 +39,7 @@ Feature: Sign Up
         When I click the "TRY NOW FOR FREE" button
             Then I should see "Welcome to mist.io!"
         When I fill in the sign up form
+        And I wait for 2 seconds
         And I click the "Sign Up" button
             Then I should see "Already registered!"
 
@@ -46,28 +47,30 @@ Feature: Sign Up
     @web
     Scenario: Login Success
 
-        When I click the link with text "SIGN IN"
+        When I click the "SIGN IN" button
         And I fill in my email
+        And I wait for 1 seconds
         And I fill in my password
-        And I click the "Login" button
+        And I wait for 1 seconds
+        And I click the "Sign in" button
             Then I should see "mist.io"
 
 
     @web
     Scenario: Login Failure / Wrong email
 
-        When I click the link with text "Log In"
+        When I click the "SIGN IN" button
         And I fill in a random email
         And I fill in my password
-        And I click the "Login" button
+        And I click the "Sign in" button
             Then I should see "Authentication failed."
 
 
     @web
     Scenario: Login Failure / Wrong password
 
-        When I click the link with text "Log In"
+        When I click the "SIGN IN" button
         And I fill in my email
         And I fill in a random password
-        And I click the "Login" button
+        And I click the "Sign in" button
             Then I should see "Authentication failed."
