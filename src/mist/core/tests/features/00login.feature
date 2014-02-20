@@ -22,7 +22,7 @@ Feature: Sign Up
         And I wait for 5 seconds
         And I fill in the sign up form
         And I wait for 2 seconds
-        And I click the "Sign Up" button in "Welcome to mist.io!"
+        And I click the "Sign Up" button
         And I wait for 5 seconds
             Then I should see "Thanks for signing up!" within 30 seconds
             Then I should receive an email containing "The mist.io bot"
@@ -36,7 +36,7 @@ Feature: Sign Up
     @web
     Scenario: Sign Up Failure / Already Signed Up
 
-        When I click the link with text "Sign Up for Free"
+        When I click the "TRY NOW FOR FREE" button
             Then I should see "Welcome to mist.io!"
         When I fill in the sign up form
         And I click the "Sign Up" button
@@ -46,7 +46,7 @@ Feature: Sign Up
     @web
     Scenario: Login Success
 
-        When I click the link with text "Log In"
+        When I click the link with text "SIGN IN"
         And I fill in my email
         And I fill in my password
         And I click the "Login" button
