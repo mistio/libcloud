@@ -61,9 +61,9 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     # check if plan allows to enable monitoring
     plan = user.plans.get_curr_plan()
     if plan is None:
-        PaymentRequiredError("Please upgrade to a plan to enable monitoring.")
+        raise PaymentRequiredError("Please upgrade to a plan to enable monitoring.")
     if plan.has_expired():
-        PaymentRequiredError("Plan has expired. Please upgrade to a plan "
+        raise PaymentRequiredError("Plan has expired. Please upgrade to a plan "
                              "to enable monitoring.")
     mon_count = user.count_mon_machines()
     if mon_count >= plan.machine_limit:
