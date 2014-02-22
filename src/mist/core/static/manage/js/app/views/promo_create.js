@@ -1,19 +1,15 @@
-define('app/views/add_promo_code_dialog', [
-    'app/models/promo',
-    'text!app/templates/add_promo_code_dialog.html',
-    'ember'
-    ],
+define('app/views/promo_create', ['app/models/promo', 'text!app/templates/promo_create.html', 'ember'],
     /**
-     * Add promo code dialog
+     *  Promo Create View
      *
-     * @returns Class
+     *  @returns Class
      */
-    function(Promo, add_promo_code_dialog_html) {
+    function(Promo, promo_create_html) {
         return Ember.View.extend({
 
-            tagName: false,
-            template: Ember.Handlebars.compile(add_promo_code_dialog_html),
+            template: Ember.Handlebars.compile(promo_create_html),
 
+/*
             planClicked: function(event) {
                 var plan = event.target.title;
                 Mist.promoAddController.set('newPromoPlan', plan);
@@ -51,6 +47,7 @@ define('app/views/add_promo_code_dialog', [
                     alert('Fill all fields');
                 }
             }
+*/
         });
     }
 );

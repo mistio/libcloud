@@ -1,11 +1,8 @@
-define('app/controllers/promo_add', [
-    'app/models/promo',
-    'ember'
-    ],
+define('app/controllers/promo_create', ['app/models/promo', 'ember'],
     /**
-     * Promo Add Controller
+     *  Promo Create Controller
      *
-     * @returns Class
+     *  @returns Class
      */
     function(Promo) {
         return Ember.ArrayController.extend({
@@ -51,6 +48,24 @@ define('app/controllers/promo_add', [
                 $('#stripe-toggle').val('Yes').slider('refresh');
                 
                 this.newPromoObserver();
+            },
+
+
+            open: function() {
+                // In case page is scrolled, opening the
+                // panel introduces an unpleasant view.
+                // Scrolling to top fixes that
+                $('.ui-page-active').animate({scrollTop:0}, 'slow');
+                $('#create-promo-panel .ui-panel-inner').animate({scrollTop:0}, 'slow');
+                $('#create-promo-panel').panel('open');
+                $('.ui-panel-dismiss-position-right').css('right',($('.ui-panel-position-right.ui-panel-open').width()));
+                Ember.run.next(function(){
+                    var panelHeight = $('.ui-panel-open').height(), 
+                        pageHeight = $('.ui-page-active').height();
+                    if ( panelHeight > pageHeight) {
+                        $('.ui-page-active').height(panelHeight);
+                    }
+                });
             },
 
             expirationObserver: function() {

@@ -83,6 +83,17 @@ define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list
                             promo.set('selected', mode);
                         });
                     });
+                },
+
+
+                deleteClicked: function() {
+                    Mist.notificationController.timeNotify("Yeaaah... we don't do that, sorry! Ask dr to implement " +
+                                                           "a delete function for promo codes", 4000);
+                },
+
+
+                createClicked: function() {
+                    Mist.promoCreateController.open();
                 }
             }
         });

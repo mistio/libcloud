@@ -19,41 +19,43 @@ require.config({
 // Load our app
 define( 'app', [
     'jquery',
-    /*'app/controllers/users',*/
-    'app/controllers/promos',/*
-    'app/controllers/promo_add',
-    'app/controllers/user_search',
-    'app/controllers/confirmation',*/
+    //'app/controllers/users',
+    'app/controllers/promos',
+    'app/controllers/promo_create',
+    //'app/controllers/user_search',
+    'app/controllers/notification',
+    //'app/controllers/confirmation',
     'app/views/home',
     /*'app/views/user',
     'app/views/users',
     'app/views/promo',*/
-    'app/views/promo_list',/*
-    'app/views/user_search',
-    'app/views/user_list_item',*/
-    'app/views/promo_list_item',/*
-    'app/views/invitation_dialog',
+    'app/views/promo_list',
+    //'app/views/user_search',
+    'app/views/promo_create',
+    //'app/views/user_list_item',
+    'app/views/promo_list_item',
+    /*'app/views/invitation_dialog',
     'app/views/confirmation_dialog',
-    'app/views/add_promo_code_dialog',
     'app/views/user_change_status_dialog',*/
     'ember'
     ], function($,
                 /*UsersController,*/
-                PromosController,/*
-                PromoAddController,
-                UserSearchController,
-                ConfirmationController,*/
+                PromosController,
+                PromoCreateController,
+                //UserSearchController,
+                NotificationController,
+                //ConfirmationController,
                 HomeView,
                 /*UserView,
                 UserListView,
                 PromoView,*/
-                PromoListView,/*
-                UserSearchView,
-                UserListItemView,*/
-                PromoListItemView/*
-                InvitationView,
+                PromoListView,
+                //UserSearchView,
+                PromoCreateView,
+                //UserListItemView,
+                PromoListItemView
+                /*InvitationView,
                 ConfirmationView,
-                PromoAddView,
                 UserStatusView*/
                 ) {
 
@@ -108,17 +110,24 @@ define( 'app', [
 
         App.set('homeView', HomeView);
         App.set('promoListView', PromoListView);
+        App.set('promoCreateView', PromoCreateView);
         App.set('promoListItemView', PromoListItemView);
 
 
         // Ember Controllers
 
         App.set('promosController', PromosController.create());
+        App.set('promoCreateController', PromoCreateController.create());
+        App.set('notificationController', NotificationController.create());
 
 
         // Ember custom widgets
 
-        App.Checkbox = Ember.Checkbox;
+        App.Checkbox = Ember.Checkbox.extend({
+            attributeBindings: [
+                'data-mini'
+            ],
+        });
 
         App.TextField = Ember.TextField.extend({
             autocapitalize: 'off',
