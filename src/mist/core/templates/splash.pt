@@ -264,11 +264,12 @@
             </div>
             <div class="ui-content" data-theme="a">
 
+                <form autocomplete="on"> 
                 <label class="modal-label">E-mail :</label>
-                <input type="email" id="signin-email" />
+                <input type="email" id="signin-email" name="email" />
 
                 <label class="modal-label">Password :</label>
-                <input type="password" id="signin-password" />
+                <input type="password" id="signin-password" name="password"/>
 
                 <a id="signin-forgot">Forgot your password?</a>
 
@@ -278,6 +279,7 @@
                     <a class="ui-btn ui-corner-all ui-btn-a" data-rel="back">Back</a>
                     <a id="signin-button" class="ui-btn ui-corner-all ui-btn-d ui-state-disabled">Sign in</a>
                 </div>
+                </form>
             </div>
 
             <!-- Hidden inputs -->
