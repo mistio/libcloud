@@ -71,6 +71,22 @@ def login_fillin_email(context):
     context.browser.find_by_css('#signin-email').fill(context.email)
 
 
+@when(u'I click Forgot my password')
+def forgot_password_link(context):
+    context.browser.find_by_css('#signin-forgot').click()
+
+
+@when(u'I fill my email for forgotten password')
+def fill_email_for_forgotten_password(context):
+    context.browser.find_by_css('#pwreset-request-email').fill(context.email)
+
+
+@when(u'I fill in my new password')
+def fill_new_password(context):
+    context.browser.find_by_css('#pwreset-password').fill(context.password)
+    context.browser.find_by_css('#pwreset-confirm').fill(context.password)
+
+
 @when(u'I fill in a random email')
 def login_fill_random_mail(context):
     context.browser.find_by_css('#signin-email').fill( rand_str() + '@random.com')
@@ -102,6 +118,12 @@ def login_login_as_admin(context):
         When I click the "Sign in" button
         Then I should see "mist.io"
     """)
+
+
+@when(u'I sign in for first time')
+def sign_in_first_time(context):
+    context.browser.find_by_css('#signin-email').fill(context.email)
+    context.browser.find_by_css('#signin-password').fill(context.password)
 
 
 @when(u'I login as "{feature}" admin')
