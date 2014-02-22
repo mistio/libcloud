@@ -97,6 +97,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                 });
             },
 
+
             _updateSelectedPromos: function() {
                 Ember.run(this, function() {
                     var newSelectedPromos = [];
