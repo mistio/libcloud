@@ -87,8 +87,15 @@ define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list
 
 
                 deleteClicked: function() {
-                    Mist.notificationController.timeNotify("Yeaaah... we don't do that, sorry! Ask dr to implement " +
-                                                           "a delete function for promo codes", 4000);
+
+                    var promoTitle = Mist.promosController.selectedPromos[0].title;
+
+                    Mist.confirmationController.set('title', 'Delete promo');
+                    Mist.confirmationController.set('text', 'Are you sure you want to delete "' + promoTitle + '" ?');
+                    Mist.confirmationController.set('callback', function () {
+                        Mist.promosController.deletePromo(promoTitle);
+                    });
+                    Mist.confirmationController.show();
                 },
 
 

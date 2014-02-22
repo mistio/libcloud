@@ -23,8 +23,8 @@ define( 'app', [
     'app/controllers/promos',
     'app/controllers/promo_create',
     //'app/controllers/user_search',
+    'app/controllers/confirmation',
     'app/controllers/notification',
-    //'app/controllers/confirmation',
     'app/views/home',
     /*'app/views/user',
     'app/views/users',
@@ -32,19 +32,19 @@ define( 'app', [
     'app/views/promo_list',
     //'app/views/user_search',
     'app/views/promo_create',
+    'app/views/confirmation',
     //'app/views/user_list_item',
     'app/views/promo_list_item',
     /*'app/views/invitation_dialog',
-    'app/views/confirmation_dialog',
     'app/views/user_change_status_dialog',*/
     'ember'
     ], function($,
-                /*UsersController,*/
+                //UsersController,
                 PromosController,
                 PromoCreateController,
                 //UserSearchController,
+                ConfirmationController,
                 NotificationController,
-                //ConfirmationController,
                 HomeView,
                 /*UserView,
                 UserListView,
@@ -52,6 +52,7 @@ define( 'app', [
                 PromoListView,
                 //UserSearchView,
                 PromoCreateView,
+                ConfirmationView,
                 //UserListItemView,
                 PromoListItemView
                 /*InvitationView,
@@ -111,6 +112,7 @@ define( 'app', [
         App.set('homeView', HomeView);
         App.set('promoListView', PromoListView);
         App.set('promoCreateView', PromoCreateView);
+        App.set('confirmationView', ConfirmationView);
         App.set('promoListItemView', PromoListItemView);
 
 
@@ -118,6 +120,7 @@ define( 'app', [
 
         App.set('promosController', PromosController.create());
         App.set('promoCreateController', PromoCreateController.create());
+        App.set('confirmationController', ConfirmationController.create());
         App.set('notificationController', NotificationController.create());
 
 

@@ -39,6 +39,32 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
 
             /**
              *
+             *  Methods
+             *
+             */
+
+             deletePromo: function(promoTitle, callback) {
+                var that = this;
+                this.set('deletingPromo', true);
+                Mist.ajax.DELETE('/promo_codes/' + promoTitle, {
+                }).success(function() {
+                    that._deletePromo(promoTitle);
+                }).error(function() {
+                    Mist.notificationController.notify('Failed to delete promo: ' + promoTitle);
+                }).complete(function(success, promos) {
+                    that.set('deletingPromo', false);
+                    if (callback) that.callback(success, promos);
+                });
+             },
+
+
+             getPromo: function(promoTitle) {
+                return this.content.findBy('title', promoTitle);
+             },
+
+
+            /**
+             *
              *  Pseudo-Private Methods
              *
              */
@@ -62,6 +88,14 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                 });
             },
 
+
+            _deletePromo: function(promoId) {
+                Ember.run(this, function() {
+                    this.content.removeObject(this.getPromo(promoId));
+                    this.trigger('onPromoListChange');
+                    this.trigger('onPromoDelete');
+                });
+            },
 
             _updateSelectedPromos: function() {
                 Ember.run(this, function() {
