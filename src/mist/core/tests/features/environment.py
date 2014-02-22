@@ -15,7 +15,7 @@ from mist.core import config
 
 ADMIN_EMAIL = 'mockadmin@mist.io'
 ADMIN_PASS = 'mockadminpass'
-TEST_EMAIL = ''
+TEST_EMAIL = 'tester@mist.io'
 TEST_PASS = 'test_pass'
 scenarios = ["login", "backends", "keys", "machines", "images"]
 
@@ -95,12 +95,18 @@ def remove_test_user():
 
 
 def before_all(context):
+    global TEST_EMAIL
+    try:
+        user = user_from_email(TEST_EMAIL)
+        user.delete()
+    except:
+        pass
     import behaving
     #context.sms_path = os.path.join(os.path.dirname(behaving.__file__), '../../var/sms/')
     context.mail_path = os.getcwd() +  '/var/mail/'
     benv.before_all(context)
     i = int(random()*10000000)
-    TEST_EMAIL = "test%d@mist.io" % i
+    #TEST_EMAIL = "tester@mist.io"
     TEST_NAME = 'John Doe%s' % i
     TEST_COMPANY = 'Doe%s Inc' %i
     context.name = TEST_NAME

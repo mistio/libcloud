@@ -85,6 +85,7 @@ def login_fillin_random_password(context):
 def login_receive_email_containing_text(context, text):
     def filter_contents(mail):
         mail = email.message_from_string(mail)
+        print mail
         return text in mail.get_payload()
     assert context.mail.user_messages(context.email, filter_contents)
 

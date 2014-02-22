@@ -25,8 +25,11 @@ Feature: Sign Up
         And I click the "Sign Up" button
         And I wait for 5 seconds
             Then I should see "Thanks for signing up!" within 30 seconds
-            Then I should receive an email containing "The mist.io bot"
-        When I click the link in the email I received
+            #Then I should receive an email containing "The mist.io bot"
+            Then I should receive an email at "tester@mist.io" containing "The mist.io bot"
+        When I click the link in the email I received at "tester@mist.io"
+        #When I click the link in the email I received
+        #When I click the link in the email I received at "tester@mist.io"
             Then I should see "Password set"
         When I fill in my password
         And I click the "OK" button
