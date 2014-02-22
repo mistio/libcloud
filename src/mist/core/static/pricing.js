@@ -166,7 +166,7 @@ $(document).ready(function() {
             type: 'GET',
             success: function(data) {
 
-                plans.push(litePlan);
+                plans.push(enterprisePlan);
 
                 // Construct intermediate plans
                 data.forEach(function(plan) {
@@ -181,7 +181,9 @@ $(document).ready(function() {
                     });
                 });
 
-                plans.push(enterprisePlan);
+                plans.push(litePlan);
+                plans.reverse();
+
                 callback(plans);
             },
             error: function(jqXHR) {
@@ -222,7 +224,7 @@ $(document).ready(function() {
             var plan = $(event.target).attr('data-plan');   // Get plan title
             sessionStorage.setItem('selectedPlan', plan);  // Store it to session
             _gaq.push(['_trackEvent', 'Singup', plan]);     // Send decision to google analytics
-            $('#header-sections a').eq(0).click();          // Click the top signup button
+            $('#signup').popup('open');          // Click the top signup button
         });
     }
 });

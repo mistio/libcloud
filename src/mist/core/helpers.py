@@ -17,6 +17,7 @@ from random import getrandbits
 from email.utils import formatdate
 import urllib
 import traceback
+from functools import wraps
 
 from pyramid.response import Response
 from pyramid.view import view_config as pyramid_view_config
@@ -389,33 +390,39 @@ def core_wrapper(func):
         *args, mode="method_logging", **kwargs
     )
     if name == 'add_backend':
+        @wraps(func)
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
             method_log_event(args[0].email, backend_id=ret, action=name)
             return ret
     elif name == 'delete_backend':
+        @wraps(func)
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
             method_log_event(args[0].email, backend_id=args[1], action=name)
             return ret
     elif name in ['add_key', 'delete_key']:
+        @wraps(func)
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
             method_log_event(args[0].email, key_id=args[1], action=name)
             return ret
     elif name in ['associate_key', 'disassociate_key']:
+        @wraps(func)
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
             method_log_event(args[0].email, key_id=args[1], backend_id=args[2],
                              machine_id=args[3], action=name)  #FIXME Deploy
             return ret
     elif name == 'create_machine':
+        @wraps(func)
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
             method_log_event(args[0].email, backend_id=args[1],
                              machine_id=ret['id'], action=name)
             return ret
     elif name == 'destroy_machine':
+        @wraps(func)
         def wrapped_func(*args, **kwargs):
             ret = func(*args, **kwargs)
             method_log_event(args[0].email, backend_id=args[1],
@@ -423,8 +430,7 @@ def core_wrapper(func):
             return ret
     else:
         log.warning("Core_wrapper: %s unrecognised, will not wrap.", name)
-        def wrapped_func(*args, **kwargs):
-            return func(*args, **kwargs)
+        wrapped_func = func
     return wrapped_func
 
 
@@ -536,7 +542,7 @@ def get_subscription_history(user):
             history.append({
                 'title': plan.title,
                 'action': action,
-                'time': plan.started,
+                'time': plan.expiration,
                 'promo_code': plan.promo_code,
                 'isTrial': plan.isTrial,
             })

@@ -1,4 +1,5 @@
 $(document).bind('pageinit', function() {
+
     if (window.location.hash == '#thankyou' || window.location.hash == '#badkey'
         || window.location.hash == 'pwreset') {
         $.mobile.changePage(window.location.hash);
@@ -40,11 +41,7 @@ $(document).bind('pageinit', function() {
        $('.screencast').html(videoDiv);
     });
 
-
-    var social = '  <div class="social-element geeklist">\
-                        <a href="javascript:document.getElementsByTagName(\'body\')[0].appendChild(document.createElement(\'script\')).setAttribute(\'src\',\'//geekli.st/javascript/bookmarklet/bookmarklet.js\')"><img src="//geekli.st/images/assets/GeekIt_wFace.png"></a>\
-                    </div>\
-                    <div class="social-element facebook">\
+    var social = '  <div class="social-element facebook">\
                         <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fmist.io&amp;send=false&amp;locale=en_US&amp;layout=button_count&amp;width=80&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:80px; height:21px;" allowTransparency="true"></iframe>\
                     </div>\
                     <div class="social-element gplus">\
@@ -59,41 +56,31 @@ $(document).bind('pageinit', function() {
                           })();\
                         </script>\
                     </div>\
-                    <div class="social-element angelist">\
-                        <a data-mode="view" href="https://angel.co/mist-io?follow=1&type=Startup&id=162647"></a>\
-                        <script src="https://angel.co/javascripts/embed.js" type="text/javascript"></script>\
-                    </div>\
                     ';
     var social_shown = false;
     $(document).scroll(function() {
-
         if (!$('#providers').length) {
 
             // Prevents the following code from running in pricing page
             return;
         }
-
         var target = $('#providers').offset().top-$(window).height();
-        if (target > 0 && $(window).scrollTop() >= target && !social_shown) {
+        if ($(window).scrollTop() >= target && !social_shown) {
             $('.footer-social').html(social);
             $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
+            
             $('.footer-tweet').html('<a class="twitter-timeline" data-chrome="nofooter" width="300" height="300" data-dnt="true" href="https://twitter.com/mist_io"  data-widget-id="318318483739918336">Tweets by @mist_io</a><script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script><div id="tweet-icon"></div>');
             social_shown = true;
         }
     });
-
-    try{
-        if (!$.browser.msie) {
-            toggleLEDs();
-        }
-    } catch(e){}
-
 });
 
 
 $(document).ready(function() {
 
-    /**
+    /*----------------------------------------------------------------------------------------------------*
+     *  PROMOS
+     *
      *  Check if there is a promo hash in
      *  the url and get if from the server
      *
@@ -119,6 +106,7 @@ $(document).ready(function() {
             });
         } catch (e) {}
     }
+
     // Check if promo code exists in session
     // (occurs when user visits splash page from pricing page)
     var promo = JSON.parse(sessionStorage.getItem('promo'));
@@ -130,9 +118,879 @@ $(document).ready(function() {
     function updateSignUpButtons(promo) {
         var newText = 'Sign Up With ' + promo.discount + '% Off';
         $('#top-signup-button').text(newText);
-        $('#header-sections a').eq(0).text(newText);
-        $('#pricing-signup-button').text(newText);
+        $('#boss-signup-button').text(newText);
     }
+
+
+
+    /* Signup Popup
+    -----------------------------------------------------------------------------------------------------------*/
+
+
+    /**
+     *  Clears name and email fields on the signup form
+     */
+    function clearSignupForm() {
+        $('#signup-name').val('');
+        $('#signup-email').val('');
+    }
+
+
+    /**
+     *  Checks whether the user has given a name and
+     *  provided a valid email on the signup form
+     */
+    function validateSignupForm() {
+
+        var name = $('#signup-name').val();
+        var email = $('#signup-email').val();
+
+        if (validateEmail(email) && name) {
+            $('#signup-button').removeClass('ui-state-disabled');
+        } else {
+            $('#signup-button').addClass('ui-state-disabled');
+        }
+    }
+
+
+    /**
+     *  Signup popup open event handler
+     */
+    $('#signup').on('popupafteropen', function() {
+
+        clearSignupForm();
+        validateSignupForm();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Register', 'Open']);
+    });
+
+
+    /**
+     *  Signup popup close event handler
+     */
+    $('#signup').on('popupafterclose', function() {
+
+        clearSignupForm();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Register', 'Close']);
+    });
+
+
+    /**
+     *  Signup popup input fields event handler
+     */
+    $('#signup input').on('keypress keydown keyup change click', function(e) {
+
+        validateSignupForm();
+
+        // Click "sign up" button on Enter keypress
+        if (e.handleObj.type == 'keypress' && e.keyCode == 13) {
+            $('#signup-button').click();
+        }
+    });
+
+
+    /**
+     *  ToS buttons click event handler
+     */
+    $('.signup-tos-btn').click(function () {
+
+        // Check if signup form is hidden
+        if ($('#signup-form').css('display') == 'none') {
+
+            // Show ToS and hide signup form
+            $('#signup-form').show();
+            $('#signup-tos').hide();
+
+            // google analytics, fire tracking event
+            _gaq.push(['_trackEvent', 'Register', 'Open TOS']);
+        } else {
+
+            // Show signup form and hide ToS
+            $('#signup-tos').show();
+            $('#signup-form').hide();
+
+            // google analytics, fire tracking event
+            _gaq.push(['_trackEvent', 'Register', 'Close TOS']);
+        }
+    });
+
+
+    /**
+     *  Signup button click event handler
+     */
+    $('#signup-button').click(function() {
+
+        // Get registration information
+        var name = $('#signup-name').val();
+        var email = $('#signup-email').val();
+
+        // Disable fields on signup form and show loader
+        $('#signup .ajax-loader').show();
+        $('#signup-name').addClass('ui-state-disabled');
+        $('#signup-email').addClass('ui-state-disabled');
+        $('#signup-button').addClass('ui-state-disabled');
+
+        // Make ajax call
+        $.ajax({
+            url: '/register',
+            type: 'POST',
+            data: JSON.stringify({
+                'name': name,
+                'email': email,
+                'token': promoUrlToken,
+                'selected_plan': sessionStorage.getItem('selectedPlan'),
+            }),
+            success: function() {
+
+                // Close signup popup
+                $('#signup').popup('close');
+                clearSignupForm();
+
+                // Redirect user
+                setTimeout(function() {
+                    $('#success-signup').popup('open');
+                }, 500);
+
+                // google analytics, fire tracking event
+                _gaq.push(['_trackEvent', 'Register', 'Success']);
+            },
+            error: function(jqXHR) {
+
+                var ajaxerror = $('#signup .ajax-error');
+
+                // Show errors
+                if (jqXHR.status == 409){
+                    ajaxerror.text('Already registered!').show();
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Register', 'Already registered']);
+                } else if (jqXHR.status == 400) {
+                      ajaxerror.text(jqXHR.responseText).show();
+                      // google analytics, fire tracking event
+                      _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
+                } else {
+                    ajaxerror.text('Error while sending request.').show();
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Register', 'Error']);
+                }
+                setTimeout(function() {
+                    ajaxerror.fadeOut(200, function() {
+                        ajaxerror.text('');
+                    });
+                }, 2000);
+            },
+            complete: function() {
+
+                // Enable fields in signup form and hide loader
+                $('#signup .ajax-loader').hide();
+                $('#signup-name').removeClass('ui-state-disabled');
+                $('#signup-email').removeClass('ui-state-disabled');
+                $('#signup-button').removeClass('ui-state-disabled');
+            }
+        });
+    });
+
+
+
+    /* Password Set Popup
+    -----------------------------------------------------------------------------------------------------------*/
+
+
+    /**
+     *  Clears password fields on the password set form
+     */
+    function clearPasswordSetForm() {
+        $('#pwset-password').val('');
+        $('#pwset-confirm').val('');
+    }
+
+
+    /**
+     *  Checks whether the user has provided two valid passwords
+     */
+    function validatePasswordSetForm() {
+
+        // Get passwords
+        var password = $('#pwset-password').val();
+        var confirmPass = $('#pwset-confirm').val();
+
+        // Check password strength
+        var hasNumber = password.match(/([0-9])/);
+        var hasLetter = password.match(/([a-zA-Z])/);
+        var hasSpecialChar = password.match(/([!,%,&,@,#,$,^,*,?,_,~])/);
+
+        var error = '';
+        if (password.length < 6) {
+            error = 'Password should contain at least 7 characters';
+        } else if (!hasNumber) {
+            error = 'Password should contain at least 1 number';
+        } else if (!hasLetter && !hasSpecialChar) {
+            error = 'Password should contain letters or special characters';
+        } else if (confirmPass && (password != confirmPass)) {
+            error = "Passwords don't match";
+        } else {
+            $('#pwset .ajax-error').hide();
+            return true;
+        }
+
+        $('#pwset .ajax-error').text(error).show();
+        return false;
+    }
+
+
+    /**
+     *  Password set popup open event handler
+     */
+    $('#pwset').on('popupafteropen', function() {
+
+        clearPasswordSetForm();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Activation', 'Open']);
+    });
+
+
+    /**
+     *  Password set popup close event handler
+     */
+    $('#pwset').on('popupafterclose', function() {
+
+        clearPasswordSetForm();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Activation', 'Close']);
+    });
+
+
+    /**
+     *  Password set popup input fields event handler
+     */
+    $('#pwset input').on('keypress', function(e) {
+
+        // Click "Ok" button on Enter keypress
+        if (e.keyCode == 13) {
+            $('#pwset-button').click();
+        }
+    });
+
+
+    /**
+     *  Password set button click event handler
+     */
+    $('#pwset-button').click(function() {
+
+        if (!validatePasswordSetForm()) {
+            return false;
+        }
+
+        // fire Activation tracking event
+        _gaq.push(['_trackEvent', 'Activation', 'Success']);
+
+        // Get password and password key
+        var password = $('#pwset-password').val();
+        var passwordKey = document.location.search.split('?key=')[1];
+
+        // Disable fields on password set form and show loader
+        $('#pwset .ajax-loader').fadeIn();
+        $('#pwset-password').addClass('ui-state-disabled');
+        $('#pwset-confirm').addClass('ui-state-disabled');
+        $('#pwset-button').addClass('ui-state-disabled');
+
+        $.ajax({
+            url: '/set_password',
+            type: 'POST',
+            data: JSON.stringify({
+                'password': password,
+                'key' : passwordKey
+            }),
+            success: function(data) {
+
+                sessionStorage.clear();
+                sessionStorage.setItem('data', JSON.stringify(data));
+
+                var planAllowsRedirection = true;
+                var planRequiresRedirection = false;
+                if (data.selectedPlan && (data.selectedPlan == 'Lite' || data.selectedPlan == 'Trial')) {
+                    planAllowsRedirection = false;
+                }
+                if (data.selectedPlan && (data.selectedPlan != 'Lite' && data.selectedPlan != 'Trial')) {
+                    planRequiresRedirection = true;
+                }
+                if ((data.sendToPurchase || planRequiresRedirection) && planAllowsRedirection) {
+                    window.location = '/account';
+                } else {
+                    window.location = '/';
+                }
+
+                // google analytics, fire tracking event
+                _gaq.push(['_trackEvent', 'Set password', 'Success']);
+            },
+            error: function(jqXHR) {
+
+                var ajaxerror = $('#pwset .ajax-error');
+
+                // Show errors
+                if (jqXHR.status == 400){
+                    ajaxerror.text('Bad request!').show();
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Set password', 'Bad request']);
+                } else if (jqXHR.status == 405) {
+                    ajaxerror.text('User not activated').show();
+                    // google analytics, fire tracking event
+                   _gaq.push(['_trackEvent', 'Set password', 'Not activated']);
+                } else {
+                    ajaxerror.text('Error while sending request.').show();
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Set password', 'Error']);
+                }
+                setTimeout(function() {
+                    ajaxerror.fadeOut(200, function() {
+                        ajaxerror.text('');
+                    });
+                }, 2000);
+            },
+            complete: function() {
+
+                // Enable fields on password set form and hide loader
+                $('#pwset .ajax-loader').fadeOut();
+                $('#pwset-password').removeClass('ui-state-disabled');
+                $('#pwset-confirm').removeClass('ui-state-disabled');
+                $('#pwset-button').removeClass('ui-state-disabled');
+            }
+        });
+    });
+
+
+
+    /* Sign In Popup
+    -----------------------------------------------------------------------------------------------------------*/
+
+
+    /**
+     *  Clears email and password on the signin form
+     */
+    function clearSigninForm() {
+        $('#signin-email').val('');
+        $('#signin-password').val('');
+    }
+
+
+    /**
+     *  Checks whether the user has filled the email and
+     *  password fields on the signin form
+     */
+    function validateSigninForm() {
+
+        var email = $('#signin-email').val();
+        var password = $('#signin-password').val();
+
+        if (email && password) {
+            $('#signin-button').removeClass('ui-state-disabled');
+        } else {
+            $('#signin-button').addClass('ui-state-disabled');
+        }
+    }
+
+
+    /**
+     *  Signin popup open event handler
+     */
+    $('#signin').on('popupafteropen', function() {
+
+        clearSigninForm();
+        validateSigninForm();
+        $('#signin-email').focus();
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Login', 'Open']);
+    });
+
+
+    /**
+     *  Signin popup close event handler
+     */
+    $('#signin').on('popupafterclose', function() {
+
+        clearSigninForm();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Login', 'Close']);
+    });
+
+
+    /**
+     *  Signin popup input fields event handler
+     */
+    $('#signin input').on('keypress keydown keyup change click', function(e) {
+
+        validateSigninForm();
+
+        if (e.handleObj.type == 'keypress' && e.keyCode == 13) {
+            $('#signin-button').click();
+        }
+    });
+
+
+    /**
+     *  Forgot password link click event handler
+     */
+    $('#signin-forgot').click(function() {
+        $('#signin').popup('close');
+        setTimeout(function() {
+            $('#pwreset-request').popup('open');
+        }, 500);
+    });
+
+
+    /**
+     *  Sign In button click event handler
+     */
+    $('#signin-button').click(function() {
+
+        // Get signin information
+        var email = $('#signin-email').val();
+        var service = $('#signin-service').val();
+        var returnTo = $('#signin-return').val();
+        var password = $('#signin-password').val();
+
+        // Disable fields on signin form and show loader
+        $('#signin .ajax-loader').fadeIn();
+        $('#signin-email').addClass('ui-state-disabled');
+        $('#signin-button').addClass('ui-state-disabled');
+        $('#signin-password').addClass('ui-state-disabled');
+
+        $.ajax({
+            url: '/login',
+            type: 'POST',
+            data: JSON.stringify({
+                'email': email,
+                'password': password,
+                'service': service,
+                'return_to': returnTo
+            }),
+            success: function(data) {
+
+                sessionStorage.setItem('promo', null);
+
+                // Redirect user
+                if (data.redirect) {
+                    window.location = data.redirect;
+                } else {
+                    window.location = "/";
+                }
+
+                // google analytics, fire tracking event
+                _gaq.push(['_trackEvent', 'Login', 'Success']);
+            },
+            error: function(jqXHR) {
+
+                var ajaxerror = $('#signin .ajax-error');
+
+                if (jqXHR.status == 401) {
+                    ajaxerror.text('Authentication failed.').show();
+                } else {
+                    ajaxerror.text(jqXHR.responseText).show();
+                }
+                setTimeout(function() {
+                    ajaxerror.fadeOut(200, function() {
+                        ajaxerror.text('');
+                    });
+                }, 5000);
+
+                // google analytics, fire tracking event
+                _gaq.push(['_trackEvent', 'Login', 'Failure']);
+            },
+            complete: function() {
+
+                // Enable fields on signin form and hide loader
+                $('#signin .ajax-loader').fadeOut();
+                $('#signin-email').removeClass('ui-state-disabled');
+                $('#signin-button').removeClass('ui-state-disabled');
+                $('#signin-password').removeClass('ui-state-disabled');
+            }
+        });
+    });
+
+
+
+    /* Password Reset Request Popup
+    -----------------------------------------------------------------------------------------------------------*/
+
+
+    /**
+     *  Clears email field on the password reset request form
+     */
+    function clearPasswordResetRequestForm() {
+        $('#pwreset-request-email').val('');
+    }
+
+
+    /**
+     *  Checks whether the user has filled in the email
+     *  field on the password reset request form
+     */
+    function validatePasswordResetRequestForm() {
+
+        var email = $('#pwreset-request-email').val();
+
+        if (validateEmail(email)) {
+            $('#pwreset-request-button').removeClass('ui-state-disabled');
+        } else {
+            $('#pwreset-request-button').addClass('ui-state-disabled');
+        }
+    }
+
+
+    /**
+     *  Password reset request popup open event handler
+     */
+    $('#pwreset-request').on('popupafteropen', function() {
+
+        clearPasswordResetRequestForm();
+        validatePasswordResetRequestForm();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Reset password request', 'Open']);
+    });
+
+
+    /**
+     *  Password reset request popup close event handler
+     */
+    $('#pwreset-request').on('popupafterclose', function() {
+
+        clearPasswordResetRequestForm();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Reset password request', 'Close']);
+    });
+
+
+    /**
+     *  Password reset request popup input field event handler
+     */
+    $('#pwreset-request input').on('keypress change click keyup keydown', function(e) {
+
+        validatePasswordResetRequestForm();
+
+        if (e.handleObj.type == 'keypress' && e.keyCode == 13) {
+            $('#pwreset-request-button').click();
+        }        
+    });
+
+
+    $('#pwreset-request-button').click(function() {
+
+        // Get email
+        var email = $('#pwreset-request-email').val();
+
+        // Disable fields on passowrd reset request form and show loader
+        $('#pwreset-request .ajax-loader').show();
+        $('#pwreset-request-email').addClass('ui-state-disabled');
+        $('#pwreset-request-button').addClass('ui-state-disabled');
+
+        $.ajax({
+            url: '/forgot',
+            type: 'POST',
+            data: JSON.stringify({
+                'email': email
+            }),
+            success: function() {
+
+                // Close popup
+                $('#pwreset-request').popup('close');
+
+                // Redirect user
+                setTimeout(function() {
+                    $('#success-forgot').popup('open');
+                }, 300);
+
+                // google analytics, fire tracking event
+                _gaq.push(['_trackEvent', 'Reset password request', 'Success']);
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+
+                var ajaxerror = $('#pwreset-request .ajax-error');
+
+                if (jqXHR.status == 400){
+                    ajaxerror.text('Bad request!').show();
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Reset password request', 'Bad request']);
+                } else if (jqXHR.status == 405) {
+                    ajaxerror.text('User not activated').show();
+                    // google analytics, fire tracking event
+                   _gaq.push(['_trackEvent', 'Reset password request', 'Not activated']);
+                } else {
+                    ajaxerror.text('Error while sending request.').show();
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Reset password request', 'Error']);
+                }
+                setTimeout(function() {
+                    ajaxerror.fadeOut(200, function() {
+                        ajaxerror.text('');
+                    });
+                }, 2000);
+            },
+            complete: function() {
+
+                // Enable fields on passowrd reset request form and hide loader
+                $('#pwreset-request .ajax-loader').hide();
+                $('#pwreset-request-email').removeClass('ui-state-disabled');
+                $('#pwreset-request-button').removeClass('ui-state-disabled');
+            }
+        });
+    });
+
+
+
+    /* Password Reset Popup
+    -----------------------------------------------------------------------------------------------------------*/
+
+
+    /**
+     *  Clears password fields on the password reset form
+     */
+    function clearPasswordResetForm() {
+        $('#pwreset-password').val('');
+        $('#pwreset-confirm').val('');
+    }
+
+
+    /**
+     *  Checks whether the user has provided two valid passwords
+     */
+    function validatePasswordResetForm() {
+
+        // Get passwords
+        var password = $('#pwreset-password').val();
+        var confirmPass = $('#pwreset-confirm').val();
+
+        // Check password strength
+        var hasNumber = password.match(/([0-9])/);
+        var hasLetter = password.match(/([a-zA-Z])/);
+        var hasSpecialChar = password.match(/([!,%,&,@,#,$,^,*,?,_,~])/);
+
+        var error = '';
+        if (password.length < 6) {
+            error = 'Password should contain at least 7 characters';
+        } else if (!hasNumber) {
+            error = 'Password should contain at least 1 number';
+        } else if (!hasLetter && !hasSpecialChar) {
+            error = 'Password should contain letters or special characters';
+        } else if (confirmPass && (password != confirmPass)) {
+            error = "Passwords don't match";
+        } else {
+            $('#pwreset .ajax-error').hide();
+            return true;
+        }
+
+        $('#pwreset .ajax-error').text(error).show();
+        return false;
+    }
+
+
+    /**
+     *  Reset password popup open event handler
+     */
+    $('#pwreset').on('popupafteropen', function() {
+
+        clearPasswordResetForm();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Reset password', 'Open']);
+    });
+
+
+    /**
+     *  Reset password popup close event handler
+     */
+    $('#pwreset').on('popupafterclose', function() {
+
+        clearPasswordResetForm();
+
+        // google analytics, fire tracking event
+        _gaq.push(['_trackEvent', 'Reset password', 'Close']);
+    });
+
+
+    /**
+     *  Passowrd reset popup input fields event handler
+     */
+    $('#pwreset input').on('keypress change click', function(e) {
+
+        if (e.handleObj.type == 'keypress' && e.keyCode == 13) {
+            $('#pwreset-button').click();
+        }
+    });
+
+
+    /**
+     *  Password reset button click event handler
+     */
+    $('#pwreset-button').click(function() {
+
+        if (!validatePasswordResetForm()) {
+            return false;
+        }
+
+        // Get password information
+        var password = $('#pwreset-password').val();
+        var passwordKey = document.location.search.split('?key=')[1];
+
+        // Disable fields on password set form and show loader
+        $('#pwreset .ajax-loader').show();
+        $('#pwreset-password').addClass('ui-state-disabled');
+        $('#pwreset-confirm').addClass('ui-state-disabled');
+        $('#pwsreet-button').addClass('ui-state-disabled');
+
+        $.ajax({
+            url: '/reset_password',
+            type: 'POST',
+            data: JSON.stringify({
+                'password': password,
+                'key' : passwordKey
+            }),
+            success: function(data) {
+
+                // Close popup
+                $('#pwreset').popup('close');
+
+                // Redirect user
+                setTimeout(function() {
+                    $('#signin').popup('open');
+                }, 300);
+
+                // google analytics, fire tracking event
+                _gaq.push(['_trackEvent', 'Reset password', 'Success']);
+            },
+            error: function(jqXHR) {
+
+                var ajaxerror = $('#pwset .ajax-error');
+
+                // Show errors
+                if (jqXHR.status == 400){
+                    ajaxerror.text('Bad request!').show();
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Reset password', 'Bad request']);
+                } else if (jqXHR.status == 405) {
+                    ajaxerror.text('User not activated').show();
+                    // google analytics, fire tracking event
+                   _gaq.push(['_trackEvent', 'Reset password', 'Not activated']);
+                } else {
+                    ajaxerror.text('Error while sending request.').show();
+                    // google analytics, fire tracking event
+                    _gaq.push(['_trackEvent', 'Reset password', 'Error']);
+                }
+                setTimeout(function() {
+                    ajaxerror.fadeOut(200, function() {
+                        ajaxerror.text('');
+                    });
+                }, 2000);
+            },
+            complete: function() {
+
+                // Enable fields on password reset form and hide loader
+                $('#pwreset .ajax-loader').fadeOut();
+                $('#pwreset-password').removeClass('ui-state-disabled');
+                $('#pwreset-confirm').removeClass('ui-state-disabled');
+                $('#pwreset-button').removeClass('ui-state-disabled');
+            }
+        });
+    });
+
+
+
+    /* Testimonials functionality
+    -----------------------------------------------------------------------------------------------------------*/
+
+
+    var wrap = $('.testimonials');
+    var slides = wrap.find('.testimonial');
+    var active = slides.filter('.active');
+    var width = wrap.width();
+
+    var slides = $('.testimonial');
+    var i = 0;
+
+    slides.on('swipeleft', function(e) {
+
+        if (i + 1 >= slides.length) {
+            i = -1;
+        }
+        slides.eq(i + 1).trigger('activate');
+
+    }).on('swiperight', function(e) {
+
+        slides.eq(i - 1).trigger('activate');
+
+    }).on('activate', function(e) {
+
+        slides.eq(i).removeClass('active');
+        $(e.target).addClass('active');
+
+        // Update the active slide index
+        i = slides.index(e.target);
+        $('.nuggets li').removeClass('active');
+        $('.nuggets li').eq(i).addClass('active');
+
+    }).on('movestart', function(e) {
+
+        // If the movestart heads off in a upwards or downwards
+        // direction, prevent it so that the browser scrolls normally.
+        if ((e.distX > e.distY && e.distX < -e.distY) ||
+            (e.distX < e.distY && e.distX > -e.distY)) {
+            e.preventDefault();
+            return;
+        }
+
+        // To allow the slide to keep step with the finger,
+        // temporarily disable transitions.
+        wrap.addClass('notransition');
+
+    }).on('move', function(e) {
+
+        var left = 100 * e.distX / wrap.width();
+
+        // Move slides with the finger
+        if (e.distX < 0) {
+            if (slides[i + 1]) {
+                slides[i].style.left = left + '%';
+                slides[i + 1].style.left = (left + 100) + '%';
+            } else {
+                slides[i].style.left = left/4 + '%';
+            }
+        }
+        if (e.distX > 0) {
+            if (slides[i - 1]) {
+                slides[i].style.left = left + '%';
+                slides[i - 1].style.left = (left-100)+'%';
+            } else {
+                slides[i].style.left = left/5 + '%';
+            }
+        }
+    }).on('moveend', function(e) {
+        wrap.removeClass('notransition');
+
+        slides[i].style.left = '';
+
+        if (slides[i+1])
+            slides[i+1].style.left = '';
+        if (slides[i-1])
+            slides[i-1].style.left = '';
+    });
+
+    $(document).on('click', '.nuggets li', function(e) {
+        var target = $('.nuggets li').index(e.currentTarget);
+        slides.eq(target).trigger('activate');
+        e.preventDefault();
+    });
+
+    setInterval(function(){
+        slides.eq(i).trigger('swipeleft');
+    }, 10000);
+
+
 
 
     $('#login .modal-header a.ui-btn').click(function(){
@@ -144,12 +1002,9 @@ $(document).ready(function() {
 
     $('.modal-backdrop').click(function(){return False;});
 
-    // Scale header a bit
-    var headerPad = parseInt($('.header-item').css('padding-top'), 10);
-
     $(window).scroll(function() {
-        var subv = Math.max(0, Math.min(10, $(document).scrollTop())) * 0.5;
-        $('.header-item').add('.header-title').css({'padding-top': headerPad - subv, 'padding-bottom': headerPad - subv});
+        var subv = Math.max(0, Math.min(10, $(document).scrollTop()))*0.7;
+        $('#header').css({'padding-top': 10 - subv, 'padding-bottom': 10 - subv});
     });
 
     $('#signup-header-link').bind('click' , function() {
@@ -179,45 +1034,14 @@ $(document).ready(function() {
         return false;
     });
 
-    //
-    // Signup modal behavior.
-    //
-
-    function validateSignupData() {
-        var mail = $('#email').val();
-        var name = $('#name').val();
-        var company_name = $('#company_name').val();
-        var numberofservers = $('#number_of_servers').val();
-        if (validateEmail(mail) && name && company_name && numberofservers) {
-            $('#signup-button').button('enable');
-        } else {
-            $('#signup-button').button('disable');
-        }
-    }
-    $(document).on('keyup change click', '#signup .modal-body input', function() {
-        validateSignupData();
-    });
-    $(document).on('change', '#signup .modal-body select', function() {
-        validateSignupData();
-    });
 
     $(document).on('keyup change click', '#pwreset .modal-body input', function() {
         var pass1 = $("#pwreset input[name='password']").val();
         var pass2 = $("#pwreset input[name='password_confirm']").val();
         if (pass1.length && pass1==pass2) {
-            $('#pwreset .modal-footer input').button('enable');
+            //$('#pwreset .modal-footer input').button('enable');
         } else {
-            $('#pwreset .modal-footer input').button('disable');
-        }
-    });
-
-    $(document).on('keyup change click', '#pwset .modal-body input', function() {
-        var pass1 = $("#pwset input[name='password']").val();
-        var pass2 = $("#pwset input[name='password_confirm']").val();
-        if (pass1.length && pass1==pass2) {
-            $('#pwset .modal-footer input').button('enable');
-        } else {
-            $('#pwset .modal-footer input').button('disable');
+            //$('#pwreset .modal-footer input').button('disable');
         }
     });
 
@@ -228,285 +1052,6 @@ $(document).ready(function() {
         $('#promo-question').hide();
     });
 
-    // Reset password client-side mail validation
-    $('#pwreset .modal-footer input').click(function(e) {
-        var $this = $(this),
-            inputfield = $('#pwreset .modal-body input'),
-            loader = $('#pwreset .modal-footer .ajax-loader'),
-            ajaxerror = $('#pwreset .modal-footer .ajax-error');
-        e.preventDefault();
-        e.stopPropagation();
-        if (!$this.hasClass('disabled')) {
-            var pass1 = $("#pwreset input[name='password']").val();
-            var pass2 = $("#pwreset input[name='password_confirm']").val();
-            if (pass1.length && pass1 != pass2) {
-                $('#pwreset .modal-footer input').button('disable');
-            }
-            else if (pass1.length < 6) {
-                ajaxerror.text('Password too short').show();
-            } else if (((!(pass1.match(/([0-9])/))) && (!(pass1.match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!(pass1.match(/([a-zA-Z])/)))) {
-                ajaxerror.text('Password strengh too low').show();
-            } else {
-                $this.addClass('disabled');
-                inputfield.attr('disabled', true);
-                loader.fadeIn(200);
-                var mail = inputfield.val();
-                var pwreset_key = document.location.search.split('?key=')[1];
-                $.ajax({
-                    type: "POST",
-                    data: 'password=' + encodeURIComponent(pass1) + '&key=' + pwreset_key,
-                    url: '/reset_password',
-                    headers: { "cache-control": "no-cache" },
-                    success: function(data) {
-                        loader.fadeOut(200);
-                        $this.removeClass('disabled');
-                        inputfield.attr('disabled', false);
-                        ajaxerror.text('Success!').show();
-                        setTimeout('window.location = "/#login";', 300);
-                        // google analytics, fire tracking event
-                        _gaq.push(['_trackEvent', 'Reset password', 'Success']);
-                    },
-                    error: function(jqXHR, textStatus, errorThrown) {
-                        loader.hide();
-                        $this.removeClass('disabled');
-                        inputfield.attr('disabled', false);
-                        if (jqXHR.status == 400){
-                            ajaxerror.text('Bad request!').show();
-                            // google analytics, fire tracking event
-                            _gaq.push(['_trackEvent', 'Forgot', 'Bad request']);
-                        } else if (jqXHR.status == 405) {
-                            ajaxerror.text('User not activated').show();
-                            // google analytics, fire tracking event
-                           _gaq.push(['_trackEvent', 'Reset password', 'Not activated']);
-                        } else {
-                            ajaxerror.text('Error while sending request.').show();
-                            // google analytics, fire tracking event
-                            _gaq.push(['_trackEvent', 'Reset password', 'Error']);
-                        }
-                        setTimeout(function() {
-                            ajaxerror.fadeOut(200, function() {
-                                ajaxerror.text('');
-                            });
-                        }, 2000);
-                    }
-                });
-            }
-        }
-    });
-
-    //TODO: DRY!make more generic and merge pwset and pwreset
-    // Set password client-side mail validation
-    $('#pwset .modal-footer input').click(function(e) {
-        // fire Activation tracking event
-        _gaq.push(['_trackEvent', 'Activation', 'Success']);
-        var $this = $(this),
-            inputfield = $('#pwset .modal-body input'),
-            loader = $('#pwset .modal-footer .ajax-loader'),
-            ajaxerror = $('#pwset .modal-footer .ajax-error');
-        e.preventDefault();
-        e.stopPropagation();
-        if (!$this.hasClass('disabled')) {
-            var pass1 = $("#pwset input[name='password']").val();
-            var pass2 = $("#pwset input[name='password_confirm']").val();
-            if (pass1.length && pass1 != pass2) {
-                $('#pwreset .modal-footer input').button('disable');
-            }
-            else if (pass1.length < 6) {
-                ajaxerror.text('Password too short').show();
-            } else if (((!(pass1.match(/([0-9])/))) && (!(pass1.match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!(pass1.match(/([a-zA-Z])/)))) {
-                ajaxerror.text('Password strengh too low').show();
-            } else {
-                $this.addClass('disabled');
-                inputfield.attr('disabled', true);
-                loader.fadeIn(200);
-                var mail = inputfield.val();
-                var pwset_key = document.location.search.split('?key=')[1];
-                $.ajax({
-                    type: 'POST',
-                    data: 'password=' + encodeURIComponent(pass1) + '&key=' + pwset_key,
-                    url: '/set_password',
-                    headers: {'cache-control': 'no-cache'},
-                    success: function(data) {
-                        loader.fadeOut(200);
-                        $this.removeClass('disabled');
-                        inputfield.attr('disabled', false);
-                        ajaxerror.text('Success!').show();
-
-                        sessionStorage.clear();
-                        sessionStorage.setItem('data', JSON.stringify(data));
-
-                        var planAllowsRedirection = true;
-                        var planRequiresRedirection = false;
-                        if (data.selectedPlan && (data.selectedPlan == 'Lite' || data.selectedPlan == 'Trial')) {
-                            planAllowsRedirection = false;
-                        }
-                        if (data.selectedPlan && (data.selectedPlan != 'Lite' && data.selectedPlan != 'Trial')) {
-                            planRequiresRedirection = true;
-                        }
-                        if ((data.sendToPurchase || planRequiresRedirection) && planAllowsRedirection) {
-                            window.location = '/account';
-                        } else {
-                            window.location = '/';
-                        }
-
-                        // google analytics, fire tracking event
-                        _gaq.push(['_trackEvent', 'Set password', 'Success']);
-                    },
-                    error: function(jqXHR, textStatus, errorThrown) {
-                        loader.hide();
-                        $this.removeClass('disabled');
-                        inputfield.attr('disabled', false);
-                        if (jqXHR.status == 400){
-                            ajaxerror.text('Bad request!').show();
-                            // google analytics, fire tracking event
-                            _gaq.push(['_trackEvent', 'Forgot', 'Bad request']);
-                        } else if (jqXHR.status == 405) {
-                            ajaxerror.text('User not activated').show();
-                            // google analytics, fire tracking event
-                           _gaq.push(['_trackEvent', 'set password', 'Not activated']);
-                        } else {
-                            ajaxerror.text('Error while sending request.').show();
-                            // google analytics, fire tracking event
-                            _gaq.push(['_trackEvent', 'set password', 'Error']);
-                        }
-                        setTimeout(function() {
-                            ajaxerror.fadeOut(200, function() {
-                                ajaxerror.text('');
-                            });
-                        }, 2000);
-                    }
-                });
-            }
-        }
-    });
-
-    // Register client-side mail validation
-    $('#signup-button').click(function(e) {
-        var $this = $(this),
-            mailfield = $('#signup .modal-body #email'),
-            loader = $('#signup .modal-footer .ajax-loader'),
-            ajaxerror = $('#signup .modal-footer .ajax-error');
-        e.preventDefault();
-        e.stopPropagation();
-        var name = $('#name').val();
-        var company_name = $('#company_name').val();
-        var numberofservers = $('#number_of_servers').val();
-        if (!$this.hasClass('disabled')) {
-            $this.addClass('disabled');
-            mailfield.attr('disabled', true);
-            loader.fadeIn(200);
-            var mail = mailfield.val();
-            $.ajax({
-                type: 'POST',
-                data: {'email': mail,
-                       'name': name,
-                       'company_name': company_name,
-                       'number_of_servers': numberofservers,
-                       'selected_plan': sessionStorage.getItem('selectedPlan'),
-                       'token': promoUrlToken,
-                },
-                url: '/register',
-                headers: { 'cache-control': 'no-cache' },
-                    success: function(data) {
-                        loader.fadeOut(200);
-                        $this.removeClass('disabled');
-                        mailfield.attr('disabled', false);
-                        $('#signup').dialog('close');
-                        setTimeout("$.mobile.changePage('#success-signup','none');",300);
-                        // google analytics, fire tracking event
-                        _gaq.push(['_trackEvent', 'Register', 'Success']);
-                    },
-                    error: function(jqXHR, textStatus, errorThrown) {
-                        loader.hide();
-                        $this.removeClass('disabled');
-                        mailfield.attr('disabled', false);
-                        if (jqXHR.status == 409){
-                            ajaxerror.text('Already registered!').show();
-                            // google analytics, fire tracking event
-                            _gaq.push(['_trackEvent', 'Register', 'Already registered']);
-                        } else if (jqXHR.status == 400) {
-                              ajaxerror.text(jqXHR.responseText).show();
-                              // google analytics, fire tracking event
-                              _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
-                        } else {
-                            ajaxerror.text('Error while sending request.').show();
-                            // google analytics, fire tracking event
-                            _gaq.push(['_trackEvent', 'Register', 'Error']);
-                        }
-                        setTimeout(function() {
-                        ajaxerror.fadeOut(200, function() {
-                            ajaxerror.text('');
-                        });
-                    }, 2000);
-                }
-            });
-       }
-    });
-
-    // Forgot password client-side mail validation
-    $(document).on('keyup change click', '#forgot .modal-body input', function() {
-        var mail = $(this).val();
-        if (validateEmail(mail)) {
-            $('#forgot .modal-footer input').button('enable');
-        } else {
-            $('#forgot .modal-footer input').button('disable');
-        }
-    });
-
-    // Forgot password client-side mail validation
-    $('#forgot .modal-footer input').click(function(e) {
-        var $this = $(this),
-            inputfield = $('#forgot .modal-body input'),
-            loader = $('#forgot .modal-footer .ajax-loader'),
-            ajaxerror = $('#forgot .modal-footer .ajax-error');
-        e.preventDefault();
-        e.stopPropagation();
-        if (!$this.hasClass('disabled')) {
-            $this.addClass('disabled');
-            inputfield.attr('disabled', true);
-            loader.fadeIn(200);
-            var mail = inputfield.val();
-            $.ajax({
-                type: "POST",
-                data: 'email=' + mail,
-                url: '/forgot',
-                headers: { "cache-control": "no-cache" },
-                success: function(data) {
-                    loader.fadeOut(200);
-                    $this.removeClass('disabled');
-                    inputfield.attr('disabled', false);
-                    $('#forgot').dialog('close');
-                    setTimeout("$.mobile.changePage('#success-forgot','none');",300);
-                    // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Forgot', 'Success']);
-                },
-                error: function(jqXHR, textStatus, errorThrown) {
-                    loader.hide();
-                    $this.removeClass('disabled');
-                    inputfield.attr('disabled', false);
-                    if (jqXHR.status == 400){
-                        ajaxerror.text('Bad request!').show();
-                        // google analytics, fire tracking event
-                        _gaq.push(['_trackEvent', 'Forgot', 'Bad request']);
-                    } else if (jqXHR.status == 405) {
-                        ajaxerror.text('User not activated').show();
-                        // google analytics, fire tracking event
-                       _gaq.push(['_trackEvent', 'Forgot', 'Not activated']);
-                    } else {
-                        ajaxerror.text('Error while sending request.').show();
-                        // google analytics, fire tracking event
-                        _gaq.push(['_trackEvent', 'Forgot', 'Error']);
-                    }
-                    setTimeout(function() {
-                        ajaxerror.fadeOut(200, function() {
-                            ajaxerror.text('');
-                        });
-                    }, 2000);
-                }
-            });
-
-        }
-    });
 
     //
     // Login modal behavior.
@@ -561,92 +1106,12 @@ $(document).ready(function() {
         }
     });
 
-    // Client side login mail validation + ajax request
-    $('#login form').submit(function(e) {
-        var $this = $(this),
-            mailfield = $('#login .modal-body #email'),
-            passfield = $('#login .modal-body #password'),
-            servfield = $('#login #service'),
-            retfield = $('#login #return_to'),
-            loader = $('#login .modal-footer .ajax-loader'),
-            ajaxerror = $('#login .modal-footer .ajax-error');
-        e.preventDefault();
-        e.stopPropagation();
-        if (!$this.hasClass('disabled')) {
-            $this.addClass('disabled');
-            mailfield.attr('disabled', true);
-            passfield.attr('disabled', true);
-            loader.fadeIn(200);
-            var mail = mailfield.val(),
-                pass = passfield.val(),
-                service = servfield.val(),
-                return_to = retfield.val();
-            $.ajax({
-                type: "POST",
-                data: {'email': mail, 'password': pass, 'service': service, 'return_to': return_to },
-                headers: { "cache-control": "no-cache" },
-                url: '/login',
-                success: function(data) {
-                    //loader.fadeOut(200);
-                    //$this.removeClass('disabled');
-                    //mailfield.attr('disabled', false);
-                    //passfield.attr('disabled', false);
-                    //$('#signup').modal("hide");
-                    //$('#success-signup').modal();
-                    // google analytics, fire tracking event
-                    sessionStorage.setItem('promo', null);
-                    if (data['redirect']) {
-                        window.location = data['redirect'];
-                    } else {
-                        window.location = "/";
-                    }
-                    // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Login', 'Success']);
-                },
-                error: function(jqXHR, textStatus, errorThrown) {
-                    loader.hide();
-                    $this.removeClass('disabled');
-                    mailfield.attr('disabled', false);
-                    passfield.attr('disabled', false);
-                    if (jqXHR.status == 401) {
-                        ajaxerror.text('Authentication failed.').show();
-                    } else {
-                        ajaxerror.text(jqXHR.responseText).show();
-                    }
-                    setTimeout(function() {
-                        ajaxerror.fadeOut(200, function() {
-                            ajaxerror.text('');
-                        });
-                    }, 5000);
-                    // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Login', 'Failure']);
-                }
-            });
-
-        }
-    });
 });
 
 function toggleLEDs() {
     $('#upper-right-back').toggleClass('turnon');
     setTimeout(toggleLEDs, Math.random() * 100 + 33);
 }
-
-// Close modals on escape
-function closeOnEscape(e) {
-    if (e.keyCode == 27) {
-        var target = $(e.currentTarget).closest('.modal');
-        target.dialog('close');
-    }
-    if (e.keyCode == 13) {
-        $('#pwreset .modal-footer input:enabled').click();
-        $('#pwset .modal-footer input:enabled').click();
-        $('#forgot .modal-footer input:enabled').click();
-    }
-}
-
-$(document).on('keyup keydown keypress', '.modal', closeOnEscape);
-$(document).on('keyup keydown keypress', '.modal input', closeOnEscape);
 
 $(document).on('pageshow', '#signup', function() {
     $('#signup-button').button('disable');
@@ -1430,89 +1895,3 @@ function validateEmail(elementValue){
                 settings: settings
         };
 });
-
-var wrap = jQuery('.testimonials'),
-            slides = wrap.find('.testimonial'),
-            active = slides.filter('.active'),
-            i = slides.index(active),
-            width = wrap.width();
-
-var slides = jQuery('.testimonial'),
-    i = 0;
-
-slides
-.on('swipeleft', function(e) {
-    if (i+1>=slides.length){
-        i=-1;
-    }
-    slides.eq(i + 1).trigger('activate');
-})
-.on('swiperight', function(e) {
-    slides.eq(i - 1).trigger('activate');
-})
-.on('activate', function(e) {
-    slides.eq(i).removeClass('active');
-    jQuery(e.target).addClass('active');
-    // Update the active slide index
-    i = slides.index(e.target);
-    $('.dot').removeClass('active');
-    $('.dot').eq(i).addClass('active');
-})
-.on('movestart', function(e) {
-    // If the movestart heads off in a upwards or downwards
-    // direction, prevent it so that the browser scrolls normally.
-    if ((e.distX > e.distY && e.distX < -e.distY) ||
-        (e.distX < e.distY && e.distX > -e.distY)) {
-        e.preventDefault();
-        return;
-    }
-
-    // To allow the slide to keep step with the finger,
-    // temporarily disable transitions.
-    wrap.addClass('notransition');
-})
-.on('move', function(e) {
-    var left = 100 * e.distX / wrap.width();
-    // Move slides with the finger
-    if (e.distX < 0) {
-        if (slides[i+1]) {
-            slides[i].style.left = left + '%';
-        slides[i+1].style.left = (left+100)+'%';
-    }
-    else {
-        slides[i].style.left = left/4 + '%';
-        }
-    }
-    if (e.distX > 0) {
-        if (slides[i-1]) {
-            slides[i].style.left = left + '%';
-        slides[i-1].style.left = (left-100)+'%';
-    }
-    else {
-        slides[i].style.left = left/5 + '%';
-            }
-        }
-})
-.on('moveend', function(e) {
-    wrap.removeClass('notransition');
-
-    slides[i].style.left = '';
-
-    if (slides[i+1]) {
-        slides[i+1].style.left = '';
-    }
-    if (slides[i-1]) {
-        slides[i-1].style.left = '';
-        }
-});
-
-$(document)
-.on('click', '.dot', function(e) {
-    var target = $('.dot').index(e.currentTarget);
-    slides.eq(target).trigger('activate');
-    e.preventDefault();
-});
-
-setInterval(function(){
-    slides.eq(i).trigger('swipeleft');
-}, 10000);

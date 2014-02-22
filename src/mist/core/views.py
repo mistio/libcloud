@@ -37,7 +37,6 @@ from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_rand_token
 
-from mist.io.exceptions import *
 from mist.core.exceptions import *
 
 from mist.core import config
@@ -597,7 +596,7 @@ def home(request):
             'core_uri': json.dumps(config.CORE_URI),
             'auth': json.dumps(True),
             'css_build': config.CSS_BUILD,
-            'js_build': config.JS_BUILD,
+            'js_build': json.dumps(config.JS_BUILD),
             'js_log_level': json.dumps(config.JS_LOG_LEVEL),
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
             'is_core': json.dumps(True),
@@ -759,8 +758,6 @@ def register(request):
     email = params.get('email').lower()
     promo_code = params.get('promo_code')
     name = params.get('name')
-    company_name = params.get('company_name')
-    number_of_servers = params.get('number_of_servers')
     token = params.get('token')
     selected_plan = params.get('selected_plan')
 
@@ -768,8 +765,6 @@ def register(request):
         raise RequiredParameterMissingError('email')
     if not name:
         raise RequiredParameterMissingError('name')
-    if not company_name or not number_of_servers:
-        raise RequiredParameterMissingError('user details')
 
     try:
         user = user_from_email(email)
@@ -790,8 +785,6 @@ def register(request):
         user.last_name = name[1] if len(name) > 1 else ''
         user.registration_date = time()
         user.status = 'pending'
-        user.feedback.company_name = company_name
-        user.feedback.number_of_servers = number_of_servers
         user.activation_key = get_rand_token()
         user.selected_plan = selected_plan
 
@@ -1098,8 +1091,8 @@ def update_monitoring(request):
             params.get('backend_tenant_name', ''),
             params['backend_title'],
             params.get('backend_region', ''),
-            remove_on_error = params['backend_provider'] != 'bare_metal'
-            )
+            remove_on_error = False,  # params['backend_provider'] != 'bare_metal'
+        )
         log.info("Recieved backend's information from standalone io.")
         if b_id != backend_id:
             mist.io.methods.delete_backend(user, b_id)
@@ -1244,6 +1237,9 @@ def rule_triggered(request):
     user = user_from_uuid(machine_uuid)
     backend_id, machine_id = user.resolve_uuid(machine_uuid)
     machine = user.backends[backend_id].machines[machine_id]
+    if not machine.hasMonitoring:
+        raise BadRequestError("machine doesn't have monitoring enabled")
+
     # Making sure we get triggered by mist.alert. If we don't auth
     # we'll have malicious users triggering arbitrary rules :S
     # FIXME: do proper auth, don't just compare the plaintext password :S
