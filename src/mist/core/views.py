@@ -1246,6 +1246,8 @@ def rule_triggered(request):
         raise RequiredParameterMissingError('rule_id')
     user = user_from_uuid(machine_uuid)
     machine = user.backends[backend_id].machines[machine_id]
+    if not machine.hasMonitoring:
+        raise BadRequestError("machine doesn't have monitoring enabled")
 
     # Making sure we get triggered by mist.alert. If we don't auth
     # we'll have malicious users triggering arbitrary rules :S
