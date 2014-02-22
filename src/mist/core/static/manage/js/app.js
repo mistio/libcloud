@@ -30,8 +30,8 @@ define( 'app', [
     'app/views/promo',*/
     'app/views/promo_list',/*
     'app/views/user_search',
-    'app/views/user_list_item',
-    'app/views/promo_list_item',
+    'app/views/user_list_item',*/
+    'app/views/promo_list_item',/*
     'app/views/invitation_dialog',
     'app/views/confirmation_dialog',
     'app/views/add_promo_code_dialog',
@@ -47,10 +47,10 @@ define( 'app', [
                 /*UserView,
                 UserListView,
                 PromoView,*/
-                PromoListView/*
+                PromoListView,/*
                 UserSearchView,
-                UserListItemView,
-                PromoListItemView,
+                UserListItemView,*/
+                PromoListItemView/*
                 InvitationView,
                 ConfirmationView,
                 PromoAddView,
@@ -98,9 +98,9 @@ define( 'app', [
 
         App.Router.map(function() {
             this.route('promos');
-            //this.route('promo', {
-            //    path : '/promos/:promo_id',
-            //});
+            this.route('promo', {
+                path : '/promos/:promo_id',
+            });
         });
 
 
@@ -108,11 +108,25 @@ define( 'app', [
 
         App.set('homeView', HomeView);
         App.set('promoListView', PromoListView);
+        App.set('promoListItemView', PromoListItemView);
 
 
         // Ember Controllers
 
         App.set('promosController', PromosController.create());
+
+
+        // Ember custom widgets
+
+        App.Checkbox = Ember.Checkbox;
+
+        App.TextField = Ember.TextField.extend({
+            autocapitalize: 'off',
+            attributeBindings: [
+                'data-theme',
+                'autocapitalize'
+            ],
+        });
 
         return App;
     }

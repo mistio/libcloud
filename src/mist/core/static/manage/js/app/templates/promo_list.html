@@ -29,12 +29,30 @@
             data-inset="true" 
             data-filter-placeholder="Filter promos ..."
             class="checkbox-list">
-            {{!#each Mist.promosController}}
-                {{!view Mist.PromoListItemView promoBinding="this"}}
-            {{!/each}}
+            {{#each Mist.promosController.content}}
+                {{view Mist.promoListItemView promoBinding="this" class="checkbox-link"}}
+            {{/each}}
         </ul>
 
         <div class="mid-padding"></div>
+
+    </div>
+
+    <div id="select-promos-popup" data-role="popup" data-transition="flip" data-position-to="#select-promos-btn">
+        <ul data-role='listview'>
+            <li data-icon="false">
+                <a {{action "selectionModeClicked" true target="view"}}>All</a>
+            </li>
+            <li data-icon="false">
+                <a {{action "selectionModeClicked" false target="view"}}>None</a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="single-action-footer" data-role="footer" data-theme="b">
+        <table><tbody><tr><td>
+            <a data-role="button" data-icon="delete" {{action "deleteClicked" target="view"}}>Delete</a>
+        </td></tr></tbody></table>
     </div>
 
 </div>

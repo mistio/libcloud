@@ -58,12 +58,49 @@ body {
 /* Ajax loader
 -----------------------------------------------------------------------------------------------------------*/
 .ajax-loader {
-    background-image: url("images/spinner.gif");
+    background-image: url("../ajax-loader.gif");
     background-position: center !important;
     background-repeat: no-repeat;
     margin: 0 auto;
     height: 16px;
     width: 16px;
+}
+
+
+/* Footer
+-----------------------------------------------------------------------------------------------------------*/
+.ui-footer {
+    position: fixed;
+    display: none;
+    z-index: 2000;
+    width: 100%;
+    bottom: 0;
+}
+.ui-footer table {
+    margin-left: -1px;
+    width: 100%;
+}
+.ui-footer a {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    width: 100%;
+    margin: 0;
+}
+
+@media only screen and  (max-width: 340px) {
+    .ui-footer .ui-btn {
+        font-size: 10px;
+        text-indent: 10px;
+    }
+}
+.ui-footer.single-action-footer td {
+    width: 99%;
+}
+.ui-footer.dual-action-footer td {
+    width: 50%;
+}
+.ui-footer.tri-action-footer td {
+    width: 33.3%;
 }
 
 
@@ -79,6 +116,82 @@ textarea {
 
 .ui-page > .content {
 	padding: 20px;
+}
+
+
+/* Checkbox list
+-----------------------------------------------------------------------------------------------------------*/
+ul.checkbox-list li {
+    background: #eeeeee /*{c-bup-background-color}*/ linear-gradient( #fff /*{c-bup-background-start}*/, #f1f1f1 /*{c-bup-background-end}*/) !important;
+    border: 1px #ccc solid;
+    margin-top: -1px;
+}
+ul.checkbox-list li:hover {
+    background: #dfdfdf linear-gradient( #f6f6f6 /*{c-bhover-background-start}*/, #e0e0e0 /*{c-bhover-background-end}*/) !important;
+}
+ul.checkbox-list li a {
+    padding-left: 0px !important;
+}
+ul.checkbox-list li a.has-monitoring:after {
+    opacity: 1;
+}
+.ui-icon-carat-r:after {
+    background-color: #666;
+    opacity: .6;    
+}
+ul.checkbox-list li a:focus {
+    box-shadow: none !important;
+}
+ul.checkbox-list li a, ul.checkbox-list li a:hover, ul.checkbox-list label, ul.checkbox-list label:hover {
+    background-color: transparent !important;
+    border-width: 0px !important;
+}
+ul.checkbox-list .ui-grid-b, ul.checkbox-list .ui-grid-a {
+    padding-top: 12px;
+}
+ul.checkbox-list li a, 
+ul.checkbox-list li a:active, 
+ul.checkbox-list li a:focus, 
+ul.checkbox-list li a:hover,
+ul.checkbox-list li label {
+    background: transparent !important;
+}
+
+/* Checkbox link
+-----------------------------------------------------------------------------------------------------------*/
+.checkbox-link a {
+    height: 40px;
+}
+.checkbox-link h3 {
+    width: 65%;
+    display: inline-block !important;
+}
+.checkbox-link .state h3 {
+    width: auto;
+    margin-left: 10px;
+}
+.checkbox-link .ui-checkbox {
+    margin: 0 !important;
+    float:left;
+}
+.checkbox-link .ui-checkbox input {
+    display: none;
+}
+.checkbox-link .ui-checkbox label {
+    border-radius: 0.1875em 0 0 0.1875em;
+    background-color: transparent;
+    margin: 0 !important;
+    border: none;
+    height: 41px;
+}
+.checkbox-link .tag {
+    border: 1px solid #bfbfbf;
+    margin: 1px;
+    color: #555 !important;
+    padding: 1px 7px;
+    float: right;
+    font-size: 12px;
+    font-weight: normal;
 }
 
 

@@ -12,7 +12,8 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
              */
 
             content: [],
-            loadingPromos: null,
+            selectedPromos: [],
+            loading: null,
 
             /**
              *
@@ -53,12 +54,35 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                 Ember.run(this, function() {
                     var newContent = [];
                     promos.forEach(function(promo) {
-                        newContent.push(promo);
+                        newContent.push(Promo.create(promo));
                     });
                     this.set('content', newContent);
-                    //this.trigger('onPromoListChange');
+                    this.trigger('onPromoListChange');
                 });
-            }
+            },
+
+
+            _updateSelectedPromos: function() {
+                Ember.run(this, function() {
+                    var newSelectedPromos = [];
+                    this.content.forEach(function(promo) {
+                        if (promo.selected) newSelectedPromos.push(promo);
+                    });
+                    this.set('selectedPromos', newSelectedPromos);
+                    this.trigger('onSelectedPromosChange');
+                });
+            },
+
+
+            /**
+             * 
+             *  Observers
+             * 
+             */
+
+            selectedPromosObserver: function() {
+                Ember.run.once(this, '_updateSelectedPromos');
+            }.observes('content.@each.selected')
         });
     }
 );
