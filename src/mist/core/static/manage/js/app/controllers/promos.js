@@ -12,8 +12,8 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
              */
 
             content: [],
-            selectedPromos: [],
             loading: null,
+            selectedPromos: [],
 
             /**
              *

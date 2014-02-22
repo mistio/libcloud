@@ -38,7 +38,7 @@ define('app/controllers/promo_create', ['app/models/promo', 'ember'],
                 
                 var d = new Date();
                 this.set('newPromoDay', d.getDate());
-                this.set('newPromoMonth', d.getMonth());
+                this.set('newPromoMonth', d.getMonth() + 1);
                 this.set('newPromoYear', d.getFullYear());
                 
                 this.set('newPromoHasBasic', false);
@@ -48,6 +48,11 @@ define('app/controllers/promo_create', ['app/models/promo', 'ember'],
                 $('#stripe-toggle').val('Yes').slider('refresh');
                 
                 this.newPromoObserver();
+            },
+
+            close: function() {
+                $('#create-promo-panel').panel('close');
+                this.clear();
             },
 
 
@@ -66,20 +71,22 @@ define('app/controllers/promo_create', ['app/models/promo', 'ember'],
                         $('.ui-page-active').height(panelHeight);
                     }
                 });
+                this.clear();
             },
 
             expirationObserver: function() {
+
                 // Preparation....
                 var day = parseInt(this.newPromoDay);
                 var month = parseInt(this.newPromoMonth);
                 var year = parseInt(this.newPromoYear);
                 
                 /* There is no need for you to understand how this shit works. The first gets the number of
-                 * days bettween today and the expiration date. The second gets the number of days in the
+                 * days between today and the expiration date. The second gets the number of days in the
                  * expiration's date month.
                  */
                 var date = new Date();
-                var dateDelta = Math.ceil(((new Date(year, month, day)).getTime() - date.getTime()) / (86400000));  // 1000 * 60 * 60 * 24
+                var dateDelta = Math.ceil(((new Date(year, month - 1, day)).getTime() - date.getTime()) / (86400000));  // 1000 * 60 * 60 * 24
                 var daysOfMonth = Math.round((new Date(year, month, 1) - new Date(year, month - 1, 1)) / (86400000));
 
                 // Upper date limit
@@ -125,9 +132,11 @@ define('app/controllers/promo_create', ['app/models/promo', 'ember'],
                 }
             }.observes('newPromoDiscount'),
 
-            addPromo: function() {
+            create: function(callback) {
                 
-                var payload = {
+                var that = this;
+                this.set('creatingPromo', true);
+                Mist.ajax.POST('/promo_codes', {
                     'plans' : this.newPromoPlans,
                     'title' : this.newPromoTitle,
                     'max_users' : parseInt(this.newPromoMaxUsers),
@@ -136,35 +145,14 @@ define('app/controllers/promo_create', ['app/models/promo', 'ember'],
                     'expiration' : this.newPromoExpiration,
                     'stripe_coupon': this.newPromoUseStripe,
                     'send_to_purchase': this.newPromoSendToPurchase
-                };
-                
-                var that = this;
-                $('#dialog-add-promo .ajax-loader').show();
-                $.ajax({
-                    url: '/promo_codes',
-                    type: 'POST',
-                    contentType: 'application/json',
-                    dataType: 'json',
-                    headers: { 'cache-control': 'no-cache' },
-                    data: JSON.stringify(payload),
-                    success: function(data) {
-                        $('#dialog-add-promo .ajax-loader').hide();
-                        Mist.promosController.pushObject(Promo.create(data));
-                        $('#dialog-add-promo').hide();
-                        $('#dialog-add-promo').popup('close');
-                        Ember.run.next(function() {
-                            try {
-                                $('#promos-list').listview();
-                                Ember.run.next(function() {
-                                    $('#promos-list').listview('refresh');
-                                });
-                            } catch (e) {}
-                        });
-                    },
-                    error: function(jqXHR) {
-                        $('#dialog-add-promo .ajax-loader').hide();
-                        alert(jqXHR.responseText);
-                    }
+                }).success(function(promo) {
+                    Mist.promosController.content.addObject(Promo.create(promo));
+                    Mist.promosController.trigger('onPromoListChange');
+                }).error(function(message) {
+                    Mist.notificationController.notify('Failed to create promo: ' + message);
+                }).complete(function(success, promo) {
+                    that.close();
+                    if (callback) callback(success, promo);
                 });
             },
 
@@ -181,6 +169,13 @@ define('app/controllers/promo_create', ['app/models/promo', 'ember'],
                 }
                 this.set('newPromoPlans', newPromoPlans.length ? newPromoPlans : null);
             }.observes('newPromoHasBasic', 'newPromoHasStartup', 'newPromoHasEnterprise'),
+
+
+            newPromoUseStripeObserver: function() {
+                if (!this.newPromoUseStripe) {
+                    this.set('newPromoDiscount', 100);
+                }
+            }.observes('newPromoUseStripe'),
 
             newPromoObserver: function() {
                 var ready = false;

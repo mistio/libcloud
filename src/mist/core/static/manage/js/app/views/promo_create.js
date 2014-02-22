@@ -9,45 +9,39 @@ define('app/views/promo_create', ['app/models/promo', 'text!app/templates/promo_
 
             template: Ember.Handlebars.compile(promo_create_html),
 
-/*
-            planClicked: function(event) {
-                var plan = event.target.title;
-                Mist.promoAddController.set('newPromoPlan', plan);
-                $('#select-plan-colapsible').trigger('collapse');
-                $('#select-plan-colapsible span.ui-btn-text').text(plan);
-            },
+            actions: {
 
-            useStripeToggled: function(useStripe) {
-                if (Mist.promoAddController.newPromoUseStripe && (Mist.promoAddController.newPromoDiscount != 100)) {
-                    Ember.run.next(function() {
-                        alert('How the heck are you gonna charge dat fellow without stripe??');
-                        $('#stripe-toggle').val('Yes').slider('refresh').trigger('slidestop');
-                    });
-                    return;
-                }
-                Mist.promoAddController.set('newPromoUseStripe', !Mist.promoAddController.newPromoUseStripe);
-            },
 
-            discountObserver: function() {
-                if ((!Mist.promoAddController.newPromoUseStripe) && (Mist.promoAddController.newPromoDiscount != 100)) {
-                    Mist.promoAddController.set('newPromoUseStripe', true);
-                    $('#stripe-toggle').val('Yes').slider('refresh');
-                }
-            }.observes('Mist.promoAddController.newPromoDiscount'),
+                planClicked: function(event) {
+                    var plan = event.target.title;
+                    Mist.promoCreateController.set('newPromoPlan', plan);
+                    $('#select-plan-colapsible').trigger('collapse');
+                    $('#select-plan-colapsible span.ui-btn-text').text(plan);
+                },
 
-            backClicked: function() {
-                $('#dialog-add-promo').popup('close');
-                $('#dialog-add-promo').hide();
-            },
+                useStripeToggled: function(useStripe) {
+                    Mist.promoCreateController.set('newPromoUseStripe', !Mist.promoCreateController.newPromoUseStripe);
+                },
 
-            addClicked: function() {
-                if (Mist.promoAddController.newPromoReady) {
-                    Mist.promoAddController.addPromo();
-                } else {
-                    alert('Fill all fields');
+                discountObserver: function() {
+                    if ((!Mist.promoCreateController.newPromoUseStripe) && (Mist.promoCreateController.newPromoDiscount != 100)) {
+                        Mist.promoCreateController.set('newPromoUseStripe', true);
+                        $('#stripe-toggle').val('Yes').slider('refresh');
+                    }
+                }.observes('Mist.promoCreateController.newPromoDiscount'),
+
+                backClicked: function() {
+                    Mist.promoCreateController.close();
+                },
+
+                createClicked: function() {
+                    if (Mist.promoCreateController.newPromoReady) {
+                        Mist.promoCreateController.create();
+                    } else {
+                        Mist.notificationController.notify('Fill all fields');
+                    }
                 }
             }
-*/
         });
     }
 );

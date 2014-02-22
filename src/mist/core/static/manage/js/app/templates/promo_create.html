@@ -1,8 +1,4 @@
-<div id="create-promo-panel"
-     class="side-panel" 
-     data-role="panel" 
-     data-position="right" 
-     data-display="overlay">
+<div id="create-promo-panel" class="side-panel" data-role="panel" data-position="right" data-display="overlay">
 
     <div data-role="header" data-theme="b">
         <h1>Create promo</h1>
@@ -10,63 +6,115 @@
 
     <div role="main" class="content" data-theme="a">
 
+        <!-- 
+            Plan Title
+        -->
+
         <label for="promo-title">Title:</label>
         {{view Mist.TextField
                id="promo-title"
-               valueBinding="Mist.promoAddController.newPromoTitle"}}
+               valueBinding="Mist.promoCreateController.newPromoTitle"}}
+
+        <!-- 
+            Plan Checkboxes
+        -->
 
         <label>Plans:</label>
-        <label>{{view Mist.Checkbox checkedBinding="Mist.promoAddController.newPromoHasBasic" data-mini="true"}}Basic</label>
-        <label>{{view Mist.Checkbox checkedBinding="Mist.promoAddController.newPromoHasStartup" data-mini="true"}}Startup</label>
-        <label>{{view Mist.Checkbox checkedBinding="Mist.promoAddController.newPromoHasEnterprise" data-mini="true"}}Enterprise</label>
-        
+
+        <label>{{view Mist.Checkbox
+                      data-mini="true"
+                      checkedBinding="Mist.promoCreateController.newPromoHasBasic"}}
+                Basic
+        </label>
+
+        <label>{{view Mist.Checkbox
+                      data-mini="true"
+                      checkedBinding="Mist.promoCreateController.newPromoHasStartup"}}
+                Startup
+        </label>
+
+        <label>{{view Mist.Checkbox
+                      data-mini="true"
+                      checkedBinding="Mist.promoCreateController.newPromoHasEnterprise"}}
+                Enterprise
+        </label>
+
+        <!-- 
+            Send to purchase after registration
+        -->
+
         <label>Redirect user to account after registration:</label>
-        <label>{{view Mist.Checkbox checkedBinding="Mist.promoAddController.newPromoSendToPurchase" data-mini="true"}}Send to Purchase</label>
+        <label>{{view Mist.Checkbox
+                      data-mini="true"
+                      checkedBinding="Mist.promoCreateController.newPromoSendToPurchase"}}
+                Send to Purchase
+        </label>
+
+        <!-- 
+            Promo discount
+        -->
 
         <label for="promo-discount">Discount: <span>(%)</span></label>
         {{view Mist.TextField
                id="promo-discount"
-               valueBinding="Mist.promoAddController.newPromoDiscount"}}
-    
-        <div data-role="fieldcontain">
-            <label for="stripe-toggle">Use stripe for charging:</label>
-            <select id="stripe-toggle" data-role="slider" data-mini="true" {{action "useStripeToggled" on="change" target="view"}}>
-                <option value="No">No</option>
-                <option value="Yes">Yes</option>
-            </select>
-        </div>
-        
+               valueBinding="Mist.promoCreateController.newPromoDiscount"}}
+
+        <!-- 
+            Use stripe
+        -->
+
+        <label for="stripe-toggle">Use stripe for charging:</label>
+        <select id="stripe-toggle" data-role="slider"
+                {{action "useStripeToggled" on="change" target="view"}}>
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+        </select>
+
+        <!-- 
+            Promo duration
+        -->
+
         <label for="#promo-duration">Duration: <span>(days)</span></label>
         {{view Mist.TextField
                id="promo-duration"
-               valueBinding="Mist.promoAddController.newPromoDuration"}}
+               valueBinding="Mist.promoCreateController.newPromoDuration"}}
+
+        <!-- 
+            Maximum users
+        -->
 
         <label for="#promo-users">Max number of users:</label>
         {{view Mist.TextField
                id="promo-users"
-               valueBinding="Mist.promoAddController.newPromoMaxUsers"}}
+               valueBinding="Mist.promoCreateController.newPromoMaxUsers"}}
+
+        <!-- 
+            Promo expiration
+        -->
 
         <label for="promo-day">Expiration date: <span>(DD/MM/YYYY)</span></label>
-        <div>
+        <div id="promo-timepicker">
             {{view Mist.TextField
                    id="promo-day"
                    class="date"
-                   type="number"
-                   valueBinding="Mist.promoAddController.newPromoDay"}}
+                   valueBinding="Mist.promoCreateController.newPromoDay"}}
             {{view Mist.TextField
                    id="promo-month"
                    class="date"
-                   type="number"
-                   valueBinding="Mist.promoAddController.newPromoMonth"}}
+                   valueBinding="Mist.promoCreateController.newPromoMonth"}}
             {{view Mist.TextField
                    id="promo-year"
                    class="date"
-                   type="number"
-                   valueBinding="Mist.promoAddController.newPromoYear"}}
+                   valueBinding="Mist.promoCreateController.newPromoYear"}}
         </div>
+
         <div id="time-from-now">
-            <span>{{Mist.promoAddController.timeFromNow}}</span>
+            <span>{{Mist.promoCreateController.timeFromNow}}</span>
         </div>
+
+        {{#if Mist.promoCreateController.creatingPromo}}
+            <div class="ajax-loader"></div>
+        {{/if}}
 
         <div class="ok-cancel" data-role="ui-grid-a" >
             <div class="ui-block-a">

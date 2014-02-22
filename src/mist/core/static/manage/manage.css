@@ -381,3 +381,40 @@ ul.checkbox-list li label {
     }
 }
 
+
+/* Create Promo Panel
+-----------------------------------------------------------------------------------------------------------*/
+
+#create-promo-panel #stripe-toggle-label {
+    display: inline-block;
+}
+#create-promo-panel .ui-slider {
+    display: inline-block;
+    float: right;
+}
+#create-promo-panel #time-from-now {
+    margin-top: -13px;
+    text-align: center;
+}
+#create-promo-panel #promo-timepicker .ui-input-text {
+    display: inline-block;
+    text-align: center;
+    width: 32%;
+    margin-bottom: 20px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
