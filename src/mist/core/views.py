@@ -525,6 +525,18 @@ def promo_code(request):
     return promo.api_view()
 
 
+@view_config(route_name='promo_code', request_method='DELETE')
+def delete_promo_code(request):
+    """Delete specified promo code"""
+    code = request.matchdict['promo_code']
+    promo = Promo()
+    promo.get_from_code(code)
+    if not promo:
+        raise NotFoundError("promo '%s'" % code)
+    promo.delete()
+    return OK
+
+
 def splash_layout():
     """Really unsure about how this works."""
     renderer = get_renderer("templates/splash.pt")
