@@ -19,7 +19,7 @@ require.config({
 // Load our app
 define( 'app', [
     'jquery',
-    //'app/controllers/users',
+    'app/controllers/users',
     'app/controllers/promos',
     'app/controllers/promo_create',
     //'app/controllers/user_search',
@@ -39,7 +39,7 @@ define( 'app', [
     'app/views/user_change_status_dialog',*/
     'ember'
     ], function($,
-                //UsersController,
+                UsersController,
                 PromosController,
                 PromoCreateController,
                 //UserSearchController,
@@ -101,6 +101,7 @@ define( 'app', [
         // Ember routes and routers
 
         App.Router.map(function() {
+            this.route('users');
             this.route('promos');
             this.route('promo', {
                 path : '/promos/:promo_id',
@@ -150,6 +151,7 @@ define( 'app', [
 
         // Ember Controllers
 
+        App.set('usersController', UsersController.create());
         App.set('promosController', PromosController.create());
         App.set('promoCreateController', PromoCreateController.create());
         App.set('confirmationController', ConfirmationController.create());

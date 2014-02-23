@@ -11,7 +11,14 @@
     <div role="main" class="content" data-theme="a">
 
         <ul data-role="listview" data-inset="true">
-            <li><a>Users</a></li>
+            <li>
+                {{#link-to "users"}}Users
+                    {{#if Mist.usersController.loading}}
+                    <div class="ajax-loader"></div>
+                    {{/if}}
+                    <span class="ui-li-count">{{Mist.usersController.content.length}}</span>
+                {{/link-to}}
+            </li>
             <li>
                 {{#link-to "promos"}}Promos
                     {{#if Mist.promosController.loading}}

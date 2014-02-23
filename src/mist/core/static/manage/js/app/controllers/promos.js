@@ -44,7 +44,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
              *
              */
 
-             deletePromo: function(promoTitle, callback) {
+            deletePromo: function(promoTitle, callback) {
                 var that = this;
                 this.set('deletingPromo', true);
                 Mist.ajax.DELETE('/promo_codes/' + promoTitle, {
@@ -56,7 +56,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                     that.set('deletingPromo', false);
                     if (callback) callback(success, promos);
                 });
-             },
+            },
 
 
             getRequestedPromo: function() {
@@ -66,9 +66,9 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             },
 
 
-             getPromo: function(promoTitle) {
+            getPromo: function(promoTitle) {
                 return this.content.findBy('title', promoTitle);
-             },
+            },
 
 
             /**

@@ -1,79 +1,64 @@
-define('app/controllers/users', [
-    'app/models/user',
-    'ember'
-    ],
+define('app/controllers/users', ['app/models/user', 'ember'],
     /**
-     * Users controller
+     *  Users Controller
      *
-     * @returns Class
+     *  @returns Class
      */
     function(User) {
-        return Ember.ArrayController.extend({
+        return Ember.ArrayController.extend(Ember.Evented, {
+
+            /**
+             *  Properties
+             */
+
             content: [],
-            userCount: 0,
-            state: "waiting",
+            loading: null,
 
-            getUserCount: function(){
-                this.set('userCount', this.content.length);
-            },
+            /**
+             *
+             *  Initialization
+             *
+             */
 
-            inviteUsers: function(emails){
-                $('#invitation-dialog .ajax-loader').fadeIn(200);
-                console.log('Inviting users ', emails);
-
-                var payload = { 'emails':emails };
+            load: function(callback) {
 
                 var that = this;
-                $.ajax({
-                    url: 'invitation',
-                    type: 'POST',
-                    headers: { "cache-control": "no-cache" },
-                    contentType: 'application/json',
-                    data: JSON.stringify(payload),
-                    dataType: 'json',
-                    success: function(data) {
-                        info('Succesfully invited ', emails);
-                        $('#invitation-dialog .ajax-loader').hide();
-                        window.history.go(-1);
-                    },
-                    error: function(jqXHR, textstate, errorThrown) {
-                        error(textstate, errorThrown, 'when inviting users');
-                        $('#invitation-dialog .ajax-loader').hide();
-                    }
+                this.set('loading', true);
+                Mist.ajax.GET('/users', {
+                }).success(function(users) {
+                    that._setContent(users);
+                }).error(function() {
+                    that._reload();
+                    Mist.notificationController.notify('Failed to load users');
+                }).complete(function(success, users) {
+                    that.set('loading', false);
+                    if (callback) callback(success, users);
                 });
+            }.on('init'),
+
+
+            /**
+             *
+             *  Pseudo-Private Methods
+             *
+             */
+
+            _reload: function() {
+                Ember.run.later(this, function() {
+                    this.load();
+                }, 2000);
             },
 
-            init: function() {
 
-                var that = this;
-
-                //Ember.run.next(function(){
-                    $.getJSON('/users', function(data) {
-                        data.forEach(function(item){
-                            that.pushObject(User.create(item));
-                        });
-                        var content = new Array ();
-	                        if (Mist.usersController.content.length > 30) {
-	                        
-	                        for (var i =0; i <30; i++) {
-	                        	content.push(Mist.usersController.content[i]);
-	                        }
-	                        Mist.set('renderedUsers', content);
-                        }else {
-                        	for (var i=0; i<Mist.usersController.content.length;i++){
-	                        	content.push(Mist.usersController.content[i]);                        		
-                        	}
-                        	Mist.set('renderedUsers', content);
-                        }
-                    }).error(function() {
-                        error(textstate, errorThrown, 'when loading users');
-                    //});
-                    /*
-                    Ember.run.next(function(){
-                        try {
-                            $('#home-menu').listview('refresh');
-                        } catch(e) { $('#home-menu').listview(); }
-                    });*/
+            _setContent: function(users) {
+                Ember.run(this, function() {
+                    var newContent = [];
+                    users.forEach(function(user) {
+                        user.id = user.email;
+                        newContent.push(User.create(user));
+                    });
+                    this.set('content', newContent);
+                    this.trigger('onUserListChange');
                 });
             }
         });

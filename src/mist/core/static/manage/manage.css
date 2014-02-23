@@ -13,7 +13,7 @@
     position: absolute;
     left: 0;
     top: 0;
-    background: linear-gradient( #3c3c3c /*{a-bar-background-start}*/, #111 /*{a-bar-background-end}*/) /*{b-bar-background-color}*/;
+    background: linear-gradient(#3c3c3c, #111);
     z-index: 100000;
 }
 
@@ -397,8 +397,23 @@ textarea {
     display: block;
 }
 
+/* Home View
+-----------------------------------------------------------------------------------------------------------*/
 
-
+#home-page .ui-listview {
+    clear: both;
+}
+#home-page .ui-listview .ajax-loader {
+    display: inline;
+    float: right;
+    position: relative;
+    right: 35px;
+}
+@-moz-document url-prefix() {
+    #home-page .ui-listview .ajax-loader {
+        margin-top: -18px;
+    }
+}
 
 
 
