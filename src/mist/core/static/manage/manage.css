@@ -136,46 +136,12 @@ textarea {
 }
 
 
-/* Checkbox list
------------------------------------------------------------------------------------------------------------*/
-ul.checkbox-list li {
-    background: #eeeeee /*{c-bup-background-color}*/ linear-gradient( #fff /*{c-bup-background-start}*/, #f1f1f1 /*{c-bup-background-end}*/) !important;
-    border: 1px #ccc solid;
-    margin-top: -1px;
-}
-ul.checkbox-list li:hover {
-    background: #dfdfdf linear-gradient( #f6f6f6 /*{c-bhover-background-start}*/, #e0e0e0 /*{c-bhover-background-end}*/) !important;
-}
-ul.checkbox-list li a {
-    padding-left: 0px !important;
-}
-ul.checkbox-list li a.has-monitoring:after {
-    opacity: 1;
-}
-.ui-icon-carat-r:after {
-    background-color: #666;
-    opacity: .6;    
-}
-ul.checkbox-list li a:focus {
-    box-shadow: none !important;
-}
-ul.checkbox-list li a, ul.checkbox-list li a:hover, ul.checkbox-list label, ul.checkbox-list label:hover {
-    background-color: transparent !important;
-    border-width: 0px !important;
-}
-ul.checkbox-list .ui-grid-b, ul.checkbox-list .ui-grid-a {
-    padding-top: 12px;
-}
-ul.checkbox-list li a, 
-ul.checkbox-list li a:active, 
-ul.checkbox-list li a:focus, 
-ul.checkbox-list li a:hover,
-ul.checkbox-list li label {
-    background: transparent !important;
-}
-
 /* Checkbox link
 -----------------------------------------------------------------------------------------------------------*/
+
+.checkbox-link .ui-grid-a, .checkbox-link .ui-grid-b {
+    padding-top: 12px;
+}
 .checkbox-link a {
     height: 40px;
 }
@@ -398,9 +364,11 @@ ul.checkbox-list li label {
 }
 #create-promo-panel #promo-timepicker .ui-input-text {
     display: inline-block;
-    text-align: center;
     width: 31%;
     margin-bottom: 20px;
+}
+#create-promo-panel #promo-timepicker input {
+    text-align: center;
 }
 
 
