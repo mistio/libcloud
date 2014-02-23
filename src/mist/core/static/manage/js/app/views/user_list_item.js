@@ -1,20 +1,16 @@
-define('app/views/user_list_item', [
-    'text!app/templates/user_list_item.html','ember'],
+define('app/views/user_list_item', ['app/views/list_item', 'text!app/templates/user_list_item.html','ember'],
     /**
+     *  User List Item
      *
-     * Key page
-     *
-     * @returns Class
+     *  @returns Class
      */
-    function(user_list_item_html) {
-        return Ember.View.extend({
-            tagName: false,
+    function(ListItemView, user_list_item_html) {
+        return ListItemView.extend({
 
-            init: function() {
-                // cannot have template in home.pt as pt complains
-                this.set('template', Ember.Handlebars.compile(user_list_item_html));
-            },
+            user: null,
+            template: Ember.Handlebars.compile(user_list_item_html)
 
+/*
             userSelected: function(){
                 log('selected changed');
 
@@ -50,6 +46,7 @@ define('app/views/user_list_item', [
             userClick: function(){
                 Mist.set('user', this.user);
             }
+            */
         });
     }
 );

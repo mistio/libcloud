@@ -26,14 +26,14 @@ define( 'app', [
     'app/controllers/confirmation',
     'app/controllers/notification',
     'app/views/home',
-    /*'app/views/user',
-    'app/views/users',*/
+    //'app/views/user',
+    'app/views/user_list',
     'app/views/promo',
     'app/views/promo_list',
     //'app/views/user_search',
     'app/views/promo_create',
     'app/views/confirmation',
-    //'app/views/user_list_item',
+    'app/views/user_list_item',
     'app/views/promo_list_item',
     /*'app/views/invitation_dialog',
     'app/views/user_change_status_dialog',*/
@@ -46,14 +46,14 @@ define( 'app', [
                 ConfirmationController,
                 NotificationController,
                 HomeView,
-                /*UserView,
-                UserListView,*/
+                //UserView,
+                UserListView,
                 PromoView,
                 PromoListView,
                 //UserSearchView,
                 PromoCreateView,
                 ConfirmationView,
-                //UserListItemView,
+                UserListItemView,
                 PromoListItemView
                 /*InvitationView,
                 ConfirmationView,
@@ -102,6 +102,9 @@ define( 'app', [
 
         App.Router.map(function() {
             this.route('users');
+            this.route('user', {
+                path : '/users/:user_id',
+            });
             this.route('promos');
             this.route('promo', {
                 path : '/promos/:promo_id',
@@ -143,9 +146,11 @@ define( 'app', [
 
         App.set('homeView', HomeView);
         App.set('promoView', PromoView);
+        App.set('userListView', UserListView);
         App.set('promoListView', PromoListView);
         App.set('promoCreateView', PromoCreateView);
         App.set('confirmationView', ConfirmationView);
+        App.set('userListItemView', UserListItemView);
         App.set('promoListItemView', PromoListItemView);
 
 

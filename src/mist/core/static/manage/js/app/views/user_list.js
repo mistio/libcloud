@@ -1,18 +1,15 @@
-define('app/views/users', [
-    'text!app/templates/users.html','ember'],
+define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.html','ember'],
     /**
+     *  User List View
      *
-     * Users page
-     *
-     * @returns Class
+     *  @returns Class
      */
-    function(users_html) {
-        return Ember.View.extend({
-            tagName: false,
-            searchMode: false,
+    function(PageView, user_list_html) {
+        return PageView.extend({
 
-            template: Ember.Handlebars.compile(users_html),
-            
+            searchMode: false,
+            template: Ember.Handlebars.compile(user_list_html),
+            /*
             flipSearchMode: function(mode) {
                 mode = this.searchMode;
                 this.set('searchMode', !mode);
@@ -22,7 +19,7 @@ define('app/views/users', [
                     $('#search-users').fadeOut(500); 
                 }
                 Ember.run.next(function() {
-                    $('.flip-search-button').button();
+                    $('.flip-search-button').parent().trigger('create');
                 });
             },
             
@@ -107,6 +104,7 @@ define('app/views/users', [
                 	}
             	}
             }
+            */
         });
     }
 );

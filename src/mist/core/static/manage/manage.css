@@ -216,13 +216,13 @@ textarea {
 
 /* Filtered list headers
 -----------------------------------------------------------------------------------------------------------*/
-#promo-list-page .ui-filterable  {    
+#promo-list-page .ui-filterable {    
     margin: 10px 118px -44px 118px !important;
     position: relative;
     top: -49px;
 }
 
-#promo-list-page .ui-filterable input {
+#promo-list-page .ui-filterable input, #user-list-page .ui-filterable input {
     min-height: 2.50em;
 }
 
@@ -416,8 +416,12 @@ textarea {
 }
 
 
+/* User List View
+-----------------------------------------------------------------------------------------------------------*/
 
-
+#user-list-page .flip-search-button {
+    float: left;
+}
 
 
 

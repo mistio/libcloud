@@ -1,0 +1,63 @@
+<div id="user-list-page" data-role="page" class="ui-page-active">
+
+    <div data-role="header" data-theme="b">
+
+        <a class="responsive-button" data-icon="home" href="#">Home</a>
+
+        <h1>Users</h1>
+
+    </div>
+ 
+ 
+    <div role="main" class="ui-content" data-theme="c">
+
+        {{!#if view.searchMode}}
+        <!--a class="flip-search-button responsive-button" 
+           data-role="button" 
+           data-icon="arrow-u"
+           data-theme="b"
+           {{action flipSearchMode target="view"}}>Close</a>
+        {{!else}}
+        <a class="flip-search-button responsive-button" 
+           data-role="button"
+           data-icon="arrow-d"
+           data-theme="b"
+           {{action flipSearchMode target="view"}}>Search</a-->
+        {{!/if}}
+        
+        <ul data-role="listview" 
+            data-filter="true" 
+            data-inset="true" 
+            data-filter-placeholder="Filter users ..."
+            class="checkbox-list">
+            {{#each Mist.usersController}}
+                {{view Mist.userListItemView userBinding="this" class="checkbox-link"}}
+            {{/each}}
+        </ul>
+
+        <div class="mid-padding"></div>
+    </div>
+    
+    <div class="users-footer" data-role="footer" data-theme="a">
+        <div class="actions" data-role="controlgroup" data-type="horizontal">
+            <a href="#dialog-confirm"
+                class="action-links"
+                id="users-button-delete"
+                data-role="button"
+                data-icon="delete"
+                data-rel="popup"
+                data-transition="slideup"
+                {{action deleteUser}}>Delete</a>
+
+            <a href="#dialog-change-status"
+                class="action-links"
+                id="users-button-status"
+                data-role="button"
+                data-icon="gear"
+                data-rel="popup"
+                data-transition="slideup"
+                {{action changeStatus}}>Change status</a>
+        </div>
+    </div>
+
+</div>
