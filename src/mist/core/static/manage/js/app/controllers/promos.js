@@ -13,6 +13,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
 
             content: [],
             loading: null,
+            promoRequest: null,
             selectedPromos: [],
 
             /**
@@ -32,7 +33,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                     Mist.notificationController.notify('Failed to load promos');
                 }).complete(function(success, promos) {
                     that.set('loading', false);
-                    if (callback) that.callback(success, promos);
+                    if (callback) callback(success, promos);
                 });
             }.on('init'),
 
@@ -53,9 +54,16 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                     Mist.notificationController.notify('Failed to delete promo: ' + promoTitle);
                 }).complete(function(success, promos) {
                     that.set('deletingPromo', false);
-                    if (callback) that.callback(success, promos);
+                    if (callback) callback(success, promos);
                 });
              },
+
+
+            getRequestedPromo: function() {
+                if (this.promoRequest) {
+                    return this.getPromo(this.promoRequest);
+                }
+            },
 
 
              getPromo: function(promoTitle) {

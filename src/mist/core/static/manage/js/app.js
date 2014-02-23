@@ -27,8 +27,8 @@ define( 'app', [
     'app/controllers/notification',
     'app/views/home',
     /*'app/views/user',
-    'app/views/users',
-    'app/views/promo',*/
+    'app/views/users',*/
+    'app/views/promo',
     'app/views/promo_list',
     //'app/views/user_search',
     'app/views/promo_create',
@@ -47,8 +47,8 @@ define( 'app', [
                 NotificationController,
                 HomeView,
                 /*UserView,
-                UserListView,
-                PromoView,*/
+                UserListView,*/
+                PromoView,
                 PromoListView,
                 //UserSearchView,
                 PromoCreateView,
@@ -95,6 +95,7 @@ define( 'app', [
 
         window.Mist = App;
         App.set('ajax', new AJAX());
+        App.set('baseUrl', window.location.href.split('/manage')[0]);
 
 
         // Ember routes and routers
@@ -106,10 +107,41 @@ define( 'app', [
             });
         });
 
+        App.PromosRoute = Ember.Route.extend({
+            activate: function() {
+                Ember.run.next(function() {
+                    document.title = 'mist.io - promos';
+                });
+            },
+            exit: function() {
+                Mist.promosController.content.forEach(function(promo){
+                     promo.set('selected', false);
+                });
+            }
+        });
+
+        App.PromoRoute = Ember.Route.extend({
+            activate: function() {
+                Ember.run.next(function() {
+                    document.title = 'mist.io - ' + Mist.getPromoIdByUrl();
+                });
+            },
+            redirect: function() {
+                Mist.promosController.set('promoRequest', Mist.getPromoIdByUrl());
+            },
+            model: function() {
+                if (Mist.promosController.loading) {
+                    return {title: ''};
+                }
+                return Mist.promosController.getPromo(Mist.getPromoIdByUrl());
+            }
+        });
+
 
         // Ember views
 
         App.set('homeView', HomeView);
+        App.set('promoView', PromoView);
         App.set('promoListView', PromoListView);
         App.set('promoCreateView', PromoCreateView);
         App.set('confirmationView', ConfirmationView);
@@ -139,6 +171,15 @@ define( 'app', [
                 'autocapitalize'
             ],
         });
+
+
+        // Mist functions
+
+        App.getPromoIdByUrl = function() {
+            return window.location.href.split('/')[5];
+        }
+
+        
 
         return App;
     }

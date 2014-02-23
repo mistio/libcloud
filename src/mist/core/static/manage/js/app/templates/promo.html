@@ -1,75 +1,86 @@
-<div data-role="page" id="promo">
+<div id="promo-page" data-role="page" class="ui-page-active">
 
-    <div data-role="header">
-        <a href="#promos"
-            data-icon="arrow-l"
-            data-direction="reverse"
-            class="ui-btn-left">Promos</a>
+    <div data-role="header" data-theme="b">
 
-        <h1>{{Mist.promo.title}}</h1>
-    </div>
+        <a class="responsive-button" data-icon="carat-l" href="#/promos">Promos</a>
 
-    <div class="single-view-header">
-
-        <h3 class="single-view-name">{{Mist.promo.title}}</h3>
+        <h1>{{view.promo.title}}</h1>
 
     </div>
 
-    <div data-role="content">
+    <div role="main" class="ui-content" data-theme="a">
+
         <div data-role="collapsible" data-collapsed="false">
             <h3>Promo Info</h3>
-            <table id="promo-basic-table">
+            <table class="info-table">
                 <tr>
-                    <td class="key">Plans</td>
-                    {{#each Mist.promo.plans}}
-                    <td class="value">
-                        <span class="tag">{{this}}</span>
+                    <td>Plans</td>
+                    {{#each view.promo.plans}}
+                    <td>
+                        <span>{{this}}</span>
                     </td>
                     {{/each}}
                 </tr>
                 <tr>
-                    <td class="key">Discount</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.promo.discount}} %</span>
+                    <td>Discount</td>
+                    <td>
+                        <span>{{view.promo.discount}} %</span>
                     </td>
                 </tr>
                 <tr>
-                    <td class="key">Duration</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.promo.duration}} days</span>
+                    <td>Duration</td>
+                    <td>
+                        <span>{{view.promo.duration}} days</span>
                     </td>
                 </tr>
                 <tr>
-                    <td class="key">Max number of users</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.promo.maxUsers}}</span>
+                    <td>Max number of users</td>
+                    <td>
+                        <span>{{view.promo.maxUsers}}</span>
                     </td>
                 </tr>
                 <tr>
-                    <td class="key">Expiration</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.promo.expiration}}</span>
+                    <td>Expiration</td>
+                    <td>
+                        <span>{{view.promo.expiration}}</span>
                     </td>
                 </tr>
                 <tr>
-                    <td class="key">Url token</td>
-                    <td class="value">
-                        <span class="tag">/?p={{Mist.promo.urlToken}}</span>
+                    <td>Url token</td>
+                    <td>
+                        <span>{{view.promo.urlToken}}</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Full link</td>
+                    <td>
+                        <span>{{Mist.baseUrl}}/?p={{view.promo.urlToken}}</span>
                     </td>
                 </tr>
             </table>
         </div>
         
-        {{#if Mist.promo.users.length}}
-        <div data-role="collapsible" data-collapsed="false">
+        {{#if view.promo.users.length}}
+        <div id="promo-users" data-role="collapsible" data-collapsed="false">
             <h3>Users</h3>
             <ol>
-            {{#each Mist.promo.users}}
+            {{#each view.promo.users}}
                 <li>{{this}}</li>
             {{/each}}
             </ol>
         </div>
         {{/if}}
+
+        <div class="mid-padding"></div>
+
+    </div>
+
+    {{view Mist.confirmationView}}
+
+    <div class="single-action-footer" data-role="footer" data-theme="b">
+        <table><tbody><tr><td>
+            <a data-role="button" data-icon="delete" {{action "deleteClicked" target="view"}}>Delete</a>
+        </td></tr></tbody></table>
     </div>
 
 </div>

@@ -25,6 +25,7 @@ define('app/controllers/promo_create', ['app/models/promo', 'ember'],
             newPromoHasEnterprise: false,
 
             timeFromNow: null,
+            creatingPromo: null,
 
             clear: function() {
                 this.set('newPromoPlan', null);
@@ -45,6 +46,7 @@ define('app/controllers/promo_create', ['app/models/promo', 'ember'],
                 this.set('newPromoHasStartup', false);
                 this.set('newPromoHasEnterprise', false);
                 
+                this.set('creatingPromo', false);
                 $('#stripe-toggle').val('Yes').slider('refresh');
                 
                 this.newPromoObserver();
@@ -146,12 +148,14 @@ define('app/controllers/promo_create', ['app/models/promo', 'ember'],
                     'stripe_coupon': this.newPromoUseStripe,
                     'send_to_purchase': this.newPromoSendToPurchase
                 }).success(function(promo) {
+                    promo.id = promo.title;
                     Mist.promosController.content.addObject(Promo.create(promo));
                     Mist.promosController.trigger('onPromoListChange');
                 }).error(function(message) {
                     Mist.notificationController.notify('Failed to create promo: ' + message);
                 }).complete(function(success, promo) {
-                    that.close();
+                    if (success) that.close();
+                    that.set('creatingPromo', false)
                     if (callback) callback(success, promo);
                 });
             },
