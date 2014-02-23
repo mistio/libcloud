@@ -15,11 +15,11 @@
             <table class="info-table">
                 <tr>
                     <td>Plans</td>
-                    {{#each view.promo.plans}}
                     <td>
-                        <span>{{this}}</span>
+                        {{#each view.promo.plans}}
+                            <span>{{this}} &nbsp&nbsp</span>
+                        {{/each}}
                     </td>
-                    {{/each}}
                 </tr>
                 <tr>
                     <td>Discount</td>
@@ -62,12 +62,16 @@
         
         {{#if view.promo.users.length}}
         <div id="promo-users" data-role="collapsible" data-collapsed="false">
-            <h3>Users</h3>
-            <ol>
-            {{#each view.promo.users}}
-                <li>{{this}}</li>
-            {{/each}}
-            </ol>
+            <h3>Users ({{view.promo.users.length}})</h3>
+            <table class="info-table">
+                {{#each view.promo.users}}
+                <tr>
+                    <td>
+                        {{this}}
+                    </td>
+                </tr>
+                {{/each}}
+            </table>
         </div>
         {{/if}}
 
