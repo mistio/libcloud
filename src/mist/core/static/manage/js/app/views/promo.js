@@ -92,7 +92,17 @@ define('app/views/promo', ['app/views/page', 'text!app/templates/promo.html',  '
                     });
                     Mist.confirmationController.show();
                 }
-            }
+            },
+
+            /**
+             *
+             *  Observers
+             *
+             */
+
+            modelObserver: function () {
+                Ember.run.once(this, 'updateModel');
+            }.observes('controller.model'),
         });
     }
 );

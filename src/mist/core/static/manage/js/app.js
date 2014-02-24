@@ -34,8 +34,7 @@ define( 'app', [
     'app/views/confirmation',
     'app/views/user_list_item',
     'app/views/promo_list_item',
-    /*'app/views/invitation_dialog',
-    'app/views/user_change_status_dialog',*/
+    //'app/views/user_change_status_dialog',
     'ember'
     ], function($,
                 UsersController,
@@ -53,9 +52,7 @@ define( 'app', [
                 ConfirmationView,
                 UserListItemView,
                 PromoListItemView
-                /*InvitationView,
-                ConfirmationView,
-                UserStatusView*/
+                //UserStatusView
                 ) {
 
     function initialize() {

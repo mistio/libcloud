@@ -261,7 +261,7 @@ textarea {
     height: 15px;
 }
 
-.progress-bar input[type=number], .ui-slider-handle {
+.progress-bar input[type=number], .progress-bar .ui-slider-handle {
     display: none;
 }
 

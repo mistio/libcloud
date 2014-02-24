@@ -14,25 +14,16 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
             searchProgressObserver: function() {
                 var progress = Mist.userSearchController.searchProgress;
                 $('#progress-bar').val(progress);
-                $('#progress-bar').slider('refresh');
+                if ($('#progress-bar').slider) {
+                    try {
+                    $('#progress-bar').slider('refresh');
+                    } catch(e) {}
+                }
                 if (progress + 1 == Mist.usersController.content.length) {
                     Mist.userSearchController.endSearch();
                 }
             }.observes('Mist.userSearchController.searchProgress'),
             /*
-            flipSearchMode: function(mode) {
-                mode = this.searchMode;
-                this.set('searchMode', !mode);
-                if (!mode) {
-                    $('#search-users').fadeIn(500); 
-                } else {
-                    $('#search-users').fadeOut(500); 
-                }
-                Ember.run.next(function() {
-                    $('.flip-search-button').parent().trigger('create');
-                });
-            },
-            
             didInsertElement: function() {
                 $(window).on('scroll', this.didScroll);
             },
@@ -43,10 +34,6 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
 
             userClick: function(){
                 Mist.set('user', user);
-            },
-
-            inviteUsers: function(){
-                $.mobile.changePage('#invitation-dialog');
             },
 
             deleteUser: function(){
