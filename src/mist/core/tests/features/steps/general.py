@@ -39,3 +39,8 @@ def click_button_by_text_and_parent_header(context, button_text, parent_header):
                     return True
             assert False, u'Unable to find "%s" button in "%s" parent' % (button_text, parent_header)
     assert False, u'Unable to find "%s" parent' % parent_header
+
+
+@when(u'I click my gravatar')
+def click_gravatar(context):
+    context.browser.find_by_css('#me-btn').click()

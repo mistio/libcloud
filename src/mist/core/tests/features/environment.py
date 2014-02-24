@@ -37,6 +37,7 @@ def create_admin_user():
     user.last_name = "Gkikas"
     user.status = 'confirmed'
     user.feedback.company_name = "mist.io"
+    user.role = 'Admin'
 
 
     plan = Plan()
