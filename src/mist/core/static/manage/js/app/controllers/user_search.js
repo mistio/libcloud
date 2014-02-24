@@ -17,7 +17,7 @@ define('app/controllers/user_search', ['ember'],
             searchTerm: null,
             searchResults: null,
             searchProgress: null,
-            endSearchCallback: null,
+            maxSearchProgress: null,
             pendingSearchCancelation: false,
 
 
@@ -62,10 +62,11 @@ define('app/controllers/user_search', ['ember'],
                 // Trigger cancel request event
                 this.trigger('onSearchCancelRequest');
 
+                var that = this;
                 if (this.isSearching) {
                     this.set('pendingSearchCancelation', function() {
                         // Trigger on search cancel
-                        Mist.userSearchController.triiger('onSearchCancel');
+                        that.trigger('onSearchCancel');
                         // Call cancelation callback
                         if (callback) callback();
                     });
@@ -78,20 +79,21 @@ define('app/controllers/user_search', ['ember'],
 
             endSearch: function() {
 
+                // Clear properties
+                this.set('isSearching', false);
+                this.set('searchProgress', 0);
+
                 // Call cancelation callback
                 if (this.pendingSearchCancelation) {
                     this.pendingSearchCancelation();
                 }
 
-                // Clear properties
-                this.set('isSearching', false);
-                this.set('searchProgress', 0);
                 this.set('pendingSearchCancelation', null);
             },
 
 
             recursiveChunkSearch: function(term, startIndex, usersChunkLength) {
-                
+
                 Ember.run.later(this, function() {
 
                     // Cache users

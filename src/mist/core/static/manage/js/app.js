@@ -257,102 +257,13 @@ define( 'app', [
             return call.ajax();
         };
     }
-    /*
-        // Prevent double rendering of views
-        var mobileinit = false;
-
-        $(document).bind('pageinit', function() {
-            if (mobileinit) {
-                return;
-            }
-            mobileinit = true;
-            var App = Ember.Application.create({
-                init: function() {
-                    this.set('usersController', UsersController.create());
-                    this.set('userSearchController', UserSearchController.create());
-                    this.set('confirmationController', ConfirmationController.create());
-                    this.set('promosController', PromosController.create());
-                    this.set('promoAddController', PromoAddController.create());
-                    
-                    Ember.run.later(function() {
-                        $.mobile.changePage('#home', { transition: 'fade' });
-                    }, 2000);
-                }
-            });
-
-            App.HomeView = Home;
-            var homeView = Home.create();
-            homeView.append();
-
-            App.UsersView = Users;
-            var usersView = Users.create();
-            usersView.append();
-
-            App.UserListView = UserList;
-
-            App.UserView = User;
-            var userView = User.create();
-            userView.append();
-            
-            App.UserSearchView = UserSearch;
-
-            App.PromoListView = PromoList;
-            var promoListView = PromoList.create();
-            promoListView.append();
-
-            App.PromoListItemView = PromoListItem;
-
-            App.PromoView = Promo;
-            var promoView = Promo.create();
-            promoView.append();
-
-            App.ConfirmationDialogView = ConfirmationDialog;
-            var confirmationDialogView = ConfirmationDialog.create();
-            confirmationDialogView.append();
-
-            App.UserChangeStatusDialogView = UserChangeStatusDialog;
-            var userChangeStatusDialogView = UserChangeStatusDialog.create();
-            userChangeStatusDialogView.append();
-
-            App.AddPromoCodeDialogView = AddPromoCodeDialog;
-            var addPromoCodeDialogView = AddPromoCodeDialog.create();
-            addPromoCodeDialogView.append();
-
-            App.InvitationDialogView = InvitationDialog;
-            var invitationDialogView = InvitationDialog.create();
-            invitationDialogView.append();
-
-            App.CountView = Count;
-
-            App.Checkbox = Ember.Checkbox.extend({
-                attributeBindings: [
-                    'name',
-                    'id',
-                    'data-inline'
-                ],
-            });
-            
+    /*      
         	App.isScrolledToBottom = function(){
 	            var distanceToTop = $(document).height() - $(window).height(),
        			top = $(document).scrollTop();
        			
        			return top === distanceToTop;
         	};
-
-            App.TextField = Ember.TextField.extend({
-                attributeBindings: [
-                    'name',
-                    'data-theme'
-                ]
-            });
-            
-            App.set('renderedUsers', Ember.ArrayController.create());
-
-            // Expose the application globally
-            window.Mist = App;
-            App.initialize();
-            return App;
-        });
         */
     initialize();
 });

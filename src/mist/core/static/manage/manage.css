@@ -252,9 +252,6 @@ textarea {
 
 .progress-bar {
     display: none;
-    clear: both;
-    position: relative;
-    top: 6px;
 }
 
 .progress-bar .ui-slider {
@@ -266,7 +263,7 @@ textarea {
 }
 
 .progress-bar .ui-slider-track {
-    margin: 0px;
+    margin: -5px 0 0;
 }
 
 /* Side panel

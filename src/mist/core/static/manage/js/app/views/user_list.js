@@ -7,22 +7,39 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
     function(PageView, user_list_html) {
         return PageView.extend({
 
-            searchMode: false,
+            /**
+             *  Properties
+             */
+
             template: Ember.Handlebars.compile(user_list_html),
 
 
+            /**
+             *
+             *  Observers
+             *
+             */
+
+            isSearchingObserver: function() {
+                if (Mist.userSearchController.isSearching) {
+                    $('.progress-bar').show();
+                } else {
+                    $('.progress-bar').hide();
+                }
+            }.observes('Mist.userSearchController.isSearching'),
+
+
             searchProgressObserver: function() {
-                var progress = Mist.userSearchController.searchProgress;
-                $('#progress-bar').val(progress);
-                if ($('#progress-bar').slider) {
-                    try {
-                    $('#progress-bar').slider('refresh');
-                    } catch(e) {}
-                }
-                if (progress + 1 == Mist.usersController.content.length) {
-                    Mist.userSearchController.endSearch();
-                }
+                $('#progress-bar').val(Mist.userSearchController.searchProgress);
+                $('#progress-bar').slider('refresh');
             }.observes('Mist.userSearchController.searchProgress'),
+
+
+            maxSearchProgressObserver: function() {
+                $('#progress-bar').attr('max', Mist.userSearchController.maxSearchProgress);
+                $('#progress-bar').slider('refresh');
+            }.observes('Mist.userSearchController.maxSearchProgress'),
+
             /*
             didInsertElement: function() {
                 $(window).on('scroll', this.didScroll);

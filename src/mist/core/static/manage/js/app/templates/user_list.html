@@ -17,17 +17,9 @@
             placeholder="Search users ..."
             id="search-term-input"}}
 
-        {{!#if Mist.userSearchController.isSearching}}
         <div class="progress-bar">
-            <input type="range"
-                   id="progress-bar"
-                   value="0"
-                   min="0"
-                   max="100" 
-                   data-highlight="true"
-                   data-mini="true">
+            <input id="progress-bar" type="range" min="0" data-highlight="true" data-mini="true" value="0" max="100">
         </div>
-        {{!/if}}
 
         <ul data-role="listview"  
             data-inset="true" 
