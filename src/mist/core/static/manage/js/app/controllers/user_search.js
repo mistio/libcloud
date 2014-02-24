@@ -13,8 +13,8 @@ define('app/controllers/user_search', ['ember'],
              *
              */
 
-            isSearching: null,
             searchTerm: null,
+            isSearching: null,
             searchResults: null,
             searchProgress: null,
             maxSearchProgress: null,
@@ -53,7 +53,7 @@ define('app/controllers/user_search', ['ember'],
                 this.trigger('onSearchStart', this.searchTerm);
 
                 // Start searching
-                this.recursiveChunkSearch(this.searchTerm.toLowerCase(), 0, parseInt(this.maxSearchProgress / 10));
+                this.recursiveChunkSearch(this.searchTerm.toLowerCase(), 0, Math.ceil(this.maxSearchProgress / 10));
             },
 
 
