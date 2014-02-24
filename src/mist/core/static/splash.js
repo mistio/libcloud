@@ -527,7 +527,9 @@ $(document).ready(function() {
         validateSigninForm();
 
         if (e.handleObj.type == 'keypress' && e.keyCode == 13) {
-            $('#signin-button').click();
+            if ($('#signin-password').val()) {
+                $('#signin-button').click();
+            }
         }
     });
 
