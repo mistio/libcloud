@@ -1,4 +1,5 @@
 @login
+@testserver3
 Feature: Sign Up
 
 
