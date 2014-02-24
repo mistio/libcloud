@@ -6,7 +6,13 @@ define('app/controllers/user_search', ['ember'],
      */
     function() {
         return Ember.ArrayController.extend(Ember.Evented, {
-            
+
+            /**
+             *
+             *  Properties
+             *
+             */
+
             isSearching: null,
             searchTerm: null,
             searchResults: null,
