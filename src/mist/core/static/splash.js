@@ -1061,7 +1061,7 @@ $(document).ready(function() {
     (function($) {
         $.fn.listenForChange = function(options) {
             settings = $.extend({
-                interval: 700
+                interval: 400
             }, options);
 
             var jquery_object = this;
@@ -1093,8 +1093,8 @@ $(document).ready(function() {
         };
     })(jQuery);
 
-    $('#login .modal-body #email').listenForChange();
-    $('#login .modal-body #password').listenForChange();
+    $('#signin-email').listenForChange();
+    $('#signin-password').listenForChange();
 
     $(document).on('keyup change blur', '#login .modal-body input', function() {
         var mail = $('#login .modal-body #email').val(),
