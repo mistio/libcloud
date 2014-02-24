@@ -1,50 +1,62 @@
-@wip
 @keys
 Feature: Keys
 
-
     Background:
-
-        Given a browser
-        When I visit mist.io
-        And I login as "keys" admin
-        And I click the Keys menu button
-            Then I should see the Keys menu
+        Given "NinjaTester" as the persona
+        When i visit mist.io
+        And I login as admin
 
 
     @web
     Scenario: Create Key
-
-        When I press the Create button
-            Then "Create key" popup should be active
-        When I type "TESTINGKEY" in "Name:" field
-        And I click the "Generate" button
+        When I click the "Keys" button
         And I wait for 2 seconds
-        And I click the "Create" button
-        And I wait until "Create key" popup is hidden
-            Then I should see the "TESTINGKEY" key button
+        And I click the "Add" button
+        And I type "tester" as key name
+        And I click the "Generate" button
+        And I wait for 5 seconds
+        And I click the "Add" button within "add-key-popup" panel
+        And I wait for 5 seconds
+            Then I should see the "tester" Key added within 10 seconds
 
 
     @web
     Scenario: Rename Key
-
-        When I click "TESTINGKEY" key button
+        When I click the "Keys" button
+        And I wait for 2 seconds
+        And I click the "tester" Key
         And I click the "Rename" button
-        And I type "RenamedKey" in "New name:" field
+        And I fill in "RenamedKey" as Key name
         And I click the "Save" button
         And I click the "Keys" button
-            Then I should see the "RenamedKey" key button
-            And I should not see the "TESTINGKEY" key button
+        And I wait for 5 seconds
+            Then I should see the "RenamedKey" Key added within 10 seconds
 
 
     @web
-    Scenario: Delete Key
+    Scenario: Add second key and make default
+        When I click the "Keys" button
+        And I wait for 2 seconds
+        And I click the "Add" button
+        And I type "SecondKey" as key name
+        And I wait for 2 seconds
+        And I click the "Generate" button
+        And I wait for 5 seconds
+        And I click the "Add" button within "add-key-popup" panel
+        And I wait for 5 seconds
+            Then I should see the "SecondKey" Key added within 10 seconds
 
-            Then I should see the "RenamedKey" key button
-        When I click "RenamedKey" key button
-            Then I should see "Public Key"
-        When I click the "Delete" button
+        When I check the "SecondKey" key
+        And I click the "Set default" button
+        And I wait for 1 seconds
+            Then "SecondKey" should be the default key
+
+
+    @web
+    Scenario: Delete all keys
+        When i click the "Keys" button
+        And I wait for 2 seconds
+        When I check the "SecondKey" key
+        And I click the "Delete" button
         And I click the "Yes" button
-            Then I should see the Keys menu
-            And I should not see the "RenamedKey" key button
-
+        And I wait for 1 seconds
