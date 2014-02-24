@@ -9,6 +9,16 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
 
             searchMode: false,
             template: Ember.Handlebars.compile(user_list_html),
+
+
+            searchProgressObserver: function() {
+                var progress = Mist.userSearchController.searchProgress;
+                $('#progress-bar').val(progress);
+                $('#progress-bar').slider('refresh');
+                if (progress + 1 == Mist.usersController.content.length) {
+                    Mist.userSearchController.endSearch();
+                }
+            }.observes('Mist.userSearchController.searchProgress'),
             /*
             flipSearchMode: function(mode) {
                 mode = this.searchMode;

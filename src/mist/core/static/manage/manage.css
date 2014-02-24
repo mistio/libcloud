@@ -250,6 +250,24 @@ textarea {
     }
 }
 
+.progress-bar {
+    display: none;
+    clear: both;
+    position: relative;
+    top: 6px;
+}
+
+.progress-bar .ui-slider {
+    height: 15px;
+}
+
+.progress-bar input[type=number], .ui-slider-handle {
+    display: none;
+}
+
+.progress-bar .ui-slider-track {
+    margin: 0px;
+}
 
 /* Side panel
 -----------------------------------------------------------------------------------------------------------*/

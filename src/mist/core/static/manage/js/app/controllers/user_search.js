@@ -1,29 +1,48 @@
-define('app/controllers/user_search', [
-    'ember'
-    ],
+define('app/controllers/user_search', ['ember'],
     /**
-     * User Search Controller
+     *  User Search Controller
      *
-     * @returns Class
+     *  @returns Class
      */
     function() {
-        return Ember.ArrayController.extend({
+        return Ember.ArrayController.extend(Ember.Evented, {
             
+            isSearching: null,
             searchTerm: null,
             searchResults: null,
             searchProgress: null,
+            endSearchCallback: null,
             pendingSearchCancelation: false,
-            
+
+
+            newSearch: function() {
+
+                this.trigger('onNewSearch');
+
+                var that = this;
+                this.cancelSearch(function() {
+                    that.startSearch();
+                });
+            },
+
             startSearch: function() {
+
+                this.set('isSearching', true);
+                this.set('searchResults', []);
+
+                if (!this.searchTerm.length) {
+                    this.set('isSearching', false);
+                    this.set('searchProgress', 0);
+
+                    $('.progress-bar').fadeOut(100);
+                    return;
+                }
+
                 this.set('searchProgress', 0);
-                this.set('searchResults', new Array());
-                this.set('pendingSearchCancelation', false);
-                
-                $('#search-start').addClass('ui-disabled');
-                $('#search-stop').removeClass('ui-disabled');
-                $('.progress-bar').fadeIn(500);
+                $('.progress-bar').fadeIn(1);
                 $('#progress-bar').attr('max', Mist.usersController.content.length - 1);
                 
+
                 var chunkSize;
                 var usersLength = Mist.usersController.content.length;
                 
@@ -43,34 +62,39 @@ define('app/controllers/user_search', [
                 this.partialUserSearch(this.searchTerm, 0, chunkSize);
             },
             
-            cancelSearch: function() {
-                this.set('pendingSearchCancelation', true);
+            cancelSearch: function(callback) {
+
+                if (this.isSearching) {
+                    this.set('pendingSearchCancelation', callback ? callback : function() {});
+                } else {
+                    if (callback) callback();
+                }
             },
             
             endSearch: function() {
-                this.set('searchProgress', 0);
-                this.set('pendingSearchCancelation', false);
 
-                $('.progress-bar').fadeOut(100);
-                $('#search-start').removeClass('ui-disabled');
-                $('#search-stop').addClass('ui-disabled');
-                
-                Mist.set('renderedUsers', this.searchResults);
-                
-                Ember.run.next(function(){
-                    $('#users-list').listview('refresh');
-                    $('.list-item').trigger('create');
-                });
+                this.set('isSearching', false);
+                this.set('searchProgress', 0);
+
+                $('.progress-bar').fadeOut(1);
+
+                if (this.pendingSearchCancelation) {
+                    this.pendingSearchCancelation();
+                }
+
+                this.set('pendingSearchCancelation', null);
             },
 
             partialUserSearch: function(term, startIndex, usersChunkLength) {
-                if (this.pendingSearchCancelation || startIndex >= Mist.usersController.content.length) {
-                    this.endSearch();
-                    return;
-                }
                 
                 var that = this;
                 Ember.run.later(function() {
+
+                    if (that.pendingSearchCancelation || startIndex >= Mist.usersController.content.length) {
+                        that.endSearch();
+                        return;
+                    }
+
                     var usersLength = Mist.usersController.content.length;
 
                     for (var i = startIndex, count = 0; i < usersLength && count < usersChunkLength; i++, count++) {
@@ -79,15 +103,20 @@ define('app/controllers/user_search', [
                             /*
                              * TODO: Write some filters here
                              */
-                            that.searchResults.push(Mist.usersController.content[i]);
+                            that.searchResults.pushObject(Mist.usersController.content[i]);
                         }
                     }
                     // Update progress
                     that.set('searchProgress', startIndex + usersChunkLength - 1);
                     // Call self for next chunk of users
                     that.partialUserSearch(term, startIndex + usersChunkLength, usersChunkLength);
-                }, 200);
-            }
+                }, 100);
+            },
+
+
+            searchTermObserver: function() {
+                Ember.run.once(this, 'newSearch');
+            }.observes('searchTerm')
         });
     }
 );

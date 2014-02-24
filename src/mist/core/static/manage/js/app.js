@@ -22,7 +22,7 @@ define( 'app', [
     'app/controllers/users',
     'app/controllers/promos',
     'app/controllers/promo_create',
-    //'app/controllers/user_search',
+    'app/controllers/user_search',
     'app/controllers/confirmation',
     'app/controllers/notification',
     'app/views/home',
@@ -42,7 +42,7 @@ define( 'app', [
                 UsersController,
                 PromosController,
                 PromoCreateController,
-                //UserSearchController,
+                UserSearchController,
                 ConfirmationController,
                 NotificationController,
                 HomeView,
@@ -158,6 +158,7 @@ define( 'app', [
 
         App.set('usersController', UsersController.create());
         App.set('promosController', PromosController.create());
+        App.set('userSearchController', UserSearchController.create());
         App.set('promoCreateController', PromoCreateController.create());
         App.set('confirmationController', ConfirmationController.create());
         App.set('notificationController', NotificationController.create());
@@ -187,7 +188,6 @@ define( 'app', [
         }
 
         
-
         return App;
     }
 

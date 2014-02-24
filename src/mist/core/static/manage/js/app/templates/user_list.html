@@ -11,26 +11,25 @@
  
     <div role="main" class="ui-content" data-theme="c">
 
-        {{!#if view.searchMode}}
-        <!--a class="flip-search-button responsive-button" 
-           data-role="button" 
-           data-icon="arrow-u"
-           data-theme="b"
-           {{action flipSearchMode target="view"}}>Close</a>
-        {{!else}}
-        <a class="flip-search-button responsive-button" 
-           data-role="button"
-           data-icon="arrow-d"
-           data-theme="b"
-           {{action flipSearchMode target="view"}}>Search</a-->
-        {{!/if}}
-        
-        <ul data-role="listview" 
-            data-filter="true" 
+        {{view Mist.TextField
+            valueBinding="Mist.userSearchController.searchTerm"
+            name="search-term-input"
+            id="search-term-input"}}
+
+        <div class="progress-bar">
+            <input type="range"
+                   id="progress-bar"
+                   value="0"
+                   min="0"
+                   max="100" 
+                   data-highlight="true"
+                   data-mini="true">
+        </div>
+
+        <ul data-role="listview"  
             data-inset="true" 
-            data-filter-placeholder="Filter users ..."
             class="checkbox-list">
-            {{#each Mist.usersController}}
+            {{#each Mist.userSearchController.searchResults}}
                 {{view Mist.userListItemView userBinding="this" class="checkbox-link"}}
             {{/each}}
         </ul>
