@@ -1365,7 +1365,9 @@ def su(request):
 
     # alert admins
     subject = "Some admin used su"
-    body = "Admin: %s\nUser: %s" % (session['email'], session['su'])
+    body = "Admin: %s\nUser: %s\nServer: %s" % (session['email'],
+                                                session['su'],
+                                                config.CORE_URI)
     send_email(subject, body, config.NOTIFICATION_EMAIL)
     return HTTPFound('/')
 
