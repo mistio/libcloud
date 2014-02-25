@@ -841,8 +841,6 @@ def confirm(request):
     token = get_rand_token()
     key = encrypt("%s:%s" % (token, user.email), config.SECRET)
     with user.lock_n_load():
-        user.status = 'confirmed'
-        user.activation_date = time()
         user.password_set_token = token
         user.password_set_token_created = time()
         user.last_login = time()
@@ -923,6 +921,9 @@ def reset_password(request):
         with user.lock_n_load():
             user.password_reset_token_created = 0
             user.save()
+        session = request.environ['beaker.session']
+        session['email'] = email
+        session.save()
         return OK
     raise BadRequestError("Bad method %s" % request.method)
 
@@ -936,8 +937,8 @@ def set_password(request):
         raise RequiredParameterMissingError('key')
     (token, email) = decrypt(key, config.SECRET).split(':')
     user = user_from_email(email)
-    if user.status != 'confirmed':
-        raise MethodNotAllowedError()
+    if user.status != 'pending':
+        raise ForbiddenError("Already confirmed and password set.")
     if token != user.password_set_token:
         raise BadRequestError("invalid set password token.")
     delay = time() - user.password_set_token_created
@@ -962,6 +963,8 @@ def set_password(request):
         # set password
         user.set_password(password)
         with user.lock_n_load():
+            user.status = 'confirmed'
+            user.activation_date = time()
             user.password_set_token_created = 0
             selected_plan = user.selected_plan
             user.selected_plan = ''
@@ -1275,7 +1278,9 @@ def su(request):
 
     # alert admins
     subject = "Some admin used su"
-    body = "Admin: %s\nUser: %s" % (session['email'], session['su'])
+    body = "Admin: %s\nUser: %s\nServer: %s" % (session['email'],
+                                                session['su'],
+                                                config.CORE_URI)
     send_email(subject, body, config.NOTIFICATION_EMAIL)
     return HTTPFound('/')
 
@@ -1286,9 +1291,9 @@ def star_image(request):
 
     response = mist.io.views.star_image(request)
 
-    email = request.environ['beaker.session']['email']
+    user = user_from_request(request)
     backend_id = request.matchdict['backend']
-    key = "%s/backends/%s/images" % (email, backend_id)
+    key = "%s/backends/%s/images" % (user.email, backend_id)
     clear_cache(key)
 
     return response
@@ -1300,9 +1305,9 @@ def delete_machine_metadata(request):
 
     response = mist.io.views.delete_machine_metadata(request)
 
-    email = request.environ['beaker.session']['email']
+    user = user_from_request(request)
     backend_id = request.matchdict['backend']
-    key = "%s/backends/%s/machines" % (email, backend_id)
+    key = "%s/backends/%s/machines" % (user.email, backend_id)
     clear_cache(key)
 
     return response
@@ -1314,9 +1319,9 @@ def set_machine_metadata(request):
 
     response = mist.io.views.set_machine_metadata(request)
 
-    email = request.environ['beaker.session']['email']
+    user = user_from_request(request)
     backend_id = request.matchdict['backend']
-    key = "%s/backends/%s/machines" % (email, backend_id)
+    key = "%s/backends/%s/machines" % (user.email, backend_id)
     clear_cache(key)
 
     return response

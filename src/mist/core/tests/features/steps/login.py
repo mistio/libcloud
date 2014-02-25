@@ -19,22 +19,15 @@
 
 """
 import email
-from time import sleep
-from random import randrange
-from behave import given, when, then
 
-from general import time_fast, rand_str
+from general import rand_str
+
+from behave import *
 
 from behaving.web.steps import *
 from behaving.mail.steps import *
 
 MIST_URL = 'http://127.0.0.1:6543'
-
-
-@when(u'I visit mist.io')
-def login_visit_home_page(context):
-    context.browser.visit(MIST_URL)
-
 
 @when(u'I click outside of the popup')
 def login_click_outside_popup(context):
@@ -44,18 +37,11 @@ def login_click_outside_popup(context):
 @when(u'I fill in the sign up form')
 def login_fillin_signup_form(context):
     try:
-        context.browser.find_by_css('#name').fill(context.name)
-        context.browser.find_by_css('#email').fill(context.email)
-        context.browser.find_by_css('#company_name').fill(context.company)
-        context.browser.find_by_css('#number_of_servers-button').click()
-        context.browser.find_by_css('#number_of_servers-menu li')[1].click()
+        context.browser.find_by_css('#signup-name').fill(context.name)
+        context.browser.find_by_css('#signup-email').fill(context.email)
     except:
-        context.browser.execute_script("$('#name').val('%s')" % context.name)
-        context.browser.execute_script("$('#email').val('%s')" % context.email)
-        context.browser.execute_script("$('#company_name').val('%s')" % context.company)
-        context.browser.execute_script(" $('#number_of_servers-button').click()")
-        context.browser.execute_script("$('#number_of_servers-menu li')[1].click()")
-
+        context.browser.execute_script("$('#signup-name').val('%s')" % context.name)
+        context.browser.execute_script("$('#signup-email').val('%s')" % context.email)
 
 @when(u'I click the link in the email I received')
 def login_click_link_in_email(context):
@@ -72,34 +58,50 @@ def login_click_link_in_email(context):
 def login_fillin_password(context):
     # Log in
     try:
-        context.browser.find_by_css('input#password')[2].fill(context.password)
+        context.browser.find_by_css('#pwset-password').fill(context.password)
+        context.browser.find_by_css('#pwset-confirm').fill(context.password)
         return
     except:
-        pass
-    # Password set
-    context.browser.find_by_css('input#password')[1].fill(context.password)
-    context.browser.find_by_css('input#password_confirm')[1].fill(context.password)
+        context.browser.find_by_css('#signin-password').fill(context.password)
+        return
 
 
 @when(u'I fill in my email')
 def login_fillin_email(context):
-    context.browser.find_by_css('input#email')[2].fill(context.email)
+    context.browser.find_by_css('#signin-email').fill(context.email)
+
+
+@when(u'I click Forgot my password')
+def forgot_password_link(context):
+    context.browser.find_by_css('#signin-forgot').click()
+
+
+@when(u'I fill my email for forgotten password')
+def fill_email_for_forgotten_password(context):
+    context.browser.find_by_css('#pwreset-request-email').fill(context.email)
+
+
+@when(u'I fill in my new password')
+def fill_new_password(context):
+    context.browser.find_by_css('#pwreset-password').fill(context.password)
+    context.browser.find_by_css('#pwreset-confirm').fill(context.password)
 
 
 @when(u'I fill in a random email')
 def login_fill_random_mail(context):
-    context.browser.find_by_css('input#email')[2].fill( rand_str() + '@random.com')
+    context.browser.find_by_css('#signin-email').fill( rand_str() + '@random.com')
 
 
 @when(u'I fill in a random password')
 def login_fillin_random_password(context):
-    context.browser.find_by_css('input#password')[2].fill(rand_str())
+    context.browser.find_by_css('#signin-password').fill(rand_str())
 
 
 @then(u'I should receive an email containing "{text}"')
 def login_receive_email_containing_text(context, text):
     def filter_contents(mail):
         mail = email.message_from_string(mail)
+        print mail
         return text in mail.get_payload()
     assert context.mail.user_messages(context.email, filter_contents)
 
@@ -108,14 +110,20 @@ def login_receive_email_containing_text(context, text):
 def login_login_as_admin(context):
     from mist.core.tests.features.environment import ADMIN_EMAIL, ADMIN_PASS
     context.execute_steps(u"""
-        When I click the link with text "Log In"
+        When I click the "SIGN IN" button
     """)
-    context.browser.find_by_css('input#email')[2].fill(ADMIN_EMAIL)
-    context.browser.find_by_css('input#password')[2].fill(ADMIN_PASS)
+    context.browser.find_by_css('#signin-email').fill(ADMIN_EMAIL)
+    context.browser.find_by_css('#signin-password').fill(ADMIN_PASS)
     context.execute_steps(u"""
-        When I click the "Login" button
+        When I click the "Sign in" button
         Then I should see "mist.io"
     """)
+
+
+@when(u'I sign in for first time')
+def sign_in_first_time(context):
+    context.browser.find_by_css('#signin-email').fill(context.email)
+    context.browser.find_by_css('#signin-password').fill(context.password)
 
 
 @when(u'I login as "{feature}" admin')
@@ -124,8 +132,8 @@ def login_as_feature_admin(context, feature):
     context.execute_steps(u"""
         When I click the link with text "Log In"
     """)
-    context.browser.find_by_css('input#email')[2].fill(feature+ADMIN_EMAIL)
-    context.browser.find_by_css('input#password')[2].fill(feature+ADMIN_PASS)
+    context.browser.find_by_css('#signin-email')[2].fill(feature+ADMIN_EMAIL)
+    context.browser.find_by_css('#signin-password').fill(feature+ADMIN_PASS)
     context.execute_steps(u"""
         When I click the "Login" button
         Then I should see "mist.io"
