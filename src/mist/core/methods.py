@@ -95,8 +95,8 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     machine.name = name
     machine.public_ips = public_ips
     if not machine.dns_name and machine.public_ips:
-        # filter IPv4 addresses
-        ips = filter(lambda ip: len(ip.split('.')) == 4, machine.public_ips)
+        # filter out IPv6 addresses
+        ips = filter(lambda ip: ':' not in ip, machine.public_ips)
         if ips:
             machine.dns_name = ips[0]
         else:
