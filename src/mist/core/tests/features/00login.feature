@@ -47,10 +47,7 @@ Feature: Sign Up
             Then I should see "Password reset" within 10 seconds
         When I fill in my new password
         And I click the "OK" button
-            Then I should see "Sign in to your account" within 10 seconds
-        When I sign in for first time
-        And I click the "Sign in" button
-            Then I should see "mist.io" within 20 seconds
+            Then I should see "mist.io" within 10 seconds
 
 
 
