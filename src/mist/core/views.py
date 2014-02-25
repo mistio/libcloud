@@ -921,6 +921,9 @@ def reset_password(request):
         with user.lock_n_load():
             user.password_reset_token_created = 0
             user.save()
+        session = request.environ['beaker.session']
+        session['email'] = email
+        session.save()
         return OK
     raise BadRequestError("Bad method %s" % request.method)
 
@@ -1373,9 +1376,9 @@ def star_image(request):
 
     response = mist.io.views.star_image(request)
 
-    email = request.environ['beaker.session']['email']
+    user = user_from_request(request)
     backend_id = request.matchdict['backend']
-    key = "%s/backends/%s/images" % (email, backend_id)
+    key = "%s/backends/%s/images" % (user.email, backend_id)
     clear_cache(key)
 
     return response
@@ -1387,9 +1390,9 @@ def delete_machine_metadata(request):
 
     response = mist.io.views.delete_machine_metadata(request)
 
-    email = request.environ['beaker.session']['email']
+    user = user_from_request(request)
     backend_id = request.matchdict['backend']
-    key = "%s/backends/%s/machines" % (email, backend_id)
+    key = "%s/backends/%s/machines" % (user.email, backend_id)
     clear_cache(key)
 
     return response
@@ -1401,9 +1404,9 @@ def set_machine_metadata(request):
 
     response = mist.io.views.set_machine_metadata(request)
 
-    email = request.environ['beaker.session']['email']
+    user = user_from_request(request)
     backend_id = request.matchdict['backend']
-    key = "%s/backends/%s/machines" % (email, backend_id)
+    key = "%s/backends/%s/machines" % (user.email, backend_id)
     clear_cache(key)
 
     return response
