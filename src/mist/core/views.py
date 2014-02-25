@@ -841,8 +841,6 @@ def confirm(request):
     token = get_rand_token()
     key = encrypt("%s:%s" % (token, user.email), config.SECRET)
     with user.lock_n_load():
-        user.status = 'confirmed'
-        user.activation_date = time()
         user.password_set_token = token
         user.password_set_token_created = time()
         user.last_login = time()
@@ -936,8 +934,8 @@ def set_password(request):
         raise RequiredParameterMissingError('key')
     (token, email) = decrypt(key, config.SECRET).split(':')
     user = user_from_email(email)
-    if user.status != 'confirmed':
-        raise MethodNotAllowedError()
+    if user.status != 'pending':
+        raise ForbiddenError("Already confirmed and password set.")
     if token != user.password_set_token:
         raise BadRequestError("invalid set password token.")
     delay = time() - user.password_set_token_created
@@ -962,6 +960,8 @@ def set_password(request):
         # set password
         user.set_password(password)
         with user.lock_n_load():
+            user.status = 'confirmed'
+            user.activation_date = time()
             user.password_set_token_created = 0
             selected_plan = user.selected_plan
             user.selected_plan = ''

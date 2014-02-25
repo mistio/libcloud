@@ -28,7 +28,10 @@ Feature: Sign Up
             Then I should see "Thanks for signing up!" within 30 seconds
             Then I should receive an email at "tester@mist.io" containing "The mist.io bot"
         When I click the link in the email I received at "tester@mist.io"
-            Then I should see "CLOUD MANAGEMENT IN YOUR POCKET" within 40 seconds
+            Then I should see "Password set" within 40 seconds
+        When I fill in my password
+        And I click the "OK" button
+            Then I should see "mist.io"
 
     @web
     Scenario: Set/Forgot password
@@ -60,18 +63,6 @@ Feature: Sign Up
         And I wait for 2 seconds
         And I click the "Sign Up" button
             Then I should see "Already registered!"
-
-
-    @web
-    Scenario: Login Success
-
-        When I click the "SIGN IN" button
-        And I fill in my email
-        And I wait for 1 seconds
-        And I fill in my password
-        And I wait for 1 seconds
-        And I click the "Sign in" button
-            Then I should see "mist.io"
 
 
     @web

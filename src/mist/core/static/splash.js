@@ -322,13 +322,15 @@ $(document).ready(function() {
         var hasSpecialChar = password.match(/([!,%,&,@,#,$,^,*,?,_,~])/);
 
         var error = '';
-        if (password.length < 6) {
+        if ((!password) || (!confirmPass)) {
+            error = 'Please fill both fields';
+        } else if (password.length < 6) {
             error = 'Password should contain at least 7 characters';
         } else if (!hasNumber) {
             error = 'Password should contain at least 1 number';
         } else if (!hasLetter && !hasSpecialChar) {
             error = 'Password should contain letters or special characters';
-        } else if (confirmPass && (password != confirmPass)) {
+        } else if (password != confirmPass) {
             error = "Passwords don't match";
         } else {
             $('#pwset .ajax-error').hide();
@@ -774,13 +776,15 @@ $(document).ready(function() {
         var hasSpecialChar = password.match(/([!,%,&,@,#,$,^,*,?,_,~])/);
 
         var error = '';
-        if (password.length < 6) {
+        if ((!password) || (!confirmPass)) {
+            error = 'Please fill both fields';
+        } else if (password.length < 6) {
             error = 'Password should contain at least 7 characters';
         } else if (!hasNumber) {
             error = 'Password should contain at least 1 number';
         } else if (!hasLetter && !hasSpecialChar) {
             error = 'Password should contain letters or special characters';
-        } else if (confirmPass && (password != confirmPass)) {
+        } else if (password != confirmPass) {
             error = "Passwords don't match";
         } else {
             $('#pwreset .ajax-error').hide();
