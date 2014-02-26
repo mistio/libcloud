@@ -21,6 +21,14 @@
 
     <link href='https://code.jquery.com/mobile/1.4.1/jquery.mobile-1.4.1.min.css' rel='stylesheet' type='text/css'/>
     <script src="https://code.jquery.com/jquery-1.11.0.min.js"></script>
+    
+    <!-- Prevent JQM from closing popups on page load (chrome and safari) -->
+    <script>
+        $(document).on('mobileinit', function() {
+            $.mobile.hashListeningEnabled = false;
+        });
+    </script>
+
     <script src="https://code.jquery.com/mobile/1.4.1/jquery.mobile-1.4.1.min.js"></script>
     <script>
     <!-- Disable scroll top cause by jqm -->
