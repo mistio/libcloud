@@ -304,6 +304,29 @@ textarea {
     }
 }
 
+/* Info table
+-----------------------------------------------------------------------------------------------------------*/
+
+.info-table td {
+    margin: 0;
+    width: 50%;
+    font-size: 14px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #CFCFCF;
+}
+.info-table tr td:nth-child(2) {
+    font-weight: bold;
+}
+.info-table tr {
+    background-color: #F7F7F7;
+}
+.info-table {
+    border-collapse: collapse;
+    width: 100%;
+    background: #fff;
+}
+
+
 /* Promo Add Panel CSS
 -----------------------------------------------------------------------------------------------------------*/
 #create-promo-panel {
@@ -389,28 +412,10 @@ textarea {
 
 /* Single Promo View
 -----------------------------------------------------------------------------------------------------------*/
-
-#promo-page .info-table td {
-    margin: 0;
-    width: 50%;
-    font-size: 14px;
-    padding: 10px 12px;
-    border-bottom: 1px solid #CFCFCF;
-}
-#single-machine-page .info-table tr td:nth-child(2) {
-    font-weight: bold;
-}
-#single-machine-page .info-table tr {
-    background-color: #F7F7F7;
-}
-#promo-page .info-table {
-    border-collapse: collapse;
-    width: 100%;
-    background: #fff;
-}
 #promo-page .single-action-footer {
     display: block;
 }
+
 
 /* Home View
 -----------------------------------------------------------------------------------------------------------*/

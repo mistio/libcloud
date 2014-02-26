@@ -7,6 +7,8 @@ define('app/controllers/user_search', ['ember'],
     function() {
         return Ember.ArrayController.extend(Ember.Evented, {
 
+            // TODO: NEEDS MORE WORK!!!!!
+
             /**
              *
              *  Properties
@@ -39,7 +41,6 @@ define('app/controllers/user_search', ['ember'],
             startSearch: function() {
 
                 if (!this.searchTerm) {
-                    this.trigger('onSearchEnd');
                     this.set('searchResults', []);
                     return;
                 }

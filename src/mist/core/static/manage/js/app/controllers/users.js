@@ -13,6 +13,7 @@ define('app/controllers/users', ['app/models/user', 'ember'],
 
             content: [],
             loading: null,
+            userRequest: null,
 
             /**
              *
@@ -35,6 +36,18 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                     if (callback) callback(success, users);
                 });
             }.on('init'),
+
+
+            getRequestedUser: function() {
+                if (this.userRequest) {
+                    return this.getUser(this.userRequest);
+                }
+            },
+
+
+            getUser: function(userId) {
+                return this.content.findBy('id', userId);
+            },
 
 
             /**

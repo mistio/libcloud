@@ -7,6 +7,8 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
 function(PageView, user_list_html) {
     return PageView.extend({
 
+        // TODO: NEEDS MORE WORK!!!!!
+
         /**
          *  Properties
          */

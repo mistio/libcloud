@@ -1,24 +1,77 @@
-define('app/views/user', [
-    'text!app/templates/user.html','ember'],
+define('app/views/user', ['app/views/page', 'text!app/templates/user.html','ember'],
     /**
+     *  User View
      *
-     * Key page
-     *
-     * @returns Class
+     *  @returns Class
      */
-    function(user_html) {
-        return Ember.View.extend({
-            tagName: false,
+    function(PageView, user_html) {
+        return PageView.extend({
 
-            init: function() {
-                // cannot have template in home.pt as pt complains
-                this.set('template', Ember.Handlebars.compile(user_html));
+            /**
+             *  Properties
+             */
+
+            user: null,
+            template: Ember.Handlebars.compile(user_html),
+
+            /**
+             *
+             *  Initialization
+             *
+             */
+
+            load: function () {
+
+                // Add event listeners
+                Mist.usersController.on('onUserListChange', this, 'updateModel');
+
+                this.updateModel();
+
+            }.on('didInsertElement'),
+
+
+            unload: function () {
+
+                // Remove event listeners
+                Mist.usersController.off('onUserListChange', this, 'updateModel');
+
+            }.on('willDestroyElement'),
+
+
+            /**
+             *
+             *  Methods
+             *
+             */
+
+            updateModel: function () {
+
+                // Check if user has requested a specific user
+                // through the address bar and retrieve it
+                var user = Mist.usersController.getRequestedUser();
+                if (user)
+                    this.get('controller').set('model', user);
+
+                // Get a reference of user model
+                this.set('user', this.get('controller').get('model'));
             },
-            
-            su: function(){
+
+
+            su: function() {
                 email = Mist.user.email;
                 window.location = "/su?email=" + email;
-            },            
+            },
+
+
+            /**
+             *
+             *  Observers
+             *
+             */
+
+            modelObserver: function () {
+                Ember.run.once(this, 'updateModel');
+            }.observes('controller.model'),
         });
     }
 );

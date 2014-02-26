@@ -26,7 +26,7 @@ define( 'app', [
     'app/controllers/confirmation',
     'app/controllers/notification',
     'app/views/home',
-    //'app/views/user',
+    'app/views/user',
     'app/views/user_list',
     'app/views/promo',
     'app/views/promo_list',
@@ -44,7 +44,7 @@ define( 'app', [
                 ConfirmationController,
                 NotificationController,
                 HomeView,
-                //UserView,
+                UserView,
                 UserListView,
                 PromoView,
                 PromoListView,
@@ -136,9 +136,27 @@ define( 'app', [
             }
         });
 
+        App.UserRoute = Ember.Route.extend({
+            activate: function() {
+                Ember.run.next(function() {
+                    document.title = 'mist.io - ' + Mist.getUserIdByUrl();
+                });
+            },
+            redirect: function() {
+                Mist.usersController.set('userRequest', Mist.getUserIdByUrl());
+            },
+            model: function() {
+                if (Mist.usersController.loading) {
+                    return {title: ''};
+                }
+                return Mist.usersController.getUser(Mist.getUserIdByUrl());
+            }
+        });
+
 
         // Ember views
 
+        App.set('userView', UserView);
         App.set('homeView', HomeView);
         App.set('promoView', PromoView);
         App.set('userListView', UserListView);
@@ -179,6 +197,10 @@ define( 'app', [
         // Mist functions
 
         App.getPromoIdByUrl = function() {
+            return window.location.href.split('/')[5];
+        }
+
+        App.getUserIdByUrl = function() {
             return window.location.href.split('/')[5];
         }
 
