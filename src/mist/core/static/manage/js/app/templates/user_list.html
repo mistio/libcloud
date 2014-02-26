@@ -24,7 +24,7 @@
         <ul data-role="listview"  
             data-inset="true" 
             class="checkbox-list">
-            {{#each Mist.userSearchController.searchResults}}
+            {{#each view.renderedUsers}}
                 {{view Mist.userListItemView userBinding="this" class="checkbox-link"}}
             {{/each}}
         </ul>

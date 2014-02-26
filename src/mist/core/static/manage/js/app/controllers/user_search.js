@@ -38,7 +38,11 @@ define('app/controllers/user_search', ['ember'],
 
             startSearch: function() {
 
-                if (!this.searchTerm) return;
+                if (!this.searchTerm) {
+                    this.trigger('onSearchEnd');
+                    this.set('searchResults', []);
+                    return;
+                }
 
                 // Trigger before search start event
                 this.trigger('beforeSearchStart', this.searchTerm);
@@ -79,6 +83,9 @@ define('app/controllers/user_search', ['ember'],
 
             endSearch: function() {
 
+                // Trigger search end events
+                this.trigger('onSearchEnd');
+
                 // Clear properties
                 this.set('isSearching', false);
                 this.set('searchProgress', 0);
@@ -116,6 +123,9 @@ define('app/controllers/user_search', ['ember'],
 
                     // Update progress
                     this.set('searchProgress', startIndex + usersChunkLength - 1);
+
+                    // Trigger progress update event
+                    this.trigger('onSearchProgressUpdate');
 
                     // Call self for next chunk of users
                     this.recursiveChunkSearch(term, startIndex + usersChunkLength, usersChunkLength);
