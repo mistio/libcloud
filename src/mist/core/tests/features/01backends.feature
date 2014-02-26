@@ -1,105 +1,84 @@
-@wip
 @backends
 Feature: Backend
 
 
     Background:
-
-        Given a browser
-        Given credentials
+        Given "NinjaTester" as the persona
         When I visit mist.io
-        And I login as "backends" admin
+        And I login as admin
 
 
     @web
-    Scenario: Add backend
-
+    Scenario: Add Backend
         When I click the "Add backend" button
-            Then "Add backend" panel should be open
-        When I click the "Select provider" collapsible
-            Then I should see a list from "Select provider" collapsible
-        When I click "EC2 AP NORTHEAST" from "Select provider" collapsible list
-        And I use my EC2 credentials
-        And I click the "Add" Button
-            #Then "Add backend" panel should be closed
-            Then I should see 1 backend buttons within 10 seconds
+        And I click the "Select provider" button
+        And i click the "EC2 AP NORTHEAST" button
+        And I use my "EC2" credentials
+        And I click the "Add" button
+        And I wait for 1 seconds
+            Then I should see the "EC2 AP NORTHEAST" Backend added within 60 seconds
 
 
     @web
-    Scenario: Disable backend
-
+    Scenario: Disable Backend
         When I click the "EC2 AP NORTHEAST" button
-            Then "Edit backend" popup should be active
-            And backend switch should be Enabled
+        And I wait for 1 seconds
         When I flip the backend switch
-            Then backend switch should be Disabled
-        When I click the "Back" button in "Edit backend"
-            #Then "Edit backend" popup should be hidden
-            #And backend no.0 should be offline
-            Then backend no.0 should be offline
-
-    @web
-    Scenario: Enable backend
-
-        When I click the "EC2 AP NORTHEAST" button
-            Then "Edit backend" popup should be active
-            And backend switch should be Disabled
-        When I flip the backend switch
-            Then backend switch should be Enabled
-        When I click the "Back" button in "Edit backend"
-            #Then "Edit backend" popup should be hidden
-            Then backend no.0 should be online
-
-
-    @web
-    Scenario: Rename backend
-
-        When I click the "EC2 AP NORTHEAST" button
-            Then "Edit backend" popup should be active
-        When I change the name of the backend to "Renamed Backend"
-        And I wait for 2 seconds
+        And I wait for 1 seconds
         And I click the "Back" button
-            Then I should see "Renamed Backend"
+        And I wait for 5 seconds
+            Then "EC2 AP NORTHEAST" backend should be "offline"
+
 
     @web
-    Scenario: Delete backend
+    Scenario: Enable Backend
+        When I wait for 1 seconds
+            Then "EC2 AP NORTHEAST" backend should be "offline"
+        When I click the "EC2 AP NORTHEAST" button
+        And I wait for 1 seconds
+        When I flip the backend switch
+        And I wait for 1 seconds
+        And I click the "Back" button
+        And I wait for 5 seconds
+            Then "EC2 AP NORTHEAST" backend should be "online"
 
-        When I click the "Renamed Backend" button
-            Then "Edit backend" popup should be active
-            And backend switch should be Enabled
-        When I click the "Delete" button
+
+    @web
+    Scenario: Rename Backend
+        When I click the "EC2 AP NORTHEAST" button
+        And I wait for 3 seconds
+        And I change the name of the backend to "New"
+        And I wait for 5 seconds
+            Then I should see the "New" Backend added within 10 seconds
+
+
+    @web
+    Scenario: Delete Backend
+        When I click the "New" button
+        And I wait for 1 seconds
+        And I click the "Delete" button
+        And I wait for 1 seconds
         And I click the "Yes" button
-        #And I wait until "Edit backend" popup is hidden
-            Then I should see 0 backend buttons
+        And I wait for 3 seconds
+            Then I should see the "New" Backend deleted within 5 seconds
+
 
     @web
-    Scenario: Add Bare Metal
-
-        When I add my ssh Key
-        And I visit mist.io
-
+    @stress
+    Scenario Outline: Add Rest of the Backends
         When I click the "Add backend" button
-            Then "Add backend" panel should be open
-        When I click the "Select provider" collapsible
-            Then I should see a list from "Select provider" collapsible
-        When I click "Bare Metal Server" from "Select provider" collapsible list
-        And I wait for 2 seconds
-        And I use my BAREMETAL credentials
-        And I click the "Add" Button
-            Then I should see 1 backend buttons within 2 seconds
+        And I click the "Select provider" button
+        And i click the "<provider>" button
+        And I use my "<credentials>" credentials
+        And I click the "Add" button
+        And I wait for 1 seconds
+            Then I should see the "<provider>" Backend added within 60 seconds
 
-    @web
-    Scenario: Delete Bare Metal backend
-
-        When I click the "localhost" button
-            Then "Edit backend" popup should be active
-            And backend switch should be Enabled
-        When I click the "Delete" button
-        And I click the "Yes" button
-        #And I wait until "Edit backend" popup is hidden
-            Then I should see 0 backend buttons
-
-    @web
-    Scenario: Delete SSH Key
-
-        When I delete all keys
+        Examples: Providers
+        | provider          | credentials |
+        | Rackspace DFW     | RACKSPACE   |
+        | OpenStack         | OPENSTACK   |
+        | SoftLayer         | SOFTLAYER   |
+        | NephoScale        | NEPHOSCALE  |
+        | Linode            | LINODE      |
+        | HP Cloud US East  | HPCLOUD     |

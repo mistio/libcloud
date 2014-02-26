@@ -68,7 +68,7 @@ $(document).bind('pageinit', function() {
         if ($(window).scrollTop() >= target && !social_shown) {
             $('.footer-social').html(social);
             $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
-            
+
             $('.footer-tweet').html('<a class="twitter-timeline" data-chrome="nofooter" width="300" height="300" data-dnt="true" href="https://twitter.com/mist_io"  data-widget-id="318318483739918336">Tweets by @mist_io</a><script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script><div id="tweet-icon"></div>');
             social_shown = true;
         }
@@ -322,13 +322,15 @@ $(document).ready(function() {
         var hasSpecialChar = password.match(/([!,%,&,@,#,$,^,*,?,_,~])/);
 
         var error = '';
-        if (password.length < 6) {
+        if ((!password) || (!confirmPass)) {
+            error = 'Please fill both fields';
+        } else if (password.length < 6) {
             error = 'Password should contain at least 7 characters';
         } else if (!hasNumber) {
             error = 'Password should contain at least 1 number';
         } else if (!hasLetter && !hasSpecialChar) {
             error = 'Password should contain letters or special characters';
-        } else if (confirmPass && (password != confirmPass)) {
+        } else if (password != confirmPass) {
             error = "Passwords don't match";
         } else {
             $('#pwset .ajax-error').hide();
@@ -527,7 +529,9 @@ $(document).ready(function() {
         validateSigninForm();
 
         if (e.handleObj.type == 'keypress' && e.keyCode == 13) {
-            $('#signin-button').click();
+            if ($('#signin-password').val()) {
+                $('#signin-button').click();
+            }
         }
     });
 
@@ -676,7 +680,7 @@ $(document).ready(function() {
 
         if (e.handleObj.type == 'keypress' && e.keyCode == 13) {
             $('#pwreset-request-button').click();
-        }        
+        }
     });
 
 
@@ -772,13 +776,15 @@ $(document).ready(function() {
         var hasSpecialChar = password.match(/([!,%,&,@,#,$,^,*,?,_,~])/);
 
         var error = '';
-        if (password.length < 6) {
+        if ((!password) || (!confirmPass)) {
+            error = 'Please fill both fields';
+        } else if (password.length < 6) {
             error = 'Password should contain at least 7 characters';
         } else if (!hasNumber) {
             error = 'Password should contain at least 1 number';
         } else if (!hasLetter && !hasSpecialChar) {
             error = 'Password should contain letters or special characters';
-        } else if (confirmPass && (password != confirmPass)) {
+        } else if (password != confirmPass) {
             error = "Passwords don't match";
         } else {
             $('#pwreset .ajax-error').hide();
@@ -856,13 +862,10 @@ $(document).ready(function() {
                 // Close popup
                 $('#pwreset').popup('close');
 
-                // Redirect user
-                setTimeout(function() {
-                    $('#signin').popup('open');
-                }, 300);
-
                 // google analytics, fire tracking event
                 _gaq.push(['_trackEvent', 'Reset password', 'Success']);
+
+                window.location = '/';
             },
             error: function(jqXHR) {
 
@@ -1061,7 +1064,7 @@ $(document).ready(function() {
     (function($) {
         $.fn.listenForChange = function(options) {
             settings = $.extend({
-                interval: 700
+                interval: 400
             }, options);
 
             var jquery_object = this;
@@ -1093,8 +1096,8 @@ $(document).ready(function() {
         };
     })(jQuery);
 
-    $('#login .modal-body #email').listenForChange();
-    $('#login .modal-body #password').listenForChange();
+    $('#signin-email').listenForChange();
+    $('#signin-password').listenForChange();
 
     $(document).on('keyup change blur', '#login .modal-body input', function() {
         var mail = $('#login .modal-body #email').val(),

@@ -12,7 +12,6 @@ from time import sleep
 from random import randrange, random
 from behave import given, when, then
 
-from general import time_fast, rand_str
 from login import MIST_URL
 
 from mist.core import config

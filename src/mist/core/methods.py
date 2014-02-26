@@ -26,10 +26,12 @@ from mist.core import config
 from mist.core.helpers import send_email, log_event, choose_monitor_server
 from mist.core.helpers import get_rand_token
 from mist.core.model import Machine, Rule, Plan, Promo
-from mist.io.exceptions import BadRequestError, MethodNotAllowedError
-from mist.io.exceptions import NotFoundError, ServiceUnavailableError
+from mist.core.exceptions import BadRequestError, MethodNotAllowedError
+from mist.core.exceptions import NotFoundError, ServiceUnavailableError
 from mist.core.exceptions import MonitorServerUnavailableError
 from mist.core.exceptions import PaymentRequiredError
+from mist.core.exceptions import RequiredParameterMissingError
+from mist.core.exceptions import ForbiddenError
 
 from mist.io.methods import _deploy_collectd, _undeploy_collectd
 
@@ -59,9 +61,9 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     # check if plan allows to enable monitoring
     plan = user.plans.get_curr_plan()
     if plan is None:
-        PaymentRequiredError("Please upgrade to a plan to enable monitoring.")
+        raise PaymentRequiredError("Please upgrade to a plan to enable monitoring.")
     if plan.has_expired():
-        PaymentRequiredError("Plan has expired. Please upgrade to a plan "
+        raise PaymentRequiredError("Plan has expired. Please upgrade to a plan "
                              "to enable monitoring.")
     mon_count = user.count_mon_machines()
     if mon_count >= plan.machine_limit:
@@ -103,14 +105,6 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     monitor_server = machine.monitor_server
     monitor_url = urlparse.urlparse(monitor_server.uri).hostname
 
-    stdout = ""
-    if not no_ssh:
-        # install collectd to the machine
-        stdout = _deploy_collectd(
-            user, backend_id, machine_id, machine.dns_name,
-            monitor_url, machine.uuid, machine.collectd_password
-        )
-
     # attempt to contact monitor server and enable monitoring for the machine
     payload = {
         'uuid': machine.uuid,
@@ -130,6 +124,14 @@ def enable_monitoring(user, backend_id, machine_id, name='',
             raise MonitorServerUnavailableError()
     except:
         raise MonitorServerUnavailableError()
+
+    stdout = ""
+    if not no_ssh:
+        # install collectd to the machine
+        stdout = _deploy_collectd(
+            user, backend_id, machine_id, machine.dns_name,
+            monitor_url, machine.uuid, machine.collectd_password
+        )
 
     # since we succesfully added the machine to the monitor server, save to db
     # also create an entry in user2uuid
@@ -203,12 +205,12 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
         if ret.status_code != 200:  # FIXME: handle this better
             log.error("disable_monitoring: Monitor server bad response %d:%s",
                       ret.status_code, ret.text)
-            raise MonitorServerUnavailableError()
+            ## raise MonitorServerUnavailableError()
         log.debug("Monitor server good response in disable_monitoring")
     except Exception as exc:
         log.error("Exception %s while asking monitor server in "
                   "disable_monitoring", exc)
-        raise MonitorServerUnavailableError()
+        ## raise MonitorServerUnavailableError()
 
     # since we succesfully disabled in monitor server, update local database
     with user.lock_n_load():
@@ -234,16 +236,23 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
     return stdout
 
 
+def disable_monitoring_backend(user, backend_id, no_ssh=False):
+    """Disable monitoring for all machines of specified backend."""
+    backend = user.backends[backend_id]
+    for machine_id, machine in backend.machines.items():
+        if machine.hasMonitoring:
+            try:
+                disable_monitoring(user, backend_id, machine_id,
+                                   no_ssh=no_ssh)
+            except Exception as exc:
+                log.error("While disabling all monitoring for %s, we got "
+                          "error %r. Will continue.", user.email, exc)
+
+
 def disable_monitoring_all(user, no_ssh=False):
-    for backend_id, backend in user.backends.items():
-        for machine_id, machine in backend.machines.items():
-            if machine.hasMonitoring:
-                try:
-                    disable_monitoring(user, backend_id, machine_id,
-                                       no_ssh=no_ssh)
-                except Exception as exc:
-                    log.error("While disabling all monitoring for %s, we got "
-                              "error %r. Will continue.", user.email, exc)
+    """Disable monitoring for all machines of all backends."""
+    for backend_id in user.backends:
+        disable_monitoring_backend(user, backend_id, no_ssh=no_ssh)
 
 
 def cancel_plan(user):

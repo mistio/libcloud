@@ -48,7 +48,8 @@ class CacheMiddleware(object):
             return self.app(environ, start_response)
         else:
             # calculate cache key
-            email = environ['beaker.session']['email']
+            session = environ['beaker.session']
+            email = session.get('su') or session['email']
             key = email + environ['PATH_INFO']
             key = key.encode('utf-8')
 
@@ -164,7 +165,8 @@ class MistGreenlet(Greenlet):
     def __init__(self, app, job):
         Greenlet.__init__(self)
         self.action, self.environ, self.expiry = job
-        self.email = self.environ['beaker.session']['email']
+        session = self.environ['beaker.session']
+        self.email = session.get('su') or session['email']
         key = self.email + self.environ['PATH_INFO']
         self.key = key.encode('utf-8')
         self.app = app

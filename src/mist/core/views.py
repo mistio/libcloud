@@ -37,7 +37,6 @@ from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_rand_token
 
-from mist.io.exceptions import *
 from mist.core.exceptions import *
 
 from mist.core import config
@@ -854,8 +853,6 @@ def confirm(request):
     token = get_rand_token()
     key = encrypt("%s:%s" % (token, user.email), config.SECRET)
     with user.lock_n_load():
-        user.status = 'confirmed'
-        user.activation_date = time()
         user.password_set_token = token
         user.password_set_token_created = time()
         user.last_login = time()
@@ -936,6 +933,9 @@ def reset_password(request):
         with user.lock_n_load():
             user.password_reset_token_created = 0
             user.save()
+        session = request.environ['beaker.session']
+        session['email'] = email
+        session.save()
         return OK
     raise BadRequestError("Bad method %s" % request.method)
 
@@ -949,8 +949,8 @@ def set_password(request):
         raise RequiredParameterMissingError('key')
     (token, email) = decrypt(key, config.SECRET).split(':')
     user = user_from_email(email)
-    if user.status != 'confirmed':
-        raise MethodNotAllowedError()
+    if user.status != 'pending':
+        raise ForbiddenError("Already confirmed and password set.")
     if token != user.password_set_token:
         raise BadRequestError("invalid set password token.")
     delay = time() - user.password_set_token_created
@@ -975,6 +975,8 @@ def set_password(request):
         # set password
         user.set_password(password)
         with user.lock_n_load():
+            user.status = 'confirmed'
+            user.activation_date = time()
             user.password_set_token_created = 0
             selected_plan = user.selected_plan
             user.selected_plan = ''
@@ -1104,8 +1106,8 @@ def update_monitoring(request):
             params.get('backend_tenant_name', ''),
             params['backend_title'],
             params.get('backend_region', ''),
-            remove_on_error = params['backend_provider'] != 'bare_metal'
-            )
+            remove_on_error = False,  # params['backend_provider'] != 'bare_metal'
+        )
         log.info("Recieved backend's information from standalone io.")
         if b_id != backend_id:
             mist.io.methods.delete_backend(user, b_id)
@@ -1259,6 +1261,8 @@ def rule_triggered(request):
         raise RequiredParameterMissingError('rule_id')
     user = user_from_uuid(machine_uuid)
     machine = user.backends[backend_id].machines[machine_id]
+    if not machine.hasMonitoring:
+        raise BadRequestError("machine doesn't have monitoring enabled")
 
     # Making sure we get triggered by mist.alert. If we don't auth
     # we'll have malicious users triggering arbitrary rules :S
@@ -1373,7 +1377,9 @@ def su(request):
 
     # alert admins
     subject = "Some admin used su"
-    body = "Admin: %s\nUser: %s" % (session['email'], session['su'])
+    body = "Admin: %s\nUser: %s\nServer: %s" % (session['email'],
+                                                session['su'],
+                                                config.CORE_URI)
     send_email(subject, body, config.NOTIFICATION_EMAIL)
     return HTTPFound('/')
 
@@ -1384,9 +1390,9 @@ def star_image(request):
 
     response = mist.io.views.star_image(request)
 
-    email = request.environ['beaker.session']['email']
+    user = user_from_request(request)
     backend_id = request.matchdict['backend']
-    key = "%s/backends/%s/images" % (email, backend_id)
+    key = "%s/backends/%s/images" % (user.email, backend_id)
     clear_cache(key)
 
     return response
@@ -1398,9 +1404,9 @@ def delete_machine_metadata(request):
 
     response = mist.io.views.delete_machine_metadata(request)
 
-    email = request.environ['beaker.session']['email']
+    user = user_from_request(request)
     backend_id = request.matchdict['backend']
-    key = "%s/backends/%s/machines" % (email, backend_id)
+    key = "%s/backends/%s/machines" % (user.email, backend_id)
     clear_cache(key)
 
     return response
@@ -1412,9 +1418,9 @@ def set_machine_metadata(request):
 
     response = mist.io.views.set_machine_metadata(request)
 
-    email = request.environ['beaker.session']['email']
+    user = user_from_request(request)
     backend_id = request.matchdict['backend']
-    key = "%s/backends/%s/machines" % (email, backend_id)
+    key = "%s/backends/%s/machines" % (user.email, backend_id)
     clear_cache(key)
 
     return response
