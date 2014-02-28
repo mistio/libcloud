@@ -1334,10 +1334,9 @@ def list_machines(request):
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
     machines = mist.io.methods.list_machines(user, backend_id)
-    with user.lock_n_load():
-        backend = user.backends[backend_id]
-        if backend.machine_count != len(machines):
-            backend.machine_count = len(machines)
+    if user.backends[backend_id].machine_count != len(machines):
+        with user.lock_n_load():
+            user.backends[backend_id].machine_count = len(machines)
             user.total_machine_count = sum(
                 [backend.machine_count for backend in user.backends.values()]
             )
