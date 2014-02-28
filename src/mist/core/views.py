@@ -1086,15 +1086,15 @@ def update_monitoring(request):
                 raise RequiredParameterMissingError(key)
         b_id = mist.io.methods.add_backend(
             user,
-            params['backend_title'],
-            params['backend_provider'],
-            params['backend_apikey'],
-            params['backend_apisecret'],
-            params.get('backend_apiurl', ''),
-            params.get('backend_tenant_name', ''),
-            params['backend_title'],
-            params.get('backend_region', ''),
-            remove_on_error = False,  # params['backend_provider'] != 'bare_metal'
+            title=params['backend_title'],
+            provider=params['backend_provider'],
+            apikey=params['backend_apikey'],
+            apisecret=params['backend_apisecret'],
+            apiurl=params.get('backend_apiurl', ''),
+            tenant_name=params.get('backend_tenant_name', ''),
+            machine_hostname=params.get('name', ''),
+            region=params.get('backend_region', ''),
+            remove_on_error = False,
         )
         log.info("Recieved backend's information from standalone io.")
         if b_id != backend_id:
@@ -1334,10 +1334,9 @@ def list_machines(request):
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
     machines = mist.io.methods.list_machines(user, backend_id)
-    with user.lock_n_load():
-        backend = user.backends[backend_id]
-        if backend.machine_count != len(machines):
-            backend.machine_count = len(machines)
+    if user.backends[backend_id].machine_count != len(machines):
+        with user.lock_n_load():
+            user.backends[backend_id].machine_count = len(machines)
             user.total_machine_count = sum(
                 [backend.machine_count for backend in user.backends.values()]
             )
