@@ -31,27 +31,15 @@
 
         <div class="mid-padding"></div>
     </div>
-    
-    <div class="users-footer" data-role="footer" data-theme="a">
-        <div class="actions" data-role="controlgroup" data-type="horizontal">
-            <a href="#dialog-confirm"
-                class="action-links"
-                id="users-button-delete"
-                data-role="button"
-                data-icon="delete"
-                data-rel="popup"
-                data-transition="slideup"
-                {{action deleteUser}}>Delete</a>
 
-            <a href="#dialog-change-status"
-                class="action-links"
-                id="users-button-status"
-                data-role="button"
-                data-icon="gear"
-                data-rel="popup"
-                data-transition="slideup"
-                {{action changeStatus}}>Change status</a>
-        </div>
+    {{view Mist.confirmationView}}
+
+    <div class="dual-action-footer" data-role="footer" data-theme="b">
+        <table><tbody><tr><td>
+            <a data-role="button" data-icon="delete" {{action "deleteClicked" target="view"}}>Delete</a>
+        </td><td>
+            <a data-role="button" data-icon="gear" {{action "actionsClicked" target="view"}}>Actions</a>
+        </td></tr></tbody></table>
     </div>
 
 </div>

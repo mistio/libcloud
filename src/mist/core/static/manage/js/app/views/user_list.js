@@ -29,6 +29,7 @@ function(PageView, user_list_html) {
             // Add event listeners
             Mist.usersController.on('onUserListChange', this, 'updateBaseUsers');
             Mist.userSearchController.on('onSearchEnd', this, 'updateBaseUsers');
+            Mist.usersController.on('onSelectedUsersChange', this, 'updateFooter');
 
         }.on('didInsertElement'),
 
@@ -38,6 +39,7 @@ function(PageView, user_list_html) {
             // Remove event listeners
             Mist.usersController.off('onUserListChange', this, 'updateBaseUsers');
             Mist.userSearchController.off('onSearchEnd', this, 'updateBaseUsers');
+            Mist.usersController.off('onSelectedUsersChange', this, 'updateFooter');
 
         }.on('willDestoryElement'),
 
@@ -71,6 +73,44 @@ function(PageView, user_list_html) {
         },
 
 
+        updateFooter: function () {
+            switch (Mist.usersController.selectedUsers.length) {
+            case 0:
+                $('#user-list-page .ui-footer').slideUp();
+                break;
+            case 1:
+                $('#user-list-page .ui-footer').slideDown().find('a').removeClass('ui-state-disabled');
+                break;
+            default:
+                $('#user-list-page .ui-footer').slideDown().find('a').addClass('ui-state-disabled');
+                break;
+            }
+        },
+
+
+        /**
+         *
+         *  Actions
+         *
+         */
+
+        actions: {
+
+
+            deleteClicked: function() {
+
+                var userId = Mist.usersController.selectedUsers[0].id;
+
+                Mist.confirmationController.set('title', 'Delete user');
+                Mist.confirmationController.set('text', 'Are you sure you want to delete "' + userId + '" ?');
+                Mist.confirmationController.set('callback', function () {
+                    Mist.usersController.deleteUser(userId);
+                });
+                Mist.confirmationController.show();
+            },
+        },
+
+
         /**
          *
          *  Observers
@@ -96,6 +136,8 @@ function(PageView, user_list_html) {
             $('#progress-bar').attr('max', Mist.userSearchController.maxSearchProgress);
             $('#progress-bar').slider('refresh');
         }.observes('Mist.userSearchController.maxSearchProgress'),
+
+
 
         /*
         didInsertElement: function() {

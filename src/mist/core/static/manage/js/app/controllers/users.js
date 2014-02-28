@@ -38,6 +38,21 @@ define('app/controllers/users', ['app/models/user', 'ember'],
             }.on('init'),
 
 
+            deleteUser: function(userId, callback) {
+                var that = this;
+                this.set('deletingUser', true);
+                Mist.ajax.DELETE('/users/' + userId, {
+                }).success(function() {
+                    that._deleteUser(userId);
+                }).error(function(message) {
+                    Mist.notificationController.notify('Failed to delete user', message);
+                }).complete(function() {
+                    that.set('deletingUser', false);
+                    if (callback) callback(success, userId);
+                });
+            },
+
+
             getRequestedUser: function() {
                 if (this.userRequest) {
                     return this.getUser(this.userRequest);
@@ -73,7 +88,39 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                     this.set('content', newContent);
                     this.trigger('onUserListChange');
                 });
-            }
+            },
+
+
+            _deleteUser: function(userId) {
+                Ember.run(this, function() {
+                    this.content.removeObject(this.getUser(userId));
+                    this.trigger('onUserListChange');
+                    this.trigger('onUserDelete');
+                });
+            },
+
+
+            _updateSelectedUsers: function() {
+                Ember.run(this, function() {
+                    var newSelectedUsers = [];
+                    this.content.forEach(function(user) {
+                        if (user.selected) newSelectedUsers.push(user);
+                    });
+                    this.set('selectedUsers', newSelectedUsers);
+                    this.trigger('onSelectedUsersChange');
+                });
+            },
+
+
+            /**
+             * 
+             *  Observers
+             * 
+             */
+
+            selectedUsersObserver: function() {
+                Ember.run.once(this, '_updateSelectedUsers');
+            }.observes('content.@each.selected')
         });
     }
 );

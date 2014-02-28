@@ -91,20 +91,7 @@ define('app/models/user', ['ember'],
                 console.log('Deleting user', this.email);
 
                 var that = this;
-                $.ajax({
-                    url: 'users/' + that.email,
-                    type: 'DELETE',
-                    headers: { "cache-control": "no-cache" },
-                    data: 'action=delete',
-                    success: function(data) {
-                        info('Successfully deleted user', that.email);
-                        Mist.usersController.removeObject(that);
-                    },
-                    error: function(jqXHR, textstate, errorThrown) {
-                        error(textstate, errorThrown, 'when sending deleting user',
-                                that.email);
-                    }
-                });
+
             },
 
             assign_promo_code: function(promo_code) {

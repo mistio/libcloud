@@ -11,6 +11,7 @@ define('app/views/promo_list_item', ['app/views/list_item', 'text!app/templates/
              *  Properties
              */
 
+            promo: null,
             template: Ember.Handlebars.compile(promo_list_item_html),
 
 
@@ -37,7 +38,7 @@ define('app/views/promo_list_item', ['app/views/list_item', 'text!app/templates/
              *
              */
 
-            keySelectedObserver: function () {
+            promoSelectedObserver: function () {
                 Ember.run.once(this, 'updateCheckbox');
             }.observes('promo.selected')
         });
