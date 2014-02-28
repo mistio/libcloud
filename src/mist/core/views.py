@@ -1086,15 +1086,15 @@ def update_monitoring(request):
                 raise RequiredParameterMissingError(key)
         b_id = mist.io.methods.add_backend(
             user,
-            params['backend_title'],
-            params['backend_provider'],
-            params['backend_apikey'],
-            params['backend_apisecret'],
-            params.get('backend_apiurl', ''),
-            params.get('backend_tenant_name', ''),
-            params['backend_title'],
-            params.get('backend_region', ''),
-            remove_on_error = False,  # params['backend_provider'] != 'bare_metal'
+            title=params['backend_title'],
+            provider=params['backend_provider'],
+            apikey=params['backend_apikey'],
+            apisecret=params['backend_apisecret'],
+            apiurl=params.get('backend_apiurl', ''),
+            tenant_name=params.get('backend_tenant_name', ''),
+            machine_hostname=params.get('name', ''),
+            region=params.get('backend_region', ''),
+            remove_on_error = False,
         )
         log.info("Recieved backend's information from standalone io.")
         if b_id != backend_id:
