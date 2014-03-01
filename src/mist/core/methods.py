@@ -32,7 +32,11 @@ from mist.core.exceptions import MonitorServerUnavailableError
 from mist.core.exceptions import PaymentRequiredError
 from mist.core.exceptions import RequiredParameterMissingError
 from mist.core.exceptions import ForbiddenError
+from mist.core.exceptions import MachineNotFoundError
+from mist.core.exceptions import InternalServerError
 
+from mist.io.methods import ssh_command
+from mist.io.methods import reboot_machine, destroy_machine
 from mist.io.methods import _deploy_collectd, _undeploy_collectd
 
 log = logging.getLogger(__name__)
@@ -91,8 +95,8 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     machine.name = name
     machine.public_ips = public_ips
     if not machine.dns_name and machine.public_ips:
-        # filter IPv4 addresses
-        ips = filter(lambda ip: len(ip.split('.')) == 4, machine.public_ips)
+        # filter out IPv6 addresses
+        ips = filter(lambda ip: ':' not in ip, machine.public_ips)
         if ips:
             machine.dns_name = ips[0]
         else:
@@ -102,28 +106,7 @@ def enable_monitoring(user, backend_id, machine_id, name='',
             )
     machine.hasMonitoring = True
 
-    monitor_server = machine.monitor_server
-    monitor_url = urlparse.urlparse(monitor_server.uri).hostname
-
-    # attempt to contact monitor server and enable monitoring for the machine
-    payload = {
-        'uuid': machine.uuid,
-        'passwd': machine.collectd_password,
-        'monitor_server': monitor_url
-    }
-    try:
-        ret = requests.put(monitor_server.uri + "/machines", params=payload)
-        if ret.status_code == 200:
-            log.info("Added machine to monitor server.")
-        elif ret.status_code == 409:
-            log.info("Machine already exists in monitor server.")
-            # continue since for some reason it didn't exist in our db
-        else:
-            log.error("disable_monitoring: Monitor server bad response %d:%s",
-                      ret.status_code, ret.text)
-            raise MonitorServerUnavailableError()
-    except:
-        raise MonitorServerUnavailableError()
+    monitor_url = urlparse.urlparse(machine.monitor_server.uri).hostname
 
     stdout = ""
     if not no_ssh:
@@ -132,6 +115,25 @@ def enable_monitoring(user, backend_id, machine_id, name='',
             user, backend_id, machine_id, machine.dns_name,
             monitor_url, machine.uuid, machine.collectd_password
         )
+
+    # attempt to contact monitor server and enable monitoring for the machine
+    payload = {'passwd': machine.collectd_password}
+    try:
+        uri = "%s/machines/%s" % (machine.monitor_server.uri, machine.uuid)
+        ret = requests.put(uri, params=payload)
+        if ret.status_code == 200:
+            log.info("Added machine to monitor server.")
+        elif ret.status_code == 409:
+            log.info("Machine already exists in monitor server.")
+            # continue since for some reason it didn't exist in our db
+            # update: monitor server will no longer return 409
+            # and will update the collectd password
+        else:
+            log.error("enable_monitoring: Monitor server bad response %d:%s",
+                      ret.status_code, ret.text)
+            raise MonitorServerUnavailableError()
+    except:
+        raise MonitorServerUnavailableError()
 
     # since we succesfully added the machine to the monitor server, save to db
     # also create an entry in user2uuid
@@ -146,30 +148,6 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     log_event(user.email, action='enableMon', backendId=backend_id,
               machineId=machine_id, payload=payload, mode="method_logging")
 
-    # create a dummy rule to periodically check if we get data from the
-    # machine and push it to mist.monitor (don't actually add it as a rule
-    # in local mongo).
-    rule = {'rule_id': 'mist-check-%s' % machine_id,
-            'backend': backend_id,
-            'machine': machine_id,
-            'metric': 'load',
-            'operator': 'gt',
-            'value': 100,
-            'action': 'alert',
-            'time_to_wait': 30,
-            'command': None}
-    payload = rule
-    payload['rule_action'] = 'add'
-    payload['email'] = user.email
-    payload['uuid'] = machine.uuid
-    payload['backend_id'] = backend_id
-    payload['machine_id'] = machine_id
-    payload['machine_password'] = machine.collectd_password
-    json_data = json.dumps(payload)
-    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
-    uri = "%s/machines/%s/rules" % (machine.monitor_server.uri,
-                                    machine.uuid)
-    req = requests.put(uri, headers=headers, data=json_data)
     return stdout
 
 
@@ -202,7 +180,9 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
     try:
         url = "%s/machines/%s" % (machine.monitor_server.uri, machine.uuid)
         ret = requests.delete(url)
-        if ret.status_code != 200:  # FIXME: handle this better
+        if ret.status_code == 404:
+            log.warning("Monitor server couldn't find uuid, continuing..")
+        elif ret.status_code != 200:
             log.error("disable_monitoring: Monitor server bad response %d:%s",
                       ret.status_code, ret.text)
             ## raise MonitorServerUnavailableError()
@@ -215,10 +195,9 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
     # since we succesfully disabled in monitor server, update local database
     with user.lock_n_load():
         # delete rules
-        ids_to_delete = [rule_id for rule_id in user.rules
-                         if user.rules[rule_id].uuid == machine.uuid]
-        for rule_id in ids_to_delete:
-            del user.rules[rule_id]
+        for rule_id, rule in user.rules.items():
+            if rule.backend == backend_id and rule.machine == machine_id:
+                del user.rules[rule_id]
         # update monitoring information
         user.backends[backend_id].machines[machine_id].hasMonitoring = False
         user.save()
@@ -383,24 +362,20 @@ def get_stats(user, backend_id, machine_id,
         raise NotFoundError("Monitor server not found.")
 
     uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)
-    args = []
-    if expression:
-        args.append("expression=%s" % expression)
-    if start:
-        args.append("start=%s" % start)
-    if stop:
-        args.append("stop=%s" % stop)
-    if step:
-        args.append("step=%s" % step)
-    args = '&'.join(args)
-    if args:
-        uri += "?%s" % args
+    params = {'start': start,
+              'stop': stop,
+              'step': step,
+              'expression': expression}
     try:
-        ret = requests.get(uri, timeout=8)
-        return ret.json()
+        resp = requests.get(uri, params=params, timeout=8)
     except Exception as exc:
-        log.error("Stats not found: %s", exc)
+        log.error("Error getting stats: %r", exc)
         raise ServiceUnavailableError()
+    if resp.status_code != 200:
+        log.error("Error getting stats: %d: %s",
+                  resp.status_code, resp.text)
+        raise ServiceUnavailableError()
+    return resp.json()
 
 
 def get_loadavg(user, backend_id, machine_id, start='', stop=''):
@@ -430,7 +405,7 @@ def get_loadavg(user, backend_id, machine_id, start='', stop=''):
         raise ServiceUnavailableError()
 
 
-def alert_action(user, rule_id, value, trigger, timestamp,
+def _alert_action(user, rule_id, value, triggered, timestamp,
                  backend_id='', machine_id='', action=''):
     """Notify user that alert was triggered.
 
@@ -444,7 +419,7 @@ def alert_action(user, rule_id, value, trigger, timestamp,
     """
 
     if rule_id:
-        # not a dummy rule
+        # not a nodata rule
         rule = user.rules[rule_id]
         backend_id = rule.backend
         machine_id = rule.machine
@@ -452,16 +427,9 @@ def alert_action(user, rule_id, value, trigger, timestamp,
 
     if value is None:
         # no data alert
-        if not rule_id:
-            # dummy rule
-            condition = "No data"
-            metric = "Monitoring data"
-            value = "unavailable"
-        else:
-            # no data for user defined rule
-            condition = "Monitoring data unavailable"
-            metric = "Monitoring data"
-            value = "unavailable"
+        condition = "Monitoring data unavailable"
+        metric = "Monitoring data"
+        value = "unavailable"
     else:
         # regular alert
         condition = str(rule)
@@ -469,7 +437,7 @@ def alert_action(user, rule_id, value, trigger, timestamp,
             action = rule.action
         metric = rule.metric
 
-    state = "OK" if trigger == 0 else "WARNING"
+    state = "WARNING" if triggered else "OK"
     # calculate nice host label
     ips = ", ".join(machine.public_ips)
     hostname = machine.dns_name if machine.dns_name != 'n/a' else ''
@@ -499,11 +467,11 @@ def alert_action(user, rule_id, value, trigger, timestamp,
         time_ago = "just now"
 
     if metric == 'cpu':
-        formatted_value = '%s%%' % int(value * 100)
+        formatted_value = '%.1f%%' % float(value)
     elif metric == 'ram':
-        formatted_value = '%s%%' % int(value)
+        formatted_value = '%s%%' % int(float(value))
     elif metric == 'network-tx' or metric == 'disk-write':
-        formatted_value = '%s KB/s' % int(value / 1000)
+        formatted_value = '%s KB/s' % int(float(value) / 1000)
     else:
         formatted_value = '%s' % value
 
@@ -529,22 +497,109 @@ def alert_action(user, rule_id, value, trigger, timestamp,
     return send_email(subject, body, user.email, sender)
 
 
+def _nodata_action(user, backend_id, machine_id, triggered,
+                   notification_level, timestamp):
+    """This is called when a nodata rule is triggered or when there is no data
+    for a user defined rule."""
+    NOTIFICATION_THRESHOLD = 10  # 24 hours
+    if triggered and notification_level == NOTIFICATION_THRESHOLD:
+        disable_monitoring(user, backend_id, machine_id, no_ssh=True)
+        action = "Disable monitoring"
+    else:
+        action = "Alert"
+
+    _alert_action(
+        user,
+        rule_id=None,
+        value=None,
+        triggered=triggered,
+        timestamp=timestamp,
+        backend_id=backend_id,
+        machine_id=machine_id,
+        action=action
+    )
+
+
+def rule_triggered(user, backend_id, machine_id, rule_id,
+                   value, triggered, timestamp, notification_level):
+    machine = user.backends[backend_id].machines[machine_id]
+    # Check for nodata alerts
+    if rule_id == "nodata":
+        if triggered:
+            log.info("NoData rule triggered for user %s.", user.email)
+        else:
+            log.info("NoData rule: back to normal")
+        return _nodata_action(user, backend_id, machine_id, triggered,
+                              notification_level, timestamp)
+    if rule_id not in user.rules:
+        raise NotFoundError("Rule '%s'." % rule_id)
+
+    # Process alert
+    rule = user.rules[rule_id]
+    if rule.action == 'alert':
+        _alert_action(user, rule_id, value, triggered, timestamp)
+    elif rule.action == 'command':
+        log.info("Executing command '%s' for machine with uuid '%s' for user "
+                 "%s", rule.command, machine.uuid, user.email)
+        action = "Command: '%s'" % rule.command
+        if triggered:
+            if notification_level == 0:
+                try:
+                    output = ssh_command(user, backend_id, machine_id,
+                                         machine.public_ips[0], rule.command)
+                    action += "\nOutput: %s" % output
+                except:
+                    raise InternalServerError("Could not execute command.")
+                    action += " Error: couldn't execute command."
+            else:
+                action += " -- Reminder %d" % (notification_level)
+        _alert_action(user, rule_id, value, triggered, timestamp, action=action)
+    elif rule.action == 'reboot':
+        if triggered:
+            if notification_level == 0:
+                log.info("Rebooting machine with uuid '%s' for user '%s'.",
+                         machine.uuid, user.email)
+                try:
+                    reboot_machine(user, rule.backend, rule.machine)
+                except Exception as exc:
+                    log.error("Error %r rebooting machine with uuid '%s' for user "
+                              "'%s'.", exc, machine.uuid, user.email)
+                    raise InternalServerError()
+                action = rule.action
+            else:
+                action = "%s -- Reminder %d" % (rule.action,
+                                                notification_level)
+            _alert_action(user, rule_id, value, triggered,
+                          timestamp, action=action)
+    elif rule.action == 'destroy':
+        if triggered:
+            if notification_level == 0:
+                log.info("Destroying machine with uuid '%s' for user '%s'.",
+                         machine.uuid, user.email)
+                try:
+                    destroy_machine(user, rule.backend, rule.machine)
+                except Exception as exc:
+                    log.error("Error %r rebooting machine with uuid '%s' for "
+                              "user '%s'.", exc, machine.uuid, user.email)
+                    raise InternalServerError()
+                _alert_action(user, rule_id, value, triggered, timestamp)
+            else:
+                log.error("We still get triggered to destroy!!!")
+                raise MachineNotFoundError()
+    else:
+        log.error("Invalid rule action: '%s'.", rule.action)
+        raise BadRequestError("Invalid rule action: '%s'." % rule.action)
+
+
 def delete_rule(user, rule_id):
     """Delete a rule."""
     rule = user.rules[rule_id]
     machine = user.backends[rule.backend].machines[rule.machine]
-    payload = rule.as_dict()
 
     # Remove from monitor server.
-    # payload = rule
-    payload['rule_action'] = 'remove'
-    payload['rule_id'] = rule_id
-    payload['uuid'] = machine.uuid
-    json_data = json.dumps(payload)
-    headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
-    uri = "%s/machines/%s/rules" % (machine.monitor_server.uri, machine.uuid)
-    # FIXME: should be DEL
-    req = requests.put(uri, headers=headers, data=json_data)
+    uri = "%s/machines/%s/rules/%s" % \
+        (machine.monitor_server.uri, machine.uuid, rule_id)
+    req = requests.delete(uri)
     # TODO: check response?
 
     # Delete rule from local mongo
@@ -554,7 +609,7 @@ def delete_rule(user, rule_id):
 
 
 def add_rule(user, backend_id, machine_id, metric, operator, value, action,
-             time_to_wait=60, command=None):
+             command=''):
     """Create a new rule."""
     if metric == 'network-tx':
         max_value = 12500
@@ -572,7 +627,6 @@ def add_rule(user, backend_id, machine_id, metric, operator, value, action,
     rule.operator = operator
     rule.value = value
     rule.command = command
-    rule.time_to_wait = time_to_wait
     rule.max_value = max_value
     rule.action = action
     with user.lock_n_load():
@@ -583,8 +637,8 @@ def add_rule(user, backend_id, machine_id, metric, operator, value, action,
     return rule_id
 
 
-def update_rule(user, rule_id, metric=None, operator=None, value=None,
-                action=None, command=None):
+def update_rule(user, rule_id, metric='', operator='', value='',
+                action='', command=''):
     """Update an existing rule."""
     with user.lock_n_load():
         if metric:
@@ -616,15 +670,16 @@ def _push_rule(user, rule_id):
     """
     rule = user.rules[rule_id]
     machine = user.backends[rule.backend].machines[rule.machine]
-    payload = rule.as_dict()
-    payload['rule_action'] = 'add'
-    payload['email'] = user.email
-    payload['uuid'] = machine.uuid
-    payload['machine_password'] = machine.collectd_password
-    payload['rule_id'] = rule_id
+    payload = {
+        'metric': rule.metric,
+        'operator': rule.operator,
+        'value': rule.value,
+        'reminder_list': [],  # not yet implemented
+    }
     json_data = json.dumps(payload)
     headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
-    uri = "%s/machines/%s/rules" % (machine.monitor_server.uri, machine.uuid)
+    uri = "%s/machines/%s/rules/%s" % \
+        (machine.monitor_server.uri, machine.uuid, rule_id)
     log.debug("Push rule '%s' payload is '%s'", rule_id, payload)
     req = requests.put(uri, headers=headers, data=json_data)
     # TODO: check response
