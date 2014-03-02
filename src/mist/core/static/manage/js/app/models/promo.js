@@ -20,21 +20,7 @@ define('app/models/promo', ['ember'],
 
             load: function() {
                 this.set('id', this.title);
-            }.on('init'),
-
-            nullModel: function () {
-                return this.constructor.create({
-                    'id': 'no id',
-                    'title': 'no title',
-                    'plans': [],
-                    'users': [],
-                    'maxUsers': 0,
-                    'discount': 0,
-                    'ducation': 0,
-                    'expiration': 0,
-                    'urlToken': 'no url token'
-                });
-            }
+            }.on('init')
         });
     }
 );

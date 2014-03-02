@@ -13,9 +13,12 @@ function () {
         //  Properties
         //
 
+
         name: null,
         model: null,
         content: null,
+        nullModel: null,
+        itemRequest: null,
         reloadInterval: null,
 
 
@@ -25,7 +28,9 @@ function () {
 
 
         init: function () {
-
+            this._super();
+            this.modelObserver();
+            this.set( 'content', [] );
         },
 
 
@@ -80,7 +85,7 @@ function () {
 
 
         getItem: function ( itemId ) {
-            return this.content.findBy( 'id', itemId ) || this.model.create({}).nullModel();
+            return this.content.findBy( 'id', itemId ) || this.nullModel;
         },
 
 
@@ -89,33 +94,35 @@ function () {
         },
 
 
+        getRequestedItem: function() {
+            return this.getItem( this.itemRequest );
+        },
+
+
         reload: function () {
 
             if ( this.reloadInterval instanceof Number ) {
 
-                Ember.run.later(this, function () {
+                Ember.run.later( this, function () {
 
-                this.load();
+                    this.load();
 
-                }, this.reloadInterval);
+                }, this.reloadInterval );
             }
         },
 
 
         setContent: function ( newContent ) {
 
-            if ( newContent instanceof Array &&
-                this.model instanceof Object &&
-                this.model.create instanceof Function ) {
+            if ( newContent instanceof Array ) {
 
                 Ember.run( this, function () {
 
                     for ( var i = 0; i < newContent.length; i++ )
                         newContent[ i ] = this.model.create( newContent[ i ] );
 
-
                     this.set( 'content', newContent );
-                    this.trigger( 'onContentChange', newContent );
+                    this.trigger( 'onContentChange' );
                 });
             }
         },
@@ -123,17 +130,62 @@ function () {
 
         deleteItem: function ( itemId ) {
 
-            Ember.run(this, function() {
+            Ember.run( this, function () {
 
                 this.content.removeObject( this.getItem( itemId ) );
-                this.trigger( 'onContentDelete' );
+
+                this.trigger( 'onContentDelete', itemId );
                 this.trigger( 'onContentChange' );
             });
-        }
+        },
 
 
+        updateSelectedItems: function () {
+
+            Ember.run( this, function () {
+
+                var newSelectedItems = [];
+
+                for ( var i = 0; i < this.content.length; i++ )
+
+                    if ( this.content[ i ].selected )
+
+                        newSelectedItems.push( this.content[ i ] );
+
+                this.set( 'selectedItems', newSelectedItems );
+                this.trigger( 'onSelectedItemsChange' );
+            });
+        },
 
 
+        //
+        //  Observers
+        //
 
+
+        modelObserver: function () {
+
+            if ( ! ( this.model instanceof Object &&
+                     this.model.create instanceof Function ) ) {
+
+                // Create a dummy model to prevent code fromm crashing
+                this.set( 'model' , {
+                    create: function () { return {}; }
+                });
+
+                error( 'ContentController: Invalid model provided for "' +
+                    this.name + '" controller' );
+            }
+
+            this.set( 'nullModel', this.model.create() );
+
+        }.observes( 'model' ),
+
+
+        selectedItemsObserver: function () {
+
+            Ember.run.once( this, 'updateSelectedItems' );
+
+        }.observer( 'content.@each.selected' )
     });
 });
