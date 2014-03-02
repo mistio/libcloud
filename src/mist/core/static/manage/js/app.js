@@ -25,6 +25,7 @@ define( 'app', [
     'app/controllers/user_search',
     'app/controllers/confirmation',
     'app/controllers/notification',
+    'app/controllers/examples',
     'app/views/home',
     'app/views/user',
     'app/views/user_list',
@@ -43,6 +44,7 @@ define( 'app', [
                 UserSearchController,
                 ConfirmationController,
                 NotificationController,
+                ExamplesController,
                 HomeView,
                 UserView,
                 UserListView,
@@ -175,6 +177,7 @@ define( 'app', [
         App.set('promoCreateController', PromoCreateController.create());
         App.set('confirmationController', ConfirmationController.create());
         App.set('notificationController', NotificationController.create());
+        App.set('examplesController', ExamplesController.create());
 
 
         // Ember custom widgets
@@ -204,14 +207,14 @@ define( 'app', [
             return window.location.href.split('/')[5];
         }
 
-        
+
         return App;
     }
 
     /**
-     * 
+     *
      *  Ajax wrapper constructor
-     * 
+     *
      */
 
     function AJAX (csrfToken) {
@@ -268,7 +271,7 @@ define( 'app', [
                     }
                 }
 
-                if (Object.keys(data).length === 0) {
+                if ( data && Object.keys(data).length === 0) {
                     delete ajaxObject.data;
                 }
 
@@ -279,11 +282,11 @@ define( 'app', [
             return call.ajax();
         };
     }
-    /*      
+    /*
         	App.isScrolledToBottom = function(){
 	            var distanceToTop = $(document).height() - $(window).height(),
        			top = $(document).scrollTop();
-       			
+
        			return top === distanceToTop;
         	};
         */
