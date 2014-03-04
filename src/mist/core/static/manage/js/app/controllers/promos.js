@@ -88,7 +88,6 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                 Ember.run(this, function() {
                     var newContent = [];
                     promos.forEach(function(promo) {
-                        promo.id = promo.title;
                         newContent.push(Promo.create(promo));
                     });
                     this.set('content', newContent);
@@ -119,9 +118,9 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
 
 
             /**
-             * 
+             *
              *  Observers
-             * 
+             *
              */
 
             selectedPromosObserver: function() {

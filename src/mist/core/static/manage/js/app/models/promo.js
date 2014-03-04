@@ -18,6 +18,7 @@ define('app/models/promo', ['ember'],
             expiration: null,
             urlToken: null,
 
+
             load: function() {
                 this.set('id', this.title);
             }.on('init')

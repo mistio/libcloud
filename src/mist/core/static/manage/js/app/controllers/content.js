@@ -60,6 +60,27 @@ function () {
         },
 
 
+        createItem$: function ( item, callback ) {
+
+            this.set( 'creatingItem', this.creatingItem + 1 );
+
+            var that = this;
+
+            Mist.ajax.POST( '/' + this.name, item, {
+            }).success( function ( data ) {
+
+                that.createItem( data );
+
+            }).complete( function ( success, data ) {
+
+                that.set( 'creatingItem', this.creatingItem - 1 );
+
+                if ( callback instanceof Function )
+                    callback( success, data );
+            });
+        },
+
+
         deleteItem$: function ( itemId, callback ) {
 
             this.set( 'deletingItem', this.deletingItem + 1 );
@@ -68,7 +89,9 @@ function () {
 
             Mist.ajax.DELETE( '/' + this.name, {
             }).success( function () {
+
                 that.deleteItem( itemId );
+
             }).complete( function ( success, data ) {
 
                 that.set( 'deletingItem', this.deletingItem - 1 );
@@ -128,13 +151,24 @@ function () {
         },
 
 
+        createItem: function ( item ) {
+
+            Ember.run( this, function () {
+
+                this.content.pushObject( this.model.create( item ) );
+                this.trigger( 'onItemCreate', item );
+                this.trigger( 'onContentChange' );
+            });
+        },
+
+
         deleteItem: function ( itemId ) {
 
             Ember.run( this, function () {
 
                 this.content.removeObject( this.getItem( itemId ) );
 
-                this.trigger( 'onContentDelete', itemId );
+                this.trigger( 'onItemDelete', itemId );
                 this.trigger( 'onContentChange' );
             });
         },
@@ -172,9 +206,6 @@ function () {
                 this.set( 'model' , {
                     create: function () { return {}; }
                 });
-
-                error( 'ContentController: Invalid model provided for "' +
-                    this.name + '" controller' );
             }
 
             this.set( 'nullModel', this.model.create() );
@@ -186,6 +217,6 @@ function () {
 
             Ember.run.once( this, 'updateSelectedItems' );
 
-        }.observer( 'content.@each.selected' )
+        }.observes( 'content.@each.selected' )
     });
 });
