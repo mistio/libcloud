@@ -174,7 +174,11 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
 
     stdout = ""
     if not no_ssh:
-        stdout = _undeploy_collectd(user, backend_id, machine_id, machine.dns_name)
+        #if ssh command fails, or not key on machine, do not return with error
+        try:
+            stdout = _undeploy_collectd(user, backend_id, machine_id, machine.dns_name)
+        except:
+            pass
 
     # tell monitor server to no longer monitor this uuid
     try:
