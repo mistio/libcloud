@@ -501,7 +501,7 @@ $(document).ready(function() {
      */
     $('#signin').on('popupafteropen', function() {
 
-        clearSigninForm();
+        //clearSigninForm();
         validateSigninForm();
         $('#signin-email').focus();
         // google analytics, fire tracking event
