@@ -841,8 +841,6 @@ def confirm(request):
     token = get_rand_token()
     key = encrypt("%s:%s" % (token, user.email), config.SECRET)
     with user.lock_n_load():
-        user.status = 'confirmed'
-        user.activation_date = time()
         user.password_set_token = token
         user.password_set_token_created = time()
         user.last_login = time()
@@ -923,6 +921,9 @@ def reset_password(request):
         with user.lock_n_load():
             user.password_reset_token_created = 0
             user.save()
+        session = request.environ['beaker.session']
+        session['email'] = email
+        session.save()
         return OK
     raise BadRequestError("Bad method %s" % request.method)
 
@@ -936,8 +937,8 @@ def set_password(request):
         raise RequiredParameterMissingError('key')
     (token, email) = decrypt(key, config.SECRET).split(':')
     user = user_from_email(email)
-    if user.status != 'confirmed':
-        raise MethodNotAllowedError()
+    if user.status != 'pending':
+        raise ForbiddenError("Already confirmed and password set.")
     if token != user.password_set_token:
         raise BadRequestError("invalid set password token.")
     delay = time() - user.password_set_token_created
@@ -962,6 +963,8 @@ def set_password(request):
         # set password
         user.set_password(password)
         with user.lock_n_load():
+            user.status = 'confirmed'
+            user.activation_date = time()
             user.password_set_token_created = 0
             selected_plan = user.selected_plan
             user.selected_plan = ''
@@ -1083,15 +1086,15 @@ def update_monitoring(request):
                 raise RequiredParameterMissingError(key)
         b_id = mist.io.methods.add_backend(
             user,
-            params['backend_title'],
-            params['backend_provider'],
-            params['backend_apikey'],
-            params['backend_apisecret'],
-            params.get('backend_apiurl', ''),
-            params.get('backend_tenant_name', ''),
-            params['backend_title'],
-            params.get('backend_region', ''),
-            remove_on_error = False,  # params['backend_provider'] != 'bare_metal'
+            title=params['backend_title'],
+            provider=params['backend_provider'],
+            apikey=params['backend_apikey'],
+            apisecret=params['backend_apisecret'],
+            apiurl=params.get('backend_apiurl', ''),
+            tenant_name=params.get('backend_tenant_name', ''),
+            machine_hostname=params.get('name', ''),
+            region=params.get('backend_region', ''),
+            remove_on_error = False,
         )
         log.info("Recieved backend's information from standalone io.")
         if b_id != backend_id:
@@ -1161,24 +1164,34 @@ def update_rule(request):
     """Create or update a rule."""
     user = user_from_request(request, ext_auth=True)
     params = params_from_request(request)
-    rule_id = params.get('id')
     metric = params.get('metric')
     operator = params.get('operator')
     value = params.get('value')
     action = params.get('action')
     command = params.get('command')
-    time_to_wait = params.get('time_to_wait', 60)
+    # backend/machine id's are only sent when creating rule for the first time
     backend_id = params.get('backendId')  # why CamelCase?
     machine_id = params.get('machineId')
+    # rule_id is only sent when updating existing rule
+    rule_id = params.get('id')
 
     if not rule_id:
-        rule_id = mist.core.methods.add_rule(user, backend_id, machine_id,
-                                             metric, operator, value, action,
-                                             time_to_wait, command)
+        rule_id = mist.core.methods.add_rule(user,
+                                             backend_id=backend_id,
+                                             machine_id=machine_id,
+                                             metric=metric,
+                                             operator=operator,
+                                             value=value,
+                                             action=action,
+                                             command=command)
     else:
-        rule_id = mist.core.methods.update_rule(user, rule_id, metric,
-                                                    operator, value, action,
-                                                    command)
+        rule_id = mist.core.methods.update_rule(user,
+                                                rule_id=rule_id,
+                                                metric=metric,
+                                                operator=operator,
+                                                value=value,
+                                                action=action,
+                                                command=command)
 
     log.debug("I'm in update_rule and will save the rules dict: %s",
               user.rules.keys())
@@ -1194,25 +1207,6 @@ def delete_rule(request):
     return OK
 
 
-def nodata_action(user, rule_id, trigger, notified, timestamp,
-                  backend_id='', machine_id=''):
-    """This is called when a dummy rule is triggered or when there is no data
-    for a user defined rule."""
-    if rule_id:
-        backend_id = user.rules[rule_id].backend
-        machine_id = user.rules[rule_id].machine
-    NOTIFICATION_THRESHOLD = 9
-    if trigger == 1 and notified == NOTIFICATION_THRESHOLD:
-        mist.core.methods.disable_monitoring(user, backend_id, machine_id,
-                                             no_ssh=True)
-        mist.core.methods.alert_action(user, rule_id, None, trigger, timestamp,
-                                       backend_id, machine_id,
-                                       action="Disable monitoring")
-    else:
-        mist.core.methods.alert_action(user, rule_id, None, trigger, timestamp,
-                                       backend_id, machine_id, action="Alert")
-
-
 @view_config(route_name='rules', request_method='PUT')
 def rule_triggered(request):
     """Takes action based on a rule being triggered.
@@ -1220,32 +1214,34 @@ def rule_triggered(request):
     machine_uuid: we need it to find the user
     machine_password: monitor authenticates to us using the same password the
                       machine uses to authenticate to collectd server
-    notified: int declaring which time this is that the rule is being triggered
-    trigger: 1 => Warning, 0 => back to normal
+    notification_level: int declaring which time this is that the rule is
+                being triggered
+    triggered: True => Warning, False => back to normal
+    since: state since this timestamp
+    value: current value of condition metric
 
     """
 
     params = params_from_request(request)
-    machine_uuid = params.get('machine_uuid')
-    machine_password = params.get('machine_password')
-    rule_id = params.get('rule_id')
-    description = params.get('description')
-    notified = int(params.get('notified'))
-    trigger = int(params.get('trigger', -2))
-    timestamp = float(params.get('timestamp'))
-    time_to_wait = params.get('time_to_wait')
-    value = params.get('value')
-    # params used in case of dummy rule
-    metric = params.get('metric')
-    backend_id = params.get('backend')
-    machine_id = params.get('machine')
+    keys = ['machine_uuid', 'machine_password', 'rule_id', 'value',
+            'triggered', 'since', 'notification_level']
+    for key in keys:
+        if key not in params:
+            raise RequiredParameterMissingError(key)
 
-    if not machine_uuid:
-        raise RequiredParameterMissingError('machine_uuid')
-    if not rule_id:
-        raise RequiredParameterMissingError('rule_id')
+    machine_uuid = params['machine_uuid']
+    machine_password = params['machine_password']
+    rule_id = params['rule_id']
+    value = params['value']
+    triggered = bool(int(params['triggered']))
+    timestamp = int(float(params['since']))
+    notification_level = int(params['notification_level'])
+
     user = user_from_uuid(machine_uuid)
+    backend_id, machine_id = user.resolve_uuid(machine_uuid)
     machine = user.backends[backend_id].machines[machine_id]
+    if not machine.hasMonitoring:
+        raise BadRequestError("machine doesn't have monitoring enabled")
 
     # Making sure we get triggered by mist.alert. If we don't auth
     # we'll have malicious users triggering arbitrary rules :S
@@ -1253,87 +1249,9 @@ def rule_triggered(request):
     if machine_password != machine.collectd_password:
         raise UnauthorizedError()
 
-    # Check for dummy rules and NODATA alerts
-    if rule_id not in user.rules:
-        if 'NO DATA' in description:
-            # dummy rule triggered
-            log.info("Dummy rule triggered for user %s.", user.email)
-            nodata_action(user, None, trigger, notified, timestamp,
-                          backend_id, machine_id)
-            return OK
-        raise NotFoundError("Rule '%s'." % rule_id)
-    rule = user.rules[rule_id]
-    if 'NO DATA' in description:
-        # user defined rule got no data
-        log.info("User defined rule '%s' for user '%s' got no data.",
-                 rule_id, user.email)
-        nodata_action(user, rule_id, trigger, notified, timestamp)
-        return OK
-
-    # Process alert
-    if rule.action == 'alert':
-        if notified == 0 and trigger == 1:
-            # FIXME: we get here to say OK, but we haven't notified
-            # for a warning :S
-            # dr: really doubt this is correct
-            log.error("Hit on a bug due to alert/rules inconsistency.")
-        mist.core.methods.alert_action(user, rule_id, value,
-                                       trigger, timestamp)
-    elif rule.action == 'command':
-        log.info("Executing command '%s' for machine with uuid '%s' for user "
-                 "%s", rule.command, machine.uuid, user.email)
-        action = "Command: '%s'" % rule.command
-        if notified == 1 and trigger == 1:
-            try:
-                output = mist.io.methods.ssh_command(
-                    user, backend_id, machine_id,
-                    machine.public_ips[0], rule.command
-                )
-                action += "\nOutput: %s" % output
-            except:
-                raise InternalServerError("Could not execute command.")
-                action += " Error: couldn't execute command."
-        elif trigger == 1 and notified > 1:
-            action += " -- Reminder %d" % (notified - 1)
-        mist.core.methods.alert_action(user, rule_id, value, trigger,
-                                       timestamp, action=action)
-    elif rule.action == 'reboot':
-        if notified == 1 and trigger == 1:
-            log.info("Rebooting machine with uuid '%s' for user '%s'.",
-                     machine.uuid, user.email)
-            try:
-                mist.io.methods.reboot_machine(user,
-                                               rule.backend,
-                                               rule.machine)
-            except Exception as exc:
-                log.error("Error %r rebooting machine with uuid '%s' for user "
-                          "'%s'.", exc, machine.uuid, user.email)
-                raise InternalServerError()
-            action = rule.action
-        else:
-            action = "%s -- Reminder %d" % (rule.action, notified - 1)
-        mist.core.methods.alert_action(user, rule_id, value, trigger,
-                                       timestamp, action=action)
-    elif rule.action == 'destroy':
-        if notified == 1 and trigger == 1:
-            log.info("Destroying machine with uuid '%s' for user '%s'.",
-                     machine.uuid, user.email)
-            try:
-                mist.io.methods.destroy_machine(user,
-                                               rule.backend,
-                                               rule.machine)
-            except Exception as exc:
-                log.error("Error %r rebooting machine with uuid '%s' for user "
-                          "'%s'.", exc, machine.uuid, user.email)
-                raise InternalServerError()
-            mist.core.methods.alert_action(user, rule_id, value, trigger,
-                                           timestamp)
-        else:
-            log.error("We still get triggered to destroy!!!")
-            raise MachineNotFoundError()
-    else:
-        log.error("Invalid rule action: '%s'.", rule.action)
-        raise BadRequestError("Invalid rule action: '%s'." % rule.action)
+    mist.core.methods.rule_triggered(user, backend_id, machine_id, rule_id,
+                                     value, triggered, timestamp,
+                                     notification_level)
     return OK
 
 
@@ -1360,7 +1278,9 @@ def su(request):
 
     # alert admins
     subject = "Some admin used su"
-    body = "Admin: %s\nUser: %s" % (session['email'], session['su'])
+    body = "Admin: %s\nUser: %s\nServer: %s" % (session['email'],
+                                                session['su'],
+                                                config.CORE_URI)
     send_email(subject, body, config.NOTIFICATION_EMAIL)
     return HTTPFound('/')
 
@@ -1371,9 +1291,9 @@ def star_image(request):
 
     response = mist.io.views.star_image(request)
 
-    email = request.environ['beaker.session']['email']
+    user = user_from_request(request)
     backend_id = request.matchdict['backend']
-    key = "%s/backends/%s/images" % (email, backend_id)
+    key = "%s/backends/%s/images" % (user.email, backend_id)
     clear_cache(key)
 
     return response
@@ -1385,9 +1305,9 @@ def delete_machine_metadata(request):
 
     response = mist.io.views.delete_machine_metadata(request)
 
-    email = request.environ['beaker.session']['email']
+    user = user_from_request(request)
     backend_id = request.matchdict['backend']
-    key = "%s/backends/%s/machines" % (email, backend_id)
+    key = "%s/backends/%s/machines" % (user.email, backend_id)
     clear_cache(key)
 
     return response
@@ -1399,9 +1319,9 @@ def set_machine_metadata(request):
 
     response = mist.io.views.set_machine_metadata(request)
 
-    email = request.environ['beaker.session']['email']
+    user = user_from_request(request)
     backend_id = request.matchdict['backend']
-    key = "%s/backends/%s/machines" % (email, backend_id)
+    key = "%s/backends/%s/machines" % (user.email, backend_id)
     clear_cache(key)
 
     return response
@@ -1414,10 +1334,9 @@ def list_machines(request):
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
     machines = mist.io.methods.list_machines(user, backend_id)
-    with user.lock_n_load():
-        backend = user.backends[backend_id]
-        if backend.machine_count != len(machines):
-            backend.machine_count = len(machines)
+    if user.backends[backend_id].machine_count != len(machines):
+        with user.lock_n_load():
+            user.backends[backend_id].machine_count = len(machines)
             user.total_machine_count = sum(
                 [backend.machine_count for backend in user.backends.values()]
             )

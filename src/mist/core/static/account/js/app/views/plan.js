@@ -108,7 +108,7 @@ define('app/views/plan', ['text!app/templates/plan.html', 'ember'],
                         }
                         
                         Mist.subscriptionController.set('selectedPlan', plan.title);
-                        if (Mist.detailsController.detailsCreditCard) {
+                        if (Mist.detailsController.detailsCreditCard || (plan.promo && !plan.promo.stripe_coupon_id)) {
                             $("#change-plan-dialog").popup('open');
                         } else {
                             Mist.subscriptionController.purchase();

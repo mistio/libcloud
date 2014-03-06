@@ -54,7 +54,7 @@ pwd_context = CryptContext(
 
 class Rule(OODict):
     rule_action = StrField()
-    uuid = StrField()
+    ## uuid = StrField()
     max_value = IntField()
     metric = StrField()
     value = StrField()
@@ -64,7 +64,20 @@ class Rule(OODict):
     operator = StrField()
     command = StrField()
     action = StrField()
-    time_to_wait = IntField()
+    time_to_wait = IntField(60)  # currently unused
+
+    def get_formatted_value(self, value=None):
+        if value is None:
+            value = self.value
+        if self.metric == 'cpu':
+            formatted_value = '%.1f%%' % float(value)
+        elif self.metric == 'ram':
+            formatted_value = '%.1f%%' % float(value)
+        elif self.metric in ('network-tx', 'disk-write'):
+            formatted_value = '%.1f KB/s' % float(value)
+        else:
+            formatted_value = str(value)
+        return formatted_value
 
     def __str__(self):
         if self.operator == 'lt':
@@ -75,7 +88,7 @@ class Rule(OODict):
             operator = "?"
         condition = "%s %s %s for %s seconds" % (self.metric,
                                                  operator,
-                                                 self.value,
+                                                 self.get_formatted_value(),
                                                  self.time_to_wait)
         return condition
 
@@ -229,7 +242,7 @@ class User(mist.io.model.User):
         return count
 
     def get_uuid_entry(self):
-        user2uuid = User2UUID()
+        user2uuid = User2UUID(mongo_client=self._mongo_client)
         user2uuid.get_from_email(self.email)
         if not user2uuid:
             user2uuid.email = self.email
@@ -259,6 +272,13 @@ class User(mist.io.model.User):
                 self.password = new_hash
                 self.save()
         return True
+
+    def resolve_uuid(self, uuid):
+        for backend_id, backend in self.backends.items():
+            for machine_id, machine in backend.machines.items():
+                if machine.uuid == uuid:
+                    return backend_id, machine_id
+        raise MachineNotFoundError("uuid:%s" % uuid)
 
 
 def get_all_users(mongo_uri=None):
