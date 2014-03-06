@@ -66,6 +66,19 @@ class Rule(OODict):
     action = StrField()
     time_to_wait = IntField(60)  # currently unused
 
+    def get_formatted_value(self, value=None):
+        if value is None:
+            value = self.value
+        if self.metric == 'cpu':
+            formatted_value = '%.1f%%' % float(value)
+        elif self.metric == 'ram':
+            formatted_value = '%.1f%%' % float(value)
+        elif self.metric in ('network-tx', 'disk-write'):
+            formatted_value = '%.1f KB/s' % float(value)
+        else:
+            formatted_value = str(value)
+        return formatted_value
+
     def __str__(self):
         if self.operator == 'lt':
             operator = "less than"
@@ -75,7 +88,7 @@ class Rule(OODict):
             operator = "?"
         condition = "%s %s %s for %s seconds" % (self.metric,
                                                  operator,
-                                                 self.value,
+                                                 self.get_formatted_value(),
                                                  self.time_to_wait)
         return condition
 

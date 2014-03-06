@@ -429,10 +429,11 @@ def _alert_action(user, rule_id, value, triggered, timestamp,
         # no data alert
         condition = "Monitoring data unavailable"
         metric = "Monitoring data"
-        value = "unavailable"
+        formatted_value = "unavailable"
     else:
         # regular alert
         condition = str(rule)
+        formatted_value = rule.get_formatted_value(value)
         if not action:
             action = rule.action
         metric = rule.metric
@@ -465,15 +466,6 @@ def _alert_action(user, rule_id, value, triggered, timestamp,
         time_ago += " ago"
     else:
         time_ago = "just now"
-
-    if metric == 'cpu':
-        formatted_value = '%.1f%%' % float(value)
-    elif metric == 'ram':
-        formatted_value = '%s%%' % int(float(value))
-    elif metric == 'network-tx' or metric == 'disk-write':
-        formatted_value = '%s KB/s' % int(float(value) / 1000)
-    else:
-        formatted_value = '%s' % value
 
     machine_link = "%s/#/machines/%s" % (config.CORE_URI, machine_id)
 
