@@ -7,8 +7,8 @@
         <h1>Users</h1>
 
     </div>
- 
- 
+
+
     <div role="main" class="ui-content" data-theme="c">
 
         {{view Mist.TextField
@@ -21,8 +21,8 @@
             <input id="progress-bar" type="range" min="0" data-highlight="true" data-mini="true" value="0" max="100">
         </div>
 
-        <ul data-role="listview"  
-            data-inset="true" 
+        <ul data-role="listview"
+            data-inset="true"
             class="checkbox-list">
             {{#each view.renderedUsers}}
                 {{view Mist.userListItemView userBinding="this" class="checkbox-link"}}
@@ -34,11 +34,13 @@
 
     {{view Mist.confirmationView}}
 
+    {{view Mist.userActionsView}}
+
     <div class="dual-action-footer" data-role="footer" data-theme="b">
         <table><tbody><tr><td>
             <a data-role="button" data-icon="delete" {{action "deleteClicked" target="view"}}>Delete</a>
         </td><td>
-            <a data-role="button" data-icon="gear" {{action "actionsClicked" target="view"}}>Actions</a>
+            <a id="user-actions-btn" data-role="button" data-icon="gear" {{action "actionsClicked" target="view"}}>Actions</a>
         </td></tr></tbody></table>
     </div>
 

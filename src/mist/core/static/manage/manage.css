@@ -211,12 +211,14 @@ textarea {
     float: right;
     margin-top: -8px;
 }
-
+#select-promo-code, #plan-bundle {
+    display: none;
+}
 
 
 /* Filtered list headers
 -----------------------------------------------------------------------------------------------------------*/
-#promo-list-page .ui-filterable {    
+#promo-list-page .ui-filterable {
     margin: 10px 118px -44px 118px !important;
     position: relative;
     top: -49px;
@@ -244,7 +246,7 @@ textarea {
         height: 30px;
     }
 
-    #promo-list-page .ui-filterable {    
+    #promo-list-page .ui-filterable {
         margin-left: 50px !important;
         margin-right: 50px !important;
     }
@@ -273,14 +275,14 @@ textarea {
      *  .ui-panel's default width value is 17em
      *  but it's on many many selectors in jqm.css.
      *  Bacause the value "17em" existed only in
-     *  panel related selectors, a mass find/replace 
+     *  panel related selectors, a mass find/replace
      *  process took place.
-     * 
+     *
      *  The value "325px" is also unique to jqm.css
      *  so this change can easily be undone or modified
      */
     width: 325px; /* Useless, but leave it there for reference reasons */
-    min-height: 300px; 
+    min-height: 300px;
 }
 .side-panel .ui-panel-inner {
     padding: 7px;

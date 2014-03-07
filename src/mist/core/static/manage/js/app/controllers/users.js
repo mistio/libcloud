@@ -53,6 +53,58 @@ define('app/controllers/users', ['app/models/user', 'ember'],
             },
 
 
+            changeUserRole: function(user, isAdmin, callback) {
+                var that = this;
+                this.set('changingUserRole', true);
+                Mist.ajax.POST('/users/' + user.email, {
+                    'grand_admin': isAdmin
+                }).success(function () {
+                    user.set('role', isAdmin ? 'Admin' : '');
+                }).error(function(message) {
+                    Mist.notificationController.notify('Failed to change ' + user.email +
+                        ' admin role : ' + message);
+                }).complete(function(success) {
+                    that.set('changingUserRole', false);
+                    if (callback) callback(success);
+                });
+            },
+
+
+            changeUserStatus: function(user, status, callback) {
+                var that = this;
+                this.set('changingUserStatus', true);
+                Mist.ajax.POST('/users/' + user.email, {
+                    'change_status': state
+                }).success(function () {
+                    user.set('status', status);
+                }).error(function(message) {
+                    Mist.notificationController.notify('Failed to change ' + user.email +
+                        ' status : ' + message);
+                }).complete(function(success) {
+                    that.set('changingUserStatus', false);
+                    if (callback) callback(success);
+                });
+            },
+
+
+            assignPromo: function(user, promo, callback) {
+                var that = this;
+                this.set('assigningPromo', true);
+                Mist.ajax.POST('/users/' + user.email, {
+                    'action': 'assign_promo_code',
+                    'promo_code': promo
+                }).success(function () {
+                    user.set('status', status);
+                }).error(function(message) {
+                    Mist.notificationController.notify('Failed to assgign promo to ' + user.email +
+                        ' : ' + message);
+                }).complete(function(success) {
+                    that.set('assigningPromo', false);
+                    if (callback) callback(success);
+                });
+            },
+
+
             getRequestedUser: function() {
                 if (this.userRequest) {
                     return this.getUser(this.userRequest);
@@ -113,9 +165,9 @@ define('app/controllers/users', ['app/models/user', 'ember'],
 
 
             /**
-             * 
+             *
              *  Observers
-             * 
+             *
              */
 
             selectedUsersObserver: function() {

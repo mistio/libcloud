@@ -111,7 +111,7 @@ function(PageView, user_list_html) {
 
 
             actionsClicked: function() {
-                
+                Mist.userActionsController.open(Mist.usersController.selectedUsers);
             }
         },
 

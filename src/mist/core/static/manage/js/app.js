@@ -23,9 +23,9 @@ define( 'app', [
     'app/controllers/promos',
     'app/controllers/promo_create',
     'app/controllers/user_search',
+    'app/controllers/user_actions',
     'app/controllers/confirmation',
     'app/controllers/notification',
-    'app/controllers/examples',
     'app/views/home',
     'app/views/user',
     'app/views/user_list',
@@ -33,18 +33,18 @@ define( 'app', [
     'app/views/promo_list',
     'app/views/promo_create',
     'app/views/confirmation',
+    'app/views/user_actions',
     'app/views/user_list_item',
     'app/views/promo_list_item',
-    //'app/views/user_change_status_dialog',
     'ember'
     ], function($,
                 UsersController,
                 PromosController,
                 PromoCreateController,
                 UserSearchController,
+                UserActionsController,
                 ConfirmationController,
                 NotificationController,
-                ExamplesController,
                 HomeView,
                 UserView,
                 UserListView,
@@ -52,6 +52,7 @@ define( 'app', [
                 PromoListView,
                 PromoCreateView,
                 ConfirmationView,
+                UserActionsView,
                 UserListItemView,
                 PromoListItemView
                 //UserStatusView
@@ -164,8 +165,9 @@ define( 'app', [
         App.set('userListView', UserListView);
         App.set('promoListView', PromoListView);
         App.set('promoCreateView', PromoCreateView);
-        App.set('confirmationView', ConfirmationView);
+        App.set('userActionsView', UserActionsView);
         App.set('userListItemView', UserListItemView);
+        App.set('confirmationView', ConfirmationView);
         App.set('promoListItemView', PromoListItemView);
 
 
@@ -174,10 +176,11 @@ define( 'app', [
         App.set('usersController', UsersController.create());
         App.set('promosController', PromosController.create());
         App.set('userSearchController', UserSearchController.create());
+        App.set('userActionsController', UserActionsController.create());
         App.set('promoCreateController', PromoCreateController.create());
         App.set('confirmationController', ConfirmationController.create());
         App.set('notificationController', NotificationController.create());
-        App.set('examplesController', ExamplesController.create());
+
 
 
         // Ember custom widgets
