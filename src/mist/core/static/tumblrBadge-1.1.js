@@ -82,12 +82,12 @@ var tumblrBadge = function () {
 					// Create a link to Tumblr post
 					postDate = document.createElement("span");
 					var dt = new Date(post["date"]);
-					postDate.innerHTML = dt.getDate() + "/" + dt.getMonth() + "/" + dt.getFullYear();
+					postDate.innerHTML = dt.getDate() + "/" + (dt.getMonth()+1) + "/" + dt.getFullYear();
 
 					postLink = document.createElement("a");
 					postLink.className = "tumblr-post-title";
 					postLink.href = post.url;
-					postLink.innerHTML += post["regular-title"] + " - "
+					postLink.innerHTML += post["regular-title"] + " - ";
                     postLink.appendChild(postDate);
 
 					listItem.appendChild(postLink);
