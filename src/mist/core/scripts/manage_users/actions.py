@@ -4,7 +4,10 @@ Functions that are actions should be decorated accordingly.
 They should take as input a collection of User instances.
 
 """
+import csv
 
+from time import time
+from datetime import datetime
 
 from mist.core.helpers import send_email
 from mist.core.model import Promo
@@ -15,14 +18,44 @@ from mist.core import config
 
 
 @action
-def print_users(users):
-    """Print all users."""
-    index = 1
-    for user in users:
-        print "%3d: %s %s %s" % (index, user.email,
-                                 user.first_name, user.last_name)
+def print_csv(users):
+    """Export all users to csv."""
+    with open('mist-%s.csv' % int(time()), 'wb') as csvfile:
+        mistwriter = csv.writer(csvfile)      
+        index = 1
+        mistwriter.writerow(['email',
+                             'first_name',
+                             'last_name', 
+                             'status',
+                             'registration_date',
+                             'activation_date',
+                             'last_login',
+                             'total_machine_count',
+                             'monitored_machines',
+                             'rule_counter',
+                             'selected_plan',
+                             'plan_started',
+                             'plan_expires',
+                             'feedback'
+                             ])
+        for user in users:
+            mistwriter.writerow([user.email,
+                                 user.first_name,
+                                 user.last_name,
+                                 user.status,
+                                 datetime.fromtimestamp(user.registration_date).strftime('%Y-%m-%d %H:%M:%S'),
+                                 user.activation_date and datetime.fromtimestamp(user.activation_date).strftime('%Y-%m-%d %H:%M:%S') or '',
+                                 user.last_login and datetime.fromtimestamp(user.last_login).strftime('%Y-%m-%d %H:%M:%S') or '',
+                                 user.total_machine_count,
+                                 user.count_mon_machines(),
+                                 user.rule_counter,
+                                 len(user.plans) and user.plans[-1].title or '',
+                                 len(user.plans) and datetime.fromtimestamp(user.plans[-1].started).strftime('%Y-%m-%d %H:%M:%S') or '',
+                                 len(user.plans) and datetime.fromtimestamp(user.plans[-1].expiration).strftime('%Y-%m-%d %H:%M:%S') or '',
+                                 user.feedback.submitted,
+                                 ]
+                                )
         index += 1
-    print
 
 
 @action
