@@ -79,6 +79,24 @@ $(document).bind('pageinit', function() {
 $(document).ready(function() {
 
     /*----------------------------------------------------------------------------------------------------*
+     *  SIGN IN REDIRECTION
+     *
+     *  If there is a deep link on the url, redirect the user after signin
+     */
+
+    var redirectTo = '';
+
+    if ( window.location.hash.indexOf('keys') > -1 ||
+        window.location.hash.indexOf('machines') > -1 ) {
+        redirectTo = window.location.hash;
+
+        setTimeout(function() {
+            $('#signin').popup('open');
+        });
+    }
+
+
+    /*----------------------------------------------------------------------------------------------------*
      *  PROMOS
      *
      *  Check if there is a promo hash in
@@ -578,10 +596,12 @@ $(document).ready(function() {
                 sessionStorage.setItem('promo', null);
 
                 // Redirect user
-                if (data.redirect) {
+                if ( redirectTo ) {
+                    window.location.reload();
+                } else if (data.redirect) {
                     window.location = data.redirect;
                 } else {
-                    window.location = "/";
+                    window.location = '/';
                 }
 
                 // google analytics, fire tracking event
