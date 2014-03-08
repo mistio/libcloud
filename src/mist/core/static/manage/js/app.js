@@ -208,6 +208,15 @@ define( 'app', [
 
         App.getUserIdByUrl = function() {
             return window.location.href.split('/')[5];
+        },
+
+
+        App.switchElementVisibility = function(elementSelector) {
+            var element = $('#' + elementSelector);
+            if (element.css('display') == 'none')
+                element.slideDown();
+            else
+                element.slideUp();
         }
 
 

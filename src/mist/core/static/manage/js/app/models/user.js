@@ -54,10 +54,6 @@ define('app/models/user', ['ember'],
                 return this.status == 'confirmed';
             },
 
-            assign_promo_code: function(promo_code) {
-
-            },
-
             prettyDate: function(date) {
                 var prt_date = new Date(date*1000);
                 return prt_date.getDate() + '/' + (prt_date.getMonth() +1)+ '/' + prt_date.getFullYear();

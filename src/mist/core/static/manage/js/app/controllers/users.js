@@ -57,7 +57,7 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                 var that = this;
                 this.set('changingUserRole', true);
                 Mist.ajax.POST('/users/' + user.email, {
-                    'grand_admin': isAdmin
+                    'grant_admin': isAdmin
                 }).success(function () {
                     user.set('role', isAdmin ? 'Admin' : '');
                 }).error(function(message) {
@@ -74,7 +74,7 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                 var that = this;
                 this.set('changingUserStatus', true);
                 Mist.ajax.POST('/users/' + user.email, {
-                    'change_status': state
+                    'change_status': status
                 }).success(function () {
                     user.set('status', status);
                 }).error(function(message) {
@@ -100,6 +100,22 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                         ' : ' + message);
                 }).complete(function(success) {
                     that.set('assigningPromo', false);
+                    if (callback) callback(success);
+                });
+            },
+
+
+            extendPlan: function(user, additionalDays, callback) {
+                var that = this;
+                this.set('extendingPlan', true);
+                Mist.ajax.POST('/users/' + user.email, {
+                    'action': 'extend_plan',
+                    'days': additionalDays
+                }).error(function(message) {
+                    Mist.notificationController.notify('Failed to extend plan to ' + user.email +
+                        ' : ' + message);
+                }).complete(function() {
+                    that.set('extendingPlan', false);
                     if (callback) callback(success);
                 });
             },

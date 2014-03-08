@@ -7,6 +7,10 @@
 
     <div data-role="content" data-theme="a">
 
+        <!--
+            PROMO ASSIGNMENT
+        -->
+
         <a class="ui-btn ui-mini ui-btn-corner-all" {{action "assignPromoClicked" target="view"}}>Assign promo</a>
 
         <ul id="select-promo-code" data-role="listview" data-inset="true">
@@ -17,12 +21,21 @@
             {{/each}}
         </ul>
 
-        <a class="ui-btn ui-mini ui-btn-corner-all"  {{action extendCurrentPlan}}>Extend Current Plan</a>
-        <div id="plan-bundle">
+        <!--
+            PLAN EXTENTION
+        -->
+
+        <a class="ui-btn ui-mini ui-btn-corner-all" {{action "extendPlanClicked" target="view"}}>Extend Plan</a>
+
+        <div id="extend-plan-bundle">
             <label>Additional days:</label>
-            <input type="number" val="0"/>
-            <a data-role="button" {{action extendCurrentPlanOk}}>OK</a>
+            {{view Mist.TextField valueBinding="Mist.userActionsController.additionalDays"}}
+            <a class="ui-btn ui-mini ui-btn-corner-all" {{action "okClicked" target="view"}}>OK</a>
         </div>
+
+        <!--
+            OTHER STUFF
+        -->
 
         <a class="ui-btn ui-mini ui-btn-corner-all" {{action "grantAdminClicked" target="view"}}>Grant admin</a>
         <a class="ui-btn ui-mini ui-btn-corner-all" {{action "removeAdminClicked" target="view"}}>Revoke admin</a>

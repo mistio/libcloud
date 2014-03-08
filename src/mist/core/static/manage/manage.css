@@ -211,8 +211,12 @@ textarea {
     float: right;
     margin-top: -8px;
 }
-#select-promo-code, #plan-bundle {
+#select-promo-code, #extend-plan-bundle {
     display: none;
+}
+#select-promo-code {
+    max-height: 90px;
+    overflow-y: scroll;
 }
 
 

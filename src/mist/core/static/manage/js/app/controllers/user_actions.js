@@ -7,14 +7,14 @@ define('app/controllers/user_actions', ['ember'],
     function() {
         return Ember.Object.extend({
 
-
             users: null,
             callback: null,
+            additionalDays: null,
 
             open: function(users, callback) {
                 this._clear();
-                this.set('users', users instanceof Array ? users : [users] );
                 this.set('callback', callback);
+                this.set('users', users instanceof Array ? users : [users] );
                 $('#user-actions-popup').popup('open');
             },
 
@@ -25,16 +25,16 @@ define('app/controllers/user_actions', ['ember'],
             },
 
 
-            grandAdmin: function () {
+            grantAdmin: function () {
                 this.users.forEach(function(user) {
-                    Mist.usersController.changeUserRole(user, 1);
+                    Mist.usersController.changeUserRole(user, '1');
                 });
             },
 
 
             revokeAdmin: function() {
                 this.users.forEach(function(user) {
-                    Mist.usersController.changeUserRole(user, 0);
+                    Mist.usersController.changeUserRole(user, '0');
                 });
             },
 
@@ -59,9 +59,18 @@ define('app/controllers/user_actions', ['ember'],
                 });
             },
 
+
+            extendPlan: function() {
+                var days = this.additionalDays;
+                this.users.forEach(function(user) {
+                    Mist.usersController.extendPlan(user, days);
+                });
+            },
+
             _clear: function () {
                 this.set('users', null)
-                    .set('callback', null);
+                    .set('callback', null)
+                    .set('additionalDays', null);
             }
         });
     }

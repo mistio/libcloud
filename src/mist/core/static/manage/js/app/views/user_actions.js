@@ -9,50 +9,6 @@ define('app/views/user_actions', ['app/views/page', 'text!app/templates/user_act
 
             template: Ember.Handlebars.compile(user_actions_html),
 
-            extendCurrentPlan: function() {
-                $('#extend-plan-bundle').slideDown();
-            },
-
-            extendCurrentPlanOk: function() {
-                var days = $('#extend-plan-bundle input').val();
-                var users = this.getSelectedUsers();
-                users.forEach(function(user) {
-                    $.ajax({
-                        url: '/users/' + user.email,
-                        type: 'POST',
-                        data: JSON.stringify({
-                            'action': 'extend_plan',
-                            'days': days,
-                        }),
-                        success: function(data) {
-                            $('#extend-plan-bundle').slideUp();
-                        },
-                        error: function(jqXHR) {
-                            alert(jqXHR.responseText);
-                        }
-                    });
-                });
-            },
-
-            openPromoCode: function() {
-                $('#input-promo-container').show();
-            },
-
-            assignPromoCode: function() {
-                var users = this.getSelectedUsers();
-                users.forEach(function(user) {
-                    user.assign_promo_code($('.promo-collapsible h2 .ui-btn-text').text());
-                });
-            },
-
-            selectPromo: function(promo) {
-                info(promo);
-                $('.promo-collapsible span.ui-btn-text').text(promo.context);
-                $('.promo-collapsible').trigger('collapse');
-                return false;
-            },
-
-
             actions: {
 
 
@@ -61,7 +17,7 @@ define('app/views/user_actions', ['app/views/page', 'text!app/templates/user_act
                 },
 
                 grantAdminClicked: function() {
-                    Mist.userActionsController.grandAdmin();
+                    Mist.userActionsController.grantAdmin();
                 },
 
                 removeAdminClicked: function() {
@@ -76,19 +32,23 @@ define('app/views/user_actions', ['app/views/page', 'text!app/templates/user_act
                     Mist.userActionsController.makeConfirmed();
                 },
 
-                promoClicked: function(promo) {
-                    $('#select-promo-code').slideUp();
-                    Mist.userActionsController.assignPromo(promo);
+                assignPromoClicked: function() {
+                    Mist.switchElementVisibility('select-promo-code');
                 },
 
-                assignPromoClicked: function() {
-                    var promoList = $('#select-promo-code')
-                    if (promoList.css('display') == 'none') {
-                        promoList.slideDown();
-                    } else {
-                        promoList.slideUp();
-                    }
+                extendPlanClicked: function() {
+                    Mist.switchElementVisibility('extend-plan-bundle');
                 },
+
+                okClicked: function() {
+                    Mist.switchElementVisibility('extend-plan-bundle');
+                    Mist.userActionsController.extendPlan();
+                },
+
+                promoClicked: function(promo) {
+                    Mist.switchElementVisibility('select-promo-code');
+                    Mist.userActionsController.assignPromo(promo);
+                }
             }
         });
     }

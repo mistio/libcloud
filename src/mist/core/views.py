@@ -440,7 +440,9 @@ def update_user(request, renderer='json'):
 
     # change status
     if change_status and change_status in ['pending', 'confirmed']:
+        print change_status
         with user.lock_n_load():
+            print user.status
             if user.status == 'pending':
                 user.activation_date = time()
             update_user['status'] = change_status
