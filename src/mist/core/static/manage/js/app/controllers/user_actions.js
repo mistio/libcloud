@@ -71,6 +71,9 @@ define('app/controllers/user_actions', ['ember'],
                 this.set('users', null)
                     .set('callback', null)
                     .set('additionalDays', null);
+
+                $('#extend-plan-bundle').hide();
+                $('#select-promo-code').hide();
             }
         });
     }

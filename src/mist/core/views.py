@@ -445,7 +445,7 @@ def update_user(request, renderer='json'):
             print user.status
             if user.status == 'pending':
                 user.activation_date = time()
-            update_user['status'] = change_status
+            user.status = change_status
             user.save()
         return OK
 
