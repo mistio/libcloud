@@ -91,9 +91,10 @@ define( 'app', [
         // Globals
 
         window.Mist = App;
-        App.set('ajax', new AJAX());
+        App.set('ajax', new AJAX(CSRF_TOKEN));
         App.set('baseUrl', window.location.href.split('/manage')[0]);
 
+        delete CSRF_TOKEN;
 
         // Ember routes and routers
 

@@ -9,10 +9,11 @@
     <link rel="icon" href="resources/favicon.ico" />
     <link rel="stylesheet" media="all" href=""/>
 
-    <link rel="stylesheet" type='text/css' href="core/manage/manage.css" /> 
-    
+    <link rel="stylesheet" type='text/css' href="core/manage/manage.css" />
+
     <script tal:content="string: var JS_BUILD=${js_build}" />
     <script tal:content="string: var LOGLEVEL=${js_log_level}" />
+    <script tal:content="string: var CSRF_TOKEN=${csrf_token}" />
 
     <script src="core/require/require.js"></script>
 

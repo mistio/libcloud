@@ -129,6 +129,7 @@ def manage(request):
     return {
         'js_build' : json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
+        'csrf_token': json.dumps(request.environ['beaker.session'].get('csrf_token', '')),
     }
 
 
