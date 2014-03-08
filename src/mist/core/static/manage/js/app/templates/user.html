@@ -2,22 +2,19 @@
 
     <div data-role="header" data-theme="b">
 
-        <a class="responsive-button" data-icon="carat-l" href="#/users">Users</a>
+        <a class="ui-btn ui-btn-icon-left ui-icon-carat-l responsive-button" href="#/users">Users</a>
 
         <h1>{{view.user.email}}</h1>
 
-        <a href=""
-           id="su"
-           data-theme="b"
-           data-inline="true"
-           data-role="button"
-           {{action su}}>#sudo su - {{view.user.email}}</a>
+        <a class="ui-btn ui-btn-icon-right ui-icon-eye responsive-button"
+            {{action "suClicked" target="view"}}># su</a>
 
     </div>
 
-    <div role="main" class="ui-content" data-theme="a">
+    <div role="main" class="ui-content">
 
         <div data-role="collapsible" data-collapsed="false">
+
             <h3>Basic Info</h3>
             <table class="info-table">
                 <tr>
@@ -61,7 +58,7 @@
                     <td>
                         <span>{{view.user.keypairs}}</span>
                     </td>
-                </tr> 
+                </tr>
             </table>
         </div>
 

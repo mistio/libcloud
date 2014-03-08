@@ -6,7 +6,7 @@ require.config({
         text: 'lib/require/text',
         ember: 'lib/ember-1.4.1',
         jquery: 'lib/jquery-2.1.0',
-        mobile: 'lib/jquery.mobile-1.4.1',
+        mobile: 'lib/jquery.mobile-1.4.2',
         handlebars: 'lib/handlebars-1.3.0',
     },
     shim: {

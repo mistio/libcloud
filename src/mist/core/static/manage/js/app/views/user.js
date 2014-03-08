@@ -57,9 +57,11 @@ define('app/views/user', ['app/views/page', 'text!app/templates/user.html','embe
             },
 
 
-            su: function() {
-                email = Mist.user.email;
-                window.location = "/su?email=" + email;
+            actions: {
+
+                suClicked: function() {
+                    window.location = '/su?email=' + this.user.email;
+                }
             },
 
 
