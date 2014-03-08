@@ -218,6 +218,21 @@ define( 'app', [
                 element.slideUp();
         }
 
+        App.arrayToListString = function(array, attribute) {
+
+            if (! array instanceof Array )
+                return '';
+
+            var listString = '';
+            array.forEach(function(item, index) {
+                listString += item[attribute];
+                if (index < array.length - 1)
+                    listString += ', ';
+            });
+
+            return listString;
+        }
+
 
         return App;
     }

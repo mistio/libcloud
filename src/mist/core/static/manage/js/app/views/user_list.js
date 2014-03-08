@@ -1,146 +1,148 @@
-define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.html','ember'],
-/**
- *  User List View
- *
- *  @returns Class
- */
-function(PageView, user_list_html) {
-    return PageView.extend({
+define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.html', 'ember'],
+    //
+    //  User List View
+    //
+    //  @returns Class
+    //
+    function (PageView, user_list_html) {
 
-        // TODO: NEEDS MORE WORK!!!!!
+        'use strict';
 
-        /**
-         *  Properties
-         */
-
-        baseUsers: [],
-        renderedUsers: [],
-        template: Ember.Handlebars.compile(user_list_html),
+        return PageView.extend({
 
 
-        /**
-         *
-         *  Initialization
-         *
-         */
-
-        load: function() {
-
-            // Add event listeners
-            Mist.usersController.on('onUserListChange', this, 'updateBaseUsers');
-            Mist.userSearchController.on('onSearchEnd', this, 'updateBaseUsers');
-            Mist.usersController.on('onSelectedUsersChange', this, 'updateFooter');
-
-        }.on('didInsertElement'),
+            //
+            //
+            //  Properties
+            //
+            //
 
 
-        unload: function() {
-
-            // Remove event listeners
-            Mist.usersController.off('onUserListChange', this, 'updateBaseUsers');
-            Mist.userSearchController.off('onSearchEnd', this, 'updateBaseUsers');
-            Mist.usersController.off('onSelectedUsersChange', this, 'updateFooter');
-
-        }.on('willDestroyElement'),
+            baseUsers: [],
+            renderedUsers: [],
+            template: Ember.Handlebars.compile(user_list_html),
 
 
-        /**
-         *
-         *  Methods
-         *
-         */
-
-        updateRenderedUsers: function() {
-            Ember.run(this, function() {
-                this.set('renderedUsers', this.baseUsers.slice(0,25));
-            });
-        },
+            //
+            //
+            //  Initialization
+            //
+            //
 
 
-        updateBaseUsers: function() {
-            Ember.run(this, function() {
-                var results = Mist.userSearchController.searchResults;
-                if (Mist.userSearchController.searchTerm && results && results.length) {
-                    info('base results');
-                    this.set('baseUsers', results);
-                } else {
-                    info('base users');
-                    this.set('baseUsers', Mist.usersController.content);
-                }
+            load: function () {
 
-                this.updateRenderedUsers();
-            });
-        },
+                // Add event listeners
+                Mist.userSearchController.on('onSearchEnd', this, 'updateBaseUsers');
+                Mist.usersController.on('onUserListChange', this, 'updateBaseUsers');
+                Mist.usersController.on('onSelectedUsersChange', this, 'updateFooter');
+
+            }.on('didInsertElement'),
 
 
-        updateFooter: function () {
-            switch (Mist.usersController.selectedUsers.length) {
-            case 0:
-                $('#user-list-page .ui-footer').slideUp();
-                break;
-            case 1:
-                $('#user-list-page .ui-footer').slideDown().find('a').removeClass('ui-state-disabled');
-                break;
-            default:
-                $('#user-list-page .ui-footer').slideDown().find('a').addClass('ui-state-disabled');
-                break;
-            }
-        },
+            unload: function () {
+
+                // Remove event listeners
+                Mist.userSearchController.off('onSearchEnd', this, 'updateBaseUsers');
+                Mist.usersController.off('onUserListChange', this, 'updateBaseUsers');
+                Mist.usersController.off('onSelectedUsersChange', this, 'updateFooter');
+
+            }.on('willDestroyElement'),
 
 
-        /**
-         *
-         *  Actions
-         *
-         */
-
-        actions: {
+            //
+            //
+            //  Methods
+            //
+            //
 
 
-            deleteClicked: function() {
-
-                var userId = Mist.usersController.selectedUsers[0].id;
-
-                Mist.confirmationController.set('title', 'Delete user');
-                Mist.confirmationController.set('text', 'Are you sure you want to delete "' + userId + '" ?');
-                Mist.confirmationController.set('callback', function () {
-                    Mist.usersController.deleteUser(userId);
+            updateRenderedUsers: function () {
+                Ember.run(this, function () {
+                    this.set('renderedUsers', this.baseUsers.slice(0, 25));
                 });
-                Mist.confirmationController.show();
             },
 
 
-            actionsClicked: function() {
-                Mist.userActionsController.open(Mist.usersController.selectedUsers);
-            }
-        },
+            updateBaseUsers: function () {
+                Ember.run(this, function () {
+                    var results = Mist.userSearchController.searchResults;
+                    if (Mist.userSearchController.searchTerm && results && results.length) {
+                        info('base results');
+                        this.set('baseUsers', results);
+                    } else {
+                        info('base users');
+                        this.set('baseUsers', Mist.usersController.content);
+                    }
+
+                    this.updateRenderedUsers();
+                });
+            },
 
 
-        /**
-         *
-         *  Observers
-         *
-         */
-
-        isSearchingObserver: function() {
-            if (Mist.userSearchController.isSearching) {
-                $('.progress-bar').show();
-            } else {
-                $('.progress-bar').hide();
-            }
-        }.observes('Mist.userSearchController.isSearching'),
+            updateFooter: function () {
+                if (Mist.usersController.selectedUsers.length)
+                    $('#user-list-page .ui-footer').slideDown();
+                else
+                    $('#user-list-page .ui-footer').slideUp();
+            },
 
 
-        searchProgressObserver: function() {
-            $('#progress-bar').val(Mist.userSearchController.searchProgress);
-            $('#progress-bar').slider('refresh');
-        }.observes('Mist.userSearchController.searchProgress'),
+            //
+            //
+            //  Actions
+            //
+            //
 
 
-        maxSearchProgressObserver: function() {
-            $('#progress-bar').attr('max', Mist.userSearchController.maxSearchProgress);
-            $('#progress-bar').slider('refresh');
-        }.observes('Mist.userSearchController.maxSearchProgress')
-    });
-}
+            actions: {
+
+
+                deleteClicked: function () {
+
+                    var userMails = Mist.arrayToListString(Mist.usersController.selectedUsers, 'id');
+                    Mist.confirmationController.setUp('Delete users',
+                        'Are you sure you want to delete these users : ' + userMails + ' ?', function () {
+                            Mist.usersController.selectedUsers.forEach(function (user) {
+                                Mist.usersController.deleteUser(user.id);
+                            });
+                        }
+                    );
+                },
+
+
+                actionsClicked: function () {
+                    Mist.userActionsController.open(Mist.usersController.selectedUsers);
+                }
+            },
+
+
+            //
+            //
+            //  Observers
+            //
+            //
+
+
+            isSearchingObserver: function () {
+                if (Mist.userSearchController.isSearching) {
+                    $('.progress-bar').show();
+                } else {
+                    $('.progress-bar').hide();
+                }
+            }.observes('Mist.userSearchController.isSearching'),
+
+
+            searchProgressObserver: function () {
+                $('#progress-bar').val(Mist.userSearchController.searchProgress);
+                $('#progress-bar').slider('refresh');
+            }.observes('Mist.userSearchController.searchProgress'),
+
+
+            maxSearchProgressObserver: function () {
+                $('#progress-bar').attr('max', Mist.userSearchController.maxSearchProgress);
+                $('#progress-bar').slider('refresh');
+            }.observes('Mist.userSearchController.maxSearchProgress')
+        });
+    }
 );

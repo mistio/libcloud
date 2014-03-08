@@ -1,43 +1,47 @@
-define('app/views/user_list_item', ['app/views/list_item', 'text!app/templates/user_list_item.html','ember'],
-    /**
-     *  User List Item
-     *
-     *  @returns Class
-     */
-    function(ListItemView, user_list_item_html) {
+define('app/views/user_list_item', ['app/views/list_item', 'text!app/templates/user_list_item.html', 'ember'],
+    //
+    //  User List Item
+    //
+    //  @returns Class
+    //
+    function (ListItemView, user_list_item_html) {
+
+        'use strict';
+
         return ListItemView.extend({
 
 
-            /**
-             *  Properties
-             */
+            //
+            //
+            //  Properties
+            //
+            //
+
 
             user: null,
             template: Ember.Handlebars.compile(user_list_item_html),
 
 
-            /**
-             *
-             *  Methods
-             *
-             */
+            //
+            //
+            //  Methods
+            //
+            //
+
 
             updateCheckbox: function () {
-                var element = $('#' + this.elementId + ' input.ember-checkbox');
                 Ember.run.next(this, function () {
-                    if (element.checkboxradio) {
-                        element.checkboxradio()
-                               .checkboxradio('refresh');
-                    }
+                    $('#' + this.elementId + ' input').checkboxradio('refresh');
                 });
             },
 
 
-            /**
-             *
-             *  Observers
-             *
-             */
+            //
+            //
+            //  Observers
+            //
+            //
+
 
             userSelectedObserver: function () {
                 Ember.run.once(this, 'updateCheckbox');
