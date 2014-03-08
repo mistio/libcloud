@@ -94,7 +94,7 @@ define( 'app', [
         App.set('ajax', new AJAX(CSRF_TOKEN));
         App.set('baseUrl', window.location.href.split('/manage')[0]);
 
-        delete CSRF_TOKEN;
+        CSRF_TOKEN = null;
 
         // Ember routes and routers
 

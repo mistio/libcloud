@@ -10,7 +10,7 @@
     <link rel="stylesheet" media="all" href=""/>
 
     <link rel="stylesheet" type='text/css' href="core/account/account.css" />
-    
+
     <script tal:content="string: var PLANS=${plans}" />
     <script tal:content="string: var FIRST_NAME=${first_name}" />
     <script tal:content="string: var LAST_NAME=${last_name}" />
@@ -27,6 +27,7 @@
     <script tal:content="string: var LOGLEVEL=${js_log_level}" />
     <script tal:content="string: var MON_COUNT=${mon_machines}" />
     <script src="https://checkout.stripe.com/v2/checkout.js"></script>
+    <script tal:content="string: var CSRF_TOKEN=${csrf_token}" />
 
     <script src="core/require/require.js"></script>
     <script tal:condition="js_build">
