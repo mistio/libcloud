@@ -41,7 +41,7 @@ function(PageView, user_list_html) {
             Mist.userSearchController.off('onSearchEnd', this, 'updateBaseUsers');
             Mist.usersController.off('onSelectedUsersChange', this, 'updateFooter');
 
-        }.on('willDestoryElement'),
+        }.on('willDestroyElement'),
 
 
         /**

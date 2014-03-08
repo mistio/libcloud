@@ -23,52 +23,38 @@
                 </tr>
                 <tr>
                     <td>Discount</td>
-                    <td>
-                        <span>{{view.promo.discount}} %</span>
-                    </td>
+                    <td>{{view.promo.discount}} %</td>
                 </tr>
                 <tr>
                     <td>Duration</td>
-                    <td>
-                        <span>{{view.promo.duration}} days</span>
-                    </td>
+                    <td>{{view.promo.duration}} days</td>
                 </tr>
                 <tr>
                     <td>Max number of users</td>
-                    <td>
-                        <span>{{view.promo.maxUsers}}</span>
-                    </td>
+                    <td>{{view.promo.maxUsers}}</td>
                 </tr>
                 <tr>
                     <td>Expiration</td>
-                    <td>
-                        <span>{{view.promo.expiration}}</span>
-                    </td>
+                    <td>{{view.promo.expiration}}</td>
                 </tr>
                 <tr>
                     <td>Url token</td>
-                    <td>
-                        <span>{{view.promo.urlToken}}</span>
-                    </td>
+                    <td>{{view.promo.urlToken}}</td>
                 </tr>
                 <tr>
                     <td>Full link</td>
-                    <td>
-                        <span>{{Mist.baseUrl}}/?p={{view.promo.urlToken}}</span>
-                    </td>
+                    <td>{{Mist.baseUrl}}/?p={{view.promo.urlToken}}</td>
                 </tr>
             </table>
         </div>
-        
+
         {{#if view.promo.users.length}}
         <div id="promo-users" data-role="collapsible">
             <h3>Users ({{view.promo.users.length}})</h3>
             <table class="info-table">
                 {{#each view.promo.users}}
                 <tr>
-                    <td>
-                        {{this}}
-                    </td>
+                    <td>{{this}}</td>
                 </tr>
                 {{/each}}
             </table>
