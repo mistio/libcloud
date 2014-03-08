@@ -256,6 +256,10 @@ textarea {
     }
 }
 
+.ui-header .ui-title {
+    margin: 0 auto;
+}
+
 .progress-bar {
     display: none;
 }
@@ -322,9 +326,6 @@ textarea {
 }
 .info-table tr td:nth-child(2) {
     font-weight: bold;
-}
-.info-table tr {
-    background-color: #F7F7F7;
 }
 .info-table {
     border-collapse: collapse;

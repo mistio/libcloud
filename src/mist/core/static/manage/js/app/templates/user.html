@@ -2,7 +2,8 @@
 
     <div data-role="header" data-theme="b">
 
-        <a class="ui-btn ui-btn-icon-left ui-icon-carat-l responsive-button" href="#/users">Users</a>
+        <a class="ui-btn ui-btn-icon-left ui-icon-carat-l responsive-button"
+            href="#/users">Users</a>
 
         <h1>{{view.user.email}}</h1>
 
@@ -13,69 +14,73 @@
 
     <div role="main" class="ui-content">
 
+        <!--
+            Basic Info Collapsbile
+        -->
+
         <div data-role="collapsible" data-collapsed="false">
 
-            <h3>Basic Info</h3>
+            <h4>Basic Info</h4>
+
             <table class="info-table">
                 <tr>
                     <td>Status</td>
-                    <td>
-                        <span>{{view.user.status}}</span>
-                    </td>
+                    <td>{{view.user.status}}</td>
                 </tr>
                 <tr>
                     <td>Current plan</td>
-                    <td>
-                        <span>{{view.user.plan.title}}</span>
-                    </td>
+                    <td>{{view.user.plan.title}}</td>
                 </tr>
                 <tr>
                     <td>Role</td>
-                    <td>
-                        <span>{{view.user.role}}</span>
-                    </td>
+                    <td>{{view.user.role}}</td>
                 </tr>
                 <tr>
                     <td>Registration Date</td>
-                    <td>
-                        <span>{{view.user.registrationDate}}</span>
-                    </td>
+                    <td>{{view.user.registrationDate}}</td>
                 </tr>
                 <tr>
                     <td>Activation Date</td>
-                    <td>
-                        <span>{{view.user.activationDate}}</span>
-                    </td>
+                    <td>{{view.user.activationDate}}</td>
                 </tr>
                 <tr>
                     <td>Last login</td>
-                    <td>
-                        <span>{{view.user.lastLoginDate}}</span>
-                    </td>
+                    <td>{{view.user.lastLoginDate}}</td>
                 </tr>
                 <tr>
                     <td>Keypairs</td>
-                    <td>
-                        <span>{{view.user.keypairs}}</span>
-                    </td>
+                    <td>{{view.user.keypairs}}</td>
                 </tr>
             </table>
+
         </div>
 
-        <div data-role="collapsible" data-collapsed="false">
-            <h3>Plans</h3>
+        <!--
+            Plans Collapsbile
+        -->
+
+        <div data-role="collapsible">
+
+            <h4>Plans</h4>
+
             <table class="info-table">
                 {{#each view.user.plans}}
                     <tr>
-                        <span>{{time}}:</span> <span>{{title}}</span> plan {{Action}}
+                        <td><span>{{this.time}}:</span> <span>{{this.title}}</span> plan {{this.Action}}</td>
                    </tr>
                 {{/each}}
             </table>
+
         </div>
 
+        <!--
+            Backends Collapsible
+        -->
 
-        <div data-role="collapsible" data-collapsed="false">
-            <h3>Backends ({{view.user.backends.length}})</h3>
+        <div data-role="collapsible">
+
+            <h4>Backends ({{view.user.backends.length}})</h4>
+
             <table class="info-table">
                 {{#each view.user.backends}}
                 <tr>
@@ -83,24 +88,31 @@
                     <td>Machine count: {{this.machine_count}}</td>
                 </tr>
                 {{/each}}
-                <tr><td></td><td></td></tr>
+                <tr><td></td><td></td></tr> <!-- Decorative row -->
                 <tr>
                     <td>Total Machines</td>
-                    <td>{{view.user.total_machine_count}} </td>
+                    <td>{{view.user.total_machine_count}}</td>
                 </tr>
             </table>
+
         </div>
 
-        <div data-role="collapsible" data-collapsed="false">
-            <h3>Feedback</h3>
+        <!--
+            Feedback Collapsible
+        -->
+
+        <div data-role="collapsible">
+
+            <h4>Feedback</h4>
+
             <table class="info-table">
                 <tr>
                     <td>First Name</td>
-                    <td>{{view.user.first_name}} </td>
+                    <td>{{view.user.first_name}}</td>
                 </tr>
                 <tr>
                     <td>Last Name</td>
-                    <td>{{view.user.last_name}} </td>
+                    <td>{{view.user.last_name}}</td>
                 </tr>
                 <tr>
                     <td>Company Name</td>
@@ -108,43 +120,42 @@
                 </tr>
                 <tr>
                     <td>Country</td>
-                    <td>{{view.user.feedback.country}} </td>
+                    <td>{{view.user.feedback.country}}</td>
                 </tr>
                 <tr>
                     <td>Number of Servers</td>
-                    <td>{{view.user.feedback.number_of_servers}} </td>
+                    <td>{{view.user.feedback.number_of_servers}}</td>
                 </tr>
                 <tr>
                     <td>Number of People</td>
-                    <td>{{view.user.feedback.number_of_people}} </td>
+                    <td>{{view.user.feedback.number_of_people}}</td>
                 </tr>
                 <tr>
                     <td>Hosted Backends</td>
-                    <td>{{view.user.feedback.hosted}} </td>
+                    <td>{{view.user.feedback.hosted}}</td>
                 </tr>
                 <tr>
                     <td>Discovered mist.io from</td>
-                    <td>{{view.user.feedback.discover}} </td>
+                    <td>{{view.user.feedback.discover}}</td>
                 </tr>
                 <tr>
                     <td>Satisified from mist.io</td>
-                    <td>{{view.user.feedback.satisfied}} </td>
+                    <td>{{view.user.feedback.satisfied}}</td>
                 </tr>
                 <tr>
                     <td>Considered using similar service</td>
-                    <td>{{view.user.feedback.alternatives}} </td>
+                    <td>{{view.user.feedback.alternatives}}</td>
                 </tr>
                 <tr>
                     <td>How can we improve mist.io?</td>
-                    <td>{{view.user.feedback.improve}} </td>
+                    <td>{{view.user.feedback.improve}}</td>
                 </tr>
                 <tr>
                     <td>Can we follow up?</td>
-                    <td>{{view.user.feedback.follow_up}} </td>
+                    <td>{{view.user.feedback.follow_up}}</td>
                 </tr>
             </table>
+
         </div>
-
     </div>
-
 </div>
