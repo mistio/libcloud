@@ -57,7 +57,33 @@ define('app/views/user', ['app/views/page', 'text!app/templates/user.html','embe
             },
 
 
+
             actions: {
+
+                deleteClicked: function() {
+
+                    var userId = this.user.id;
+
+                    Mist.confirmationController.set('title', 'Delete user');
+                    Mist.confirmationController.set('text', 'Are you sure you want to delete "' + userId + '" ?');
+                    Mist.confirmationController.set('callback', function () {
+                        Mist.usersController.deleteUser(userId, function (success) {
+
+                                // Wait for the confirmation popup to close
+                                // before navigating to #/users. Else, the
+                                // rest of the popups will never open
+                                Ember.run.later(function () {
+                                    if (success)
+                                        Mist.Router.router.transitionTo('users');
+                                }, 300);
+                        });
+                    });
+                    Mist.confirmationController.show();
+                },
+
+                actionsClicked: function() {
+                    Mist.userActionsController.open(this.user);
+                },
 
                 suClicked: function() {
                     window.location = '/su?email=' + this.user.email;

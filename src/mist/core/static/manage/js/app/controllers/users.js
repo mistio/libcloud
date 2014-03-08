@@ -46,7 +46,7 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                     that._deleteUser(userId);
                 }).error(function(message) {
                     Mist.notificationController.notify('Failed to delete user', message);
-                }).complete(function() {
+                }).complete(function(success) {
                     that.set('deletingUser', false);
                     if (callback) callback(success, userId);
                 });
@@ -114,7 +114,7 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                 }).error(function(message) {
                     Mist.notificationController.notify('Failed to extend plan to ' + user.email +
                         ' : ' + message);
-                }).complete(function() {
+                }).complete(function(success) {
                     that.set('extendingPlan', false);
                     if (callback) callback(success);
                 });
