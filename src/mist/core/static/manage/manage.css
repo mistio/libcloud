@@ -256,6 +256,11 @@ textarea {
     }
 }
 
+.visible-loader {
+    display: block;
+    z-index: 1;
+}
+
 .ui-header .ui-title {
     margin: 0 auto;
 }

@@ -4,7 +4,7 @@ define('app/views/user_actions', ['text!app/templates/user_actions.html', 'ember
     //
     //  @returns Class
     //
-    function(user_actions_html) {
+    function (user_actions_html) {
 
         'use strict';
 
@@ -12,7 +12,9 @@ define('app/views/user_actions', ['text!app/templates/user_actions.html', 'ember
 
 
             //
+            //
             //  Properties
+            //
             //
 
 
@@ -20,54 +22,56 @@ define('app/views/user_actions', ['text!app/templates/user_actions.html', 'ember
 
 
             //
+            //
             //  Actions
+            //
             //
 
 
             actions: {
 
-                backClicked: function() {
+                backClicked: function () {
                     Mist.userActionsController.close();
                 },
 
 
-                grantAdminClicked: function() {
+                grantAdminClicked: function () {
                     Mist.userActionsController.grantAdmin();
                 },
 
 
-                removeAdminClicked: function() {
+                removeAdminClicked: function () {
                     Mist.userActionsController.revokeAdmin();
                 },
 
 
-                makePendingClicked: function() {
+                makePendingClicked: function () {
                     Mist.userActionsController.makePending();
                 },
 
 
-                makeConfirmedClicked: function() {
+                makeConfirmedClicked: function () {
                     Mist.userActionsController.makeConfirmed();
                 },
 
 
-                assignPromoClicked: function() {
+                assignPromoClicked: function () {
                     Mist.switchElementVisibility('select-promo-code');
                 },
 
 
-                extendPlanClicked: function() {
+                extendPlanClicked: function () {
                     Mist.switchElementVisibility('extend-plan-bundle');
                 },
 
 
-                okClicked: function() {
+                okClicked: function () {
                     Mist.switchElementVisibility('extend-plan-bundle');
                     Mist.userActionsController.extendPlan();
                 },
 
 
-                promoClicked: function(promo) {
+                promoClicked: function (promo) {
                     Mist.switchElementVisibility('select-promo-code');
                     Mist.userActionsController.assignPromo(promo);
                 }

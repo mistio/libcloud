@@ -55,7 +55,6 @@ define( 'app', [
                 UserActionsView,
                 UserListItemView,
                 PromoListItemView
-                //UserStatusView
                 ) {
 
     function initialize() {
@@ -150,7 +149,7 @@ define( 'app', [
             },
             model: function() {
                 if (Mist.usersController.loading) {
-                    return {title: ''};
+                    return {id: ''};
                 }
                 return Mist.usersController.getUser(Mist.getUserIdByUrl());
             }

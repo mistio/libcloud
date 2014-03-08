@@ -1,24 +1,33 @@
-define('app/views/user', ['app/views/page', 'text!app/templates/user.html','ember'],
-    /**
-     *  User View
-     *
-     *  @returns Class
-     */
-    function(PageView, user_html) {
+define('app/views/user', ['app/views/page', 'text!app/templates/user.html', 'ember'],
+    //
+    //  User View
+    //
+    //  @returns Class
+    //
+    function (PageView, user_html) {
+
+        'use strict';
+
         return PageView.extend({
 
-            /**
-             *  Properties
-             */
+
+            //
+            //
+            //  Properties
+            //
+            //
+
 
             user: null,
             template: Ember.Handlebars.compile(user_html),
 
-            /**
-             *
-             *  Initialization
-             *
-             */
+
+            //
+            //
+            //  Initialization
+            //
+            //
+
 
             load: function () {
 
@@ -26,6 +35,7 @@ define('app/views/user', ['app/views/page', 'text!app/templates/user.html','embe
                 Mist.usersController.on('onUserListChange', this, 'updateModel');
 
                 this.updateModel();
+                this.updateButtons();
 
             }.on('didInsertElement'),
 
@@ -38,15 +48,16 @@ define('app/views/user', ['app/views/page', 'text!app/templates/user.html','embe
             }.on('willDestroyElement'),
 
 
-            /**
-             *
-             *  Methods
-             *
-             */
+            //
+            //
+            //  Methods
+            //
+            //
+
 
             updateModel: function () {
 
-                // Check if user has requested a specific user
+                // Check there is a requested user
                 // through the address bar and retrieve it
                 var user = Mist.usersController.getRequestedUser();
                 if (user)
@@ -57,49 +68,69 @@ define('app/views/user', ['app/views/page', 'text!app/templates/user.html','embe
             },
 
 
+            updateButtons: function () {
 
-            actions: {
-
-                deleteClicked: function() {
-
-                    var userId = this.user.id;
-
-                    Mist.confirmationController.set('title', 'Delete user');
-                    Mist.confirmationController.set('text', 'Are you sure you want to delete "' + userId + '" ?');
-                    Mist.confirmationController.set('callback', function () {
-                        Mist.usersController.deleteUser(userId, function (success) {
-
-                                // Wait for the confirmation popup to close
-                                // before navigating to #/users. Else, the
-                                // rest of the popups will never open
-                                Ember.run.later(function () {
-                                    if (success)
-                                        Mist.Router.router.transitionTo('users');
-                                }, 300);
-                        });
-                    });
-                    Mist.confirmationController.show();
-                },
-
-                actionsClicked: function() {
-                    Mist.userActionsController.open(this.user);
-                },
-
-                suClicked: function() {
-                    window.location = '/su?email=' + this.user.email;
+                if (this.user.email) {
+                    $('#user-page .ui-footer a').removeClass('ui-state-disabled');
+                    $('#user-page .ui-btn-right').removeClass('ui-state-disabled');
+                } else {
+                    $('#user-page .ui-footer a').addClass('ui-state-disabled');
+                    $('#user-page .ui-btn-right').addClass('ui-state-disabled');
                 }
             },
 
 
-            /**
-             *
-             *  Observers
-             *
-             */
+            //
+            //
+            //  Actions
+            //
+            //
+
+
+            actions: {
+
+                suClicked: function () {
+                    window.location = '/su?email=' + this.user.email;
+                },
+
+
+                actionsClicked: function () {
+                    Mist.userActionsController.open(this.user);
+                },
+
+
+                deleteClicked: function () {
+
+                    var userId = this.user.id;
+
+                    Mist.confirmationController.set('title', 'Delete user');
+                    Mist.confirmationController.set('text', 'Are you sure you want to delete "' + userId +
+                        '" ?');
+                    Mist.confirmationController.set('callback', function () {
+                        Mist.usersController.deleteUser(userId, function (success) {
+                            if (success) Mist.Router.router.transitionTo('users');
+                        });
+                    });
+                    Mist.confirmationController.show();
+                }
+            },
+
+
+            //
+            //
+            //  Observers
+            //
+            //
+
+
+            userObserver: function () {
+                Ember.run.once(this, 'updateButtons');
+            }.observes('user'),
+
 
             modelObserver: function () {
                 Ember.run.once(this, 'updateModel');
-            }.observes('controller.model'),
+            }.observes('controller.model')
         });
     }
 );
