@@ -37,6 +37,8 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
                 Mist.usersController.on('onUserListChange', this, 'updateBaseUsers');
                 Mist.usersController.on('onSelectedUsersChange', this, 'updateFooter');
 
+                this.updateBaseUsers();
+
             }.on('didInsertElement'),
 
 

@@ -1,16 +1,34 @@
 define('app/views/promo_create', ['app/models/promo', 'text!app/templates/promo_create.html', 'ember'],
-    /**
-     *  Promo Create View
-     *
-     *  @returns Class
-     */
+    //
+    //  Promo Create View
+    //
+    //  @returns Class
+    //
     function(Promo, promo_create_html) {
+
+        'use strict';
+
         return Ember.View.extend({
+
+
+            //
+            //
+            //  Properties
+            //
+            //
+
 
             template: Ember.Handlebars.compile(promo_create_html),
 
-            actions: {
 
+            //
+            //
+            //  Actions
+            //
+            //
+
+
+            actions: {
 
                 planClicked: function(event) {
                     var plan = event.target.title;
@@ -19,9 +37,11 @@ define('app/views/promo_create', ['app/models/promo', 'text!app/templates/promo_
                     $('#select-plan-colapsible span.ui-btn-text').text(plan);
                 },
 
+
                 useStripeToggled: function(useStripe) {
                     Mist.promoCreateController.set('newPromoUseStripe', !Mist.promoCreateController.newPromoUseStripe);
                 },
+
 
                 discountObserver: function() {
                     if ((!Mist.promoCreateController.newPromoUseStripe) && (Mist.promoCreateController.newPromoDiscount != 100)) {
@@ -30,9 +50,11 @@ define('app/views/promo_create', ['app/models/promo', 'text!app/templates/promo_
                     }
                 }.observes('Mist.promoCreateController.newPromoDiscount'),
 
+
                 backClicked: function() {
                     Mist.promoCreateController.close();
                 },
+
 
                 createClicked: function() {
                     if (Mist.promoCreateController.newPromoReady) {
