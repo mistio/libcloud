@@ -20,158 +20,43 @@ define('app/models/user', ['ember'],
             invitation_accepted: null,
             registration_date: null,
             status: null,
-            plan: null,          
-            plans: null,                          
+            plan: null,
+            plans: null,
             backends: null,
             keypairs: null,
             role: null,
 
             lastLoginDate: function() {
-                if (this.last_login) {
-                	var date = this.prettyDate(this.last_login);
-                	return date;
-                } else {
-                    return "never";
-                }
+                return this.last_login ? this.prettyDate(this.last_login) : 'never';
             }.property('activation_date'),
-            
+
             activationDate: function() {
-                if (this.activation_date) {
-                	var date = this.prettyDate(this.activation_date);
-                	return date;
-                } else {
-                    return "not activated";
-                }
+                return this.activation_date ? this.prettyDate(this.activation_date) : 'not activated';
             }.property('activation_date'),
 
             invitationDate: function() {
-                if (this.invitation_date) {
-                	var date = this.prettyDate(this.invitation_date);
-                	return date;
-                } else {
-                    return false;
-                }
+                return this.invitation_date ? this.prettyDate(this.invitation_date) : false;
             }.property('invitation_date'),
-            
+
             invitationAcceptedDate: function() {
-                if (this.invitation_accepted) {
-                	var date = this.prettyDate(this.invitation_accepted);
-                	return date;               	
-                } else {
-                    return false;
-                }
-            }.property('invitation_accepted'),            
-            
+                return this.invitation_accepted ? this.prettyDate(this.invitation_accepted) : false;
+            }.property('invitation_accepted'),
+
             registrationDate: function() {
-                if (this.registration_date) {
-                	var date = this.prettyDate(this.registration_date);
-                	return date;              	
-                } else {
-                    return "not activated";
-                }
+                return this.registration_date ? this.prettyDate(this.registration_date) : 'not activated';
             }.property('activation_date'),
 
             isAdmin: function(){
-                if(this.role == "Admin"){
-                    return true;
-                } else {
-                    return false;
-                }
+                return this.role == 'Admin';
             },
 
             isConfirmed: function(){
-                if(this.status == "confirmed"){
-                    return true;
-                } else {
-                    return false;
-                }
+                return this.status == 'confirmed';
             },
 
-            delete_user: function() {
-                console.log('Deleting user', this.email);
-
-                var that = this;
-                $.ajax({
-                    url: 'users/' + that.email,
-                    type: 'DELETE',
-                    headers: { "cache-control": "no-cache" },
-                    data: 'action=delete',
-                    success: function(data) {
-                        info('Successfully deleted user', that.email);
-                        Mist.usersController.removeObject(that);
-                    },
-                    error: function(jqXHR, textstate, errorThrown) {
-                        error(textstate, errorThrown, 'when sending deleting user',
-                                that.email);
-                    }
-                });
-            },
-
-            assign_promo_code: function(promo_code) {
-                var that = this;
-                var payload = {};                
-
-                payload = {'action': 'assign_promo_code', 'promo_code' : promo_code};
-
-                $('#dialog-change-status .ajax-loader').show();                
-                $.ajax({
-                    url: 'users/' + that.email,
-                    type: 'POST',
-                    headers: { "cache-control": "no-cache" },
-                    data: payload,
-                    success: function(data) {
-                        $('#dialog-change-status .ajax-loader').hide();                                        
-                        $('#input-promo-container').hide();
-                        window.history.go(-1);                                                
-                    },
-                    error: function(jqXHR, textstate, errorThrown) {
-                        $('#dialog-change-status .ajax-loader').hide();
-                        alert(jqXHR.responseText);
-                        $('#input-promo-container').hide();
-                    }
-                });
-            },
-            
-            update_user: function(new_status, grant_admin) {
-                console.log('Updating user ', this.email);
-
-                var that = this;
-                var payload = {};
-
-                if (new_status == ''){
-                    payload = {'grant_admin' : grant_admin}
-                } else {
-                    payload = {'change_status' : new_status}
-                }
-
-                $.ajax({
-                    url: 'users/' + that.email,
-                    type: 'POST',
-                    headers: { "cache-control": "no-cache" },
-                    data: payload,
-                    success: function(data) {
-                        if (new_status == '') {
-                            if (grant_admin == 1) {
-                                that.set('role', 'Admin');
-                            } else {
-                                that.set('role', '');
-                            }
-                        } else {
-                            that.set('status', new_status);
-                        }
-                        info('Succesfully updated user', that.email);
-                    },
-                    error: function(jqXHR, textstate, errorThrown) {
-                        error(textstate, errorThrown, 'when updating user',
-                                that.email);
-                    }
-                });
-            },
-
-            prettyDate: function(date){
+            prettyDate: function(date) {
                 var prt_date = new Date(date*1000);
-                var formatted_date = prt_date.getDate() + '/' + (prt_date.getMonth() +1)+ '/' + prt_date.getFullYear(); //+ ' ' + prt_date.getHours() + ':' +  prt_date.getMinutes();
-                return formatted_date;
+                return prt_date.getDate() + '/' + (prt_date.getMonth() +1)+ '/' + prt_date.getFullYear();
             }
         });
     }

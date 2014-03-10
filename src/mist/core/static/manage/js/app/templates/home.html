@@ -1,38 +1,34 @@
-<div data-role="page" id="home">
+<div id="home-page" data-role="page" class="ui-page-active">
 
-    <div data-role="header">
-        <h1>mist.io - management interface</h1>
+    <div data-role="header" data-theme="b">
+
+        <a class="responsive-button" data-icon="carat-l" href="/">mist.io</a>
+
+        <h1>mist.io - manage</h1>
+
     </div>
 
-    <div data-role="content">
+    <div role="main" class="content" data-theme="a">
 
-        <ul data-role="listview"
-            data-theme="c"
-            data-dividertheme="d"
-            class="ui-listview ui-listview-inset ui-corner-all ui-shadow"
-            id="home-menu">
+        <ul data-role="listview" data-inset="true">
             <li>
-                <a id="users-count" href="#users">Users
-                    {{#view Mist.CountView
-                        numberBinding="Mist.usersController.content.length"
-                        tagName="span"
-                        class="ui-li-count"}}
-                        {{view.number}}
-                    {{/view}}
-                </a>
+                {{#link-to "users"}}Users
+                    {{#if Mist.usersController.loading}}
+                    <div class="ajax-loader"></div>
+                    {{/if}}
+                    <span class="ui-li-count">{{Mist.usersController.content.length}}</span>
+                {{/link-to}}
             </li>
-
             <li>
-                <a id="promos-link" href="#promos">Promo codes
-                    {{#view Mist.CountView
-                        numberBinding="Mist.promosController.content.length"
-                        tagName="span"
-                        class="ui-li-count"}}
-                        {{view.number}}
-                    {{/view}}
-                </a>
+                {{#link-to "promos"}}Promos
+                    {{#if Mist.promosController.loading}}
+                    <div class="ajax-loader"></div>
+                    {{/if}}
+                    <span class="ui-li-count">{{Mist.promosController.content.length}}</span>
+                {{/link-to}}
             </li>
-
         </ul>
+
     </div>
+
 </div>

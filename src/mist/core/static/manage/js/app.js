@@ -1,21 +1,17 @@
-location.hash = '#splash';
-
 // Define libraries
 require.config({
     baseUrl: 'core/manage/js/',
+    waitSeconds: 200,
     paths: {
-        jquery: 'lib/jquery-1.8.3',
         text: 'lib/require/text',
-        ember: 'lib/ember-1.0.0-pre.2',
-        mobile: 'lib/jquery.mobile-1.2.0',
-        handlebars: 'lib/handlebars-1.0.rc.1'
-        },
+        ember: 'lib/ember-1.4.1',
+        jquery: 'lib/jquery-2.1.0',
+        mobile: 'lib/jquery.mobile-1.4.2',
+        handlebars: 'lib/handlebars-1.3.0',
+    },
     shim: {
         'ember': {
-            deps: ['text', 'handlebars','jquery', 'mobile']
-        },
-        'mobile': {
-            deps: ['jquery' ]
+            deps: ['handlebars', 'text', 'jquery']
         }
     }
 });
@@ -23,156 +19,291 @@ require.config({
 // Load our app
 define( 'app', [
     'jquery',
-    'mobile',
     'app/controllers/users',
-    'app/controllers/user_search',
-    'app/controllers/confirmation',
-    'app/controllers/promo_add',
     'app/controllers/promos',
+    'app/controllers/promo_create',
+    'app/controllers/user_search',
+    'app/controllers/user_actions',
+    'app/controllers/confirmation',
+    'app/controllers/notification',
     'app/views/home',
-    'app/views/count',
-    'app/views/users',
-    'app/views/user_list_item',
     'app/views/user',
-    'app/views/user_search',
-    'app/views/confirmation_dialog',
-    'app/views/user_change_status_dialog',
-    'app/views/invitation_dialog',
-    'app/views/promo_list_item',
-    'app/views/promo_list',
+    'app/views/user_list',
     'app/views/promo',
-    'app/views/add_promo_code_dialog',
+    'app/views/promo_list',
+    'app/views/promo_create',
+    'app/views/confirmation',
+    'app/views/user_actions',
+    'app/views/user_list_item',
+    'app/views/promo_list_item',
     'ember'
     ], function($,
-                Mobile,
                 UsersController,
-                UserSearchController,
-                ConfirmationController,
-                PromoAddController,
                 PromosController,
-                Home,
-                Count,
-                Users,
-                UserList,
-                User,
-                UserSearch,
-                ConfirmationDialog,
-                UserChangeStatusDialog,
-                InvitationDialog,
-                PromoListItem,
-                PromoList,
-                Promo,
-                AddPromoCodeDialog
+                PromoCreateController,
+                UserSearchController,
+                UserActionsController,
+                ConfirmationController,
+                NotificationController,
+                HomeView,
+                UserView,
+                UserListView,
+                PromoView,
+                PromoListView,
+                PromoCreateView,
+                ConfirmationView,
+                UserActionsView,
+                UserListItemView,
+                PromoListItemView
                 ) {
 
-        // Prevent double rendering of views
-        var mobileinit = false;
+    function initialize() {
 
-        $(document).bind('pageinit', function() {
-            if (mobileinit) {
-                return;
+        // JQM init event
+
+        $(document).bind('mobileinit', function() {
+            $('#splash').fadeOut(650);
+            $.mobile.ajaxEnabled = false;
+            $.mobile.pushStateEnabled = false;
+            $.mobile.linkBindingEnabled = false;
+            $.mobile.hashListeningEnabled = false;
+            $.mobile.panel.prototype._bindUpdateLayout = function(){};
+            $('body').css('overflow','auto');
+        });
+
+
+        // Hide error boxes on page unload
+
+        window.onbeforeunload = function() {
+            $('.ui-loader').hide();
+        };
+
+
+        // Ember Application
+
+        App = Ember.Application.create({
+            ready: function() {
+                require(['mobile']);
             }
-            mobileinit = true;
-            var App = Ember.Application.create({
-                init: function() {
-                    this._super();
-                    this.set('usersController', UsersController.create());
-                    this.set('userSearchController', UserSearchController.create());
-                    this.set('confirmationController', ConfirmationController.create());
-                    this.set('promosController', PromosController.create());
-                    this.set('promoAddController', PromoAddController.create());
-                    
-                    Ember.run.later(function() {
-                        $.mobile.changePage('#home', { transition: 'fade' });
-                    }, 2000);
+        });
+
+
+        // Globals
+
+        window.Mist = App;
+        App.set('ajax', new AJAX(CSRF_TOKEN));
+        App.set('baseUrl', window.location.href.split('/manage')[0]);
+
+        CSRF_TOKEN = null;
+
+        // Ember routes and routers
+
+        App.Router.map(function() {
+            this.route('users');
+            this.route('user', {
+                path : '/users/:user_id',
+            });
+            this.route('promos');
+            this.route('promo', {
+                path : '/promos/:promo_id',
+            });
+        });
+
+        App.PromosRoute = Ember.Route.extend({
+            activate: function() {
+                Ember.run.next(function() {
+                    document.title = 'mist.io - promos';
+                });
+            },
+            exit: function() {
+                Mist.promosController.content.forEach(function(promo){
+                     promo.set('selected', false);
+                });
+            }
+        });
+
+        App.PromoRoute = Ember.Route.extend({
+            activate: function() {
+                Ember.run.next(function() {
+                    document.title = 'mist.io - ' + Mist.getPromoIdByUrl();
+                });
+            },
+            redirect: function() {
+                Mist.promosController.set('promoRequest', Mist.getPromoIdByUrl());
+            },
+            model: function() {
+                if (Mist.promosController.loading) {
+                    return {title: ''};
                 }
-            });
+                return Mist.promosController.getPromo(Mist.getPromoIdByUrl());
+            }
+        });
 
-            App.HomeView = Home;
-            var homeView = Home.create();
-            homeView.append();
+        App.UserRoute = Ember.Route.extend({
+            activate: function() {
+                Ember.run.next(function() {
+                    document.title = 'mist.io - ' + Mist.getUserIdByUrl();
+                });
+            },
+            redirect: function() {
+                Mist.usersController.set('userRequest', Mist.getUserIdByUrl());
+            },
+            model: function() {
+                if (Mist.usersController.loading) {
+                    return {id: ''};
+                }
+                return Mist.usersController.getUser(Mist.getUserIdByUrl());
+            }
+        });
 
-            App.UsersView = Users;
-            var usersView = Users.create();
-            usersView.append();
 
-            App.UserListView = UserList;
+        // Ember views
 
-            App.UserView = User;
-            var userView = User.create();
-            userView.append();
-            
-            App.UserSearchView = UserSearch;
+        App.set('userView', UserView);
+        App.set('homeView', HomeView);
+        App.set('promoView', PromoView);
+        App.set('userListView', UserListView);
+        App.set('promoListView', PromoListView);
+        App.set('promoCreateView', PromoCreateView);
+        App.set('userActionsView', UserActionsView);
+        App.set('userListItemView', UserListItemView);
+        App.set('confirmationView', ConfirmationView);
+        App.set('promoListItemView', PromoListItemView);
 
-            App.PromoListView = PromoList;
-            var promoListView = PromoList.create();
-            promoListView.append();
 
-            App.PromoListItemView = PromoListItem;
+        // Ember Controllers
 
-            App.PromoView = Promo;
-            var promoView = Promo.create();
-            promoView.append();
+        App.set('usersController', UsersController.create());
+        App.set('promosController', PromosController.create());
+        App.set('userSearchController', UserSearchController.create());
+        App.set('userActionsController', UserActionsController.create());
+        App.set('promoCreateController', PromoCreateController.create());
+        App.set('confirmationController', ConfirmationController.create());
+        App.set('notificationController', NotificationController.create());
 
-            App.ConfirmationDialogView = ConfirmationDialog;
-            var confirmationDialogView = ConfirmationDialog.create();
-            confirmationDialogView.append();
 
-            App.UserChangeStatusDialogView = UserChangeStatusDialog;
-            var userChangeStatusDialogView = UserChangeStatusDialog.create();
-            userChangeStatusDialogView.append();
 
-            App.AddPromoCodeDialogView = AddPromoCodeDialog;
-            var addPromoCodeDialogView = AddPromoCodeDialog.create();
-            addPromoCodeDialogView.append();
+        // Ember custom widgets
 
-            App.InvitationDialogView = InvitationDialog;
-            var invitationDialogView = InvitationDialog.create();
-            invitationDialogView.append();
+        App.Checkbox = Ember.Checkbox.extend({
+            attributeBindings: [
+                'data-mini'
+            ],
+        });
 
-            App.CountView = Count;
+        App.TextField = Ember.TextField.extend({
+            autocapitalize: 'off',
+            attributeBindings: [
+                'data-theme',
+                'autocapitalize'
+            ],
+        });
 
-            App.Checkbox = Ember.Checkbox.extend({
-                attributeBindings: [
-                    'name',
-                    'id',
-                    'data-inline'
-                ],
-            });
-            
+
+        // Mist functions
+
+        App.getPromoIdByUrl = function() {
+            return window.location.href.split('/')[5];
+        }
+
+        App.getUserIdByUrl = function() {
+            return window.location.href.split('/')[5];
+        },
+
+
+        App.switchElementVisibility = function(elementSelector) {
+            var element = $('#' + elementSelector);
+            if (element.css('display') == 'none')
+                element.slideDown();
+            else
+                element.slideUp();
+        }
+
+
+        return App;
+    }
+
+    /**
+     *
+     *  Ajax wrapper constructor
+     *
+     */
+
+    function AJAX (csrfToken) {
+
+        this.GET = function(url, data) {
+            return this.ajax('GET', url, data);
+        };
+        this.PUT = function(url, data) {
+            return this.ajax('PUT', url, data);
+        };
+        this.POST = function(url, data) {
+            return this.ajax('POST', url, data);
+        };
+        this.DELETE = function(url, data) {
+            return this.ajax('DELETE', url, data);
+        };
+        this.ajax = function(type, url, data) {
+
+            var ret = {};
+            var call = {};
+
+            call.success = function(callback) {
+                ret.success = callback;
+                return call;
+            };
+            call.error = function(callback) {
+                ret.error = callback;
+                return call;
+            };
+            call.complete = function(callback) {
+                ret.complete = callback;
+                return call;
+            };
+            call.ajax = function() {
+
+                if (type != 'GET') {
+                    if (data) { data.csrf_token = csrfToken; }
+                    else { data = {'csrf_token': csrfToken}; }
+                }
+
+                var ajaxObject = {
+                    url: url,
+                    type: type,
+                    data: JSON.stringify(data),
+                    complete: function(jqXHR) {
+                        if (jqXHR.status == 200) {
+                            if (ret.success)
+                                ret.success(jqXHR.responseJSON);
+                        } else if (ret.error) {
+                            ret.error(jqXHR.responseText);
+                        }
+                        if (ret.complete)
+                            ret.complete(jqXHR.status == 200, jqXHR.responseJSON);
+                    }
+                }
+
+                if ( data && Object.keys(data).length === 0) {
+                    delete ajaxObject.data;
+                }
+
+                $.ajax(ajaxObject);
+
+                return call;
+            };
+            return call.ajax();
+        };
+    }
+    /*
         	App.isScrolledToBottom = function(){
-	            /*var distanceToViewportTop = (
-	                $(document).height() - $(window).height());
-	            var viewPortTop = $(document).scrollTop();
-	        
-	            if (viewPortTop === 0) {
-	                // if we are at the top of the page, don't do
-	                // the infinite scroll thing
-	                return false;
-	            }
-	            return (viewPortTop - distanceToViewportTop === 0);*/
 	            var distanceToTop = $(document).height() - $(window).height(),
        			top = $(document).scrollTop();
-       			
+
        			return top === distanceToTop;
         	};
-
-            App.TextField = Ember.TextField.extend({
-                attributeBindings: [
-                    'name',
-                    'data-theme'
-                ]
-            });
-            
-            App.set('renderedUsers', Ember.ArrayController.create());
-
-            // Expose the application globally
-            window.Mist = App;
-            App.initialize();
-            return App;
-        });
-    }
-);
+        */
+    initialize();
+});
 
 //LOGLEVEL comes from home python view and home.pt
 function log() {

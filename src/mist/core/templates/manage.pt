@@ -2,54 +2,74 @@
 <html xmlns:tal="http://xml.zope.org/namespaces/tal">
 
 <head>
-
     <meta charset="utf-8">
     <meta content='True' name='HandheldFriendly' />
-    <meta name="viewport" content="width=device-width; initial-scale=1; maximum-scale=1.0; user-scalable=0;" />
-    <title>mist.io - management interface</title>
-    <link type="text/css" href="resources/ui-smoothness/jquery-ui-1.9.1.custom.css" rel="stylesheet" />
-    <link rel="stylesheet" href="core/jquery.mobile-1.3.1.min.css" />
-    <link rel="stylesheet" href="resources/main.css" />
-    <link rel="stylesheet" href="core/manage/manage.css" />
-    <link rel="icon" href="core/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=0" />
+    <title>mist.io - manage</title>
+    <link rel="icon" href="resources/favicon.ico" />
     <link rel="stylesheet" media="all" href=""/>
+
+    <link rel="stylesheet" type='text/css' href="core/manage/manage.css" />
+
+    <script tal:content="string: var JS_BUILD=${js_build}" />
     <script tal:content="string: var LOGLEVEL=${js_log_level}" />
+    <script tal:content="string: var CSRF_TOKEN=${csrf_token}" />
 
     <script src="core/require/require.js"></script>
 
-    <script tal:condition="js_build">
-        require.config({
-            baseUrl: 'core/manage/js/',
-            paths: {
-                //the optimized mist.js source file.
-                "app": "../build/mist"
-            }
-        });
-        require(["app"]);
-    </script>
-    <script tal:condition="not:js_build">
-        require.config({
-            // not optimized js, usefull for bedugging
-            baseUrl: 'core/manage/js/'
-        });
-        require(["app"]);
+    <script>
+        if (JS_BUILD) {
+            require.config({
+                baseUrl: 'core/manage/js/',
+                paths: {
+                    //the optimized mist.js source file.
+                    "app": "../build/mist-1392751908"
+                }
+            });
+            require(["app"]);
+        }else{
+            require.config({
+                // not optimized js, usefull for bedugging
+                baseUrl: 'core/manage/js/'
+            });
+            require(["app"]);
+        }
     </script>
 </head>
 
-<body style="background-color: #c2c3c4">
-    <div id="splash"><div class="mist-logo"></div></div>
+<body style="background-color: #c2c3c4; overflow:hidden">
+
+    <!-- Loading screen -->
+    <div id="splash">
+        <div class="mist-logo"></div>
+    </div>
+
+    <!-- Notification widget -->
+    <div id="notification-popup" class="ui-loader ui-corner-all ui-body-b ui-loader-verbose ui-loader-textonly">
+        <span class="ui-icon-loading"></span>
+        <h1></h1>
+    </div>
+
+    <!-- Ember Views -->
     <script type="text/x-handlebars" data-template-name="application">
         {{outlet}}
     </script>
     <script type="text/x-handlebars" data-template-name="index">
-        {{view Mist.HomeView}}
-    </script>
-    <script type="text/x-handlebars" data-template-name="users">
-        {{view Mist.UserListView}}
+        {{view Mist.homeView}}
     </script>
     <script type="text/x-handlebars" data-template-name="promos">
-        {{view Mist.PromosView}}
+        {{view Mist.promoListView}}
     </script>
+    <script type="text/x-handlebars" data-template-name="users">
+        {{view Mist.userListView}}
+    </script>
+    <script type="text/x-handlebars" data-template-name="promo">
+        {{view Mist.promoView}}
+    </script>
+    <script type="text/x-handlebars" data-template-name="user">
+        {{view Mist.userView}}
+    </script>
+
 </body>
 
 </html>

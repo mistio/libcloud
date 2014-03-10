@@ -1,0 +1,48 @@
+<div id="user-actions-popup" class="mid-popup" data-role="popup"
+    data-transition="slideup" data-position-to="#user-actions-btn" data-overlay-theme="b">
+
+    <div data-role="header" data-theme="b">
+        <h1>Actions</h1>
+    </div>
+
+    <div role="main" class="ui-content" data-theme="a">
+
+        <!--
+            PROMO ASSIGNMENT
+        -->
+
+        <a class="ui-btn ui-mini ui-btn-corner-all" {{action "assignPromoClicked" target="view"}}>Assign promo</a>
+
+        <ul id="select-promo-code" data-role="listview" data-inset="true">
+            {{#each Mist.promosController.content}}
+            <li data-icon="false">
+                <a class="ui-btn ui-mini" {{action "promoClicked" title target="view"}}>{{title}}</a>
+            </li>
+            {{/each}}
+        </ul>
+
+        <!--
+            PLAN EXTENTION
+        -->
+
+        <a class="ui-btn ui-mini ui-btn-corner-all" {{action "extendPlanClicked" target="view"}}>Extend Plan</a>
+
+        <div id="extend-plan-bundle">
+            <label>Additional days:</label>
+            {{view Mist.TextField valueBinding="Mist.userActionsController.additionalDays"}}
+            <a class="ui-btn ui-mini ui-btn-corner-all" {{action "okClicked" target="view"}}>OK</a>
+        </div>
+
+        <!--
+            OTHER STUFF
+        -->
+
+        <a class="ui-btn ui-mini ui-btn-corner-all" {{action "grantAdminClicked" target="view"}}>Grant admin</a>
+        <a class="ui-btn ui-mini ui-btn-corner-all" {{action "removeAdminClicked" target="view"}}>Revoke admin</a>
+        <a class="ui-btn ui-mini ui-btn-corner-all" {{action "makePendingClicked" target="view"}}>Make pending</a>
+        <a class="ui-btn ui-mini ui-btn-corner-all" {{action "makeConfirmedClicked" target="view"}}>Make confirmed</a>
+        <a class="ui-btn ui-mini ui-btn-corner-all" {{action "backClicked" target="view"}}>Back</a>
+
+    </div
+
+</div>
