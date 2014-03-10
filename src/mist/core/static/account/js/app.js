@@ -97,6 +97,13 @@ define( 'app', [
 
         CSRF_TOKEN = null;
 
+        // Check if current plan has expired
+        if (App.current_plan &&  App.current_plan.has_expired) {
+            App.set('current_plan', {
+                title: 'Lite'
+            });
+        }
+
         // Ember controllers
 
         App.set('plansController', PlansController.create());
