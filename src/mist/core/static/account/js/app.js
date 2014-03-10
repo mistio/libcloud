@@ -56,7 +56,7 @@ define( 'app', [
             $.mobile.panel.prototype._bindUpdateLayout = function(){};
             $('body').css('overflow','auto');
         });
-        
+
         // Hide error boxes on page unload
 
         window.onbeforeunload = function() {
@@ -95,18 +95,26 @@ define( 'app', [
         App.set('mon_count', MON_COUNT);
         App.set('promo_codes', PROMO_CODES);
 
+
+        // Check if current plan has expired
+        if (App.current_plan &&  App.current_plan.has_expired) {
+            App.set('current_plan', {
+                title: 'Lite'
+            });
+        }
+
         // Ember controllers
 
         App.set('plansController', PlansController.create());
         App.set('detailsController', DetailsController.create());
         App.set('notificationController', NotificationController.create());
         App.set('subscriptionController', SubscriptionController.create());
-        
+
         App.Router.map(function() {
             this.route('account');
             this.route('feedback');
         });
-        
+
         App.Checkbox = Ember.Checkbox.extend({
             attributeBindings: [
                 'name',
@@ -121,7 +129,7 @@ define( 'app', [
                 'data-theme'
             ]
         });
-        
+
         App.PlanView = Plan;
         App.HomeView = Home;
         App.UserMenuView = UserMenu;
@@ -134,9 +142,9 @@ define( 'app', [
 
 
     /**
-     * 
+     *
      *  Ajax wrapper constructor
-     * 
+     *
      */
 
     function AJAX (csrfToken) {
