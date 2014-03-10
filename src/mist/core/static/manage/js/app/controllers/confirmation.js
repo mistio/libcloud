@@ -1,23 +1,20 @@
-define('app/controllers/confirmation', [
-    'ember',
-    'jquery',
-    'mobile'
-    ],
+define('app/controllers/confirmation', ['ember'],
     /**
-     * Confirmation Dialog controller
+     *  Confirmation Controller
      *
      * @returns Class
      */
     function() {
         return Ember.Object.extend({
-            show: function(){
-                $.mobile.changePage('#dialog-confirm');
+
+            show: function() {
+                $('#confirmation-popup').popup('open');
             },
 
             confirm: function() {
-                // the callback should handle page change after it completes
+                $('#confirmation-popup').popup('close');
                 this.callback();
-                this.set("callback", function(){});
+                this.set('callback', function(){});
             }
         });
     }

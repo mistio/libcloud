@@ -81,7 +81,7 @@ define( 'app', [
 
         window.Mist = App;
 
-        App.set('ajax', new AJAX(''));
+        App.set('ajax', new AJAX(CSRF_TOKEN));
         App.set('plans', PLANS ? PLANS : []);
         App.set('email', EMAIL);
         App.set('firstName', FIRST_NAME);
@@ -95,6 +95,7 @@ define( 'app', [
         App.set('mon_count', MON_COUNT);
         App.set('promo_codes', PROMO_CODES);
 
+        CSRF_TOKEN = null;
 
         // Check if current plan has expired
         if (App.current_plan &&  App.current_plan.has_expired) {

@@ -1,275 +1,469 @@
-.ui-li-heading {
-    max-width: 100% !important;
-}
 
-li.node .confirmed {
-    color: #396B9E !important;
-}
+/* Import css files
+-----------------------------------------------------------------------------------------------------------*/
 
-.activated {
-    background-color: #339900;
-}
+@import url('../jquery.mobile-1.4.1.css');
 
-.users-footer.ui-footer div.actions a {
-    width: 49%;
-}
 
-.users-footer {
-    display: none;
-}
-
-li.node .Admin {
-    color: rgb(206, 87, 87) !important;
-    font-size: 12px;
-    margin-right: 65px;
-}
-
-li.node .role-description {
-    position: absolute;
-    right: 156px;
-    top: 50%;
-    margin-top: -11px;
-}
-
-li.node .login-description {
-    position: absolute;
-    right: 210px;
-    top: 50%;
-    margin-top: -11px;
-}
-
-li.node .status-description {
-    position: absolute;
-    right: 76px;
-    top: 50%;
-    margin-top: -11px;
-}
-
-.select-listmenu {
-    max-height: 150px;
-    overflow-y: auto;
-}
-
-.date {
-    width: 27% !important;
-    display: inline !important;
-    text-align: center;
-}
-
-#time-from-now {
-    left: 5px;
-    margin-bottom: -20px;
-    margin-top: 4px;
-    position: relative;
-}
-
-#user-details {
-    margin: 0 auto;
-    width: 400px;   
-}
-
-#user-details .user-detail {
-    margin-bottom: 10px;
-}
-
-#user-details .user-legend {
-    float: left;
-    font-weight: bold;
-    margin-right: 10px;
-}
-
-#user-details .user-backend-title {
-    
-}
-
-#user-details .user-backends {
-    clear: left;
-}
-
-#input-promo-container, #extend-plan-bundle {
-    display: none;
-    padding-bottom: 10px;    
-}
-
-#promo-form-container {
-    width: 320px;
-}
-
-#promo-form-container span {
-    color: #666;
-    font-size: 90%;
-}
-
-#promo-form-container .ui-checkbox {
-    margin-top: -8px;
-}
-
-#add-promo-code {
-    float: right;
-}
-
-#select-plan-colapsible {
-    width: 105%;
-}
-
-#dialog-add-promo .ajax-loader, #dialog-change-status .ajax-loader {
-   background: url("/resources/images/spinner.gif") no-repeat center;
-    float: right;
-    display: none;
+/* Splash
+-----------------------------------------------------------------------------------------------------------*/
+#splash {
     width: 100%;
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    background: linear-gradient(#3c3c3c, #111);
+    z-index: 100000;
+}
+
+.mist-logo {
+    width: 280px;
+    height: 280px;
+    background: url("logo_splash.png") center no-repeat;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin-left: -140px;
+    margin-top: -140px;
+}
+
+
+/* Page formating
+-----------------------------------------------------------------------------------------------------------*/
+body {
+    background-color: #F9F9F9 !important;
+}
+.ui-mobile, .ui-mobile body {
+    height: 0 !important;
+}
+.ui-page-active {
+    min-height: 100% !important;
+}
+.small-padding {
+    height: 10px;
+    width: 100%;
+}
+.mid-padding {
+    height: 50px;
+    width: 100%;
+}
+.large-padding {
+    height: 100px;
+    width: 100%;
+    margin: auto;
+}
+
+
+/* Ajax loader
+-----------------------------------------------------------------------------------------------------------*/
+.ajax-loader {
+    background-image: url("../ajax-loader.gif");
+    background-position: center !important;
+    background-repeat: no-repeat;
+    margin: 0 auto;
     height: 16px;
-    margin-top: 31px;
-    margin-right: 10px;
+    width: 16px;
+}
+
+
+/* Footer
+-----------------------------------------------------------------------------------------------------------*/
+.ui-footer {
+    position: fixed;
+    display: none;
+    z-index: 2000;
+    width: 100%;
+    bottom: 0;
+}
+.ui-footer table {
+    margin-left: -1px;
+    width: 100%;
+}
+.ui-footer a {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    width: 100%;
+    margin: 0;
+}
+
+@media only screen and  (max-width: 340px) {
+    .ui-footer .ui-btn {
+        font-size: 10px;
+        text-indent: 10px;
+    }
+}
+.ui-footer.single-action-footer td {
+    width: 99%;
+}
+.ui-footer.dual-action-footer td {
+    width: 50%;
+}
+.ui-footer.tri-action-footer td {
+    width: 33.3%;
+}
+
+
+/* Text fields
+-----------------------------------------------------------------------------------------------------------*/
+textarea {
+    height: 75px !important;
+}
+
+
+/* Buttons
+-----------------------------------------------------------------------------------------------------------*/
+.ui-btn-icon-left {
+    padding: .6em 1.1em .6em 2.5em !important;
+}
+
+.ui-btn-icon-right {
+    padding: .6em 2.5em .6em 1.1em !important;
+}
+.ok-cancel {
+    width: 100%;
+}
+.ok-cancel > .ui-controlgroup-controls {
+    width: 100%;
+}
+
+
+/* Page content
+-----------------------------------------------------------------------------------------------------------*/
+
+.ui-page .content {
+	padding: 20px;
+}
+
+
+/* Checkbox link
+-----------------------------------------------------------------------------------------------------------*/
+
+.checkbox-link .ui-grid-a, .checkbox-link .ui-grid-b {
+    padding-top: 12px;
+}
+.checkbox-link a {
+    height: 40px;
+}
+.checkbox-link h3 {
+    width: 65%;
+    display: inline-block !important;
+}
+.checkbox-link .state h3 {
+    width: auto;
     margin-left: 10px;
 }
-
-#dialog-change-status .ajax-loader {
-    margin-top: 0px;
+.checkbox-link .ui-checkbox {
+    margin: 0 !important;
+    float:left;
 }
-
-#promo-basic-table {
-    border-collapse: collapse;
-    width: 100%;
-    margin-top: 10px;
-    background: #fff;
+.checkbox-link .ui-checkbox input {
+    display: none;
 }
-
-#promo-basic-table td {
-    font-size: 14px;
-    padding: 10px 12px;
-    margin: 0;
+.checkbox-link .ui-checkbox label {
+    border-radius: 0.1875em 0 0 0.1875em;
+    background-color: transparent;
+    margin: 0 !important;
     border: none;
+    height: 41px;
 }
-
-#promo-basic-table .key {
-    font-weight: 300;
-    width: 40%;
-}
-
-#promo-basic-table tr {
-    border: 1px solid #ccc;
-}
-
-#promo-basic-table .tag {
-    border: 1px solid #c3c3c4;
+.checkbox-link .tag {
+    border: 1px solid #bfbfbf;
+    margin: 1px;
     color: #555 !important;
-    font-weight: normal !important;
-    display: block;
-    float: left;
-    padding: 2px 7px;
-    margin-right: 6px;
-    -webkit-border-radius: 14px;
-    -moz-border-radius: 14px;
-    border-radius: 14px;
-}
-
-#mist-invite-users {
-    bottom: 4px;
+    padding: 1px 7px;
     float: right;
-    right: -6px;
-    width: 120px;
+    font-size: 12px;
+    font-weight: normal;
 }
 
-#users .ui-listview-filter-inset {
-    margin: 0 124px 0 0;
-}
 
-#promos .ui-listview-filter {
+/* Promo List Page CSS
+-----------------------------------------------------------------------------------------------------------*/
+
+#promo-list-page .ui-filterable {
     clear: both;
 }
-
-#machines .ui-content {
-    padding-top: 6px;
+#promo-list-page #create-promo-btn {
+    float: right;
 }
-
-#dialog-add-promo {
-    width: 363px !important;
-    max-width: 400px !important;
+#promo-list-page #select-promos-btn {
+    float: left;
+    font-weight: normal;
+}
+#promo-list-page .tag {
+    position: relative;
+    top: 5px !important;
+}
+@-moz-document url-prefix() {
+    #promo-list-page .tag {
+        bottom: 36px;
+        top: auto;
+    }
+}
+#promo-list-page .promo-name {
+    width: 40% !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 16px;
+}
+#promo-list-page .promo-tags {
+    float: right;
+    margin-top: -8px;
+}
+#select-promo-code, #extend-plan-bundle {
     display: none;
 }
+#select-promo-code {
+    max-height: 90px;
+    overflow-y: scroll;
+}
 
-#select-promo-popup {
-    display: none;
+
+/* Filtered list headers
+-----------------------------------------------------------------------------------------------------------*/
+#promo-list-page .ui-filterable {
+    margin: 10px 118px -44px 118px !important;
+    position: relative;
+    top: -49px;
+}
+
+#promo-list-page .ui-filterable input, #user-list-page .ui-filterable input {
+    min-height: 2.50em;
+}
+
+
+/* Other
+-----------------------------------------------------------------------------------------------------------*/
+
+@media only screen and (max-width: 420px) {
+
+    .responsive-button {
+        padding: 0px !important;
+        width: 40px;
+        height: 40px;
+        text-indent: -5000px;
+    }
+
+    .ui-header .responsive-button {
+        width: 32px;
+        height: 30px;
+    }
+
+    #promo-list-page .ui-filterable {
+        margin-left: 50px !important;
+        margin-right: 50px !important;
+    }
+}
+
+.visible-loader {
+    display: block;
+    z-index: 1;
+}
+
+.ui-header .ui-title {
+    margin: 0 auto;
 }
 
 .progress-bar {
     display: none;
-    clear: both;
-    position: relative;
-    top: 6px;
 }
 
 .progress-bar .ui-slider {
     height: 15px;
 }
 
-.progress-bar input[type=number], .ui-slider-handle {
+.progress-bar input[type=number], .progress-bar .ui-slider-handle {
     display: none;
 }
 
 .progress-bar .ui-slider-track {
-    margin: 0px;
+    margin: -5px 0 0;
 }
 
-#promo-form-container .ui-slider-handle {
-    display: block !important;
+/* Side panel
+-----------------------------------------------------------------------------------------------------------*/
+.side-panel {
+    /**
+     *  .ui-panel's default width value is 17em
+     *  but it's on many many selectors in jqm.css.
+     *  Bacause the value "17em" existed only in
+     *  panel related selectors, a mass find/replace
+     *  process took place.
+     *
+     *  The value "325px" is also unique to jqm.css
+     *  so this change can easily be undone or modified
+     */
+    width: 325px; /* Useless, but leave it there for reference reasons */
+    min-height: 300px;
+}
+.side-panel .ui-panel-inner {
+    padding: 7px;
+}
+.side-panel .ok-cancel a,
+.side-panel .ok-cancel button {
+    width: 102px !important;
 }
 
-#stripe-toggle-label { /* This is a generated selector */
-    position: relative;
-    top: 8px;
-    width: 54%;
+.ui-panel-dismiss-open.ui-panel-dismiss-position-right {
+    right: 325px;
 }
 
-.flip-search-button {
-    bottom: 4px;
-    float: left;
-    font-weight: normal;
-    margin-left: -1px;
-    margin-right: 8px;
-    position: relative;
-    width: 115px;
+.ui-panel-inner {
+    padding: 10px !important;
 }
 
-#search-users {
-    border: 2px solid #D3D3D3;
-    background-color: #EDEDED;
-    margin-bottom: 15px;
-    display: none;
+@media only screen and  (max-width: 718px) {
+    .side-panel .ok-cancel a, .side-panel .ok-cancel button {
+        width: 98px !important;
+    }
 }
 
-#search-term-input {
-    width: 99%;
+/* Info table
+-----------------------------------------------------------------------------------------------------------*/
+
+.info-table td {
+    margin: 0;
+    width: 50%;
+    font-size: 14px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #CFCFCF;
+}
+.info-table tr td:nth-child(2) {
+    font-weight: bold;
+}
+.info-table {
+    border-collapse: collapse;
+    width: 100%;
+    background: #fff;
 }
 
-#search-stop {
-    float: left;
-    width: 49%;
+
+/* Promo Add Panel CSS
+-----------------------------------------------------------------------------------------------------------*/
+#create-promo-panel {
+    min-width: 320px;
+    width: 45%;
+}
+#create-promo-panel label {
+    margin-top: 10px;
+}
+#create-promo-panel .ui-collapsible-content {
+    max-height: 120px;
+    overflow-y: scroll;
+}
+#create-promo-panel .ok-cancel > div {
+    width: 50%;
+    padding: 0;
+}
+#create-promo-panel .ok-cancel {
+    margin-bottom: 40px;
+    margin-top: 10px;
+}
+#create-promo-panel .ok-cancel .ui-btn {
+    width: 100% !important;
+    margin: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+#create-promo-panel .ok-cancel div:first-child .ui-btn {
+    border-top-right-radius: 0px;
+    border-bottom-right-radius: 0px;
+}
+#create-promo-panel .ok-cancel div:nth-child(2) .ui-btn {
+    border-top-left-radius: 0px;
+    border-bottom-left-radius: 0px;
 }
 
-#search-start {
+
+/* Confirmation popup
+-----------------------------------------------------------------------------------------------------------*/
+#confirmation-popup {
+    width: 355px !important;
+    max-width: 99%;
+}
+#confirmation-popup  .ok-cancel a,
+#confirmation-popup  .ok-cancel button {
+    width: 127px !important;
+}
+
+#confirmation-popup p {
+    text-align: center;
+}
+
+@media only screen and  (max-width: 386px) {
+    #confirmation-popup .ok-cancel button {
+        width: 93px !important;
+    }
+}
+
+
+/* Create Promo Panel
+-----------------------------------------------------------------------------------------------------------*/
+
+#create-promo-panel #stripe-toggle-label {
+    display: inline-block;
+}
+#create-promo-panel .ui-slider {
+    display: inline-block;
     float: right;
-    width: 49%;
+}
+#create-promo-panel #time-from-now {
+    margin-top: -13px;
+    text-align: center;
+}
+#create-promo-panel #promo-timepicker .ui-input-text {
+    display: inline-block;
+    width: 31%;
+    margin-bottom: 20px;
+}
+#create-promo-panel #promo-timepicker input {
+    text-align: center;
 }
 
-@media only screen and (max-width: 720px) {
-    
-    .flip-search-button {
-        width: 60px;
-        right: -6px;
-        padding: 9px 0;
-    }
 
-    .flip-search-button .ui-icon {
-        left: 21px;
-    }
-    
-    .flip-search-button .ui-btn-inner{
-        border: none;
-    }
-
-    .flip-search-button .ui-btn-text {
-        display: none;
-    }
-
+/* Single Promo View
+-----------------------------------------------------------------------------------------------------------*/
+#promo-page .single-action-footer {
+    display: block;
 }
+
+/* Single User View
+-----------------------------------------------------------------------------------------------------------*/
+#user-page .ui-footer {
+    display: block;
+}
+
+
+
+/* Home View
+-----------------------------------------------------------------------------------------------------------*/
+
+#home-page .ui-listview {
+    clear: both;
+}
+#home-page .ui-listview .ajax-loader {
+    display: inline;
+    float: right;
+    position: relative;
+    right: 35px;
+}
+@-moz-document url-prefix() {
+    #home-page .ui-listview .ajax-loader {
+        margin-top: -18px;
+    }
+}
+
+
+/* User List View
+-----------------------------------------------------------------------------------------------------------*/
+
+#user-list-page .flip-search-button {
+    float: left;
+}
+
+
+
+
+
+

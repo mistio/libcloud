@@ -1,93 +1,148 @@
-define('app/controllers/user_search', [
-    'ember'
-    ],
+define('app/controllers/user_search', ['ember'],
     /**
-     * User Search Controller
+     *  User Search Controller
      *
-     * @returns Class
+     *  @returns Class
      */
     function() {
-        return Ember.ArrayController.extend({
-            
+        return Ember.ArrayController.extend(Ember.Evented, {
+
+            // TODO: NEEDS MORE WORK!!!!!
+
+            /**
+             *
+             *  Properties
+             *
+             */
+
             searchTerm: null,
+            isSearching: null,
             searchResults: null,
             searchProgress: null,
+            maxSearchProgress: null,
             pendingSearchCancelation: false,
-            
-            startSearch: function() {
-                this.set('searchProgress', 0);
-                this.set('searchResults', new Array());
-                this.set('pendingSearchCancelation', false);
-                
-                $('#search-start').addClass('ui-disabled');
-                $('#search-stop').removeClass('ui-disabled');
-                $('.progress-bar').fadeIn(500);
-                $('#progress-bar').attr('max', Mist.usersController.content.length - 1);
-                
-                var chunkSize;
-                var usersLength = Mist.usersController.content.length;
-                
-                if (usersLength < 50) {
-                    chunkSize = 5;
-                }
-                else if (usersLength < 100) {
-                    chunkSize = 20;
-                } else if (usersLength < 500) {
-                    chunkSize = 30;
-                } else if (usersLength < 1000) {
-                    chunkSize = 50;
-                } else {
-                    chunkSize = 100;
-                }
-                
-                this.partialUserSearch(this.searchTerm, 0, chunkSize);
-            },
-            
-            cancelSearch: function() {
-                this.set('pendingSearchCancelation', true);
-            },
-            
-            endSearch: function() {
-                this.set('searchProgress', 0);
-                this.set('pendingSearchCancelation', false);
 
-                $('.progress-bar').fadeOut(100);
-                $('#search-start').removeClass('ui-disabled');
-                $('#search-stop').addClass('ui-disabled');
-                
-                Mist.set('renderedUsers', this.searchResults);
-                
-                Ember.run.next(function(){
-                    $('#users-list').listview('refresh');
-                    $('.list-item').trigger('create');
+
+            /**
+             *
+             *  Methods
+             *
+             */
+
+            newSearch: function() {
+
+                var that = this;
+                this.cancelSearch(function() {
+                    that.startSearch();
                 });
             },
 
-            partialUserSearch: function(term, startIndex, usersChunkLength) {
-                if (this.pendingSearchCancelation || startIndex >= Mist.usersController.content.length) {
-                    this.endSearch();
+
+            startSearch: function() {
+
+                if (!this.searchTerm) {
+                    this.set('searchResults', []);
                     return;
                 }
-                
-                var that = this;
-                Ember.run.later(function() {
-                    var usersLength = Mist.usersController.content.length;
 
+                // Trigger before search start event
+                this.trigger('beforeSearchStart', this.searchTerm);
+
+                // Set up properties
+                this.set('isSearching', true);
+                this.set('searchResults', []);
+                this.set('searchProgress', 0);
+                this.set('maxSearchProgress', Mist.usersController.content.length);
+
+                // Trigger on search start event
+                this.trigger('onSearchStart', this.searchTerm);
+
+                // Start searching
+                this.recursiveChunkSearch(this.searchTerm.toLowerCase(), 0, Math.ceil(this.maxSearchProgress / 10));
+            },
+
+
+            cancelSearch: function(callback) {
+
+                // Trigger cancel request event
+                this.trigger('onSearchCancelRequest');
+
+                var that = this;
+                if (this.isSearching) {
+                    this.set('pendingSearchCancelation', function() {
+                        // Trigger on search cancel
+                        that.trigger('onSearchCancel');
+                        // Call cancelation callback
+                        if (callback) callback();
+                    });
+                } else {
+                    // Call cancelation callback
+                    if (callback) callback();
+                }
+            },
+
+
+            endSearch: function() {
+
+                // Trigger search end events
+                this.trigger('onSearchEnd');
+
+                // Clear properties
+                this.set('isSearching', false);
+                this.set('searchProgress', 0);
+
+                // Call cancelation callback
+                if (this.pendingSearchCancelation) {
+                    this.pendingSearchCancelation();
+                }
+
+                this.set('pendingSearchCancelation', null);
+            },
+
+
+            recursiveChunkSearch: function(term, startIndex, usersChunkLength) {
+
+                Ember.run.later(this, function() {
+
+                    // Cache users
+                    var users = Mist.usersController.content;
+                    var usersLength = users.length;
+
+                    if (this.pendingSearchCancelation || startIndex >= usersLength) {
+                        this.endSearch();
+                        return;
+                    }
+
+                    // Search users
                     for (var i = startIndex, count = 0; i < usersLength && count < usersChunkLength; i++, count++) {
-                        
-                        if (Mist.usersController.content[i].email.indexOf(term) > -1) {
-                            /*
-                             * TODO: Write some filters here
-                             */
-                            that.searchResults.push(Mist.usersController.content[i]);
+                        if (users[i].email.toLowerCase().indexOf(term) > -1 ||
+                            users[i].last_name.toLowerCase().indexOf(term) > -1 ||
+                            users[i].first_name.toLowerCase().indexOf(term) > -1 ) {
+                                this.searchResults.pushObject(users[i]);
                         }
                     }
+
                     // Update progress
-                    that.set('searchProgress', startIndex + usersChunkLength - 1);
+                    this.set('searchProgress', startIndex + usersChunkLength - 1);
+
+                    // Trigger progress update event
+                    this.trigger('onSearchProgressUpdate');
+
                     // Call self for next chunk of users
-                    that.partialUserSearch(term, startIndex + usersChunkLength, usersChunkLength);
-                }, 200);
-            }
+                    this.recursiveChunkSearch(term, startIndex + usersChunkLength, usersChunkLength);
+                }, 150);
+            },
+
+
+            /**
+             *
+             *  Observers
+             *
+             */
+
+            searchTermObserver: function() {
+                Ember.run.once(this, 'newSearch');
+            }.observes('searchTerm')
         });
     }
 );

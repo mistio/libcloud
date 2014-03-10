@@ -75,6 +75,14 @@ def exception_handler_mist(exc, request):
     return Response(str(exc), exc.http_code)
 
 
+def get_csrf_token(request):
+    """Returns the CSRF token registered to this request's user session."""
+    csrf_token = request.environ['beaker.session'].get('csrf_token', '')
+    if not csrf_token:
+        log.error("Csrf token empty")
+    return csrf_token
+
+
 @view_config(route_name="check_auth", request_method='POST', renderer="json")
 def check_auth(request):
     """Used by io to authenticate to core (when running separately.
@@ -127,8 +135,9 @@ def manage(request):
     """Manage app main view."""
     user = user_from_request(request, admin=True, redirect=True)
     return {
-        'js_build' : config.JS_BUILD,
+        'js_build' : json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
+        'csrf_token': json.dumps(get_csrf_token(request)),
     }
 
 
@@ -198,6 +207,7 @@ def account(request):
         'mon_machines': json.dumps(monitored_machines),
         'js_build' : config.JS_BUILD,
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
+        'csrf_token': json.dumps(get_csrf_token(request)),
     }
 
 
@@ -440,10 +450,12 @@ def update_user(request, renderer='json'):
 
     # change status
     if change_status and change_status in ['pending', 'confirmed']:
+        print change_status
         with user.lock_n_load():
+            print user.status
             if user.status == 'pending':
                 user.activation_date = time()
-            update_user['status'] = change_status
+            user.status = change_status
             user.save()
         return OK
 
@@ -524,6 +536,18 @@ def promo_code(request):
     return promo.api_view()
 
 
+@view_config(route_name='promo_code', request_method='DELETE')
+def delete_promo_code(request):
+    """Delete specified promo code"""
+    code = request.matchdict['promo_code']
+    promo = Promo()
+    promo.get_from_code(code)
+    if not promo:
+        raise NotFoundError("promo '%s'" % code)
+    promo.delete()
+    return OK
+
+
 def splash_layout():
     """Really unsure about how this works."""
     renderer = get_renderer("templates/splash.pt")
@@ -600,7 +624,7 @@ def home(request):
             'js_log_level': json.dumps(config.JS_LOG_LEVEL),
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
             'is_core': json.dumps(True),
-            'csrf_token': json.dumps(request.environ['beaker.session'].get('csrf_token', '')),
+            'csrf_token': json.dumps(get_csrf_token(request)),
         },
         request=request
     )

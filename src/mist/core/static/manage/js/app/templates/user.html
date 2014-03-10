@@ -1,170 +1,194 @@
-<div data-role="page" id="user">
+<div id="user-page" data-role="page" class="ui-page-active">
 
-    <div data-role="header">
-        <a href="#users"
-            data-icon="arrow-l"
-            data-direction="reverse"
-            class="ui-btn-left">Users</a>
+    <div data-role="header" data-theme="b">
 
-        <h1>mist.io user management</h1>
-        <a href=""
-        id="su"
-        data-theme="b"
-        data-inline="true"
-        data-role="button"
-        {{action su}}>#sudo su - {{Mist.user.email}}</a>
-    </div>
+        <a class="ui-btn ui-btn-icon-left ui-icon-carat-l ui-corner-all responsive-button"
+            href="#/users">Users</a>
 
-    <div class="single-view-header">
+        <h1>{{view.user.email}}</h1>
 
-        <h3 class="single-view-name">{{Mist.user.email}}</h3>
+        <a class="ui-btn ui-btn-icon-right ui-icon-eye ui-corner-all ui-state-disabled responsive-button"
+            {{action "suClicked" target="view"}}># su</a>
 
     </div>
 
-    <div data-role="content">
+    <div role="main" class="ui-content">
+
+        <!--
+            User loading
+        -->
+
+        {{#unless view.user.email}}
+            {{#if Mist.usersController.loading}}
+                <div class="visible-loader ui-loader ui-corner-all ui-body-b ui-loader-verbose">
+                    <span class="ui-icon-loading"></span>
+                    <h1>Loading user</h1>
+                </div>
+            {{/if}}
+        {{/unless}}
+
+        <!--
+            Basic Info Collapsbile
+        -->
 
         <div data-role="collapsible" data-collapsed="false">
-            <h3>Basic Info</h3>
-            <table id="machine-basic-table">
+
+            <h4>Basic Info</h4>
+
+            <table class="info-table">
                 <tr>
-                    <td class="key">Status</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.status}}</span>
-                    </td>
+                    <td>Status</td>
+                    <td>{{view.user.status}}</td>
                 </tr>
                 <tr>
-                    <td class="key">Current plan</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.plan.title}}</span>
-                    </td>
+                    <td>Current plan</td>
+                    <td>{{view.user.plan.title}}</td>
                 </tr>
                 <tr>
-                    <td class="key">Role</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.role}}</span>
-                    </td>
+                    <td>Role</td>
+                    <td>{{view.user.role}}</td>
                 </tr>
                 <tr>
-                    <td class="key">Registration Date</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.registrationDate}}</span>
-                    </td>
+                    <td>Registration Date</td>
+                    <td>{{view.user.registrationDate}}</td>
                 </tr>
                 <tr>
-                    <td class="key">Activation Date</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.activationDate}}</span>
-                    </td>
+                    <td>Activation Date</td>
+                    <td>{{view.user.activationDate}}</td>
                 </tr>
                 <tr>
-                    <td class="key">Invitation Date</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.invitationDate}}</span>
-                    </td>
-                </tr>    
-                <tr>
-                    <td class="key">Invitation acceptance</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.invitationAcceptedDate}}</span>
-                    </td>
+                    <td>Last login</td>
+                    <td>{{view.user.lastLoginDate}}</td>
                 </tr>
                 <tr>
-                    <td class="key">Last login</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.lastLoginDate}}</span>
-                    </td>
+                    <td>Keypairs</td>
+                    <td>{{view.user.keypairs}}</td>
                 </tr>
-                <tr>
-                    <td class="key">Keypairs</td>
-                    <td class="value">
-                        <span class="tag">{{Mist.user.keypairs}}</span>
-                    </td>
-                </tr>                
             </table>
+
         </div>
 
-        <div data-role="collapsible" data-collapsed="false">
-            <h3>Plans</h3>
-            <table id="machine-basic-table">
-                {{#each Mist.user.plans}}
+        <!--
+            Plans Collapsbile
+        -->
+
+        <div data-role="collapsible">
+
+            <h4>Plans</h4>
+
+            <table class="info-table">
+                {{#each view.user.plans}}
                     <tr>
-                        <span class="plan-title">{{time}}:</span> <span class="plan-title">{{title}}</span> plan {{Action}}
+                        <td>{{this.time}}: {{this.title}} plan {{this.Action}}</td>
                    </tr>
                 {{/each}}
             </table>
+
         </div>
 
+        <!--
+            Backends Collapsible
+        -->
 
-        <div data-role="collapsible" data-collapsed="false">
-            <h3>Backends</h3>
-            <table id="machine-basic-table">
-                {{#each Mist.user.backends}}
-                    <tr>
-                        <td class="key">{{title}}</td>
-                        <td class="value">{{machine_count}} </td>
-                    </tr>
+        <div data-role="collapsible">
+
+            <h4>Backends ({{view.user.backends.length}})</h4>
+
+            <table class="info-table">
+                {{#each view.user.backends}}
+                <tr>
+                    <td>Title: {{this.title}}</td>
+                    <td>Machine count: {{this.machine_count}}</td>
+                </tr>
                 {{/each}}
-                    <tr>
-                        <td class="key">Total Machines</td>
-                        <td class="value">{{Mist.user.total_machine_count}} </td>
-                    </tr>
+                <tr><td></td><td></td></tr> <!-- Decorative row -->
+                <tr>
+                    <td>Total Machines</td>
+                    <td>{{view.user.total_machine_count}}</td>
+                </tr>
             </table>
+
         </div>
 
-        <div data-role="collapsible" data-collapsed="false">
-            <h3>Feedback</h3>
-            <table id="machine-basic-table">
+        <!--
+            Feedback Collapsible
+        -->
+
+        <div data-role="collapsible">
+
+            <h4>Feedback</h4>
+
+            <table class="info-table">
                 <tr>
-                    <td class="key">First Name</td>
-                    <td class="value">{{Mist.user.first_name}} </td>
+                    <td>First Name</td>
+                    <td>{{view.user.first_name}}</td>
                 </tr>
                 <tr>
-                    <td class="key">Last Name</td>
-                    <td class="value">{{Mist.user.last_name}} </td>
+                    <td>Last Name</td>
+                    <td>{{view.user.last_name}}</td>
                 </tr>
                 <tr>
-                    <td class="key">Company Name</td>
-                    <td class="value">{{Mist.user.feedback.company_name}} </td>
+                    <td>Company Name</td>
+                    <td>{{view.user.feedback.company_name}} </td>
                 </tr>
                 <tr>
-                    <td class="key">Country</td>
-                    <td class="value">{{Mist.user.feedback.country}} </td>
+                    <td>Country</td>
+                    <td>{{view.user.feedback.country}}</td>
                 </tr>
                 <tr>
-                    <td class="key">Number of Servers</td>
-                    <td class="value">{{Mist.user.feedback.number_of_servers}} </td>
+                    <td>Number of Servers</td>
+                    <td>{{view.user.feedback.number_of_servers}}</td>
                 </tr>
                 <tr>
-                    <td class="key">Number of People</td>
-                    <td class="value">{{Mist.user.feedback.number_of_people}} </td>
+                    <td>Number of People</td>
+                    <td>{{view.user.feedback.number_of_people}}</td>
                 </tr>
                 <tr>
-                    <td class="key">Hosted Backends</td>
-                    <td class="value">{{Mist.user.feedback.hosted}} </td>
+                    <td>Hosted Backends</td>
+                    <td>{{view.user.feedback.hosted}}</td>
                 </tr>
                 <tr>
-                    <td class="key">Discovered mist.io from</td>
-                    <td class="value">{{Mist.user.feedback.discover}} </td>
+                    <td>Discovered mist.io from</td>
+                    <td>{{view.user.feedback.discover}}</td>
                 </tr>
                 <tr>
-                    <td class="key">Satisified from mist.io</td>
-                    <td class="value">{{Mist.user.feedback.satisfied}} </td>
+                    <td>Satisified from mist.io</td>
+                    <td>{{view.user.feedback.satisfied}}</td>
                 </tr>
                 <tr>
-                    <td class="key">Considered using similar service</td>
-                    <td class="value">{{Mist.user.feedback.alternatives}} </td>
+                    <td>Considered using similar service</td>
+                    <td>{{view.user.feedback.alternatives}}</td>
                 </tr>
                 <tr>
-                    <td class="key">How can we improve mist.io?</td>
-                    <td class="value">{{Mist.user.feedback.improve}} </td>
+                    <td>How can we improve mist.io?</td>
+                    <td>{{view.user.feedback.improve}}</td>
                 </tr>
                 <tr>
-                    <td class="key">Can we follow up?</td>
-                    <td class="value">{{Mist.user.feedback.follow_up}} </td>
+                    <td>Can we follow up?</td>
+                    <td>{{view.user.feedback.follow_up}}</td>
                 </tr>
             </table>
+
         </div>
+
+        <div class="mid-padding"></div>
 
     </div>
 
+    {{view Mist.userActionsView}}
+
+    {{view Mist.confirmationView}}
+
+    <div class="ui-grid-a" data-role="footer" data-theme="b">
+
+        <div class="ui-block-a">
+            <a class="ui-btn ui-corner-all ui-btn-icon-left ui-icon-delete ui-state-disabled"
+                {{action "deleteClicked" target="view"}}>Delete</a>
+        </div>
+
+        <div class="ui-block-b">
+            <a id="user-actions-btn" class="ui-btn ui-corner-all ui-btn-icon-left ui-icon-gear ui-state-disabled"
+                {{action "actionsClicked" target="view"}}>Actions</a>
+        </div>
+    </div>
 </div>
