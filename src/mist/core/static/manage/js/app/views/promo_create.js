@@ -4,7 +4,7 @@ define('app/views/promo_create', ['app/models/promo', 'text!app/templates/promo_
     //
     //  @returns Class
     //
-    function(Promo, promo_create_html) {
+    function (Promo, promo_create_html) {
 
         'use strict';
 
@@ -30,7 +30,7 @@ define('app/views/promo_create', ['app/models/promo', 'text!app/templates/promo_
 
             actions: {
 
-                planClicked: function(event) {
+                planClicked: function (event) {
                     var plan = event.target.title;
                     Mist.promoCreateController.set('newPromoPlan', plan);
                     $('#select-plan-colapsible').trigger('collapse');
@@ -38,30 +38,30 @@ define('app/views/promo_create', ['app/models/promo', 'text!app/templates/promo_
                 },
 
 
-                useStripeToggled: function(useStripe) {
+                useStripeToggled: function (useStripe) {
                     Mist.promoCreateController.set('newPromoUseStripe', !Mist.promoCreateController.newPromoUseStripe);
                 },
 
 
-                discountObserver: function() {
-                    if ((!Mist.promoCreateController.newPromoUseStripe) && (Mist.promoCreateController.newPromoDiscount != 100)) {
+                discountObserver: function () {
+                    if ((!Mist.promoCreateController.newPromoUseStripe) &&
+                        (Mist.promoCreateController.newPromoDiscount != 100)) {
                         Mist.promoCreateController.set('newPromoUseStripe', true);
                         $('#stripe-toggle').val('Yes').slider('refresh');
                     }
                 }.observes('Mist.promoCreateController.newPromoDiscount'),
 
 
-                backClicked: function() {
+                backClicked: function () {
                     Mist.promoCreateController.close();
                 },
 
 
-                createClicked: function() {
-                    if (Mist.promoCreateController.newPromoReady) {
+                createClicked: function () {
+                    if (Mist.promoCreateController.newPromoReady)
                         Mist.promoCreateController.create();
-                    } else {
+                    else
                         Mist.notificationController.notify('Fill all fields');
-                    }
                 }
             }
         });

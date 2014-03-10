@@ -1,24 +1,33 @@
-define('app/views/promo', ['app/views/page', 'text!app/templates/promo.html',  'ember'],
-    /**
-     *  Promo View
-     *
-     *  @returns Class
-     */
-    function(PageView, promo_html) {
+define('app/views/promo', ['app/views/page', 'text!app/templates/promo.html'],
+    //
+    //  Promo View
+    //
+    //  @returns Class
+    //
+    function (PageView, promo_html) {
+
+        'use strict';
+
         return PageView.extend({
 
-            /**
-             *  Properties
-             */
+
+            //
+            //
+            //  Properties
+            //
+            //
+
 
             promo: null,
             template: Ember.Handlebars.compile(promo_html),
 
-            /**
-             *
-             *  Initialization
-             *
-             */
+
+            //
+            //
+            //  Initialization
+            //
+            //
+
 
             load: function () {
 
@@ -38,11 +47,12 @@ define('app/views/promo', ['app/views/page', 'text!app/templates/promo.html',  '
             }.on('willDestroyElement'),
 
 
-            /**
-             *
-             *  Methods
-             *
-             */
+            //
+            //
+            //  Methods
+            //
+            //
+
 
             updateModel: function () {
 
@@ -56,17 +66,18 @@ define('app/views/promo', ['app/views/page', 'text!app/templates/promo.html',  '
                 this.set('promo', this.get('controller').get('model'));
 
                 // Render users
-                Ember.run.next(function() {
+                Ember.run.next(function () {
                     $('#promo-users').parent().trigger('create');
                 })
             },
 
 
-            /**
-             *
-             *  Actions
-             *
-             */
+            //
+            //
+            //  Actions
+            //
+            //
+
 
             actions: {
 
@@ -76,7 +87,8 @@ define('app/views/promo', ['app/views/page', 'text!app/templates/promo.html',  '
                     var promoTitle = this.promo.title;
 
                     Mist.confirmationController.set('title', 'Delete promo');
-                    Mist.confirmationController.set('text', 'Are you sure you want to delete "' + promoTitle + '" ?');
+                    Mist.confirmationController.set('text', 'Are you sure you want to delete "' +
+                        promoTitle + '" ?');
                     Mist.confirmationController.set('callback', function () {
                         Mist.promosController.deletePromo(promoTitle, function (success) {
 
@@ -94,11 +106,13 @@ define('app/views/promo', ['app/views/page', 'text!app/templates/promo.html',  '
                 }
             },
 
-            /**
-             *
-             *  Observers
-             *
-             */
+
+            //
+            //
+            //  Observers
+            //
+            //
+
 
             modelObserver: function () {
                 Ember.run.once(this, 'updateModel');

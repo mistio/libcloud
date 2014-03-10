@@ -1,10 +1,13 @@
-define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list.html', 'ember'],
+define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list.html'],
     //
     //  Promo List View
     //
     //  @returns Class
     //
-    function(PageView, promo_list_html) {
+    function (PageView, promo_list_html) {
+
+        'use strict';
+
         return PageView.extend({
 
 
@@ -68,12 +71,12 @@ define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list
             actions: {
 
 
-                selectClicked: function() {
+                selectClicked: function () {
                     $('#select-promos-popup').popup('open');
                 },
 
 
-                selectionModeClicked: function(mode) {
+                selectionModeClicked: function (mode) {
 
                     $('#select-promos-popup').popup('close');
 
@@ -85,9 +88,10 @@ define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list
                 },
 
 
-                deleteClicked: function() {
+                deleteClicked: function () {
 
-                    var promoTitles = Mist.arrayToListString(Mist.promosController.selectedPromos, 'title');
+                    var promoTitles = Mist.arrayToListString(Mist.promosController.selectedPromos,
+                        'title');
                     Mist.confirmationController.setUp('Delete promos',
                         'Are you sure you want to delete these promos : ' + promoTitles + ' ?', function () {
                             Mist.promosController.selectedPromos.forEach(function (promo) {
@@ -98,7 +102,7 @@ define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list
                 },
 
 
-                createClicked: function() {
+                createClicked: function () {
                     Mist.promoCreateController.open();
                 }
             }

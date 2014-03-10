@@ -1,4 +1,4 @@
-define('app/views/promo_list_item', ['app/views/list_item', 'text!app/templates/promo_list_item.html', 'ember'],
+define('app/views/promo_list_item', ['app/views/list_item', 'text!app/templates/promo_list_item.html'],
     //
     //  Promo List Item View
     //

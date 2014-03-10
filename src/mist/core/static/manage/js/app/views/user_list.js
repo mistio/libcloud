@@ -1,4 +1,4 @@
-define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.html', 'ember'],
+define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.html'],
     //
     //  User List View
     //

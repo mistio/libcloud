@@ -1,24 +1,31 @@
 define('app/views/list_item', ['ember'],
-    /**
-     *  List Item View
-     *
-     *  @returns Class
-     */
+    //
+    //  List Item View
+    //
+    //  @returns Class
+    //
     function () {
+
+        'use strict';
+
         return Ember.View.extend({
 
-            /**
-             *  Properties
-             */
+            //
+            //
+            //  Properties
+            //
+            //
+
 
             tagName: 'li',
 
 
-            /**
-             *
-             *  Initialization
-             *
-             */
+            //
+            //
+            //  Initialization
+            //
+            //
+
 
             renderListItem: function () {
 

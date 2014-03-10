@@ -1,4 +1,4 @@
-define('app/views/user', ['app/views/page', 'text!app/templates/user.html', 'ember'],
+define('app/views/user', ['app/views/page', 'text!app/templates/user.html'],
     //
     //  User View
     //

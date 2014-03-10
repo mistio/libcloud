@@ -1,24 +1,42 @@
 define('app/views/confirmation', ['text!app/templates/confirmation.html', 'ember'],
-    /**
-     *
-     * Confirmation View
-     *
-     * @returns Class
-     */
-    function(confirmation_html) {
+    //
+    //  Confirmation View
+    //
+    //  @returns Class
+    //
+    function (confirmation_html) {
+
+        'use strict';
+
         return Ember.View.extend({
+
+
+            //
+            //
+            //  Properties
+            //
+            //
+
 
             template: Ember.Handlebars.compile(confirmation_html),
 
-            attributeBindings: ['data-role',],
+
+            //
+            //
+            //  Actions
+            //
+            //
+
 
             actions: {
-                yesClicked: function() {
+
+                yesClicked: function () {
                     Mist.confirmationController.confirm();
                 },
-                
-                noClicked: function() {
-                   $('#confirmation-popup').popup('close');
+
+
+                noClicked: function () {
+                    Mist.confirmationController.reject();
                 }
             }
         });

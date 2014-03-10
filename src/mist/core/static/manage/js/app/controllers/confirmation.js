@@ -17,6 +17,10 @@ define('app/controllers/confirmation', ['ember'],
                 this.set('callback', function(){});
             },
 
+            reject: function() {
+                $('#confirmation-popup').popup('close');
+            },
+
             setUp: function(title, text, callback) {
                 this.set('title', title)
                     .set('text', text)
