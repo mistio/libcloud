@@ -358,7 +358,7 @@ def update_user_settings(request):
             raise RequiredParameterMissingError("Current password")
         # check if current_password valid
         if not user.check_password(current_password):
-            raise UserUnauthorizedError("Bad password")
+            raise UnauthorizedError("Invalid current password")
         # check if new password provided
         if not password:
             raise RequiredParameterMissingError("New password")

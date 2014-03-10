@@ -31,7 +31,7 @@ define('app/views/home', ['text!app/templates/home.html', 'ember'],
 
                     // Here falls the redirected user after registration
                     this.renderPage(true);
-    
+
                     var promo = null;
                     var hasPromo = data.hasPromo;
                     var selectedPlan = data.selectedPlan;
@@ -202,7 +202,7 @@ define('app/views/home', ['text!app/templates/home.html', 'ember'],
                             $('#repeat-password').val('');
                             $('#change-password-dialog').popup('close');
                         }).error(function(message) {
-                            Mist.notificationController.notify('Error: ' + message);
+                            Mist.notificationController.notify(message);
                             $('#change-password-dialog .ajax-loader').hide();
                             $('#change-password-ok').removeClass('ui-disabled');
                         }).complete(function() {
