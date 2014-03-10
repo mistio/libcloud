@@ -58,25 +58,19 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
 
 
             updateRenderedUsers: function () {
-                Ember.run(this, function () {
-                    this.set('renderedUsers', this.baseUsers.slice(0, 25));
-                });
+                this.set('renderedUsers', this.baseUsers.slice(0, 25));
             },
 
 
             updateBaseUsers: function () {
-                Ember.run(this, function () {
-                    var results = Mist.userSearchController.searchResults;
-                    if (Mist.userSearchController.searchTerm && results && results.length) {
-                        info('base results');
-                        this.set('baseUsers', results);
-                    } else {
-                        info('base users');
-                        this.set('baseUsers', Mist.usersController.content);
-                    }
+                var results = Mist.userSearchController.searchResults;
 
-                    this.updateRenderedUsers();
-                });
+                if (Mist.userSearchController.searchTerm && results && results.length)
+                    this.set('baseUsers', results);
+                else
+                    this.set('baseUsers', Mist.usersController.content);
+
+                this.updateRenderedUsers();
             },
 
 
@@ -125,11 +119,10 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
 
 
             isSearchingObserver: function () {
-                if (Mist.userSearchController.isSearching) {
+                if (Mist.userSearchController.isSearching)
                     $('.progress-bar').show();
-                } else {
+                else
                     $('.progress-bar').hide();
-                }
             }.observes('Mist.userSearchController.isSearching'),
 
 

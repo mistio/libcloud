@@ -103,15 +103,13 @@ define('app/views/user', ['app/views/page', 'text!app/templates/user.html', 'emb
 
                     var userId = this.user.id;
 
-                    Mist.confirmationController.set('title', 'Delete user');
-                    Mist.confirmationController.set('text', 'Are you sure you want to delete "' + userId +
-                        '" ?');
-                    Mist.confirmationController.set('callback', function () {
-                        Mist.usersController.deleteUser(userId, function (success) {
-                            if (success) Mist.Router.router.transitionTo('users');
-                        });
-                    });
-                    Mist.confirmationController.show();
+                    Mist.confirmationController.setUp('Delete user',
+                        'Are you sure you want to delete this user : "' + userId + '" ?'function () {
+                            Mist.usersController.deleteUser(userId, function (success) {
+                                if (success) Mist.Router.router.transitionTo('users');
+                            });
+                        }
+                    );
                 }
             },
 
