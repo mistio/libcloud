@@ -75,6 +75,14 @@ def exception_handler_mist(exc, request):
     return Response(str(exc), exc.http_code)
 
 
+def get_csrf_token(request):
+    """Returns the CSRF token registered to this request's user session."""
+    csrf_token = request.environ['beaker.session'].get('csrf_token', '')
+    if not csrf_token:
+        log.error("Csrf token empty")
+    return csrf_token
+
+
 @view_config(route_name="check_auth", request_method='POST', renderer="json")
 def check_auth(request):
     """Used by io to authenticate to core (when running separately.
@@ -129,7 +137,7 @@ def manage(request):
     return {
         'js_build' : json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
-        'csrf_token': json.dumps(request.environ['beaker.session'].get('csrf_token', '')),
+        'csrf_token': json.dumps(get_csrf_token(request)),
     }
 
 
@@ -199,7 +207,7 @@ def account(request):
         'mon_machines': json.dumps(monitored_machines),
         'js_build' : config.JS_BUILD,
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
-        'csrf_token': json.dumps(request.environ['beaker.session'].get('csrf_token', '')),
+        'csrf_token': json.dumps(get_csrf_token(request)),
     }
 
 
@@ -616,7 +624,7 @@ def home(request):
             'js_log_level': json.dumps(config.JS_LOG_LEVEL),
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
             'is_core': json.dumps(True),
-            'csrf_token': json.dumps(request.environ['beaker.session'].get('csrf_token', '')),
+            'csrf_token': json.dumps(get_csrf_token(request)),
         },
         request=request
     )
