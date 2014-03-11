@@ -262,6 +262,11 @@ class User(mist.io.model.User):
         This will also update the password if it's using a deprecated scheme.
 
         """
+        if not self.password:
+            log.error("empty password in the db, this should never happen")
+            return False
+        elif not password:
+            return False
         ok, new_hash = pwd_context.verify_and_update(password, self.password)
         if not ok:
             return False
