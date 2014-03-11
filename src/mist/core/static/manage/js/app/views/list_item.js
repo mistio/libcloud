@@ -10,6 +10,7 @@ define('app/views/list_item', ['ember'],
 
         return Ember.View.extend({
 
+
             //
             //
             //  Properties
