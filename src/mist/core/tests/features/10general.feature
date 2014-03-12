@@ -30,4 +30,4 @@ Feature: Genaral Testing of mist.core
 
         When I visit "http://localhost:6543/manage"
         #And I login as admin
-            Then I should see "mist.io - management interface" within 10 seconds
+            Then I should see "mist.io - manage" within 10 seconds

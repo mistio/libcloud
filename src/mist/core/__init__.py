@@ -41,7 +41,7 @@ def main(global_config, **settings):
 
     # core app routes
     config.add_static_view('core', 'static', cache_max_age=3600)
-    config.add_static_view('docs', path='../../mist.io/docs/build/')    
+    config.add_static_view('docs', path='../../mist.io/docs/build/')
     config.add_route('home', '/')
     config.add_route('about', '/about')
     config.add_route('pricing', '/pricing')
@@ -103,7 +103,7 @@ def main(global_config, **settings):
     app = MistMiddleware(app_core, app_io)
 
     # csrf protection
-    ## app = CsrfMiddleware(app)
+    app = CsrfMiddleware(app)
 
     # session middleware wraps everything
     app = SessionMiddleware(app, SESSION_OPTS)
@@ -145,11 +145,7 @@ class CsrfMiddleware(object):
             session.save()
         logged_in = 'email' in session
         if logged_in and request.method != 'GET':
-            try:
-                params = request.json_body
-            except:
-                params = request.params
-            csrf_token = params.get('csrf_token')
+            csrf_token = request.headers.get('Csrf-Token', '').lower()
             if csrf_token != session['csrf_token']:
                 log.error("Bad CSRF token '%s'", csrf_token)
                 start_response('401 Unauthorized', [('Content-Type', 'text/plain')])

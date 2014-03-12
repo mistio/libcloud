@@ -21,7 +21,7 @@ define('app/models/plan', ['ember'],
 
 
             /**
-             * 
+             *
              *  Initialization
              *
              */
@@ -69,7 +69,7 @@ define('app/models/plan', ['ember'],
 
 
             /**
-             * 
+             *
              *  Methods
              *
              */
@@ -81,7 +81,7 @@ define('app/models/plan', ['ember'],
 
 
             clear: function() {
-                Ember.run(this, function() {               
+                Ember.run(this, function() {
                     this.set('promo', null);
                     this.set('started', null);
                     this.set('isTrial', null);

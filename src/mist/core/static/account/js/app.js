@@ -56,7 +56,7 @@ define( 'app', [
             $.mobile.panel.prototype._bindUpdateLayout = function(){};
             $('body').css('overflow','auto');
         });
-        
+
         // Hide error boxes on page unload
 
         window.onbeforeunload = function() {
@@ -81,7 +81,7 @@ define( 'app', [
 
         window.Mist = App;
 
-        App.set('ajax', new AJAX(''));
+        App.set('ajax', new AJAX(CSRF_TOKEN));
         App.set('plans', PLANS ? PLANS : []);
         App.set('email', EMAIL);
         App.set('firstName', FIRST_NAME);
@@ -95,18 +95,27 @@ define( 'app', [
         App.set('mon_count', MON_COUNT);
         App.set('promo_codes', PROMO_CODES);
 
+        CSRF_TOKEN = null;
+
+        // Check if current plan has expired
+        if (App.current_plan &&  App.current_plan.has_expired) {
+            App.set('current_plan', {
+                title: 'Lite'
+            });
+        }
+
         // Ember controllers
 
         App.set('plansController', PlansController.create());
         App.set('detailsController', DetailsController.create());
         App.set('notificationController', NotificationController.create());
         App.set('subscriptionController', SubscriptionController.create());
-        
+
         App.Router.map(function() {
             this.route('account');
             this.route('feedback');
         });
-        
+
         App.Checkbox = Ember.Checkbox.extend({
             attributeBindings: [
                 'name',
@@ -121,7 +130,7 @@ define( 'app', [
                 'data-theme'
             ]
         });
-        
+
         App.PlanView = Plan;
         App.HomeView = Home;
         App.UserMenuView = UserMenu;
@@ -134,9 +143,9 @@ define( 'app', [
 
 
     /**
-     * 
+     *
      *  Ajax wrapper constructor
-     * 
+     *
      */
 
     function AJAX (csrfToken) {
@@ -172,14 +181,17 @@ define( 'app', [
             };
             call.ajax = function() {
 
-                if (type != 'GET') {
-                    if (data) { data.csrf_token = csrfToken; }
-                    else { data = {'csrf_token': csrfToken}; }
-                }
+//                if (type != 'GET') {
+//                    if (data) { data.csrf_token = csrfToken; }
+//                    else { data = {'csrf_token': csrfToken}; }
+//                }
 
                 var ajaxObject = {
                     url: url,
                     type: type,
+                    headers: {
+                        'Csrf-Token': csrfToken
+                    },
                     data: JSON.stringify(data),
                     complete: function(jqXHR) {
                         if (jqXHR.status == 200) {

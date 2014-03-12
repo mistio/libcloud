@@ -59,6 +59,16 @@ def print_csv(users):
 
 
 @action
+def print_users(users):
+    """Print all users."""
+    index = 1
+    for user in users:
+        print "%3d: %s %s %s" % (index, user.email,
+                                 user.first_name, user.last_name)
+        index += 1        
+
+ 
+@action
 def print_long(users):
     """Print all users with their details."""
     for user in users:

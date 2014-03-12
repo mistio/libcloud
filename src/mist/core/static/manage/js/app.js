@@ -91,9 +91,10 @@ define( 'app', [
         // Globals
 
         window.Mist = App;
-        App.set('ajax', new AJAX());
+        App.set('ajax', new AJAX(CSRF_TOKEN));
         App.set('baseUrl', window.location.href.split('/manage')[0]);
 
+        CSRF_TOKEN = null;
 
         // Ember routes and routers
 
@@ -276,14 +277,17 @@ define( 'app', [
             };
             call.ajax = function() {
 
-                if (type != 'GET') {
-                    if (data) { data.csrf_token = csrfToken; }
-                    else { data = {'csrf_token': csrfToken}; }
-                }
+//                if (type != 'GET') {
+//                    if (data) { data.csrf_token = csrfToken; }
+//                    else { data = {'csrf_token': csrfToken}; }
+//                }
 
                 var ajaxObject = {
                     url: url,
                     type: type,
+                    headers: {
+                        'Csrf-Token': csrfToken
+                    },
                     data: JSON.stringify(data),
                     complete: function(jqXHR) {
                         if (jqXHR.status == 200) {
@@ -309,12 +313,12 @@ define( 'app', [
         };
     }
     /*
-        	App.isScrolledToBottom = function(){
-	            var distanceToTop = $(document).height() - $(window).height(),
-       			top = $(document).scrollTop();
+            App.isScrolledToBottom = function(){
+                var distanceToTop = $(document).height() - $(window).height(),
+                top = $(document).scrollTop();
 
-       			return top === distanceToTop;
-        	};
+                return top === distanceToTop;
+            };
         */
     initialize();
 });
