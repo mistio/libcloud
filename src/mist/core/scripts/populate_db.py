@@ -1,7 +1,12 @@
 import random
 from time import time
+import sys
 
-import names
+try:
+    import names
+except ImportError:
+    print "Could not import 'names' module"
+    sys.exit()
 
 from mist.core.model import User
 
