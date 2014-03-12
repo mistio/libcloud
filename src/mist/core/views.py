@@ -719,7 +719,11 @@ def login(request):
         redirect = zendesk_sso(user, return_to)
     else:
         raise BadRequestError("Invalid service '%s'." % service)
-    return {'auth': True, 'redirect': redirect}
+    return {
+        'auth': True,
+        'redirect': redirect,
+        'csrf_token':get_csrf_token(request),
+    }
 
 
 @view_config(route_name='login', request_method='GET',
