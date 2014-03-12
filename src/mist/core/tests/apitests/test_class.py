@@ -48,6 +48,7 @@ class TestClass(unittest.TestCase):
         self.credentials = self.test_config['BACKEND_KEYS']
         self.machine_name = self.test_config['MACHINE_NAME']
         self.cookie = self.test_config['COOKIE']
+        self.csrf = self.test_config['CSRF']
         self.username = self.test_config['USERNAME']
         self.password = self.test_config['PASSWORD']
 
@@ -95,6 +96,10 @@ class TestClass(unittest.TestCase):
         print "Got cookie %s" % cookie
         self.test_config['COOKIE'] = cookie
 
+        csrf_token = response.json()['csrf_token']
+        print "Got csrf token: %s" % csrf_token
+        self.test_config['CSRF'] = csrf_token
+
     ###########GETTING SUPPORTED PROVIDERS#####################
 
     def test_00_supported_providers(self):
@@ -106,7 +111,9 @@ class TestClass(unittest.TestCase):
         so a view '/providers' was made in views.py
         """
         print ">>>Getting supported providers:"
-        self.test_config['SUPPORTED_PROVIDERS'] = backends.supported_providers(self.uri, cookie=self.cookie)
+        self.test_config['SUPPORTED_PROVIDERS'] = \
+            backends.supported_providers(self.uri, cookie=self.cookie,
+                                         csrf=self.csrf)
         for provider in self.test_config['SUPPORTED_PROVIDERS']:
             print "Provider: %s --> Title: %s " % (provider['provider'], provider['title'])
 
@@ -120,7 +127,9 @@ class TestClass(unittest.TestCase):
         if our information agrees with the information sent from the API
         """
         print "\n>>>List of Backends:"
-        self.test_config['BACKENDS'] = backends.list_backends(self.uri, cookie=self.cookie) or {}
+        self.test_config['BACKENDS'] = \
+            backends.list_backends(self.uri, cookie=self.cookie,
+                                   csrf=self.csrf) or {}
         for back in self.test_config['BACKENDS']:
             print back['title']
 
@@ -144,13 +153,17 @@ class TestClass(unittest.TestCase):
                 title = prov['title']
                 provider = prov['provider']
                 print "\n>>>Adding %s backend" % title
-                backend = backends.add_backend(self.uri, title, provider, apikey, apisecret, cookie=self.cookie)
+                backend = backends.add_backend(self.uri, title, provider,
+                                               apikey, apisecret,
+                                               cookie=self.cookie,
+                                               csrf=self.csrf)
                 self.test_config['BACKENDS'][backend['id']] = backend
                 #TODO erase the break
                 break
 
         print"\nList all backends:"
-        for back in backends.list_backends(self.uri, cookie=self.cookie):
+        for back in backends.list_backends(self.uri, cookie=self.cookie,
+                                           csrf=self.csrf):
             print back['title']
 
     def test_021_add_Rackspace_backend(self):
@@ -171,7 +184,10 @@ class TestClass(unittest.TestCase):
                 title = prov['title']
                 provider = prov['provider']
                 print "\n>>>Adding %s backend" % title
-                backend = backends.add_backend(self.uri, title, provider, apikey, apisecret, cookie=self.cookie)
+                backend = backends.add_backend(self.uri, title, provider,
+                                               apikey, apisecret,
+                                               cookie=self.cookie,
+                                               csrf=self.csrf)
                 self.test_config['BACKENDS'][backend['id']] = backend
                 #TODO erase the break
                 break
@@ -198,7 +214,10 @@ class TestClass(unittest.TestCase):
                 title = prov['title']
                 provider = prov['provider']
                 print "\n>>>Addind %s backend" % title
-                backend = backends.add_backend(self.uri, title, provider, apikey, apisecret, cookie=self.cookie)
+                backend = backends.add_backend(self.uri, title, provider,
+                                               apikey, apisecret,
+                                               cookie=self.cookie,
+                                               csrf=self.csrf)
                 self.test_config['BACKENDS'][backend['id']] = backend
 
         print"\nList all backends:"
@@ -223,11 +242,15 @@ class TestClass(unittest.TestCase):
                 title = prov['title']
                 provider = prov['provider']
                 print "\n>>>Addind %s backend" % title
-                backend = backends.add_backend(self.uri, title, provider, apikey, apisecret, cookie=self.cookie)
+                backend = backends.add_backend(self.uri, title, provider,
+                                               apikey, apisecret,
+                                               cookie=self.cookie,
+                                               csrf=self.csrf)
                 self.test_config['BACKENDS'][backend['id']] = backend
 
         print"\nList all backends:"
-        for back in backends.list_backends(self.uri, cookie=self.cookie):
+        for back in backends.list_backends(self.uri, cookie=self.cookie,
+                                           csrf=self.csrf):
             print back['title']
 
     def test_024_add_SoftLayer_backend(self):
@@ -248,11 +271,15 @@ class TestClass(unittest.TestCase):
                 title = prov['title']
                 provider = prov['provider']
                 print "\n>>>Addind %s backend" % title
-                backend = backends.add_backend(self.uri, title, provider, apikey, apisecret, cookie=self.cookie)
+                backend = backends.add_backend(self.uri, title, provider,
+                                               apikey, apisecret,
+                                               cookie=self.cookie,
+                                               csrf=self.csrf)
                 self.test_config['BACKENDS'][backend['id']] = backend
 
         print"\nList all backends:"
-        for back in backends.list_backends(self.uri, cookie=self.cookie):
+        for back in backends.list_backends(self.uri, cookie=self.cookie,
+                                           csrf=self.csrf):
             print back['title']
 
     def test_025_rename_backend(self):
@@ -275,7 +302,10 @@ class TestClass(unittest.TestCase):
                 title = prov['title']
                 provider = prov['provider']
                 print "\n>>>Adding %s backend" % title
-                backend = backends.add_backend(self.uri, title, provider, apikey, apisecret, cookie=self.cookie)
+                backend = backends.add_backend(self.uri, title, provider,
+                                               apikey, apisecret,
+                                               cookie=self.cookie,
+                                               csrf=self.csrf)
                 self.test_config['BACKENDS'][backend['id']] = backend
                 #TODO erase the break
                 break
@@ -283,10 +313,12 @@ class TestClass(unittest.TestCase):
         backend_id = backend['id']
         new_name = "Renamed Backend"
         print "\n>>>Rename %s backend to %s" % (prov['title'], new_name)
-        backends.rename_backend(self.uri, backend_id, new_name, cookie=self.cookie)
+        backends.rename_backend(self.uri, backend_id, new_name,
+                                cookie=self.cookie, csrf=self.csrf)
 
         print"\nList all backends:"
-        for back in backends.list_backends(self.uri, cookie=self.cookie):
+        for back in backends.list_backends(self.uri, cookie=self.cookie,
+                                           csrf=self.csrf):
             print back['title']
 
     ###########KEYS ACTIONS#####################################
@@ -297,7 +329,8 @@ class TestClass(unittest.TestCase):
         Sends a request to our API to return all our added keys
         """
         print "\n>>>List of Keys:"
-        keys = keypairs.list_keys(self.uri, cookie=self.cookie) or {}
+        keys = keypairs.list_keys(self.uri, cookie=self.cookie, csrf=self.csrf)\
+            or {}
         if keys == {}:
             self.test_config['KEYPAIRS'] = {}
         else:
@@ -312,12 +345,14 @@ class TestClass(unittest.TestCase):
         is the one found in the yaml file in the KEY_NAME:
         """
         print "\n>>>Asking mist.io to generate private key"
-        priv_key = keypairs.generate_keypair(self.uri, cookie=self.cookie)
+        priv_key = keypairs.generate_keypair(self.uri, cookie=self.cookie,
+                                             csrf=self.csrf)
         private = priv_key['priv']
         seq = range(300)
         name = self.test_config['KEY_NAME'] + str(random.choice(seq))
         print "\n>>>Creating Key with name: %s" % name
-        keypair = keypairs.add_key(self.uri, name, private.strip('\n'), cookie=self.cookie)
+        keypair = keypairs.add_key(self.uri, name, private.strip('\n'),
+                                   cookie=self.cookie, csrf=self.csrf)
         self.test_config['KEYPAIRS'][keypair['id']] = keypair
 
     def test_032_get_private_key(self):
@@ -329,7 +364,8 @@ class TestClass(unittest.TestCase):
             if self.test_config['KEY_NAME'] in key_id:
                 break
         print "\n>>>Asking for private key for Key: %s" % key_id
-        key = keypairs.get_private_key(self.uri, key_id, cookie=self.cookie)
+        key = keypairs.get_private_key(self.uri, key_id, cookie=self.cookie,
+                                       csrf=self.csrf)
         print "Got: %s" % key
         self.test_config['KEYPAIRS'][key_id]['private'] = key
 
@@ -342,7 +378,8 @@ class TestClass(unittest.TestCase):
             if self.test_config['KEY_NAME'] in key_id:
                 break
         print "\n>>>Asking for public key for Key: %s" % key_id
-        key = keypairs.get_public_key(self.uri, key_id, cookie=self.cookie)
+        key = keypairs.get_public_key(self.uri, key_id, cookie=self.cookie,
+                                      csrf=self.csrf)
         print "Got: %s" % key
         self.test_config['KEYPAIRS'][key_id]['public'] = key
 
@@ -355,7 +392,8 @@ class TestClass(unittest.TestCase):
         seq = range(300)
         new_name = self.test_config['KEY_NAME'] + str(random.choice(seq))
         print"\n>>>Renaming '%s' Key to '%s'" % (key_id, new_name)
-        keypairs.edit_key(self.uri, key_id, new_name, cookie=self.cookie)
+        keypairs.edit_key(self.uri, key_id, new_name, cookie=self.cookie,
+                          csrf=self.csrf)
         self.test_config['KEYPAIRS'][new_name] = self.test_config['KEYPAIRS'][key_id]
         self.test_config['KEYPAIRS'][new_name]['id'] = self.test_config['KEYPAIRS'][key_id]['id']
         del self.test_config['KEYPAIRS'][key_id]
@@ -363,7 +401,8 @@ class TestClass(unittest.TestCase):
     def test_035_add_second_key(self):
         """--->Add second Key"""
         print "\n>>>Asking mist.io to generate private key"
-        priv_key = keypairs.generate_keypair(self.uri, cookie=self.cookie)
+        priv_key = keypairs.generate_keypair(self.uri, cookie=self.cookie,
+                                             csrf=self.csrf)
         private = priv_key['priv']
 
         #If the randomly generated key name already exists, generate another one
@@ -374,14 +413,16 @@ class TestClass(unittest.TestCase):
                 break
 
         print "\n>>>Creating Second Key with name: %s" % name
-        keypair = keypairs.add_key(self.uri, name, private, cookie=self.cookie)
+        keypair = keypairs.add_key(self.uri, name, private, cookie=self.cookie,
+                                   csrf=self.csrf)
         self.test_config['KEYPAIRS'][keypair['id']] = keypair
 
     def test_036_delete_key(self):
         """Delete Key"""
         key_id = self.test_config['KEYPAIRS'].keys()[0]
         print "\n>>>Deleting Key %s" % key_id
-        keypairs.delete_key(self.uri, key_id, cookie=self.cookie)
+        keypairs.delete_key(self.uri, key_id, cookie=self.cookie,
+                            csrf=self.csrf)
         del self.test_config['KEYPAIRS'][key_id]
 
     #########IMAGES LOCATIONS SIZES ACTIONS##################
@@ -394,7 +435,8 @@ class TestClass(unittest.TestCase):
             #backend_id = self.test_config['BACKENDS'].keys()[0]
             print "\n>>>List of images for Backend %s" % \
                   self.test_config['BACKENDS'][backend_id]['title']
-            images = backends.list_images(self.uri, backend_id, cookie=self.cookie)
+            images = backends.list_images(self.uri, backend_id,
+                                          cookie=self.cookie, csrf=self.csrf)
             self.test_config['BACKENDS'][backend_id]['images'] = images
             for image in images:
                 print image['name']
@@ -412,7 +454,9 @@ class TestClass(unittest.TestCase):
         search_term = "Ubuntu"
         print "\n>>>Searching for %s image " % search_term
 
-        images = backends.list_images(self.uri, backend_id, search_term=search_term, cookie=self.cookie)
+        images = backends.list_images(self.uri, backend_id,
+                                      search_term=search_term,
+                                      cookie=self.cookie, csrf=self.csrf)
         for image in images:
             print image['name']
 
@@ -425,7 +469,8 @@ class TestClass(unittest.TestCase):
             print "\n>>>List of sizes for Backend %s" % \
                   self.test_config['BACKENDS'][backend_id]['title']
 
-            sizes = backends.list_sizes(self.uri, backend_id, cookie=self.cookie)
+            sizes = backends.list_sizes(self.uri, backend_id,
+                                        cookie=self.cookie, csrf=self.csrf)
             self.test_config['BACKENDS'][backend_id]['sizes'] = sizes
             for size in sizes:
                 print size['name']
@@ -439,7 +484,9 @@ class TestClass(unittest.TestCase):
             print "\n>>>List of locations for Backend %s" % \
                   self.test_config['BACKENDS'][backend_id]['title']
 
-            locations = backends.list_locations(self.uri, backend_id, cookie=self.cookie)
+            locations = backends.list_locations(self.uri, backend_id,
+                                                cookie=self.cookie,
+                                                csrf=self.csrf)
             self.test_config['BACKENDS'][backend_id]['locations'] = locations
             for location in locations:
                 print location['name']
@@ -462,7 +509,8 @@ class TestClass(unittest.TestCase):
             print "\n>>>List of machines for Backend %s" % \
                   self.test_config['BACKENDS'][backend_id]['title']
 
-            mach = machines.list_machines(self.uri, backend_id, cookie=self.cookie)
+            mach = machines.list_machines(self.uri, backend_id,
+                                          cookie=self.cookie, csrf=self.csrf)
             if mach == {} or mach == []:
                 self.test_config['BACKENDS'][backend_id]['machines'] = {}
             else:
@@ -537,7 +585,9 @@ class TestClass(unittest.TestCase):
         print "Location Id: %s" % location
         print ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
 
-        machine = machines.create_machine(self.uri, backend_id, key_id, name, location, image_id, size, cookie=self.cookie)
+        machine = machines.create_machine(self.uri, backend_id, key_id, name,
+                                          location, image_id, size,
+                                          cookie=self.cookie, csrf=self.csrf)
         print "Created Machine %s" % machine['name']
         self.test_050_list_machines()
 
@@ -550,7 +600,8 @@ class TestClass(unittest.TestCase):
                 if self.test_config['MACHINE_NAME'] in machine and \
                         self.test_config['BACKENDS'][backend_id]['machines'][machine]['can_reboot']:
                     machine_id = self.test_config['BACKENDS'][backend_id]['machines'][machine]['id']
-                    machines.reboot_machine(self.uri, backend_id, machine_id, cookie=self.cookie)
+                    machines.reboot_machine(self.uri, backend_id, machine_id,
+                                            cookie=self.cookie, csrf=self.csrf)
                     return True
 
     def test_053_stop_machine(self):
@@ -562,7 +613,8 @@ class TestClass(unittest.TestCase):
                 if self.test_config['MACHINE_NAME'] in machine and \
                         self.test_config['BACKENDS'][backend_id]['machines'][machine]['can_reboot']:
                     machine_id = self.test_config['BACKENDS'][backend_id]['machines'][machine]['id']
-                    machines.stop_machine(self.uri, backend_id, machine_id, cookie=self.cookie)
+                    machines.stop_machine(self.uri, backend_id, machine_id,
+                                          cookie=self.cookie, csrf=self.csrf)
                     return True
 
     def test_054_start_machine(self):
@@ -574,7 +626,8 @@ class TestClass(unittest.TestCase):
                 if self.test_config['MACHINE_NAME'] in machine and \
                         self.test_config['BACKENDS'][backend_id]['machines'][machine]['can_start']:
                     machine_id = self.test_config['BACKENDS'][backend_id]['machines'][machine]['id']
-                    machines.start_machine(self.uri, backend_id, machine_id, cookie=self.cookie)
+                    machines.start_machine(self.uri, backend_id, machine_id,
+                                           cookie=self.cookie, csrf=self.csrf)
                     return True
 
     ###########CLEANING UP#####################################
@@ -586,22 +639,27 @@ class TestClass(unittest.TestCase):
             for machine in self.test_config['BACKENDS'][backend_id]['machines']:
                 if self.test_config['MACHINE_NAME'] in machine and self.test_config['BACKENDS'][backend_id]['machines'][machine]['can_destroy']:
                     machine_id = self.test_config['BACKENDS'][backend_id]['machines'][machine]['id']
-                    machines.destroy_machine(self.uri, backend_id, machine_id, cookie=self.cookie)
+                    machines.destroy_machine(self.uri, backend_id, machine_id,
+                                             cookie=self.cookie, csrf=self.csrf)
                     return True
 
     def test_935_delete_all_keys(self):
         """--->Delete All keys"""
         print "\n>>>Deleting all Keys"
-        for key in keypairs.list_keys(self.uri, cookie=self.cookie):
+        for key in keypairs.list_keys(self.uri, cookie=self.cookie,
+                                      csrf=self.csrf):
             if self.test_config['KEY_NAME'] in key['id']:
-                keypairs.delete_key(self.uri, key['id'], cookie=self.cookie)
+                keypairs.delete_key(self.uri, key['id'], cookie=self.cookie,
+                                    csrf=self.csrf)
                 del self.test_config['KEYPAIRS'][key['id']]
 
     def test_94_delete_all_backends(self):
         """--->Delete All Backends"""
         print "\n>>>Deleting all backends:"
-        for back in backends.list_backends(self.uri, cookie=self.cookie):
-            backends.delete_backend(self.uri, back['id'], cookie=self.cookie)
+        for back in backends.list_backends(self.uri, cookie=self.cookie,
+                                           csrf=self.csrf):
+            backends.delete_backend(self.uri, back['id'], cookie=self.cookie,
+                                    csrf=self.csrf)
             del self.test_config['BACKENDS'][back['id']]
 
     def test_998_remove_user(self):
