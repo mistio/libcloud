@@ -23,7 +23,7 @@
                 baseUrl: 'core/manage/js/',
                 paths: {
                     //the optimized mist.js source file.
-                    "app": "../build/mist-1392751908"
+                    "app": "../build/mist"
                 }
             });
             require(["app"]);
