@@ -37,6 +37,13 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
                 Mist.usersController.on('onUserListChange', this, 'updateBaseUsers');
                 Mist.usersController.on('onSelectedUsersChange', this, 'updateFooter');
 
+                var that = this;
+                Ember.run.later(function () {
+                    $(window).on('scroll', function (e) {
+                        that.set('pageYOffset', window.pageYOffset);
+                    });
+                }, 500);
+
                 this.updateBaseUsers();
 
             }.on('didInsertElement'),
@@ -48,6 +55,7 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
                 Mist.userSearchController.off('onSearchEnd', this, 'updateBaseUsers');
                 Mist.usersController.off('onUserListChange', this, 'updateBaseUsers');
                 Mist.usersController.off('onSelectedUsersChange', this, 'updateFooter');
+                $(window).off('scroll');
 
             }.on('willDestroyElement'),
 
@@ -81,6 +89,23 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
                 else
                     $('#user-list-page .ui-footer').slideUp();
             },
+
+
+            renderMoreUsers: function () {
+                this.renderedUsers.addObjects(
+                    this.baseUsers.slice(this.renderedUsers.length,
+                                         this.renderedUsers.length + 25
+                    )
+                );
+            },
+
+
+            windowScrolled: function () {
+                if (Mist.isScrolledToBottom()) {
+                    this.renderMoreUsers();
+                }
+            },
+
 
 
             //
@@ -136,7 +161,12 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
             maxSearchProgressObserver: function () {
                 $('#progress-bar').attr('max', Mist.userSearchController.maxSearchProgress);
                 $('#progress-bar').slider('refresh');
-            }.observes('Mist.userSearchController.maxSearchProgress')
+            }.observes('Mist.userSearchController.maxSearchProgress'),
+
+
+            scrollObserver: function() {
+                Ember.run.once(this, 'windowScrolled');
+            }.observes('pageYOffset')
         });
     }
 );

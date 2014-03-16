@@ -60,6 +60,7 @@ define('app/controllers/user_search', ['ember'],
 
                 if (!this.searchTerm) {
                     this.set('searchResults', []);
+                    this.trigger('onSearchEnd');
                     return;
                 }
 
@@ -84,10 +85,10 @@ define('app/controllers/user_search', ['ember'],
                 this.set('isSearching', false);
                 this.set('searchProgress', 0);
 
-                this.trigger('onSearchEnd');
-
                 if (this.pendingSearchCancelation) {
                     this.pendingSearchCancelation();
+                } else {
+                    this.trigger('onSearchEnd');
                 }
             },
 

@@ -224,6 +224,13 @@ define( 'app', [
         },
 
 
+        App.isScrolledToBottom = function(){
+            var distanceToTop = $(document).height() - $(window).height()
+            var top = $(document).scrollTop();
+            return distanceToTop - top < 20;
+        };
+
+
         App.switchElementVisibility = function(elementSelector) {
             var element = $('#' + elementSelector);
             if (element.css('display') == 'none')
@@ -326,12 +333,6 @@ define( 'app', [
         };
     }
     /*
-            App.isScrolledToBottom = function(){
-                var distanceToTop = $(document).height() - $(window).height(),
-                top = $(document).scrollTop();
-
-                return top === distanceToTop;
-            };
         */
     initialize();
 });
