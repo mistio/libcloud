@@ -27,6 +27,7 @@ define( 'app', [
     'app/controllers/confirmation',
     'app/controllers/notification',
     'app/views/home',
+    'app/views/search',
     'app/views/user',
     'app/views/user_list',
     'app/views/promo',
@@ -46,6 +47,7 @@ define( 'app', [
                 ConfirmationController,
                 NotificationController,
                 HomeView,
+                SearchView,
                 UserView,
                 UserListView,
                 PromoView,
@@ -122,6 +124,19 @@ define( 'app', [
             }
         });
 
+        App.UsersRoute = Ember.Route.extend({
+            activate: function() {
+                Ember.run.next(function() {
+                    document.title = 'mist.io - users';
+                });
+            },
+            exit: function() {
+                Mist.usersController.content.forEach(function(user) {
+                    user.set('selected', false);
+                });
+            }
+        });
+
         App.PromoRoute = Ember.Route.extend({
             activate: function() {
                 Ember.run.next(function() {
@@ -162,6 +177,7 @@ define( 'app', [
         App.set('userView', UserView);
         App.set('homeView', HomeView);
         App.set('promoView', PromoView);
+        App.set('searchView', SearchView);
         App.set('userListView', UserListView);
         App.set('promoListView', PromoListView);
         App.set('promoCreateView', PromoCreateView);

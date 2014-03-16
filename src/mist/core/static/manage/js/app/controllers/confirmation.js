@@ -1,11 +1,12 @@
 define('app/controllers/confirmation', ['ember'],
-    /**
-     *  Confirmation Controller
-     *
-     * @returns Class
-     */
+    //
+    //  Confirmation Controller
+    //
+    // @returns Class
+    //
     function() {
         return Ember.Object.extend({
+
 
             show: function() {
                 $('#confirmation-popup').popup('open');

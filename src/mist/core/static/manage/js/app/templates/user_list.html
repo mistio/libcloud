@@ -11,7 +11,7 @@
 
     <div role="main" class="ui-content" data-theme="c">
 
-        {{view Mist.TextField
+        {{!view Mist.TextField
             valueBinding="Mist.userSearchController.searchTerm"
             name="search-term-input"
             placeholder="Search users ..."
@@ -24,9 +24,9 @@
         <ul data-role="listview"
             data-inset="true"
             class="checkbox-list">
-            {{#each view.renderedUsers}}
-                {{view Mist.userListItemView userBinding="this" class="checkbox-link"}}
-            {{/each}}
+            {{!#each view.renderedUsers}}
+                {{!view Mist.userListItemView userBinding="this" class="checkbox-link"}}
+            {{!/each}}
         </ul>
 
         <div class="mid-padding"></div>
