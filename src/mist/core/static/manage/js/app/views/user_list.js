@@ -65,10 +65,9 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
 
 
             updateBaseUsers: function () {
-                var results = Mist.userSearchController.searchResults;
 
-                if (Mist.userSearchController.searchTerm && results && results.length)
-                    this.set('baseUsers', results);
+                if (Mist.userSearchController.searchTerm)
+                    this.set('baseUsers', Mist.userSearchController.searchResults);
                 else
                     this.set('baseUsers', Mist.usersController.content);
 
