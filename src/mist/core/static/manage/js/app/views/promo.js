@@ -85,24 +85,15 @@ define('app/views/promo', ['app/views/page', 'text!app/templates/promo.html'],
                 deleteClicked: function () {
 
                     var promoTitle = this.promo.title;
+                    var text = 'Are you sure you want to delete "' + promoTitle + '" ?';
 
-                    Mist.confirmationController.set('title', 'Delete promo');
-                    Mist.confirmationController.set('text', 'Are you sure you want to delete "' +
-                        promoTitle + '" ?');
-                    Mist.confirmationController.set('callback', function () {
-                        Mist.promosController.deletePromo(promoTitle, function (success) {
-
-                            // Wait for the confirmation popup to close
-                            // before navigating to #/promos. Else, the
-                            // rest of the popups will never open
-                            Ember.run.later(function () {
+                    Mist.confirmationController.open(text, 'Delete promo', function (didConfirm) {
+                        if (didConfirm)
+                            Mist.promosController.deletePromo(promoTitle, function (success) {
                                 if (success)
                                     Mist.Router.router.transitionTo('promos');
-                            }, 300);
-
-                        });
+                            });
                     });
-                    Mist.confirmationController.show();
                 }
             },
 

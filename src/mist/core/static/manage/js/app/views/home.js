@@ -19,7 +19,6 @@ define('app/views/home', ['app/views/page', 'text!app/templates/home.html'],
 
 
             template: Ember.Handlebars.compile(home_html)
-
         });
     }
 );
