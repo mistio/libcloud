@@ -30,13 +30,8 @@ define('app/views/confirmation', ['text!app/templates/confirmation.html', 'ember
 
             actions: {
 
-                yesClicked: function () {
-                    Mist.confirmationController.confirm();
-                },
-
-
-                noClicked: function () {
-                    Mist.confirmationController.reject();
+                confirm: function (didConfirm) {
+                    Mist.confirmationController.confirm(didConfirm);
                 }
             }
         });
