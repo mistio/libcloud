@@ -35,12 +35,12 @@ define('app/controllers/confirmation', ['ember'],
                     .set('title', title)
                     .set('callback', callback);
 
-                $('#confirmation-popup').popup('open');
+                $('#confirmation').popup('open');
             },
 
 
             close: function () {
-                $('#confirmation-popup').popup('close');
+                $('#confirmation').popup('close');
             },
 
 
