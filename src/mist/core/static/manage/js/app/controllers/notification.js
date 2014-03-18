@@ -1,51 +1,31 @@
 define('app/controllers/notification', ['ember'],
-    /**
-     *  Notification Controller
-     *
-     *  @returns Class
-     */
+    //
+    //  Notification Controller
+    //
+    //  @returns Class
+    //
     function () {
+
+        'use strict';
+
         return Ember.Object.extend({
 
-            /**
-             *  Properties
-             */
 
-            timeout: null,
+            //
+            //
+            //  Methods
+            //
+            //
 
 
-            /**
-             *
-             *  Methods
-             *
-             */
+            notify: function (message, milliseconds) {
 
-            notify: function (message) {
-                $('#notification-popup h1').text(message);
-                $('#notification-popup').show();
+                $('#notification-popup').show().find('h1').text(message);
+
                 Ember.run.later(function () {
                     $('#notification-popup').hide();
-                }, this.timeout ? this.timeout : 2000);
-            },
-
-
-            timeNotify: function (message, miliseconds) {
-                $('#notification-popup h1').text(message);
-                $('#notification-popup').show();
-                Ember.run.later(function () {
-                    $('#notification-popup').hide();
-                }, miliseconds);
-            },
-
-            showMessagebox: function() {
-                $('#message-box-popup').popup('open').popup('reposition', {positionTo: 'window'});
-                Ember.run.next(function() {
-                    $('#message-box-popup').popup('reposition', {positionTo: 'window'});
-                    Ember.run.later(function() {
-                        $('#message-box-popup').popup('reposition', {positionTo: 'window'});
-                    }, 300);
-                });
-            } 
+                }, milliseconds || 3000);
+            }
         });
     }
 );
