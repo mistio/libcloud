@@ -38,7 +38,7 @@ from mist.core.exceptions import InternalServerError
 
 from mist.io.methods import ssh_command
 from mist.io.methods import reboot_machine, destroy_machine
-from mist.io.methods import _deploy_collectd, _undeploy_collectd
+from mist.io.methods import deploy_collectd_command, _undeploy_collectd
 
 log = logging.getLogger(__name__)
 
@@ -144,12 +144,12 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     if not mac_sign(deploy_kwargs, mac_format='b64', mac_len=22, expires=3600):
         log.error("Error signing GET deploy_collectd.sh url params")
         raise InternalServerError()
+    command = deploy_collectd_command(deploy_kwargs)
     stdout = ""
     if not no_ssh:
         # install collectd to the machine
-        stdout = _deploy_collectd(
-            user, backend_id, machine_id, machine.dns_name, deploy_kwargs
-        )
+        stdout = ssh_command(user, backend_id, machine_id,
+                             machine.dns_name, command)
 
     log_event(user.email, action='enableMon', backendId=backend_id,
               machineId=machine_id, payload=payload, mode="method_logging")
@@ -157,6 +157,7 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     return {
         'cmd_output': stdout,
         'deploy_kwargs': deploy_kwargs,
+        'command': command,
     }
 
 

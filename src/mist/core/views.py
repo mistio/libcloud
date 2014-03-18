@@ -1152,7 +1152,7 @@ def update_monitoring(request):
         )
         machine = user.backends[backend_id].machines[machine_id]
         ret_dict['host'] = machine.dns_name
-        return ret_dict  # cmd_output, deploy_kwargs, host
+        return ret_dict  # cmd_output, host, deploy_kwargs, command
     else:
         log.debug("Disabling monitoring for %s, backend %s, machine %s",
                   user.email, backend_id, machine_id)
