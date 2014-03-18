@@ -569,6 +569,7 @@ def ts_to_str(timestamp):
 
 
 def mac_sign(kwargs=None, expires=None, key='', mac_len=0, mac_format='hex'):
+    key = key or config.SIGN_KEY
     if not key:
         log.error('no key configured for signing!!!')
         return False
@@ -578,7 +579,6 @@ def mac_sign(kwargs=None, expires=None, key='', mac_len=0, mac_format='hex'):
         kwargs['_expires'] = int(time() + expires)
     parts = ["%s=%s" % (key, kwargs[key]) for key in sorted(kwargs.keys())]
     msg = "&".join(parts)
-    key = key or config.SIGN_KEY
     hmac = HMAC(key, msg=msg, digestmod=SHA256Hash())
     if mac_format == 'b64':
         tag = urlsafe_b64encode(hmac.digest()).rstrip('=')
