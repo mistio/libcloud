@@ -6,7 +6,7 @@
 
     <div role="main" class="content" data-theme="a">
 
-        <!-- 
+        <!--
             Plan Title
         -->
 
@@ -15,7 +15,7 @@
                id="promo-title"
                valueBinding="Mist.promoCreateController.newPromoTitle"}}
 
-        <!-- 
+        <!--
             Plan Checkboxes
         -->
 
@@ -39,7 +39,7 @@
                 Enterprise
         </label>
 
-        <!-- 
+        <!--
             Send to purchase after registration
         -->
 
@@ -50,7 +50,7 @@
                 Send to Purchase
         </label>
 
-        <!-- 
+        <!--
             Promo discount
         -->
 
@@ -59,7 +59,7 @@
                id="promo-discount"
                valueBinding="Mist.promoCreateController.newPromoDiscount"}}
 
-        <!-- 
+        <!--
             Use stripe
         -->
 
@@ -70,7 +70,7 @@
                     <option value="Yes">Yes</option>
         </select>
 
-        <!-- 
+        <!--
             Promo duration
         -->
 
@@ -79,7 +79,7 @@
                id="promo-duration"
                valueBinding="Mist.promoCreateController.newPromoDuration"}}
 
-        <!-- 
+        <!--
             Maximum users
         -->
 
@@ -88,7 +88,7 @@
                id="promo-users"
                valueBinding="Mist.promoCreateController.newPromoMaxUsers"}}
 
-        <!-- 
+        <!--
             Promo expiration
         -->
 
@@ -118,14 +118,10 @@
 
         <div class="ok-cancel" data-role="ui-grid-a" >
             <div class="ui-block-a">
-                <a data-role="button" 
-                   data-theme="a"
-                   {{action "backClicked" target="view"}}>Back</a>
+                <a class="ui-btn ui-corner-all ui-btn-a" {{action "backClicked" target="view"}}>Back</a>
             </div>
             <div class="ui-block-b">
-                <button id="create-promo-ok" 
-                        data-theme="b"
-                        {{action "createClicked" target="view"}}>Create</button>
+                <a class="ui-btn ui-corner-all ui-btn-b" {{action "createClicked" target="view"}}>Create</a>
             </div>
         </div>
     </div>

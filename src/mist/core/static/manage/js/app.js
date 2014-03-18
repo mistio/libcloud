@@ -223,6 +223,10 @@ define( 'app', [
             return window.location.href.split('/')[5];
         },
 
+        App.prettyDate = function(date) {
+            var prt_date = new Date(date*1000);
+            return prt_date.getDate() + '/' + (prt_date.getMonth() +1)+ '/' + prt_date.getFullYear();
+        }
 
         App.isScrolledToBottom = function(){
             var distanceToTop = $(document).height() - $(window).height()

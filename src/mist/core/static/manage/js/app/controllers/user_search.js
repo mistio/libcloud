@@ -4,7 +4,10 @@ define('app/controllers/user_search', ['ember'],
     //
     //  @returns Class
     //
-    function() {
+    function () {
+
+        'use strict';
+
         return Ember.ArrayController.extend(Ember.Evented, {
 
 
@@ -30,22 +33,22 @@ define('app/controllers/user_search', ['ember'],
             //
 
 
-            scheduleNewSearch: function() {
+            scheduleNewSearch: function () {
 
                 var that = this;
-                this.cancelSearch(function() {
+                this.cancelSearch(function () {
                     that.search();
                 });
             },
 
 
-            cancelSearch: function(callback) {
+            cancelSearch: function (callback) {
 
                 this.trigger('beforeSearchCancel');
 
                 if (this.isSearching) {
                     var that = this;
-                    this.set('pendingSearchCancelation', function() {
+                    this.set('pendingSearchCancelation', function () {
                         that.set('pendingSearchCancelation', null);
                         that.trigger('onSearchCancel');
                         if (callback) callback();
@@ -56,7 +59,7 @@ define('app/controllers/user_search', ['ember'],
             },
 
 
-            search: function() {
+            search: function () {
 
                 if (!this.searchTerm) {
                     this.set('searchResults', []);
@@ -79,7 +82,7 @@ define('app/controllers/user_search', ['ember'],
             },
 
 
-            endSearch: function() {
+            endSearch: function () {
 
                 // Clear properties
                 this.set('isSearching', false);
@@ -93,9 +96,9 @@ define('app/controllers/user_search', ['ember'],
             },
 
 
-            recursiveChunkSearch: function(term, startIndex, usersChunkLength) {
+            recursiveChunkSearch: function (term, startIndex, usersChunkLength) {
 
-                Ember.run.later(this, function() {
+                Ember.run.later(this, function () {
 
                     var users = Mist.usersController.content;
                     var usersLength = users.length;
@@ -105,11 +108,12 @@ define('app/controllers/user_search', ['ember'],
                         return;
                     }
 
-                    for (var i = startIndex, count = 0; i < usersLength && count < usersChunkLength; i++, count++) {
+                    for (var i = startIndex, count = 0; i < usersLength && count < usersChunkLength; i++,
+                        count++) {
                         if (users[i].email.toLowerCase().indexOf(term) > -1 ||
                             users[i].last_name.toLowerCase().indexOf(term) > -1 ||
-                            users[i].first_name.toLowerCase().indexOf(term) > -1 ) {
-                                this.searchResults.pushObject(users[i]);
+                            users[i].first_name.toLowerCase().indexOf(term) > -1) {
+                            this.searchResults.pushObject(users[i]);
                         }
                     }
 
@@ -127,7 +131,7 @@ define('app/controllers/user_search', ['ember'],
             //
 
 
-            searchTermObserver: function() {
+            searchTermObserver: function () {
                 Ember.run.once(this, 'scheduleNewSearch');
             }.observes('searchTerm')
         });

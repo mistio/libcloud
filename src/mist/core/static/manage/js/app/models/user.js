@@ -1,62 +1,78 @@
 define('app/models/user', ['ember'],
-    /**
-     * User model
-     *
-     * @returns Class
-     */
-    function() {
+    //
+    //  User model
+    //
+    //  @returns Class
+    //
+    function () {
+
+        'use strict';
+
         return Ember.Object.extend({
+
+
+            //
+            //
+            //  Properties
+            //
+            //
+
+
             _id: null,
-            first_name: null,
-            last_name: null,
-            feedback: null,
-            email: null,
-            password: null,
-            total_machine_count: null,
-            activation_date: null,
-            activation_key: null,
-            invitation_date: null,
-            last_login: null,
-            invitation_accepted: null,
-            registration_date: null,
-            status: null,
+            role: null,
             plan: null,
             plans: null,
+            email: null,
+            status: null,
+            feedback: null,
+            password: null,
+            last_name: null,
+            first_name: null,
+            last_login: null,
+            activation_key: null,
+            activation_date: null,
+            invitation_date: null,
+            registration_date: null,
+            invitation_accepted: null,
+            total_machine_count: null,
+
             backends: null,
             keypairs: null,
-            role: null,
 
-            lastLoginDate: function() {
-                return this.last_login ? this.prettyDate(this.last_login) : 'never';
+
+            //
+            //
+            //  Computed Properties
+            //
+            //
+
+
+            lastLoginDate: function () {
+                return this.last_login ? Mist.prettyDate(this.last_login) : 'never';
             }.property('activation_date'),
 
-            activationDate: function() {
-                return this.activation_date ? this.prettyDate(this.activation_date) : 'not activated';
+            activationDate: function () {
+                return this.activation_date ? Mist.prettyDate(this.activation_date) : 'not activated';
             }.property('activation_date'),
 
-            invitationDate: function() {
-                return this.invitation_date ? this.prettyDate(this.invitation_date) : false;
+            invitationDate: function () {
+                return this.invitation_date ? Mist.prettyDate(this.invitation_date) : false;
             }.property('invitation_date'),
 
-            invitationAcceptedDate: function() {
-                return this.invitation_accepted ? this.prettyDate(this.invitation_accepted) : false;
+            invitationAcceptedDate: function () {
+                return this.invitation_accepted ? Mist.prettyDate(this.invitation_accepted) : false;
             }.property('invitation_accepted'),
 
-            registrationDate: function() {
-                return this.registration_date ? this.prettyDate(this.registration_date) : 'not activated';
+            registrationDate: function () {
+                return this.registration_date ? Mist.prettyDate(this.registration_date) : 'not activated';
             }.property('activation_date'),
 
-            isAdmin: function(){
+            isAdmin: function () {
                 return this.role == 'Admin';
             },
 
-            isConfirmed: function(){
+            isConfirmed: function () {
                 return this.status == 'confirmed';
-            },
-
-            prettyDate: function(date) {
-                var prt_date = new Date(date*1000);
-                return prt_date.getDate() + '/' + (prt_date.getMonth() +1)+ '/' + prt_date.getFullYear();
             }
         });
     }

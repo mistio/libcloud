@@ -31,14 +31,17 @@ define('app/views/list_item', ['ember'],
             renderListItem: function () {
 
                 // Prevent bad rendering
-                // (or at least... try to...)
 
                 var element = $('#' + this.elementId).hide();
                 Ember.run.next(this, function () {
-                    element.trigger('create')
-                        .show()
-                        .parent()
-                        .listview('refresh');
+                    try {
+
+                        element.trigger('create')
+                            .show()
+                            .parent()
+                            .listview('refresh');
+
+                    } catch (e) {}
                 });
             }.on('didInsertElement')
         });

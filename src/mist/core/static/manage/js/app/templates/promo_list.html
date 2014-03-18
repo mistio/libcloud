@@ -11,18 +11,14 @@
     <div role="main" class="ui-content" data-theme="c">
 
         <a id="select-promos-btn"
-           class="responsive-button"
-           data-role="button"
-           data-icon="arrow-d"
-           {{action "selectClicked" target="view"}}>Select</a>
+           class="ui-btn ui-corner-all ui-btn-a ui-btn-icon-right ui-icon-arrow-d responsive-button"
+           {{action "selectClicked" target="view"}}>Select
+        </a>
 
         <a id="create-promo-btn"
-           class="responsive-button"
-           data-role="button"
-           data-icon="plus"
-           data-iconpos="right"
-           data-theme="b"
-           {{action "createClicked" target="view"}}>Create</a>
+           class="ui-btn ui-corner-all ui-btn-b ui-btn-icon-right ui-icon-plus responsive-button"
+           {{action "createClicked" target="view"}}>Create
+        </a>
 
         <ul data-role="listview"
             data-filter="true"
@@ -54,9 +50,8 @@
     </div>
 
     <div class="single-action-footer" data-role="footer" data-theme="b">
-        <table><tbody><tr><td>
-            <a data-role="button" data-icon="delete" {{action "deleteClicked" target="view"}}>Delete</a>
-        </td></tr></tbody></table>
+        <a class="ui-btn ui-corner-all ui-btn-icon-left ui-icon-delete"
+                {{action "deleteClicked" target="view"}}>Delete</a>
     </div>
 
 </div>
