@@ -579,7 +579,7 @@ def mac_sign(kwargs=None, expires=None, key='', mac_len=0, mac_format='hex'):
         kwargs['_expires'] = int(time() + expires)
     parts = ["%s=%s" % (key, kwargs[key]) for key in sorted(kwargs.keys())]
     msg = "&".join(parts)
-    hmac = HMAC(key, msg=msg, digestmod=SHA256Hash())
+    hmac = HMAC(key, msg=str(msg), digestmod=SHA256Hash())
     if mac_format == 'b64':
         tag = urlsafe_b64encode(hmac.digest()).rstrip('=')
     elif mac_format == 'bin':
