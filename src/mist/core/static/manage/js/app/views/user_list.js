@@ -153,18 +153,6 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
             }.observes('Mist.userSearchController.isSearching'),
 
 
-            searchProgressObserver: function () {
-                $('#progress-bar').val(Mist.userSearchController.searchProgress);
-                $('#progress-bar').slider('refresh');
-            }.observes('Mist.userSearchController.searchProgress'),
-
-
-            maxSearchProgressObserver: function () {
-                $('#progress-bar').attr('max', Mist.userSearchController.maxSearchProgress);
-                $('#progress-bar').slider('refresh');
-            }.observes('Mist.userSearchController.maxSearchProgress'),
-
-
             scrollObserver: function() {
                 Ember.run.once(this, 'windowScrolled');
             }.observes('pageYOffset')
