@@ -76,9 +76,16 @@ define('app/models/user', ['ember'],
             },
 
 
+            //
+            //
+            //  Initialization
+            //
+            //
+
+
             load: function () {
                 if (this.plans) {
-                    this.plans.forEach(function(plan) {
+                    this.plans.forEach(function (plan) {
                         plan.time = Mist.prettyDate(plan.time);
                         plan.plan_action = plan.action;
                     });

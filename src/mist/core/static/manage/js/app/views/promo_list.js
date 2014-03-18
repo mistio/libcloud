@@ -90,15 +90,15 @@ define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list
 
                 deleteClicked: function () {
 
-                    var promoTitles = Mist.arrayToListString(Mist.promosController.selectedPromos,
-                        'title');
-                    Mist.confirmationController.setUp('Delete promos',
-                        'Are you sure you want to delete these promos : ' + promoTitles + ' ?', function () {
+                    var promoTitles = Mist.arrayToListString(Mist.promosController.selectedPromos, 'id');
+                    var text = 'Are you sure you want to delete these promos: ' + promoTitles + ' ?';
+
+                    Mist.confirmationController.open(text, 'Delete promos', function (didConfirm) {
+                        if (didConfirm)
                             Mist.promosController.selectedPromos.forEach(function (promo) {
                                 Mist.promosController.deletePromo(promo.title);
                             });
-                        }
-                    );
+                    });
                 },
 
 

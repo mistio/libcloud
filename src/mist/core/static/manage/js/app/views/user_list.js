@@ -121,13 +121,14 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
                 deleteClicked: function () {
 
                     var userMails = Mist.arrayToListString(Mist.usersController.selectedUsers, 'id');
-                    Mist.confirmationController.setUp('Delete users',
-                        'Are you sure you want to delete these users : ' + userMails + ' ?', function () {
+                    var text = 'Are you sure you want to delete these users: ' + userMails + ' ?';
+
+                    Mist.confirmationController.open(text, 'Delete users', function (didConfirm) {
+                        if (didConfirm)
                             Mist.usersController.selectedUsers.forEach(function (user) {
                                 Mist.usersController.deleteUser(user.id);
                             });
-                        }
-                    );
+                    });
                 },
 
 

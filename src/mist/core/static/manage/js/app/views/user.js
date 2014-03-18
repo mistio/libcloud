@@ -101,15 +101,17 @@ define('app/views/user', ['app/views/page', 'text!app/templates/user.html'],
 
                 deleteClicked: function () {
 
-                    var userId = this.user.id;
 
-                    Mist.confirmationController.setUp('Delete user',
-                        'Are you sure you want to delete this user : "' + userId + '" ?', function () {
+                    var userId = this.user.id;
+                    var text = 'Are you sure you want to delete "' + userId + '" ?';
+
+                    Mist.confirmationController.open(text, 'Delete user', function (didConfirm) {
+                        if (didConfirm)
                             Mist.usersController.deleteUser(userId, function (success) {
-                                if (success) Mist.Router.router.transitionTo('users');
+                                if (success)
+                                    Mist.Router.router.transitionTo('users');
                             });
-                        }
-                    );
+                    });
                 }
             },
 
