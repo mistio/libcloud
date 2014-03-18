@@ -569,6 +569,9 @@ def ts_to_str(timestamp):
 
 
 def mac_sign(kwargs=None, expires=None, key='', mac_len=0, mac_format='hex'):
+    if not key:
+        log.error('no key configured for signing!!!')
+        return False
     if not kwargs:
         return False
     if expires:
@@ -576,9 +579,6 @@ def mac_sign(kwargs=None, expires=None, key='', mac_len=0, mac_format='hex'):
     parts = ["%s=%s" % (key, kwargs[key]) for key in sorted(kwargs.keys())]
     msg = "&".join(parts)
     key = key or config.SIGN_KEY
-    if not key:
-        log.error('no key configured for signing!!!')
-        return False
     hmac = HMAC(key, msg=msg, digestmod=SHA256Hash())
     if mac_format == 'b64':
         tag = urlsafe_b64encode(hmac.digest()).rstrip('=')
@@ -594,18 +594,20 @@ def mac_sign(kwargs=None, expires=None, key='', mac_len=0, mac_format='hex'):
 
 def mac_verify(kwargs=None, key='', mac_len=0, mac_format='hex'):
     if not kwargs:
+        log.warning("mac_verify: no kwargs")
         return False
     expiration = kwargs.get('_expires', 0)
     mac = kwargs.pop('_mac', '')
     if not mac_sign(kwargs=kwargs, key=key,
                     mac_len=mac_len, mac_format=mac_format):
+        log.warning("mac_verify: error generating mac")
         return False
     fresh_mac = kwargs.get('_mac', '')
     if not fresh_mac or fresh_mac != mac:
-        log.info("bad mac")
+        log.warning("mac_verify: bad mac")
         return False
     if expiration and expiration < time():
-        log.info("bad ts in mac verified payload")
+        log.warning("mac_verify: expired mac")
         return False
     for kw in ('_expires', '_mac'):
         if kw in kwargs:
