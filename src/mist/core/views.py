@@ -1166,7 +1166,7 @@ def update_monitoring(request):
 @view_config(route_name='deploy_collectd_script', request_method='GET',
              renderer='templates/deploy_collectd.txt')
 def deploy_collectd(request):
-    params = params_from_request(request)
+    params = dict(params_from_request(request))
     if not mac_verify(params):
         raise UnauthorizedError()
     uuid = params.get('uuid')
