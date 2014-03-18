@@ -109,18 +109,6 @@ def enable_monitoring(user, backend_id, machine_id, name='',
 
     monitor_url = urlparse.urlparse(machine.monitor_server.uri).hostname
 
-    # create signed GET deploy_collectd.sh url
-    deploy_kwargs = {'uuid': machine.uuid}
-    if not mac_sign(deploy_kwargs):
-        log.error("Error signing GET deploy_collectd.sh url params")
-        raise InternalServerError()
-    stdout = ""
-    if not no_ssh:
-        # install collectd to the machine
-        stdout = _deploy_collectd(
-            user, backend_id, machine_id, machine.dns_name, deploy_kwargs
-        )
-
     # attempt to contact monitor server and enable monitoring for the machine
     payload = {'passwd': machine.collectd_password}
     try:
@@ -149,6 +137,19 @@ def enable_monitoring(user, backend_id, machine_id, name='',
         uuid_entry.save()
         user.save()
         log.debug("Updating user %s monitor information in mongo.", user.email)
+
+
+    # create signed GET deploy_collectd.sh url
+    deploy_kwargs = {'uuid': machine.uuid}
+    if not mac_sign(deploy_kwargs):
+        log.error("Error signing GET deploy_collectd.sh url params")
+        raise InternalServerError()
+    stdout = ""
+    if not no_ssh:
+        # install collectd to the machine
+        stdout = _deploy_collectd(
+            user, backend_id, machine_id, machine.dns_name, deploy_kwargs
+        )
 
     log_event(user.email, action='enableMon', backendId=backend_id,
               machineId=machine_id, payload=payload, mode="method_logging")
