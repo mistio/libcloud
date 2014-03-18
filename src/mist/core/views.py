@@ -1167,7 +1167,7 @@ def update_monitoring(request):
              renderer='templates/deploy_collectd.txt')
 def deploy_collectd(request):
     params = dict(params_from_request(request))
-    if not mac_verify(params):
+    if not mac_verify(params, mac_format='b64', mac_len=22):
         raise UnauthorizedError()
     uuid = params.get('uuid')
     user = user_from_uuid(uuid)

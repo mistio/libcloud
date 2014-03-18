@@ -141,7 +141,7 @@ def enable_monitoring(user, backend_id, machine_id, name='',
 
     # create signed GET deploy_collectd.sh url
     deploy_kwargs = {'uuid': machine.uuid}
-    if not mac_sign(deploy_kwargs):
+    if not mac_sign(deploy_kwargs, mac_format='b64', mac_len=22, expires=3600):
         log.error("Error signing GET deploy_collectd.sh url params")
         raise InternalServerError()
     stdout = ""
