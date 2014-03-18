@@ -27,7 +27,7 @@ def main(global_config, **settings):
     # import libcloud.security
     # libcloud.security.VERIFY_SSL_CERT = False
 
-    config = Configurator()
+    config = Configurator(settings=settings)
 
     # Add custom adapter to the JSON renderer to avoid serialization errors
     json_renderer = JSON()
@@ -58,6 +58,7 @@ def main(global_config, **settings):
                      '/backends/{backend}/machines/{machine}/loadavg.png')
     config.add_route('update_monitoring',
                      '/backends/{backend}/machines/{machine}/monitoring')
+    config.add_route('deploy_collectd_script', '/deploy_script')
     config.add_route('stats', '/backends/{backend}/machines/{machine}/stats')
     config.add_route('monitoring', '/monitoring')
 

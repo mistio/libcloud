@@ -25,6 +25,7 @@ import stripe
 from mist.core import config
 from mist.core.helpers import send_email, log_event, choose_monitor_server
 from mist.core.helpers import get_rand_token
+from mist.core.helpers import mac_sign, mac_verify
 from mist.core.model import Machine, Rule, Plan, Promo
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
@@ -108,12 +109,16 @@ def enable_monitoring(user, backend_id, machine_id, name='',
 
     monitor_url = urlparse.urlparse(machine.monitor_server.uri).hostname
 
+    # create signed GET deploy_collectd.sh url
+    deploy_kwargs = {'uuid': machine.uuid}
+    if not mac_sign(deploy_kwargs):
+        log.error("Error signing GET deploy_collectd.sh url params")
+        raise InternalServerError()
     stdout = ""
     if not no_ssh:
         # install collectd to the machine
         stdout = _deploy_collectd(
-            user, backend_id, machine_id, machine.dns_name,
-            monitor_url, machine.uuid, machine.collectd_password
+            user, backend_id, machine_id, machine.dns_name, deploy_kwargs
         )
 
     # attempt to contact monitor server and enable monitoring for the machine
@@ -148,7 +153,10 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     log_event(user.email, action='enableMon', backendId=backend_id,
               machineId=machine_id, payload=payload, mode="method_logging")
 
-    return stdout
+    return {
+        'cmd_output': stdout,
+        'deploy_kwargs': deploy_kwargs,
+    }
 
 
 def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
