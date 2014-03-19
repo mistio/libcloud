@@ -18,6 +18,8 @@ from email.utils import formatdate
 import urllib
 import traceback
 from functools import wraps
+from Crypto.Hash.HMAC import HMAC
+from Crypto.Hash.SHA256 import SHA256Hash
 
 from pyramid.response import Response
 from pyramid.view import view_config as pyramid_view_config
@@ -564,3 +566,50 @@ def ts_to_str(timestamp):
     date = datetime.datetime.fromtimestamp(timestamp)
     date_string = date.strftime("%d/%m/%Y %H:%M %Z")
     return date_string
+
+
+def mac_sign(kwargs=None, expires=None, key='', mac_len=0, mac_format='hex'):
+    key = key or config.SIGN_KEY
+    if not key:
+        log.error('no key configured for signing!!!')
+        return False
+    if not kwargs:
+        return False
+    if expires:
+        kwargs['_expires'] = int(time() + expires)
+    parts = ["%s=%s" % (key, kwargs[key]) for key in sorted(kwargs.keys())]
+    msg = "&".join(parts)
+    hmac = HMAC(str(key), msg=str(msg), digestmod=SHA256Hash())
+    if mac_format == 'b64':
+        tag = urlsafe_b64encode(hmac.digest()).rstrip('=')
+    elif mac_format == 'bin':
+        tag = hmac.digest()
+    else:
+        tag = hmac.hexdigest()
+    if mac_len:
+        tag = tag[:mac_len]
+    kwargs['_mac'] = tag
+    return True
+
+
+def mac_verify(kwargs=None, key='', mac_len=0, mac_format='hex'):
+    if not kwargs:
+        log.warning("mac_verify: no kwargs")
+        return False
+    expiration = kwargs.get('_expires', 0)
+    mac = kwargs.pop('_mac', '')
+    if not mac_sign(kwargs=kwargs, key=key,
+                    mac_len=mac_len, mac_format=mac_format):
+        log.warning("mac_verify: error generating mac")
+        return False
+    fresh_mac = kwargs.get('_mac', '')
+    if not fresh_mac or fresh_mac != mac:
+        log.warning("mac_verify: bad mac")
+        return False
+    if expiration and expiration < time():
+        log.warning("mac_verify: expired mac")
+        return False
+    for kw in ('_expires', '_mac'):
+        if kw in kwargs:
+            del kwargs[kw]
+    return True
