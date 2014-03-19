@@ -219,3 +219,5 @@ fi
 
 start_collectd
 pgrep collectd
+
+sleep .1
