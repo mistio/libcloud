@@ -1111,7 +1111,7 @@ def update_monitoring(request):
     # backend's info in params.
     if backend_id not in user.backends:
         backend = Backend()
-        for key in ('title', 'backend_provider', 'backend_apikey',
+        for key in ('backend_title', 'backend_provider', 'backend_apikey',
                     'backend_apisecret'):
             if key not in params:
                 raise RequiredParameterMissingError(key)
