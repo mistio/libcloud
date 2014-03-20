@@ -1,14 +1,14 @@
-define('app/views/confirmation', ['text!app/templates/confirmation.html', 'ember'],
+define('app/views/confirmation', ['app/views/popup', 'text!app/templates/confirmation.html', 'ember'],
     //
     //  Confirmation View
     //
     //  @returns Class
     //
-    function (confirmation_html) {
+    function (PopupView, confirmation_html) {
 
         'use strict';
 
-        return Ember.View.extend({
+        return PopupView.extend({
 
 
             //

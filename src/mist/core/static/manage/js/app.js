@@ -217,16 +217,44 @@ define( 'app', [
 
         App.getPromoIdByUrl = function() {
             return window.location.href.split('/')[5];
-        }
+        };
 
         App.getUserIdByUrl = function() {
             return window.location.href.split('/')[5];
-        },
+        };
+
+        App.getViewName = function (view) {
+            return view.constructor.toString().split('.')[1].split('View')[0];
+        };
+
+        App.capitalize = function (string) {
+            return string.charAt(0).toUpperCase() + string.slice(1);
+        };
+
+        App.decapitalize = function (string) {
+            return string.charAt(0).toLowerCase() + string.slice(1);
+        };
+
+        App.capitalizeArray = function (array) {
+            var newArray = [];
+            array.forEach(function(string) {
+                newArray.push(App.capitalize(string));
+            });
+            return newArray;
+        };
+
+        App.decapitalizeArray = function (array) {
+            var newArray = [];
+            array.forEach(function(string) {
+                newArray.push(App.decapitalize(string));
+            });
+            return newArray;
+        };
 
         App.prettyDate = function(date) {
             var prt_date = new Date(date*1000);
             return prt_date.getDate() + '/' + (prt_date.getMonth() +1)+ '/' + prt_date.getFullYear();
-        }
+        };
 
         App.isScrolledToBottom = function(){
             var distanceToTop = $(document).height() - $(window).height()
@@ -240,7 +268,7 @@ define( 'app', [
                 element.slideDown();
             else
                 element.slideUp();
-        }
+        };
 
         App.arrayToListString = function(array, attribute) {
 
@@ -255,7 +283,7 @@ define( 'app', [
             });
 
             return listString;
-        }
+        };
 
         App.splitWords = function (string) {
 
@@ -286,7 +314,7 @@ define( 'app', [
             }
 
             return [string];
-        }
+        };
 
         return App;
     }
