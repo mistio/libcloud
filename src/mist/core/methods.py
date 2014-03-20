@@ -25,6 +25,7 @@ import stripe
 from mist.core import config
 from mist.core.helpers import send_email, log_event, choose_monitor_server
 from mist.core.helpers import get_rand_token
+from mist.core.helpers import mac_sign, mac_verify
 from mist.core.model import Machine, Rule, Plan, Promo
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
@@ -37,13 +38,14 @@ from mist.core.exceptions import InternalServerError
 
 from mist.io.methods import ssh_command
 from mist.io.methods import reboot_machine, destroy_machine
-from mist.io.methods import _deploy_collectd, _undeploy_collectd
+from mist.io.methods import deploy_collectd_command, _undeploy_collectd
 
 log = logging.getLogger(__name__)
 
 
-def enable_monitoring(user, backend_id, machine_id, name='',
-                      dns_name='', public_ips=None, no_ssh=False):
+def enable_monitoring(user, backend_id, machine_id,
+                      name='', dns_name='', public_ips=None,
+                      no_ssh=False, dry=False):
     """Enable monitoring for a machine.
 
     * Notifies monitor server to enable monitoring for machine.
@@ -54,6 +56,55 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     """
 
     log.info("%s: Enabling monitoring for machine '%s' in backend '%s'.",
+             user.email, machine_id, backend_id)
+
+    _enable_monitoring_prepare(
+        user,
+        backend_id=backend_id,
+        machine_id=machine_id,
+        name=name,
+        dns_name=dns_name,
+        public_ips=public_ips
+    )
+    machine = user.backends[backend_id].machines[machine_id]
+
+    deploy_kwargs, deploy_cmd = _enable_monitoring_deploy_info(machine.uuid)
+    ret_dict = {'deploy_kwargs': deploy_kwargs, 'command': deploy_cmd}
+
+    if dry:
+        return ret_dict
+
+    stdout = ""
+    if not no_ssh:
+        # install collectd to the machine
+        stdout = ssh_command(user, backend_id, machine_id,
+                             machine.dns_name, deploy_cmd)
+    ret_dict['cmd_output'] = stdout
+
+    # attempt to contact monitor server and enable monitoring for the machine
+    _enable_monitoring_monitor(user, backend_id, machine_id)
+
+    # since we succesfully added the machine to the monitor server, save to db
+    with user.lock_n_load():
+        user.backends[backend_id].machines[machine_id].hasMonitoring = True
+        user.save()
+        log.debug("Updating user %s monitor information in mongo.", user.email)
+
+    log_event(user.email, action='enableMon', backendId=backend_id,
+              machineId=machine_id, mode="method_logging")
+
+    return ret_dict
+
+
+def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
+                               dns_name='', public_ips=None):
+    """Make all necessary checks and populate all fields in order to proceed
+    to enabling monitoring for a machine. Saves the machine in the user object
+    with hasMonitoring = False
+
+    """
+
+    log.info("%s: Preparing machine '%s'/'%s' for monitoring.",
              user.email, machine_id, backend_id)
 
     # check if monitoring already enabled
@@ -91,9 +142,12 @@ def enable_monitoring(user, backend_id, machine_id, name='',
         machine.uuid = get_rand_token(128)
     if not machine.collectd_password:
         machine.collectd_password = get_rand_token(64)
-    machine.dns_name = dns_name
-    machine.name = name
-    machine.public_ips = public_ips
+    if dns_name:
+        machine.dns_name = dns_name
+    if name:
+        machine.name = name
+    if public_ips:
+        machine.public_ips = public_ips
     if not machine.dns_name and machine.public_ips:
         # filter out IPv6 addresses
         ips = filter(lambda ip: ':' not in ip, machine.public_ips)
@@ -104,18 +158,26 @@ def enable_monitoring(user, backend_id, machine_id, name='',
                 "Trying to enable monitor but no DNS name or IPv4 "
                 "address specified."
             )
-    machine.hasMonitoring = True
+    machine.hasMonitoring = False
 
-    monitor_url = urlparse.urlparse(machine.monitor_server.uri).hostname
+    # save to db and create an entry in user2uuid
+    with user.lock_n_load():
+        user.backends[backend_id].machines[machine_id] = machine
+        uuid_entry = user.get_uuid_entry()
+        if machine.uuid not in uuid_entry.machine_list:
+            uuid_entry.machine_list.append(machine.uuid)
+            uuid_entry.save()
+        user.save()
+        log.debug("Updating user %s monitor information in mongo.", user.email)
 
-    stdout = ""
-    if not no_ssh:
-        # install collectd to the machine
-        stdout = _deploy_collectd(
-            user, backend_id, machine_id, machine.dns_name,
-            monitor_url, machine.uuid, machine.collectd_password
-        )
 
+def _enable_monitoring_monitor(user, backend_id, machine_id):
+    """Contact monitor server to enable monitoring for machine.
+    It assumes that _enable_monitoring_prepare and deployment of collectd agent
+    have already taken place.
+
+    """
+    machine = user.backends[backend_id].machines[machine_id]
     # attempt to contact monitor server and enable monitoring for the machine
     payload = {'passwd': machine.collectd_password}
     try:
@@ -135,20 +197,19 @@ def enable_monitoring(user, backend_id, machine_id, name='',
     except:
         raise MonitorServerUnavailableError()
 
-    # since we succesfully added the machine to the monitor server, save to db
-    # also create an entry in user2uuid
-    with user.lock_n_load():
-        user.backends[backend_id].machines[machine_id] = machine
-        uuid_entry = user.get_uuid_entry()
-        uuid_entry.machine_list.append(machine.uuid)
-        uuid_entry.save()
-        user.save()
-        log.debug("Updating user %s monitor information in mongo.", user.email)
 
-    log_event(user.email, action='enableMon', backendId=backend_id,
-              machineId=machine_id, payload=payload, mode="method_logging")
-
-    return stdout
+def _enable_monitoring_deploy_info(uuid):
+    """Fetch the necessary parts and the complete command needed to deploy
+    collectd to a machine. The deploy script is dynamically generated with
+    prefilled values. The http url for the deploy script contains the machine's
+    uuid, an expiration timestamp and a HMAC tag. """
+    # create signed GET deploy_collectd.sh url
+    deploy_kwargs = {'uuid': uuid}
+    if not mac_sign(deploy_kwargs, mac_format='b64', mac_len=22, expires=3600):
+        log.error("Error signing GET deploy_collectd.sh url params")
+        raise InternalServerError()
+    command = deploy_collectd_command(deploy_kwargs)
+    return deploy_kwargs, command
 
 
 def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
@@ -205,14 +266,6 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
         # update monitoring information
         user.backends[backend_id].machines[machine_id].hasMonitoring = False
         user.save()
-        # delete uuid_entry
-        uuid_entry = user.get_uuid_entry()
-        if machine.uuid in uuid_entry.machine_list:
-            uuid_entry.machine_list.remove(machine.uuid)
-            uuid_entry.save()
-        else:
-            log.error("While disabling monitoring, couldn't find uuid in "
-                      "user2uuid table.")
 
     log_event(user.email, action='disableMon', backendId=backend_id,
               machineId=machine_id, mode="method_logging")
@@ -519,6 +572,8 @@ def _nodata_action(user, backend_id, machine_id, triggered,
 def rule_triggered(user, backend_id, machine_id, rule_id,
                    value, triggered, timestamp, notification_level):
     machine = user.backends[backend_id].machines[machine_id]
+    if not machine.hasMonitoring:
+        raise NotFoundError("Machine doesn't have monitoring enabled.")
     # Check for nodata alerts
     if rule_id == "nodata":
         if triggered:

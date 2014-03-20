@@ -39,6 +39,9 @@ MAILER_SETTINGS = settings.get(
 EMAIL_FROM = settings.get("EMAIL_FROM", "mist.io <we@mist.io>")
 
 SECRET = settings.get("SECRET", "alatopipero")
+SIGN_KEY = settings.get("SIGN_KEY")
+if not SIGN_KEY:
+    log.error("SIGN_KEY not configured!!!")
 
 API_CACHE = settings.get("API_CACHE", True)
 LOG_EXCEPTIONS = settings.get("LOG_EXCEPTIONS", True)
