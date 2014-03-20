@@ -234,7 +234,6 @@ define( 'app', [
             return distanceToTop - top < 20;
         };
 
-
         App.switchElementVisibility = function(elementSelector) {
             var element = $('#' + elementSelector);
             if (element.css('display') == 'none')
@@ -258,6 +257,36 @@ define( 'app', [
             return listString;
         }
 
+        App.splitWords = function (string) {
+
+            if (! string instanceof String)
+                return [];
+
+            if (string.indexOf('-') > -1) {
+
+                return string.split('-');
+
+            } else if (string.indexOf('_') > -1) {
+
+                return string.split('_');
+
+            } else if (string.indexOf(' ') > -1) {
+
+                return string.split(' ');
+
+            } else if (string.match(/([a-z])([A-Z])/g)) {
+
+                var wordJoints = string.match(/([a-z])([A-Z])/g);
+
+                wordJoints.forEach(function(joint) {
+                    string = string.replace(joint, joint[0] + '_' + joint[1]);
+                });
+
+                return App.splitWords(string);
+            }
+
+            return [string];
+        }
 
         return App;
     }

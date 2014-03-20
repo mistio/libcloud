@@ -18,6 +18,7 @@ define('app/controllers/confirmation', ['ember'],
             //
 
 
+            view: null,
             text: null,
             title: null,
             callback: null,
@@ -35,19 +36,19 @@ define('app/controllers/confirmation', ['ember'],
                     .set('title', title)
                     .set('callback', callback);
 
-                $('#confirmation').popup('open');
+                this.view.open();
             },
 
 
             close: function () {
-                $('#confirmation').popup('close');
+                this.view.close();
+                this.clear();
             },
 
 
             confirm: function (didConfirm) {
-                this.close();
                 this.callback(didConfirm);
-                this.clear();
+                this.close();
             },
 
 
