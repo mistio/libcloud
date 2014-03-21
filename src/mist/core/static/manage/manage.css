@@ -341,36 +341,36 @@ textarea {
 
 /* Promo Add Panel CSS
 -----------------------------------------------------------------------------------------------------------*/
-#create-promo-panel {
+#promo-create {
     min-width: 320px;
     width: 45%;
 }
-#create-promo-panel label {
+#promo-create label {
     margin-top: 10px;
 }
-#create-promo-panel .ui-collapsible-content {
+#promo-create .ui-collapsible-content {
     max-height: 120px;
     overflow-y: scroll;
 }
-#create-promo-panel .ok-cancel > div {
+#promo-create .ok-cancel > div {
     width: 50%;
     padding: 0;
 }
-#create-promo-panel .ok-cancel {
+#promo-create .ok-cancel {
     margin-bottom: 40px;
     margin-top: 10px;
 }
-#create-promo-panel .ok-cancel .ui-btn {
+#promo-create .ok-cancel .ui-btn {
     width: 100% !important;
     margin: 0;
     padding-left: 0;
     padding-right: 0;
 }
-#create-promo-panel .ok-cancel div:first-child .ui-btn {
+#promo-create .ok-cancel div:first-child .ui-btn {
     border-top-right-radius: 0px;
     border-bottom-right-radius: 0px;
 }
-#create-promo-panel .ok-cancel div:nth-child(2) .ui-btn {
+#promo-create .ok-cancel div:nth-child(2) .ui-btn {
     border-top-left-radius: 0px;
     border-bottom-left-radius: 0px;
 }
@@ -401,23 +401,23 @@ textarea {
 /* Create Promo Panel
 -----------------------------------------------------------------------------------------------------------*/
 
-#create-promo-panel #stripe-toggle-label {
+#promo-create #stripe-toggle-label {
     display: inline-block;
 }
-#create-promo-panel .ui-slider {
+#promo-create .ui-slider {
     display: inline-block;
     float: right;
 }
-#create-promo-panel #time-from-now {
+#promo-create #time-from-now {
     margin-top: -13px;
     text-align: center;
 }
-#create-promo-panel #promo-timepicker .ui-input-text {
+#promo-create #promo-timepicker .ui-input-text {
     display: inline-block;
     width: 31%;
     margin-bottom: 20px;
 }
-#create-promo-panel #promo-timepicker input {
+#promo-create #promo-timepicker input {
     text-align: center;
 }
 

@@ -1,24 +1,14 @@
-define('app/views/promo_create', ['app/models/promo', 'text!app/templates/promo_create.html', 'ember'],
+define('app/views/promo_create', ['app/models/promo', 'app/views/panel', 'ember'],
     //
     //  Promo Create View
     //
     //  @returns Class
     //
-    function (Promo, promo_create_html) {
+    function (Promo, PanelView) {
 
         'use strict';
 
-        return Ember.View.extend({
-
-
-            //
-            //
-            //  Properties
-            //
-            //
-
-
-            template: Ember.Handlebars.compile(promo_create_html),
+        return PanelView.extend({
 
 
             //

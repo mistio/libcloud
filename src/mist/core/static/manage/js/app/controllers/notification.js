@@ -18,13 +18,11 @@ define('app/controllers/notification', ['ember'],
             //
 
 
-            notify: function (message, milliseconds) {
-
-                $('#notification-popup').show().find('h1').text(message);
-
+            notify: function (text, delay) {
+                $('#notification-popup').show().find('h1').text(text);
                 Ember.run.later(function () {
                     $('#notification-popup').hide();
-                }, milliseconds || 3000);
+                }, delay || 3000);
             }
         });
     }

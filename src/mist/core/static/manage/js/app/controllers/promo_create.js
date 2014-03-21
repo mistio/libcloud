@@ -47,25 +47,7 @@ define('app/controllers/promo_create', ['app/models/promo', 'ember'],
 
 
             open: function () {
-                // In case page is scrolled, opening the
-                // panel introduces an unpleasant view.
-                // Scrolling to top fixes that
-                $('.ui-page-active').animate({
-                    scrollTop: 0
-                }, 'slow');
-                $('#create-promo-panel .ui-panel-inner').animate({
-                    scrollTop: 0
-                }, 'slow');
-                $('#create-promo-panel').panel('open');
-                $('.ui-panel-dismiss-position-right').css('right', ($(
-                    '.ui-panel-position-right.ui-panel-open').width()));
-                Ember.run.next(function () {
-                    var panelHeight = $('.ui-panel-open').height(),
-                        pageHeight = $('.ui-page-active').height();
-                    if (panelHeight > pageHeight) {
-                        $('.ui-page-active').height(panelHeight);
-                    }
-                });
+                this.view.open();
                 this.clear();
             },
 
@@ -125,7 +107,7 @@ define('app/controllers/promo_create', ['app/models/promo', 'ember'],
 
 
             close: function () {
-                $('#create-promo-panel').panel('close');
+                this.view.close();
                 this.clear();
             },
 
