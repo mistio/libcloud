@@ -29,11 +29,13 @@ define('app/views/popup', ['app/views/controlled', 'ember'],
 
 
             init: function () {
-
                 this._super();
-                var name = Mist.getViewName(this);
-                this.set('popupId',
-                    '#' + Mist.decapitalizeArray(Mist.splitWords(name)).join('-')
+                this.set('popupId', '#' +
+                    Mist.decapitalizeArray(
+                        Mist.splitWords(
+                            Mist.getViewName(this)
+                        )
+                    ).join('-')
                 );
             },
 

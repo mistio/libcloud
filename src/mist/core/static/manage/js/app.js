@@ -271,48 +271,29 @@ define( 'app', [
         };
 
         App.arrayToListString = function(array, attribute) {
-
-            if (! array instanceof Array )
-                return '';
-
             var listString = '';
             array.forEach(function(item, index) {
                 listString += item[attribute];
                 if (index < array.length - 1)
                     listString += ', ';
             });
-
             return listString;
         };
 
         App.splitWords = function (string) {
-
-            if (! string instanceof String)
-                return [];
-
-            if (string.indexOf('-') > -1) {
-
+            if (string.indexOf('-') > -1)
                 return string.split('-');
-
-            } else if (string.indexOf('_') > -1) {
-
+            else if (string.indexOf('_') > -1)
                 return string.split('_');
-
-            } else if (string.indexOf(' ') > -1) {
-
+            else if (string.indexOf(' ') > -1)
                 return string.split(' ');
-
-            } else if (string.match(/([a-z])([A-Z])/g)) {
-
+            else if (string.match(/([a-z])([A-Z])/g)) {
                 var wordJoints = string.match(/([a-z])([A-Z])/g);
-
                 wordJoints.forEach(function(joint) {
                     string = string.replace(joint, joint[0] + '_' + joint[1]);
                 });
-
                 return App.splitWords(string);
             }
-
             return [string];
         };
 
@@ -358,11 +339,6 @@ define( 'app', [
             };
             call.ajax = function() {
 
-//                if (type != 'GET') {
-//                    if (data) { data.csrf_token = csrfToken; }
-//                    else { data = {'csrf_token': csrfToken}; }
-//                }
-
                 var ajaxObject = {
                     url: url,
                     type: type,
@@ -375,7 +351,7 @@ define( 'app', [
                             if (ret.success)
                                 ret.success(jqXHR.responseJSON);
                         } else if (ret.error) {
-                            ret.error(jqXHR.responseText);
+                            ret.error(jqXHR.responseText, jqXHR.status);
                         }
                         if (ret.complete)
                             ret.complete(jqXHR.status == 200, jqXHR.responseJSON);
