@@ -19,6 +19,7 @@ require.config({
 // Load our app
 define( 'app', [
     'jquery',
+    'app/templates/templates',
     'app/controllers/users',
     'app/controllers/promos',
     'app/controllers/promo_create',
@@ -38,6 +39,7 @@ define( 'app', [
     'app/views/promo_list_item',
     'ember'
     ], function($,
+                TemplatesBuild,
                 UsersController,
                 PromosController,
                 PromoCreateController,

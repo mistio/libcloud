@@ -14,16 +14,16 @@ if (!JS_BUILD) {
     'text!app/templates/user_list_item.html',
     'ember'],
   function() {
-    Ember.TEMPLATES['confirmation/html'] = Ember.Handlebars.compile(arguments[]);
-    Ember.TEMPLATES['home/html'] = Ember.Handlebars.compile(arguments[]);
-    Ember.TEMPLATES['promo/html'] = Ember.Handlebars.compile(arguments[]);
-    Ember.TEMPLATES['promo_create/html'] = Ember.Handlebars.compile(arguments[]);
-    Ember.TEMPLATES['promo_list/html'] = Ember.Handlebars.compile(arguments[]);
-    Ember.TEMPLATES['promo_list_item/html'] = Ember.Handlebars.compile(arguments[]);
-    Ember.TEMPLATES['user/html'] = Ember.Handlebars.compile(arguments[]);
-    Ember.TEMPLATES['user_actions/html'] = Ember.Handlebars.compile(arguments[]);
-    Ember.TEMPLATES['user_list/html'] = Ember.Handlebars.compile(arguments[]);
-    Ember.TEMPLATES['user_list_item/html'] = Ember.Handlebars.compile(arguments[]);
+    Ember.TEMPLATES['confirmation/html'] = Ember.Handlebars.compile(arguments[0]);
+    Ember.TEMPLATES['home/html'] = Ember.Handlebars.compile(arguments[1]);
+    Ember.TEMPLATES['promo/html'] = Ember.Handlebars.compile(arguments[2]);
+    Ember.TEMPLATES['promo_create/html'] = Ember.Handlebars.compile(arguments[3]);
+    Ember.TEMPLATES['promo_list/html'] = Ember.Handlebars.compile(arguments[4]);
+    Ember.TEMPLATES['promo_list_item/html'] = Ember.Handlebars.compile(arguments[5]);
+    Ember.TEMPLATES['user/html'] = Ember.Handlebars.compile(arguments[6]);
+    Ember.TEMPLATES['user_actions/html'] = Ember.Handlebars.compile(arguments[7]);
+    Ember.TEMPLATES['user_list/html'] = Ember.Handlebars.compile(arguments[8]);
+    Ember.TEMPLATES['user_list_item/html'] = Ember.Handlebars.compile(arguments[9]);
   });
   return;
 }

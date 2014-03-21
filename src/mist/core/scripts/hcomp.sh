@@ -77,12 +77,14 @@ echo "    'ember'],
   function() {" >> $BUILD_PATH
 
 
+i=0
 for f in $TEMPLATES_DIR"/"*.html
 do
 	filename=$(basename "$f")
 	filename="${filename%.*}"
     echo "    Ember.TEMPLATES['""$filename""/html'] = Ember.Handlebars.compile(arguments[""$i""]);" >> $BUILD_PATH
 
+    i=$((i + 1))
 done
 
 echo "  });
