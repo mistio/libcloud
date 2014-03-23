@@ -49,8 +49,8 @@ define('app/views/panel', ['app/views/controlled', 'ember'],
 
             open: function () {
                 this.animateToTop();
-                this.handlePanelWidth();
                 $(this.panelId).panel('open');
+                this.handlePanelWidth();
                 this.handlePageHeight();
             },
 

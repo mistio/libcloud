@@ -24,6 +24,7 @@ if (!JS_BUILD) {
     Ember.TEMPLATES['user_actions/html'] = Ember.Handlebars.compile(arguments[7]);
     Ember.TEMPLATES['user_list/html'] = Ember.Handlebars.compile(arguments[8]);
     Ember.TEMPLATES['user_list_item/html'] = Ember.Handlebars.compile(arguments[9]);
+    initialize();
   });
   return;
 }
@@ -230,103 +231,75 @@ function program1(depth0,data) {
   data.buffer.push("\n            <div class=\"ajax-loader\"></div>\n        ");
   }
 
-  data.buffer.push("<div id=\"create-promo-panel\" class=\"side-panel\" data-role=\"panel\" data-position=\"right\" data-display=\"overlay\">\n\n    <div data-role=\"header\" data-theme=\"b\">\n        <h1>Create promo</h1>\n    </div>\n\n    <div role=\"main\" class=\"content\" data-theme=\"a\">\n\n        <!--\n            Plan Title\n        -->\n\n        <label for=\"promo-title\">Title:</label>\n        ");
+  data.buffer.push("<div id=\"promo-create\" class=\"side-panel\" data-role=\"panel\" data-position=\"right\" data-display=\"overlay\">\n\n    <div data-role=\"header\" data-theme=\"b\">\n        <h1>Create promo</h1>\n    </div>\n\n    <div role=\"main\" class=\"content\" data-theme=\"a\">\n\n        <!--\n            Plan Title\n        -->\n\n        <label for=\"promo-title\">Title:</label>\n        ");
   hashContexts = {'id': depth0,'valueBinding': depth0};
   hashTypes = {'id': "STRING",'valueBinding': "STRING"};
   data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
     'id': ("promo-title"),
-    'valueBinding': ("Mist.promoCreateController.newPromoTitle")
+    'valueBinding': ("Mist.promoCreateController.newPromo.title")
   },contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("\n\n        <!--\n            Plan Checkboxes\n        -->\n\n        <label>Plans:</label>\n\n        <label>");
+  data.buffer.push("\n\n        <!--\n            Plan Checkboxes\n        -->\n\n        <label>Plans:</label>\n        <div data-role=\"controlgroup\">\n            <label>");
   hashContexts = {'data-mini': depth0,'checkedBinding': depth0};
   hashTypes = {'data-mini': "STRING",'checkedBinding': "STRING"};
   data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.Checkbox", {hash:{
     'data-mini': ("true"),
-    'checkedBinding': ("Mist.promoCreateController.newPromoHasBasic")
+    'checkedBinding': ("Mist.promoCreateController.newPromo.hasBasic")
   },contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("\n                Basic\n        </label>\n\n        <label>");
+  data.buffer.push("\n                    Basic\n            </label>\n            <label>");
   hashContexts = {'data-mini': depth0,'checkedBinding': depth0};
   hashTypes = {'data-mini': "STRING",'checkedBinding': "STRING"};
   data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.Checkbox", {hash:{
     'data-mini': ("true"),
-    'checkedBinding': ("Mist.promoCreateController.newPromoHasStartup")
+    'checkedBinding': ("Mist.promoCreateController.newPromo.hasStartup")
   },contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("\n                Startup\n        </label>\n\n        <label>");
-  hashContexts = {'data-mini': depth0,'checkedBinding': depth0};
-  hashTypes = {'data-mini': "STRING",'checkedBinding': "STRING"};
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.Checkbox", {hash:{
-    'data-mini': ("true"),
-    'checkedBinding': ("Mist.promoCreateController.newPromoHasEnterprise")
-  },contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("\n                Enterprise\n        </label>\n\n        <!--\n            Send to purchase after registration\n        -->\n\n        <label>Redirect user to account after registration:</label>\n        <label>");
-  hashContexts = {'data-mini': depth0,'checkedBinding': depth0};
-  hashTypes = {'data-mini': "STRING",'checkedBinding': "STRING"};
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.Checkbox", {hash:{
-    'data-mini': ("true"),
-    'checkedBinding': ("Mist.promoCreateController.newPromoSendToPurchase")
-  },contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("\n                Send to Purchase\n        </label>\n\n        <!--\n            Promo discount\n        -->\n\n        <label for=\"promo-discount\">Discount: <span>(%)</span></label>\n        ");
+  data.buffer.push("\n                    Startup\n            </label>\n            <!--label>\n                    Enterprise\n            </label-->\n        </div>\n\n        <!--\n            Promo discount\n        -->\n\n        <label for=\"promo-discount\">Discount: <span>(%)</span></label>\n        ");
   hashContexts = {'id': depth0,'valueBinding': depth0};
   hashTypes = {'id': "STRING",'valueBinding': "STRING"};
   data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
     'id': ("promo-discount"),
-    'valueBinding': ("Mist.promoCreateController.newPromoDiscount")
+    'valueBinding': ("Mist.promoCreateController.newPromo.discount")
   },contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("\n\n        <!--\n            Use stripe\n        -->\n\n        <label for=\"stripe-toggle\">Use stripe for charging:</label>\n        <select id=\"stripe-toggle\" data-role=\"slider\"\n                ");
-  hashContexts = {'on': depth0,'target': depth0};
-  hashTypes = {'on': "STRING",'target': "STRING"};
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "useStripeToggled", {hash:{
-    'on': ("change"),
-    'target': ("view")
-  },contexts:[depth0],types:["STRING"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push(">\n                    <option value=\"No\">No</option>\n                    <option value=\"Yes\">Yes</option>\n        </select>\n\n        <!--\n            Promo duration\n        -->\n\n        <label for=\"#promo-duration\">Duration: <span>(days)</span></label>\n        ");
+  data.buffer.push("\n\n        <!--\n            Promo duration\n        -->\n\n        <label for=\"#promo-duration\">Duration: <span>(days)</span></label>\n        ");
   hashContexts = {'id': depth0,'valueBinding': depth0};
   hashTypes = {'id': "STRING",'valueBinding': "STRING"};
   data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
     'id': ("promo-duration"),
-    'valueBinding': ("Mist.promoCreateController.newPromoDuration")
+    'valueBinding': ("Mist.promoCreateController.newPromo.duration")
   },contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("\n\n        <!--\n            Maximum users\n        -->\n\n        <label for=\"#promo-users\">Max number of users:</label>\n        ");
+  data.buffer.push("\n\n        <!--\n            Maximum users\n        -->\n\n        <label for=\"#promo-users\">Maximum users:</label>\n        ");
   hashContexts = {'id': depth0,'valueBinding': depth0};
   hashTypes = {'id': "STRING",'valueBinding': "STRING"};
   data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
     'id': ("promo-users"),
-    'valueBinding': ("Mist.promoCreateController.newPromoMaxUsers")
+    'valueBinding': ("Mist.promoCreateController.newPromo.maxUsers")
   },contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("\n\n        <!--\n            Promo expiration\n        -->\n\n        <label for=\"promo-day\">Expiration date: <span>(DD/MM/YYYY)</span></label>\n        <div id=\"promo-timepicker\">\n            ");
-  hashContexts = {'id': depth0,'class': depth0,'valueBinding': depth0};
-  hashTypes = {'id': "STRING",'class': "STRING",'valueBinding': "STRING"};
+  data.buffer.push("\n\n        <!--\n            Promo expiration\n        -->\n\n        <label>Expiration date: <span>(DD/MM/YYYY)</span></label>\n        ");
+  hashContexts = {'id': depth0,'valueBinding': depth0};
+  hashTypes = {'id': "STRING",'valueBinding': "STRING"};
   data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
-    'id': ("promo-day"),
-    'class': ("date"),
-    'valueBinding': ("Mist.promoCreateController.newPromoDay")
+    'id': ("promo-date"),
+    'valueBinding': ("Mist.promoCreateController.newPromo.expiration")
   },contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("\n            ");
-  hashContexts = {'id': depth0,'class': depth0,'valueBinding': depth0};
-  hashTypes = {'id': "STRING",'class': "STRING",'valueBinding': "STRING"};
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
-    'id': ("promo-month"),
-    'class': ("date"),
-    'valueBinding': ("Mist.promoCreateController.newPromoMonth")
+  data.buffer.push("\n\n        <!--\n            Other\n        -->\n\n        <label>Other options:</label>\n\n        <div data-role=\"controlgroup\">\n            <label>");
+  hashContexts = {'data-mini': depth0,'checkedBinding': depth0};
+  hashTypes = {'data-mini': "STRING",'checkedBinding': "STRING"};
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.Checkbox", {hash:{
+    'data-mini': ("true"),
+    'checkedBinding': ("Mist.promoCreateController.newPromo.sendToPurchase")
   },contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("\n            ");
-  hashContexts = {'id': depth0,'class': depth0,'valueBinding': depth0};
-  hashTypes = {'id': "STRING",'class': "STRING",'valueBinding': "STRING"};
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
-    'id': ("promo-year"),
-    'class': ("date"),
-    'valueBinding': ("Mist.promoCreateController.newPromoYear")
+  data.buffer.push("\n                    Redirect to account page after registration\n            </label>\n            <label>");
+  hashContexts = {'data-mini': depth0,'checkedBinding': depth0};
+  hashTypes = {'data-mini': "STRING",'checkedBinding': "STRING"};
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.Checkbox", {hash:{
+    'data-mini': ("true"),
+    'checkedBinding': ("Mist.promoCreateController.newPromo.useStripe")
   },contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("\n        </div>\n\n        <div id=\"time-from-now\">\n            <span>");
+  data.buffer.push("\n                    Use stripe for payment\n            </label>\n        </div>\n\n        ");
   hashTypes = {};
   hashContexts = {};
-  data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "Mist.promoCreateController.timeFromNow", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("</span>\n        </div>\n\n        ");
-  hashTypes = {};
-  hashContexts = {};
-  stack1 = helpers['if'].call(depth0, "Mist.promoCreateController.creatingPromo", {hash:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data});
+  stack1 = helpers['if'].call(depth0, "Mist.promosController.creatingPromo", {hash:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
-  data.buffer.push("\n\n        <div class=\"ok-cancel\" data-role=\"ui-grid-a\" >\n            <div class=\"ui-block-a\">\n                <a class=\"ui-btn ui-corner-all ui-btn-a\" ");
+  data.buffer.push("\n\n        <div class=\"ok-cancel\" data-role=\"ui-grid-a\">\n            <div class=\"ui-block-a\">\n                <a class=\"ui-btn ui-corner-all ui-btn-a\" ");
   hashContexts = {'target': depth0};
   hashTypes = {'target': "STRING"};
   data.buffer.push(escapeExpression(helpers.action.call(depth0, "backClicked", {hash:{
@@ -338,7 +311,7 @@ function program1(depth0,data) {
   data.buffer.push(escapeExpression(helpers.action.call(depth0, "createClicked", {hash:{
     'target': ("view")
   },contexts:[depth0],types:["STRING"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push(">Create</a>\n            </div>\n        </div>\n    </div>\n\n</div>\n");
+  data.buffer.push(">Create</a>\n            </div>\n        </div>\n    </div>\n</div>\n");
   return buffer;
   
 });
@@ -850,4 +823,5 @@ function program6(depth0,data) {
   return buffer;
   
 });
+initialize();
 });

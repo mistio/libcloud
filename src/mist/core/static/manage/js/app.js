@@ -19,7 +19,6 @@ require.config({
 // Load our app
 define( 'app', [
     'jquery',
-    'app/templates/templates',
     'app/controllers/users',
     'app/controllers/promos',
     'app/controllers/promo_create',
@@ -37,9 +36,9 @@ define( 'app', [
     'app/views/user_actions',
     'app/views/user_list_item',
     'app/views/promo_list_item',
+    'app/templates/templates',
     'ember'
     ], function($,
-                TemplatesBuild,
                 UsersController,
                 PromosController,
                 PromoCreateController,
@@ -56,10 +55,11 @@ define( 'app', [
                 ConfirmationView,
                 UserActionsView,
                 UserListItemView,
-                PromoListItemView
+                PromoListItemView,
+                TemplatesBuild
                 ) {
 
-    function initialize() {
+    initialize = function () {
 
         // JQM init event
 
@@ -282,6 +282,12 @@ define( 'app', [
             return listString;
         };
 
+        App.isValidDate = function(string) {
+              var bits = s.split('/');
+              var d = new Date(bits[2], bits[1] - 1, bits[0]);
+              return d && (d.getMonth() + 1) == bits[1] && d.getDate() == Number(bits[0]);
+        };
+
         App.splitWords = function (string) {
             if (string.indexOf('-') > -1)
                 return string.split('-');
@@ -371,9 +377,6 @@ define( 'app', [
             return call.ajax();
         };
     }
-    /*
-        */
-    initialize();
 });
 
 //LOGLEVEL comes from home python view and home.pt

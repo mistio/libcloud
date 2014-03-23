@@ -20,6 +20,9 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             promoRequest: null,
             selectedPromos: [],
 
+            creatingPromo: null,
+            deletingPromo: null,
+
 
 
             //
@@ -49,6 +52,30 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             //  Methods
             //
             //
+
+
+            createPromo: function (promo, callback) {
+                var that = this;
+                this.set('creatingPromo', true);
+                Mist.ajax.POST('/promo_codes', {
+                    'title': promo.title,
+                    'plans': promo.plans,
+                    'max_users': promo.maxUsers,
+                    'discount': promo.discount,
+                    'duration': promo.duration,
+                    'expiration': promo.expiration,
+                    'stripe_coupon': promo.useStripe,
+                    'send_to_purchase': promo.sendToPurchase,
+                }).success(function (promo) {
+                    that.content.addObject(Promo.create(promo));
+                    that.trigger('onPromoListChange');
+                }).error(function (message) {
+                    Mist.notificationController.notify('Failed to create promo: ' + message);
+                }).complete(function (success, promo) {
+                    that.set('creatingPromo', false);
+                    if (callback) callback(success, promo);
+                });
+            },
 
 
             deletePromo: function (promoTitle, callback) {

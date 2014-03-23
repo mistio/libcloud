@@ -345,9 +345,6 @@ textarea {
     min-width: 320px;
     width: 45%;
 }
-#promo-create label {
-    margin-top: 10px;
-}
 #promo-create .ui-collapsible-content {
     max-height: 120px;
     overflow-y: scroll;

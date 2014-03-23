@@ -18,14 +18,16 @@ define('app/models/promo', ['ember'],
             //
 
 
+            id: null,
             plans: null,
             title: null,
             users: null,
             maxUsers: null,
             discount: null,
             duration: null,
-            expiration: null,
             urlToken: null,
+            expiration: null,
+            sendToPurchase: null,
 
 
             //
@@ -35,9 +37,9 @@ define('app/models/promo', ['ember'],
             //
 
 
-            load: function() {
+            init: function() {
                 this.set('id', this.title);
-            }.on('init')
+            }
         });
     }
 );
