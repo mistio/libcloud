@@ -496,9 +496,7 @@ def add_promo_code(request):
     max_users = params.get('max_users', None)
     discount = params.get('discount', None)
     duration = params.get('duration', None)
-    expiration_year = params.get('expiration', {}).get('year',  None)
-    expiration_month = params.get('expiration', {}).get('month', None)
-    expiration_day = params.get('expiration', {}).get('day', None)
+    expiration = params.get('expiration', None)
     use_stripe = params.get('stripe_coupon', None)
     send_to_purchase = params.get('send_to_purchase', None)
 
@@ -512,7 +510,7 @@ def add_promo_code(request):
         raise RequiredParameterMissingError('discount')
     if not duration:
         raise RequiredParameterMissingError('duration')
-    if not (expiration_year and expiration_month and expiration_day):
+    if not expiration:
         raise RequiredParameterMissingError('expiration')
     if use_stripe == None:
         raise RequiredParameterMissingError('use_stripe')
@@ -523,17 +521,14 @@ def add_promo_code(request):
     max_users = int(max_users)
     discount = int(discount)
     duration = int(duration) or 30
+    expiration = float(expiration)
     use_stripe = bool(use_stripe)
     send_to_purchase = bool(send_to_purchase)
 
-    exp_date = date(
-        int(expiration_year),
-        int(expiration_month),
-        int(expiration_day)
-    )
-    expiration = float(exp_date.strftime("%s"))
-
+    if expiration < time.time():
+        raise BadRequestError("Invalid expiration date")
     if not use_stripe and discount != 100:
+
         raise BadRequestError("Can only create non-stripe promo "
                               "for 100% discount.")
 

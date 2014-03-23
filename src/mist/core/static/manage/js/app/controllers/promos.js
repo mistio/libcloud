@@ -55,6 +55,13 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
 
 
             createPromo: function (promo, callback) {
+
+                var expiration = new Date(
+                    promo.expiration.year,
+                    promo.expiration.month - 1,
+                    promo.expiration.day
+                ).getTime() / 1000;
+
                 var that = this;
                 this.set('creatingPromo', true);
                 Mist.ajax.POST('/promo_codes', {
@@ -63,7 +70,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                     'max_users': promo.maxUsers,
                     'discount': promo.discount,
                     'duration': promo.duration,
-                    'expiration': promo.expiration,
+                    'expiration': expiration,
                     'stripe_coupon': promo.useStripe,
                     'send_to_purchase': promo.sendToPurchase,
                 }).success(function (promo) {
