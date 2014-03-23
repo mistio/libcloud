@@ -493,7 +493,7 @@ def add_promo_code(request):
     req_keys = ('plans', 'title', 'max_users', 'discount', 'duration',
                 'expiration', 'stripe_coupon', 'send_to_purchase')
     for key in req_keys:
-        if key not in params:
+        if params.get(key) is None:
             raise RequiredParameterMissingError(key)
     promo = mist.core.methods.add_promo(
         code=params['title'].replace(' ', ''),
