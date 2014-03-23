@@ -490,52 +490,21 @@ def add_promo_code(request):
     "add promo code, for admins through the manage interface"
     user = user_from_request(request, admin=True)
     params = params_from_request(request)
-
-    plans = params.get('plans', None)
-    title = params.get('title', None)
-    max_users = params.get('max_users', None)
-    discount = params.get('discount', None)
-    duration = params.get('duration', None)
-    expiration = params.get('expiration', None)
-    use_stripe = params.get('stripe_coupon', None)
-    send_to_purchase = params.get('send_to_purchase', None)
-
-    if not plans:
-        raise RequiredParameterMissingError('plans')
-    if not title:
-        raise RequiredParameterMissingError('title')
-    if not max_users:
-        raise RequiredParameterMissingError('max_users')
-    if not discount:
-        raise RequiredParameterMissingError('discount')
-    if not duration:
-        raise RequiredParameterMissingError('duration')
-    if not expiration:
-        raise RequiredParameterMissingError('expiration')
-    if use_stripe == None:
-        raise RequiredParameterMissingError('use_stripe')
-    if send_to_purchase == None:
-        raise RequiredParameterMissingError('send_to_purchase')
-
-    title = title.replace(' ', '')
-    max_users = int(max_users)
-    discount = int(discount)
-    duration = int(duration) or 30
-    expiration = float(expiration)
-    use_stripe = bool(use_stripe)
-    send_to_purchase = bool(send_to_purchase)
-
-    if expiration < time.time():
-        raise BadRequestError("Invalid expiration date")
-    if not use_stripe and discount != 100:
-
-        raise BadRequestError("Can only create non-stripe promo "
-                              "for 100% discount.")
-
-    promo = mist.core.methods.add_promo(title, discount, plans, max_users,
-                                        duration, expiration,
-                                        use_stripe, send_to_purchase)
-
+    req_keys = ('plans', 'title', 'max_users', 'discount', 'duration',
+                'expiration', 'stripe_coupon', 'send_to_purchase')
+    for key in req_keys:
+        if key not in params:
+            raise RequiredParameterMissingError(key)
+    promo = mist.core.methods.add_promo(
+        code=params['title'].replace(' ', ''),
+        discount=int(params['discount']),
+        plans=params['plans'],
+        max_users=int(params['max_users']),
+        duration=int(params['duration']),
+        expiration=params['expiration'],
+        use_stripe=bool(params['stripe_coupon']),
+        send_to_purchase=params['send_to_purchase'],
+    )
     return promo.api_view()
 
 
