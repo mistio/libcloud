@@ -37,7 +37,7 @@ define( 'app', [
     'app/views/user_list_item',
     'app/views/promo_list_item',
     'app/templates/templates',
-    'ember'
+    'ember',
     ], function($,
                 UsersController,
                 PromosController,
@@ -306,7 +306,7 @@ define( 'app', [
         };
 
         return App;
-    }
+    };
 
     /**
      *

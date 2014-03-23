@@ -1,10 +1,10 @@
-define('app/controllers/promo_create', ['app/models/promo', 'ember'],
+define('app/controllers/promo_create', ['ember'],
     //
     //  Promo Create Controller
     //
     //  @returns Class
     //
-    function (Promo) {
+    function () {
 
         'use strict';
 
@@ -18,17 +18,8 @@ define('app/controllers/promo_create', ['app/models/promo', 'ember'],
             //
 
 
-            newPromo: {
-                title: null,
-                plans: null,
-                maxUsers: null,
-                discount: null,
-                duration: null,
-                urlToken: null,
-                useStripe: null,
-                expiration: null,
-                sendToPurchase: null,
-            },
+            view: null,
+            newPromo: null,
 
 
             //
@@ -44,46 +35,40 @@ define('app/controllers/promo_create', ['app/models/promo', 'ember'],
             },
 
 
-            create: function (callback) {
+            close: function () {
+                this.view.close();
+                this.clear();
+            },
+
+
+            create: function () {
                 var that = this;
                 Mist.promosController.createPromo(this.newPromo, function (success) {
                     if (success) that.close();
-                    if (callback) callback(sucess);
                 });
             },
 
 
             clear: function () {
 
-                this.set('newPromoPlan', null)
-                    .set('newPromoTitle', null)
-                    .set('newPromoMaxUsers', null)
-                    .set('newPromoDiscount', null)
-                    .set('newPromoDuration', null)
-                    .set('newPromoUseStripe', true)
-                    .set('newPromoExpiration', null)
-                    .set('newPromoSendToPurchase', false);
+                this.set('newPromo', {
+                    title: null,
+                    plans: null,
+                    maxUsers: null,
+                    discount: null,
+                    duration: null,
+                    useStripe: null,
+                    sendToPurchase: null,
+                    expiration: {
+                        day: null,
+                        month: null,
+                        year: null,
+                    },
+                    hasBasic: null,
+                    hasStartup: null
+                });
 
-                var d = new Date();
-                this.set('newPromoDay', d.getDate())
-                    .set('newPromoMonth', d.getMonth() + 1)
-                    .set('newPromoYear', d.getFullYear());
-
-                this.set('newPromoHasBasic', false)
-                    .set('newPromoHasStartup', false)
-                    .set('newPromoHasEnterprise', false);
-
-                this.set('creatingPromo', false);
-
-                $('#stripe-toggle').val('Yes').slider('refresh');
-
-                this.newPromoObserver();
-            },
-
-
-            close: function () {
-                this.view.close();
-                this.clear();
+                this.view.refreshCheckboxes();
             },
 
 
@@ -94,61 +79,18 @@ define('app/controllers/promo_create', ['app/models/promo', 'ember'],
             //
 
 
-            discountObserver: function () {
-                if (this.newPromoDiscount > 100)
-                    this.set('newPromoDiscount', 100);
-            }.observes('newPromoDiscount'),
+            newPromoPlansObserver: function () {
 
+                var plans = [];
 
-            newPromoUseStripeObserver: function () {
-                if (!this.newPromoUseStripe)
-                    this.set('newPromoDiscount', 100);
-            }.observes('newPromoUseStripe'),
+                if (this.newPromo.hasBasic)
+                    plans.push('Basic');
+                if (this.newPromo.hasStartup)
+                    plans.push('Startup');
 
+                this.set('newPromo.plans', plans.length ? plans : null);
 
-            newPromoPlanObserver: function () {
-                var newPromoPlans = [];
-
-                if (this.newPromoHasBasic)
-                    newPromoPlans.push('Basic');
-
-                if (this.newPromoHasStartup)
-                    newPromoPlans.push('Startup');
-
-                if (this.newPromoHasEnterprise)
-                    newPromoPlans.push('Enterprise');
-
-                this.set('newPromoPlans', newPromoPlans.length ? newPromoPlans : null);
-            }.observes('newPromoHasBasic', 'newPromoHasStartup', 'newPromoHasEnterprise'),
-
-
-            newPromoObserver: function () {
-                var ready = false;
-                if (this.newPromoTitle) {
-                    this.set('newPromoTitle', this.newPromoTitle.replace(/ /g, ''));
-                }
-                if (this.newPromoPlans && this.newPromoTitle && this.newPromoMaxUsers && this.newPromoDiscount &&
-                    this.newPromoDuration && this.newPromoExpiration) {
-                    ready = true;
-                }
-                this.set('newPromoReady', ready);
-            }.observes('newPromoPlans',
-                'newPromoTitle',
-                'newPromoMaxUsers',
-                'newPromoDiscount',
-                'newPromoDuration',
-                'newPromoExpiration'),
-
-
-            expirationObserver: function () {
-                return;
-                this.set('newPromo.expiration', {
-                    day: day,
-                    month: month,
-                    year: year
-                });
-
-            }.observes('newPromoDay', 'newPromoMonth', 'newPromoYear')
+            }.observes('newPromo.hasBasic', 'newPromo.hasStartup')
         });
     }
 );

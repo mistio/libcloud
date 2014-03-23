@@ -87,7 +87,10 @@ do
     i=$((i + 1))
 done
 
-echo "    initialize();
+echo "
+    Ember.run.next(function() {
+      initialize();
+    });
   });
   return;
 }
@@ -108,10 +111,13 @@ do
     ember-precompile "$f" >> $BUILD_PATH
 done
 
-echo "initialize();" >> $BUILD_PATH
+echo "
+Ember.run.next(function() {
+  initialize();
+});
+});
 
-# Close wrapper
-echo "});" >> $BUILD_PATH
+" >> $BUILD_PATH
 
 echo "Done"
 

@@ -70,7 +70,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                     that.content.addObject(Promo.create(promo));
                     that.trigger('onPromoListChange');
                 }).error(function (message) {
-                    Mist.notificationController.notify('Failed to create promo: ' + message);
+                    Mist.notificationController.notify(message);
                 }).complete(function (success, promo) {
                     that.set('creatingPromo', false);
                     if (callback) callback(success, promo);

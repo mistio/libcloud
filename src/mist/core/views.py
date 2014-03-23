@@ -490,21 +490,44 @@ def add_promo_code(request):
     "add promo code, for admins through the manage interface"
     user = user_from_request(request, admin=True)
     params = params_from_request(request)
-    try:
-        plans = params['plans']
-        title = params['title'].replace(' ', '')
-        max_users = int(params['max_users'])
-        discount = int(params['discount'])
-        duration = int(params['duration']) or 30
-        expiration_year = int(params['expiration']['year'])
-        expiration_month = int(params['expiration']['month'])
-        expiration_day = int(params['expiration']['day'])
-        exp_date = date(expiration_year, expiration_month, expiration_day)
-        expiration = float(exp_date.strftime("%s"))
-        use_stripe = bool(params.get('stripe_coupon', ''))
-        send_to_purchase = bool(params.get('send_to_purchase'))
-    except:
-        raise BadRequestError("Bad parameters.")
+
+    plans = params['plans']
+    title = params['title']
+    max_users = params['max_users']
+    discount = params['discount']
+    duration = params['duration']
+    expiration_year = params['expiration']['year']
+    expiration_month = params['expiration']['month']
+    expiration_day = params['expiration']['day']
+    use_stripe = params.get('stripe_coupon', '')
+    send_to_purchase = params.get('send_to_purchase', False)
+
+    if not plans:
+        raise RequiredParameterMissingError('plans')
+    if not title:
+        raise RequiredParameterMissingError('title')
+    if not max_users:
+        raise RequiredParameterMissingError('max_users')
+    if not discount:
+        raise RequiredParameterMissingError('discount')
+    if not duration:
+        raise RequiredParameterMissingError('duration')
+    if not (expiration_year and expiration_month and expiration_day):
+        raise RequiredParameterMissingError('expiration')
+
+    title = title.replace(' ', '')
+    max_users = int(max_users)
+    discount = int(discount)
+    duration = int(duration) or 30
+    use_stripe = bool(use_stripe)
+    send_to_purchase = bool(send_to_purchase)
+
+    exp_date = date(
+        int(expiration_year),
+        int(expiration_month),
+        int(expiration_day)
+    )
+    expiration = float(exp_date.strftime("%s"))
 
     if not use_stripe and discount != 100:
         raise BadRequestError("Can only create non-stripe promo "
