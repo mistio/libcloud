@@ -491,16 +491,16 @@ def add_promo_code(request):
     user = user_from_request(request, admin=True)
     params = params_from_request(request)
 
-    plans = params['plans']
-    title = params['title']
-    max_users = params['max_users']
-    discount = params['discount']
-    duration = params['duration']
-    expiration_year = params['expiration']['year']
-    expiration_month = params['expiration']['month']
-    expiration_day = params['expiration']['day']
-    use_stripe = params.get('stripe_coupon', '')
-    send_to_purchase = params['send_to_purchase']
+    plans = params.get('plans', None)
+    title = params.get('title', None)
+    max_users = params.get('max_users', None)
+    discount = params.get('discount', None)
+    duration = params.get('duration', None)
+    expiration_year = params.get('expiration', {}).get('year',  None)
+    expiration_month = params.get('expiration', {}).get('month', None)
+    expiration_day = params.get('expiration', {}).get('day', None)
+    use_stripe = params.get('stripe_coupon', None)
+    send_to_purchase = params.get('send_to_purchase', None)
 
     if not plans:
         raise RequiredParameterMissingError('plans')
@@ -514,6 +514,8 @@ def add_promo_code(request):
         raise RequiredParameterMissingError('duration')
     if not (expiration_year and expiration_month and expiration_day):
         raise RequiredParameterMissingError('expiration')
+    if use_stripe == None:
+        raise RequiredParameterMissingError('use_stripe')
     if send_to_purchase == None:
         raise RequiredParameterMissingError('send_to_purchase')
 
