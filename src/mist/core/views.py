@@ -490,30 +490,21 @@ def add_promo_code(request):
     "add promo code, for admins through the manage interface"
     user = user_from_request(request, admin=True)
     params = params_from_request(request)
-    try:
-        plans = params['plans']
-        title = params['title'].replace(' ', '')
-        max_users = int(params['max_users'])
-        discount = int(params['discount'])
-        duration = int(params['duration']) or 30
-        expiration_year = int(params['expiration']['year'])
-        expiration_month = int(params['expiration']['month'])
-        expiration_day = int(params['expiration']['day'])
-        exp_date = date(expiration_year, expiration_month, expiration_day)
-        expiration = float(exp_date.strftime("%s"))
-        use_stripe = bool(params.get('stripe_coupon', ''))
-        send_to_purchase = bool(params.get('send_to_purchase'))
-    except:
-        raise BadRequestError("Bad parameters.")
-
-    if not use_stripe and discount != 100:
-        raise BadRequestError("Can only create non-stripe promo "
-                              "for 100% discount.")
-
-    promo = mist.core.methods.add_promo(title, discount, plans, max_users,
-                                        duration, expiration,
-                                        use_stripe, send_to_purchase)
-
+    req_keys = ('plans', 'title', 'max_users', 'discount', 'duration',
+                'expiration', 'stripe_coupon', 'send_to_purchase')
+    for key in req_keys:
+        if params.get(key) is None:
+            raise RequiredParameterMissingError(key)
+    promo = mist.core.methods.add_promo(
+        code=params['title'].replace(' ', ''),
+        discount=int(params['discount']),
+        plans=params['plans'],
+        max_users=int(params['max_users']),
+        duration=int(params['duration']),
+        expiration=params['expiration'],
+        use_stripe=bool(params['stripe_coupon']),
+        send_to_purchase=params['send_to_purchase'],
+    )
     return promo.api_view()
 
 

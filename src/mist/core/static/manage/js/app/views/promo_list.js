@@ -1,25 +1,32 @@
-define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list.html', 'ember'],
-    /**
-     *  Promo List View
-     *
-     *  @returns Class
-     */
-    function(PageView, promo_list_html) {
+define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list.html'],
+    //
+    //  Promo List View
+    //
+    //  @returns Class
+    //
+    function (PageView, promo_list_html) {
+
+        'use strict';
+
         return PageView.extend({
 
-            /**
-             *  Properties
-             */
+
+            //
+            //
+            //  Properties
+            //
+            //
+
 
             template: Ember.Handlebars.compile(promo_list_html),
 
 
+            //
+            //
+            //  Initialization
+            //
+            //
 
-            /**
-             *
-             *  Initialization
-             *
-             */
 
             load: function () {
 
@@ -39,42 +46,37 @@ define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list
             }.on('willDestroyElement'),
 
 
-            /**
-             *
-             *  Methods
-             *
-             */
+            //
+            //
+            //  Methods
+            //
+            //
+
 
             updateFooter: function () {
-                switch (Mist.promosController.selectedPromos.length) {
-                case 0:
+                if (Mist.promosController.selectedPromos.length)
+                    $('#promo-list-page .ui-footer').slideDown();
+                else
                     $('#promo-list-page .ui-footer').slideUp();
-                    break;
-                case 1:
-                    $('#promo-list-page .ui-footer').slideDown().find('a').removeClass('ui-state-disabled');
-                    break;
-                default:
-                    $('#promo-list-page .ui-footer').slideDown().find('a').addClass('ui-state-disabled');
-                    break;
-                }
             },
 
 
-            /**
-             *
-             *  Actions
-             *
-             */
+            //
+            //
+            //  Actions
+            //
+            //
+
 
             actions: {
 
 
-                selectClicked: function() {
+                selectClicked: function () {
                     $('#select-promos-popup').popup('open');
                 },
 
 
-                selectionModeClicked: function(mode) {
+                selectionModeClicked: function (mode) {
 
                     $('#select-promos-popup').popup('close');
 
@@ -86,20 +88,21 @@ define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list
                 },
 
 
-                deleteClicked: function() {
+                deleteClicked: function () {
 
-                    var promoTitle = Mist.promosController.selectedPromos[0].title;
+                    var promoTitles = Mist.arrayToListString(Mist.promosController.selectedPromos, 'id');
+                    var text = 'Are you sure you want to delete these promos: ' + promoTitles + ' ?';
 
-                    Mist.confirmationController.set('title', 'Delete promo');
-                    Mist.confirmationController.set('text', 'Are you sure you want to delete "' + promoTitle + '" ?');
-                    Mist.confirmationController.set('callback', function () {
-                        Mist.promosController.deletePromo(promoTitle);
+                    Mist.confirmationController.open(text, 'Delete promos', function (didConfirm) {
+                        if (didConfirm)
+                            Mist.promosController.selectedPromos.forEach(function (promo) {
+                                Mist.promosController.deletePromo(promo.title);
+                            });
                     });
-                    Mist.confirmationController.show();
                 },
 
 
-                createClicked: function() {
+                createClicked: function () {
                     Mist.promoCreateController.open();
                 }
             }

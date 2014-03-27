@@ -764,6 +764,8 @@ def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
                                   "for discount < 100%")
     if not use_stripe and send_to_purchase:
         raise BadRequestError("send_to_purchase supposes stripe promo.")
+    if expiration and expiration < time():
+        raise BadRequestError("Invalid expiration date")
 
     if use_stripe:
         duration = int(math.ceil(float(duration)/31) * 30)

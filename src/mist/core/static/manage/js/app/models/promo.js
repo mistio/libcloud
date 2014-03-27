@@ -1,27 +1,45 @@
 define('app/models/promo', ['ember'],
-    /**
-     * Promo Code Model
-     *
-     * @returns Class
-     */
+    //
+    //  Promo Model
+    //
+    //  @returns Class
+    //
     function() {
+
+        'use strict';
+
         return Ember.Object.extend({
 
-            PLANS: { basic:'Basic', startup: 'Startup', enterprise: 'Enterprise'},
 
+            //
+            //
+            //  Properties
+            //
+            //
+
+
+            id: null,
             plans: null,
             title: null,
             users: null,
             maxUsers: null,
             discount: null,
             duration: null,
-            expiration: null,
             urlToken: null,
+            expiration: null,
+            sendToPurchase: null,
 
 
-            load: function() {
+            //
+            //
+            //  Initialization
+            //
+            //
+
+
+            init: function() {
                 this.set('id', this.title);
-            }.on('init')
+            }
         });
     }
 );

@@ -36,7 +36,8 @@ define( 'app', [
     'app/views/user_actions',
     'app/views/user_list_item',
     'app/views/promo_list_item',
-    'ember'
+    'app/templates/templates',
+    'ember',
     ], function($,
                 UsersController,
                 PromosController,
@@ -54,10 +55,11 @@ define( 'app', [
                 ConfirmationView,
                 UserActionsView,
                 UserListItemView,
-                PromoListItemView
+                PromoListItemView,
+                TemplatesBuild
                 ) {
 
-    function initialize() {
+    initialize = function () {
 
         // JQM init event
 
@@ -118,6 +120,19 @@ define( 'app', [
             exit: function() {
                 Mist.promosController.content.forEach(function(promo){
                      promo.set('selected', false);
+                });
+            }
+        });
+
+        App.UsersRoute = Ember.Route.extend({
+            activate: function() {
+                Ember.run.next(function() {
+                    document.title = 'mist.io - users';
+                });
+            },
+            exit: function() {
+                Mist.usersController.content.forEach(function(user) {
+                    user.set('selected', false);
                 });
             }
         });
@@ -204,12 +219,50 @@ define( 'app', [
 
         App.getPromoIdByUrl = function() {
             return window.location.href.split('/')[5];
-        }
+        };
 
         App.getUserIdByUrl = function() {
             return window.location.href.split('/')[5];
-        },
+        };
 
+        App.getViewName = function (view) {
+            return view.constructor.toString().split('.')[1].split('View')[0];
+        };
+
+        App.capitalize = function (string) {
+            return string.charAt(0).toUpperCase() + string.slice(1);
+        };
+
+        App.decapitalize = function (string) {
+            return string.charAt(0).toLowerCase() + string.slice(1);
+        };
+
+        App.capitalizeArray = function (array) {
+            var newArray = [];
+            array.forEach(function(string) {
+                newArray.push(App.capitalize(string));
+            });
+            return newArray;
+        };
+
+        App.decapitalizeArray = function (array) {
+            var newArray = [];
+            array.forEach(function(string) {
+                newArray.push(App.decapitalize(string));
+            });
+            return newArray;
+        };
+
+        App.prettyDate = function(date) {
+            var prt_date = new Date(date*1000);
+            return prt_date.getDate() + '/' + (prt_date.getMonth() +1)+ '/' + prt_date.getFullYear();
+        };
+
+        App.isScrolledToBottom = function(){
+            var distanceToTop = $(document).height() - $(window).height()
+            var top = $(document).scrollTop();
+            return distanceToTop - top < 20;
+        };
 
         App.switchElementVisibility = function(elementSelector) {
             var element = $('#' + elementSelector);
@@ -217,11 +270,43 @@ define( 'app', [
                 element.slideDown();
             else
                 element.slideUp();
-        }
+        };
 
+        App.arrayToListString = function(array, attribute) {
+            var listString = '';
+            array.forEach(function(item, index) {
+                listString += item[attribute];
+                if (index < array.length - 1)
+                    listString += ', ';
+            });
+            return listString;
+        };
+
+        App.isValidDate = function(string) {
+              var bits = s.split('/');
+              var d = new Date(bits[2], bits[1] - 1, bits[0]);
+              return d && (d.getMonth() + 1) == bits[1] && d.getDate() == Number(bits[0]);
+        };
+
+        App.splitWords = function (string) {
+            if (string.indexOf('-') > -1)
+                return string.split('-');
+            else if (string.indexOf('_') > -1)
+                return string.split('_');
+            else if (string.indexOf(' ') > -1)
+                return string.split(' ');
+            else if (string.match(/([a-z])([A-Z])/g)) {
+                var wordJoints = string.match(/([a-z])([A-Z])/g);
+                wordJoints.forEach(function(joint) {
+                    string = string.replace(joint, joint[0] + '_' + joint[1]);
+                });
+                return App.splitWords(string);
+            }
+            return [string];
+        };
 
         return App;
-    }
+    };
 
     /**
      *
@@ -262,11 +347,6 @@ define( 'app', [
             };
             call.ajax = function() {
 
-//                if (type != 'GET') {
-//                    if (data) { data.csrf_token = csrfToken; }
-//                    else { data = {'csrf_token': csrfToken}; }
-//                }
-
                 var ajaxObject = {
                     url: url,
                     type: type,
@@ -279,7 +359,7 @@ define( 'app', [
                             if (ret.success)
                                 ret.success(jqXHR.responseJSON);
                         } else if (ret.error) {
-                            ret.error(jqXHR.responseText);
+                            ret.error(jqXHR.responseText, jqXHR.status);
                         }
                         if (ret.complete)
                             ret.complete(jqXHR.status == 200, jqXHR.responseJSON);
@@ -297,15 +377,6 @@ define( 'app', [
             return call.ajax();
         };
     }
-    /*
-            App.isScrolledToBottom = function(){
-                var distanceToTop = $(document).height() - $(window).height(),
-                top = $(document).scrollTop();
-
-                return top === distanceToTop;
-            };
-        */
-    initialize();
 });
 
 //LOGLEVEL comes from home python view and home.pt

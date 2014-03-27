@@ -1,15 +1,28 @@
-<div id="confirmation-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
+<div id="confirmation-screen" class="ui-popup-screen ui-screen-hidden ui-overlay-b"></div>
+<div id="confirmation-popup"
+     class="ui-popup-container flip ui-popup-hidden ui-body-inherit ui-overlay-shadow ui-corner-all">
 
-    <div data-role="header" data-theme="b">
-        <h1>{{Mist.confirmationController.title}}</h1>
-    </div>
+    <div id="confirmation"
+         class="ui-popup"
+         data-role="popup"
+         data-enhanced="true"
+         data-transition="flip"
+         data-overlay-theme="b"
+         data-dismissible="false">
 
-    <div data-role="content" data-theme="a">
-        <p>{{Mist.confirmationController.text}}</p>
-        <div class="ok-cancel" data-role="controlgroup" data-type="horizontal">
-            <button data-theme="b" {{action "noClicked" target="view"}}>No</button>
-            <button {{action "yesClicked" target="view"}}>Yes</button>
+        <div data-role="header" data-theme="b">
+            <h1>{{Mist.confirmationController.title}}</h1>
+        </div>
+
+        <div role="main" class="ui-content">
+
+            <p>{{Mist.confirmationController.text}}</p>
+
+            <div class="ok-cancel" data-role="controlgroup" data-type="horizontal">
+                <a class="ui-btn ui-corner-all ui-btn-b" {{action "confirm" false target="view"}}>No</a>
+                <a class="ui-btn ui-corner-all ui-btn-a" {{action "confirm" true target="view"}}>Yes</a>
+            </div>
+
         </div>
     </div>
-
 </div>

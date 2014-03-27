@@ -1,20 +1,25 @@
 define('app/views/page', ['ember'],
-    /**
-     *  Page View
-     *
-     *  @returns Class
-     */
+    //
+    //  Page View
+    //
+    //  @returns Class
+    //
     function () {
+
+        'use strict';
+
         return Ember.View.extend({
 
-            /**
-             *  Initialization
-             */
-            
+
+            //
+            //
+            //  Initialization
+            //
+            //
+
+
             didInsertElement: function () {
-                if ($('.ui-page-active').page) {
-                    $('.ui-page-active').page();
-                }
+                $('.ui-page-active').parent().trigger('create');
             }
         });
     }

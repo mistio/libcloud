@@ -1,4 +1,4 @@
-define('app/views/user', ['app/views/page', 'text!app/templates/user.html', 'ember'],
+define('app/views/user', ['app/views/page', 'text!app/templates/user.html'],
     //
     //  User View
     //
@@ -101,17 +101,17 @@ define('app/views/user', ['app/views/page', 'text!app/templates/user.html', 'emb
 
                 deleteClicked: function () {
 
-                    var userId = this.user.id;
 
-                    Mist.confirmationController.set('title', 'Delete user');
-                    Mist.confirmationController.set('text', 'Are you sure you want to delete "' + userId +
-                        '" ?');
-                    Mist.confirmationController.set('callback', function () {
-                        Mist.usersController.deleteUser(userId, function (success) {
-                            if (success) Mist.Router.router.transitionTo('users');
-                        });
+                    var userId = this.user.id;
+                    var text = 'Are you sure you want to delete "' + userId + '" ?';
+
+                    Mist.confirmationController.open(text, 'Delete user', function (didConfirm) {
+                        if (didConfirm)
+                            Mist.usersController.deleteUser(userId, function (success) {
+                                if (success)
+                                    Mist.Router.router.transitionTo('users');
+                            });
                     });
-                    Mist.confirmationController.show();
                 }
             },
 

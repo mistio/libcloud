@@ -1,4 +1,4 @@
-<div id="create-promo-panel" class="side-panel" data-role="panel" data-position="right" data-display="overlay">
+<div id="promo-create" class="side-panel" data-role="panel" data-position="right" data-display="overlay">
 
     <div data-role="header" data-theme="b">
         <h1>Create promo</h1>
@@ -6,128 +6,92 @@
 
     <div role="main" class="content" data-theme="a">
 
-        <!-- 
+        <!--
             Plan Title
         -->
 
         <label for="promo-title">Title:</label>
         {{view Mist.TextField
                id="promo-title"
-               valueBinding="Mist.promoCreateController.newPromoTitle"}}
+               valueBinding="Mist.promoCreateController.newPromo.title"}}
 
-        <!-- 
-            Plan Checkboxes
-        -->
-
-        <label>Plans:</label>
-
-        <label>{{view Mist.Checkbox
-                      data-mini="true"
-                      checkedBinding="Mist.promoCreateController.newPromoHasBasic"}}
-                Basic
-        </label>
-
-        <label>{{view Mist.Checkbox
-                      data-mini="true"
-                      checkedBinding="Mist.promoCreateController.newPromoHasStartup"}}
-                Startup
-        </label>
-
-        <label>{{view Mist.Checkbox
-                      data-mini="true"
-                      checkedBinding="Mist.promoCreateController.newPromoHasEnterprise"}}
-                Enterprise
-        </label>
-
-        <!-- 
-            Send to purchase after registration
-        -->
-
-        <label>Redirect user to account after registration:</label>
-        <label>{{view Mist.Checkbox
-                      data-mini="true"
-                      checkedBinding="Mist.promoCreateController.newPromoSendToPurchase"}}
-                Send to Purchase
-        </label>
-
-        <!-- 
-            Promo discount
-        -->
 
         <label for="promo-discount">Discount: <span>(%)</span></label>
         {{view Mist.TextField
                id="promo-discount"
-               valueBinding="Mist.promoCreateController.newPromoDiscount"}}
+               valueBinding="Mist.promoCreateController.newPromo.discount"}}
 
-        <!-- 
-            Use stripe
-        -->
-
-        <label for="stripe-toggle">Use stripe for charging:</label>
-        <select id="stripe-toggle" data-role="slider"
-                {{action "useStripeToggled" on="change" target="view"}}>
-                    <option value="No">No</option>
-                    <option value="Yes">Yes</option>
-        </select>
-
-        <!-- 
-            Promo duration
-        -->
 
         <label for="#promo-duration">Duration: <span>(days)</span></label>
         {{view Mist.TextField
                id="promo-duration"
-               valueBinding="Mist.promoCreateController.newPromoDuration"}}
+               valueBinding="Mist.promoCreateController.newPromo.duration"}}
 
-        <!-- 
-            Maximum users
-        -->
 
-        <label for="#promo-users">Max number of users:</label>
+        <label for="#promo-users">Maximum users:</label>
         {{view Mist.TextField
                id="promo-users"
-               valueBinding="Mist.promoCreateController.newPromoMaxUsers"}}
+               valueBinding="Mist.promoCreateController.newPromo.maxUsers"}}
 
-        <!-- 
-            Promo expiration
-        -->
 
-        <label for="promo-day">Expiration date: <span>(DD/MM/YYYY)</span></label>
+        <label for="promo-day">Expiration date:</label>
         <div id="promo-timepicker">
             {{view Mist.TextField
-                   id="promo-day"
                    class="date"
-                   valueBinding="Mist.promoCreateController.newPromoDay"}}
+                   placeholder="day"
+                   valueBinding="Mist.promoCreateController.newPromo.expiration.day"}}
             {{view Mist.TextField
-                   id="promo-month"
                    class="date"
-                   valueBinding="Mist.promoCreateController.newPromoMonth"}}
+                   placeholder="month"
+                   valueBinding="Mist.promoCreateController.newPromo.expiration.month"}}
             {{view Mist.TextField
-                   id="promo-year"
                    class="date"
-                   valueBinding="Mist.promoCreateController.newPromoYear"}}
+                   placeholder="year"
+                   valueBinding="Mist.promoCreateController.newPromo.expiration.year"}}
         </div>
 
-        <div id="time-from-now">
-            <span>{{Mist.promoCreateController.timeFromNow}}</span>
+        <label>Plans:</label>
+        <div data-role="controlgroup">
+            <label>{{view Mist.Checkbox
+                          data-mini="true"
+                          checkedBinding="Mist.promoCreateController.newPromo.hasBasic"}}
+                    Basic
+            </label>
+            <label>{{view Mist.Checkbox
+                          data-mini="true"
+                          checkedBinding="Mist.promoCreateController.newPromo.hasStartup"}}
+                    Startup
+            </label>
         </div>
 
-        {{#if Mist.promoCreateController.creatingPromo}}
+
+        <label>Other options:</label>
+        <div data-role="controlgroup">
+            <label>{{view Mist.Checkbox
+                          data-mini="true"
+                          checkedBinding="Mist.promoCreateController.newPromo.sendToPurchase"}}
+                    Redirect to account page after registration
+            </label>
+            <label>{{view Mist.Checkbox
+                          data-mini="true"
+                          checkedBinding="Mist.promoCreateController.newPromo.useStripe"}}
+                    Use stripe for payment
+            </label>
+        </div>
+
+
+        {{#if Mist.promosController.creatingPromo}}
             <div class="ajax-loader"></div>
         {{/if}}
 
-        <div class="ok-cancel" data-role="ui-grid-a" >
+
+        <div class="ok-cancel" data-role="ui-grid-a">
             <div class="ui-block-a">
-                <a data-role="button" 
-                   data-theme="a"
-                   {{action "backClicked" target="view"}}>Back</a>
+                <a class="ui-btn ui-corner-all ui-btn-a" {{action "backClicked" target="view"}}>Back</a>
             </div>
             <div class="ui-block-b">
-                <button id="create-promo-ok" 
-                        data-theme="b"
-                        {{action "createClicked" target="view"}}>Create</button>
+                <a class="ui-btn ui-corner-all ui-btn-b" {{action "createClicked" target="view"}}>Create</a>
             </div>
         </div>
     </div>
-
 </div>

@@ -26,6 +26,10 @@
                     <td>{{view.promo.discount}} %</td>
                 </tr>
                 <tr>
+                    <td>Stripe Id</td>
+                    <td>{{view.promo.stripeCouponId}}</td>
+                </tr>
+                <tr>
                     <td>Duration</td>
                     <td>{{view.promo.duration}} days</td>
                 </tr>
@@ -68,9 +72,8 @@
     {{view Mist.confirmationView}}
 
     <div class="single-action-footer" data-role="footer" data-theme="b">
-        <table><tbody><tr><td>
-            <a data-role="button" data-icon="delete" {{action "deleteClicked" target="view"}}>Delete</a>
-        </td></tr></tbody></table>
+        <a class="ui-btn ui-corner-all ui-btn-icon-left ui-icon-delete"
+                {{action "deleteClicked" target="view"}}>Delete</a>
     </div>
 
 </div>

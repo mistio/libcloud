@@ -4,90 +4,131 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
      *
      *  @returns Class
      */
-    function(Promo) {
+    function (Promo) {
         return Ember.ArrayController.extend(Ember.Evented, {
 
-            /**
-             *  Properties
-             */
+
+            //
+            //
+            //  Properties
+            //
+            //
+
 
             content: [],
             loading: null,
             promoRequest: null,
             selectedPromos: [],
 
-            /**
-             *
-             *  Initialization
-             *
-             */
+            creatingPromo: null,
+            deletingPromo: null,
 
-            load: function(callback) {
+
+
+            //
+            //
+            //  Initialization
+            //
+            //
+
+
+            load: function (callback) {
                 var that = this;
                 this.set('loading', true);
-                Mist.ajax.GET('/promo_codes', {
-                }).success(function(promos) {
+                Mist.ajax.GET('/promo_codes', {}).success(function (promos) {
                     that._setContent(promos);
-                }).error(function() {
+                }).error(function () {
                     that._reload();
                     Mist.notificationController.notify('Failed to load promos');
-                }).complete(function(success, promos) {
+                }).complete(function (success, promos) {
                     that.set('loading', false);
                     if (callback) callback(success, promos);
                 });
             }.on('init'),
 
 
-            /**
-             *
-             *  Methods
-             *
-             */
+            //
+            //
+            //  Methods
+            //
+            //
 
-            deletePromo: function(promoTitle, callback) {
+
+            createPromo: function (promo, callback) {
+
+                var expiration = new Date(
+                    promo.expiration.year,
+                    promo.expiration.month - 1,
+                    promo.expiration.day
+                ).getTime() / 1000;
+
+                var that = this;
+                this.set('creatingPromo', true);
+                Mist.ajax.POST('/promo_codes', {
+                    'title': promo.title,
+                    'plans': promo.plans,
+                    'max_users': promo.maxUsers,
+                    'discount': promo.discount,
+                    'duration': promo.duration,
+                    'expiration': expiration,
+                    'stripe_coupon': promo.useStripe,
+                    'send_to_purchase': promo.sendToPurchase,
+                }).success(function (promo) {
+                    that.content.addObject(Promo.create(promo));
+                    that.trigger('onPromoListChange');
+                }).error(function (message) {
+                    Mist.notificationController.notify(message);
+                }).complete(function (success, promo) {
+                    that.set('creatingPromo', false);
+                    if (callback) callback(success, promo);
+                });
+            },
+
+
+            deletePromo: function (promoTitle, callback) {
                 var that = this;
                 this.set('deletingPromo', true);
-                Mist.ajax.DELETE('/promo_codes/' + promoTitle, {
-                }).success(function() {
+                Mist.ajax.DELETE('/promo_codes/' + promoTitle, {}).success(function () {
                     that._deletePromo(promoTitle);
-                }).error(function() {
+                }).error(function () {
                     Mist.notificationController.notify('Failed to delete promo: ' + promoTitle);
-                }).complete(function(success, promos) {
+                }).complete(function (success, promos) {
                     that.set('deletingPromo', false);
                     if (callback) callback(success, promos);
                 });
             },
 
 
-            getRequestedPromo: function() {
+            getRequestedPromo: function () {
                 if (this.promoRequest) {
                     return this.getPromo(this.promoRequest);
                 }
             },
 
 
-            getPromo: function(promoTitle) {
+            getPromo: function (promoTitle) {
                 return this.content.findBy('title', promoTitle);
             },
 
 
-            /**
-             *
-             *  Pseudo-Private Methods
-             *
-             */
+            //
+            //
+            //  Pseudo-Private Methods
+            //
+            //
 
-            _reload: function() {
-                Ember.run.later(this, function() {
+
+            _reload: function () {
+                Ember.run.later(this, function () {
                     this.load();
                 }, 2000);
             },
 
 
-            _setContent: function(promos) {
-                Ember.run(this, function() {
+            _setContent: function (promos) {
+                Ember.run(this, function () {
                     var newContent = [];
-                    promos.forEach(function(promo) {
+                    promos.forEach(function (promo) {
                         newContent.push(Promo.create(promo));
                     });
                     this.set('content', newContent);
@@ -96,8 +137,8 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             },
 
 
-            _deletePromo: function(promoId) {
-                Ember.run(this, function() {
+            _deletePromo: function (promoId) {
+                Ember.run(this, function () {
                     this.content.removeObject(this.getPromo(promoId));
                     this.trigger('onPromoListChange');
                     this.trigger('onPromoDelete');
@@ -105,10 +146,10 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             },
 
 
-            _updateSelectedPromos: function() {
-                Ember.run(this, function() {
+            _updateSelectedPromos: function () {
+                Ember.run(this, function () {
                     var newSelectedPromos = [];
-                    this.content.forEach(function(promo) {
+                    this.content.forEach(function (promo) {
                         if (promo.selected) newSelectedPromos.push(promo);
                     });
                     this.set('selectedPromos', newSelectedPromos);
@@ -117,13 +158,14 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             },
 
 
-            /**
-             *
-             *  Observers
-             *
-             */
+            //
+            //
+            //  Observers
+            //
+            //
 
-            selectedPromosObserver: function() {
+
+            selectedPromosObserver: function () {
                 Ember.run.once(this, '_updateSelectedPromos');
             }.observes('content.@each.selected')
         });
