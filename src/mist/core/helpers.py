@@ -208,9 +208,8 @@ def user_from_request(request, ext_auth=True, admin=False, redirect=False):
     if 'email' in session:
         email = session.get('su') or session['email']
     # else check if user externally authenticating (api)
-    elif ext_auth:
-
-        auth_header = request.headers.get('Authorization', '').lower()
+    elif ext_auth and 'Authorization' in request.headers:
+        auth_header = request.headers['Authorization'].lower()
         if not auth_header:
             raise UserUnauthorizedError()
         parts = auth_header.split(" ", 1)
