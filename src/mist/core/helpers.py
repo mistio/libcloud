@@ -169,7 +169,7 @@ def user_from_uuid(uuid):
     return user
 
 
-def user_from_request(request, ext_auth=False, admin=False, redirect=False):
+def user_from_request(request, ext_auth=True, admin=False, redirect=False):
     """Given request, initiate User instance (mist.core.model.User)
 
     This will retrieve storage settings from request object and will create
