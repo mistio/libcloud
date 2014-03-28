@@ -120,16 +120,10 @@ class MistMiddleware(object):
 
     def __call__(self, environ, start_response):
         req = Request(environ)
-        session = environ['beaker.session']
-
-        # Check to see if a value is in the session
-        logged_in = 'email' in session
         target = self.app_core
-        # check if logged in and request in mist.io valid paths
-        if logged_in and self.app_io.routes_mapper(req)['match'] is not None:
+        if self.app_io.routes_mapper(req)['match'] is not None:
             if self.app_core.routes_mapper(req)['match'] is None:
                 target = self.app_io
-
         return target(environ, start_response)
 
 

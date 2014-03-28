@@ -169,7 +169,7 @@ def user_from_uuid(uuid):
     return user
 
 
-def user_from_request(request, ext_auth=False, admin=False, redirect=False):
+def user_from_request(request, ext_auth=True, admin=False, redirect=False):
     """Given request, initiate User instance (mist.core.model.User)
 
     This will retrieve storage settings from request object and will create
@@ -208,9 +208,8 @@ def user_from_request(request, ext_auth=False, admin=False, redirect=False):
     if 'email' in session:
         email = session.get('su') or session['email']
     # else check if user externally authenticating (api)
-    elif ext_auth:
-
-        auth_header = request.headers.get('Authorization', '').lower()
+    elif ext_auth and 'Authorization' in request.headers:
+        auth_header = request.headers['Authorization'].lower()
         if not auth_header:
             raise UserUnauthorizedError()
         parts = auth_header.split(" ", 1)
