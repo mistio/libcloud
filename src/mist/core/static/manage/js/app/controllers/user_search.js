@@ -21,8 +21,6 @@ define('app/controllers/user_search', ['ember'],
             searchTerm: null,
             isSearching: null,
             searchResults: null,
-            searchProgress: null,
-            maxSearchProgress: null,
             pendingSearchCancelation: null,
 
 
@@ -67,26 +65,18 @@ define('app/controllers/user_search', ['ember'],
                     return;
                 }
 
-                this.trigger('beforeSearchStart', this.searchTerm);
-
-                // Set up properties
                 this.set('isSearching', true);
                 this.set('searchResults', []);
-                this.set('searchProgress', 0);
-                this.set('maxSearchProgress', Mist.usersController.content.length);
-
                 this.trigger('onSearchStart', this.searchTerm);
 
-                var chunkSize = Math.ceil(this.maxSearchProgress / 10);
+                var chunkSize = Math.ceil(Mist.usersController.content.length / 10);
                 this.recursiveChunkSearch(this.searchTerm.toLowerCase(), 0, chunkSize);
             },
 
 
             endSearch: function () {
 
-                // Clear properties
                 this.set('isSearching', false);
-                this.set('searchProgress', 0);
 
                 if (this.pendingSearchCancelation) {
                     this.pendingSearchCancelation();
@@ -96,7 +86,7 @@ define('app/controllers/user_search', ['ember'],
             },
 
 
-            recursiveChunkSearch: function (term, startIndex, usersChunkLength) {
+            recursiveChunkSearch: function (term, startIndex, chunkLength) {
 
                 Ember.run.later(this, function () {
 
@@ -108,7 +98,7 @@ define('app/controllers/user_search', ['ember'],
                         return;
                     }
 
-                    for (var i = startIndex, count = 0; i < usersLength && count < usersChunkLength; i++,
+                    for (var i = startIndex, count = 0; i < usersLength && count < chunkLength; i++,
                         count++) {
                         if (users[i].email.toLowerCase().indexOf(term) > -1 ||
                             users[i].last_name.toLowerCase().indexOf(term) > -1 ||
@@ -117,9 +107,8 @@ define('app/controllers/user_search', ['ember'],
                         }
                     }
 
-                    this.set('searchProgress', startIndex + usersChunkLength - 1);
-                    this.trigger('onSearchProgressUpdate');
-                    this.recursiveChunkSearch(term, startIndex + usersChunkLength, usersChunkLength);
+                    this.recursiveChunkSearch(term, startIndex + chunkLength, chunkLength);
+
                 }, 60);
             },
 
