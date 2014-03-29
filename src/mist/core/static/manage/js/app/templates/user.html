@@ -73,24 +73,6 @@
         </div>
 
         <!--
-            Subsription History Collapsbile
-        -->
-
-        <div data-role="collapsible">
-
-            <h4>Subscription History</h4>
-
-            <table class="info-table">
-                {{#each view.user.plans}}
-                    <tr>
-                        <td>{{this.time}}: {{this.title}} plan {{this.planAction}}</td>
-                   </tr>
-                {{/each}}
-            </table>
-
-        </div>
-
-        <!--
             Backends Collapsible
         -->
 
@@ -171,6 +153,24 @@
                     <td>Can we follow up?</td>
                     <td>{{view.user.feedback.follow_up}}</td>
                 </tr>
+            </table>
+
+        </div>
+
+        <!--
+            Subsription History Collapsbile
+        -->
+
+        <div data-role="collapsible">
+
+            <h4>Subscription History</h4>
+
+            <table class="info-table">
+                {{#each view.user.plans}}
+                    <tr>
+                        <td>{{this.time}}: {{this.title}} plan {{this.planAction}}</td>
+                   </tr>
+                {{/each}}
             </table>
 
         </div>
