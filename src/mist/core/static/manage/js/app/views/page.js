@@ -1,14 +1,14 @@
-define('app/views/page', ['ember'],
+define('app/views/page', ['app/views/templated', 'ember'],
     //
     //  Page View
     //
     //  @returns Class
     //
-    function () {
+    function (TemplatedView) {
 
         'use strict';
 
-        return Ember.View.extend({
+        return TemplatedView.extend({
 
 
             //

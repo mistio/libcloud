@@ -1,24 +1,14 @@
-define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list.html'],
+define('app/views/promo_list', ['app/views/page'],
     //
     //  Promo List View
     //
     //  @returns Class
     //
-    function (PageView, promo_list_html) {
+    function (PageView) {
 
         'use strict';
 
         return PageView.extend({
-
-
-            //
-            //
-            //  Properties
-            //
-            //
-
-
-            template: Ember.Handlebars.compile(promo_list_html),
 
 
             //

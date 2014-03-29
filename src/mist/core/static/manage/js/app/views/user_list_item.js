@@ -1,10 +1,10 @@
-define('app/views/user_list_item', ['app/views/list_item', 'text!app/templates/user_list_item.html'],
+define('app/views/user_list_item', ['app/views/list_item'],
     //
     //  User List Item
     //
     //  @returns Class
     //
-    function (ListItemView, user_list_item_html) {
+    function (ListItemView) {
 
         'use strict';
 
@@ -19,7 +19,6 @@ define('app/views/user_list_item', ['app/views/list_item', 'text!app/templates/u
 
 
             user: null,
-            template: Ember.Handlebars.compile(user_list_item_html),
 
 
             //
