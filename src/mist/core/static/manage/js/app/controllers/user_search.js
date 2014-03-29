@@ -42,13 +42,10 @@ define('app/controllers/user_search', ['ember'],
 
             cancelSearch: function (callback) {
 
-                this.trigger('beforeSearchCancel');
-
                 if (this.isSearching) {
                     var that = this;
                     this.set('pendingSearchCancelation', function () {
                         that.set('pendingSearchCancelation', null);
-                        that.trigger('onSearchCancel');
                         if (callback) callback();
                     });
                 } else {
@@ -67,7 +64,6 @@ define('app/controllers/user_search', ['ember'],
 
                 this.set('isSearching', true);
                 this.set('searchResults', []);
-                this.trigger('onSearchStart', this.searchTerm);
 
                 var chunkSize = Math.ceil(Mist.usersController.content.length / 10);
                 this.recursiveChunkSearch(this.searchTerm.toLowerCase(), 0, chunkSize);
