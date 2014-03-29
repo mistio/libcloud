@@ -4,21 +4,21 @@ define('app/views/templated', ['ember'],
     //
     //  @returns Class
     //
-	function() {
+    function () {
 
         'use strict';
 
-		return Ember.View.extend({
+        return Ember.View.extend({
 
 
-			//
             //
-			//  Initialization
-			//
+            //
+            //  Initialization
+            //
             //
 
 
-            init: function() {
+            init: function () {
 
                 this._super();
 
@@ -30,6 +30,6 @@ define('app/views/templated', ['ember'],
 
                 this.set('template', Ember.TEMPLATES[templateName + '/html']);
             }
-		});
-	}
+        });
+    }
 );

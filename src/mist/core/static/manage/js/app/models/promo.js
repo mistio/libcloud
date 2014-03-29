@@ -4,7 +4,7 @@ define('app/models/promo', ['ember'],
     //
     //  @returns Class
     //
-    function() {
+    function () {
 
         'use strict';
 
@@ -39,7 +39,7 @@ define('app/models/promo', ['ember'],
             //
 
 
-            init: function() {
+            init: function () {
                 this.set('id', this.title);
             }
         });

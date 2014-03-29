@@ -93,7 +93,7 @@ define('app/views/user_list', ['app/views/page'],
                 this.set('renderingMoreUsers', true);
                 this.renderedUsers.addObjects(
                     this.baseUsers.slice(this.renderedUsers.length,
-                                         this.renderedUsers.length + 25
+                        this.renderedUsers.length + 25
                     )
                 );
                 Ember.run.next(this, function () {
