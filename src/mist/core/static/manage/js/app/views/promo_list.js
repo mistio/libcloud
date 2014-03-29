@@ -72,13 +72,13 @@ define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list
 
 
                 selectClicked: function () {
-                    $('#select-promos-popup').popup('open');
+                    $('#select-promos').popup('open');
                 },
 
 
                 selectionModeClicked: function (mode) {
 
-                    $('#select-promos-popup').popup('close');
+                    $('#select-promos').popup('close');
 
                     Ember.run(function () {
                         Mist.promosController.content.forEach(function (promo) {
