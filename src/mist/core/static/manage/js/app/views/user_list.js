@@ -145,14 +145,6 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
             //
 
 
-            isSearchingObserver: function () {
-                if (Mist.userSearchController.isSearching)
-                    $('.progress-bar').show();
-                else
-                    $('.progress-bar').hide();
-            }.observes('Mist.userSearchController.isSearching'),
-
-
             scrollObserver: function() {
                 Ember.run.once(this, 'windowScrolled');
             }.observes('pageYOffset')

@@ -17,9 +17,9 @@
             placeholder="Search users ..."
             id="search-term-input"}}
 
-        <div class="progress-bar">
+        {{#if Mist.userSearchController.isSearching}}
             <div class="ajax-loader"></div>
-        </div>
+        {{/if}}
 
         <ul data-role="listview"
             data-inset="true"
