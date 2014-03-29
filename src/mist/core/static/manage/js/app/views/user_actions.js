@@ -1,24 +1,28 @@
-define('app/views/user_actions', ['text!app/templates/user_actions.html', 'ember'],
+define('app/views/user_actions', ['app/views/popup', 'ember'],
     //
     //  User Actions View
     //
     //  @returns Class
     //
-    function (user_actions_html) {
+    function (PopupView) {
 
         'use strict';
 
-        return Ember.View.extend({
+        return PopupView.extend({
 
 
             //
             //
-            //  Properties
+            //  Methods
             //
             //
 
 
-            template: Ember.Handlebars.compile(user_actions_html),
+            open: function () {
+                this._super();
+                $('#extend-plan-bundle').hide();
+                $('#select-promo-code').hide();
+            },
 
 
             //
