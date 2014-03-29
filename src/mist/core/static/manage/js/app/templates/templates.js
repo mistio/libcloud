@@ -39,7 +39,7 @@ helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', hashTypes, hashContexts, escapeExpression=this.escapeExpression;
 
 
-  data.buffer.push("<div id=\"confirmation-screen\" class=\"ui-popup-screen ui-screen-hidden ui-overlay-b\"></div>\n<div id=\"confirmation-popup\"\n     class=\"ui-popup-container flip ui-popup-hidden ui-body-inherit ui-overlay-shadow ui-corner-all\">\n\n    <div id=\"confirmation\"\n         class=\"ui-popup\"\n         data-role=\"popup\"\n         data-enhanced=\"true\"\n         data-transition=\"flip\"\n         data-overlay-theme=\"b\"\n         data-dismissible=\"false\">\n\n        <div data-role=\"header\" data-theme=\"b\">\n            <h1>");
+  data.buffer.push("<div id=\"confirmation-screen\" class=\"ui-popup-screen ui-screen-hidden ui-overlay-b\"></div>\n<div id=\"confirmation-popup\"\n     class=\"ui-popup-container ui-popup-hidden ui-body-inherit ui-overlay-shadow ui-corner-all\">\n\n    <div id=\"confirmation\"\n         class=\"ui-popup\"\n         data-role=\"popup\"\n         data-enhanced=\"true\"\n         data-transition=\"flip\"\n         data-dismissible=\"false\">\n\n        <div data-role=\"header\" data-theme=\"b\">\n            <h1>");
   hashTypes = {};
   hashContexts = {};
   data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "Mist.confirmationController.title", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
@@ -167,40 +167,44 @@ function program4(depth0,data) {
   hashTypes = {};
   hashContexts = {};
   data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "view.promo.title", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("</h1>\n\n    </div>\n\n    <div role=\"main\" class=\"ui-content\" data-theme=\"a\">\n\n        <div data-role=\"collapsible\" data-collapsed=\"false\">\n            <h3>Promo Info</h3>\n            <table class=\"info-table\">\n                <tr>\n                    <td>Plans</td>\n                    <td>\n                        ");
+  data.buffer.push("</h1>\n\n    </div>\n\n    <div role=\"main\" class=\"ui-content\" data-theme=\"a\">\n\n        <div data-role=\"collapsible\" data-collapsed=\"false\">\n            <h3>Promo Info</h3>\n            <table class=\"info-table\">\n                <tr>\n                    <td>Description</td>\n                    <td>");
   hashTypes = {};
   hashContexts = {};
-  stack1 = helpers.each.call(depth0, "view.promo.plans", {hash:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data});
-  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
-  data.buffer.push("\n                    </td>\n                </tr>\n                <tr>\n                    <td>Discount</td>\n                    <td>");
+  data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "view.promo.description", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
+  data.buffer.push("</td>\n                </tr>\n                <tr>\n                    <td>Discount</td>\n                    <td>");
   hashTypes = {};
   hashContexts = {};
   data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "view.promo.discount", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push(" %</td>\n                </tr>\n                <tr>\n                    <td>Stripe Id</td>\n                    <td>");
-  hashTypes = {};
-  hashContexts = {};
-  data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "view.promo.stripeCouponId", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("</td>\n                </tr>\n                <tr>\n                    <td>Duration</td>\n                    <td>");
+  data.buffer.push(" %</td>\n                </tr>\n                <tr>\n                    <td>Duration</td>\n                    <td>");
   hashTypes = {};
   hashContexts = {};
   data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "view.promo.duration", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push(" days</td>\n                </tr>\n                <tr>\n                    <td>Max number of users</td>\n                    <td>");
-  hashTypes = {};
-  hashContexts = {};
-  data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "view.promo.maxUsers", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("</td>\n                </tr>\n                <tr>\n                    <td>Expiration</td>\n                    <td>");
+  data.buffer.push(" days</td>\n                </tr>\n                <tr>\n                    <td>Expiration</td>\n                    <td>");
   hashTypes = {};
   hashContexts = {};
   data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "view.promo.expiration", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("</td>\n                </tr>\n                <tr>\n                    <td>Url token</td>\n                    <td>");
-  hashTypes = {};
-  hashContexts = {};
-  data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "view.promo.urlToken", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
   data.buffer.push("</td>\n                </tr>\n                <tr>\n                    <td>Full link</td>\n                    <td>");
   hashTypes = {};
   hashContexts = {};
   data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "Mist.baseUrl", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
   data.buffer.push("/?p=");
+  hashTypes = {};
+  hashContexts = {};
+  data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "view.promo.urlToken", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
+  data.buffer.push("</td>\n                </tr>\n                <tr>\n                    <td>Max number of users</td>\n                    <td>");
+  hashTypes = {};
+  hashContexts = {};
+  data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "view.promo.maxUsers", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
+  data.buffer.push("</td>\n                </tr>\n                <tr>\n                    <td>Plans</td>\n                    <td>\n                        ");
+  hashTypes = {};
+  hashContexts = {};
+  stack1 = helpers.each.call(depth0, "view.promo.plans", {hash:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data});
+  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
+  data.buffer.push("\n                    </td>\n                </tr>\n                <tr>\n                    <td>Stripe Id</td>\n                    <td>");
+  hashTypes = {};
+  hashContexts = {};
+  data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "view.promo.stripeCouponId", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
+  data.buffer.push("</td>\n                </tr>\n                <tr>\n                    <td>Url token</td>\n                    <td>");
   hashTypes = {};
   hashContexts = {};
   data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "view.promo.urlToken", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
@@ -314,7 +318,7 @@ function program1(depth0,data) {
     'data-mini': ("true"),
     'checkedBinding': ("Mist.promoCreateController.newPromo.useStripe")
   },contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("\n                    Use stripe for payment\n            </label>\n        </div>\n\n\n        ");
+  data.buffer.push("\n                    Require credit card\n            </label>\n        </div>\n\n\n        ");
   hashTypes = {};
   hashContexts = {};
   stack1 = helpers['if'].call(depth0, "Mist.promosController.creatingPromo", {hash:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data});
@@ -379,19 +383,19 @@ function program1(depth0,data) {
   hashTypes = {};
   hashContexts = {};
   data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.confirmationView", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("\n\n    <div id=\"select-promos-popup\" data-role=\"popup\" data-overlay-theme=\"b\" data-transition=\"flip\" data-position-to=\"#select-promos-btn\">\n        <ul data-role='listview'>\n            <li data-icon=\"false\">\n                <a ");
+  data.buffer.push("\n\n    <div id=\"select-promos-screen\" class=\"ui-popup-screen ui-screen-hidden ui-overlay-b\"></div>\n    <div id=\"select-promos-popup\"\n         class=\"ui-popup-container ui-popup-hidden ui-body-inherit ui-overlay-shadow ui-corner-all\">\n\n        <div id=\"select-promos\"\n             class=\"ui-popup\"\n             data-role=\"popup\"\n             data-enhanced=\"true\"\n             data-transition=\"flip\"\n             data-position-to=\"#select-promos-btn\">\n\n            <ul data-role='listview'>\n                <li data-icon=\"false\">\n                    <a ");
   hashContexts = {'target': depth0};
   hashTypes = {'target': "STRING"};
   data.buffer.push(escapeExpression(helpers.action.call(depth0, "selectionModeClicked", true, {hash:{
     'target': ("view")
   },contexts:[depth0,depth0],types:["STRING","BOOLEAN"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push(">All</a>\n            </li>\n            <li data-icon=\"false\">\n                <a ");
+  data.buffer.push(">All</a>\n                </li>\n                <li data-icon=\"false\">\n                    <a ");
   hashContexts = {'target': depth0};
   hashTypes = {'target': "STRING"};
   data.buffer.push(escapeExpression(helpers.action.call(depth0, "selectionModeClicked", false, {hash:{
     'target': ("view")
   },contexts:[depth0,depth0],types:["STRING","BOOLEAN"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push(">None</a>\n            </li>\n        </ul>\n    </div>\n\n    <div class=\"single-action-footer\" data-role=\"footer\" data-theme=\"b\">\n        <a class=\"ui-btn ui-corner-all ui-btn-icon-left ui-icon-delete\"\n                ");
+  data.buffer.push(">None</a>\n                </li>\n            </ul>\n        </div>\n    </div>\n\n    <div class=\"single-action-footer\" data-role=\"footer\" data-theme=\"b\">\n        <a class=\"ui-btn ui-corner-all ui-btn-icon-left ui-icon-delete\"\n                ");
   hashContexts = {'target': depth0};
   hashTypes = {'target': "STRING"};
   data.buffer.push(escapeExpression(helpers.action.call(depth0, "deleteClicked", {hash:{
@@ -469,7 +473,7 @@ function program4(depth0,data) {
   data.buffer.push(" plan ");
   hashTypes = {};
   hashContexts = {};
-  data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "plan_action", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
+  data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "planAction", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
   data.buffer.push("</td>\r\n                   </tr>\r\n                ");
   return buffer;
   }
@@ -644,7 +648,7 @@ function program1(depth0,data) {
   return buffer;
   }
 
-  data.buffer.push("<div id=\"user-actions-popup\" class=\"mid-popup\" data-role=\"popup\"\n    data-transition=\"slideup\" data-position-to=\"#user-actions-btn\" data-overlay-theme=\"b\">\n\n    <div data-role=\"header\" data-theme=\"b\">\n        <h1>Actions</h1>\n    </div>\n\n    <div role=\"main\" class=\"ui-content\" data-theme=\"a\">\n\n        <!--\n            PROMO ASSIGNMENT\n        -->\n\n        <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
+  data.buffer.push("<div id=\"user-actions\" class=\"mid-popup\" data-role=\"popup\"\n    data-transition=\"slideup\" data-position-to=\"#user-actions-btn\" data-overlay-theme=\"b\">\n\n    <div data-role=\"header\" data-theme=\"b\">\n        <h1>Actions</h1>\n    </div>\n\n    <div role=\"main\" class=\"ui-content\" data-theme=\"a\">\n\n        <!--\n            PROMO ASSIGNMENT\n        -->\n\n        <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
   hashContexts = {'target': depth0};
   hashTypes = {'target': "STRING"};
   data.buffer.push(escapeExpression(helpers.action.call(depth0, "assignPromoClicked", {hash:{
