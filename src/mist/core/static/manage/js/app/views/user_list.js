@@ -20,6 +20,7 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
 
             baseUsers: [],
             renderedUsers: [],
+            renderingMoreUsers: null,
             template: Ember.Handlebars.compile(user_list_html),
 
 
@@ -92,11 +93,19 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
 
 
             renderMoreUsers: function () {
+
+                if (this.renderedUsers.length == this.baseUsers.length)
+                    return;
+
+                this.set('renderingMoreUsers', true);
                 this.renderedUsers.addObjects(
                     this.baseUsers.slice(this.renderedUsers.length,
                                          this.renderedUsers.length + 25
                     )
                 );
+                Ember.run.later(this, function () {
+                    this.set('renderingMoreUsers', false);
+                }, 100);
             },
 
 

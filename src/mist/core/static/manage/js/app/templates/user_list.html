@@ -11,6 +11,10 @@
 
     <div role="main" class="ui-content" data-theme="c">
 
+        {{#if Mist.usersController.loading}}
+            <div class="ajax-loader"></div>
+        {{/if}}
+
         {{view Mist.TextField
             valueBinding="Mist.userSearchController.searchTerm"
             name="search-term-input"
@@ -29,7 +33,12 @@
             {{/each}}
         </ul>
 
+        {{#if view.renderingMoreUsers}}
+            <div class="ajax-loader"></div>
+        {{/if}}
+
         <div class="mid-padding"></div>
+
     </div>
 
     {{view Mist.confirmationView}}
