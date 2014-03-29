@@ -37,44 +37,44 @@
 
             <table class="info-table">
                 <tr>
-                    <td>Status</td>
-                    <td>{{view.user.status}}</td>
+                    <td>Activation Date</td>
+                    <td>{{view.user.activationDate}}</td>
                 </tr>
                 <tr>
                     <td>Current plan</td>
                     <td>{{view.user.plan.title}}</td>
                 </tr>
                 <tr>
-                    <td>Role</td>
-                    <td>{{view.user.role}}</td>
-                </tr>
-                <tr>
-                    <td>Registration Date</td>
-                    <td>{{view.user.registrationDate}}</td>
-                </tr>
-                <tr>
-                    <td>Activation Date</td>
-                    <td>{{view.user.activationDate}}</td>
+                    <td>Keypair count</td>
+                    <td>{{view.user.keypairs}}</td>
                 </tr>
                 <tr>
                     <td>Last login</td>
                     <td>{{view.user.lastLoginDate}}</td>
                 </tr>
                 <tr>
-                    <td>Keypairs</td>
-                    <td>{{view.user.keypairs}}</td>
+                    <td>Registration Date</td>
+                    <td>{{view.user.registrationDate}}</td>
+                </tr>
+                <tr>
+                    <td>Role</td>
+                    <td>{{view.user.role}}</td>
+                </tr>
+                <tr>
+                    <td>Status</td>
+                    <td>{{view.user.status}}</td>
                 </tr>
             </table>
 
         </div>
 
         <!--
-            Plans Collapsbile
+            Subsription History Collapsbile
         -->
 
         <div data-role="collapsible">
 
-            <h4>Plans</h4>
+            <h4>Subscription History</h4>
 
             <table class="info-table">
                 {{#each view.user.plans}}
