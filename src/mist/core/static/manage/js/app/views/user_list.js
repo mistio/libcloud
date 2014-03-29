@@ -38,13 +38,7 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
                 Mist.usersController.on('onUserListChange', this, 'updateBaseUsers');
                 Mist.usersController.on('onSelectedUsersChange', this, 'updateFooter');
 
-                var that = this;
-                Ember.run.later(function () {
-                    $(window).on('scroll', function (e) {
-                        that.set('pageYOffset', window.pageYOffset);
-                    });
-                }, 500);
-
+                this.handlePageScroll();
                 this.updateBaseUsers();
 
             }.on('didInsertElement'),
@@ -103,9 +97,19 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
                                          this.renderedUsers.length + 25
                     )
                 );
-                Ember.run.later(this, function () {
+                Ember.run.next(this, function () {
                     this.set('renderingMoreUsers', false);
-                }, 100);
+                });
+            },
+
+
+            handlePageScroll: function () {
+                var that = this;
+                Ember.run.later(function () {
+                    $(window).on('scroll', function (e) {
+                        that.set('pageYOffset', window.pageYOffset);
+                    });
+                }, 500);
             },
 
 
