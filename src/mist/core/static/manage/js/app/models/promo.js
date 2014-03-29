@@ -27,7 +27,9 @@ define('app/models/promo', ['ember'],
             duration: null,
             urlToken: null,
             expiration: null,
+            description: null,
             sendToPurchase: null,
+            stripeCouponId: null,
 
 
             //
