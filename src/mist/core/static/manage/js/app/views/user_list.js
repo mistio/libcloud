@@ -106,19 +106,12 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
             handlePageScroll: function () {
                 var that = this;
                 Ember.run.later(function () {
-                    $(window).on('scroll', function (e) {
-                        that.set('pageYOffset', window.pageYOffset);
+                    $(window).on('scroll', function () {
+                        if (Mist.isScrolledToBottom())
+                            that.renderMoreUsers();
                     });
                 }, 500);
             },
-
-
-            windowScrolled: function () {
-                if (Mist.isScrolledToBottom()) {
-                    this.renderMoreUsers();
-                }
-            },
-
 
 
             //
@@ -148,19 +141,7 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
                 actionsClicked: function () {
                     Mist.userActionsController.open(Mist.usersController.selectedUsers);
                 }
-            },
-
-
-            //
-            //
-            //  Observers
-            //
-            //
-
-
-            scrollObserver: function() {
-                Ember.run.once(this, 'windowScrolled');
-            }.observes('pageYOffset')
+            }
         });
     }
 );
