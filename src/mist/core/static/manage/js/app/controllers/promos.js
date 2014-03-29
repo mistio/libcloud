@@ -142,7 +142,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                     this.content.pushObject(Promo.create(promo));
                     that.trigger('onPromoListChange');
                 });
-            }
+            },
 
 
             _deletePromo: function (promoId) {
