@@ -42,7 +42,11 @@
                 </tr>
                 <tr>
                     <td>Current plan</td>
-                    <td>{{view.user.plan.title}}</td>
+                    <td>{{view.user.plan.title}}
+                        {{#if view.user.plan.promo_code}}
+                            , using promo "{{view.user.plan.promo_code}}"
+                        {{/if}}
+                    </td>
                 </tr>
                 <tr>
                     <td>Keypair count</td>
