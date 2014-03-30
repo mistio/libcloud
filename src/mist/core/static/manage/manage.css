@@ -2,6 +2,7 @@
 /* Import css files
 -----------------------------------------------------------------------------------------------------------*/
 
+@import url('css/confirmation.css');
 @import url('../jquery.mobile-1.4.1.css');
 
 
@@ -370,28 +371,6 @@ textarea {
 #promo-create .ok-cancel div:nth-child(2) .ui-btn {
     border-top-left-radius: 0px;
     border-bottom-left-radius: 0px;
-}
-
-
-/* Confirmation popup
------------------------------------------------------------------------------------------------------------*/
-#confirmation-popup {
-    width: 355px !important;
-    max-width: 99%;
-}
-#confirmation-popup  .ok-cancel a,
-#confirmation-popup  .ok-cancel button {
-    width: 127px !important;
-}
-
-#confirmation-popup p {
-    text-align: center;
-}
-
-@media only screen and  (max-width: 386px) {
-    #confirmation-popup .ok-cancel button {
-        width: 93px !important;
-    }
 }
 
 
