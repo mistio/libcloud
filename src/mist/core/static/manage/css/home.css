@@ -1,0 +1,15 @@
+/* Home View
+-----------------------------------------------------------------------------------------------------------*/
+
+#home-page .ui-listview .ajax-loader {
+    right: 35px;
+    float: right;
+    display: inline;
+    position: relative;
+}
+
+@-moz-document url-prefix() {
+    #home-page .ui-listview .ajax-loader {
+        margin-top: -18px;
+    }
+}
