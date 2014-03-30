@@ -20,11 +20,11 @@
            {{action "createClicked" target="view"}}>Create
         </a>
 
-        <ul data-role="listview"
+        <ul class="checkbox-list"
+            data-role="listview"
             data-filter="true"
             data-inset="true"
-            data-filter-placeholder="Filter promos ..."
-            class="checkbox-list">
+            data-filter-placeholder="Filter promos ...">
             {{#each Mist.promosController.content}}
                 {{view Mist.promoListItemView promoBinding="this" class="checkbox-link"}}
             {{/each}}
@@ -40,7 +40,7 @@
 
     <div id="select-promos-screen" class="ui-popup-screen ui-screen-hidden ui-overlay-b"></div>
     <div id="select-promos-popup"
-         class="ui-popup-container ui-popup-hidden ui-body-inherit ui-overlay-shadow ui-corner-all">
+         class="ui-popup-container ui-popup-hidden ui-body-inherit ui-overlay-shadow">
 
         <div id="select-promos"
              class="ui-popup"
@@ -60,7 +60,7 @@
         </div>
     </div>
 
-    <div class="single-action-footer" data-role="footer" data-theme="b">
+    <div data-role="footer" data-theme="b">
         <a class="ui-btn ui-corner-all ui-btn-icon-left ui-icon-delete"
                 {{action "deleteClicked" target="view"}}>Delete</a>
     </div>

@@ -1,0 +1,24 @@
+/* Promo List View
+-----------------------------------------------------------------------------------------------------------*/
+
+#promo-list-page .promo-name {
+    overflow: hidden;
+    padding-right: 16px;
+    width: 40% !important;
+    text-overflow: ellipsis;
+}
+
+#promo-list-page #create-promo-btn {
+    float: right;
+}
+
+#promo-list-page #select-promos-btn {
+    float: left;
+}
+
+#promo-list-page .ui-filterable {
+    top: -49px;
+    clear: both;
+    position: relative;
+    margin: 10px 118px -44px 118px !important;
+}

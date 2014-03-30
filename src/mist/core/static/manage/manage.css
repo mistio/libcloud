@@ -4,6 +4,7 @@
 
 @import url('css/home.css');
 @import url('css/promo.css');
+@import url('css/promo_list.css');
 @import url('css/promo_create.css');
 @import url('css/confirmation.css');
 @import url('../jquery.mobile-1.4.1.css');
@@ -182,55 +183,8 @@ textarea {
 }
 
 
-/* Promo List Page CSS
------------------------------------------------------------------------------------------------------------*/
-
-#promo-list-page .ui-filterable {
-    clear: both;
-}
-#promo-list-page #create-promo-btn {
-    float: right;
-}
-#promo-list-page #select-promos-btn {
-    float: left;
-    font-weight: normal;
-}
-#promo-list-page .tag {
-    position: relative;
-    top: 5px !important;
-}
-@-moz-document url-prefix() {
-    #promo-list-page .tag {
-        bottom: 36px;
-        top: auto;
-    }
-}
-#promo-list-page .promo-name {
-    width: 40% !important;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding-right: 16px;
-}
-#promo-list-page .promo-tags {
-    float: right;
-    margin-top: -8px;
-}
-#select-promo-code, #extend-plan-bundle {
-    display: none;
-}
-#select-promo-code {
-    max-height: 90px;
-    overflow-y: scroll;
-}
-
-
 /* Filtered list headers
 -----------------------------------------------------------------------------------------------------------*/
-#promo-list-page .ui-filterable {
-    margin: 10px 118px -44px 118px !important;
-    position: relative;
-    top: -49px;
-}
 
 #promo-list-page .ui-filterable input, #user-list-page .ui-filterable input {
     min-height: 2.50em;
@@ -353,4 +307,15 @@ textarea {
 
 #user-list-page .flip-search-button {
     float: left;
+}
+
+/* User actions */
+
+#select-promo-code, #extend-plan-bundle {
+    display: none;
+}
+
+#select-promo-code {
+    max-height: 90px;
+    overflow-y: scroll;
 }
