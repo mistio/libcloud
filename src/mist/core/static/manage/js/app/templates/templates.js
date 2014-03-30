@@ -370,7 +370,7 @@ function program1(depth0,data) {
   data.buffer.push(escapeExpression(helpers.action.call(depth0, "createClicked", {hash:{
     'target': ("view")
   },contexts:[depth0],types:["STRING"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push(">Create\n        </a>\n\n        <ul data-role=\"listview\"\n            data-filter=\"true\"\n            data-inset=\"true\"\n            data-filter-placeholder=\"Filter promos ...\"\n            class=\"checkbox-list\">\n            ");
+  data.buffer.push(">Create\n        </a>\n\n        <ul class=\"checkbox-list\"\n            data-role=\"listview\"\n            data-filter=\"true\"\n            data-inset=\"true\"\n            data-filter-placeholder=\"Filter promos ...\">\n            ");
   hashTypes = {};
   hashContexts = {};
   stack1 = helpers.each.call(depth0, "Mist.promosController.content", {hash:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data});
@@ -383,7 +383,7 @@ function program1(depth0,data) {
   hashTypes = {};
   hashContexts = {};
   data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.confirmationView", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("\n\n    <div id=\"select-promos-screen\" class=\"ui-popup-screen ui-screen-hidden ui-overlay-b\"></div>\n    <div id=\"select-promos-popup\"\n         class=\"ui-popup-container ui-popup-hidden ui-body-inherit ui-overlay-shadow ui-corner-all\">\n\n        <div id=\"select-promos\"\n             class=\"ui-popup\"\n             data-role=\"popup\"\n             data-enhanced=\"true\"\n             data-transition=\"flip\"\n             data-position-to=\"#select-promos-btn\">\n\n            <ul data-role='listview'>\n                <li data-icon=\"false\">\n                    <a ");
+  data.buffer.push("\n\n    <div id=\"select-promos-screen\" class=\"ui-popup-screen ui-screen-hidden ui-overlay-b\"></div>\n    <div id=\"select-promos-popup\"\n         class=\"ui-popup-container ui-popup-hidden ui-body-inherit ui-overlay-shadow\">\n\n        <div id=\"select-promos\"\n             class=\"ui-popup\"\n             data-role=\"popup\"\n             data-enhanced=\"true\"\n             data-transition=\"flip\"\n             data-position-to=\"#select-promos-btn\">\n\n            <ul data-role='listview'>\n                <li data-icon=\"false\">\n                    <a ");
   hashContexts = {'target': depth0};
   hashTypes = {'target': "STRING"};
   data.buffer.push(escapeExpression(helpers.action.call(depth0, "selectionModeClicked", true, {hash:{
@@ -395,7 +395,7 @@ function program1(depth0,data) {
   data.buffer.push(escapeExpression(helpers.action.call(depth0, "selectionModeClicked", false, {hash:{
     'target': ("view")
   },contexts:[depth0,depth0],types:["STRING","BOOLEAN"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push(">None</a>\n                </li>\n            </ul>\n        </div>\n    </div>\n\n    <div class=\"single-action-footer\" data-role=\"footer\" data-theme=\"b\">\n        <a class=\"ui-btn ui-corner-all ui-btn-icon-left ui-icon-delete\"\n                ");
+  data.buffer.push(">None</a>\n                </li>\n            </ul>\n        </div>\n    </div>\n\n    <div data-role=\"footer\" data-theme=\"b\">\n        <a class=\"ui-btn ui-corner-all ui-btn-icon-left ui-icon-delete\"\n                ");
   hashContexts = {'target': depth0};
   hashTypes = {'target': "STRING"};
   data.buffer.push(escapeExpression(helpers.action.call(depth0, "deleteClicked", {hash:{
