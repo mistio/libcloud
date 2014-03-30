@@ -5,10 +5,13 @@
 @import url('css/home.css');
 @import url('css/user.css');
 @import url('css/promo.css');
+@import url('css/user_list.css');
 @import url('css/promo_list.css');
 @import url('css/promo_create.css');
-@import url('css/user_actions.css');
 @import url('css/confirmation.css');
+@import url('css/user_actions.css');
+@import url('css/user_list_item.css');
+@import url('css/promo_list_item.css');
 @import url('../jquery.mobile-1.4.1.css');
 
 
@@ -23,7 +26,6 @@
     background: linear-gradient(#3c3c3c, #111);
     z-index: 100000;
 }
-
 .mist-logo {
     width: 280px;
     height: 280px;
@@ -99,15 +101,6 @@ body {
         font-size: 10px;
         text-indent: 10px;
     }
-}
-.ui-footer.single-action-footer td {
-    width: 99%;
-}
-.ui-footer.dual-action-footer td {
-    width: 50%;
-}
-.ui-footer.tri-action-footer td {
-    width: 33.3%;
 }
 
 
@@ -185,10 +178,10 @@ textarea {
 }
 
 
-/* Filtered list headers
+/* Filtered list inputs
 -----------------------------------------------------------------------------------------------------------*/
 
-#promo-list-page .ui-filterable input, #user-list-page .ui-filterable input {
+.ui-filterable input {
     min-height: 2.50em;
 }
 
@@ -225,21 +218,6 @@ textarea {
     margin: 0 auto;
 }
 
-.progress-bar {
-    display: none;
-}
-
-.progress-bar .ui-slider {
-    height: 15px;
-}
-
-.progress-bar input[type=number], .progress-bar .ui-slider-handle {
-    display: none;
-}
-
-.progress-bar .ui-slider-track {
-    margin: -5px 0 0;
-}
 
 /* Side panel
 -----------------------------------------------------------------------------------------------------------*/
