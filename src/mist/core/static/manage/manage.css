@@ -2,6 +2,7 @@
 /* Import css files
 -----------------------------------------------------------------------------------------------------------*/
 
+@import url('css/home.css');
 @import url('css/confirmation.css');
 @import url('../jquery.mobile-1.4.1.css');
 
@@ -408,26 +409,6 @@ textarea {
 -----------------------------------------------------------------------------------------------------------*/
 #user-page .ui-footer {
     display: block;
-}
-
-
-
-/* Home View
------------------------------------------------------------------------------------------------------------*/
-
-#home-page .ui-listview {
-    clear: both;
-}
-#home-page .ui-listview .ajax-loader {
-    display: inline;
-    float: right;
-    position: relative;
-    right: 35px;
-}
-@-moz-document url-prefix() {
-    #home-page .ui-listview .ajax-loader {
-        margin-top: -18px;
-    }
 }
 
 
