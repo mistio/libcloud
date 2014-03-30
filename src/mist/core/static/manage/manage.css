@@ -4,6 +4,7 @@
 
 @import url('css/home.css');
 @import url('css/promo.css');
+@import url('css/promo_create.css');
 @import url('css/confirmation.css');
 @import url('../jquery.mobile-1.4.1.css');
 
@@ -342,62 +343,6 @@ textarea {
 }
 
 
-/* Promo Add Panel CSS
------------------------------------------------------------------------------------------------------------*/
-#promo-create {
-    min-width: 320px;
-    width: 45%;
-}
-#promo-create .ui-collapsible-content {
-    max-height: 120px;
-    overflow-y: scroll;
-}
-#promo-create .ok-cancel > div {
-    width: 50%;
-    padding: 0;
-}
-#promo-create .ok-cancel {
-    margin-bottom: 40px;
-    margin-top: 10px;
-}
-#promo-create .ok-cancel .ui-btn {
-    width: 100% !important;
-    margin: 0;
-    padding-left: 0;
-    padding-right: 0;
-}
-#promo-create .ok-cancel div:first-child .ui-btn {
-    border-top-right-radius: 0px;
-    border-bottom-right-radius: 0px;
-}
-#promo-create .ok-cancel div:nth-child(2) .ui-btn {
-    border-top-left-radius: 0px;
-    border-bottom-left-radius: 0px;
-}
-
-
-/* Create Promo Panel
------------------------------------------------------------------------------------------------------------*/
-
-#promo-create #stripe-toggle-label {
-    display: inline-block;
-}
-#promo-create .ui-slider {
-    display: inline-block;
-    float: right;
-}
-#promo-create #time-from-now {
-    margin-top: -13px;
-    text-align: center;
-}
-#promo-create #promo-timepicker .ui-input-text {
-    display: inline-block;
-    width: 31%;
-    margin-bottom: 20px;
-}
-#promo-create #promo-timepicker input {
-    text-align: center;
-}
 
 
 /* Single User View

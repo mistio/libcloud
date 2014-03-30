@@ -1,0 +1,44 @@
+/* Promo Create View
+-----------------------------------------------------------------------------------------------------------*/
+
+#promo-create {
+    width: 45%;
+    min-width: 320px;
+}
+
+#promo-create #promo-timepicker input {
+    text-align: center;
+}
+
+#promo-create #promo-timepicker .ui-input-text {
+    width: 31%;
+    margin-bottom: 20px;
+    display: inline-block;
+}
+
+#promo-create .ok-cancel {
+    margin-top: 10px;
+    margin-bottom: 40px;
+}
+
+#promo-create .ok-cancel > div {
+    width: 50%;
+    padding: 0;
+}
+
+#promo-create .ok-cancel .ui-btn {
+    margin: 0;
+    padding-left: 0;
+    padding-right: 0;
+    width: 100% !important;
+}
+
+#promo-create .ok-cancel div:first-child .ui-btn {
+    border-top-right-radius: 0px;
+    border-bottom-right-radius: 0px;
+}
+
+#promo-create .ok-cancel div:nth-child(2) .ui-btn {
+    border-top-left-radius: 0px;
+    border-bottom-left-radius: 0px;
+}
