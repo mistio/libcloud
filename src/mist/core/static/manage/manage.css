@@ -7,6 +7,7 @@
 @import url('css/promo.css');
 @import url('css/promo_list.css');
 @import url('css/promo_create.css');
+@import url('css/user_actions.css');
 @import url('css/confirmation.css');
 @import url('../jquery.mobile-1.4.1.css');
 
@@ -243,17 +244,7 @@ textarea {
 /* Side panel
 -----------------------------------------------------------------------------------------------------------*/
 .side-panel {
-    /**
-     *  .ui-panel's default width value is 17em
-     *  but it's on many many selectors in jqm.css.
-     *  Bacause the value "17em" existed only in
-     *  panel related selectors, a mass find/replace
-     *  process took place.
-     *
-     *  The value "325px" is also unique to jqm.css
-     *  so this change can easily be undone or modified
-     */
-    width: 325px; /* Useless, but leave it there for reference reasons */
+    width: 325px;
     min-height: 300px;
 }
 .side-panel .ui-panel-inner {
@@ -296,15 +287,3 @@ textarea {
     width: 100%;
     background: #fff;
 }
-
-
-
-/* User List View
------------------------------------------------------------------------------------------------------------*/
-
-#user-list-page .flip-search-button {
-    float: left;
-}
-
-/* User actions */
-
