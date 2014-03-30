@@ -15,3 +15,11 @@
     position: relative;
     margin: 10px 118px -44px 118px !important;
 }
+
+@media only screen and (max-width: 420px) {
+
+    #promo-list-page .ui-filterable {
+        margin-left: 50px !important;
+        margin-right: 50px !important;
+    }
+}

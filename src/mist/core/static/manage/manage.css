@@ -1,4 +1,3 @@
-
 /* Import css files
 -----------------------------------------------------------------------------------------------------------*/
 
@@ -201,11 +200,6 @@ textarea {
     .ui-header .responsive-button {
         width: 32px;
         height: 30px;
-    }
-
-    #promo-list-page .ui-filterable {
-        margin-left: 50px !important;
-        margin-right: 50px !important;
     }
 }
 
