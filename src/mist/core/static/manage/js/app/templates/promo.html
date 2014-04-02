@@ -14,6 +14,30 @@
             <h3>Promo Info</h3>
             <table class="info-table">
                 <tr>
+                    <td>Description</td>
+                    <td>{{view.promo.description}}</td>
+                </tr>
+                <tr>
+                    <td>Discount</td>
+                    <td>{{view.promo.discount}} %</td>
+                </tr>
+                <tr>
+                    <td>Duration</td>
+                    <td>{{view.promo.duration}} days</td>
+                </tr>
+                <tr>
+                    <td>Expiration</td>
+                    <td>{{view.promo.expiration}}</td>
+                </tr>
+                <tr>
+                    <td>Full link</td>
+                    <td>{{Mist.baseUrl}}/?p={{view.promo.urlToken}}</td>
+                </tr>
+                <tr>
+                    <td>Max number of users</td>
+                    <td>{{view.promo.maxUsers}}</td>
+                </tr>
+                <tr>
                     <td>Plans</td>
                     <td>
                         {{#each view.promo.plans}}
@@ -22,32 +46,12 @@
                     </td>
                 </tr>
                 <tr>
-                    <td>Discount</td>
-                    <td>{{view.promo.discount}} %</td>
-                </tr>
-                <tr>
                     <td>Stripe Id</td>
                     <td>{{view.promo.stripeCouponId}}</td>
                 </tr>
                 <tr>
-                    <td>Duration</td>
-                    <td>{{view.promo.duration}} days</td>
-                </tr>
-                <tr>
-                    <td>Max number of users</td>
-                    <td>{{view.promo.maxUsers}}</td>
-                </tr>
-                <tr>
-                    <td>Expiration</td>
-                    <td>{{view.promo.expiration}}</td>
-                </tr>
-                <tr>
                     <td>Url token</td>
                     <td>{{view.promo.urlToken}}</td>
-                </tr>
-                <tr>
-                    <td>Full link</td>
-                    <td>{{Mist.baseUrl}}/?p={{view.promo.urlToken}}</td>
                 </tr>
             </table>
         </div>
@@ -71,7 +75,7 @@
 
     {{view Mist.confirmationView}}
 
-    <div class="single-action-footer" data-role="footer" data-theme="b">
+    <div data-role="footer" data-theme="b">
         <a class="ui-btn ui-corner-all ui-btn-icon-left ui-icon-delete"
                 {{action "deleteClicked" target="view"}}>Delete</a>
     </div>

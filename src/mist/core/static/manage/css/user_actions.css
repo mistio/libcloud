@@ -1,0 +1,12 @@
+/* User Actions View
+-----------------------------------------------------------------------------------------------------------*/
+
+#user-actions #select-promo-code,
+#user-actions #extend-plan-bundle {
+    display: none;
+}
+
+#user-actions #select-promo-code {
+    max-height: 90px;
+    overflow-y: scroll;
+}

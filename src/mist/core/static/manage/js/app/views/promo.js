@@ -1,10 +1,10 @@
-define('app/views/promo', ['app/views/page', 'text!app/templates/promo.html'],
+define('app/views/promo', ['app/views/page'],
     //
     //  Promo View
     //
     //  @returns Class
     //
-    function (PageView, promo_html) {
+    function (PageView) {
 
         'use strict';
 
@@ -19,7 +19,6 @@ define('app/views/promo', ['app/views/page', 'text!app/templates/promo.html'],
 
 
             promo: null,
-            template: Ember.Handlebars.compile(promo_html),
 
 
             //

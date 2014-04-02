@@ -1,0 +1,25 @@
+/* Promo List View
+-----------------------------------------------------------------------------------------------------------*/
+
+#promo-list-page #create-promo-btn {
+    float: right;
+}
+
+#promo-list-page #select-promos-btn {
+    float: left;
+}
+
+#promo-list-page .ui-filterable {
+    top: -49px;
+    clear: both;
+    position: relative;
+    margin: 10px 118px -44px 118px !important;
+}
+
+@media only screen and (max-width: 420px) {
+
+    #promo-list-page .ui-filterable {
+        margin-left: 50px !important;
+        margin-right: 50px !important;
+    }
+}

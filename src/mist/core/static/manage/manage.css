@@ -1,7 +1,16 @@
-
 /* Import css files
 -----------------------------------------------------------------------------------------------------------*/
 
+@import url('css/home.css');
+@import url('css/user.css');
+@import url('css/promo.css');
+@import url('css/user_list.css');
+@import url('css/promo_list.css');
+@import url('css/promo_create.css');
+@import url('css/confirmation.css');
+@import url('css/user_actions.css');
+@import url('css/user_list_item.css');
+@import url('css/promo_list_item.css');
 @import url('../jquery.mobile-1.4.1.css');
 
 
@@ -16,7 +25,6 @@
     background: linear-gradient(#3c3c3c, #111);
     z-index: 100000;
 }
-
 .mist-logo {
     width: 280px;
     height: 280px;
@@ -92,15 +100,6 @@ body {
         font-size: 10px;
         text-indent: 10px;
     }
-}
-.ui-footer.single-action-footer td {
-    width: 99%;
-}
-.ui-footer.dual-action-footer td {
-    width: 50%;
-}
-.ui-footer.tri-action-footer td {
-    width: 33.3%;
 }
 
 
@@ -178,57 +177,10 @@ textarea {
 }
 
 
-/* Promo List Page CSS
+/* Filtered list inputs
 -----------------------------------------------------------------------------------------------------------*/
 
-#promo-list-page .ui-filterable {
-    clear: both;
-}
-#promo-list-page #create-promo-btn {
-    float: right;
-}
-#promo-list-page #select-promos-btn {
-    float: left;
-    font-weight: normal;
-}
-#promo-list-page .tag {
-    position: relative;
-    top: 5px !important;
-}
-@-moz-document url-prefix() {
-    #promo-list-page .tag {
-        bottom: 36px;
-        top: auto;
-    }
-}
-#promo-list-page .promo-name {
-    width: 40% !important;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding-right: 16px;
-}
-#promo-list-page .promo-tags {
-    float: right;
-    margin-top: -8px;
-}
-#select-promo-code, #extend-plan-bundle {
-    display: none;
-}
-#select-promo-code {
-    max-height: 90px;
-    overflow-y: scroll;
-}
-
-
-/* Filtered list headers
------------------------------------------------------------------------------------------------------------*/
-#promo-list-page .ui-filterable {
-    margin: 10px 118px -44px 118px !important;
-    position: relative;
-    top: -49px;
-}
-
-#promo-list-page .ui-filterable input, #user-list-page .ui-filterable input {
+.ui-filterable input {
     min-height: 2.50em;
 }
 
@@ -249,11 +201,6 @@ textarea {
         width: 32px;
         height: 30px;
     }
-
-    #promo-list-page .ui-filterable {
-        margin-left: 50px !important;
-        margin-right: 50px !important;
-    }
 }
 
 .visible-loader {
@@ -265,36 +212,11 @@ textarea {
     margin: 0 auto;
 }
 
-.progress-bar {
-    display: none;
-}
-
-.progress-bar .ui-slider {
-    height: 15px;
-}
-
-.progress-bar input[type=number], .progress-bar .ui-slider-handle {
-    display: none;
-}
-
-.progress-bar .ui-slider-track {
-    margin: -5px 0 0;
-}
 
 /* Side panel
 -----------------------------------------------------------------------------------------------------------*/
 .side-panel {
-    /**
-     *  .ui-panel's default width value is 17em
-     *  but it's on many many selectors in jqm.css.
-     *  Bacause the value "17em" existed only in
-     *  panel related selectors, a mass find/replace
-     *  process took place.
-     *
-     *  The value "325px" is also unique to jqm.css
-     *  so this change can easily be undone or modified
-     */
-    width: 325px; /* Useless, but leave it there for reference reasons */
+    width: 325px;
     min-height: 300px;
 }
 .side-panel .ui-panel-inner {
@@ -337,130 +259,3 @@ textarea {
     width: 100%;
     background: #fff;
 }
-
-
-/* Promo Add Panel CSS
------------------------------------------------------------------------------------------------------------*/
-#promo-create {
-    min-width: 320px;
-    width: 45%;
-}
-#promo-create .ui-collapsible-content {
-    max-height: 120px;
-    overflow-y: scroll;
-}
-#promo-create .ok-cancel > div {
-    width: 50%;
-    padding: 0;
-}
-#promo-create .ok-cancel {
-    margin-bottom: 40px;
-    margin-top: 10px;
-}
-#promo-create .ok-cancel .ui-btn {
-    width: 100% !important;
-    margin: 0;
-    padding-left: 0;
-    padding-right: 0;
-}
-#promo-create .ok-cancel div:first-child .ui-btn {
-    border-top-right-radius: 0px;
-    border-bottom-right-radius: 0px;
-}
-#promo-create .ok-cancel div:nth-child(2) .ui-btn {
-    border-top-left-radius: 0px;
-    border-bottom-left-radius: 0px;
-}
-
-
-/* Confirmation popup
------------------------------------------------------------------------------------------------------------*/
-#confirmation-popup {
-    width: 355px !important;
-    max-width: 99%;
-}
-#confirmation-popup  .ok-cancel a,
-#confirmation-popup  .ok-cancel button {
-    width: 127px !important;
-}
-
-#confirmation-popup p {
-    text-align: center;
-}
-
-@media only screen and  (max-width: 386px) {
-    #confirmation-popup .ok-cancel button {
-        width: 93px !important;
-    }
-}
-
-
-/* Create Promo Panel
------------------------------------------------------------------------------------------------------------*/
-
-#promo-create #stripe-toggle-label {
-    display: inline-block;
-}
-#promo-create .ui-slider {
-    display: inline-block;
-    float: right;
-}
-#promo-create #time-from-now {
-    margin-top: -13px;
-    text-align: center;
-}
-#promo-create #promo-timepicker .ui-input-text {
-    display: inline-block;
-    width: 31%;
-    margin-bottom: 20px;
-}
-#promo-create #promo-timepicker input {
-    text-align: center;
-}
-
-
-/* Single Promo View
------------------------------------------------------------------------------------------------------------*/
-#promo-page .single-action-footer {
-    display: block;
-}
-
-/* Single User View
------------------------------------------------------------------------------------------------------------*/
-#user-page .ui-footer {
-    display: block;
-}
-
-
-
-/* Home View
------------------------------------------------------------------------------------------------------------*/
-
-#home-page .ui-listview {
-    clear: both;
-}
-#home-page .ui-listview .ajax-loader {
-    display: inline;
-    float: right;
-    position: relative;
-    right: 35px;
-}
-@-moz-document url-prefix() {
-    #home-page .ui-listview .ajax-loader {
-        margin-top: -18px;
-    }
-}
-
-
-/* User List View
------------------------------------------------------------------------------------------------------------*/
-
-#user-list-page .flip-search-button {
-    float: left;
-}
-
-
-
-
-
-

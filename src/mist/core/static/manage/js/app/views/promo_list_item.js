@@ -1,10 +1,10 @@
-define('app/views/promo_list_item', ['app/views/list_item', 'text!app/templates/promo_list_item.html'],
+define('app/views/promo_list_item', ['app/views/list_item'],
     //
     //  Promo List Item View
     //
     //  @returns Class
     //
-    function (ListItemView, promo_list_item_html) {
+    function (ListItemView) {
 
         'use strict';
 
@@ -19,7 +19,6 @@ define('app/views/promo_list_item', ['app/views/list_item', 'text!app/templates/
 
 
             promo: null,
-            template: Ember.Handlebars.compile(promo_list_item_html),
 
 
             //

@@ -1,10 +1,10 @@
-define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.html'],
+define('app/views/user_list', ['app/views/page'],
     //
     //  User List View
     //
     //  @returns Class
     //
-    function (PageView, user_list_html) {
+    function (PageView) {
 
         'use strict';
 
@@ -20,7 +20,7 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
 
             baseUsers: [],
             renderedUsers: [],
-            template: Ember.Handlebars.compile(user_list_html),
+            renderingMoreUsers: null,
 
 
             //
@@ -37,13 +37,7 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
                 Mist.usersController.on('onUserListChange', this, 'updateBaseUsers');
                 Mist.usersController.on('onSelectedUsersChange', this, 'updateFooter');
 
-                var that = this;
-                Ember.run.later(function () {
-                    $(window).on('scroll', function (e) {
-                        that.set('pageYOffset', window.pageYOffset);
-                    });
-                }, 500);
-
+                this.handlePageScroll();
                 this.updateBaseUsers();
 
             }.on('didInsertElement'),
@@ -92,20 +86,31 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
 
 
             renderMoreUsers: function () {
+
+                if (this.renderedUsers.length == this.baseUsers.length)
+                    return;
+
+                this.set('renderingMoreUsers', true);
                 this.renderedUsers.addObjects(
                     this.baseUsers.slice(this.renderedUsers.length,
-                                         this.renderedUsers.length + 25
+                        this.renderedUsers.length + 25
                     )
                 );
+                Ember.run.next(this, function () {
+                    this.set('renderingMoreUsers', false);
+                });
             },
 
 
-            windowScrolled: function () {
-                if (Mist.isScrolledToBottom()) {
-                    this.renderMoreUsers();
-                }
+            handlePageScroll: function () {
+                var that = this;
+                Ember.run.later(function () {
+                    $(window).on('scroll', function () {
+                        if (Mist.isScrolledToBottom())
+                            that.renderMoreUsers();
+                    });
+                }, 500);
             },
-
 
 
             //
@@ -135,27 +140,7 @@ define('app/views/user_list', ['app/views/page', 'text!app/templates/user_list.h
                 actionsClicked: function () {
                     Mist.userActionsController.open(Mist.usersController.selectedUsers);
                 }
-            },
-
-
-            //
-            //
-            //  Observers
-            //
-            //
-
-
-            isSearchingObserver: function () {
-                if (Mist.userSearchController.isSearching)
-                    $('.progress-bar').show();
-                else
-                    $('.progress-bar').hide();
-            }.observes('Mist.userSearchController.isSearching'),
-
-
-            scrollObserver: function() {
-                Ember.run.once(this, 'windowScrolled');
-            }.observes('pageYOffset')
+            }
         });
     }
 );

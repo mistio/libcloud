@@ -4,10 +4,10 @@ require.config({
     waitSeconds: 200,
     paths: {
         text: 'lib/require/text',
-        ember: 'lib/ember-1.4.1',
-        jquery: 'lib/jquery-2.1.0',
-        mobile: 'lib/jquery.mobile-1.4.2',
-        handlebars: 'lib/handlebars-1.3.0',
+        ember: 'lib/ember-1.4.1.min',
+        jquery: 'lib/jquery-2.1.0.min',
+        mobile: 'lib/jquery.mobile-1.4.2.min',
+        handlebars: 'lib/handlebars-1.3.0.min',
     },
     shim: {
         'ember': {
