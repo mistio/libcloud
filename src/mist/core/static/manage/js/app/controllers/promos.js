@@ -1,10 +1,13 @@
 define('app/controllers/promos', ['app/models/promo', 'ember'],
-    /**
-     *  Promos Controller
-     *
-     *  @returns Class
-     */
+    //
+    //  Promos Controller
+    //
+    //  @returns Class
+    ///
     function (Promo) {
+
+        'use strict';
+
         return Ember.ArrayController.extend(Ember.Evented, {
 
 
@@ -19,10 +22,8 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             loading: null,
             promoRequest: null,
             selectedPromos: [],
-
             creatingPromo: null,
             deletingPromo: null,
-
 
 
             //
@@ -35,7 +36,8 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             load: function (callback) {
                 var that = this;
                 this.set('loading', true);
-                Mist.ajax.GET('/promo_codes', {}).success(function (promos) {
+                Mist.ajax.GET('/promo_codes', {
+                }).success(function (promos) {
                     that._setContent(promos);
                 }).error(function () {
                     that._reload();
@@ -67,15 +69,14 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                 Mist.ajax.POST('/promo_codes', {
                     'title': promo.title,
                     'plans': promo.plans,
-                    'max_users': promo.maxUsers,
+                    'expiration': expiration,
                     'discount': promo.discount,
                     'duration': promo.duration,
-                    'expiration': expiration,
+                    'max_users': promo.maxUsers,
                     'stripe_coupon': promo.useStripe,
                     'send_to_purchase': promo.sendToPurchase,
                 }).success(function (promo) {
-                    that.content.addObject(Promo.create(promo));
-                    that.trigger('onPromoListChange');
+                    that._createPromo(promo);
                 }).error(function (message) {
                     Mist.notificationController.notify(message);
                 }).complete(function (success, promo) {
@@ -88,7 +89,8 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             deletePromo: function (promoTitle, callback) {
                 var that = this;
                 this.set('deletingPromo', true);
-                Mist.ajax.DELETE('/promo_codes/' + promoTitle, {}).success(function () {
+                Mist.ajax.DELETE('/promo_codes/' + promoTitle, {
+                }).success(function () {
                     that._deletePromo(promoTitle);
                 }).error(function () {
                     Mist.notificationController.notify('Failed to delete promo: ' + promoTitle);
@@ -100,9 +102,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
 
 
             getRequestedPromo: function () {
-                if (this.promoRequest) {
-                    return this.getPromo(this.promoRequest);
-                }
+                return this.getPromo(this.promoRequest);
             },
 
 
@@ -133,6 +133,14 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                     });
                     this.set('content', newContent);
                     this.trigger('onPromoListChange');
+                });
+            },
+
+
+            _createPromo: function (promo) {
+                Ember.run(this, function () {
+                    this.content.pushObject(Promo.create(promo));
+                    that.trigger('onPromoListChange');
                 });
             },
 

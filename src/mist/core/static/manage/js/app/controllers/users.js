@@ -136,9 +136,7 @@ define('app/controllers/users', ['app/models/user', 'ember'],
 
 
             getRequestedUser: function () {
-                if (this.userRequest) {
-                    return this.getUser(this.userRequest);
-                }
+                return this.getUser(this.userRequest);
             },
 
 

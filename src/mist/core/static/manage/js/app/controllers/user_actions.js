@@ -18,6 +18,7 @@ define('app/controllers/user_actions', ['ember'],
             //
 
 
+            view: null,
             users: null,
             callback: null,
             additionalDays: null,
@@ -31,16 +32,17 @@ define('app/controllers/user_actions', ['ember'],
 
 
             open: function (users, callback) {
+                this.view.open();
                 this.clear();
+
                 this.set('callback', callback);
                 this.set('users', users instanceof Array ? users : [users]);
-                $('#user-actions-popup').popup('open');
             },
 
 
             close: function () {
+                this.view.close();
                 this.clear();
-                $('#user-actions-popup').popup('close');
             },
 
 
@@ -86,13 +88,11 @@ define('app/controllers/user_actions', ['ember'],
                 });
             },
 
+
             clear: function () {
                 this.set('users', null)
                     .set('callback', null)
                     .set('additionalDays', null);
-
-                $('#extend-plan-bundle').hide();
-                $('#select-promo-code').hide();
             }
         });
     }

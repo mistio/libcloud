@@ -1,24 +1,14 @@
-define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list.html'],
+define('app/views/promo_list', ['app/views/page'],
     //
     //  Promo List View
     //
     //  @returns Class
     //
-    function (PageView, promo_list_html) {
+    function (PageView) {
 
         'use strict';
 
         return PageView.extend({
-
-
-            //
-            //
-            //  Properties
-            //
-            //
-
-
-            template: Ember.Handlebars.compile(promo_list_html),
 
 
             //
@@ -72,13 +62,13 @@ define('app/views/promo_list', ['app/views/page', 'text!app/templates/promo_list
 
 
                 selectClicked: function () {
-                    $('#select-promos-popup').popup('open');
+                    $('#select-promos').popup('open');
                 },
 
 
                 selectionModeClicked: function (mode) {
 
-                    $('#select-promos-popup').popup('close');
+                    $('#select-promos').popup('close');
 
                     Ember.run(function () {
                         Mist.promosController.content.forEach(function (promo) {

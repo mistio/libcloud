@@ -4,7 +4,7 @@ define('app/models/promo', ['ember'],
     //
     //  @returns Class
     //
-    function() {
+    function () {
 
         'use strict';
 
@@ -27,7 +27,9 @@ define('app/models/promo', ['ember'],
             duration: null,
             urlToken: null,
             expiration: null,
+            description: null,
             sendToPurchase: null,
+            stripeCouponId: null,
 
 
             //
@@ -37,7 +39,7 @@ define('app/models/promo', ['ember'],
             //
 
 
-            init: function() {
+            init: function () {
                 this.set('id', this.title);
             }
         });

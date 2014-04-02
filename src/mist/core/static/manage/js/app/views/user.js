@@ -1,10 +1,10 @@
-define('app/views/user', ['app/views/page', 'text!app/templates/user.html'],
+define('app/views/user', ['app/views/page'],
     //
     //  User View
     //
     //  @returns Class
     //
-    function (PageView, user_html) {
+    function (PageView) {
 
         'use strict';
 
@@ -19,7 +19,6 @@ define('app/views/user', ['app/views/page', 'text!app/templates/user.html'],
 
 
             user: null,
-            template: Ember.Handlebars.compile(user_html),
 
 
             //
