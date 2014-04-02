@@ -140,7 +140,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             _createPromo: function (promo) {
                 Ember.run(this, function () {
                     this.content.pushObject(Promo.create(promo));
-                    that.trigger('onPromoListChange');
+                    this.trigger('onPromoListChange');
                 });
             },
 
