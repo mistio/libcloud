@@ -1193,6 +1193,14 @@ def get_stats(request):
                                        start, stop, step, expression)
 
 
+@view_config(route_name='find_metrics', request_method='GET', renderer='json')
+def find_metrics(request):
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    return mist.core.methods.find_metrics(user, backend_id, machine_id)
+
+
 @view_config(route_name='rules', request_method='POST', renderer='json')
 def update_rule(request):
     """Create or update a rule."""

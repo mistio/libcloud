@@ -435,6 +435,24 @@ def get_stats(user, backend_id, machine_id,
     return resp.json()
 
 
+def find_metrics(user, backend_id, machine_id):
+    machine = user.backends[backend_id].machines[machine_id]
+    if not machine.hasMonitoring:
+        raise ForbiddenError("Machine doesn't have monitoring enabled.")
+    if not machine.monitor_server:
+        raise NotFoundError("Monitor server not found.")
+    url = "%s/machines/%s/metrics" % (machine.monitor_server.uri, machine.uuid)
+    try:
+        resp = requests.get(url)
+    except Exception as exc:
+        log.error("Exception finding metrics: %r", exc)
+        raise ServiceUnavailableError()
+    if not resp.ok:
+        log.error("Got error from monitor server: %s", resp.text)
+        raise ServiceUnavailableError()
+    return resp.json()
+
+
 def get_loadavg(user, backend_id, machine_id, start='', stop=''):
     """Get the loadavg png displayed in the machines list view."""
     machine = user.backends[backend_id].machines[machine_id]

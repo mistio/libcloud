@@ -60,6 +60,8 @@ def main(global_config, **settings):
                      '/backends/{backend}/machines/{machine}/monitoring')
     config.add_route('deploy_collectd_script', '/deploy_script')
     config.add_route('stats', '/backends/{backend}/machines/{machine}/stats')
+    config.add_route('find_metrics',
+                     '/backends/{backend}/machines/{machine}/metrics')
     config.add_route('monitoring', '/monitoring')
 
     config.add_route('machines', '/backends/{backend}/machines')
