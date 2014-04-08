@@ -161,12 +161,25 @@ class MonitorServer(OODict):
     users = IntField()
 
 
+class Metric(OODict):
+    """A custom metric"""
+
+    name = StrField()
+    target = StrField()
+    unit = StrField()
+
+
+class Metrics(FieldsDict):
+    _item_type = make_field(Metric)
+
+
 class Machine(mist.io.model.Machine):
     """A monitored machine in the machines list of some backend"""
 
     hasMonitoring = BoolField()
     monitor_server = make_field(MonitorServer)()
     collectd_password = StrField()
+    metrics = ListField()  # list of metric_id's
 
 
 class Machines(FieldsDict):
@@ -217,6 +230,7 @@ class User(mist.io.model.User):
     card = StrField()
     selected_plan = StrField()
     promo_codes = ListField()
+    metrics = make_field(Metrics)()
 
     password_reset_token_ip_addr = StrField()
     password_reset_token = StrField()

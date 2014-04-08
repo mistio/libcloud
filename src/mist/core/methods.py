@@ -26,7 +26,7 @@ from mist.core import config
 from mist.core.helpers import send_email, log_event, choose_monitor_server
 from mist.core.helpers import get_rand_token
 from mist.core.helpers import mac_sign, mac_verify
-from mist.core.model import Machine, Rule, Plan, Promo
+from mist.core.model import Machine, Rule, Plan, Promo, Metric
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
 from mist.core.exceptions import MonitorServerUnavailableError
@@ -35,6 +35,7 @@ from mist.core.exceptions import RequiredParameterMissingError
 from mist.core.exceptions import ForbiddenError
 from mist.core.exceptions import MachineNotFoundError
 from mist.core.exceptions import InternalServerError
+from mist.core.exceptions import ConflictError
 
 from mist.io.methods import ssh_command
 from mist.io.methods import reboot_machine, destroy_machine
@@ -450,7 +451,74 @@ def find_metrics(user, backend_id, machine_id):
     if not resp.ok:
         log.error("Got error from monitor server: %s", resp.text)
         raise ServiceUnavailableError()
-    return resp.json()
+    target_list = resp.json()
+    custom_metrics = {metric.target: metric_id
+                      for metric_id, metric in user.metrics.items()}
+    metrics = []
+    for target in target_list:
+        if target in custom_metrics:
+            metric_id = custom_metrics[target]
+            metric = user.metrics[metric_id]
+        else:
+            metric = Metric()
+            metric.target = target
+            metric.name = target.replace('%(head)s.', '').replace('.', ' ')
+            metric_id = None
+        metric_dict = metric.as_dict()
+        metric_dict['id'] = metric_id
+        metrics.append(metric_dict)
+    return metrics
+
+
+def add_metric(user, target, name="", unit="", backend_id="", machine_id=""):
+    with user.lock_n_load():
+        if not backend_id or not machine_id or \
+           backend_id not in user.backends or \
+           machine_id not in user.backends[backend_id].machines:
+            backend_id = machine_id = ""
+        for metric_id, metric in user.metrics.items():
+            if metric.target == target:
+                raise ConflictError("Metric for this target already exists")
+        metric_id = get_rand_token(32)
+        metric = Metric()
+        metric.name = name
+        metric.target = target
+        metric.unit = unit
+        if backend_id in user.backends:
+            if machine_id in user.backends[backend_id].machines:
+                machine = user.backends[backend_id].machines[machine_id]
+                machine.metrics.append(metric_id)
+        user.metrics[metric_id] = metric
+        user.save()
+    return metric_id
+
+
+def update_metric(user, metric_id, name=None, unit=None):
+    with user.lock_n_load():
+        if metric_id not in user.metrics:
+            raise NotFoundError("Invalid metric_id")
+        metric = user.metrics[metric_id]
+        if name is not None:
+            metric.name = name
+        if unit is not None:
+            metric.unit = unit
+        user.save()
+
+
+def remove_metric(user, metric_id):
+    with user.lock_n_load():
+        if metric_id not in user.metrics:
+            raise NotFoundError("Invalid metric_id")
+        metric = user.metrics[metric_id]
+        for rule_id, rule in user.rules.items():
+            if rule.metric == metric_id:
+                delete_rule(user, rule_id)
+        for backend_id, backend in user.backends.items():
+            for machine_id, machine in backend.machines.items():
+                if metric_id in machine.metrics:
+                    machine.metrics.remove(metric_id)
+        del user.metrics[metric_id]
+        user.save()
 
 
 def get_loadavg(user, backend_id, machine_id, start='', stop=''):

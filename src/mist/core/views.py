@@ -1193,12 +1193,51 @@ def get_stats(request):
                                        start, stop, step, expression)
 
 
-@view_config(route_name='find_metrics', request_method='GET', renderer='json')
+@view_config(route_name='machine_metrics', request_method='GET',
+             renderer='json')
 def find_metrics(request):
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
     return mist.core.methods.find_metrics(user, backend_id, machine_id)
+
+
+@view_config(route_name='metrics', request_method='POST', renderer='json')
+def add_metric(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    name = params.get('name')
+    target = params.get('target')
+    unit = params.get('unit', '')
+    backend_id = params.get('backend_id')
+    machine_id = params.get('machine_id')
+    if not name:
+        raise RequiredParameterMissingError('name')
+    if not target:
+        raise RequiredParameterMissingError('target')
+    metric_id = mist.core.methods.add_metric(
+        user, target=target, name=name, unit=unit,
+        backend_id=backend_id, machine_id=machine_id,
+    )
+    return {'metric_id': metric_id}
+
+
+@view_config(route_name='metric', request_method='PUT', renderer='json')
+def update_metric(request):
+    user = user_from_request(request)
+    metric_id = request.matchdict['metric_id']
+    name = params.get('name')
+    unit = params.get('unit')
+    mist.core.methods.update_metric(user, metric_id, name=name, unit=unit)
+    return {}
+
+
+@view_config(route_name='metric', request_method='DELETE', renderer='json')
+def remove_metric(request):
+    user = user_from_request(request)
+    metric_id = request.matchdict['metric_id']
+    mist.core.methods.remove_metric(user, metric_id)
+    return {}
 
 
 @view_config(route_name='rules', request_method='POST', renderer='json')

@@ -60,8 +60,10 @@ def main(global_config, **settings):
                      '/backends/{backend}/machines/{machine}/monitoring')
     config.add_route('deploy_collectd_script', '/deploy_script')
     config.add_route('stats', '/backends/{backend}/machines/{machine}/stats')
-    config.add_route('find_metrics',
+    config.add_route('machine_metrics',
                      '/backends/{backend}/machines/{machine}/metrics')
+    config.add_route('metrics', '/metrics')
+    config.add_route('metric', '/metrics/{metric}')
     config.add_route('monitoring', '/monitoring')
 
     config.add_route('machines', '/backends/{backend}/machines')
@@ -80,7 +82,6 @@ def main(global_config, **settings):
     config.add_route('promo_codes', '/promo_codes')
     config.add_route('promo_code', '/promo_codes/{promo_code}')
     config.add_route('users', '/users')
-    config.add_route('metrics', '/metrics')
     config.add_route('user_actions', '/users/{user}')
     config.add_route('invitation', '/invitation')
     config.add_route('set_password', '/set_password')
