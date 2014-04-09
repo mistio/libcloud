@@ -16,6 +16,7 @@
 
 /* Splash
 -----------------------------------------------------------------------------------------------------------*/
+
 #splash {
     width: 100%;
     height: 100%;
@@ -25,6 +26,7 @@
     background: linear-gradient(#3c3c3c, #111);
     z-index: 100000;
 }
+
 .mist-logo {
     width: 280px;
     height: 280px;
@@ -39,23 +41,29 @@
 
 /* Page formating
 -----------------------------------------------------------------------------------------------------------*/
+
 body {
     background-color: #F9F9F9 !important;
 }
+
 .ui-mobile, .ui-mobile body {
     height: 0 !important;
 }
+
 .ui-page-active {
     min-height: 100% !important;
 }
+
 .small-padding {
     height: 10px;
     width: 100%;
 }
+
 .mid-padding {
     height: 50px;
     width: 100%;
 }
+
 .large-padding {
     height: 100px;
     width: 100%;
@@ -65,6 +73,7 @@ body {
 
 /* Ajax loader
 -----------------------------------------------------------------------------------------------------------*/
+
 .ajax-loader {
     background-image: url("../ajax-loader.gif");
     background-position: center !important;
@@ -77,6 +86,7 @@ body {
 
 /* Footer
 -----------------------------------------------------------------------------------------------------------*/
+
 .ui-footer {
     position: fixed;
     display: none;
@@ -84,10 +94,12 @@ body {
     width: 100%;
     bottom: 0;
 }
+
 .ui-footer table {
     margin-left: -1px;
     width: 100%;
 }
+
 .ui-footer a {
     padding-left: 0 !important;
     padding-right: 0 !important;
@@ -105,6 +117,7 @@ body {
 
 /* Text fields
 -----------------------------------------------------------------------------------------------------------*/
+
 textarea {
     height: 75px !important;
 }
@@ -112,6 +125,7 @@ textarea {
 
 /* Buttons
 -----------------------------------------------------------------------------------------------------------*/
+
 .ui-btn-icon-left {
     padding: .6em 1.1em .6em 2.5em !important;
 }
@@ -119,9 +133,11 @@ textarea {
 .ui-btn-icon-right {
     padding: .6em 2.5em .6em 1.1em !important;
 }
+
 .ok-cancel {
     width: 100%;
 }
+
 .ok-cancel > .ui-controlgroup-controls {
     width: 100%;
 }
@@ -138,27 +154,34 @@ textarea {
 /* Checkbox link
 -----------------------------------------------------------------------------------------------------------*/
 
-.checkbox-link .ui-grid-a, .checkbox-link .ui-grid-b {
+.checkbox-link .ui-grid-a,
+.checkbox-link .ui-grid-b {
     padding-top: 12px;
 }
+
 .checkbox-link a {
     height: 40px;
 }
+
 .checkbox-link h3 {
     width: 65%;
     display: inline-block !important;
 }
+
 .checkbox-link .state h3 {
     width: auto;
     margin-left: 10px;
 }
+
 .checkbox-link .ui-checkbox {
     margin: 0 !important;
     float:left;
 }
+
 .checkbox-link .ui-checkbox input {
     display: none;
 }
+
 .checkbox-link .ui-checkbox label {
     border-radius: 0.1875em 0 0 0.1875em;
     background-color: transparent;
@@ -166,6 +189,7 @@ textarea {
     border: none;
     height: 41px;
 }
+
 .checkbox-link .tag {
     border: 1px solid #bfbfbf;
     margin: 1px;
@@ -215,13 +239,16 @@ textarea {
 
 /* Side panel
 -----------------------------------------------------------------------------------------------------------*/
+
 .side-panel {
     width: 325px;
     min-height: 300px;
 }
+
 .side-panel .ui-panel-inner {
     padding: 7px;
 }
+
 .side-panel .ok-cancel a,
 .side-panel .ok-cancel button {
     width: 102px !important;
@@ -236,10 +263,12 @@ textarea {
 }
 
 @media only screen and  (max-width: 718px) {
-    .side-panel .ok-cancel a, .side-panel .ok-cancel button {
+    .side-panel .ok-cancel a,
+    .side-panel .ok-cancel button {
         width: 98px !important;
     }
 }
+
 
 /* Info table
 -----------------------------------------------------------------------------------------------------------*/
@@ -251,9 +280,11 @@ textarea {
     padding: 10px 12px;
     border-bottom: 1px solid #CFCFCF;
 }
+
 .info-table tr td:nth-child(2) {
     font-weight: bold;
 }
+
 .info-table {
     border-collapse: collapse;
     width: 100%;
