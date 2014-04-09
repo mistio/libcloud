@@ -3,7 +3,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
     //  Promos Controller
     //
     //  @returns Class
-    ///
+    //
     function (Promo) {
 
         'use strict';

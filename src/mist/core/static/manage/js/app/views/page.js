@@ -1,4 +1,4 @@
-define('app/views/page', ['app/views/templated', 'ember'],
+define('app/views/page', ['app/views/templated'],
     //
     //  Page View
     //
