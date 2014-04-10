@@ -93,6 +93,36 @@ FAILED_LOGIN_RATE_LIMIT = settings.get(
 
 ##### mist.core constants #####
 
+BUILTIN_METRICS = {
+    'cpu': {
+        'name': 'CPU',
+        'target': 'cpu',
+        'unit': '%',
+        'max_value': 100,
+    },
+    'load': {
+        'name': 'load',
+        'target': 'load',
+        'unit': '',
+        'max_value': 16,
+    },
+    'ram': {
+        'name': 'memory',
+        'target': 'ram',
+        'unit': '%',
+    },
+    'disk-write': {
+        'name': 'disk write',
+        'target': 'disk-write',
+        'unit': 'B/s',
+    },
+    'network-tx': {
+        'name': 'network transmitted',
+        'target': 'network-tx',
+        'unit': 'B/s',
+    },
+}
+
 PLANS = [
     {
         'title': 'Lite',

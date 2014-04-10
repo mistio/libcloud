@@ -1261,7 +1261,7 @@ def update_rule(request):
         rule_id = mist.core.methods.add_rule(user,
                                              backend_id=backend_id,
                                              machine_id=machine_id,
-                                             metric=metric,
+                                             metric_id=metric,
                                              operator=operator,
                                              value=value,
                                              action=action,
@@ -1269,7 +1269,7 @@ def update_rule(request):
     else:
         rule_id = mist.core.methods.update_rule(user,
                                                 rule_id=rule_id,
-                                                metric=metric,
+                                                metric_id=metric,
                                                 operator=operator,
                                                 value=value,
                                                 action=action,

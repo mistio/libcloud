@@ -571,15 +571,29 @@ def _alert_action(user, rule_id, value, triggered, timestamp,
     if value is None:
         # no data alert
         condition = "Monitoring data unavailable"
-        metric = "Monitoring data"
-        formatted_value = "unavailable"
+        label = "Monitoring data"
+        fval = "unavailable"
     else:
         # regular alert
-        condition = str(rule)
-        formatted_value = rule.get_formatted_value(value)
         if not action:
             action = rule.action
-        metric = rule.metric
+        if rule.metric in config.BUILTIN_METRICS:
+            metric = Metric(config.BUILTIN_METRICS[rule.metric])
+        elif rule.metric in user.metrics:
+            metric = user.metrics[rule.metric]
+        else:
+            raise BadRequestError("Metric '%s' is not a builtin rule metric, "
+                                  "nor defined in user.metrics." % rule.metric)
+        label = metric.name
+        fval = metric.format_value(value)
+        if rule.operator == 'lt':
+            operator = "less than"
+        elif rule.operator == 'gt':
+            operator = "greater than"
+        else:
+            operator = rule.operator
+        condition = "%s %s %s for %s secs" % (metric.name, operator,
+                                              fval, rule.time_to_wait)
 
     state = "WARNING" if triggered else "OK"
     # calculate nice host label
@@ -616,7 +630,7 @@ def _alert_action(user, rule_id, value, triggered, timestamp,
     sender = 'alert@mist.io'
     subject = "[mist.io] *** %s *** from %s: %s" % (state,
                                                     machine.name,
-                                                    metric)
+                                                    label)
     body = config.ALERT_EMAIL_BODY % (machine.name,
                                       host,
                                       condition,
@@ -624,8 +638,8 @@ def _alert_action(user, rule_id, value, triggered, timestamp,
                                       action,
                                       local_time,
                                       state,
-                                      metric,
-                                      formatted_value,
+                                      label,
+                                      fval,
                                       time_ago,
                                       machine_link)
 
@@ -745,26 +759,24 @@ def delete_rule(user, rule_id):
         user.save()
 
 
-def add_rule(user, backend_id, machine_id, metric, operator, value, action,
+def add_rule(user, backend_id, machine_id, metric_id, operator, value, action,
              command=''):
     """Create a new rule."""
-    if metric == 'network-tx':
-        max_value = 12500
-    elif metric == 'disk-write':
-        max_value = 30000
-    else:
-        max_value = 100
+    machine = user.backends[backend_id].machines[machine_id]
+    if metric_id not in config.BUILTIN_METRICS and \
+       metric_id not in user.metrics:
+        raise BadRequestError("Metric '%s' is not a builtin rule metric, "
+                              "nor defined in user.metrics." % metric_id)
     rule_id = 'rule%d' % user.rule_counter
     # update rule locally
     rule = Rule()
     rule.backend = backend_id
     rule.machine = machine_id
     rule.rule_id = rule_id
-    rule.metric = metric
+    rule.metric = metric_id
     rule.operator = operator
     rule.value = value
     rule.command = command
-    rule.max_value = max_value
     rule.action = action
     with user.lock_n_load():
         user.rules[rule_id] = rule
@@ -774,19 +786,16 @@ def add_rule(user, backend_id, machine_id, metric, operator, value, action,
     return rule_id
 
 
-def update_rule(user, rule_id, metric='', operator='', value='',
+def update_rule(user, rule_id, metric_id='', operator='', value='',
                 action='', command=''):
     """Update an existing rule."""
+    if metric_id and metric_id not in config.BUILTIN_METRICS and \
+       metric_id not in user.metrics:
+        raise BadRequestError("Metric '%s' is not a builtin rule metric, "
+                              "nor defined in user.metrics." % metric_id)
     with user.lock_n_load():
-        if metric:
-            if metric == 'network-tx':
-                max_value = 12500
-            elif metric == 'disk-write':
-                max_value = 30000
-            else:
-                max_value = 100
-            user.rules[rule_id].metric = metric
-            user.rules[rule_id].max_value = max_value
+        if metric_id:
+            user.rules[rule_id].metric = metric_id
         if operator:
             user.rules[rule_id].operator = operator
         if value:
@@ -807,8 +816,15 @@ def _push_rule(user, rule_id):
     """
     rule = user.rules[rule_id]
     machine = user.backends[rule.backend].machines[rule.machine]
+    if rule.metric in config.BUILTIN_METRICS:
+        metric = Metric(config.BUILTIN_METRICS[rule.metric])
+    elif rule.metric in user.metrics:
+        metric = user.metrics[rule.metric]
+    else:
+        raise BadRequestError("Metric '%s' is not a builtin rule metric, "
+                              "nor defined in user.metrics." % rule.metric)
     payload = {
-        'metric': rule.metric,
+        'metric': metric.target,
         'operator': rule.operator,
         'value': rule.value,
         'reminder_list': [],  # not yet implemented

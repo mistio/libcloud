@@ -66,31 +66,6 @@ class Rule(OODict):
     action = StrField()
     time_to_wait = IntField(60)  # currently unused
 
-    def get_formatted_value(self, value=None):
-        if value is None:
-            value = self.value
-        if self.metric == 'cpu':
-            formatted_value = '%.1f%%' % float(value)
-        elif self.metric == 'ram':
-            formatted_value = '%.1f%%' % float(value)
-        elif self.metric in ('network-tx', 'disk-write'):
-            formatted_value = '%.1f KB/s' % float(value)
-        else:
-            formatted_value = str(value)
-        return formatted_value
-
-    def __str__(self):
-        if self.operator == 'lt':
-            operator = "less than"
-        elif self.operator == 'gt':
-            operator = "greater than"
-        else:
-            operator = "?"
-        condition = "%s %s %s for %s seconds" % (self.metric,
-                                                 operator,
-                                                 self.get_formatted_value(),
-                                                 self.time_to_wait)
-        return condition
 
 class Rules(FieldsDict):
     _item_type = make_field(Rule)
@@ -167,6 +142,22 @@ class Metric(OODict):
     name = StrField()
     target = StrField()
     unit = StrField()
+
+    def format_value(self, value):
+        if self.unit in ('B', 'B/s'):
+            if value < 1024:
+                fval = "%d B" % value
+            elif value < 1024 * 1024:
+                fval = "%.1f KB" % (value / 1024)
+            else:
+                fval = "%.1f MB" % (value / 1024 / 1024)
+            if self.unit == 'B/s':
+                fval += '/s'
+        elif self.unit in ('%'):
+            fval = "%.1f%%" % value
+        else:
+            fval = "%s %s" % (value, self.unit)
+        return fval
 
 
 class Metrics(FieldsDict):
