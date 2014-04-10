@@ -111,13 +111,23 @@ BUILTIN_METRICS = {
         'target': 'ram',
         'unit': '%',
     },
+    'disk-read': {
+        'name': 'Disks Read',
+        'target': 'disk-read',
+        'unit': 'B/s',
+    },
     'disk-write': {
-        'name': 'disk write',
+        'name': 'Disks Write',
         'target': 'disk-write',
         'unit': 'B/s',
     },
+    'network-rx': {
+        'name': 'Ifaces Rx',
+        'target': 'network-rx',
+        'unit': 'B/s',
+    },
     'network-tx': {
-        'name': 'network transmitted',
+        'name': 'Ifaces Tx',
         'target': 'network-tx',
         'unit': 'B/s',
     },
