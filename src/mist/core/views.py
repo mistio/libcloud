@@ -1226,6 +1226,7 @@ def add_metric(request):
 def update_metric(request):
     user = user_from_request(request)
     metric_id = request.matchdict['metric_id']
+    params = params_from_request(request)
     name = params.get('name')
     unit = params.get('unit')
     mist.core.methods.update_metric(user, metric_id, name=name, unit=unit)
