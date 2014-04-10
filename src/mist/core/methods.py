@@ -592,8 +592,9 @@ def _alert_action(user, rule_id, value, triggered, timestamp,
             operator = "greater than"
         else:
             operator = rule.operator
+        fthresh = metric.format_value(rule.value)
         condition = "%s %s %s for %s secs" % (metric.name, operator,
-                                              fval, rule.time_to_wait)
+                                              fthresh, rule.time_to_wait)
 
     state = "WARNING" if triggered else "OK"
     # calculate nice host label
