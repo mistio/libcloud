@@ -1288,7 +1288,7 @@ def update_rule(request):
 
     log.debug("I'm in update_rule and will save the rules dict: %s",
               user.rules.keys())
-    return {'id': rule_id, 'max_value': user.rules[rule_id].max_value}
+    return {'id': rule_id}
 
 
 @view_config(route_name='rule', request_method='DELETE')
