@@ -140,7 +140,7 @@ class Metric(OODict):
     name = StrField()
     target = StrField()
     unit = StrField()
-    max_value = StrField()
+    max_value = FloatField()
 
     def format_value(self, value):
         if self.unit in ('B', 'B/s'):
