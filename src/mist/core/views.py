@@ -1062,7 +1062,7 @@ def check_monitoring(request):
         'current_plan': curr_plan_as_dict(user),
         'machines': monitored_machines,
         'rules': rules,
-        'builting_metrics': config.BUILTIN_METRICS,
+        'builtin_metrics': config.BUILTIN_METRICS,
         'custom_metrics': custom_metrics,
         'user_details': {
             'name': "%s %s" % (user.first_name, user.last_name),
