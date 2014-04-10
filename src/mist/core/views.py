@@ -1236,7 +1236,7 @@ def add_metric(request):
 @view_config(route_name='metric', request_method='PUT', renderer='json')
 def update_metric(request):
     user = user_from_request(request)
-    metric_id = request.matchdict['metric_id']
+    metric_id = request.matchdict['metric']
     params = params_from_request(request)
     name = params.get('name')
     unit = params.get('unit')
@@ -1247,7 +1247,7 @@ def update_metric(request):
 @view_config(route_name='metric', request_method='DELETE', renderer='json')
 def remove_metric(request):
     user = user_from_request(request)
-    metric_id = request.matchdict['metric_id']
+    metric_id = request.matchdict['metric']
     mist.core.methods.remove_metric(user, metric_id)
     return {}
 
