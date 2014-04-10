@@ -1043,26 +1043,27 @@ def check_monitoring(request):
     """Check which machines have monitoring enabled."""
 
     user = user_from_request(request, ext_auth=True)
-    metrics = {}
+    custom_metrics = {}
     for metric_id  in user.metrics:
         metric_dict = user.metrics[metric_id].as_dict()
         metric_dict['machines'] = []
-        metrics[metric_id] = metric_dict
+        custom_metrics[metric_id] = metric_dict
     monitored_machines = []
     for backend_id, backend in user.backends.iteritems():
         for machine_id, machine in backend.machines.iteritems():
             if machine.hasMonitoring:
                 monitored_machines.append([backend_id, machine_id])
                 for metric_id in machine.metrics:
-                    if metric_id in metrics:
-                        machines = metrics[metric_id]['machines']
+                    if metric_id in custom_metrics:
+                        machines = custom_metrics[metric_id]['machines']
                         machines.append((backend_id, machine_id))
     rules = {rule_id: user.rules[rule_id].as_dict() for rule_id in user.rules}
     return {
         'current_plan': curr_plan_as_dict(user),
         'machines': monitored_machines,
         'rules': rules,
-        'metrics': metrics,
+        'builting_metrics': config.BUILTIN_METRICS,
+        'custom_metrics': custom_metrics,
         'user_details': {
             'name': "%s %s" % (user.first_name, user.last_name),
             'company_name': user.feedback.company_name,
