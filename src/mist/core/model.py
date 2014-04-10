@@ -54,9 +54,7 @@ pwd_context = CryptContext(
 
 class Rule(OODict):
     rule_action = StrField()
-    ## uuid = StrField()
-    max_value = IntField()
-    metric = StrField()
+    metric = StrField()  # metric_id for builtin or custom metric
     value = StrField()
     machine = StrField()  # should be machine_id
     backend = StrField()  # sould be backend_id
@@ -142,6 +140,7 @@ class Metric(OODict):
     name = StrField()
     target = StrField()
     unit = StrField()
+    max_value = StrField()
 
     def format_value(self, value):
         if self.unit in ('B', 'B/s'):
