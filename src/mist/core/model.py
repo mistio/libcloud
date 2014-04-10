@@ -146,15 +146,15 @@ class Metric(OODict):
     def format_value(self, value):
         if self.unit in ('B', 'B/s'):
             if value < 1024:
-                fval = "%d B" % value
+                fval = "%d B" % int(value)
             elif value < 1024 * 1024:
-                fval = "%.1f KB" % (value / 1024)
+                fval = "%.1f KB" % (float(value) / 1024)
             else:
-                fval = "%.1f MB" % (value / 1024 / 1024)
+                fval = "%.1f MB" % (float(value) / 1024 / 1024)
             if self.unit == 'B/s':
                 fval += '/s'
         elif self.unit in ('%'):
-            fval = "%.1f%%" % value
+            fval = "%.1f%%" % float(value)
         else:
             fval = "%s %s" % (value, self.unit)
         return fval
