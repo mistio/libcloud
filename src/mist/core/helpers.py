@@ -14,7 +14,7 @@ from random import randrange
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 import smtplib
 from random import getrandbits
-from email.utils import formatdate
+from email.utils import formatdate, make_msgid
 import urllib
 import traceback
 from functools import wraps
@@ -452,7 +452,8 @@ def send_email(subject, body, recipients, sender=None):
         "From: %s" % sender,
         "To: %s" % ", ".join(recipients),
         "Subject: %s" % subject,
-        "Date: %s" % formatdate()
+        "Date: %s" % formatdate(),
+        "Message-ID: %s" % make_msgid()
     ]
     message = "%s\r\n\r\n%s" % ("\r\n".join(headers), body)
     mail_settings = config.MAILER_SETTINGS
