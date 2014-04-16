@@ -4,12 +4,14 @@ Functions that are actions should be decorated accordingly.
 They should take as input a collection of User instances.
 
 """
+
 import csv
 
 from time import time
 from datetime import datetime
 
 from mist.core.helpers import send_email
+from mist.core.helpers import ts_to_str
 from mist.core.model import Promo
 from mist.core.scripts.manage_users.base import action
 from mist.core.scripts.manage_users.chaos_migration import migrate_chaos
@@ -21,40 +23,41 @@ from mist.core import config
 def print_csv(users):
     """Export all users to csv."""
     with open('mist-%s.csv' % int(time()), 'wb') as csvfile:
-        mistwriter = csv.writer(csvfile)      
+        mistwriter = csv.writer(csvfile)
         index = 1
-        mistwriter.writerow(['email',
-                             'first_name',
-                             'last_name', 
-                             'status',
-                             'registration_date',
-                             'activation_date',
-                             'last_login',
-                             'total_machine_count',
-                             'monitored_machines',
-                             'rule_counter',
-                             'selected_plan',
-                             'plan_started',
-                             'plan_expires',
-                             'feedback'
-                             ])
+        mistwriter.writerow([
+            'email',
+            'first_name',
+            'last_name',
+            'status',
+            'registration_date',
+            'activation_date',
+            'last_login',
+            'total_machine_count',
+            'monitored_machines',
+            'rule_counter',
+            'selected_plan',
+            'plan_started',
+            'plan_expires',
+            'feedback',
+        ])
         for user in users:
-            mistwriter.writerow([user.email,
-                                 user.first_name,
-                                 user.last_name,
-                                 user.status,
-                                 datetime.fromtimestamp(user.registration_date).strftime('%Y-%m-%d %H:%M:%S'),
-                                 user.activation_date and datetime.fromtimestamp(user.activation_date).strftime('%Y-%m-%d %H:%M:%S') or '',
-                                 user.last_login and datetime.fromtimestamp(user.last_login).strftime('%Y-%m-%d %H:%M:%S') or '',
-                                 user.total_machine_count,
-                                 user.count_mon_machines(),
-                                 user.rule_counter,
-                                 len(user.plans) and user.plans[-1].title or '',
-                                 len(user.plans) and datetime.fromtimestamp(user.plans[-1].started).strftime('%Y-%m-%d %H:%M:%S') or '',
-                                 len(user.plans) and datetime.fromtimestamp(user.plans[-1].expiration).strftime('%Y-%m-%d %H:%M:%S') or '',
-                                 user.feedback.submitted,
-                                 ]
-                                )
+            mistwriter.writerow([
+                user.email,
+                user.first_name,
+                user.last_name,
+                user.status,
+                datetime.fromtimestamp(user.registration_date).strftime('%Y-%m-%d %H:%M:%S'),
+                user.activation_date and datetime.fromtimestamp(user.activation_date).strftime('%Y-%m-%d %H:%M:%S') or '',
+                user.last_login and datetime.fromtimestamp(user.last_login).strftime('%Y-%m-%d %H:%M:%S') or '',
+                user.total_machine_count,
+                user.count_mon_machines(),
+                user.rule_counter,
+                len(user.plans) and user.plans[-1].title or '',
+                len(user.plans) and datetime.fromtimestamp(user.plans[-1].started).strftime('%Y-%m-%d %H:%M:%S') or '',
+                len(user.plans) and datetime.fromtimestamp(user.plans[-1].expiration).strftime('%Y-%m-%d %H:%M:%S') or '',
+                user.feedback.submitted,
+            ])
         index += 1
 
 
@@ -65,9 +68,9 @@ def print_users(users):
     for user in users:
         print "%3d: %s %s %s" % (index, user.email,
                                  user.first_name, user.last_name)
-        index += 1        
+        index += 1
 
- 
+
 @action
 def print_long(users):
     """Print all users with their details."""
@@ -293,3 +296,38 @@ def check_monitoring(users):
             for machine_id, machine in backend.machines.items():
                 if machine.hasMonitoring:
                     check_monitored_machine(user, backend_id, machine_id)
+
+
+@action
+def send_conf_email(users):
+    subject = "[mist.io] Confirm your registration"
+    body_template = """Hi %(name)s,
+
+A while ago, on %(reg_date)s, you registered for Mist.io using this email
+address. Mist.io brings cloud management in your pocket and simplifies server
+monitoring across providers.
+
+To see how Mist.io can help you improve your system's uptime and take advantage
+of our 15 day free trial, you need to activate your account.
+
+Starting next week, inactive accounts will be periodically deleted, so please
+go ahead and activate yours now by clicking the link below:
+
+%(core_uri)s/confirm?key=%(key)s
+
+Best regards,
+mist.io
+"""
+    for user in users:
+        if user.status != 'pending':
+            print "User %s has status '%s', will NOT send confirmation email"
+            continue
+        body = body_template % {
+            'name': user.first_name or "there",
+            'core_uri': config.CORE_URI,
+            'email': user.email,
+            'key': user.activation_key,
+            'reg_date': ts_to_str(user.registration_date),
+        }
+        print "sending email to %s" % user.email
+        print send_email(subject, body, user.email)

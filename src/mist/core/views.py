@@ -986,7 +986,8 @@ def set_password(request):
             plan.started = time()
             plan.expiration = time() + 60 * 60 * 24 * 15
             plan.isTrial = True
-            user.plans = [plan]
+            user.plans = []
+            user.plans.append(plan)
 
             user.save()
         # log in user
