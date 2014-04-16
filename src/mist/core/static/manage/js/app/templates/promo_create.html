@@ -55,32 +55,36 @@
             </div>
 
             <label>Plans:</label>
-            <div data-role="controlgroup">
-                <label>{{view Mist.Checkbox
-                              data-mini="true"
-                              checkedBinding="Mist.promoCreateController.newPromo.hasBasic"}}
-                        Basic
-                </label>
-                <label>{{view Mist.Checkbox
-                              data-mini="true"
-                              checkedBinding="Mist.promoCreateController.newPromo.hasStartup"}}
-                        Startup
-                </label>
+            <div class="ui-controlgroup ui-controlgroup-vertical ui-corner-all">
+                <div class="ui-controlgroup-controls">
+                    <label>{{view Mist.Checkbox
+                                  data-mini="true"
+                                  checkedBinding="Mist.promoCreateController.newPromo.hasBasic"}}
+                            Basic
+                    </label>
+                    <label>{{view Mist.Checkbox
+                                  data-mini="true"
+                                  checkedBinding="Mist.promoCreateController.newPromo.hasStartup"}}
+                            Startup
+                    </label>
+                </div>
             </div>
 
 
             <label>Other options:</label>
-            <div data-role="controlgroup">
-                <label>{{view Mist.Checkbox
-                              data-mini="true"
-                              checkedBinding="Mist.promoCreateController.newPromo.sendToPurchase"}}
-                        Redirect to account page after registration
-                </label>
-                <label>{{view Mist.Checkbox
-                              data-mini="true"
-                              checkedBinding="Mist.promoCreateController.newPromo.useStripe"}}
-                        Require credit card
-                </label>
+            <div class="ui-controlgroup ui-controlgroup-vertical ui-corner-all">
+                <div class="ui-controlgroup-controls">
+                    <label>{{view Mist.Checkbox
+                                  data-mini="true"
+                                  checkedBinding="Mist.promoCreateController.newPromo.sendToPurchase"}}
+                            Redirect to account page after registration
+                    </label>
+                    <label>{{view Mist.Checkbox
+                                  data-mini="true"
+                                  checkedBinding="Mist.promoCreateController.newPromo.useStripe"}}
+                            Require credit card
+                    </label>
+                </div>
             </div>
 
 
@@ -89,7 +93,7 @@
             {{/if}}
 
 
-            <div class="ok-cancel" data-role="ui-grid-a">
+            <div class="ok-cancel ui-grid-a">
                 <div class="ui-block-a">
                     <a class="ui-btn ui-corner-all ui-btn-a" {{action "backClicked" target="view"}}>Back</a>
                 </div>
