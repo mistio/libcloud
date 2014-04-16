@@ -807,16 +807,6 @@ def register(request):
         user.status = 'pending'
         user.activation_key = get_rand_token()
         user.selected_plan = selected_plan
-
-        # activate trial
-        plan = Plan()
-        plan.title = 'Startup'
-        plan.machine_limit = 20
-        plan.started = time()
-        plan.expiration = time() + 60 * 60 * 24 * 15
-        plan.isTrial = True
-        user.plans.append(plan)
-
         user.create()
 
         # assign promo if applicable
@@ -863,7 +853,6 @@ def confirm(request):
     with user.lock_n_load():
         user.password_set_token = token
         user.password_set_token_created = time()
-        user.last_login = time()
         log.debug("will now save (register)")
         user.save()
 
@@ -988,6 +977,18 @@ def set_password(request):
             user.password_set_token_created = 0
             selected_plan = user.selected_plan
             user.selected_plan = ''
+            user.last_login = time()
+
+            # activate trial
+            plan = Plan()
+            plan.title = 'Startup'
+            plan.machine_limit = 20
+            plan.started = time()
+            plan.expiration = time() + 60 * 60 * 24 * 15
+            plan.isTrial = True
+            user.plans = []
+            user.plans.append(plan)
+
             user.save()
         # log in user
         session = request.environ['beaker.session']
