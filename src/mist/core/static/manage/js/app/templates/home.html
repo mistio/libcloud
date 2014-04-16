@@ -9,23 +9,34 @@
 
     </div>
 
-    <div role="main" class="content" data-theme="a">
+    <div role="main" class="ui-content" data-theme="a">
 
         <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow">
+
             <li class="ui-li-has-count ui-first-child">
+
                 <a class="ui-btn ui-btn-icon-right ui-icon-carat-r" href="#/users">
+
                     Users
+
                     {{#if Mist.usersController.loading}}
                         <div class="ajax-loader"></div>
                     {{/if}}
+
                     <span class="ui-li-count ui-body-a">{{Mist.usersController.content.length}}</span>
                 </a>
             </li>
+
             <li class="ui-li-has-count ui-last-child">
+
                 <a class="ui-btn ui-btn-icon-right ui-icon-carat-r" href="#/promos">
+
                     Promos
+
                     {{#if Mist.promosController.loading}}
+
                         <div class="ajax-loader"></div>
+
                     {{/if}}
                     <span class="ui-li-count ui-body-a">{{Mist.promosController.content.length}}</span>
                 </a>

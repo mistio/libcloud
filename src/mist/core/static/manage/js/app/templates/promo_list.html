@@ -1,10 +1,11 @@
-<div id="promo-list-page" data-role="page" class="ui-page-active">
+<div id="promo-list-page" class="ui-page-active ui-page ui-page-theme-a">
 
-    <div data-role="header" data-theme="b">
+    <div class="ui-header ui-bar-b">
 
-        <a class="responsive-button" data-icon="home" href="#">Home</a>
+        <a class="ui-btn ui-btn-left ui-btn-icon-left ui-icon-home
+            ui-corner-all responsive-button" href="#">Home</a>
 
-        <h1>Promos</h1>
+        <h1 class="ui-title">Promos</h1>
 
     </div>
 
@@ -20,11 +21,21 @@
            {{action "createClicked" target="view"}}>Create
         </a>
 
-        <ul class="checkbox-list"
+        <form class="ui-filterable">
+            <div class="ui-input-search ui-body-inherit ui-corner-all ui-shadow-inset ui-input-has-clear">
+                <input id="promo-filter" placeholder="Filter promos..." data-inset="false"
+                    data-enhanced="true" data-type="search">
+                <a class="ui-input-clear ui-btn ui-icon-delete ui-btn-icon-notext
+                    ui-corner-allui-input-clear-hidden"></a>
+            </div>
+        </form>
+
+        <ul class="checkbox-list ui-listview ui-listview-inset ui-corner-all ui-shadow"
             data-role="listview"
             data-filter="true"
-            data-inset="true"
-            data-filter-placeholder="Filter promos ...">
+            data-enhanced="true"
+            data-input="#promo-filter"
+            data-inset="true">
             {{#each Mist.promosController.content}}
                 {{view Mist.promoListItemView promoBinding="this" class="checkbox-link"}}
             {{/each}}
@@ -60,7 +71,7 @@
         </div>
     </div>
 
-    <div data-role="footer" data-theme="b">
+    <div class="ui-footer ui-bar-b">
         <a class="ui-btn ui-corner-all ui-btn-icon-left ui-icon-delete"
                 {{action "deleteClicked" target="view"}}>Delete</a>
     </div>
