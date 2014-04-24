@@ -66,6 +66,8 @@ CSS_BUILD = settings.get("CSS_BUILD", False)
 JS_BUILD = settings.get("JS_BUILD", False)
 JS_LOG_LEVEL = settings.get("JS_LOG_LEVEL", 3)
 
+GITHUB_BOT_TOKEN = settings.get("GITHUB_BOT_TOKEN", "")
+
 BACKENDS = settings.get("BACKENDS", {})
 KEYPAIRS = settings.get("KEYPAIRS", {})
 BACKEND_KEYS = settings.get(
