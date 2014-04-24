@@ -40,6 +40,10 @@
 # JS_BUILD = False
 # JS_LOG_LEVEL = 3
 
+## API token for gh_exc bot that parses exception logs and posts
+## them as issues to github (mist.core.scripts.gh_exc)
+# GITHUB_BOT_TOKEN = ""
+
 # BACKENDS = {}
 # KEYPAIRS = {}
 # BACKEND_KEYS = {
