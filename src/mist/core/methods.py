@@ -419,6 +419,11 @@ def get_stats(user, backend_id, machine_id,
     if not machine.monitor_server:
         raise NotFoundError("Monitor server not found.")
 
+    #FIXME
+    builtin_metrics = config.BUILTIN_METRICS.keys()
+    user_metrics = [metric.target for metric in user.metrics.values()]
+    expression = ",".join(builtin_metrics + user_metrics)
+
     uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)
     params = {'start': start,
               'stop': stop,
@@ -433,7 +438,26 @@ def get_stats(user, backend_id, machine_id,
         log.error("Error getting stats: %d: %s",
                   resp.status_code, resp.text)
         raise ServiceUnavailableError()
-    return resp.json()
+
+    raw_stats = resp.json()
+    proc_stats = []
+    for item in raw_stats:
+        metric_id = ""
+        metric_dict = {}
+        if item['target'] in config.BUILTIN_METRICS:
+            metric_id = item['target']
+            metric_dict = config.BUILTIN_METRICS[metric_id]
+        else:
+            for metric_id, metric in user.metrics.items():
+                if metric.target == item['target']:
+                    metric_dict = metric.as_dict()
+                    break
+            if not metric_dict:
+                continue
+        item.update(metric_dict)
+        item['metric_id'] = metric_id
+        proc_stats.append(item)
+    return proc_stats
 
 
 def find_metrics(user, backend_id, machine_id):
