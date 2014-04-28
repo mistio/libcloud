@@ -169,6 +169,14 @@
                 {{#each view.user.plans}}
                     <tr>
                         <td>{{this.time}}: {{this.title}} plan {{this.planAction}}</td>
+                        <td>
+                            {{#if this.promo_code}}
+                                Promo:
+                                {{#link-to "promo" this.promo_code}}
+                                    {{this.promo_code}}
+                                {{/link-to}}
+                            {{/if}}
+                        </td>
                    </tr>
                 {{/each}}
             </table>

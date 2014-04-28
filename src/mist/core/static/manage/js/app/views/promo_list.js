@@ -23,8 +23,6 @@ define('app/views/promo_list', ['app/views/page'],
                 // Add event listeners
                 Mist.promosController.on('onSelectedPromosChange', this, 'updateFooter');
 
-                this.updateFooter();
-
             }.on('didInsertElement'),
 
 

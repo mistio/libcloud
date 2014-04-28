@@ -1,10 +1,17 @@
-<label>{{view Mist.Checkbox checkedBinding="view.promo.selected"}}</label>
+<div class="ui-checkbox">
+    <label class="ui-btn ui-corner-all ui-btn-inherit ui-btn-icon-left ui-checkbox-off"
+        {{action "checkboxClicked" target="view"}}></label>
+</div>
 
-{{#link-to "promo" view.promo}}
+<a class="ui-btn ui-btn-icon-right ui-icon-carat-r" {{action "linkClicked" target="view"}}>
 
     <div class="ui-grid-a">
         <div class="ui-block-a promo-name">{{unbound view.promo.title}}</div>
-        <div class="ui-block-b"></div>
+        <div class="ui-block-b">
+            {{#if view.promo.isActive}}
+                active
+            {{/if}}
+        </div>
     </div>
 
-{{/link-to}}
+</a>

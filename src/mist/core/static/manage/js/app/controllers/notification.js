@@ -13,7 +13,7 @@ define('app/controllers/notification', ['ember'],
 
             //
             //
-            //  Methods
+            //  Properties
             //
             //
 

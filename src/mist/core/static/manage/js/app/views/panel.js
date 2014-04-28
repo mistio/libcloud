@@ -1,4 +1,4 @@
-define('app/views/panel', ['app/views/controlled', 'ember'],
+define('app/views/panel', ['app/views/controlled'],
     //
     //  Panel View
     //

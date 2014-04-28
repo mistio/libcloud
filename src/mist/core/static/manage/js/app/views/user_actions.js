@@ -1,4 +1,4 @@
-define('app/views/user_actions', ['app/views/popup', 'ember'],
+define('app/views/user_actions', ['app/views/popup'],
     //
     //  User Actions View
     //
