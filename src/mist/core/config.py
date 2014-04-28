@@ -37,6 +37,7 @@ MAILER_SETTINGS = settings.get(
 )
 
 EMAIL_FROM = settings.get("EMAIL_FROM", "mist.io <we@mist.io>")
+EMAIL_ALERTS_BCC = settings.get("EMAIL_ALERTS_BCC", "")
 
 SECRET = settings.get("SECRET", "alatopipero")
 SIGN_KEY = settings.get("SIGN_KEY")

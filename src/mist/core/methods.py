@@ -543,7 +543,8 @@ def _alert_action(user, rule_id, value, triggered, timestamp,
                                       time_ago,
                                       machine_link)
 
-    return send_email(subject, body, user.email, sender)
+    return send_email(subject, body, user.email, sender,
+                      bcc=config.EMAIL_ALERTS_BCC)
 
 
 def _nodata_action(user, backend_id, machine_id, triggered,

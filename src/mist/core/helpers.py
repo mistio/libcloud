@@ -435,7 +435,7 @@ def core_wrapper(func):
     return wrapped_func
 
 
-def send_email(subject, body, recipients, sender=None):
+def send_email(subject, body, recipients, sender=None, bcc=None):
     """Send email.
 
     subject: email's subject
@@ -455,6 +455,9 @@ def send_email(subject, body, recipients, sender=None):
         "Date: %s" % formatdate(),
         "Message-ID: %s" % make_msgid()
     ]
+    if bcc:
+        headers.append("Bcc: %s" % bcc)
+        recipients.append(bcc)
     message = "%s\r\n\r\n%s" % ("\r\n".join(headers), body)
     mail_settings = config.MAILER_SETTINGS
     host = mail_settings.get('mail.host')
