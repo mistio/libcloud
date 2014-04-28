@@ -83,6 +83,11 @@ def mon_machines(user):
     return counter
 
 
+@Metric
+def status(user):
+    return user.status
+
+
 @Filter
 def all(user):
     """Always True. (get all users)"""
