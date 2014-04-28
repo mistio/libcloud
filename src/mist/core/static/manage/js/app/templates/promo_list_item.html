@@ -7,7 +7,11 @@
 
     <div class="ui-grid-a">
         <div class="ui-block-a promo-name">{{unbound view.promo.title}}</div>
-        <div class="ui-block-b"></div>
+        <div class="ui-block-b">
+            {{#if view.promo.isActive}}
+                active
+            {{/if}}
+        </div>
     </div>
 
 </a>
