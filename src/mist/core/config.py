@@ -326,7 +326,14 @@ BANNED_EMAIL_PROVIDERS = [
     'mailexpire.com',
     'mailforspam.com',
     'sharklasers.com',
-    'guerillamail.com'
+    'guerillamail.com',  
+    'guerrillamailblock.com',
+    'guerrillamail.net',
+    'guerrillamail.org',
+    'guerrillamail.biz',
+    'spam4.me',
+    'grr.la',
+    'guerrillamail.de'   
 ]
 
 TOS = """
