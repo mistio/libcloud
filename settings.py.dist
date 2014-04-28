@@ -14,6 +14,7 @@
 # }
 #
 # EMAIL_FROM = "mist.io <we@mist.io>"
+# EMAIL_ALERTS_BCC = ""
 #
 # SECRET = "alatopipero"
 ## Set the SIGN_KEY to a large random string. This option is required!
@@ -39,6 +40,10 @@
 # CSS_BUILD = False
 # JS_BUILD = False
 # JS_LOG_LEVEL = 3
+
+## API token for gh_exc bot that parses exception logs and posts
+## them as issues to github (mist.core.scripts.gh_exc)
+# GITHUB_BOT_TOKEN = ""
 
 # BACKENDS = {}
 # KEYPAIRS = {}
