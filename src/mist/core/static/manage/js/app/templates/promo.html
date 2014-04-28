@@ -62,7 +62,11 @@
             <table class="info-table">
                 {{#each view.promo.users}}
                 <tr>
-                    <td>{{this}}</td>
+                    <td>
+                        <a {{action "userClicked" this target="view"}}>
+                            {{this}}
+                        </a>
+                    </td>
                 </tr>
                 {{/each}}
             </table>

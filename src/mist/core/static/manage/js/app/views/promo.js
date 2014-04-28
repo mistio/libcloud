@@ -93,6 +93,18 @@ define('app/views/promo', ['app/views/page'],
                                     Mist.Router.router.transitionTo('promos');
                             });
                     });
+                },
+
+
+                userClicked: function (user) {
+
+                    // Why on earth does is user
+                    // recieved as a char array?
+                    // Needs inspection
+                    user = user.concat();
+
+                    Mist.Router.router.transitionTo('user',
+                        Mist.usersController.getUser(user));
                 }
             },
 

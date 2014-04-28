@@ -165,9 +165,8 @@ define( 'app', [
                 Mist.usersController.set('userRequest', Mist.getUserIdByUrl());
             },
             model: function() {
-                if (Mist.usersController.loading) {
+                if (Mist.usersController.loading)
                     return {id: ''};
-                }
                 return Mist.usersController.getUser(Mist.getUserIdByUrl());
             }
         });
