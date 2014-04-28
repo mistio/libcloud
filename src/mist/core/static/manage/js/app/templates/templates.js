@@ -225,7 +225,7 @@ function program1(depth0,data) {
   data.buffer.push("\n                <div class=\"ajax-loader\"></div>\n            ");
   }
 
-  data.buffer.push("<div id=\"promo-create\" data-role=\"panel\" data-position=\"right\"\n    class=\"side-panel ui-panel ui-panel-position-right ui-panel-display-overlay\n    ui-body-inherit ui-panel-animate ui-panel-closed\">\n\n    <div class=\"ui-panel-inner\">\n\n        <div class=\"ui-header ui-bar-b\">\n            <h1 class=\"ui-title\">Create Promo</h1>\n        </div>\n\n        <div role=\"main\" class=\"content\" data-theme=\"a\">\n\n            <!--\n                Plan Title\n            -->\n\n            <label for=\"promo-title\">Title:</label>\n            ");
+  data.buffer.push("<div id=\"promo-create\" data-role=\"panel\" data-position=\"right\" data-display=\"overlay\"\n    class=\"side-panel ui-panel ui-panel-position-right ui-panel-display-overlay\n    ui-body-inherit ui-panel-animate ui-panel-closed\">\n\n    <div class=\"ui-panel-inner\">\n\n        <div class=\"ui-header ui-bar-b\">\n            <h1 class=\"ui-title\">Create Promo</h1>\n        </div>\n\n        <div role=\"main\" class=\"content\" data-theme=\"a\">\n\n            <!--\n                Plan Title\n            -->\n\n            <label for=\"promo-title\">Title:</label>\n            ");
   hashContexts = {'id': depth0,'valueBinding': depth0};
   hashTypes = {'id': "STRING",'valueBinding': "STRING"};
   data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
