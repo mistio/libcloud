@@ -421,7 +421,8 @@ def get_stats(user, backend_id, machine_id,
 
     #FIXME
     builtin_metrics = config.BUILTIN_METRICS.keys()
-    user_metrics = [metric.target for metric in user.metrics.values()]
+    user_metrics = [user.metrics[metric_id].target
+                    for metric_id in machine.metrics]
     expression = ",".join(builtin_metrics + user_metrics)
 
     uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)
