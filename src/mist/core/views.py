@@ -853,14 +853,9 @@ def confirm(request):
     with user.lock_n_load():
         user.password_set_token = token
         user.password_set_token_created = time()
+        user.password_set_user_agent = request.user_agent
         log.debug("will now save (register)")
         user.save()
-
-        body = """one step closer to world domination!\n%s/%s confirmed""" \
-                    % (get_users_count(confirmed=True),
-                       get_users_count())
-        subject='[mist.io] new user: %s' % user.email,
-        send_email(subject, body, 'we@mist.io')
 
     return HTTPFound('/set_password?key=%s' % key)
 
@@ -974,7 +969,7 @@ def set_password(request):
         with user.lock_n_load():
             user.status = 'confirmed'
             user.activation_date = time()
-            user.password_set_token_created = 0
+            user.password_set_token = ""
             selected_plan = user.selected_plan
             user.selected_plan = ''
             user.last_login = time()
@@ -990,6 +985,12 @@ def set_password(request):
             user.plans.append(plan)
 
             user.save()
+
+        body = "one step closer to world domination!\n%s/%s confirmed" \
+            % (get_users_count(confirmed=True), get_users_count())
+        subject='[mist.io] new user: %s' % user.email,
+        send_email(subject, body, 'we@mist.io')
+
         # log in user
         session = request.environ['beaker.session']
         session['email'] = email
