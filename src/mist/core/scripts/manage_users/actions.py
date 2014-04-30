@@ -123,6 +123,18 @@ def email_plan(users):
 
 
 @action
+def print_status(users):
+    """Print info about user confirmation status"""
+    for user in sorted(users,
+                       key=lambda user: user.password_set_token_created,
+                       reverse=True):
+        print "User: %s" % user.email
+        print "Conf url visited: %s" % ts_to_str(user.password_set_token_created)
+        print "Conf url user agent: %s" % user.password_set_user_agent
+        print "-" * 10
+
+
+@action
 def assign_promo(users):
     """Assign specified promo to selected users."""
     while True:
