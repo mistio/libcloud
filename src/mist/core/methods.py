@@ -405,8 +405,21 @@ def add_card(user, card):
         raise BadRequestError("User doesn't have a customer id set.")
 
 
-def get_stats(user, backend_id, machine_id,
-              start='', stop='', step='', expression=''):
+def _decorate_monitor_metric(user, mon_metric, metric_id):
+    if not metric_id in user.metrics:
+        log.warning("decorate_metric: metric_id %s not found", metric_id)
+        return mon_metric
+    metric = user.metrics[metric_id]
+    if metric.name:
+        mon_metric['name'] = metric.name
+    if metric.unit:
+        mon_metric['unit'] = metric.unit
+    mon_metric['priority'] = -100
+    mon_metric['metric_id'] = metric_id
+    return mon_metric
+
+
+def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
     """Get all monitor data for this machine
 
     We contact the monitor server to get all collected data for a certain
@@ -420,16 +433,22 @@ def get_stats(user, backend_id, machine_id,
         raise NotFoundError("Monitor server not found.")
 
     #FIXME
-    builtin_metrics = config.BUILTIN_METRICS.keys()
-    user_metrics = [user.metrics[metric_id].target
-                    for metric_id in machine.metrics]
-    expression = ",".join(builtin_metrics + user_metrics)
-
+    builtin_metrics = [
+        'load.shortterm',
+        'memory.nonfree_percent',
+        'interface.total.if_octets.rx',
+        'interface.total.if_octets.tx',
+        'disk.total.disk_octets.write',
+        'disk.total.disk_octets.read',
+        'cpu.total.nonidle',
+    ]
+    custom_metrics = {user.metrics[metric_id].target: metric_id
+                      for metric_id in machine.metrics
+                      if metric_id in user.metrics}
+    metrics = builtin_metrics + custom_metrics.keys()
+    params = [('metric', metric) for metric in metrics]
+    params += [('start', start), ('stop', stop), ('step', step)]
     uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)
-    params = {'start': start,
-              'stop': stop,
-              'step': step,
-              'expression': expression}
     try:
         resp = requests.get(uri, params=params, timeout=8)
     except Exception as exc:
@@ -439,26 +458,15 @@ def get_stats(user, backend_id, machine_id,
         log.error("Error getting stats: %d: %s",
                   resp.status_code, resp.text)
         raise ServiceUnavailableError()
+    data = resp.json()
 
-    raw_stats = resp.json()
-    proc_stats = []
-    for item in raw_stats:
-        metric_id = ""
-        metric_dict = {}
-        if item['target'] in config.BUILTIN_METRICS:
-            metric_id = item['target']
-            metric_dict = config.BUILTIN_METRICS[metric_id]
+    for item in data:
+        target = item['alias']
+        if target in custom_metrics:
+            _decorate_monitor_metric(user, item, custom_metrics[target])
         else:
-            for metric_id, metric in user.metrics.items():
-                if metric.target == item['target']:
-                    metric_dict = metric.as_dict()
-                    break
-            if not metric_dict:
-                continue
-        item.update(metric_dict)
-        item['metric_id'] = metric_id
-        proc_stats.append(item)
-    return proc_stats
+            item['metric_id'] = None
+    return data
 
 
 def find_metrics(user, backend_id, machine_id):
@@ -476,31 +484,51 @@ def find_metrics(user, backend_id, machine_id):
     if not resp.ok:
         log.error("Got error from monitor server: %s", resp.text)
         raise ServiceUnavailableError()
-    target_list = resp.json()
-    custom_metrics = {metric.target: metric_id
-                      for metric_id, metric in user.metrics.items()}
-    metrics = []
-    for target in target_list:
+    metrics = resp.json()
+
+    all_custom_metrics = {metric.target: metric_id
+                          for metric_id, metric in user.metrics.items()}
+    custom_metrics = {user.metrics[metric_id].target: metric_id
+                      for metric_id in machine.metrics
+                      if metric_id in user.metrics}
+    for item in metrics:
+        target = item['alias']
+        metric_id = custom_metrics.get(target) or all_custom_metrics.get(target)
+        if metric_id:
+            _decorate_monitor_metric(user, item, metric_id)
         if target in custom_metrics:
-            metric_id = custom_metrics[target]
-            metric = user.metrics[metric_id]
+            _decorate_monitor_metric(user, item, custom_metrics[target])
+            del custom_metrics[target]
+        elif target in all_custom_metrics:
+            _decorate_monitor_metric(user, item, all_custom_metrics[target])
         else:
-            metric = Metric()
-            metric.target = target
-            metric.name = target.replace('%(head)s.', '').replace('.', ' ')
-            metric_id = None
-        metric_dict = metric.as_dict()
-        metric_dict['id'] = metric_id
-        metrics.append(metric_dict)
+            item['metric_id'] = None
+
+    # complex custom metrics won't appear unless manually added
+    for target in custom_metrics:
+        metric = user.metrics[custom_metrics[target]]
+        log.warning("find_metrics manually adding complex custom metrics!")
+        if "%(head)s" in target:
+            metrics.append({
+                'target': metric.target,
+                'name': metric.name or metric.target,
+                'unit': metric.unit,
+                'alias': metric.target,
+                'max_value': None,
+                'min_value': None,
+                'priority': -100,
+                'metric_id': metric_id,
+            })
+
     return metrics
 
 
 def add_metric(user, target, name="", unit="", backend_id="", machine_id=""):
+
+    if target.rfind("%(head)s.") == 0:
+        target = target[9:]
+
     with user.lock_n_load():
-        if not backend_id or not machine_id or \
-           backend_id not in user.backends or \
-           machine_id not in user.backends[backend_id].machines:
-            backend_id = machine_id = ""
         for metric_id, metric in user.metrics.items():
             if metric.target == target:
                 raise ConflictError("Metric for this target already exists")
