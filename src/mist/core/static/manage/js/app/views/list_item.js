@@ -1,4 +1,4 @@
-define('app/views/list_item', ['app/views/templated', 'ember'],
+define('app/views/list_item', ['app/views/templated'],
     //
     //  List Item View
     //

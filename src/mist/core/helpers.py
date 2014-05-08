@@ -514,14 +514,15 @@ def choose_monitor_server():
     TODO: Replace dummy code
 
     """
-    connection = MongoClient(config.MONGO_URI)
-    monitors = connection['mist'].monitors.find({'status': 'active'})
-    log.debug("monitor = '%s' (%d)" % (monitors, monitors.count()))
-    best_monitor = monitors[0]
-    for monitor in monitors:
-        if monitor['users'] < best_monitor['users']:
-            best_monitor = monitor
-    return best_monitor
+    # connection = MongoClient(config.MONGO_URI)
+    # monitors = connection['mist'].monitors.find({'status': 'active'})
+    # log.debug("monitor = '%s' (%d)" % (monitors, monitors.count()))
+    # best_monitor = monitors[0]
+    # for monitor in monitors:
+        # if monitor['users'] < best_monitor['users']:
+            # best_monitor = monitor
+    # return best_monitor
+    return {'uri': config.MONITOR_URI}
 
 
 def get_subscription_history(user):

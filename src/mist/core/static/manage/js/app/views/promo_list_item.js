@@ -1,14 +1,14 @@
-define('app/views/promo_list_item', ['app/views/list_item'],
+define('app/views/promo_list_item', ['app/views/templated'],
     //
     //  Promo List Item View
     //
     //  @returns Class
     //
-    function (ListItemView) {
+    function (TemplatedView) {
 
         'use strict';
 
-        return ListItemView.extend({
+        return TemplatedView.extend({
 
 
             //
@@ -19,6 +19,7 @@ define('app/views/promo_list_item', ['app/views/list_item'],
 
 
             promo: null,
+            tagName: 'li',
 
 
             //
@@ -29,9 +30,29 @@ define('app/views/promo_list_item', ['app/views/list_item'],
 
 
             updateCheckbox: function () {
-                Ember.run.next(this, function () {
-                    $('#' + this.elementId + ' input').checkboxradio('refresh');
-                });
+                $('#' + this.elementId + ' label')
+                    .removeClass(this.promo.selected ? 'ui-checkbox-off' : 'ui-checkbox-on')
+                    .addClass(this.promo.selected ? 'ui-checkbox-on' : 'ui-checkbox-off');
+            },
+
+
+            //
+            //
+            //  Actions
+            //
+            //
+
+
+            actions: {
+
+                checkboxClicked: function () {
+                    this.promo.set('selected', !this.promo.selected);
+                },
+
+
+                linkClicked: function () {
+                    Mist.Router.router.transitionTo('promo', this.promo);
+                }
             },
 
 
