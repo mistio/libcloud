@@ -1,12 +1,11 @@
 <!doctype html>
 <html metal:define-macro="splash">
 <head>
-
     <meta charset="utf-8"/>
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0" />
     <meta content="open source multicloud management, monitoring &amp; automation from your mobile phone, tablet or laptop" name="DC.description" />
-    <meta content="open source multicloud management, monitoring &amp; automation from your mobile phone, tablet or laptop" name="description" />
+    <meta content="Mist.io provides mobile management, monitoring and automation for servers across clouds through a touch-friendly interface." name="Description" />
     <meta content="text/html" name="DC.format" />
     <meta content="Page" name="DC.type" />
     <meta content="2013-11-03T14:19:24+03:00" name="DC.date.modified" />
@@ -14,7 +13,7 @@
     <meta content="en" name="DC.language" />
     <meta property="og:image" content="/core/logo_flat.png" />
     <meta property="og:title" content="mist.io :: cloud management in your pocket ::" />
-    <meta property="og:description" content="Manage and monitor your virtual machines across clouds using any device that can access the web" />
+    <meta property="og:description" content="Mist.io: Manage and monitor your virtual machines across clouds using any device that can access the web" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge">
     <script tal:condition="token|nothing" tal:content="string: var PROMO_TOKEN='${token}'" />
     <metal:block define-slot="head" />
