@@ -480,12 +480,12 @@ px      68    160    252    344    436    528    620    712    804    896    */
     background-color: #444;
 }
 
-#header .header-item.blog, #header .header-item.about {
+#header .header-item.blog, #header .header-item.about, #header .header-item.pricing {
     font-weight: normal;
     line-height: 24px;
 }
 
-#header .header-item.blog:hover, #header .header-item.about:hover {
+#header .header-item.blog:hover, #header .header-item.about:hover, #header .header-item.pricing:hover {
     font-weight: bold;
 }
 
@@ -2009,6 +2009,11 @@ px      68    160    252    */
     .price-grid .signup-button {
         width: 81%;
     }
+
+    #header-sections .about {
+        display: none;
+    }
+
 }
 
 
@@ -2121,6 +2126,10 @@ px      68    160    252    344    436    */
         color: #677;
         float: none;
         width: 270px;
+    }
+
+    #header-sections .pricing {
+        display: none;
     }
 
     #features .feature {

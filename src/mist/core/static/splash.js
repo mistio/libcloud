@@ -23,7 +23,7 @@ $(document).bind('pageinit', function() {
     }
 
     // Prevent jqm page changes when clicking on pricing link and back
-    $('a#pricing-link').on('click', function() {
+    $(document).on('click', 'a#pricing-link, a#pricing-link-top', function() {
        window.location.href = 'pricing';
        return false;
     });
