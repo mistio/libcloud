@@ -28,6 +28,12 @@ $(document).bind('pageinit', function() {
        return false;
     });
 
+    // Prevent jqm page changes when clicking on pricing link and back
+    $(document).on('click', 'a#pledge-link', function() {
+       window.location.href = 'pledge';
+       return false;
+    });
+
     $('#header a.header-title').on('click', function(){
        window.location.href = '/';
        return false;

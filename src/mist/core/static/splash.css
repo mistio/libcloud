@@ -480,12 +480,12 @@ px      68    160    252    344    436    528    620    712    804    896    */
     background-color: #444;
 }
 
-#header .header-item.blog, #header .header-item.about, #header .header-item.pricing {
+#header .header-item.blog, #header .header-item.about, #header .header-item.pricing, #header .header-item.pledge {
     font-weight: normal;
     line-height: 24px;
 }
 
-#header .header-item.blog:hover, #header .header-item.about:hover, #header .header-item.pricing:hover {
+#header .header-item.blog:hover, #header .header-item.about:hover, #header .header-item.pricing:hover, #header .header-item.pledge:hover {
     font-weight: bold;
 }
 
@@ -917,7 +917,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
     display: block;
 }
 
-#pricing, #about {
+#pricing, #about, #pledge {
     background: #FAFAFA;
     /* background: #5D5641; */
     border-bottom: 1px solid #c7c8c8;
@@ -944,7 +944,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
     margin-top: 1em;
 }
 
-#about h1 {
+#about h1, #pledge h1 {
     font-size: 2.75em;
     margin-top: 1em;
 }
@@ -961,6 +961,14 @@ px      68    160    252    344    436    528    620    712    804    896    */
     float: right;
     width: 40%;
     margin-bottom: 40px;
+}
+
+#pledge ul {
+    list-style: disc;
+    margin-left: 30px;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 25px;
 }
 
 #story {
@@ -2010,7 +2018,7 @@ px      68    160    252    */
         width: 81%;
     }
 
-    #header-sections .about {
+    #header-sections .about, #header-sections .pledge {
         display: none;
     }
 
@@ -2158,7 +2166,7 @@ px      68    160    252    344    436    */
         margin: 14px 4px;
     }
     
-    #header .header-item.about {
+    #header .header-item.about, #header .header-item.pledge {
         display: none;
     }
 }
@@ -2582,6 +2590,7 @@ px      68    160    252    344    436    */
 
     #header {
         width: 310px;
+        overflow: hidden;
     }
 
     #header .blog {

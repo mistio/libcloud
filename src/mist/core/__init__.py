@@ -44,6 +44,7 @@ def main(global_config, **settings):
     config.add_static_view('docs', path='../../mist.io/docs/build/')
     config.add_route('home', '/')
     config.add_route('about', '/about')
+    config.add_route('pledge', '/pledge')
     config.add_route('pricing', '/pricing')
     config.add_route('plans', '/plans')
     config.add_route('login', '/login')

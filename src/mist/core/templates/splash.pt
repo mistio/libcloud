@@ -79,6 +79,7 @@
               <a class="header-item right blog" href="http://blog.mist.io">BLOG</a>
               <a class="header-item right about" href="about">ABOUT</a>
               <a class="header-item right pricing" id="pricing-link-top" href="pricing">PRICING</a>
+              <a class="header-item right pledge" id="pledge-link" href="pledge">PLEDGE</a>
             </span>
 
           </div>
