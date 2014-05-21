@@ -28,9 +28,15 @@ $(document).bind('pageinit', function() {
        return false;
     });
 
-    // Prevent jqm page changes when clicking on pricing link and back
+    // Prevent jqm page changes when clicking on pledge link and back
     $(document).on('click', 'a#pledge-link', function() {
        window.location.href = 'pledge';
+       return false;
+    });
+
+    // Prevent jqm page changes when clicking on about link and back
+    $(document).on('click', 'a#about-link', function() {
+       window.location.href = 'about';
        return false;
     });
 
