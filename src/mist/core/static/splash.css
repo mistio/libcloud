@@ -1167,6 +1167,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 .provider-list {
     margin-bottom: 10px;
+    max-width: 730px;
+    margin: 0 auto;
 }
 
 .provider-icon {
@@ -1203,6 +1205,12 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #prov-rackspace {
     background: url('providers/rackspace.png')  center no-repeat;
+    height: 110px;
+    width: 200px;
+}
+
+#prov-gce {
+    background: url('providers/gce.png')  center no-repeat;
     height: 110px;
     width: 200px;
 }
@@ -2611,6 +2619,10 @@ px      68    160    252    344    436    */
         background: url("providers/rackspace_small.png") no-repeat scroll center center rgba(0, 0, 0, 0);
     }
 
+    #prov-gce {
+        background: url("providers/gce_small.png") no-repeat scroll center center rgba(0, 0, 0, 0);
+    }
+
     #prov-digitalocean {
         background: url("providers/digitalocean_small.png") no-repeat scroll center center rgba(0, 0, 0, 0);
     }
@@ -2641,7 +2653,7 @@ px      68    160    252    344    436    */
     }
 
     #providers {
-        height: 696px;
+        height: 826px;
     }
 
     #control .section {
