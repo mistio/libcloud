@@ -3,7 +3,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
     //  Promos Controller
     //
     //  @returns Class
-    ///
+    //
     function (Promo) {
 
         'use strict';
@@ -106,6 +106,10 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             },
 
 
+            promoExists: function (promoTile) {
+                return !!this.getPromo(promoTitle);
+            },
+
             getPromo: function (promoTitle) {
                 return this.content.findBy('title', promoTitle);
             },
@@ -166,6 +170,20 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             },
 
 
+            _updateActivePromos: function () {
+                var that = this;
+                Ember.run(function () {
+                    Mist.usersController.content.forEach(function(user) {
+                        if (user.plan)
+                            if (user.plan.promo_code)
+                                if (that.promoExists(user.plan.promo_code))
+                                    that.getPromo(user.plan.promo_code)
+                                        .set('isActive', true);
+                    });
+                });
+            },
+
+
             //
             //
             //  Observers
@@ -175,7 +193,12 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
 
             selectedPromosObserver: function () {
                 Ember.run.once(this, '_updateSelectedPromos');
-            }.observes('content.@each.selected')
+            }.observes('content.@each.selected'),
+
+
+            activePromoObserver: function () {
+                Ember.run.once(this, '_updateActivePromos');
+            }.observes('content.@each', 'Mist.usersController.content')
         });
     }
 );

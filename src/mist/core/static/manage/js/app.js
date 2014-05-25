@@ -69,6 +69,7 @@ define( 'app', [
             $.mobile.pushStateEnabled = false;
             $.mobile.linkBindingEnabled = false;
             $.mobile.hashListeningEnabled = false;
+            $.mobile.ignoreContentEnabled = true;
             $.mobile.panel.prototype._bindUpdateLayout = function(){};
             $('body').css('overflow','auto');
         });
@@ -164,9 +165,8 @@ define( 'app', [
                 Mist.usersController.set('userRequest', Mist.getUserIdByUrl());
             },
             model: function() {
-                if (Mist.usersController.loading) {
+                if (Mist.usersController.loading)
                     return {id: ''};
-                }
                 return Mist.usersController.getUser(Mist.getUserIdByUrl());
             }
         });

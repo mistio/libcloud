@@ -85,6 +85,7 @@ define('app/controllers/promo_create', ['ember'],
 
                 if (this.newPromo.hasBasic)
                     plans.push('Basic');
+
                 if (this.newPromo.hasStartup)
                     plans.push('Startup');
 

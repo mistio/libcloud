@@ -1,4 +1,4 @@
-define('app/views/promo_create', ['app/views/panel', 'ember'],
+define('app/views/promo_create', ['app/views/panel'],
     //
     //  Promo Create View
     //

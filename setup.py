@@ -19,6 +19,8 @@ requires = [
     'pyjwt',
     'nose',
     'passlib',
+    'pygithub',
+    'watchdog',
 ]
 
 setup(name='mist.core',
@@ -51,6 +53,7 @@ setup(name='mist.core',
             'update_metrics = mist.core.scripts.helpers:update_metrics',
             'update_customer_data = mist.core.scripts.customer_io:update_customer_data',
             'manage_users = mist.core.scripts.manage_users.script:main',
+            'gh_exc = mist.core.scripts.gh_exc:main',
          ],
         'paste.app_factory': [
             'main = mist.core:main',

@@ -1,4 +1,4 @@
-define('app/views/popup', ['app/views/controlled', 'ember'],
+define('app/views/popup', ['app/views/controlled'],
     //
     //  Popup View
     //

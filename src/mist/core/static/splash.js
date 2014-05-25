@@ -180,7 +180,7 @@ $(document).ready(function() {
         validateSignupForm();
 
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Register', 'Open']);
+        ga('send','event','Register','Open');
     });
 
 
@@ -192,7 +192,7 @@ $(document).ready(function() {
         clearSignupForm();
 
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Register', 'Close']);
+        ga('send','event','Register','Open');
     });
 
 
@@ -223,7 +223,7 @@ $(document).ready(function() {
             $('#signup-tos').hide();
 
             // google analytics, fire tracking event
-            _gaq.push(['_trackEvent', 'Register', 'Open TOS']);
+            ga('send','event', 'Register', 'Open TOS');
         } else {
 
             // Show signup form and hide ToS
@@ -231,7 +231,7 @@ $(document).ready(function() {
             $('#signup-form').hide();
 
             // google analytics, fire tracking event
-            _gaq.push(['_trackEvent', 'Register', 'Close TOS']);
+            ga('send','event', 'Register', 'Close TOS');
         }
     });
 
@@ -273,7 +273,7 @@ $(document).ready(function() {
                 }, 500);
 
                 // google analytics, fire tracking event
-                _gaq.push(['_trackEvent', 'Register', 'Success']);
+                ga('send','event', 'Register', 'Success');
             },
             error: function(jqXHR) {
 
@@ -283,15 +283,15 @@ $(document).ready(function() {
                 if (jqXHR.status == 409){
                     ajaxerror.text('Already registered!').show();
                     // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Register', 'Already registered']);
+                    ga('send','event', 'Register', 'Already Registered');
                 } else if (jqXHR.status == 400) {
                       ajaxerror.text(jqXHR.responseText).show();
                       // google analytics, fire tracking event
-                      _gaq.push(['_trackEvent', 'Register', 'Invalid email']);
+                      ga('send','event', 'Register', 'Invalid email');
                 } else {
                     ajaxerror.text('Error while sending request.').show();
                     // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Register', 'Error']);
+                    ga('send','event', 'Register', 'Error');
                 }
                 setTimeout(function() {
                     ajaxerror.fadeOut(200, function() {
@@ -368,7 +368,7 @@ $(document).ready(function() {
         clearPasswordSetForm();
 
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Activation', 'Open']);
+        ga('send','event', 'Activation', 'Open');
     });
 
 
@@ -380,7 +380,7 @@ $(document).ready(function() {
         clearPasswordSetForm();
 
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Activation', 'Close']);
+        ga('send','event', 'Activation', 'Close');
     });
 
 
@@ -406,7 +406,7 @@ $(document).ready(function() {
         }
 
         // fire Activation tracking event
-        _gaq.push(['_trackEvent', 'Activation', 'Success']);
+        ga('send','event', 'Activation', 'Success');
 
         // Get password and password key
         var password = $('#pwset-password').val();
@@ -445,7 +445,7 @@ $(document).ready(function() {
                 }
 
                 // google analytics, fire tracking event
-                _gaq.push(['_trackEvent', 'Set password', 'Success']);
+                ga('send','event', 'Set password', 'Success');
             },
             error: function(jqXHR) {
 
@@ -455,15 +455,15 @@ $(document).ready(function() {
                 if (jqXHR.status == 400){
                     ajaxerror.text('Bad request!').show();
                     // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Set password', 'Bad request']);
+                    ga('send','event', 'Set password', 'Bad request');
                 } else if (jqXHR.status == 405) {
                     ajaxerror.text('User not activated').show();
                     // google analytics, fire tracking event
-                   _gaq.push(['_trackEvent', 'Set password', 'Not activated']);
+                    ga('send','event', 'Set password', 'Not activated');
                 } else {
                     ajaxerror.text('Error while sending request.').show();
                     // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Set password', 'Error']);
+                    ga('send','event', 'Set password', 'Error');
                 }
                 setTimeout(function() {
                     ajaxerror.fadeOut(200, function() {
@@ -523,7 +523,7 @@ $(document).ready(function() {
         validateSigninForm();
         $('#signin-email').focus();
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Login', 'Open']);
+        ga('send','event','Login','Open');
     });
 
 
@@ -535,7 +535,7 @@ $(document).ready(function() {
         clearSigninForm();
 
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Login', 'Close']);
+        ga('send','event','Login','Close');
     });
 
 
@@ -605,7 +605,7 @@ $(document).ready(function() {
                 }
 
                 // google analytics, fire tracking event
-                _gaq.push(['_trackEvent', 'Login', 'Success']);
+                ga('send','event', 'Login', 'Success');
             },
             error: function(jqXHR) {
 
@@ -623,7 +623,7 @@ $(document).ready(function() {
                 }, 5000);
 
                 // google analytics, fire tracking event
-                _gaq.push(['_trackEvent', 'Login', 'Failure']);
+                ga('send','event', 'Login', 'Failure');
             },
             complete: function() {
 
@@ -675,7 +675,7 @@ $(document).ready(function() {
         validatePasswordResetRequestForm();
 
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Reset password request', 'Open']);
+        ga('send','event', 'Reset password request', 'Open');
     });
 
 
@@ -687,7 +687,7 @@ $(document).ready(function() {
         clearPasswordResetRequestForm();
 
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Reset password request', 'Close']);
+        ga('send','event', 'Reset password request', 'Close');
     });
 
 
@@ -731,7 +731,7 @@ $(document).ready(function() {
                 }, 300);
 
                 // google analytics, fire tracking event
-                _gaq.push(['_trackEvent', 'Reset password request', 'Success']);
+                ga('send','event', 'Reset password request', 'Success');
             },
             error: function(jqXHR, textStatus, errorThrown) {
 
@@ -740,15 +740,15 @@ $(document).ready(function() {
                 if (jqXHR.status == 400){
                     ajaxerror.text('Bad request!').show();
                     // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Reset password request', 'Bad request']);
+                    ga('send','event', 'Reset password request', 'Bad request');
                 } else if (jqXHR.status == 405) {
                     ajaxerror.text('User not activated').show();
                     // google analytics, fire tracking event
-                   _gaq.push(['_trackEvent', 'Reset password request', 'Not activated']);
+                    ga('send','event', 'Reset password request', 'Not activated');
                 } else {
                     ajaxerror.text('Error while sending request.').show();
                     // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Reset password request', 'Error']);
+                    ga('send','event', 'Reset password request', 'Error');
                 }
                 setTimeout(function() {
                     ajaxerror.fadeOut(200, function() {
@@ -824,7 +824,7 @@ $(document).ready(function() {
         clearPasswordResetForm();
 
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Reset password', 'Open']);
+        ga('send','event', 'Reset password', 'Open');
     });
 
 
@@ -836,7 +836,7 @@ $(document).ready(function() {
         clearPasswordResetForm();
 
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Reset password', 'Close']);
+        ga('send','event', 'Reset password', 'Close');
     });
 
 
@@ -883,7 +883,7 @@ $(document).ready(function() {
                 $('#pwreset').popup('close');
 
                 // google analytics, fire tracking event
-                _gaq.push(['_trackEvent', 'Reset password', 'Success']);
+                ga('send','event', 'Reset password', 'Success');
 
                 window.location = '/';
             },
@@ -895,15 +895,15 @@ $(document).ready(function() {
                 if (jqXHR.status == 400){
                     ajaxerror.text('Bad request!').show();
                     // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Reset password', 'Bad request']);
+                     ga('send','event', 'Reset password', 'Bad request');
                 } else if (jqXHR.status == 405) {
                     ajaxerror.text('User not activated').show();
                     // google analytics, fire tracking event
-                   _gaq.push(['_trackEvent', 'Reset password', 'Not activated']);
+                    ga('send','event', 'Reset password', 'Not activated');
                 } else {
                     ajaxerror.text('Error while sending request.').show();
                     // google analytics, fire tracking event
-                    _gaq.push(['_trackEvent', 'Reset password', 'Error']);
+                    ga('send','event', 'Reset password', 'Error');
                 }
                 setTimeout(function() {
                     ajaxerror.fadeOut(200, function() {
@@ -1032,28 +1032,28 @@ $(document).ready(function() {
 
     $('#signup-header-link').bind('click' , function() {
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Singup', 'Menu']);
+        ga('send','event', 'Signup', 'Menu');
     });
 
     $('#login-header-link').click(function(e) {
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Login', 'Menu']);
+        ga('send','event','Login','Menu');
     });
 
     $('#bottom-signup-button').bind('click' , function() {
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Singup', 'Bottom']);
+        ga('send','event', 'Signup', 'Bottom');
     });
 
     $('#top-signup-button').bind('click' , function() {
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Singup', 'Top']);
+        ga('send','event', 'Signup', 'Top');
     });
 
     $('#privacy-policy-link').click(function() {
         $('#privacy-policy').modal();
         // google analytics, fire tracking event
-        _gaq.push(['_trackEvent', 'Privacy Policy', 'Footer']);
+        ga('send','event', 'Privacy Policy', 'Footer');
         return false;
     });
 

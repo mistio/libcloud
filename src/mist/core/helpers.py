@@ -14,7 +14,7 @@ from random import randrange
 from base64 import urlsafe_b64encode, urlsafe_b64decode
 import smtplib
 from random import getrandbits
-from email.utils import formatdate
+from email.utils import formatdate, make_msgid
 import urllib
 import traceback
 from functools import wraps
@@ -435,7 +435,7 @@ def core_wrapper(func):
     return wrapped_func
 
 
-def send_email(subject, body, recipients, sender=None):
+def send_email(subject, body, recipients, sender=None, bcc=None):
     """Send email.
 
     subject: email's subject
@@ -452,8 +452,12 @@ def send_email(subject, body, recipients, sender=None):
         "From: %s" % sender,
         "To: %s" % ", ".join(recipients),
         "Subject: %s" % subject,
-        "Date: %s" % formatdate()
+        "Date: %s" % formatdate(),
+        "Message-ID: %s" % make_msgid()
     ]
+    if bcc:
+        headers.append("Bcc: %s" % bcc)
+        recipients.append(bcc)
     message = "%s\r\n\r\n%s" % ("\r\n".join(headers), body)
     mail_settings = config.MAILER_SETTINGS
     host = mail_settings.get('mail.host')
@@ -510,14 +514,15 @@ def choose_monitor_server():
     TODO: Replace dummy code
 
     """
-    connection = MongoClient(config.MONGO_URI)
-    monitors = connection['mist'].monitors.find({'status': 'active'})
-    log.debug("monitor = '%s' (%d)" % (monitors, monitors.count()))
-    best_monitor = monitors[0]
-    for monitor in monitors:
-        if monitor['users'] < best_monitor['users']:
-            best_monitor = monitor
-    return best_monitor
+    # connection = MongoClient(config.MONGO_URI)
+    # monitors = connection['mist'].monitors.find({'status': 'active'})
+    # log.debug("monitor = '%s' (%d)" % (monitors, monitors.count()))
+    # best_monitor = monitors[0]
+    # for monitor in monitors:
+        # if monitor['users'] < best_monitor['users']:
+            # best_monitor = monitor
+    # return best_monitor
+    return {'uri': config.MONITOR_URI}
 
 
 def get_subscription_history(user):
