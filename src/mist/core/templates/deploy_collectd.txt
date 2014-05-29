@@ -146,6 +146,8 @@ case "\$1" in
 esac
 EOF
 
+    $SUDO_PREFIX chmod +x $INIT_FILE
+
 }
 
 deploy_suse() {
