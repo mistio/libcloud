@@ -737,6 +737,13 @@ def login_get(request):
     SSO. Currently the only valid value for 'service' is 'zendesk'.
 
     """
+    # check if user sent a GET instead of POST, process it accordingly
+    try:
+        ret = login(request)
+        if ret['auth']:
+            return HTTPFound(ret['redirect'])
+    except:
+        pass
     service = request.matchdict.get('service', '')
     params = params_from_request(request)
     return_to = params.get('return_to', '')
