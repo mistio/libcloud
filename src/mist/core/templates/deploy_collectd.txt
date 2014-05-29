@@ -22,6 +22,8 @@ INIT_FILE=$PREFIX/collectd.sh
 
 add_cron() {
     $(command -v sudo) su - root -c "cat > $CRON_FILE << EOF
+# m h dom mon dow user	command
+0 0 * * *	root $INIT_FILE restart
 @reboot root $INIT_FILE start
 EOF"
 }
@@ -173,9 +175,6 @@ deploy_debian() {
     apt-get update
     apt-get install -y collectd
     write_config
-    if [ ! -x /etc/init.d/collectd ]; then
-        $SUDO_PREFIX chmod +x /etc/init.d/collectd
-    fi
 }
 
 deploy_fedora() {
@@ -226,9 +225,6 @@ deploy_rh() {
 deploy_ami() {
     yum install -y collectd
     write_config
-    if [ ! -x /etc/init.d/collectd ]; then
-        $SUDO_PREFIX chmod +x /etc/init.d/collectd
-    fi
 }
 
 $SUDO_PREFIX mkdir -p $PREFIX
