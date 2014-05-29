@@ -230,6 +230,7 @@ deploy_ami() {
 }
 
 $SUDO_PREFIX mkdir -p $PREFIX
+write_init_script
 
 if [ -f /etc/debian_version ]; then
     OS=Debian
