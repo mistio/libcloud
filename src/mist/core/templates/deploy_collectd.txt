@@ -18,23 +18,26 @@ SUDO_PREFIX=$(command -v sudo)
 PID_FILE=$PREFIX/collectd.pid
 CRON_FILE=/etc/cron.d/mistio-collectd
 DAEMON=/usr/sbin/collectd
+INIT_FILE=$PREFIX/collectd.sh
 
 add_cron() {
     $(command -v sudo) su - root -c "cat > $CRON_FILE << EOF
-@reboot root $DAEMON -C $CONFIG_FILE -P $PID_FILE
+# m h dom mon dow user	command
+0 0 * * *	root $INIT_FILE restart
+@reboot root $INIT_FILE start
 EOF"
 }
 
 add_rc_local() {
-    $(command -v sudo) su - root -c "echo '$DAEMON -C $CONFIG_FILE -P $PID_FILE;' >> /etc/rc.local"
+    $(command -v sudo) su - root -c "echo '$INIT_FILE start' >> /etc/rc.local"
 }
 
 start_collectd() {
-    $DAEMON -C $CONFIG_FILE -P $PID_FILE
+    $INIT_FILE start
 }
 
 stop_collectd() {
-    kill -9 `cat $PID_FILE`
+    $INIT_FILE stop
 }
 
 write_config() {
@@ -47,31 +50,34 @@ FQDNLookup false
 Interval 5
 
 LoadPlugin syslog
-
 <Plugin syslog>
     LogLevel info
 </Plugin>
 
-LoadPlugin battery
 LoadPlugin cpu
 LoadPlugin df
+LoadPlugin md
+LoadPlugin thermal
 LoadPlugin disk
 LoadPlugin entropy
 LoadPlugin interface
-#LoadPlugin irq
 LoadPlugin load
 LoadPlugin memory
-LoadPlugin network
 LoadPlugin processes
-#LoadPlugin rrdtool
 LoadPlugin swap
 LoadPlugin users
-LoadPlugin uuid
 
+LoadPlugin uuid
 <Plugin uuid>
     UUIDFile "$PREFIX/uuid"
 </Plugin>
 
+LoadPlugin ping
+<Plugin ping>
+     Host "8.8.8.8"
+</Plugin>
+
+LoadPlugin network
 <Plugin network>
     TimeToLive 128
     <Server "$HOSTNAME" "25826">
@@ -79,19 +85,70 @@ LoadPlugin uuid
         Username "$MACHINE_UUID"
         Password "$COLLECTD_PASSWORD"
     </Server>
-
     MaxPacketSize 1024
-
-    # proxy setup (client and server as above):
     Forward true
-
-    # statistics about the network plugin itself
-    ReportStats true
-
-    # "garbage collection"
-    CacheFlush 1800
 </Plugin>
 EOF
+
+}
+
+write_init_script() {
+    cat > $INIT_FILE << EOF
+#!/bin/bash
+
+COLLECTD=$DAEMON
+CONFIG_FILE=$CONFIG_FILE
+PID_FILE=$PID_FILE
+
+start() {
+  if [ -f \$PID_FILE ] && ps -p \$(cat \$PID_FILE); then
+    echo "mist.io collectd already running"
+    cat \$PID_FILE
+    return 1
+  fi
+  echo "Starting mist.io collectd"
+  \$COLLECTD -C \$CONFIG_FILE -P \$PID_FILE
+  cat \$PID_FILE
+}
+ 
+stop() {
+  if [ ! -f \$PID_FILE ] || ! ps -p \$(cat \$PID_FILE); then
+    echo 'mist.io collectd not running'
+    return 1
+  fi
+  echo 'Stopping mist.io collectd'
+  kill \$(cat \$PID_FILE) && rm -f \$PID_FILE
+}
+
+status() {
+  if [ ! -f \$PID_FILE ] || ! ps -p \$(cat \$PID_FILE); then
+    echo "mist.io stopped"
+    return 1
+  fi
+  echo "mist.io collectd running"
+  cat \$PID_FILE
+}
+ 
+case "\$1" in
+  start)
+    start
+  ;;
+  stop)
+    stop
+  ;;
+  restart)
+    stop
+    start
+  ;;
+  status)
+    status
+  ;;
+  *)
+    echo "Usage: \$0 {start|stop|restart|status}"
+esac
+EOF
+
+    $SUDO_PREFIX chmod +x $INIT_FILE
 
 }
 
@@ -118,9 +175,6 @@ deploy_debian() {
     apt-get update
     apt-get install -y collectd
     write_config
-    if [ ! -x /etc/init.d/collectd ]; then
-        $SUDO_PREFIX chmod +x /etc/init.d/collectd
-    fi
 }
 
 deploy_fedora() {
@@ -171,12 +225,10 @@ deploy_rh() {
 deploy_ami() {
     yum install -y collectd
     write_config
-    if [ ! -x /etc/init.d/collectd ]; then
-        $SUDO_PREFIX chmod +x /etc/init.d/collectd
-    fi
 }
 
 $SUDO_PREFIX mkdir -p $PREFIX
+write_init_script
 
 if [ -f /etc/debian_version ]; then
     OS=Debian
