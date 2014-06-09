@@ -63,6 +63,8 @@ def main(global_config, **settings):
     config.add_route('machine_metrics',
                      '/backends/{backend}/machines/{machine}/metrics')
     config.add_route('metrics', '/metrics')
+    # only monitor sends here autodiscovered new metrics
+    config.add_route('new_metrics', '/new_metrics')
     config.add_route('metric', '/metrics/{metric}')
     config.add_route('monitoring', '/monitoring')
 

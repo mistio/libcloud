@@ -1265,6 +1265,36 @@ def remove_metric(request):
     return {}
 
 
+@view_config(route_name='new_metrics', request_method='POST')
+def new_metrics(request)
+    """only monitor sends here autodiscovered new metrics"""
+    payload = request.json_body
+    uuid = payload['uuid']
+    collectd_password = payload['collectd_password']
+    metrics = payload['metrics']
+
+    user = user_from_uuid(machine_uuid)
+    backend_id, machine_id = user.resolve_uuid(machine_uuid)
+    machine = user.backends[backend_id].machines[machine_id]
+    if not machine.hasMonitoring:
+        raise BadRequestError("machine doesn't have monitoring enabled")
+    # Making sure we get triggered by mist.monitor.
+    # FIXME: do proper auth, don't just compare the plaintext password :S
+    if machine_password != machine.collectd_password:
+        raise UnauthorizedError()
+    for target in metrics:
+        metric_id = None
+        for mid, metric in user.metrics.items():
+            if metric.target == target:
+                metric_id = mid
+        if not metric_id:
+            metric_id = mist.core.methods.add_metric(user, target)
+        if metric_id not in machine.metrics:
+            with user.lock_n_load():
+                user.backends[backend_id].machines[machine_id].append(metric_id)
+                user.save()
+
+
 @view_config(route_name='rules', request_method='POST', renderer='json')
 def update_rule(request):
     """Create or update a rule."""
