@@ -1285,14 +1285,18 @@ def new_metrics(request):
     for target in metrics:
         try:
             metric_id = mist.core.methods.add_metric(user, target)
+            log.info("Added autodiscovered new metric")
         except ConflictError:
+            log.info("Autodiscovered new metric already exists")
             metric_id = None
             for mid, metric in user.metrics.items():
                 if metric.target == target:
                     metric_id = mid
             if not metric_id:
+                log.error("Autodiscovered new metric exists but not found?")
                 raise InternalServerError()
         if metric_id not in machine.metrics:
+            log.info("Associating autodiscovered new metric with machine")
             with user.lock_n_load():
                 machine = user.backends[backend_id].machines[machine_id]
                 machine.metrics.append(metric_id)
