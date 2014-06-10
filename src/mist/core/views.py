@@ -1266,14 +1266,14 @@ def remove_metric(request):
 
 
 @view_config(route_name='new_metrics', request_method='POST')
-def new_metrics(request)
+def new_metrics(request):
     """only monitor sends here autodiscovered new metrics"""
     payload = request.json_body
     uuid = payload['uuid']
     collectd_password = payload['collectd_password']
     metrics = payload['metrics']
 
-    user = user_from_uuid(machine_uuid)
+    user = user_from_uuid(uuid)
     backend_id, machine_id = user.resolve_uuid(machine_uuid)
     machine = user.backends[backend_id].machines[machine_id]
     if not machine.hasMonitoring:
