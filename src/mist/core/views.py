@@ -1280,7 +1280,7 @@ def new_metrics(request):
         raise BadRequestError("machine doesn't have monitoring enabled")
     # Making sure we get triggered by mist.monitor.
     # FIXME: do proper auth, don't just compare the plaintext password :S
-    if machine_password != machine.collectd_password:
+    if collectd_password != machine.collectd_password:
         raise UnauthorizedError()
     for target in metrics:
         metric_id = None
