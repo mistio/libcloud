@@ -1283,16 +1283,21 @@ def new_metrics(request):
     if collectd_password != machine.collectd_password:
         raise UnauthorizedError()
     for target in metrics:
-        metric_id = None
-        for mid, metric in user.metrics.items():
-            if metric.target == target:
-                metric_id = mid
-        if not metric_id:
+        try:
             metric_id = mist.core.methods.add_metric(user, target)
+        except ConflictError:
+            metric_id = None
+            for mid, metric in user.metrics.items():
+                if metric.target == target:
+                    metric_id = mid
+            if not metric_id:
+                raise InternalServerError()
         if metric_id not in machine.metrics:
             with user.lock_n_load():
-                user.backends[backend_id].machines[machine_id].append(metric_id)
+                machine = user.backends[backend_id].machines[machine_id]
+                machine.metrics.append(metric_id)
                 user.save()
+    return OK
 
 
 @view_config(route_name='rules', request_method='POST', renderer='json')
