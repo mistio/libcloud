@@ -1274,7 +1274,7 @@ def new_metrics(request):
     metrics = payload['metrics']
 
     user = user_from_uuid(uuid)
-    backend_id, machine_id = user.resolve_uuid(machine_uuid)
+    backend_id, machine_id = user.resolve_uuid(uuid)
     machine = user.backends[backend_id].machines[machine_id]
     if not machine.hasMonitoring:
         raise BadRequestError("machine doesn't have monitoring enabled")
