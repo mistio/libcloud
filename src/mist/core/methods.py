@@ -532,9 +532,8 @@ def add_metric(user, target, name="", unit="", backend_id="", machine_id=""):
         target = target[9:]
 
     with user.lock_n_load():
-        for metric_id, metric in user.metrics.items():
-            if metric.target == target:
-                raise ConflictError("Metric for this target already exists")
+        if user.metrics.id_from_target(target):
+            raise ConflictError("Metric for this target already exists")
         metric_id = get_rand_token(32)
         metric = Metric()
         metric.name = name
@@ -558,6 +557,36 @@ def update_metric(user, metric_id, name=None, unit=None):
             metric.name = name
         if unit is not None:
             metric.unit = unit
+        user.save()
+
+
+def assoc_metric(user, metric_id, backend_id, machine_id):
+    with user.lock_n_load():
+        machine = user.backends[backend_id].machines[machine_id]
+        if not machine.hasMonitoring:
+            raise ForbiddenError("Machine doesn't have monitoring enabled")
+        if metric_id not in user.metrics:
+            raise NotFoundError("Invalid metric_id")
+        if metric_id not in machine.metrics:
+            machine.metrics.append(metric_id)
+        user.save()
+
+
+def disassoc_metric(user, metric_id, backend_id, machine_id):
+    with user.lock_n_load():
+        machine = user.backends[backend_id].machines[machine_id]
+        if not machine.hasMonitoring:
+            raise ForbiddenError("Machine doesn't have monitoring enabled")
+        if metric_id not in user.metrics:
+            raise NotFoundError("Invalid metric_id")
+        if metric_id not in machine.metrics:
+            raise NotFoundError("Metric isn't associated with this machine")
+        metric = user.metrics[metric_id]
+        for rule_id, rule in user.rules.items():
+            if rule.backend == backend_id and rule.machine == machine_id:
+                if rule.metric == metric_id:
+                    delete_rule(user, rule_id)
+        machine.metrics.remove(metric_id)
         user.save()
 
 
@@ -671,9 +700,20 @@ $sudo /opt/mistio-collectd/collectd.sh restart
 
     shell.disconnect()
 
-    # TODO: add metric
+    # Add custom metric in the db
+    parts = ["python-webui"]  # strip duplicates (bucky also does this)
+    for part in target.split("."):
+        if part != parts[-1]:
+            parts.append(part)
+    target = ".".join(parts)
+    metric_id = user.metrics.id_from_target(target)
+    if not metric_id:
+        metric_id = add_metric(user, target, name=name, unit=unit,
+                               backend_id=backend_id, machine_id=machine_id)
+    else:
+        assoc_metric(user, metric_id, backend_id, machine_id)
 
-    return stdout
+    return {'stdout': stdout, 'metric_id': metric_id}
 
 
 def get_loadavg(user, backend_id, machine_id, start='', stop=''):

@@ -161,6 +161,11 @@ class Metric(OODict):
 class Metrics(FieldsDict):
     _item_type = make_field(Metric)
 
+    def id_from_target(self, target):
+        for metric_id, metric in self.items():
+            if metric.target == target:
+                return metric_id
+
 
 class Machine(mist.io.model.Machine):
     """A monitored machine in the machines list of some backend"""

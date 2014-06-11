@@ -1313,7 +1313,7 @@ def deploy_plugin(request):
     for key in ('target', 'plugin_type', 'read_function'):
         if key not in params:
             raise RequiredParameterMissingError(key)
-    stdout = mist.core.methods.deploy_plugin(
+    return mist.core.methods.deploy_plugin(
         user, backend_id, machine_id,
         target=params['target'],
         plugin_type=params['plugin_type'],
@@ -1321,7 +1321,6 @@ def deploy_plugin(request):
         name=params.get('name', ''),
         unit=params.get('unit', '')
     )
-    return {'stdout': stdout}
 
 
 @view_config(route_name='rules', request_method='POST', renderer='json')
