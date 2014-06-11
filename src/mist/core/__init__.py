@@ -67,6 +67,8 @@ def main(global_config, **settings):
     config.add_route('new_metrics', '/new_metrics')
     config.add_route('metric', '/metrics/{metric}')
     config.add_route('monitoring', '/monitoring')
+    config.add_route('deploy_plugin',
+                     '/backends/{backend_id}/machines/{machine_id}/deploy_plugin')
 
     config.add_route('machines', '/backends/{backend}/machines')
     config.add_route('image', '/backends/{backend}/images/{image}')
