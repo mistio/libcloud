@@ -592,20 +592,20 @@ def disassoc_metric(user, metric_id, backend_id, machine_id):
         user.save()
 
 
-def remove_metric(user, metric_id):
-    with user.lock_n_load():
-        if metric_id not in user.metrics:
-            raise NotFoundError("Invalid metric_id")
-        metric = user.metrics[metric_id]
-        for rule_id, rule in user.rules.items():
-            if rule.metric == metric_id:
-                delete_rule(user, rule_id)
-        for backend_id, backend in user.backends.items():
-            for machine_id, machine in backend.machines.items():
-                if metric_id in machine.metrics:
-                    machine.metrics.remove(metric_id)
-        del user.metrics[metric_id]
-        user.save()
+## def remove_metric(user, metric_id):
+    ## with user.lock_n_load():
+        ## if metric_id not in user.metrics:
+            ## raise NotFoundError("Invalid metric_id")
+        ## metric = user.metrics[metric_id]
+        ## for rule_id, rule in user.rules.items():
+            ## if rule.metric == metric_id:
+                ## delete_rule(user, rule_id)
+        ## for backend_id, backend in user.backends.items():
+            ## for machine_id, machine in backend.machines.items():
+                ## if metric_id in machine.metrics:
+                    ## machine.metrics.remove(metric_id)
+        ## del user.metrics[metric_id]
+        ## user.save()
 
 
 def deploy_plugin(user, backend_id, machine_id,

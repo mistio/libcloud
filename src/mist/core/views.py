@@ -1279,12 +1279,12 @@ def update_metric(request):
     return {}
 
 
-@view_config(route_name='metric', request_method='DELETE', renderer='json')
-def remove_metric(request):
-    user = user_from_request(request)
-    metric_id = request.matchdict['metric']
-    mist.core.methods.remove_metric(user, metric_id)
-    return {}
+## @view_config(route_name='metric', request_method='DELETE', renderer='json')
+## def remove_metric(request):
+    ## user = user_from_request(request)
+    ## metric_id = request.matchdict['metric']
+    ## mist.core.methods.remove_metric(user, metric_id)
+    ## return {}
 
 
 @view_config(route_name='new_metrics', request_method='POST')
