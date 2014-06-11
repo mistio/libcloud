@@ -1246,6 +1246,28 @@ def add_metric(request):
     return {'metric_id': metric_id}
 
 
+@view_config(route_name='machine_metrics', request_method='PUT', renderer='json')
+def assoc_metric(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    metric_id = params.get('metric_id')
+    mist.core.methods.assoc_metric(user, metric_id, backend_id, machine_id)
+    return {}
+
+
+@view_config(route_name='machine_metrics', request_method='DELETE', renderer='json')
+def disassoc_metric(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    metric_id = params.get('metric_id')
+    mist.core.methods.disassoc_metric(user, metric_id, backend_id, machine_id)
+    return {}
+
+
 @view_config(route_name='metric', request_method='PUT', renderer='json')
 def update_metric(request):
     user = user_from_request(request)
