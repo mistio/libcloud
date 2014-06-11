@@ -1232,7 +1232,7 @@ def add_metric(request):
     params = params_from_request(request)
     name = params.get('name')
     target = params.get('target')
-    unit = params.get('unit', '')
+    unit = params.get('unit')
     backend_id = params.get('backend_id')
     machine_id = params.get('machine_id')
     if not name:

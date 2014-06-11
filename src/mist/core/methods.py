@@ -549,6 +549,8 @@ def add_metric(user, target, name="", unit="", backend_id="", machine_id=""):
 
 
 def update_metric(user, metric_id, name=None, unit=None):
+    if name is None and unit is None:
+        return
     with user.lock_n_load():
         if metric_id not in user.metrics:
             raise NotFoundError("Invalid metric_id")
@@ -608,7 +610,7 @@ def remove_metric(user, metric_id):
 
 def deploy_plugin(user, backend_id, machine_id,
                   target, plugin_type, read_function,
-                  name="", unit=""):
+                  name=None, unit=None):
 
     # Sanity checks
     machine = user.backends[backend_id].machines[machine_id]
