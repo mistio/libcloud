@@ -627,9 +627,9 @@ def deploy_plugin(user, backend_id, machine_id,
     if target.startswith('.') or target.endswith('.'):
         raise BadRequestError("Invalid target '%s'. Target can't start or end "
                               "with a period." % target)
-    if plugin_type not in ('gauge', 'derivative'):
+    if plugin_type not in ('gauge', 'derive'):
         raise BadRequestError("Invalid plugin_type '%s'. Must be 'gauge' or "
-                              "'derivative'." % plugin_type)
+                              "'derive'." % plugin_type)
     plugin_id = target.replace('.', '_')
 
     # Iniatilize SSH connection
@@ -647,7 +647,7 @@ import collectd
 
 def read_callback():
     vl = collectd.Values(type="%(type)s")
-    vl.plugin = "python-webui"
+    vl.plugin = "mist.python"
     vl.plugin_instance = "%(plugin_instance)s"
     vl.dispatch(values=[read()])
 
@@ -660,35 +660,35 @@ collectd.register_read(read_callback)
     sftp.putfo(StringIO(plugin), "/tmp/%s.py" % plugin_id)
     stdout = shell.command(
         "cd /opt/mistio-collectd/; "
-        "$(command -v sudo) mkdir -p python-webui; "
-        "$(command -v sudo) mv /tmp/%s.py python-webui/; "
-        "$(command -v sudo) chown -R root python-webui; " % plugin_id
+        "$(command -v sudo) mkdir -p mist/python; "
+        "$(command -v sudo) mv /tmp/%s.py mist/python/; "
+        "$(command -v sudo) chown -R root mist/python; " % plugin_id
     )
 
     # Prepare collectd.conf
     script = """
 sudo=$(command -v sudo)
 cd /opt/mistio-collectd/
-$sudo mkdir -p python-webui/conf
+$sudo mkdir -p mist/python/conf
 
-if ! grep '^Include.*python-webui' collectd.conf; then
-    echo "Adding Include line in collectd.conf for python-webui/include.conf"
-    $sudo su -c 'echo Include \\"/opt/mistio-collectd/python-webui/include.conf\\" >> collectd.conf'
+if ! grep '^Include.*mist/python' collectd.conf; then
+    echo "Adding Include line in collectd.conf for mist/python/include.conf"
+    $sudo su -c 'echo Include \\"/opt/mistio-collectd/mist/python/include.conf\\" >> collectd.conf'
 else
-    echo "python-webui/include.conf is already included in collectd.conf"
+    echo "mist/python/include.conf is already included in collectd.conf"
 fi
-if [ ! -f python-webui/include.conf ]; then
-    echo "Generating python-webui/include.conf"
-    $sudo su -c 'echo -e "<LoadPlugin python>\n    Globals true\n</LoadPlugin>\n" > python-webui/include.conf'
+if [ ! -f mist/python/include.conf ]; then
+    echo "Generating mist/python/include.conf"
+    $sudo su -c 'echo -e "<LoadPlugin python>\n    Globals true\n</LoadPlugin>\n" > mist/python/include.conf'
 else
-    echo "python-webui/include.conf already exists, continuing"
+    echo "mist/python/include.conf already exists, continuing"
 fi
 
 echo "Generating config file for plugin"
-$sudo su -c 'echo -e "<Plugin python>\n    ModulePath \\"/opt/mistio-collectd/python-webui/\\"\n    LogTraces true\n    Interactive false\n    Import %(plugin_id)s\n</Plugin>\n" > python-webui/conf/%(plugin_id)s.conf'
-echo "Adding Include line for plugin conf in python-webui/include.conf"
-if ! grep '^Include.*%(plugin_id)s' python-webui/include.conf; then
-    $sudo su -c 'echo Include \\"/opt/mistio-collectd/python-webui/conf/%(plugin_id)s.conf\\" >> python-webui/include.conf'
+$sudo su -c 'echo -e "<Plugin python>\n    ModulePath \\"/opt/mistio-collectd/mist/python/\\"\n    LogTraces true\n    Interactive false\n    Import %(plugin_id)s\n</Plugin>\n" > mist/python/conf/%(plugin_id)s.conf'
+echo "Adding Include line for plugin conf in mist/python/include.conf"
+if ! grep '^Include.*%(plugin_id)s' mist/python/include.conf; then
+    $sudo su -c 'echo Include \\"/opt/mistio-collectd/mist/python/conf/%(plugin_id)s.conf\\" >> mist/python/include.conf'
 fi
 echo "Restarting collectd"
 $sudo /opt/mistio-collectd/collectd.sh restart
@@ -703,7 +703,7 @@ $sudo /opt/mistio-collectd/collectd.sh restart
     shell.disconnect()
 
     # Add custom metric in the db
-    parts = ["python-webui"]  # strip duplicates (bucky also does this)
+    parts = ["mist", "python"]  # strip duplicates (bucky also does this)
     for part in target.split("."):
         if part != parts[-1]:
             parts.append(part)
