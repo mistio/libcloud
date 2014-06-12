@@ -151,7 +151,7 @@ class Metric(OODict):
                 fval = "%.1f MB" % (float(value) / 1024 / 1024)
             if self.unit == 'B/s':
                 fval += '/s'
-        elif self.unit in ('%'):
+        elif self.unit in ('%', ):
             fval = "%.1f%%" % float(value)
         else:
             fval = "%s %s" % (value, self.unit)
