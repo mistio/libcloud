@@ -60,12 +60,11 @@ def main(global_config, **settings):
                      '/backends/{backend}/machines/{machine}/monitoring')
     config.add_route('deploy_collectd_script', '/deploy_script')
     config.add_route('stats', '/backends/{backend}/machines/{machine}/stats')
-    config.add_route('machine_metrics',
+    config.add_route('metrics',
                      '/backends/{backend}/machines/{machine}/metrics')
-    config.add_route('metrics', '/metrics')
+    config.add_route('metric', '/metrics/{metric}')
     # only monitor sends here autodiscovered new metrics
     config.add_route('new_metrics', '/new_metrics')
-    config.add_route('metric', '/metrics/{metric}')
     config.add_route('monitoring', '/monitoring')
     config.add_route('deploy_plugin',
                      '/backends/{backend}/machines/{machine}/deploy_plugin')

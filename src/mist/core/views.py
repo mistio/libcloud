@@ -1217,7 +1217,7 @@ def get_stats(request):
                                        start, stop, step)
 
 
-@view_config(route_name='machine_metrics', request_method='GET',
+@view_config(route_name='metrics', request_method='GET',
              renderer='json')
 def find_metrics(request):
     user = user_from_request(request)
@@ -1226,34 +1226,14 @@ def find_metrics(request):
     return mist.core.methods.find_metrics(user, backend_id, machine_id)
 
 
-@view_config(route_name='metrics', request_method='POST', renderer='json')
-def add_metric(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    name = params.get('name')
-    target = params.get('target')
-    unit = params.get('unit')
-    backend_id = params.get('backend_id')
-    machine_id = params.get('machine_id')
-    if not name:
-        raise RequiredParameterMissingError('name')
-    if not target:
-        raise RequiredParameterMissingError('target')
-    metric_id = mist.core.methods.add_metric(
-        user, target=target, name=name, unit=unit,
-        backend_id=backend_id, machine_id=machine_id,
-    )
-    return {'metric_id': metric_id}
-
-
-@view_config(route_name='machine_metrics', request_method='PUT', renderer='json')
+@view_config(route_name='metrics', request_method='PUT', renderer='json')
 def assoc_metric(request):
     user = user_from_request(request)
     params = params_from_request(request)
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
     metric_id = params.get('metric_id')
-    mist.core.methods.assoc_metric(user, metric_id, backend_id, machine_id)
+    mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
     return {}
 
 
@@ -1264,7 +1244,7 @@ def disassoc_metric(request):
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
     metric_id = params.get('metric_id')
-    mist.core.methods.disassoc_metric(user, metric_id, backend_id, machine_id)
+    mist.core.methods.disassoc_metric(user, backend_id, machine_id, metric_id)
     return {}
 
 
@@ -1304,25 +1284,9 @@ def new_metrics(request):
     # FIXME: do proper auth, don't just compare the plaintext password :S
     if collectd_password != machine.collectd_password:
         raise UnauthorizedError()
-    for target in metrics:
-        try:
-            metric_id = mist.core.methods.add_metric(user, target)
-            log.info("Added autodiscovered new metric")
-        except ConflictError:
-            log.info("Autodiscovered new metric already exists")
-            metric_id = None
-            for mid, metric in user.metrics.items():
-                if metric.target == target:
-                    metric_id = mid
-            if not metric_id:
-                log.error("Autodiscovered new metric exists but not found?")
-                raise InternalServerError()
-        if metric_id not in machine.metrics:
-            log.info("Associating autodiscovered new metric with machine")
-            with user.lock_n_load():
-                machine = user.backends[backend_id].machines[machine_id]
-                machine.metrics.append(metric_id)
-                user.save()
+    for metric_id in metrics:
+        mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
+        log.info("Added autodiscovered new metric")
     return OK
 
 
@@ -1335,7 +1299,7 @@ def deploy_plugin(request):
     for key in ('target', 'plugin_type', 'read_function'):
         if key not in params:
             raise RequiredParameterMissingError(key)
-    return mist.core.methods.deploy_plugin(
+    stdout = mist.core.methods.deploy_plugin(
         user, backend_id, machine_id,
         target=params['target'],
         plugin_type=params['plugin_type'],
@@ -1343,6 +1307,7 @@ def deploy_plugin(request):
         name=params.get('name', ''),
         unit=params.get('unit', '')
     )
+    return {'stdout': stdout}
 
 
 @view_config(route_name='rules', request_method='POST', renderer='json')

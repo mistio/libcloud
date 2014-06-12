@@ -408,18 +408,21 @@ def add_card(user, card):
         raise BadRequestError("User doesn't have a customer id set.")
 
 
-def _decorate_monitor_metric(user, mon_metric, metric_id):
-    if not metric_id in user.metrics:
-        log.warning("decorate_metric: metric_id %s not found", metric_id)
-        return mon_metric
+def _clean_monitor_metric(user, item):
+    metric_id = item['alias']
+    item['metric_id'] = metric_id
+    del item['alias']
+    item['_target'] = item['target']
+    del item['target']
+    if metric_id not in user.metrics:
+        return
     metric = user.metrics[metric_id]
     if metric.name:
-        mon_metric['name'] = metric.name
+        item['name'] = metric.name
     if metric.unit:
-        mon_metric['unit'] = metric.unit
-    mon_metric['priority'] = -100
-    mon_metric['metric_id'] = metric_id
-    return mon_metric
+        item['unit'] = metric.unit
+    item['priority'] = -100
+    return
 
 
 def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
@@ -445,10 +448,7 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
         'disk.total.disk_octets.read',
         'cpu.total.nonidle',
     ]
-    custom_metrics = {user.metrics[metric_id].target: metric_id
-                      for metric_id in machine.metrics
-                      if metric_id in user.metrics}
-    metrics = builtin_metrics + custom_metrics.keys()
+    metrics = builtin_metrics + machine.metrics.keys()
     params = [('metric', metric) for metric in metrics]
     params += [('start', start), ('stop', stop), ('step', step)]
     uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)
@@ -462,14 +462,31 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
                   resp.status_code, resp.text)
         raise ServiceUnavailableError()
     data = resp.json()
-
     for item in data:
-        target = item['alias']
-        if target in custom_metrics:
-            _decorate_monitor_metric(user, item, custom_metrics[target])
-        else:
-            item['metric_id'] = None
+        _clean_monitor_metric(item)
     return data
+
+
+def update_metric(user, metric_id, name="", unit=""):
+    if metric_id not in user.metrics:
+        # create metric
+        with user.lock_n_load():
+            metric = Metric()
+            metric.name = name
+            metric.unit = unit
+            user.metrics[metric_id] = Metric
+            user.save()
+        return
+    metric = user.metric[metric_id]
+    if (not name or name == metric.name) and (not unit or unit == metric.unit):
+        return
+    with user.lock_n_load():
+        metric = user.metrics[metric_id]
+        if name:
+            metric.name = name
+        if unit:
+            metric.unit = unit
+        user.save()
 
 
 def find_metrics(user, backend_id, machine_id):
@@ -489,92 +506,41 @@ def find_metrics(user, backend_id, machine_id):
         raise ServiceUnavailableError()
     metrics = resp.json()
 
-    all_custom_metrics = {metric.target: metric_id
-                          for metric_id, metric in user.metrics.items()}
-    custom_metrics = {user.metrics[metric_id].target: metric_id
-                      for metric_id in machine.metrics
-                      if metric_id in user.metrics}
     for item in metrics:
-        target = item['alias']
-        metric_id = custom_metrics.get(target) or all_custom_metrics.get(target)
-        if metric_id:
-            _decorate_monitor_metric(user, item, metric_id)
-        if target in custom_metrics:
-            _decorate_monitor_metric(user, item, custom_metrics[target])
-            del custom_metrics[target]
-        elif target in all_custom_metrics:
-            _decorate_monitor_metric(user, item, all_custom_metrics[target])
-        else:
-            item['metric_id'] = None
+        _clean_monitor_metric(item)
 
-    # complex custom metrics won't appear unless manually added
-    for target in custom_metrics:
-        metric = user.metrics[custom_metrics[target]]
-        log.warning("find_metrics manually adding complex custom metrics!")
-        if "%(head)s" in target:
-            metrics.append({
-                'target': metric.target,
-                'name': metric.name or metric.target,
-                'unit': metric.unit,
-                'alias': metric.target,
-                'max_value': None,
-                'min_value': None,
-                'priority': -100,
-                'metric_id': metric_id,
-            })
+    ## # complex custom metrics won't appear unless manually added
+    ## for metric_id in machine.metrics:
+        ## metric = user.metrics.get(metric_id, Metric())
+        ## log.warning("find_metrics manually adding complex custom metrics!")
+        ## if "%(head)s" in metrid_id:
+            ## metrics.append({
+                ## 'metric_id': metric_id,
+                ## 'name': metric.name,
+                ## 'unit': metric.unit,
+                ## '_target': metric_id,
+                ## 'max_value': None,
+                ## 'min_value': None,
+                ## 'priority': -100,
+            ## })
 
     return metrics
 
 
-def add_metric(user, target, name="", unit="", backend_id="", machine_id=""):
-
-    if target.rfind("%(head)s.") == 0:
-        target = target[9:]
-
-    with user.lock_n_load():
-        if user.metrics.id_from_target(target):
-            raise ConflictError("Metric for this target already exists")
-        metric_id = get_rand_token(32)
-        metric = Metric()
-        metric.name = name
-        metric.target = target
-        metric.unit = unit
-        if backend_id in user.backends:
-            if machine_id in user.backends[backend_id].machines:
-                machine = user.backends[backend_id].machines[machine_id]
-                machine.metrics.append(metric_id)
-        user.metrics[metric_id] = metric
-        user.save()
-    return metric_id
-
-
-def update_metric(user, metric_id, name=None, unit=None):
-    if name is None and unit is None:
+def assoc_metric(user, backend_id, machine_id, metric_id):
+    if not machine.hasMonitoring:
+        raise ForbiddenError("Machine doesn't have monitoring enabled")
+    if metric_id in machine.metrics:
         return
-    with user.lock_n_load():
-        if metric_id not in user.metrics:
-            raise NotFoundError("Invalid metric_id")
-        metric = user.metrics[metric_id]
-        if name is not None:
-            metric.name = name
-        if unit is not None:
-            metric.unit = unit
-        user.save()
-
-
-def assoc_metric(user, metric_id, backend_id, machine_id):
+    if metric_id not in user.metrics:
+        update_metric(user, metric_id)
     with user.lock_n_load():
         machine = user.backends[backend_id].machines[machine_id]
-        if not machine.hasMonitoring:
-            raise ForbiddenError("Machine doesn't have monitoring enabled")
-        if metric_id not in user.metrics:
-            raise NotFoundError("Invalid metric_id")
-        if metric_id not in machine.metrics:
-            machine.metrics.append(metric_id)
+        machine.metrics.append(metric_id)
         user.save()
 
 
-def disassoc_metric(user, metric_id, backend_id, machine_id):
+def disassoc_metric(user, backend_id, machine_id, metric_id):
     with user.lock_n_load():
         machine = user.backends[backend_id].machines[machine_id]
         if not machine.hasMonitoring:
@@ -610,7 +576,7 @@ def disassoc_metric(user, metric_id, backend_id, machine_id):
 
 def deploy_plugin(user, backend_id, machine_id,
                   target, plugin_type, read_function,
-                  name=None, unit=None):
+                  name="", unit=""):
 
     # Sanity checks
     machine = user.backends[backend_id].machines[machine_id]
@@ -707,15 +673,11 @@ $sudo /opt/mistio-collectd/collectd.sh restart
     for part in target.split("."):
         if part != parts[-1]:
             parts.append(part)
-    target = ".".join(parts)
-    metric_id = user.metrics.id_from_target(target)
-    if not metric_id:
-        metric_id = add_metric(user, target, name=name, unit=unit,
-                               backend_id=backend_id, machine_id=machine_id)
-    else:
-        assoc_metric(user, metric_id, backend_id, machine_id)
+    metric_id = ".".join(parts)
+    update_metric(user, metric_id, name, unit)
+    assoc_metric(user, backend_id, machine_id, metric_id)
 
-    return {'stdout': stdout, 'metric_id': metric_id}
+    return stdout
 
 
 def get_loadavg(user, backend_id, machine_id, start='', stop=''):
