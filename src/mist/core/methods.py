@@ -408,21 +408,33 @@ def add_card(user, card):
         raise BadRequestError("User doesn't have a customer id set.")
 
 
-def _clean_monitor_metric(user, item):
-    metric_id = item['alias']
-    item['metric_id'] = metric_id
-    del item['alias']
-    item['_target'] = item['target']
-    del item['target']
-    if metric_id not in user.metrics:
-        return
-    metric = user.metrics[metric_id]
-    if metric.name:
-        item['name'] = metric.name
-    if metric.unit:
-        item['unit'] = metric.unit
-    item['priority'] = -100
-    return
+def _clean_monitor_metrics(user, data):
+    """Get a list of metric dicts as return by mist.monitor and return a dict
+    of metric_id/metric data key/value pairs. Any extra metric keys such as
+    datapoints are preserverd"""
+
+    def _clean_monitor_metric(user, item):
+        metric_id = item['alias']
+        del item['alias']
+        item['_target'] = item['target']
+        del item['target']
+        if metric_id in user.metrics:
+            metric = user.metrics[metric_id]
+            priority = -100
+        elif metric_id in config.BUILTIN_METRICS:
+            metric = Metric(config.BUILTIN_METRICS[metric_id])
+            priority = -50
+        else:
+            return metric_id, item
+        if metric.name:
+            item['name'] = metric.name
+        if metric.unit:
+            item['unit'] = metric.unit
+        if item['priority'] > priority:
+        item['priority'] = priority
+        return metric_id, item
+
+    return dict([_clean_monitor_metric(user, item) for item in data])
 
 
 def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
@@ -438,17 +450,7 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
     if not machine.monitor_server:
         raise NotFoundError("Monitor server not found.")
 
-    #FIXME
-    builtin_metrics = [
-        'load.shortterm',
-        'memory.nonfree_percent',
-        'interface.total.if_octets.rx',
-        'interface.total.if_octets.tx',
-        'disk.total.disk_octets.write',
-        'disk.total.disk_octets.read',
-        'cpu.total.nonidle',
-    ]
-    metrics = builtin_metrics + machine.metrics
+    metrics = config.BUILTIN_METRICS.keys() + machine.metrics
     params = [('metric', metric) for metric in metrics]
     params += [('start', start), ('stop', stop), ('step', step)]
     uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)
@@ -461,9 +463,7 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
         log.error("Error getting stats: %d: %s",
                   resp.status_code, resp.text)
         raise ServiceUnavailableError()
-    data = resp.json()
-    for item in data:
-        _clean_monitor_metric(user, item)
+    data = _clean_monitor_metrics(user, resp.json())
     return data
 
 
@@ -504,10 +504,8 @@ def find_metrics(user, backend_id, machine_id):
     if not resp.ok:
         log.error("Got error from monitor server: %s", resp.text)
         raise ServiceUnavailableError()
-    metrics = resp.json()
 
-    for item in metrics:
-        _clean_monitor_metric(user, item)
+    metrics = _clean_monitor_metrics(user, data)
 
     ## # complex custom metrics won't appear unless manually added
     ## for metric_id in machine.metrics:
@@ -924,11 +922,6 @@ def add_rule(user, backend_id, machine_id, metric_id, operator, value, action,
              command=''):
     """Create a new rule."""
     machine = user.backends[backend_id].machines[machine_id]
-    if metric_id not in config.BUILTIN_METRICS and \
-       metric_id not in user.metrics:
-        raise BadRequestError("Metric '%s' is not a builtin rule metric, "
-                              "nor defined in user.metrics." % metric_id)
-    rule_id = 'rule%d' % user.rule_counter
     # update rule locally
     rule = Rule()
     rule.backend = backend_id
@@ -940,34 +933,41 @@ def add_rule(user, backend_id, machine_id, metric_id, operator, value, action,
     rule.command = command
     rule.action = action
     with user.lock_n_load():
+        rule_id = 'rule%d' % user.rule_counter
         user.rules[rule_id] = rule
         user.rule_counter += 1
-        _push_rule(user, rule_id)
         user.save()
+    # push rule to mist.monitor and remove it in case of error
+    if not _push_rule(user, rule_id):
+        with user.lock_n_load():
+            del user.rules[rule_id]
+            user.save()
+        raise InternalServerError("Rule could not be saved")
     return rule_id
 
 
 def update_rule(user, rule_id, metric_id='', operator='', value='',
                 action='', command=''):
     """Update an existing rule."""
-    if metric_id and metric_id not in config.BUILTIN_METRICS and \
-       metric_id not in user.metrics:
-        raise BadRequestError("Metric '%s' is not a builtin rule metric, "
-                              "nor defined in user.metrics." % metric_id)
+    if not (metric_id or operator or value or action or command):
+        return
+    rule = user.rules[rule_id]
+    if metric_id:
+        rule.metric = metric_id
+    if operator:
+        rule.operator = operator
+    if value:
+        rule.value = value
+    if action:
+        rule.action = action
+    if command:
+        rule.command = command
+    if not _push_rule(user, rule_id):
+        raise InternalServerError("Rule could not be saved")
     with user.lock_n_load():
-        if metric_id:
-            user.rules[rule_id].metric = metric_id
-        if operator:
-            user.rules[rule_id].operator = operator
-        if value:
-            user.rules[rule_id].value = value
-        if action:
-            user.rules[rule_id].action = action
-        if command:
-            user.rules[rule_id].command = command
-        _push_rule(user, rule_id)
+        # lock_n_load refreshes the user object so we set the rule again
+        user.rules[rule_id] = rule
         user.save()
-    return rule_id
 
 
 def _push_rule(user, rule_id):
@@ -977,15 +977,8 @@ def _push_rule(user, rule_id):
     """
     rule = user.rules[rule_id]
     machine = user.backends[rule.backend].machines[rule.machine]
-    if rule.metric in config.BUILTIN_METRICS:
-        metric = Metric(config.BUILTIN_METRICS[rule.metric])
-    elif rule.metric in user.metrics:
-        metric = user.metrics[rule.metric]
-    else:
-        raise BadRequestError("Metric '%s' is not a builtin rule metric, "
-                              "nor defined in user.metrics." % rule.metric)
     payload = {
-        'metric': metric.target,
+        'metric': rule.metric,  # aka metric_id
         'operator': rule.operator,
         'value': rule.value,
         'reminder_list': [],  # not yet implemented
@@ -995,8 +988,15 @@ def _push_rule(user, rule_id):
     uri = "%s/machines/%s/rules/%s" % \
         (machine.monitor_server.uri, machine.uuid, rule_id)
     log.debug("Push rule '%s' payload is '%s'", rule_id, payload)
-    req = requests.put(uri, headers=headers, data=json_data)
-    # TODO: check response
+    try:
+        req = requests.put(uri, headers=headers, data=json_data)
+    except Exception as exc:
+        log.error("Exception pushing rule to monitor: %r", exc)
+        return False
+    if not resp.ok:
+        log.error("Bad response pushing rule to monitor: %s", resp.text)
+        return False
+    return True
 
 
 def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,

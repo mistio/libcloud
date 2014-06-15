@@ -97,43 +97,42 @@ FAILED_LOGIN_RATE_LIMIT = settings.get(
 ##### mist.core constants #####
 
 BUILTIN_METRICS = {
-    'cpu': {
+    'cpu.total.nonidle': {
         'name': 'CPU',
-        'target': 'cpu',
         'unit': '%',
         'max_value': 100,
     },
-    'load': {
+    'load.shortterm': {
         'name': 'load',
         'target': 'load',
         'unit': '',
-        'max_value': 16,
+        'max_value': 64,
     },
-    'ram': {
+    'memory.nonfree_percent': {
         'name': 'memory',
         'target': 'ram',
         'unit': '%',
         'max_value': 100,
     },
-    'disk-read': {
+    'disk.total.disk_octets.read': {
         'name': 'Disks Read',
         'target': 'disk-read',
         'unit': 'B/s',
         'max_value': 750000000,  # 6Gbps (SATA3)
     },
-    'disk-write': {
+    'disk.total.disk_octets.write': {
         'name': 'Disks Write',
         'target': 'disk-write',
         'unit': 'B/s',
         'max_value': 750000000,
     },
-    'network-rx': {
+    'interface.total.if_octets.rx': {
         'name': 'Ifaces Rx',
         'target': 'network-rx',
         'unit': 'B/s',
         'max_value': 1250000000,  # 10Gbps (10G eth)
     },
-    'network-tx': {
+    'interface.total.if_octets.tx': {
         'name': 'Ifaces Tx',
         'target': 'network-tx',
         'unit': 'B/s',
@@ -372,14 +371,14 @@ BANNED_EMAIL_PROVIDERS = [
     'mailexpire.com',
     'mailforspam.com',
     'sharklasers.com',
-    'guerillamail.com',  
+    'guerillamail.com',
     'guerrillamailblock.com',
     'guerrillamail.net',
     'guerrillamail.org',
     'guerrillamail.biz',
     'spam4.me',
     'grr.la',
-    'guerrillamail.de'   
+    'guerrillamail.de'
 ]
 
 TOS = """

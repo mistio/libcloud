@@ -1057,7 +1057,7 @@ def check_monitoring(request):
 
     user = user_from_request(request, ext_auth=True)
     custom_metrics = {}
-    for metric_id  in user.metrics:
+    for metric_id in user.metrics:
         metric_dict = user.metrics[metric_id].as_dict()
         metric_dict['machines'] = []
         custom_metrics[metric_id] = metric_dict
@@ -1336,13 +1336,13 @@ def update_rule(request):
                                              action=action,
                                              command=command)
     else:
-        rule_id = mist.core.methods.update_rule(user,
-                                                rule_id=rule_id,
-                                                metric_id=metric,
-                                                operator=operator,
-                                                value=value,
-                                                action=action,
-                                                command=command)
+        mist.core.methods.update_rule(user,
+                                      rule_id=rule_id,
+                                      metric_id=metric,
+                                      operator=operator,
+                                      value=value,
+                                      action=action,
+                                      command=command)
 
     log.debug("I'm in update_rule and will save the rules dict: %s",
               user.rules.keys())
