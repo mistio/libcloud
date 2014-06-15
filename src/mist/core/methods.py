@@ -448,7 +448,7 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
         'disk.total.disk_octets.read',
         'cpu.total.nonidle',
     ]
-    metrics = builtin_metrics + machine.metrics.keys()
+    metrics = builtin_metrics + machine.metrics
     params = [('metric', metric) for metric in metrics]
     params += [('start', start), ('stop', stop), ('step', step)]
     uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)
