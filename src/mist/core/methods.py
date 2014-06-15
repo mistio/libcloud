@@ -926,7 +926,6 @@ def add_rule(user, backend_id, machine_id, metric_id, operator, value, action,
     rule = Rule()
     rule.backend = backend_id
     rule.machine = machine_id
-    rule.rule_id = rule_id
     rule.metric = metric_id
     rule.operator = operator
     rule.value = value
@@ -934,6 +933,7 @@ def add_rule(user, backend_id, machine_id, metric_id, operator, value, action,
     rule.action = action
     with user.lock_n_load():
         rule_id = 'rule%d' % user.rule_counter
+        rule.rule_id = rule_id
         user.rules[rule_id] = rule
         user.rule_counter += 1
         user.save()
