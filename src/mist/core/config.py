@@ -104,37 +104,31 @@ BUILTIN_METRICS = {
     },
     'load.shortterm': {
         'name': 'load',
-        'target': 'load',
         'unit': '',
         'max_value': 64,
     },
     'memory.nonfree_percent': {
         'name': 'memory',
-        'target': 'ram',
         'unit': '%',
         'max_value': 100,
     },
     'disk.total.disk_octets.read': {
         'name': 'Disks Read',
-        'target': 'disk-read',
         'unit': 'B/s',
         'max_value': 750000000,  # 6Gbps (SATA3)
     },
     'disk.total.disk_octets.write': {
         'name': 'Disks Write',
-        'target': 'disk-write',
         'unit': 'B/s',
         'max_value': 750000000,
     },
     'interface.total.if_octets.rx': {
         'name': 'Ifaces Rx',
-        'target': 'network-rx',
         'unit': 'B/s',
         'max_value': 1250000000,  # 10Gbps (10G eth)
     },
     'interface.total.if_octets.tx': {
         'name': 'Ifaces Tx',
-        'target': 'network-tx',
         'unit': 'B/s',
         'max_value': 1250000000,
     },
