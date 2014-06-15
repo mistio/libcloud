@@ -104,13 +104,13 @@ BUILTIN_METRICS = {
         'min_value': 0,
     },
     'load.shortterm': {
-        'name': 'load',
+        'name': 'Load',
         'unit': '',
         'max_value': 64,
         'min_value': 0,
     },
     'memory.nonfree_percent': {
-        'name': 'memory',
+        'name': 'RAM',
         'unit': '%',
         'max_value': 100,
         'min_value': 0,
