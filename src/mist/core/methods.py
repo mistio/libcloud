@@ -505,7 +505,7 @@ def find_metrics(user, backend_id, machine_id):
         log.error("Got error from monitor server: %s", resp.text)
         raise ServiceUnavailableError()
 
-    metrics = _clean_monitor_metrics(user, data)
+    metrics = _clean_monitor_metrics(user, resp.json())
 
     ## # complex custom metrics won't appear unless manually added
     ## for metric_id in machine.metrics:
