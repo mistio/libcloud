@@ -463,7 +463,7 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
         raise ServiceUnavailableError()
     data = resp.json()
     for item in data:
-        _clean_monitor_metric(item)
+        _clean_monitor_metric(user, item)
     return data
 
 
@@ -507,7 +507,7 @@ def find_metrics(user, backend_id, machine_id):
     metrics = resp.json()
 
     for item in metrics:
-        _clean_monitor_metric(item)
+        _clean_monitor_metric(user, item)
 
     ## # complex custom metrics won't appear unless manually added
     ## for metric_id in machine.metrics:
