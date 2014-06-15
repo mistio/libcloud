@@ -989,7 +989,7 @@ def _push_rule(user, rule_id):
         (machine.monitor_server.uri, machine.uuid, rule_id)
     log.debug("Push rule '%s' payload is '%s'", rule_id, payload)
     try:
-        req = requests.put(uri, headers=headers, data=json_data)
+        resp = requests.put(uri, headers=headers, data=json_data)
     except Exception as exc:
         log.error("Exception pushing rule to monitor: %r", exc)
         return False
