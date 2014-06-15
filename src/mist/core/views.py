@@ -1237,7 +1237,7 @@ def assoc_metric(request):
     return {}
 
 
-@view_config(route_name='machine_metrics', request_method='DELETE', renderer='json')
+@view_config(route_name='metrics', request_method='DELETE', renderer='json')
 def disassoc_metric(request):
     user = user_from_request(request)
     params = params_from_request(request)
