@@ -431,7 +431,7 @@ def _clean_monitor_metrics(user, data):
         if metric.unit:
             item['unit'] = metric.unit
         if item['priority'] > priority:
-        item['priority'] = priority
+            item['priority'] = priority
         return metric_id, item
 
     return dict([_clean_monitor_metric(user, item) for item in data])
