@@ -474,7 +474,7 @@ def update_metric(user, metric_id, name="", unit=""):
             metric = Metric()
             metric.name = name
             metric.unit = unit
-            user.metrics[metric_id] = Metric
+            user.metrics[metric_id] = metric
             user.save()
         return
     metric = user.metric[metric_id]

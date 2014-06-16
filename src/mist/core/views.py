@@ -1232,7 +1232,9 @@ def assoc_metric(request):
     params = params_from_request(request)
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
-    metric_id = params.get('metric_id')
+    if 'metric_id' not in params:
+        raise RequiredParameterMissingError('metric_id')
+    metric_id = params['metric_id']
     mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
     return {}
 
@@ -1243,7 +1245,9 @@ def disassoc_metric(request):
     params = params_from_request(request)
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
-    metric_id = params.get('metric_id')
+    if 'metric_id' not in params:
+        raise RequiredParameterMissingError('metric_id')
+    metric_id = params['metric_id']
     mist.core.methods.disassoc_metric(user, backend_id, machine_id, metric_id)
     return {}
 
