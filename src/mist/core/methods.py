@@ -526,6 +526,7 @@ def find_metrics(user, backend_id, machine_id):
 
 
 def assoc_metric(user, backend_id, machine_id, metric_id):
+    machine = user.backends[backend_id].machines[machine_id]
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled")
     if metric_id in machine.metrics:
