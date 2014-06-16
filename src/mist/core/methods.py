@@ -477,7 +477,7 @@ def update_metric(user, metric_id, name="", unit=""):
             user.metrics[metric_id] = metric
             user.save()
         return
-    metric = user.metric[metric_id]
+    metric = user.metrics[metric_id]
     if (not name or name == metric.name) and (not unit or unit == metric.unit):
         return
     with user.lock_n_load():
