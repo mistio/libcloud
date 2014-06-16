@@ -1260,6 +1260,11 @@ def update_metric(request):
     name = params.get('name')
     unit = params.get('unit')
     mist.core.methods.update_metric(user, metric_id, name=name, unit=unit)
+    backend_id = params.get('backend')
+    machine_id = params.get('machine')
+    if backend_id and machine_id:
+        # optionally also associate metric with some machine
+        mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
     return {}
 
 
