@@ -1318,6 +1318,29 @@ def deploy_plugin(request):
     )
     return {'stdout': stdout}
 
+    user = user_from_request(request)
+    params = params_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    for key in ('target', 'plugin_type', 'read_function'):
+        if key not in params:
+            raise RequiredParameterMissingError(key)
+    ret = mist.io.methods.deploy_plugin(
+        user, backend_id, machine_id,
+        target=params['target'],
+        plugin_type=params['plugin_type'],
+        read_function=params['read_function'],
+    )
+    mist.core.methods.update_metric(
+        user,
+        metric_id=ret['metric_id'],
+        name=params.get('name'),
+        unit=params.get('unit'),
+        backend_id=backend_id,
+        machine_id=machine_id,
+    )
+    return ret
+
 
 @view_config(route_name='rules', request_method='POST', renderer='json')
 def update_rule(request):
