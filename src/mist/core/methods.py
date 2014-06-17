@@ -672,6 +672,7 @@ $sudo /opt/mistio-collectd/collectd.sh restart
     for part in target.split("."):
         if part != parts[-1]:
             parts.append(part)
+    parts.append(plugin_type)
     metric_id = ".".join(parts)
     update_metric(user, metric_id, name, unit)
     assoc_metric(user, backend_id, machine_id, metric_id)
