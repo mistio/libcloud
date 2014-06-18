@@ -233,7 +233,7 @@
                 <h1>Thanks for signing up!</h1>
             </div>
             <div class="ui-content" data-theme="a">
-                <label>You will soon receive an activation email.</label>
+                <label>You will soon receive an activation email. Please remember to check your spam folder.</label>
             </div>
         </div>
 
