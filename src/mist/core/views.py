@@ -1318,9 +1318,8 @@ def deploy_plugin(request):
             metric_id=ret['metric_id'],
             name=params.get('name'),
             unit=params.get('unit'),
-            backend_id=backend_id,
-            machine_id=machine_id,
         )
+        mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
         return ret
     else:
         raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
