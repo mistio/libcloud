@@ -1309,7 +1309,7 @@ def deploy_plugin(request):
     plugin_type = params.get('plugin_type')
     if plugin_type == 'python':
         ret = mist.io.methods.deploy_python_plugin(
-            user, backend_id, machine_id, plugin_id
+            user, backend_id, machine_id, plugin_id,
             value_type=params.get('value_type', 'gauge'),
             read_function=params.get('read_function'),
         )
