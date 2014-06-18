@@ -1313,9 +1313,10 @@ def deploy_plugin(request):
             value_type=params.get('value_type', 'gauge'),
             read_function=params.get('read_function'),
         )
+        metric_id = ret['metric_id']
         mist.core.methods.update_metric(
             user,
-            metric_id=ret['metric_id'],
+            metric_id=metric_id,
             name=params.get('name'),
             unit=params.get('unit'),
         )
