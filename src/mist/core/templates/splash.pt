@@ -1,12 +1,11 @@
 <!doctype html>
 <html metal:define-macro="splash">
 <head>
-
     <meta charset="utf-8"/>
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0" />
     <meta content="open source multicloud management, monitoring &amp; automation from your mobile phone, tablet or laptop" name="DC.description" />
-    <meta content="open source multicloud management, monitoring &amp; automation from your mobile phone, tablet or laptop" name="description" />
+    <meta content="Mist.io provides mobile management, monitoring and automation for servers across clouds through a touch-friendly interface." name="Description" />
     <meta content="text/html" name="DC.format" />
     <meta content="Page" name="DC.type" />
     <meta content="2013-11-03T14:19:24+03:00" name="DC.date.modified" />
@@ -14,7 +13,7 @@
     <meta content="en" name="DC.language" />
     <meta property="og:image" content="/core/logo_flat.png" />
     <meta property="og:title" content="mist.io :: cloud management in your pocket ::" />
-    <meta property="og:description" content="Manage and monitor your virtual machines across clouds using any device that can access the web" />
+    <meta property="og:description" content="Mist.io: Manage and monitor your virtual machines across clouds using any device that can access the web" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge">
     <script tal:condition="token|nothing" tal:content="string: var PROMO_TOKEN='${token}'" />
     <metal:block define-slot="head" />
@@ -77,7 +76,8 @@
               <!--a class="header-item right button" data-rel="popup" href="#signup">Sign Up</a-->
               <a class="header-item right button signin" data-rel="popup" href="#signin" id="login-header-link">Sign In</a>
               <a class="header-item right blog" href="http://blog.mist.io">BLOG</a>
-              <a class="header-item right about" href="about">ABOUT</a>
+              <a class="header-item right pricing" id="pricing-link-top" href="pricing">PRICING</a>
+              <a class="header-item right about" id="about-link" href="about">ABOUT</a>
             </span>
 
           </div>
@@ -123,7 +123,10 @@
             </div>
 
             <div class="lower-footer">
-
+                <div>
+                    <a href="pledge"
+                       id="pledge-link">Pledge</a>
+                </div>
                 <div>
                     <a href="#privacy"
                        id="privacy-policy-link"
@@ -230,7 +233,7 @@
                 <h1>Thanks for signing up!</h1>
             </div>
             <div class="ui-content" data-theme="a">
-                <label>You will soon receive an activation email.</label>
+                <label>You will soon receive an activation email. If it doesn't appear in your Inbox within a few minutes, please check your spam folder.</label>
             </div>
         </div>
 
