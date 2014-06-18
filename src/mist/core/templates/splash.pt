@@ -76,7 +76,6 @@
               <!--a class="header-item right button" data-rel="popup" href="#signup">Sign Up</a-->
               <a class="header-item right button signin" data-rel="popup" href="#signin" id="login-header-link">Sign In</a>
               <a class="header-item right blog" href="http://blog.mist.io">BLOG</a>
-              <a class="header-item right pledge" id="pledge-link" href="pledge">PLEDGE</a>
               <a class="header-item right about" id="about-link" href="about">ABOUT</a>
               <a class="header-item right pricing" id="pricing-link-top" href="pricing">PRICING</a>
             </span>
@@ -124,7 +123,10 @@
             </div>
 
             <div class="lower-footer">
-
+                <div>
+                    <a href="pledge"
+                       id="pledge-link">Pledge</a>
+                </div>
                 <div>
                     <a href="#privacy"
                        id="privacy-policy-link"
