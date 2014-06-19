@@ -12,6 +12,7 @@
                     <h1>CLOUD MANAGEMENT IN YOUR POCKET</h1>
                     <h2>Stay on top of your servers while doing what makes you happy!</h2>
                     <a class="button signup-button" data-rel="popup" href="#signup" id="top-signup-button">Try Now for Free</a>
+                    <p>No credit card required</p>
                     <div class="laptop">
                     </div>
                     <div class="tablet">
@@ -28,13 +29,14 @@
                 <h2 class="lighter">To optimize spending, security, availability and performance</h2>
                 <div class="provider-list">
                   <span id="prov-amazon" class="provider-icon"></span>
-                  <a href="http://www.rackspace.com"><span id="prov-rackspace" class="provider-icon"></span></a>
-                  <a href="http://www.digitalocean.com"><span id="prov-digitalocean" class="provider-icon"></span></a>                  
-                  <a href="http://www.softlayer.com"><span id="prov-softlayer" class="provider-icon"></span></a>                  
-                  <a href="http://www.nephoscale.com"><span id="prov-nephoscale" class="provider-icon"></span></a>
+                  <span id="prov-rackspace" class="provider-icon"></span>
+                  <span id="prov-digitalocean" class="provider-icon"></span>
+                  <span id="prov-softlayer" class="provider-icon"></span>
+                  <span id="prov-nephoscale" class="provider-icon"></span>
                   <span id="prov-linode" class="provider-icon"></span>
-                  <a href="http://www.hpcloud.com"><span id="prov-hp" class="provider-icon"></span></a>
-                  <a href="http://www.openstack.org"><span id="prov-openstack" class="provider-icon"></span></a>
+                  <span id="prov-hp" class="provider-icon"></span>
+                  <span id="prov-openstack" class="provider-icon"></span>
+                  <span id="prov-gce" class="provider-icon"></span>
                 </div> 
               </div>
             </div>
