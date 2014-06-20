@@ -22,8 +22,8 @@ INIT_FILE=$PREFIX/collectd.sh
 
 add_cron() {
     $(command -v sudo) su - root -c "cat > $CRON_FILE << EOF
-# m h dom mon dow user	command
-0 0 * * *	root $INIT_FILE restart
+# m h dom mon dow user  command
+0 0 * * *   root $INIT_FILE restart
 @reboot root $INIT_FILE start
 EOF"
 }
@@ -88,6 +88,9 @@ LoadPlugin network
     MaxPacketSize 1024
     Forward true
 </Plugin>
+
+Include "$PREFIX/plugins/mist-python/include.conf"
+
 EOF
 
 }
@@ -110,7 +113,7 @@ start() {
   \$COLLECTD -C \$CONFIG_FILE -P \$PID_FILE
   cat \$PID_FILE
 }
- 
+
 stop() {
   if [ ! -f \$PID_FILE ] || ! ps -p \$(cat \$PID_FILE); then
     echo 'mist.io collectd not running'
@@ -128,7 +131,7 @@ status() {
   echo "mist.io collectd running"
   cat \$PID_FILE
 }
- 
+
 case "\$1" in
   start)
     start
