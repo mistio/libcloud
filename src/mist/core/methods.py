@@ -24,10 +24,11 @@ import stripe
 
 from mist.core import config
 from mist.core.helpers import send_email, log_event, choose_monitor_server
-from mist.core.helpers import get_rand_token
+from mist.core.helpers import get_rand_token, curr_plan_as_dict
 from mist.core.helpers import mac_sign, mac_verify
 from mist.core.model import Machine, Rule, Plan, Promo, Metric
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
+
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
 from mist.core.exceptions import MonitorServerUnavailableError
 from mist.core.exceptions import PaymentRequiredError
@@ -213,6 +214,30 @@ def _enable_monitoring_deploy_info(uuid):
         raise InternalServerError()
     command = deploy_collectd_command(deploy_kwargs)
     return deploy_kwargs, command
+
+
+def check_monitoring(user):
+    """ Return the machines with monitoring enabled, the rules and the user
+    details
+    """
+    monitored_machines = []
+    for backend_id, backend in user.backends.iteritems():
+        for machine_id, machine in backend.machines.iteritems():
+            if machine.hasMonitoring:
+                monitored_machines.append([backend_id, machine_id])
+    rules = {rule_id: user.rules[rule_id].as_dict() for rule_id in user.rules}
+    return {
+        'current_plan': curr_plan_as_dict(user),
+        'machines': monitored_machines,
+        'rules': rules,
+        'user_details': {
+            'name': "%s %s" % (user.first_name, user.last_name),
+            'company_name': user.feedback.company_name,
+            'country': user.feedback.country,
+            'number_of_servers': user.feedback.number_of_servers,
+            'number_of_people': user.feedback.number_of_people
+        }
+    }
 
 
 def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
