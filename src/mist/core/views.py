@@ -1307,11 +1307,18 @@ def deploy_plugin(request):
     plugin_id = request.matchdict['plugin']
     params = params_from_request(request)
     plugin_type = params.get('plugin_type')
+    host = params.get('host')
+    machine = user.backends[backend_id].machines[machine_id]
+    if not host:
+        host = machine.dns_name
+    if not machine.hasMonitoring:
+        raise ForbiddenError("Machine doesn't seem to have monitoring enabled")
     if plugin_type == 'python':
         ret = mist.io.methods.deploy_python_plugin(
             user, backend_id, machine_id, plugin_id,
             value_type=params.get('value_type', 'gauge'),
             read_function=params.get('read_function'),
+            host=host,
         )
         metric_id = ret['metric_id']
         mist.core.methods.update_metric(
@@ -1334,9 +1341,16 @@ def undeploy_plugin(request):
     plugin_id = request.matchdict['plugin']
     params = params_from_request(request)
     plugin_type = params.get('plugin_type')
+    host = params.get('host')
+    machine = user.backends[backend_id].machines[machine_id]
+    if not host:
+        host = machine.dns_name
+    if not machine.hasMonitoring:
+        raise ForbiddenError("Machine doesn't seem to have monitoring enabled")
     if plugin_type == 'python':
         ret = mist.io.methods.undeploy_python_plugin(user, backend_id,
-                                                     machine_id, plugin_id)
+                                                     machine_id, plugin_id,
+                                                     host)
         return ret
     else:
         raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
