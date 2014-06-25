@@ -16,7 +16,7 @@ eggs in the system's Python.
 
 To install the basic requirements in a Debian based distro do:
 
-    sudo aptitude install python-dev build-essential git
+    sudo aptitude install python-dev build-essential git erlang libpcre3 libpcre3-dev 
 
 If you wish to install it in a virtual environment you'll also need:
 
