@@ -617,3 +617,38 @@ def mac_verify(kwargs=None, key='', mac_len=0, mac_format='hex'):
         if kw in kwargs:
             del kwargs[kw]
     return True
+
+
+def transform_new_stats_to_old(data):
+    def get_datapoints(key):
+        if key not in data:
+            return []
+        return [(y, x) for x, y in data[key]['datapoints']]
+    old_format = {
+        'cpu': {
+            'cores': 1,
+            'utilization': get_datapoints('cpu.total.nonidle')
+        },
+        'disk': {
+            'disks': 1,
+            'read': {
+                'xvda1': {
+                    'disk_octets': get_datapoints('disk.total.disk_octets.read')
+                }
+            },
+            'write': {
+                'xvda1': {
+                    'disk_octets': get_datapoints('disk.total.disk_octets.write')
+                }
+            }
+        },
+        'load': get_datapoints('load.shortterm'),
+        'memory': get_datapoints('memory.nonfree_percent'),
+        'network': {
+            'eth0': {
+                'rx': get_datapoints('interface.total.if_octets.rx'),
+                'tx': get_datapoints('interface.total.if_octets.tx')
+            }
+        }
+    }
+    return old_format

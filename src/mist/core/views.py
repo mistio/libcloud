@@ -37,6 +37,7 @@ from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_rand_token
 from mist.core.helpers import mac_sign, mac_verify
+from mist.core.helpers import transform_new_stats_to_old
 
 from mist.core.exceptions import *
 
@@ -1218,8 +1219,12 @@ def get_stats(request):
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
     user = user_from_request(request, ext_auth=True)
-    return mist.core.methods.get_stats(user, backend_id, machine_id,
+    data = mist.core.methods.get_stats(user, backend_id, machine_id,
                                        start, stop, step)
+    v = params.get('v')
+    if v not in (2, '2'):
+        data = transform_new_stats_to_old(data)
+    return data
 
 
 @view_config(route_name='metrics', request_method='GET',
