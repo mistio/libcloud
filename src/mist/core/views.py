@@ -1371,7 +1371,6 @@ def update_rule(request):
     """Create or update a rule."""
     user = user_from_request(request, ext_auth=True)
     params = params_from_request(request)
-    metric = params.get('metric')
     operator = params.get('operator')
     value = params.get('value')
     action = params.get('action')
@@ -1381,6 +1380,16 @@ def update_rule(request):
     machine_id = params.get('machineId')
     # rule_id is only sent when updating existing rule
     rule_id = params.get('id')
+    metric = params.get('metric')
+    metric = {
+        'cpu': 'cpu.total.nonidle',
+        'load': 'load.shortterm',
+        'ram': 'memory.nonfree_percent',
+        'disk-read': 'disk.total.disk_octets.read',
+        'disk-write': 'disk.total.disk_octets.write',
+        'network-rx': 'interface.total.if_octets.rx',
+        'network-tx': 'interface.total.if_octets.tx',
+    }.get(metric, metric)
 
     if not rule_id:
         rule_id = mist.core.methods.add_rule(user,
