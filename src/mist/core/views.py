@@ -553,6 +553,11 @@ def about(request):
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS}
 
+@view_config(route_name='pledge', renderer='templates/pledge.pt')
+def pledge(request):
+    return {'layout' : splash_layout(),
+            'privacy_policy': config.PRIVACY_POLICY,
+            'tos': config.TOS}
 
 @view_config(route_name='pricing', renderer='templates/pricing.pt')
 def pricing(request):
