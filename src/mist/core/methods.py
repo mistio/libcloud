@@ -780,13 +780,13 @@ def rule_triggered(user, backend_id, machine_id, rule_id,
             if notification_level == 0:
                 log.info("Destroying machine with uuid '%s' for user '%s'.",
                          machine.uuid, user.email)
+                _alert_action(user, rule_id, value, triggered, timestamp)
                 try:
                     destroy_machine(user, rule.backend, rule.machine)
                 except Exception as exc:
                     log.error("Error %r rebooting machine with uuid '%s' for "
                               "user '%s'.", exc, machine.uuid, user.email)
                     raise InternalServerError()
-                _alert_action(user, rule_id, value, triggered, timestamp)
             else:
                 log.error("We still get triggered to destroy!!!")
                 raise MachineNotFoundError()
