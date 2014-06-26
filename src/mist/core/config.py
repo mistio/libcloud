@@ -96,6 +96,51 @@ FAILED_LOGIN_RATE_LIMIT = settings.get(
 
 ##### mist.core constants #####
 
+BUILTIN_METRICS = {
+    'cpu.total.nonidle': {
+        'name': 'CPU',
+        'unit': '%',
+        'max_value': 100,
+        'min_value': 0,
+    },
+    'load.shortterm': {
+        'name': 'Load',
+        'unit': '',
+        'max_value': 64,
+        'min_value': 0,
+    },
+    'memory.nonfree_percent': {
+        'name': 'RAM',
+        'unit': '%',
+        'max_value': 100,
+        'min_value': 0,
+    },
+    'disk.total.disk_octets.read': {
+        'name': 'Disks Read',
+        'unit': 'B/s',
+        'max_value': 750000000,  # 6Gbps (SATA3)
+        'min_value': 0,
+    },
+    'disk.total.disk_octets.write': {
+        'name': 'Disks Write',
+        'unit': 'B/s',
+        'max_value': 750000000,
+        'min_value': 0,
+    },
+    'interface.total.if_octets.rx': {
+        'name': 'Ifaces Rx',
+        'unit': 'B/s',
+        'max_value': 1250000000,  # 10Gbps (10G eth)
+        'min_value': 0,
+    },
+    'interface.total.if_octets.tx': {
+        'name': 'Ifaces Tx',
+        'unit': 'B/s',
+        'max_value': 1250000000,
+        'min_value': 0,
+    },
+}
+
 PLANS = [
     {
         'title': 'Lite',
@@ -327,14 +372,14 @@ BANNED_EMAIL_PROVIDERS = [
     'mailexpire.com',
     'mailforspam.com',
     'sharklasers.com',
-    'guerillamail.com',  
+    'guerillamail.com',
     'guerrillamailblock.com',
     'guerrillamail.net',
     'guerrillamail.org',
     'guerrillamail.biz',
     'spam4.me',
     'grr.la',
-    'guerrillamail.de'   
+    'guerrillamail.de'
 ]
 
 TOS = """
