@@ -54,9 +54,7 @@ pwd_context = CryptContext(
 
 class Rule(OODict):
     rule_action = StrField()
-    ## uuid = StrField()
-    max_value = IntField()
-    metric = StrField()
+    metric = StrField()  # metric_id for builtin or custom metric
     value = StrField()
     machine = StrField()  # should be machine_id
     backend = StrField()  # sould be backend_id
@@ -66,31 +64,6 @@ class Rule(OODict):
     action = StrField()
     time_to_wait = IntField(60)  # currently unused
 
-    def get_formatted_value(self, value=None):
-        if value is None:
-            value = self.value
-        if self.metric == 'cpu':
-            formatted_value = '%.1f%%' % float(value)
-        elif self.metric == 'ram':
-            formatted_value = '%.1f%%' % float(value)
-        elif self.metric in ('network-tx', 'disk-write'):
-            formatted_value = '%.1f KB/s' % float(value)
-        else:
-            formatted_value = str(value)
-        return formatted_value
-
-    def __str__(self):
-        if self.operator == 'lt':
-            operator = "less than"
-        elif self.operator == 'gt':
-            operator = "greater than"
-        else:
-            operator = "?"
-        condition = "%s %s %s for %s seconds" % (self.metric,
-                                                 operator,
-                                                 self.get_formatted_value(),
-                                                 self.time_to_wait)
-        return condition
 
 class Rules(FieldsDict):
     _item_type = make_field(Rule)
@@ -161,12 +134,40 @@ class MonitorServer(OODict):
     users = IntField()
 
 
+class Metric(OODict):
+    """A custom metric"""
+
+    name = StrField()
+    unit = StrField()
+
+    def format_value(self, value):
+        if self.unit in ('B', 'B/s'):
+            if value < 1024:
+                fval = "%d B" % int(value)
+            elif value < 1024 * 1024:
+                fval = "%.1f KB" % (float(value) / 1024)
+            else:
+                fval = "%.1f MB" % (float(value) / 1024 / 1024)
+            if self.unit == 'B/s':
+                fval += '/s'
+        elif self.unit in ('%', ):
+            fval = "%.1f%%" % float(value)
+        else:
+            fval = "%s %s" % (value, self.unit)
+        return fval
+
+
+class Metrics(FieldsDict):
+    _item_type = make_field(Metric)
+
+
 class Machine(mist.io.model.Machine):
     """A monitored machine in the machines list of some backend"""
 
     hasMonitoring = BoolField()
     monitor_server = make_field(MonitorServer)()
     collectd_password = StrField()
+    metrics = ListField()  # list of metric_id's
 
 
 class Machines(FieldsDict):
@@ -217,6 +218,7 @@ class User(mist.io.model.User):
     card = StrField()
     selected_plan = StrField()
     promo_codes = ListField()
+    metrics = make_field(Metrics)()
 
     password_reset_token_ip_addr = StrField()
     password_reset_token = StrField()

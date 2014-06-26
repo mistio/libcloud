@@ -37,6 +37,7 @@ from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_rand_token
 from mist.core.helpers import mac_sign, mac_verify
+from mist.core.helpers import transform_new_stats_to_old
 
 from mist.core.exceptions import *
 
@@ -1061,16 +1062,27 @@ def check_monitoring(request):
     """Check which machines have monitoring enabled."""
 
     user = user_from_request(request, ext_auth=True)
+    custom_metrics = {}
+    for metric_id in user.metrics:
+        metric_dict = user.metrics[metric_id].as_dict()
+        metric_dict['machines'] = []
+        custom_metrics[metric_id] = metric_dict
     monitored_machines = []
     for backend_id, backend in user.backends.iteritems():
         for machine_id, machine in backend.machines.iteritems():
             if machine.hasMonitoring:
                 monitored_machines.append([backend_id, machine_id])
+                for metric_id in machine.metrics:
+                    if metric_id in custom_metrics:
+                        machines = custom_metrics[metric_id]['machines']
+                        machines.append((backend_id, machine_id))
     rules = {rule_id: user.rules[rule_id].as_dict() for rule_id in user.rules}
     return {
         'current_plan': curr_plan_as_dict(user),
         'machines': monitored_machines,
         'rules': rules,
+        'builtin_metrics': config.BUILTIN_METRICS,
+        'custom_metrics': custom_metrics,
         'user_details': {
             'name': "%s %s" % (user.first_name, user.last_name),
             'company_name': user.feedback.company_name,
@@ -1203,12 +1215,155 @@ def get_stats(request):
     start = params.get('start')
     stop = params.get('stop')
     step = params.get('step')
-    expression = params.get('expression')
+    # expression = params.get('expression')
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
     user = user_from_request(request, ext_auth=True)
-    return mist.core.methods.get_stats(user, backend_id, machine_id,
-                                       start, stop, step, expression)
+    data = mist.core.methods.get_stats(user, backend_id, machine_id,
+                                       start, stop, step)
+    v = params.get('v')
+    if v not in (2, '2'):
+        data = transform_new_stats_to_old(data)
+    return data
+
+
+@view_config(route_name='metrics', request_method='GET',
+             renderer='json')
+def find_metrics(request):
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    return mist.core.methods.find_metrics(user, backend_id, machine_id)
+
+
+@view_config(route_name='metrics', request_method='PUT', renderer='json')
+def assoc_metric(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    if 'metric_id' not in params:
+        raise RequiredParameterMissingError('metric_id')
+    metric_id = params['metric_id']
+    mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
+    return {}
+
+
+@view_config(route_name='metrics', request_method='DELETE', renderer='json')
+def disassoc_metric(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    if 'metric_id' not in params:
+        raise RequiredParameterMissingError('metric_id')
+    metric_id = params['metric_id']
+    mist.core.methods.disassoc_metric(user, backend_id, machine_id, metric_id)
+    return {}
+
+
+@view_config(route_name='metric', request_method='PUT', renderer='json')
+def update_metric(request):
+    user = user_from_request(request)
+    metric_id = request.matchdict['metric']
+    params = params_from_request(request)
+    name = params.get('name')
+    unit = params.get('unit')
+    mist.core.methods.update_metric(user, metric_id, name=name, unit=unit)
+    backend_id = params.get('backend_id')
+    machine_id = params.get('machine_id')
+    if backend_id and machine_id:
+        # optionally also associate metric with some machine
+        mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
+    return {}
+
+
+## @view_config(route_name='metric', request_method='DELETE', renderer='json')
+## def remove_metric(request):
+    ## user = user_from_request(request)
+    ## metric_id = request.matchdict['metric']
+    ## mist.core.methods.remove_metric(user, metric_id)
+    ## return {}
+
+
+@view_config(route_name='new_metrics', request_method='POST')
+def new_metrics(request):
+    """only monitor sends here autodiscovered new metrics"""
+    payload = request.json_body
+    uuid = payload['uuid']
+    collectd_password = payload['collectd_password']
+    metrics = payload['metrics']
+
+    user = user_from_uuid(uuid)
+    backend_id, machine_id = user.resolve_uuid(uuid)
+    machine = user.backends[backend_id].machines[machine_id]
+    if not machine.hasMonitoring:
+        raise BadRequestError("machine doesn't have monitoring enabled")
+    # Making sure we get triggered by mist.monitor.
+    # FIXME: do proper auth, don't just compare the plaintext password :S
+    if collectd_password != machine.collectd_password:
+        raise UnauthorizedError()
+    for metric_id in metrics:
+        mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
+        log.info("Added autodiscovered new metric")
+    return OK
+
+
+@view_config(route_name='deploy_plugin', request_method='POST', renderer='json')
+def deploy_plugin(request):
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    plugin_id = request.matchdict['plugin']
+    params = params_from_request(request)
+    plugin_type = params.get('plugin_type')
+    host = params.get('host')
+    machine = user.backends[backend_id].machines[machine_id]
+    if not host:
+        host = machine.dns_name
+    if not machine.hasMonitoring:
+        raise ForbiddenError("Machine doesn't seem to have monitoring enabled")
+    if plugin_type == 'python':
+        ret = mist.io.methods.deploy_python_plugin(
+            user, backend_id, machine_id, plugin_id,
+            value_type=params.get('value_type', 'gauge'),
+            read_function=params.get('read_function'),
+            host=host,
+        )
+        metric_id = ret['metric_id']
+        mist.core.methods.update_metric(
+            user,
+            metric_id=metric_id,
+            name=params.get('name'),
+            unit=params.get('unit'),
+        )
+        mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
+        return ret
+    else:
+        raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
+
+
+@view_config(route_name='deploy_plugin', request_method='DELETE', renderer='json')
+def undeploy_plugin(request):
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    plugin_id = request.matchdict['plugin']
+    params = params_from_request(request)
+    plugin_type = params.get('plugin_type')
+    host = params.get('host')
+    machine = user.backends[backend_id].machines[machine_id]
+    if not host:
+        host = machine.dns_name
+    if not machine.hasMonitoring:
+        raise ForbiddenError("Machine doesn't seem to have monitoring enabled")
+    if plugin_type == 'python':
+        ret = mist.io.methods.undeploy_python_plugin(user, backend_id,
+                                                     machine_id, plugin_id,
+                                                     host)
+        return ret
+    else:
+        raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
 
 
 @view_config(route_name='rules', request_method='POST', renderer='json')
@@ -1216,7 +1371,6 @@ def update_rule(request):
     """Create or update a rule."""
     user = user_from_request(request, ext_auth=True)
     params = params_from_request(request)
-    metric = params.get('metric')
     operator = params.get('operator')
     value = params.get('value')
     action = params.get('action')
@@ -1226,28 +1380,38 @@ def update_rule(request):
     machine_id = params.get('machineId')
     # rule_id is only sent when updating existing rule
     rule_id = params.get('id')
+    metric = params.get('metric')
+    metric = {
+        'cpu': 'cpu.total.nonidle',
+        'load': 'load.shortterm',
+        'ram': 'memory.nonfree_percent',
+        'disk-read': 'disk.total.disk_octets.read',
+        'disk-write': 'disk.total.disk_octets.write',
+        'network-rx': 'interface.total.if_octets.rx',
+        'network-tx': 'interface.total.if_octets.tx',
+    }.get(metric, metric)
 
     if not rule_id:
         rule_id = mist.core.methods.add_rule(user,
                                              backend_id=backend_id,
                                              machine_id=machine_id,
-                                             metric=metric,
+                                             metric_id=metric,
                                              operator=operator,
                                              value=value,
                                              action=action,
                                              command=command)
     else:
-        rule_id = mist.core.methods.update_rule(user,
-                                                rule_id=rule_id,
-                                                metric=metric,
-                                                operator=operator,
-                                                value=value,
-                                                action=action,
-                                                command=command)
+        mist.core.methods.update_rule(user,
+                                      rule_id=rule_id,
+                                      metric_id=metric,
+                                      operator=operator,
+                                      value=value,
+                                      action=action,
+                                      command=command)
 
     log.debug("I'm in update_rule and will save the rules dict: %s",
               user.rules.keys())
-    return {'id': rule_id, 'max_value': user.rules[rule_id].max_value}
+    return {'id': rule_id}
 
 
 @view_config(route_name='rule', request_method='DELETE')
