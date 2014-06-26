@@ -158,13 +158,13 @@ EOF
 deploy_suse() {
     zypper addrepo -f http://download.opensuse.org/repositories/YaST:Web/SLE_11_SP3/YaST:Web.repo
     zypper --no-gpg-checks refresh
-    zypper in -y collectd
+    zypper in -y collectd collectd-plugin-python
     write_config
 }
 
 deploy_opensuse() {
-    zypper in -y collectd
-    ## CONFIG_FILE=$PREFIX/collectd.config
+    zypper in -y collectd collectd-plugin-python
+    write_config
 }
 
 deploy_arch() {
