@@ -106,7 +106,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             },
 
 
-            promoExists: function (promoTile) {
+            promoExists: function (promoTitle) {
                 return !!this.getPromo(promoTitle);
             },
 
