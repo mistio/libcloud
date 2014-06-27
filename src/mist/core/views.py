@@ -18,6 +18,7 @@ from pyramid.renderers import get_renderer
 
 from pymongo import MongoClient
 
+from stripe.error import StripeError
 
 from mist.core.helpers import encrypt
 from mist.core.helpers import decrypt
@@ -59,6 +60,13 @@ def exception_handler_mist(exc, request):
     isinstance(exc, context) is True.
 
     """
+
+    # stripe errors. send error response to user, let it as a non MistError
+    # so that it is logged and an issue is opened in github
+    if isinstance(exc, StripeError):
+        trace = traceback.format_exc()
+        log.critical("Stripe Error, we are loosing money!!!\n%s", trace)
+        return Response(str(exc), 400)
 
     # non-mist exceptions. that shouldn't happen! never!
     if not isinstance(exc, exceptions.MistError):
