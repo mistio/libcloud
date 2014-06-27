@@ -1448,7 +1448,7 @@ def rule_triggered(request):
     machine_uuid = params['machine_uuid']
     machine_password = params['machine_password']
     rule_id = params['rule_id']
-    value = params['value']
+    value = float(params['value'])
     triggered = bool(int(params['triggered']))
     timestamp = int(float(params['since']))
     notification_level = int(params['notification_level'])
