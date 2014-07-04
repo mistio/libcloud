@@ -576,6 +576,7 @@ def assoc_metric(user, backend_id, machine_id, metric_id):
         machine = user.backends[backend_id].machines[machine_id]
         machine.metrics.append(metric_id)
         user.save()
+    trigger_session_update(user.email, [])
 
 
 def disassoc_metric(user, backend_id, machine_id, metric_id):
@@ -594,6 +595,7 @@ def disassoc_metric(user, backend_id, machine_id, metric_id):
                     delete_rule(user, rule_id)
         machine.metrics.remove(metric_id)
         user.save()
+    trigger_session_update(user.email, [])
 
 
 ## def remove_metric(user, metric_id):
