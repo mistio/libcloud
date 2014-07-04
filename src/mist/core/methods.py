@@ -41,8 +41,12 @@ from mist.core.exceptions import ConflictError
 from mist.io.methods import ssh_command
 from mist.io.methods import reboot_machine, destroy_machine
 from mist.io.methods import deploy_collectd_command, _undeploy_collectd
+from mist.io.helpers import trigger_session_update
 
 from mist.io.shell import Shell
+
+from mist.io.tasks import ssh_command as async_ssh_command
+
 
 log = logging.getLogger(__name__)
 
@@ -78,12 +82,10 @@ def enable_monitoring(user, backend_id, machine_id,
     if dry:
         return ret_dict
 
-    stdout = ""
     if not no_ssh:
         # install collectd to the machine
-        stdout = ssh_command(user, backend_id, machine_id,
-                             machine.dns_name, deploy_cmd)
-    ret_dict['cmd_output'] = stdout
+        async_ssh_command.delay(user, backend_id, machine_id,
+                                machine.dns_name, deploy_cmd)
 
     # attempt to contact monitor server and enable monitoring for the machine
     _enable_monitoring_monitor(user, backend_id, machine_id)
@@ -93,6 +95,8 @@ def enable_monitoring(user, backend_id, machine_id,
         user.backends[backend_id].machines[machine_id].hasMonitoring = True
         user.save()
         log.debug("Updating user %s monitor information in mongo.", user.email)
+
+    trigger_session_update(user.email, ['monitoring'])
 
     log_event(user.email, action='enableMon', backendId=backend_id,
               machineId=machine_id, mode="method_logging")
