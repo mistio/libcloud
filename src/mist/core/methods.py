@@ -84,7 +84,7 @@ def enable_monitoring(user, backend_id, machine_id,
 
     if not no_ssh:
         # install collectd to the machine
-        async_ssh_command.delay(user, backend_id, machine_id,
+        async_ssh_command.delay(user.email, backend_id, machine_id,
                                 machine.dns_name, deploy_cmd)
 
     # attempt to contact monitor server and enable monitoring for the machine
