@@ -24,10 +24,11 @@ import stripe
 
 from mist.core import config
 from mist.core.helpers import send_email, log_event, choose_monitor_server
-from mist.core.helpers import get_rand_token
+from mist.core.helpers import get_rand_token, curr_plan_as_dict
 from mist.core.helpers import mac_sign, mac_verify
 from mist.core.model import Machine, Rule, Plan, Promo, Metric
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
+
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
 from mist.core.exceptions import MonitorServerUnavailableError
 from mist.core.exceptions import PaymentRequiredError
@@ -40,8 +41,12 @@ from mist.core.exceptions import ConflictError
 from mist.io.methods import ssh_command
 from mist.io.methods import reboot_machine, destroy_machine
 from mist.io.methods import deploy_collectd_command, _undeploy_collectd
+from mist.io.helpers import trigger_session_update
 
 from mist.io.shell import Shell
+
+from mist.io.tasks import ssh_command as async_ssh_command
+
 
 log = logging.getLogger(__name__)
 
@@ -77,12 +82,10 @@ def enable_monitoring(user, backend_id, machine_id,
     if dry:
         return ret_dict
 
-    stdout = ""
     if not no_ssh:
         # install collectd to the machine
-        stdout = ssh_command(user, backend_id, machine_id,
-                             machine.dns_name, deploy_cmd)
-    ret_dict['cmd_output'] = stdout
+        async_ssh_command.delay(user.email, backend_id, machine_id,
+                                machine.dns_name, deploy_cmd)
 
     # attempt to contact monitor server and enable monitoring for the machine
     _enable_monitoring_monitor(user, backend_id, machine_id)
@@ -92,6 +95,8 @@ def enable_monitoring(user, backend_id, machine_id,
         user.backends[backend_id].machines[machine_id].hasMonitoring = True
         user.save()
         log.debug("Updating user %s monitor information in mongo.", user.email)
+
+    trigger_session_update(user.email, ['monitoring'])
 
     log_event(user.email, action='enableMon', backendId=backend_id,
               machineId=machine_id, mode="method_logging")
@@ -213,6 +218,41 @@ def _enable_monitoring_deploy_info(uuid):
         raise InternalServerError()
     command = deploy_collectd_command(deploy_kwargs)
     return deploy_kwargs, command
+
+
+def check_monitoring(user):
+    """ Return the machines with monitoring enabled, the rules and the user
+    details
+    """
+    custom_metrics = {}
+    for metric_id in user.metrics:
+        metric_dict = user.metrics[metric_id].as_dict()
+        metric_dict['machines'] = []
+        custom_metrics[metric_id] = metric_dict
+    monitored_machines = []
+    for backend_id, backend in user.backends.iteritems():
+        for machine_id, machine in backend.machines.iteritems():
+            if machine.hasMonitoring:
+                monitored_machines.append([backend_id, machine_id])
+                for metric_id in machine.metrics:
+                    if metric_id in custom_metrics:
+                        machines = custom_metrics[metric_id]['machines']
+                        machines.append((backend_id, machine_id))
+    rules = {rule_id: user.rules[rule_id].as_dict() for rule_id in user.rules}
+    return {
+        'current_plan': curr_plan_as_dict(user),
+        'machines': monitored_machines,
+        'rules': rules,
+        'builtin_metrics': config.BUILTIN_METRICS,
+        'custom_metrics': custom_metrics,
+        'user_details': {
+            'name': "%s %s" % (user.first_name, user.last_name),
+            'company_name': user.feedback.company_name,
+            'country': user.feedback.country,
+            'number_of_servers': user.feedback.number_of_servers,
+            'number_of_people': user.feedback.number_of_people
+        }
+    }
 
 
 def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
@@ -536,6 +576,7 @@ def assoc_metric(user, backend_id, machine_id, metric_id):
         machine = user.backends[backend_id].machines[machine_id]
         machine.metrics.append(metric_id)
         user.save()
+    trigger_session_update(user.email, [])
 
 
 def disassoc_metric(user, backend_id, machine_id, metric_id):
@@ -554,6 +595,7 @@ def disassoc_metric(user, backend_id, machine_id, metric_id):
                     delete_rule(user, rule_id)
         machine.metrics.remove(metric_id)
         user.save()
+    trigger_session_update(user.email, [])
 
 
 ## def remove_metric(user, metric_id):
