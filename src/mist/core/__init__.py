@@ -1,3 +1,4 @@
+import random
 import logging
 
 from pyramid.config import Configurator
@@ -8,8 +9,6 @@ from beaker.middleware import SessionMiddleware
 
 from mist.io import main as iomain
 from mist.core.cache import CacheMiddleware
-from mist.core.helpers import get_rand_token
-## from mist.core.helpers import encrypt
 ## from mist.io import add_routes as add_routes_io
 from mist.core.config import SESSION_OPTS
 
@@ -143,7 +142,7 @@ class CsrfMiddleware(object):
         request = Request(environ)
         session = environ['beaker.session']
         if 'csrf_token' not in session:
-            session['csrf_token'] = get_rand_token()
+            session['csrf_token'] = hex(random.getrandbits(256))[2:-1]
             session.save()
         logged_in = 'email' in session
         if logged_in and request.method != 'GET':

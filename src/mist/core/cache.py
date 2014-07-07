@@ -42,6 +42,7 @@ class CacheMiddleware(object):
                 environ['PATH_INFO'].startswith('/static') or \
                 environ['PATH_INFO'].startswith('/resources') or \
                 environ['PATH_INFO'].startswith('/keys') or \
+                environ['PATH_INFO'].startswith('/socket.io') or \
                 environ['PATH_INFO'].endswith('/shell') or \
                 not self.cache:
             # don't cache /static, non-GETs and the list provided
