@@ -26,7 +26,7 @@ from pyramid.view import view_config as pyramid_view_config
 
 from mist.core.exceptions import *
 from mist.core import config
-from mist.core.model import User, User2UUID
+import mist.core.model
 
 
 log = logging.getLogger(__name__)
@@ -151,19 +151,19 @@ def user_from_email(email):
     and find user by email.
 
     """
-    user = User()
+    user = mist.core.model.User()
     user.get_from_email(email)
     return user
 
 
 def user_from_field(key, value):
-    user = User()
+    user = mist.core.model.User()
     user.get_from_field(key, value)
     return user
 
 
 def user_from_uuid(uuid):
-    user2uuid = User2UUID()
+    user2uuid = mist.core.model.User2UUID()
     user2uuid.get_from_uuid(uuid)
     user = user_from_email(user2uuid.email)
     return user
