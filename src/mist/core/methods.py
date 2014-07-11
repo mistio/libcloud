@@ -884,8 +884,8 @@ def add_rule(user, backend_id, machine_id, metric_id, operator, value, action,
             del user.rules[rule_id]
             user.save()
         raise InternalServerError("Rule could not be saved")
-    return rule_id
     trigger_session_update(user.email, ['monitoring'])
+    return rule_id
 
 
 def update_rule(user, rule_id, metric_id='', operator='', value='',
