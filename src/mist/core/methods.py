@@ -310,6 +310,7 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
         user.backends[backend_id].machines[machine_id].hasMonitoring = False
         user.save()
 
+    trigger_session_update(user.email, ['monitoring'])
     log_event(user.email, action='disableMon', backendId=backend_id,
               machineId=machine_id, mode="method_logging")
     return stdout
@@ -349,6 +350,7 @@ def cancel_plan(user):
             user.save()
     except Exception as exc:
         raise ServiceUnavailableError("stripe error: %r" % exc)
+    trigger_session_update(user.email, ['monitoring'])
 
 
 def purchase_plan(user, plan_title, promo_code='', card=''):
@@ -429,6 +431,7 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
             user.promo_codes.remove(promo.code)
         user.plans.append(new_plan)
         user.save()
+    trigger_session_update(user.email, ['monitoring'])
 
 
 def add_card(user, card):
@@ -526,6 +529,7 @@ def update_metric(user, metric_id, name="", unit=""):
         if unit:
             metric.unit = unit
         user.save()
+    trigger_session_update(user.email, ['monitoring'])
 
 
 def find_metrics(user, backend_id, machine_id):
@@ -576,7 +580,7 @@ def assoc_metric(user, backend_id, machine_id, metric_id):
         machine = user.backends[backend_id].machines[machine_id]
         machine.metrics.append(metric_id)
         user.save()
-    trigger_session_update(user.email, [])
+    trigger_session_update(user.email, ['monitoring'])
 
 
 def disassoc_metric(user, backend_id, machine_id, metric_id):
@@ -595,7 +599,7 @@ def disassoc_metric(user, backend_id, machine_id, metric_id):
                     delete_rule(user, rule_id)
         machine.metrics.remove(metric_id)
         user.save()
-    trigger_session_update(user.email, [])
+    trigger_session_update(user.email, ['monitoring'])
 
 
 ## def remove_metric(user, metric_id):
@@ -852,6 +856,7 @@ def delete_rule(user, rule_id):
     with user.lock_n_load():
         del user.rules[rule_id]
         user.save()
+    trigger_session_update(user.email, ['monitoring'])
 
 
 def add_rule(user, backend_id, machine_id, metric_id, operator, value, action,
@@ -879,6 +884,7 @@ def add_rule(user, backend_id, machine_id, metric_id, operator, value, action,
             del user.rules[rule_id]
             user.save()
         raise InternalServerError("Rule could not be saved")
+    trigger_session_update(user.email, ['monitoring'])
     return rule_id
 
 
@@ -904,6 +910,7 @@ def update_rule(user, rule_id, metric_id='', operator='', value='',
         # lock_n_load refreshes the user object so we set the rule again
         user.rules[rule_id] = rule
         user.save()
+    trigger_session_update(user.email, ['monitoring'])
 
 
 def _push_rule(user, rule_id):
