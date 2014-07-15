@@ -1,3 +1,5 @@
+import email
+
 from behave import *
 from behaving.mail.steps import *
 
@@ -15,3 +17,26 @@ def sign_up(context):
     email_textfield.send_keys(context.email)
     sleep(1)
 
+
+@when(u'I click the link in the email I received')
+def login_click_link_in_email(context):
+    mails = context.mail.user_messages(context.email)
+    assert mails, u'message not found'
+    mail = email.message_from_string(mails[0])
+    links = URL_RE.findall(mail.get_payload().replace('=\n', ''))
+    assert links, u'link not found'
+    url = links[0]
+    # import ipdb
+    # ipdb.set_trace()
+    context.browser.get(url)
+
+
+@when(u'I set the password')
+def set_password(context):
+    first_textfield = context.browser.find_element_by_id("pwset-password")
+    second_textfield = context.browser.find_element_by_id("pwset-confirm")
+
+    first_textfield.send_keys(context.password)
+    sleep(1)
+    second_textfield.send_keys(context.password)
+    sleep(1)

@@ -20,6 +20,7 @@ def before_all(context):
 
     context.name = "Mist Tester"
     context.email = "tester@mist.io"
+    context.password = "!2#4mist"
     conn = get_mongo_connection()
     users = conn.mist.users
     users.remove(context.email)
