@@ -15,3 +15,14 @@ Feature: Login Scenarios
     And I set the password
     And I click the "OK" button inside the "Password set" popup
 
+  Scenario: Forgot password
+    And I wait for 5 seconds
+    When I click the "SIGN IN" button
+    And I click that I forgot my password
+    And I fill in my email for password reset
+    And I click the "OK" button inside the "Password reset" popup
+    Then I should receive an email at "tester@mist.io"
+    When I click the link in the email I received
+    And I wait for 2 seconds
+    And I reset the password
+    And I click the "OK" button inside the "Password reset" popup

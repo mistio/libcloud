@@ -36,7 +36,30 @@ def set_password(context):
     first_textfield = context.browser.find_element_by_id("pwset-password")
     second_textfield = context.browser.find_element_by_id("pwset-confirm")
 
-    first_textfield.send_keys(context.password)
+    first_textfield.send_keys(context.password1)
     sleep(1)
-    second_textfield.send_keys(context.password)
+    second_textfield.send_keys(context.password1)
     sleep(1)
+
+
+@when(u'I reset the password')
+def set_password(context):
+    first_textfield = context.browser.find_element_by_id("pwreset-password")
+    second_textfield = context.browser.find_element_by_id("pwreset-confirm")
+
+    first_textfield.send_keys(context.password2)
+    sleep(1)
+    second_textfield.send_keys(context.password2)
+    sleep(1)
+
+
+@when(u'I click that I forgot my password')
+def click_forgot_password(context):
+    link = context.browser.find_element_by_id("signin-forgot")
+    link.click()
+
+
+@when(u'I fill in my email for password reset')
+def fill_email_for_reset(context):
+    textfield = context.browser.find_element_by_id("pwreset-request-email")
+    textfield.send_keys(context.email)
