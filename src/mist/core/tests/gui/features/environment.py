@@ -1,6 +1,11 @@
 import random
+import os
+from pymongo import MongoClient
 
 from behaving import environment as benv
+from behaving.web.steps import *
+
+from mist.core import config
 
 try:
     from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR
@@ -12,6 +17,14 @@ from mist.io.tests.helpers.selenium_utils import choose_driver
 
 
 def before_all(context):
+
+    context.name = "Mist Tester"
+    context.email = "tester@mist.io"
+    conn = get_mongo_connection()
+    users = conn.mist.users
+    users.remove(context.email)
+
+    context.mail_path = os.getcwd() +  '/var/mail/'
     benv.before_all(context)
     context.browser = choose_driver()
     if LOCAL:
@@ -42,3 +55,7 @@ def after_all(context):
         container = context.remote_info['container']
         node.kill(container)
         node.remove_container(container)
+
+
+def get_mongo_connection():
+    return MongoClient(config.MONGO_URI)
