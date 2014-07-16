@@ -8,7 +8,6 @@ from time import time, strftime
 from datetime import date
 import calendar
 from hashlib import sha256
-from logging import getLogger
 
 ## from pyramid.view import view_config as pyramid_view_config
 from pyramid.httpexceptions import HTTPFound
@@ -25,8 +24,6 @@ from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
 from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import zendesk_sso
-
-log = getLogger(__name__)
 
 OK = Response("OK", 200)
 
@@ -49,6 +46,12 @@ import mist.core.methods
 import mist.io.views
 ## from mist.io.views import *
 from mist.core import exceptions
+
+import logging
+logging.basicConfig(level=config.PY_LOG_LEVEL,
+                    format=config.PY_LOG_FORMAT,
+                    datefmt=config.PY_LOG_FORMAT_DATE)
+log = logging.getLogger(__name__)
 
 
 @view_config(context=Exception)

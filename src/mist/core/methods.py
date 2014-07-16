@@ -47,7 +47,10 @@ from mist.io.shell import Shell
 
 from mist.io.tasks import ssh_command as async_ssh_command
 
-
+import logging
+logging.basicConfig(level=config.PY_LOG_LEVEL,
+                    format=config.PY_LOG_FORMAT,
+                    datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
 
 
