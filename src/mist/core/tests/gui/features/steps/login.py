@@ -63,3 +63,9 @@ def click_forgot_password(context):
 def fill_email_for_reset(context):
     textfield = context.browser.find_element_by_id("pwreset-request-email")
     textfield.send_keys(context.email)
+
+
+@when(u'I click the Gravatar')
+def click_gravatar(context):
+    gravatar = context.browser.find_element_by_id("me-btn")
+    gravatar.click()
