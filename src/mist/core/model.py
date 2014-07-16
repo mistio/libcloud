@@ -9,8 +9,6 @@ It is recommended that only pure functions (no side-effects) are used
 as class methods.
 """
 
-
-import logging
 from time import time
 from datetime import date
 
@@ -33,8 +31,11 @@ import mist.io.model
 import mist.core.helpers
 from mist.core import config
 
+import logging
+logging.basicConfig(level=config.PY_LOG_LEVEL,
+                    format=config.PY_LOG_FORMAT,
+                    datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
-
 
 # Passwords settings
 # Here we define the password manager used for user's passwords

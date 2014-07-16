@@ -25,8 +25,6 @@ A BaseModel subclass can have fields that are themselves BaseModel
 derivatives or collections of BaseModel derivatives.
 """
 
-
-import logging
 import abc
 from time import time, sleep
 from contextlib import contextmanager
@@ -39,9 +37,11 @@ from memcache import Client as MemcacheClient
 import mist.io.dal
 from mist.core import config
 
-
+import logging
+logging.basicConfig(level=config.PY_LOG_LEVEL,
+                    format=config.PY_LOG_FORMAT,
+                    datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
-
 
 ### Data Access Object ###
 
