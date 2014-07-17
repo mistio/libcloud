@@ -1,7 +1,6 @@
 import os
 import zlib
 import struct
-import logging
 import memcache
 from Crypto.Cipher import AES
 from time import time, sleep, strftime
@@ -28,7 +27,10 @@ from mist.core.exceptions import *
 from mist.core import config
 import mist.core.model
 
-
+import logging
+logging.basicConfig(level=config.PY_LOG_LEVEL,
+                    format=config.PY_LOG_FORMAT,
+                    datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
 
 
