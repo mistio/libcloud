@@ -8,13 +8,35 @@ from mist.core.model import User, Plan
 from mist.core.helpers import user_from_email
 
 from random import randrange
-from time import sleep
+from time import sleep, time
 
 
 @given(u'I am logged in to mist.io')
 def given_logged_in(context):
+    context.browser.get(context.mist_url)
+    try:
+        splash = context.browser.find_element_by_id("splash")
+        return
+    except:
+        context.execute_steps(u"""
+    When I visit the splash page
+    And I wait for 5 seconds
+    And I click the "SIGN IN" button in the splash page
+    And I log in to mist.io
+    And I wait for 2 seconds
+        """)
 
 
+@when(u'I log in to mist.io')
+def given_logged_in(context):
+    email_input = context.browser.find_element_by_id("signin-email")
+    email_input.send_keys(context.email)
+
+    password_input = context.browser.find_element_by_id("signin-password")
+    password_input.send_keys(context.password1)
+
+    button = context.browser.find_element_by_id("signin-button")
+    button.click()
 
 @given(u'Test user is added')
 def given_user(context):
