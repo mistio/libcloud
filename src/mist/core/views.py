@@ -1534,12 +1534,12 @@ def list_machines(request):
     backend_id = request.matchdict['backend']
     machines = mist.io.methods.list_machines(user, backend_id)
     if user.backends[backend_id].machine_count != len(machines):
-        with user.lock_n_load():
-            user.backends[backend_id].machine_count = len(machines)
-            user.total_machine_count = sum(
-                [backend.machine_count for backend in user.backends.values()]
-            )
-            user.save()
+        try:
+            from mist.io.tasks import update_machine_count
+            update_machine_count.delay(user.email, backend_id, len(machines))
+        except Exception as e:
+            log.error('Cannot update machine count for user %s: %r' % (user.email, e))
+    
     return machines
 
 
