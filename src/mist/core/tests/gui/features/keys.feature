@@ -5,7 +5,7 @@ Feature: Actions for Keys
     Given Test user is added
     Given I am logged in to mist.io
     When I visit mist.io
-    
+
   @keys-actions
   Scenario: Add Key
     When I click the button that contains "Keys"
