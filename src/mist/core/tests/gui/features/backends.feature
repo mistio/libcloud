@@ -14,6 +14,7 @@ Feature: Add second-tier backends
     And I click the button that contains "Select provider"
     And I click the "<provider>" button
     And I use my "<credentials>" credentials
+    And I wait for 1 seconds
     And I click the "Add" button
     Then the "<provider>" backend should be added within 30 seconds
 
