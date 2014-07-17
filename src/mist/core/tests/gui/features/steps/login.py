@@ -3,8 +3,39 @@ import email
 from behave import *
 from behaving.mail.steps import *
 
+from mist.core import config
+from mist.core.model import User, Plan
+from mist.core.helpers import user_from_email
+
 from random import randrange
 from time import sleep
+
+
+@given(u'I am logged in to mist.io')
+def given_logged_in(context):
+
+
+
+@given(u'Test user is added')
+def given_user(context):
+    user = User()
+    user.email = context.email
+    user.first_name = "Atheofovos"
+    user.last_name = "Gkikas"
+    user.status = 'confirmed'
+    user.feedback.company_name = "mist.io"
+    user.role = 'Admin'
+
+
+    plan = Plan()
+    plan.title = 'Startup'
+    plan.machine_limit = 20
+    plan.isTrial = True
+    user.plans.append(plan)
+
+    user.create()
+    user.set_password(context.password1)
+
 
 @when(u'I fill in my sign up info')
 def sign_up(context):
