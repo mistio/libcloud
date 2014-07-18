@@ -20,6 +20,7 @@ Feature: Add second-tier backends
 
     Examples: Providers
     | provider             | credentials  |
+    | DigitalOcean         | DIGITALOCEAN |
     | Linode               | LINODE       |
     | Rackspace DFW        | RACKSPACE    |
     | SoftLayer            | SOFTLAYER    |
