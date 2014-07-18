@@ -1,1 +1,45 @@
 from behave import *
+
+from time import sleep,time
+
+try:
+    from mist.io.tests.settings import TEST_EMAIL, TEST_PASSWORD
+except ImportError:
+    pass
+
+
+@given(u'production credentials')
+def given_production_creds(context):
+    context.production_mail = TEST_EMAIL
+    context.production_password = TEST_PASSWORD
+
+
+@when(u'I visit production')
+def visit_production(context):
+    context.browser.get("https://mist.io")
+
+
+@when(u'I fill my production credentials')
+def fill_prod_creds(context):
+    email_textfield = context.browser.find_element_by_id("signin-email")
+    password_textfield = context.browser.find_element_by_id("signin-password")
+
+    email_textfield.send_keys(context.production_mail)
+    password_textfield.send_keys(context.production_password)
+
+
+@then(u'I should be logged in to production within {seconds} seconds')
+def production_splash(context, seconds):
+    end_time = time() + int(seconds)
+
+    while time() < end_time:
+        try:
+            splash_page = context.browser.find_element_by_id("splash")
+            display = splash_page.value_of_css_property("display")
+            if 'none' in display:
+                return
+            sleep(2)
+        except:
+            sleep(2)
+
+    assert False, u'Splash page is not loaded within %s seconds' % seconds
