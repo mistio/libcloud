@@ -73,10 +73,9 @@ define( 'app', [
 
         // Globals
 
-        App.getMonthName = function(date) {
-            var m = ['January','February','March','April','May','June','July',
-            'August','September','October','November','December'];
-            return m[date.getMonth()];
+        App.getMonthName = function (date) {
+            return ['January','February','March','April','May','June','July',
+            'August','September','October','November','December'][date.getMonth()];
         }
 
         window.Mist = App;
