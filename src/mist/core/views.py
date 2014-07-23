@@ -719,6 +719,7 @@ def login(request):
     else:
         raise RequiredParameterMissingError("'password' or 'token'")
 
+    session.invalidate()
     session['email'] = user.email
     session.save()
     with user.lock_n_load():
@@ -1539,7 +1540,7 @@ def list_machines(request):
             update_machine_count.delay(user.email, backend_id, len(machines))
         except Exception as e:
             log.error('Cannot update machine count for user %s: %r' % (user.email, e))
-    
+
     return machines
 
 
