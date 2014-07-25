@@ -1360,7 +1360,7 @@ def update_rule(request):
     action = params.get('action')
     command = params.get('command')
     aggregate = params.get('aggregate')
-    reminder_offset = int(params.get('reminder_offset'))
+    reminder_offset = int(params.get('reminder_offset', 0))
     reminder_offset -= reminder_offset % 60
     # backend/machine id's are only sent when creating rule for the first time
     backend_id = params.get('backendId')  # why CamelCase?
