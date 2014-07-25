@@ -63,7 +63,9 @@ class Rule(OODict):
     operator = StrField()
     command = StrField()
     action = StrField()
-    time_to_wait = IntField(60)  # currently unused
+    aggregate = StrField('all')  # must be in ('all', 'avg', 'any')
+    reminder_offset = IntField()  # seconds to wait
+                                  # before sending notifications
 
 
 class Rules(FieldsDict):

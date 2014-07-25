@@ -1359,6 +1359,9 @@ def update_rule(request):
     value = params.get('value')
     action = params.get('action')
     command = params.get('command')
+    aggregate = params.get('aggregate')
+    reminder_offset = int(params.get('reminder_offset'))
+    reminder_offset -= reminder_offset % 60
     # backend/machine id's are only sent when creating rule for the first time
     backend_id = params.get('backendId')  # why CamelCase?
     machine_id = params.get('machineId')
@@ -1383,7 +1386,9 @@ def update_rule(request):
                                              operator=operator,
                                              value=value,
                                              action=action,
-                                             command=command)
+                                             command=command,
+                                             aggregate=aggregate,
+                                             reminder_offset=reminder_offset)
     else:
         mist.core.methods.update_rule(user,
                                       rule_id=rule_id,
@@ -1391,7 +1396,9 @@ def update_rule(request):
                                       operator=operator,
                                       value=value,
                                       action=action,
-                                      command=command)
+                                      command=command,
+                                      aggregate=aggregate,
+                                      reminder_offset=reminder_offset)
 
     log.debug("I'm in update_rule and will save the rules dict: %s",
               user.rules.keys())
