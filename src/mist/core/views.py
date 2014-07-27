@@ -1387,6 +1387,8 @@ def update_rule(request):
             aggregate = 'all'
         if not reminder_offset:
             reminder_offset = 0
+        if not action:
+            action = 'alert'
         rule_id = mist.core.methods.add_rule(user,
                                              backend_id=backend_id,
                                              machine_id=machine_id,
