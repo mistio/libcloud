@@ -1383,6 +1383,10 @@ def update_rule(request):
     }.get(metric, metric)
 
     if not rule_id:
+        if not aggregate:
+            aggregate = 'all'
+        if not reminder_offset:
+            reminder_offset = 0
         rule_id = mist.core.methods.add_rule(user,
                                              backend_id=backend_id,
                                              machine_id=machine_id,
