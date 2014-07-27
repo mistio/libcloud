@@ -1412,7 +1412,7 @@ def update_rule(request):
 
     log.debug("I'm in update_rule and will save the rules dict: %s",
               user.rules.keys())
-    ret_dict = rule.as_dict()
+    ret_dict = user.rules[rule_id].as_dict()
     ret_dict['id'] = rule_id
     return ret_dict
 
