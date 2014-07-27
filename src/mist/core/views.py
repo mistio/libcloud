@@ -1364,7 +1364,7 @@ def update_rule(request):
     try:
         reminder_offset = int(reminder_offset)
         reminder_offset -= reminder_offset % 60
-    except ValueError:
+    except TypeError:
         pass
     # backend/machine id's are only sent when creating rule for the first time
     backend_id = params.get('backendId')  # why CamelCase?
