@@ -59,7 +59,7 @@ class Rule(OODict):
     value = StrField()
     machine = StrField()  # should be machine_id
     backend = StrField()  # sould be backend_id
-    machine_password = StrField()
+    ## machine_password = StrField()
     operator = StrField()
     command = StrField()
     action = StrField()
