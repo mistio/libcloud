@@ -1412,7 +1412,9 @@ def update_rule(request):
 
     log.debug("I'm in update_rule and will save the rules dict: %s",
               user.rules.keys())
-    return {'id': rule_id}
+    ret_dict = rule.as_dict()
+    ret_dict['id'] = rule_id
+    return ret_dict
 
 
 @view_config(route_name='rule', request_method='DELETE')
