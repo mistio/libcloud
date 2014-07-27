@@ -897,7 +897,7 @@ def add_rule(user, backend_id, machine_id, metric_id, operator, value, action,
 
 
 def update_rule(user, rule_id, metric_id='', operator='', value='',
-                action='', command='', aggregate='all', reminder_offset=0):
+                action='', command='', aggregate='', reminder_offset=None):
     """Update an existing rule."""
     rule = user.rules[rule_id]
     if metric_id:
@@ -912,7 +912,8 @@ def update_rule(user, rule_id, metric_id='', operator='', value='',
         rule.command = command
     if aggregate:
         rule.aggregate = aggregate
-    rule.reminder_offset = reminder_offset
+    if reminder_offset is not None:
+        rule.reminder_offset = reminder_offset
     if not _push_rule(user, rule_id):
         raise InternalServerError("Rule could not be saved")
     with user.lock_n_load():
