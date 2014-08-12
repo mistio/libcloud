@@ -693,6 +693,10 @@ def _alert_action(user, rule_id, value, triggered, timestamp,
         else:
             operator = rule.operator
         fthresh = metric.format_value(rule.value)
+        # rules are always checked for the last minute and the first notification
+        # is sent reminder_offset secs after the rule is triggered. This creates
+        # the false impression that the rule is being checked for the last
+        # 1 + reminder_offset / 60 minutes
         period = int(1 + rule.reminder_offset / 60)
         condition = "%s of %s %s %s for %d mins" % (rule.aggregate,
                                                     metric.name,

@@ -1362,6 +1362,8 @@ def update_rule(request):
     aggregate = params.get('aggregate')
     reminder_offset = params.get('reminder_offset')
     try:
+        # sanitize reminder offset (cast to int) and enforce that it's a multiple
+        # of 60 so that it can be displayed as minutes in the ui
         reminder_offset = int(reminder_offset)
         reminder_offset -= reminder_offset % 60
     except (ValueError, TypeError):
