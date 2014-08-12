@@ -59,11 +59,13 @@ class Rule(OODict):
     value = StrField()
     machine = StrField()  # should be machine_id
     backend = StrField()  # sould be backend_id
-    machine_password = StrField()
+    ## machine_password = StrField()
     operator = StrField()
     command = StrField()
     action = StrField()
-    time_to_wait = IntField(60)  # currently unused
+    aggregate = StrField('all')  # must be in ('all', 'avg', 'any')
+    reminder_offset = IntField()  # seconds to wait
+                                  # before sending notifications
 
 
 class Rules(FieldsDict):

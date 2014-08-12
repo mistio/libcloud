@@ -49,7 +49,8 @@ def reset(key):
                 'metric': rule.metric,
                 'operator': rule.operator,
                 'value': rule.value,
-                'reminder_list': None,
+                'aggregate': rule.aggregate,
+                'reminder_offset': rule.reminder_offset,
             }
     print_data(data)
     ## # send request
@@ -71,7 +72,8 @@ def print_data(data):
             print "  rules: {"
             for rule_id, rule_dict in machine_dict['rules'].iteritems():
                 print "    '%s': {" % rule_id
-                for key in ['metric', 'operator', 'value', 'reminder_list']:
+                for key in ['metric', 'operator', 'value', 'aggregate',
+                            'reminder_offset']:
                     print "      %s: '%s'" % (key, rule_dict[key])
                 print "    }"
             print "  }"
