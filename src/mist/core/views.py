@@ -1361,13 +1361,14 @@ def update_rule(request):
     command = params.get('command')
     aggregate = params.get('aggregate')
     reminder_offset = params.get('reminder_offset')
-    try:
-        # sanitize reminder offset (cast to int) and enforce that it's a multiple
-        # of 60 so that it can be displayed as minutes in the ui
-        reminder_offset = int(reminder_offset)
-        reminder_offset -= reminder_offset % 60
-    except (ValueError, TypeError):
-        raise BadRequestError("Invalid value for reminder_offset: %r" % reminder_offset)
+    if reminder_offset is not None:
+        try:
+            # sanitize reminder offset (cast to int) and enforce that it's a multiple
+            # of 60 so that it can be displayed as minutes in the ui
+            reminder_offset = int(reminder_offset)
+            reminder_offset -= reminder_offset % 60
+        except (ValueError, TypeError):
+            raise BadRequestError("Invalid value for reminder_offset: %r" % reminder_offset)
     # backend/machine id's are only sent when creating rule for the first time
     backend_id = params.get('backendId')  # why CamelCase?
     machine_id = params.get('machineId')
