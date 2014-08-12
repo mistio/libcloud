@@ -693,8 +693,15 @@ def _alert_action(user, rule_id, value, triggered, timestamp,
         else:
             operator = rule.operator
         fthresh = metric.format_value(rule.value)
-        condition = "%s %s %s for %s secs" % (metric.name, operator,
-                                              fthresh, rule.time_to_wait)
+        # rules are always checked for the last minute and the first notification
+        # is sent reminder_offset secs after the rule is triggered. This creates
+        # the false impression that the rule is being checked for the last
+        # 1 + reminder_offset / 60 minutes
+        period = int(1 + rule.reminder_offset / 60)
+        condition = "%s of %s %s %s for %d mins" % (rule.aggregate,
+                                                    metric.name,
+                                                    operator, fthresh,
+                                                    period)
 
     state = "WARNING" if triggered else "OK"
     # calculate nice host label
@@ -863,7 +870,7 @@ def delete_rule(user, rule_id):
 
 
 def add_rule(user, backend_id, machine_id, metric_id, operator, value, action,
-             command=''):
+             command='', aggregate='all', reminder_offset=0):
     """Create a new rule."""
     machine = user.backends[backend_id].machines[machine_id]
     # update rule locally
@@ -875,6 +882,8 @@ def add_rule(user, backend_id, machine_id, metric_id, operator, value, action,
     rule.value = value
     rule.command = command
     rule.action = action
+    rule.aggregate = aggregate
+    rule.reminder_offset = reminder_offset
     with user.lock_n_load():
         rule_id = 'rule%d' % user.rule_counter
         rule.rule_id = rule_id
@@ -892,10 +901,8 @@ def add_rule(user, backend_id, machine_id, metric_id, operator, value, action,
 
 
 def update_rule(user, rule_id, metric_id='', operator='', value='',
-                action='', command=''):
+                action='', command='', aggregate='', reminder_offset=None):
     """Update an existing rule."""
-    if not (metric_id or operator or value or action or command):
-        return
     rule = user.rules[rule_id]
     if metric_id:
         rule.metric = metric_id
@@ -907,6 +914,10 @@ def update_rule(user, rule_id, metric_id='', operator='', value='',
         rule.action = action
     if command:
         rule.command = command
+    if aggregate:
+        rule.aggregate = aggregate
+    if reminder_offset is not None:
+        rule.reminder_offset = reminder_offset
     if not _push_rule(user, rule_id):
         raise InternalServerError("Rule could not be saved")
     with user.lock_n_load():
@@ -927,7 +938,8 @@ def _push_rule(user, rule_id):
         'metric': rule.metric,  # aka metric_id
         'operator': rule.operator,
         'value': rule.value,
-        'reminder_list': [],  # not yet implemented
+        'aggregate': rule.aggregate,
+        'reminder_offset': rule.reminder_offset,
     }
     json_data = json.dumps(payload)
     headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
