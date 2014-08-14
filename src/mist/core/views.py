@@ -1287,8 +1287,18 @@ def new_metrics(request):
     # FIXME: do proper auth, don't just compare the plaintext password :S
     if collectd_password != machine.collectd_password:
         raise UnauthorizedError()
-    for metric_id in metrics:
+
+    for item in metrics:
+        metric_id, name, unit = item['alias'], item['name'], item['unit']
         mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
+        # save metric metadata if not already there (from other machine)
+        metric = user.metrics[metric_id]
+        if not metric.name and name and not metric.unit and unit:
+            mist.core.methods.update_metric(user, metric_id, name=name, unit=unit)
+        elif not metric.name and name:
+            mist.core.methods.update_metric(user, metric_id, name=name)
+        elif not metric.unit and unit:
+            mist.core.methods.update_metric(user, metric_id, unit=unit)
         log.info("Added autodiscovered new metric")
     return OK
 
