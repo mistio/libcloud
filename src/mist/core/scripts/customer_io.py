@@ -1,12 +1,15 @@
 from customerio import CustomerIO
 
 from mist.core import config
-from mist.core.model import get_all_users
+import mist.core.model
 
 
 def update_customer_data():
     """Update data in customer.io"""
-    for user in get_all_users():
+    counter = 0
+    for user in mist.core.model.get_all_users():
+        counter +=1
+        print counter
         mon_count = 0
         for backend in user.backends.values():
             for machine in backend.machines.values():
