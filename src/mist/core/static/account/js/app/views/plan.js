@@ -22,7 +22,7 @@ define('app/views/plan', ['text!app/templates/plan.html', 'ember'],
              */
 
             priceText: function() {
-                return this.plan.price != null ? '$' + this.plan.price + '/month' : ''; 
+                return this.plan.price != null ? '$' + this.plan.price + '/month' : '';
             }.property('plan.price'),
 
 
@@ -30,7 +30,7 @@ define('app/views/plan', ['text!app/templates/plan.html', 'ember'],
                 if (this.plan.promo) {
                     var newPrice = Math.round(this.plan.price * (1 - (this.plan.promo.discount/100)));
                     return '$' +  newPrice + '/month';
-                } 
+                }
                 return '';
             }.property('plan.promo'),
 
@@ -38,7 +38,7 @@ define('app/views/plan', ['text!app/templates/plan.html', 'ember'],
             expirationDate: function() {
                 if (this.plan.expiration) {
                     var d = new Date(this.plan.expiration * 1000);
-                    return d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
+                    return Mist.getMonthName(d) + " " + d.getDate() + ", " + d.getFullYear();
                 }
                 return '';
             }.property('plan.expiration'),
@@ -78,7 +78,7 @@ define('app/views/plan', ['text!app/templates/plan.html', 'ember'],
                         $('#cancel-plan-popup').popup('open');
 
                     } else {
-                        
+
                         // User cannot manually get a promo code if he has
                         // already purchased a plan
 
@@ -106,7 +106,7 @@ define('app/views/plan', ['text!app/templates/plan.html', 'ember'],
                         } else {
                             $('#change-plan-action').text('renew your plan');
                         }
-                        
+
                         Mist.subscriptionController.set('selectedPlan', plan.title);
                         if (Mist.detailsController.detailsCreditCard || (plan.promo && !plan.promo.stripe_coupon_id)) {
                             $("#change-plan-dialog").popup('open');

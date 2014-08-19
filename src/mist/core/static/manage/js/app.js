@@ -217,6 +217,11 @@ define( 'app', [
 
         // Mist functions
 
+        App.getMonthName = function (date) {
+            return ['January','February','March','April','May','June','July',
+            'August','September','October','November','December'][date.getMonth()];
+        };
+
         App.getPromoIdByUrl = function() {
             return window.location.href.split('/')[5];
         };
@@ -255,7 +260,7 @@ define( 'app', [
 
         App.prettyDate = function(date) {
             var prt_date = new Date(date*1000);
-            return prt_date.getDate() + '/' + (prt_date.getMonth() +1)+ '/' + prt_date.getFullYear();
+            return App.getMonthName(prt_date) + ' ' + prt_date.getDate() + ', ' + prt_date.getFullYear();
         };
 
         App.isScrolledToBottom = function(){

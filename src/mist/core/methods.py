@@ -24,10 +24,11 @@ import stripe
 
 from mist.core import config
 from mist.core.helpers import send_email, log_event, choose_monitor_server
-from mist.core.helpers import get_rand_token
+from mist.core.helpers import get_rand_token, curr_plan_as_dict
 from mist.core.helpers import mac_sign, mac_verify
-from mist.core.model import Machine, Rule, Plan, Promo
+from mist.core.model import Machine, Rule, Plan, Promo, Metric
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
+
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
 from mist.core.exceptions import MonitorServerUnavailableError
 from mist.core.exceptions import PaymentRequiredError
@@ -35,11 +36,21 @@ from mist.core.exceptions import RequiredParameterMissingError
 from mist.core.exceptions import ForbiddenError
 from mist.core.exceptions import MachineNotFoundError
 from mist.core.exceptions import InternalServerError
+from mist.core.exceptions import ConflictError
 
 from mist.io.methods import ssh_command
 from mist.io.methods import reboot_machine, destroy_machine
 from mist.io.methods import deploy_collectd_command, _undeploy_collectd
+from mist.io.helpers import trigger_session_update
 
+from mist.io.shell import Shell
+
+from mist.io.tasks import ssh_command as async_ssh_command
+
+import logging
+logging.basicConfig(level=config.PY_LOG_LEVEL,
+                    format=config.PY_LOG_FORMAT,
+                    datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
 
 
@@ -74,12 +85,10 @@ def enable_monitoring(user, backend_id, machine_id,
     if dry:
         return ret_dict
 
-    stdout = ""
     if not no_ssh:
         # install collectd to the machine
-        stdout = ssh_command(user, backend_id, machine_id,
-                             machine.dns_name, deploy_cmd)
-    ret_dict['cmd_output'] = stdout
+        async_ssh_command.delay(user.email, backend_id, machine_id,
+                                machine.dns_name, deploy_cmd)
 
     # attempt to contact monitor server and enable monitoring for the machine
     _enable_monitoring_monitor(user, backend_id, machine_id)
@@ -89,6 +98,8 @@ def enable_monitoring(user, backend_id, machine_id,
         user.backends[backend_id].machines[machine_id].hasMonitoring = True
         user.save()
         log.debug("Updating user %s monitor information in mongo.", user.email)
+
+    trigger_session_update(user.email, ['monitoring'])
 
     log_event(user.email, action='enableMon', backendId=backend_id,
               machineId=machine_id, mode="method_logging")
@@ -212,6 +223,43 @@ def _enable_monitoring_deploy_info(uuid):
     return deploy_kwargs, command
 
 
+def check_monitoring(user):
+    """ Return the machines with monitoring enabled, the rules and the user
+    details
+    """
+    custom_metrics = {}
+    for metric_id in user.metrics:
+        metric_dict = user.metrics[metric_id].as_dict()
+        if not metric_dict['name']:
+            metric_dict['name'] = metric_id.replace(".", " ").capitalize()
+        metric_dict['machines'] = []
+        custom_metrics[metric_id] = metric_dict
+    monitored_machines = []
+    for backend_id, backend in user.backends.iteritems():
+        for machine_id, machine in backend.machines.iteritems():
+            if machine.hasMonitoring:
+                monitored_machines.append([backend_id, machine_id])
+                for metric_id in machine.metrics:
+                    if metric_id in custom_metrics:
+                        machines = custom_metrics[metric_id]['machines']
+                        machines.append((backend_id, machine_id))
+    rules = {rule_id: user.rules[rule_id].as_dict() for rule_id in user.rules}
+    return {
+        'current_plan': curr_plan_as_dict(user),
+        'machines': monitored_machines,
+        'rules': rules,
+        'builtin_metrics': config.BUILTIN_METRICS,
+        'custom_metrics': custom_metrics,
+        'user_details': {
+            'name': "%s %s" % (user.first_name, user.last_name),
+            'company_name': user.feedback.company_name,
+            'country': user.feedback.country,
+            'number_of_servers': user.feedback.number_of_servers,
+            'number_of_people': user.feedback.number_of_people
+        }
+    }
+
+
 def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
     """Disable monitoring for a machine.
 
@@ -267,6 +315,7 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
         user.backends[backend_id].machines[machine_id].hasMonitoring = False
         user.save()
 
+    trigger_session_update(user.email, ['monitoring'])
     log_event(user.email, action='disableMon', backendId=backend_id,
               machineId=machine_id, mode="method_logging")
     return stdout
@@ -306,6 +355,7 @@ def cancel_plan(user):
             user.save()
     except Exception as exc:
         raise ServiceUnavailableError("stripe error: %r" % exc)
+    trigger_session_update(user.email, ['monitoring'])
 
 
 def purchase_plan(user, plan_title, promo_code='', card=''):
@@ -386,6 +436,7 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
             user.promo_codes.remove(promo.code)
         user.plans.append(new_plan)
         user.save()
+    trigger_session_update(user.email, ['monitoring'])
 
 
 def add_card(user, card):
@@ -404,8 +455,36 @@ def add_card(user, card):
         raise BadRequestError("User doesn't have a customer id set.")
 
 
-def get_stats(user, backend_id, machine_id,
-              start='', stop='', step='', expression=''):
+def _clean_monitor_metrics(user, data):
+    """Get a list of metric dicts as return by mist.monitor and return a dict
+    of metric_id/metric data key/value pairs. Any extra metric keys such as
+    datapoints are preserverd"""
+
+    def _clean_monitor_metric(user, item):
+        metric_id = item['alias']
+        del item['alias']
+        item['_target'] = item['target']
+        del item['target']
+        if metric_id in user.metrics:
+            metric = user.metrics[metric_id]
+            priority = -100
+        elif metric_id in config.BUILTIN_METRICS:
+            metric = Metric(config.BUILTIN_METRICS[metric_id])
+            priority = -50
+        else:
+            return metric_id, item
+        if metric.name:
+            item['name'] = metric.name
+        if metric.unit:
+            item['unit'] = metric.unit
+        if item['priority'] > priority:
+            item['priority'] = priority
+        return metric_id, item
+
+    return dict([_clean_monitor_metric(user, item) for item in data])
+
+
+def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
     """Get all monitor data for this machine
 
     We contact the monitor server to get all collected data for a certain
@@ -418,11 +497,10 @@ def get_stats(user, backend_id, machine_id,
     if not machine.monitor_server:
         raise NotFoundError("Monitor server not found.")
 
+    metrics = config.BUILTIN_METRICS.keys() + machine.metrics
+    params = [('metric', metric) for metric in metrics]
+    params += [('start', start), ('stop', stop), ('step', step)]
     uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)
-    params = {'start': start,
-              'stop': stop,
-              'step': step,
-              'expression': expression}
     try:
         resp = requests.get(uri, params=params, timeout=8)
     except Exception as exc:
@@ -432,7 +510,117 @@ def get_stats(user, backend_id, machine_id,
         log.error("Error getting stats: %d: %s",
                   resp.status_code, resp.text)
         raise ServiceUnavailableError()
-    return resp.json()
+    data = _clean_monitor_metrics(user, resp.json())
+    return data
+
+
+def update_metric(user, metric_id, name="", unit=""):
+    if metric_id not in user.metrics:
+        # create metric
+        with user.lock_n_load():
+            metric = Metric()
+            metric.name = name
+            metric.unit = unit
+            user.metrics[metric_id] = metric
+            user.save()
+        return
+    metric = user.metrics[metric_id]
+    if (not name or name == metric.name) and (not unit or unit == metric.unit):
+        return
+    with user.lock_n_load():
+        metric = user.metrics[metric_id]
+        if name:
+            metric.name = name
+        if unit:
+            metric.unit = unit
+        user.save()
+    trigger_session_update(user.email, ['monitoring'])
+
+
+def find_metrics(user, backend_id, machine_id):
+    machine = user.backends[backend_id].machines[machine_id]
+    if not machine.hasMonitoring:
+        raise ForbiddenError("Machine doesn't have monitoring enabled.")
+    if not machine.monitor_server:
+        raise NotFoundError("Monitor server not found.")
+    url = "%s/machines/%s/metrics" % (machine.monitor_server.uri, machine.uuid)
+    try:
+        resp = requests.get(url)
+    except Exception as exc:
+        log.error("Exception finding metrics: %r", exc)
+        raise ServiceUnavailableError()
+    if not resp.ok:
+        log.error("Got error from monitor server: %s", resp.text)
+        raise ServiceUnavailableError()
+
+    metrics = _clean_monitor_metrics(user, resp.json())
+
+    ## # complex custom metrics won't appear unless manually added
+    ## for metric_id in machine.metrics:
+        ## metric = user.metrics.get(metric_id, Metric())
+        ## log.warning("find_metrics manually adding complex custom metrics!")
+        ## if "%(head)s" in metrid_id:
+            ## metrics.append({
+                ## 'metric_id': metric_id,
+                ## 'name': metric.name,
+                ## 'unit': metric.unit,
+                ## '_target': metric_id,
+                ## 'max_value': None,
+                ## 'min_value': None,
+                ## 'priority': -100,
+            ## })
+
+    return metrics
+
+
+def assoc_metric(user, backend_id, machine_id, metric_id):
+    machine = user.backends[backend_id].machines[machine_id]
+    if not machine.hasMonitoring:
+        raise ForbiddenError("Machine doesn't have monitoring enabled")
+    if metric_id in machine.metrics:
+        return
+    if metric_id not in user.metrics:
+        update_metric(user, metric_id)
+    with user.lock_n_load():
+        machine = user.backends[backend_id].machines[machine_id]
+        machine.metrics.append(metric_id)
+        user.save()
+    trigger_session_update(user.email, ['monitoring'])
+
+
+def disassoc_metric(user, backend_id, machine_id, metric_id):
+    with user.lock_n_load():
+        machine = user.backends[backend_id].machines[machine_id]
+        if not machine.hasMonitoring:
+            raise ForbiddenError("Machine doesn't have monitoring enabled")
+        if metric_id not in user.metrics:
+            raise NotFoundError("Invalid metric_id")
+        if metric_id not in machine.metrics:
+            raise NotFoundError("Metric isn't associated with this machine")
+        metric = user.metrics[metric_id]
+        for rule_id, rule in user.rules.items():
+            if rule.backend == backend_id and rule.machine == machine_id:
+                if rule.metric == metric_id:
+                    delete_rule(user, rule_id)
+        machine.metrics.remove(metric_id)
+        user.save()
+    trigger_session_update(user.email, ['monitoring'])
+
+
+## def remove_metric(user, metric_id):
+    ## with user.lock_n_load():
+        ## if metric_id not in user.metrics:
+            ## raise NotFoundError("Invalid metric_id")
+        ## metric = user.metrics[metric_id]
+        ## for rule_id, rule in user.rules.items():
+            ## if rule.metric == metric_id:
+                ## delete_rule(user, rule_id)
+        ## for backend_id, backend in user.backends.items():
+            ## for machine_id, machine in backend.machines.items():
+                ## if metric_id in machine.metrics:
+                    ## machine.metrics.remove(metric_id)
+        ## del user.metrics[metric_id]
+        ## user.save()
 
 
 def get_loadavg(user, backend_id, machine_id, start='', stop=''):
@@ -485,15 +673,39 @@ def _alert_action(user, rule_id, value, triggered, timestamp,
     if value is None:
         # no data alert
         condition = "Monitoring data unavailable"
-        metric = "Monitoring data"
-        formatted_value = "unavailable"
+        label = "Monitoring data"
+        fval = "unavailable"
     else:
         # regular alert
-        condition = str(rule)
-        formatted_value = rule.get_formatted_value(value)
         if not action:
             action = rule.action
-        metric = rule.metric
+        if rule.metric in config.BUILTIN_METRICS:
+            metric = Metric(config.BUILTIN_METRICS[rule.metric])
+        elif rule.metric in user.metrics:
+            metric = user.metrics[rule.metric]
+        else:
+            raise BadRequestError("Metric '%s' is not a builtin rule metric, "
+                                  "nor defined in user.metrics." % rule.metric)
+        if not metric.name:
+            metric.name = rule.metric.replace(".", " ").capitalize()
+        label = metric.name
+        fval = metric.format_value(value)
+        if rule.operator == 'lt':
+            operator = "less than"
+        elif rule.operator == 'gt':
+            operator = "greater than"
+        else:
+            operator = rule.operator
+        fthresh = metric.format_value(rule.value)
+        # rules are always checked for the last minute and the first notification
+        # is sent reminder_offset secs after the rule is triggered. This creates
+        # the false impression that the rule is being checked for the last
+        # 1 + reminder_offset / 60 minutes
+        period = int(1 + rule.reminder_offset / 60)
+        condition = "%s of %s %s %s for %d mins" % (rule.aggregate,
+                                                    metric.name,
+                                                    operator, fthresh,
+                                                    period)
 
     state = "WARNING" if triggered else "OK"
     # calculate nice host label
@@ -530,7 +742,7 @@ def _alert_action(user, rule_id, value, triggered, timestamp,
     sender = 'alert@mist.io'
     subject = "[mist.io] *** %s *** from %s: %s" % (state,
                                                     machine.name,
-                                                    metric)
+                                                    label)
     body = config.ALERT_EMAIL_BODY % (machine.name,
                                       host,
                                       condition,
@@ -538,8 +750,8 @@ def _alert_action(user, rule_id, value, triggered, timestamp,
                                       action,
                                       local_time,
                                       state,
-                                      metric,
-                                      formatted_value,
+                                      label,
+                                      fval,
                                       time_ago,
                                       machine_link)
 
@@ -628,13 +840,13 @@ def rule_triggered(user, backend_id, machine_id, rule_id,
             if notification_level == 0:
                 log.info("Destroying machine with uuid '%s' for user '%s'.",
                          machine.uuid, user.email)
+                _alert_action(user, rule_id, value, triggered, timestamp)
                 try:
                     destroy_machine(user, rule.backend, rule.machine)
                 except Exception as exc:
                     log.error("Error %r rebooting machine with uuid '%s' for "
                               "user '%s'.", exc, machine.uuid, user.email)
                     raise InternalServerError()
-                _alert_action(user, rule_id, value, triggered, timestamp)
             else:
                 log.error("We still get triggered to destroy!!!")
                 raise MachineNotFoundError()
@@ -658,61 +870,65 @@ def delete_rule(user, rule_id):
     with user.lock_n_load():
         del user.rules[rule_id]
         user.save()
+    trigger_session_update(user.email, ['monitoring'])
 
 
-def add_rule(user, backend_id, machine_id, metric, operator, value, action,
-             command=''):
+def add_rule(user, backend_id, machine_id, metric_id, operator, value, action,
+             command='', aggregate='all', reminder_offset=0):
     """Create a new rule."""
-    if metric == 'network-tx':
-        max_value = 12500
-    elif metric == 'disk-write':
-        max_value = 30000
-    else:
-        max_value = 100
-    rule_id = 'rule%d' % user.rule_counter
+    machine = user.backends[backend_id].machines[machine_id]
     # update rule locally
     rule = Rule()
     rule.backend = backend_id
     rule.machine = machine_id
-    rule.rule_id = rule_id
-    rule.metric = metric
+    rule.metric = metric_id
     rule.operator = operator
     rule.value = value
     rule.command = command
-    rule.max_value = max_value
     rule.action = action
+    rule.aggregate = aggregate
+    rule.reminder_offset = reminder_offset
     with user.lock_n_load():
+        rule_id = 'rule%d' % user.rule_counter
+        rule.rule_id = rule_id
         user.rules[rule_id] = rule
         user.rule_counter += 1
-        _push_rule(user, rule_id)
         user.save()
+    # push rule to mist.monitor and remove it in case of error
+    if not _push_rule(user, rule_id):
+        with user.lock_n_load():
+            del user.rules[rule_id]
+            user.save()
+        raise InternalServerError("Rule could not be saved")
+    trigger_session_update(user.email, ['monitoring'])
     return rule_id
 
 
-def update_rule(user, rule_id, metric='', operator='', value='',
-                action='', command=''):
+def update_rule(user, rule_id, metric_id='', operator='', value='',
+                action='', command='', aggregate='', reminder_offset=None):
     """Update an existing rule."""
+    rule = user.rules[rule_id]
+    if metric_id:
+        rule.metric = metric_id
+    if operator:
+        rule.operator = operator
+    if value:
+        rule.value = value
+    if action:
+        rule.action = action
+    if command:
+        rule.command = command
+    if aggregate:
+        rule.aggregate = aggregate
+    if reminder_offset is not None:
+        rule.reminder_offset = reminder_offset
+    if not _push_rule(user, rule_id):
+        raise InternalServerError("Rule could not be saved")
     with user.lock_n_load():
-        if metric:
-            if metric == 'network-tx':
-                max_value = 12500
-            elif metric == 'disk-write':
-                max_value = 30000
-            else:
-                max_value = 100
-            user.rules[rule_id].metric = metric
-            user.rules[rule_id].max_value = max_value
-        if operator:
-            user.rules[rule_id].operator = operator
-        if value:
-            user.rules[rule_id].value = value
-        if action:
-            user.rules[rule_id].action = action
-        if command:
-            user.rules[rule_id].command = command
-        _push_rule(user, rule_id)
+        # lock_n_load refreshes the user object so we set the rule again
+        user.rules[rule_id] = rule
         user.save()
-    return rule_id
+    trigger_session_update(user.email, ['monitoring'])
 
 
 def _push_rule(user, rule_id):
@@ -723,18 +939,26 @@ def _push_rule(user, rule_id):
     rule = user.rules[rule_id]
     machine = user.backends[rule.backend].machines[rule.machine]
     payload = {
-        'metric': rule.metric,
+        'metric': rule.metric,  # aka metric_id
         'operator': rule.operator,
         'value': rule.value,
-        'reminder_list': [],  # not yet implemented
+        'aggregate': rule.aggregate,
+        'reminder_offset': rule.reminder_offset,
     }
     json_data = json.dumps(payload)
     headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
     uri = "%s/machines/%s/rules/%s" % \
         (machine.monitor_server.uri, machine.uuid, rule_id)
     log.debug("Push rule '%s' payload is '%s'", rule_id, payload)
-    req = requests.put(uri, headers=headers, data=json_data)
-    # TODO: check response
+    try:
+        resp = requests.put(uri, headers=headers, data=json_data)
+    except Exception as exc:
+        log.error("Exception pushing rule to monitor: %r", exc)
+        return False
+    if not resp.ok:
+        log.error("Bad response pushing rule to monitor: %s", resp.text)
+        return False
+    return True
 
 
 def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,

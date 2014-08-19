@@ -368,3 +368,31 @@ mist.io
         }
         print "sending email to %s" % user.email
         print send_email(subject, body, user.email)
+
+
+@action
+def migrate_rules_custom_metrics(users):
+    """Migrate old rule target for 1st custom metrics deployment"""
+
+    new_metrics = {
+        'cpu': 'cpu.total.nonidle',
+        'load': 'load.shortterm',
+        'ram': 'memory.nonfree_percent',
+        'disk-read': 'disk.total.disk_octets.read',
+        'disk-write': 'disk.total.disk_octets.write',
+        'disk': 'disk.total.disk_octets.write',
+        'network-rx': 'interface.total.if_octets.rx',
+        'network-tx': 'interface.total.if_octets.tx',
+    }
+    for user in users:
+        if user.rules:
+            with user.lock_n_load():
+                for rule_id, rule in user.rules.items():
+                    new_metric = new_metrics.get(rule.metric)
+                    msg = "%s %s: %s -> %s" % (user.email, rule_id, rule.metric, new_metric)
+                    if new_metric:
+                        print msg
+                        rule.metric = new_metric
+                    else:
+                        print "ERROR:", msg
+                user.save()

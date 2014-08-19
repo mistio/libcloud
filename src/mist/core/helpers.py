@@ -1,7 +1,6 @@
 import os
 import zlib
 import struct
-import logging
 import memcache
 from Crypto.Cipher import AES
 from time import time, sleep, strftime
@@ -26,9 +25,12 @@ from pyramid.view import view_config as pyramid_view_config
 
 from mist.core.exceptions import *
 from mist.core import config
-from mist.core.model import User, User2UUID
+import mist.core.model
 
-
+import logging
+logging.basicConfig(level=config.PY_LOG_LEVEL,
+                    format=config.PY_LOG_FORMAT,
+                    datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
 
 
@@ -151,19 +153,19 @@ def user_from_email(email):
     and find user by email.
 
     """
-    user = User()
+    user = mist.core.model.User()
     user.get_from_email(email)
     return user
 
 
 def user_from_field(key, value):
-    user = User()
+    user = mist.core.model.User()
     user.get_from_field(key, value)
     return user
 
 
 def user_from_uuid(uuid):
-    user2uuid = User2UUID()
+    user2uuid = mist.core.model.User2UUID()
     user2uuid.get_from_uuid(uuid)
     user = user_from_email(user2uuid.email)
     return user
@@ -514,14 +516,15 @@ def choose_monitor_server():
     TODO: Replace dummy code
 
     """
-    connection = MongoClient(config.MONGO_URI)
-    monitors = connection['mist'].monitors.find({'status': 'active'})
-    log.debug("monitor = '%s' (%d)" % (monitors, monitors.count()))
-    best_monitor = monitors[0]
-    for monitor in monitors:
-        if monitor['users'] < best_monitor['users']:
-            best_monitor = monitor
-    return best_monitor
+    # connection = MongoClient(config.MONGO_URI)
+    # monitors = connection['mist'].monitors.find({'status': 'active'})
+    # log.debug("monitor = '%s' (%d)" % (monitors, monitors.count()))
+    # best_monitor = monitors[0]
+    # for monitor in monitors:
+        # if monitor['users'] < best_monitor['users']:
+            # best_monitor = monitor
+    # return best_monitor
+    return {'uri': config.MONITOR_URI}
 
 
 def get_subscription_history(user):
@@ -616,3 +619,38 @@ def mac_verify(kwargs=None, key='', mac_len=0, mac_format='hex'):
         if kw in kwargs:
             del kwargs[kw]
     return True
+
+
+def transform_new_stats_to_old(data):
+    def get_datapoints(key):
+        if key not in data:
+            return []
+        return [(y, x) for x, y in data[key]['datapoints']]
+    old_format = {
+        'cpu': {
+            'cores': 1,
+            'utilization': get_datapoints('cpu.total.nonidle')
+        },
+        'disk': {
+            'disks': 1,
+            'read': {
+                'xvda1': {
+                    'disk_octets': get_datapoints('disk.total.disk_octets.read')
+                }
+            },
+            'write': {
+                'xvda1': {
+                    'disk_octets': get_datapoints('disk.total.disk_octets.write')
+                }
+            }
+        },
+        'load': get_datapoints('load.shortterm'),
+        'memory': get_datapoints('memory.nonfree_percent'),
+        'network': {
+            'eth0': {
+                'rx': get_datapoints('interface.total.if_octets.rx'),
+                'tx': get_datapoints('interface.total.if_octets.tx')
+            }
+        }
+    }
+    return old_format

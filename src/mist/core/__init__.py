@@ -1,3 +1,4 @@
+import random
 import logging
 
 from pyramid.config import Configurator
@@ -8,8 +9,6 @@ from beaker.middleware import SessionMiddleware
 
 from mist.io import main as iomain
 from mist.core.cache import CacheMiddleware
-from mist.core.helpers import get_rand_token
-## from mist.core.helpers import encrypt
 ## from mist.io import add_routes as add_routes_io
 from mist.core.config import SESSION_OPTS
 
@@ -44,6 +43,7 @@ def main(global_config, **settings):
     config.add_static_view('docs', path='../../mist.io/docs/build/')
     config.add_route('home', '/')
     config.add_route('about', '/about')
+    config.add_route('pledge', '/pledge')
     config.add_route('pricing', '/pricing')
     config.add_route('plans', '/plans')
     config.add_route('login', '/login')
@@ -60,7 +60,14 @@ def main(global_config, **settings):
                      '/backends/{backend}/machines/{machine}/monitoring')
     config.add_route('deploy_collectd_script', '/deploy_script')
     config.add_route('stats', '/backends/{backend}/machines/{machine}/stats')
+    config.add_route('metrics',
+                     '/backends/{backend}/machines/{machine}/metrics')
+    config.add_route('metric', '/metrics/{metric}')
+    # only monitor sends here autodiscovered new metrics
+    config.add_route('new_metrics', '/new_metrics')
     config.add_route('monitoring', '/monitoring')
+    config.add_route('deploy_plugin',
+                     '/backends/{backend}/machines/{machine}/plugins/{plugin}')
 
     config.add_route('machines', '/backends/{backend}/machines')
     config.add_route('image', '/backends/{backend}/images/{image}')
@@ -78,7 +85,6 @@ def main(global_config, **settings):
     config.add_route('promo_codes', '/promo_codes')
     config.add_route('promo_code', '/promo_codes/{promo_code}')
     config.add_route('users', '/users')
-    config.add_route('metrics', '/metrics')
     config.add_route('user_actions', '/users/{user}')
     config.add_route('invitation', '/invitation')
     config.add_route('set_password', '/set_password')
@@ -136,7 +142,7 @@ class CsrfMiddleware(object):
         request = Request(environ)
         session = environ['beaker.session']
         if 'csrf_token' not in session:
-            session['csrf_token'] = get_rand_token()
+            session['csrf_token'] = hex(random.getrandbits(256))[2:-1]
             session.save()
         logged_in = 'email' in session
         if logged_in and request.method != 'GET':

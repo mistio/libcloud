@@ -8,7 +8,7 @@ from mist.io.config import EC2_SECURITYGROUP
 from mist.io.config import LINODE_DATACENTERS
 from mist.io.config import STATES
 from mist.io.config import SUPPORTED_PROVIDERS
-
+from mist.io.config import DOCKER_IMAGES
 
 # Parse user defined settings from settings.py in the top level project dir
 log = logging.getLogger(__name__)
@@ -20,7 +20,7 @@ except IOError:
 except Exception as exc:
     log.error("Error parsing settings py: %r", exc)
 
-CORE_URI = settings.get("CORE_URI", "http://localhost:6543")
+CORE_URI = settings.get("CORE_URI", "http://localhost:8000")
 ## SSL_VERIFY mainly affects the io app. The only time (currently) that also
 ## affects core is to pass the --no-check-certificate to the wget command
 ## to deploy collectd (in io code but used from core)
@@ -67,6 +67,10 @@ CSS_BUILD = settings.get("CSS_BUILD", False)
 JS_BUILD = settings.get("JS_BUILD", False)
 JS_LOG_LEVEL = settings.get("JS_LOG_LEVEL", 3)
 
+PY_LOG_LEVEL = settings.get("PY_LOG_LEVEL", logging.INFO)
+PY_LOG_FORMAT = settings.get("PY_LOG_FORMAT", '%(asctime)s %(levelname)s %(threadName)s %(module)s - %(funcName)s: %(message)s')
+PY_LOG_FORMAT_DATE = settings.get("PY_LOG_FORMAT_DATE", "%Y-%m-%d %H:%M:%S")
+
 GITHUB_BOT_TOKEN = settings.get("GITHUB_BOT_TOKEN", "")
 
 BACKENDS = settings.get("BACKENDS", {})
@@ -95,6 +99,51 @@ FAILED_LOGIN_RATE_LIMIT = settings.get(
 )
 
 ##### mist.core constants #####
+
+BUILTIN_METRICS = {
+    'cpu.total.nonidle': {
+        'name': 'CPU',
+        'unit': '%',
+        'max_value': 100,
+        'min_value': 0,
+    },
+    'load.shortterm': {
+        'name': 'Load',
+        'unit': '',
+        'max_value': 64,
+        'min_value': 0,
+    },
+    'memory.nonfree_percent': {
+        'name': 'RAM',
+        'unit': '%',
+        'max_value': 100,
+        'min_value': 0,
+    },
+    'disk.total.disk_octets.read': {
+        'name': 'Disks Read',
+        'unit': 'B/s',
+        'max_value': 750000000,  # 6Gbps (SATA3)
+        'min_value': 0,
+    },
+    'disk.total.disk_octets.write': {
+        'name': 'Disks Write',
+        'unit': 'B/s',
+        'max_value': 750000000,
+        'min_value': 0,
+    },
+    'interface.total.if_octets.rx': {
+        'name': 'Ifaces Rx',
+        'unit': 'B/s',
+        'max_value': 1250000000,  # 10Gbps (10G eth)
+        'min_value': 0,
+    },
+    'interface.total.if_octets.tx': {
+        'name': 'Ifaces Tx',
+        'unit': 'B/s',
+        'max_value': 1250000000,
+        'min_value': 0,
+    },
+}
 
 PLANS = [
     {
@@ -327,14 +376,14 @@ BANNED_EMAIL_PROVIDERS = [
     'mailexpire.com',
     'mailforspam.com',
     'sharklasers.com',
-    'guerillamail.com',  
+    'guerillamail.com',
     'guerrillamailblock.com',
     'guerrillamail.net',
     'guerrillamail.org',
     'guerrillamail.biz',
     'spam4.me',
     'grr.la',
-    'guerrillamail.de'   
+    'guerrillamail.de'
 ]
 
 TOS = """

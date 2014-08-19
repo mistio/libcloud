@@ -106,6 +106,10 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             },
 
 
+            promoExists: function (promoTitle) {
+                return !!this.getPromo(promoTitle);
+            },
+
             getPromo: function (promoTitle) {
                 return this.content.findBy('title', promoTitle);
             },
@@ -172,8 +176,9 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                     Mist.usersController.content.forEach(function(user) {
                         if (user.plan)
                             if (user.plan.promo_code)
-                                that.getPromo(user.plan.promo_code)
-                                    .set('isActive', true);
+                                if (that.promoExists(user.plan.promo_code))
+                                    that.getPromo(user.plan.promo_code)
+                                        .set('isActive', true);
                     });
                 });
             },

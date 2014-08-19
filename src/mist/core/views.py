@@ -8,7 +8,6 @@ from time import time, strftime
 from datetime import date
 import calendar
 from hashlib import sha256
-from logging import getLogger
 
 ## from pyramid.view import view_config as pyramid_view_config
 from pyramid.httpexceptions import HTTPFound
@@ -18,14 +17,13 @@ from pyramid.renderers import get_renderer
 
 from pymongo import MongoClient
 
+from stripe.error import StripeError
 
 from mist.core.helpers import encrypt
 from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
 from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import zendesk_sso
-
-log = getLogger(__name__)
 
 OK = Response("OK", 200)
 
@@ -37,6 +35,7 @@ from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_rand_token
 from mist.core.helpers import mac_sign, mac_verify
+from mist.core.helpers import transform_new_stats_to_old
 
 from mist.core.exceptions import *
 
@@ -48,6 +47,12 @@ import mist.io.views
 ## from mist.io.views import *
 from mist.core import exceptions
 
+import logging
+logging.basicConfig(level=config.PY_LOG_LEVEL,
+                    format=config.PY_LOG_FORMAT,
+                    datefmt=config.PY_LOG_FORMAT_DATE)
+log = logging.getLogger(__name__)
+
 
 @view_config(context=Exception)
 def exception_handler_mist(exc, request):
@@ -58,6 +63,13 @@ def exception_handler_mist(exc, request):
     isinstance(exc, context) is True.
 
     """
+
+    # stripe errors. send error response to user, let it as a non MistError
+    # so that it is logged and an issue is opened in github
+    if isinstance(exc, StripeError):
+        trace = traceback.format_exc()
+        log.critical("Stripe Error, we are loosing money!!!\n%s", trace)
+        return Response(str(exc), 400)
 
     # non-mist exceptions. that shouldn't happen! never!
     if not isinstance(exc, exceptions.MistError):
@@ -553,6 +565,11 @@ def about(request):
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS}
 
+@view_config(route_name='pledge', renderer='templates/pledge.pt')
+def pledge(request):
+    return {'layout' : splash_layout(),
+            'privacy_policy': config.PRIVACY_POLICY,
+            'tos': config.TOS}
 
 @view_config(route_name='pricing', renderer='templates/pricing.pt')
 def pricing(request):
@@ -640,11 +657,10 @@ def login(request):
     password = params.get('password', '')
     service = request.matchdict.get('service') or params.get('service') or ''
     return_to = urllib.unquote(params.get('return_to', '/'))
+    mist_api_token = params.get('token')
 
     if not email:
         raise RequiredParameterMissingError('email')
-    if not password:
-        raise RequiredParameterMissingError('password')
     email = email.lower()
 
     try:
@@ -654,49 +670,56 @@ def login(request):
     if not user.status == 'confirmed':
         raise UserUnauthorizedError("User account has not been confirmed.")
 
-    # rate limit user logins
-    max_logins = config.FAILED_LOGIN_RATE_LIMIT['max_logins']
-    max_logins_period = config.FAILED_LOGIN_RATE_LIMIT['max_logins_period']
-    block_period = config.FAILED_LOGIN_RATE_LIMIT['block_period']
-    # we get the last max_logins failed login attempts in chronological order
-    logins = list(get_log_events(user.email,
-                                 limit=max_logins,
-                                 action="bad_login",
-                                 ip=ip_from_request(request)))
-    last_times = [event['time'] for event in reversed(logins)]
-    if last_times:
-        last_time = last_times[-1]
-        last_times = filter(
-            lambda other_time: last_time - other_time <= max_logins_period,
-            last_times
-        )
-        # if maximum failed login attempts in specified interval reached, throttle
-        if len(last_times) == max_logins:
-            secs = int(last_time + block_period - time()) or 1
-            if secs > 0:
-                raise LoginThrottledError("Try again in %d seconds." % secs)
+    if password:
+        # rate limit user logins
+        max_logins = config.FAILED_LOGIN_RATE_LIMIT['max_logins']
+        max_logins_period = config.FAILED_LOGIN_RATE_LIMIT['max_logins_period']
+        block_period = config.FAILED_LOGIN_RATE_LIMIT['block_period']
+        # we get the last max_logins failed login attempts in chronological order
+        logins = list(get_log_events(user.email,
+                                     limit=max_logins,
+                                     action="bad_login",
+                                     ip=ip_from_request(request)))
+        last_times = [event['time'] for event in reversed(logins)]
+        if last_times:
+            last_time = last_times[-1]
+            last_times = filter(
+                lambda other_time: last_time - other_time <= max_logins_period,
+                last_times
+            )
+            # if maximum failed login attempts in specified interval reached, throttle
+            if len(last_times) == max_logins:
+                secs = int(last_time + block_period - time()) or 1
+                if secs > 0:
+                    raise LoginThrottledError("Try again in %d seconds." % secs)
 
-    if not user.check_password(password):
-        # log failed log in attempt
-        timestamp = time()
-        log_event(user.email, action="bad_login", ip=ip_from_request(request),
-                  mode="method_logging", time=timestamp)
-        # check if this triggered rate limiting
-        last_times.append(timestamp)
-        if len(last_times) == max_logins:
-            if timestamp - last_times[0] <= max_logins_period:
-                # alert admins something nasty is going on
-                subject = config.FAILED_LOGIN_ATTEMPTS_EMAIL_SUBJECT
-                body = config.FAILED_LOGIN_ATTEMPTS_EMAIL_BODY % (
-                    user.email,
-                    ip_from_request(request),
-                    max_logins,
-                    max_logins_period,
-                    block_period
-                )
-                send_email(subject, body, config.NOTIFICATION_EMAIL)
-        raise UserUnauthorizedError()
+        if not user.check_password(password):
+            # log failed log in attempt
+            timestamp = time()
+            log_event(user.email, action="bad_login", ip=ip_from_request(request),
+                      mode="method_logging", time=timestamp)
+            # check if this triggered rate limiting
+            last_times.append(timestamp)
+            if len(last_times) == max_logins:
+                if timestamp - last_times[0] <= max_logins_period:
+                    # alert admins something nasty is going on
+                    subject = config.FAILED_LOGIN_ATTEMPTS_EMAIL_SUBJECT
+                    body = config.FAILED_LOGIN_ATTEMPTS_EMAIL_BODY % (
+                        user.email,
+                        ip_from_request(request),
+                        max_logins,
+                        max_logins_period,
+                        block_period
+                    )
+                    send_email(subject, body, config.NOTIFICATION_EMAIL)
+            raise UserUnauthorizedError()
+    elif mist_api_token:
+        if mist_api_token != user.mist_api_token:
+            raise UserUnauthorizedError()
+    else:
+        raise RequiredParameterMissingError("'password' or 'token'")
 
+    session.invalidate()
     session['email'] = user.email
     session.save()
     with user.lock_n_load():
@@ -732,6 +755,13 @@ def login_get(request):
     SSO. Currently the only valid value for 'service' is 'zendesk'.
 
     """
+    # check if user sent a GET instead of POST, process it accordingly
+    try:
+        ret = login(request)
+        if ret['auth']:
+            return HTTPFound(ret['redirect'])
+    except:
+        pass
     service = request.matchdict.get('service', '')
     params = params_from_request(request)
     return_to = params.get('return_to', '')
@@ -1045,24 +1075,7 @@ def check_monitoring(request):
     """Check which machines have monitoring enabled."""
 
     user = user_from_request(request, ext_auth=True)
-    monitored_machines = []
-    for backend_id, backend in user.backends.iteritems():
-        for machine_id, machine in backend.machines.iteritems():
-            if machine.hasMonitoring:
-                monitored_machines.append([backend_id, machine_id])
-    rules = {rule_id: user.rules[rule_id].as_dict() for rule_id in user.rules}
-    return {
-        'current_plan': curr_plan_as_dict(user),
-        'machines': monitored_machines,
-        'rules': rules,
-        'user_details': {
-            'name': "%s %s" % (user.first_name, user.last_name),
-            'company_name': user.feedback.company_name,
-            'country': user.feedback.country,
-            'number_of_servers': user.feedback.number_of_servers,
-            'number_of_people': user.feedback.number_of_people
-        }
-    }
+    return mist.core.methods.check_monitoring(user)
 
 
 @view_config(route_name='loadavg', request_method='GET')
@@ -1187,12 +1200,165 @@ def get_stats(request):
     start = params.get('start')
     stop = params.get('stop')
     step = params.get('step')
-    expression = params.get('expression')
+    # expression = params.get('expression')
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
     user = user_from_request(request, ext_auth=True)
-    return mist.core.methods.get_stats(user, backend_id, machine_id,
-                                       start, stop, step, expression)
+    data = mist.core.methods.get_stats(user, backend_id, machine_id,
+                                       start, stop, step)
+    v = params.get('v')
+    if v not in (2, '2'):
+        data = transform_new_stats_to_old(data)
+    return data
+
+
+@view_config(route_name='metrics', request_method='GET',
+             renderer='json')
+def find_metrics(request):
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    return mist.core.methods.find_metrics(user, backend_id, machine_id)
+
+
+@view_config(route_name='metrics', request_method='PUT', renderer='json')
+def assoc_metric(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    if 'metric_id' not in params:
+        raise RequiredParameterMissingError('metric_id')
+    metric_id = params['metric_id']
+    mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
+    return {}
+
+
+@view_config(route_name='metrics', request_method='DELETE', renderer='json')
+def disassoc_metric(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    if 'metric_id' not in params:
+        raise RequiredParameterMissingError('metric_id')
+    metric_id = params['metric_id']
+    mist.core.methods.disassoc_metric(user, backend_id, machine_id, metric_id)
+    return {}
+
+
+@view_config(route_name='metric', request_method='PUT', renderer='json')
+def update_metric(request):
+    user = user_from_request(request)
+    metric_id = request.matchdict['metric']
+    params = params_from_request(request)
+    name = params.get('name')
+    unit = params.get('unit')
+    mist.core.methods.update_metric(user, metric_id, name=name, unit=unit)
+    backend_id = params.get('backend_id')
+    machine_id = params.get('machine_id')
+    if backend_id and machine_id:
+        # optionally also associate metric with some machine
+        mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
+    return {}
+
+
+## @view_config(route_name='metric', request_method='DELETE', renderer='json')
+## def remove_metric(request):
+    ## user = user_from_request(request)
+    ## metric_id = request.matchdict['metric']
+    ## mist.core.methods.remove_metric(user, metric_id)
+    ## return {}
+
+
+@view_config(route_name='new_metrics', request_method='POST')
+def new_metrics(request):
+    """only monitor sends here autodiscovered new metrics"""
+    payload = request.json_body
+    uuid = payload['uuid']
+    collectd_password = payload['collectd_password']
+    metrics = payload['metrics']
+
+    user = user_from_uuid(uuid)
+    backend_id, machine_id = user.resolve_uuid(uuid)
+    machine = user.backends[backend_id].machines[machine_id]
+    if not machine.hasMonitoring:
+        raise BadRequestError("machine doesn't have monitoring enabled")
+    # Making sure we get triggered by mist.monitor.
+    # FIXME: do proper auth, don't just compare the plaintext password :S
+    if collectd_password != machine.collectd_password:
+        raise UnauthorizedError()
+
+    for item in metrics:
+        metric_id, name, unit = item['alias'], item['name'], item['unit']
+        mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
+        # save metric metadata if not already there (from other machine)
+        metric = user.metrics[metric_id]
+        if not metric.name and name and not metric.unit and unit:
+            mist.core.methods.update_metric(user, metric_id, name=name, unit=unit)
+        elif not metric.name and name:
+            mist.core.methods.update_metric(user, metric_id, name=name)
+        elif not metric.unit and unit:
+            mist.core.methods.update_metric(user, metric_id, unit=unit)
+        log.info("Added autodiscovered new metric")
+    return OK
+
+
+@view_config(route_name='deploy_plugin', request_method='POST', renderer='json')
+def deploy_plugin(request):
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    plugin_id = request.matchdict['plugin']
+    params = params_from_request(request)
+    plugin_type = params.get('plugin_type')
+    host = params.get('host')
+    machine = user.backends[backend_id].machines[machine_id]
+    if not host:
+        host = machine.dns_name
+    if not machine.hasMonitoring:
+        raise ForbiddenError("Machine doesn't seem to have monitoring enabled")
+    if plugin_type == 'python':
+        ret = mist.io.methods.deploy_python_plugin(
+            user, backend_id, machine_id, plugin_id,
+            value_type=params.get('value_type', 'gauge'),
+            read_function=params.get('read_function'),
+            host=host,
+        )
+        metric_id = ret['metric_id']
+        mist.core.methods.update_metric(
+            user,
+            metric_id=metric_id,
+            name=params.get('name'),
+            unit=params.get('unit'),
+        )
+        mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
+        return ret
+    else:
+        raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
+
+
+@view_config(route_name='deploy_plugin', request_method='DELETE', renderer='json')
+def undeploy_plugin(request):
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    plugin_id = request.matchdict['plugin']
+    params = params_from_request(request)
+    plugin_type = params.get('plugin_type')
+    host = params.get('host')
+    machine = user.backends[backend_id].machines[machine_id]
+    if not host:
+        host = machine.dns_name
+    if not machine.hasMonitoring:
+        raise ForbiddenError("Machine doesn't seem to have monitoring enabled")
+    if plugin_type == 'python':
+        ret = mist.io.methods.undeploy_python_plugin(user, backend_id,
+                                                     machine_id, plugin_id,
+                                                     host)
+        return ret
+    else:
+        raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
 
 
 @view_config(route_name='rules', request_method='POST', renderer='json')
@@ -1200,38 +1366,69 @@ def update_rule(request):
     """Create or update a rule."""
     user = user_from_request(request, ext_auth=True)
     params = params_from_request(request)
-    metric = params.get('metric')
     operator = params.get('operator')
     value = params.get('value')
     action = params.get('action')
     command = params.get('command')
+    aggregate = params.get('aggregate')
+    reminder_offset = params.get('reminder_offset')
+    if reminder_offset is not None:
+        try:
+            # sanitize reminder offset (cast to int) and enforce that it's a multiple
+            # of 60 so that it can be displayed as minutes in the ui
+            reminder_offset = int(reminder_offset)
+            reminder_offset -= reminder_offset % 60
+        except (ValueError, TypeError):
+            raise BadRequestError("Invalid value for reminder_offset: %r" % reminder_offset)
     # backend/machine id's are only sent when creating rule for the first time
     backend_id = params.get('backendId')  # why CamelCase?
     machine_id = params.get('machineId')
     # rule_id is only sent when updating existing rule
     rule_id = params.get('id')
+    metric = params.get('metric')
+    metric = {
+        'cpu': 'cpu.total.nonidle',
+        'load': 'load.shortterm',
+        'ram': 'memory.nonfree_percent',
+        'disk-read': 'disk.total.disk_octets.read',
+        'disk-write': 'disk.total.disk_octets.write',
+        'network-rx': 'interface.total.if_octets.rx',
+        'network-tx': 'interface.total.if_octets.tx',
+    }.get(metric, metric)
 
     if not rule_id:
+        if not aggregate:
+            aggregate = 'all'
+        if not reminder_offset:
+            reminder_offset = 0
+        if not action:
+            action = 'alert'
         rule_id = mist.core.methods.add_rule(user,
                                              backend_id=backend_id,
                                              machine_id=machine_id,
-                                             metric=metric,
+                                             metric_id=metric,
                                              operator=operator,
                                              value=value,
                                              action=action,
-                                             command=command)
+                                             command=command,
+                                             aggregate=aggregate,
+                                             reminder_offset=reminder_offset)
     else:
-        rule_id = mist.core.methods.update_rule(user,
-                                                rule_id=rule_id,
-                                                metric=metric,
-                                                operator=operator,
-                                                value=value,
-                                                action=action,
-                                                command=command)
+        mist.core.methods.update_rule(user,
+                                      rule_id=rule_id,
+                                      metric_id=metric,
+                                      operator=operator,
+                                      value=value,
+                                      action=action,
+                                      command=command,
+                                      aggregate=aggregate,
+                                      reminder_offset=reminder_offset)
 
     log.debug("I'm in update_rule and will save the rules dict: %s",
               user.rules.keys())
-    return {'id': rule_id, 'max_value': user.rules[rule_id].max_value}
+    ret_dict = user.rules[rule_id].as_dict()
+    ret_dict['id'] = rule_id
+    return ret_dict
 
 
 @view_config(route_name='rule', request_method='DELETE')
@@ -1268,7 +1465,7 @@ def rule_triggered(request):
     machine_uuid = params['machine_uuid']
     machine_password = params['machine_password']
     rule_id = params['rule_id']
-    value = params['value']
+    value = float(params['value'])
     triggered = bool(int(params['triggered']))
     timestamp = int(float(params['since']))
     notification_level = int(params['notification_level'])
@@ -1371,12 +1568,12 @@ def list_machines(request):
     backend_id = request.matchdict['backend']
     machines = mist.io.methods.list_machines(user, backend_id)
     if user.backends[backend_id].machine_count != len(machines):
-        with user.lock_n_load():
-            user.backends[backend_id].machine_count = len(machines)
-            user.total_machine_count = sum(
-                [backend.machine_count for backend in user.backends.values()]
-            )
-            user.save()
+        try:
+            from mist.io.tasks import update_machine_count
+            update_machine_count.delay(user.email, backend_id, len(machines))
+        except Exception as e:
+            log.error('Cannot update machine count for user %s: %r' % (user.email, e))
+
     return machines
 
 
