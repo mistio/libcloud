@@ -230,6 +230,8 @@ def check_monitoring(user):
     custom_metrics = {}
     for metric_id in user.metrics:
         metric_dict = user.metrics[metric_id].as_dict()
+        if not metric_dict['name']:
+            metric_dict['name'] = metric_id.replace(".", " ").capitalize()
         metric_dict['machines'] = []
         custom_metrics[metric_id] = metric_dict
     monitored_machines = []
@@ -684,6 +686,8 @@ def _alert_action(user, rule_id, value, triggered, timestamp,
         else:
             raise BadRequestError("Metric '%s' is not a builtin rule metric, "
                                   "nor defined in user.metrics." % rule.metric)
+        if not metric.name:
+            metric.name = rule.metric.replace(".", " ").capitalize()
         label = metric.name
         fval = metric.format_value(value)
         if rule.operator == 'lt':
