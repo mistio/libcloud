@@ -17,7 +17,6 @@ import requests
 import json
 import datetime
 import urlparse
-import math
 from time import time
 
 import stripe
@@ -989,7 +988,8 @@ def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
         raise BadRequestError("Invalid expiration date")
 
     if use_stripe:
-        duration = int(math.ceil(float(duration)/31) * 30)
+        # round to multiple of 30
+        duration = int(round(float(duration) / 30) * 30)
 
     promo = Promo()
     promo.code = code.replace(' ', '').upper()
@@ -1001,7 +1001,6 @@ def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
     promo.url_token = get_rand_token(64)
 
     if use_stripe:
-        promo.duration = int(math.ceil(float(duration)/31) * 30)
         promo.stripe_coupon_id = promo.code
         if send_to_purchase:
             promo.send_to_purchase = True
@@ -1010,7 +1009,7 @@ def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
         coupon = {
             'id': promo.code,
             'duration': 'repeating',
-            'duration_in_months': promo.duration,
+            'duration_in_months': promo.duration / 30,
             'percent_off': promo.discount,
             #'redeem_by': promo.expiration,
         }
