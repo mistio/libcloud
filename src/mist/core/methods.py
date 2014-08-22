@@ -989,7 +989,7 @@ def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
 
     if use_stripe:
         # round to multiple of 30
-        duration = int(round(float(duration) / 30) * 30)
+        duration = int(round(float(duration) / 30) * 30) or 30
 
     promo = Promo()
     promo.code = code.replace(' ', '').upper()
