@@ -123,6 +123,43 @@ def email_plan(users):
 
 
 @action
+def _print_status(users):
+    msg = ""
+    for user in sorted(users,
+                       key=lambda user: user.password_set_token_created,
+                       reverse=True):
+        msg += "User: %s\n" % user.email
+        msg += "Conf url visited: %s\n" % ts_to_str(user.password_set_token_created)
+        msg += "Conf url user agent: %s\n" % user.password_set_user_agent
+        msg += "-" * 10
+        msg += "\n"
+    return msg
+
+
+@action
+def print_status(users):
+    """Print info about user confirmation status"""
+    print _print_status(users)
+    print
+
+
+@action
+def email_status(users):
+    """Email info about user confirmation status"""
+    msg = _print_status(users)
+    if not msg:
+        print "No matching users found, will not send email"
+        return
+    print msg
+    print
+    print "Sending email to admins..."
+    subject = "Pending users status (from manage_users script)"
+    body = msg
+    send_email(subject, body, config.NOTIFICATION_EMAIL)
+    print
+
+
+@action
 def assign_promo(users):
     """Assign specified promo to selected users."""
     while True:

@@ -211,6 +211,7 @@ class User(mist.io.model.User):
     password = StrField()
     password_set_token = StrField()
     password_set_token_created = FloatField()
+    password_set_user_agent = StrField()
     plans = make_field(Plans)()
     registration_date = FloatField()
     role = StrField()

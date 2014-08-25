@@ -883,14 +883,9 @@ def confirm(request):
     with user.lock_n_load():
         user.password_set_token = token
         user.password_set_token_created = time()
+        user.password_set_user_agent = request.user_agent
         log.debug("will now save (register)")
         user.save()
-
-        body = """one step closer to world domination!\n%s/%s confirmed""" \
-                    % (get_users_count(confirmed=True),
-                       get_users_count())
-        subject='[mist.io] new user: %s' % user.email,
-        send_email(subject, body, 'we@mist.io')
 
     return HTTPFound('/set_password?key=%s' % key)
 
@@ -1004,7 +999,7 @@ def set_password(request):
         with user.lock_n_load():
             user.status = 'confirmed'
             user.activation_date = time()
-            user.password_set_token_created = 0
+            user.password_set_token = ""
             selected_plan = user.selected_plan
             user.selected_plan = ''
             user.last_login = time()
@@ -1020,6 +1015,12 @@ def set_password(request):
             user.plans.append(plan)
 
             user.save()
+
+        body = "one step closer to world domination!\n%s/%s confirmed" \
+            % (get_users_count(confirmed=True), get_users_count())
+        subject='[mist.io] new user: %s' % user.email,
+        send_email(subject, body, 'we@mist.io')
+
         # log in user
         session = request.environ['beaker.session']
         session['email'] = email
@@ -1287,8 +1288,18 @@ def new_metrics(request):
     # FIXME: do proper auth, don't just compare the plaintext password :S
     if collectd_password != machine.collectd_password:
         raise UnauthorizedError()
-    for metric_id in metrics:
+
+    for item in metrics:
+        metric_id, name, unit = item['alias'], item['name'], item['unit']
         mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
+        # save metric metadata if not already there (from other machine)
+        metric = user.metrics[metric_id]
+        if not metric.name and name and not metric.unit and unit:
+            mist.core.methods.update_metric(user, metric_id, name=name, unit=unit)
+        elif not metric.name and name:
+            mist.core.methods.update_metric(user, metric_id, name=name)
+        elif not metric.unit and unit:
+            mist.core.methods.update_metric(user, metric_id, unit=unit)
         log.info("Added autodiscovered new metric")
     return OK
 

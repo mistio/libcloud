@@ -85,7 +85,13 @@ def mon_machines(user):
 
 @Metric
 def status(user):
+    """User status"""
     return user.status
+
+
+@Metric
+def password_set_token_created(user):
+    return user.password_set_token_created
 
 
 @Filter
