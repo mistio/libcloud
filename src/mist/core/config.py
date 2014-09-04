@@ -148,19 +148,19 @@ BUILTIN_METRICS = {
 PLANS = [
     {
         'title': 'Lite',
-        'description': '0 monitored servers',
+        'description': 'No monitoring',
         'price': 0,
         'machine_limit': 0
     },
     {
         'title': 'Basic',
-        'description': '5 monitored servers',
+        'description': '',
         'price': 39,
         'machine_limit': 5
     },
     {
         'title': 'Startup',
-        'description': '20 monitored servers',
+        'description': '',
         'price': 149,
         'machine_limit': 20
     },

@@ -52,6 +52,7 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
+stripe.api_key = config.STRIPE_SECRET_APIKEY
 
 
 @view_config(context=Exception)
@@ -203,6 +204,13 @@ def account(request):
 
     curr_plan, promos = get_all_user_plan_info(user)
 
+    plans = config.PLANS
+    # customize enterprise plan if one is assigned to user
+    if user.enterprise_plan:
+        enterprise_plan = plans[-1]
+        for key in ('price', 'machine_limit', 'description'):
+            plans[-1][key] = user.enterprise[key]
+
     return {
         'email': json.dumps(user.email),
         'company_name': json.dumps(user.feedback.company_name),
@@ -213,7 +221,7 @@ def account(request):
         'number_of_people': json.dumps(user.feedback.number_of_people),
         'current_plan': json.dumps(curr_plan),
         'user_plans': json.dumps(get_subscription_history(user)),
-        'plans': json.dumps(config.PLANS),
+        'plans': json.dumps(plans),
         'promo_codes': json.dumps(promos),
         'card': json.dumps(user.card),
         'stripe_public_api_key': json.dumps(config.STRIPE_PUBLIC_APIKEY),
@@ -451,8 +459,6 @@ def update_user(request, renderer='json'):
     grant_admin = params.get('grant_admin')
     promo_code = params.get('promo_code')
     days = params.get('days')
-    price = params.get('price')
-    machines_limit = params.get('machines_limit')
 
     user = user_from_email(email)
 
@@ -496,15 +502,15 @@ def update_user(request, renderer='json'):
             user.save()
             return OK
 
-    # assign enterprise plan
-    if action == "assign_enterprise":
-        if not price:
-            raise RequiredParameterMissingError("price")
-        if not machines_limit:
-            raise RequiredParameterMissingError("machines_limit")
-        with user.lock_n_load():
-            # dr should do the dirty job here
-            return OK
+    # create and assign custom enterprise plan
+    if action == "assign_enterprise_plan":
+        for key in ('price', 'machines_limit'):
+            if key not in params:
+                raise RequiredParameterMissingError(key)
+        mist.core.methods.assign_enterprise_plan(user_from_email(email),
+                                                 params['price'],
+                                                 params['machines_limit'])
+        return OK
 
     raise BadRequestError()
 
@@ -555,6 +561,7 @@ def promo_code(request):
 @view_config(route_name='promo_code', request_method='DELETE')
 def delete_promo_code(request):
     """Delete specified promo code"""
+    user = user_from_request(request, admin=True)
     code = request.matchdict['promo_code']
     promo = Promo()
     promo.get_from_code(code)

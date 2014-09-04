@@ -52,6 +52,7 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
+stripe.api_key = config.STRIPE_SECRET_APIKEY
 
 
 def enable_monitoring(user, backend_id, machine_id,
@@ -1051,3 +1052,22 @@ def assign_promo(user, promo_code='', promo_token='', force=False):
         user.save()
     promo.users.append(user.email)
     promo.save()
+
+
+def assign_enterprise_plan(user, price, machine_limit):
+    plan = stripe.Plan.create(
+        id=get_rand_token(),
+        amount=price * 100,
+        name='Enterprise plan',
+        interval='month',
+        currency='usd',
+    )
+    with user.lock_n_load():
+        user.enterprise_plan = {
+            'title': 'Enterprise',
+            'description': '',
+            'price': price,
+            'machine_limit': machine_limit,
+            'stripe_plan_id': plan.id,
+        }
+        user.save()
