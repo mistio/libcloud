@@ -409,7 +409,7 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
                 user.customerId = customer.id
                 user.save()
         # retrieve user and update subscription
-        subscription = {'plan': plan('stripe_plan_id', plan_title)}
+        subscription = {'plan': plan.get('stripe_plan_id', plan_title)}
         if card:
             subscription['card'] = card
         if promo:
