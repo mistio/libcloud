@@ -22,6 +22,9 @@ define('app/controllers/user_actions', ['ember'],
             users: null,
             callback: null,
             additionalDays: null,
+            enterprisePrice: null,
+            enterpriseMachinesLimit: null,
+            hasEnterprise: null,
 
 
             //
@@ -89,11 +92,41 @@ define('app/controllers/user_actions', ['ember'],
             },
 
 
+            assignEnterprise: function () {
+                this.users.forEach(function (user) {
+                    Mist.usersController.assignEnterprise(user,
+                        this.enterprisePrice,
+                        this.enterpriseMachinesLimit);
+                }, this);
+            },
+
+
+            removeEnterprise: function () {
+                this.users.forEach(function (user) {
+                    Mist.usersController.removeEnterprise(user);
+                }, this);
+            },
+
+
             clear: function () {
                 this.set('users', null)
                     .set('callback', null)
-                    .set('additionalDays', null);
-            }
+                    .set('additionalDays', null)
+                    .set('enterprisePrice', null)
+                    .set('enterpriseMachinesLimit', null);
+            },
+
+
+            //
+            //
+            //  Observers
+            //
+            //
+
+
+            hasEnterpriseObserver: function () {
+                this.set('hasEnterprise', this.users ? !this.users.findBy('hasEnterprise', false) : false);
+            }.observes('users.@each.hasEnterprise')
         });
     }
 );

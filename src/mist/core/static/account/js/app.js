@@ -81,6 +81,7 @@ define( 'app', [
         window.Mist = App;
 
         App.set('ajax', new AJAX(CSRF_TOKEN));
+
         App.set('plans', PLANS ? PLANS : []);
         App.set('email', EMAIL);
         App.set('firstName', FIRST_NAME);

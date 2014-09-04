@@ -52,6 +52,7 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
+stripe.api_key = config.STRIPE_SECRET_APIKEY
 
 
 def enable_monitoring(user, backend_id, machine_id,
@@ -359,14 +360,15 @@ def cancel_plan(user):
 
 
 def purchase_plan(user, plan_title, promo_code='', card=''):
-    if plan_title not in (plan['title'] for plan in config.PLANS):
-        raise NotFoundError("Plan '%s' not found." % plan_title)
 
-    # find plan
-    for p in config.PLANS:
-        if plan_title == p['title']:
-            plan = p
-            break
+    plans = {plan['title']: plan for plan in config.PLANS}
+    if user.enterprise_plan:
+        plans['Enterprise'] = user.enterprise_plan
+    else:
+        del plans['Enterprise']
+    if plan_title not in plans:
+        raise NotFoundError("Plan '%s' not found." % plan_title)
+    plan = plans[plan_title]
 
     limit = plan['machine_limit']
     mon_count = 0
@@ -407,7 +409,7 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
                 user.customerId = customer.id
                 user.save()
         # retrieve user and update subscription
-        subscription = {'plan': plan_title}
+        subscription = {'plan': plan.get('stripe_plan_id', plan_title)}
         if card:
             subscription['card'] = card
         if promo:
@@ -1051,3 +1053,37 @@ def assign_promo(user, promo_code='', promo_token='', force=False):
         user.save()
     promo.users.append(user.email)
     promo.save()
+
+
+def assign_enterprise_plan(user, price, machine_limit):
+    plan = stripe.Plan.create(
+        id=get_rand_token(),
+        amount=price * 100,
+        name='Enterprise plan',
+        interval='month',
+        currency='usd',
+    )
+    with user.lock_n_load():
+        user.enterprise_plan = {
+            'title': 'Enterprise',
+            'description': '',
+            'price': price,
+            'machine_limit': machine_limit,
+            'stripe_plan_id': plan.id,
+        }
+        user.save()
+
+
+def remove_enterprise_plan(user):
+    if not user.enterprise_plan:
+        raise BadRequestError("User doesn't have enterprise plan enabled.")
+    if user.plans and user.plans[-1].title == 'Enterprise':
+        raise ForbiddenError("User has active purchased enterprise plan")
+    try:
+        plan = stripe.Plan.retrieve(user.enterprise['stripe_plan_id'])
+        plan.delete()
+    except:
+        pass
+    with user.lock_n_load():
+        user.enterprise_plan.clear()
+        user.save()

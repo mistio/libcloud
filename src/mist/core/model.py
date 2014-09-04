@@ -223,6 +223,7 @@ class User(mist.io.model.User):
     selected_plan = StrField()
     promo_codes = ListField()
     metrics = make_field(Metrics)()
+    enterprise_plan = DictField()
 
     password_reset_token_ip_addr = StrField()
     password_reset_token = StrField()

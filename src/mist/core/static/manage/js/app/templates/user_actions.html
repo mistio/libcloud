@@ -21,24 +21,57 @@
 
             <a class="ui-btn ui-mini ui-btn-corner-all" {{action "assignPromoClicked" target="view"}}>Assign promo</a>
 
-            <ul id="select-promo-code" data-role="listview" data-inset="true">
+            <ul id="select-promo-code" class="inline-form" data-role="listview" data-inset="true">
                 {{#each Mist.promosController.content}}
                 <li data-icon="false">
-                    <a class="ui-btn ui-mini" {{action "promoClicked" title target="view"}}>{{title}}</a>
+                    <a class="ui-btn ui-mini"
+                    {{action "promoClicked" title target="view"}}>{{title}}</a>
                 </li>
                 {{/each}}
             </ul>
+
+
+            <!--
+                ENTERPRISE ASSIGNMENT
+            -->
+
+            {{#unless Mist.userActionsController.hasEnterprise}}
+
+                <a class="ui-btn ui-mini ui-btn-corner-all"
+                    {{action "assignEnterpriseClicked" target="view"}}>
+                    Assign Enterprise Plan
+                </a>
+
+                <div id="enterprise-plan-bundle" class="inline-form">
+                    <label>Price in dollars:</label>
+                    {{view Mist.TextField valueBinding="Mist.userActionsController.enterprisePrice"}}
+                    <label>Machine limit:</label>
+                    {{view Mist.TextField valueBinding="Mist.userActionsController.enterpriseMachinesLimit"}}
+                    <a class="ui-btn ui-btn-b ui-mini ui-btn-corner-all"
+                        {{action "assignEnterpriseOkClicked" target="view"}}>OK</a>
+                </div>
+
+            {{else}}
+
+                <a class="ui-btn ui-mini ui-btn-corner-all"
+                    {{action "removeEnterpriseClicked" target="view"}}>
+                    Remove Enterprise Plan
+                </a>
+
+            {{/unless}}
 
             <!--
                 PLAN EXTENTION
             -->
 
-            <a class="ui-btn ui-mini ui-btn-corner-all" {{action "extendPlanClicked" target="view"}}>Extend Plan</a>
+            <a class="ui-btn ui-mini ui-btn-corner-all"
+                {{action "extendPlanClicked" target="view"}}>Extend Plan</a>
 
-            <div id="extend-plan-bundle">
+            <div id="extend-plan-bundle" class="inline-form">
                 <label>Additional days:</label>
                 {{view Mist.TextField valueBinding="Mist.userActionsController.additionalDays"}}
-                <a class="ui-btn ui-mini ui-btn-corner-all" {{action "okClicked" target="view"}}>OK</a>
+                <a class="ui-btn ui-btn-b ui-mini ui-btn-corner-all"
+                    {{action "extendPlanOkClicked" target="view"}}>OK</a>
             </div>
 
             <!--
