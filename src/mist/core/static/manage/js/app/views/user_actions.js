@@ -59,25 +59,42 @@ define('app/views/user_actions', ['app/views/popup'],
                 },
 
 
+                // Promo assignment
+
                 assignPromoClicked: function () {
                     Mist.switchElementVisibility('select-promo-code');
-                },
-
-
-                extendPlanClicked: function () {
-                    Mist.switchElementVisibility('extend-plan-bundle');
-                },
-
-
-                okClicked: function () {
-                    Mist.switchElementVisibility('extend-plan-bundle');
-                    Mist.userActionsController.extendPlan();
                 },
 
 
                 promoClicked: function (promo) {
                     Mist.switchElementVisibility('select-promo-code');
                     Mist.userActionsController.assignPromo(promo);
+                },
+
+
+                // Enterprise assignment
+
+                assignEnterpriseClicked: function () {
+                    Mist.switchElementVisibility('enterprise-plan-bundle');
+                },
+
+
+                assignEnterpriseOkClicked: function () {
+                    Mist.switchElementVisibility('enterprise-plan-bundle');
+                    Mist.userActionsController.assignEnterprise();
+                },
+
+
+                // Plan extention
+
+                extendPlanClicked: function () {
+                    Mist.switchElementVisibility('extend-plan-bundle');
+                },
+
+
+                extendPlanOkClicked: function () {
+                    Mist.switchElementVisibility('extend-plan-bundle');
+                    Mist.userActionsController.extendPlan();
                 }
             }
         });

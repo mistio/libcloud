@@ -451,6 +451,8 @@ def update_user(request, renderer='json'):
     grant_admin = params.get('grant_admin')
     promo_code = params.get('promo_code')
     days = params.get('days')
+    price = params.get('price')
+    machines_limit = params.get('machines_limit')
 
     user = user_from_email(email)
 
@@ -492,6 +494,16 @@ def update_user(request, renderer='json'):
         with user.lock_n_load():
             user.plans[-1].extend(float(days))
             user.save()
+            return OK
+
+    # assign enterprise plan
+    if action == "assign_enterprise":
+        if not price:
+            raise RequiredParameterMissingError("price")
+        if not machines_limit:
+            raise RequiredParameterMissingError("machines_limit")
+        with user.lock_n_load():
+            # dr should do the dirty job here
             return OK
 
     raise BadRequestError()

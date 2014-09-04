@@ -110,7 +110,8 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                 }).success(function () {
                     user.set('status', status);
                 }).error(function (message) {
-                    Mist.notificationController.notify('Failed to assgign promo to ' + user.email +
+                    Mist.notificationController.notify(
+                        'Failed to assgign promo to ' + user.email +
                         ' : ' + message);
                 }).complete(function (success) {
                     that.set('assigningPromo', false);
@@ -126,10 +127,29 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                     'action': 'extend_plan',
                     'days': additionalDays
                 }).error(function (message) {
-                    Mist.notificationController.notify('Failed to extend plan to ' + user.email +
+                    Mist.notificationController.notify(
+                        'Failed to extend plan to ' + user.email +
                         ' : ' + message);
                 }).complete(function (success) {
                     that.set('extendingPlan', false);
+                    if (callback) callback(success);
+                });
+            },
+
+
+            assignEnterprise: function (user, price, machinesLimit, callback) {
+                var that = this;
+                this.set('assigningEnterprise', true);
+                Mist.ajax.POST('/users/' + user.email, {
+                    'action': 'assign_enterprise',
+                    'price': price,
+                    'machines_limit': machinesLimit
+                }).error(function (message) {
+                    Mist.notificationController.notify(
+                        'Failed to assign enterprise plan to ' + user.email +
+                        ' : ' + message);
+                }).complete(function (success) {
+                    that.set('assigningEnterprise', false);
                     if (callback) callback(success);
                 });
             },

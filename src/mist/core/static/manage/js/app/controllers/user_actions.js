@@ -22,6 +22,8 @@ define('app/controllers/user_actions', ['ember'],
             users: null,
             callback: null,
             additionalDays: null,
+            enterprisePrice: null,
+            enterpriseMachinesLimit: null,
 
 
             //
@@ -89,10 +91,21 @@ define('app/controllers/user_actions', ['ember'],
             },
 
 
+            assignEnterprise: function () {
+                this.users.forEach(function (user) {
+                    Mist.usersController.assignEnterprise(user,
+                        this.enterprisePrice,
+                        this.enterpriseMachinesLimit);
+                }, this);
+            },
+
+
             clear: function () {
                 this.set('users', null)
                     .set('callback', null)
-                    .set('additionalDays', null);
+                    .set('additionalDays', null)
+                    .set('enterprisePrice', null)
+                    .set('enterpriseMachinesLimit', null);
             }
         });
     }

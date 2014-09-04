@@ -2,11 +2,19 @@
 -----------------------------------------------------------------------------------------------------------*/
 
 #user-actions #select-promo-code,
-#user-actions #extend-plan-bundle {
+#user-actions #extend-plan-bundle,
+#user-actions #enterprise-plan-bundle {
     display: none;
 }
 
 #user-actions #select-promo-code {
     max-height: 90px;
     overflow-y: scroll;
+}
+
+#user-actions .inline-form {
+    border: 2px solid #c7c7c7;
+    border-radius: 5px;
+    padding: 10px;
+    background-color: #f6f6f6;
 }
