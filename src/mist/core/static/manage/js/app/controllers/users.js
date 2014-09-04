@@ -142,8 +142,8 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                 this.set('assigningEnterprise', true);
                 Mist.ajax.POST('/users/' + user.email, {
                     'action': 'assign_enterprise_plan',
-                    'price': price,
-                    'machines_limit': machinesLimit
+                    'price': parseInt(price),
+                    'machines_limit': parseInt(machinesLimit)
                 }).error(function (message) {
                     Mist.notificationController.notify(
                         'Failed to assign enterprise plan to ' + user.email +
