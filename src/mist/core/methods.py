@@ -360,14 +360,15 @@ def cancel_plan(user):
 
 
 def purchase_plan(user, plan_title, promo_code='', card=''):
-    if plan_title not in (plan['title'] for plan in config.PLANS):
-        raise NotFoundError("Plan '%s' not found." % plan_title)
 
-    # find plan
-    for p in config.PLANS:
-        if plan_title == p['title']:
-            plan = p
-            break
+    plans = {plan['title']: plan for plan in config.PLANS}
+    if user.enterprise_plan:
+        plans['Enterprise'] = user.enterprise_plan
+    else:
+        del plans['Enterprise']
+    if plan_title not in plans:
+        raise NotFoundError("Plan '%s' not found." % plan_title)
+    plan = plans[plan_title]
 
     limit = plan['machine_limit']
     mon_count = 0
@@ -408,7 +409,7 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
                 user.customerId = customer.id
                 user.save()
         # retrieve user and update subscription
-        subscription = {'plan': plan_title}
+        subscription = {'plan': plan('stripe_plan_id', plan_title)}
         if card:
             subscription['card'] = card
         if promo:
