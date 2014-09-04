@@ -38,6 +38,7 @@ define('app/models/user', ['ember'],
             registration_date: null,
             invitation_accepted: null,
             total_machine_count: null,
+            hasEnterprise: null,
 
 
             //
@@ -90,6 +91,9 @@ define('app/models/user', ['ember'],
 
 
             load: function () {
+                this.set('hasEnterprise',
+                    !!Object.keys(this.enterprise_plan).length);
+
                 if (this.plans) {
                     this.plans.forEach(function (plan) {
                         plan.time = Mist.prettyDate(plan.time);

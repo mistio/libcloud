@@ -85,6 +85,11 @@ define('app/views/user_actions', ['app/views/popup'],
                 },
 
 
+                removeEnterpriseClicked: function () {
+                    Mist.userActionsController.removeEnterprise();
+                },
+
+
                 // Plan extention
 
                 extendPlanClicked: function () {

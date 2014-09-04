@@ -144,12 +144,32 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                     'action': 'assign_enterprise_plan',
                     'price': parseInt(price),
                     'machines_limit': parseInt(machinesLimit)
+                }).success(function () {
+                    user.set('hasEnterprise', true);
                 }).error(function (message) {
                     Mist.notificationController.notify(
                         'Failed to assign enterprise plan to ' + user.email +
                         ' : ' + message);
                 }).complete(function (success) {
                     that.set('assigningEnterprise', false);
+                    if (callback) callback(success);
+                });
+            },
+
+
+            removeEnterprise: function (user, callback) {
+                var that = this;
+                this.set('removingEnterprise', true);
+                Mist.ajax.POST('/users/' + user.email, {
+                    'action': 'remove_enterprise_plan',
+                }).success(function () {
+                    user.set('hasEnterprise', false);
+                }).error(function (message) {
+                    Mist.notificationController.notify(
+                        'Failed to remove enterprise plan to ' + user.email +
+                        ' : ' + message);
+                }).complete(function (success) {
+                    that.set('removingEnterprise', false);
                     if (callback) callback(success);
                 });
             },
