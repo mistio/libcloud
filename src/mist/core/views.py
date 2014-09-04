@@ -209,7 +209,7 @@ def account(request):
     if user.enterprise_plan:
         enterprise_plan = plans[-1]
         for key in ('price', 'machine_limit', 'description'):
-            plans[-1][key] = user.enterprise[key]
+            plans[-1][key] = user.enterprise_plan[key]
 
     return {
         'email': json.dumps(user.email),
@@ -508,8 +508,8 @@ def update_user(request, renderer='json'):
             if key not in params:
                 raise RequiredParameterMissingError(key)
         mist.core.methods.assign_enterprise_plan(user_from_email(email),
-                                                 params['price'],
-                                                 params['machines_limit'])
+                                                 int(params['price']),
+                                                 int(params['machines_limit']))
         return OK
 
     raise BadRequestError()
