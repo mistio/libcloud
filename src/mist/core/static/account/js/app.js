@@ -81,6 +81,12 @@ define( 'app', [
         window.Mist = App;
 
         App.set('ajax', new AJAX(CSRF_TOKEN));
+
+        // Manipulate plans to be able to purchase enterprise
+        PLANS[3].price = 400;
+        PLANS[3].machine_limit = 200;
+        PLANS[3].description = "custom madafaka!";
+
         App.set('plans', PLANS ? PLANS : []);
         App.set('email', EMAIL);
         App.set('firstName', FIRST_NAME);
@@ -109,6 +115,9 @@ define( 'app', [
         App.set('detailsController', DetailsController.create());
         App.set('notificationController', NotificationController.create());
         App.set('subscriptionController', SubscriptionController.create());
+
+        // Manipulate plans to be able to purchase enterprise
+        Mist.detailsController.set('detailsCreditCard', null);
 
         App.Router.map(function() {
             this.route('account');
