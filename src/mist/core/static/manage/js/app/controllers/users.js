@@ -141,7 +141,7 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                 var that = this;
                 this.set('assigningEnterprise', true);
                 Mist.ajax.POST('/users/' + user.email, {
-                    'action': 'assign_enterprise',
+                    'action': 'assign_enterprise_plan',
                     'price': price,
                     'machines_limit': machinesLimit
                 }).error(function (message) {
