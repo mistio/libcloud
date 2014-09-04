@@ -3,6 +3,7 @@ import json
 import stripe
 import urllib
 import traceback
+import copy
 
 from time import time, strftime
 from datetime import date
@@ -204,7 +205,7 @@ def account(request):
 
     curr_plan, promos = get_all_user_plan_info(user)
 
-    plans = config.PLANS[:]
+    plans = copy.deepcopy(config.PLANS)
     # customize enterprise plan if one is assigned to user
     if user.enterprise_plan:
         enterprise_plan = plans[-1]
