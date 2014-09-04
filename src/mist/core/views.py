@@ -415,6 +415,7 @@ def users(request):
             'email': user.email,
             'first_name': user.first_name,
             'last_name': user.last_name,
+            'enterprise_plan': user.enterprise_plan,
             'feedback': user.feedback.as_dict(),
             # 'password': user.password,
             'total_machine_count': user.total_machine_count,
@@ -510,6 +511,11 @@ def update_user(request, renderer='json'):
         mist.core.methods.assign_enterprise_plan(user_from_email(email),
                                                  int(params['price']),
                                                  int(params['machines_limit']))
+        return OK
+
+    # remove custom enterprise plan
+    if action == "remove_enterprise_plan":
+        mist.core.methods.remove_enterprise_plan(user_from_email(email))
         return OK
 
     raise BadRequestError()

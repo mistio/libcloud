@@ -1072,3 +1072,18 @@ def assign_enterprise_plan(user, price, machine_limit):
             'stripe_plan_id': plan.id,
         }
         user.save()
+
+
+def remove_enterprise_plan(user):
+    if not user.enterprise_plan:
+        raise BadRequestError("User doesn't have enterprise plan enabled.")
+    if user.plans and user.plans[-1].title == 'Enterprise':
+        raise ForbiddenError("User has active purchased enterprise plan")
+    try:
+        plan = stripe.Plan.retrieve(user.enterprise['stripe_plan_id'])
+        plan.delete()
+    except:
+        pass
+    with user.lock_n_load():
+        user.enterprise_plan.clear()
+        user.save()
