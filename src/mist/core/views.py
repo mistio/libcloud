@@ -660,6 +660,7 @@ def home(request):
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
             'is_core': json.dumps(True),
             'csrf_token': json.dumps(get_csrf_token(request)),
+            'builtin_metrics': json.dumps(config.BUILTIN_METRICS)
         },
         request=request
     )
