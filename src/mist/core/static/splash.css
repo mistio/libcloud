@@ -229,7 +229,7 @@ html {-webkit-font-smoothing: antialiased;}
 }
 
 
-/* 
+/*
  *    Fonts
  *    -----
  */
@@ -345,7 +345,7 @@ html {-webkit-font-smoothing: antialiased;}
 }
 
 /*    Typography presets
- *    ------------------    
+ *    ------------------
  */
 
 .gigantic {
@@ -516,7 +516,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
     height: 364px;
     margin-top: -300px;
     margin-right: 356px;
-    z-index: 1;    
+    z-index: 1;
 }
 
 .phone {
@@ -561,7 +561,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 .signup-button {
-    width: 250px;    
+    width: 250px;
 }
 
 #description .signup-button {
@@ -671,14 +671,14 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #howitworks {
     background-color: #939394;
-    padding: 20px 0px 80px;    
+    padding: 20px 0px 80px;
 }
 
 #howitworks h2 {
-    text-shadow: #333 1px 1px 1px;  
-    font-size: 2.25em;  
+    text-shadow: #333 1px 1px 1px;
+    font-size: 2.25em;
 }
-    
+
 #howitworks * {
     color: #fff;
     text-align: center;
@@ -707,13 +707,13 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #security {
-    background: #fafafa url('images/security.png') 75% center no-repeat;    
+    background: #fafafa url('images/security.png') 75% center no-repeat;
     height: 500px;
 }
 
 #security .section {
     background-color: transparent;
-    height: 461px;    
+    height: 461px;
 }
 
 #security h2 {
@@ -732,8 +732,8 @@ px      68    160    252    344    436    528    620    712    804    896    */
 #likeaboss h2 {
     float: left;
     font-size: 2.5em;
-    font-weight: bolder;  
-    margin-top: 0px;  
+    font-weight: bolder;
+    margin-top: 0px;
 }
 
 #likeaboss p {
@@ -742,7 +742,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
     font-size: 13px;
     margin-right: 85px;
     margin-bottom: 10px;
-    margin-top: -12px;    
+    margin-top: -12px;
 }
 
 #description p {
@@ -783,7 +783,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #control {
-    background: #fbf9f9 url('images/background_phone.png') top center no-repeat;    
+    background: #fbf9f9 url('images/background_phone.png') top center no-repeat;
     text-shadow: #333 1px 1px 1px;
     color: #ffffff;
     height: 500px;
@@ -791,11 +791,11 @@ px      68    160    252    344    436    528    620    712    804    896    */
 
 #control .section {
     background: transparent url('images/phone_hands.png') top right no-repeat;
-    height: 462px;    
+    height: 462px;
 }
 
 #control h2, #extend h2 {
-    text-align: left;   
+    text-align: left;
     padding-top: 36px;
     padding-bottom: 4px;
     font-weight: bold;
@@ -810,17 +810,17 @@ px      68    160    252    344    436    528    620    712    804    896    */
     margin-left: 3px;
     font-size: 20px;
     font-weight: 400;
-    line-height: 50px;    
+    line-height: 50px;
 }
 
 #monitor {
-    background: #fdfdfd url('images/background_tablet.png') top center no-repeat;    
+    background: #fdfdfd url('images/background_tablet.png') top center no-repeat;
     height: 500px;
 }
 
 #monitor .section {
     background: transparent url('images/tablet_hands.png') top left no-repeat;
-    height: 461px;    
+    height: 461px;
 }
 
 #monitor h2 {
@@ -840,19 +840,19 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 #monitor-signup-button:hover{
-    background-color: #444;    
+    background-color: #444;
 }
 
 #extend {
-    background: #f1efef url('images/background_laptop.png') top center no-repeat;    
+    background: #f1efef url('images/background_laptop.png') top center no-repeat;
     text-shadow: #333 1px 1px 1px;
     color: #ffffff;
-    height: 521px;    
+    height: 521px;
 }
 
 #extend .section {
     background: transparent url('images/laptop_hands.png') top right no-repeat;
-    height: 462px;    
+    height: 462px;
 }
 
 .inner-section {
@@ -876,7 +876,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
     margin: 7px 0px 8px 0;
     text-align: center;
     font-size: 1.8em;
-    text-shadow: #333 1px 1px 1px;    
+    text-shadow: #333 1px 1px 1px;
 }
 
 .contact {
@@ -1013,7 +1013,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
     text-shadow: none;
     margin: 15px 10px 40px 10px;
     padding: 0;
-    display: none;    
+    display: none;
 }
 
 .old-price {
@@ -1056,7 +1056,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 }
 
 .promo-description {
-    text-align: center;    
+    text-align: center;
 }
 
 #trial-bundle a {
@@ -1084,7 +1084,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 .s_number{
     font-size: 100px; /* 6.25em*/
     line-height: 1em;
-    font-weight: 500; 
+    font-weight: 500;
     margin: 25px 0 0 0;
     padding: 0;
 }
@@ -1125,7 +1125,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
     margin-bottom: -16px;
     margin-top: 16px;
 }
- 
+
 .s_month {
     font-weight: 100;
     font-size: 14px;
@@ -1141,7 +1141,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
     text-align: left;
     color: #FFFFFF;
 }
- 
+
 .price-box ul .box-paid {
     background: #CDCDCD;
 }
@@ -1186,21 +1186,21 @@ px      68    160    252    344    436    528    620    712    804    896    */
     filter: grayscale(100%); /* Current draft standard */
     -webkit-filter: grayscale(100%); /* New WebKit */
     -moz-filter: grayscale(100%);
-    -ms-filter: grayscale(100%); 
-    -o-filter: grayscale(100%); /* Not yet supported in Gecko, Opera or IE */ 
+    -ms-filter: grayscale(100%);
+    -o-filter: grayscale(100%); /* Not yet supported in Gecko, Opera or IE */
     filter: gray; /* IE */
-    -webkit-filter: grayscale(1); /* Old WebKit */    
+    -webkit-filter: grayscale(1); /* Old WebKit */
 }
 
 .provider-icon:hover, a:hover .provider-icon {
     filter: grayscale(0%); /* Current draft standard */
     -webkit-filter: grayscale(0%); /* New WebKit */
     -moz-filter: grayscale(0%);
-    -ms-filter: grayscale(0%); 
-    -o-filter: grayscale(0%); /* Not yet supported in Gecko, Opera or IE */ 
+    -ms-filter: grayscale(0%);
+    -o-filter: grayscale(0%); /* Not yet supported in Gecko, Opera or IE */
     filter: none; /* IE */
-    -webkit-filter: grayscale(0); /* Old WebKit */ 
-    opacity: 1;     
+    -webkit-filter: grayscale(0); /* Old WebKit */
+    opacity: 1;
 }
 
 #prov-amazon {
@@ -1255,7 +1255,7 @@ px      68    160    252    344    436    528    620    712    804    896    */
 #prov-hp {
     background: url('providers/hp.png')  center no-repeat;
     height: 110px;
-    width: 200px;    
+    width: 200px;
 }
 
 /* Bottom Signup button */
@@ -1853,13 +1853,13 @@ px      68    160    252    344    436    528    620    712    */
         float: left;
         margin-top: 30px;
     }
-    
+
     #trial-bundle a {
         margin-left: 35%;
         margin-right: 35%;
         width: 30%;
     }
-    
+
     .price-grid .signup-button {
         width: 81%;
     }
@@ -2027,7 +2027,7 @@ px      68    160    252    */
         margin-right: 30%;
         width: 39%;
     }
-    
+
     .price-grid .signup-button {
         width: 81%;
     }
@@ -2128,7 +2128,7 @@ px      68    160    252    344    436    */
         width: 294px;
         padding: 0;
     }
-    
+
     #trial-bundle a {
         margin-left: 10%;
         margin-right: 10%;
@@ -2157,11 +2157,11 @@ px      68    160    252    344    436    */
     #features .feature {
         width: 280px
     }
-    
+
     .ui-body-c, .ui-overlay-c {
         background-color: #F9F9F9;
     }
-    
+
     #tumblr-badge {
         float: right;
         margin-top: 30px;
@@ -2175,11 +2175,11 @@ px      68    160    252    344    436    */
     .price-grid .signup-button {
         width: 90%;
     }
-    
+
     #header .header-item.right {
         margin: 14px 4px;
     }
-    
+
     #header .header-item.about {
         display: none;
     }
@@ -2200,7 +2200,7 @@ px      68    160    252    344    436    */
         font-size: 1.15em !important;
         line-height: 36px !important;
     }
-    
+
     #wrap-upper {
         background: #fff url('images/bg_medium.png') center 0px repeat;
     }
@@ -2280,20 +2280,20 @@ px      68    160    252    344    436    */
         height: 315px;
         margin-top: 40px;
     }
-    
+
     .tablet {
         background: url('images/tablet_medium.png') no-repeat top center transparent;
         height: 225px;
         margin-top: -233px;
         margin-right: 272px;
     }
-    
+
     .phone {
         background:  url('images/phone_medium.png') no-repeat top center transparent;
         height: 250px;
         margin-right: -440px;
         margin-top: -191px
-    }    
+    }
 }
 
 /*MEDIA MAX WIDTH 800px*/
@@ -2394,7 +2394,7 @@ px      68    160    252    344    436    */
         font-size: .8em;
         margin-left: -28px;
         line-height: 1.5em;
-        margin-bottom: .8em;        
+        margin-bottom: .8em;
     }
 
     #control .section a {
@@ -2833,4 +2833,8 @@ px      68    160    252    344    436    */
     .lower-footer div {
         float: left;
     }
+}
+
+#tumblr-badge img {
+    max-width: 270px;
 }
