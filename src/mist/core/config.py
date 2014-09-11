@@ -178,11 +178,14 @@ SESSION_OPTS = {
     'session.type': 'ext:memcached',
     'session.url': '127.0.0.1:11211',
     'session.cookie_expires': True,
-    'session.secure': True,
-    'session.httponly': True,
     'session.lock_dir': 'var/lock',
     'session.autosave': False,
 }
+
+if CORE_URI.startswith('https'):
+    SESSION_OPTS['session.secure'] = True
+    SESSION_OPTS['session.httponly'] = True
+    
 
 CONFIRMATION_EMAIL_SUBJECT = "[mist.io] Confirm your registration"
 
