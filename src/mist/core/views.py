@@ -90,6 +90,13 @@ def exception_handler_mist(exc, request):
     return Response(str(exc), exc.http_code)
 
 
+@view_config(context='pyramid.httpexceptions.HTTPNotFound',
+    renderer='../../mist.io/src/mist/io/templates/404.pt')
+def not_found(self, request):
+    request.response.status = 404
+    return {}
+
+
 def get_csrf_token(request):
     """Returns the CSRF token registered to this request's user session."""
     csrf_token = request.environ['beaker.session'].get('csrf_token', '')
