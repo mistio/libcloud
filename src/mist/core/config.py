@@ -182,6 +182,11 @@ SESSION_OPTS = {
     'session.autosave': False,
 }
 
+if CORE_URI.startswith('https'):
+    SESSION_OPTS['session.secure'] = True
+    SESSION_OPTS['session.httponly'] = True
+    
+
 CONFIRMATION_EMAIL_SUBJECT = "[mist.io] Confirm your registration"
 
 CONFIRMATION_EMAIL_BODY = \
