@@ -383,7 +383,9 @@ BANNED_EMAIL_PROVIDERS = [
     'guerrillamail.biz',
     'spam4.me',
     'grr.la',
-    'guerrillamail.de'
+    'guerrillamail.de',
+    'trbvm.com',
+    'byom.de'
 ]
 
 TOS = """
