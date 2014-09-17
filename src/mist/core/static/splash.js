@@ -300,6 +300,10 @@ $(document).ready(function() {
                       ajaxerror.text(jqXHR.responseText).show();
                       // google analytics, fire tracking event
                       ga('send','event', 'Register', 'Invalid email');
+                } else if (jqXHR.status == 405) {
+                      ajaxerror.text("Email provider is banned.").show();
+                      // google analytics, fire tracking event
+                      ga('send','event', 'Register', 'Invalid email');
                 } else {
                     ajaxerror.text('Error while sending request.').show();
                     // google analytics, fire tracking event

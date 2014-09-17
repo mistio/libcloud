@@ -182,6 +182,11 @@ SESSION_OPTS = {
     'session.autosave': False,
 }
 
+if CORE_URI.startswith('https'):
+    SESSION_OPTS['session.secure'] = True
+    SESSION_OPTS['session.httponly'] = True
+    
+
 CONFIRMATION_EMAIL_SUBJECT = "[mist.io] Confirm your registration"
 
 CONFIRMATION_EMAIL_BODY = \
@@ -383,7 +388,9 @@ BANNED_EMAIL_PROVIDERS = [
     'guerrillamail.biz',
     'spam4.me',
     'grr.la',
-    'guerrillamail.de'
+    'guerrillamail.de',
+    'trbvm.com',
+    'byom.de'
 ]
 
 TOS = """
