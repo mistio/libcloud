@@ -485,7 +485,7 @@ def _clean_monitor_metrics(user, data):
     return dict([_clean_monitor_metric(user, item) for item in data])
 
 
-def get_stats(user, backend_id, machine_id, start='', stop='', step='', metrics):
+def get_stats(user, backend_id, machine_id, start='', stop='', step='', metrics=''):
     """Get all monitor data for this machine
 
     We contact the monitor server to get all collected data for a certain
