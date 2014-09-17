@@ -485,7 +485,7 @@ def _clean_monitor_metrics(user, data):
     return dict([_clean_monitor_metric(user, item) for item in data])
 
 
-def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
+def get_stats(user, backend_id, machine_id, start='', stop='', step='', metrics):
     """Get all monitor data for this machine
 
     We contact the monitor server to get all collected data for a certain
@@ -498,7 +498,9 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
     if not machine.monitor_server:
         raise NotFoundError("Monitor server not found.")
 
+    # TODO: This should be defined by the user
     metrics = config.BUILTIN_METRICS.keys() + machine.metrics
+
     params = [('metric', metric) for metric in metrics]
     params += [('start', start), ('stop', stop), ('step', step)]
     uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)

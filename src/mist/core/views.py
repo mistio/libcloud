@@ -1234,15 +1234,19 @@ def get_stats(request):
     start = params.get('start')
     stop = params.get('stop')
     step = params.get('step')
+    metrics = params.get('metrics')
+    request_id = params.get('request_id')
+
     # expression = params.get('expression')
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
     user = user_from_request(request, ext_auth=True)
     data = mist.core.methods.get_stats(user, backend_id, machine_id,
-                                       start, stop, step)
+                                       start, stop, step, metrics)
     v = params.get('v')
     if v not in (2, '2'):
         data = transform_new_stats_to_old(data)
+    data['request_id'] = request_id
     return data
 
 
