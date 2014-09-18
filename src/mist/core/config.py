@@ -28,6 +28,8 @@ SSL_VERIFY = settings.get("SSL_VERIFY", True)
 MONGO_URI = settings.get("MONGO_URI", "localhost:27017")
 MONITOR_URI = settings.get("MONITOR_URI", "http://monitor.mist.io:6545")
 MEMCACHED_HOST = settings.get("MEMCACHED_HOST", ["127.0.0.1:11211"])
+DOCKERHOST_URL = settings.get("DOCKERHOST_URL", "")
+
 MAILER_SETTINGS = settings.get(
     "MAILER_SETTINGS",
     {
@@ -185,7 +187,7 @@ SESSION_OPTS = {
 if CORE_URI.startswith('https'):
     SESSION_OPTS['session.secure'] = True
     SESSION_OPTS['session.httponly'] = True
-    
+
 
 CONFIRMATION_EMAIL_SUBJECT = "[mist.io] Confirm your registration"
 

@@ -409,3 +409,26 @@ def get_all_promos():
     promos_cursor = db.promo_codes.find()
     promos = (Promo(promo) for promo in promos_cursor)
     return promos
+
+
+class AnsibleJob(OODictMongo):
+    jid = StrField()
+    cid = StrField()  # corresponding docker container id
+
+    email = StrField()
+    url = StrField()
+    entrypoint = StrField()
+    inventory = StrField()
+
+    started_at = FloatField()
+    finished_at = FloatField()
+    success = BoolField()
+    stdout = StrField()
+    stderr = StrField()
+    error_msg = StrField()
+
+
+def get_ansible_job(jid):
+    job = AnsibleJob()
+    job.get_from_field('jid', jid)
+    return job
