@@ -26,10 +26,12 @@ from mist.core import config
 from mist.core.helpers import send_email, log_event, choose_monitor_server
 from mist.core.helpers import get_rand_token, curr_plan_as_dict
 from mist.core.helpers import mac_sign, mac_verify
+from mist.core.helpers import tarball_from_files
 from mist.core.model import Machine, Rule, Plan, Promo, Metric
 from mist.core.model import AnsibleJob, get_ansible_job
-from mist.core.exceptions import BadRequestError, MethodNotAllowedError
+from mist.core.inventory import MistInventory
 
+from mist.core.exceptions import BadRequestError, MethodNotAllowedError
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
 from mist.core.exceptions import MonitorServerUnavailableError
 from mist.core.exceptions import PaymentRequiredError
@@ -43,8 +45,6 @@ from mist.io.methods import ssh_command
 from mist.io.methods import reboot_machine, destroy_machine
 from mist.io.methods import deploy_collectd_command, _undeploy_collectd
 from mist.io.helpers import trigger_session_update
-from mist.io.helpers import tarball_from_files
-from mist.io.inventory import MistInventory
 
 from mist.io.shell import Shell
 
@@ -1102,13 +1102,15 @@ def start_ansible_job(user, url, entrypoint='', extra_vars='', machines=None):
     job.create()
     try:
         files = MistInventory(user, machines).export()
-        tzg_b64 = base64.urlsafe_b64encode(tarball_from_files(files))
+        tgz_b64 = base64.urlsafe_b64encode(tarball_from_files(files))
         job.inventory = files['inventory']
         job.save()
         env = ['URL=%s' % url, 'ENTRYPOINT=%s' % entrypoint,
                'EXTRA_VARS=%s' % extra_vars, 'TGZ_B64=%s' % tgz_b64]
         data = {'Image': 'commixon/dockerjob', 'Env': env}
-        data.update({'AttachStdin': True, 'Cmd': '/bin/bash'})
+        # data.update({'AttachStdin': True, 'AttachStdout': True,
+                     # 'AttachStderr': True, 'Tty':True, 'OpenStdin': True,
+                     # 'StdinOnce': True, 'Cmd': '/bin/bash'})
         headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
         resp = requests.post("%s/containers/create" % config.DOCKERHOST_URL,
                              data=json.dumps(data), headers=headers)
@@ -1135,5 +1137,5 @@ def mark_ansible_job_as_finished(jid, success=True, error_msg='',
     job.success = success
     job.stdout = stdout
     job.sterr = stderr
-    job.error_msg = error_mesg
+    job.error_msg = error_msg
     job.save()
