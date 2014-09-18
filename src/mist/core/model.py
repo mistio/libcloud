@@ -427,6 +427,16 @@ class AnsibleJob(OODictMongo):
     stderr = StrField()
     error_msg = StrField()
 
+    def __init__(self, _dict=None, mongo_client=None):
+        return super(AnsibleJob, self).__init__(
+            mongo_uri=config.MONGO_URI,
+            mongo_db='mist',
+            mongo_coll='ansible_jobs',
+            mongo_id='jid',
+            mongo_client=mongo_client,
+            _dict=_dict
+        )
+
 
 def get_ansible_job(jid):
     job = AnsibleJob()
