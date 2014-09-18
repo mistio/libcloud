@@ -1100,14 +1100,11 @@ def start_ansible_job(user, url, entrypoint='', extra_vars='', machines=None):
     job.url = url
     job.entrypoint = entrypoint
     job.create()
-
     try:
         files = MistInventory(user, machines).export()
         tzg_b64 = base64.urlsafe_b64encode(tarball_from_files(files))
-
         job.inventory = files['inventory']
         job.save()
-
         env = ['URL=%s' % url, 'ENTRYPOINT=%s' % entrypoint,
                'EXTRA_VARS=%s' % extra_vars, 'TGZ_B64=%s' % tgz_b64]
         data = {'Image': 'commixon/dockerjob', 'Env': env}
@@ -1120,6 +1117,10 @@ def start_ansible_job(user, url, entrypoint='', extra_vars='', machines=None):
         cid = resp.json()['Id']
         job.cid = cid
         job.save()
+        resp = requests.post("%s/containers/%s/start" % (config.DOCKERHOST_URL,
+                                                         cid))
+        if not resp.ok:
+            log.error('Could not start the machine? %s' % resp.text)
     except Exception as exc:
         mark_ansible_job_as_finished(job.jid, False, error_msg=repr(exc))
         raise InternalServerError(repr(exc))
