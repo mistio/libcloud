@@ -1668,15 +1668,11 @@ def job_completed_callback(request):
     script_name = request.matchdict['script_name']  # not needed
     job_id = request.matchdict['job_id']
     params = params_from_request(request)
-    if params.get('token', '') != config.DOCKERHOST_AUTH_TOKEN:
-        raise UnauthorizedError('Dockerhost auth token mismatch')
-    if 'success' not in params:
-        raise RequiredParameterMissingError('success')
-    mist.core.methods.mark_ansible_job_as_finished(
-        job_id,
-        success=params['success'],
+    for key in ('token', 'success'):
+        if key not in params:
+            raise RequiredParameterMissingError(key)
+    mist.core.methods.ansible_job_finished(
+        job_id, token=params['token'], success=params['success'],
         error_msg=params.get('error_msg', ''),
-        stdout=params.get('stdout', ''),
-        stderr=params.get('stderr', ''),
     )
     return {}

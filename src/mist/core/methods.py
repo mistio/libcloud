@@ -12,6 +12,7 @@ functions operating on objects imported from mist.core.model.
 """
 
 import uuid
+import struct
 import base64
 import logging
 import requests
@@ -50,6 +51,7 @@ from mist.io.helpers import trigger_session_update
 from mist.io.shell import Shell
 
 from mist.io.tasks import ssh_command as async_ssh_command
+import mist.core.tasks
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -1122,7 +1124,9 @@ def start_ansible_job(user, name, extra_vars='', machines=None):
         tgz_b64 = base64.urlsafe_b64encode(tarball_from_files(files))
         job.inventory = files['inventory']
         job.save()
-        env = ['JOB_ID=%s' % job.job_id,
+        callback_url = "%s/scripts/%s/%s" % (config.CORE_URI, name, job.job_id)
+        env = ['CALLBACK_URL=%s' % callback_url,
+               'TOKEN=%s' % config.DOCKERHOST_AUTH_TOKEN,
                'URL=%s' % script.url, 'ENTRYPOINT=%s' % script.entrypoint,
                'EXTRA_VARS=%s' % extra_vars, 'TGZ_B64=%s' % tgz_b64]
         data = {'Image': 'commixon/dockerjob', 'Env': env}
@@ -1143,19 +1147,38 @@ def start_ansible_job(user, name, extra_vars='', machines=None):
         if not resp.ok:
             log.error('Could not start the machine? %s' % resp.text)
     except Exception as exc:
-        mark_ansible_job_as_finished(job.job_id, False, error_msg=repr(exc))
+        job = get_ansible_job(job.job_id)
+        job.finished_at = time()
+        job.success = False
+        job.error_msg = repr(exc)
+        job.save()
         raise InternalServerError(repr(exc))
     return job.job_id
 
 
-def mark_ansible_job_as_finished(job_id, success=True, error_msg='',
-                                 stdout='', stderr=''):
+def ansible_job_finished(job_id, token, success, error_msg=''):
+    if token != config.DOCKERHOST_AUTH_TOKEN:
+        raise UnauthorizedError('Dockerhost token mismatch')
     job = get_ansible_job(job_id)
-    if not job:
-        raise NotFoundError('job %s' % job_id)
-    job.finished_at = time()
     job.success = success
-    job.stdout = stdout
-    job.sterr = stderr
     job.error_msg = error_msg
+    job.finished_at = time()
     job.save()
+    mist.core.tasks.cleanup_dockerjob.apply_async(args=[job_id], countdown=2)
+
+
+def get_docker_logs(dock_id):
+    url = "%s/containers/%s/logs" % (config.DOCKERHOST_URL, dock_id)
+    params = {'stdout': 1, 'stderr': 1}
+    resp = requests.get(url, params=params)
+    if not resp.ok:
+        raise InternalServerError(resp.text)
+    data = resp.content
+    ret = ''
+    while data:
+        header, data = data[:8], data[8:]
+        # stream = struct.unpack('>B', header[0])[0]  # 1: stdout, 2: stderr
+        length = struct.unpack('>L', header[4:])[0]
+        segment, data = data[:length], data[length:]
+        ret += segment
+    return ret

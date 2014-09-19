@@ -443,7 +443,7 @@ class Script(OODictMongo):
     def get_jobs(self):
         db = self._mongo_client['mist']
         cursor = db.ansible_jobs.find({'script_id': self.script_id})
-        return (AnsibleJob(job) for job in cursor)
+        return [AnsibleJob(job) for job in cursor]
 
 
 class AnsibleJob(OODictMongo):
@@ -458,7 +458,7 @@ class AnsibleJob(OODictMongo):
     finished_at = FloatField()
     success = BoolField()
     stdout = StrField()
-    stderr = StrField()
+    # stderr = StrField()
     error_msg = StrField()
 
     def __init__(self, _dict=None, mongo_client=None):
