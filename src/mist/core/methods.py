@@ -29,6 +29,7 @@ from mist.core.helpers import mac_sign, mac_verify
 from mist.core.helpers import tarball_from_files
 from mist.core.model import Machine, Rule, Plan, Promo, Metric
 from mist.core.model import AnsibleJob, get_ansible_job
+from mist.core.model import Script
 from mist.core.inventory import MistInventory
 
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
@@ -1092,22 +1093,40 @@ def remove_enterprise_plan(user):
         user.save()
 
 
-def start_ansible_job(user, url, entrypoint='', extra_vars='', machines=None):
+def add_script(user, name, url, entrypoint=''):
+    if name in user.scripts:
+        raise ConflictError("Script with same named '%s' exists" % name)
+    script = Script()
+    script.script_id = uuid.uuid4().hex
+    script.user = user.email
+    script.url = url
+    script.entrypoint = entrypoint
+    script.create()
+    with user.lock_n_load():
+        user.scripts[name] = script.script_id
+        user.save()
+
+
+def start_ansible_job(user, name, extra_vars='', machines=None):
+    script = user.get_script(name)
     job = AnsibleJob()
     job.started_at = time()
-    job.jid = uuid.uuid4().hex
-    job.email = user.email
-    job.url = url
-    job.entrypoint = entrypoint
+    job.job_id = uuid.uuid4().hex
+    job.script_id = script.script_id
+    job.extra_vars = extra_vars
+    if machines:
+        job.machines = machines
     job.create()
     try:
         files = MistInventory(user, machines).export()
         tgz_b64 = base64.urlsafe_b64encode(tarball_from_files(files))
         job.inventory = files['inventory']
         job.save()
-        env = ['URL=%s' % url, 'ENTRYPOINT=%s' % entrypoint,
+        env = ['JOB_ID=%s' % job.job_id,
+               'URL=%s' % script.url, 'ENTRYPOINT=%s' % script.entrypoint,
                'EXTRA_VARS=%s' % extra_vars, 'TGZ_B64=%s' % tgz_b64]
         data = {'Image': 'commixon/dockerjob', 'Env': env}
+        # extra arguments to pass when debugging
         # data.update({'AttachStdin': True, 'AttachStdout': True,
                      # 'AttachStderr': True, 'Tty':True, 'OpenStdin': True,
                      # 'StdinOnce': True, 'Cmd': '/bin/bash'})
@@ -1117,22 +1136,23 @@ def start_ansible_job(user, url, entrypoint='', extra_vars='', machines=None):
         if not resp.ok:
             raise Exception('Dockerhost bad response: %s' % resp.text)
         cid = resp.json()['Id']
-        job.cid = cid
+        job.dock_id = cid
         job.save()
         resp = requests.post("%s/containers/%s/start" % (config.DOCKERHOST_URL,
-                                                         cid))
+                                                         job.dock_id))
         if not resp.ok:
             log.error('Could not start the machine? %s' % resp.text)
     except Exception as exc:
-        mark_ansible_job_as_finished(job.jid, False, error_msg=repr(exc))
+        mark_ansible_job_as_finished(job.job_id, False, error_msg=repr(exc))
         raise InternalServerError(repr(exc))
+    return job.job_id
 
 
-def mark_ansible_job_as_finished(jid, success=True, error_msg='',
+def mark_ansible_job_as_finished(job_id, success=True, error_msg='',
                                  stdout='', stderr=''):
-    job = get_ansible_job(jid)
+    job = get_ansible_job(job_id)
     if not job:
-        raise NotFoundError('job %s' % jid)
+        raise NotFoundError('job %s' % job_id)
     job.finished_at = time()
     job.success = success
     job.stdout = stdout

@@ -42,6 +42,7 @@ from mist.core.exceptions import *
 
 from mist.core import config
 from mist.core.model import User, Promo, Plan, get_all_users, get_users_count, get_all_promos, Backend
+from mist.core.model import get_ansible_job
 import mist.io.methods
 import mist.core.methods
 import mist.io.views
@@ -1613,3 +1614,69 @@ def list_machines(request):
 @view_config(route_name='machines', request_method='POST', renderer='json')
 def create_machine(request):
     return mist.io.views.create_machine(request)
+
+
+# @view_config(route_name='scripts', request_method='GET', renderer='json')
+# def list_scripts(request):
+    # """List user scripts"""
+
+
+# @view_config(route_name='scripts', request_method='POST', renderer='json')
+# def add_script(request):
+    # """Add script to user scripts"""
+
+
+@view_config(route_name='script', request_method='GET', renderer='json')
+def show_script(request):
+    """Show script details and job history"""
+    user = user_from_request(request)
+    script_name = request.matchdict['script_name']
+    user.get_script(script_name)
+    ret_dict = {'url': script.url, 'entrypoint': script.entrypoint}
+    ret_dict['jobs'] = [job.job_id for job in script.get_jobs()]
+    return ret_dict
+
+
+@view_config(route_name='script', request_method='POST', renderer='json')
+def run_script(request):
+    """Start a script job to run the script"""
+    user = user_from_request(request)
+    script_name = request.matchdict['script_name']
+    params = params_from_request(request)
+    job_id = mist.core.methods.start_ansible_job(user, script_name,
+                                                 params.get('extra_vars', ''),
+                                                 params.get('machines'))
+    return {'job_id': job_id}
+
+
+@view_config(route_name='script_job', request_method='GET', renderer='json')
+def show_job(request):
+    """Show job status"""
+    user = user_from_request(request)
+    script_name = request.matchdict['script_name']  # not needed
+    job_id = request.matchdict['job_id']
+    job = get_ansible_job(job_id)
+    ret_dict = job.as_dict()
+    for key in ('dock_id', 'script_id'):
+        del ret_dict[key]
+    return ret_dict
+
+
+@view_config(route_name='script_job', request_method='POST', renderer='json')
+def job_completed_callback(request):
+    """Callback from dockerhost"""
+    script_name = request.matchdict['script_name']  # not needed
+    job_id = request.matchdict['job_id']
+    params = params_from_request(request)
+    if params.get('token', '') != config.DOCKERHOST_AUTH_TOKEN:
+        raise UnauthorizedError('Dockerhost auth token mismatch')
+    if 'success' not in params:
+        raise RequiredParameterMissingError('success')
+    mist.core.methods.mark_ansible_job_as_finished(
+        job_id,
+        success=params['success'],
+        error_msg=params.get('error_msg', ''),
+        stdout=params.get('stdout', ''),
+        stderr=params.get('stderr', ''),
+    )
+    return {}
