@@ -12,6 +12,7 @@ YUM_PKG_NAME=$PKG_NAME
 ARCH_PKG_NAME=$PKG_NAME
 SUSE_PKG_NAME=$PKG_NAME
 RH_PKG_NAME=$PKG_NAME
+SHELL=/bin/bash
 
 CONFIG_FILE=$PREFIX/collectd.conf
 SUDO_PREFIX=$(command -v sudo)
@@ -21,7 +22,7 @@ DAEMON=/usr/sbin/collectd
 INIT_FILE=$PREFIX/collectd.sh
 
 add_cron() {
-    $(command -v sudo) su - root -c "cat > $CRON_FILE << EOF
+    $(command -v sudo) su - root -c "cat >> $CRON_FILE << EOF
 # m h dom mon dow user  command
 0 0 * * *   root $INIT_FILE restart
 @reboot root $INIT_FILE start
@@ -97,7 +98,7 @@ EOF
 
 write_init_script() {
     cat > $INIT_FILE << EOF
-#!/bin/bash
+#!$SHELL
 
 COLLECTD=$DAEMON
 CONFIG_FILE=$CONFIG_FILE
@@ -231,7 +232,6 @@ deploy_ami() {
 }
 
 $SUDO_PREFIX mkdir -p $PREFIX
-write_init_script
 
 if [ -f /etc/debian_version ]; then
     OS=Debian
@@ -264,7 +264,23 @@ elif [ -f /etc/system-release ]; then
     OS=Amazon
     VER=$(cat /etc/system-release)
     deploy_ami
+elif [ `uname` == 'FreeBSD' ]; then
+    pkg install -y portmaster
+    mkdir -p /var/db/ports/net-mgmt_collectd5
+    cat > /var/db/ports/net-mgmt_collectd5/options << EOF
+_OPTIONS_READ=collectd5-5.4.0_1
+_FILE_COMPLETE_OPTIONS_LIST=CGI DEBUG GCRYPT VIRT CURL DBI JSON MEMCACHEC MODBUS MYSQL  NUTUPS PGSQL PING PYTHON RABBITMQ REDIS  ROUTEROS SNMP STATGRAB TOKYOTYRANT XML XMMS RRDTOOL NOTIFYEMAIL NOTIFYDESKTOP
+OPTIONS_FILE_SET+=GCRYPT STATGRAB PING
+EOF
+    portmaster -G -w --no-confirm -y -d -mBATCH=yes < /dev/null /usr/ports/net-mgmt/collectd5
+    write_config
+    DAEMON=/usr/local/sbin/collectd
+    SHELL=/usr/local/bin/bash
+    CRON_FILE=/etc/crontab
+
 fi
+
+write_init_script
 
 if [ "$(ps aux|grep cron|grep -v 'grep')" ]; then
     add_cron
