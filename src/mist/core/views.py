@@ -1674,5 +1674,6 @@ def job_completed_callback(request):
     mist.core.methods.ansible_job_finished(
         job_id, token=params['token'], success=params['success'],
         error_msg=params.get('error_msg', ''),
+        ret_dict=params.get('ret_dict', {}),
     )
     return {}

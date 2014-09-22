@@ -460,6 +460,7 @@ class AnsibleJob(OODictMongo):
     stdout = StrField()
     # stderr = StrField()
     error_msg = StrField()
+    ret_dict = DictField()
 
     def __init__(self, _dict=None, mongo_client=None):
         return super(AnsibleJob, self).__init__(

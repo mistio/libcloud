@@ -1156,12 +1156,13 @@ def start_ansible_job(user, name, extra_vars='', machines=None):
     return job.job_id
 
 
-def ansible_job_finished(job_id, token, success, error_msg=''):
+def ansible_job_finished(job_id, token, success, error_msg='', ret_dict=None):
     if token != config.DOCKERHOST_AUTH_TOKEN:
         raise UnauthorizedError('Dockerhost token mismatch')
     job = get_ansible_job(job_id)
     job.success = success
     job.error_msg = error_msg
+    job.ret_dict = ret_dict or {}
     job.finished_at = time()
     job.save()
     mist.core.tasks.cleanup_dockerjob.apply_async(args=[job_id], countdown=2)
