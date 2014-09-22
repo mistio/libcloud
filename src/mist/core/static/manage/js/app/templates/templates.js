@@ -668,7 +668,7 @@ helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
 function program1(depth0,data) {
   
   var buffer = '', hashContexts, hashTypes;
-  data.buffer.push("\n                <li data-icon=\"false\">\n                    <a class=\"ui-btn ui-mini\" ");
+  data.buffer.push("\n                <li data-icon=\"false\">\n                    <a class=\"ui-btn ui-mini\"\n                    ");
   hashContexts = {'target': depth0};
   hashTypes = {'target': "STRING"};
   data.buffer.push(escapeExpression(helpers.action.call(depth0, "promoClicked", "title", {hash:{
@@ -682,33 +682,82 @@ function program1(depth0,data) {
   return buffer;
   }
 
+function program3(depth0,data) {
+  
+  var buffer = '', hashContexts, hashTypes;
+  data.buffer.push("\n\n                <a class=\"ui-btn ui-mini ui-btn-corner-all\"\n                    ");
+  hashContexts = {'target': depth0};
+  hashTypes = {'target': "STRING"};
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "assignEnterpriseClicked", {hash:{
+    'target': ("view")
+  },contexts:[depth0],types:["STRING"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
+  data.buffer.push(">\n                    Assign Enterprise Plan\n                </a>\n\n                <div id=\"enterprise-plan-bundle\" class=\"inline-form\">\n                    <label>Price in dollars:</label>\n                    ");
+  hashContexts = {'valueBinding': depth0};
+  hashTypes = {'valueBinding': "STRING"};
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
+    'valueBinding': ("Mist.userActionsController.enterprisePrice")
+  },contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
+  data.buffer.push("\n                    <label>Machine limit:</label>\n                    ");
+  hashContexts = {'valueBinding': depth0};
+  hashTypes = {'valueBinding': "STRING"};
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
+    'valueBinding': ("Mist.userActionsController.enterpriseMachinesLimit")
+  },contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
+  data.buffer.push("\n                    <a class=\"ui-btn ui-btn-b ui-mini ui-btn-corner-all\"\n                        ");
+  hashContexts = {'target': depth0};
+  hashTypes = {'target': "STRING"};
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "assignEnterpriseOkClicked", {hash:{
+    'target': ("view")
+  },contexts:[depth0],types:["STRING"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
+  data.buffer.push(">OK</a>\n                </div>\n\n            ");
+  return buffer;
+  }
+
+function program5(depth0,data) {
+  
+  var buffer = '', hashContexts, hashTypes;
+  data.buffer.push("\n\n                <a class=\"ui-btn ui-mini ui-btn-corner-all\"\n                    ");
+  hashContexts = {'target': depth0};
+  hashTypes = {'target': "STRING"};
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "removeEnterpriseClicked", {hash:{
+    'target': ("view")
+  },contexts:[depth0],types:["STRING"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
+  data.buffer.push(">\n                    Remove Enterprise Plan\n                </a>\n\n            ");
+  return buffer;
+  }
+
   data.buffer.push("<div id=\"user-actions-screen\" class=\"ui-popup-screen ui-screen-hidden ui-overlay-b\"></div>\n<div id=\"user-actions-popup\"\n     class=\"ui-popup-container ui-popup-hidden ui-body-inherit ui-overlay-shadow ui-corner-all\">\n\n    <div id=\"user-actions\"\n         class=\"ui-popup mid-popup\"\n         data-role=\"popup\"\n         data-enhanced=\"true\"\n         data-transition=\"slideup\"\n         data-position-to=\"#user-actions-btn\">\n\n        <div data-role=\"header\" data-theme=\"b\">\n            <h1>Actions</h1>\n        </div>\n\n        <div role=\"main\" class=\"ui-content\" data-theme=\"a\">\n\n            <!--\n                PROMO ASSIGNMENT\n            -->\n\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
   hashContexts = {'target': depth0};
   hashTypes = {'target': "STRING"};
   data.buffer.push(escapeExpression(helpers.action.call(depth0, "assignPromoClicked", {hash:{
     'target': ("view")
   },contexts:[depth0],types:["STRING"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push(">Assign promo</a>\n\n            <ul id=\"select-promo-code\" data-role=\"listview\" data-inset=\"true\">\n                ");
+  data.buffer.push(">Assign promo</a>\n\n            <ul id=\"select-promo-code\" class=\"inline-form\" data-role=\"listview\" data-inset=\"true\">\n                ");
   hashTypes = {};
   hashContexts = {};
   stack1 = helpers.each.call(depth0, "Mist.promosController.content", {hash:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
-  data.buffer.push("\n            </ul>\n\n            <!--\n                PLAN EXTENTION\n            -->\n\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
+  data.buffer.push("\n            </ul>\n\n\n            <!--\n                ENTERPRISE ASSIGNMENT\n            -->\n\n            ");
+  hashTypes = {};
+  hashContexts = {};
+  stack1 = helpers.unless.call(depth0, "Mist.userActionsController.hasEnterprise", {hash:{},inverse:self.program(5, program5, data),fn:self.program(3, program3, data),contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data});
+  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
+  data.buffer.push("\n\n            <!--\n                PLAN EXTENTION\n            -->\n\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\"\n                ");
   hashContexts = {'target': depth0};
   hashTypes = {'target': "STRING"};
   data.buffer.push(escapeExpression(helpers.action.call(depth0, "extendPlanClicked", {hash:{
     'target': ("view")
   },contexts:[depth0],types:["STRING"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push(">Extend Plan</a>\n\n            <div id=\"extend-plan-bundle\">\n                <label>Additional days:</label>\n                ");
+  data.buffer.push(">Extend Plan</a>\n\n            <div id=\"extend-plan-bundle\" class=\"inline-form\">\n                <label>Additional days:</label>\n                ");
   hashContexts = {'valueBinding': depth0};
   hashTypes = {'valueBinding': "STRING"};
   data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
     'valueBinding': ("Mist.userActionsController.additionalDays")
   },contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
-  data.buffer.push("\n                <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
+  data.buffer.push("\n                <a class=\"ui-btn ui-btn-b ui-mini ui-btn-corner-all\"\n                    ");
   hashContexts = {'target': depth0};
   hashTypes = {'target': "STRING"};
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "okClicked", {hash:{
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "extendPlanOkClicked", {hash:{
     'target': ("view")
   },contexts:[depth0],types:["STRING"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
   data.buffer.push(">OK</a>\n            </div>\n\n            <!--\n                OTHER STUFF\n            -->\n\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
