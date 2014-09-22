@@ -134,11 +134,23 @@ def update_metrics():
     print metric
 
     # send to graphite
-    for server in ('monitoring.mist.io', 'monitoring-2.mist.io'):
-        bulkupdate(
-            carbonserver=server, carbonport=2003, group='metrics', data=metric
-        )
-
+    servers = [
+         ('monitoring.mist.io', 2003),
+         ('monitoring-2.mist.io', 2003),
+         ('echelon1.mist.io', 2013),
+    ]
+    from os import uname
+    self_hostname = uname()[1].replace('.', '_')
+    print 'self_hostname:', self_hostname
+    for server, port in servers:
+        try:
+            bulkupdate(
+                carbonserver=server, carbonport=port, group='metrics', data=metric,
+                server = self_hostname
+            )
+            print server, 'OK'
+        except Exception as exc:
+            print server, repr(exc)
     # save to mongo
     metric['time'] = time()
     db.metrics.save(metric)
