@@ -1631,9 +1631,13 @@ def show_script(request):
     """Show script details and job history"""
     user = user_from_request(request)
     script_name = request.matchdict['script_name']
-    user.get_script(script_name)
-    ret_dict = {'url': script.url, 'entrypoint': script.entrypoint}
-    ret_dict['jobs'] = [job.job_id for job in script.get_jobs()]
+    script = user.get_script(script_name)
+    ret_dict = {
+        'location': script.location,
+        'location_type': script.location_type,
+        'entrypoint': script.entrypoint,
+        'jobs': [job.job_id for job in script.get_jobs()],
+    }
     return ret_dict
 
 

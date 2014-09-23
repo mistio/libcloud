@@ -1095,13 +1095,14 @@ def remove_enterprise_plan(user):
         user.save()
 
 
-def add_script(user, name, url, entrypoint=''):
+def add_script(user, name, location, location_type, entrypoint=''):
     if name in user.scripts:
         raise ConflictError("Script with same named '%s' exists" % name)
     script = Script()
     script.script_id = uuid.uuid4().hex
     script.user = user.email
-    script.url = url
+    script.location = location
+    script.location_type = location_type
     script.entrypoint = entrypoint
     script.create()
     with user.lock_n_load():
@@ -1109,15 +1110,13 @@ def add_script(user, name, url, entrypoint=''):
         user.save()
 
 
-def start_ansible_job(user, name, extra_vars='', machines=None):
+def start_ansible_job(user, name, extra_vars='', machines=None, debug=False):
     script = user.get_script(name)
     job = AnsibleJob()
     job.started_at = time()
     job.job_id = uuid.uuid4().hex
     job.script_id = script.script_id
     job.extra_vars = extra_vars
-    if machines:
-        job.machines = machines
     job.create()
     try:
         files = MistInventory(user, machines).export()
@@ -1125,15 +1124,31 @@ def start_ansible_job(user, name, extra_vars='', machines=None):
         job.inventory = files['inventory']
         job.save()
         callback_url = "%s/scripts/%s/%s" % (config.CORE_URI, name, job.job_id)
-        env = ['CALLBACK_URL=%s' % callback_url,
-               'TOKEN=%s' % config.DOCKERHOST_AUTH_TOKEN,
-               'URL=%s' % script.url, 'ENTRYPOINT=%s' % script.entrypoint,
-               'EXTRA_VARS=%s' % extra_vars, 'TGZ_B64=%s' % tgz_b64]
-        data = {'Image': 'commixon/dockerjob', 'Env': env}
+        env_vars = {
+            'CALLBACK_URL': callback_url,
+            'CALLBACK_TOKEN': config.DOCKERHOST_AUTH_TOKEN,
+            'LOCATION': script.location,
+            'LOCATION_TYPE': script.location_type,
+            'ENTRYPOINT': script.entrypoint,
+            'EXTRA_VARS': extra_vars,
+            'TGZ_B64': tgz_b64,
+            'GITHUB_TOKEN': config.GITHUB_BOT_TOKEN,
+        }
+        data = {
+            'Image': 'commixon/dockerjob',
+            'Env': ['%s=%s' % item for item in env_vars.items()],
+        }
         # extra arguments to pass when debugging
-        # data.update({'AttachStdin': True, 'AttachStdout': True,
-                     # 'AttachStderr': True, 'Tty':True, 'OpenStdin': True,
-                     # 'StdinOnce': True, 'Cmd': '/bin/bash'})
+        if debug:
+            data.update({
+                'AttachStdin': True,
+                'AttachStdout': True,
+                'AttachStderr': True,
+                'OpenStdin': True,
+                'StdinOnce': True,
+                'Tty':True,
+                'Cmd': '/bin/bash',
+            })
         headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
         resp = requests.post("%s/containers/create" % config.DOCKERHOST_URL,
                              data=json.dumps(data), headers=headers)

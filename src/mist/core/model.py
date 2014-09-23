@@ -425,7 +425,8 @@ def get_all_promos():
 class Script(OODictMongo):
     script_id = StrField()
     user = StrField()
-    url = StrField()
+    location = StrField()
+    location_type = StrField()
     # url_type = StrField()
     # extra_vars = StrField()  # just defaults
     entrypoint = StrField()
