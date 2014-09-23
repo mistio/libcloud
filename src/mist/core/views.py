@@ -1636,6 +1636,7 @@ def show_script(request):
         'location': script.location,
         'location_type': script.location_type,
         'entrypoint': script.entrypoint,
+        'cwd': script.cwd,
         'jobs': [job.job_id for job in script.get_jobs()],
     }
     return ret_dict

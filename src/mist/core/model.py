@@ -430,6 +430,7 @@ class Script(OODictMongo):
     # url_type = StrField()
     # extra_vars = StrField()  # just defaults
     entrypoint = StrField()
+    cwd = StrField()
 
     def __init__(self, _dict=None, mongo_client=None):
         return super(Script, self).__init__(

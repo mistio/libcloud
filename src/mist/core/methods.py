@@ -1095,7 +1095,7 @@ def remove_enterprise_plan(user):
         user.save()
 
 
-def add_script(user, name, location, location_type, entrypoint=''):
+def add_script(user, name, location, location_type, entrypoint='', cwd=''):
     if name in user.scripts:
         raise ConflictError("Script with same named '%s' exists" % name)
     script = Script()
@@ -1104,6 +1104,7 @@ def add_script(user, name, location, location_type, entrypoint=''):
     script.location = location
     script.location_type = location_type
     script.entrypoint = entrypoint
+    script.cwd = cwd
     script.create()
     with user.lock_n_load():
         user.scripts[name] = script.script_id
@@ -1130,6 +1131,7 @@ def start_ansible_job(user, name, extra_vars='', machines=None, debug=False):
             'LOCATION': script.location,
             'LOCATION_TYPE': script.location_type,
             'ENTRYPOINT': script.entrypoint,
+            'CWD': script.cwd,
             'EXTRA_VARS': extra_vars,
             'TGZ_B64': tgz_b64,
             'GITHUB_TOKEN': config.GITHUB_BOT_TOKEN,
