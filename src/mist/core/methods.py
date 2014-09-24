@@ -46,6 +46,7 @@ from mist.core.exceptions import ConflictError
 from mist.io.methods import ssh_command
 from mist.io.methods import reboot_machine, destroy_machine
 from mist.io.methods import deploy_collectd_command, _undeploy_collectd
+from mist.io.methods import notify_admin
 from mist.io.helpers import trigger_session_update
 
 from mist.io.shell import Shell
@@ -1169,12 +1170,15 @@ def start_ansible_job(user, name, extra_vars='', machines=None, debug=False):
         job.success = False
         job.error_msg = repr(exc)
         job.save()
+        notify_admin('Ansible job failed to start: %s' % job.job_id, repr(exc))
         raise InternalServerError(repr(exc))
+    notify_admin('Ansible job started: %s' % job.job_id)
     return job.job_id
 
 
 def ansible_job_finished(job_id, token, success, error_msg='', ret_dict=None):
     if token != config.DOCKERHOST_AUTH_TOKEN:
+        notify_admin('Ansible job callback bad token')
         raise UnauthorizedError('Dockerhost token mismatch')
     job = get_ansible_job(job_id)
     job.success = success
@@ -1182,6 +1186,7 @@ def ansible_job_finished(job_id, token, success, error_msg='', ret_dict=None):
     job.ret_dict = ret_dict or {}
     job.finished_at = time()
     job.save()
+    notify_admin('Ansible job completed: %s' % job_id, str(job.as_dict()))
     mist.core.tasks.cleanup_dockerjob.apply_async(args=[job_id], countdown=2)
 
 
