@@ -1,6 +1,8 @@
 import os
 import zlib
 import struct
+import tarfile
+import StringIO
 import memcache
 from Crypto.Cipher import AES
 from time import time, sleep, strftime
@@ -654,3 +656,17 @@ def transform_new_stats_to_old(data):
         }
     }
     return old_format
+
+
+def tarball_from_files(files):
+    """Files must be a dict with filenames as keys and contents as values"""
+    fobj = StringIO.StringIO()
+    tarball = tarfile.open(fileobj=fobj, mode='w:gz')
+    for name, content in files.items():
+        fobj_tmp = StringIO.StringIO(content)
+        tinfo = tarfile.TarInfo(name)
+        tinfo.size = len(content)
+        tarball.addfile(tinfo, fileobj=fobj_tmp)
+    tarball.close()
+    fobj.seek(0)
+    return fobj.read()
