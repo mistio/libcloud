@@ -85,6 +85,8 @@ class MistExceptionNotifier(object):
         if not traceback:
             log.error("Traceback empty")
             return
+        if 'HTTPNotFound' in exc:
+            return
         log.info("Handling exception '%s'.", title)
         log.debug("Finding issues.")
         issues = self.repo.get_issues(labels=[self.label], state="all")
