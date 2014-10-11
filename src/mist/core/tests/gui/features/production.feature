@@ -22,3 +22,23 @@ Feature: Production
 
     Then "Pi" graph should be added
     And "Pi" graph should have value 3.14
+
+  Scenario: Celery test with tagging machine
+    Then I should be logged in to production within 30 seconds
+    Then Images counter should be greater than 0 within 80 seconds
+    When I click the button that contains "Machines"
+    And I choose the "TestGrid Jenkins" machine
+    And I click the button that contains "Tags"
+    And I wait for 2 seconds
+    When I remove previous tags
+    And I fill in the "test" tag name
+    And I click the "Add" button
+    And I wait for 10 seconds
+    And I click the "Back" button
+
+    When I visit production
+    And I wait for 3 seconds
+    Then Images counter should be greater than 0 within 80 seconds
+    When I click the button that contains "Machines"
+    And I wait for 1 seconds
+    Then "TestGrid Jenkins" should have the "test" tag
