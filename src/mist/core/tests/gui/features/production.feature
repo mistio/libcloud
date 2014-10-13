@@ -6,7 +6,7 @@ Feature: Production
     Given production credentials
     When I visit production
 
-  @kati
+  @alert
   Scenario: Production monitor/alert testing
     When I click the "SIGN IN" button in the splash page
     And I wait for 3 seconds
@@ -39,7 +39,8 @@ Feature: Production
     Then I should receive an email within 60 seconds
     When I remove previous rules
 
-  Scenario: Celery test with tagging machine
+  @celery
+  Scenario: Celery test with rebooting machine
     Then I should be logged in to production within 30 seconds
     Then Images counter should be greater than 0 within 80 seconds
     When I click the button that contains "Machines"
