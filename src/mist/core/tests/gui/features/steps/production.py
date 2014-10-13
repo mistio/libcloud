@@ -1,6 +1,8 @@
+import imaplib
+
 from behave import *
 
-from time import sleep,time
+from time import sleep, time
 
 try:
     from mist.io.tests.settings import TEST_EMAIL, TEST_PASSWORD
@@ -43,3 +45,46 @@ def production_splash(context, seconds):
             sleep(2)
 
     assert False, u'Splash page is not loaded within %s seconds' % seconds
+
+
+@when(u'I delete old emails')
+def delete_emails(context):
+    box = login_email()
+    box.select("INBOX")
+    typ, data = box.search(None, 'ALL')
+    if not data[0].split():
+        return
+
+    for num in data[0].split():
+       box.store(num, '+FLAGS', '\\Deleted')
+    box.expunge()
+    logout_email(box)
+
+
+@then(u'I should receive an email within {seconds} seconds')
+def receive_mail(context, seconds):
+    end_time = time() + int(seconds)
+
+    while time() < end_time:
+        box = login_email()
+        box.select("INBOX")
+        typ, data = box.search(None, 'ALL')
+
+        if data[0].split():
+            return
+        else:
+            logout_email(box)
+            sleep(10)
+
+    assert False, u'Did not receive an email within %s seconds' % seconds
+
+
+def login_email():
+    box = imaplib.IMAP4_SSL("imap.unweb.me")
+    box.login(TEST_EMAIL, TEST_PASSWORD)
+    return box
+
+
+def logout_email(box):
+    box.close()
+    box.logout

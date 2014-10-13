@@ -50,3 +50,18 @@ def remove_previous_rules(context):
             break
 
     return
+
+
+@when(u'I fill "{value}" as rule value')
+def rule_value(context, value):
+    value_input = context.browser.find_element_by_class_name("rule-value")
+    value_input.send_keys(u'\ue003')
+    value_input.send_keys(value)
+
+
+@when(u'I focus on the "Add Rule" button')
+def focus_on_add_rule(context):
+    button = context.browser.find_element_by_id("add-metric-btn")
+    position = button.location
+    context.browser.execute_script("window.scrollTo(0, %s)" % position['y'])
+    return

@@ -25,8 +25,19 @@ Feature: Production
     And "Pi" graph should have value 3.14
 
     When I remove previous rules
+    And I wait for 1 seconds
+
+    When I focus on the "Add Rule" button
+    When I click the button that contains "Add Rule"
+    And I wait for 3 seconds
+    And I click the button that contains "Load"
+    And I click the button that contains "Pi"
+    And I fill "0" as rule value
     And I wait for 2 seconds
 
+    When I delete old emails
+    Then I should receive an email within 60 seconds
+    When I remove previous rules
 
   Scenario: Celery test with tagging machine
     Then I should be logged in to production within 30 seconds
