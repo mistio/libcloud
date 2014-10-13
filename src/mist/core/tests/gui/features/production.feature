@@ -6,7 +6,8 @@ Feature: Production
     Given production credentials
     When I visit production
 
-  Scenario: Production testing
+  @kati
+  Scenario: Production monitor/alert testing
     When I click the "SIGN IN" button in the splash page
     And I wait for 3 seconds
     And I fill my production credentials
@@ -23,7 +24,11 @@ Feature: Production
     Then "Pi" graph should be added
     And "Pi" graph should have value 3.14
 
-  Scenario: Celery test with rebooting machine
+    When I remove previous rules
+    And I wait for 2 seconds
+
+
+  Scenario: Celery test with tagging machine
     Then I should be logged in to production within 30 seconds
     Then Images counter should be greater than 0 within 80 seconds
     When I click the button that contains "Machines"
@@ -35,7 +40,7 @@ Feature: Production
     Then "testingmachine" machine state should be "running" within 200 seconds
 
 
-#  Scenario: Celery test with rebooting machine
+#  Scenario: Celery test with tagging machine
 #    Then I should be logged in to production within 30 seconds
 #    Then Images counter should be greater than 0 within 80 seconds
 #    When I click the button that contains "Machines"
@@ -54,3 +59,4 @@ Feature: Production
 #    When I click the button that contains "Machines"
 #    And I wait for 1 seconds
 #    Then "TestGrid Jenkins" should have the "test" tag
+
