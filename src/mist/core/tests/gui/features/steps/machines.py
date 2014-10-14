@@ -1,6 +1,7 @@
 from mist.io.tests.gui.features.steps.machines import *
 from time import sleep
 
+
 @when(u'I remove previous tags')
 def remove_previous_tags(context):
     tags_popup = context.browser.find_element_by_id("machine-tags-popup")
@@ -32,3 +33,35 @@ def assert_tag_added(context, machine_name, tag_name):
         return
     else:
         assert False, u'%s machine has no %s tag' % (machine_name, tag_name)
+
+
+@when(u'I remove previous rules')
+def remove_previous_rules(context):
+    while True:
+        rules = context.browser.find_elements_by_class_name("delete-rule-button")
+
+        if rules:
+            rule = rules[0]
+            position = rule.location
+            context.browser.execute_script("window.scrollTo(0, %s)" % position['y'])
+            rule.click()
+            sleep(5)
+        else:
+            break
+
+    return
+
+
+@when(u'I fill "{value}" as rule value')
+def rule_value(context, value):
+    value_input = context.browser.find_element_by_class_name("rule-value")
+    value_input.send_keys(u'\ue003')
+    value_input.send_keys(value)
+
+
+@when(u'I focus on the "Add Rule" button')
+def focus_on_add_rule(context):
+    button = context.browser.find_element_by_id("add-metric-btn")
+    position = button.location
+    context.browser.execute_script("window.scrollTo(0, %s)" % position['y'])
+    return
