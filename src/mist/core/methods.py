@@ -31,7 +31,6 @@ from mist.core.helpers import tarball_from_files
 from mist.core.model import Machine, Rule, Plan, Promo, Metric
 from mist.core.model import AnsibleJob, get_ansible_job
 from mist.core.model import Script
-from mist.core.inventory import MistInventory
 
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
@@ -45,14 +44,16 @@ from mist.core.exceptions import ConflictError
 
 from mist.io.methods import ssh_command
 from mist.io.methods import reboot_machine, destroy_machine
-from mist.io.methods import deploy_collectd_command, _undeploy_collectd
+from mist.io.methods import _undeploy_collectd
 from mist.io.methods import notify_admin
 from mist.io.helpers import trigger_session_update
+from mist.io.inventory import MistInventory
 
 from mist.io.shell import Shell
 
 from mist.io.tasks import ssh_command as async_ssh_command
 import mist.core.tasks
+import mist.io.tasks
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -87,16 +88,21 @@ def enable_monitoring(user, backend_id, machine_id,
     )
     machine = user.backends[backend_id].machines[machine_id]
 
-    deploy_kwargs, deploy_cmd = _enable_monitoring_deploy_info(machine.uuid)
-    ret_dict = {'deploy_kwargs': deploy_kwargs, 'command': deploy_cmd}
+    extra_vars =  {
+        'uuid':machine.uuid,
+        'password':machine.collectd_password,
+        'monitor':urlparse.urlparse(machine.monitor_server.uri).hostname,
+    }
+
+    ret_dict = {'extra_vars': extra_vars}
 
     if dry:
         return ret_dict
 
     if not no_ssh:
         # install collectd to the machine
-        async_ssh_command.delay(user.email, backend_id, machine_id,
-                                machine.dns_name, deploy_cmd)
+        mist.io.tasks.deploy_collectd.delay(user.email, backend_id, machine_id,
+                                            extra_vars)
 
     # attempt to contact monitor server and enable monitoring for the machine
     _enable_monitoring_monitor(user, backend_id, machine_id)
@@ -215,20 +221,6 @@ def _enable_monitoring_monitor(user, backend_id, machine_id):
             raise MonitorServerUnavailableError()
     except:
         raise MonitorServerUnavailableError()
-
-
-def _enable_monitoring_deploy_info(uuid):
-    """Fetch the necessary parts and the complete command needed to deploy
-    collectd to a machine. The deploy script is dynamically generated with
-    prefilled values. The http url for the deploy script contains the machine's
-    uuid, an expiration timestamp and a HMAC tag. """
-    # create signed GET deploy_collectd.sh url
-    deploy_kwargs = {'uuid': uuid}
-    if not mac_sign(deploy_kwargs, mac_format='b64', mac_len=22, expires=3600):
-        log.error("Error signing GET deploy_collectd.sh url params")
-        raise InternalServerError()
-    command = deploy_collectd_command(deploy_kwargs)
-    return deploy_kwargs, command
 
 
 def check_monitoring(user):

@@ -58,7 +58,6 @@ def main(global_config, **settings):
                      '/backends/{backend}/machines/{machine}/loadavg.png')
     config.add_route('update_monitoring',
                      '/backends/{backend}/machines/{machine}/monitoring')
-    config.add_route('deploy_collectd_script', '/deploy_script')
     config.add_route('stats', '/backends/{backend}/machines/{machine}/stats')
     config.add_route('metrics',
                      '/backends/{backend}/machines/{machine}/metrics')

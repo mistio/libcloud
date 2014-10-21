@@ -1205,23 +1205,6 @@ def update_monitoring(request):
         return {'cmd_output': output, 'host': host}
 
 
-@view_config(route_name='deploy_collectd_script', request_method='GET',
-             renderer='templates/deploy_collectd.txt')
-def deploy_collectd(request):
-    params = dict(params_from_request(request))
-    if not mac_verify(params, mac_format='b64', mac_len=22):
-        raise UnauthorizedError()
-    uuid = params.get('uuid')
-    user = user_from_uuid(uuid)
-    backend_id, machine_id = user.resolve_uuid(uuid)
-    machine = user.backends[backend_id].machines[machine_id]
-    return {
-        'machine_uuid':machine.uuid,
-        'collectd_password':machine.collectd_password,
-        'hostname':urlparse.urlparse(machine.monitor_server.uri).hostname,
-    }
-
-
 @view_config(route_name='stats', request_method='GET', renderer='json')
 def get_stats(request):
     """Get all monitor data for this machine
