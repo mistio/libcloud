@@ -31,6 +31,7 @@ from mist.core.helpers import tarball_from_files
 from mist.core.model import Machine, Rule, Plan, Promo, Metric
 from mist.core.model import AnsibleJob, get_ansible_job
 from mist.core.model import Script
+from mist.core.model import InstallationStatus
 
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
@@ -42,6 +43,7 @@ from mist.core.exceptions import MachineNotFoundError
 from mist.core.exceptions import InternalServerError
 from mist.core.exceptions import ConflictError
 
+import mist.io.methods
 from mist.io.methods import ssh_command
 from mist.io.methods import reboot_machine, destroy_machine
 from mist.io.methods import _undeploy_collectd
@@ -65,7 +67,7 @@ stripe.api_key = config.STRIPE_SECRET_APIKEY
 
 def enable_monitoring(user, backend_id, machine_id,
                       name='', dns_name='', public_ips=None,
-                      no_ssh=False, dry=False):
+                      no_ssh=False):
     """Enable monitoring for a machine.
 
     * Notifies monitor server to enable monitoring for machine.
@@ -78,7 +80,7 @@ def enable_monitoring(user, backend_id, machine_id,
     log.info("%s: Enabling monitoring for machine '%s' in backend '%s'.",
              user.email, machine_id, backend_id)
 
-    _enable_monitoring_prepare(
+    extra_vars = _enable_monitoring_prepare(
         user,
         backend_id=backend_id,
         machine_id=machine_id,
@@ -86,39 +88,50 @@ def enable_monitoring(user, backend_id, machine_id,
         dns_name=dns_name,
         public_ips=public_ips
     )
-    machine = user.backends[backend_id].machines[machine_id]
 
-    extra_vars =  {
-        'uuid':machine.uuid,
-        'password':machine.collectd_password,
-        'monitor':urlparse.urlparse(machine.monitor_server.uri).hostname,
-    }
+    with user.lock_n_load():
+        machine = user.backends[backend_id].machines[machine_id]
+        # reset installation status field
+        machine.installation_status = InstallationStatus()
+        machine.installation_status.started_at = time()
+        machine.installation_status.state = 'preparing'
+        machine.installation_status.manual = no_ssh
+        machine.hasMonitoring = True
+        user.save()
+    trigger_session_update(user.email, ['monitoring'])
 
-    ret_dict = {'extra_vars': extra_vars}
+    # attempt to contact monitor server and enable monitoring for the machine
+    try:
+        _enable_monitoring_monitor(user, backend_id, machine_id)
+    except Exception as exc:
+        with user.lock_n_load():
+            machine = user.backends[backend_id].machines[machine_id]
+            machine.installation_status.state = 'failed'
+            machine.installation_status.error_msg = repr(exc)
+            machine.installation_status.finished_at = time()
+            machine.hasMonitoring = False
+            user.save()
+        trigger_session_update(user.email, ['monitoring'])
+        raise
 
-    if dry:
-        return ret_dict
+    with user.lock_n_load():
+        machine = user.backends[backend_id].machines[machine_id]
+        if no_ssh:
+            machine.installation_status.state = 'installing'
+        else:
+            machine.installation_status.state = 'pending'
+        user.save()
+        trigger_session_update(user.email, ['monitoring'])
 
     if not no_ssh:
         # install collectd to the machine
         mist.io.tasks.deploy_collectd.delay(user.email, backend_id, machine_id,
                                             extra_vars)
 
-    # attempt to contact monitor server and enable monitoring for the machine
-    _enable_monitoring_monitor(user, backend_id, machine_id)
-
-    # since we succesfully added the machine to the monitor server, save to db
-    with user.lock_n_load():
-        user.backends[backend_id].machines[machine_id].hasMonitoring = True
-        user.save()
-        log.debug("Updating user %s monitor information in mongo.", user.email)
-
-    trigger_session_update(user.email, ['monitoring'])
-
     log_event(user.email, action='enableMon', backendId=backend_id,
               machineId=machine_id, mode="method_logging")
 
-    return ret_dict
+    return {'extra_vars': extra_vars}
 
 
 def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
@@ -161,6 +174,7 @@ def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
     else:
     # else create the machine object
         machine = Machine()
+
     if not machine.monitor_server:
         machine.monitor_server = choose_monitor_server()
     if not machine.uuid:
@@ -194,6 +208,11 @@ def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
             uuid_entry.save()
         user.save()
         log.debug("Updating user %s monitor information in mongo.", user.email)
+    return {
+        'uuid': machine.uuid,
+        'password': machine.collectd_password,
+        'monitor': urlparse.urlparse(machine.monitor_server.uri).hostname,
+    }
 
 
 def _enable_monitoring_monitor(user, backend_id, machine_id):
@@ -235,10 +254,16 @@ def check_monitoring(user):
         metric_dict['machines'] = []
         custom_metrics[metric_id] = metric_dict
     monitored_machines = []
+    monitored_machines_2 = {}
     for backend_id, backend in user.backends.iteritems():
         for machine_id, machine in backend.machines.iteritems():
             if machine.hasMonitoring:
                 monitored_machines.append([backend_id, machine_id])
+                monitored_machines_2[machine.uuid] = {
+                    'backend_id': backend_id,
+                    'machine_id': machine_id,
+                    'installation_status': machine.installation_status.as_dict(),
+                }
                 for metric_id in machine.metrics:
                     if metric_id in custom_metrics:
                         machines = custom_metrics[metric_id]['machines']
@@ -247,6 +272,7 @@ def check_monitoring(user):
     return {
         'current_plan': curr_plan_as_dict(user),
         'machines': monitored_machines,
+        'monitored_machines': monitored_machines_2,
         'rules': rules,
         'builtin_metrics': config.BUILTIN_METRICS,
         'custom_metrics': custom_metrics,
@@ -512,6 +538,21 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
                   resp.status_code, resp.text)
         raise ServiceUnavailableError()
     data = _clean_monitor_metrics(user, resp.json())
+
+    # set activated_at for collectd installation status
+    # if no data previously recieved for machine
+    if not machine.installation_status.activated_at:
+        for val in (point[0] for item in data.values()
+                    for point in item['datapoints']
+                    if point[1] >= machine.installation_status.started_at):
+            if val is not None:
+                with user.lock_n_load():
+                    machine = user.backends[backend_id].machines[machine_id]
+                    machine.installation_status.activated_at = time()
+                    machine.installation_status.state = 'succeeded'
+                    user.save()
+                break
+
     return data
 
 
@@ -1197,3 +1238,26 @@ def get_docker_logs(dock_id):
         segment, data = data[:length], data[length:]
         ret += segment
     return ret
+
+
+def deploy_collectd(user, backend_id, machine_id, extra_vars):
+    with user.lock_n_load():
+        machine = user.backends[backend_id].machines[machine_id]
+        machine.installation_status.state = 'installing'
+        user.save()
+    trigger_session_update(user.email, ['monitoring'])
+
+    ret_dict = mist.io.methods.deploy_collectd(user, backend_id, machine_id,
+                                               extra_vars)
+
+    with user.lock_n_load():
+        machine = user.backends[backend_id].machines[machine_id]
+        if ret_dict['success']:
+            machine.installation_status.state = 'succeeded'
+        else:
+            machine.installation_status.state = 'failed'
+        machine.installation_status.finished_at = time()
+        machine.installation_status.stdout = ret_dict['stdout']
+        machine.installation_status.error_msg = ret_dict['error_msg']
+        user.save()
+    trigger_session_update(user.email, ['monitoring'])
