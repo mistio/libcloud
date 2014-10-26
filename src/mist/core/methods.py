@@ -46,7 +46,6 @@ from mist.core.exceptions import ConflictError
 import mist.io.methods
 from mist.io.methods import ssh_command
 from mist.io.methods import reboot_machine, destroy_machine
-from mist.io.methods import _undeploy_collectd
 from mist.io.methods import notify_admin
 from mist.io.helpers import trigger_session_update
 from mist.io.inventory import MistInventory
@@ -131,7 +130,11 @@ def enable_monitoring(user, backend_id, machine_id,
     log_event(user.email, action='enableMon', backendId=backend_id,
               machineId=machine_id, mode="method_logging")
 
-    return {'extra_vars': extra_vars}
+    command = mist.io.methods.get_deploy_collectd_manual_command(
+        extra_vars['uuid'], extra_vars['password'], extra_vars['monitor']
+    )
+
+    return {'extra_vars': extra_vars, 'command': command}
 
 
 def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
@@ -307,13 +310,9 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
         raise BadRequestError("Machine doesn't appear to have "
                               "monitoring enabled.")
 
-    stdout = ""
     if not no_ssh:
-        #if ssh command fails, or not key on machine, do not return with error
-        try:
-            stdout = _undeploy_collectd(user, backend_id, machine_id, machine.dns_name)
-        except:
-            pass
+        mist.io.tasks.undeploy_collectd.delay(user.email,
+                                              backend_id, machine_id)
 
     # tell monitor server to no longer monitor this uuid
     try:
@@ -344,7 +343,6 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
     trigger_session_update(user.email, ['monitoring'])
     log_event(user.email, action='disableMon', backendId=backend_id,
               machineId=machine_id, mode="method_logging")
-    return stdout
 
 
 def disable_monitoring_backend(user, backend_id, no_ssh=False):

@@ -1191,16 +1191,14 @@ def update_monitoring(request):
             no_ssh=no_ssh,
         )
         machine = user.backends[backend_id].machines[machine_id]
-        ret_dict['host'] = machine.dns_name
-        return ret_dict  # cmd_output(if not dry), host, deploy_kwargs, command
+        return ret_dict  # extra_vars, command
     else:
         log.debug("Disabling monitoring for %s, backend %s, machine %s",
                   user.email, backend_id, machine_id)
-        output = mist.core.methods.disable_monitoring(
+        mist.core.methods.disable_monitoring(
             user, backend_id, machine_id, no_ssh=no_ssh
         )
-        host = user.backends[backend_id].machines[machine_id].dns_name
-        return {'cmd_output': output, 'host': host}
+        return {}
 
 
 @view_config(route_name='stats', request_method='GET', renderer='json')
