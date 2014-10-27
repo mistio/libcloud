@@ -165,6 +165,35 @@ class Metrics(FieldsDict):
     _item_type = make_field(Metric)
 
 
+class InstallationStatus(OODict):
+    # automatic: refers to automatic installations from mist.core
+    # manual: refers to manual deployments and everything from
+    #         standalone mist.io
+
+    # automatic:
+    # - preparing: Set on first API call before everything else
+    # - pending: Enabled on mist.monitor, submitted celery task
+    # - installing: Celery task running
+    # - failed: Ansible job failed (also set finished_at)
+    # - succeeded: Ansible job succeeded (also set finished_at)
+    # manual:
+    # - preparing: Same as for automatic
+    # - installing: Enabled on mist.monitor, returned command for manual install
+    # - succeeded: Set when activated_at is set (see below)
+    state = StrField()
+
+    manual = BoolField()  # True only for mist.core automatic installations
+
+    activated_at = IntField()  # Data for period after started_at recieved
+
+    started_at = IntField()  # timestamp: First enable_monitoring API call
+
+    # following apply only for automatic:
+    finished_at = IntField()  # Ansible job completed (also set state)
+    stdout = StrField()  # Ansible job captured stdout/stderr mux streams
+    error_msg = StrField()
+
+
 class Machine(mist.io.model.Machine):
     """A monitored machine in the machines list of some backend"""
 
@@ -172,6 +201,7 @@ class Machine(mist.io.model.Machine):
     monitor_server = make_field(MonitorServer)()
     collectd_password = StrField()
     metrics = ListField()  # list of metric_id's
+    installation_status = make_field(InstallationStatus)()
 
 
 class Machines(FieldsDict):

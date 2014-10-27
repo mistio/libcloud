@@ -31,7 +31,7 @@ from mist.core.helpers import tarball_from_files
 from mist.core.model import Machine, Rule, Plan, Promo, Metric
 from mist.core.model import AnsibleJob, get_ansible_job
 from mist.core.model import Script
-from mist.core.inventory import MistInventory
+from mist.core.model import InstallationStatus
 
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
@@ -43,16 +43,18 @@ from mist.core.exceptions import MachineNotFoundError
 from mist.core.exceptions import InternalServerError
 from mist.core.exceptions import ConflictError
 
+import mist.io.methods
 from mist.io.methods import ssh_command
 from mist.io.methods import reboot_machine, destroy_machine
-from mist.io.methods import deploy_collectd_command, _undeploy_collectd
 from mist.io.methods import notify_admin
 from mist.io.helpers import trigger_session_update
+from mist.io.inventory import MistInventory
 
 from mist.io.shell import Shell
 
 from mist.io.tasks import ssh_command as async_ssh_command
 import mist.core.tasks
+import mist.io.tasks
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -64,7 +66,7 @@ stripe.api_key = config.STRIPE_SECRET_APIKEY
 
 def enable_monitoring(user, backend_id, machine_id,
                       name='', dns_name='', public_ips=None,
-                      no_ssh=False, dry=False):
+                      no_ssh=False):
     """Enable monitoring for a machine.
 
     * Notifies monitor server to enable monitoring for machine.
@@ -77,7 +79,7 @@ def enable_monitoring(user, backend_id, machine_id,
     log.info("%s: Enabling monitoring for machine '%s' in backend '%s'.",
              user.email, machine_id, backend_id)
 
-    _enable_monitoring_prepare(
+    extra_vars = _enable_monitoring_prepare(
         user,
         backend_id=backend_id,
         machine_id=machine_id,
@@ -85,34 +87,54 @@ def enable_monitoring(user, backend_id, machine_id,
         dns_name=dns_name,
         public_ips=public_ips
     )
-    machine = user.backends[backend_id].machines[machine_id]
 
-    deploy_kwargs, deploy_cmd = _enable_monitoring_deploy_info(machine.uuid)
-    ret_dict = {'deploy_kwargs': deploy_kwargs, 'command': deploy_cmd}
+    with user.lock_n_load():
+        machine = user.backends[backend_id].machines[machine_id]
+        # reset installation status field
+        machine.installation_status = InstallationStatus()
+        machine.installation_status.started_at = time()
+        machine.installation_status.state = 'preparing'
+        machine.installation_status.manual = no_ssh
+        machine.hasMonitoring = True
+        user.save()
+    trigger_session_update(user.email, ['monitoring'])
 
-    if dry:
-        return ret_dict
+    # attempt to contact monitor server and enable monitoring for the machine
+    try:
+        _enable_monitoring_monitor(user, backend_id, machine_id)
+    except Exception as exc:
+        with user.lock_n_load():
+            machine = user.backends[backend_id].machines[machine_id]
+            machine.installation_status.state = 'failed'
+            machine.installation_status.error_msg = repr(exc)
+            machine.installation_status.finished_at = time()
+            machine.hasMonitoring = False
+            user.save()
+        trigger_session_update(user.email, ['monitoring'])
+        raise
+
+    with user.lock_n_load():
+        machine = user.backends[backend_id].machines[machine_id]
+        if no_ssh:
+            machine.installation_status.state = 'installing'
+        else:
+            machine.installation_status.state = 'pending'
+        user.save()
+        trigger_session_update(user.email, ['monitoring'])
 
     if not no_ssh:
         # install collectd to the machine
-        async_ssh_command.delay(user.email, backend_id, machine_id,
-                                machine.dns_name, deploy_cmd)
-
-    # attempt to contact monitor server and enable monitoring for the machine
-    _enable_monitoring_monitor(user, backend_id, machine_id)
-
-    # since we succesfully added the machine to the monitor server, save to db
-    with user.lock_n_load():
-        user.backends[backend_id].machines[machine_id].hasMonitoring = True
-        user.save()
-        log.debug("Updating user %s monitor information in mongo.", user.email)
-
-    trigger_session_update(user.email, ['monitoring'])
+        mist.io.tasks.deploy_collectd.delay(user.email, backend_id, machine_id,
+                                            extra_vars)
 
     log_event(user.email, action='enableMon', backendId=backend_id,
               machineId=machine_id, mode="method_logging")
 
-    return ret_dict
+    command = mist.io.methods.get_deploy_collectd_manual_command(
+        extra_vars['uuid'], extra_vars['password'], extra_vars['monitor']
+    )
+
+    return {'extra_vars': extra_vars, 'command': command}
 
 
 def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
@@ -155,6 +177,7 @@ def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
     else:
     # else create the machine object
         machine = Machine()
+
     if not machine.monitor_server:
         machine.monitor_server = choose_monitor_server()
     if not machine.uuid:
@@ -188,6 +211,11 @@ def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
             uuid_entry.save()
         user.save()
         log.debug("Updating user %s monitor information in mongo.", user.email)
+    return {
+        'uuid': machine.uuid,
+        'password': machine.collectd_password,
+        'monitor': urlparse.urlparse(machine.monitor_server.uri).hostname,
+    }
 
 
 def _enable_monitoring_monitor(user, backend_id, machine_id):
@@ -217,20 +245,6 @@ def _enable_monitoring_monitor(user, backend_id, machine_id):
         raise MonitorServerUnavailableError()
 
 
-def _enable_monitoring_deploy_info(uuid):
-    """Fetch the necessary parts and the complete command needed to deploy
-    collectd to a machine. The deploy script is dynamically generated with
-    prefilled values. The http url for the deploy script contains the machine's
-    uuid, an expiration timestamp and a HMAC tag. """
-    # create signed GET deploy_collectd.sh url
-    deploy_kwargs = {'uuid': uuid}
-    if not mac_sign(deploy_kwargs, mac_format='b64', mac_len=22, expires=3600):
-        log.error("Error signing GET deploy_collectd.sh url params")
-        raise InternalServerError()
-    command = deploy_collectd_command(deploy_kwargs)
-    return deploy_kwargs, command
-
-
 def check_monitoring(user):
     """ Return the machines with monitoring enabled, the rules and the user
     details
@@ -243,10 +257,16 @@ def check_monitoring(user):
         metric_dict['machines'] = []
         custom_metrics[metric_id] = metric_dict
     monitored_machines = []
+    monitored_machines_2 = {}
     for backend_id, backend in user.backends.iteritems():
         for machine_id, machine in backend.machines.iteritems():
             if machine.hasMonitoring:
                 monitored_machines.append([backend_id, machine_id])
+                monitored_machines_2[machine.uuid] = {
+                    'backend_id': backend_id,
+                    'machine_id': machine_id,
+                    'installation_status': machine.installation_status.as_dict(),
+                }
                 for metric_id in machine.metrics:
                     if metric_id in custom_metrics:
                         machines = custom_metrics[metric_id]['machines']
@@ -255,6 +275,7 @@ def check_monitoring(user):
     return {
         'current_plan': curr_plan_as_dict(user),
         'machines': monitored_machines,
+        'monitored_machines': monitored_machines_2,
         'rules': rules,
         'builtin_metrics': config.BUILTIN_METRICS,
         'custom_metrics': custom_metrics,
@@ -289,13 +310,9 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
         raise BadRequestError("Machine doesn't appear to have "
                               "monitoring enabled.")
 
-    stdout = ""
     if not no_ssh:
-        #if ssh command fails, or not key on machine, do not return with error
-        try:
-            stdout = _undeploy_collectd(user, backend_id, machine_id, machine.dns_name)
-        except:
-            pass
+        mist.io.tasks.undeploy_collectd.delay(user.email,
+                                              backend_id, machine_id)
 
     # tell monitor server to no longer monitor this uuid
     try:
@@ -326,7 +343,6 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
     trigger_session_update(user.email, ['monitoring'])
     log_event(user.email, action='disableMon', backendId=backend_id,
               machineId=machine_id, mode="method_logging")
-    return stdout
 
 
 def disable_monitoring_backend(user, backend_id, no_ssh=False):
@@ -520,6 +536,21 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
                   resp.status_code, resp.text)
         raise ServiceUnavailableError()
     data = _clean_monitor_metrics(user, resp.json())
+
+    # set activated_at for collectd installation status
+    # if no data previously recieved for machine
+    if not machine.installation_status.activated_at:
+        for val in (point[0] for item in data.values()
+                    for point in item['datapoints']
+                    if point[1] >= machine.installation_status.started_at):
+            if val is not None:
+                with user.lock_n_load():
+                    machine = user.backends[backend_id].machines[machine_id]
+                    machine.installation_status.activated_at = time()
+                    machine.installation_status.state = 'succeeded'
+                    user.save()
+                break
+
     return data
 
 
@@ -1205,3 +1236,26 @@ def get_docker_logs(dock_id):
         segment, data = data[:length], data[length:]
         ret += segment
     return ret
+
+
+def deploy_collectd(user, backend_id, machine_id, extra_vars):
+    with user.lock_n_load():
+        machine = user.backends[backend_id].machines[machine_id]
+        machine.installation_status.state = 'installing'
+        user.save()
+    trigger_session_update(user.email, ['monitoring'])
+
+    ret_dict = mist.io.methods.deploy_collectd(user, backend_id, machine_id,
+                                               extra_vars)
+
+    with user.lock_n_load():
+        machine = user.backends[backend_id].machines[machine_id]
+        if ret_dict['success']:
+            machine.installation_status.state = 'succeeded'
+        else:
+            machine.installation_status.state = 'failed'
+        machine.installation_status.finished_at = time()
+        machine.installation_status.stdout = ret_dict['stdout']
+        machine.installation_status.error_msg = ret_dict['error_msg']
+        user.save()
+    trigger_session_update(user.email, ['monitoring'])

@@ -22,5 +22,6 @@ settings.py
 settings.yaml
 src/paramiko
 src/fabric
+src/deploy_collectd
 *~
 lib64
