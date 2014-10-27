@@ -1143,7 +1143,6 @@ def update_monitoring(request):
     machine_id = request.matchdict['machine']
     action = params.get('action')
     no_ssh = bool(params.get('no_ssh'))
-    dry = bool(params.get('dry'))
     if not action:
         raise RequiredParameterMissingError('action')
 
@@ -1191,36 +1190,16 @@ def update_monitoring(request):
             dns_name=dns_name,
             public_ips=public_ips,
             no_ssh=no_ssh,
-            dry=dry,
         )
         machine = user.backends[backend_id].machines[machine_id]
-        ret_dict['host'] = machine.dns_name
-        return ret_dict  # cmd_output(if not dry), host, deploy_kwargs, command
+        return ret_dict  # extra_vars, command
     else:
         log.debug("Disabling monitoring for %s, backend %s, machine %s",
                   user.email, backend_id, machine_id)
-        output = mist.core.methods.disable_monitoring(
+        mist.core.methods.disable_monitoring(
             user, backend_id, machine_id, no_ssh=no_ssh
         )
-        host = user.backends[backend_id].machines[machine_id].dns_name
-        return {'cmd_output': output, 'host': host}
-
-
-@view_config(route_name='deploy_collectd_script', request_method='GET',
-             renderer='templates/deploy_collectd.txt')
-def deploy_collectd(request):
-    params = dict(params_from_request(request))
-    if not mac_verify(params, mac_format='b64', mac_len=22):
-        raise UnauthorizedError()
-    uuid = params.get('uuid')
-    user = user_from_uuid(uuid)
-    backend_id, machine_id = user.resolve_uuid(uuid)
-    machine = user.backends[backend_id].machines[machine_id]
-    return {
-        'machine_uuid':machine.uuid,
-        'collectd_password':machine.collectd_password,
-        'hostname':urlparse.urlparse(machine.monitor_server.uri).hostname,
-    }
+        return {}
 
 
 @view_config(route_name='stats', request_method='GET', renderer='json')
