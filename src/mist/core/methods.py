@@ -66,7 +66,7 @@ stripe.api_key = config.STRIPE_SECRET_APIKEY
 
 def enable_monitoring(user, backend_id, machine_id,
                       name='', dns_name='', public_ips=None,
-                      no_ssh=False):
+                      no_ssh=False, dry=False):
     """Enable monitoring for a machine.
 
     * Notifies monitor server to enable monitoring for machine.
@@ -87,6 +87,15 @@ def enable_monitoring(user, backend_id, machine_id,
         dns_name=dns_name,
         public_ips=public_ips
     )
+
+    command = mist.io.methods.get_deploy_collectd_manual_command(
+        extra_vars['uuid'], extra_vars['password'], extra_vars['monitor']
+    )
+
+    ret_dict = {'extra_vars': extra_vars, 'command': command}
+
+    if dry:
+        return ret_dict
 
     with user.lock_n_load():
         machine = user.backends[backend_id].machines[machine_id]
@@ -130,11 +139,7 @@ def enable_monitoring(user, backend_id, machine_id,
     log_event(user.email, action='enableMon', backendId=backend_id,
               machineId=machine_id, mode="method_logging")
 
-    command = mist.io.methods.get_deploy_collectd_manual_command(
-        extra_vars['uuid'], extra_vars['password'], extra_vars['monitor']
-    )
-
-    return {'extra_vars': extra_vars, 'command': command}
+    return ret_dict
 
 
 def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
@@ -548,6 +553,8 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step='', metrics=
             if val is not None:
                 with user.lock_n_load():
                     machine = user.backends[backend_id].machines[machine_id]
+                    if not machine.installation_status.finished_at:
+                        machine.installation_status.finished_at = time()
                     machine.installation_status.activated_at = time()
                     machine.installation_status.state = 'succeeded'
                     user.save()

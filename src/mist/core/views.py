@@ -1142,6 +1142,7 @@ def update_monitoring(request):
     machine_id = request.matchdict['machine']
     action = params.get('action')
     no_ssh = bool(params.get('no_ssh'))
+    dry = bool(params.get('dry'))
     if not action:
         raise RequiredParameterMissingError('action')
 
@@ -1189,6 +1190,7 @@ def update_monitoring(request):
             dns_name=dns_name,
             public_ips=public_ips,
             no_ssh=no_ssh,
+            dry=dry,
         )
         machine = user.backends[backend_id].machines[machine_id]
         return ret_dict  # extra_vars, command
