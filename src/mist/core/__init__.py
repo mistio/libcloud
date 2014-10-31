@@ -75,6 +75,8 @@ def main(global_config, **settings):
 
     config.add_route('rules', '/rules')
     config.add_route('rule', '/rules/{rule}')
+    
+    config.add_route('logs', '/logs')
 
     config.add_route('manage', '/manage')
     config.add_route('account', '/account')

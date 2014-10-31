@@ -1,0 +1,11 @@
+{{#link-to "log" view.log}}
+
+    <div class="ui-grid-b">
+        <div class="ui-block-a user-name">{{unbound view.log.email}}</div>
+        <div class="ui-block-b">
+                {{unbound view.log.action}}
+        </div>
+        <div class="grid-block-c">{{unbound view.log.prettyTime}}</div>
+    </div>
+
+{{/link-to}}

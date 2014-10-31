@@ -1664,3 +1664,12 @@ def job_completed_callback(request):
         ret_dict=params.get('ret_dict', {}),
     )
     return {}
+
+@view_config(route_name='logs', request_method='GET', renderer='json')
+def get_logs(request):
+    """Get latest logs"""
+    user = user_from_request(request)
+    if user.role != 'Admin':
+        logs = get_log_events(email=user.email, limit=100)
+    logs = get_log_events(limit=100)
+    return [l for l in logs]

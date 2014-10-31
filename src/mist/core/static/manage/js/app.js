@@ -20,6 +20,7 @@ require.config({
 define( 'app', [
     'jquery',
     'app/controllers/users',
+    'app/controllers/logs',
     'app/controllers/promos',
     'app/controllers/promo_create',
     'app/controllers/user_search',
@@ -32,14 +33,17 @@ define( 'app', [
     'app/views/promo',
     'app/views/promo_list',
     'app/views/promo_create',
+    'app/views/log_list',
     'app/views/confirmation',
     'app/views/user_actions',
     'app/views/user_list_item',
     'app/views/promo_list_item',
+    'app/views/log_list_item',
     'app/templates/templates',
     'ember',
     ], function($,
                 UsersController,
+                LogsController,
                 PromosController,
                 PromoCreateController,
                 UserSearchController,
@@ -52,10 +56,12 @@ define( 'app', [
                 PromoView,
                 PromoListView,
                 PromoCreateView,
+                LogListView,
                 ConfirmationView,
                 UserActionsView,
                 UserListItemView,
                 PromoListItemView,
+                LogListItemView,
                 TemplatesBuild
                 ) {
 
@@ -110,6 +116,10 @@ define( 'app', [
             this.route('promo', {
                 path : '/promos/:promo_id',
             });
+            this.route('logs');
+            this.route('log', {
+                path : '/logs/:log_id',
+            });
         });
 
         App.PromosRoute = Ember.Route.extend({
@@ -134,6 +144,14 @@ define( 'app', [
             exit: function() {
                 Mist.usersController.content.forEach(function(user) {
                     user.set('selected', false);
+                });
+            }
+        });
+
+        App.LogsRoute = Ember.Route.extend({
+            activate: function() {
+                Ember.run.next(function() {
+                    document.title = 'mist.io - logs';
                 });
             }
         });
@@ -178,6 +196,8 @@ define( 'app', [
         App.set('homeView', HomeView);
         App.set('promoView', PromoView);
         App.set('userListView', UserListView);
+        App.set('logListView', LogListView);
+        App.set('logListItemView', LogListItemView);
         App.set('promoListView', PromoListView);
         App.set('promoCreateView', PromoCreateView);
         App.set('userActionsView', UserActionsView);
@@ -189,6 +209,7 @@ define( 'app', [
         // Ember Controllers
 
         App.set('usersController', UsersController.create());
+        App.set('logsController', LogsController.create());
         App.set('promosController', PromosController.create());
         App.set('userSearchController', UserSearchController.create());
         App.set('userActionsController', UserActionsController.create());
@@ -261,6 +282,22 @@ define( 'app', [
         App.prettyDate = function(date) {
             var prt_date = new Date(date*1000);
             return App.getMonthName(prt_date) + ' ' + prt_date.getDate() + ', ' + prt_date.getFullYear();
+        };
+
+        App.prettyDateTime = function(date) {
+            var x = (Date.now()/1000-date);
+            var minutes = Math.floor(x / 60);
+            if (minutes > 60){
+                var prt_date = new Date(date*1000);
+                var hour = prt_date.getHours();
+                var min = prt_date.getMinutes();
+                var sec = prt_date.getSeconds();
+                return App.getMonthName(prt_date) + ' ' + prt_date.getDate() + ', ' + prt_date.getFullYear() + ", " + (hour < 10 ? '0' : '') + hour + ':' + (min < 10 ? '0' : '') + min + ':' + (sec < 10 ? '0' : '') + sec;
+            } else if (minutes > 1) {
+                return minutes + " mins ago";
+            } else {
+                return "just now";
+            }
         };
 
         App.isScrolledToBottom = function(){
@@ -369,7 +406,7 @@ define( 'app', [
                         if (ret.complete)
                             ret.complete(jqXHR.status == 200, jqXHR.responseJSON);
                     }
-                }
+                };
 
                 if ( data && Object.keys(data).length === 0) {
                     delete ajaxObject.data;
