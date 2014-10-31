@@ -66,7 +66,7 @@ stripe.api_key = config.STRIPE_SECRET_APIKEY
 
 def enable_monitoring(user, backend_id, machine_id,
                       name='', dns_name='', public_ips=None,
-                      no_ssh=False):
+                      no_ssh=False, dry=False):
     """Enable monitoring for a machine.
 
     * Notifies monitor server to enable monitoring for machine.
@@ -87,6 +87,15 @@ def enable_monitoring(user, backend_id, machine_id,
         dns_name=dns_name,
         public_ips=public_ips
     )
+
+    command = mist.io.methods.get_deploy_collectd_manual_command(
+        extra_vars['uuid'], extra_vars['password'], extra_vars['monitor']
+    )
+
+    ret_dict = {'extra_vars': extra_vars, 'command': command}
+
+    if dry:
+        return ret_dict
 
     with user.lock_n_load():
         machine = user.backends[backend_id].machines[machine_id]
@@ -130,11 +139,7 @@ def enable_monitoring(user, backend_id, machine_id,
     log_event(user.email, action='enableMon', backendId=backend_id,
               machineId=machine_id, mode="method_logging")
 
-    command = mist.io.methods.get_deploy_collectd_manual_command(
-        extra_vars['uuid'], extra_vars['password'], extra_vars['monitor']
-    )
-
-    return {'extra_vars': extra_vars, 'command': command}
+    return ret_dict
 
 
 def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
@@ -509,7 +514,7 @@ def _clean_monitor_metrics(user, data):
     return dict([_clean_monitor_metric(user, item) for item in data])
 
 
-def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
+def get_stats(user, backend_id, machine_id, start='', stop='', step='', metrics=''):
     """Get all monitor data for this machine
 
     We contact the monitor server to get all collected data for a certain
@@ -522,7 +527,9 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
     if not machine.monitor_server:
         raise NotFoundError("Monitor server not found.")
 
+    # TODO: This should be defined by the user
     metrics = config.BUILTIN_METRICS.keys() + machine.metrics
+
     params = [('metric', metric) for metric in metrics]
     params += [('start', start), ('stop', stop), ('step', step)]
     uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)
@@ -546,6 +553,8 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step=''):
             if val is not None:
                 with user.lock_n_load():
                     machine = user.backends[backend_id].machines[machine_id]
+                    if not machine.installation_status.finished_at:
+                        machine.installation_status.finished_at = time()
                     machine.installation_status.activated_at = time()
                     machine.installation_status.state = 'succeeded'
                     user.save()

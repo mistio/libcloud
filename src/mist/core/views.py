@@ -36,7 +36,6 @@ from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_rand_token
 from mist.core.helpers import mac_sign, mac_verify
-from mist.core.helpers import transform_new_stats_to_old
 
 from mist.core.exceptions import *
 
@@ -668,6 +667,7 @@ def home(request):
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
             'is_core': json.dumps(True),
             'csrf_token': json.dumps(get_csrf_token(request)),
+            'builtin_metrics': json.dumps(config.BUILTIN_METRICS)
         },
         request=request
     )
@@ -1142,6 +1142,7 @@ def update_monitoring(request):
     machine_id = request.matchdict['machine']
     action = params.get('action')
     no_ssh = bool(params.get('no_ssh'))
+    dry = bool(params.get('dry'))
     if not action:
         raise RequiredParameterMissingError('action')
 
@@ -1189,6 +1190,7 @@ def update_monitoring(request):
             dns_name=dns_name,
             public_ips=public_ips,
             no_ssh=no_ssh,
+            dry=dry,
         )
         machine = user.backends[backend_id].machines[machine_id]
         return ret_dict  # extra_vars, command
@@ -1213,15 +1215,16 @@ def get_stats(request):
     start = params.get('start')
     stop = params.get('stop')
     step = params.get('step')
+    metrics = params.get('metrics')
+    request_id = params.get('request_id')
+
     # expression = params.get('expression')
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
     user = user_from_request(request, ext_auth=True)
     data = mist.core.methods.get_stats(user, backend_id, machine_id,
-                                       start, stop, step)
-    v = params.get('v')
-    if v not in (2, '2'):
-        data = transform_new_stats_to_old(data)
+                                       start, stop, step, metrics)
+    data['request_id'] = request_id
     return data
 
 
