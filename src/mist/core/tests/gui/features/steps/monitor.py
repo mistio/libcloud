@@ -27,8 +27,9 @@ def graph_has_value(context, text, value):
     svg = graph.find_element_by_tag_name("svg")
     svg.click()
 
-    popup_value = context.browser.find_element_by_class_name("valuePopUp")
-    if value == popup_value.text:
-        return
-    else:
-        assert False, u'%s graph has not %s value' % (text, value)
+    popups = context.browser.find_elements_by_class_name("valuePopUp")
+
+    for popup in popups:
+        if value == popup.text:
+            return
+    assert False, u'%s graph has not %s value' % (text, value)
