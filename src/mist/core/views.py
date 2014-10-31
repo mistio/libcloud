@@ -36,7 +36,6 @@ from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_rand_token
 from mist.core.helpers import mac_sign, mac_verify
-from mist.core.helpers import transform_new_stats_to_old
 
 from mist.core.exceptions import *
 
@@ -668,6 +667,7 @@ def home(request):
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
             'is_core': json.dumps(True),
             'csrf_token': json.dumps(get_csrf_token(request)),
+            'builtin_metrics': json.dumps(config.BUILTIN_METRICS)
         },
         request=request
     )
@@ -1193,33 +1193,14 @@ def update_monitoring(request):
             dry=dry,
         )
         machine = user.backends[backend_id].machines[machine_id]
-        ret_dict['host'] = machine.dns_name
-        return ret_dict  # cmd_output(if not dry), host, deploy_kwargs, command
+        return ret_dict  # extra_vars, command
     else:
         log.debug("Disabling monitoring for %s, backend %s, machine %s",
                   user.email, backend_id, machine_id)
-        output = mist.core.methods.disable_monitoring(
+        mist.core.methods.disable_monitoring(
             user, backend_id, machine_id, no_ssh=no_ssh
         )
-        host = user.backends[backend_id].machines[machine_id].dns_name
-        return {'cmd_output': output, 'host': host}
-
-
-@view_config(route_name='deploy_collectd_script', request_method='GET',
-             renderer='templates/deploy_collectd.txt')
-def deploy_collectd(request):
-    params = dict(params_from_request(request))
-    if not mac_verify(params, mac_format='b64', mac_len=22):
-        raise UnauthorizedError()
-    uuid = params.get('uuid')
-    user = user_from_uuid(uuid)
-    backend_id, machine_id = user.resolve_uuid(uuid)
-    machine = user.backends[backend_id].machines[machine_id]
-    return {
-        'machine_uuid':machine.uuid,
-        'collectd_password':machine.collectd_password,
-        'hostname':urlparse.urlparse(machine.monitor_server.uri).hostname,
-    }
+        return {}
 
 
 @view_config(route_name='stats', request_method='GET', renderer='json')
@@ -1234,15 +1215,16 @@ def get_stats(request):
     start = params.get('start')
     stop = params.get('stop')
     step = params.get('step')
+    metrics = params.get('metrics')
+    request_id = params.get('request_id')
+
     # expression = params.get('expression')
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
     user = user_from_request(request, ext_auth=True)
     data = mist.core.methods.get_stats(user, backend_id, machine_id,
-                                       start, stop, step)
-    v = params.get('v')
-    if v not in (2, '2'):
-        data = transform_new_stats_to_old(data)
+                                       start, stop, step, metrics)
+    data['request_id'] = request_id
     return data
 
 
