@@ -558,6 +558,7 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step='', metrics=
                     machine.installation_status.activated_at = time()
                     machine.installation_status.state = 'succeeded'
                     user.save()
+                trigger_session_update(user.email, ['monitoring'])
                 break
 
     return data
