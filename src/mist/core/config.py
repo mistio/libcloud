@@ -64,6 +64,8 @@ STRIPE_SECRET_APIKEY = settings.get("STRIPE_SECRET_APIKEY",
 STRIPE_PUBLIC_APIKEY = settings.get("STRIPE_PUBLIC_APIKEY",
                                     "pk_test_u7s8dKkyzAPL1Ne5VD6Vljfz")
 
+MIXPANEL_TOKEN = settings.get("MIXPANEL_TOKEN", "")
+
 GOOGLE_ANALYTICS_ID = settings.get("GOOGLE_ANALYTICS_ID", "")
 
 CSS_BUILD = settings.get("CSS_BUILD", False)
