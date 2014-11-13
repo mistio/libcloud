@@ -1,0 +1,8 @@
+.details {
+    display: none;
+    margin-top: 5px;
+}
+
+.details.info-table {
+	background-color: transparent;
+}
