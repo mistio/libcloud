@@ -8,10 +8,11 @@ require.config({
         jquery: 'lib/jquery-2.1.0.min',
         mobile: 'lib/jquery.mobile-1.4.2.min',
         handlebars: 'lib/handlebars-1.3.0.min',
+        socket: 'lib/socket.io',
     },
     shim: {
         'ember': {
-            deps: ['handlebars', 'text', 'jquery']
+            deps: ['handlebars', 'text', 'jquery', 'socket']
         }
     }
 });
@@ -101,6 +102,10 @@ define( 'app', [
 
         window.Mist = App;
         App.set('ajax', new AJAX(CSRF_TOKEN));
+        App.set('debugSocket', false);
+        App.set('socket', Socket({
+            namespace: '/mist',
+        }));
         App.set('baseUrl', window.location.href.split('/manage')[0]);
 
         CSRF_TOKEN = null;
@@ -482,6 +487,104 @@ define( 'app', [
         };
     }
 });
+
+//
+//
+//  Socket wrapper
+//
+//
+
+
+function Socket (args) {
+
+    var socket = undefined;
+    var initialized = false;
+    var namespace = args.namespace;
+
+    function init () {
+        if (!initialized) {
+            info(namespace, 'initializing');
+            handleDisconnection();
+            addDebuggingWrapper();
+            if (args.onInit instanceof Function)
+                args.onInit(socket);
+        }
+        if (args.onConnect instanceof Function)
+            args.onConnect(socket);
+        initialized = true;
+    };
+
+    function connect () {
+
+        if (socket === undefined) {
+            socket = io.connect(namespace);
+            reconnect();
+        } else if (socket.socket.connected) {
+            info(namespace, 'connected');
+            init();
+        } else if (socket.socket.connecting) {
+            info(namespace, 'connecting');
+            reconnect();
+        } else {
+            socket.socket.connect();
+            reconnect();
+        }
+    }
+
+    function reconnect () {
+        setTimeout(connect, 500);
+    }
+
+    function handleDisconnection () {
+
+        // keep socket connections alive by default
+        if (args.keepAlive !== undefined ? args.keepAlive : true) {
+            // Reconnect if connection fails
+            socket.on('disconnect', function () {
+                warn(namespace, 'disconnected');
+                reconnect();
+            });
+        }
+    }
+
+    function addDebuggingWrapper () {
+
+        // This process basically overrides the .on()
+        // function to enable debugging info on every
+        // response received by the client
+
+        // 1. keep a copy of the original socket.on() function
+        var sockon = socket.on;
+
+        // 2. overide the socket's .on() function
+        socket.on = function (event, callback)  {
+
+            // i. keep a copy of the original callback
+            // This is the function written by us to handle
+            // the response data
+            var cb = callback;
+
+            // ii. overide callback to first print the debugging
+            // information and then call the original callback function
+            // (which is saved in cb variable)
+            callback = function (data) {
+                if (Mist.debugSocket)
+                    info(Mist.prettyTime(new Date()) +
+                        ' | ' + namespace + '/' + event + ' ', data);
+                cb(data);
+            };
+
+            // iii. Call the original .on() function using the modified
+            // callback function
+            return sockon.apply(socket, arguments);
+        };
+    }
+
+    connect();
+
+    return socket;
+}
+
 
 //LOGLEVEL comes from home python view and home.pt
 function log() {
