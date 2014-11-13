@@ -1,5 +1,4 @@
-{{#link-to "log" view.log}}
-
+<a class="ui-btn" {{action "toggleCollapse" target="view"}}>
     <div class="ui-grid-b">
         <div class="ui-block-a user-name">{{unbound view.log.email}}</div>
         <div class="ui-block-b">
@@ -7,5 +6,14 @@
         </div>
         <div class="grid-block-c">{{unbound view.log.prettyTime}}</div>
     </div>
-
-{{/link-to}}
+    <div class="details">
+        <table>
+        {{#each view.details}}
+            <tr>
+                <td>{{this.key}}</td>
+                <td>{{this.value}}</td>
+            </tr>
+        {{/each}}
+        </table>
+    </div>
+</a>

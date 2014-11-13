@@ -1,6 +1,6 @@
 define('app/views/log_list_item', ['app/views/templated'],
     //
-    //  Promo List Item View
+    //  Log List Item View
     //
     //  @returns Class
     //
@@ -17,7 +17,47 @@ define('app/views/log_list_item', ['app/views/templated'],
             //
             //
 
+
+            log: null,
             tagName: 'li',
+            isCollapsed: true,
+
+
+            //
+            //
+            //  Computed Properties
+            //
+            //
+
+
+            details: function () {
+                var details = [];
+                forIn(this.log, function (value, property) {
+                    details.push({
+                        key: property,
+                        value: value instanceof Object ? JSON.stringify(value) : value
+                    });
+                })
+                return details.sort(function (a, b) {
+                    if (a.key > b.key)
+                        return 1;
+                    if (a.key < b.key)
+                        return -1;
+                    return 0;
+                });
+            }.property('log'),
+
+
+            //
+            //
+            //  Initialization
+            //
+            //
+
+
+            load: function () {
+                this.set('isCollapsed', true);
+            }.on('didInsertElement'),
 
 
             //
@@ -26,9 +66,17 @@ define('app/views/log_list_item', ['app/views/templated'],
             //
             //
 
+
             actions: {
-                linkClicked: function () {
-                    Mist.Router.router.transitionTo('log', this.log);
+
+                toggleCollapse: function () {
+                    if (this.get('isCollapsed')) {
+                        this.set('isCollapsed', false);
+                        this.$().find('.details').slideDown();
+                    } else {
+                        this.set('isCollapsed', true);
+                        this.$().find('.details').slideUp();
+                    }
                 }
             }
         });
