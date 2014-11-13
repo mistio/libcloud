@@ -91,10 +91,10 @@ def logging_view_decorator(func):
             log_dict['sudoer'] = real_user
 
         # we save log_dict in mongo logging collection
-        log_event(effective_user,
-                  'request',
-                  request.real_view_name,
-                  response.status_code < 400,
+        log_event(email=effective_user or params.get('email'),
+                  event_type='request',
+                  action=request.real_view_name,
+                  error=response.status_code >= 400,
                   **log_dict)
 
         # if a bad exception didn't occur then return, else log it to file
@@ -320,7 +320,7 @@ def clear_cache(key):
     log.info("clearing cache for key %s" % key)
 
 
-def log_event(email, event_type, action, success=None, **kwargs):
+def log_event(email, event_type, action, error=None, **kwargs):
     """Log dict of the keyword arguments passed"""
 
     connection = MongoClient(config.MONGO_URI)
@@ -337,16 +337,16 @@ def log_event(email, event_type, action, success=None, **kwargs):
             'type': str(event_type),
             'action': str(action),
             'time': time(),
-            'success': success if success is None else bool(success),
+            'error': error if error is not None else False,
             'extra': json.dumps(kwargs),
         }
         logging.save(event)
     except Exception as exc:
         log.warn("failed to log event: %s %s %s %s %s Error %r", user, event_type,
-                 success, action, kwargs, exc)
+                 error, action, kwargs, exc)
 
 
-def get_log_events(email='', event_type='', action='', success=None,
+def get_log_events(email='', event_type='', action='', error=None,
                    start=0, stop=0, limit=0, newest=True):
     """Get logging events"""
 
@@ -359,8 +359,8 @@ def get_log_events(email='', event_type='', action='', success=None,
         query['type'] = event_type
     if action:
         query['action'] = action
-    if success in (True, False):
-        query['success'] = success
+    if error:
+        query['error'] = error
     timerange = {}
     if start:
         timerange['$gte'] = start

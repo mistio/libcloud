@@ -721,7 +721,7 @@ def login(request):
             # check if rate limiting condition just got triggered
             logins = list(get_log_events(
                 email=user.email, event_type='request', action='login',
-                success=False, start=time() - max_logins_period))
+                error=True, start=time() - max_logins_period))
             logins = [login for login in logins
                       if login.get('ip') == ip_from_request(request)]
             if len(logins) > max_logins:
