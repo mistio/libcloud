@@ -1,11 +1,15 @@
-<a class="ui-btn" {{action "toggleCollapse" target="view"}}>
-    <div class="ui-grid-b">
-        <div class="ui-block-a user-name">{{unbound view.log.email}}</div>
-        <div class="ui-block-b">
-                {{unbound view.log.action}}
+<span {{bind-attr class="view.collapsedClass"}}>
+    <a class="ui-btn" {{action "toggleCollapse" target="view"}}>
+
+        <div class="ui-grid-b">
+            <div class="ui-block-a user-name">{{unbound view.log.email}}</div>
+            <div class="ui-block-b">
+                    {{unbound view.log.action}}
+            </div>
+            <div class="grid-block-c">{{unbound view.log.prettyTime}}</div>
         </div>
-        <div class="grid-block-c">{{unbound view.log.prettyTime}}</div>
-    </div>
+    </a>
+
     <div class="details info-table">
         <table>
         {{#each view.details}}
@@ -16,4 +20,4 @@
         {{/each}}
         </table>
     </div>
-</a>
+</span>

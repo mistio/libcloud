@@ -48,6 +48,11 @@ define('app/views/log_list_item', ['app/views/templated'],
             }.property('log'),
 
 
+            collapsedClass: function () {
+                return this.get('isCollapsed') ? '' : 'open';
+            }.property('isCollapsed'),
+
+
             //
             //
             //  Initialization
