@@ -53,6 +53,11 @@ define('app/views/log_list_item', ['app/views/templated'],
             }.property('isCollapsed'),
 
 
+            prettyTime: function () {
+                return Mist.dateFromNow(this.get('log').get('time'));
+            }.property('log'),
+
+
             //
             //
             //  Initialization

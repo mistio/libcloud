@@ -243,6 +243,11 @@ define( 'app', [
             'August','September','October','November','December'][date.getMonth()];
         };
 
+        App.getSortMonthName = function (date) {
+            return ['Jan','Feb','Mar','Apr','May','Jun','Jul',
+            'Aug','Sep','Oct','Nov','Dec'][date.getMonth()];
+        };
+
         App.getPromoIdByUrl = function() {
             return window.location.href.split('/')[5];
         };
@@ -284,6 +289,24 @@ define( 'app', [
             return App.getMonthName(prt_date) + ' ' + prt_date.getDate() + ', ' + prt_date.getFullYear();
         };
 
+        App.prettyTime = function(date) {
+
+            var showDate = false;
+            if (date.getMonth() != new Date().getMonth()) {
+                showDate = true;
+                var day = date.getUTCDate();
+                var month = date.getMonth();
+            }
+
+            var hour = date.getHours();
+            var min = date.getMinutes();
+            var sec = date.getSeconds();
+            return (showDate ? day + '/' + month + ' ': '') +
+                (hour < 10 ? '0' : '') + hour + ':' +
+                (min < 10 ? '0' : '') + min + ':' +
+                (sec < 10 ? '0' : '') + sec;
+        };
+
         App.prettyDateTime = function(date) {
             var x = (Date.now()/1000-date);
             var minutes = Math.floor(x / 60);
@@ -298,6 +321,42 @@ define( 'app', [
             } else {
                 return "just now";
             }
+        };
+
+        App.dateFromNow = function (date) {
+
+            // Convert timestamps to date
+            if (!(date instanceof Date))
+                date = new Date(parseInt(date) * 1000);
+
+            var now = new Date();
+            var diff = now - date;
+            var ret = '';
+
+            if (diff < 10 * TIME_MAP.SECOND)
+                ret = 'now';
+
+            else if (diff < TIME_MAP.MINUTE)
+                ret = parseInt(diff / TIME_MAP.SECOND) + ' sec';
+
+            else if (diff < TIME_MAP.HOUR)
+                ret = parseInt(diff / TIME_MAP.MINUTE) + ' min';
+
+            else if (diff < TIME_MAP.DAY)
+                ret = parseInt(diff / TIME_MAP.HOUR) + ' hour';
+
+            else if (diff < 2 * TIME_MAP.DAY)
+                ret = 'yesterday';
+
+            else if (diff < TIME_MAP.YEAR)
+                ret = Mist.getSortMonthName(date) + ' ' + date.getUTCDate();
+
+            // Add 's' for plural
+            if (ret.charAt(0) != '1' &&
+                (ret == ' sec' || ret == ' min' || ret == ' hour'))
+                    ret = ret + 's';
+
+            return ret;
         };
 
         App.isScrolledToBottom = function(){
@@ -469,4 +528,14 @@ function forIn () {
     var keysLength = keys.length;
     for (var i = 0; i < keysLength; i++)
         callback.call(thisArg, object[keys[i]], keys[i]);
+};
+
+var TIME_MAP = {
+    SECOND: 1000,
+    MINUTE: 60 * 1000,
+    HOUR: 60 * 60 * 1000,
+    DAY: 24 * 60 * 60 * 1000,
+    WEEK: 7 * 24 * 60 * 60 * 1000,
+    MONTH: 30 * 24 * 60 * 60 * 1000,
+    YEAR: 12 * 30 * 24 * 60 * 60 * 1000,
 };

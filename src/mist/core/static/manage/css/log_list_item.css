@@ -23,6 +23,13 @@
     border:none;
 }
 
+#log-list-page a .ui-block-a {
+    text-align: left;
+}
+#log-list-page a .ui-block-c {
+    text-align: right;
+}
+
 #log-list-page li a {
     margin: 0;
 }

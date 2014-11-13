@@ -26,27 +26,6 @@ define('app/models/log', ['ember'],
             machineId: null,
             mode: null,
 
-
-            //
-            //
-            //  Computed Properties
-            //
-            //
-
-
-            prettyTime: function () {
-                return this.time ? Mist.prettyDateTime(new Date(this.time)) : 'never';
-            }.property('time'),
-
-            //
-            //
-            //  Initialization
-            //
-            //
-
-
-            init: function () {
-            }
         });
     }
 );
