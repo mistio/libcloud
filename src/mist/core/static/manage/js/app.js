@@ -308,6 +308,7 @@ define( 'app', [
         };
 
         App.prettyDateTime = function(date) {
+            date = parseInt(date);
             var x = (Date.now()/1000-date);
             var minutes = Math.floor(x / 60);
             if (minutes > 60){
@@ -334,7 +335,7 @@ define( 'app', [
             var ret = '';
 
             if (diff < 10 * TIME_MAP.SECOND)
-                ret = 'now';
+                ret = 'Now';
 
             else if (diff < TIME_MAP.MINUTE)
                 ret = parseInt(diff / TIME_MAP.SECOND) + ' sec';
@@ -346,7 +347,7 @@ define( 'app', [
                 ret = parseInt(diff / TIME_MAP.HOUR) + ' hour';
 
             else if (diff < 2 * TIME_MAP.DAY)
-                ret = 'yesterday';
+                ret = 'Yesterday';
 
             else if (diff < TIME_MAP.YEAR)
                 ret = Mist.getSortMonthName(date) + ' ' + date.getUTCDate();

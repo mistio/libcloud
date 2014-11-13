@@ -55,7 +55,12 @@ define('app/views/log_list_item', ['app/views/templated'],
 
             prettyTime: function () {
                 return Mist.dateFromNow(this.get('log').get('time'));
-            }.property('log'),
+            }.property('log.time'),
+
+
+            fullPrettyTime: function () {
+                return Mist.prettyDateTime(this.get('log').get('time'));
+            }.property('log.time'),
 
 
             //
