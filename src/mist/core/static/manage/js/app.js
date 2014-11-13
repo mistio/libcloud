@@ -352,8 +352,7 @@ define( 'app', [
                 ret = Mist.getSortMonthName(date) + ' ' + date.getUTCDate();
 
             // Add 's' for plural
-            if (ret.charAt(0) != '1' &&
-                (ret == ' sec' || ret == ' min' || ret == ' hour'))
+            if ((ret.charAt(0) != '1') && (ret == ' sec' || ret == ' min' || ret == ' hour'))
                     ret = ret + 's';
 
             return ret;
