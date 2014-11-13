@@ -136,9 +136,6 @@ def enable_monitoring(user, backend_id, machine_id,
         mist.io.tasks.deploy_collectd.delay(user.email, backend_id, machine_id,
                                             extra_vars)
 
-    log_event(user.email, action='enableMon', backendId=backend_id,
-              machineId=machine_id, mode="method_logging")
-
     return ret_dict
 
 
@@ -346,8 +343,6 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
         user.save()
 
     trigger_session_update(user.email, ['monitoring'])
-    log_event(user.email, action='disableMon', backendId=backend_id,
-              machineId=machine_id, mode="method_logging")
 
 
 def disable_monitoring_backend(user, backend_id, no_ssh=False):

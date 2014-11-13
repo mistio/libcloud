@@ -1,4 +1,5 @@
 import os
+import json
 import zlib
 import struct
 import tarfile
@@ -76,30 +77,25 @@ def logging_view_decorator(func):
         for key in anon_params:
             if key in params:
                 params[key] = "***CENSORED***"
-        log_dict.update(
-            email=effective_user,
-            ip=ip_from_request(request),
-            path_info=request.path_info,
-            query_string=request.query_string,
-            user_agent=request.user_agent,
-            params=params,
-            method=request.method,
-            action=request.real_view_name,
-            matchdict=request.matchdict,
-        )
+        log_dict = {
+            'ip': ip_from_request(request),
+            'path': request.path_info,
+            'user_agent': request.user_agent,
+            'params': params,
+            'method': request.method,
+            'code': response.status_code,
+            'body': response.body,
+        }
         # log sudoer info if any
         if effective_user != real_user:
             log_dict['sudoer'] = real_user
 
-        ### log response ###
-        log_dict.update(
-            status_code=response.status_code,
-            response_body=response.body if response.status_code != 200 else '',
-        )
-
         # we save log_dict in mongo logging collection
-        log.debug("API EVENT: %s", log_dict)
-        log_event(**log_dict)
+        log_event(effective_user,
+                  'request',
+                  request.real_view_name,
+                  response.status_code < 400,
+                  **log_dict)
 
         # if a bad exception didn't occur then return, else log it to file
         if not exc_flag:
@@ -324,14 +320,11 @@ def clear_cache(key):
     log.info("clearing cache for key %s" % key)
 
 
-def log_event(email='', **kwargs):
+def log_event(email, event_type, action, success=None, **kwargs):
     """Log dict of the keyword arguments passed"""
 
     connection = MongoClient(config.MONGO_URI)
     logging = connection['mist'].logging
-    kwargs['email'] = email
-    if time not in kwargs:
-        kwargs['time'] = time()
 
     # prevent mongo encoding exception
     if kwargs.get('retVal', None).__class__ is Response:
@@ -339,34 +332,52 @@ def log_event(email='', **kwargs):
         kwargs['retVal'] = [r.status_code, r.body]
 
     try:
-        logging.save(kwargs)
+        event = {
+            'email': str(email),
+            'type': str(event_type),
+            'action': str(action),
+            'time': time(),
+            'success': success if success is None else bool(success),
+            'extra': json.dumps(kwargs),
+        }
+        logging.save(event)
     except Exception as exc:
-        log.warn("failed to log event: %s Error %r", kwargs, exc)
+        log.warn("failed to log event: %s %s %s %s %s Error %r", user, event_type,
+                 success, action, kwargs, exc)
 
 
-def get_log_events(email='', limit=0, newest=True, **kwargs):
-    """Get logging events.
-
-    email: email of user to whom the events correspond. empty email will
-           return all user's log events
-    limit: only return that many events. 0 doens't impose a limit
-    newest: if true (default), return them in reverse chronological order
-    kwargs: filter events by these fields.
-
-    returns a cursor of dicts, each dict being a logged event
-
-    """
+def get_log_events(email='', event_type='', action='', success=None,
+                   start=0, stop=0, limit=0, newest=True):
+    """Get logging events"""
 
     connection = MongoClient(config.MONGO_URI)
     logging = connection['mist'].logging
-
+    query = {}
     if email:
-        kwargs['email'] = email
+        query['email'] = email
+    if event_type:
+        query['type'] = event_type
+    if action:
+        query['action'] = action
+    if success in (True, False):
+        query['success'] = success
+    timerange = {}
+    if start:
+        timerange['$gte'] = start
+    if stop:
+        timerange['$lte'] = stop
+    if timerange:
+        query['time'] = timerange
     order = -1 if newest is True else None
-
-    cursor = logging.find(kwargs).sort('time', order).limit(limit)
-
-    return cursor
+    cursor = logging.find(query).sort('time', order).limit(limit)
+    for event in cursor:
+        event.pop('_id')
+        try:
+            for key, val in json.loads(event.pop('extra')).items():
+                event[key] = val
+        except:
+            pass
+        yield event
 
 
 def zendesk_sso(user, return_to=''):
@@ -381,62 +392,6 @@ def zendesk_sso(user, return_to=''):
     shared_key = 'm62Svl6f9uk66sPVY94IfSMybeWzmVyTlkmsCsRy49ZP4m61'
     token = jwt.encode(payload, shared_key)
     return "https://" + subdomain + ".zendesk.com/access/jwt?jwt=" + token + "&return_to=" + return_to
-
-
-def core_wrapper(func):
-    """This is a decorator function that wraps around certain mist.io.methods.
-
-    It is mainly used to add log event capabilities to methods define in io,
-    without the need to manually redefine them in core.
-
-    """
-    name = func.func_name
-    method_log_event = lambda *args, **kwargs: log_event(
-        *args, mode="method_logging", **kwargs
-    )
-    if name == 'add_backend':
-        @wraps(func)
-        def wrapped_func(*args, **kwargs):
-            ret = func(*args, **kwargs)
-            method_log_event(args[0].email, backend_id=ret, action=name)
-            return ret
-    elif name == 'delete_backend':
-        @wraps(func)
-        def wrapped_func(*args, **kwargs):
-            ret = func(*args, **kwargs)
-            method_log_event(args[0].email, backend_id=args[1], action=name)
-            return ret
-    elif name in ['add_key', 'delete_key']:
-        @wraps(func)
-        def wrapped_func(*args, **kwargs):
-            ret = func(*args, **kwargs)
-            method_log_event(args[0].email, key_id=args[1], action=name)
-            return ret
-    elif name in ['associate_key', 'disassociate_key']:
-        @wraps(func)
-        def wrapped_func(*args, **kwargs):
-            ret = func(*args, **kwargs)
-            method_log_event(args[0].email, key_id=args[1], backend_id=args[2],
-                             machine_id=args[3], action=name)  #FIXME Deploy
-            return ret
-    elif name == 'create_machine':
-        @wraps(func)
-        def wrapped_func(*args, **kwargs):
-            ret = func(*args, **kwargs)
-            method_log_event(args[0].email, backend_id=args[1],
-                             machine_id=ret['id'], action=name)
-            return ret
-    elif name == 'destroy_machine':
-        @wraps(func)
-        def wrapped_func(*args, **kwargs):
-            ret = func(*args, **kwargs)
-            method_log_event(args[0].email, backend_id=args[1],
-                             machine_id=args[2], action=name)
-            return ret
-    else:
-        log.warning("Core_wrapper: %s unrecognised, will not wrap.", name)
-        wrapped_func = func
-    return wrapped_func
 
 
 def send_email(subject, body, recipients, sender=None, bcc=None):

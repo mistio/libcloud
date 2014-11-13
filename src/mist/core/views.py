@@ -314,17 +314,14 @@ def receive_stripe_webhooks(request):
             with user.lock_n_load():
                 user.plans[-1].expiration = time()
                 user.save()
-            # log_event(user.email, action=hook_type)
             ## Currently we don't disable monitoring, we simply notify admins
             subject = "Plan subscription expired (stripe webhook)"
             body = "User: %s\nMonitored machines: %d\nPlan:\n%s" % \
                    (user.email, user.count_mon_machines(), user.plans[-1])
             send_email(subject, body, config.NOTIFICATION_EMAIL)
             # mist.core.methods.disable_monitoring_all(user, no_ssh=True)
-
     except Exception as e:
         action = 'stripeFailed%s' % hook_type
-        # log_event(email='', action=action)
         log.error('Stripe -webhook exception: %s', e)
     return OK
 
@@ -709,43 +706,38 @@ def login(request):
         max_logins = config.FAILED_LOGIN_RATE_LIMIT['max_logins']
         max_logins_period = config.FAILED_LOGIN_RATE_LIMIT['max_logins_period']
         block_period = config.FAILED_LOGIN_RATE_LIMIT['block_period']
-        # we get the last max_logins failed login attempts in chronological order
-        logins = list(get_log_events(user.email,
-                                     limit=max_logins,
-                                     action="bad_login",
-                                     ip=ip_from_request(request)))
-        last_times = [event['time'] for event in reversed(logins)]
-        if last_times:
-            last_time = last_times[-1]
-            last_times = filter(
-                lambda other_time: last_time - other_time <= max_logins_period,
-                last_times
-            )
-            # if maximum failed login attempts in specified interval reached, throttle
-            if len(last_times) == max_logins:
-                secs = int(last_time + block_period - time()) or 1
-                if secs > 0:
-                    raise LoginThrottledError("Try again in %d seconds." % secs)
+
+        # check if rate limiting in place
+        incidents = get_log_events(email=user.email, event_type='incident',
+                                   action='login_rate_limiting',
+                                   start=time()-max_logins_period)
+        incidents = [inc for inc in incidents
+                     if inc.get('ip') == ip_from_request(request)]
+        if len(incidents):
+            secs = incidents[0]['time'] + block_period - time()
+            raise LoginThrottledError("Try again in %d seconds." % secs)
 
         if not user.check_password(password):
-            # log failed log in attempt
-            timestamp = time()
-            log_event(user.email, action="bad_login", ip=ip_from_request(request),
-                      mode="method_logging", time=timestamp)
-            # check if this triggered rate limiting
-            last_times.append(timestamp)
-            if len(last_times) == max_logins:
-                if timestamp - last_times[0] <= max_logins_period:
-                    # alert admins something nasty is going on
-                    subject = config.FAILED_LOGIN_ATTEMPTS_EMAIL_SUBJECT
-                    body = config.FAILED_LOGIN_ATTEMPTS_EMAIL_BODY % (
-                        user.email,
-                        ip_from_request(request),
-                        max_logins,
-                        max_logins_period,
-                        block_period
-                    )
-                    send_email(subject, body, config.NOTIFICATION_EMAIL)
+            # check if rate limiting condition just got triggered
+            logins = list(get_log_events(
+                email=user.email, event_type='request', action='login',
+                success=False, start=time() - max_logins_period))
+            logins = [login for login in logins
+                      if login.get('ip') == ip_from_request(request)]
+            if len(logins) > max_logins:
+                log_event(email=user.email, eventy_type='incident',
+                          action='login_rate_limiting',
+                          ip=ip_from_request(request))
+                # alert admins something nasty is going on
+                subject = config.FAILED_LOGIN_ATTEMPTS_EMAIL_SUBJECT
+                body = config.FAILED_LOGIN_ATTEMPTS_EMAIL_BODY % (
+                    user.email,
+                    ip_from_request(request),
+                    max_logins,
+                    max_logins_period,
+                    block_period
+                )
+                send_email(subject, body, config.NOTIFICATION_EMAIL)
             raise UserUnauthorizedError()
     elif mist_api_token:
         if mist_api_token != user.mist_api_token:
@@ -759,7 +751,6 @@ def login(request):
     with user.lock_n_load():
         user.last_login = time()
         user.save()
-    # log_event(user.email, action='login', ip=ip_from_request(request), mode="method_logging")
 
     if not service:
         # TODO: check that return_to is a local url
@@ -829,8 +820,8 @@ def logout(request):
         log.warn("Su logout")
         del session['su']
         session.save()
-    else:
-        # log_event(session.get('email'), action='logout')
+    elif 'email' in session:
+        log_event(session['email'], 'request', action='logout')
         session.delete()
     return HTTPFound('/')
 
@@ -1665,11 +1656,13 @@ def job_completed_callback(request):
     )
     return {}
 
+
 @view_config(route_name='logs', request_method='GET', renderer='json')
 def get_logs(request):
     """Get latest logs"""
     user = user_from_request(request)
     if user.role != 'Admin':
         logs = get_log_events(email=user.email, limit=100)
-    logs = get_log_events(limit=100)
-    return [l for l in logs]
+    else:
+        logs = get_log_events(limit=100)
+    return list(logs)
