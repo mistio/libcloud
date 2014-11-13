@@ -725,7 +725,7 @@ def login(request):
             logins = [login for login in logins
                       if login.get('ip') == ip_from_request(request)]
             if len(logins) > max_logins:
-                log_event(email=user.email, eventy_type='incident',
+                log_event(email=user.email, event_type='incident',
                           action='login_rate_limiting',
                           ip=ip_from_request(request))
                 # alert admins something nasty is going on
