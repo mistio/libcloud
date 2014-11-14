@@ -63,7 +63,8 @@ def logging_view_decorator(func):
                     not isinstance(context, MistError))
 
         # only continue to log non GET requests (that didn't raise exceptions)
-        if request.method == 'GET' and not exc_flag:
+        if request.method == 'GET' and (not exc_flag or
+                                        request.real_view_name == 'not_found'):
             return response
 
         log_dict = {}
