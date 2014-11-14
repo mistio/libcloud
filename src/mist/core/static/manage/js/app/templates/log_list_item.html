@@ -6,7 +6,12 @@
             <div class="ui-block-b">
                     {{unbound view.log.action}}
             </div>
-            <div class="ui-block-c">{{unbound view.prettyTime}}</div>
+            <div class="ui-block-c">
+                <div>{{unbound view.prettyTime}}</div>
+                {{#if view.log.error}}
+                    <div class="tag">Error</div>
+                {{/if}}
+            </div>
         </div>
     </a>
 

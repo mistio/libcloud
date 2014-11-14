@@ -18,6 +18,11 @@
     white-space: normal;
 }
 
+#log-list-page .ui-block-c div {
+    float: right;
+    margin-left: 10px;
+}
+
 #log-list-page li {
     padding: 0;
     border:none;

@@ -191,12 +191,11 @@ textarea {
     height: 41px;
 }
 
-.checkbox-link .tag {
+.tag {
     border: 1px solid #bfbfbf;
     margin: 1px;
     color: #555 !important;
     padding: 1px 7px;
-    float: right;
     font-size: 12px;
     font-weight: normal;
 }
