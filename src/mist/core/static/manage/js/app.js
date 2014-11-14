@@ -314,19 +314,11 @@ define( 'app', [
 
         App.prettyDateTime = function(date) {
             date = parseInt(date);
-            var x = (Date.now()/1000-date);
-            var minutes = Math.floor(x / 60);
-            if (minutes > 60){
-                var prt_date = new Date(date*1000);
-                var hour = prt_date.getHours();
-                var min = prt_date.getMinutes();
-                var sec = prt_date.getSeconds();
-                return App.getMonthName(prt_date) + ' ' + prt_date.getDate() + ', ' + prt_date.getFullYear() + ", " + (hour < 10 ? '0' : '') + hour + ':' + (min < 10 ? '0' : '') + min + ':' + (sec < 10 ? '0' : '') + sec;
-            } else if (minutes > 1) {
-                return minutes + " mins ago";
-            } else {
-                return "just now";
-            }
+            var prt_date = new Date(date*1000);
+            var hour = prt_date.getHours();
+            var min = prt_date.getMinutes();
+            var sec = prt_date.getSeconds();
+            return App.getMonthName(prt_date) + ' ' + prt_date.getDate() + ', ' + prt_date.getFullYear() + ", " + (hour < 10 ? '0' : '') + hour + ':' + (min < 10 ? '0' : '') + min + ':' + (sec < 10 ? '0' : '') + sec;
         };
 
         App.dateFromNow = function (date) {
