@@ -8,6 +8,7 @@
             </div>
             <div class="ui-block-c">
                 <div>{{unbound view.prettyTime}}</div>
+                <div class="tag">{{unbound view.log.type}}</div>
                 {{#if view.log.error}}
                     <div class="tag">Error</div>
                 {{/if}}
@@ -19,12 +20,12 @@
         <table>
             <tr>
                 <td>Date</td>
-                <td>{{view.fullPrettyTime}}</td>
+                <td>{{unbound view.fullPrettyTime}}</td>
             </tr>
             {{#each view.details}}
                 <tr>
-                    <td>{{this.key}}</td>
-                    <td>{{this.value}}</td>
+                    <td>{{unbound this.key}}</td>
+                    <td>{{unbound this.value}}</td>
                 </tr>
             {{/each}}
         </table>
