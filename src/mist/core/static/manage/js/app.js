@@ -349,12 +349,17 @@ define( 'app', [
             else if (diff < TIME_MAP.YEAR)
                 ret = Mist.getSortMonthName(date) + ' ' + date.getUTCDate();
 
-            // Add 's' for plural
-            if (ret.split(' ')[0] != '1' &&
-                (ret.indexOf('sec') > -1 ||
+
+            if (ret.indexOf('sec') > -1 ||
                 ret.indexOf('min') > -1 ||
-                ret.indexOf('hour') > -1))
+                ret.indexOf('hour') > -1) {
+
+                // Add 's' for plural
+                if (ret.split(' ')[0] != '1')
                     ret = ret + 's';
+
+                ret = ret + ' ago';
+            }
 
             return ret;
         };
