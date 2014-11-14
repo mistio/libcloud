@@ -41,3 +41,12 @@
 #log-list-page span.open a {
     background-color: rgb(214, 214, 214);
 }
+
+
+#log-list-page .details table td:first-child {
+    width: 33%;
+}
+
+#log-list-page .details table td:last-child {
+    width: 66%;
+}
