@@ -33,6 +33,8 @@ define('app/views/log_list_item', ['app/views/templated'],
             details: function () {
                 var details = [];
                 forIn(this.log, function (value, property) {
+                    if (property == 'time')
+                        return;
                     details.push({
                         key: property,
                         value: value instanceof Object ? JSON.stringify(value) : value
