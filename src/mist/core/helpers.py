@@ -384,9 +384,10 @@ def get_log_events(email='', event_type='', action='', error=None,
                     event['action'] = "%s_machine" % event['params']['action']
             elif event['action'] == 'toggle_backend':
                 if 'new_state' in event.get('params', {}):
-                    if event['params']['new_state']:
+                    state = event['params']['new_state']
+                    if state == "1":
                         event['action'] = 'enable_backend'
-                    else:
+                    elif state == "0":
                         event['action'] = 'disable_backend'
             elif event['action'] == 'update_monitoring':
                 if event.get('params', {}).get('action') == 'enable':
