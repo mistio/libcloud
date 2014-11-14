@@ -371,12 +371,28 @@ def get_log_events(email='', event_type='', action='', error=None,
     order = -1 if newest is True else None
     cursor = logging.find(query).sort('time', order).limit(limit)
     for event in cursor:
-        event.pop('_id')
+        event.pop('_id')  # remove mongo _id field
         try:
+            # bring extra key-value pairs to top level
             for key, val in json.loads(event.pop('extra')).items():
                 event[key] = val
         except:
             pass
+        if event['type'] == 'request':
+            if event['action'] == 'machine_actions':
+                if event.get('params', {}).get('action'):
+                    event['action'] = "%s_machine" % event['params']['action']
+            elif event['action'] == 'toggle_backend':
+                if 'new_state' in event.get('params', {}):
+                    if event['params']['new_state']:
+                        event['action'] = 'enable_backend'
+                    else:
+                        event['action'] = 'disable_backend'
+            elif event['action'] == 'update_monitoring':
+                if event.get('params', {}).get('action') == 'enable':
+                    event['action'] == 'enable_monitoring'
+                else:
+                    event['action'] == 'disable_monitoring'
         yield event
 
 
