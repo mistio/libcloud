@@ -769,6 +769,8 @@ def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
     else:
         time_ago = "just now"
     return {
+        'backend_id': backend_id,
+        'machine_id': machine_id,
         'name': machine.name,
         'host': host,  # dns name or ip
         'condition': condition,  # all of load greater than 5 for 2 mins
@@ -791,8 +793,8 @@ def _log_alert(user, rule_id, value, triggered, timestamp,
         'email': user.email,
         'event_type': 'incident',
         'action': 'rule_triggered' if triggered else 'rule_untriggered',
-        'backend_id': backend_id,
-        'machine_id': machine_id,
+        'backend_id': info['backend_id'],
+        'machine_id': info['machine_id'],
         'condition': info['condition'],
         'state': info['state'],
         'value': info['curr_value'],
