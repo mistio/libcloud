@@ -345,6 +345,8 @@ def log_event(email, event_type, action, error=None, **kwargs):
     except Exception as exc:
         log.warn("failed to log event: %s %s %s %s %s Error %r", user, event_type,
                  error, action, kwargs, exc)
+    finally:
+        connection.close()
 
 
 def get_log_events(email='', event_type='', action='', error=None,
@@ -366,7 +368,7 @@ def get_log_events(email='', event_type='', action='', error=None,
     if start:
         timerange['$gte'] = start
     if stop:
-        timerange['$lte'] = stop
+        timerange['$lt'] = stop
     if timerange:
         query['time'] = timerange
     order = -1 if newest is True else None
@@ -396,6 +398,7 @@ def get_log_events(email='', event_type='', action='', error=None,
                 else:
                     event['action'] == 'disable_monitoring'
         yield event
+    connection.close()
 
 
 def zendesk_sso(user, return_to=''):

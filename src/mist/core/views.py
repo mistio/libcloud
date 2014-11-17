@@ -19,6 +19,8 @@ from pyramid.renderers import get_renderer
 from pymongo import MongoClient
 
 from stripe.error import StripeError
+from socketio import socketio_manage
+
 
 from mist.core.helpers import encrypt
 from mist.core.helpers import decrypt
@@ -45,6 +47,10 @@ from mist.core.model import get_ansible_job
 import mist.io.methods
 import mist.core.methods
 import mist.io.views
+
+import mist.io.sockio
+import mist.core.sockio
+
 ## from mist.io.views import *
 from mist.core import exceptions
 
@@ -1666,3 +1672,17 @@ def get_logs(request):
     else:
         logs = get_log_events(limit=100)
     return list(logs)
+
+
+@view_config(route_name='socketio', renderer='json')
+def socketio(request):
+    socketio_manage(
+        request.environ,
+        namespaces={
+            '/mist': mist.io.sockio.MistNamespace,
+            '/shell': mist.io.sockio.ShellNamespace,
+            '/logs': mist.core.sockio.LogsNamespace,
+        },
+        request=request
+    )
+    return {}
