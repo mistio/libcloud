@@ -359,7 +359,12 @@ def get_log_events(email='', event_type='', action='', error=None,
     if email:
         query['email'] = email
     if event_type:
-        query['type'] = event_type
+        if isinstance(event_type, basestring):
+            event_type = event_type.split(',')
+        try:
+            query['type'] = {'$in': list(event_type)}
+        except:
+            pass
     if action:
         query['action'] = action
     if error:

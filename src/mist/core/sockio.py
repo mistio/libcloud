@@ -29,7 +29,9 @@ class LogsNamespace(BaseNamespace):
         self.emit('logs', list(get_log_events(stop=stop, limit=100)))
         while True:
             start, stop = stop, time.time()
-            self.emit('logs', list(get_log_events(start=start, stop=stop)))
+            events = list(get_log_events(start=start, stop=stop))
+            if events:
+                self.emit('logs', events)
             time.sleep(sleep)
 
     def disconnect(self, silent=False):

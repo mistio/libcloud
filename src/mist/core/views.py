@@ -1667,11 +1667,31 @@ def job_completed_callback(request):
 def get_logs(request):
     """Get latest logs"""
     user = user_from_request(request)
-    if user.role != 'Admin':
-        logs = get_log_events(email=user.email, limit=100)
+    params = params_from_request(request)
+    kwargs = {}
+    event_type = params.get('event_type')
+    if event_type:
+        if event_type not in ('request', 'incident'):
+            raise BadRequestError("Invalid event type: %s" % event_type)
+        kwargs['event_type'] = event_type
+    for key in ('error', 'newest'):
+        if key in params:
+            kwargs[key] = params[key]
+    for key in ('start', 'stop', 'limit'):
+        if key in params:
+            try:
+                kwargs[key] = int(params[key])
+            except:
+                raise BadRequestError("Invalid value for '%s': %s" %
+                                      (key, params[key]))
+    if not 0 < kwargs.get('limit', 0) <= 100:
+        kwargs['limit'] = 100
+    if user.role == 'Admin':
+        if 'email' in params:
+            kwargs['email'] = params['email']
     else:
-        logs = get_log_events(limit=100)
-    return list(logs)
+        kwargs['email'] = user.email
+    return list(get_log_events(**kwargs))
 
 
 @view_config(route_name='socketio', renderer='json')
