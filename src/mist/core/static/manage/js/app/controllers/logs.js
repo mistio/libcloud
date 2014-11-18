@@ -56,7 +56,19 @@ define('app/controllers/logs', ['app/models/log', 'ember'],
                         newContent.push(Log.create(log));
                     });
                     this.set('content', newContent);
-                    this.trigger('onUserListChange');
+                    this.trigger('onLogListChange');
+                });
+            },
+
+
+            _prependContent: function (logs) {
+                Ember.run(this, function () {
+                    var additionalContent = [];
+                    logs.forEach(function (log) {
+                        additionalContent.push(Log.create(log));
+                    });
+                    this.get('content').unshiftObjects(additionalContent);
+                    this.trigger('onLogListChange');
                 });
             }
         });
