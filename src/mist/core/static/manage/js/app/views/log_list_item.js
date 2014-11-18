@@ -79,8 +79,8 @@ define('app/views/log_list_item', ['app/views/templated'],
 
 
             isIncident: function () {
-                return this.get('log').get('event_type') == 'incident';
-            }.property('log.event_type'),
+                return this.get('log').get('type') == 'incident';
+            }.property('log.type'),
 
 
             //
