@@ -47,7 +47,7 @@ define('app/views/log_list', ['app/views/page'],
                 }
                 payload.email = terms.join(' ');
 
-                Mist.socket.emit('get_logs', payload);
+                Mist.logsSocket.emit('get_logs', payload);
             },
 
 
