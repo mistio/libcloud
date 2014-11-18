@@ -10,7 +10,9 @@
             </div>
             <div class="ui-block-b">
                 <div class="tag">{{unbound view.log.type}}</div>
-                <div class="tag">{{unbound view.log.email}}</div>
+                {{#if view.filteredEmail}}
+                    <div class="tag">{{unbound view.filteredEmail}}</div>
+                {{/if}}
             </div>
             <div class="ui-block-c">
                 <div>{{unbound view.prettyTime}}</div>

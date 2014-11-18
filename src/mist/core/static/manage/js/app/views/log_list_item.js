@@ -72,6 +72,12 @@ define('app/views/log_list_item', ['app/views/templated'],
             }.property('log.action'),
 
 
+            filteredEmail: function () {
+                var email = this.get('log').get('email');
+                return email !== 'None' ? email : '';
+            }.property('log.email'),
+
+
             //
             //
             //  Initialization
