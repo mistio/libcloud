@@ -106,8 +106,8 @@ define( 'app', [
         App.set('socket', Socket({
             namespace: '/mist',
         }));
-        App.socket.on('get_logs', function (logs) {
-            info('yolo');
+        App.socket.on('logs', function (logs) {
+            Mist.logsController._setContent(logs);
         });
         App.set('baseUrl', window.location.href.split('/manage')[0]);
 
