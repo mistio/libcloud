@@ -169,10 +169,11 @@ def main():
         stop = push_events(start, mp)
     except Exception as exc:
         log.critical("Error pushing events: %r", exc)
-    try:
-        open("mixpanel_last_run", "w").write(str(stop))
-    except Exception as exc:
-        log.error("Error saving last run timestamp: %r", exc)
+    else:
+        try:
+            open("mixpanel_last_run", "w").write(str(stop))
+        except Exception as exc:
+            log.error("Error saving last run timestamp: %r", exc)
 
 
 if __name__ == "__main__":
