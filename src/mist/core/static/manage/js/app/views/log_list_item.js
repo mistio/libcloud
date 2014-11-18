@@ -78,6 +78,11 @@ define('app/views/log_list_item', ['app/views/templated'],
             }.property('log.email'),
 
 
+            isIncident: function () {
+                return this.get('log').get('event_type') == 'incident';
+            }.property('log.event_type'),
+
+
             //
             //
             //  Initialization

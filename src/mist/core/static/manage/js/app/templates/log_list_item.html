@@ -7,6 +7,9 @@
                 {{#if view.log.error}}
                     <div class="ui-btn-icon-notext ui-icon-alert error"></div>
                 {{/if}}
+                {{#if view.isIncident}}
+                    <div>{{unbound view.log.condition}}</div>
+                {{/if}}
             </div>
             <div class="ui-block-b">
                 <div class="tag">{{unbound view.log.type}}</div>

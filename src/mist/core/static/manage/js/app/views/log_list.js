@@ -44,12 +44,14 @@ define('app/views/log_list', ['app/views/page'],
                     },
                 }));
                 this.updateLogTime();
+                Mist.logsController._setContent([]);
             }.on('didInsertElement'),
 
 
             unload: function () {
-                this.get('socket').disconnect();
+                this.get('socket').socket.disconnect();
                 this.set('socket', null);
+                Mist.logsController._setContent([]);
             }.on('willDestroyElement'),
 
 
