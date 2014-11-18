@@ -397,6 +397,10 @@ def get_log_events(email='', event_type='', action='', error=None,
                 event[key] = val
         except:
             pass
+
+        if not event.get('type') or not event.get('action'):
+            log.error("Event missing type or action: %s", event)
+            continue
         if event['type'] == 'request':
             if event['action'] == 'machine_actions':
                 if event.get('params', {}).get('action'):
