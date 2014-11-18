@@ -51,12 +51,12 @@ define('app/views/log_list', ['app/views/page'],
                 info('terms', terms);
                 info('payload', payload);
 
-                Mist.ajax.GET('/logs', payload).success(function (noparam, logs) {
-                    Mist.logsController._setContent(logs);
-                });
-                //$.ajax({url:'/logs', data:payload, success: function (resp) {
+                //Mist.ajax.GET('/logs', payload).success(function (noparam, logs) {
 
-                //}});
+                //});
+                $.ajax({url:'/logs', data:payload, success: function (resp) {
+                    Mist.logsController._setContent(resp);
+                }});
             },
 
 
