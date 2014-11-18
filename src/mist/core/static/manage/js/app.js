@@ -103,15 +103,6 @@ define( 'app', [
         window.Mist = App;
         App.set('ajax', new AJAX(CSRF_TOKEN));
         App.set('debugSocket', true);
-        App.set('socket', Socket({
-            namespace: '/mist',
-        }));
-        App.set('logsSocket', Socket({
-            namespace: '/logs',
-        }));
-        App.logsSocket.on('logs', function (logs) {
-            Mist.logsController._setContent(logs);
-        });
         App.set('baseUrl', window.location.href.split('/manage')[0]);
 
         CSRF_TOKEN = null;

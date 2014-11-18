@@ -18,7 +18,39 @@ define('app/views/log_list', ['app/views/page'],
             //
 
 
+            socket: null,
             filterValue: null,
+
+
+            //
+            //
+            //  Initialization
+            //
+            //
+
+
+            load: function () {
+                var that = this;
+                this.set('socket', Socket({
+                    namespace: '/logs',
+                    keepAlive: false,
+                    onConnect: function () {
+                        that.set('filterValue', '');
+                        that.search();
+                    },
+                    onInit: function (socket) {
+                        socket.on('logs', function (logs) {
+                            that.handleSocketResponse(logs);
+                        });
+                    },
+                }));
+            }.on('didInsertElement'),
+
+
+            unload: function () {
+                this.get('socket').disconnect();
+                this.set('socket', null);
+            }.on('willDestroyElement'),
 
 
             //
@@ -28,7 +60,19 @@ define('app/views/log_list', ['app/views/page'],
             //
 
 
+            handleSocketResponse: function (logs) {
+
+                if (this.get('filterValue')) {
+                    // Prepend logs
+
+                } else {
+                    // Overwrite logs
+                }
+            },
+
+
             search: function () {
+
                 var terms = this.get('filterValue').trim().toLowerCase().split(' ');
 
                 // Generate payload
@@ -47,7 +91,7 @@ define('app/views/log_list', ['app/views/page'],
                 }
                 payload.email = terms.join(' ');
 
-                Mist.logsSocket.emit('get_logs', payload);
+                this.get('socket').emit('get_logs', payload);
             },
 
 

@@ -32,19 +32,7 @@ define('app/controllers/logs', ['app/models/log', 'ember'],
 
             load: function (callback) {
 
-                var that = this;
-                this.set('loading', true);
-                Mist.ajax.GET('/logs', {}).success(function (logs) {
-                    that._setContent(logs);
-                }).error(function () {
-                    that._reload();
-                    Mist.notificationController.notify('Failed to load logs');
-                }).complete(function (success, logs) {
-                    that.set('loading', false);
-                    if (callback) callback(success, logs);
-                });
             }.on('init'),
-
 
 
             //
