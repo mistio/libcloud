@@ -399,9 +399,9 @@ def get_log_events(email='', event_type='', action='', error=None,
                         event['action'] = 'disable_backend'
             elif event['action'] == 'update_monitoring':
                 if event.get('params', {}).get('action') == 'enable':
-                    event['action'] == 'enable_monitoring'
+                    event['action'] = 'enable_monitoring'
                 else:
-                    event['action'] == 'disable_monitoring'
+                    event['action'] = 'disable_monitoring'
         yield event
     connection.close()
 
