@@ -36,7 +36,6 @@ define('app/views/log_list', ['app/views/page'],
                     keepAlive: false,
                     onConnect: function () {
                         that.set('filterValue', '');
-                        that.search();
                     },
                     onInit: function (socket) {
                         socket.on('logs', function (logs) {
@@ -44,6 +43,7 @@ define('app/views/log_list', ['app/views/page'],
                         });
                     },
                 }));
+                this.updateLogTime();
             }.on('didInsertElement'),
 
 
@@ -58,6 +58,19 @@ define('app/views/log_list', ['app/views/page'],
             //  Methods
             //
             //
+
+
+            updateLogTime: function () {
+                if (this.$()) {
+                    Ember.run(this, function () {
+                        Mist.logsController.content.forEach(function (log) {
+                            log.propertyWillChange('time');
+                            log.propertyDidChange('time');
+                        });
+                    });
+                    Ember.run.later(this, this.updateLogTime, 10 * TIME_MAP.SECOND);
+                }
+            },
 
 
             handleSocketResponse: function (logs) {

@@ -25,18 +25,6 @@ define('app/controllers/logs', ['app/models/log', 'ember'],
 
             //
             //
-            //  Initialization
-            //
-            //
-
-
-            load: function (callback) {
-
-            }.on('init'),
-
-
-            //
-            //
             //  Pseudo-Private Methods
             //
             //
