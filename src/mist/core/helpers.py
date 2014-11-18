@@ -74,10 +74,21 @@ def logging_view_decorator(func):
         effective_user = session.get('su') or session.get('email') or ''
         real_user = session.get('email', '')
         params = dict(params_from_request(request))
-        anon_params = ['priv', 'password', 'new_password']
+        anon_params = ('priv', 'password', 'new_password',
+                       'apikey', 'apisecret')
         for key in anon_params:
             if key in params:
                 params[key] = "***CENSORED***"
+        anon_body_params = ('priv', )
+        body = response.body
+        try:
+            bdict = json.loads(body)
+            for key in anon_body_params:
+                if key in bdict:
+                    bdict[key] = "***CENSORED***"
+            body = json.dumps(bdict)
+        except:
+            pass
         log_dict = {
             'ip': ip_from_request(request),
             'path': request.path_info,
@@ -85,7 +96,7 @@ def logging_view_decorator(func):
             'params': params,
             'method': request.method,
             'code': response.status_code,
-            'body': response.body,
+            'body': body,
         }
         # log sudoer info if any
         if effective_user != real_user:
@@ -386,6 +397,10 @@ def get_log_events(email='', event_type='', action='', error=None,
                 event[key] = val
         except:
             pass
+
+        if not event.get('type') or not event.get('action'):
+            log.error("Event missing type or action: %s", event)
+            continue
         if event['type'] == 'request':
             if event['action'] == 'machine_actions':
                 if event.get('params', {}).get('action'):
@@ -399,9 +414,9 @@ def get_log_events(email='', event_type='', action='', error=None,
                         event['action'] = 'disable_backend'
             elif event['action'] == 'update_monitoring':
                 if event.get('params', {}).get('action') == 'enable':
-                    event['action'] == 'enable_monitoring'
+                    event['action'] = 'enable_monitoring'
                 else:
-                    event['action'] == 'disable_monitoring'
+                    event['action'] = 'disable_monitoring'
         yield event
     connection.close()
 
