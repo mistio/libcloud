@@ -1,0 +1,33 @@
+<span {{bind-attr class="view.collapsedClass"}}>
+    <a class="ui-btn" {{action "toggleCollapse" target="view"}}>
+
+        <div class="ui-grid-b">
+            <div class="ui-block-a user-name">{{unbound view.log.email}}</div>
+            <div class="ui-block-b">
+                    {{unbound view.log.action}}
+            </div>
+            <div class="ui-block-c">
+                <div>{{unbound view.prettyTime}}</div>
+                <div class="tag">{{unbound view.log.type}}</div>
+                {{#if view.log.error}}
+                    <div class="tag">Error</div>
+                {{/if}}
+            </div>
+        </div>
+    </a>
+
+    <div class="details info-table">
+        <table>
+            <tr>
+                <td>Date</td>
+                <td>{{unbound view.fullPrettyTime}}</td>
+            </tr>
+            {{#each view.details}}
+                <tr>
+                    <td>{{unbound this.key}}</td>
+                    <td>{{unbound this.value}}</td>
+                </tr>
+            {{/each}}
+        </table>
+    </div>
+</span>

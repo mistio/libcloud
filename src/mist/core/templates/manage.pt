@@ -60,6 +60,9 @@
     <script type="text/x-handlebars" data-template-name="promos">
         {{view Mist.promoListView}}
     </script>
+    <script type="text/x-handlebars" data-template-name="logs">
+        {{view Mist.logListView}}
+    </script>
     <script type="text/x-handlebars" data-template-name="users">
         {{view Mist.userListView}}
     </script>

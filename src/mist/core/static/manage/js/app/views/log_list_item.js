@@ -1,0 +1,101 @@
+define('app/views/log_list_item', ['app/views/templated'],
+    //
+    //  Log List Item View
+    //
+    //  @returns Class
+    //
+    function (TemplatedView) {
+
+        'use strict';
+
+        return TemplatedView.extend({
+
+
+            //
+            //
+            //  Properties
+            //
+            //
+
+
+            log: null,
+            tagName: 'li',
+            isCollapsed: true,
+
+
+            //
+            //
+            //  Computed Properties
+            //
+            //
+
+
+            details: function () {
+                var details = [];
+                forIn(this.log, function (value, property) {
+                    if (property == 'time')
+                        return;
+                    details.push({
+                        key: property,
+                        value: value instanceof Object ? JSON.stringify(value) : value
+                    });
+                })
+                return details.sort(function (a, b) {
+                    if (a.key > b.key)
+                        return 1;
+                    if (a.key < b.key)
+                        return -1;
+                    return 0;
+                });
+            }.property('log'),
+
+
+            collapsedClass: function () {
+                return this.get('isCollapsed') ? '' : 'open';
+            }.property('isCollapsed'),
+
+
+            prettyTime: function () {
+                return Mist.dateFromNow(this.get('log').get('time'));
+            }.property('log.time'),
+
+
+            fullPrettyTime: function () {
+                return Mist.prettyDateTime(this.get('log').get('time'));
+            }.property('log.time'),
+
+
+            //
+            //
+            //  Initialization
+            //
+            //
+
+
+            load: function () {
+                this.set('isCollapsed', true);
+            }.on('didInsertElement'),
+
+
+            //
+            //
+            //  Actions
+            //
+            //
+
+
+            actions: {
+
+                toggleCollapse: function () {
+                    if (this.get('isCollapsed')) {
+                        this.set('isCollapsed', false);
+                        this.$().find('.details').slideDown();
+                    } else {
+                        this.set('isCollapsed', true);
+                        this.$().find('.details').slideUp();
+                    }
+                }
+            }
+        });
+    }
+);

@@ -27,7 +27,7 @@
                 </a>
             </li>
 
-            <li class="ui-li-has-count ui-last-child">
+            <li class="ui-li-has-count">
 
                 <a class="ui-btn ui-btn-icon-right ui-icon-carat-r" href="#/promos">
 
@@ -41,7 +41,22 @@
                     <span class="ui-li-count ui-body-a">{{Mist.promosController.content.length}}</span>
                 </a>
             </li>
-        </ul>
 
+            <li class="ui-li-has-count ui-last-child">
+
+                <a class="ui-btn ui-btn-icon-right ui-icon-carat-r" href="#/logs">
+
+                    Logs
+
+                    {{#if Mist.logsController.loading}}
+
+                        <div class="ajax-loader"></div>
+
+                    {{/if}}
+                    <span class="ui-li-count ui-body-a">{{Mist.logsController.content.length}}</span>
+
+                </a>
+            </li>
+        </ul>
     </div>
 </div>

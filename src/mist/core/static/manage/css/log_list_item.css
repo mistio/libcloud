@@ -1,0 +1,57 @@
+.details {
+    display: none;
+    padding: 5px;
+    box-sizing: border-box;
+}
+
+.details.info-table {
+    background-color: rgb(214, 214, 214);
+}
+
+.details table {
+    width: 100%;
+    table-layout: fixed;
+}
+
+.details table td {
+    word-wrap: break-word;
+    white-space: normal;
+}
+
+#log-list-page .ui-block-c div {
+    float: right;
+    margin-left: 10px;
+}
+
+#log-list-page li {
+    padding: 0;
+    border:none;
+}
+
+#log-list-page a .ui-block-a {
+    text-align: left;
+}
+#log-list-page a .ui-block-c {
+    text-align: right;
+}
+
+#log-list-page li a {
+    margin: 0;
+}
+
+#log-list-page span.open {
+
+}
+
+#log-list-page span.open a {
+    background-color: rgb(214, 214, 214);
+}
+
+
+#log-list-page .details table td:first-child {
+    width: 33%;
+}
+
+#log-list-page .details table td:last-child {
+    width: 66%;
+}
