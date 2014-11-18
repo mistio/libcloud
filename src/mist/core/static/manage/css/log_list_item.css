@@ -22,7 +22,11 @@
     float: right;
     margin-left: 10px;
 }
-
+#log-list-page .ui-block-a div {
+    float: left;
+    top: 5px;
+    position: relative;
+}
 #log-list-page li {
     padding: 0;
     border:none;
@@ -31,6 +35,12 @@
 #log-list-page a .ui-block-a {
     text-align: left;
 }
+
+#log-list-page .ui-block-a div.error {
+    top: 0;
+    left: 5px;
+}
+
 #log-list-page a .ui-block-c {
     text-align: right;
 }

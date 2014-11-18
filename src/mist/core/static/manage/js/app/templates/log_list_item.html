@@ -2,16 +2,18 @@
     <a class="ui-btn" {{action "toggleCollapse" target="view"}}>
 
         <div class="ui-grid-b">
-            <div class="ui-block-a user-name">{{unbound view.log.email}}</div>
+            <div class="ui-block-a">
+                <div>{{unbound view.formatedAction}}</div>
+                {{#if view.log.error}}
+                    <div class="ui-btn-icon-notext ui-icon-alert error"></div>
+                {{/if}}
+            </div>
             <div class="ui-block-b">
-                    {{unbound view.log.action}}
+                <div class="tag">{{unbound view.log.type}}</div>
+                <div class="tag">{{unbound view.log.email}}</div>
             </div>
             <div class="ui-block-c">
                 <div>{{unbound view.prettyTime}}</div>
-                <div class="tag">{{unbound view.log.type}}</div>
-                {{#if view.log.error}}
-                    <div class="tag">Error</div>
-                {{/if}}
             </div>
         </div>
     </a>

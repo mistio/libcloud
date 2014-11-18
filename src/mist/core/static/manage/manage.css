@@ -194,6 +194,7 @@ textarea {
 .tag {
     border: 1px solid #bfbfbf;
     margin: 1px;
+    display: inline-block;
     color: #555 !important;
     padding: 1px 7px;
     font-size: 12px;

@@ -65,6 +65,13 @@ define('app/views/log_list_item', ['app/views/templated'],
             }.property('log.time'),
 
 
+            formatedAction: function () {
+                return this.get('log').get('action').split('_').map(function (word) {
+                    return word.capitalize();
+                }).join(' ');
+            }.property('log.action'),
+
+
             //
             //
             //  Initialization
