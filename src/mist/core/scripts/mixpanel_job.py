@@ -10,23 +10,36 @@ import mixpanel
 
 from mist.core import config
 from mist.core.model import get_all_users
+from mist.core.helpers import get_log_events
 
 
-# Events to be pushed. If mapped to '', they won't be pushed, else they will
-# be pushed with given name. If not in dict, they will be pushed capitalized
-# and underscores will be replaced by spaces.
+# Events to be pushed.
 EVENTS = {
-    'add_backend': 'Add backend',
-    'delete_backend': 'Delete backend',
-    'add_key': 'Add keypair',
-    'delete_key': 'Delete keypair',
-    'create_machine': 'Create machine',
-    'destroy_machine': 'Destroy machine',
-    'associate_key': 'Associate key',
-    'disassociate_key': 'Disassociate key',
-    'enableMon': 'Enable monitoring',
-    'disableMon': 'Disable monitoring',
-    'bad_login': '',
+    'request': (
+        'add_backend',
+        'delete_backend',
+        'enable_backend',
+        'disable_backend',
+        'generate_keypair',
+        'add_key',
+        'delete_key',
+        'create_machine',
+        'destroy_machine',
+        'reboot_machine',
+        'associate_key',
+        'disassociate_key',
+        'enable_monitoring',
+        'disable_monitoring',
+        'update_rule',
+        'delete_rule',
+        'login',
+        'logout',
+    ),
+    'incident': (
+        'login_rate_limiting',
+        'rule_triggered',
+        'rule_untriggered',
+    ),
 }
 
 
@@ -46,6 +59,7 @@ def push_people(mp=None):
     if mp is None:
         mp = mixpanel.Mixpanel(config.MIXPANEL_TOKEN)
     count = 0
+    started = time.time()
     for user in get_all_users():
         try:
             mp.people_set(user.email, {
@@ -63,47 +77,56 @@ def push_people(mp=None):
                 'Registration date': nice_date(user.registration_date),
                 'Activation date': nice_date(user.activation_date),
                 'Last login': nice_date(user.last_login),
+                'Role': user.role or 'user',
             })
         except Exception as exc:
             log.error("Exception while pushing people info: %r", exc)
             continue
         log.debug("Pushed info for %s.", user.email)
         count += 1
-    log.info("Pushed info for %d users.", count)
+    log.info("Pushed info for %d users in %.2f seconds.",
+             count, time.time() - started)
 
 
-def push_events(since=0, mp=None):
+def push_events(start=0, mp=None):
     if mp is None:
         mp = mixpanel.Mixpanel(config.MIXPANEL_TOKEN)
-    if not since:
-        since = time.time() - 60 * 60 * 24
-    conn = pymongo.MongoClient(config.MONGO_URI)
-    coll = conn['mist'].logging
-    count = 0
-    last = time.time()
-    for entry in coll.find({'mode': 'method_logging',
-                            'time': {'$gt': since}}).sort('time'):
+    if not start:
+        start = time.time() - 60 * 60 * 24
+    stop = time.time()
+
+    count, skipped, error = 0, 0, 0
+    log.info("Will scan through and push events from %s until %s",
+             nice_date(start), nice_date(stop))
+    for event in get_log_events(start=start, stop=stop, newest=False):
         try:
-            email = entry.pop('email')
-            event = entry.pop('action')
-            if event in EVENTS:
-                event = EVENTS[event]
-                if not event:
-                    continue
-            else:
-                event = event.capitalize().replace('_', ' ')
-            entry.pop('mode')
-            entry.pop('_id')
-            last = entry.get('time')
-            mp.track(email, event, entry)
-        except Exception as exc:
-            log.error("Error pushing log entry: %r", exc)
+            email = event.pop('email')
+            etype = event['type']
+            action = event.pop('action')
+        except KeyError as exc:
+            log.error("Required param missing from event dict: %s", exc)
+            error += 1
             continue
-        log.debug("Pushed log entry %s for %s.", event, email)
+        if not (email and etype in EVENTS and action in EVENTS[etype]):
+            log.warning("Will not push event with (email, type, action) -> "
+                        "(%s, %s, %s)", email, etype, action)
+            skipped += 1
+            continue
+        ename = action.capitalize().replace('_', ' ')
+        try:
+            mp.track(email, ename, event)
+        except Exception as exc:
+            log.error("Error pushing log entry %s, %s, %s: %r",
+                      email, ename, event, exc)
+            error += 1
+            continue
+        log.debug("Pushed log entry %s, %s, %s", email, ename, event)
         count += 1
-    conn.close()
-    log.info("Pushed %d log entries.", count)
-    return last
+    log.info("Pushed %d log entries in %.2f seconds. "
+             "ok/skipped/error/total: %s/%s/%s/%s",
+             count, time.time() - stop,
+             count, skipped, error, count + skipped + error)
+    return stop
 
 
 def main():
@@ -111,25 +134,27 @@ def main():
         description="Push events and user info to mixpanel."
     )
     parser.add_argument(
-        '-s', '--since', type=float,
+        '-s', '--start', type=float,
         help=("Parse logged events since this timestamp. If not provided, it "
               "will look for a file 'mixpanel_last_run' in current working "
               "directory, otherwise it will default to one hour ago).")
     )
+    parser.add_argument('-v', '--verbose', action='store_true',
+                        help="Set log level to debug")
     args = parser.parse_args()
-    if args.since:
-        since = args.since
+
+    log.setLevel(logging.DEBUG if args.verbose else logging.INFO)
+    log.addHandler(logging.StreamHandler())
+
+    if args.start:
+        start = args.start
     else:
         try:
-            since = float(open("mixpanel_last_run").read())
+            start = float(open("mixpanel_last_run").read())
         except Exception as exc:
             log.warning("Couldn't read last run tstamp from file in cwd: %r",
                         exc)
-            since = time.time() - 3600
-
-    log.setLevel(logging.INFO)
-    log_handler = logging.StreamHandler()
-    log.addHandler(log_handler)
+            start = time.time() - 3600
 
     if not config.MIXPANEL_TOKEN:
         log.critical("Parameter config.MIXPANEL_TOKEN not configured.")
@@ -139,13 +164,13 @@ def main():
     try:
         push_people(mp)
     except Exception as exc:
-        log.error("Error pushing people: %r", exc)
+        log.critical("Error pushing people: %r", exc)
     try:
-        since = push_events(since, mp)
+        stop = push_events(start, mp)
     except Exception as exc:
-        log.error("Error pushing events: %r", exc)
+        log.critical("Error pushing events: %r", exc)
     try:
-        open("mixpanel_last_run", "w").write(str(since))
+        open("mixpanel_last_run", "w").write(str(stop))
     except Exception as exc:
         log.error("Error saving last run timestamp: %r", exc)
 
