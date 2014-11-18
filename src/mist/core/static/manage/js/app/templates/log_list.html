@@ -10,20 +10,12 @@
     </div>
 
     <div role="main" class="ui-content" data-theme="c">
-        <form class="ui-filterable">
-            <div class="ui-input-search ui-body-inherit ui-corner-all ui-shadow-inset ui-input-has-clear">
-                <input id="log-filter" placeholder="Filter logs..." data-inset="false"
-                    data-enhanced="true" data-type="search">
-                <a class="ui-input-clear ui-btn ui-icon-delete ui-btn-icon-notext
-                    ui-corner-allui-input-clear-hidden"></a>
-            </div>
-        </form>
+
+        {{view Mist.TextField id="log-filter" valueBinding="view.filterValue"}}
 
         <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow"
             data-role="listview"
-            data-filter="true"
             data-enhanced="true"
-            data-input="#log-filter"
             data-inset="true">
             {{#each Mist.logsController.content}}
                 {{view Mist.logListItemView logBinding="this"}}
