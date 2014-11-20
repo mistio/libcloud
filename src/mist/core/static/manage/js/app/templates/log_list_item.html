@@ -3,12 +3,14 @@
 
         <div class="ui-grid-b">
             <div class="ui-block-a">
-                <div>{{unbound view.formatedAction}}</div>
+                <div>
+                    {{unbound view.formatedAction}}
+                    {{#if view.isIncident}}
+                         : {{unbound view.log.condition}}
+                    {{/if}}
+                </div>
                 {{#if view.log.error}}
                     <div class="ui-btn-icon-notext ui-icon-alert error"></div>
-                {{/if}}
-                {{#if view.isIncident}}
-                    <div> : {{unbound view.log.condition}}</div>
                 {{/if}}
             </div>
             <div class="ui-block-b">
