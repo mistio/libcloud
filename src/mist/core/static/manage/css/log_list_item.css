@@ -27,6 +27,9 @@
     float: left;
     top: 3px;
     position: relative;
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
 }
 
 #log-list-page li {
