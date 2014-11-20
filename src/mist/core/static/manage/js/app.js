@@ -490,7 +490,6 @@ define( 'app', [
 
 
 function Socket (args) {
-
     var socket = undefined;
     var initialized = false;
     var namespace = args.namespace;
@@ -509,7 +508,6 @@ function Socket (args) {
     };
 
     function connect () {
-
         if (socket === undefined) {
             socket = io.connect(namespace);
             reconnect();
