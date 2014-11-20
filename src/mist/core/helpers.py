@@ -66,6 +66,9 @@ def logging_view_decorator(func):
         if request.method == 'GET' and (not exc_flag or
                                         request.real_view_name == 'not_found'):
             return response
+        elif request.real_view_name in ('rule_triggered', ):
+            # don't log these views no matter what
+            return response
 
         log_dict = {}
 
