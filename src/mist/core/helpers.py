@@ -382,7 +382,7 @@ def get_log_events(email='', event_type='', action='', error=None,
     if action:
         query['action'] = action
     if error:
-        query['error'] = error
+        query['error'] = {'$nin': [None, False]}
     timerange = {}
     if start:
         timerange['$gte'] = start
