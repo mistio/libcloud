@@ -73,9 +73,13 @@ def logging_view_decorator(func):
         log_dict = {}
 
         ### log request ###
-        session = request.environ['beaker.session']
-        effective_user = session.get('su') or session.get('email') or ''
-        real_user = session.get('email', '')
+        try:
+            real_user = effective_user = user_from_request(request).email
+            session = request.environ['beaker.session']
+            if session.get('su'):
+                real_user = session['email']
+        except UserUnauthorizedError:
+            real_user = effective_user = None
         params = dict(params_from_request(request))
         anon_params = ('priv', 'password', 'new_password',
                        'apikey', 'apisecret')
