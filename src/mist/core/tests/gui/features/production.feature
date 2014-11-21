@@ -36,7 +36,7 @@ Feature: Production
     And I wait for 2 seconds
 
     When I delete old emails
-    Then I should receive an email within 120 seconds
+    Then I should receive an email within 160 seconds
     When I remove previous rules
 
   @celery
