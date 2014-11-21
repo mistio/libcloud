@@ -22,6 +22,11 @@ define('app/views/log_list', ['app/views/page'],
             filterValue: null,
             genericTextFilter: null,
 
+            searchJobs: null,
+            searchErrors: null,
+            searchRequests: null,
+            searchIncidents: null,
+
 
             //
             //
@@ -101,18 +106,23 @@ define('app/views/log_list', ['app/views/page'],
 
                 // Generate payload
                 var payload = {};
-                if (terms.indexOf('error') > -1) {
+                if (terms.indexOf('error') > -1 || this.get('searchErrors')) {
                     payload.error = true;
                     terms.removeObject('error');
                 }
-                if (terms.indexOf('request') > -1) {
+                if (terms.indexOf('job') > -1 || this.get('searchJobs')) {
+                    payload.event_type = 'job';
+                    terms.removeObject('job');
+                }
+                if (terms.indexOf('request') > -1 || this.get('searchRequests')) {
                     payload.event_type = 'request';
                     terms.removeObject('request');
                 }
-                if (terms.indexOf('incident') > -1) {
+                if (terms.indexOf('incident') > -1 || this.get('searchIncidents')) {
                     payload.event_type = 'incident';
                     terms.removeObject('incident');
                 }
+
                 var emailReg = /(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))/;
                 var email = null;
                 terms.some(function (term) {
@@ -125,10 +135,34 @@ define('app/views/log_list', ['app/views/page'],
                 payload.email = email;
                 terms.removeObject(email);
 
+                info(payload);
+
                 Mist.logsController._setContent([]);
                 this.set('searching', true);
                 this.set('genericTextFilter', terms);
                 this.get('socket').emit('get_logs', payload);
+            },
+
+
+            //
+            //
+            //  Actions
+            //
+            //
+
+
+            actions: {
+
+                updateFilterFlags: function () {
+                    var all = $('#event-all').is(":checked");
+                    var error = $('#event-error').is(":checked");
+                    this.setProperties({
+                        searchJobs: all || error ? false : $('#event-jobs').is(":checked"),
+                        searchRequests: all || error ? false : $('#event-requests').is(":checked"),
+                        searchIncidents: all || error ? false : $('#event-incidents').is(":checked"),
+                        searchErrors: error,
+                    });
+                },
             },
 
 
@@ -147,6 +181,16 @@ define('app/views/log_list', ['app/views/page'],
                     that.search();
                 }, 1000));
             }.observes('filterValue'),
+
+
+            filterFlagsObserver: function () {
+
+                var that = this;
+                clearTimeout(this.filterLock);
+                this.set('filterLock', setTimeout(function () {
+                    that.search();
+                }, 1000));
+            }.observes('searchJobs', 'searchRequests', 'searchIncidents', 'searchErrors')
         });
     }
 );

@@ -13,12 +13,48 @@
 
         <div class="filter-wrapper">
             <fieldset data-role="controlgroup" data-type="horizontal">
-                <input name="event-jobs" id="event-jobs" data-mini="true" type="checkbox">
+
+                <input name="event"
+                    id="event-all"
+                    data-mini="true"
+                    value="on"
+                    checked="checked"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
+                <label for="event-all">All</label>
+
+
+                <input name="event"
+                    id="event-jobs"
+                    data-mini="true"
+                    value="off"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
                 <label for="event-jobs">Jobs</label>
-                <input name="event-jobs-requests" id="event-jobs-requests" data-mini="true" type="checkbox">
-                <label for="event-jobs-requests">Requests</label>
-                <input name="event-jobs-incidents" id="event-jobs-incidents" data-mini="true" type="checkbox">
-                <label for="event-jobs-incidents">Incidents</label>
+
+                <input name="event"
+                    id="event-requests"
+                    data-mini="true"
+                    value="off"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
+                <label for="event-requests">Requests</label>
+
+                <input name="event"
+                    id="event-incidents"
+                    data-mini="true"
+                    value="off"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
+                <label for="event-incidents">Incidents</label>
+
+                <input name="event"
+                    id="event-error"
+                    data-mini="true"
+                    value="off"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
+                <label for="event-error">Errors</label>
             </fieldset>
             {{view Mist.TextField id="log-filter" valueBinding="view.filterValue" placeholder="Filter logs..."}}
         </div>
