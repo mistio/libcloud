@@ -32,6 +32,21 @@
     text-overflow: ellipsis;
 }
 
+#log-list-page .filter-wrapper {
+    margin-bottom: 20px;
+}
+
+#log-list-page .filter-wrapper fieldset {
+    float: left;
+}
+
+#log-list-page .filter-wrapper .ui-input-text {
+    margin-left: 230px;
+    margin-top: 2px;
+    position: relative;
+    top: 7px;
+}
+
 #log-list-page li {
     padding: 0;
     border:none;

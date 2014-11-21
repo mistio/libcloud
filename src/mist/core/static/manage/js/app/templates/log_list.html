@@ -11,7 +11,17 @@
 
     <div role="main" class="ui-content" data-theme="c">
 
-        {{view Mist.TextField id="log-filter" valueBinding="view.filterValue"}}
+        <div class="filter-wrapper">
+            <fieldset data-role="controlgroup" data-type="horizontal">
+                <input name="event-jobs" id="event-jobs" data-mini="true" type="checkbox">
+                <label for="event-jobs">Jobs</label>
+                <input name="event-jobs-requests" id="event-jobs-requests" data-mini="true" type="checkbox">
+                <label for="event-jobs-requests">Requests</label>
+                <input name="event-jobs-incidents" id="event-jobs-incidents" data-mini="true" type="checkbox">
+                <label for="event-jobs-incidents">Incidents</label>
+            </fieldset>
+            {{view Mist.TextField id="log-filter" valueBinding="view.filterValue" placeholder="Filter logs..."}}
+        </div>
 
         {{#if view.searching}}
             <div class="ajax-loader"></div>
