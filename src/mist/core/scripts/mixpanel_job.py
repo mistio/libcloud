@@ -3,6 +3,7 @@ import time
 import logging
 import argparse
 import datetime
+import httpagentparser
 
 import pymongo
 import mixpanel
@@ -61,11 +62,19 @@ def push_people(mp=None):
     count = 0
     started = time.time()
     for user in get_all_users():
+        if user.user_agent:
+            user_os = httpagentparser.detect(user.user_agent)['os']['name']
+            user_browser = httpagentparser.detect(user.user_agent)['browser']['name']
+        else:
+            user_os = ''
+            user_browser = ''
         try:
             mp.people_set(user.email, {
                 '$email': user.email,
                 '$first_name': user.first_name,
                 '$last_name': user.last_name,
+                '$os': user_os,
+                '$browser': user_browser,
                 'Status': user.status,
                 'Backends': len(user.backends),
                 'Keypairs': len(user.keypairs),
