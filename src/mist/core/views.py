@@ -1677,7 +1677,12 @@ def get_logs(request):
         kwargs['event_type'] = event_type
     for key in ('error', 'newest'):
         if key in params:
-            kwargs[key] = params[key]
+            val = params[key]
+            if val in ('false', 'False', '0'):
+                val = False
+            else:
+                val = True
+            kwargs[key] = val
     for key in ('start', 'stop', 'limit'):
         if key in params:
             try:

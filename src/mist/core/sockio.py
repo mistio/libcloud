@@ -66,7 +66,7 @@ class LogsNamespace(BaseNamespace):
         else:
             start_poller = False
 
-        self.emit(list(get_log_events(**kwargs)))
+        self.emit('logs', list(get_log_events(**kwargs)))
 
         if start_poller:
             log.info("Will start polling")

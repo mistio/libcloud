@@ -10,20 +10,62 @@
     </div>
 
     <div role="main" class="ui-content" data-theme="c">
-        <form class="ui-filterable">
-            <div class="ui-input-search ui-body-inherit ui-corner-all ui-shadow-inset ui-input-has-clear">
-                <input id="log-filter" placeholder="Filter logs..." data-inset="false"
-                    data-enhanced="true" data-type="search">
-                <a class="ui-input-clear ui-btn ui-icon-delete ui-btn-icon-notext
-                    ui-corner-allui-input-clear-hidden"></a>
-            </div>
-        </form>
+
+        <div class="filter-wrapper">
+            <fieldset data-role="controlgroup" data-type="horizontal">
+
+                <input name="event"
+                    id="event-all"
+                    data-mini="true"
+                    value="on"
+                    checked="checked"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
+                <label for="event-all">All</label>
+
+
+                <input name="event"
+                    id="event-jobs"
+                    data-mini="true"
+                    value="off"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
+                <label for="event-jobs">Jobs</label>
+
+                <input name="event"
+                    id="event-requests"
+                    data-mini="true"
+                    value="off"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
+                <label for="event-requests">Requests</label>
+
+                <input name="event"
+                    id="event-incidents"
+                    data-mini="true"
+                    value="off"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
+                <label for="event-incidents">Incidents</label>
+
+                <input name="event"
+                    id="event-error"
+                    data-mini="true"
+                    value="off"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
+                <label for="event-error">Errors</label>
+            </fieldset>
+            {{view Mist.TextField id="log-filter" valueBinding="view.filterValue" placeholder="Filter logs..."}}
+        </div>
+
+        {{#if view.searching}}
+            <div class="ajax-loader"></div>
+        {{/if}}
 
         <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow"
             data-role="listview"
-            data-filter="true"
             data-enhanced="true"
-            data-input="#log-filter"
             data-inset="true">
             {{#each Mist.logsController.content}}
                 {{view Mist.logListItemView logBinding="this"}}

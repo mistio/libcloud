@@ -65,6 +65,24 @@ define('app/views/log_list_item', ['app/views/templated'],
             }.property('log.time'),
 
 
+            formatedAction: function () {
+                return this.get('log').get('action').split('_').map(function (word) {
+                    return word.capitalize();
+                }).join(' ');
+            }.property('log.action'),
+
+
+            filteredEmail: function () {
+                var email = this.get('log').get('email');
+                return email !== 'None' ? email : '';
+            }.property('log.email'),
+
+
+            isIncident: function () {
+                return this.get('log').get('type') == 'incident';
+            }.property('log.type'),
+
+
             //
             //
             //  Initialization

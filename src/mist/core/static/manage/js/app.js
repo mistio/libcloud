@@ -102,10 +102,7 @@ define( 'app', [
 
         window.Mist = App;
         App.set('ajax', new AJAX(CSRF_TOKEN));
-        App.set('debugSocket', false);
-        App.set('socket', Socket({
-            namespace: '/mist',
-        }));
+        App.set('debugSocket', true);
         App.set('baseUrl', window.location.href.split('/manage')[0]);
 
         CSRF_TOKEN = null;
@@ -463,9 +460,9 @@ define( 'app', [
                     complete: function(jqXHR) {
                         if (jqXHR.status == 200) {
                             if (ret.success)
-                                ret.success(jqXHR.responseJSON);
+                                ret.success(jqXHR.responseJSON, jqXHR);
                         } else if (ret.error) {
-                            ret.error(jqXHR.responseText, jqXHR.status);
+                            ret.error(jqXHR.responseText, jqXHR.status, jqXHR);
                         }
                         if (ret.complete)
                             ret.complete(jqXHR.status == 200, jqXHR.responseJSON);
@@ -493,7 +490,6 @@ define( 'app', [
 
 
 function Socket (args) {
-
     var socket = undefined;
     var initialized = false;
     var namespace = args.namespace;
@@ -512,7 +508,6 @@ function Socket (args) {
     };
 
     function connect () {
-
         if (socket === undefined) {
             socket = io.connect(namespace);
             reconnect();

@@ -66,13 +66,20 @@ def logging_view_decorator(func):
         if request.method == 'GET' and (not exc_flag or
                                         request.real_view_name == 'not_found'):
             return response
+        elif request.real_view_name in ('rule_triggered', ):
+            # don't log these views no matter what
+            return response
 
         log_dict = {}
 
         ### log request ###
-        session = request.environ['beaker.session']
-        effective_user = session.get('su') or session.get('email') or ''
-        real_user = session.get('email', '')
+        try:
+            real_user = effective_user = user_from_request(request).email
+            session = request.environ['beaker.session']
+            if session.get('su'):
+                real_user = session['email']
+        except UserUnauthorizedError:
+            real_user = effective_user = None
         params = dict(params_from_request(request))
         anon_params = ('priv', 'password', 'new_password',
                        'apikey', 'apisecret')
@@ -379,7 +386,7 @@ def get_log_events(email='', event_type='', action='', error=None,
     if action:
         query['action'] = action
     if error:
-        query['error'] = error
+        query['error'] = {'$nin': [None, False]}
     timerange = {}
     if start:
         timerange['$gte'] = start

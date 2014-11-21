@@ -25,30 +25,6 @@ define('app/controllers/logs', ['app/models/log', 'ember'],
 
             //
             //
-            //  Initialization
-            //
-            //
-
-
-            load: function (callback) {
-
-                var that = this;
-                this.set('loading', true);
-                Mist.ajax.GET('/logs', {}).success(function (logs) {
-                    that._setContent(logs);
-                }).error(function () {
-                    that._reload();
-                    Mist.notificationController.notify('Failed to load logs');
-                }).complete(function (success, logs) {
-                    that.set('loading', false);
-                    if (callback) callback(success, logs);
-                });
-            }.on('init'),
-
-
-
-            //
-            //
             //  Pseudo-Private Methods
             //
             //
@@ -68,7 +44,19 @@ define('app/controllers/logs', ['app/models/log', 'ember'],
                         newContent.push(Log.create(log));
                     });
                     this.set('content', newContent);
-                    this.trigger('onUserListChange');
+                    this.trigger('onLogListChange');
+                });
+            },
+
+
+            _prependContent: function (logs) {
+                Ember.run(this, function () {
+                    var additionalContent = [];
+                    logs.forEach(function (log) {
+                        additionalContent.push(Log.create(log));
+                    });
+                    this.get('content').unshiftObjects(additionalContent);
+                    this.trigger('onLogListChange');
                 });
             }
         });
