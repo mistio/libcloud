@@ -20,6 +20,7 @@ define('app/views/log_list', ['app/views/page'],
 
             socket: null,
             filterValue: null,
+            genericTextFilter: null,
 
 
             //
@@ -99,10 +100,21 @@ define('app/views/log_list', ['app/views/page'],
                     payload.event_type = 'incident';
                     terms.removeObject('incident');
                 }
-                payload.email = terms.join(' ');
+                var emailReg = /(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))/;
+                var email = null;
+                terms.some(function (term) {
+                    var result = term.match(emailReg);
+                    if (result) {
+                        email = result[0];
+                        return true;
+                    }
+                });
+                payload.email = email;
+                terms.removeObject(email);
 
                 Mist.logsController._setContent([]);
                 this.set('searching', true);
+                this.set('genericTextFilter', terms);
                 this.get('socket').emit('get_logs', payload);
             },
 
