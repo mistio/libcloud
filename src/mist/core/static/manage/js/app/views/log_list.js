@@ -180,17 +180,7 @@ define('app/views/log_list', ['app/views/page'],
                 this.set('filterLock', setTimeout(function () {
                     that.search();
                 }, 1000));
-            }.observes('filterValue'),
-
-
-            filterFlagsObserver: function () {
-
-                var that = this;
-                clearTimeout(this.filterLock);
-                this.set('filterLock', setTimeout(function () {
-                    that.search();
-                }, 1000));
-            }.observes('searchJobs', 'searchRequests', 'searchIncidents', 'searchErrors')
+            }.observes('filterValue', 'searchJobs', 'searchRequests', 'searchIncidents', 'searchErrors'),
         });
     }
 );
