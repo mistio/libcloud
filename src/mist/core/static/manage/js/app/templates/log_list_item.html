@@ -4,7 +4,8 @@
         <div class="ui-grid-b">
             <div class="ui-block-a">
                 <div>
-                    {{unbound view.formatedAction}}{{#if view.isIncident}: {{unbound view.log.condition}}{{/if}}
+                    {{unbound view.formatedAction}}{{#if view.isIncident}}: {{unbound view.log.condition}}
+                    {{/if}}
                 </div>
                 {{#if view.log.error}}
                     <div class="ui-btn-icon-notext ui-icon-alert error"></div>
