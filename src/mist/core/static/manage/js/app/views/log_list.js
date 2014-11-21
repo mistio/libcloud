@@ -76,6 +76,7 @@ define('app/views/log_list', ['app/views/page'],
 
 
             handleSocketResponse: function (logs) {
+                this.set('searching', false);
                 Mist.logsController._prependContent(logs);
             },
 
@@ -101,6 +102,7 @@ define('app/views/log_list', ['app/views/page'],
                 payload.email = terms.join(' ');
 
                 Mist.logsController._setContent([]);
+                this.set('searching', true);
                 this.get('socket').emit('get_logs', payload);
             },
 
@@ -118,7 +120,7 @@ define('app/views/log_list', ['app/views/page'],
                 clearTimeout(this.filterLock);
                 this.set('filterLock', setTimeout(function () {
                     that.search();
-                }, 1500));
+                }, 1000));
             }.observes('filterValue'),
         });
     }

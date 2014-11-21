@@ -13,6 +13,10 @@
 
         {{view Mist.TextField id="log-filter" valueBinding="view.filterValue"}}
 
+        {{#if view.searching}}
+            <div class="ajax-loader"></div>
+        {{/if}}
+
         <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow"
             data-role="listview"
             data-enhanced="true"
