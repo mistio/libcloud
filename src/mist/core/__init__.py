@@ -75,6 +75,8 @@ def main(global_config, **settings):
 
     config.add_route('rules', '/rules')
     config.add_route('rule', '/rules/{rule}')
+    
+    config.add_route('logs', '/logs')
 
     config.add_route('manage', '/manage')
     config.add_route('account', '/account')
@@ -97,6 +99,8 @@ def main(global_config, **settings):
     config.add_route('scripts', '/scripts')
     config.add_route('script', '/scripts/{script_name}')
     config.add_route('script_job', '/scripts/{script_name}/{job_id}')
+
+    config.add_route('socketio', '/socket.io/*remaining')
 
     config.scan()
 

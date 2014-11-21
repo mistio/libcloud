@@ -8,10 +8,11 @@ require.config({
         jquery: 'lib/jquery-2.1.0.min',
         mobile: 'lib/jquery.mobile-1.4.2.min',
         handlebars: 'lib/handlebars-1.3.0.min',
+        socket: 'lib/socket.io',
     },
     shim: {
         'ember': {
-            deps: ['handlebars', 'text', 'jquery']
+            deps: ['handlebars', 'text', 'jquery', 'socket']
         }
     }
 });
@@ -20,6 +21,7 @@ require.config({
 define( 'app', [
     'jquery',
     'app/controllers/users',
+    'app/controllers/logs',
     'app/controllers/promos',
     'app/controllers/promo_create',
     'app/controllers/user_search',
@@ -32,14 +34,17 @@ define( 'app', [
     'app/views/promo',
     'app/views/promo_list',
     'app/views/promo_create',
+    'app/views/log_list',
     'app/views/confirmation',
     'app/views/user_actions',
     'app/views/user_list_item',
     'app/views/promo_list_item',
+    'app/views/log_list_item',
     'app/templates/templates',
     'ember',
     ], function($,
                 UsersController,
+                LogsController,
                 PromosController,
                 PromoCreateController,
                 UserSearchController,
@@ -52,10 +57,12 @@ define( 'app', [
                 PromoView,
                 PromoListView,
                 PromoCreateView,
+                LogListView,
                 ConfirmationView,
                 UserActionsView,
                 UserListItemView,
                 PromoListItemView,
+                LogListItemView,
                 TemplatesBuild
                 ) {
 
@@ -95,6 +102,7 @@ define( 'app', [
 
         window.Mist = App;
         App.set('ajax', new AJAX(CSRF_TOKEN));
+        App.set('debugSocket', true);
         App.set('baseUrl', window.location.href.split('/manage')[0]);
 
         CSRF_TOKEN = null;
@@ -109,6 +117,10 @@ define( 'app', [
             this.route('promos');
             this.route('promo', {
                 path : '/promos/:promo_id',
+            });
+            this.route('logs');
+            this.route('log', {
+                path : '/logs/:log_id',
             });
         });
 
@@ -134,6 +146,14 @@ define( 'app', [
             exit: function() {
                 Mist.usersController.content.forEach(function(user) {
                     user.set('selected', false);
+                });
+            }
+        });
+
+        App.LogsRoute = Ember.Route.extend({
+            activate: function() {
+                Ember.run.next(function() {
+                    document.title = 'mist.io - logs';
                 });
             }
         });
@@ -178,6 +198,8 @@ define( 'app', [
         App.set('homeView', HomeView);
         App.set('promoView', PromoView);
         App.set('userListView', UserListView);
+        App.set('logListView', LogListView);
+        App.set('logListItemView', LogListItemView);
         App.set('promoListView', PromoListView);
         App.set('promoCreateView', PromoCreateView);
         App.set('userActionsView', UserActionsView);
@@ -189,6 +211,7 @@ define( 'app', [
         // Ember Controllers
 
         App.set('usersController', UsersController.create());
+        App.set('logsController', LogsController.create());
         App.set('promosController', PromosController.create());
         App.set('userSearchController', UserSearchController.create());
         App.set('userActionsController', UserActionsController.create());
@@ -220,6 +243,11 @@ define( 'app', [
         App.getMonthName = function (date) {
             return ['January','February','March','April','May','June','July',
             'August','September','October','November','December'][date.getMonth()];
+        };
+
+        App.getSortMonthName = function (date) {
+            return ['Jan','Feb','Mar','Apr','May','Jun','Jul',
+            'Aug','Sep','Oct','Nov','Dec'][date.getMonth()];
         };
 
         App.getPromoIdByUrl = function() {
@@ -261,6 +289,76 @@ define( 'app', [
         App.prettyDate = function(date) {
             var prt_date = new Date(date*1000);
             return App.getMonthName(prt_date) + ' ' + prt_date.getDate() + ', ' + prt_date.getFullYear();
+        };
+
+        App.prettyTime = function(date) {
+
+            var showDate = false;
+            if (date.getMonth() != new Date().getMonth()) {
+                showDate = true;
+                var day = date.getUTCDate();
+                var month = date.getMonth();
+            }
+
+            var hour = date.getHours();
+            var min = date.getMinutes();
+            var sec = date.getSeconds();
+            return (showDate ? day + '/' + month + ' ': '') +
+                (hour < 10 ? '0' : '') + hour + ':' +
+                (min < 10 ? '0' : '') + min + ':' +
+                (sec < 10 ? '0' : '') + sec;
+        };
+
+        App.prettyDateTime = function(date) {
+            date = parseInt(date);
+            var prt_date = new Date(date*1000);
+            var hour = prt_date.getHours();
+            var min = prt_date.getMinutes();
+            var sec = prt_date.getSeconds();
+            return App.getMonthName(prt_date) + ' ' + prt_date.getDate() + ', ' + prt_date.getFullYear() + ", " + (hour < 10 ? '0' : '') + hour + ':' + (min < 10 ? '0' : '') + min + ':' + (sec < 10 ? '0' : '') + sec;
+        };
+
+        App.dateFromNow = function (date) {
+
+            // Convert timestamps to date
+            if (!(date instanceof Date))
+                date = new Date(parseInt(date) * 1000);
+
+            var now = new Date();
+            var diff = now - date;
+            var ret = '';
+
+            if (diff < 10 * TIME_MAP.SECOND)
+                ret = 'Now';
+
+            else if (diff < TIME_MAP.MINUTE)
+                ret = parseInt(diff / TIME_MAP.SECOND) + ' sec';
+
+            else if (diff < TIME_MAP.HOUR)
+                ret = parseInt(diff / TIME_MAP.MINUTE) + ' min';
+
+            else if (diff < TIME_MAP.DAY)
+                ret = parseInt(diff / TIME_MAP.HOUR) + ' hour';
+
+            else if (diff < 2 * TIME_MAP.DAY)
+                ret = 'Yesterday';
+
+            else if (diff < TIME_MAP.YEAR)
+                ret = Mist.getSortMonthName(date) + ' ' + date.getUTCDate();
+
+
+            if (ret.indexOf('sec') > -1 ||
+                ret.indexOf('min') > -1 ||
+                ret.indexOf('hour') > -1) {
+
+                // Add 's' for plural
+                if (ret.split(' ')[0] != '1')
+                    ret = ret + 's';
+
+                ret = ret + ' ago';
+            }
+
+            return ret;
         };
 
         App.isScrolledToBottom = function(){
@@ -362,14 +460,14 @@ define( 'app', [
                     complete: function(jqXHR) {
                         if (jqXHR.status == 200) {
                             if (ret.success)
-                                ret.success(jqXHR.responseJSON);
+                                ret.success(jqXHR.responseJSON, jqXHR);
                         } else if (ret.error) {
-                            ret.error(jqXHR.responseText, jqXHR.status);
+                            ret.error(jqXHR.responseText, jqXHR.status, jqXHR);
                         }
                         if (ret.complete)
                             ret.complete(jqXHR.status == 200, jqXHR.responseJSON);
                     }
-                }
+                };
 
                 if ( data && Object.keys(data).length === 0) {
                     delete ajaxObject.data;
@@ -383,6 +481,102 @@ define( 'app', [
         };
     }
 });
+
+//
+//
+//  Socket wrapper
+//
+//
+
+
+function Socket (args) {
+    var socket = undefined;
+    var initialized = false;
+    var namespace = args.namespace;
+
+    function init () {
+        if (!initialized) {
+            info(namespace, 'initializing');
+            handleDisconnection();
+            addDebuggingWrapper();
+            if (args.onInit instanceof Function)
+                args.onInit(socket);
+        }
+        if (args.onConnect instanceof Function)
+            args.onConnect(socket);
+        initialized = true;
+    };
+
+    function connect () {
+        if (socket === undefined) {
+            socket = io.connect(namespace);
+            reconnect();
+        } else if (socket.socket.connected) {
+            info(namespace, 'connected');
+            init();
+        } else if (socket.socket.connecting) {
+            info(namespace, 'connecting');
+            reconnect();
+        } else {
+            socket.socket.connect();
+            reconnect();
+        }
+    }
+
+    function reconnect () {
+        setTimeout(connect, 500);
+    }
+
+    function handleDisconnection () {
+
+        // keep socket connections alive by default
+        if (args.keepAlive !== undefined ? args.keepAlive : true) {
+            // Reconnect if connection fails
+            socket.on('disconnect', function () {
+                warn(namespace, 'disconnected');
+                reconnect();
+            });
+        }
+    }
+
+    function addDebuggingWrapper () {
+
+        // This process basically overrides the .on()
+        // function to enable debugging info on every
+        // response received by the client
+
+        // 1. keep a copy of the original socket.on() function
+        var sockon = socket.on;
+
+        // 2. overide the socket's .on() function
+        socket.on = function (event, callback)  {
+
+            // i. keep a copy of the original callback
+            // This is the function written by us to handle
+            // the response data
+            var cb = callback;
+
+            // ii. overide callback to first print the debugging
+            // information and then call the original callback function
+            // (which is saved in cb variable)
+            callback = function (data) {
+                if (Mist.debugSocket)
+                    info(Mist.prettyTime(new Date()) +
+                        ' | ' + namespace + '/' + event + ' ', data);
+                cb(data);
+            };
+
+            // iii. Call the original .on() function using the modified
+            // callback function
+            return sockon.apply(socket, arguments);
+        };
+    }
+
+    connect();
+
+    return socket;
+}
+
 
 //LOGLEVEL comes from home python view and home.pt
 function log() {
@@ -416,3 +610,30 @@ function error() {
         }
     } catch(err) {console.log(err);}
 }
+
+
+// forEach like function on objects
+function forIn () {
+
+    var object = arguments[arguments.length - 2];
+    var callback = arguments[arguments.length - 1];
+    var thisArg = arguments.length == 3 ? arguments[0] : undefined;
+
+    if (!(object instanceof Object))
+        return;
+
+    var keys = Object.keys(object);
+    var keysLength = keys.length;
+    for (var i = 0; i < keysLength; i++)
+        callback.call(thisArg, object[keys[i]], keys[i]);
+};
+
+var TIME_MAP = {
+    SECOND: 1000,
+    MINUTE: 60 * 1000,
+    HOUR: 60 * 60 * 1000,
+    DAY: 24 * 60 * 60 * 1000,
+    WEEK: 7 * 24 * 60 * 60 * 1000,
+    MONTH: 30 * 24 * 60 * 60 * 1000,
+    YEAR: 12 * 30 * 24 * 60 * 60 * 1000,
+};

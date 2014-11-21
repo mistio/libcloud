@@ -12,6 +12,8 @@ if (!JS_BUILD) {
     'text!app/templates/user_actions.html',
     'text!app/templates/user_list.html',
     'text!app/templates/user_list_item.html',
+    'text!app/templates/log_list.html',
+    'text!app/templates/log_list_item.html',
     'ember'],
   function() {
     Ember.TEMPLATES['confirmation/html'] = Ember.Handlebars.compile(arguments[0]);
@@ -24,7 +26,8 @@ if (!JS_BUILD) {
     Ember.TEMPLATES['user_actions/html'] = Ember.Handlebars.compile(arguments[7]);
     Ember.TEMPLATES['user_list/html'] = Ember.Handlebars.compile(arguments[8]);
     Ember.TEMPLATES['user_list_item/html'] = Ember.Handlebars.compile(arguments[9]);
-
+    Ember.TEMPLATES['log_list/html'] = Ember.Handlebars.compile(arguments[10]);
+    Ember.TEMPLATES['log_list_item/html'] = Ember.Handlebars.compile(arguments[11]);
     Ember.run.next(function() {
       initialize();
     });
@@ -61,7 +64,7 @@ helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   },contexts:[depth0,depth0],types:["STRING","BOOLEAN"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
   data.buffer.push(">Yes</a>\n            </div>\n\n        </div>\n    </div>\n</div>\n");
   return buffer;
-  
+
 });
 Ember.TEMPLATES["home/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
@@ -69,14 +72,14 @@ helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, hashTypes, hashContexts, self=this, escapeExpression=this.escapeExpression;
 
 function program1(depth0,data) {
-  
-  
+
+
   data.buffer.push("\n                        <div class=\"ajax-loader\"></div>\n                    ");
   }
 
 function program3(depth0,data) {
-  
-  
+
+
   data.buffer.push("\n\n                        <div class=\"ajax-loader\"></div>\n\n                    ");
   }
 
@@ -100,7 +103,7 @@ function program3(depth0,data) {
   data.buffer.push(escapeExpression(helpers._triageMustache.call(depth0, "Mist.promosController.content.length", {hash:{},contexts:[depth0],types:["ID"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
   data.buffer.push("</span>\n                </a>\n            </li>\n        </ul>\n\n    </div>\n</div>\n");
   return buffer;
-  
+
 });
 Ember.TEMPLATES["promo/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
@@ -108,7 +111,7 @@ helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, hashTypes, hashContexts, escapeExpression=this.escapeExpression, self=this;
 
 function program1(depth0,data) {
-  
+
   var buffer = '', hashTypes, hashContexts;
   data.buffer.push("\n                            <span>");
   hashTypes = {};
@@ -119,7 +122,7 @@ function program1(depth0,data) {
   }
 
 function program3(depth0,data) {
-  
+
   var buffer = '', stack1, hashTypes, hashContexts;
   data.buffer.push("\n        <div id=\"promo-users\" data-role=\"collapsible\">\n            <h3>Users (");
   hashTypes = {};
@@ -134,7 +137,7 @@ function program3(depth0,data) {
   return buffer;
   }
 function program4(depth0,data) {
-  
+
   var buffer = '', hashContexts, hashTypes;
   data.buffer.push("\n                <tr>\n                    <td>\n                        <a ");
   hashContexts = {'target': depth0};
@@ -212,7 +215,7 @@ function program4(depth0,data) {
   },contexts:[depth0],types:["STRING"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
   data.buffer.push(">Delete</a>\n    </div>\n\n</div>\n");
   return buffer;
-  
+
 });
 Ember.TEMPLATES["promo_create/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
@@ -220,8 +223,8 @@ helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, hashContexts, hashTypes, escapeExpression=this.escapeExpression, self=this;
 
 function program1(depth0,data) {
-  
-  
+
+
   data.buffer.push("\n                <div class=\"ajax-loader\"></div>\n            ");
   }
 
@@ -324,7 +327,7 @@ function program1(depth0,data) {
   },contexts:[depth0],types:["STRING"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
   data.buffer.push(">Create</a>\n                </div>\n            </div>\n        </div>\n    </div>\n</div>\n");
   return buffer;
-  
+
 });
 Ember.TEMPLATES["promo_list/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
@@ -332,7 +335,7 @@ helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, hashContexts, hashTypes, escapeExpression=this.escapeExpression, self=this;
 
 function program1(depth0,data) {
-  
+
   var buffer = '', hashContexts, hashTypes;
   data.buffer.push("\n                ");
   hashContexts = {'promoBinding': depth0,'class': depth0};
@@ -390,7 +393,7 @@ function program1(depth0,data) {
   },contexts:[depth0],types:["STRING"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
   data.buffer.push(">Delete</a>\n    </div>\n\n</div>\n");
   return buffer;
-  
+
 });
 Ember.TEMPLATES["promo_list_item/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
@@ -398,8 +401,8 @@ helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, hashContexts, hashTypes, escapeExpression=this.escapeExpression, self=this;
 
 function program1(depth0,data) {
-  
-  
+
+
   data.buffer.push("\n                active\n            ");
   }
 
@@ -426,7 +429,7 @@ function program1(depth0,data) {
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n        </div>\n    </div>\n\n</a>\n");
   return buffer;
-  
+
 });
 Ember.TEMPLATES["user/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
@@ -434,7 +437,7 @@ helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, hashTypes, hashContexts, self=this, escapeExpression=this.escapeExpression, helperMissing=helpers.helperMissing;
 
 function program1(depth0,data) {
-  
+
   var buffer = '', stack1, hashTypes, hashContexts;
   data.buffer.push("\r\n            ");
   hashTypes = {};
@@ -445,13 +448,13 @@ function program1(depth0,data) {
   return buffer;
   }
 function program2(depth0,data) {
-  
-  
+
+
   data.buffer.push("\r\n                <div class=\"visible-loader ui-loader ui-corner-all ui-body-b ui-loader-verbose\">\r\n                    <span class=\"ui-icon-loading\"></span>\r\n                    <h1>Loading user</h1>\r\n                </div>\r\n            ");
   }
 
 function program4(depth0,data) {
-  
+
   var buffer = '', hashTypes, hashContexts;
   data.buffer.push("\r\n                            , using promo \"");
   hashTypes = {};
@@ -462,7 +465,7 @@ function program4(depth0,data) {
   }
 
 function program6(depth0,data) {
-  
+
   var buffer = '', hashTypes, hashContexts;
   data.buffer.push("\r\n                <tr>\r\n                    <td>Title: ");
   hashTypes = {};
@@ -477,7 +480,7 @@ function program6(depth0,data) {
   }
 
 function program8(depth0,data) {
-  
+
   var buffer = '', stack1, hashTypes, hashContexts;
   data.buffer.push("\r\n                    <tr>\r\n                        <td>");
   hashTypes = {};
@@ -500,7 +503,7 @@ function program8(depth0,data) {
   return buffer;
   }
 function program9(depth0,data) {
-  
+
   var buffer = '', stack1, stack2, hashTypes, hashContexts, options;
   data.buffer.push("\r\n                                Promo:\r\n                                ");
   hashTypes = {};
@@ -512,7 +515,7 @@ function program9(depth0,data) {
   return buffer;
   }
 function program10(depth0,data) {
-  
+
   var buffer = '', hashTypes, hashContexts;
   data.buffer.push("\r\n                                    ");
   hashTypes = {};
@@ -658,7 +661,7 @@ function program10(depth0,data) {
   },contexts:[depth0],types:["STRING"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
   data.buffer.push(">Actions</a>\r\n        </div>\r\n    </div>\r\n</div>\r\n");
   return buffer;
-  
+
 });
 Ember.TEMPLATES["user_actions/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
@@ -666,7 +669,7 @@ helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, hashContexts, hashTypes, escapeExpression=this.escapeExpression, self=this;
 
 function program1(depth0,data) {
-  
+
   var buffer = '', hashContexts, hashTypes;
   data.buffer.push("\n                <li data-icon=\"false\">\n                    <a class=\"ui-btn ui-mini\"\n                    ");
   hashContexts = {'target': depth0};
@@ -683,7 +686,7 @@ function program1(depth0,data) {
   }
 
 function program3(depth0,data) {
-  
+
   var buffer = '', hashContexts, hashTypes;
   data.buffer.push("\n\n                <a class=\"ui-btn ui-mini ui-btn-corner-all\"\n                    ");
   hashContexts = {'target': depth0};
@@ -714,7 +717,7 @@ function program3(depth0,data) {
   }
 
 function program5(depth0,data) {
-  
+
   var buffer = '', hashContexts, hashTypes;
   data.buffer.push("\n\n                <a class=\"ui-btn ui-mini ui-btn-corner-all\"\n                    ");
   hashContexts = {'target': depth0};
@@ -792,7 +795,7 @@ function program5(depth0,data) {
   },contexts:[depth0],types:["STRING"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
   data.buffer.push(">Back</a>\n\n        </div>\n    </div>\n</div>\n");
   return buffer;
-  
+
 });
 Ember.TEMPLATES["user_list/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
@@ -800,13 +803,13 @@ helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, hashTypes, hashContexts, escapeExpression=this.escapeExpression, self=this;
 
 function program1(depth0,data) {
-  
-  
+
+
   data.buffer.push("\n            <div class=\"ajax-loader\"></div>\n        ");
   }
 
 function program3(depth0,data) {
-  
+
   var buffer = '', hashContexts, hashTypes;
   data.buffer.push("\n                ");
   hashContexts = {'userBinding': depth0,'class': depth0};
@@ -870,7 +873,7 @@ function program3(depth0,data) {
   },contexts:[depth0],types:["STRING"],hashContexts:hashContexts,hashTypes:hashTypes,data:data})));
   data.buffer.push(">Actions</a>\n        </div>\n    </div>\n\n</div>\n");
   return buffer;
-  
+
 });
 Ember.TEMPLATES["user_list_item/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
@@ -878,7 +881,7 @@ helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, stack2, hashContexts, hashTypes, options, escapeExpression=this.escapeExpression, self=this, helperMissing=helpers.helperMissing;
 
 function program1(depth0,data) {
-  
+
   var buffer = '', stack1, hashTypes, hashContexts;
   data.buffer.push("\r\n\r\n    <div class=\"ui-grid-a\">\r\n        <div class=\"ui-block-a user-name\">");
   hashTypes = {};
@@ -903,7 +906,7 @@ function program1(depth0,data) {
   return buffer;
   }
 function program2(depth0,data) {
-  
+
   var buffer = '', hashTypes, hashContexts;
   data.buffer.push("\r\n                <span>");
   hashTypes = {};
@@ -914,7 +917,7 @@ function program2(depth0,data) {
   }
 
 function program4(depth0,data) {
-  
+
   var buffer = '', hashTypes, hashContexts;
   data.buffer.push("\r\n                <span>");
   hashTypes = {};
@@ -925,7 +928,7 @@ function program4(depth0,data) {
   }
 
 function program6(depth0,data) {
-  
+
   var buffer = '', hashTypes, hashContexts;
   data.buffer.push("\r\n                <span>");
   hashTypes = {};
@@ -949,7 +952,7 @@ function program6(depth0,data) {
   if(stack2 || stack2 === 0) { data.buffer.push(stack2); }
   data.buffer.push("\r\n");
   return buffer;
-  
+
 });
 
 Ember.run.next(function() {
