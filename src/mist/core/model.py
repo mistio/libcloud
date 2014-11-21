@@ -262,6 +262,7 @@ class User(mist.io.model.User):
     password_reset_token_created = FloatField()
 
     mist_api_token = StrField()
+    user_agent = StrField()
 
     def get_from_field(self, key, value, flush=False):
         super(User, self).get_from_field(key, value, flush)

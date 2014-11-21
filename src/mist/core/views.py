@@ -756,6 +756,7 @@ def login(request):
     session.save()
     with user.lock_n_load():
         user.last_login = time()
+        user.user_agent = request.user_agent
         user.save()
 
     if not service:
