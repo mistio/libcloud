@@ -78,6 +78,19 @@ define('app/views/log_list', ['app/views/page'],
 
             handleSocketResponse: function (logs) {
                 this.set('searching', false);
+                if (this.genericTextFilter.length)
+                    logs = logs.filter(function (log) {
+                        var keepLog = false;
+                        forIn(this, log, function (value) {
+                            if (typeof value == 'string') {
+                                this.genericTextFilter.some(function (filter) {
+                                    if (value.indexOf(filter) > -1)
+                                        return keepLog = true;
+                                }, this);
+                            }
+                        });
+                        return keepLog;
+                    }, this);
                 Mist.logsController._prependContent(logs);
             },
 
