@@ -1,0 +1,79 @@
+<div id="log-list-page" class="ui-page-active ui-page ui-page-theme-a">
+
+    <div class="ui-header ui-bar-b">
+
+        <a class="ui-btn ui-btn-left ui-btn-icon-left ui-icon-home
+            ui-corner-all responsive-button" href="#">Home</a>
+
+        <h1 class="ui-title">Logs</h1>
+
+    </div>
+
+    <div role="main" class="ui-content" data-theme="c">
+
+        <div class="filter-wrapper">
+            <fieldset data-role="controlgroup" data-type="horizontal">
+
+                <input name="event"
+                    id="event-all"
+                    data-mini="true"
+                    value="on"
+                    checked="checked"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
+                <label for="event-all">All</label>
+
+
+                <input name="event"
+                    id="event-jobs"
+                    data-mini="true"
+                    value="off"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
+                <label for="event-jobs">Jobs</label>
+
+                <input name="event"
+                    id="event-requests"
+                    data-mini="true"
+                    value="off"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
+                <label for="event-requests">Requests</label>
+
+                <input name="event"
+                    id="event-incidents"
+                    data-mini="true"
+                    value="off"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
+                <label for="event-incidents">Incidents</label>
+
+                <input name="event"
+                    id="event-error"
+                    data-mini="true"
+                    value="off"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
+                <label for="event-error">Errors</label>
+            </fieldset>
+            {{view Mist.TextField id="log-filter" valueBinding="view.filterValue" placeholder="Filter logs..."}}
+        </div>
+
+        {{#if view.searching}}
+            <div class="ajax-loader"></div>
+        {{/if}}
+
+        <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow"
+            data-role="listview"
+            data-enhanced="true"
+            data-inset="true">
+            {{#each Mist.logsController.content}}
+                {{view Mist.logListItemView logBinding="this"}}
+            {{/each}}
+        </ul>
+
+        <div class="mid-padding"></div>
+
+    </div>
+
+</div>

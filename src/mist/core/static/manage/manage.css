@@ -5,6 +5,7 @@
 @import url('css/user.css');
 @import url('css/promo.css');
 @import url('css/user_list.css');
+@import url('css/log_list_item.css');
 @import url('css/promo_list.css');
 @import url('css/promo_create.css');
 @import url('css/confirmation.css');
@@ -190,12 +191,12 @@ textarea {
     height: 41px;
 }
 
-.checkbox-link .tag {
+.tag {
     border: 1px solid #bfbfbf;
     margin: 1px;
+    display: inline-block;
     color: #555 !important;
     padding: 1px 7px;
-    float: right;
     font-size: 12px;
     font-weight: normal;
 }
@@ -271,8 +272,10 @@ textarea {
 
 
 /* Info table
------------------------------------------------------------------------------------------------------------*/
-
+------------------------------------------------------------------------------*/
+.info-table {
+    width: 100%;
+}
 .info-table td {
     margin: 0;
     width: 50%;
@@ -280,13 +283,21 @@ textarea {
     padding: 10px 12px;
     border-bottom: 1px solid #CFCFCF;
 }
-
 .info-table tr td:nth-child(2) {
     font-weight: bold;
 }
-
+.info-table tr {
+    background-color: #F7F7F7;
+}
+.info-table .ip {
+    display: inline-block;
+}
 .info-table {
     border-collapse: collapse;
     width: 100%;
     background: #fff;
+}
+
+.info-table tr {
+    border: 1px solid #ccc;
 }
