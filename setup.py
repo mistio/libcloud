@@ -21,6 +21,8 @@ requires = [
     'passlib',
     'pygithub',
     'watchdog',
+    'mixpanel-py',
+    'httpagentparser',
 ]
 
 setup(name='mist.core',
@@ -54,6 +56,7 @@ setup(name='mist.core',
             'update_customer_data = mist.core.scripts.customer_io:update_customer_data',
             'manage_users = mist.core.scripts.manage_users.script:main',
             'gh_exc = mist.core.scripts.gh_exc:main',
+            'mixpanel_job = mist.core.scripts.mixpanel_job:main',
          ],
         'paste.app_factory': [
             'main = mist.core:main',
