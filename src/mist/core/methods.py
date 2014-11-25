@@ -274,7 +274,7 @@ def check_monitoring(user):
                         machines = custom_metrics[metric_id]['machines']
                         machines.append((backend_id, machine_id))
     rules = {rule_id: user.rules[rule_id].as_dict() for rule_id in user.rules}
-    return {
+    ret = {
         'current_plan': curr_plan_as_dict(user),
         'machines': monitored_machines,
         'monitored_machines': monitored_machines_2,
@@ -289,6 +289,10 @@ def check_monitoring(user):
             'number_of_people': user.feedback.number_of_people
         }
     }
+    for key in ('builtin_metrics', 'custom_metrics'):
+        for metric_id in ret[key]:
+            ret[key][metric_id]['id'] = metric_id
+    return ret
 
 
 def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
@@ -599,6 +603,8 @@ def find_metrics(user, backend_id, machine_id):
         raise ServiceUnavailableError()
 
     metrics = _clean_monitor_metrics(user, resp.json())
+    for metric_id in metrics:
+        metrics[metric_id]['id'] = metric_id
 
     ## # complex custom metrics won't appear unless manually added
     ## for metric_id in machine.metrics:
