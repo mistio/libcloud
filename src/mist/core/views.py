@@ -1391,6 +1391,8 @@ def update_rule(request):
             # sanitize reminder offset (cast to int) and enforce that it's a multiple
             # of 60 so that it can be displayed as minutes in the ui
             reminder_offset = int(reminder_offset)
+            if reminder_offset < 0:
+                raise ValueError()
             reminder_offset -= reminder_offset % 60
         except (ValueError, TypeError):
             raise BadRequestError("Invalid value for reminder_offset: %r" % reminder_offset)
