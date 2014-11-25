@@ -1107,7 +1107,11 @@ def check_monitoring(request):
     """Check which machines have monitoring enabled."""
 
     user = user_from_request(request, ext_auth=True)
-    return mist.core.methods.check_monitoring(user)
+    ret = mist.core.methods.check_monitoring(user)
+    for key in ('builtin_metrics', 'custom_metrics'):
+        for metric_id in ret[key]:
+            ret[key][metric_id]['id'] = metric_id
+    return ret
 
 
 @view_config(route_name='loadavg', request_method='GET')
@@ -1232,7 +1236,10 @@ def find_metrics(request):
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
-    return mist.core.methods.find_metrics(user, backend_id, machine_id)
+    ret = mist.core.methods.find_metrics(user, backend_id, machine_id)
+    for metric_id in ret:
+        ret[metric_id]['id'] = metric_id
+    return ret
 
 
 @view_config(route_name='metrics', request_method='PUT', renderer='json')
