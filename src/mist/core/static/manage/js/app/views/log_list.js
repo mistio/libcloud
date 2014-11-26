@@ -18,6 +18,7 @@ define('app/views/log_list', ['app/views/page'],
             //
 
 
+            isPolling: false,
             socket: null,
             filterValue: null,
             genericTextFilter: null,
@@ -42,6 +43,7 @@ define('app/views/log_list', ['app/views/page'],
                     keepAlive: false,
                     onConnect: function () {
                         that.set('filterValue', '');
+                        this.set('isPolling', true);
                     },
                     onInit: function (socket) {
                         socket.on('logs', function (logs) {
@@ -159,11 +161,26 @@ define('app/views/log_list', ['app/views/page'],
 
 
             windowScrolled: function () {
-                if (Mist.isScrolledToBottom()) {
-                    this.fetchHistory();
-                } /*else if (Mist.isScrolledToTop()) {
-                    this.poll();
-                }*/
+                if (Mist.isScrolledToTop())
+                    this.continuePoll();
+                else {
+                    this.set('isPolling', false);
+                    if (Mist.isScrolledToBottom())
+                        this.fetchHistory();
+                }
+            },
+
+
+            continuePoll: function () {
+                info('would poll');
+                if (this.get('isPolling'))
+                    return;
+                info('will poll');
+                this.set('isPolling', true);
+                var payload = this.get('payload');
+                payload.start = Mist.logsController.content[0].time;
+                payload.stop = null;
+                this.get('socket').emit('get_logs', payload);
             },
 
 

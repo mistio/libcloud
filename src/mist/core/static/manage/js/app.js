@@ -367,6 +367,10 @@ define( 'app', [
             return distanceToTop - top < 20;
         };
 
+        App.isScrolledToTop = function () {
+            return window.pageYOffset <= 20;
+        };
+
         App.switchElementVisibility = function(elementSelector) {
             var element = $('#' + elementSelector);
             if (element.css('display') == 'none')
