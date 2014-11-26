@@ -92,6 +92,9 @@ define('app/views/log_list', ['app/views/page'],
 
             handleSocketResponse: function (logs) {
                 this.set('searching', false);
+                if (this.get('payload').start !== null)
+                    logs.removeObjects(logs.filterBy('time', this.get('payload').start));
+
                 if (this.genericTextFilter.length)
                     logs = logs.filter(function (log) {
                         var keepLog = false;
