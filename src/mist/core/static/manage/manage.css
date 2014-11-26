@@ -54,7 +54,9 @@ body {
 .ui-page-active {
     min-height: 100% !important;
 }
-
+.ui-page-active {
+    min-height: 100% !important;
+}
 .small-padding {
     height: 10px;
     width: 100%;
