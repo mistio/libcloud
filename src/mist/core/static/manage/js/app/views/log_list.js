@@ -56,7 +56,7 @@ define('app/views/log_list', ['app/views/page'],
                     $(window).on('scroll', function (e) {
                         that.set('pageYOffset', window.pageYOffset);
                     });
-                }, 500);
+                }, 1000);
 
                 this.updateLogTime();
                 Mist.logsController._setContent([]);
@@ -101,7 +101,7 @@ define('app/views/log_list', ['app/views/page'],
                         forIn(this, log, function (value) {
                             if (typeof value == 'string') {
                                 this.genericTextFilter.some(function (filter) {
-                                    if (value.indexOf(filter) > -1)
+                                    if (value.toLowerCase().indexOf(filter) > -1)
                                         return keepLog = true;
                                 }, this);
                             }
@@ -111,12 +111,9 @@ define('app/views/log_list', ['app/views/page'],
                 if (this.get('fetchingHistory')) {
                     Mist.logsController._appendContent(logs);
                     this.set('fetchingHistory', false);
-                    info('append');
                 } else {
                     Mist.logsController._prependContent(logs);
-                    info('prepend');
                 }
-
             },
 
 
