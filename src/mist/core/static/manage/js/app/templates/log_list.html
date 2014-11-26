@@ -72,6 +72,10 @@
             {{/each}}
         </ul>
 
+        {{#if view.fetchingHistory}}
+            <div class="ajax-loader"></div>
+        {{/if}}
+
         <div class="mid-padding"></div>
 
     </div>

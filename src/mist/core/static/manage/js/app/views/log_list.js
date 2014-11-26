@@ -49,6 +49,13 @@ define('app/views/log_list', ['app/views/page'],
                         });
                     },
                 }));
+
+                Ember.run.later(function () {
+                    $(window).on('scroll', function (e) {
+                        that.set('pageYOffset', window.pageYOffset);
+                    });
+                }, 500);
+
                 this.updateLogTime();
                 Mist.logsController._setContent([]);
             }.on('didInsertElement'),
@@ -56,6 +63,7 @@ define('app/views/log_list', ['app/views/page'],
 
             unload: function () {
                 this.get('socket').kill();
+                $(window).off('scroll');
                 Mist.logsController._setContent([]);
             }.on('willDestroyElement'),
 
@@ -95,7 +103,15 @@ define('app/views/log_list', ['app/views/page'],
                         });
                         return keepLog;
                     }, this);
-                Mist.logsController._prependContent(logs);
+                if (this.get('fetchingHistory')) {
+                    Mist.logsController._appendContent(logs);
+                    this.set('fetchingHistory', false);
+                    info('append');
+                } else {
+                    Mist.logsController._prependContent(logs);
+                    info('prepend');
+                }
+
             },
 
 
@@ -136,8 +152,30 @@ define('app/views/log_list', ['app/views/page'],
 
                 Mist.logsController._setContent([]);
                 this.set('searching', true);
+                this.set('payload', payload)
                 this.set('genericTextFilter', terms);
                 this.get('socket').emit('get_logs', payload);
+            },
+
+
+            windowScrolled: function () {
+                if (Mist.isScrolledToBottom()) {
+                    this.fetchHistory();
+                } /*else if (Mist.isScrolledToTop()) {
+                    this.poll();
+                }*/
+            },
+
+
+            fetchHistory: function () {
+                if (this.get('fetchingHistory'))
+                    return;
+                this.set('fetchingHistory', true);
+                var payload = this.get('payload');
+                payload.start = null;
+                var logs = Mist.logsController.content
+                payload.stop = logs[logs.length - 1].time;
+                this.get('socket').emit('get_logs', this.get('payload'))
             },
 
 
@@ -178,6 +216,11 @@ define('app/views/log_list', ['app/views/page'],
                     that.search();
                 }, 1000));
             }.observes('filterValue', 'searchJobs', 'searchRequests', 'searchIncidents', 'searchErrors'),
+
+
+            scrollObserver: function () {
+                Ember.run.once(this, 'windowScrolled');
+            }.observes('pageYOffset')
         });
     }
 );
