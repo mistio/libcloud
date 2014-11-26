@@ -97,17 +97,30 @@ define('app/views/log_list', ['app/views/page'],
 
                 if (this.genericTextFilter.length)
                     logs = logs.filter(function (log) {
-                        var keepLog = false;
-                        forIn(this, log, function (value) {
-                            if (typeof value == 'string') {
-                                this.genericTextFilter.some(function (filter) {
+                        return this.genericTextFilter.every(function (filter) {
+                            var keepLog = false;
+                            forIn(this, log, function (value) {
+                                if (typeof value == 'string')
                                     if (value.toLowerCase().indexOf(filter) > -1)
-                                        return keepLog = true;
-                                }, this);
-                            }
+                                        keepLog = true;
+                            });
+                            return keepLog;
                         });
-                        return keepLog;
                     }, this);
+
+                    // Filter rejected terms
+                    var rejectedLogs = logs.filter(function (log) {
+                        return this.rejectTerms.any(function (filter) {
+                            var rejectLog = false;
+                            forIn(this, log, function (value) {
+                                if (typeof value == 'string')
+                                    if (value.toLowerCase().indexOf(filter) > -1)
+                                        rejectLog = true;
+                            });
+                            return rejectLog;
+                        });
+                    }, this);
+                    logs.removeObjects(rejectedLogs);
                 if (this.get('fetchingHistory')) {
                     Mist.logsController._appendContent(logs);
                     this.set('fetchingHistory', false);
@@ -120,6 +133,14 @@ define('app/views/log_list', ['app/views/page'],
             search: function () {
 
                 var terms = this.get('filterValue').trim().toLowerCase().split(' ');
+
+                var rejectTerms = terms.filter(function (term) {
+                    return term.charAt(0) == '!';
+                });
+                terms.removeObjects(rejectTerms);
+                rejectTerms = rejectTerms.map(function (term) {
+                    return term.slice(1);
+                });
 
                 // Generate payload
                 var payload = {};
@@ -149,6 +170,7 @@ define('app/views/log_list', ['app/views/page'],
                         return true;
                     }
                 });
+
                 payload.email = email;
                 terms.removeObject(email);
 
@@ -156,6 +178,7 @@ define('app/views/log_list', ['app/views/page'],
                 this.set('searching', true);
                 this.set('payload', payload)
                 this.set('genericTextFilter', terms);
+                this.set('rejectTerms', rejectTerms);
                 this.get('socket').emit('get_logs', payload);
             },
 
@@ -172,10 +195,8 @@ define('app/views/log_list', ['app/views/page'],
 
 
             continuePoll: function () {
-                info('would poll');
                 if (this.get('isPolling'))
                     return;
-                info('will poll');
                 this.set('isPolling', true);
                 var payload = this.get('payload');
                 payload.start = Mist.logsController.content[0].time;
