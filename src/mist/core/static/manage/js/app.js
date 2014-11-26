@@ -564,6 +564,7 @@ function Socket (args) {
 
 
         kill: function () {
+            this.set('keepAlive', false);
             var socket = this.get('socket');
             socket.socket.disconnect();
             if (socket.$events)
@@ -613,15 +614,13 @@ function Socket (args) {
 
 
         _handleDisconnection: function () {
-            // keep socket connections alive by default
-            if (this.get('keepAlive') !== undefined ? this.get('keepAlive') : true) {
-                // Reconnect if connection fails
-                var that = this;
-                this.get('socket').on('disconnect', function () {
-                    that._log('disconnected');
+            var that = this;
+            this.get('socket').on('disconnect', function () {
+                that._log('disconnected');
+                // keep socket connections alive by default
+                if (that.get('keepAlive') !== undefined ? that.get('keepAlive') : true)
                     that._reconnect();
-                });
-            }
+            });
         },
 
 
@@ -637,14 +636,6 @@ function Socket (args) {
 
     }).create(args);
 }
-
-
-//
-//
-//  Socket wrapper
-//
-//
-
 
 
 //LOGLEVEL comes from home python view and home.pt
