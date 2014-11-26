@@ -55,8 +55,7 @@ define('app/views/log_list', ['app/views/page'],
 
 
             unload: function () {
-                this.get('socket').socket.disconnect();
-                this.set('socket', null);
+                this.get('socket').kill();
                 Mist.logsController._setContent([]);
             }.on('willDestroyElement'),
 
@@ -134,8 +133,6 @@ define('app/views/log_list', ['app/views/page'],
                 });
                 payload.email = email;
                 terms.removeObject(email);
-
-                info(payload);
 
                 Mist.logsController._setContent([]);
                 this.set('searching', true);
