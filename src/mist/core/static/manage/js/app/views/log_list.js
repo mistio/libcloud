@@ -97,16 +97,15 @@ define('app/views/log_list', ['app/views/page'],
 
                 if (this.genericTextFilter.length)
                     logs = logs.filter(function (log) {
-                        var keepLog = false;
-                        forIn(this, log, function (value) {
-                            if (typeof value == 'string') {
-                                this.genericTextFilter.some(function (filter) {
+                        return this.genericTextFilter.every(function (filter) {
+                            var keepLog = false;
+                            forIn(this, log, function (value) {
+                                if (typeof value == 'string')
                                     if (value.toLowerCase().indexOf(filter) > -1)
-                                        return keepLog = true;
-                                }, this);
-                            }
+                                        keepLog = true;
+                            });
+                            return keepLog;
                         });
-                        return keepLog;
                     }, this);
                 if (this.get('fetchingHistory')) {
                     Mist.logsController._appendContent(logs);
@@ -149,6 +148,7 @@ define('app/views/log_list', ['app/views/page'],
                         return true;
                     }
                 });
+
                 payload.email = email;
                 terms.removeObject(email);
 
