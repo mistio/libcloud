@@ -24,7 +24,6 @@ class LogsNamespace(BaseNamespace):
         log.info("Initializing logs namespace for %s", self.user.email)
         self.poller = None
         self.poller_kwargs = {'stop': time.time()}
-        self.spawn(self.poll_db)
 
     def poll_db(self, sleep=10):
         while True:
