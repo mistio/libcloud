@@ -63,10 +63,9 @@ def logging_view_decorator(func):
                     not isinstance(context, MistError))
 
         # only continue to log non GET requests (that didn't raise exceptions)
-        if request.method == 'GET' and (not exc_flag or
-                                        request.real_view_name == 'not_found'):
+        if request.method == 'GET' and not exc_flag:
             return response
-        elif request.real_view_name in ('rule_triggered', ):
+        elif request.real_view_name in ('rule_triggered', 'not_found'):
             # don't log these views no matter what
             return response
 
