@@ -289,9 +289,9 @@ def check_monitoring(user):
             'number_of_people': user.feedback.number_of_people
         }
     }
-    for key in ('builtin_metrics', 'custom_metrics'):
-        for metric_id in ret[key]:
-            ret[key][metric_id]['id'] = metric_id
+    for key in ('rules', 'builtin_metrics', 'custom_metrics'):
+        for id in ret[key]:
+            ret[key][id]['id'] = id
     return ret
 
 
