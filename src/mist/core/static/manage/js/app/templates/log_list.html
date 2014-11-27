@@ -1,4 +1,4 @@
-<div id="log-list-page" class="ui-page-active ui-page ui-page-theme-a">
+<div id="log-list-page" data-role="page" class="ui-page-active ui-page ui-page-theme-a">
 
     <div class="ui-header ui-bar-b">
 
@@ -71,6 +71,10 @@
                 {{view Mist.logListItemView logBinding="this"}}
             {{/each}}
         </ul>
+
+        {{#if view.fetchingHistory}}
+            <div class="ajax-loader"></div>
+        {{/if}}
 
         <div class="mid-padding"></div>
 
