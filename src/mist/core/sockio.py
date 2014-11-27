@@ -22,6 +22,8 @@ class MistNamespace(mist.io.sockio.MistNamespace):
     def initialize(self):
         super(MistNamespace, self).initialize()
         log_event(self.user.email, 'session', 'open')
+        log.info("Initializing mist namespace for %s - %s", self.user.email,
+                 self.socket.sessid)
 
     def disconnect(self, silent=False):
         try:
@@ -30,6 +32,8 @@ class MistNamespace(mist.io.sockio.MistNamespace):
         except Exception as exc:
             log.error("MistNamespace: Reloading request session: %r", exc)
         log_event(self.user.email, 'session', 'close')
+        log.info("Disconnect mist namespace for %s - %s", self.user.email,
+                 self.socket.sessid)
         return super(MistNamespace, self).disconnect(silent=silent)
 
 
@@ -37,6 +41,8 @@ class ShellNamespace(mist.io.sockio.ShellNamespace):
     def initialize(self):
         super(ShellNamespace, self).initialize()
         log_event(self.user.email, 'shell', 'open')
+        log.info("Initializing shell namespace for %s - %s", self.user.email,
+                 self.socket.sessid)
 
     def disconnect(self, silent=False):
         try:
@@ -45,6 +51,8 @@ class ShellNamespace(mist.io.sockio.ShellNamespace):
         except Exception as exc:
             log.error("ShellNamespace: reloading request session: %r", exc)
         log_event(self.user.email, 'shell', 'close')
+        log.info("Disconnecting shell namespace for %s - %s", self.user.email,
+                 self.socket.sessid)
         return super(ShellNamespace, self).disconnect(silent=silent)
 
 
@@ -53,7 +61,8 @@ class LogsNamespace(BaseNamespace):
         self.user = user_from_request(self.request)
         if self.user.role != 'Admin':
             raise Exception()
-        log.info("Initializing logs namespace for %s", self.user.email)
+        log.info("Initializing logs namespace for %s - %s", self.user.email,
+                 self.socket.sessid)
         self.poller = None
         self.poller_kwargs = {'stop': time.time()}
 
@@ -111,4 +120,6 @@ class LogsNamespace(BaseNamespace):
             self.request.environ['beaker.session'].load()
         except Exception as exc:
             log.error('Error reloading request session: %r', exc)
+        log.info("Disconnecting logs namespace for %s - %s", self.user.email,
+                 self.socket.sessid)
         return super(LogsNamespace, self).disconnect(silent=silent)
