@@ -8,12 +8,34 @@ from mist.core import config
 from mist.core.helpers import user_from_request
 from mist.core.helpers import get_log_events
 
+import mist.io.sockio
+
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
+
+
+class MistNamespace(mist.io.sockio.MistNamespace):
+    def disconnect(self, silent=False):
+        try:
+            # reload the session, to avoid saving a stale or deleted session
+            self.request.environ['beaker.session'].load()
+        except Exception as exc:
+            log.error("MistNamespace: Reloading request session: %r", exc)
+        return super(MistNamespace, self).disconnect(silent=silent)
+
+
+class ShellNamespace(mist.io.sockio.ShellNamespace):
+    def disconnect(self, silent=False):
+        try:
+            # reload the session, to avoid saving a stale or deleted session
+            self.request.environ['beaker.session'].load()
+        except Exception as exc:
+            log.error("ShellNamespace: reloading request session: %r", exc)
+        return super(ShellNamespace, self).disconnect(silent=silent)
 
 
 class LogsNamespace(BaseNamespace):
@@ -24,7 +46,6 @@ class LogsNamespace(BaseNamespace):
         log.info("Initializing logs namespace for %s", self.user.email)
         self.poller = None
         self.poller_kwargs = {'stop': time.time()}
-        self.spawn(self.poll_db)
 
     def poll_db(self, sleep=10):
         while True:
@@ -75,6 +96,9 @@ class LogsNamespace(BaseNamespace):
             self.poller = self.spawn(self.poll_db)
 
     def disconnect(self, silent=False):
-        # reload the session, to avoid saving a stale or deleted session
-        self.request.environ['beaker.session'].load()
+        try:
+            # reload the session, to avoid saving a stale or deleted session
+            self.request.environ['beaker.session'].load()
+        except Exception as exc:
+            log.error('Error reloading request session: %r', exc)
         return super(LogsNamespace, self).disconnect(silent=silent)
