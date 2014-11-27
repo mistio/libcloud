@@ -41,10 +41,37 @@ class MistNamespace(mist.io.sockio.MistNamespace, LogEventMixin):
 class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
     def init(self):
         super(ShellNamespace, self).init()
-        self.log_event('shell', 'open')
+        self.started_at = 0
+        self.capture = []
+
+    def on_shell_open(self, data):
+        self.started_at = time.time()
+        super(ShellNamespace, self).on_shell_open(data)
+        self.log_event('shell', 'open', **self.ssh_info)
+
+    def emit_shell_data(self, data):
+        # capture data coming from server to termjs
+        self.capture.append((time.time(), data))
+        super(ShellNamespace, self).emit_shell_data(data)
 
     def disconnect(self, silent=False):
-        self.log_event('shell', 'close')
+        # save captured data
+        if self.capture:
+            capture = mist.core.model.ShellCapture()
+            capture.capture_id = self.session_id
+            capture.backend_id = self.ssh_info['backend_id']
+            capture.machine_id = self.ssh_info['machine_id']
+            capture.key_id = self.ssh_info['key_id']
+            capture.host = self.ssh_info['host']
+            capture.ssh_user = self.ssh_info['ssh_user']
+            capture.started_at = self.started_at
+            capture.finished_at = time.time()
+            if self.capture:
+                start = self.capture[0][0]
+                capture.capture = [(tstamp - start, data)
+                                   for tstamp, data in self.capture]
+            capture.save()
+        self.log_event('shell', 'close', **self.ssh_info)
         return super(ShellNamespace, self).disconnect(silent=silent)
 
 
