@@ -5,7 +5,7 @@ import gevent
 from socketio.namespace import BaseNamespace
 
 from mist.core import config
-from mist.core.helpers import user_from_request
+from mist.core.helpers import user_from_request, ip_from_request
 from mist.core.helpers import log_event, get_log_events
 
 import mist.io.sockio
@@ -18,23 +18,33 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
 log = logging.getLogger(__name__)
 
 
-class MistNamespace(mist.io.sockio.MistNamespace):
+class LogEventMixin(object):
+    def log_event(self, event_type, action, **kwargs):
+        log_event(self.user.email, event_type, action,
+                  ip=ip_from_request(self.request),
+                  user_agent=self.request.user_agent,
+                  socket_id=self.socket.sessid,
+                  session_id=self.session_id,
+                  **kwargs)
+
+
+class MistNamespace(mist.io.sockio.MistNamespace, LogEventMixin):
     def init(self):
         super(MistNamespace, self).init()
-        log_event(self.user.email, 'session', 'open')
+        self.log_event('session', 'open')
 
     def disconnect(self, silent=False):
-        log_event(self.user.email, 'session', 'close')
+        self.log_event('session', 'close')
         return super(MistNamespace, self).disconnect(silent=silent)
 
 
-class ShellNamespace(mist.io.sockio.ShellNamespace):
+class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
     def init(self):
         super(ShellNamespace, self).init()
-        log_event(self.user.email, 'shell', 'open')
+        self.log_event('shell', 'open')
 
     def disconnect(self, silent=False):
-        log_event(self.user.email, 'shell', 'close')
+        self.log_event('shell', 'close')
         return super(ShellNamespace, self).disconnect(silent=silent)
 
 
@@ -63,7 +73,7 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
         kwargs = {}
         event_type = params.get('event_type')
         if event_type:
-            if event_type not in ('request', 'incident'):
+            if event_type not in ('request', 'incident', 'session', 'shell'):
                 log.error("Invalid event type: %s", event_type)
             else:
                 kwargs['event_type'] = event_type
