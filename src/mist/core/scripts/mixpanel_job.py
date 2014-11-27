@@ -33,6 +33,7 @@ EVENTS = {
         'update_rule',
         'delete_rule',
         'login',
+        'register',
         'logout',
     ),
     'incident': (
