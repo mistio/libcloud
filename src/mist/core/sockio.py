@@ -6,7 +6,7 @@ from socketio.namespace import BaseNamespace
 
 from mist.core import config
 from mist.core.helpers import user_from_request
-from mist.core.helpers import get_log_events
+from mist.core.helpers import log_event, get_log_events
 
 import mist.io.sockio
 
@@ -19,22 +19,32 @@ log = logging.getLogger(__name__)
 
 
 class MistNamespace(mist.io.sockio.MistNamespace):
+    def initialize(self):
+        super(MistNamespace, self).initialize()
+        log_event(self.user.email, 'session', 'open')
+
     def disconnect(self, silent=False):
         try:
             # reload the session, to avoid saving a stale or deleted session
             self.request.environ['beaker.session'].load()
         except Exception as exc:
             log.error("MistNamespace: Reloading request session: %r", exc)
+        log_event(self.user.email, 'session', 'close')
         return super(MistNamespace, self).disconnect(silent=silent)
 
 
 class ShellNamespace(mist.io.sockio.ShellNamespace):
+    def initialize(self):
+        super(ShellNamespace, self).initialize()
+        log_event(self.user.email, 'shell', 'open')
+
     def disconnect(self, silent=False):
         try:
             # reload the session, to avoid saving a stale or deleted session
             self.request.environ['beaker.session'].load()
         except Exception as exc:
             log.error("ShellNamespace: reloading request session: %r", exc)
+        log_event(self.user.email, 'shell', 'close')
         return super(ShellNamespace, self).disconnect(silent=silent)
 
 
