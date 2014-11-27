@@ -19,50 +19,29 @@ log = logging.getLogger(__name__)
 
 
 class MistNamespace(mist.io.sockio.MistNamespace):
-    def initialize(self):
-        super(MistNamespace, self).initialize()
+    def init(self):
+        super(MistNamespace, self).init()
         log_event(self.user.email, 'session', 'open')
-        log.info("Initializing mist namespace for %s - %s", self.user.email,
-                 self.socket.sessid)
 
     def disconnect(self, silent=False):
-        try:
-            # reload the session, to avoid saving a stale or deleted session
-            self.request.environ['beaker.session'].load()
-        except Exception as exc:
-            log.error("MistNamespace: Reloading request session: %r", exc)
         log_event(self.user.email, 'session', 'close')
-        log.info("Disconnect mist namespace for %s - %s", self.user.email,
-                 self.socket.sessid)
         return super(MistNamespace, self).disconnect(silent=silent)
 
 
 class ShellNamespace(mist.io.sockio.ShellNamespace):
-    def initialize(self):
-        super(ShellNamespace, self).initialize()
+    def init(self):
+        super(ShellNamespace, self).init()
         log_event(self.user.email, 'shell', 'open')
-        log.info("Initializing shell namespace for %s - %s", self.user.email,
-                 self.socket.sessid)
 
     def disconnect(self, silent=False):
-        try:
-            # reload the session, to avoid saving a stale or deleted session
-            self.request.environ['beaker.session'].load()
-        except Exception as exc:
-            log.error("ShellNamespace: reloading request session: %r", exc)
         log_event(self.user.email, 'shell', 'close')
-        log.info("Disconnecting shell namespace for %s - %s", self.user.email,
-                 self.socket.sessid)
         return super(ShellNamespace, self).disconnect(silent=silent)
 
 
-class LogsNamespace(BaseNamespace):
-    def initialize(self):
-        self.user = user_from_request(self.request)
+class LogsNamespace(mist.io.sockio.CustomNamespace):
+    def init(self):
         if self.user.role != 'Admin':
             raise Exception()
-        log.info("Initializing logs namespace for %s - %s", self.user.email,
-                 self.socket.sessid)
         self.poller = None
         self.poller_kwargs = {'stop': time.time()}
 
@@ -113,13 +92,3 @@ class LogsNamespace(BaseNamespace):
             self.poller_kwargs = kwargs
             self.poller_kwargs.pop('limit', None)
             self.poller = self.spawn(self.poll_db)
-
-    def disconnect(self, silent=False):
-        try:
-            # reload the session, to avoid saving a stale or deleted session
-            self.request.environ['beaker.session'].load()
-        except Exception as exc:
-            log.error('Error reloading request session: %r', exc)
-        log.info("Disconnecting logs namespace for %s - %s", self.user.email,
-                 self.socket.sessid)
-        return super(LogsNamespace, self).disconnect(silent=silent)
