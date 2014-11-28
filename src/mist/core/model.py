@@ -523,6 +523,7 @@ def get_ansible_job(job_id):
 
 
 class ShellCapture(OODictMongo):
+    email = StrField()
     capture_id = StrField()
     backend_id = StrField()
     machine_id = StrField()

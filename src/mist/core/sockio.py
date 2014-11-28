@@ -58,6 +58,7 @@ class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
         # save captured data
         if self.capture:
             capture = mist.core.model.ShellCapture()
+            capture.email = self.user.email
             capture.capture_id = self.session_id
             capture.backend_id = self.ssh_info['backend_id']
             capture.machine_id = self.ssh_info['machine_id']
