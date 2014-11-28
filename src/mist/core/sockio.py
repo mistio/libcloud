@@ -62,9 +62,9 @@ class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
             capture.capture_id = self.session_id
             capture.backend_id = self.ssh_info['backend_id']
             capture.machine_id = self.ssh_info['machine_id']
-            capture.key_id = self.ssh_info['key_id']
+            capture.key_id = self.ssh_info.get('key_id')
             capture.host = self.ssh_info['host']
-            capture.ssh_user = self.ssh_info['ssh_user']
+            capture.ssh_user = self.ssh_info.get('ssh_user')
             capture.started_at = self.started_at
             capture.finished_at = time.time()
             if self.capture:
