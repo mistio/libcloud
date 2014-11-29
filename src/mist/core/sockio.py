@@ -51,8 +51,13 @@ class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
 
     def emit_shell_data(self, data):
         # capture data coming from server to termjs
-        self.capture.append((time.time(), data))
+        self.capture.append((time.time(), 'data', data))
         super(ShellNamespace, self).emit_shell_data(data)
+
+    def on_shell_resize(self, columns, rows):
+        # capture term resize event coming from termjs to server
+        self.capture.append((time.time(), 'resize', (columns, rows)))
+        super(ShellNamespace, self).on_shell_resize(columns, rows)
 
     def disconnect(self, silent=False):
         # save captured data
@@ -67,10 +72,10 @@ class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
             capture.ssh_user = self.ssh_info.get('ssh_user')
             capture.started_at = self.started_at
             capture.finished_at = time.time()
-            if self.capture:
-                start = self.capture[0][0]
-                capture.capture = [(tstamp - start, data)
-                                   for tstamp, data in self.capture]
+            capture.columns = self.ssh_info['columns']
+            capture.rows = self.ssh_info['rows']
+            capture.capture = [(tstamp - self.capture[0][0], event, data)
+                                for tstamp, event, data in self.capture]
             capture.save()
         self.log_event('shell', 'close', **self.ssh_info)
         return super(ShellNamespace, self).disconnect(silent=silent)

@@ -532,6 +532,13 @@ class ShellCapture(OODictMongo):
     ssh_user = StrField()
     started_at = FloatField()
     finished_at = FloatField()
+    columns = IntField()
+    rows = IntField()
+
+    # capture is a list of 3-tuples
+    # first field is relative timestamp, second is event
+    # if event == 'data': 3rd field is data sent to termjs
+    # elif event_type == 'resize': 3rd field is (columns, rows)
     capture = ListField()
 
     def __init__(self, _dict=None, mongo_client=None):
