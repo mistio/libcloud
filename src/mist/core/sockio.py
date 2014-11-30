@@ -60,24 +60,27 @@ class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
         super(ShellNamespace, self).on_shell_resize(columns, rows)
 
     def disconnect(self, silent=False):
-        # save captured data
-        if self.capture:
-            capture = mist.core.model.ShellCapture()
-            capture.email = self.user.email
-            capture.capture_id = self.session_id
-            capture.backend_id = self.ssh_info['backend_id']
-            capture.machine_id = self.ssh_info['machine_id']
-            capture.key_id = self.ssh_info.get('key_id')
-            capture.host = self.ssh_info['host']
-            capture.ssh_user = self.ssh_info.get('ssh_user')
-            capture.started_at = self.started_at
-            capture.finished_at = time.time()
-            capture.columns = self.ssh_info['columns']
-            capture.rows = self.ssh_info['rows']
-            capture.capture = [(tstamp - self.capture[0][0], event, data)
-                                for tstamp, event, data in self.capture]
-            capture.save()
-        self.log_event('shell', 'close', **self.ssh_info)
+        if self.ssh_info:
+            # if not self.ssh_info then namespace initialized
+            # but shell_open has happened
+            if self.capture:
+                # save captured data
+                capture = mist.core.model.ShellCapture()
+                capture.email = self.user.email
+                capture.capture_id = self.session_id
+                capture.backend_id = self.ssh_info['backend_id']
+                capture.machine_id = self.ssh_info['machine_id']
+                capture.key_id = self.ssh_info.get('key_id')
+                capture.host = self.ssh_info['host']
+                capture.ssh_user = self.ssh_info.get('ssh_user')
+                capture.started_at = self.started_at
+                capture.finished_at = time.time()
+                capture.columns = self.ssh_info['columns']
+                capture.rows = self.ssh_info['rows']
+                capture.capture = [(tstamp - self.capture[0][0], event, data)
+                                    for tstamp, event, data in self.capture]
+                capture.save
+            self.log_event('shell', 'close', **self.ssh_info)
         return super(ShellNamespace, self).disconnect(silent=silent)
 
 
