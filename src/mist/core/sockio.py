@@ -31,10 +31,10 @@ class LogEventMixin(object):
 class MistNamespace(mist.io.sockio.MistNamespace, LogEventMixin):
     def init(self):
         super(MistNamespace, self).init()
-        self.log_event('session', 'open')
+        self.log_event('session', 'connect')
 
     def disconnect(self, silent=False):
-        self.log_event('session', 'close')
+        self.log_event('session', 'disconnect')
         return super(MistNamespace, self).disconnect(silent=silent)
 
 
