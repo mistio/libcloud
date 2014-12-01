@@ -79,7 +79,7 @@ class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
                 capture.rows = self.ssh_info['rows']
                 capture.capture = [(tstamp - self.capture[0][0], event, data)
                                     for tstamp, event, data in self.capture]
-                capture.save
+                capture.save()
             self.log_event('shell', 'close', **self.ssh_info)
         return super(ShellNamespace, self).disconnect(silent=silent)
 
