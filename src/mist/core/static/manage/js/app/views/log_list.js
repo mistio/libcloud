@@ -42,7 +42,7 @@ define('app/views/log_list', ['app/views/page'],
                     namespace: '/logs',
                     keepAlive: false,
                     onConnect: function () {
-                        that.set('filterValue', '');
+                        that.set('filterValue', that.get('filterValue') || '');
                         this.set('isPolling', true);
                     },
                     onInit: function (socket) {
