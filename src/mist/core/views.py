@@ -1070,58 +1070,12 @@ def set_password(request):
     return OK
 
 
-@view_config(route_name='alerts', request_method='GET', renderer='json')
-def list_alerts(request, renderer='json'):
-    """View alert history"""
-    #TODO: populate this
-    ret = {}
-    return ret
-
-
-@view_config(route_name='alerts', request_method='POST', renderer='json')
-def send_alert(request, renderer='json'):
-    """Forwards an alert event"""
-    #TODO: populate this
-    ret = {}
-    return ret
-
-
-@view_config(route_name='alert_settings', request_method='GET', renderer='json')
-def list_alert_settings(request, renderer='json'):
-    """List all the alert rules"""
-    #TODO: populate this
-    ret = {}
-    return ret
-
-
-@view_config(route_name='alert_settings', request_method='POST', renderer='json')
-def update_alert(request, renderer='json'):
-    """Update/set and alert rule"""
-    #TODO: populate this
-    ret = {}
-    return ret
-
-
 @view_config(route_name='monitoring', request_method='GET', renderer='json')
 def check_monitoring(request):
     """Check which machines have monitoring enabled."""
 
     user = user_from_request(request, ext_auth=True)
     return mist.core.methods.check_monitoring(user)
-
-
-@view_config(route_name='loadavg', request_method='GET')
-def get_loadavg(request, action=None):
-    """Get the loadavg png displayed in the machines list view."""
-    backend_id = request.matchdict['backend']
-    machine_id = request.matchdict['machine']
-    params = params_from_request(request)
-    start = params.get('start')
-    stop = params.get('stop')
-    user = user_from_request(request, ext_auth=True)
-    img = mist.core.methods.get_loadavg(user, backend_id, machine_id,
-                                        start, stop)
-    return Response(img, content_type='image/png', request=request)
 
 
 @view_config(route_name='update_monitoring', request_method='POST',

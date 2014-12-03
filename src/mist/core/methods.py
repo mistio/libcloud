@@ -674,33 +674,6 @@ def disassoc_metric(user, backend_id, machine_id, metric_id):
         ## user.save()
 
 
-def get_loadavg(user, backend_id, machine_id, start='', stop=''):
-    """Get the loadavg png displayed in the machines list view."""
-    machine = user.backends[backend_id].machines[machine_id]
-    if not machine.hasMonitoring:
-        raise MethodNotAllowedError("Machine doesn't have monitoring enabled.")
-    if not machine.monitor_server:
-        raise NotFoundError("Monitor server not found.")
-
-    uri = "%s/machines/%s/loadavg" % (machine.monitor_server.uri, machine.uuid)
-    args = []
-    if start:
-        args.append("start=%s" % start)
-    if stop:
-        args.append("stop=%s" % stop)
-    args = '&'.join(args)
-    if args:
-        uri += "?%s" % args
-    try:
-        ret = requests.get(uri, timeout=8)
-        headers = {'Content-type': 'image/png', 'Accept': '*/*'}
-        ret = requests.get(str(ret.json()), headers=headers)
-        return ret.content
-    except Exception as exc:
-        log.error("Load average png not found: %s", exc)
-        raise ServiceUnavailableError()
-
-
 def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
                           backend_id='', machine_id='', action=''):
     if rule_id:
