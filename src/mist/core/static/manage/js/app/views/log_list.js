@@ -23,6 +23,9 @@ define('app/views/log_list', ['app/views/page'],
             filterValue: null,
             genericTextFilter: null,
 
+            lastLogTime: null,
+            firstLogTime: null,
+
             searchJobs: null,
             searchErrors: null,
             searchRequests: null,
@@ -77,6 +80,27 @@ define('app/views/log_list', ['app/views/page'],
             //
 
 
+            setLogTimeRange: function (newLogs) {
+                var firstLogTime = 0;
+                var lastLogTime = Date.now();
+                var logsContent = Mist.logsController.content;
+                if (logsContent.length) {
+                    firstLogTime = logsContent[0].time;
+                    lastLogTime = logsContent[logsContent.length - 1].time;
+                }
+                if (newLogs.length) {
+                    if (firstLogTime < newLogs[0].time)
+                        firstLogTime = newLogs[0].time;
+                    if (lastLogTime > newLogs[newLogs.length - 1].time)
+                        lastLogTime = newLogs[newLogs.length - 1].time;
+                }
+                this.setProperties({
+                    firstLogTime: firstLogTime,
+                    lastLogTime: lastLogTime,
+                });
+            },
+
+
             updateLogTime: function () {
                 if (this.$()) {
                     Ember.run(this, function () {
@@ -91,42 +115,57 @@ define('app/views/log_list', ['app/views/page'],
 
 
             handleSocketResponse: function (logs) {
-                this.set('searching', false);
-                if (this.get('payload').start !== null)
-                    logs.removeObjects(logs.filterBy('time', this.get('payload').start));
 
-                if (this.genericTextFilter.length)
-                    logs = logs.filter(function (log) {
-                        return this.genericTextFilter.every(function (filter) {
-                            var keepLog = false;
-                            forIn(this, log, function (value) {
-                                if (typeof value == 'string')
-                                    if (value.toLowerCase().indexOf(filter) > -1)
-                                        keepLog = true;
-                            });
-                            return keepLog;
-                        });
-                    }, this);
+                Ember.run(this, function () {
 
-                    // Filter rejected terms
-                    var rejectedLogs = logs.filter(function (log) {
-                        return this.rejectTerms.any(function (filter) {
-                            var rejectLog = false;
-                            forIn(this, log, function (value) {
-                                if (typeof value == 'string')
-                                    if (value.toLowerCase().indexOf(filter) > -1)
-                                        rejectLog = true;
+                    this.setLogTimeRange(logs);
+
+                    this.set('searching', false);
+
+                    if (this.get('payload').start !== null)
+                        logs.removeObjects(logs.filterBy('time', this.get('payload').start));
+
+                    if (this.genericTextFilter.length) {
+                        logs = logs.filter(function (log) {
+                            return this.genericTextFilter.every(function (filter) {
+                                var keepLog = false;
+                                forIn(this, log, function (value) {
+                                    if (typeof value == 'string')
+                                        if (value.toLowerCase().indexOf(filter) > -1)
+                                            keepLog = true;
+                                });
+                                return keepLog;
                             });
-                            return rejectLog;
-                        });
-                    }, this);
-                    logs.removeObjects(rejectedLogs);
-                if (this.get('fetchingHistory')) {
-                    Mist.logsController._appendContent(logs);
-                    this.set('fetchingHistory', false);
-                } else {
-                    Mist.logsController._prependContent(logs);
-                }
+                        }, this);
+
+                        // Filter rejected terms
+                        var rejectedLogs = logs.filter(function (log) {
+                            return this.rejectTerms.any(function (filter) {
+                                var rejectLog = false;
+                                forIn(this, log, function (value) {
+                                    if (typeof value == 'string')
+                                        if (value.toLowerCase().indexOf(filter) > -1)
+                                            rejectLog = true;
+                                });
+                                return rejectLog;
+                            });
+                        }, this);
+                        logs.removeObjects(rejectedLogs);
+                    }
+                    if (this.get('fetchingHistory')) {
+                        Mist.logsController._appendContent(logs);
+                    } else {
+                        Mist.logsController._prependContent(logs);
+                    }
+                    if (Mist.logsController.content.length < 30) {
+                            Ember.run.later(this, function () {
+                                info('fetching more logs due to few results')
+                                this.fetchHistory(200);
+                            }, 500);
+                    } else {
+                        this.set('fetchingHistory', false);
+                    }
+                });
             },
 
 
@@ -199,20 +238,20 @@ define('app/views/log_list', ['app/views/page'],
                     return;
                 this.set('isPolling', true);
                 var payload = this.get('payload');
-                payload.start = Mist.logsController.content[0].time;
-                payload.stop = null;
+                payload.start = this.get('firstLogTime');
+                delete payload.stop;
                 this.get('socket').emit('get_logs', payload);
             },
 
 
-            fetchHistory: function () {
-                if (this.get('fetchingHistory'))
+            fetchHistory: function (limit) {
+                if (this.get('fetchingHistory') && !limit)
                     return;
                 this.set('fetchingHistory', true);
                 var payload = this.get('payload');
-                payload.start = null;
-                var logs = Mist.logsController.content
-                payload.stop = logs[logs.length - 1].time;
+                delete payload.start;
+                if (limit) payload.limit = limit;
+                payload.stop = this.get('lastLogTime');
                 this.get('socket').emit('get_logs', this.get('payload'))
             },
 
