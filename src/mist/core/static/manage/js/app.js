@@ -71,7 +71,7 @@ define( 'app', [
         // JQM init event
 
         $(document).bind('mobileinit', function() {
-            $('#splash').fadeOut(650);
+
             $.mobile.ajaxEnabled = false;
             $.mobile.pushStateEnabled = false;
             $.mobile.linkBindingEnabled = false;
@@ -79,6 +79,11 @@ define( 'app', [
             $.mobile.ignoreContentEnabled = true;
             $.mobile.panel.prototype._bindUpdateLayout = function(){};
             $('body').css('overflow','auto');
+            Ember.run.next(function () {
+                $('#dummy-page').remove();
+                $('.ui-page-active').parent().trigger('create');
+                $('#splash').fadeOut(650);
+            }, 500);
         });
 
 
