@@ -5,8 +5,10 @@ import gevent
 from socketio.namespace import BaseNamespace
 
 from mist.core import config
-from mist.core.helpers import user_from_request
-from mist.core.helpers import get_log_events
+from mist.core.helpers import user_from_request, ip_from_request
+from mist.core.helpers import log_event, get_log_events
+
+import mist.io.sockio
 
 
 import logging
@@ -16,12 +18,76 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
 log = logging.getLogger(__name__)
 
 
-class LogsNamespace(BaseNamespace):
-    def initialize(self):
-        self.user = user_from_request(self.request)
+class LogEventMixin(object):
+    def log_event(self, event_type, action, **kwargs):
+        log_event(self.user.email, event_type, action,
+                  ip=ip_from_request(self.request),
+                  user_agent=self.request.user_agent,
+                  socket_id=self.socket.sessid,
+                  session_id=self.session_id,
+                  **kwargs)
+
+
+class MistNamespace(mist.io.sockio.MistNamespace, LogEventMixin):
+    def init(self):
+        super(MistNamespace, self).init()
+        self.log_event('session', 'connect')
+
+    def disconnect(self, silent=False):
+        self.log_event('session', 'disconnect')
+        return super(MistNamespace, self).disconnect(silent=silent)
+
+
+class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
+    def init(self):
+        super(ShellNamespace, self).init()
+        self.started_at = 0
+        self.capture = []
+
+    def on_shell_open(self, data):
+        self.started_at = time.time()
+        super(ShellNamespace, self).on_shell_open(data)
+        self.log_event('shell', 'open', **self.ssh_info)
+
+    def emit_shell_data(self, data):
+        # capture data coming from server to termjs
+        self.capture.append((time.time(), 'data', data))
+        super(ShellNamespace, self).emit_shell_data(data)
+
+    def on_shell_resize(self, columns, rows):
+        # capture term resize event coming from termjs to server
+        self.capture.append((time.time(), 'resize', (columns, rows)))
+        super(ShellNamespace, self).on_shell_resize(columns, rows)
+
+    def disconnect(self, silent=False):
+        if self.ssh_info:
+            # if not self.ssh_info then namespace initialized
+            # but shell_open has happened
+            if self.capture:
+                # save captured data
+                capture = mist.core.model.ShellCapture()
+                capture.email = self.user.email
+                capture.capture_id = self.session_id
+                capture.backend_id = self.ssh_info['backend_id']
+                capture.machine_id = self.ssh_info['machine_id']
+                capture.key_id = self.ssh_info.get('key_id')
+                capture.host = self.ssh_info['host']
+                capture.ssh_user = self.ssh_info.get('ssh_user')
+                capture.started_at = self.started_at
+                capture.finished_at = time.time()
+                capture.columns = self.ssh_info['columns']
+                capture.rows = self.ssh_info['rows']
+                capture.capture = [(tstamp - self.capture[0][0], event, data)
+                                    for tstamp, event, data in self.capture]
+                capture.save()
+            self.log_event('shell', 'close', **self.ssh_info)
+        return super(ShellNamespace, self).disconnect(silent=silent)
+
+
+class LogsNamespace(mist.io.sockio.CustomNamespace):
+    def init(self):
         if self.user.role != 'Admin':
             raise Exception()
-        log.info("Initializing logs namespace for %s", self.user.email)
         self.poller = None
         self.poller_kwargs = {'stop': time.time()}
 
@@ -43,7 +109,7 @@ class LogsNamespace(BaseNamespace):
         kwargs = {}
         event_type = params.get('event_type')
         if event_type:
-            if event_type not in ('request', 'incident'):
+            if event_type not in ('request', 'incident', 'session', 'shell'):
                 log.error("Invalid event type: %s", event_type)
             else:
                 kwargs['event_type'] = event_type
@@ -72,8 +138,3 @@ class LogsNamespace(BaseNamespace):
             self.poller_kwargs = kwargs
             self.poller_kwargs.pop('limit', None)
             self.poller = self.spawn(self.poll_db)
-
-    def disconnect(self, silent=False):
-        # reload the session, to avoid saving a stale or deleted session
-        self.request.environ['beaker.session'].load()
-        return super(LogsNamespace, self).disconnect(silent=silent)

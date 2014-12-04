@@ -10,6 +10,7 @@ as class methods.
 """
 
 from time import time
+import datetime
 from datetime import date
 
 from pymongo import MongoClient
@@ -505,7 +506,7 @@ class AnsibleJob(OODictMongo):
             _dict=_dict
         )
 
-    def get_script(self):
+    def get_script(self, script_id):
         script = Script(mongo_client=self._mongo_client)
         script.get_from_field('script_id', script_id)
         if not script:
@@ -519,3 +520,41 @@ def get_ansible_job(job_id):
     if not job:
         raise NotFoundError("Job: '%s'" % job_id)
     return job
+
+
+class ShellCapture(OODictMongo):
+    email = StrField()
+    capture_id = StrField()
+    backend_id = StrField()
+    machine_id = StrField()
+    key_id = StrField()
+    host = StrField()
+    ssh_user = StrField()
+    started_at = FloatField()
+    finished_at = FloatField()
+    columns = IntField()
+    rows = IntField()
+
+    # capture is a list of 3-tuples
+    # first field is relative timestamp, second is event
+    # if event == 'data': 3rd field is data sent to termjs
+    # elif event_type == 'resize': 3rd field is (columns, rows)
+    capture = ListField()
+
+    def __init__(self, _dict=None, mongo_client=None):
+        return super(ShellCapture, self).__init__(
+            mongo_uri=config.MONGO_URI,
+            mongo_db='mist',
+            mongo_coll='shell_captures',
+            mongo_id='capture_id',
+            mongo_client=mongo_client,
+            _dict=_dict
+        )
+
+
+def get_shell_capture(capture_id):
+    cap = ShellCapture()
+    cap.get_from_field('capture_id', capture_id)
+    if not cap:
+        raise NotFoundError("ShellCapture: '%s'" % capture_id)
+    return cap

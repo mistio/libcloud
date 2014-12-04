@@ -48,7 +48,6 @@ import mist.io.methods
 import mist.core.methods
 import mist.io.views
 
-import mist.io.sockio
 import mist.core.sockio
 
 ## from mist.io.views import *
@@ -1661,8 +1660,8 @@ def socketio(request):
     socketio_manage(
         request.environ,
         namespaces={
-            '/mist': mist.io.sockio.MistNamespace,
-            '/shell': mist.io.sockio.ShellNamespace,
+            '/mist': mist.core.sockio.MistNamespace,
+            '/shell': mist.core.sockio.ShellNamespace,
             '/logs': mist.core.sockio.LogsNamespace,
         },
         request=request
