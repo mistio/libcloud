@@ -109,7 +109,8 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
         kwargs = {}
         event_type = params.get('event_type')
         if event_type:
-            if event_type not in ('request', 'incident', 'session', 'shell'):
+            if event_type not in ('request', 'incident',
+                                  'session', 'shell', 'job'):
                 log.error("Invalid event type: %s", event_type)
             else:
                 kwargs['event_type'] = event_type
