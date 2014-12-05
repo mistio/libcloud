@@ -68,8 +68,7 @@ define('app/views/user', ['app/views/page'],
 
 
             updateButtons: function () {
-
-                if (this.user.email) {
+                if (this.user.id) {
                     $('#user-page .ui-footer a').removeClass('ui-state-disabled');
                     $('#user-page .ui-btn-right').removeClass('ui-state-disabled');
                 } else {
@@ -111,6 +110,14 @@ define('app/views/user', ['app/views/page'],
                                     Mist.Router.router.transitionTo('users');
                             });
                     });
+                },
+
+
+                logsClicked: function () {
+                    Mist.Router.router.transitionTo('logs');
+                    Ember.run.later(this, function () {
+                        $('#log-filter').val(this.get('user').get('email')).trigger('change');
+                    }, 500);
                 }
             },
 

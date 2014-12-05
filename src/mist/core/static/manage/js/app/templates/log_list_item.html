@@ -29,6 +29,16 @@
                 <td>Date</td>
                 <td>{{unbound view.fullPrettyTime}}</td>
             </tr>
+            {{#if view.filteredEmail}}
+            <tr>
+                <td>User</td>
+                <td>
+                    <a {{action "userClicked" target="view"}}>
+                        {{view.filteredEmail}}
+                    </a>
+                </td>
+            </tr>
+            {{/if}}
             {{#each view.details}}
                 <tr>
                     <td>{{unbound this.key}}</td>

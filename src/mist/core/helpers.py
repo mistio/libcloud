@@ -49,7 +49,7 @@ def logging_view_decorator(func):
         """
 
         # hack to preserve view function's name if an exception is raised
-        # and handled by exception handler (otherwise we got 'exception_handler'
+        # and handled by exception handler (otherwise we got exception_handler
         # as view_name)
         if not hasattr(request, 'real_view_name'):
             request.real_view_name = func.func_name
@@ -62,58 +62,88 @@ def logging_view_decorator(func):
                     isinstance(context, Exception) and
                     not isinstance(context, MistError))
 
-        # only continue to log non GET requests (that didn't raise exceptions)
-        if request.method == 'GET' and not exc_flag:
+        if request.method in ('GET', 'HEAD') and not exc_flag:
+            # only continue to log non GET/HEAD requests
+            # that didn't raise exceptions)
             return response
         elif request.real_view_name in ('rule_triggered', 'not_found'):
             # don't log these views no matter what
             return response
 
-        log_dict = {}
-
         ### log request ###
-        try:
-            real_user = effective_user = user_from_request(request).email
-            session = request.environ['beaker.session']
-            if session.get('su'):
-                real_user = session['email']
-        except UserUnauthorizedError:
-            real_user = effective_user = None
-        params = dict(params_from_request(request))
-        anon_params = ('priv', 'password', 'new_password',
-                       'apikey', 'apisecret')
-        for key in anon_params:
-            if key in params:
-                params[key] = "***CENSORED***"
-        anon_body_params = ('priv', )
-        body = response.body
-        try:
-            bdict = json.loads(body)
-            for key in anon_body_params:
-                if key in bdict:
-                    bdict[key] = "***CENSORED***"
-            body = json.dumps(bdict)
-        except:
-            pass
         log_dict = {
-            'ip': ip_from_request(request),
-            'path': request.path_info,
+            'event_type': 'request',
+            'action': request.real_view_name,
+            'request_path': request.path_info,
+            'request_method': request.method,
+            'request_ip': ip_from_request(request),
             'user_agent': request.user_agent,
-            'params': params,
-            'method': request.method,
-            'code': response.status_code,
-            'body': body,
+            'response_code': response.status_code,
+            'error': response.status_code >= 400,
         }
-        # log sudoer info if any
-        if effective_user != real_user:
-            log_dict['sudoer'] = real_user
+
+        # log user
+        try:
+            log_dict['email'] = user_from_request(request).email
+            if request.environ['beaker.session'].get('su'):
+                log_dict['sudoer'] = request.environ['beaker.session']['email']
+        except UserUnauthorizedError:
+            log_dict['email'] = None
+
+        # log matchdict
+        if 'backend' in request.matchdict:
+            log_dict['backend_id'] = request.matchdict['backend']
+        if 'machine' in request.matchdict:
+            log_dict['machine_id'] = request.matchdict['machine']
+
+        # log params
+        params = dict(params_from_request(request))
+        if 'email' in params and not log_dict['email']:
+            log_dict['email'] = params.pop('email')
+        if 'backend_id' not in log_dict:
+            if 'backend_id' in params:
+                log_dict['backend_id'] = params.pop('backend_id')
+            elif 'backendId' in params:
+                log_dict['backend_id'] = params.pop('backendId')
+        if 'machine_id' not in log_dict:
+            if 'machine_id' in params:
+                log_dict['machine_id'] = params.pop('machine_id')
+            elif 'machineId' in params:
+                log_dict['machine_id'] = params.pop('machineId')
+        for key in ('priv', 'password', 'new_password', 'apikey', 'apisecret'):
+            if key in params:
+                params[key] = '***CENSORED***'
+        log_dict['request_params'] = params
+
+        # log response body
+        try:
+            bdict = json.loads(response.body)
+            for key in ('priv', ):
+                if key in bdict:
+                    bdict[key] = '***CENSORED***'
+            log_dict['response_body'] = json.dumps(bdict)
+        except:
+            log_dict['response_body'] = response.body
+
+        # override logged action for specific views
+        if log_dict['action'] == 'machine_actions':
+            action = log_dict['request_params'].pop('action', None)
+            if action:
+                log_dict['action'] = '%s_machine' % action
+        elif log_dict['action'] == 'toggle_backend':
+            state = log_dict['request_params'].pop('new_state', None)
+            if state == '1':
+                log_dict['action'] = 'enable_backend'
+            elif state == '0':
+                log_dict['action'] = 'disable_backend'
+        elif log_dict['action'] == 'update_monitoring':
+            if log_dict['request_params'].pop('action', None) == 'enable':
+                log_dict['action'] = 'enable_monitoring'
+            else:
+                log_dict['action'] = 'disable_monitoring'
 
         # we save log_dict in mongo logging collection
-        log_event(email=effective_user or params.get('email'),
-                  event_type='request',
-                  action=request.real_view_name,
-                  error=response.status_code >= 400,
-                  **log_dict)
+        log_event(**log_dict)
 
         # if a bad exception didn't occur then return, else log it to file
         if not exc_flag:
@@ -407,22 +437,6 @@ def get_log_events(email='', event_type='', action='', error=None,
         if not event.get('type') or not event.get('action'):
             log.error("Event missing type or action: %s", event)
             continue
-        if event['type'] == 'request':
-            if event['action'] == 'machine_actions':
-                if event.get('params', {}).get('action'):
-                    event['action'] = "%s_machine" % event['params']['action']
-            elif event['action'] == 'toggle_backend':
-                if 'new_state' in event.get('params', {}):
-                    state = event['params']['new_state']
-                    if state == "1":
-                        event['action'] = 'enable_backend'
-                    elif state == "0":
-                        event['action'] = 'disable_backend'
-            elif event['action'] == 'update_monitoring':
-                if event.get('params', {}).get('action') == 'enable':
-                    event['action'] = 'enable_monitoring'
-                else:
-                    event['action'] = 'disable_monitoring'
         yield event
     connection.close()
 
