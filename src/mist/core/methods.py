@@ -133,8 +133,9 @@ def enable_monitoring(user, backend_id, machine_id,
 
     if not no_ssh:
         # install collectd to the machine
-        mist.io.tasks.deploy_collectd.delay(user.email, backend_id, machine_id,
-                                            extra_vars)
+        mist.core.tasks.deploy_collectd.delay(
+            user.email, backend_id, machine_id, extra_vars
+        )
 
     return ret_dict
 
@@ -317,8 +318,8 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
                               "monitoring enabled.")
 
     if not no_ssh:
-        mist.io.tasks.undeploy_collectd.delay(user.email,
-                                              backend_id, machine_id)
+        mist.core.tasks.undeploy_collectd.delay(user.email,
+                                                backend_id, machine_id)
 
     # tell monitor server to no longer monitor this uuid
     try:
@@ -1285,25 +1286,3 @@ def get_docker_logs(dock_id):
         ret += segment
     return ret
 
-
-def deploy_collectd(user, backend_id, machine_id, extra_vars):
-    with user.lock_n_load():
-        machine = user.backends[backend_id].machines[machine_id]
-        machine.installation_status.state = 'installing'
-        user.save()
-    trigger_session_update(user.email, ['monitoring'])
-
-    ret_dict = mist.io.methods.deploy_collectd(user, backend_id, machine_id,
-                                               extra_vars)
-
-    with user.lock_n_load():
-        machine = user.backends[backend_id].machines[machine_id]
-        if ret_dict['success']:
-            machine.installation_status.state = 'succeeded'
-        else:
-            machine.installation_status.state = 'failed'
-        machine.installation_status.finished_at = time()
-        machine.installation_status.stdout = ret_dict['stdout']
-        machine.installation_status.error_msg = ret_dict['error_msg']
-        user.save()
-    trigger_session_update(user.email, ['monitoring'])
