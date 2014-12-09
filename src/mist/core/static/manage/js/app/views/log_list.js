@@ -27,8 +27,10 @@ define('app/views/log_list', ['app/views/page'],
             firstLogTime: null,
 
             searchJobs: null,
+            searchShell: null,
             searchErrors: null,
             searchRequests: null,
+            searchSessions: null,
             searchIncidents: null,
 
 
@@ -199,6 +201,14 @@ define('app/views/log_list', ['app/views/page'],
                     payload.event_type = 'incident';
                     terms.removeObject('incident');
                 }
+                if (terms.indexOf('session') > -1 || this.get('searchSessions')) {
+                    payload.event_type = 'session';
+                    terms.removeObject('session');
+                }
+                if (terms.indexOf('shell') > -1 || this.get('searchShell')) {
+                    payload.event_type = 'shell';
+                    terms.removeObject('shell');
+                }
 
                 var emailReg = /(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))/;
                 var email = null;
@@ -270,7 +280,9 @@ define('app/views/log_list', ['app/views/page'],
                     var error = $('#event-error').is(":checked");
                     this.setProperties({
                         searchJobs: all || error ? false : $('#event-jobs').is(":checked"),
+                        searchShell: all || error ? false : $('#event-shell').is(":checked"),
                         searchRequests: all || error ? false : $('#event-requests').is(":checked"),
+                        searchSessions: all || error ? false : $('#event-sessions').is(":checked"),
                         searchIncidents: all || error ? false : $('#event-incidents').is(":checked"),
                         searchErrors: error,
                     });
@@ -292,7 +304,13 @@ define('app/views/log_list', ['app/views/page'],
                 this.set('filterLock', setTimeout(function () {
                     that.search();
                 }, 1000));
-            }.observes('filterValue', 'searchJobs', 'searchRequests', 'searchIncidents', 'searchErrors'),
+            }.observes('filterValue',
+                'searchJobs',
+                'searchRequests',
+                'searchIncidents',
+                'searchErrors',
+                'searchShell',
+                'searchSessions'),
 
 
             scrollObserver: function () {
