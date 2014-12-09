@@ -51,11 +51,6 @@ def main(global_config, **settings):
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
     config.add_route('confirm', '/confirm')
-    config.add_route('alerts', '/backends/{backend}/machines/{machine}/alerts')
-    config.add_route('alert_settings',
-                     '/backends/{backend}/machines/{machine}/alerts/settings')
-    config.add_route('loadavg',
-                     '/backends/{backend}/machines/{machine}/loadavg.png')
     config.add_route('update_monitoring',
                      '/backends/{backend}/machines/{machine}/monitoring')
     config.add_route('stats', '/backends/{backend}/machines/{machine}/stats')
@@ -75,7 +70,7 @@ def main(global_config, **settings):
 
     config.add_route('rules', '/rules')
     config.add_route('rule', '/rules/{rule}')
-    
+
     config.add_route('logs', '/logs')
 
     config.add_route('manage', '/manage')
@@ -92,7 +87,6 @@ def main(global_config, **settings):
     config.add_route('forgot_password', '/forgot')
     config.add_route('reset_password', '/reset_password')
     config.add_route('check_auth', '/auth')
-    config.add_route('memcache', '/memcache/{key}')
     config.add_route('su', '/su')
     config.add_route('stripe', '/stripe')
 

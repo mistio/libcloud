@@ -71,7 +71,7 @@ define( 'app', [
         // JQM init event
 
         $(document).bind('mobileinit', function() {
-            $('#splash').fadeOut(650);
+
             $.mobile.ajaxEnabled = false;
             $.mobile.pushStateEnabled = false;
             $.mobile.linkBindingEnabled = false;
@@ -79,6 +79,11 @@ define( 'app', [
             $.mobile.ignoreContentEnabled = true;
             $.mobile.panel.prototype._bindUpdateLayout = function(){};
             $('body').css('overflow','auto');
+            Ember.run.next(function () {
+                $('#dummy-page').remove();
+                $('.ui-page-active').parent().trigger('create');
+                $('#splash').fadeOut(650);
+            }, 500);
         });
 
 
@@ -367,6 +372,10 @@ define( 'app', [
             return distanceToTop - top < 20;
         };
 
+        App.isScrolledToTop = function () {
+            return window.pageYOffset <= 20;
+        };
+
         App.switchElementVisibility = function(elementSelector) {
             var element = $('#' + elementSelector);
             if (element.css('display') == 'none')
@@ -408,14 +417,18 @@ define( 'app', [
             return [string];
         };
 
+        window.EventHandler = Ember.Object.extend(Ember.Evented, {});
+
         return App;
     };
 
-    /**
-     *
-     *  Ajax wrapper constructor
-     *
-     */
+
+    //
+    //
+    //  Ajax Wrapper
+    //
+    //
+
 
     function AJAX (csrfToken) {
 
@@ -482,99 +495,155 @@ define( 'app', [
     }
 });
 
+
 //
 //
-//  Socket wrapper
+//  Socket Wrapper
 //
 //
+
 
 
 function Socket (args) {
-    var socket = undefined;
-    var initialized = false;
-    var namespace = args.namespace;
 
-    function init () {
-        if (!initialized) {
-            info(namespace, 'initializing');
-            handleDisconnection();
-            addDebuggingWrapper();
-            if (args.onInit instanceof Function)
-                args.onInit(socket);
-        }
-        if (args.onConnect instanceof Function)
-            args.onConnect(socket);
-        initialized = true;
-    };
 
-    function connect () {
-        if (socket === undefined) {
-            socket = io.connect(namespace);
-            reconnect();
-        } else if (socket.socket.connected) {
-            info(namespace, 'connected');
-            init();
-        } else if (socket.socket.connecting) {
-            info(namespace, 'connecting');
-            reconnect();
-        } else {
-            socket.socket.connect();
-            reconnect();
-        }
-    }
+    return Ember.Object.extend({
 
-    function reconnect () {
-        setTimeout(connect, 500);
-    }
 
-    function handleDisconnection () {
+        //
+        //
+        //  Properties
+        //
+        //
 
-        // keep socket connections alive by default
-        if (args.keepAlive !== undefined ? args.keepAlive : true) {
-            // Reconnect if connection fails
-            socket.on('disconnect', function () {
-                warn(namespace, 'disconnected');
-                reconnect();
+
+        events: null,
+        socket: null,
+        namespace: null,
+
+
+        //
+        //
+        //  Public Methods
+        //
+        //
+
+
+        load: function (args) {
+
+            this._log('initializing');
+            this._parseArguments(args);
+            this.set('socket', io.connect(this.get('namespace')));
+            this.set('events', EventHandler.create());
+
+            var that = this;
+            this._connect(function () {
+                that._handleDisconnection();
+                if (that.onInit instanceof Function)
+                    that.onInit(that);
             });
-        }
-    }
+        }.on('init'),
 
-    function addDebuggingWrapper () {
 
-        // This process basically overrides the .on()
-        // function to enable debugging info on every
-        // response received by the client
+        on: function (event) {
+            var that = this;
+            var events = this.get('events');
+            var socket = this.get('socket');
 
-        // 1. keep a copy of the original socket.on() function
-        var sockon = socket.on;
+            events.on.apply(events, arguments);
+            if (!socket.$events || !socket.$events[event])
+                socket.on(event, function (response) {
+                    that._log('RECEIVE', response);
+                    events.trigger.call(events, event, response);
+                });
+        },
 
-        // 2. overide the socket's .on() function
-        socket.on = function (event, callback)  {
 
-            // i. keep a copy of the original callback
-            // This is the function written by us to handle
-            // the response data
-            var cb = callback;
+        off: function () {
+            var events = this.get('events');
+            events.off.apply(events, arguments);
+        },
 
-            // ii. overide callback to first print the debugging
-            // information and then call the original callback function
-            // (which is saved in cb variable)
-            callback = function (data) {
-                if (Mist.debugSocket)
-                    info(Mist.prettyTime(new Date()) +
-                        ' | ' + namespace + '/' + event + ' ', data);
-                cb(data);
-            };
 
-            // iii. Call the original .on() function using the modified
-            // callback function
-            return sockon.apply(socket, arguments);
-        };
-    }
+        emit: function () {
+            this._log('EMIT', slice(arguments));
+            var socket = this.get('socket');
+            socket.emit.apply(socket, arguments);
+        },
 
-    connect();
 
-    return socket;
+        kill: function () {
+            this.set('keepAlive', false);
+            var socket = this.get('socket');
+            socket.socket.disconnect();
+            if (socket.$events)
+                for (event in socket.$events)
+                    delete socket.$events[event];
+        },
+
+
+        //
+        //
+        //  Private Methods
+        //
+        //
+
+
+        _connect: function (callback) {
+
+            var socket = this.get('socket');
+
+            if (socket.socket.connected) {
+                this._log('connected');
+                callback();
+                if (this.onConnect instanceof Function)
+                    this.onConnect(this);
+            } else if (socket.socket.connecting) {
+                this._log('connecting');
+                this._reconnect(callback);
+            } else {
+                socket.socket.connect();
+                this._reconnect(callback);
+            }
+        },
+
+
+        _reconnect: function (callback) {
+            Ember.run.later(this, function () {
+                this._connect(callback);
+            }, 500);
+        },
+
+
+        _parseArguments: function (args) {
+            forIn(this, args, function (value, property) {
+                this.set(property, value);
+            });
+        },
+
+
+        _handleDisconnection: function () {
+            var that = this;
+            this.get('socket').on('disconnect', function () {
+                that._log('disconnected');
+                // keep socket connections alive by default
+                if (that.get('keepAlive') !== undefined ? that.get('keepAlive') : true)
+                    that._reconnect();
+            });
+        },
+
+
+        _log: function () {
+            if (!Mist.get('debugSocket'))
+                return;
+            var args = slice(arguments);
+            var preText = Mist.prettyTime(new Date()) +
+                ' | ' + this.get('namespace');
+            args.unshift(preText);
+            console.log.apply(console, args);
+        },
+
+    }).create(args);
 }
 
 
@@ -627,6 +696,12 @@ function forIn () {
     for (var i = 0; i < keysLength; i++)
         callback.call(thisArg, object[keys[i]], keys[i]);
 };
+
+
+function slice (args) {
+    return Array.prototype.slice.call(args);
+};
+
 
 var TIME_MAP = {
     SECOND: 1000,

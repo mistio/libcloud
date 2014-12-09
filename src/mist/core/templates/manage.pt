@@ -39,6 +39,8 @@
 
 <body style="background-color: #c2c3c4; overflow:hidden">
 
+    <div id="dummy-page" data-role="page"></div>
+
     <!-- Loading screen -->
     <div id="splash">
         <div class="mist-logo"></div>

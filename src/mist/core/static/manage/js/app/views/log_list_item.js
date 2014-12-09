@@ -112,6 +112,15 @@ define('app/views/log_list_item', ['app/views/templated'],
                         this.set('isCollapsed', true);
                         this.$().find('.details').slideUp();
                     }
+                },
+
+
+                userClicked: function (user) {
+                    Mist.Router.router.transitionTo('user',
+                        Mist.usersController.getUser(
+                            this.get('log').get('email')
+                        )
+                    );
                 }
             }
         });

@@ -58,6 +58,18 @@ define('app/controllers/logs', ['app/models/log', 'ember'],
                     this.get('content').unshiftObjects(additionalContent);
                     this.trigger('onLogListChange');
                 });
+            },
+
+
+            _appendContent: function (logs) {
+                Ember.run(this, function () {
+                    var additionalContent = [];
+                    logs.forEach(function (log) {
+                        additionalContent.push(Log.create(log));
+                    });
+                    this.get('content').pushObjects(additionalContent);
+                    this.trigger('onLogListChange');
+                });
             }
         });
     }
