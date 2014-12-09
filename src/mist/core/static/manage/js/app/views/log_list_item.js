@@ -92,6 +92,7 @@ define('app/views/log_list_item', ['app/views/templated'],
                     ).backends.findBy('id',
                         backendId
                     ).title;
+                return false;
             }.property('log.backend_id'),
 
 
