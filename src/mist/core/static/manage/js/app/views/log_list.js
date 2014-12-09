@@ -83,6 +83,7 @@ define('app/views/log_list', ['app/views/page'],
 
 
             setLogTimeRange: function (newLogs) {
+
                 var firstLogTime = 0;
                 var lastLogTime = Date.now();
                 var logsContent = Mist.logsController.content;
@@ -156,17 +157,15 @@ define('app/views/log_list', ['app/views/page'],
                     }
                     if (this.get('fetchingHistory')) {
                         Mist.logsController._appendContent(logs);
+                        this.set('fetchingHistory', false);
                     } else {
                         Mist.logsController._prependContent(logs);
                     }
-                    if (Mist.logsController.content.length < 30) {
-                            Ember.run.later(this, function () {
-                                info('fetching more logs due to few results')
-                                this.fetchHistory(200);
-                            }, 500);
-                    } else {
-                        this.set('fetchingHistory', false);
-                    }
+                    if (Mist.logsController.content.length < 30)
+                        Ember.run.later(this, function () {
+                            info('fetching more logs due to few results')
+                            this.fetchHistory(200);
+                        }, 500);
                 });
             },
 
@@ -255,7 +254,7 @@ define('app/views/log_list', ['app/views/page'],
 
 
             fetchHistory: function (limit) {
-                if (this.get('fetchingHistory') && !limit)
+                if (this.get('fetchingHistory'))
                     return;
                 this.set('fetchingHistory', true);
                 var payload = this.get('payload');
