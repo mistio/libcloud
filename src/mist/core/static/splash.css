@@ -103,14 +103,6 @@
     margin: 1em;
 }
 
-/* Mixpanel button
-----------------------------------------------------------*/
-
-.mixpanel {
-     clear: right;
-     margin-top: 0.5em !important;
-}
-
 /* TOS / Privacy / Signup / Signup-Success / Signin / Password-Reset-Request Popups
 -----------------------------------------------------------------------------------------------------------*/
 /*
@@ -2301,10 +2293,6 @@ px      68    160    252    344    436    */
         height: 250px;
         margin-right: -440px;
         margin-top: -191px
-    }
-
-    .mixpanel {
-        display: none;
     }
 }
 
