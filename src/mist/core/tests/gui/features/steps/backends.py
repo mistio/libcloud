@@ -1,1 +1,27 @@
+from time import sleep
 from mist.io.tests.gui.features.steps.backends import *
+
+@when(u'I ensure "{title}" backend is enabled')
+def ensure_backend_enabled(context, title):
+    backends = context.browser.find_element_by_id("backend-buttons")
+    backend_buttons = backends.find_elements_by_class_name("ui-btn")
+
+    for button in backend_buttons:
+        if title in button.text:
+            break
+
+    icon = button.find_element_by_class_name("ui-btn-icon-left")
+    classes = icon.get_attribute("class")
+
+    if "ui-icon-offline" in classes:
+        button.click()
+        sleep(1)
+        popup = context.browser.find_element_by_id("backend-edit")
+        sleep(1)
+        slider = popup.find_element_by_class_name("ui-slider-handle")
+        sleep(1)
+        slider.click()
+        sleep(1)
+        back_button = popup.find_element_by_class_name("button-back")
+        back_button.click()
+        sleep(5)
