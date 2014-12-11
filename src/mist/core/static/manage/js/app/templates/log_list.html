@@ -48,6 +48,22 @@
                 <label for="event-incidents">Incidents</label>
 
                 <input name="event"
+                    id="event-sessions"
+                    data-mini="true"
+                    value="off"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
+                <label for="event-sessions">Sessions</label>
+
+                <input name="event"
+                    id="event-shell"
+                    data-mini="true"
+                    value="off"
+                    type="radio"
+                    {{action "updateFilterFlags" on="change" target="view"}}>
+                <label for="event-shell">Shell</label>
+
+                <input name="event"
                     id="event-error"
                     data-mini="true"
                     value="off"

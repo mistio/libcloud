@@ -39,6 +39,12 @@
                 </td>
             </tr>
             {{/if}}
+            {{#if view.backendTitle}}
+            <tr>
+                <td>Backend Title</td>
+                <td>{{view.backendTitle}}</td>
+            </tr>
+            {{/if}}
             {{#each view.details}}
                 <tr>
                     <td>{{unbound this.key}}</td>
