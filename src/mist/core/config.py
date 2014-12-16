@@ -7,7 +7,7 @@ from mist.io.config import EC2_PROVIDERS
 from mist.io.config import EC2_SECURITYGROUP
 from mist.io.config import LINODE_DATACENTERS
 from mist.io.config import STATES
-from mist.io.config import SUPPORTED_PROVIDERS
+from mist.io.config import SUPPORTED_PROVIDERS, SUPPORTED_PROVIDERS_V_2
 from mist.io.config import DOCKER_IMAGES
 
 # Parse user defined settings from settings.py in the top level project dir
