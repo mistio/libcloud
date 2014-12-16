@@ -22,6 +22,8 @@ requires = [
     'pygithub',
     'watchdog',
     'mixpanel-py',
+    'httpagentparser',
+    'stripe',
 ]
 
 setup(name='mist.core',
