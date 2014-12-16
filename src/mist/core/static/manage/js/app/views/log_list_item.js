@@ -83,6 +83,19 @@ define('app/views/log_list_item', ['app/views/templated'],
             }.property('log.type'),
 
 
+            backendTitle: function () {
+                var log = this.get('log');
+                var backendId = log.get('backend_id');
+                if (backendId)
+                    return Mist.usersController.getUser(
+                        log.get('email')
+                    ).backends.findBy('id',
+                        backendId
+                    ).title;
+                return false;
+            }.property('log.backend_id'),
+
+
             //
             //
             //  Initialization
