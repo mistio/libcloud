@@ -52,6 +52,7 @@ Feature: Production
     And I click the "Reboot" button inside the "Power" popup
     And I wait for 1 seconds
     And I click the "Yes" button
+    And I wait for 2 seconds
     Then "testingmachine" machine state should be "running" within 200 seconds
 
 
