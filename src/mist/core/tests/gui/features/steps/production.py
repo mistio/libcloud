@@ -80,11 +80,11 @@ def receive_mail(context, seconds):
 
 
 def login_email():
-    box = imaplib.IMAP4_SSL("imap.unweb.me")
+    box = imaplib.IMAP4_SSL("imap.gmail.com")
     box.login(TEST_EMAIL, TEST_PASSWORD)
     return box
 
 
 def logout_email(box):
     box.close()
-    box.logout
+    box.logout()
