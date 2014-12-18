@@ -6,7 +6,7 @@ Feature: Actions for Images
     Given Test user is added
     Given I am logged in to mist.io
     When I visit mist.io
-    Given "EC2 AP NORTHEAST" backend added
+    Given "EC2" backend added
 
   Scenario: Star image from Advanced search
     When I click the button that contains "Images"
