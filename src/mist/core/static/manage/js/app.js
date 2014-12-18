@@ -1,5 +1,4 @@
 // Define libraries
-var a;
 require.config({
     baseUrl: 'core/manage/js/',
     waitSeconds: 200,
