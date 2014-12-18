@@ -239,7 +239,7 @@ def account(request):
         'card': json.dumps(user.card),
         'stripe_public_api_key': json.dumps(config.STRIPE_PUBLIC_APIKEY),
         'mon_machines': json.dumps(monitored_machines),
-        'js_build' : config.JS_BUILD,
+        'js_build' : json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
         'csrf_token': json.dumps(get_csrf_token(request)),
     }
@@ -660,7 +660,7 @@ def home(request):
         {
             'project': 'mist.io',
             'email': json.dumps(user.email),
-            'supported_providers': json.dumps(config.SUPPORTED_PROVIDERS),
+            'supported_providers': json.dumps(config.SUPPORTED_PROVIDERS_V_2),
             'core_uri': json.dumps(config.CORE_URI),
             'auth': json.dumps(True),
             'css_build': config.CSS_BUILD,

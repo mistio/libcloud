@@ -1,17 +1,16 @@
-define('app/views/home', ['text!app/templates/home.html', 'ember'],
+define('app/views/home', ['app/views/templated'],
     /**
      *  Home View
      *
      *  @returns Class
      */
-    function(home_html) {
-        return Ember.View.extend({
+    function(TemplatedView) {
+        return TemplatedView.extend({
 
             /**
              *  Properties
              */
 
-            template: Ember.Handlebars.compile(home_html),
 
 
             /**

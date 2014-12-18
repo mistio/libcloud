@@ -1,18 +1,17 @@
-define('app/views/plan', ['text!app/templates/plan.html', 'ember'],
+define('app/views/plan', ['app/views/templated'],
     /**
      *  Plan View
      *
      *  @returns Class
      */
-    function(plan_html) {
-        return Ember.View.extend({
+    function(TemplatedView) {
+        return TemplatedView.extend({
 
             /**
              *  Properties
              */
 
             plan: null,
-            template: Ember.Handlebars.compile(plan_html),
 
 
             /**
