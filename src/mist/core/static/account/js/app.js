@@ -45,7 +45,8 @@ define( 'app', [
                 SubscriptionController,
                 TemplatesBuild
                 ) {
-    function initialize() {
+
+    initialize = function () {
 
         // JQM init event
 
@@ -80,6 +81,10 @@ define( 'app', [
             'August','September','October','November','December'][date.getMonth()];
         };
 
+        App.decapitalize = function (string) {
+            return string.charAt(0).toLowerCase() + string.slice(1);
+        };
+        
         App.decapitalizeArray = function (array) {
             var newArray = [];
             array.forEach(function(string) {
@@ -350,7 +355,6 @@ define( 'app', [
         }
     }
 
-    preloadImages(initialize);
 });
 
 //LOGLEVEL comes from home python view and home.pt

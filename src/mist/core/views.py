@@ -239,7 +239,7 @@ def account(request):
         'card': json.dumps(user.card),
         'stripe_public_api_key': json.dumps(config.STRIPE_PUBLIC_APIKEY),
         'mon_machines': json.dumps(monitored_machines),
-        'js_build' : config.JS_BUILD,
+        'js_build' : json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
         'csrf_token': json.dumps(get_csrf_token(request)),
     }
