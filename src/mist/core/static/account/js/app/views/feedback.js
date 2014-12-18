@@ -1,13 +1,12 @@
-define('app/views/feedback', [
-    'text!app/templates/feedback.html', 'ember'],
+define('app/views/feedback', ['app/views/templated'],
     /**
      *
      * Feedback page
      *
      * @returns Class
      */
-    function(feedback_html) {
-        return Ember.View.extend({
+    function(TemplatedView) {
+        return TemplatedView.extend({
             gravatarURL: 'https://www.gravatar.com/avatar/'+md5(EMAIL)+'?d=blank&s=40',
             email: EMAIL,
             country: COUNTRY,
@@ -161,7 +160,6 @@ define('app/views/feedback', [
                 }
             },
 
-            template: Ember.Handlebars.compile(feedback_html)
         });
     }
 );

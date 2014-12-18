@@ -30,6 +30,7 @@ define( 'app', [
     'app/controllers/notification',
     'app/controllers/details',
     'app/controllers/subscription',
+    'app/templates/templates',
     'ember'
     ], function($,
                 Home,
@@ -41,7 +42,8 @@ define( 'app', [
                 PlansController,
                 NotificationController,
                 DetailsController,
-                SubscriptionController
+                SubscriptionController,
+                TemplatesBuild
                 ) {
     function initialize() {
 
@@ -76,7 +78,36 @@ define( 'app', [
         App.getMonthName = function (date) {
             return ['January','February','March','April','May','June','July',
             'August','September','October','November','December'][date.getMonth()];
-        }
+        };
+
+        App.decapitalizeArray = function (array) {
+            var newArray = [];
+            array.forEach(function(string) {
+                newArray.push(App.decapitalize(string));
+            });
+            return newArray;
+        };
+
+        App.splitWords = function (string) {
+            if (string.indexOf('-') > -1)
+                return string.split('-');
+            else if (string.indexOf('_') > -1)
+                return string.split('_');
+            else if (string.indexOf(' ') > -1)
+                return string.split(' ');
+            else if (string.match(/([a-z])([A-Z])/g)) {
+                var wordJoints = string.match(/([a-z])([A-Z])/g);
+                wordJoints.forEach(function(joint) {
+                    string = string.replace(joint, joint[0] + '_' + joint[1]);
+                });
+                return App.splitWords(string);
+            }
+            return [string];
+        };
+
+        App.getViewName = function (view) {
+            return view.constructor.toString().split('.')[1].split('View')[0];
+        };
 
         window.Mist = App;
 
