@@ -25,6 +25,7 @@ Feature: Machines
     And I click the "Select Key" button inside the "Create Machine" panel
     And I click the "Add Key" button inside the "Create Machine" panel
     And I fill "randomly_created" as key name
+    And I wait for 1 seconds
     And I click the "Generate" button inside the "Add key" popup
     And I wait for 5 seconds
     And I click the "Add" button inside the "Add key" popup
@@ -36,12 +37,14 @@ Feature: Machines
 
     When I choose the "randomly_created" machine
     And I click the "Power" button
+    And I wait for 1 seconds
     And I click the "Reboot" button
     And I wait for 1 seconds
     And I click the "Yes" button
     Then "randomly_created" machine state should be "running" within 200 seconds
 
     When I click the "Power" button
+    And I wait for 1 seconds
     And I click the "Destroy" button
     And I wait for 1 seconds
     And I click the "Yes" button
