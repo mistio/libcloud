@@ -660,7 +660,7 @@ def home(request):
         {
             'project': 'mist.io',
             'email': json.dumps(user.email),
-            'supported_providers': json.dumps(config.SUPPORTED_PROVIDERS),
+            'supported_providers': json.dumps(config.SUPPORTED_PROVIDERS_V_2),
             'core_uri': json.dumps(config.CORE_URI),
             'auth': json.dumps(True),
             'css_build': config.CSS_BUILD,
