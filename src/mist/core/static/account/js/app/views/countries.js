@@ -1,16 +1,12 @@
-define('app/views/countries', [
-    'text!app/templates/countries.html',
-    'ember'
-        ],
+define('app/views/countries', ['app/views/templated'],
     /**
      * Private Key Dialog dialog
      *
      * @returns Class
      */
-    function(countries_html) {
-        return Ember.View.extend({
+    function(TemplatedView) {
+        return TemplatedView.extend({
 
-            template: Ember.Handlebars.compile(countries_html)
         });
     }
 );
