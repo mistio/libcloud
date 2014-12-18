@@ -172,7 +172,7 @@ function commitChanges {
         then
 
             #ACCOUNT
-            acount_pt="src/mist/core/templates/account.pt"
+            account_pt="src/mist/core/templates/account.pt"
 
             # Replace html references of mist.js
             sed s%\.\./build/mist.*%\.\./build/mist-$TIME_NOW\"%g -i $account_pt
