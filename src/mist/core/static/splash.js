@@ -193,6 +193,7 @@ $(document).ready(function() {
 
         // google analytics, fire tracking event
         ga('send','event','Register','Open');
+        mixpanel.track('Clicked signup button');
     });
 
 
@@ -286,6 +287,22 @@ $(document).ready(function() {
 
                 // google analytics, fire tracking event
                 ga('send','event', 'Register', 'Success');
+
+                //mixpanel tracking event
+                mixpanel.track('Clicked Register button');
+                if (name.split(" ").length == 1) {
+                    last_name = "";
+                } else {
+                    last_name = name.split(" ")[1];
+                }
+                mixpanel.people.set({
+                    '$email': email,
+                    '$first_name': name.split(" ")[0],
+                    '$last_name': last_name,
+                    'Status': 'Pending',
+                    'Registration date': new Date()
+                });
+                mixpanel.alias(email);
             },
             error: function(jqXHR) {
 
@@ -462,6 +479,7 @@ $(document).ready(function() {
 
                 // google analytics, fire tracking event
                 ga('send','event', 'Set password', 'Success');
+                mixpanel.track('Succesfully set password');
             },
             error: function(jqXHR) {
 
@@ -900,6 +918,7 @@ $(document).ready(function() {
 
                 // google analytics, fire tracking event
                 ga('send','event', 'Reset password', 'Success');
+                mixpanel.track('Succesfully reset password');
 
                 window.location = '/';
             },
