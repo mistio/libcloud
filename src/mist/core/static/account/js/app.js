@@ -1,4 +1,5 @@
 // Define libraries
+var a;
 require.config({
     baseUrl: 'core/account/js/',
     waitSeconds: 200,

@@ -146,8 +146,12 @@ function commitChanges {
           git rm -f $x
         done
 
+        cd src/mist/core/static/account/build
         # Make a timestamped links to build files
-        ln -sf $MIST_JS_ACCOUNT $js_build_account
+        ln -sf mist.js mist-${TIME_NOW}.js
+        cd -
+
+
         git add $js_build_account
 
 
@@ -159,8 +163,11 @@ function commitChanges {
           git rm -f $x
         done
 
+        cd src/mist/core/static/manage/build
         # Make a timestamped links to build files
-        ln -sf $MIST_JS_MANAGE $js_build_manage
+        ln -sf mist.js mist-${TIME_NOW}.js
+        cd -
+
         git add $js_build_manage
 
 
@@ -175,13 +182,13 @@ function commitChanges {
             account_pt="src/mist/core/templates/account.pt"
 
             # Replace html references of mist.js
-            sed s%\.\./build/mist.*%\.\./build/mist-$TIME_NOW\"%g -i $account_pt
+            sed -i -e s%\.\./build/mist.*%\.\./build/mist-$TIME_NOW\"%g  $account_pt
 
             #MANAGE
             manage_pt="src/mist/core/templates/manage.pt"
 
             # Replace html references of mist.js
-            sed s%\.\./build/mist.*%\.\./build/mist-$TIME_NOW\"%g -i $manage_pt
+            sed -i -e s%\.\./build/mist.*%\.\./build/mist-$TIME_NOW\"%g $manage_pt
 
 
             git commit -a -m "Automated build of mist.js & mist.css "
