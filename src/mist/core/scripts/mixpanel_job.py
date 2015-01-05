@@ -43,6 +43,11 @@ EVENTS = {
     ),
 }
 
+#Users to be exluded
+EXCLUDED = {
+     'clopy@mist.io',
+     'tester.mist.io@gmail.com',
+}
 
 log = logging.getLogger(__name__)
 
@@ -108,7 +113,7 @@ def push_events(start=0, mp=None):
             log.error("Required param missing from event dict: %s", exc)
             error += 1
             continue
-        if not (email and etype in EVENTS and action in EVENTS[etype]):
+        if not (email and etype in EVENTS and action in EVENTS[etype]) or email in EXCLUDED:
             log.warning("Will not push event with (email, type, action) -> "
                         "(%s, %s, %s)", email, etype, action)
             skipped += 1
