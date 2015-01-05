@@ -47,7 +47,12 @@ EVENTS = {
 EXCLUDED = {
      'clopy@mist.io',
      'tester.mist.io@gmail.com',
+     'muzurakis@gmail.com',
+     'mgogoulos@gmail.com',
 }
+
+USERS = []
+
 
 log = logging.getLogger(__name__)
 
@@ -67,29 +72,30 @@ def push_people(mp=None):
     count = 0
     started = time.time()
     for user in get_all_users():
-        try:
-            mp.people_set(user.email, {
-                '$email': user.email,
-                '$first_name': user.first_name,
-                '$last_name': user.last_name,
-                'Status': user.status,
-                'Backends': len(user.backends),
-                'Keypairs': len(user.keypairs),
-                'Machines': user.total_machine_count,
-                'Monitored': sum([machine.hasMonitoring
-                                  for backend in user.backends.values()
-                                  for machine in backend.machines.values()]),
-                'Rules': len(user.rules),
-                'Registration date': nice_date(user.registration_date),
-                'Activation date': nice_date(user.activation_date),
-                'Last login': nice_date(user.last_login),
-                'Role': user.role or 'user',
-            })
-        except Exception as exc:
-            log.error("Exception while pushing people info: %r", exc)
-            continue
-        log.debug("Pushed info for %s.", user.email)
-        count += 1
+        if user.email in USERS:
+             try:
+                 mp.people_set(user.email, {
+                     '$email': user.email,
+                     '$first_name': user.first_name,
+                     '$last_name': user.last_name,
+                     'Status': user.status,
+                     'Backends': len(user.backends),
+                     'Keypairs': len(user.keypairs),
+                     'Machines': user.total_machine_count,
+                     'Monitored': sum([machine.hasMonitoring
+                                       for backend in user.backends.values()
+                                       for machine in backend.machines.values()]),
+                     'Rules': len(user.rules),
+                     'Registration date': nice_date(user.registration_date),
+                     'Activation date': nice_date(user.activation_date),
+                     'Last login': nice_date(user.last_login),
+                     'Role': user.role or 'user',
+                 })
+             except Exception as exc:
+                 log.error("Exception while pushing people info: %r", exc)
+                 continue
+             log.debug("Pushed info for %s.", user.email)
+             count += 1
     log.info("Pushed info for %d users in %.2f seconds.",
              count, time.time() - started)
 
@@ -120,6 +126,8 @@ def push_events(start=0, mp=None):
             continue
         ename = action.capitalize().replace('_', ' ')
         try:
+            if email not in USERS:
+                USERS.append(email)
             mp.track(email, ename, event)
         except Exception as exc:
             log.error("Error pushing log entry %s, %s, %s: %r",
@@ -168,10 +176,6 @@ def main():
     mp = mixpanel.Mixpanel(config.MIXPANEL_TOKEN)
 
     try:
-        push_people(mp)
-    except Exception as exc:
-        log.critical("Error pushing people: %r", exc)
-    try:
         stop = push_events(start, mp)
     except Exception as exc:
         log.critical("Error pushing events: %r", exc)
@@ -180,6 +184,12 @@ def main():
             open("mixpanel_last_run", "w").write(str(stop))
         except Exception as exc:
             log.error("Error saving last run timestamp: %r", exc)
+
+    try:
+        push_people(mp)
+    except Exception as exc:
+        log.critical("Error pushing people: %r", exc)
+
 
 
 if __name__ == "__main__":
