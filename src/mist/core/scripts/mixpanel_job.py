@@ -41,6 +41,10 @@ EVENTS = {
         'rule_triggered',
         'rule_untriggered',
     ),
+    'session': (
+        'connect',
+        'disconnect',
+    ),
 }
 
 #Users to be exluded
