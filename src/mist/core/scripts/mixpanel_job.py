@@ -53,7 +53,15 @@ EXCLUDED = {
      'clopy@mist.io',
      'tester.mist.io@gmail.com',
      'muzurakis@gmail.com',
+     'clopy@unweb.me',
      'mgogoulos@gmail.com',
+     'mgogoulos@mist.io',
+     'mgogoulos@unweb.me',
+     'commixon@gmail.com',
+     'bluebusforever@gmail.com',
+     'loukasc@mist.io',
+     'youtsop@gmail.com',
+     'gtsop.junk@gmail.com',
 }
 
 USERS = []
