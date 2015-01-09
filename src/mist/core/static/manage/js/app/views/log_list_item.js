@@ -87,10 +87,11 @@ define('app/views/log_list_item', ['app/views/templated'],
                 var log = this.get('log');
                 var backendId = log.get('backend_id');
                 var user = Mist.usersController.getUser(log.get('email'));
-                if (backendId && user)
-                    return user.backends.findBy('id',
-                        backendId
-                    ).title;
+                if (backendId && user) {
+                    var backend = user.backends.findBy('id', backendId);
+                    if (backend)
+                        return backend.title;
+                }
                 return false;
             }.property('log.backend_id'),
 
