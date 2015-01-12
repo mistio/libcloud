@@ -9,6 +9,7 @@ from mist.io.config import LINODE_DATACENTERS
 from mist.io.config import STATES
 from mist.io.config import SUPPORTED_PROVIDERS, SUPPORTED_PROVIDERS_V_2
 from mist.io.config import DOCKER_IMAGES
+from mist.io.config import GCE_IMAGES
 
 # Parse user defined settings from settings.py in the top level project dir
 log = logging.getLogger(__name__)
