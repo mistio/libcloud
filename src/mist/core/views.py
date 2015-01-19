@@ -728,7 +728,7 @@ def login(request):
                 email=user.email, event_type='request', action='login',
                 error=True, start=time() - max_logins_period))
             logins = [login for login in logins
-                      if login.get('ip') == ip_from_request(request)]
+                      if login.get('request_ip') == ip_from_request(request)]
             if len(logins) > max_logins:
                 log_event(email=user.email, event_type='incident',
                           action='login_rate_limiting',
