@@ -652,6 +652,7 @@ def home(request):
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS,
             'token': token,
+            'csrf_token': json.dumps(get_csrf_token(request)),
             ## 'signup': bool(token)
         }
 
@@ -811,6 +812,7 @@ def login_get(request):
             'layout' : splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS,
+            'csrf_token': json.dumps(get_csrf_token(request)),
         }
 
 

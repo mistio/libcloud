@@ -619,6 +619,7 @@ $(document).ready(function() {
         $.ajax({
             url: '/login',
             type: 'POST',
+            headers: {'Csrf-Token': CSRF_TOKEN},
             data: JSON.stringify({
                 'email': email,
                 'password': password,
