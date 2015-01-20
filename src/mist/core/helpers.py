@@ -117,6 +117,7 @@ def logging_view_decorator(func):
             provider = params.get('provider')
             censor = {'bare_metal': 'machine_key',
                       'vcloud': 'password',
+                      'indonesian_vcloud': 'password',
                       'ec2': 'api_secret',
                       'rackspace': 'api_key',
                       'nephoscale': 'password',
