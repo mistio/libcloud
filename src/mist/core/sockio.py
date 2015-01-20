@@ -86,10 +86,10 @@ class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
 
 class LogsNamespace(mist.io.sockio.CustomNamespace):
     def init(self):
-        if self.user.role != 'Admin':
-            raise Exception()
         self.poller = None
         self.poller_kwargs = {'stop': time.time()}
+        if self.user.role != 'Admin':
+            self.poller_kwargs['email'] = user.email
 
     def poll_db(self, sleep=10):
         while True:
@@ -114,9 +114,11 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
                 log.error("Invalid event type: %s", event_type)
             else:
                 kwargs['event_type'] = event_type
-        for key in ('email', 'error', 'newest'):
+        for key in ('error', 'newest'):
             if key in params:
                 kwargs[key] = params[key]
+        if self.user.role != 'Admin' and 'email' in params:
+            kwargs['email'] = params['email']
         for key in ('start', 'stop', 'limit'):
             if key in params:
                 try:
