@@ -115,8 +115,7 @@ def logging_view_decorator(func):
                 params[key] = '***CENSORED***'
         if log_dict['action'] == 'add_backend':
             provider = params.get('provider')
-            censor = {'bare_metal': 'machine_key',
-                      'vcloud': 'password',
+            censor = { 'vcloud': 'password',
                       'indonesian_vcloud': 'password',
                       'ec2': 'api_secret',
                       'rackspace': 'api_key',
@@ -128,7 +127,7 @@ def logging_view_decorator(func):
                       'linode': 'api_key',
                       'docker': 'auth_password',
                       'hp': 'password',
-                      'openstack': 'password'}[provider]
+                      'openstack': 'password'}.get(provider)
             if censor and censor in params:
                 params[censor] = '***CENSORED***'
         log_dict['request_params'] = params
