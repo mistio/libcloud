@@ -404,8 +404,7 @@ def log_event(email, event_type, action, error=None, **kwargs):
     amqp_publish('events', routing_key, event, ex_type='topic', ex_declare=True)
 
 
-def subscribe_log_events(callback=None, email='*', event_type='*', action='*',
-                         error='*'):
+def subscribe_log_events_raw(callback=None, routing_keys=('#')):
     def preparse_event_dec(func):
         def wrapped(msg):
             try:
@@ -436,10 +435,16 @@ def subscribe_log_events(callback=None, email='*', event_type='*', action='*',
     if callback is None:
         callback = echo
     callback = preparse_event_dec(callback)
+    amqp_subscribe('events', callback, ex_type='topic',
+                   routing_keys=routing_keys)
+
+
+def subscribe_log_events(callback=None, email='*', event_type='*', action='*',
+                         error='*'):
     keys = [str(var).lower().replace('.', '^')
             for var in (email, event_type, action, error)]
     routing_key = '.'.join(keys)
-    amqp_subscribe('events', callback, ex_type='topic', routing_key=routing_key)
+    subscribe_log_events_raw(routing_keys=[routing_key])
 
 
 def get_log_events(email='', event_type='', action='', error=None,

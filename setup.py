@@ -58,6 +58,7 @@ setup(name='mist.core',
             'manage_users = mist.core.scripts.manage_users.script:main',
             'gh_exc = mist.core.scripts.gh_exc:main',
             'mixpanel_job = mist.core.scripts.mixpanel_job:main',
+            'stream_logs = mist.core.scripts.stream_logs:main',
          ],
         'paste.app_factory': [
             'main = mist.core:main',
