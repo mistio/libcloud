@@ -26,6 +26,7 @@ from Crypto.Hash.SHA256 import SHA256Hash
 from pyramid.response import Response
 from pyramid.view import view_config as pyramid_view_config
 
+from mist.io.helpers import amqp_subscribe, amqp_publish
 from mist.core.exceptions import *
 from mist.core import config
 import mist.core.model
@@ -388,12 +389,57 @@ def log_event(email, event_type, action, error=None, **kwargs):
             'error': error if error is not None else False,
             'extra': json.dumps(kwargs),
         }
-        logging.save(event)
+        logging.save(event.copy())
     except Exception as exc:
-        log.warn("failed to log event: %s %s %s %s %s Error %r", user, event_type,
-                 error, action, kwargs, exc)
+        log.warn("failed to log event: %s %s %s %s %s Error %r",
+                 user, event_type, error, action, kwargs, exc)
     finally:
         connection.close()
+
+    # broadcast events
+    keys = [str(event[key]).lower().replace('.', '^')
+            for key in ('email', 'type', 'action')]
+    keys.append('true' if event['error'] else 'false')
+    routing_key = '.'.join(keys)
+    amqp_publish('events', routing_key, event, ex_type='topic', ex_declare=True)
+
+
+def subscribe_log_events(callback=None, email='*', event_type='*', action='*',
+                         error='*'):
+    def preparse_event_dec(func):
+        def wrapped(msg):
+            try:
+                # bring extra key-value pairs to top level
+                for key, val in msg.body.pop('extra').items():
+                    msg.body[key] = val
+            except:
+                pass
+            return func(msg)
+        return wrapped
+
+    def echo(msg):
+        event = msg.body
+        try:
+            if 'email' in event and 'type' in event and 'action' in event:
+                print event.pop('email'), event.pop('type'), event.pop('action')
+            err = event.pop('error', False)
+            if err:
+                print '  error:', err
+            time = event.pop('time')
+            if time:
+                print '  date:', datetime.datetime.fromtimestamp(time)
+            for key, val in event.items():
+                print '  %s: %s' % (key, val)
+        except:
+            print event
+
+    if callback is None:
+        callback = echo
+    callback = preparse_event_dec(callback)
+    keys = [str(var).lower().replace('.', '^')
+            for var in (email, event_type, action, error)]
+    routing_key = '.'.join(keys)
+    amqp_subscribe('events', callback, ex_type='topic', routing_key=routing_key)
 
 
 def get_log_events(email='', event_type='', action='', error=None,
