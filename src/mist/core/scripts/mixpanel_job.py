@@ -50,18 +50,25 @@ EVENTS = {
 
 #Users to be exluded
 EXCLUDED = {
-     'clopy@mist.io',
-     'tester.mist.io@gmail.com',
-     'muzurakis@gmail.com',
-     'clopy@unweb.me',
-     'mgogoulos@gmail.com',
-     'mgogoulos@mist.io',
-     'mgogoulos@unweb.me',
-     'commixon@gmail.com',
-     'bluebusforever@gmail.com',
-     'loukasc@mist.io',
-     'youtsop@gmail.com',
-     'gtsop.junk@gmail.com',
+    'clopy@mist.io',
+    'tester.mist.io@gmail.com',
+    'muzurakis@gmail.com',
+    'clopy@unweb.me',
+    'mgogoulos@gmail.com',
+    'mgogoulos@mist.io',
+    'mgogoulos@unweb.me',
+    'commixon@gmail.com',
+    'bluebusforever@gmail.com',
+    'loukasc@mist.io',
+    'youtsop@gmail.com',
+    'gtsop.junk@gmail.com',
+    'dimrozakis@gmail.com',
+    'dimrozakis@mist.io',
+    'dr@mist.io',
+    'screwdriver@riseup.net',
+    'zorid@riseup.net',
+    'igua@riseup.net',
+    'el06077@mail.ntua.gr',
 }
 
 USERS = []
