@@ -652,6 +652,7 @@ def home(request):
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS,
             'token': token,
+            'csrf_token': json.dumps(get_csrf_token(request)),
             ## 'signup': bool(token)
         }
 
@@ -728,7 +729,7 @@ def login(request):
                 email=user.email, event_type='request', action='login',
                 error=True, start=time() - max_logins_period))
             logins = [login for login in logins
-                      if login.get('ip') == ip_from_request(request)]
+                      if login.get('request_ip') == ip_from_request(request)]
             if len(logins) > max_logins:
                 log_event(email=user.email, event_type='incident',
                           action='login_rate_limiting',
@@ -811,6 +812,7 @@ def login_get(request):
             'layout' : splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS,
+            'csrf_token': json.dumps(get_csrf_token(request)),
         }
 
 

@@ -837,7 +837,7 @@ def _nodata_action(user, backend_id, machine_id, triggered,
                    notification_level, timestamp):
     """This is called when a nodata rule is triggered or when there is no data
     for a user defined rule."""
-    NOTIFICATION_THRESHOLD = 10  # 24 hours
+    NOTIFICATION_THRESHOLD = 3  # 24 hours
     if triggered and notification_level == NOTIFICATION_THRESHOLD:
         disable_monitoring(user, backend_id, machine_id, no_ssh=True)
         action = "Disable monitoring"
