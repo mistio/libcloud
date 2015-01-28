@@ -145,8 +145,8 @@ class CsrfMiddleware(object):
         if 'csrf_token' not in session:
             session['csrf_token'] = hex(random.getrandbits(256))[2:-1]
             session.save()
-        logged_in = 'email' in session
-        if logged_in and request.method != 'GET':
+        if request.method != 'GET' and ('email' in session or
+                                        request.path == '/login'):
             csrf_token = request.headers.get('Csrf-Token', '').lower()
             if csrf_token != session['csrf_token']:
                 log.error("Bad CSRF token '%s'", csrf_token)

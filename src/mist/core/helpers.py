@@ -114,6 +114,23 @@ def logging_view_decorator(func):
         for key in ('priv', 'password', 'new_password', 'apikey', 'apisecret'):
             if key in params:
                 params[key] = '***CENSORED***'
+        if log_dict['action'] == 'add_backend':
+            provider = params.get('provider')
+            censor = { 'vcloud': 'password',
+                      'indonesian_vcloud': 'password',
+                      'ec2': 'api_secret',
+                      'rackspace': 'api_key',
+                      'nephoscale': 'password',
+                      'softlayer': 'api_key',
+                      'digitalocean': 'token',
+                      'gce': 'private_key',
+                      'azure': 'certificate',
+                      'linode': 'api_key',
+                      'docker': 'auth_password',
+                      'hp': 'password',
+                      'openstack': 'password'}.get(provider)
+            if censor and censor in params:
+                params[censor] = '***CENSORED***'
         log_dict['request_params'] = params
 
         # log response body
