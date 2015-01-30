@@ -8,7 +8,7 @@ from socketio.namespace import BaseNamespace
 from mist.core import config
 from mist.core.helpers import user_from_request, ip_from_request
 from mist.core.helpers import log_event, get_log_events
-from mist.core.helpers import open_event, close_event
+from mist.core.helpers import open_event, close_event, get_open_events
 from mist.core.helpers import subscribe_log_events
 
 import mist.io.sockio
@@ -115,6 +115,7 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
             callback=lambda msg: self.emit('event', msg.body),
             email='*' if self.user.role == 'Admin' else user.email,
         )
+        self.send_open_events()
 
     def on_get_logs(self, params):
         kwargs = {}
@@ -140,3 +141,16 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
             kwargs['limit'] = 100
 
         self.emit('logs', list(get_log_events(**kwargs)))
+
+    def send_open_events(self):
+        email = self.user.email if self.user.role != 'Admin' else None
+        events = {'shell': [], 'session': [], 'incident': []}
+        for event in get_open_events(email):
+            if event.get('type') in events:
+                events[event['type']].append(event)
+            else:
+                log.error("unknown open_event type for event %s", event)
+        for key in events:
+            ename = 'open_%ss' % key
+            log.info('Emitting open events %s %s', ename, events[key])
+            self.emit(ename, events[key])
