@@ -406,19 +406,23 @@ def log_event(email, event_type, action, error=None, **kwargs):
             'error': error if error is not None else False,
             'extra': json.dumps(kwargs),
         }
-        logging.save(event.copy())
+        log_id = str(logging.save(event.copy()))
     except Exception as exc:
-        log.warn("failed to log event: %s %s %s %s %s Error %r",
-                 user, event_type, error, action, kwargs, exc)
+        log.error("failed to log event: %s %s %s %s %s Error %r",
+                  user, event_type, error, action, kwargs, exc)
+        return
     finally:
         connection.close()
 
-    # broadcast events
+    # broadcast events to rabbitmq 'events' exchange
     keys = [str(event[key]).lower().replace('.', '^')
             for key in ('email', 'type', 'action')]
     keys.append('true' if event['error'] else 'false')
     routing_key = '.'.join(keys)
     amqp_publish('events', routing_key, event, ex_type='topic', ex_declare=True)
+
+    event['_id'] = log_id
+    return event
 
 
 def subscribe_log_events_raw(callback=None, routing_keys=('#')):

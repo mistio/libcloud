@@ -1,8 +1,11 @@
 import time
 
-import gevent
 
+import gevent
+from pymongo import MongoClient
+from bson.objectid import ObjectId
 from socketio.namespace import BaseNamespace
+
 
 from mist.core import config
 from mist.core.helpers import user_from_request, ip_from_request
@@ -20,22 +23,58 @@ log = logging.getLogger(__name__)
 
 
 class LogEventMixin(object):
+    def init(self):
+        super(LogEventMixin, self).init()
+        self.event_ref_id = None
+
     def log_event(self, event_type, action, **kwargs):
-        log_event(self.user.email, event_type, action,
-                  ip=ip_from_request(self.request),
-                  user_agent=self.request.user_agent,
-                  socket_id=self.socket.sessid,
-                  session_id=self.session_id,
-                  **kwargs)
+        return log_event(self.user.email, event_type, action,
+                         ip=ip_from_request(self.request),
+                         user_agent=self.request.user_agent,
+                         socket_id=self.socket.sessid,
+                         session_id=self.session_id,
+                         **kwargs)
+
+    def open_event(self, event_type, action, **kwargs):
+        """Works exactly like log_event, but also adds an open_event ref"""
+        event = self.log_event(event_type, action, **kwargs)
+        if event and not event['error']:
+            event_ref = {'email': event['email'],
+                         'type': event['type'],
+                         'action': event['action'],
+                         'time': event['time'],
+                         'log_id': event['_id']}
+            conn = MongoClient(config.MONGO_URI)
+            coll = conn['mist'].openevents
+            self.event_ref_id = str(coll.save(event_ref))
+            conn.close()
+        return event
+
+    def close_event(self, event_type, action, **kwargs):
+        """Works exactly like log_event, but also deletes open_event ref"""
+        event = self.log_event(event_type, action, **kwargs)
+        if self.event_ref_id:
+            conn = MongoClient(config.MONGO_URI)
+            coll = conn['mist'].openevents
+            try:
+                coll.remove({'_id': ObjectId(self.event_ref_id)})
+                self.event_ref_id = None
+            except Exception as exc:
+                log.error("Couldn't find open event to close: %r", exc)
+            conn.close()
+            # TODO delete event_ref_id
+        else:
+            log.error("No self.event_ref_id saved to be now deleted")
+        return event
 
 
 class MistNamespace(mist.io.sockio.MistNamespace, LogEventMixin):
     def init(self):
         super(MistNamespace, self).init()
-        self.log_event('session', 'connect')
+        self.open_event('session', 'connect')
 
     def disconnect(self, silent=False):
-        self.log_event('session', 'disconnect')
+        self.close_event('session', 'disconnect')
         return super(MistNamespace, self).disconnect(silent=silent)
 
 
@@ -48,7 +87,7 @@ class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
     def on_shell_open(self, data):
         self.started_at = time.time()
         super(ShellNamespace, self).on_shell_open(data)
-        self.log_event('shell', 'open', **self.ssh_info)
+        self.open_event('shell', 'open', **self.ssh_info)
 
     def emit_shell_data(self, data):
         # capture data coming from server to termjs
@@ -81,7 +120,7 @@ class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
                 capture.capture = [(tstamp - self.capture[0][0], event, data)
                                     for tstamp, event, data in self.capture]
                 capture.save()
-            self.log_event('shell', 'close', **self.ssh_info)
+            self.close_event('shell', 'close', **self.ssh_info)
         return super(ShellNamespace, self).disconnect(silent=silent)
 
 
