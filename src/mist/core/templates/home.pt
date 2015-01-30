@@ -37,6 +37,9 @@
                   <span id="prov-hp" class="provider-icon"></span>
                   <span id="prov-openstack" class="provider-icon"></span>
                   <span id="prov-gce" class="provider-icon"></span>
+                  <span id="prov-azure" class="provider-icon"></span>
+                  <span id="prov-vcloud" class="provider-icon"></span>
+                  <span id="prov-indonesian" class="provider-icon"></span>
                 </div> 
               </div>
             </div>

@@ -1221,6 +1221,24 @@ px      68    160    252    344    436    528    620    712    804    896    */
     width: 200px;
 }
 
+#prov-azure {
+    background: url('providers/azure.png')  center no-repeat;
+    height: 110px;
+    width: 200px;
+}
+
+#prov-vcloud {
+    background: url('providers/vcloud.png')  center no-repeat;
+    height: 110px;
+    width: 200px;
+}
+
+#prov-indonesian {
+    background: url('providers/indonesian.png')  center no-repeat;
+    height: 110px;
+    width: 200px;
+}
+
 #prov-openstack {
     background: url('providers/openstack.png')  center no-repeat;
     height: 100px;
