@@ -23,10 +23,10 @@ def graph_has_value(context, text, value):
     graphs = graphs_holder.find_elements_by_class_name("graphValue")
 
     for graph in graphs:
-        if text in graph.text:
+        if value in graph.text:
             return
 
-    pi = context.browser.find_elements_by_id('graph-dt_jenkinsmastermist_python_pi').find_elements_by_class_name("graphValue")
+    pi = context.browser.find_elements_by_id('graph-dt_jenkinsmastermist_python_pi')
 
     if value not in pi.text:
         assert False, u'%s graph has not %s value' % (text, value)
