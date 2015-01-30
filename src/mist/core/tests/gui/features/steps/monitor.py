@@ -20,20 +20,13 @@ def graph_added(context, text):
 @then(u'"{text}" graph should have value {value}')
 def graph_has_value(context, text, value):
     graphs_holder = context.browser.find_element_by_id("graphs")
-    graphs = graphs_holder.find_elements_by_class_name("ember-view")
+    graphs = graphs_holder.find_elements_by_class_name("graphValue")
 
     for graph in graphs:
-        if text in graph.text:
-            break
-
-    graph.click()
-    sleep(1)
-    svg = graph.find_element_by_tag_name("svg")
-    svg.click()
-    sleep(1)
-    popups = context.browser.find_elements_by_class_name("valuePopUp")
-
-    for popup in popups:
-        if value == popup.text:
+        if value in graph.text:
             return
-    assert False, u'%s graph has not %s value' % (text, value)
+
+    pi = context.browser.find_elements_by_id('graph-dt_jenkinsmastermist_python_pi')
+
+    if value not in pi.text:
+        assert False, u'%s graph has not %s value' % (text, value)
