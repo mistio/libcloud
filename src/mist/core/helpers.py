@@ -466,9 +466,20 @@ def get_open_events(email=None):
     query = {}
     if email:
         query['email'] = email
-    open_events = list(coll.find(query))
+    log_ids = [ObjectId(open_event['log_id'])
+               for open_event in coll.find(query)]
+    coll = conn['mist'].logging
+    query = {'_id': {'$in': log_ids}}
+    log_entries = list(coll.find(query))
+    for log_entry in log_entries:
+        log_entry.pop('_id')
+        try:
+            for key, val in json.loads(log_entry.pop('extra')).items():
+                log_entry[key] = val
+        except:
+            pass
     conn.close()
-    return open_events
+    return log_entries
 
 
 def subscribe_log_events_raw(callback=None, routing_keys=('#')):
@@ -476,7 +487,7 @@ def subscribe_log_events_raw(callback=None, routing_keys=('#')):
         def wrapped(msg):
             try:
                 # bring extra key-value pairs to top level
-                for key, val in msg.body.pop('extra').items():
+                for key, val in json.loads(msg.body.pop('extra')).items():
                     msg.body[key] = val
             except:
                 pass

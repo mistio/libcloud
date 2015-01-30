@@ -21,15 +21,13 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
 log = logging.getLogger(__name__)
 
 
-class LogEventMixin(object):
+class LogEventMixin(BaseNamespace):
     def init(self):
-        super(LogEventMixin, self).init()
         self.log_kwargs = {'ip': ip_from_request(self.request),
                            'user_agent': self.request.user_agent,
                            'socket_id': self.socket.sessid,
                            'session_id': self.session_id}
         self.event_ref_id = None
-        log.error('a'*50)
 
     def log_event(self, event_type, action, **kwargs):
         kwargs = kwargs.copy()
