@@ -2,14 +2,13 @@ import time
 
 
 import gevent
-from pymongo import MongoClient
-from bson.objectid import ObjectId
 from socketio.namespace import BaseNamespace
 
 
 from mist.core import config
 from mist.core.helpers import user_from_request, ip_from_request
 from mist.core.helpers import log_event, get_log_events
+from mist.core.helpers import open_event, close_event
 from mist.core.helpers import subscribe_log_events
 
 import mist.io.sockio
@@ -25,47 +24,33 @@ log = logging.getLogger(__name__)
 class LogEventMixin(object):
     def init(self):
         super(LogEventMixin, self).init()
+        self.log_kwargs = {'ip': ip_from_request(self.request),
+                           'user_agent': self.request.user_agent,
+                           'socket_id': self.socket.sessid,
+                           'session_id': self.session_id}
         self.event_ref_id = None
+        log.error('a'*50)
 
     def log_event(self, event_type, action, **kwargs):
-        return log_event(self.user.email, event_type, action,
-                         ip=ip_from_request(self.request),
-                         user_agent=self.request.user_agent,
-                         socket_id=self.socket.sessid,
-                         session_id=self.session_id,
-                         **kwargs)
+        kwargs = kwargs.copy()
+        kwargs.update(self.log_kwargs)
+        log_event(self.user.email, event_type, action, **kwargs)
 
     def open_event(self, event_type, action, **kwargs):
-        """Works exactly like log_event, but also adds an open_event ref"""
-        event = self.log_event(event_type, action, **kwargs)
-        if event and not event['error']:
-            event_ref = {'email': event['email'],
-                         'type': event['type'],
-                         'action': event['action'],
-                         'time': event['time'],
-                         'log_id': event['_id']}
-            conn = MongoClient(config.MONGO_URI)
-            coll = conn['mist'].openevents
-            self.event_ref_id = str(coll.save(event_ref))
-            conn.close()
-        return event
+        kwargs = kwargs.copy()
+        kwargs.update(self.log_kwargs)
+        event, self.event_ref_id = open_event(self.user.email, event_type,
+                                              action, **kwargs)
 
     def close_event(self, event_type, action, **kwargs):
-        """Works exactly like log_event, but also deletes open_event ref"""
-        event = self.log_event(event_type, action, **kwargs)
+        kwargs = kwargs.copy()
+        kwargs.update(self.log_kwargs)
         if self.event_ref_id:
-            conn = MongoClient(config.MONGO_URI)
-            coll = conn['mist'].openevents
-            try:
-                coll.remove({'_id': ObjectId(self.event_ref_id)})
-                self.event_ref_id = None
-            except Exception as exc:
-                log.error("Couldn't find open event to close: %r", exc)
-            conn.close()
-            # TODO delete event_ref_id
+            close_event(self.user.email, event_type, action,
+                        event_ref_id=self.event_ref_id, **kwargs)
         else:
             log.error("No self.event_ref_id saved to be now deleted")
-        return event
+            log_event(self.user.email, event_type, action, **kwargs)
 
 
 class MistNamespace(mist.io.sockio.MistNamespace, LogEventMixin):
@@ -126,6 +111,7 @@ class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
 
 class LogsNamespace(mist.io.sockio.CustomNamespace):
     def init(self):
+        super(LogsNamespace, self).init()
         self.subscriber = self.spawn(
             subscribe_log_events,
             callback=lambda msg: self.emit('event', msg.body),
