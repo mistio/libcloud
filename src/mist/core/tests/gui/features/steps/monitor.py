@@ -31,9 +31,7 @@ def graph_has_value(context, text, value):
     svg = graph.find_element_by_tag_name("svg")
     svg.click()
     sleep(1)
-    popups = context.browser.find_elements_by_class_name("valuePopUp")
+    pi = context.browser.find_elements_by_id('graph-dt_jenkinsmastermist_python_pi').find_elements_by_class_name("graphValue")
 
-    for popup in popups:
-        if value == popup.text:
-            return
-    assert False, u'%s graph has not %s value' % (text, value)
+    if value not in pi.text:
+        assert False, u'%s graph has not %s value' % (text, value)
