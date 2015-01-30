@@ -418,6 +418,15 @@ define( 'app', [
         };
 
         window.EventHandler = Ember.Object.extend(Ember.Evented, {});
+	App.set('logs', new Socket({
+	    keepAlive: true,
+	    namespace: '/logs',
+            onInit: function (socket) {
+		socket.on('event', function (events) {
+		    console.info("yupi!");
+		})
+	    }
+	}));
 
         return App;
     };
@@ -595,7 +604,8 @@ function Socket (args) {
 
             if (socket.socket.connected) {
                 this._log('connected');
-                callback();
+                if (callback instanceof Function)
+                    callback();
                 if (this.onConnect instanceof Function)
                     this.onConnect(this);
             } else if (socket.socket.connecting) {

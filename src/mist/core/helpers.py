@@ -435,6 +435,7 @@ def subscribe_log_events_raw(callback=None, routing_keys=('#')):
 
     def echo(msg):
         event = msg.body
+	# print msg.delivery_info.get('routing_key'),
         try:
             if 'email' in event and 'type' in event and 'action' in event:
                 print event.pop('email'), event.pop('type'), event.pop('action')
@@ -452,6 +453,7 @@ def subscribe_log_events_raw(callback=None, routing_keys=('#')):
     if callback is None:
         callback = echo
     callback = preparse_event_dec(callback)
+    log.info('Subscribing to log events with routing keys %s', routing_keys)
     amqp_subscribe('events', callback, ex_type='topic',
                    routing_keys=routing_keys)
 
@@ -461,7 +463,7 @@ def subscribe_log_events(callback=None, email='*', event_type='*', action='*',
     keys = [str(var).lower().replace('.', '^')
             for var in (email, event_type, action, error)]
     routing_key = '.'.join(keys)
-    subscribe_log_events_raw(routing_keys=[routing_key])
+    subscribe_log_events_raw(callback, [routing_key])
 
 
 def get_log_events(email='', event_type='', action='', error=None,
