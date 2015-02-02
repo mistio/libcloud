@@ -468,6 +468,11 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
         user.save()
     trigger_session_update(user.email, ['monitoring'])
 
+    price = float(plan['price'])
+    if promo:
+        price *= promo.discount / 100.0
+    return price
+
 
 def add_card(user, card):
     """Add a credit card to a user's account in stripe."""
