@@ -189,7 +189,7 @@ define('app/views/log_list', ['app/views/page'],
                     return filters.every(function (filter) {
                         var include = false;
                         forIn(this, item, function (value) {
-                            return include |= this._textInString(filter, value);
+                            return include = this._textInString(filter, value);
                         });
                         return include;
                     }, this);
@@ -205,10 +205,10 @@ define('app/views/log_list', ['app/views/page'],
                     return array;
 
                 return array.filter(function (item) {
-                    return filters.any(function (filter) {
+                    return filters.every(function (filter) {
                         var exclude = false;
                         forIn(this, item, function (value) {
-                            return exclude |= this._textInString(filter, value);
+                            return exclude = this._textInString(filter, value);
                         });
                         return !exclude;
                     }, this);
@@ -259,6 +259,8 @@ define('app/views/log_list', ['app/views/page'],
 
 
             filterStringObserver: function () {
+                if (!this.get('socket'))
+                    return;
                 var that = this;
                 clearTimeout(this.searchLock);
                 this.set('searchLock', setTimeout(function () {
