@@ -8,6 +8,8 @@ define('app/views/log_list', ['app/views/page'],
 
         'use strict';
 
+        var EVENT_TYPES = ['job', 'shell', 'request', 'session', 'incident'];
+
         return PageView.extend({
 
 
@@ -18,14 +20,19 @@ define('app/views/log_list', ['app/views/page'],
             //
 
 
-            payload: {},
-            procFilter: '',
             filterString: '',
             noMoreLogs: false,
             lastLogTimestamp: null,
+
+            showErrors: null,
+
+            includeTypes: [],
             includeFilters: [],
+            includeEmails: [],
+
+            excludeTypes: [],
             excludeFilters: [],
-            flags: ['job', 'shell', 'error', 'request', 'session', 'incident'],
+            excludeEmails: [],
 
 
             //
@@ -37,9 +44,9 @@ define('app/views/log_list', ['app/views/page'],
 
             load: function () {
                 this._initializeController();
+                this._initializeScrolling();
                 this._initializeSocket();
                 this._updateLogTime();
-                this._initializeScrolling();
                 this.search();
                 Mist.l = this;
             }.on('didInsertElement'),
@@ -67,22 +74,8 @@ define('app/views/log_list', ['app/views/page'],
                 if (this.get('noMoreLogs'))
                     return;
                 this.set('fetchingHistory', true);
-                var filter = this._processFilterString();
-
-                this.set('payload', this._generatePayload());
-                Mist.logs.emit('get_logs', this.get('payload'));
-            },
-
-
-            filter: function (array) {
-                var output = slice(array);
-                output = this._filterIncludeFlags(output);
-                output = this._filterExcludeFlags(output);
-                output = this._filterIncludeEmails(output);
-                output = this._filterExcludeEmails(output);
-                output = this._filterIncludeTerms(output);
-                output = this._filterExcludeTerms(output);
-                return output;
+                this._processFilterString();
+                Mist.logs.emit('get_logs',  this._generatePayload());
             },
 
 
@@ -158,10 +151,10 @@ define('app/views/log_list', ['app/views/page'],
 
             _processFilterString: function () {
 
-                var filter = this.get('filterString').toLowerCase();
-
-                // Remove duplicate words
-                filter = filter.split(' ').unique();
+                // Prepare filter
+                var filter = this.get('filterString').trim().toLowerCase().split(' ').map(function (term) {
+                    return term.trim();
+                }).unique().removeObject("");
 
                 // Extract include terms
                 var includeTerms = filter.filter(function (word) {
@@ -174,17 +167,17 @@ define('app/views/log_list', ['app/views/page'],
                     return word.slice(1); // remove "!" char
                 });
 
-                // Extract include flags
-                var includeFlags = includeTerms.filter(function (term) {
-                    return this.get('flags').indexOf(term) > -1;
+                // Extract include types
+                var includeTypes = includeTerms.filter(function (term) {
+                    return EVENT_TYPES.indexOf(term) > -1;
                 }, this);
-                includeTerms.removeObjects(includeFlags);
+                includeTerms.removeObjects(includeTypes);
 
-                // Extract exclude flags
-                var excludeFlags = excludeTerms.filter(function (term) {
-                    return this.get('flags').indexOf(term) > -1;
+                // Extract exclude types
+                var excludeTypes = excludeTerms.filter(function (term) {
+                    return EVENT_TYPES.indexOf(term) > -1;
                 }, this);
-                excludeTerms.removeObjects(excludeFlags);
+                excludeTerms.removeObjects(excludeTypes);
 
                 // Extract include emails
                 var includeEmails = includeTerms.filter(function (term) {
@@ -200,162 +193,26 @@ define('app/views/log_list', ['app/views/page'],
                 });
                 excludeTerms.removeObjects(excludeEmails);
 
+                // Show Errors
+                var showErrors = null;
+                if (includeTerms.indexOf('error') > -1) {
+                    showErrors = true;
+                    includeTerms.removeObject('error');
+                }
+                if (excludeTerms.indexOf('error') > -1) {
+                    showErrors =  false;
+                    excludeTerms.removeObject('error');
+                }
+
                 this.setProperties({
+                    showErrors: showErrors,
                     includeTerms: includeTerms,
                     excludeTerms: excludeTerms,
-                    includeFlags: includeFlags,
-                    excludeFlags: excludeFlags,
+                    includeTypes: includeTypes,
+                    excludeTypes: excludeTypes,
                     includeEmails: includeEmails,
                     excludeEmails: excludeEmails,
                 });
-/*
-                info('includeTerms', includeTerms);
-                info('excludeTerms', excludeTerms);
-                info('includeFlags', includeFlags);
-                info('excludeFlags', excludeFlags);
-                info('includeEmails', includeEmails);
-                info('excludeEmails', excludeEmails);
-*/
-            },
-
-
-            _getLastLogTimestamp: function () {
-                return this.get('lastLogTimestamp') || Date.now();
-            },
-
-
-            _filterIncludeTerms: function (array) {
-
-                var filters = this.get('includeTerms');
-
-                if (!filters.length)
-                    return array;
-
-                return array.filter(function (item) {
-                    return filters.every(function (filter) {
-                        var include = false;
-                        forIn(this, item, function (value) {
-                            return include = this._textInString(filter, value);
-                        });
-                        return include;
-                    }, this);
-                }, this);
-            },
-
-
-            _filterIncludeEmails: function (array) {
-
-                var emails = this.get('includeEmails');
-
-                if (!emails.length)
-                    return array;
-
-                var output = [];
-                emails.forEach(function (email) {
-                    output.pushObjects(
-                        array.filterBy('email', email)
-                    );
-                });
-
-                return output;
-            },
-
-
-            _filterExcludeEmails: function (array) {
-
-                var emails = this.get('excludeEmails');
-
-                if (!emails.length)
-                    return array;
-
-                var output = [];
-                emails.forEach(function (email) {
-                    output.pushObjects(
-                        array.rejectBy('email', email)
-                    );
-                });
-
-                return output;
-            },
-
-
-            _filterIncludeFlags: function (array) {
-
-                var flags = this.get('includeFlags');
-
-                if (!flags.length)
-                    return array;
-
-                var output = [];
-                flags.forEach(function (flag) {
-
-                    // Check for errors
-                    if (flag == 'error') {
-                        output.pushObjects(
-                            array.filterBy('error', true)
-                        );
-                    // Check for event type
-                    } else {
-                        output.pushObjects(
-                            array.filterBy('type', flag)
-                        );
-                    }
-                }, this);
-
-                return output;
-            },
-
-
-            _filterExcludeFlags: function (array) {
-
-                var flags = this.get('excludeFlags');
-
-                if (!flags.length)
-                    return array;
-
-                var output = [];
-                flags.forEach(function (flag) {
-
-                    // Check for errors
-                    if (flag == 'error')
-                        output.pushObjects(
-                            array.rejectBy('error', true)
-                        );
-
-                    // Check for event type
-                    else
-                        output.pushObjects(
-                            array.rejectBy('type', flag)
-                        );
-                });
-
-                return output;
-            },
-
-
-            _filterExcludeTerms: function (array) {
-
-                var filters = this.get('excludeTerms');
-
-                if (!filters.length)
-                    return array;
-
-                return array.filter(function (item) {
-                    return filters.every(function (filter) {
-                        var exclude = false;
-                        forIn(this, item, function (value) {
-                            return exclude = this._textInString(filter, value);
-                        });
-                        return !exclude;
-                    }, this);
-                }, this);
-            },
-
-
-            _textInString: function (text, str) {
-                if (typeof str != 'string')
-                    return false;
-                return str.toLowerCase().indexOf(text) > -1;
             },
 
 
@@ -378,26 +235,18 @@ define('app/views/log_list', ['app/views/page'],
                     limit: 300
                 };
 
-                var inFlags = slice(this.get('includeFlags'));
-                var exFlags = slice(this.get('excludeFlags'));
+                var inTypes = slice(this.get('includeTypes'));
+                var exTypes = slice(this.get('excludeTypes'));
                 var inEmails = this.get('includeEmails');
                 var exEmails = this.get('excludeEmails');
 
-                // Error flag
-                var isError = undefined;
-                if (inFlags.indexOf('error') > -1) {
-                    isError = true;
-                    inFlags.pop('error');
-                } else if (exFlags.indexOf('error') > -1) {
-                    isError = false;
-                    exFlags.pop('error');
-                }
-                if (isError !== undefined)
-                    payload.error = isError;
+                // Error type
+                if (this.get('showErrors') != null)
+                    payload.error = this.get('showErrors');
 
-                // Event type flag
-                if (inFlags.length == 1 && !exFlags.length)
-                    payload.event_type = inFlags[0];
+                // Event type type
+                if (inTypes.length == 1 && !exTypes.length)
+                    payload.event_type = inTypes[0];
 
                 // Emails
                 if (inEmails.length == 1 && !exEmails.length)
@@ -405,28 +254,130 @@ define('app/views/log_list', ['app/views/page'],
 
                 if (this.get('lastLogTimestamp'))
                     payload.stop = this.get('lastLogTimestamp');
-
+                info(payload);
                 return payload;
+            },
+
+
+            filter: function (logs) {
+
+                logs = slice(logs);
+
+                if (this.get('showErrors') != null)
+                    this._filterErrors(logs, this.get('showErrors'));
+
+                if (this.get('includeTypes').length)
+                    this._filterInTypes(logs, this.get('includeTypes'));
+
+                if (this.get('excludeTypes').length)
+                    this._filterOutTypes(logs, this.get('excludeTypes'));
+
+                if (this.get('includeEmails').length)
+                    this._filterInEmails(logs, this.get('includeEmails'));
+
+                if (this.get('excludeEmails').length)
+                    this._filterOutEmails(logs, this.get('excludeEmails'));
+
+                if (this.get('includeTerms').length)
+                    this._filterInTerms(logs, this.get('includeTerms'));
+
+                if (this.get('excludeTerms').length)
+                    this._filterOutTerms(logs, this.get('excludeTerms'));
+
+                return logs;
+            },
+
+
+            _filterErrors: function (logs, showErrors) {
+                logs.removeObjects(
+                    logs.rejectBy('error', showErrors)
+                );
+            },
+
+
+            _filterInTypes: function (logs, types) {
+                logs.removeObjects(
+                    logs.filter(function (log) {
+                        return types.indexOf(log.type) == -1;
+                    })
+                );
+            },
+
+
+            _filterOutTypes: function (logs, types) {
+                types.forEach(function (type) {
+                    logs.removeObjects(
+                        logs.filterBy('type', type)
+                    );
+                });
+            },
+
+
+            _filterInEmails: function (logs, emails) {
+                logs.removeObjects(
+                    logs.filter(function (log) {
+                        return emails.indexOf(log.email) == -1;
+                    })
+                );
+            },
+
+
+            _filterOutEmails: function (logs, emails) {
+                emails.forEach(function (email) {
+                    logs.removeObjects(
+                        logs.filterBy('email', email)
+                    );
+                });
+            },
+
+
+            _filterInTerms: function (logs, terms) {
+                logs.removeObjects(
+                    logs.filter(function (log) {
+                        return terms.some(function (term) {
+                            return !forIn(log, function (value) {
+                                return textInString(term, value);
+                            })
+                        })
+                    })
+                );
+            },
+
+
+            _filterOutTerms: function (logs, terms) {
+                logs.removeObjects(
+                    logs.filter(function (log) {
+                        return terms.some(function (term) {
+                            return forIn(log, function (value) {
+                                return textInString(term, value);
+                            });
+                        })
+                    })
+                );
             },
 
 
             actions: {
 
-                updateFilterFlags: function (flag) {
+                updateFilterFlags: function (type) {
                     var newFilterString = this.get('filterString');
-                    this.get('flags').forEach(function (f) {
-                        newFilterString = newFilterString.replace(f, '');
+                    var flags = slice(EVENT_TYPES);
+                    flags.push('error');
+                    flags.forEach(function (f) {
                         newFilterString = newFilterString.replace('!'+f, '');
+                        newFilterString = newFilterString.replace(f, '');
                     });
-                    if (flag !== 'all')
-                        this.set('filterString', newFilterString + ' ' + flag)
+                    if (type !== 'all')
+                        this.set('filterString', (newFilterString + ' ' + type).trim().replace(/\s\s/g, ' '))
+                    else
+                        this.set('filterString', newFilterString.trim().replace(/\s\s/g, ' '))
+
                     this.newSearch(300);
                 }
             },
 
             newSearch: function (interval) {
                var that = this;
-               this.set('filterString', this.get('filterString').split(' ').unique().join(' '));
                clearTimeout(this.searchLock);
                this.set('searchLock', setTimeout(function () {
                    Mist.logsController.clear();
@@ -448,5 +399,12 @@ define('app/views/log_list', ['app/views/page'],
                 Ember.run.once(this, 'newSearch');
             }.observes('filterString')
         });
+
+
+        function textInString (text, str) {
+            if (typeof str != 'string')
+                return false;
+            return str.toLowerCase().indexOf(text) > -1;
+        }
     }
 );

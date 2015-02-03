@@ -706,8 +706,9 @@ function forIn () {
     for (var i = 0; i < keysLength; i++) {
         var ret = callback.call(thisArg, object[keys[i]], keys[i]);
         if (ret === true)
-            return;
+            return true;
     }
+    return false;
 };
 
 
