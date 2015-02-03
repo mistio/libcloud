@@ -85,3 +85,7 @@
 #log-list-page .details table td:last-child {
     width: 66%;
 }
+
+.no-logs {
+    border-top: 3px solid #eee;
+}

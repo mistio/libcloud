@@ -23,30 +23,9 @@ define('app/views/log_list', ['app/views/page'],
             filterString: '',
             noMoreLogs: false,
             lastLogTimestamp: null,
+            includeFilters: [],
+            excludeFilters: [],
             flags: ['job', 'shell', 'error', 'request', 'session', 'incident'],
-
-
-            //
-            //
-            //  Computed Properties
-            //
-            //
-
-
-            includeFilters: function () {
-                return this.get('procFilter').toLowerCase().split(' ').filter(function (item) {
-                    return item.charAt(0) !== '!';
-                });
-            }.property('procFilter'),
-
-
-            excludeFilters: function () {
-                return this.get('procFilter').toLowerCase().split(' ').filter(function (item) {
-                    return item.charAt(0) === '!';
-                }).map(function (item) {
-                    return item.slice(1);
-                });
-            }.property('procFilter'),
 
 
             //
@@ -67,7 +46,7 @@ define('app/views/log_list', ['app/views/page'],
 
 
             unload: function () {
-                this.socket.kill();
+                Mist.logs.kill();
             }.on('willDestroyElement'),
 
 
@@ -89,18 +68,20 @@ define('app/views/log_list', ['app/views/page'],
                     return;
                 this.set('fetchingHistory', true);
                 var filter = this._processFilterString();
-                this.set('procFilter', filter);
-                this.get('payload').stop = this._getLastLogTimestamp();
-                this.get('payload').limit = 200;
+
+                this.set('payload', this._generatePayload());
                 Mist.logs.emit('get_logs', this.get('payload'));
             },
 
 
             filter: function (array) {
                 var output = slice(array);
-                output = this._filterInclude(output);
-                output = this._filterExclude(output);
-                output = this._filterFlags(output);
+                output = this._filterIncludeFlags(output);
+                output = this._filterExcludeFlags(output);
+                output = this._filterIncludeEmails(output);
+                output = this._filterExcludeEmails(output);
+                output = this._filterIncludeTerms(output);
+                output = this._filterExcludeTerms(output);
                 return output;
             },
 
@@ -116,11 +97,11 @@ define('app/views/log_list', ['app/views/page'],
                         this.filter(logs)
                     );
                 });
-                if (logs.length && Mist.logsController.content.length < 40) {
+                if (logs.length && Mist.logsController.content.length < 30) {
                     this.set('disableScrollFetch', true);
                     Ember.run.later(this, function () {
                         this.search();
-                    }, 100);
+                    }, 500);
                 } else {
                     this.set('disableScrollFetch', false);
                 }
@@ -162,44 +143,79 @@ define('app/views/log_list', ['app/views/page'],
             _initializeScrolling: function () {
                 var that = this;
                 Ember.run.later(function () {
-                   $(window).on('scroll', function (e) {
-                       Ember.run.once(function () {
-                           if (Mist.isScrolledToBottom() && !that.disableScrollFetch && !that.fetchingHistory) {
-                               that.search();
-                           }
-                       });
-                   });
+                    $(window).on('scroll', function (e) {
+                        Ember.run.once(function () {
+                            if (Mist.isScrolledToBottom() &&
+                                !that.disableScrollFetch &&
+                                !that.fetchingHistory) {
+                                    that.search();
+                            }
+                        });
+                    });
                }, 1000);
             },
 
 
             _processFilterString: function () {
+
                 var filter = this.get('filterString').toLowerCase();
-                filter = this._extractEmail(filter);
-                filter = this._extractFlags(filter);
-                return filter;
-            },
 
+                // Remove duplicate words
+                filter = filter.split(' ').unique();
 
-            _extractEmail: function (filter) {
-                var email = filter.match(EMAIL_REG);
-                this.payload.email = email ? email[0] : '';
-                return email ? filter.replace(email[0], '') : filter;
-            },
+                // Extract include terms
+                var includeTerms = filter.filter(function (word) {
+                    return word.charAt(0) !== '!';
+                });
+                filter = filter.removeObjects(includeTerms);
 
+                // Extract exclude terms
+                var excludeTerms = filter.map(function (word) {
+                    return word.slice(1); // remove "!" char
+                });
 
-            _extractFlags: function (filter) {
-                this.payload.error = false;
-                this.get('flags').forEach(function (flag) {
-                    if (filter.indexOf(flag) > -1) {
-                        if (flag == 'error')
-                            this.payload.error = true;
-                        else
-                            this.payload.event_type = flag;
-                        filter = filter.replace(flag, '');
-                    }
+                // Extract include flags
+                var includeFlags = includeTerms.filter(function (term) {
+                    return this.get('flags').indexOf(term) > -1;
                 }, this);
-                return filter;
+                includeTerms.removeObjects(includeFlags);
+
+                // Extract exclude flags
+                var excludeFlags = excludeTerms.filter(function (term) {
+                    return this.get('flags').indexOf(term) > -1;
+                }, this);
+                excludeTerms.removeObjects(excludeFlags);
+
+                // Extract include emails
+                var includeEmails = includeTerms.filter(function (term) {
+                    var result = term.match(EMAIL_REGEX);
+                    return result ? result[0] : false;
+                });
+                includeTerms.removeObjects(includeEmails);
+
+                // Extract exclude emails
+                var excludeEmails = excludeTerms.filter(function (term) {
+                    var result = term.match(EMAIL_REGEX);
+                    return result ? result[0] : false;
+                });
+                excludeTerms.removeObjects(excludeEmails);
+
+                this.setProperties({
+                    includeTerms: includeTerms,
+                    excludeTerms: excludeTerms,
+                    includeFlags: includeFlags,
+                    excludeFlags: excludeFlags,
+                    includeEmails: includeEmails,
+                    excludeEmails: excludeEmails,
+                });
+/*
+                info('includeTerms', includeTerms);
+                info('excludeTerms', excludeTerms);
+                info('includeFlags', includeFlags);
+                info('excludeFlags', excludeFlags);
+                info('includeEmails', includeEmails);
+                info('excludeEmails', excludeEmails);
+*/
             },
 
 
@@ -208,9 +224,9 @@ define('app/views/log_list', ['app/views/page'],
             },
 
 
-            _filterInclude: function (array) {
+            _filterIncludeTerms: function (array) {
 
-                var filters = this.get('includeFilters');
+                var filters = this.get('includeTerms');
 
                 if (!filters.length)
                     return array;
@@ -227,9 +243,99 @@ define('app/views/log_list', ['app/views/page'],
             },
 
 
-            _filterExclude: function (array) {
+            _filterIncludeEmails: function (array) {
 
-                var filters = this.get('excludeFilters');
+                var emails = this.get('includeEmails');
+
+                if (!emails.length)
+                    return array;
+
+                var output = [];
+                emails.forEach(function (email) {
+                    output.pushObjects(
+                        array.filterBy('email', email)
+                    );
+                });
+
+                return output;
+            },
+
+
+            _filterExcludeEmails: function (array) {
+
+                var emails = this.get('excludeEmails');
+
+                if (!emails.length)
+                    return array;
+
+                var output = [];
+                emails.forEach(function (email) {
+                    output.pushObjects(
+                        array.rejectBy('email', email)
+                    );
+                });
+
+                return output;
+            },
+
+
+            _filterIncludeFlags: function (array) {
+
+                var flags = this.get('includeFlags');
+
+                if (!flags.length)
+                    return array;
+
+                var output = [];
+                flags.forEach(function (flag) {
+
+                    // Check for errors
+                    if (flag == 'error') {
+                        output.pushObjects(
+                            array.filterBy('error', true)
+                        );
+                    // Check for event type
+                    } else {
+                        output.pushObjects(
+                            array.filterBy('type', flag)
+                        );
+                    }
+                }, this);
+
+                return output;
+            },
+
+
+            _filterExcludeFlags: function (array) {
+
+                var flags = this.get('excludeFlags');
+
+                if (!flags.length)
+                    return array;
+
+                var output = [];
+                flags.forEach(function (flag) {
+
+                    // Check for errors
+                    if (flag == 'error')
+                        output.pushObjects(
+                            array.rejectBy('error', true)
+                        );
+
+                    // Check for event type
+                    else
+                        output.pushObjects(
+                            array.rejectBy('type', flag)
+                        );
+                });
+
+                return output;
+            },
+
+
+            _filterExcludeTerms: function (array) {
+
+                var filters = this.get('excludeTerms');
 
                 if (!filters.length)
                     return array;
@@ -246,22 +352,6 @@ define('app/views/log_list', ['app/views/page'],
             },
 
 
-            _filterFlags: function (array) {
-
-                var flag = this.get('payload').event_type;
-                var error = this.get('payload').error;
-
-                if (!flag && !error)
-                    return array;
-
-                return array.filter(function (item) {
-                    if (error)
-                        return item.error;
-                    return item.type == flag;
-                });
-            },
-
-
             _textInString: function (text, str) {
                 if (typeof str != 'string')
                     return false;
@@ -270,15 +360,79 @@ define('app/views/log_list', ['app/views/page'],
 
 
             _updateLogTime: function () {
-               if (this.$()) {
-                   Ember.run(this, function () {
-                       Mist.logsController.content.forEach(function (log) {
-                           log.propertyWillChange('time');
-                           log.propertyDidChange('time');
-                       });
-                   });
-                   Ember.run.later(this, this._updateLogTime, 10 * TIME_MAP.SECOND);
-               }
+                if (this.$()) {
+                    Ember.run(this, function () {
+                        Mist.logsController.content.forEach(function (log) {
+                            log.propertyWillChange('time');
+                            log.propertyDidChange('time');
+                        });
+                    });
+                    Ember.run.later(this, this._updateLogTime, 10 * TIME_MAP.SECOND);
+                }
+            },
+
+
+            _generatePayload: function () {
+
+                var payload = {
+                    limit: 300
+                };
+
+                var inFlags = slice(this.get('includeFlags'));
+                var exFlags = slice(this.get('excludeFlags'));
+                var inEmails = this.get('includeEmails');
+                var exEmails = this.get('excludeEmails');
+
+                // Error flag
+                var isError = undefined;
+                if (inFlags.indexOf('error') > -1) {
+                    isError = true;
+                    inFlags.pop('error');
+                } else if (exFlags.indexOf('error') > -1) {
+                    isError = false;
+                    exFlags.pop('error');
+                }
+                if (isError !== undefined)
+                    payload.error = isError;
+
+                // Event type flag
+                if (inFlags.length == 1 && !exFlags.length)
+                    payload.event_type = inFlags[0];
+
+                // Emails
+                if (inEmails.length == 1 && !exEmails.length)
+                    payload.email = inEmails[0];
+
+                if (this.get('lastLogTimestamp'))
+                    payload.stop = this.get('lastLogTimestamp');
+
+                return payload;
+            },
+
+
+            actions: {
+
+                updateFilterFlags: function (flag) {
+                    delete this.payload.error;
+                    delete this.payload.event_type;
+                    if (flag == "error")
+                        this.payload.error = true;
+                    else if (flag != "all")
+                        this.payload.event_type = flag;
+                    this.newSearch(300);
+                }
+            },
+
+            newSearch: function (interval) {
+               var that = this;
+               this.set('filterString', this.get('filterString').split(' ').unique().join(' '));
+               clearTimeout(this.searchLock);
+               this.set('searchLock', setTimeout(function () {
+                   Mist.logsController.clear();
+                   that.set('noMoreLogs', false);
+                   that.set('lastLogTimestamp', null);
+                   that.search();
+               }, interval || 700))
            },
 
 
@@ -290,14 +444,7 @@ define('app/views/log_list', ['app/views/page'],
 
 
             filterStringObserver: function () {
-                var that = this;
-                clearTimeout(this.searchLock);
-                this.set('searchLock', setTimeout(function () {
-                    Mist.logsController.clear();
-                    that.set('noMoreLogs', false);
-                    that.set('lastLogTimestamp', null);
-                    that.search();
-                }, 700))
+                Ember.run.once(this, 'newSearch');
             }.observes('filterString')
         });
     }

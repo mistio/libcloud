@@ -107,7 +107,7 @@ define( 'app', [
 
         window.Mist = App;
         App.set('ajax', new AJAX(CSRF_TOKEN));
-        App.set('debugSocket', true);
+        App.set('debugSocket', false);
         App.set('baseUrl', window.location.href.split('/manage')[0]);
 
         CSRF_TOKEN = null;
@@ -726,4 +726,14 @@ var TIME_MAP = {
     YEAR: 12 * 30 * 24 * 60 * 60 * 1000,
 };
 
-var EMAIL_REG = /(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))/;
+var EMAIL_REGEX = /(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))/;
+
+Array.prototype.unique = function() {
+    var unique = [];
+    for (var i = 0; i < this.length; i++) {
+        if (unique.indexOf(this[i]) == -1) {
+            unique.push(this[i]);
+        }
+    }
+    return unique;
+};
