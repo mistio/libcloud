@@ -418,7 +418,7 @@ define('app/views/log_list', ['app/views/page'],
                         newFilterString = newFilterString.replace(f, '');
                         newFilterString = newFilterString.replace('!'+f, '');
                     });
-                    if (flag !== ' all')
+                    if (flag !== 'all')
                         this.set('filterString', newFilterString + ' ' + flag)
                     this.newSearch(300);
                 }
