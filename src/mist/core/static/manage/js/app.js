@@ -419,6 +419,17 @@ define( 'app', [
 
         window.EventHandler = Ember.Object.extend(Ember.Evented, {});
 
+        // Setup socket
+        Mist.set('socket', new Socket({
+            keepAlive: true,
+            namespace: '/logs',
+            onInit: function (socket) {
+                socket.on('events', function (data) {
+                    info('yolo');
+                });
+            }
+        }));
+
         return App;
     };
 
@@ -595,7 +606,8 @@ function Socket (args) {
 
             if (socket.socket.connected) {
                 this._log('connected');
-                callback();
+                if (callback instanceof Function)
+                    callback(this);
                 if (this.onConnect instanceof Function)
                     this.onConnect(this);
             } else if (socket.socket.connecting) {
@@ -693,8 +705,11 @@ function forIn () {
 
     var keys = Object.keys(object);
     var keysLength = keys.length;
-    for (var i = 0; i < keysLength; i++)
-        callback.call(thisArg, object[keys[i]], keys[i]);
+    for (var i = 0; i < keysLength; i++) {
+        var ret = callback.call(thisArg, object[keys[i]], keys[i]);
+        if (ret === true)
+            return;
+    }
 };
 
 
@@ -712,3 +727,5 @@ var TIME_MAP = {
     MONTH: 30 * 24 * 60 * 60 * 1000,
     YEAR: 12 * 30 * 24 * 60 * 60 * 1000,
 };
+
+var EMAIL_REG = /(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))/;

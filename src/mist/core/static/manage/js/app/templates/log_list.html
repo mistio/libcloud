@@ -71,7 +71,7 @@
                     {{action "updateFilterFlags" on="change" target="view"}}>
                 <label for="event-error">Errors</label>
             </fieldset>
-            {{view Mist.TextField id="log-filter" valueBinding="view.filterValue" placeholder="Filter logs..."}}
+            {{view Mist.TextField id="log-filter" valueBinding="view.filterString" placeholder="Filter logs..."}}
         </div>
 
         {{#if view.searching}}
@@ -82,7 +82,7 @@
             data-role="listview"
             data-enhanced="true"
             data-inset="true">
-            {{#each Mist.logsController.content}}
+            {{#each view.renderedLogs}}
                 {{view Mist.logListItemView logBinding="this"}}
             {{/each}}
         </ul>
