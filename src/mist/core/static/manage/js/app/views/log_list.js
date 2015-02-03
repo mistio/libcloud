@@ -21,6 +21,8 @@ define('app/views/log_list', ['app/views/page'],
             payload: {},
             procFilter: '',
             filterString: '',
+            noMoreLogs: false,
+            lastLogTimestamp: null,
             flags: ['job', 'shell', 'error', 'request', 'session', 'incident'],
 
 
@@ -58,6 +60,8 @@ define('app/views/log_list', ['app/views/page'],
                 this._initializeController();
                 this._initializeSocket();
                 this._updateLogTime();
+                this._initializeScrolling();
+                this.search();
                 Mist.l = this;
             }.on('didInsertElement'),
 
@@ -75,11 +79,20 @@ define('app/views/log_list', ['app/views/page'],
 
 
             search: function () {
+                if (!Mist.logs.socket.socket.connected)  {
+                    Ember.run.later(this, function () {
+                        this.search();
+                    }, 350);
+                    return;
+                }
+                if (this.get('noMoreLogs'))
+                    return;
+                this.set('fetchingHistory', true);
                 var filter = this._processFilterString();
                 this.set('procFilter', filter);
                 this.get('payload').stop = this._getLastLogTimestamp();
                 this.get('payload').limit = 200;
-                this.get('socket').emit('get_logs', this.get('payload'));
+                Mist.logs.emit('get_logs', this.get('payload'));
             },
 
 
@@ -93,11 +106,24 @@ define('app/views/log_list', ['app/views/page'],
 
 
             handleResponse: function (logs) {
+                if (logs.length)
+                    this.set('lastLogTimestamp', logs[logs.length - 1].time);
+                else
+                    this.set('noMoreLogs', true);
+                this.set('fetchingHistory', false);
                 Ember.run(this, function () {
                     Mist.logsController._appendContent(
                         this.filter(logs)
                     );
                 });
+                if (logs.length && Mist.logsController.content.length < 40) {
+                    this.set('disableScrollFetch', true);
+                    Ember.run.later(this, function () {
+                        this.search();
+                    }, 100);
+                } else {
+                    this.set('disableScrollFetch', false);
+                }
             },
 
 
@@ -119,16 +145,9 @@ define('app/views/log_list', ['app/views/page'],
 
             _initializeSocket: function () {
                 var that = this;
-                this.set('socket', new Socket ({
-                    keepAlive: true,
-                    namespace: '/logs',
-                    onInit: function (socket) {
-                        socket.on('logs', function (logs) {
-                            that.handleResponse(logs);
-                        });
-                        that.search();
-                    }
-                }));
+                Mist.get('logs').on('logs', function (logs) {
+                    that.handleResponse(logs);
+                });
                 Mist.get('logs').on('event', function (logs) {
                     that.handleStream(logs);
                 });
@@ -137,6 +156,20 @@ define('app/views/log_list', ['app/views/page'],
 
             _initializeController: function () {
                 Mist.logsController.clear();
+            },
+
+
+            _initializeScrolling: function () {
+                var that = this;
+                Ember.run.later(function () {
+                   $(window).on('scroll', function (e) {
+                       Ember.run.once(function () {
+                           if (Mist.isScrolledToBottom() && !that.disableScrollFetch && !that.fetchingHistory) {
+                               that.search();
+                           }
+                       });
+                   });
+               }, 1000);
             },
 
 
@@ -171,10 +204,7 @@ define('app/views/log_list', ['app/views/page'],
 
 
             _getLastLogTimestamp: function () {
-                var logs = Mist.logsController.content;
-                if (!logs.length)
-                    return Date.now();
-                return logs[logs.length - 1].time;
+                return this.get('lastLogTimestamp') || Date.now();
             },
 
 
@@ -238,6 +268,7 @@ define('app/views/log_list', ['app/views/page'],
                 return str.toLowerCase().indexOf(text) > -1;
             },
 
+
             _updateLogTime: function () {
                if (this.$()) {
                    Ember.run(this, function () {
@@ -259,12 +290,12 @@ define('app/views/log_list', ['app/views/page'],
 
 
             filterStringObserver: function () {
-                if (!this.get('socket'))
-                    return;
                 var that = this;
                 clearTimeout(this.searchLock);
                 this.set('searchLock', setTimeout(function () {
                     Mist.logsController.clear();
+                    that.set('noMoreLogs', false);
+                    that.set('lastLogTimestamp', null);
                     that.search();
                 }, 700))
             }.observes('filterString')

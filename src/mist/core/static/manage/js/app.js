@@ -421,8 +421,12 @@ define( 'app', [
 
     	App.set('logs', new Socket({
     	    keepAlive: true,
-    	    namespace: '/logs'
+    	    namespace: '/logs',
+            onInit: function (socket) {
+                socket.on('event', function () {});
+            }
     	}));
+
 
         return App;
     };
@@ -558,7 +562,7 @@ function Socket (args) {
             events.on.apply(events, arguments);
             if (!socket.$events || !socket.$events[event])
                 socket.on(event, function (response) {
-                    that._log('RECEIVE', response);
+                    that._log('RECEIVE', event, response);
                     events.trigger.call(events, event, response);
                 });
         },
