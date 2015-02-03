@@ -7,6 +7,7 @@ from socketio.namespace import BaseNamespace
 from mist.core import config
 from mist.core.helpers import user_from_request, ip_from_request
 from mist.core.helpers import log_event, get_log_events
+from mist.core.helpers import subscribe_log_events
 
 import mist.io.sockio
 
@@ -86,26 +87,13 @@ class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
 
 class LogsNamespace(mist.io.sockio.CustomNamespace):
     def init(self):
-        self.poller = None
-        self.poller_kwargs = {'stop': time.time()}
-        if self.user.role != 'Admin':
-            self.poller_kwargs['email'] = user.email
-
-    def poll_db(self, sleep=10):
-        while True:
-            self.poller_kwargs['start'] = self.poller_kwargs['stop']
-            self.poller_kwargs['stop'] = time.time()
-            events = list(get_log_events(**self.poller_kwargs))
-            if events:
-                self.emit('logs', events)
-            time.sleep(sleep)
+        self.subscriber = self.spawn(
+            subscribe_log_events,
+            callback=lambda msg: self.emit('event', msg.body),
+            email='*' if self.user.role == 'Admin' else user.email,
+        )
 
     def on_get_logs(self, params):
-
-        if self.poller is not None:
-            self.poller.kill()
-            self.poller = None
-
         kwargs = {}
         event_type = params.get('event_type')
         if event_type:
@@ -128,16 +116,4 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
         if not 0 < kwargs.get('limit', 0) <= 100:
             kwargs['limit'] = 100
 
-        if 'stop' not in kwargs:
-            kwargs['stop'] = time.time()
-            start_poller = True
-        else:
-            start_poller = False
-
         self.emit('logs', list(get_log_events(**kwargs)))
-
-        if start_poller:
-            log.info("Will start polling")
-            self.poller_kwargs = kwargs
-            self.poller_kwargs.pop('limit', None)
-            self.poller = self.spawn(self.poll_db)

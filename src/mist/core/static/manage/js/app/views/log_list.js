@@ -1,13 +1,10 @@
-define('app/views/log_list', [
-        'app/views/page',
-        'app/controllers/filterable_array'
-    ],
+define('app/views/log_list', ['app/views/page'],
     //
     //  Promo List View
     //
     //  @returns Class
     //
-    function (PageView, FilterableArrayController) {
+    function (PageView) {
 
         'use strict';
 
@@ -21,8 +18,8 @@ define('app/views/log_list', [
             //
 
 
-            logs: null,
             payload: {},
+            procFilter: '',
             filterString: '',
             flags: ['job', 'shell', 'error', 'request', 'session', 'incident'],
 
@@ -34,11 +31,20 @@ define('app/views/log_list', [
             //
 
 
-            renderedLogs: function () {
-                    if (!this.get('logs'))
-                        return [];
-                    return this.get('logs').get('output').sortBy('time').reverse();
-            }.property('logs.content.@each'),
+            includeFilters: function () {
+                return this.get('procFilter').toLowerCase().split(' ').filter(function (item) {
+                    return item.charAt(0) !== '!';
+                });
+            }.property('procFilter'),
+
+
+            excludeFilters: function () {
+                return this.get('procFilter').toLowerCase().split(' ').filter(function (item) {
+                    return item.charAt(0) === '!';
+                }).map(function (item) {
+                    return item.slice(1);
+                });
+            }.property('procFilter'),
 
 
             //
@@ -51,6 +57,7 @@ define('app/views/log_list', [
             load: function () {
                 this._initializeController();
                 this._initializeSocket();
+                this._updateLogTime();
                 Mist.l = this;
             }.on('didInsertElement'),
 
@@ -68,17 +75,37 @@ define('app/views/log_list', [
 
 
             search: function () {
-                Mist.logsController.clear();
                 var filter = this._processFilterString();
-                this.get('logs').set('filterString', filter);
-                this.get('payload').end = this._getLastLogTimestamp();
+                this.set('procFilter', filter);
+                this.get('payload').stop = this._getLastLogTimestamp();
+                this.get('payload').limit = 200;
                 this.get('socket').emit('get_logs', this.get('payload'));
+            },
+
+
+            filter: function (array) {
+                var output = slice(array);
+                output = this._filterInclude(output);
+                output = this._filterExclude(output);
+                output = this._filterFlags(output);
+                return output;
             },
 
 
             handleResponse: function (logs) {
                 Ember.run(this, function () {
-                    Mist.logsController._prependContent(logs);
+                    Mist.logsController._appendContent(
+                        this.filter(logs)
+                    );
+                });
+            },
+
+
+            handleStream: function (log) {
+                Ember.run(this, function () {
+                    Mist.logsController._prependContent(
+                        this.filter([log])
+                    )
                 });
             },
 
@@ -102,14 +129,14 @@ define('app/views/log_list', [
                         that.search();
                     }
                 }));
+                Mist.get('logs').on('event', function (logs) {
+                    that.handleStream(logs);
+                });
             },
 
 
             _initializeController: function () {
                 Mist.logsController.clear();
-                this.set('logs', FilterableArrayController.create({
-                    content: Mist.logsController.content,
-                }));
             },
 
 
@@ -129,10 +156,14 @@ define('app/views/log_list', [
 
 
             _extractFlags: function (filter) {
+                this.payload.error = false;
                 this.get('flags').forEach(function (flag) {
                     if (filter.indexOf(flag) > -1) {
-                        this.payload.event_type = flag;
-                        filter.replace(flag, '');
+                        if (flag == 'error')
+                            this.payload.error = true;
+                        else
+                            this.payload.event_type = flag;
+                        filter = filter.replace(flag, '');
                     }
                 }, this);
                 return filter;
@@ -140,11 +171,84 @@ define('app/views/log_list', [
 
 
             _getLastLogTimestamp: function () {
-                var logs = this.get('renderedLogs');
+                var logs = Mist.logsController.content;
                 if (!logs.length)
                     return Date.now();
-                return parseInt(logs[logs.length - 1].time);
+                return logs[logs.length - 1].time;
             },
+
+
+            _filterInclude: function (array) {
+
+                var filters = this.get('includeFilters');
+
+                if (!filters.length)
+                    return array;
+
+                return array.filter(function (item) {
+                    return filters.every(function (filter) {
+                        var include = false;
+                        forIn(this, item, function (value) {
+                            return include |= this._textInString(filter, value);
+                        });
+                        return include;
+                    }, this);
+                }, this);
+            },
+
+
+            _filterExclude: function (array) {
+
+                var filters = this.get('excludeFilters');
+
+                if (!filters.length)
+                    return array;
+
+                return array.filter(function (item) {
+                    return filters.any(function (filter) {
+                        var exclude = false;
+                        forIn(this, item, function (value) {
+                            return exclude |= this._textInString(filter, value);
+                        });
+                        return !exclude;
+                    }, this);
+                }, this);
+            },
+
+
+            _filterFlags: function (array) {
+
+                var flag = this.get('payload').event_type;
+                var error = this.get('payload').error;
+
+                if (!flag && !error)
+                    return array;
+
+                return array.filter(function (item) {
+                    if (error)
+                        return item.error;
+                    return item.type == flag;
+                });
+            },
+
+
+            _textInString: function (text, str) {
+                if (typeof str != 'string')
+                    return false;
+                return str.toLowerCase().indexOf(text) > -1;
+            },
+
+            _updateLogTime: function () {
+               if (this.$()) {
+                   Ember.run(this, function () {
+                       Mist.logsController.content.forEach(function (log) {
+                           log.propertyWillChange('time');
+                           log.propertyDidChange('time');
+                       });
+                   });
+                   Ember.run.later(this, this._updateLogTime, 10 * TIME_MAP.SECOND);
+               }
+           },
 
 
             //
@@ -158,6 +262,7 @@ define('app/views/log_list', [
                 var that = this;
                 clearTimeout(this.searchLock);
                 this.set('searchLock', setTimeout(function () {
+                    Mist.logsController.clear();
                     that.search();
                 }, 700))
             }.observes('filterString')

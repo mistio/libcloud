@@ -419,16 +419,10 @@ define( 'app', [
 
         window.EventHandler = Ember.Object.extend(Ember.Evented, {});
 
-        // Setup socket
-        Mist.set('socket', new Socket({
-            keepAlive: true,
-            namespace: '/logs',
-            onInit: function (socket) {
-                socket.on('events', function (data) {
-                    info('yolo');
-                });
-            }
-        }));
+    	App.set('logs', new Socket({
+    	    keepAlive: true,
+    	    namespace: '/logs'
+    	}));
 
         return App;
     };

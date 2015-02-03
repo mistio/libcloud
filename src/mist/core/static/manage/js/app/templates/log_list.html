@@ -82,7 +82,7 @@
             data-role="listview"
             data-enhanced="true"
             data-inset="true">
-            {{#each view.renderedLogs}}
+            {{#each Mist.logsController}}
                 {{view Mist.logListItemView logBinding="this"}}
             {{/each}}
         </ul>
