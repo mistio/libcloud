@@ -413,12 +413,13 @@ define('app/views/log_list', ['app/views/page'],
             actions: {
 
                 updateFilterFlags: function (flag) {
-                    delete this.payload.error;
-                    delete this.payload.event_type;
-                    if (flag == "error")
-                        this.payload.error = true;
-                    else if (flag != "all")
-                        this.payload.event_type = flag;
+                    var newFilterString = this.get('filterString');
+                    this.get('flags').forEach(function (f) {
+                        newFilterString = newFilterString.replace(f, '');
+                        newFilterString = newFilterString.replace('!'+f, '');
+                    });
+                    if (flag !== ' all')
+                        this.set('filterString', newFilterString + ' ' + flag)
                     this.newSearch(300);
                 }
             },
