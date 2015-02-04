@@ -366,7 +366,7 @@ define('app/views/log_list', ['app/views/page'],
                     flags.forEach(function (f) {
                         newFilterString = newFilterString.replace('!'+f, '').replace(f, '');
                     });
-                    this.set('filterString', newFilterzString.trim().replace(/\s\s/g, ' '));
+                    this.set('filterString', newFilterString.trim().replace(/\s\s/g, ' '));
                     this.set('forceFlag', flag);
                     this.newSearch(1);
                 }
