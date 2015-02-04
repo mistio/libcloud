@@ -554,8 +554,9 @@ function Socket (args) {
         }.on('init'),
 
 
-        on: function (event) {
+        on: function () {
             var that = this;
+            var event = arguments[0];
             var events = this.get('events');
             var socket = this.get('socket');
 
@@ -699,7 +700,7 @@ function forIn () {
     var thisArg = arguments.length == 3 ? arguments[0] : undefined;
 
     if (!(object instanceof Object))
-        return;
+        return false;
 
     var keys = Object.keys(object);
     var keysLength = keys.length;

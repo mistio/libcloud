@@ -12,7 +12,6 @@ define('app/views/log_list', ['app/views/page'],
         var MAX_LOGS_REQUESTED = 300;
         var LOGS_REQUEST_INTERVAL = 500;
         var EVENT_TYPES = ['job', 'shell', 'request', 'session', 'incident'];
-        var VIEW_REFERENCE = null;
 
         return PageView.extend({
 
@@ -53,12 +52,10 @@ define('app/views/log_list', ['app/views/page'],
                 this._updateLogTime();
                 this.search();
                 Mist.l = this;
-                VIEW_REFERENCE = this;
             }.on('didInsertElement'),
 
 
             unload: function () {
-                VIEW_REFERENCE = null;
                 Mist.get('logs').off('logs', this.handleResponse);
                 Mist.get('logs').off('event', this.handleStream);
             }.on('willDestroyElement'),
@@ -87,35 +84,62 @@ define('app/views/log_list', ['app/views/page'],
 
 
             handleResponse: function (logs) {
-                var that = VIEW_REFERENCE;
                 if (logs.length)
-                    that.set('lastLogTimestamp', logs[logs.length - 1].time);
+                    this.set('lastLogTimestamp', logs[logs.length - 1].time);
                 else
-                    that.set('noMoreLogs', true);
-                that.set('fetchingHistory', false);
-                Ember.run(that, function () {
+                    this.set('noMoreLogs', true);
+                this.set('fetchingHistory', false);
+                Ember.run(this, function () {
                     Mist.logsController._appendContent(
-                        that.filter(logs)
+                        this.filter(logs)
                     );
                 });
                 if (logs.length && Mist.logsController.content.length < MIN_LOGS_DISPLAYED) {
-                    that.set('disableScrollFetch', true);
-                    Ember.run.later(that, function () {
-                        that.search();
+                    this.set('disableScrollFetch', true);
+                    Ember.run.later(this, function () {
+                        this.search();
                     }, LOGS_REQUEST_INTERVAL);
                 } else {
-                    that.set('disableScrollFetch', false);
+                    this.set('disableScrollFetch', false);
                 }
             },
 
 
             handleStream: function (log) {
-                var that = VIEW_REFERENCE;
-                Ember.run(that, function () {
+                Ember.run(this, function () {
                     Mist.logsController._prependContent(
-                        that.filter([log])
+                        this.filter([log])
                     )
                 });
+            },
+
+
+            filter: function (logs) {
+
+                logs = slice(logs);
+
+                if (this.get('showErrors') != null)
+                    this._filterErrors(logs, this.get('showErrors'));
+
+                if (this.get('includeTypes').length)
+                    this._filterInTypes(logs, this.get('includeTypes'));
+
+                if (this.get('excludeTypes').length)
+                    this._filterOutTypes(logs, this.get('excludeTypes'));
+
+                if (this.get('includeEmails').length)
+                    this._filterInEmails(logs, this.get('includeEmails'));
+
+                if (this.get('excludeEmails').length)
+                    this._filterOutEmails(logs, this.get('excludeEmails'));
+
+                if (this.get('includeTerms').length)
+                    this._filterInTerms(logs, this.get('includeTerms'));
+
+                if (this.get('excludeTerms').length)
+                    this._filterOutTerms(logs, this.get('excludeTerms'));
+
+                return logs;
             },
 
 
@@ -127,8 +151,8 @@ define('app/views/log_list', ['app/views/page'],
 
 
             _initializeSocket: function () {
-                Mist.get('logs').on('logs', this.handleResponse);
-                Mist.get('logs').on('event', this.handleStream);
+                Mist.get('logs').on('logs', this, this.handleResponse);
+                Mist.get('logs').on('event', this, this.handleStream);
             },
 
 
@@ -255,35 +279,6 @@ define('app/views/log_list', ['app/views/page'],
             },
 
 
-            filter: function (logs) {
-
-                logs = slice(logs);
-
-                if (this.get('showErrors') != null)
-                    this._filterErrors(logs, this.get('showErrors'));
-
-                if (this.get('includeTypes').length)
-                    this._filterInTypes(logs, this.get('includeTypes'));
-
-                if (this.get('excludeTypes').length)
-                    this._filterOutTypes(logs, this.get('excludeTypes'));
-
-                if (this.get('includeEmails').length)
-                    this._filterInEmails(logs, this.get('includeEmails'));
-
-                if (this.get('excludeEmails').length)
-                    this._filterOutEmails(logs, this.get('excludeEmails'));
-
-                if (this.get('includeTerms').length)
-                    this._filterInTerms(logs, this.get('includeTerms'));
-
-                if (this.get('excludeTerms').length)
-                    this._filterOutTerms(logs, this.get('excludeTerms'));
-
-                return logs;
-            },
-
-
             _filterErrors: function (logs, showErrors) {
                 logs.removeObjects(
                     logs.rejectBy('error', showErrors)
@@ -360,14 +355,11 @@ define('app/views/log_list', ['app/views/page'],
                     var flags = slice(EVENT_TYPES);
                     flags.push('error');
                     flags.forEach(function (f) {
-                        newFilterString = newFilterString.replace('!'+f, '');
-                        newFilterString = newFilterString.replace(f, '');
+                        newFilterString = newFilterString.replace('!'+f, '').replace(f, '');
                     });
                     if (type !== 'all')
-                        this.set('filterString', (newFilterString + ' ' + type).trim().replace(/\s\s/g, ' '))
-                    else
-                        this.set('filterString', newFilterString.trim().replace(/\s\s/g, ' '))
-
+                        newFilterString +=  ' ' + type
+                    this.set('filterString', newFilterString.trim().replace(/\s\s/g, ' '))
                     this.newSearch(1);
                 }
             },
