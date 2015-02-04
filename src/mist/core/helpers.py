@@ -9,6 +9,7 @@ from Crypto.Cipher import AES
 from time import time, sleep, strftime
 import datetime
 from pymongo import MongoClient
+from bson.objectid import ObjectId
 import jwt, uuid
 from contextlib import contextmanager
 from copy import deepcopy
@@ -386,11 +387,12 @@ def clear_cache(key):
     log.info("clearing cache for key %s" % key)
 
 
-def log_event(email, event_type, action, error=None, **kwargs):
+def log_event(email, event_type, action, error=None, _mongo_conn=None,
+              **kwargs):
     """Log dict of the keyword arguments passed"""
 
-    connection = MongoClient(config.MONGO_URI)
-    logging = connection['mist'].logging
+    conn = _mongo_conn if _mongo_conn else MongoClient(config.MONGO_URI)
+    coll = conn['mist'].logging
 
     # prevent mongo encoding exception
     if kwargs.get('retVal', None).__class__ is Response:
@@ -406,19 +408,78 @@ def log_event(email, event_type, action, error=None, **kwargs):
             'error': error if error is not None else False,
             'extra': json.dumps(kwargs),
         }
-        logging.save(event.copy())
+        log_id = str(coll.save(event.copy()))
     except Exception as exc:
-        log.warn("failed to log event: %s %s %s %s %s Error %r",
-                 user, event_type, error, action, kwargs, exc)
+        log.error("failed to log event: %s %s %s %s %s Error %r",
+                  user, event_type, error, action, kwargs, exc)
+        return
     finally:
-        connection.close()
+        if _mongo_conn:
+            conn.close()
 
-    # broadcast events
+    # broadcast events to rabbitmq 'events' exchange
     keys = [str(event[key]).lower().replace('.', '^')
             for key in ('email', 'type', 'action')]
     keys.append('true' if event['error'] else 'false')
     routing_key = '.'.join(keys)
-    amqp_publish('events', routing_key, event, ex_type='topic', ex_declare=True)
+    amqp_publish('events', routing_key, event, ex_type='topic',
+                 ex_declare=True)
+
+    event['_id'] = log_id
+    return event
+
+
+def open_event(email, event_type, action, error=None, **kwargs):
+    conn = MongoClient(config.MONGO_URI)
+    event = log_event(email, event_type, action, error=error, _mongo_conn=conn,
+                      **kwargs)
+    event_ref_id = None
+    if event and not event['error']:
+        event_ref = {'email': event['email'],
+                     'type': event['type'],
+                     'action': event['action'],
+                     'time': event['time'],
+                     'log_id': event['_id']}
+        coll = conn['mist'].openevents
+        event_ref_id = str(coll.save(event_ref))
+    conn.close()
+    return event, event_ref_id
+
+
+def close_event(email, event_type, action, event_ref_id, error=None, **kwargs):
+    conn = MongoClient(config.MONGO_URI)
+    event = log_event(email, event_type, action, error=error, _mongo_conn=conn,
+                      **kwargs)
+    coll = conn['mist'].openevents
+    try:
+        coll.remove({'_id': ObjectId(event_ref_id)})
+    except Exception as exc:
+        log.error("Couldn't find open event to close: %r", exc)
+        event_ref_id = None
+    conn.close()
+    return event, event_ref_id
+
+
+def get_open_events(email=None):
+    conn = MongoClient(config.MONGO_URI)
+    coll = conn['mist'].openevents
+    query = {}
+    if email:
+        query['email'] = email
+    log_ids = [ObjectId(open_event['log_id'])
+               for open_event in coll.find(query)]
+    coll = conn['mist'].logging
+    query = {'_id': {'$in': log_ids}}
+    log_entries = list(coll.find(query))
+    for log_entry in log_entries:
+        log_entry.pop('_id')
+        try:
+            for key, val in json.loads(log_entry.pop('extra')).items():
+                log_entry[key] = val
+        except:
+            pass
+    conn.close()
+    return log_entries
 
 
 def subscribe_log_events_raw(callback=None, routing_keys=('#')):
@@ -426,7 +487,7 @@ def subscribe_log_events_raw(callback=None, routing_keys=('#')):
         def wrapped(msg):
             try:
                 # bring extra key-value pairs to top level
-                for key, val in msg.body.pop('extra').items():
+                for key, val in json.loads(msg.body.pop('extra')).items():
                     msg.body[key] = val
             except:
                 pass
