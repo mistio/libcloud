@@ -8,7 +8,11 @@ define('app/views/log_list', ['app/views/page'],
 
         'use strict';
 
+        var MIN_LOGS_DISPLAYED = 30;
+        var MAX_LOGS_REQUESTED = 300;
+        var LOGS_REQUEST_INTERVAL = 500;
         var EVENT_TYPES = ['job', 'shell', 'request', 'session', 'incident'];
+        var VIEW_REFERENCE = null;
 
         return PageView.extend({
 
@@ -49,11 +53,14 @@ define('app/views/log_list', ['app/views/page'],
                 this._updateLogTime();
                 this.search();
                 Mist.l = this;
+                VIEW_REFERENCE = this;
             }.on('didInsertElement'),
 
 
             unload: function () {
-                Mist.logs.kill();
+                VIEW_REFERENCE = null;
+                Mist.get('logs').off('logs', this.handleResponse);
+                Mist.get('logs').off('event', this.handleStream);
             }.on('willDestroyElement'),
 
 
@@ -80,31 +87,33 @@ define('app/views/log_list', ['app/views/page'],
 
 
             handleResponse: function (logs) {
+                var that = VIEW_REFERENCE;
                 if (logs.length)
-                    this.set('lastLogTimestamp', logs[logs.length - 1].time);
+                    that.set('lastLogTimestamp', logs[logs.length - 1].time);
                 else
-                    this.set('noMoreLogs', true);
-                this.set('fetchingHistory', false);
-                Ember.run(this, function () {
+                    that.set('noMoreLogs', true);
+                that.set('fetchingHistory', false);
+                Ember.run(that, function () {
                     Mist.logsController._appendContent(
-                        this.filter(logs)
+                        that.filter(logs)
                     );
                 });
-                if (logs.length && Mist.logsController.content.length < 30) {
-                    this.set('disableScrollFetch', true);
-                    Ember.run.later(this, function () {
-                        this.search();
-                    }, 500);
+                if (logs.length && Mist.logsController.content.length < MIN_LOGS_DISPLAYED) {
+                    that.set('disableScrollFetch', true);
+                    Ember.run.later(that, function () {
+                        that.search();
+                    }, LOGS_REQUEST_INTERVAL);
                 } else {
-                    this.set('disableScrollFetch', false);
+                    that.set('disableScrollFetch', false);
                 }
             },
 
 
             handleStream: function (log) {
-                Ember.run(this, function () {
+                var that = VIEW_REFERENCE;
+                Ember.run(that, function () {
                     Mist.logsController._prependContent(
-                        this.filter([log])
+                        that.filter([log])
                     )
                 });
             },
@@ -118,13 +127,8 @@ define('app/views/log_list', ['app/views/page'],
 
 
             _initializeSocket: function () {
-                var that = this;
-                Mist.get('logs').on('logs', function (logs) {
-                    that.handleResponse(logs);
-                });
-                Mist.get('logs').on('event', function (logs) {
-                    that.handleStream(logs);
-                });
+                Mist.get('logs').on('logs', this.handleResponse);
+                Mist.get('logs').on('event', this.handleStream);
             },
 
 
@@ -231,30 +235,22 @@ define('app/views/log_list', ['app/views/page'],
 
             _generatePayload: function () {
 
-                var payload = {
-                    limit: 300
-                };
+                var payload = {limit: MAX_LOGS_REQUESTED};
 
-                var inTypes = slice(this.get('includeTypes'));
-                var exTypes = slice(this.get('excludeTypes'));
-                var inEmails = this.get('includeEmails');
-                var exEmails = this.get('excludeEmails');
-
-                // Error type
                 if (this.get('showErrors') != null)
                     payload.error = this.get('showErrors');
 
-                // Event type type
-                if (inTypes.length == 1 && !exTypes.length)
-                    payload.event_type = inTypes[0];
+                if (this.get('includeTypes').length == 1 &&
+                    !this.get('excludeTypes').length)
+                        payload.event_type = this.get('includeTypes')[0];
 
-                // Emails
-                if (inEmails.length == 1 && !exEmails.length)
-                    payload.email = inEmails[0];
+                if (this.get('includeEmails').length == 1 &&
+                    !this.get('excludeEmails').length)
+                        payload.email = this.get('includeEmails')[0];
 
                 if (this.get('lastLogTimestamp'))
                     payload.stop = this.get('lastLogTimestamp');
-                info(payload);
+
                 return payload;
             },
 
@@ -372,9 +368,10 @@ define('app/views/log_list', ['app/views/page'],
                     else
                         this.set('filterString', newFilterString.trim().replace(/\s\s/g, ' '))
 
-                    this.newSearch(300);
+                    this.newSearch(1);
                 }
             },
+
 
             newSearch: function (interval) {
                var that = this;
@@ -390,7 +387,7 @@ define('app/views/log_list', ['app/views/page'],
 
             //
             //
-            // Observer
+            //  Observers
             //
             //
 
