@@ -23,6 +23,7 @@ define('app/views/log_list', ['app/views/page'],
             //
 
 
+            forceFlag: 'all',
             filterString: '',
             noMoreLogs: false,
             lastLogTimestamp: null,
@@ -275,6 +276,14 @@ define('app/views/log_list', ['app/views/page'],
                 if (this.get('lastLogTimestamp'))
                     payload.stop = this.get('lastLogTimestamp');
 
+                var forceFlag = this.get('forceFlag');
+                if (forceFlag != 'all') {
+                    if (forceFlag == 'error')
+                        payload.error = true;
+                    else
+                        payload.event_type = forceFlag;
+                }
+
                 return payload;
             },
 
@@ -350,16 +359,15 @@ define('app/views/log_list', ['app/views/page'],
 
             actions: {
 
-                updateFilterFlags: function (type) {
+                updateFilterFlags: function (flag) {
                     var newFilterString = this.get('filterString');
                     var flags = slice(EVENT_TYPES);
                     flags.push('error');
                     flags.forEach(function (f) {
                         newFilterString = newFilterString.replace('!'+f, '').replace(f, '');
                     });
-                    if (type !== 'all')
-                        newFilterString +=  ' ' + type
-                    this.set('filterString', newFilterString.trim().replace(/\s\s/g, ' '))
+                    this.set('filterString', newFilterzString.trim().replace(/\s\s/g, ' '));
+                    this.set('forceFlag', flag);
                     this.newSearch(1);
                 }
             },
