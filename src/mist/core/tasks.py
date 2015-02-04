@@ -50,8 +50,9 @@ def deploy_collectd(email, backend_id, machine_id, extra_vars):
     mist.core.helpers.log_event(action='deploy_collectd_started', **log_dict)
     ret_dict = mist.io.methods.deploy_collectd(user, backend_id, machine_id,
                                                extra_vars)
+    error = False if ret_dict['success'] else (ret_dict['error_msg'] or True)
     mist.core.helpers.log_event(action='deploy_collectd_finished',
-                                error=ret_dict['error_msg'],
+                                error=error,
                                 stdout=ret_dict['stdout'],
                                 **log_dict)
 
@@ -80,7 +81,8 @@ def undeploy_collectd(email, backend_id, machine_id):
     }
     mist.core.helpers.log_event(action='undeploy_collectd_started', **log_dict)
     ret_dict = mist.io.methods.undeploy_collectd(user, backend_id, machine_id)
+    error = False if ret_dict['success'] else (ret_dict['error_msg'] or True)
     mist.core.helpers.log_event(action='undeploy_collectd_finished',
-                                error=ret_dict['error_msg'],
+                                error=error,
                                 stdout=ret_dict['stdout'],
                                 **log_dict)
