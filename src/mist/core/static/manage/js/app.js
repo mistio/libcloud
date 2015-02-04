@@ -107,7 +107,7 @@ define( 'app', [
 
         window.Mist = App;
         App.set('ajax', new AJAX(CSRF_TOKEN));
-        App.set('debugSocket', false);
+        App.set('debugSocket', true);
         App.set('baseUrl', window.location.href.split('/manage')[0]);
 
         CSRF_TOKEN = null;
@@ -423,10 +423,15 @@ define( 'app', [
     	    keepAlive: true,
     	    namespace: '/logs',
             onInit: function (socket) {
-                socket.on('event', function () {});
+                socket.on('open_sessions', function (sessions) {
+                    Mist.set('openSessions', sessions);
+                })
+                socket.on('open_shells', function (shells) {
+                    Mist.set('openShells', shells);
+                });
+                socket.emit('ready');
             }
     	}));
-
 
         return App;
     };
