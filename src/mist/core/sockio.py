@@ -1,12 +1,15 @@
 import time
 
-import gevent
 
+import gevent
 from socketio.namespace import BaseNamespace
+
 
 from mist.core import config
 from mist.core.helpers import user_from_request, ip_from_request
 from mist.core.helpers import log_event, get_log_events
+from mist.core.helpers import open_event, close_event, get_open_events
+from mist.core.helpers import subscribe_log_events
 
 import mist.io.sockio
 
@@ -18,23 +21,43 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
 log = logging.getLogger(__name__)
 
 
-class LogEventMixin(object):
+class LogEventMixin(BaseNamespace):
+    def init(self):
+        self.log_kwargs = {'ip': ip_from_request(self.request),
+                           'user_agent': self.request.user_agent,
+                           'socket_id': self.socket.sessid,
+                           'session_id': self.session_id}
+        self.event_ref_id = None
+
     def log_event(self, event_type, action, **kwargs):
-        log_event(self.user.email, event_type, action,
-                  ip=ip_from_request(self.request),
-                  user_agent=self.request.user_agent,
-                  socket_id=self.socket.sessid,
-                  session_id=self.session_id,
-                  **kwargs)
+        kwargs = kwargs.copy()
+        kwargs.update(self.log_kwargs)
+        log_event(self.user.email, event_type, action, **kwargs)
+
+    def open_event(self, event_type, action, **kwargs):
+        kwargs = kwargs.copy()
+        kwargs.update(self.log_kwargs)
+        event, self.event_ref_id = open_event(self.user.email, event_type,
+                                              action, **kwargs)
+
+    def close_event(self, event_type, action, **kwargs):
+        kwargs = kwargs.copy()
+        kwargs.update(self.log_kwargs)
+        if self.event_ref_id:
+            close_event(self.user.email, event_type, action,
+                        event_ref_id=self.event_ref_id, **kwargs)
+        else:
+            log.error("No self.event_ref_id saved to be now deleted")
+            log_event(self.user.email, event_type, action, **kwargs)
 
 
 class MistNamespace(mist.io.sockio.MistNamespace, LogEventMixin):
     def init(self):
         super(MistNamespace, self).init()
-        self.log_event('session', 'connect')
+        self.open_event('session', 'connect')
 
     def disconnect(self, silent=False):
-        self.log_event('session', 'disconnect')
+        self.close_event('session', 'disconnect')
         return super(MistNamespace, self).disconnect(silent=silent)
 
 
@@ -47,7 +70,7 @@ class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
     def on_shell_open(self, data):
         self.started_at = time.time()
         super(ShellNamespace, self).on_shell_open(data)
-        self.log_event('shell', 'open', **self.ssh_info)
+        self.open_event('shell', 'open', **self.ssh_info)
 
     def emit_shell_data(self, data):
         # capture data coming from server to termjs
@@ -80,32 +103,24 @@ class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
                 capture.capture = [(tstamp - self.capture[0][0], event, data)
                                     for tstamp, event, data in self.capture]
                 capture.save()
-            self.log_event('shell', 'close', **self.ssh_info)
+            self.close_event('shell', 'close', **self.ssh_info)
         return super(ShellNamespace, self).disconnect(silent=silent)
 
 
 class LogsNamespace(mist.io.sockio.CustomNamespace):
     def init(self):
-        if self.user.role != 'Admin':
-            raise Exception()
-        self.poller = None
-        self.poller_kwargs = {'stop': time.time()}
+        super(LogsNamespace, self).init()
+        self.enforce_logs_for = self.user.email
 
-    def poll_db(self, sleep=10):
-        while True:
-            self.poller_kwargs['start'] = self.poller_kwargs['stop']
-            self.poller_kwargs['stop'] = time.time()
-            events = list(get_log_events(**self.poller_kwargs))
-            if events:
-                self.emit('logs', events)
-            time.sleep(sleep)
+    def on_ready(self):
+        self.subscriber = self.spawn(
+            subscribe_log_events,
+            callback=lambda msg: self.emit('event', msg.body),
+            email=self.enforce_logs_for or '*'
+        )
+        self.send_open_events()
 
     def on_get_logs(self, params):
-
-        if self.poller is not None:
-            self.poller.kill()
-            self.poller = None
-
         kwargs = {}
         event_type = params.get('event_type')
         if event_type:
@@ -114,9 +129,10 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
                 log.error("Invalid event type: %s", event_type)
             else:
                 kwargs['event_type'] = event_type
-        for key in ('email', 'error', 'newest'):
+        for key in ('error', 'newest'):
             if key in params:
                 kwargs[key] = params[key]
+        kwargs['email'] = self.enforce_logs_for
         for key in ('start', 'stop', 'limit'):
             if key in params:
                 try:
@@ -126,16 +142,25 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
         if not 0 < kwargs.get('limit', 0) <= 100:
             kwargs['limit'] = 100
 
-        if 'stop' not in kwargs:
-            kwargs['stop'] = time.time()
-            start_poller = True
-        else:
-            start_poller = False
-
         self.emit('logs', list(get_log_events(**kwargs)))
 
-        if start_poller:
-            log.info("Will start polling")
-            self.poller_kwargs = kwargs
-            self.poller_kwargs.pop('limit', None)
-            self.poller = self.spawn(self.poll_db)
+    def send_open_events(self):
+        events = {'shell': [], 'session': [], 'incident': []}
+        for event in get_open_events(self.enforce_logs_for):
+            if event.get('type') in events:
+                events[event['type']].append(event)
+            else:
+                log.error("unknown open_event type for event %s", event)
+        for key in events:
+            ename = 'open_%ss' % key
+            log.info('Emitting open events %s %s', ename, events[key])
+            self.emit(ename, events[key])
+
+
+class ManageLogsNamespace(LogsNamespace):
+    def init(self):
+        super(ManageLogsNamespace, self).init()
+        if self.user.role != 'Admin':
+            raise Exception("Non-admin tried to connect to "
+                            "ManageLogsNamespace: %s" % self.user.email)
+        self.enforce_logs_for = None

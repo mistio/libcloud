@@ -21,7 +21,7 @@ define('app/controllers/logs', ['app/models/log', 'ember'],
             content: [],
             loading: null,
             userRequest: null,
-
+            
 
             //
             //

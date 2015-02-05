@@ -1665,6 +1665,7 @@ def socketio(request):
             '/mist': mist.core.sockio.MistNamespace,
             '/shell': mist.core.sockio.ShellNamespace,
             '/logs': mist.core.sockio.LogsNamespace,
+            '/manage_logs': mist.core.sockio.ManageLogsNamespace,
         },
         request=request
     )

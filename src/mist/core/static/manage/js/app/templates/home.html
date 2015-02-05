@@ -57,5 +57,19 @@
                 </a>
             </li>
         </ul>
+
+        {{#if Mist.openSessions}}
+            Open sessions {{Mist.openSessions.length}} :
+            {{#each Mist.openSessions}}
+                <div>{{this.email}}</div>
+            {{/each}}
+        {{/if}}
+
+        {{#if Mist.openShells}}
+            Open shells {{Mist.openShells.length}} :
+            {{#each Mist.openShells}}
+                <div>{{this.email}}</div>
+            {{/each}}
+        {{/if}}
     </div>
 </div>
