@@ -161,7 +161,6 @@ class ManageLogsNamespace(LogsNamespace):
     def init(self):
         super(ManageLogsNamespace, self).init()
         if self.user.role != 'Admin':
-            log.error('Non-admin tried to connect to ManageLogsNamespace: %s',
-                      self.user.email)
-            self.disconnect()
+            raise Exception("Non-admin tried to connect to "
+                            "ManageLogsNamespace: %s" % self.user.email)
         self.enforce_logs_for = None
