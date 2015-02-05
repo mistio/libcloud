@@ -419,6 +419,20 @@ define( 'app', [
 
         window.EventHandler = Ember.Object.extend(Ember.Evented, {});
 
+    	App.set('logs', new Socket({
+    	    keepAlive: true,
+    	    namespace: '/manage_logs',
+            onInit: function (socket) {
+                socket.on('open_sessions', function (sessions) {
+                    Mist.set('openSessions', sessions);
+                })
+                socket.on('open_shells', function (shells) {
+                    Mist.set('openShells', shells);
+                });
+                socket.emit('ready');
+            }
+    	}));
+
         return App;
     };
 
@@ -545,15 +559,16 @@ function Socket (args) {
         }.on('init'),
 
 
-        on: function (event) {
+        on: function () {
             var that = this;
+            var event = arguments[0];
             var events = this.get('events');
             var socket = this.get('socket');
 
             events.on.apply(events, arguments);
             if (!socket.$events || !socket.$events[event])
                 socket.on(event, function (response) {
-                    that._log('RECEIVE', response);
+                    that._log('RECEIVE', event, response);
                     events.trigger.call(events, event, response);
                 });
         },
@@ -595,7 +610,8 @@ function Socket (args) {
 
             if (socket.socket.connected) {
                 this._log('connected');
-                callback();
+                if (callback instanceof Function)
+                    callback(this);
                 if (this.onConnect instanceof Function)
                     this.onConnect(this);
             } else if (socket.socket.connecting) {
@@ -689,12 +705,16 @@ function forIn () {
     var thisArg = arguments.length == 3 ? arguments[0] : undefined;
 
     if (!(object instanceof Object))
-        return;
+        return false;
 
     var keys = Object.keys(object);
     var keysLength = keys.length;
-    for (var i = 0; i < keysLength; i++)
-        callback.call(thisArg, object[keys[i]], keys[i]);
+    for (var i = 0; i < keysLength; i++) {
+        var ret = callback.call(thisArg, object[keys[i]], keys[i]);
+        if (ret === true)
+            return true;
+    }
+    return false;
 };
 
 
@@ -711,4 +731,16 @@ var TIME_MAP = {
     WEEK: 7 * 24 * 60 * 60 * 1000,
     MONTH: 30 * 24 * 60 * 60 * 1000,
     YEAR: 12 * 30 * 24 * 60 * 60 * 1000,
+};
+
+var EMAIL_REGEX = /(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))/;
+
+Array.prototype.unique = function() {
+    var unique = [];
+    for (var i = 0; i < this.length; i++) {
+        if (unique.indexOf(this[i]) == -1) {
+            unique.push(this[i]);
+        }
+    }
+    return unique;
 };
