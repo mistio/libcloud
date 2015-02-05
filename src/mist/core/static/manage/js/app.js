@@ -421,7 +421,7 @@ define( 'app', [
 
     	App.set('logs', new Socket({
     	    keepAlive: true,
-    	    namespace: '/logs',
+    	    namespace: '/manage_logs',
             onInit: function (socket) {
                 socket.on('open_sessions', function (sessions) {
                     Mist.set('openSessions', sessions);

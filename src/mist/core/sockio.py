@@ -110,10 +110,13 @@ class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
 class LogsNamespace(mist.io.sockio.CustomNamespace):
     def init(self):
         super(LogsNamespace, self).init()
+        self.enforce_logs_for = self.user.email
+
+    def on_ready(self):
         self.subscriber = self.spawn(
             subscribe_log_events,
             callback=lambda msg: self.emit('event', msg.body),
-            email='*' if self.user.role == 'Admin' else user.email,
+            email=self.enforce_logs_for or '*'
         )
         self.send_open_events()
 
@@ -129,8 +132,7 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
         for key in ('error', 'newest'):
             if key in params:
                 kwargs[key] = params[key]
-        if self.user.role != 'Admin' and 'email' in params:
-            kwargs['email'] = params['email']
+        kwargs['email'] = self.enforce_logs_for
         for key in ('start', 'stop', 'limit'):
             if key in params:
                 try:
@@ -143,9 +145,8 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
         self.emit('logs', list(get_log_events(**kwargs)))
 
     def send_open_events(self):
-        email = self.user.email if self.user.role != 'Admin' else None
         events = {'shell': [], 'session': [], 'incident': []}
-        for event in get_open_events(email):
+        for event in get_open_events(self.enforce_logs_for):
             if event.get('type') in events:
                 events[event['type']].append(event)
             else:
@@ -154,3 +155,13 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
             ename = 'open_%ss' % key
             log.info('Emitting open events %s %s', ename, events[key])
             self.emit(ename, events[key])
+
+
+class ManageLogsNamespace(LogsNamespace):
+    def init(self):
+        super(ManageLogsNamespace, self).init()
+        if self.user.role != 'Admin':
+            log.error('Non-admin tried to connect to ManageLogsNamespace: %s',
+                      self.user.email)
+            self.disconnect()
+        self.enforce_logs_for = None
