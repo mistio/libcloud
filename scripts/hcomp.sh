@@ -18,11 +18,6 @@
 # Set up
 ##
 
-
-
-# Navigate to mist.core directory
-cd `pwd | sed 's%mist.core.*%mist.core%g'`
-
 TEMPLATES_DIR=""
 
 if [ "$1" ]
@@ -120,4 +115,3 @@ Ember.run.next(function() {
 " >> $BUILD_PATH
 
 echo "Done"
-
