@@ -110,6 +110,9 @@ def push_people(mp=None):
                      'Activation date': nice_date(user.activation_date),
                      'Last login': nice_date(user.last_login),
                      'Role': user.role or 'user',
+                     'Plan': user.get_raw()['plans'][0]['title'],
+                     'Trial': user.get_raw()['plans'][0]['isTrial'],
+                     'Expiration': user.get_raw()['plans'][0]['expiration'],
                  })
              except Exception as exc:
                  log.error("Exception while pushing people info: %r", exc)
