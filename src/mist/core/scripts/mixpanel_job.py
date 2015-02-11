@@ -73,7 +73,6 @@ EXCLUDED = {
 
 USERS = []
 
-
 log = logging.getLogger(__name__)
 
 
@@ -86,41 +85,50 @@ def nice_date(tstamp):
         return 'ERROR'
 
 
-def push_people(mp=None):
+def push_people(mp=None, pushall=False):
     if mp is None:
         mp = mixpanel.Mixpanel(config.MIXPANEL_TOKEN)
     count = 0
     started = time.time()
     for user in get_all_users():
-        if user.email in USERS:
-             try:
-                 mp.people_set(user.email, {
-                     '$email': user.email,
-                     '$first_name': user.first_name,
-                     '$last_name': user.last_name,
-                     'Status': user.status,
-                     'Backends': len(user.backends),
-                     'Keypairs': len(user.keypairs),
-                     'Machines': user.total_machine_count,
-                     'Monitored': sum([machine.hasMonitoring
-                                       for backend in user.backends.values()
-                                       for machine in backend.machines.values()]),
-                     'Rules': len(user.rules),
-                     'Registration date': nice_date(user.registration_date),
-                     'Activation date': nice_date(user.activation_date),
-                     'Last login': nice_date(user.last_login),
-                     'Role': user.role or 'user',
-                     'Plan': user.get_raw()['plans'][0]['title'],
-                     'Trial': user.get_raw()['plans'][0]['isTrial'],
-                     'Expiration': user.get_raw()['plans'][0]['expiration'],
-                 })
-             except Exception as exc:
-                 log.error("Exception while pushing people info: %r", exc)
-                 continue
-             log.debug("Pushed info for %s.", user.email)
-             count += 1
+        if pushall:
+            try:
+                push_user(user)
+            except Exception as exc:
+                log.error("Exception while pushing people info: %r", exc)
+                continue
+        else:
+            if user.email in USERS:
+                push_user(user)
+        count += 1
     log.info("Pushed info for %d users in %.2f seconds.",
              count, time.time() - started)
+
+
+def push_user(user,mp=None):
+    if mp is None:
+        mp = mixpanel.Mixpanel(config.MIXPANEL_TOKEN)
+    mp.people_set(user.email, {
+        '$email': user.email,
+        '$first_name': user.first_name,
+        '$last_name': user.last_name,
+        'Status': user.status,
+        'Backends': len(user.backends),
+        'Keypairs': len(user.keypairs),
+        'Machines': user.total_machine_count,
+        'Monitored': sum([machine.hasMonitoring
+                          for backend in user.backends.values()
+                          for machine in backend.machines.values()]),
+        'Rules': len(user.rules),
+        'Registration date': nice_date(user.registration_date),
+        'Activation date': nice_date(user.activation_date),
+        'Last login': nice_date(user.last_login),
+        'Role': user.role or 'user',
+        'Plan': user.plans.get_curr_plan().title,
+        'Trial': user.plans.get_curr_plan().isTrial,
+        'Expiration': user.plans.get_curr_plan().expiration,
+    })
+    log.debug("Pushed info for %s.", user.email)
 
 
 def push_events(start=0, mp=None):
@@ -178,7 +186,14 @@ def main():
     )
     parser.add_argument('-v', '--verbose', action='store_true',
                         help="Set log level to debug")
+    parser.add_argument('-p', '--push_users', action='store_true',
+                        help="Push all users")
     args = parser.parse_args()
+
+    if args.push_users:
+        pushall = True
+    else:
+        pushall = False
 
     log.setLevel(logging.DEBUG if args.verbose else logging.INFO)
     log.addHandler(logging.StreamHandler())
@@ -209,7 +224,7 @@ def main():
             log.error("Error saving last run timestamp: %r", exc)
 
     try:
-        push_people(mp)
+        push_people(mp, pushall)
     except Exception as exc:
         log.critical("Error pushing people: %r", exc)
 
