@@ -115,10 +115,15 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
     def on_ready(self):
         self.subscriber = self.spawn(
             subscribe_log_events,
-            callback=lambda msg: self.emit('event', msg.body),
+            callback=lambda msg: self.emit_event(msg.body),
             email=self.enforce_logs_for or '*'
         )
         self.send_open_events()
+
+    def emit_event(self, event):
+        event = self.filter_log_entry(event)
+        if event:
+            self.emit('event', event)
 
     def on_get_logs(self, params):
         kwargs = {}
@@ -142,7 +147,12 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
         if not 0 < kwargs.get('limit', 0) <= 100:
             kwargs['limit'] = 100
 
-        self.emit('logs', list(get_log_events(**kwargs)))
+        logs = []
+        for entry in get_log_events(**kwargs):
+            entry = self.filter_log_entry(entry)
+            if entry:
+                logs.append(entry)
+        self.emit('logs', logs)
 
     def send_open_events(self):
         events = {'shell': [], 'session': [], 'incident': []}
@@ -154,7 +164,17 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
         for key in events:
             ename = 'open_%ss' % key
             log.info('Emitting open events %s %s', ename, events[key])
-            self.emit(ename, events[key])
+            events_tmp = []
+            for event in events[key]:
+                event = self.filter_log_entry(event)
+                if event:
+                    events_tmp.append(event)
+            self.emit(ename, events_tmp)
+
+    def filter_log_entry(self, log_entry):
+        log_entry.pop('_exc', None)
+        log_entry.pop('_traceback', None)
+        return log_entry
 
 
 class ManageLogsNamespace(LogsNamespace):
@@ -164,3 +184,6 @@ class ManageLogsNamespace(LogsNamespace):
             raise Exception("Non-admin tried to connect to "
                             "ManageLogsNamespace: %s" % self.user.email)
         self.enforce_logs_for = None
+
+    def filter_log_entry(self, log_entry):
+        return log_entry
