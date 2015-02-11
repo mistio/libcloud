@@ -97,10 +97,11 @@ def push_people(mp=None, pushall=False):
             except Exception as exc:
                 log.error("Exception while pushing people info: %r", exc)
                 continue
+            count += 1
         else:
             if user.email in USERS:
                 push_user(user)
-        count += 1
+                count += 1
     log.info("Pushed info for %d users in %.2f seconds.",
              count, time.time() - started)
 
