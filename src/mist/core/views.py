@@ -276,12 +276,13 @@ def purchase_plan(request):
                         raise ForbiddenError("Cannot use a promo you have not "
                                              "previously been assigned.")
             mist.core.methods.assign_promo(user, promo_code)
-    mist.core.methods.purchase_plan(user, plan_title, promo_code, card)
+    price = mist.core.methods.purchase_plan(user, plan_title, promo_code, card)
     curr_plan, promos = get_all_user_plan_info(user)
     return {
         'current_plan': curr_plan,
         'user_plans': get_subscription_history(user),
         'promo_codes': promos,
+        'initial_price': price,
     }
 
 
