@@ -1600,10 +1600,14 @@ def run_script(request):
     user = user_from_request(request)
     script_id = request.matchdict['script_id']
     params = params_from_request(request)
-    # FIXME
-    #job_id = mist.core.methods.start_ansible_job(user, script_name,
-    #                                             params.get('extra_vars', ''),
-    #                                             params.get('machines'))
+    for key in ('backend_id', 'machine_id'):
+        if key not in params:
+            raise RequiredParameterMissingError(key)
+    mist.core.tasks.run_script.delay()
+    job_id = mist.core.methods.run_script(
+        user.email, request.matchdit['script_id'],
+        params['backend_id'], params['machine_id'], params.get('params', '')
+    )
     return {'job_id': job_id}
 
 

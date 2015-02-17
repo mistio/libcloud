@@ -1245,3 +1245,4 @@ def run_script(user, script_id, backend_id, machine_id, params=None):
     #FIXME
     mist.core.tasks.run_script.apply(user.email, script_id,
                                      backend_id, machine_id, params=params)
+

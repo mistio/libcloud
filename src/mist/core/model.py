@@ -492,49 +492,7 @@ class Script(OODictMongo):
     def get_jobs(self):
         db = self._mongo_client['mist']
         cursor = db.ansible_jobs.find({'script_id': self.script_id})
-        #return [AnsibleJob(job) for job in cursor]
-
-
-#class AnsibleJob(OODictMongo):
-#    job_id = StrField()
-#    dock_id = StrField()  # corresponding docker container id
-#    script_id = StrField()  # corresponding script id
-#
-#    inventory = StrField()
-#    extra_vars = StrField()
-#
-#    started_at = FloatField()
-#    finished_at = FloatField()
-#    success = BoolField()
-#    stdout = StrField()
-#    # stderr = StrField()
-#    error_msg = StrField()
-#    ret_dict = DictField()
-#
-#    def __init__(self, _dict=None, mongo_client=None):
-#        return super(AnsibleJob, self).__init__(
-#            mongo_uri=config.MONGO_URI,
-#            mongo_db='mist',
-#            mongo_coll='ansible_jobs',
-#            mongo_id='job_id',
-#            mongo_client=mongo_client,
-#            _dict=_dict
-#        )
-#
-#    def get_script(self, script_id):
-#        script = Script(mongo_client=self._mongo_client)
-#        script.get_from_field('script_id', script_id)
-#        if not script:
-#            raise NotFoundError("Script: '%s'" % name)
-#        return script
-
-
-def get_ansible_job(job_id):
-    job = AnsibleJob()
-    job.get_from_field('job_id', job_id)
-    if not job:
-        raise NotFoundError("Job: '%s'" % job_id)
-    return job
+        # FIXME
 
 
 class ShellCapture(OODictMongo):
