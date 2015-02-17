@@ -1554,41 +1554,56 @@ def create_machine(request):
     return mist.io.views.create_machine(request)
 
 
-# @view_config(route_name='scripts', request_method='GET', renderer='json')
-# def list_scripts(request):
-    # """List user scripts"""
+@view_config(route_name='scripts', request_method='GET', renderer='json')
+def list_scripts(request):
+    """List user scripts"""
+    user = user_from_request(request)
+    return [script.as_dict() for script in user.get_scripts()]
 
 
-# @view_config(route_name='scripts', request_method='POST', renderer='json')
-# def add_script(request):
-    # """Add script to user scripts"""
+@view_config(route_name='scripts', request_method='POST', renderer='json')
+def add_script(request):
+    """Add script to user scripts"""
+    user = user_from_request(request)
+    params = params_from_request(request)
+    kwargs = {}
+    for key in ('name', 'script', 'location_type', 'entrypoint', 'exec_type',
+                'description'):
+        kwargs[key] = params.get(key)
+    script_id = mist.core.methods.add_script(user, **kwargs)
+    return user.get_script(script_id).as_dict()
 
 
 @view_config(route_name='script', request_method='GET', renderer='json')
 def show_script(request):
     """Show script details and job history"""
     user = user_from_request(request)
-    script_name = request.matchdict['script_name']
-    script = user.get_script(script_name)
-    ret_dict = {
-        'location': script.location,
-        'location_type': script.location_type,
-        'entrypoint': script.entrypoint,
-        'cwd': script.cwd,
-        'jobs': [job.job_id for job in script.get_jobs()],
-    }
+    script_id = request.matchdict['script_id']
+    script = user.get_script(script_id)
+    ret_dict = script.as_dict()
+    # FIXME
     return ret_dict
+
+
+@view_config(route_name='script', request_method='DELETE', renderer='json')
+def delete_script(request):
+    """Delete script"""
+    user = user_from_request(request)
+    script_id = request.matchdict['script_id']
+    mist.core.methods.delete_script(user, script_id)
+    return {}
 
 
 @view_config(route_name='script', request_method='POST', renderer='json')
 def run_script(request):
     """Start a script job to run the script"""
     user = user_from_request(request)
-    script_name = request.matchdict['script_name']
+    script_id = request.matchdict['script_id']
     params = params_from_request(request)
-    job_id = mist.core.methods.start_ansible_job(user, script_name,
-                                                 params.get('extra_vars', ''),
-                                                 params.get('machines'))
+    # FIXME
+    #job_id = mist.core.methods.start_ansible_job(user, script_name,
+    #                                             params.get('extra_vars', ''),
+    #                                             params.get('machines'))
     return {'job_id': job_id}
 
 
@@ -1596,30 +1611,11 @@ def run_script(request):
 def show_job(request):
     """Show job status"""
     user = user_from_request(request)
-    script_name = request.matchdict['script_name']  # not needed
+    script_name = request.matchdict['script_id']  # not needed
     job_id = request.matchdict['job_id']
-    job = get_ansible_job(job_id)
+    # FIXME
     ret_dict = job.as_dict()
-    for key in ('dock_id', 'script_id'):
-        del ret_dict[key]
     return ret_dict
-
-
-@view_config(route_name='script_job', request_method='POST', renderer='json')
-def job_completed_callback(request):
-    """Callback from dockerhost"""
-    script_name = request.matchdict['script_name']  # not needed
-    job_id = request.matchdict['job_id']
-    params = params_from_request(request)
-    for key in ('token', 'success'):
-        if key not in params:
-            raise RequiredParameterMissingError(key)
-    mist.core.methods.ansible_job_finished(
-        job_id, token=params['token'], success=params['success'],
-        error_msg=params.get('error_msg', ''),
-        ret_dict=params.get('ret_dict', {}),
-    )
-    return {}
 
 
 @view_config(route_name='logs', request_method='GET', renderer='json')

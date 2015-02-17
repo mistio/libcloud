@@ -20,18 +20,6 @@ log = logging.getLogger(__name__)
 
 
 @app.task
-def cleanup_dockerjob(job_id):
-    job = mist.core.model.get_ansible_job(job_id)
-    job.stdout = mist.core.methods.get_docker_logs(job.dock_id)
-    job.save()
-    url = "%s/containers/%s" % (config.DOCKERHOST_URL, job.dock_id)
-    params = {'v': 1, 'force': 1}
-    mist.io.methods.notify_admin('Ansible job cleaned up: %s' % job_id,
-                                 str(job.as_dict()))
-    requests.delete(url, params=params)
-
-
-@app.task
 def deploy_collectd(email, backend_id, machine_id, extra_vars):
     user = mist.core.helpers.user_from_email(email)
     with user.lock_n_load():
