@@ -35,14 +35,43 @@ EVENTS = {
         'login',
         'register',
         'logout',
+        'purchase_plan',
     ),
     'incident': (
         'login_rate_limiting',
         'rule_triggered',
         'rule_untriggered',
     ),
+    'session': (
+        'connect',
+        'disconnect',
+    ),
 }
 
+#Users to be exluded
+EXCLUDED = {
+    'clopy@mist.io',
+    'tester.mist.io@gmail.com',
+    'muzurakis@gmail.com',
+    'clopy@unweb.me',
+    'mgogoulos@gmail.com',
+    'mgogoulos@mist.io',
+    'mgogoulos@unweb.me',
+    'commixon@gmail.com',
+    'bluebusforever@gmail.com',
+    'loukasc@mist.io',
+    'youtsop@gmail.com',
+    'gtsop.junk@gmail.com',
+    'dimrozakis@gmail.com',
+    'dimrozakis@mist.io',
+    'dr@mist.io',
+    'screwdriver@riseup.net',
+    'zorid@riseup.net',
+    'igua@riseup.net',
+    'el06077@mail.ntua.gr',
+}
+
+USERS = []
 
 log = logging.getLogger(__name__)
 
@@ -56,37 +85,51 @@ def nice_date(tstamp):
         return 'ERROR'
 
 
-def push_people(mp=None):
+def push_people(mp=None, pushall=False):
     if mp is None:
         mp = mixpanel.Mixpanel(config.MIXPANEL_TOKEN)
     count = 0
     started = time.time()
     for user in get_all_users():
-        try:
-            mp.people_set(user.email, {
-                '$email': user.email,
-                '$first_name': user.first_name,
-                '$last_name': user.last_name,
-                'Status': user.status,
-                'Backends': len(user.backends),
-                'Keypairs': len(user.keypairs),
-                'Machines': user.total_machine_count,
-                'Monitored': sum([machine.hasMonitoring
-                                  for backend in user.backends.values()
-                                  for machine in backend.machines.values()]),
-                'Rules': len(user.rules),
-                'Registration date': nice_date(user.registration_date),
-                'Activation date': nice_date(user.activation_date),
-                'Last login': nice_date(user.last_login),
-                'Role': user.role or 'user',
-            })
-        except Exception as exc:
-            log.error("Exception while pushing people info: %r", exc)
-            continue
-        log.debug("Pushed info for %s.", user.email)
-        count += 1
+        if pushall:
+            try:
+                push_user(user)
+            except Exception as exc:
+                log.error("Exception while pushing people info: %r", exc)
+                continue
+            count += 1
+        else:
+            if user.email in USERS:
+                push_user(user)
+                count += 1
     log.info("Pushed info for %d users in %.2f seconds.",
              count, time.time() - started)
+
+
+def push_user(user,mp=None):
+    if mp is None:
+        mp = mixpanel.Mixpanel(config.MIXPANEL_TOKEN)
+    mp.people_set(user.email, {
+        '$email': user.email,
+        '$first_name': user.first_name,
+        '$last_name': user.last_name,
+        'Status': user.status,
+        'Backends': len(user.backends),
+        'Keypairs': len(user.keypairs),
+        'Machines': user.total_machine_count,
+        'Monitored': sum([machine.hasMonitoring
+                          for backend in user.backends.values()
+                          for machine in backend.machines.values()]),
+        'Rules': len(user.rules),
+        'Registration date': nice_date(user.registration_date),
+        'Activation date': nice_date(user.activation_date),
+        'Last login': nice_date(user.last_login),
+        'Role': user.role or 'user',
+        'Plan': user.plans.get_curr_plan().title,
+        'Trial': user.plans.get_curr_plan().isTrial,
+        'Expiration': user.plans.get_curr_plan().expiration,
+    })
+    log.debug("Pushed info for %s.", user.email)
 
 
 def push_events(start=0, mp=None):
@@ -108,13 +151,15 @@ def push_events(start=0, mp=None):
             log.error("Required param missing from event dict: %s", exc)
             error += 1
             continue
-        if not (email and etype in EVENTS and action in EVENTS[etype]):
+        if not (email and etype in EVENTS and action in EVENTS[etype]) or email in EXCLUDED:
             log.warning("Will not push event with (email, type, action) -> "
                         "(%s, %s, %s)", email, etype, action)
             skipped += 1
             continue
         ename = action.capitalize().replace('_', ' ')
         try:
+            if email not in USERS:
+                USERS.append(email)
             mp.track(email, ename, event)
         except Exception as exc:
             log.error("Error pushing log entry %s, %s, %s: %r",
@@ -142,7 +187,14 @@ def main():
     )
     parser.add_argument('-v', '--verbose', action='store_true',
                         help="Set log level to debug")
+    parser.add_argument('-p', '--push_users', action='store_true',
+                        help="Push all users")
     args = parser.parse_args()
+
+    if args.push_users:
+        pushall = True
+    else:
+        pushall = False
 
     log.setLevel(logging.DEBUG if args.verbose else logging.INFO)
     log.addHandler(logging.StreamHandler())
@@ -163,10 +215,6 @@ def main():
     mp = mixpanel.Mixpanel(config.MIXPANEL_TOKEN)
 
     try:
-        push_people(mp)
-    except Exception as exc:
-        log.critical("Error pushing people: %r", exc)
-    try:
         stop = push_events(start, mp)
     except Exception as exc:
         log.critical("Error pushing events: %r", exc)
@@ -175,6 +223,12 @@ def main():
             open("mixpanel_last_run", "w").write(str(stop))
         except Exception as exc:
             log.error("Error saving last run timestamp: %r", exc)
+
+    try:
+        push_people(mp, pushall)
+    except Exception as exc:
+        log.critical("Error pushing people: %r", exc)
+
 
 
 if __name__ == "__main__":

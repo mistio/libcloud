@@ -161,6 +161,16 @@ def logging_view_decorator(func):
             else:
                 log_dict['action'] = 'disable_monitoring'
 
+        # log original exception
+        if isinstance(context, MistError):
+            if context.orig_exc:
+                log_dict['_exc'] = repr(context.orig_exc)
+                if context.orig_traceback:
+                    log_dict['_traceback'] = context.orig_traceback
+        elif isinstance(context, Exception):
+            log_dict['_exc'] = repr(context)
+            log_dict['_traceback'] = traceback.format_exc()
+
         # we save log_dict in mongo logging collection
         log_event(**log_dict)
 
