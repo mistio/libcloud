@@ -1602,9 +1602,8 @@ def run_script(request):
     for key in ('backend_id', 'machine_id'):
         if key not in params:
             raise RequiredParameterMissingError(key)
-    mist.core.tasks.run_script.delay()
     job_id = mist.core.methods.run_script(
-        user.email, request.matchdit['script_id'],
+        user, request.matchdict['script_id'],
         params['backend_id'], params['machine_id'], params.get('params', '')
     )
     return {'job_id': job_id}

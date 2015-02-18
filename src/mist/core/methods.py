@@ -1243,6 +1243,5 @@ def delete_script(user, script_id):
 def run_script(user, script_id, backend_id, machine_id, params=None):
     script = user.get_script(script_id)
     #FIXME
-    mist.core.tasks.run_script.apply(user.email, script_id,
+    mist.core.tasks.run_script.delay(user.email, script_id,
                                      backend_id, machine_id, params=params)
-
