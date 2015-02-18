@@ -95,9 +95,8 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
         'stdout': '',
         'exit_code': '',
         'wrapper_stdout': '',
+        'error': False,
     }
-    mist.core.helpers.log_event(event_type='job', action='script_started',
-                                **ret)
     started_at = time.time()
     try:
         user = mist.core.helpers.user_from_email(email)
@@ -128,22 +127,29 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
         with open('src/run_script/run.py') as fobj:
             wrapper_script = fobj.read()
         command = "python - %s << EOF\n%s\nEOF\n" % (wparams, wrapper_script)
-        exit_code, wstdout = shell.command(command)
-        shell.disconnect()
-        wstdout = wstdout.decode('utf-8', 'ignore')
-        ret['wrapper_stdout'] = wstdout
-        ret['exit_code'] = exit_code
-        ret['stdout'] = wstdout
-        lines = wstdout.splitlines()
-        if lines:
-            sep, lines = lines[0], lines[1:]
-            if sep.startswith('----sep-') and sep.endswith('-sep----i\n'):
-                parts = map(bool, wstdout.split(sep))
-                if len(parts) > 1:
-                    ret['stdout'] = parts[1]
-        ret['error'] = exit_code > 0
+        ret['command'] = command
     except Exception as exc:
         ret['error'] = str(exc)
+    mist.core.helpers.log_event(event_type='job', action='script_started',
+                                **ret)
+    if not ret['error']:
+        try:
+            exit_code, wstdout = shell.command(command)
+            shell.disconnect()
+            wstdout = wstdout.decode('utf-8', 'ignore')
+            ret['wrapper_stdout'] = wstdout
+            ret['exit_code'] = exit_code
+            ret['stdout'] = wstdout
+            lines = wstdout.splitlines()
+            if lines:
+                sep, lines = lines[0], lines[1:]
+                if sep.startswith('----sep-') and sep.endswith('-sep----i\n'):
+                    parts = map(bool, wstdout.split(sep))
+                    if len(parts) > 1:
+                        ret['stdout'] = parts[1]
+            ret['error'] = exit_code > 0
+        except Exception as exc:
+            ret['error'] = str(exc)
     mist.core.helpers.log_event(event_type='job', action='script_finished',
                                 **ret)
     ret['started_at'] = started_at
