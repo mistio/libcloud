@@ -117,9 +117,13 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
             user, backend_id, machine_id, username, password, port
         )
         if script.location_type == 'inline':
-            command = script.script
-            if params:
-                command += " %s" % params
+            remote_path = "/tmp/mist_script_%s" % ret['job_id']
+            command = ("cat > %(path)s << EOF\n%(script)s\nEOF\n"
+                       "chmod +x %(path)s\n"
+                       "%(path)s %(params)s" % {'path': remote_path,
+                                                'script': script.script,
+                                                'params': params}
+            )
         else:
             wparams = "-v"
             if script.exec_type == 'ansible':
