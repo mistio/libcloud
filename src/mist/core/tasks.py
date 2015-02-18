@@ -116,17 +116,22 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
         ret['key_id'], ret['ssh_user'] = shell.autoconfigure(
             user, backend_id, machine_id, username, password, port
         )
-        wparams = "-v"
-        if script.exec_type == 'ansible':
-            wparams += " -a"
-        if params:
-            wparams += " -p %s" % params
-        if script.entrypoint:
-            wparams += " -f %s" % script.entrypoint
-        wparams += " %s" % script.script
-        with open('src/run_script/run.py') as fobj:
-            wrapper_script = fobj.read()
-        command = "python - %s << EOF\n%s\nEOF\n" % (wparams, wrapper_script)
+        if script.location_type == 'inline':
+            command = script.script
+            if params:
+                command += " %s" % params
+        else:
+            wparams = "-v"
+            if script.exec_type == 'ansible':
+                wparams += " -a"
+            if params:
+                wparams += " -p %s" % params
+            if script.entrypoint:
+                wparams += " -f %s" % script.entrypoint
+            wparams += " %s" % script.script
+            with open('src/run_script/run.py') as fobj:
+                wscript = fobj.read()
+            command = "python - %s << EOF\n%s\nEOF\n" % (wparams, wscript)
         ret['command'] = command
     except Exception as exc:
         ret['error'] = str(exc)
