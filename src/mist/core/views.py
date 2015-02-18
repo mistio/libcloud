@@ -43,7 +43,6 @@ from mist.core.exceptions import *
 
 from mist.core import config
 from mist.core.model import User, Promo, Plan, get_all_users, get_users_count, get_all_promos, Backend
-from mist.core.model import get_ansible_job
 import mist.io.methods
 import mist.core.methods
 import mist.io.views

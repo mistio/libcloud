@@ -114,7 +114,7 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
         if not host:
             raise MistError("No host provided and none could be discovered.")
         shell = mist.io.shell.Shell(host)
-        key_id, ssh_user = shell.autoconfigure(
+        ret['key_id'], ret['ssh_user'] = shell.autoconfigure(
             user, backend_id, machine_id, username, password, port
         )
         wparams = "-v"
@@ -125,7 +125,9 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
         if script.entrypoint:
             wparams += " -f %s" % script.entrypoint
         wparams += " %s" % script.script
-        command = "python - %s << EOF\n%s\nEOF\n"
+        with open('src/run_script/run.py') as fobj:
+            wrapper_script = fobj.read()
+        command = "python - %s << EOF\n%s\nEOF\n" % (wparams, wrapper_script)
         exit_code, wstdout = shell.command(command)
         shell.disconnect()
         wstdout = wstdout.decode('utf-8', 'ignore')
