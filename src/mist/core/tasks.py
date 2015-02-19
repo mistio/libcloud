@@ -192,4 +192,9 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
         retval=ret['exit_code'],
         error=ret['error'],
     )
+    if ret['error']:
+        title += " for user %s" % user.email
+        mist.io.methods.notify_admin(
+            title, "%s\n\n%s" % (ret['stdout'], ret['error'])
+        )
     return ret
