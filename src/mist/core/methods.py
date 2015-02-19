@@ -1240,6 +1240,14 @@ def delete_script(user, script_id):
     script.save()
 
 
+def rename_script(user, script_id, new_name):
+    if not new_name:
+        raise BadRequestError("Parameter new_name cannot be empty")
+    script = user.get_script(script_id)
+    script.name = new_name
+    script.save()
+
+
 def run_script(user, script_id, backend_id, machine_id, params=None):
     script = user.get_script(script_id)
     #FIXME

@@ -1593,6 +1593,18 @@ def delete_script(request):
     return {}
 
 
+@view_config(route_name='script', request_method='PUT', renderer='json')
+def rename_script(request):
+    """Rename script"""
+    user = user_from_request(request)
+    script_id = request.matchdict['script_id']
+    new_name = params_from_request(request).get('new_name', '')
+    if not new_name:
+        RequiredParameterMissingError('new_name')
+    mist.core.methods.rename_script(user, script_id, new_name)
+    return {}
+
+
 @view_config(route_name='script', request_method='POST', renderer='json')
 def run_script(request):
     """Start a script job to run the script"""
