@@ -38,6 +38,7 @@ from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_rand_token
 from mist.core.helpers import mac_sign, mac_verify
+from mist.core.helpers import has_beta_access
 
 from mist.core.exceptions import *
 
@@ -670,7 +671,8 @@ def home(request):
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
             'is_core': json.dumps(True),
             'csrf_token': json.dumps(get_csrf_token(request)),
-            'builtin_metrics': json.dumps(config.BUILTIN_METRICS)
+            'builtin_metrics': json.dumps(config.BUILTIN_METRICS),
+            'beta_features': json.dumps(has_beta_access(user))
         },
         request=request
     )

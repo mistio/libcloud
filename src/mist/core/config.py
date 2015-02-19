@@ -192,6 +192,9 @@ if CORE_URI.startswith('https'):
     SESSION_OPTS['session.secure'] = True
     SESSION_OPTS['session.httponly'] = True
 
+BETA_ACCESS_USERS = [
+    #test@mist.io,
+]
 
 CONFIRMATION_EMAIL_SUBJECT = "[mist.io] Confirm your registration"
 
