@@ -1211,7 +1211,7 @@ def add_script(user, name, script, location_type,
             )
         script = '/'.join(parts)
     elif location_type == 'inline':
-        if not script.startswith('#!'):
+        if exec_type != 'ansible' and not script.startswith('#!'):
             raise BadRequestError("When 'location_type' is 'inline', 'script' "
                                   "must start with a hashbang/shebang ('#!').")
     else:
