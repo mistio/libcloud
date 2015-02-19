@@ -128,6 +128,7 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
             wparams = "-v"
             if script.exec_type == 'ansible':
                 wparams += " -a"
+                params = '"%s"' % params.replace('"', r'\"')
             if params:
                 wparams += " -p %s" % params
             if script.entrypoint:
