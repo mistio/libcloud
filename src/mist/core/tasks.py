@@ -100,6 +100,7 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
         'error': False,
     }
     started_at = time.time()
+    machine_name = ''
     try:
         user = mist.core.helpers.user_from_email(email)
         script = user.get_script(script_id)
@@ -112,6 +113,8 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
                     if ips:
                         host = ips[0]
                         ret['host'] = host
+                    machine_name = machine['name']
+                    break
         if not host:
             raise MistError("No host provided and none could be discovered.")
         shell = mist.io.shell.Shell(host)
@@ -176,4 +179,17 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
                                 **ret)
     ret['started_at'] = started_at
     ret['finished_at'] = time.time()
+    title = "Execution of '%s' script " % script.name
+    title += "failed" if ret['error'] else "succeeded"
+    mist.io.methods.notify_user(
+        user, title,
+        backend_id=backend_id,
+        machine_id=machine_id,
+        machine_name=machine_name,
+        command=ret['command'],
+        output=ret['stdout'],
+        duration=ret['finished_at'] - ret['started_at'],
+        retval=ret['exit_code'],
+        error=ret['error'],
+    )
     return ret
