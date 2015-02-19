@@ -29,7 +29,6 @@ from mist.core.helpers import get_rand_token, curr_plan_as_dict
 from mist.core.helpers import mac_sign, mac_verify
 from mist.core.helpers import tarball_from_files
 from mist.core.model import Machine, Rule, Plan, Promo, Metric
-from mist.core.model import AnsibleJob, get_ansible_job
 from mist.core.model import Script
 from mist.core.model import InstallationStatus
 
@@ -42,6 +41,8 @@ from mist.core.exceptions import ForbiddenError
 from mist.core.exceptions import MachineNotFoundError
 from mist.core.exceptions import InternalServerError
 from mist.core.exceptions import ConflictError
+from mist.core.exceptions import ScriptNotFoundError
+from mist.core.exceptions import ScriptNameExistsError
 
 import mist.io.methods
 from mist.io.methods import ssh_command
@@ -1181,113 +1182,90 @@ def remove_enterprise_plan(user):
         user.save()
 
 
-def add_script(user, name, location, location_type, entrypoint='', cwd=''):
-    if name in user.scripts:
+def add_script(user, name, script, location_type,
+               exec_type='executable', entrypoint='', description=''):
+    if not name:
+        raise RequiredParameterMissingError('name')
+    if name in [script_obj.name for script_obj in user.get_scripts()]:
         raise ConflictError("Script with same named '%s' exists" % name)
-    script = Script()
-    script.script_id = uuid.uuid4().hex
-    script.user = user.email
-    script.location = location
-    script.location_type = location_type
-    script.entrypoint = entrypoint
-    script.cwd = cwd
-    script.create()
+    if not script:
+        raise RequiredParameterMissingError('script')
+    if not location_type:
+        raise RequiredParameterMissingError('location_type')
+    elif location_type == 'url':
+        if not (script.startswith('http://') or script.startswith('https://')):
+            raise BadRequestError("When 'location_type' is 'url', 'script' "
+                                  "must be a valid url starting with "
+                                  "'http://' or 'https://'.")
+    elif location_type == 'github':
+        for prefix in ('http://github.com/', 'https://github.com'):
+            if script.startswith(prefix):
+                script = script[len(prefix):]
+                break
+        parts = filter(bool, script.split('/'))
+        if len(parts) != 2:
+            raise BadRequestError(
+                "When 'location_type' is 'github', then 'script' must be in "
+                "the form of either 'https://github.com/owner/repo' or simply "
+                "'owner/repo'."
+            )
+        script = '/'.join(parts)
+    elif location_type == 'inline':
+        if exec_type != 'ansible' and not script.startswith('#!'):
+            raise BadRequestError("When 'location_type' is 'inline', 'script' "
+                                  "must start with a hashbang/shebang ('#!').")
+    else:
+        raise BadRequestError("Param 'location_type' must be in "
+                              "('url', 'github', 'inline').")
+    if exec_type not in ('executable', 'ansible'):
+        raise BadRequestError("Param 'exec_type' must be in "
+                              "('executable', 'ansible').")
+    script_obj = Script()
+    script_obj.script_id = uuid.uuid4().hex
+    script_obj.user = user.email
+    script_obj.name = name
+    script_obj.description = description
+    script_obj.location_type = location_type
+    script_obj.exec_type = exec_type
+    script_obj.entrypoint = entrypoint
+    script_obj.script = script
+    script_obj.create()
     with user.lock_n_load():
-        user.scripts[name] = script.script_id
+        user.script_ids.append(script_obj.script_id)
         user.save()
+    return script_obj.script_id
 
 
-def start_ansible_job(user, name, extra_vars='', machines=None, debug=False):
-    script = user.get_script(name)
-    job = AnsibleJob()
-    job.started_at = time()
-    job.job_id = uuid.uuid4().hex
-    job.script_id = script.script_id
-    job.extra_vars = extra_vars
-    job.create()
-    try:
-        files = MistInventory(user, machines).export()
-        tgz_b64 = base64.urlsafe_b64encode(tarball_from_files(files))
-        job.inventory = files['inventory']
-        job.save()
-        callback_url = "%s/scripts/%s/%s" % (config.CORE_URI, name, job.job_id)
-        env_vars = {
-            'CALLBACK_URL': callback_url,
-            'CALLBACK_TOKEN': config.DOCKERHOST_AUTH_TOKEN,
-            'LOCATION': script.location,
-            'LOCATION_TYPE': script.location_type,
-            'ENTRYPOINT': script.entrypoint,
-            'CWD': script.cwd,
-            'EXTRA_VARS': extra_vars,
-            'TGZ_B64': tgz_b64,
-            'GITHUB_TOKEN': config.GITHUB_BOT_TOKEN,
-        }
-        data = {
-            'Image': 'commixon/dockerjob',
-            'Env': ['%s=%s' % item for item in env_vars.items()],
-        }
-        # extra arguments to pass when debugging
-        if debug:
-            data.update({
-                'AttachStdin': True,
-                'AttachStdout': True,
-                'AttachStderr': True,
-                'OpenStdin': True,
-                'StdinOnce': True,
-                'Tty':True,
-                'Cmd': '/bin/bash',
-            })
-        headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
-        resp = requests.post("%s/containers/create" % config.DOCKERHOST_URL,
-                             data=json.dumps(data), headers=headers)
-        if not resp.ok:
-            raise Exception('Dockerhost bad response: %s' % resp.text)
-        cid = resp.json()['Id']
-        job.dock_id = cid
-        job.save()
-        resp = requests.post("%s/containers/%s/start" % (config.DOCKERHOST_URL,
-                                                         job.dock_id))
-        if not resp.ok:
-            log.error('Could not start the machine? %s' % resp.text)
-    except Exception as exc:
-        job = get_ansible_job(job.job_id)
-        job.finished_at = time()
-        job.success = False
-        job.error_msg = repr(exc)
-        job.save()
-        notify_admin('Ansible job failed to start: %s' % job.job_id, repr(exc))
-        raise InternalServerError(repr(exc))
-    notify_admin('Ansible job started: %s' % job.job_id)
-    return job.job_id
+def delete_script(user, script_id):
+    script = user.get_script(script_id)
+    script.deleted = True
+    script.save()
 
 
-def ansible_job_finished(job_id, token, success, error_msg='', ret_dict=None):
-    if token != config.DOCKERHOST_AUTH_TOKEN:
-        notify_admin('Ansible job callback bad token')
-        raise UnauthorizedError('Dockerhost token mismatch')
-    job = get_ansible_job(job_id)
-    job.success = success
-    job.error_msg = error_msg
-    job.ret_dict = ret_dict or {}
-    job.finished_at = time()
-    job.save()
-    notify_admin('Ansible job completed: %s' % job_id, str(job.as_dict()))
-    mist.core.tasks.cleanup_dockerjob.apply_async(args=[job_id], countdown=2)
+def edit_script(user, script_id, new_name):
+    log.info("Renaming script '%s' to '%s'.", script_id, new_name)
+    if not script_id:
+        raise RequiredParameterMissingError("script_id")
+    if not new_name:
+        raise RequiredParameterMissingError("new_name")
+    script = user.get_script(script_id)
+    if not script:
+        raise ScriptNotFoundError(script_id)
+    if script.name == new_name:
+        log.warning("Same name provided, will not edit script. No reason")
+        return
+    for s in user.get_scripts():
+        if s.name == new_name:
+            raise ScriptNameExistsError(new_name)
+
+    script.name = new_name
+    script.save()
+    log.info("Renamed script '%s' to '%s'.", script_id, new_name)
+    #trigger_session_update(user.email, ['scripts'])
 
 
-def get_docker_logs(dock_id):
-    url = "%s/containers/%s/logs" % (config.DOCKERHOST_URL, dock_id)
-    params = {'stdout': 1, 'stderr': 1}
-    resp = requests.get(url, params=params)
-    if not resp.ok:
-        raise InternalServerError(resp.text)
-    data = resp.content
-    ret = ''
-    while data:
-        header, data = data[:8], data[8:]
-        # stream = struct.unpack('>B', header[0])[0]  # 1: stdout, 2: stderr
-        length = struct.unpack('>L', header[4:])[0]
-        segment, data = data[:length], data[length:]
-        ret += segment
-    return ret
-
+def run_script(user, script_id, backend_id, machine_id, params=None):
+    script = user.get_script(script_id)
+    #FIXME
+    mist.core.tasks.run_script.delay(user.email, script_id,
+                                     backend_id, machine_id, params=params)

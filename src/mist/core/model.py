@@ -256,7 +256,7 @@ class User(mist.io.model.User):
     promo_codes = ListField()
     metrics = make_field(Metrics)()
     enterprise_plan = DictField()
-    scripts = DictField()
+    script_ids = ListField()
 
     password_reset_token_ip_addr = StrField()
     password_reset_token = StrField()
@@ -326,14 +326,24 @@ class User(mist.io.model.User):
                     return backend_id, machine_id
         raise MachineNotFoundError("uuid:%s" % uuid)
 
-    def get_script(self, name):
-        if name in self.scripts:
-            script_id = self.scripts[name]
+    def get_script(self, script_id):
+        if script_id in self.script_ids:
             script = Script(mongo_client=self._mongo_client)
             script.get_from_field('script_id', script_id)
             if script:
                 return script
         raise NotFoundError("Script: '%s'" % name)
+
+    def get_scripts(self, deleted=False):
+        scripts = []
+        for script_id in self.script_ids:
+            try:
+                script = self.get_script(script_id)
+                if deleted or not script.deleted:
+                    scripts.append(script)
+            except NotFoundError:
+                pass
+        return scripts
 
 
 def get_all_users(mongo_uri=None):
@@ -456,13 +466,18 @@ def get_all_promos():
 
 class Script(OODictMongo):
     script_id = StrField()
+
+    name = StrField()
+    description = StrField()
+
     user = StrField()
-    location = StrField()
-    location_type = StrField()
-    # url_type = StrField()
-    # extra_vars = StrField()  # just defaults
+
+    exec_type = StrField()  # must be in ('executable', 'ansible')
+    location_type = StrField()  # must be in ('url', 'github', 'inline')
+    script = StrField()
     entrypoint = StrField()
-    cwd = StrField()
+
+    deleted = BoolField()
 
     def __init__(self, _dict=None, mongo_client=None):
         return super(Script, self).__init__(
@@ -477,49 +492,7 @@ class Script(OODictMongo):
     def get_jobs(self):
         db = self._mongo_client['mist']
         cursor = db.ansible_jobs.find({'script_id': self.script_id})
-        return [AnsibleJob(job) for job in cursor]
-
-
-class AnsibleJob(OODictMongo):
-    job_id = StrField()
-    dock_id = StrField()  # corresponding docker container id
-    script_id = StrField()  # corresponding script id
-
-    inventory = StrField()
-    extra_vars = StrField()
-
-    started_at = FloatField()
-    finished_at = FloatField()
-    success = BoolField()
-    stdout = StrField()
-    # stderr = StrField()
-    error_msg = StrField()
-    ret_dict = DictField()
-
-    def __init__(self, _dict=None, mongo_client=None):
-        return super(AnsibleJob, self).__init__(
-            mongo_uri=config.MONGO_URI,
-            mongo_db='mist',
-            mongo_coll='ansible_jobs',
-            mongo_id='job_id',
-            mongo_client=mongo_client,
-            _dict=_dict
-        )
-
-    def get_script(self, script_id):
-        script = Script(mongo_client=self._mongo_client)
-        script.get_from_field('script_id', script_id)
-        if not script:
-            raise NotFoundError("Script: '%s'" % name)
-        return script
-
-
-def get_ansible_job(job_id):
-    job = AnsibleJob()
-    job.get_from_field('job_id', job_id)
-    if not job:
-        raise NotFoundError("Job: '%s'" % job_id)
-    return job
+        # FIXME
 
 
 class ShellCapture(OODictMongo):

@@ -726,6 +726,15 @@ def get_rand_token(bits=256):
     return hex(getrandbits(bits))[2:-1]
 
 
+def has_beta_access(user):
+    """Returns flag defining whether the frontend will display beta features"""
+    if user.role == 'Admin':
+        return True
+    if user.email in config.BETA_ACCESS_USERS:
+        return True
+    return False
+
+
 def ts_to_str(timestamp):
     """Return a timestamp as a nicely formated datetime string."""
     date = datetime.datetime.fromtimestamp(timestamp)

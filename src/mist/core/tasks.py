@@ -1,7 +1,7 @@
 import time
 import uuid
-
 import requests
+import StringIO
 
 from mist.io.celery_app import app
 
@@ -10,25 +10,16 @@ from mist.core import config
 import mist.core.methods
 import mist.core.helpers
 import mist.io.methods
+import mist.io.tasks
+import mist.io.shell
 import mist.io.helpers
+from mist.io.exceptions import MistError
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
-
-
-@app.task
-def cleanup_dockerjob(job_id):
-    job = mist.core.model.get_ansible_job(job_id)
-    job.stdout = mist.core.methods.get_docker_logs(job.dock_id)
-    job.save()
-    url = "%s/containers/%s" % (config.DOCKERHOST_URL, job.dock_id)
-    params = {'v': 1, 'force': 1}
-    mist.io.methods.notify_admin('Ansible job cleaned up: %s' % job_id,
-                                 str(job.as_dict()))
-    requests.delete(url, params=params)
 
 
 @app.task
@@ -86,3 +77,124 @@ def undeploy_collectd(email, backend_id, machine_id):
                                 error=error,
                                 stdout=ret_dict['stdout'],
                                 **log_dict)
+
+
+@app.task
+def run_script(email, script_id, backend_id, machine_id, params='', host='',
+               key_id='', username='', password='', port=22):
+    ret = {
+        'job_id': uuid.uuid4().hex,
+        'email': email,
+        'script_id': script_id,
+        'backend_id': backend_id,
+        'machine_id': machine_id,
+        'params': params,
+        'host': host,
+        'key_id': key_id,
+        'ssh_user': username,
+        'port': port,
+        'command': '',
+        'stdout': '',
+        'exit_code': '',
+        'wrapper_stdout': '',
+        'error': False,
+    }
+    started_at = time.time()
+    machine_name = ''
+    try:
+        user = mist.core.helpers.user_from_email(email)
+        script = user.get_script(script_id)
+        backend = user.backends[backend_id]
+        if not host:
+            for machine in mist.io.methods.list_machines(user, backend_id):
+                if machine['id'] == machine_id:
+                    ips = [ip for ip in machine['public_ips']
+                           if ':' not in ip]
+                    if ips:
+                        host = ips[0]
+                        ret['host'] = host
+                    machine_name = machine['name']
+                    break
+        if not host:
+            raise MistError("No host provided and none could be discovered.")
+        shell = mist.io.shell.Shell(host)
+        ret['key_id'], ret['ssh_user'] = shell.autoconfigure(
+            user, backend_id, machine_id, username, password, port
+        )
+        if script.location_type == 'inline':
+            remote_path = "/tmp/mist_script_%s" % ret['job_id']
+            sftp = shell.ssh.open_sftp()
+            sftp.putfo(StringIO.StringIO(script.script), remote_path)
+            command = "chmod +x %s\n%s %s" % (remote_path, remote_path, params)
+        else:
+            if script.location_type == 'github':
+                url = 'https://api.github.com/repos/%s/tarball' % script.script
+                token = config.GITHUB_BOT_TOKEN
+                if token:
+                    headers = {'Authorization': 'token %s' % token}
+                else:
+                    headers = {}
+                resp = requests.get(url, headers=headers,
+                                    allow_redirects=False)
+                if resp.ok and resp.is_redirect and 'location' in resp.headers:
+                    url = resp.headers['location']
+            else:
+                url = script.script
+            wparams = "-v"
+            if script.exec_type == 'ansible':
+                wparams += " -a"
+                params = '"%s"' % params.replace('"', r'\"')
+            if params:
+                wparams += " -p %s" % params
+            if script.entrypoint:
+                wparams += " -f %s" % script.entrypoint
+            wparams += " %s" % url
+            with open('src/run_script/run.py') as fobj:
+                wscript = fobj.read()
+            command = "python - %s << EOF\n%s\nEOF\n" % (wparams, wscript)
+        ret['command'] = command
+    except Exception as exc:
+        ret['error'] = str(exc)
+    mist.core.helpers.log_event(event_type='job', action='script_started',
+                                **ret)
+    if not ret['error']:
+        try:
+            exit_code, wstdout = shell.command(command)
+            shell.disconnect()
+            wstdout = wstdout.decode('utf-8', 'ignore')
+            ret['wrapper_stdout'] = wstdout
+            ret['exit_code'] = exit_code
+            ret['stdout'] = wstdout
+            lines = wstdout.splitlines()
+            if lines:
+                sep, lines = lines[0], lines[1:]
+                if sep.startswith('----sep-') and sep.endswith('-sep----i\n'):
+                    parts = map(bool, wstdout.split(sep))
+                    if len(parts) > 1:
+                        ret['stdout'] = parts[1]
+            ret['error'] = exit_code > 0
+        except Exception as exc:
+            ret['error'] = str(exc)
+    mist.core.helpers.log_event(event_type='job', action='script_finished',
+                                **ret)
+    ret['started_at'] = started_at
+    ret['finished_at'] = time.time()
+    title = "Execution of '%s' script " % script.name
+    title += "failed" if ret['error'] else "succeeded"
+    mist.io.methods.notify_user(
+        user, title,
+        backend_id=backend_id,
+        machine_id=machine_id,
+        machine_name=machine_name,
+        command=ret['command'],
+        output=ret['stdout'],
+        duration=ret['finished_at'] - ret['started_at'],
+        retval=ret['exit_code'],
+        error=ret['error'],
+    )
+    if ret['error']:
+        title += " for user %s" % user.email
+        mist.io.methods.notify_admin(
+            title, "%s\n\n%s" % (ret['stdout'], ret['error'])
+        )
+    return ret
