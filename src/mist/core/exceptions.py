@@ -49,9 +49,18 @@ class RuleNotFoundError(NotFoundError, KeyError):
     msg = "Rule not found"
 
 
+class ScriptNotFoundError(NotFoundError):
+    msg = "Script not found"
+
+
 # FORBIDDEN (translated as 403 in views)
 class LoginThrottledError(ForbiddenError):
     msg = "Maximum number of failed login attempts reached"
+
+
+# CONFLICT (translated as 409 in views)
+class ScriptNameExistsError(ConflictError):
+    msg = "Script name exists"
 
 
 # REDIRET (translated as 302 in views)

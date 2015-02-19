@@ -92,8 +92,8 @@ def main(global_config, **settings):
     config.add_route('stripe', '/stripe')
 
     config.add_route('scripts', '/scripts')
-    config.add_route('script', '/scripts/{script_name}')
-    config.add_route('script_job', '/scripts/{script_name}/{job_id}')
+    config.add_route('script', '/scripts/{script_id}')
+    config.add_route('script_job', '/scripts/{script_id}/{job_id}')
 
     config.add_route('socketio', '/socket.io/*remaining')
 
