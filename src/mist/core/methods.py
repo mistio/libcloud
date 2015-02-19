@@ -41,6 +41,8 @@ from mist.core.exceptions import ForbiddenError
 from mist.core.exceptions import MachineNotFoundError
 from mist.core.exceptions import InternalServerError
 from mist.core.exceptions import ConflictError
+from mist.core.exceptions import ScriptNotFoundError
+from mist.core.exceptions import ScriptNameExistsError
 
 import mist.io.methods
 from mist.io.methods import ssh_command
@@ -1240,12 +1242,26 @@ def delete_script(user, script_id):
     script.save()
 
 
-def rename_script(user, script_id, new_name):
+def edit_script(user, script_id, new_name):
+    log.info("Renaming script '%s' to '%s'.", script_id, new_name)
+    if not script_id:
+        raise RequiredParameterMissingError("script_id")
     if not new_name:
-        raise BadRequestError("Parameter new_name cannot be empty")
+        raise RequiredParameterMissingError("new_name")
     script = user.get_script(script_id)
+    if not script:
+        raise ScriptNotFoundError(script_id)
+    if script.name == new_name:
+        log.warning("Same name provided, will not edit script. No reason")
+        return
+    for s in user.get_scripts():
+        if s.name == new_name:
+            raise ScriptNameExistsError(new_name)
+
     script.name = new_name
     script.save()
+    log.info("Renamed script '%s' to '%s'.", script_id, new_name)
+    #trigger_session_update(user.email, ['scripts'])
 
 
 def run_script(user, script_id, backend_id, machine_id, params=None):

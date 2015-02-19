@@ -1596,15 +1596,16 @@ def delete_script(request):
 
 
 @view_config(route_name='script', request_method='PUT', renderer='json')
-def rename_script(request):
-    """Rename script"""
-    user = user_from_request(request)
+def edit_script(request):
+    """Edit script (rename only as for now)"""
     script_id = request.matchdict['script_id']
-    new_name = params_from_request(request).get('new_name', '')
+    new_name = params_from_request(request).get('new_name')
     if not new_name:
-        RequiredParameterMissingError('new_name')
-    mist.core.methods.rename_script(user, script_id, new_name)
-    return {}
+        raise RequiredParameterMissingError("new_name")
+
+    user = user_from_request(request)
+    mist.core.methods.edit_script(user, script_id, new_name)
+    return {'new_name': new_name}
 
 
 @view_config(route_name='script', request_method='POST', renderer='json')
