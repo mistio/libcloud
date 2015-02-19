@@ -1,5 +1,6 @@
 import time
 import uuid
+import requests
 import StringIO
 
 from mist.io.celery_app import app
@@ -123,6 +124,19 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
             sftp.putfo(StringIO.StringIO(script.script), remote_path)
             command = "chmod +x %s\n%s %s" % (remote_path, remote_path, params)
         else:
+            if script.location_type == 'github':
+                url = 'https://api.github.com/repos/%s/tarball' % script.script
+                token = config.GITHUB_BOT_TOKEN
+                if token:
+                    headers = {'Authorization': 'token %s' % token}
+                else:
+                    headers = {}
+                resp = requests.get(url, headers=headers,
+                                    allow_redirects=False)
+                if resp.ok and resp.is_redirect and 'location' in resp.headers:
+                    url = resp.headers['location']
+            else:
+                url = script.script
             wparams = "-v"
             if script.exec_type == 'ansible':
                 wparams += " -a"
@@ -131,7 +145,7 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
                 wparams += " -p %s" % params
             if script.entrypoint:
                 wparams += " -f %s" % script.entrypoint
-            wparams += " %s" % script.script
+            wparams += " %s" % url
             with open('src/run_script/run.py') as fobj:
                 wscript = fobj.read()
             command = "python - %s << EOF\n%s\nEOF\n" % (wparams, wscript)
