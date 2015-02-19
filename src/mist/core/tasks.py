@@ -1,5 +1,6 @@
 import time
 import uuid
+import StringIO
 
 from mist.io.celery_app import app
 
@@ -118,12 +119,9 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
         )
         if script.location_type == 'inline':
             remote_path = "/tmp/mist_script_%s" % ret['job_id']
-            command = ("cat > %(path)s << EOF\n%(script)s\nEOF\n"
-                       "chmod +x %(path)s\n"
-                       "%(path)s %(params)s" % {'path': remote_path,
-                                                'script': script.script,
-                                                'params': params}
-            )
+            sftp = shell.ssh.open_sftp()
+            sftp.putfo(StringIO.StringIO(script.script), remote_path)
+            command = "chmod +x %s\n%s %s" % (remote_path, remote_path, params)
         else:
             wparams = "-v"
             if script.exec_type == 'ansible':
