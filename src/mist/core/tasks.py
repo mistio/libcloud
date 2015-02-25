@@ -157,6 +157,7 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
         ret['error'] = str(exc)
     mist.core.helpers.log_event(event_type='job', action='script_started',
                                 **ret)
+    log.info('Script started: %s', ret)
     if not ret['error']:
         try:
             exit_code, wstdout = shell.command(command)
@@ -177,6 +178,10 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
             ret['error'] = str(exc)
     mist.core.helpers.log_event(event_type='job', action='script_finished',
                                 **ret)
+    if ret['error']:
+        log.info('Script failed: %s', ret)
+    else:
+        log.info('Script succeeded: %s', ret)
     ret['started_at'] = started_at
     ret['finished_at'] = time.time()
     title = "Execution of '%s' script " % script.name
