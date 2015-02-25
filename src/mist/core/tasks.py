@@ -3,7 +3,7 @@ import uuid
 import requests
 import StringIO
 
-from mist.io.celery_app import app
+from mist.io.tasks import app
 
 from mist.core import config
 
