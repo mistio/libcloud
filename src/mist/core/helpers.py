@@ -418,6 +418,9 @@ def log_event(email, event_type, action, error=None, _mongo_conn=None,
             'error': error if error is not None else False,
             'extra': json.dumps(kwargs),
         }
+        for key in ('backend_id', 'machine_id', 'script_id'):
+            if key in kwargs:
+                event[key] = kwargs.pop(key)
         log_id = str(coll.save(event.copy()))
     except Exception as exc:
         log.error("failed to log event: %s %s %s %s %s Error %r",
@@ -538,12 +541,12 @@ def subscribe_log_events(callback=None, email='*', event_type='*', action='*',
 
 
 def get_log_events(email='', event_type='', action='', error=None,
-                   start=0, stop=0, limit=0, newest=True):
+                   start=0, stop=0, limit=0, newest=True, **kwargs):
     """Get logging events"""
 
     connection = MongoClient(config.MONGO_URI)
     logging = connection['mist'].logging
-    query = {}
+    query = kwargs
     if email:
         query['email'] = email
     if event_type:
