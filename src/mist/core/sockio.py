@@ -137,7 +137,7 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
         for key in ('error', 'newest'):
             if key in params:
                 kwargs[key] = params[key]
-        kwargs['email'] = self.enforce_logs_for
+        kwargs['email'] = self.enforce_logs_for or params.get('email') or ''
         for key in ('start', 'stop', 'limit'):
             if key in params:
                 try:
