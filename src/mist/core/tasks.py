@@ -156,8 +156,9 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
         ret['command'] = command
     except Exception as exc:
         ret['error'] = str(exc)
-    mist.core.helpers.log_event(event_type='job', action='script_started',
-                                **ret)
+    event, event_ref_id = mist.core.helpers.open_event(
+        event_type='job', action='script_started', **ret
+    )
     log.info('Script started: %s', ret)
     if not ret['error']:
         try:
@@ -179,8 +180,8 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
             ret['error'] = 'Script execution time limit exceeded'
         except Exception as exc:
             ret['error'] = str(exc)
-    mist.core.helpers.log_event(event_type='job', action='script_finished',
-                                **ret)
+    mist.core.helpers.close_event(event_type='job', action='script_finished',
+                                  event_ref_id=event_ref_id, **ret)
     if ret['error']:
         log.info('Script failed: %s', ret)
     else:
