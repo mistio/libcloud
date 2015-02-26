@@ -451,8 +451,9 @@ def open_event(email, event_type, action, error=None, **kwargs):
         event_ref = {'email': event['email'],
                      'type': event['type'],
                      'action': event['action'],
-                     'time': event['time'],
-                     'log_id': event['_id']}
+                     'started_at': event['time'],
+                     'finished_at': 0,
+                     'log_ids': [event['_id']]}
         coll = conn['mist'].openevents
         event_ref_id = str(coll.save(event_ref))
     conn.close()
@@ -465,7 +466,10 @@ def close_event(email, event_type, action, event_ref_id, error=None, **kwargs):
                       **kwargs)
     coll = conn['mist'].openevents
     try:
-        coll.remove({'_id': ObjectId(event_ref_id)})
+        event_ref = coll.find_one({'_id': ObjectId(event_ref_id)})
+        event_ref['finished_at'] = event['time']
+        event_ref['log_ids'].append(event['_id'])
+        coll.save(event_ref)
     except Exception as exc:
         log.error("Couldn't find open event to close: %r", exc)
         event_ref_id = None
@@ -473,26 +477,36 @@ def close_event(email, event_type, action, event_ref_id, error=None, **kwargs):
     return event, event_ref_id
 
 
-def get_open_events(email=None):
+def get_open_events(email=None, not_finished=True):
     conn = MongoClient(config.MONGO_URI)
     coll = conn['mist'].openevents
     query = {}
     if email:
         query['email'] = email
-    log_ids = [ObjectId(open_event['log_id'])
-               for open_event in coll.find(query)]
+    if not_finished:
+        query['finished_at'] = 0
+    events = list(coll.find(query))
+    log_ids = [ObjectId(log_id)
+               for event in events for log_id in event['log_ids']]
     coll = conn['mist'].logging
-    query = {'_id': {'$in': log_ids}}
-    log_entries = list(coll.find(query))
-    for log_entry in log_entries:
-        log_entry.pop('_id')
-        try:
-            for key, val in json.loads(log_entry.pop('extra')).items():
-                log_entry[key] = val
-        except:
-            pass
+    log_entries = {}
+    for log_entry in coll.find({'_id': {'$in': log_ids}}):
+        log_entries[str(log_entry.pop('_id'))] = log_entry
+    for event in events:
+        for log_id in event.pop('log_ids'):
+            if log_id in log_entries:
+                log_entry = log_entries[log_id]
+                log_entry.pop('time')
+                log_entry.pop('action')
+                try:
+                    for key, val in json.loads(log_entry.pop('extra')).items():
+                        log_entry[key] = val
+                except:
+                    pass
+        event.update(log_entry)
+        event.pop('_id', None)
     conn.close()
-    return log_entries
+    return events
 
 
 def subscribe_log_events_raw(callback=None, routing_keys=('#')):
