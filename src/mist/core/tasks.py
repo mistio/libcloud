@@ -3,6 +3,7 @@ import uuid
 import requests
 import StringIO
 
+from celery.exceptions import SoftTimeLimitExceeded
 from mist.io.tasks import app
 
 from mist.core import config
@@ -79,7 +80,7 @@ def undeploy_collectd(email, backend_id, machine_id):
                                 **log_dict)
 
 
-@app.task
+@app.task(soft_time_limit=3600, time_limit=3630)
 def run_script(email, script_id, backend_id, machine_id, params='', host='',
                key_id='', username='', password='', port=22):
     ret = {
@@ -174,6 +175,8 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
                     if len(parts) > 1:
                         ret['stdout'] = parts[1]
             ret['error'] = exit_code > 0
+        except SoftTimeLimitExceeded:
+            ret['error'] = 'Script execution time limit exceeded'
         except Exception as exc:
             ret['error'] = str(exc)
     mist.core.helpers.log_event(event_type='job', action='script_finished',
