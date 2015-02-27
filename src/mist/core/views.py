@@ -1559,7 +1559,12 @@ def create_machine(request):
 def list_scripts(request):
     """List user scripts"""
     user = user_from_request(request)
-    return [script.as_dict() for script in user.get_scripts()]
+    scripts = []
+    for script in user.get_scripts():
+        sdict = script.as_dict()
+        sdict.pop('deleted')
+        scripts.append(sdict)
+    return scripts
 
 
 @view_config(route_name='scripts', request_method='POST', renderer='json')
