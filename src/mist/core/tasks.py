@@ -82,9 +82,9 @@ def undeploy_collectd(email, backend_id, machine_id):
 
 @app.task(soft_time_limit=3600, time_limit=3630)
 def run_script(email, script_id, backend_id, machine_id, params='', host='',
-               key_id='', username='', password='', port=22):
+               key_id='', username='', password='', port=22, job_id=''):
     ret = {
-        'job_id': uuid.uuid4().hex,
+        'job_id': job_id or uuid.uuid4().hex,
         'email': email,
         'script_id': script_id,
         'backend_id': backend_id,

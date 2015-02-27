@@ -1587,7 +1587,11 @@ def show_script(request):
     script_id = request.matchdict['script_id']
     script = user.get_script(script_id)
     ret_dict = script.as_dict()
-    # FIXME
+    events = mist.core.helpers.get_open_events(
+        user.email, 'job', 'script_started', script_id=script_id,
+        not_finished=False,
+    )
+    ret_dict['jobs'] = [event['job_id'] for event in events]
     return ret_dict
 
 
@@ -1633,11 +1637,17 @@ def run_script(request):
 def show_job(request):
     """Show job status"""
     user = user_from_request(request)
-    script_name = request.matchdict['script_id']  # not needed
+    script_id = request.matchdict['script_id']  # not needed
     job_id = request.matchdict['job_id']
-    # FIXME
-    ret_dict = job.as_dict()
-    return ret_dict
+    events = list(mist.core.helpers.get_open_events(
+        user.email, 'job', 'script_started',
+        script_id=script_id, job_id=job_id, not_finished=False,
+    ))
+    if not events:
+        raise NotFoundError()
+    if len(events) > 1:
+        log.error("Found miltiple events: %s", events)
+    return events[0]
 
 
 @view_config(route_name='logs', request_method='GET', renderer='json')

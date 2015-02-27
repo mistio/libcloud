@@ -1266,6 +1266,8 @@ def edit_script(user, script_id, new_name):
 
 def run_script(user, script_id, backend_id, machine_id, params=None):
     script = user.get_script(script_id)
-    #FIXME
+    job_id = uuid.uuid4().hex
     mist.core.tasks.run_script.delay(user.email, script_id,
-                                     backend_id, machine_id, params=params)
+                                     backend_id, machine_id, params=params,
+                                     job_id=job_id)
+    return job_id

@@ -418,7 +418,7 @@ def log_event(email, event_type, action, error=None, _mongo_conn=None,
             'error': error if error is not None else False,
             'extra': json.dumps(kwargs),
         }
-        for key in ('backend_id', 'machine_id', 'script_id'):
+        for key in ('backend_id', 'machine_id', 'script_id', 'job_id'):
             if key in kwargs:
                 event[key] = kwargs.pop(key)
         log_id = str(coll.save(event.copy()))
@@ -447,13 +447,13 @@ def open_event(email, event_type, action, error=None, **kwargs):
     event = log_event(email, event_type, action, error=error, _mongo_conn=conn,
                       **kwargs)
     event_ref_id = None
-    if event and not event['error']:
-        event_ref = {'email': event['email'],
-                     'type': event['type'],
-                     'action': event['action'],
-                     'started_at': event['time'],
+    if event:
+        event_ref = {'started_at': event['time'],
                      'finished_at': 0,
                      'log_ids': [event['_id']]}
+        for key in event.keys():
+            if key not in ('_id', 'time', 'extra'):
+                event_ref[key] = event[key]
         coll = conn['mist'].openevents
         event_ref_id = str(coll.save(event_ref))
     conn.close()
@@ -468,6 +468,7 @@ def close_event(email, event_type, action, event_ref_id, error=None, **kwargs):
     try:
         event_ref = coll.find_one({'_id': ObjectId(event_ref_id)})
         event_ref['finished_at'] = event['time']
+        event_ref['error'] = event['error']
         event_ref['log_ids'].append(event['_id'])
         coll.save(event_ref)
     except Exception as exc:
@@ -477,12 +478,19 @@ def close_event(email, event_type, action, event_ref_id, error=None, **kwargs):
     return event, event_ref_id
 
 
-def get_open_events(email=None, not_finished=True):
+def get_open_events(email='', event_type='', action='', error=None,
+                    not_finished=True, **kwargs):
     conn = MongoClient(config.MONGO_URI)
     coll = conn['mist'].openevents
-    query = {}
+    query = kwargs
     if email:
         query['email'] = email
+    if event_type:
+        query['type'] = event_type
+    if action:
+        query['action'] = action
+    if error:
+        query['error'] = {'$nin': [None, False]}
     if not_finished:
         query['finished_at'] = 0
     events = list(coll.find(query))
