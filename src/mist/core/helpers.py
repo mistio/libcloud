@@ -397,17 +397,13 @@ def clear_cache(key):
     log.info("clearing cache for key %s" % key)
 
 
-def log_event(email, event_type, action, error=None, _mongo_conn=None,
-              **kwargs):
+def log_event(email, event_type, action, error=None, story_id='',
+             _mongo_conn=None, **kwargs):
     """Log dict of the keyword arguments passed"""
 
+    user = user_from_email(email)
     conn = _mongo_conn if _mongo_conn else MongoClient(config.MONGO_URI)
     coll = conn['mist'].logging
-
-    # prevent mongo encoding exception
-    if kwargs.get('retVal', None).__class__ is Response:
-        r = kwargs.get('retVal', None)
-        kwargs['retVal'] = [r.status_code, r.body]
 
     try:
         event = {
@@ -418,16 +414,18 @@ def log_event(email, event_type, action, error=None, _mongo_conn=None,
             'error': error if error is not None else False,
             'extra': json.dumps(kwargs),
         }
-        for key in ('backend_id', 'machine_id', 'script_id', 'job_id'):
+        for key in ('backend_id', 'machine_id', 'script_id',
+                    'job_id', 'shell_id', 'session_id', 'incident_id'):
             if key in kwargs:
                 event[key] = kwargs.pop(key)
-        log_id = str(coll.save(event.copy()))
+        event['_id'] = str(coll.save(event.copy()))
+        log_story(event, _mongo_conn=conn)
     except Exception as exc:
         log.error("failed to log event: %s %s %s %s %s Error %r",
                   user, event_type, error, action, kwargs, exc)
         return
     finally:
-        if _mongo_conn:
+        if not _mongo_conn:
             conn.close()
 
     # broadcast events to rabbitmq 'events' exchange
@@ -438,8 +436,49 @@ def log_event(email, event_type, action, error=None, _mongo_conn=None,
     amqp_publish('events', routing_key, event, ex_type='topic',
                  ex_declare=True)
 
-    event['_id'] = log_id
     return event
+
+
+def log_story(event, _mongo_conn=None):
+    fields = ('email', 'backend_id', 'machine_id', 'script_id',
+              'job_id', 'incident_id', 'shell_id', 'session_id')
+    story = {'log_ids': [event['_id']], 'error': event['error'],
+             'started_at': event['time'], 'finished_at': 0}
+    story.update({key: event[key] for key in event if key in fields})
+    stories = []
+    for story_type in ('job', 'incident', 'shell', 'session'):
+        story_id_lbl = '%s_id' % story_type
+        if story_id_lbl in story:
+            story_ids = story[story_id_lbl]
+            if isinstance(story_ids, basestring):
+                story_ids = [story_ids]
+            for story_id in story_ids:
+                _story = {'story_type': story_type, 'story_id': story_id}
+                _story.update(story)
+                stories.append(_story)
+    if not stories:
+        return
+    conn = _mongo_conn if _mongo_conn else MongoClient(config.MONGO_URI)
+    coll = conn['mist'].stories
+    for story in stories:
+        pr_story = coll.find_one({'story_type': story['story_type'],
+                                 'story_id': story['story_id']})
+        if pr_story:
+            pr_story['log_ids'].append(story['log_ids'][0])
+            pr_story['error'] &= event['error']
+            story = pr_story
+            if story['story_type'] == 'shell':
+                if event['type'] == 'shell' and event['action'] == 'close':
+                    story['finished_at'] = event['time']
+            elif story['story_type'] == 'session':
+                if event['type'] == 'session' and event['action'] == 'disconnect':
+                    story['finished_at'] = event['time']
+            else:
+                # FIXME
+                pass
+        coll.save(story)
+    if not _mongo_conn:
+        conn.close()
 
 
 def open_event(email, event_type, action, error=None, **kwargs):
