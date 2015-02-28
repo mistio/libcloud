@@ -421,7 +421,7 @@ def log_event(email, event_type, action, error=None, story_id='',
             'error': error if error is not None else False,
             'extra': json.dumps(kwargs),
         }
-        for key in ('backend_id', 'machine_id', 'script_id',
+        for key in ('backend_id', 'machine_id', 'script_id', 'rule_id',
                     'job_id', 'shell_id', 'session_id', 'incident_id'):
             if key in kwargs:
                 event[key] = kwargs.pop(key)
@@ -447,7 +447,7 @@ def log_event(email, event_type, action, error=None, story_id='',
 
 
 def log_story(event, _mongo_conn=None):
-    fields = ('email', 'backend_id', 'machine_id', 'script_id',
+    fields = ('email', 'backend_id', 'machine_id', 'script_id', 'rule_id',
               'job_id', 'incident_id', 'shell_id', 'session_id')
     story = {'log_ids': [event['_id']], 'error': event['error'],
              'started_at': event['time'], 'finished_at': 0}
@@ -494,8 +494,8 @@ def log_story(event, _mongo_conn=None):
         conn.close()
 
 
-def get_stories(story_type='', email='', backend_id='',
-                machine_id='', script_id='',
+def get_stories(story_type='', email='', backend_id='', machine_id='',
+                script_id='', rule_id='',
                 error=False, pending=True, **kwargs):
     query = kwargs
     if story_type:
@@ -508,6 +508,8 @@ def get_stories(story_type='', email='', backend_id='',
         query['machine_id'] = machine_id
     if script_id:
         query['script_id'] = script_id
+    if rule_id:
+        query['rule_id'] = rule_id
     if pending:
         query['finished_at'] = 0
     if error:
