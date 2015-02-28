@@ -8,7 +8,7 @@ from socketio.namespace import BaseNamespace
 from mist.core import config
 from mist.core.helpers import user_from_request, ip_from_request
 from mist.core.helpers import log_event, get_log_events
-from mist.core.helpers import open_event, close_event, get_open_events
+from mist.core.helpers import get_open_events
 from mist.core.helpers import subscribe_log_events
 
 import mist.io.sockio
@@ -21,56 +21,39 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
 log = logging.getLogger(__name__)
 
 
-class LogEventMixin(BaseNamespace):
+class MistNamespace(mist.io.sockio.MistNamespace):
     def init(self):
+        super(MistNamespace, self).init()
         self.log_kwargs = {'ip': ip_from_request(self.request),
                            'user_agent': self.request.user_agent,
                            'socket_id': self.socket.sessid,
-                           'session_id': self.session_id}
-        self.event_ref_id = None
-
-    def log_event(self, event_type, action, **kwargs):
-        kwargs = kwargs.copy()
-        kwargs.update(self.log_kwargs)
-        log_event(self.user.email, event_type, action, **kwargs)
-
-    def open_event(self, event_type, action, **kwargs):
-        kwargs = kwargs.copy()
-        kwargs.update(self.log_kwargs)
-        event, self.event_ref_id = open_event(self.user.email, event_type,
-                                              action, **kwargs)
-
-    def close_event(self, event_type, action, **kwargs):
-        kwargs = kwargs.copy()
-        kwargs.update(self.log_kwargs)
-        if self.event_ref_id:
-            close_event(self.user.email, event_type, action,
-                        event_ref_id=self.event_ref_id, **kwargs)
-        else:
-            log.error("No self.event_ref_id saved to be now deleted")
-            log_event(self.user.email, event_type, action, **kwargs)
-
-
-class MistNamespace(mist.io.sockio.MistNamespace, LogEventMixin):
-    def init(self):
-        super(MistNamespace, self).init()
-        self.open_event('session', 'connect')
+                           'session_id': self.session_id,
+                           'email': self.user.email,
+                           'event_type': 'session'}
+        log_event(action='connect', **self.log_kwargs)
 
     def disconnect(self, silent=False):
-        self.close_event('session', 'disconnect')
+        log_event(action='disconnect', **self.log_kwargs)
         return super(MistNamespace, self).disconnect(silent=silent)
 
 
-class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
+class ShellNamespace(mist.io.sockio.ShellNamespace):
     def init(self):
         super(ShellNamespace, self).init()
+        self.log_kwargs = {'ip': ip_from_request(self.request),
+                           'user_agent': self.request.user_agent,
+                           'socket_id': self.socket.sessid,
+                           'session_id': self.session_id,
+                           'email': self.user.email,
+                           'event_type': 'shell'}
         self.started_at = 0
         self.capture = []
 
     def on_shell_open(self, data):
         self.started_at = time.time()
         super(ShellNamespace, self).on_shell_open(data)
-        self.open_event('shell', 'open', **self.ssh_info)
+        self.log_kwargs.update(self.ssh_info)
+        log_event(action='open', **self.log_kwargs)
 
     def emit_shell_data(self, data):
         # capture data coming from server to termjs
@@ -103,7 +86,8 @@ class ShellNamespace(mist.io.sockio.ShellNamespace, LogEventMixin):
                 capture.capture = [(tstamp - self.capture[0][0], event, data)
                                     for tstamp, event, data in self.capture]
                 capture.save()
-            self.close_event('shell', 'close', **self.ssh_info)
+        self.log_kwargs.update(self.ssh_info)
+        log_event(action='close', **self.log_kwargs)
         return super(ShellNamespace, self).disconnect(silent=silent)
 
 

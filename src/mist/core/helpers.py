@@ -505,42 +505,6 @@ def get_stories(query=None):
     return stories
 
 
-def open_event(email, event_type, action, error=None, **kwargs):
-    conn = MongoClient(config.MONGO_URI)
-    event = log_event(email, event_type, action, error=error, _mongo_conn=conn,
-                      **kwargs)
-    event_ref_id = None
-    if event:
-        event_ref = {'started_at': event['time'],
-                     'finished_at': 0,
-                     'log_ids': [event['_id']]}
-        for key in event.keys():
-            if key not in ('_id', 'time', 'extra'):
-                event_ref[key] = event[key]
-        coll = conn['mist'].openevents
-        event_ref_id = str(coll.save(event_ref))
-    conn.close()
-    return event, event_ref_id
-
-
-def close_event(email, event_type, action, event_ref_id, error=None, **kwargs):
-    conn = MongoClient(config.MONGO_URI)
-    event = log_event(email, event_type, action, error=error, _mongo_conn=conn,
-                      **kwargs)
-    coll = conn['mist'].openevents
-    try:
-        event_ref = coll.find_one({'_id': ObjectId(event_ref_id)})
-        event_ref['finished_at'] = event['time']
-        event_ref['error'] = event['error']
-        event_ref['log_ids'].append(event['_id'])
-        coll.save(event_ref)
-    except Exception as exc:
-        log.error("Couldn't find open event to close: %r", exc)
-        event_ref_id = None
-    conn.close()
-    return event, event_ref_id
-
-
 def get_open_events(email='', event_type='', action='', error=None,
                     not_finished=True, **kwargs):
     conn = MongoClient(config.MONGO_URI)
