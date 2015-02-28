@@ -467,12 +467,18 @@ def log_story(event, _mongo_conn=None):
             pr_story['log_ids'].append(story['log_ids'][0])
             pr_story['error'] &= event['error']
             story = pr_story
-            if story['type'] == 'shell':
-                if event['type'] == 'shell' and event['action'] == 'close':
+            stype = story['type']
+            etype, eaction = event['type'], event['action']
+            if stype == 'shell' and etype == 'shell' and eaction == 'close':
+                story['finished_at'] = event['time']
+            elif stype == 'session':
+                if etype == 'session' and eaction == 'disconnect':
                     story['finished_at'] = event['time']
-            elif story['type'] == 'session':
-                if event['type'] == 'session' and event['action'] == 'disconnect':
-                    story['finished_at'] = event['time']
+            elif stype == 'job':
+                if etype == 'job' and eaction == 'script_finished':
+                    started = story['logs'][0]
+                    if started['type'] == 'job' and started['action'] == 'script_started':
+                        story['finished_at'] = event['time']
             else:
                 # FIXME
                 pass
