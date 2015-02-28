@@ -451,7 +451,7 @@ def log_story(event, _mongo_conn=None):
         if story_id_lbl in story:
             story_ids = story[story_id_lbl]
             if isinstance(story_ids, basestring):
-                story_ids = [story_ids]
+                story_ids = story_ids.split(',')
             for story_id in story_ids:
                 _story = {'story_type': story_type, 'story_id': story_id}
                 _story.update(story)
@@ -462,7 +462,7 @@ def log_story(event, _mongo_conn=None):
     coll = conn['mist'].stories
     for story in stories:
         pr_story = coll.find_one({'story_type': story['story_type'],
-                                 'story_id': story['story_id']})
+                                  'story_id': story['story_id']})
         if pr_story:
             pr_story['log_ids'].append(story['log_ids'][0])
             pr_story['error'] &= event['error']
@@ -479,6 +479,30 @@ def log_story(event, _mongo_conn=None):
         coll.save(story)
     if not _mongo_conn:
         conn.close()
+
+
+def get_stories(query=None):
+    """query must be a mongo query dict. search for email, backend_id,
+    machine_id, script_id, incident_id, shell_id, session_id, job_id"""
+    conn = MongoClient(config.MONGO_URI)
+    coll = conn['mist'].stories
+    stories = list(conn['mist'].stories.find(query or {}))
+    log_ids = [ObjectId(log_id)
+               for story in stories for log_id in story['log_ids']]
+    events = {}
+    for event in conn['mist'].logging.find({'_id': {'$in': log_ids}}):
+        events[str(event.pop('_id'))] = event
+    for story in stories:
+        story.pop('_id')
+        story['logs'] = []
+        for log_id in story.pop('log_ids'):
+            if log_id in events:
+                event = events[log_id]
+            else:
+                log.error('Log_id %s not found', log_id)
+                event = {}
+            story['logs'].append(event)
+    return stories
 
 
 def open_event(email, event_type, action, error=None, **kwargs):
