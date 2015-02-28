@@ -97,6 +97,8 @@ def logging_view_decorator(func):
             log_dict['backend_id'] = request.matchdict['backend']
         if 'machine' in request.matchdict:
             log_dict['machine_id'] = request.matchdict['machine']
+        if 'script_id' in request.matchdict:
+            log_dict['script_id'] = request.matchdict['script_id']
 
         # log params
         params = dict(params_from_request(request))
@@ -112,12 +114,14 @@ def logging_view_decorator(func):
                 log_dict['machine_id'] = params.pop('machine_id')
             elif 'machineId' in params:
                 log_dict['machine_id'] = params.pop('machineId')
+        if 'script_id' not in log_dict and 'script_id' in params:
+            log_dict['script_id'] = params['script_id']
         for key in ('priv', 'password', 'new_password', 'apikey', 'apisecret'):
             if key in params:
                 params[key] = '***CENSORED***'
         if log_dict['action'] == 'add_backend':
             provider = params.get('provider')
-            censor = { 'vcloud': 'password',
+            censor = {'vcloud': 'password',
                       'indonesian_vcloud': 'password',
                       'ec2': 'api_secret',
                       'rackspace': 'api_key',
@@ -137,6 +141,9 @@ def logging_view_decorator(func):
         # log response body
         try:
             bdict = json.loads(response.body)
+            for key in ('job_id', ):
+                if key in bdict:
+                    log_dict[key] = bdict[key]
             for key in ('priv', ):
                 if key in bdict:
                     bdict[key] = '***CENSORED***'
