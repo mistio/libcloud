@@ -104,6 +104,10 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
         self.send_stories()
 
     def emit_event(self, event):
+        if '_stories' in event:
+            stypes = set([stype for sid, stype in stories])
+            for stype in stypes:
+                self.send_stories(self, stype)
         event = self.filter_log_entry(event)
         if event:
             self.emit('event', event)
@@ -132,14 +136,17 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
 
         logs = []
         for entry in get_log_events(**kwargs):
-            # entry = self.filter_log_entry(entry)
+            entry = self.filter_log_entry(entry)
             if entry:
                 logs.append(entry)
         self.emit('logs', logs)
 
-    def send_stories(self):
-        stories = {'shell': [], 'session': [], 'incident': [], 'job': []}
-        for story in get_stories(email=self.enforce_logs_for):
+    def send_stories(self, stype=''):
+        if not stype:
+            stories = {'shell': [], 'session': [], 'incident': [], 'job': []}
+        else:
+            stories = {stype: []}
+        for story in get_stories(stype, email=self.enforce_logs_for):
             if story.get('type') in stories:
                 stories[story['type']].append(story)
             else:
@@ -148,6 +155,12 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
             ename = 'open_%ss' % key
             log.info('Emitting pending stories %s %s', ename, stories[key])
             self.emit(ename, stories[key])
+
+    def filter_log_entry(self, log_entry):
+        log_entry.pop('_exc', None)
+        log_entry.pop('_traceback', None)
+        log_entry.pop('_stories', None)
+        return log_entry
 
 
 class ManageLogsNamespace(LogsNamespace):

@@ -426,7 +426,7 @@ def log_event(email, event_type, action, error=None, story_id='',
             if key in kwargs:
                 event[key] = kwargs.pop(key)
         event['_id'] = str(coll.save(event.copy()))
-        log_story(event, _mongo_conn=conn)
+        stories = log_story(event, _mongo_conn=conn)
     except Exception as exc:
         log.error("failed to log event: %s %s %s %s %s Error %r",
                   user, event_type, error, action, kwargs, exc)
@@ -440,7 +440,9 @@ def log_event(email, event_type, action, error=None, story_id='',
             for key in ('email', 'type', 'action')]
     keys.append('true' if event['error'] else 'false')
     routing_key = '.'.join(keys)
-    amqp_publish('events', routing_key, event, ex_type='topic',
+    _event = event.copy()
+    _event['_stories'] = stories
+    amqp_publish('events', routing_key, _event, ex_type='topic',
                  ex_declare=True)
 
     return event
@@ -465,6 +467,7 @@ def log_story(event, _mongo_conn=None):
                 stories.append(_story)
     if not stories:
         return
+    ret = []
     conn = _mongo_conn if _mongo_conn else MongoClient(config.MONGO_URI)
     coll = conn['mist'].stories
     for story in stories:
@@ -508,8 +511,10 @@ def log_story(event, _mongo_conn=None):
                 # FIXME
                 pass
         coll.save(story)
+        ret.append((story['story_id'], story['type']))
     if not _mongo_conn:
         conn.close()
+    return ret
 
 
 def get_stories(story_type='', email='', backend_id='', machine_id='',
