@@ -453,7 +453,7 @@ def log_story(event, _mongo_conn=None):
             if isinstance(story_ids, basestring):
                 story_ids = story_ids.split(',')
             for story_id in story_ids:
-                _story = {'story_type': story_type, 'story_id': story_id}
+                _story = {'type': story_type, 'story_id': story_id}
                 _story.update(story)
                 stories.append(_story)
     if not stories:
@@ -461,16 +461,16 @@ def log_story(event, _mongo_conn=None):
     conn = _mongo_conn if _mongo_conn else MongoClient(config.MONGO_URI)
     coll = conn['mist'].stories
     for story in stories:
-        pr_story = coll.find_one({'story_type': story['story_type'],
+        pr_story = coll.find_one({'type': story['type'],
                                   'story_id': story['story_id']})
         if pr_story:
             pr_story['log_ids'].append(story['log_ids'][0])
             pr_story['error'] &= event['error']
             story = pr_story
-            if story['story_type'] == 'shell':
+            if story['type'] == 'shell':
                 if event['type'] == 'shell' and event['action'] == 'close':
                     story['finished_at'] = event['time']
-            elif story['story_type'] == 'session':
+            elif story['type'] == 'session':
                 if event['type'] == 'session' and event['action'] == 'disconnect':
                     story['finished_at'] = event['time']
             else:
@@ -481,9 +481,25 @@ def log_story(event, _mongo_conn=None):
         conn.close()
 
 
-def get_stories(query=None):
-    """query must be a mongo query dict. search for email, backend_id,
-    machine_id, script_id, incident_id, shell_id, session_id, job_id"""
+def get_stories(story_type='', email='', backend_id='',
+                machine_id='', script_id='',
+                error=False, pending=True, **kwargs):
+    query = kwargs
+    if story_type:
+        query['type'] = story_type
+    if email:
+        query['email'] = email
+    if backend_id:
+        query['backend_id'] = backend_id
+    if machine_id:
+        query['machine_id'] = machine_id
+    if script_id:
+        query['script_id'] = script_id
+    if pending:
+        query['finished_at'] = 0
+    if error:
+        query['error'] = {'$nin': [None, False]}
+
     conn = MongoClient(config.MONGO_URI)
     coll = conn['mist'].stories
     stories = list(conn['mist'].stories.find(query or {}))
@@ -503,45 +519,6 @@ def get_stories(query=None):
                 event = {}
             story['logs'].append(event)
     return stories
-
-
-def get_open_events(email='', event_type='', action='', error=None,
-                    not_finished=True, **kwargs):
-    conn = MongoClient(config.MONGO_URI)
-    coll = conn['mist'].openevents
-    query = kwargs
-    if email:
-        query['email'] = email
-    if event_type:
-        query['type'] = event_type
-    if action:
-        query['action'] = action
-    if error:
-        query['error'] = {'$nin': [None, False]}
-    if not_finished:
-        query['finished_at'] = 0
-    events = list(coll.find(query))
-    log_ids = [ObjectId(log_id)
-               for event in events for log_id in event['log_ids']]
-    coll = conn['mist'].logging
-    log_entries = {}
-    for log_entry in coll.find({'_id': {'$in': log_ids}}):
-        log_entries[str(log_entry.pop('_id'))] = log_entry
-    for event in events:
-        for log_id in event.pop('log_ids'):
-            if log_id in log_entries:
-                log_entry = log_entries[log_id]
-                log_entry.pop('time')
-                log_entry.pop('action')
-                try:
-                    for key, val in json.loads(log_entry.pop('extra')).items():
-                        log_entry[key] = val
-                except:
-                    pass
-        event.update(log_entry)
-        event.pop('_id', None)
-    conn.close()
-    return events
 
 
 def subscribe_log_events_raw(callback=None, routing_keys=('#')):

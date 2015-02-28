@@ -7,8 +7,7 @@ from socketio.namespace import BaseNamespace
 
 from mist.core import config
 from mist.core.helpers import user_from_request, ip_from_request
-from mist.core.helpers import log_event, get_log_events
-from mist.core.helpers import get_open_events
+from mist.core.helpers import log_event, get_log_events, get_stories
 from mist.core.helpers import subscribe_log_events
 
 import mist.io.sockio
@@ -102,7 +101,7 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
             callback=lambda msg: self.emit_event(msg.body),
             email=self.enforce_logs_for or '*'
         )
-        self.send_open_events()
+        self.send_stories()
 
     def emit_event(self, event):
         event = self.filter_log_entry(event)
@@ -138,27 +137,17 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
                 logs.append(entry)
         self.emit('logs', logs)
 
-    def send_open_events(self):
-        events = {'shell': [], 'session': [], 'incident': []}
-        for event in get_open_events(self.enforce_logs_for):
-            if event.get('type') in events:
-                events[event['type']].append(event)
+    def send_stories(self):
+        stories = {'shell': [], 'session': [], 'incident': [], 'job': []}
+        for story in get_stories(email=self.enforce_logs_for):
+            if story.get('type') in stories:
+                stories[story['type']].append(story)
             else:
-                log.error("unknown open_event type for event %s", event)
-        for key in events:
+                log.error("unknown type for story %s", story)
+        for key in stories:
             ename = 'open_%ss' % key
-            log.info('Emitting open events %s %s', ename, events[key])
-            events_tmp = []
-            for event in events[key]:
-                event = self.filter_log_entry(event)
-                if event:
-                    events_tmp.append(event)
-            self.emit(ename, events_tmp)
-
-    def filter_log_entry(self, log_entry):
-        log_entry.pop('_exc', None)
-        log_entry.pop('_traceback', None)
-        return log_entry
+            log.info('Emitting pending stories %s %s', ename, stories[key])
+            self.emit(ename, stories[key])
 
 
 class ManageLogsNamespace(LogsNamespace):
