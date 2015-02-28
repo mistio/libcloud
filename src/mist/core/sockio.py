@@ -132,7 +132,7 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
 
         logs = []
         for entry in get_log_events(**kwargs):
-            entry = self.filter_log_entry(entry)
+            # entry = self.filter_log_entry(entry)
             if entry:
                 logs.append(entry)
         self.emit('logs', logs)
