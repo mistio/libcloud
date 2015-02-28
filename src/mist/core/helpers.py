@@ -527,6 +527,15 @@ def get_stories(story_type='', email='', backend_id='',
     return stories
 
 
+def get_story(story_id):
+    stories = get_stories(story_id=story_id, pending=False)
+    if not stories:
+        raise NotFoundError(story_id)
+    if len(stories) > 1:
+        log.error('MULTIPLE ENTRIES WITH SAME STORY ID?????')
+    return stories[0]
+
+
 def subscribe_log_events_raw(callback=None, routing_keys=('#')):
     def preparse_event_dec(func):
         def wrapped(msg):

@@ -1632,19 +1632,13 @@ def run_script(request):
     return {'job_id': job_id}
 
 
-@view_config(route_name='script_job', request_method='GET', renderer='json')
+@view_config(route_name='job', request_method='GET', renderer='json')
 def show_job(request):
     """Show job status"""
     user = user_from_request(request)
-    script_id = request.matchdict['script_id']  # not needed
     job_id = request.matchdict['job_id']
-    jobs = mist.core.helpers.get_stories('job', user.email, pending=False,
-                                         script_id=script_id, job_id=job_id)
-    if not jobs:
-        raise NotFoundError()
-    if len(jobs) > 1:
-        log.error("Found miltiple events: %s", jobs)
-    return jobs[0]
+    job = mist.core.helpers.get_story(job_id)
+    return job
 
 
 @view_config(route_name='logs', request_method='GET', renderer='json')
