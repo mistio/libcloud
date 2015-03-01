@@ -482,17 +482,28 @@ def log_story(event, _mongo_conn=None):
                 if etype == 'session' and eaction == 'disconnect':
                     story['finished_at'] = event['time']
             elif stype == 'job':
+                started = story['logs'][0]
                 if etype == 'job':
                     if eaction == 'script_finished':
-                        started = story['logs'][0]
+                        story['script_finished'] = int(story.get('script_finished', 0)) + 1
                         if started['type'] == 'job' and started['action'] == 'script_started':
                             story['finished_at'] = event['time']
+                        elif int(story.get('script_finished',0)) == int(story.get('quantity',0)):
+                                if not started.get('monitoring'):
+                                    story['finished_at'] = event['time']
                     elif eaction == 'probe':
                         story['probes'] = int(story.get('probes', 0)) + 1
+                        if int(story.get('probes',0)) == int(story.get('quantity',0)):
+                            if not 'monitoring' in started.keys() and not 'script' in started.keys() and not 'script_id' in started.keys():
+                                story['finished_at'] = event['time']
                     elif eaction == 'machine_creation_succeeded':
                         story['machine_creation_succeeded'] = int(story.get('machine_creation_succeeded', 0)) + 1
                     elif eaction == 'machine_creation_failed':
                         story['machine_creation_failed'] = int(story.get('machine_creation_failed', 0)) + 1
+                    elif eaction == 'deploy_collectd_finished':
+                        story['deploy_collectd_finished'] = int(story.get('deploy_collectd_finished', 0)) + 1
+                        if int(story.get('deploy_collectd_finished',0)) == int(story.get('quantity',0)):
+                            story['finished_at'] = event['time']
             else:
                 # FIXME
                 pass
