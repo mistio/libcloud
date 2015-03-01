@@ -24,7 +24,7 @@ log = logging.getLogger(__name__)
 
 
 @app.task
-def deploy_collectd(email, backend_id, machine_id, extra_vars):
+def deploy_collectd(email, backend_id, machine_id, extra_vars, job_id=''):
     user = mist.core.helpers.user_from_email(email)
     with user.lock_n_load():
         machine = user.backends[backend_id].machines[machine_id]
@@ -37,7 +37,7 @@ def deploy_collectd(email, backend_id, machine_id, extra_vars):
         'event_type': 'job',
         'backend_id': backend_id,
         'machine_id': machine_id,
-        'job_id': uuid.uuid4().hex,
+        'job_id': job_id or uuid.uuid4().hex,
     }
     mist.core.helpers.log_event(action='deploy_collectd_started', **log_dict)
     ret_dict = mist.io.methods.deploy_collectd(user, backend_id, machine_id,
