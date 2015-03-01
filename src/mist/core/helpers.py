@@ -448,7 +448,7 @@ def log_event(email, event_type, action, error=None, story_id='',
 
 def log_story(event, _mongo_conn=None):
     fields = ('email', 'backend_id', 'machine_id', 'script_id', 'rule_id',
-              'job_id', 'incident_id', 'shell_id', 'session_id')
+              'job_id', 'incident_id', 'shell_id', 'session_id', 'quantity')
     story = {'log_ids': [event['_id']], 'error': event['error'],
              'started_at': event['time'], 'finished_at': 0}
     story.update({key: event[key] for key in event if key in fields})
@@ -482,10 +482,17 @@ def log_story(event, _mongo_conn=None):
                 if etype == 'session' and eaction == 'disconnect':
                     story['finished_at'] = event['time']
             elif stype == 'job':
-                if etype == 'job' and eaction == 'script_finished':
-                    started = story['logs'][0]
-                    if started['type'] == 'job' and started['action'] == 'script_started':
-                        story['finished_at'] = event['time']
+                if etype == 'job':
+                    if eaction == 'script_finished':
+                        started = story['logs'][0]
+                        if started['type'] == 'job' and started['action'] == 'script_started':
+                            story['finished_at'] = event['time']
+                    elif eaction == 'probe':
+                        story['probes'] = int(story.get('probes', 0)) + 1
+                    elif eaction == 'machine_creation_succeeded':
+                        story['machine_creation_succeeded'] = int(story.get('machine_creation_succeeded', 0)) + 1
+                    elif eaction == 'machine_creation_failed':
+                        story['machine_creation_failed'] = int(story.get('machine_creation_failed', 0)) + 1
             else:
                 # FIXME
                 pass
