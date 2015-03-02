@@ -122,7 +122,7 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
                 log.error("Invalid event type: %s", event_type)
             else:
                 kwargs['event_type'] = event_type
-        for key in ('error', 'newest'):
+        for key in ('error', 'newest', 'backend_id', 'machine_id', 'script_id'):
             if key in params:
                 kwargs[key] = params[key]
         kwargs['email'] = self.enforce_logs_for or params.get('email') or ''
