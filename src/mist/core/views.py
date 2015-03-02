@@ -1559,7 +1559,12 @@ def create_machine(request):
 def list_scripts(request):
     """List user scripts"""
     user = user_from_request(request)
-    return [script.as_dict() for script in user.get_scripts()]
+    scripts = []
+    for script in user.get_scripts():
+        sdict = script.as_dict()
+        sdict.pop('deleted')
+        scripts.append(sdict)
+    return scripts
 
 
 @view_config(route_name='scripts', request_method='POST', renderer='json')
@@ -1582,7 +1587,10 @@ def show_script(request):
     script_id = request.matchdict['script_id']
     script = user.get_script(script_id)
     ret_dict = script.as_dict()
-    # FIXME
+    jobs = mist.core.helpers.get_stories(
+        'job', user.email, script_id=script_id, pending=False
+    )
+    ret_dict['jobs'] = [job['job_id'] for job in jobs]
     return ret_dict
 
 
@@ -1624,15 +1632,15 @@ def run_script(request):
     return {'job_id': job_id}
 
 
-@view_config(route_name='script_job', request_method='GET', renderer='json')
+@view_config(route_name='job', request_method='GET', renderer='json')
 def show_job(request):
     """Show job status"""
     user = user_from_request(request)
-    script_name = request.matchdict['script_id']  # not needed
     job_id = request.matchdict['job_id']
-    # FIXME
-    ret_dict = job.as_dict()
-    return ret_dict
+    job = mist.core.helpers.get_story(job_id)
+    if job['email'] != user.email:
+        return NotFound(job_id)
+    return job
 
 
 @view_config(route_name='logs', request_method='GET', renderer='json')

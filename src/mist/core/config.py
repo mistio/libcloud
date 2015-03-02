@@ -40,6 +40,7 @@ MAILER_SETTINGS = settings.get(
     }
 )
 
+
 EMAIL_FROM = settings.get("EMAIL_FROM", "mist.io <we@mist.io>")
 EMAIL_ALERTS_BCC = settings.get("EMAIL_ALERTS_BCC", "")
 
@@ -78,6 +79,24 @@ PY_LOG_FORMAT = settings.get("PY_LOG_FORMAT", '%(asctime)s %(levelname)s %(threa
 PY_LOG_FORMAT_DATE = settings.get("PY_LOG_FORMAT_DATE", "%Y-%m-%d %H:%M:%S")
 
 GITHUB_BOT_TOKEN = settings.get("GITHUB_BOT_TOKEN", "")
+
+CELERY_SETTINGS = {
+    'BROKER_URL': 'amqp://guest:guest@127.0.0.1/',
+    'CELERY_TASK_SERIALIZER': 'json',
+    'CELERYD_LOG_FORMAT': PY_LOG_FORMAT,
+    'CELERYD_TASK_LOG_FORMAT': PY_LOG_FORMAT,
+    'CELERYD_CONCURRENCY': 64,
+    'CELERYD_MAX_TASKS_PER_CHILD': 32,
+    'CELERY_ROUTES': {'mist.core.tasks.run_script': {'queue': 'scripts'}},
+}
+#SCRIPTS_CELERY_SETTINGS = CELERY_SETTINGS.copy()
+#SCRIPTS_CELERY_SETTINGS.update({
+#    'CELERYD_CONCURRENCY': 100,
+#})
+CELERY_SETTINGS.update(settings.get('CELERY_SETTINGS', {}))
+#SCRIPTS_CELERY_SETTINGS.update(settings.get('SCRIPTS_CELERY_SETTINGS', {})
+
+
 
 BACKENDS = settings.get("BACKENDS", {})
 KEYPAIRS = settings.get("KEYPAIRS", {})
