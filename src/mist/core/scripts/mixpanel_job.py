@@ -82,7 +82,7 @@ EXCLUDED = {
     'dimo@mist.io',
     'dimo@timebit.io',
     'dimo@indy.gr',
-    'gtsop@gtsop.com',
+    'gtsop@mist.io',
     'd@tsiou.gr',
     'info@peroulaki.gr',
 }
