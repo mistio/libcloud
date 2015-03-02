@@ -475,7 +475,7 @@ def log_story(event, _mongo_conn=None):
                                   'story_id': story['story_id']})
         if pr_story:
             pr_story['log_ids'].append(story['log_ids'][0])
-            pr_story['error'] = pr_story['error'] and event['error']
+            pr_story['error'] = pr_story['error'] or event['error']
             story = pr_story
             stype = story['type']
             etype, eaction = event['type'], event['action']
