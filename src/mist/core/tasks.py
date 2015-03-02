@@ -3,7 +3,8 @@ import uuid
 import requests
 import StringIO
 
-from mist.io.celery_app import app
+from celery.exceptions import SoftTimeLimitExceeded
+from mist.io.tasks import app
 
 from mist.core import config
 
@@ -23,7 +24,7 @@ log = logging.getLogger(__name__)
 
 
 @app.task
-def deploy_collectd(email, backend_id, machine_id, extra_vars):
+def deploy_collectd(email, backend_id, machine_id, extra_vars, job_id=''):
     user = mist.core.helpers.user_from_email(email)
     with user.lock_n_load():
         machine = user.backends[backend_id].machines[machine_id]
@@ -36,7 +37,7 @@ def deploy_collectd(email, backend_id, machine_id, extra_vars):
         'event_type': 'job',
         'backend_id': backend_id,
         'machine_id': machine_id,
-        'job_id': uuid.uuid4().hex,
+        'job_id': job_id or uuid.uuid4().hex,
     }
     mist.core.helpers.log_event(action='deploy_collectd_started', **log_dict)
     ret_dict = mist.io.methods.deploy_collectd(user, backend_id, machine_id,
@@ -79,11 +80,11 @@ def undeploy_collectd(email, backend_id, machine_id):
                                 **log_dict)
 
 
-@app.task
+@app.task(soft_time_limit=3600, time_limit=3630)
 def run_script(email, script_id, backend_id, machine_id, params='', host='',
-               key_id='', username='', password='', port=22):
+               key_id='', username='', password='', port=22, job_id=''):
     ret = {
-        'job_id': uuid.uuid4().hex,
+        'job_id': job_id or uuid.uuid4().hex,
         'email': email,
         'script_id': script_id,
         'backend_id': backend_id,
@@ -155,8 +156,10 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
         ret['command'] = command
     except Exception as exc:
         ret['error'] = str(exc)
-    mist.core.helpers.log_event(event_type='job', action='script_started',
-                                **ret)
+    event = mist.core.helpers.log_event(
+        event_type='job', action='script_started', **ret
+    )
+    log.info('Script started: %s', ret)
     if not ret['error']:
         try:
             exit_code, wstdout = shell.command(command)
@@ -173,10 +176,16 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
                     if len(parts) > 1:
                         ret['stdout'] = parts[1]
             ret['error'] = exit_code > 0
+        except SoftTimeLimitExceeded:
+            ret['error'] = 'Script execution time limit exceeded'
         except Exception as exc:
             ret['error'] = str(exc)
     mist.core.helpers.log_event(event_type='job', action='script_finished',
                                 **ret)
+    if ret['error']:
+        log.info('Script failed: %s', ret)
+    else:
+        log.info('Script succeeded: %s', ret)
     ret['started_at'] = started_at
     ret['finished_at'] = time.time()
     title = "Execution of '%s' script " % script.name
