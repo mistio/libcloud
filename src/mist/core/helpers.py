@@ -450,7 +450,7 @@ def log_event(email, event_type, action, error=None, story_id='',
 
 def log_story(event, _mongo_conn=None):
     fields = ('email', 'backend_id', 'machine_id', 'script_id', 'rule_id',
-              'job_id', 'incident_id', 'shell_id', 'session_id', 'quantity')
+              'job_id', 'incident_id', 'shell_id', 'session_id')
     story = {'log_ids': [event['_id']], 'error': event['error'],
              'started_at': event['time'], 'finished_at': 0}
     story.update({key: event[key] for key in event if key in fields})
@@ -488,6 +488,14 @@ def log_story(event, _mongo_conn=None):
                 started = conn['mist'].logging.find_one(
                     {'_id': ObjectId(story['log_ids'][0])}
                 )
+                if 'extra' in started:
+                    try:
+                        # bring extra key-value pairs to top level
+                        for key, val in json.loads(started['extra']).items():
+                            started[key] = val
+                        started.pop('extra')
+                    except:
+                        pass
                 if etype == 'job':
                     if eaction == 'script_finished':
                         story['script_finished'] = int(story.get('script_finished', 0)) + 1
@@ -554,6 +562,14 @@ def get_stories(story_type='', email='', backend_id='', machine_id='',
         for log_id in story.pop('log_ids'):
             if log_id in events:
                 event = events[log_id]
+                if 'extra' in event:
+                    try:
+                        # bring extra key-value pairs to top level
+                        for key, val in json.loads(event['extra']).items():
+                            event[key] = val
+                        event.pop('extra')
+                    except:
+                        pass
             else:
                 log.error('Log_id %s not found', log_id)
                 event = {}
