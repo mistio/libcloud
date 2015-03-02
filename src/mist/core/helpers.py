@@ -523,7 +523,7 @@ def log_story(event, _mongo_conn=None):
                 story['finished_at'] = event['time']
             if etype == 'request' and eaction == 'create_machine':
                 try:
-                    quantity = int(event['params']['quantity'])
+                    quantity = int(event['request_params']['quantity'])
                 except:
                     quantity = 1
                 story['quantity'] = quantity
