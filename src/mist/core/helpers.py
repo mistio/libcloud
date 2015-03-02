@@ -500,29 +500,22 @@ def log_story(event, _mongo_conn=None):
                     except:
                         pass
                 if etype == 'job':
-                    if eaction == 'script_finished':
-                        story['script_finished'] = int(story.get('script_finished', 0)) + 1
-                        if started['type'] == 'job' and started['action'] == 'script_started':
+                    if started['action'] == 'run_script':
+                        if eaction == 'script_finished':
                             story['finished_at'] = event['time']
-                        elif int(story.get('script_finished',0)) == int(story.get('quantity',0)):
-                                if not started.get('monitoring'):
-                                    story['finished_at'] = event['time']
-                    elif eaction == 'probe':
-                        story['probes'] = int(story.get('probes', 0)) + 1
-                        if int(story.get('probes',0)) == int(story.get('quantity',0)):
-                            if not 'monitoring' in started.keys() and not 'script' in started.keys() and not 'script_id' in started.keys():
+                    elif started['action'] == 'create_machine':
+                        if eaction == 'probe':
+                            story['probes'] = int(story.get('probes', 0)) + 1
+                        elif eaction in ('script_finished', 'deployment_script_finished'):
+                            story['script_finished'] = int(story.get('script_finished', 0)) + 1
+                        elif eaction == 'machine_creation_finished':
+                            story['machine_creation_finished'] = int(story.get('machine_creation_finished', 0)) + 1
+                        elif eaction == 'deploy_collectd_finished':
+                            story['deploy_collectd_finished'] = int(story.get('deploy_collectd_finished', 0)) + 1
+                        elif eaction == 'post_deploy_finished':
+                            story['machine_ready'] = int(story.get('machine_ready', 0)) + 1
+                            if story['machine_ready'] == story.get('quantity', 1):
                                 story['finished_at'] = event['time']
-                    elif eaction == 'machine_creation_succeeded':
-                        story['machine_creation_succeeded'] = int(story.get('machine_creation_succeeded', 0)) + 1
-                    elif eaction == 'machine_creation_failed':
-                        story['machine_creation_failed'] = int(story.get('machine_creation_failed', 0)) + 1
-                    elif eaction == 'deploy_collectd_finished':
-                        story['deploy_collectd_finished'] = int(story.get('deploy_collectd_finished', 0)) + 1
-                        if int(story.get('deploy_collectd_finished',0)) == int(story.get('quantity',0)):
-                            story['finished_at'] = event['time']
-            else:
-                # FIXME
-                pass
         else:
             # create new story
             if story['error']:
@@ -532,7 +525,7 @@ def log_story(event, _mongo_conn=None):
                 try:
                     quantity = int(event['params']['quantity'])
                 except:
-                    quantity = 0
+                    quantity = 1
                 story['quantity'] = quantity
 
         coll.save(story)
