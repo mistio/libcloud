@@ -444,7 +444,8 @@ def log_event(email, event_type, action, error=None, story_id='',
     _event['_stories'] = stories
     amqp_publish('events', routing_key, _event, ex_type='topic',
                  ex_declare=True)
-
+    event.pop('extra')
+    event.update(kwargs)
     return event
 
 
@@ -471,9 +472,11 @@ def log_story(event, _mongo_conn=None):
     conn = _mongo_conn if _mongo_conn else MongoClient(config.MONGO_URI)
     coll = conn['mist'].stories
     for story in stories:
+        etype, eaction = event['type'], event['action']
         pr_story = coll.find_one({'type': story['type'],
                                   'story_id': story['story_id']})
         if pr_story:
+            # append to existing story
             pr_story['log_ids'].append(story['log_ids'][0])
             pr_story['error'] = pr_story['error'] or event['error']
             story = pr_story
@@ -520,6 +523,18 @@ def log_story(event, _mongo_conn=None):
             else:
                 # FIXME
                 pass
+        else:
+            # create new story
+            if story['error']:
+                # if log came with an error, close the story (single event story)
+                story['finished_at'] = event['time']
+            if etype == 'request' and eaction == 'create_machine':
+                try:
+                    quantity = int(event['params']['quantity'])
+                except:
+                    quantity = 0
+                story['quantity'] = quantity
+
         coll.save(story)
         ret.append((story['story_id'], story['type']))
     if not _mongo_conn:
