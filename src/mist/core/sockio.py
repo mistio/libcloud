@@ -104,10 +104,11 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
         self.send_stories()
 
     def emit_event(self, event):
-        if '_stories' in event:
-            stypes = set([stype for sid, stype in stories])
+        log.info('Received event from amqp')
+        if event.get('_stories'):
+            stypes = set([stype for sid, stype in event['_stories']])
             for stype in stypes:
-                self.send_stories(self, stype)
+                self.send_stories(stype)
         event = self.filter_log_entry(event)
         if event:
             self.emit('event', event)
