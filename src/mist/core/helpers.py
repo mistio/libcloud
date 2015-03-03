@@ -407,8 +407,6 @@ def clear_cache(key):
 def log_event(email, event_type, action, error=None, story_id='',
              _mongo_conn=None, **kwargs):
     """Log dict of the keyword arguments passed"""
-
-    user = user_from_email(email)
     conn = _mongo_conn if _mongo_conn else MongoClient(config.MONGO_URI)
     coll = conn['mist'].logging
 
@@ -429,7 +427,7 @@ def log_event(email, event_type, action, error=None, story_id='',
         stories = log_story(event, _mongo_conn=conn)
     except Exception as exc:
         log.error("failed to log event: %s %s %s %s %s Error %r",
-                  user, event_type, error, action, kwargs, exc)
+                  email, event_type, error, action, kwargs, exc)
         return
     finally:
         if not _mongo_conn:
