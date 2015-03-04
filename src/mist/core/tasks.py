@@ -1,3 +1,4 @@
+import re
 import time
 import uuid
 import requests
@@ -98,6 +99,7 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
         'stdout': '',
         'exit_code': '',
         'wrapper_stdout': '',
+        'extra_output': '',
         'error': False,
     }
     started_at = time.time()
@@ -165,17 +167,27 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
             exit_code, wstdout = shell.command(command)
             shell.disconnect()
             wstdout = wstdout.decode('utf-8', 'ignore')
+            wstdout = wstdout.replace('\r\n', '\n').replace('\r', '\n')
             ret['wrapper_stdout'] = wstdout
             ret['exit_code'] = exit_code
             ret['stdout'] = wstdout
-            lines = wstdout.splitlines()
-            if lines:
-                sep, lines = lines[0], lines[1:]
-                if sep.startswith('----sep-') and sep.endswith('-sep----i\n'):
-                    parts = map(bool, wstdout.split(sep))
-                    if len(parts) > 1:
-                        ret['stdout'] = parts[1]
-            ret['error'] = exit_code > 0
+            try:
+                parts = re.findall(r'-----part-([^-]*)-([^-]*)-----\n(.*?)-----part-end-\2-----\n',
+                                   wstdout, re.DOTALL)
+                if parts:
+                    randid = parts[0][1]
+                    for part in parts:
+                        if part[1] != randid:
+                            raise Exception('Different rand ids')
+                    for part in parts:
+                        if part[0] == 'script':
+                            ret['stdout'] = part[2]
+                        elif part[0] == 'outfile':
+                            ret['extra_output'] = part[2]
+            except Exception as exc:
+                pass
+            if exit_code > 0:
+                ret['error'] = 'Script exited with return code %s' % exit_code
         except SoftTimeLimitExceeded:
             ret['error'] = 'Script execution time limit exceeded'
         except Exception as exc:
