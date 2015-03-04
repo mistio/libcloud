@@ -424,7 +424,12 @@ def log_event(email, event_type, action, error=None, story_id='',
             if key in kwargs:
                 event[key] = kwargs.pop(key)
         event['_id'] = str(coll.save(event.copy()))
-        stories = log_story(event, _mongo_conn=conn)
+        try:
+            stories = log_story(event, _mongo_conn=conn)
+        except Exception as exc:
+            log.error("failed to log story: %s %s %s %s %s Error %r",
+                      email, event_type, error, action, kwargs, exc)
+            stories = []
     except Exception as exc:
         log.error("failed to log event: %s %s %s %s %s Error %r",
                   email, event_type, error, action, kwargs, exc)
@@ -452,6 +457,7 @@ def log_story(event, _mongo_conn=None):
               'job_id', 'incident_id', 'shell_id', 'session_id')
     story = {'log_ids': [event['_id']], 'error': event['error'],
              'started_at': event['time'], 'finished_at': 0}
+    log.error('LOG_STORY: event %s', event)
     story.update({key: event[key] for key in event if key in fields})
     stories = []
     for story_type in ('job', 'incident', 'shell', 'session'):
@@ -473,18 +479,50 @@ def log_story(event, _mongo_conn=None):
         etype, eaction = event['type'], event['action']
         pr_story = coll.find_one({'type': story['type'],
                                   'story_id': story['story_id']})
-        if pr_story:
-            # append to existing story
-            pr_story['log_ids'].append(story['log_ids'][0])
-            pr_story['error'] = pr_story['error'] or event['error']
+        # create new story
+        if not pr_story:
+            log.error('LOG_STORY: new story')
+
+            # if log came with an error, close the story (single event story)
+            if story['error']:
+                story['finished_at'] = event['time']
+
+            # start create machine story (possibly for multiple machines)
+            if etype == 'request' and eaction == 'create_machine':
+                try:
+                    params = json.loads(event['extra'])['request_params']
+                except Exception as exc:
+                    log.error("log_story: Couldn't load params %r", exc)
+                    params = {}
+                quantity = params.get('quantity', 1)
+                story['quantity'] = quantity
+                subres = {'success': 0, 'error': 0, 'skipped': 0,
+                          'pending': quantity}
+                summary = {'create': subres.copy(), 'probe': subres.copy()}
+                if not params.get('async'):
+                    summary['create']['pending'] = 0
+                    summary['create']['success'] = 1
+                if params.get('monitoring'):
+                    summary['monitoring'] = subres.copy()
+                if params.get('script_id') or params.get('script'):
+                    summary['script'] = subres.copy()
+                story['summary'] = summary
+            coll.save(story)
+
+        # append to existing story
+        else:
+            log.error('LOG_STORY: old story')
+            update = {'$push': {'log_ids': event['_id']}, '$set': {}}
+            if event['error']:
+                update['$set']['error'] = event['error']
             story = pr_story
             stype = story['type']
             etype, eaction = event['type'], event['action']
             if stype == 'shell' and etype == 'shell' and eaction == 'close':
-                story['finished_at'] = event['time']
+                update['$set']['finished_at'] = event['time']
             elif stype == 'session':
                 if etype == 'session' and eaction == 'disconnect':
-                    story['finished_at'] = event['time']
+                    update['$set']['finished_at'] = event['time']
             elif stype == 'job':
                 started = conn['mist'].logging.find_one(
                     {'_id': ObjectId(story['log_ids'][0])}
@@ -498,35 +536,79 @@ def log_story(event, _mongo_conn=None):
                     except:
                         pass
                 if etype == 'job':
+                    log.error('LOG_STORY: etype == job')
+                    log.error('LOG_STORY: eaction == %s', eaction)
                     if started['action'] == 'run_script':
                         if eaction == 'script_finished':
-                            story['finished_at'] = event['time']
+                            update['$set']['finished_at'] = event['time']
                     elif started['action'] == 'create_machine':
-                        if eaction == 'probe':
-                            story['probes'] = int(story.get('probes', 0)) + 1
-                        elif eaction in ('script_finished', 'deployment_script_finished'):
-                            story['script_finished'] = int(story.get('script_finished', 0)) + 1
-                        elif eaction == 'machine_creation_finished':
-                            story['machine_creation_finished'] = int(story.get('machine_creation_finished', 0)) + 1
-                        elif eaction == 'deploy_collectd_finished':
-                            story['deploy_collectd_finished'] = int(story.get('deploy_collectd_finished', 0)) + 1
-                        elif eaction == 'post_deploy_finished':
-                            story['machine_ready'] = int(story.get('machine_ready', 0)) + 1
-                            if story['machine_ready'] == story.get('quantity', 1):
-                                story['finished_at'] = event['time']
-        else:
-            # create new story
-            if story['error']:
-                # if log came with an error, close the story (single event story)
-                story['finished_at'] = event['time']
-            if etype == 'request' and eaction == 'create_machine':
-                try:
-                    quantity = int(event['request_params']['quantity'])
-                except:
-                    quantity = 1
-                story['quantity'] = quantity
-
-        coll.save(story)
+                        log.error('LOG_STORY: create_machine')
+                        assert 'summary' in pr_story
+                        inc = {}
+                        if eaction == 'machine_creation_finished':
+                            inc['summary.create.pending'] = -1
+                            if not event['error']:
+                                inc['summary.create.success'] = 1
+                            else:
+                                inc['summary.create.error'] = 1
+                                inc['summary.probe.skipped'] = 1
+                                inc['summary.probe.pending'] = -1
+                                if 'script' in pr_story['summary']:
+                                    inc['summary.script.skipped'] = 1
+                                    inc['summary.script.pending'] = -1
+                                if 'monitoring' in pr_story['summary']:
+                                    inc['summary.monitoring.skipped'] = 1
+                                    inc['summary.monitoring.pending'] = -1
+                        elif eaction == 'probe':
+                            inc['summary.probe.pending'] = -1
+                            if not event['error']:
+                                inc['summary.probe.success'] = 1
+                            else:
+                                inc['summary.probe.error'] = 1
+                                if 'script' in pr_story['summary']:
+                                    inc['summary.script.skipped'] = 1
+                                    inc['summary.script.pending'] = -1
+                                if 'monitoring' in pr_story['summary']:
+                                    inc['summary.monitoring.skipped'] = 1
+                                    inc['summary.monitoring.pending'] = -1
+                        elif eaction in ('deploy_collectd_finished',
+                                         'enable_monitoring_failed'):
+                            assert 'monitoring' in pr_story['summary']
+                            inc['summary.monitoring.pending'] = -1
+                            if not event['error']:
+                                inc['summary.monitoring.success'] = 1
+                            else:
+                                inc['summary.monitoring.error'] = 1
+                        elif eaction in ('deployment_script_finished',
+                                         'script_finished'):
+                            assert 'script' in pr_story['summary']
+                            inc['summary.script.pending'] = -1
+                            if not event['error']:
+                                inc['summary.script.success'] = 1
+                            else:
+                                inc['summary.script.error'] = 1
+                        update['$inc'] = inc
+                        # atomic updates
+                        update = {key: val for key, val in update.items()
+                                  if val}
+                        if update:
+                            log.error('LOG_STORY UPDATE create: %s', update)
+                            conn['mist'].stories.update(
+                                {'story_id': pr_story['story_id']}, update
+                            )
+                        story = coll.find_one({'story_id': story['story_id']})
+                        update = {}
+                        pending = 0
+                        for key in story['summary']:
+                            pending += story['summary'][key].get('pending', 0)
+                        if not pending:
+                            update = {'$set': {'finished_at': event['time']}}
+            update = {key: val for key, val in update.items()
+                      if val}
+            if update:
+                log.error('LOG_STORY UPDATE: %s', update)
+                conn['mist'].stories.update({'story_id': pr_story['story_id']},
+                                            update)
         ret.append((story['story_id'], story['type']))
     if not _mongo_conn:
         conn.close()
