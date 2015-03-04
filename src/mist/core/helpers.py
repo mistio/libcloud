@@ -457,7 +457,6 @@ def log_story(event, _mongo_conn=None):
               'job_id', 'incident_id', 'shell_id', 'session_id')
     story = {'log_ids': [event['_id']], 'error': event['error'],
              'started_at': event['time'], 'finished_at': 0}
-    log.error('LOG_STORY: event %s', event)
     story.update({key: event[key] for key in event if key in fields})
     stories = []
     for story_type in ('job', 'incident', 'shell', 'session'):
@@ -477,11 +476,10 @@ def log_story(event, _mongo_conn=None):
     coll = conn['mist'].stories
     for story in stories:
         etype, eaction = event['type'], event['action']
-        pr_story = coll.find_one({'type': story['type'],
+        prev_story = coll.find_one({'type': story['type'],
                                   'story_id': story['story_id']})
         # create new story
-        if not pr_story:
-            log.error('LOG_STORY: new story')
+        if not prev_story:
 
             # if log came with an error, close the story (single event story)
             if story['error']:
@@ -511,11 +509,10 @@ def log_story(event, _mongo_conn=None):
 
         # append to existing story
         else:
-            log.error('LOG_STORY: old story')
             update = {'$push': {'log_ids': event['_id']}, '$set': {}}
             if event['error']:
                 update['$set']['error'] = event['error']
-            story = pr_story
+            story = prev_story
             stype = story['type']
             etype, eaction = event['type'], event['action']
             if stype == 'shell' and etype == 'shell' and eaction == 'close':
@@ -536,14 +533,11 @@ def log_story(event, _mongo_conn=None):
                     except:
                         pass
                 if etype == 'job':
-                    log.error('LOG_STORY: etype == job')
-                    log.error('LOG_STORY: eaction == %s', eaction)
                     if started['action'] == 'run_script':
                         if eaction == 'script_finished':
                             update['$set']['finished_at'] = event['time']
                     elif started['action'] == 'create_machine':
-                        log.error('LOG_STORY: create_machine')
-                        assert 'summary' in pr_story
+                        assert 'summary' in prev_story
                         inc = {}
                         if eaction == 'machine_creation_finished':
                             inc['summary.create.pending'] = -1
@@ -553,10 +547,10 @@ def log_story(event, _mongo_conn=None):
                                 inc['summary.create.error'] = 1
                                 inc['summary.probe.skipped'] = 1
                                 inc['summary.probe.pending'] = -1
-                                if 'script' in pr_story['summary']:
+                                if 'script' in prev_story['summary']:
                                     inc['summary.script.skipped'] = 1
                                     inc['summary.script.pending'] = -1
-                                if 'monitoring' in pr_story['summary']:
+                                if 'monitoring' in prev_story['summary']:
                                     inc['summary.monitoring.skipped'] = 1
                                     inc['summary.monitoring.pending'] = -1
                         elif eaction == 'probe':
@@ -565,15 +559,15 @@ def log_story(event, _mongo_conn=None):
                                 inc['summary.probe.success'] = 1
                             else:
                                 inc['summary.probe.error'] = 1
-                                if 'script' in pr_story['summary']:
+                                if 'script' in prev_story['summary']:
                                     inc['summary.script.skipped'] = 1
                                     inc['summary.script.pending'] = -1
-                                if 'monitoring' in pr_story['summary']:
+                                if 'monitoring' in prev_story['summary']:
                                     inc['summary.monitoring.skipped'] = 1
                                     inc['summary.monitoring.pending'] = -1
                         elif eaction in ('deploy_collectd_finished',
                                          'enable_monitoring_failed'):
-                            assert 'monitoring' in pr_story['summary']
+                            assert 'monitoring' in prev_story['summary']
                             inc['summary.monitoring.pending'] = -1
                             if not event['error']:
                                 inc['summary.monitoring.success'] = 1
@@ -581,7 +575,7 @@ def log_story(event, _mongo_conn=None):
                                 inc['summary.monitoring.error'] = 1
                         elif eaction in ('deployment_script_finished',
                                          'script_finished'):
-                            assert 'script' in pr_story['summary']
+                            assert 'script' in prev_story['summary']
                             inc['summary.script.pending'] = -1
                             if not event['error']:
                                 inc['summary.script.success'] = 1
@@ -592,9 +586,8 @@ def log_story(event, _mongo_conn=None):
                         update = {key: val for key, val in update.items()
                                   if val}
                         if update:
-                            log.error('LOG_STORY UPDATE create: %s', update)
                             conn['mist'].stories.update(
-                                {'story_id': pr_story['story_id']}, update
+                                {'story_id': prev_story['story_id']}, update
                             )
                         story = coll.find_one({'story_id': story['story_id']})
                         update = {}
@@ -606,8 +599,7 @@ def log_story(event, _mongo_conn=None):
             update = {key: val for key, val in update.items()
                       if val}
             if update:
-                log.error('LOG_STORY UPDATE: %s', update)
-                conn['mist'].stories.update({'story_id': pr_story['story_id']},
+                conn['mist'].stories.update({'story_id': prev_story['story_id']},
                                             update)
         ret.append((story['story_id'], story['type']))
     if not _mongo_conn:
