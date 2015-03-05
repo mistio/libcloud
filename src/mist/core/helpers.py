@@ -99,6 +99,8 @@ def logging_view_decorator(func):
             log_dict['machine_id'] = request.matchdict['machine']
         if 'script_id' in request.matchdict:
             log_dict['script_id'] = request.matchdict['script_id']
+        if 'rule' in request.matchdict:
+            log_dict['rule_id'] = request.matchdict['rule']
 
         # log params
         params = dict(params_from_request(request))
