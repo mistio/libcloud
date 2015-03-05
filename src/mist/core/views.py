@@ -1442,6 +1442,7 @@ def rule_triggered(request):
     triggered = bool(int(params['triggered']))
     timestamp = int(float(params['since']))
     notification_level = int(params['notification_level'])
+    incident_id = str(params['incident_id'])
 
     user = user_from_uuid(machine_uuid)
     backend_id, machine_id = user.resolve_uuid(machine_uuid)
@@ -1457,7 +1458,8 @@ def rule_triggered(request):
 
     mist.core.methods.rule_triggered(user, backend_id, machine_id, rule_id,
                                      value, triggered, timestamp,
-                                     notification_level)
+                                     notification_level,
+                                     incident_id=incident_id)
     return OK
 
 
