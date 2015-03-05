@@ -69,6 +69,22 @@ EXCLUDED = {
     'zorid@riseup.net',
     'igua@riseup.net',
     'el06077@mail.ntua.gr',
+    'demo@mist.io',
+    'cpsaltis@mist.io',
+    'chpsaltis@gmail.com',
+    'ananos.priv@mist.io',
+    'ananos@cc.ece.ntua.gr',
+    'ananos@ece.ntua.gr',
+    'ananos@cslab.ece.ntua.gr',
+    'ananos@unweb.me',
+    'ananos@mist.io',
+    'dimo@unweb.me',
+    'dimo@mist.io',
+    'dimo@timebit.io',
+    'dimo@indy.gr',
+    'gtsop@mist.io',
+    'd@tsiou.gr',
+    'info@peroulaki.gr',
 }
 
 USERS = []
