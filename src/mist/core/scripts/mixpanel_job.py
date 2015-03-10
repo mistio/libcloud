@@ -36,6 +36,7 @@ EVENTS = {
         'register',
         'logout',
         'purchase_plan',
+        'set_password',
     ),
     'incident': (
         'login_rate_limiting',
