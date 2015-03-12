@@ -642,7 +642,8 @@ def log_story(event, _mongo_conn=None):
 
 def get_stories(story_type='', email='', backend_id='', machine_id='',
                 script_id='', rule_id='',
-                error=False, pending=True, **kwargs):
+                error=False, pending=None, sort='started_at', sort_order=-1,
+                limit=0, **kwargs):
     query = kwargs
     if story_type:
         query['type'] = story_type
@@ -656,14 +657,16 @@ def get_stories(story_type='', email='', backend_id='', machine_id='',
         query['script_id'] = script_id
     if rule_id:
         query['rule_id'] = rule_id
-    if pending:
+    if pending is True:
         query['finished_at'] = 0
+    elif pending is False:
+        query['finished_at'] = {'$ne': 0}
     if error:
         query['error'] = {'$nin': [None, False]}
 
     conn = MongoClient(config.MONGO_URI)
     coll = conn['mist'].stories
-    stories = list(conn['mist'].stories.find(query or {}))
+    stories = list(coll.find(query or {}).sort(sort, sort_order).limit(limit))
     log_ids = [ObjectId(log_id)
                for story in stories for log_id in story['log_ids']]
     events = {}
@@ -691,7 +694,7 @@ def get_stories(story_type='', email='', backend_id='', machine_id='',
 
 
 def get_story(story_id):
-    stories = get_stories(story_id=story_id, pending=False)
+    stories = get_stories(story_id=story_id)
     if not stories:
         raise NotFoundError(story_id)
     if len(stories) > 1:

@@ -1590,7 +1590,7 @@ def show_script(request):
     script = user.get_script(script_id)
     ret_dict = script.as_dict()
     jobs = mist.core.helpers.get_stories(
-        'job', user.email, script_id=script_id, pending=False
+        'job', user.email, script_id=script_id
     )
     ret_dict['jobs'] = [job['job_id'] for job in jobs]
     return ret_dict
