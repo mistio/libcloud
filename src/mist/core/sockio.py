@@ -150,9 +150,9 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
         if stype == 'incident':
             closed = get_stories(
                 stype, email=self.enforce_logs_for, limit=10,
-                finished_at={'$ne': 0, '$lt': time.time() - 7 * 24 * 60 * 60},
+                finished_at={'$gt': time.time() - 7 * 24 * 60 * 60},
             )
-            log.info('Will emit %d closed_incidents for %s', len(stories),
+            log.info('Will emit %d closed_incidents for %s', len(closed),
                      self.user.email)
             stories.extend(closed)
         if stories:
