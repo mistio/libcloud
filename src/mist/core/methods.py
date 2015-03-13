@@ -706,26 +706,25 @@ def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
         else:
             raise BadRequestError("Metric '%s' is not a builtin rule metric, "
                                   "nor defined in user.metrics." % rule.metric)
-        if not metric.name:
-            metric.name = rule.metric.replace(".", " ").capitalize()
-        label = metric.name
-        fval = metric.format_value(value)
+        label = metric.name or rule.metric.replace(".", " ")
         if rule.operator == 'lt':
-            operator = "less than"
+            operator = '<'
         elif rule.operator == 'gt':
-            operator = "greater than"
+            operator = '>'
         else:
             operator = rule.operator
         fthresh = metric.format_value(rule.value)
-        # rules are always checked for the last minute and the first notification
-        # is sent reminder_offset secs after the rule is triggered. This creates
-        # the false impression that the rule is being checked for the last
-        # 1 + reminder_offset / 60 minutes
-        period = int(1 + rule.reminder_offset / 60)
-        condition = "%s of %s %s %s for %d mins" % (rule.aggregate,
-                                                    metric.name,
-                                                    operator, fthresh,
-                                                    period)
+        condition = '%s %s %s' % (label, operator, fthresh)
+        if rule.aggregate in ('any', 'avg'):
+            condition += ' for %s value' % rule.aggregate
+        if rule.reminder_offset:
+            # rules are always checked for the last minute and the first notification
+            # is sent reminder_offset secs after the rule is triggered. This creates
+            # the false impression that the rule is being checked for the last
+            # 1 + reminder_offset / 60 minutes
+            period = int(1 + rule.reminder_offset / 60)
+            condition += ' within %s mins' % period
+        fval = metric.format_value(value)
 
     state = "WARNING" if triggered else "OK"
     # calculate nice host label
