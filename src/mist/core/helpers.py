@@ -144,8 +144,15 @@ def logging_view_decorator(func):
         try:
             bdict = json.loads(response.body)
             for key in ('job_id', ):
-                if key in bdict:
+                if key in bdict and key not in log_dict:
                     log_dict[key] = bdict[key]
+            if 'backend' in bdict and 'backend_id' not in log_dict:
+                log_dict['backend_id'] = bdict['backend']
+            if 'machine' in bdict and 'machine_id' not in log_dict:
+                log_dict['machine_id'] = bdict['machine']
+            if log_dict['action'] == 'update_rule':
+                if 'id' in bdict and 'rule_id' not in log_dict:
+                    log_dict['rule_id'] = bdict['id']
             for key in ('priv', ):
                 if key in bdict:
                     bdict[key] = '***CENSORED***'
