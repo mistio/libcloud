@@ -37,6 +37,9 @@ EVENTS = {
         'logout',
         'purchase_plan',
         'set_password',
+        'run_script',
+        'add_script',
+        'delete_script',
     ),
     'incident': (
         'login_rate_limiting',
@@ -178,6 +181,10 @@ def push_events(start=0, mp=None):
             if email not in USERS:
                 USERS.append(email)
             mp.track(email, ename, event)
+            if action == 'connect':
+                mp.people_set(email, {
+                    'Last Connected': nice_date(event['time']),
+                })
         except Exception as exc:
             log.error("Error pushing log entry %s, %s, %s: %r",
                       email, ename, event, exc)
