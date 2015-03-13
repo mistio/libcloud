@@ -494,6 +494,7 @@ def log_story(event, _mongo_conn=None):
     req_closes_inc = ('update_rule', 'delete_rule', 'destroy_machine',
                       'disable_monitoring')
     if event.get('email') and etype == 'request' and eaction in req_closes_inc:
+        log.error('event will close incident(s): %s', event)
         incident_stories = []
         # find all open incidents matching this event
         query = {'email': event['email'], 'type': 'incident', 'finished_at': 0}
@@ -502,7 +503,9 @@ def log_story(event, _mongo_conn=None):
                 query[key] = event[key]
         # append them to prev_stories so that the event will be logged there
         # and the incident will be closed
+        log.error('incidents query: %s', query)
         for story in conn['mist'].stories.find(query):
+            log.error('Found incident to be closed: %s', story)
             prev_stories.append(story)
 
     ret = []
