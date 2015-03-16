@@ -1276,6 +1276,25 @@ px      68    160    252    344    436    528    620    712    804    896    */
     width: 200px;
 }
 
+#prov-docker {
+    background: url('providers/docker.png')  center no-repeat;
+    height: 110px;
+    width: 200px;
+}
+
+#prov-kvm {
+    background: url('providers/kvm.png')  center no-repeat;
+    height: 110px;
+    width: 200px;
+}
+
+#prov-hostvirtual {
+    background: url('providers/hostvirtual.png')  center no-repeat;
+    height: 110px;
+    width: 200px;
+}
+
+
 /* Bottom Signup button */
 
 #bottom-signup-div-wrap {

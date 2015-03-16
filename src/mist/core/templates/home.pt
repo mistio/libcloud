@@ -40,6 +40,9 @@
                   <span id="prov-azure" class="provider-icon"></span>
                   <span id="prov-vcloud" class="provider-icon"></span>
                   <span id="prov-indonesian" class="provider-icon"></span>
+                  <span id="prov-docker" class="provider-icon"></span>
+                  <span id="prov-kvm" class="provider-icon"></span>
+                  <span id="prov-hostvirtual" class="provider-icon"></span>
                 </div> 
               </div>
             </div>
@@ -47,8 +50,8 @@
             <div id="control" class="wrap-section">
               <div class="section">
 
-                <h2 class="section-title">Control from everywhere</h2>                
-                                  
+                <h2 class="section-title">Control from everywhere</h2>
+
                 <ul>
                   <li>Send commands securely from your phone or tablet.</li>
                   <li>Spin up and bootstrap new servers.</li>
