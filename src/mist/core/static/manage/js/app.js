@@ -17,6 +17,8 @@ require.config({
     }
 });
 
+var DEBUG_SOCKET = true;
+
 // Load our app
 define( 'app', [
     'jquery',
@@ -107,7 +109,6 @@ define( 'app', [
 
         window.Mist = App;
         App.set('ajax', new AJAX(CSRF_TOKEN));
-        App.set('debugSocket', true);
         App.set('baseUrl', window.location.href.split('/manage')[0]);
 
         CSRF_TOKEN = null;
@@ -417,19 +418,10 @@ define( 'app', [
             return [string];
         };
 
-        window.EventHandler = Ember.Object.extend(Ember.Evented, {});
-
     	App.set('logs', new Socket({
-    	    keepAlive: true,
     	    namespace: '/manage_logs',
             onInit: function (socket) {
-                socket.on('open_sessions', function (sessions) {
-                    Mist.set('openSessions', sessions);
-                })
-                socket.on('open_shells', function (shells) {
-                    Mist.set('openShells', shells);
-                });
-                socket.emit('ready');
+                setupLogsSocketEvents(socket);
             }
     	}));
 
@@ -520,6 +512,8 @@ define( 'app', [
 
 function Socket (args) {
 
+    if (!window.EventHandler)
+        window.EventHandler = Ember.Object.extend(Ember.Evented, {});
 
     return Ember.Object.extend({
 
@@ -559,31 +553,34 @@ function Socket (args) {
         }.on('init'),
 
 
-        on: function () {
+        on: function (event) {
             var that = this;
-            var event = arguments[0];
             var events = this.get('events');
             var socket = this.get('socket');
 
             events.on.apply(events, arguments);
             if (!socket.$events || !socket.$events[event])
                 socket.on(event, function (response) {
-                    that._log('RECEIVE', event, response);
+                    that._log('/'+ event, 'RECEIVE', response);
                     events.trigger.call(events, event, response);
                 });
+            return this;
         },
 
 
         off: function () {
             var events = this.get('events');
             events.off.apply(events, arguments);
+            return this;
         },
 
 
         emit: function () {
-            this._log('EMIT', slice(arguments));
+            var args = slice(arguments)
+            this._log('/'+args[0], 'EMIT', args);
             var socket = this.get('socket');
             socket.emit.apply(socket, arguments);
+            return this;
         },
 
 
@@ -594,6 +591,7 @@ function Socket (args) {
             if (socket.$events)
                 for (event in socket.$events)
                     delete socket.$events[event];
+            return this;
         },
 
 
@@ -611,7 +609,7 @@ function Socket (args) {
             if (socket.socket.connected) {
                 this._log('connected');
                 if (callback instanceof Function)
-                    callback(this);
+                    callback();
                 if (this.onConnect instanceof Function)
                     this.onConnect(this);
             } else if (socket.socket.connecting) {
@@ -650,10 +648,10 @@ function Socket (args) {
 
 
         _log: function () {
-            if (!Mist.get('debugSocket'))
+            if (!DEBUG_SOCKET)
                 return;
             var args = slice(arguments);
-            var preText = Mist.prettyTime(new Date()) +
+            var preText = new Date().getPrettyTime() +
                 ' | ' + this.get('namespace');
             args.unshift(preText);
             console.log.apply(console, args);
@@ -661,6 +659,32 @@ function Socket (args) {
 
     }).create(args);
 }
+
+
+function setupLogsSocketEvents (socket, callback) {
+
+    App.setProperties({
+        openIncidents: new Array(),
+        openSessions: new Array(),
+        openShells: new Array(),
+    });
+
+    socket.on('open_incidents', function (openIncidents) {
+        require(['app/models/story'], function (StoryModel) {
+            var models = openIncidents.map(function (incident) {
+                return StoryModel.create(incident);
+            });
+            Mist.set('openIncidents', models);
+        });
+    }).on('open_sessions', function (sessions) {
+        Mist.set('openSessions', sessions);
+    }).on('open_shells', function (shells) {
+        Mist.set('openShells', shells);
+    }).emit('ready');
+
+    if (callback)
+        callback();
+};
 
 
 //LOGLEVEL comes from home python view and home.pt
@@ -721,6 +745,122 @@ function forIn () {
 function slice (args) {
     return Array.prototype.slice.call(args);
 };
+
+
+//
+//
+//  PROTOTYPE EXTENTIONS
+//
+//
+
+
+
+String.prototype.decapitalize = function () {
+    return this.charAt(0).toLowerCase() + this.slice(1);
+};
+
+Date.prototype.isFuture = function () {
+    return this > new Date();
+};
+
+Date.prototype.getPrettyTime = function (noSeconds) {
+
+    var hour = this.getHours();
+    var min = this.getMinutes();
+    var sec = this.getSeconds();
+
+    var ret = (hour < 10 ? '0' : '') + hour + ':' +
+        (min < 10 ? '0' : '') + min +
+        (noSeconds ? '' : (':' + (sec < 10 ? '0' : '') + sec));
+
+    return ret;
+}
+
+Date.prototype.getPrettyDate = function (shortMonth) {
+    return this.getMonthName(shortMonth) + ' ' + this.getDate() + ', ' + this.getFullYear();
+}
+
+Date.prototype.getPrettyDateTime = function (shortMonth, noSeconds) {
+    return this.getPrettyDate(shortMonth) + ', ' + this.getPrettyTime(noSeconds);
+}
+
+Date.prototype.getMonthName = function (short) {
+    if (short)
+        return ['Jan','Feb','Mar','Apr','May','Jun','Jul',
+            'Aug','Sep','Oct','Nov','Dec'][this.getMonth()];
+    return ['January','February','March','April','May','June','July',
+        'August','September','October','November','December'][this.getMonth()];
+}
+
+Date.prototype.diffToString = function (date) {
+
+    var diff = this - date;
+    var ret = '';
+
+    if (diff < TIME_MAP.MINUTE)
+        ret = parseInt(diff / TIME_MAP.SECOND) + ' sec';
+    else if (diff < TIME_MAP.HOUR)
+        ret = parseInt(diff / TIME_MAP.MINUTE) + ' min';
+    else if (diff < TIME_MAP.DAY)
+        ret = parseInt(diff / TIME_MAP.HOUR) + ' hour';
+    else if (diff < TIME_MAP.MONTH)
+        ret = parseInt(diff / TIME_MAP.DAY) + ' day';
+    else if (diff < TIME_MAP.YEAR)
+        ret = parseInt(diff / TIME_MAP.MONTH) + ' month';
+    else
+        ret = 'TOO LONG!';
+
+    // Add 's' for plural
+    if (ret.split(' ')[0] != '1')
+        ret = ret + 's';
+
+    return ret;
+};
+
+Date.prototype.getTimeFromNow = function () {
+
+    var now = new Date();
+    var diff = now - this;
+    var ret = '';
+
+    if (diff < 10 * TIME_MAP.SECOND)
+        ret = 'Now';
+
+    else if (diff < TIME_MAP.MINUTE)
+        ret = parseInt(diff / TIME_MAP.SECOND) + ' sec';
+
+    else if (diff < TIME_MAP.HOUR)
+        ret = parseInt(diff / TIME_MAP.MINUTE) + ' min';
+
+    else if (diff < TIME_MAP.DAY)
+        ret = parseInt(diff / TIME_MAP.HOUR) + ' hour';
+
+    else if (diff < 2 * TIME_MAP.DAY)
+        ret = 'Yesterday';
+
+    else if (diff < TIME_MAP.YEAR)
+        ret = this.getMonthName(true) +  ' ' + this.getDate();
+
+    if (ret.indexOf('sec') > -1 ||
+        ret.indexOf('min') > -1 ||
+        ret.indexOf('hour') > -1) {
+
+        // Add 's' for plural
+        if (ret.split(' ')[0] != '1')
+            ret = ret + 's';
+
+        ret = ret + ' ago';
+    }
+
+    return ret;
+}
+
+
+Array.prototype.toStringByProperty = function (property) {
+    return this.map(function (object) {
+        return object[property];
+    }).join(', ');
+}
 
 
 var TIME_MAP = {
