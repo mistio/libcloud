@@ -101,13 +101,13 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
             callback=lambda msg: self.emit_event(msg.body),
             email=self.enforce_logs_for or '*'
         )
-        self.send_stories()
+        for stype in ('incident', 'job', 'shell', 'session'):
+            self.send_stories(stype)
 
     def emit_event(self, event):
         log.info('Received event from amqp')
         if event.get('_stories'):
-            stypes = set([stype for sid, stype in event['_stories']])
-            for stype in stypes:
+            for stype in set([stype for sid, stype in event['_stories']]):
                 self.send_stories(stype)
         event = self.filter_log_entry(event)
         if event:
@@ -142,20 +142,21 @@ class LogsNamespace(mist.io.sockio.CustomNamespace):
                 logs.append(entry)
         self.emit('logs', logs)
 
-    def send_stories(self, stype=''):
-        if not stype:
-            stories = {'shell': [], 'session': [], 'incident': [], 'job': []}
-        else:
-            stories = {stype: []}
-        for story in get_stories(stype, email=self.enforce_logs_for):
-            if story.get('type') in stories:
-                stories[story['type']].append(story)
-            else:
-                log.error("unknown type for story %s", story)
-        for key in stories:
-            ename = 'open_%ss' % key
-            log.info('Emitting pending stories %s %s', ename, stories[key])
-            self.emit(ename, stories[key])
+    def send_stories(self, stype):
+        stories = get_stories(stype, email=self.enforce_logs_for, pending=True)
+        ename = 'open_%ss' % stype
+        log.info('Will emit %d %s for %s', len(stories), ename,
+                 self.user.email)
+        if stype == 'incident':
+            closed = get_stories(
+                stype, email=self.enforce_logs_for, limit=10,
+                finished_at={'$gt': time.time() - 7 * 24 * 60 * 60},
+            )
+            log.info('Will emit %d closed_incidents for %s', len(closed),
+                     self.user.email)
+            stories.extend(closed)
+        if stories:
+            self.emit(ename, stories)
 
     def filter_log_entry(self, log_entry):
         log_entry.pop('_exc', None)
