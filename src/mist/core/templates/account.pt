@@ -37,7 +37,7 @@
                 baseUrl: 'core/account/js/',
                 paths: {
                     //the optimized mist.js source file.
-                    "app": "../build/mist-1423233032"
+                    "app": "../build/mist-1426624929"
                 }
             });
             require(["app"]);
