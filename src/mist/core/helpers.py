@@ -491,9 +491,9 @@ def log_story(event, _mongo_conn=None):
                     new_stories.append(_story)
     ## manual discovery of relevant stories for specific cases
     # close any relevant incidents if appropriate
-    req_closes_inc = ('update_rule', 'delete_rule', 'destroy_machine',
-                      'disable_monitoring')
-    if event.get('email') and etype == 'request' and eaction in req_closes_inc:
+    closes_inc = ('update_rule', 'delete_rule', 'destroy_machine',
+                  'disable_monitoring')
+    if event.get('email') and eaction in closes_inc:
         log.error('event will close incident(s): %s', event)
         incident_stories = []
         # find all open incidents matching this event
@@ -569,7 +569,7 @@ def log_story(event, _mongo_conn=None):
                 update['$set']['finished_at'] = event['time']
         elif stype == 'incident':
             # close incident if a relevent request specified above
-            if etype == 'request' and eaction in req_closes_inc:
+            if eaction in closes_inc:
                 update['$set']['finished_at'] = event['time']
             # or if we got a rule_untriggered log entry
             elif etype == 'incident' and eaction == 'rule_untriggered':

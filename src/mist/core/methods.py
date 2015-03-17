@@ -848,13 +848,18 @@ def _nodata_action(user, backend_id, machine_id, triggered,
     for a user defined rule."""
     NOTIFICATION_THRESHOLD = 3  # 24 hours
     if triggered and notification_level == NOTIFICATION_THRESHOLD:
-        disable_monitoring(user, backend_id, machine_id, no_ssh=True)
         action = "Disable monitoring"
     else:
         action = "Alert"
     if notification_level in (0, NOTIFICATION_THRESHOLD):
         _log_alert(user, None, None, triggered, timestamp, incident_id,
                    backend_id, machine_id, action)
+    if triggered and notification_level == NOTIFICATION_THRESHOLD:
+        disable_monitoring(user, backend_id, machine_id, no_ssh=True)
+        # extra log for disable_monitoring call to close all incidents
+        log_event(user.email, 'incident', 'disable_monitoring',
+                  backend_id=backend_id, machine_id=machine_id,
+                  incident_id=incident_id)
 
     _alert_action(
         user,
