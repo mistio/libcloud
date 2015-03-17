@@ -547,6 +547,8 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step='', metrics=
     if resp.status_code != 200:
         log.error("Error getting stats: %d: %s",
                   resp.status_code, resp.text)
+        if resp.status_code == 400:
+            raise BadRequestError(resp.text.replace('Bad Request: ', ''))
         raise ServiceUnavailableError()
     data = _clean_monitor_metrics(user, resp.json())
 
@@ -706,26 +708,25 @@ def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
         else:
             raise BadRequestError("Metric '%s' is not a builtin rule metric, "
                                   "nor defined in user.metrics." % rule.metric)
-        if not metric.name:
-            metric.name = rule.metric.replace(".", " ").capitalize()
-        label = metric.name
-        fval = metric.format_value(value)
+        label = metric.name or rule.metric.replace(".", " ")
         if rule.operator == 'lt':
-            operator = "less than"
+            operator = '<'
         elif rule.operator == 'gt':
-            operator = "greater than"
+            operator = '>'
         else:
             operator = rule.operator
         fthresh = metric.format_value(rule.value)
-        # rules are always checked for the last minute and the first notification
-        # is sent reminder_offset secs after the rule is triggered. This creates
-        # the false impression that the rule is being checked for the last
-        # 1 + reminder_offset / 60 minutes
-        period = int(1 + rule.reminder_offset / 60)
-        condition = "%s of %s %s %s for %d mins" % (rule.aggregate,
-                                                    metric.name,
-                                                    operator, fthresh,
-                                                    period)
+        condition = '%s %s %s' % (label, operator, fthresh)
+        if rule.aggregate in ('any', 'avg'):
+            condition += ' for %s value' % rule.aggregate
+        if rule.reminder_offset:
+            # rules are always checked for the last minute and the first notification
+            # is sent reminder_offset secs after the rule is triggered. This creates
+            # the false impression that the rule is being checked for the last
+            # 1 + reminder_offset / 60 minutes
+            period = int(1 + rule.reminder_offset / 60)
+            condition += ' within %s mins' % period
+        fval = metric.format_value(value)
 
     state = "WARNING" if triggered else "OK"
     # calculate nice host label
@@ -770,7 +771,7 @@ def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
     }
 
 
-def _log_alert(user, rule_id, value, triggered, timestamp,
+def _log_alert(user, rule_id, value, triggered, timestamp, incident_id,
                backend_id='', machine_id='', action='', **kwargs):
     info = _alert_pretty_details(
         user, rule_id, value, triggered, timestamp,
@@ -788,12 +789,14 @@ def _log_alert(user, rule_id, value, triggered, timestamp,
         'machine_name': info['name'],
         'host': info['host'],
         'rule_action': info['action'],
+        'incident_id': incident_id,
+        'rule_id': rule_id,
     }
     event_kwargs.update(kwargs)
     log_event(**event_kwargs)
 
 
-def _alert_action(user, rule_id, value, triggered, timestamp,
+def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
                  backend_id='', machine_id='', action=''):
     """Notify user that alert was triggered.
 
@@ -840,18 +843,23 @@ def _alert_action(user, rule_id, value, triggered, timestamp,
 
 
 def _nodata_action(user, backend_id, machine_id, triggered,
-                   notification_level, timestamp):
+                   notification_level, timestamp, incident_id):
     """This is called when a nodata rule is triggered or when there is no data
     for a user defined rule."""
     NOTIFICATION_THRESHOLD = 3  # 24 hours
     if triggered and notification_level == NOTIFICATION_THRESHOLD:
-        disable_monitoring(user, backend_id, machine_id, no_ssh=True)
         action = "Disable monitoring"
     else:
         action = "Alert"
     if notification_level in (0, NOTIFICATION_THRESHOLD):
-        _log_alert(user, None, None, triggered, timestamp, backend_id,
-                   machine_id, action)
+        _log_alert(user, None, None, triggered, timestamp, incident_id,
+                   backend_id, machine_id, action)
+    if triggered and notification_level == NOTIFICATION_THRESHOLD:
+        disable_monitoring(user, backend_id, machine_id, no_ssh=True)
+        # extra log for disable_monitoring call to close all incidents
+        log_event(user.email, 'incident', 'disable_monitoring',
+                  backend_id=backend_id, machine_id=machine_id,
+                  incident_id=incident_id)
 
     _alert_action(
         user,
@@ -859,6 +867,7 @@ def _nodata_action(user, backend_id, machine_id, triggered,
         value=None,
         triggered=triggered,
         timestamp=timestamp,
+        incident_id=incident_id,
         backend_id=backend_id,
         machine_id=machine_id,
         action=action
@@ -866,7 +875,8 @@ def _nodata_action(user, backend_id, machine_id, triggered,
 
 
 def rule_triggered(user, backend_id, machine_id, rule_id,
-                   value, triggered, timestamp, notification_level):
+                   value, triggered, timestamp, notification_level,
+                   incident_id):
     machine = user.backends[backend_id].machines[machine_id]
     if not machine.hasMonitoring:
         raise NotFoundError("Machine doesn't have monitoring enabled.")
@@ -877,7 +887,7 @@ def rule_triggered(user, backend_id, machine_id, rule_id,
         else:
             log.info("NoData rule: back to normal")
         return _nodata_action(user, backend_id, machine_id, triggered,
-                              notification_level, timestamp)
+                              notification_level, timestamp, incident_id)
     if rule_id not in user.rules:
         raise NotFoundError("Rule '%s'." % rule_id)
 
@@ -885,8 +895,8 @@ def rule_triggered(user, backend_id, machine_id, rule_id,
     rule = user.rules[rule_id]
     if rule.action == 'alert':
         if notification_level == 0:
-            _log_alert(user, rule_id, value, triggered, timestamp)
-        _alert_action(user, rule_id, value, triggered, timestamp)
+            _log_alert(user, rule_id, value, triggered, timestamp, incident_id)
+        _alert_action(user, rule_id, value, triggered, timestamp, incident_id)
     elif rule.action == 'command':
         log.info("Executing command '%s' for machine with uuid '%s' for user "
                  "%s", rule.command, machine.uuid, user.email)
@@ -899,14 +909,17 @@ def rule_triggered(user, backend_id, machine_id, rule_id,
                 except:
                     _log_alert(user, rule_id, value, triggered, timestamp,
                                action=action, output=output,
-                               error="Couldn't execute command.")
+                               error="Couldn't execute command.",
+                               incident_id=incident_id)
                     raise InternalServerError("Could not execute command.")
                 _log_alert(user, rule_id, value, triggered, timestamp,
-                           action=action, output=output)
+                           incident_id=incident_id, action=action,
+                           output=output)
                 action += "\nOutput: %s" % output
             else:
                 action += " -- Reminder %d" % (notification_level)
-        _alert_action(user, rule_id, value, triggered, timestamp, action=action)
+        _alert_action(user, rule_id, value, triggered, timestamp,
+                      incident_id=incident_id, action=action)
     elif rule.action == 'reboot':
         if triggered:
             if notification_level == 0:
@@ -916,17 +929,18 @@ def rule_triggered(user, backend_id, machine_id, rule_id,
                     reboot_machine(user, rule.backend, rule.machine)
                 except Exception as exc:
                     _log_alert(user, rule_id, value, triggered, timestamp,
-                               error="Couldn't reboot machine.")
+                               incident_id, error="Couldn't reboot machine.")
                     log.error("Error %r rebooting machine with uuid '%s' for user "
                               "'%s'.", exc, machine.uuid, user.email)
                     raise InternalServerError()
                 action = rule.action
-                _log_alert(user, rule_id, value, triggered, timestamp)
+                _log_alert(user, rule_id, value, triggered, timestamp,
+                           incident_id)
             else:
                 action = "%s -- Reminder %d" % (rule.action,
                                                 notification_level)
             _alert_action(user, rule_id, value, triggered,
-                          timestamp, action=action)
+                          timestamp, incident_id, action=action)
     elif rule.action == 'destroy':
         if triggered:
             if notification_level == 0:
@@ -936,12 +950,14 @@ def rule_triggered(user, backend_id, machine_id, rule_id,
                     destroy_machine(user, rule.backend, rule.machine)
                 except Exception as exc:
                     _log_alert(user, rule_id, value, triggered, timestamp,
-                               error="Couldn't destroy machine.")
+                               incident_id, error="Couldn't destroy machine.")
                     log.error("Error %r rebooting machine with uuid '%s' for "
                               "user '%s'.", exc, machine.uuid, user.email)
                     raise InternalServerError()
-                _log_alert(user, rule_id, value, triggered, timestamp)
-                _alert_action(user, rule_id, value, triggered, timestamp)
+                _log_alert(user, rule_id, value, triggered, timestamp,
+                           incident_id)
+                _alert_action(user, rule_id, value, triggered, timestamp,
+                              incident_id)
             else:
                 log.error("We still get triggered to destroy!!!")
                 raise MachineNotFoundError()

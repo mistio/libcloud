@@ -58,18 +58,88 @@
             </li>
         </ul>
 
-        {{#if Mist.openSessions}}
-            Open sessions {{Mist.openSessions.length}} :
-            {{#each Mist.openSessions}}
-                <div>{{this.email}}</div>
-            {{/each}}
-        {{/if}}
-
-        {{#if Mist.openShells}}
-            Open shells {{Mist.openShells.length}} :
-            {{#each Mist.openShells}}
-                <div>{{this.email}}</div>
-            {{/each}}
-        {{/if}}
+        <div class="ui-grid-b">
+            <div {{bind-attr class="view.hasIncidents::no-width :ui-block-a"}}>
+                <div class="ui-body">
+                    <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents header">
+                        <li class="ui-li-divider ui-bar-a ui-first-child">Incidents</li>
+                        <li class="ui-li-divider ui-bar-a ui--child" style="display:none;"></li>
+                    </ul>
+                    <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents">
+                        {{#each Mist.openIncidents}}
+                            {{#unless this.isClosed}}
+                                <li class="ui-bar-b incident">
+                                    <a class="ui-icon-alert ui-btn ui-btn-icon-right"
+                                        {{action "incidentClicked" this target="view"}}>
+                                        <span class="machine">
+                                            {{this.machineName}}:
+                                        </span>
+                                        <span class="rule-condition">
+                                            {{this.ruleText}}
+                                        </span>
+                                        <span class="time">
+                                            {{this.prettyTime}}
+                                        </span>
+                                        {{this.email}}
+                                    </a>
+                                </li>
+                            {{/unless}}
+                        {{/each}}
+                    </ul>
+                </div>
+            </div>
+            <div {{bind-attr class="view.hasSessions::no-width :ui-block-b"}}>
+                <div class="ui-body">
+                    <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents header">
+                        <li class="ui-li-divider ui-bar-a ui-first-child">Sessions</li>
+                        <li class="ui-li-divider ui-bar-a ui--child" style="display:none;"></li>
+                    </ul>
+                    <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents">
+                        {{#each Mist.openSessions}}
+                            <li class="ui-bar-a">
+                                <a class="ui-icon-user ui-btn ui-btn-icon-right"
+                                    {{action "sessionClicked" this target="view"}}>
+                                    <span class="machine">
+                                        {{this.email}}
+                                    </span>
+                                    <span class="rule-condition">
+                                        {{this.ruleText}}
+                                    </span>
+                                    <span class="time">
+                                        {{this.prettyTime}}
+                                    </span>
+                                </a>
+                            </li>
+                        {{/each}}
+                    </ul>
+                </div>
+            </div>
+            <div {{bind-attr class="view.hasShells::no-width :ui-block-b"}}>
+                <div class="ui-body">
+                    <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents header">
+                        <li class="ui-li-divider ui-bar-a ui-first-child">Shells</li>
+                        <li class="ui-li-divider ui-bar-a ui--child" style="display:none;"></li>
+                    </ul>
+                    <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents">
+                        {{#each Mist.openShells}}
+                            <li class="ui-bar-a">
+                                <a class="ui-icon-carat-r ui-btn ui-btn-icon-right"
+                                    {{action "shellClicked" this target="view"}}>
+                                    <span class="machine">
+                                        {{this.machineName}}:
+                                    </span>
+                                    <span class="rule-condition">
+                                        {{this.ruleText}}
+                                    </span>
+                                    <span class="time">
+                                        {{this.prettyTime}}
+                                    </span>
+                                </a>
+                            </li>
+                        {{/each}}
+                    </ul>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
