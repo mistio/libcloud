@@ -547,6 +547,8 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step='', metrics=
     if resp.status_code != 200:
         log.error("Error getting stats: %d: %s",
                   resp.status_code, resp.text)
+        if resp.status_code == 400:
+            raise BadRequestError(resp.text.replace('Bad Request: ', ''))
         raise ServiceUnavailableError()
     data = _clean_monitor_metrics(user, resp.json())
 
