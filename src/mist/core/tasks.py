@@ -3,6 +3,7 @@ import time
 import uuid
 import requests
 import StringIO
+import base64
 
 from celery.exceptions import SoftTimeLimitExceeded
 from mist.io.tasks import app
@@ -104,10 +105,12 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
     }
     started_at = time.time()
     machine_name = ''
+
+    user = mist.core.helpers.user_from_email(email)
+    backend = user.backends[backend_id]
+    provider = backend.provider
     try:
-        user = mist.core.helpers.user_from_email(email)
         script = user.get_script(script_id)
-        backend = user.backends[backend_id]
         if not host:
             for machine in mist.io.methods.list_machines(user, backend_id):
                 if machine['id'] == machine_id:
@@ -120,17 +123,24 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
                     break
         if not host:
             raise MistError("No host provided and none could be discovered.")
-        shell = mist.io.shell.Shell(host)
+        shell = mist.io.shell.Shell(host, provider)
         ret['key_id'], ret['ssh_user'] = shell.autoconfigure(
-            user, backend_id, machine_id, username, password, port
+            user, backend_id, machine_id, username=username, password=password, port=port
         )
         if script.location_type == 'inline':
             remote_path = "/tmp/mist_script_%s" % ret['job_id']
-            sftp = shell.ssh.open_sftp()
-            sftp.putfo(StringIO.StringIO(script.script), remote_path)
-            command = "chmod +x %s\n%s %s" % (remote_path, remote_path, params)
+            if str(provider) != "docker":
+                sftp = shell.ssh.open_sftp()
+                sftp.putfo(StringIO.StringIO(script.script), remote_path)
+                command = "chmod +x %s\n%s %s" % (remote_path, remote_path, params)
+            else:
+                encoded_string = base64.b64encode(script.script)
+                shell.command("echo %s | base64 --decode > %s\n" % (encoded_string, remote_path))
+                command = "chmod +x %s\n%s %s\n" % (remote_path, remote_path, params)
         else:
             if script.location_type == 'github':
+                log.error("###############################")
+                log.error("IT IS GITGUB")
                 url = 'https://api.github.com/repos/%s/tarball' % script.script
                 token = config.GITHUB_BOT_TOKEN
                 if token:
@@ -139,12 +149,17 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
                     headers = {}
                 resp = requests.get(url, headers=headers,
                                     allow_redirects=False)
+                log.error("###################################")
+                log.error("GOT RESPONSE")
+                log.error(resp.ok)
                 if resp.ok and resp.is_redirect and 'location' in resp.headers:
                     url = resp.headers['location']
             else:
                 url = script.script
             wparams = "-v"
             if script.exec_type == 'ansible':
+                log.error("###########################3")
+                log.error("IT IS ANSIBLE")
                 wparams += " -a"
                 params = '"%s"' % params.replace('"', r'\"')
             if params:
@@ -155,6 +170,9 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
             with open('src/run_script/run.py') as fobj:
                 wscript = fobj.read()
             command = "python - %s << EOF\n%s\nEOF\n" % (wparams, wscript)
+        log.error("##################################")
+        log.error("THIS IS THE COMMAND:")
+        log.error(command)
         ret['command'] = command
     except Exception as exc:
         ret['error'] = str(exc)
@@ -164,7 +182,13 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
     log.info('Script started: %s', ret)
     if not ret['error']:
         try:
+            log.error("#########################")
+            log.error("GOT IN")
+            log.error("#########################")
             exit_code, wstdout = shell.command(command)
+            log.error("############################")
+            log.error(exit_code)
+            log.error(wstdout)
             shell.disconnect()
             wstdout = wstdout.decode('utf-8', 'ignore')
             wstdout = wstdout.replace('\r\n', '\n').replace('\r', '\n')
