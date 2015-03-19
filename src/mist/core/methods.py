@@ -11,6 +11,7 @@ functions operating on objects imported from mist.core.model.
 
 """
 
+import re
 import uuid
 import struct
 import base64
@@ -1304,3 +1305,26 @@ def run_script(user, script_id, backend_id, machine_id, params=None):
                                      backend_id, machine_id, params=params,
                                      job_id=job_id)
     return job_id
+
+
+def deploy_and_assoc_python_plugin_from_script(user, backend_id, machine_id,
+                                               script_id, host):
+    script = user.get_script(script_id)
+    if script.exec_type != 'collectd_python_plugin':
+        raise BadRequestError("Script should have exec_type of "
+                              "'collectd_python_plugin'.")
+    # Construct plugin_id from script name
+    plugin_id = script.name.lower()
+    plugin_id = re.sub('[^a-z0-9_]+', '_', plugin_id)
+    plugin_id = re.sub('_+', '_', plugin_id)
+    plugin_id = re.sub('^_', '', plugin_id)
+    plugin_id = re.sub('_$', '', plugin_id)
+    ret = mist.io.methods.deploy_python_plugin(
+        user, backend_id, machine_id, plugin_id,
+        script.extra.get('value_type', 'gauge'), script.script, host
+    )
+    metric_id = ret['metric_id']
+    update_metric(user, metric_id=metric_id,
+                  name=script.name, unit=script.extra.get('value_unit', ''))
+    assoc_metric(user, backend_id, machine_id, metric_id)
+    return ret
