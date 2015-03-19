@@ -1199,16 +1199,17 @@ def remove_enterprise_plan(user):
 
 
 def add_script(user, name, script, location_type,
-               exec_type='executable', entrypoint='', description=''):
+               exec_type='executable', entrypoint='', description='',
+               **kwargs):
     if not name:
         raise RequiredParameterMissingError('name')
     if name in [script_obj.name for script_obj in user.get_scripts()]:
-        raise ConflictError("Script with same named '%s' exists" % name)
+        raise ConflictError("Script with same name '%s' exists" % name)
     if not script:
         raise RequiredParameterMissingError('script')
     if not location_type:
         raise RequiredParameterMissingError('location_type')
-    elif location_type == 'url':
+    if location_type == 'url':
         if not (script.startswith('http://') or script.startswith('https://')):
             raise BadRequestError("When 'location_type' is 'url', 'script' "
                                   "must be a valid url starting with "
@@ -1227,15 +1228,22 @@ def add_script(user, name, script, location_type,
             )
         script = '/'.join(parts)
     elif location_type == 'inline':
-        if exec_type != 'ansible' and not script.startswith('#!'):
-            raise BadRequestError("When 'location_type' is 'inline', 'script' "
-                                  "must start with a hashbang/shebang ('#!').")
+        if exec_type == 'executable' and not script.startswith('#!'):
+            raise BadRequestError(
+                "When 'exec_type' is 'executable' and 'location_type' is "
+                "'inline', 'script' must start with a hashbang/shebang ('#!')."
+            )
     else:
         raise BadRequestError("Param 'location_type' must be in "
                               "('url', 'github', 'inline').")
-    if exec_type not in ('executable', 'ansible'):
-        raise BadRequestError("Param 'exec_type' must be in "
-                              "('executable', 'ansible').")
+    if exec_type not in ('executable', 'ansible', 'collectd_python_plugin'):
+        raise BadRequestError(
+            "Param 'exec_type' must be in ('executable', 'ansible', "
+            "'collectd_python_plugin')."
+    )
+    if exec_type == 'collectd_python_plugin' and location_type != 'inline':
+        raise BadRequestError("When 'exec_type' is 'collectd_python_plugin', "
+                              "only allowed 'location_type' is 'inline'.")
     script_obj = Script()
     script_obj.script_id = uuid.uuid4().hex
     script_obj.user = user.email
@@ -1245,11 +1253,20 @@ def add_script(user, name, script, location_type,
     script_obj.exec_type = exec_type
     script_obj.entrypoint = entrypoint
     script_obj.script = script
+    script_obj.extra = kwargs
     script_obj.create()
     with user.lock_n_load():
         user.script_ids.append(script_obj.script_id)
         user.save()
     return script_obj.script_id
+
+
+def add_collectd_python_plugin_as_script(user, name, read_function,
+                                         value_type='gauge', value_unit=''):
+    script_id = add_script(user, name, read_function, 'inline',
+                           exec_type='collectd_python_plugin',
+                           value_type=value_type, value_unit=value_unit)
+    return script_id
 
 
 def delete_script(user, script_id):

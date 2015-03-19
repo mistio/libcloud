@@ -472,10 +472,14 @@ class Script(OODictMongo):
 
     user = StrField()
 
-    exec_type = StrField()  # must be in ('executable', 'ansible')
+    # exec_type must be in ('executable', 'ansible', 'collectd_python_plugin')
+    exec_type = StrField()
     location_type = StrField()  # must be in ('url', 'github', 'inline')
-    script = StrField()
-    entrypoint = StrField()
+    script = StrField()  # (url, repo, source code, depending on location_type)
+    entrypoint = StrField()  # used for url (if archive) and repos
+
+    # extra params, currently used only for collectd_python_plugin
+    extra = DictField()
 
     deleted = BoolField()
 

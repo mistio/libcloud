@@ -126,8 +126,14 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
         )
         if script.location_type == 'inline':
             remote_path = "/tmp/mist_script_%s" % ret['job_id']
+            source = script.script
+            if script.exec_type == 'collectd_python_plugin':
+                # wrap collectd python plugin so that it can run as script
+                if not source.startswith('#!'):
+                    source = '#!/usr/bin/env python\n\n' + source
+                source += '\n\nprint read()\n'
             sftp = shell.ssh.open_sftp()
-            sftp.putfo(StringIO.StringIO(script.script), remote_path)
+            sftp.putfo(StringIO.StringIO(source), remote_path)
             command = "chmod +x %s\n%s %s" % (remote_path, remote_path, params)
         else:
             if script.location_type == 'github':
