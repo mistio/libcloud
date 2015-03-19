@@ -31,6 +31,7 @@ def update_customer_data():
             created_at = user.activation_date,
             invitation_date = user.invitation_date,
             invitation_accepted = user.invitation_accepted,
+            activation_key = user.activation_key,
             backends = len(user.backends),
             keypairs = len(user.keypairs),
             feedback = user.feedback.submitted,
