@@ -49,7 +49,7 @@ def deploy_collectd(email, backend_id, machine_id, extra_vars, job_id='',
         for script_id in plugins:
             try:
                 ret = mist.core.methods.deploy_and_assoc_python_plugin_from_script(
-                    user, backend_id, machine_id, script_id, host
+                    user, backend_id, machine_id, script_id, ret_dict['host']
                 )
             except Exception as exc:
                 mist.core.helpers.log_event(
