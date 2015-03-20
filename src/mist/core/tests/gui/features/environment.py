@@ -29,17 +29,19 @@ def before_all(context):
         user.delete()
     except:
         pass
-
-    with MongoClient(config.MONGO_URI) as conn:
-        username = context.email
-        password = sha256(context.password1).hexdigest()
-        users = conn.mist.users
-        users.remove({'email' : username})
-        user = {'email': username,
-                'password': password,
-                'status': 'confirmed',
-                'role': 'Admin'}
-        users.save(user, safe=True)
+    try:
+        with MongoClient(config.MONGO_URI) as conn:
+            username = context.email
+            password = sha256(context.password1).hexdigest()
+            users = conn.mist.users
+            users.remove({'email' : username})
+            user = {'email': username,
+                    'password': password,
+                    'status': 'confirmed',
+                    'role': 'Admin'}
+            users.save(user, safe=True)
+    except:
+        pass
 
 
     context.mail_path = os.getcwd() + '/var/mail/'
