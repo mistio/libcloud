@@ -538,11 +538,10 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step='', metrics=
     # TODO: This should be defined by the user
     metrics = config.BUILTIN_METRICS.keys() + machine.metrics
 
-    params = [('metric', metric) for metric in metrics]
-    params += [('start', start), ('stop', stop), ('step', step)]
+    params = {'metrics': metrics, 'start': start, 'stop': stop, 'step': step}
     uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)
     try:
-        resp = requests.get(uri, params=params, timeout=8)
+        resp = requests.get(uri, data=json.dumps(params), timeout=8)
     except Exception as exc:
         log.error("Error getting stats: %r", exc)
         raise ServiceUnavailableError()
