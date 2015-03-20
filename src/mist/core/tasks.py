@@ -25,7 +25,8 @@ log = logging.getLogger(__name__)
 
 
 @app.task
-def deploy_collectd(email, backend_id, machine_id, extra_vars, job_id=''):
+def deploy_collectd(email, backend_id, machine_id, extra_vars, job_id='',
+                    plugins=None):
     user = mist.core.helpers.user_from_email(email)
     with user.lock_n_load():
         machine = user.backends[backend_id].machines[machine_id]
@@ -44,6 +45,26 @@ def deploy_collectd(email, backend_id, machine_id, extra_vars, job_id=''):
     ret_dict = mist.io.methods.deploy_collectd(user, backend_id, machine_id,
                                                extra_vars)
     error = False if ret_dict['success'] else (ret_dict['error_msg'] or True)
+    if not error:
+        for script_id in plugins:
+            try:
+                ret = mist.core.methods.deploy_and_assoc_python_plugin_from_script(
+                    user, backend_id, machine_id, script_id, host
+                )
+            except Exception as exc:
+                log_event(
+                    action='deploy_collectd_python_plugin',
+                    plugin_script_id=script_id, error=str(exc), **log_dict
+                )
+                if not error:
+                    error = "Deployment of '%s' plugin failed." % script_id
+            else:
+                log_event(
+                    action='deploy_collectd_python_plugin',
+                    plugin_script_id=script_id, metric_id=ret['metric_id'],
+                    stdout=ret['stdout'], **log_dict
+                )
+
     mist.core.helpers.log_event(action='deploy_collectd_finished',
                                 error=error,
                                 stdout=ret_dict['stdout'],
