@@ -47,6 +47,7 @@ class ShellNamespace(mist.io.sockio.ShellNamespace):
                            'event_type': 'shell'}
         self.started_at = 0
         self.capture = []
+        self.provider = ''
 
     def on_shell_open(self, data):
         self.started_at = time.time()

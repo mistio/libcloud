@@ -1,6 +1,7 @@
 import random
 import os
 from pymongo import MongoClient
+from hashlib import sha256
 
 from behaving import environment as benv
 from behaving.web.steps import *
@@ -28,6 +29,20 @@ def before_all(context):
         user.delete()
     except:
         pass
+    try:
+        with MongoClient(config.MONGO_URI) as conn:
+            username = context.email
+            password = sha256(context.password1).hexdigest()
+            users = conn.mist.users
+            users.remove({'email' : username})
+            user = {'email': username,
+                    'password': password,
+                    'status': 'confirmed',
+                    'role': 'Admin'}
+            users.save(user, safe=True)
+    except:
+        pass
+
 
     context.mail_path = os.getcwd() + '/var/mail/'
     benv.before_all(context)
