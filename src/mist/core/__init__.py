@@ -169,7 +169,7 @@ class CsrfMiddleware(object):
                           event_type='request',
                           action='csrf_validation',
                           error=True)
-                start_response('401 Unauthorized', [('Content-Type', 'text/plain')])
+                start_response('403 Forbidden', [('Content-Type', 'text/plain')])
                 return ["Invalid csrf token\n"]
 
         return self.app(environ, start_response)
