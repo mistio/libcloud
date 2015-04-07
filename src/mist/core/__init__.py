@@ -11,7 +11,7 @@ from mist.io import main as iomain
 from mist.core.cache import CacheMiddleware
 ## from mist.io import add_routes as add_routes_io
 from mist.core.config import SESSION_OPTS
-from mist.core.helpers import log_event, ip_from_request
+from mist.core.helpers import log_event, ip_from_request, params_from_request
 
 log = logging.getLogger(__name__)
 
@@ -151,7 +151,15 @@ class CsrfMiddleware(object):
             csrf_token = request.headers.get('Csrf-Token', '').lower()
             if csrf_token != session['csrf_token']:
                 log.error("Bad CSRF token '%s'", csrf_token)
-                log_event(email=session['email'],
+                if 'email' in session:
+                    email = session['email']
+                else:
+                    params = params_from_request(request)
+                    if 'email' in request:
+                        email = requests['email']
+                    else:
+                        email = ''
+                log_event(email=email,
                           request_method=request.method,
                           request_path=request.path,
                           request_ip=ip_from_request(request),
