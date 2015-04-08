@@ -90,11 +90,17 @@ def enable_monitoring(user, backend_id, machine_id,
         public_ips=public_ips
     )
 
-    command = mist.io.methods.get_deploy_collectd_manual_command(
+    unix_command = mist.io.methods.get_deploy_collectd_command_unix(
+        extra_vars['uuid'], extra_vars['password'], extra_vars['monitor']
+    )
+    windows_command = mist.io.methods.get_deploy_collectd_command_windows(
         extra_vars['uuid'], extra_vars['password'], extra_vars['monitor']
     )
 
-    ret_dict = {'extra_vars': extra_vars, 'command': command}
+    ret_dict = {'extra_vars': extra_vars,
+                'command': unix_command,  # for backwards compatibility
+                'unix_command': unix_command,
+                'windows_command': windows_command}
 
     if dry:
         return ret_dict
