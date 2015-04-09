@@ -66,6 +66,7 @@ def main(global_config, **settings):
 
     config.add_route('machines', '/backends/{backend}/machines')
     config.add_route('image', '/backends/{backend}/images/{image}')
+    config.add_route('machine_rdp', '/backends/{backend}/machines/{machine}/rdp')
     config.add_route('machine_metadata',
                      '/backends/{backend}/machines/{machine}/metadata')
 
