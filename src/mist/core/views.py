@@ -1557,6 +1557,11 @@ def create_machine(request):
     return mist.io.views.create_machine(request)
 
 
+@view_config(route_name='machine_rdp', request_method='GET', renderer='json')
+def machine_rdp(request):
+    return mist.io.views.machine_rdp(request)
+
+
 @view_config(route_name='scripts', request_method='GET', renderer='json')
 def list_scripts(request):
     """List user scripts"""
