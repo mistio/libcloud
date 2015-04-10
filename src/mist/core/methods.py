@@ -97,7 +97,7 @@ def enable_monitoring(user, backend_id, machine_id,
         extra_vars['uuid'], extra_vars['password'], extra_vars['monitor']
     )
 
-    docker_command = mist.io.methods.get_deploy_collectd_command_docker(
+    coreos_command = mist.io.methods.get_deploy_collectd_command_coreos(
         extra_vars['uuid'], extra_vars['password'], extra_vars['monitor']
     )
 
@@ -105,7 +105,7 @@ def enable_monitoring(user, backend_id, machine_id,
                 'command': unix_command,  # for backwards compatibility
                 'unix_command': unix_command,
                 'windows_command': windows_command,
-                'docker_command': docker_command}
+                'coreos_command': coreos_command}
 
     if dry:
         return ret_dict
