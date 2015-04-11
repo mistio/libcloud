@@ -84,6 +84,18 @@ def logging_view_decorator(func):
             'error': response.status_code >= 400,
         }
 
+        # log original exception
+        if isinstance(context, MistError):
+            if context.orig_exc:
+                log_dict['_exc'] = repr(context.orig_exc)
+                log_dict['_exc_type'] = type(context.orig_exc)
+                if context.orig_traceback:
+                    log_dict['_traceback'] = context.orig_traceback
+        elif isinstance(context, Exception):
+            log_dict['_exc'] = repr(context)
+            log_dict['_exc_type'] = type(context)
+            log_dict['_traceback'] = traceback.format_exc()
+
         # log user
         try:
             log_dict['email'] = user_from_request(request).email
@@ -177,16 +189,6 @@ def logging_view_decorator(func):
             else:
                 log_dict['action'] = 'disable_monitoring'
 
-        # log original exception
-        if isinstance(context, MistError):
-            if context.orig_exc:
-                log_dict['_exc'] = repr(context.orig_exc)
-                if context.orig_traceback:
-                    log_dict['_traceback'] = context.orig_traceback
-        elif isinstance(context, Exception):
-            log_dict['_exc'] = repr(context)
-            log_dict['_traceback'] = traceback.format_exc()
-
         # we save log_dict in mongo logging collection
         log_event(**log_dict)
 
@@ -197,14 +199,15 @@ def logging_view_decorator(func):
         # log bad exception to file
         log.info("Bad exception occured, logging to file")
         lines = []
-        lines.append("Exception: %r" % context)
-        lines.append("Exception type: %r" % type(context))
+        lines.append("Exception: %s" % log_dict.pop('_exc'))
+        lines.append("Exception type: %s" % log_dict.pop('_exc_type'))
         lines.append("Time: %s" % strftime("%Y-%m-%d %H:%M %Z"))
         lines += (
-            ["%s: %s" % (key, value) for key, value in log_dict.items() if value]
+            ["%s: %s" % (key, value) for key, value in log_dict.items()
+             if value and key != '_traceback']
         )
         lines.append("-" * 10)
-        lines.append(traceback.format_exc())
+        lines.append(log_dict['_traceback'])
         lines.append("=" * 10)
         msg = "\n".join(lines) + "\n"
         directory = "var/log/exceptions"
