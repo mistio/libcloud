@@ -87,26 +87,39 @@ $(document).bind('pageinit', function() {
     });
 });
 
+$(window).on('hashchange', checkHash);
 
-$(document).ready(function() {
+function checkHash () {
 
-    /*----------------------------------------------------------------------------------------------------*
-     *  SIGN IN REDIRECTION
-     *
-     *  If there is a deep link on the url, redirect the user after signin
-     */
-
-    var redirectTo = '';
-
+    // Open sign in popup and redirect after login
     if ( window.location.hash.indexOf('keys') > -1 ||
         window.location.hash.indexOf('machines') > -1 ) {
         redirectTo = window.location.hash;
 
         setTimeout(function() {
             $('#signin').popup('open');
-        });
+        }, 10);
     }
 
+    // Open TOS popup
+    if (window.location.hash == '#/tos') {
+        setTimeout(function() {
+            $('#tos').popup('open');
+        }, 10);
+    }
+
+    // Open Privacy popup
+    if (window.location.hash == '#/privacy') {
+        setTimeout(function() {
+            $('#privacy').popup('open');
+        }, 10);
+    }
+}
+
+var redirectTo = '';
+$(document).ready(function() {
+
+    checkHash();
 
     /*----------------------------------------------------------------------------------------------------*
      *  PROMOS
