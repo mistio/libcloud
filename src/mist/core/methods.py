@@ -97,10 +97,15 @@ def enable_monitoring(user, backend_id, machine_id,
         extra_vars['uuid'], extra_vars['password'], extra_vars['monitor']
     )
 
+    coreos_command = mist.io.methods.get_deploy_collectd_command_coreos(
+        extra_vars['uuid'], extra_vars['password'], extra_vars['monitor']
+    )
+
     ret_dict = {'extra_vars': extra_vars,
                 'command': unix_command,  # for backwards compatibility
                 'unix_command': unix_command,
-                'windows_command': windows_command}
+                'windows_command': windows_command,
+                'coreos_command': coreos_command}
 
     if dry:
         return ret_dict

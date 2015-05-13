@@ -31,6 +31,9 @@ MONITOR_URI = settings.get("MONITOR_URI", "http://monitor.mist.io:6545")
 MEMCACHED_HOST = settings.get("MEMCACHED_HOST", ["127.0.0.1:11211"])
 DOCKERHOST_URL = settings.get("DOCKERHOST_URL", "")
 DOCKERHOST_AUTH_TOKEN = settings.get("DOCKERHOST_AUTH_TOKEN", "")
+ALLOW_CONNECT_LOCALHOST = settings.get('ALLOW_CONNECT_LOCALHOST', True)
+ALLOW_CONNECT_PRIVATE = settings.get('ALLOW_CONNECT_PRIVATE', True)
+
 
 MAILER_SETTINGS = settings.get(
     "MAILER_SETTINGS",

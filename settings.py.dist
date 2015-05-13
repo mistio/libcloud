@@ -71,3 +71,8 @@
 #     'max_logins_period': 60,    # in that many seconds
 #     'block_period': 60          # after that block for that many seconds
 # }
+
+
+## Permit connections to localhost/private ip's
+# ALLOW_CONNECT_LOCALHOST = True
+# ALLOW_CONNECT_PRIVATE = True
