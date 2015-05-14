@@ -21,6 +21,21 @@ request_url = "https://www.appdirect.com/AppDirect/rest/api/events/dummyChange"
 # from mist.core.exceptions import UnauthorizedError
 # from mist.core.exceptions import RequiredParameterMissingError
 
+# TODO
+# Can I reliably identify an AppDirect user with a user email address?
+# No. Email addresses are not always reliable because users can update them. Instead, use OpenID URLs to identify users in AppDirect and map them to users in your app.
+
+# TODO
+# The user who creates a subscription for my app has a special role and cannot be removed. What should my app do when receiving a User Unassignment event targeting that user?
+# Your app should return a result XML with success=false and errorCode=UNAUTHORIZED along with a message explaining the situation.  It should not crash or return 404/5XX HTTP error codes.
+
+# TODO
+# My app occasionally receives notifications from AppDirect for "dummy" events with tokens like dummyOrder, dummyAssign, etc. Is this normal?
+# Yes. We have an automated test process that periodically sends these messages to app endpoints to verify they are up and running. When you receive such an event notification (or a notification for a event that has a STATELESS flag in its XML), please return a valid result XML (with success=true). You don't have to do anything else on your end.
+
+# TODO
+# add a field in the user that tells if the user is a customer from ibm to make sure that he is not able to manage subscription from
+# inside mist.io but he is redirected to ibm's marketplace
 
 log = logging.getLogger(__name__)
 
@@ -36,7 +51,6 @@ class IbmSubscriptionStates(Enum):
 
 
 class IbmAccountStateManagement(object):
-
     """valid transitions of account state"""
     valid_subscription_transitions = {
         IbmSubscriptionStates.NONE: [IbmSubscriptionStates.FREE_TRIAL,
@@ -64,7 +78,6 @@ class IbmAccountStateManagement(object):
 
 
 class IbmAccountManagement(object):
-
     # set the necessary urls and start the account management process
     def __init__(self, url):
         if url is None:
@@ -72,6 +85,9 @@ class IbmAccountManagement(object):
         self.url_to_visit_event_xml = url
         self.url_to_answer = ""
         self.fetch_event_file()
+        self.account_identifier = None
+        self.open_id_url = None
+        self.email = None
 
     def fetch_event_file(self):
         log.info("Fetching xml event file from url " + self.url_to_visit_event_xml)
@@ -111,8 +127,7 @@ class IbmAccountManagement(object):
             elif event_type == 'SUBSCRIPTION_NOTICE':
                 return self.process_subscription_notice_event(root)
             else:
-                return self.formulate_response('false', 'unknown event type', 'no account identifier'
-                                               , 'INVALID_RESPONSE')
+                return self.formulate_response('false', 'unknown event type', 'INVALID_RESPONSE')
 
     def get_creator_and_proceed(self, event_type, xml_fragment):
         """retrieves the creator of the event and sends the file for further processing"""
@@ -136,16 +151,16 @@ class IbmAccountManagement(object):
             return self.formulate_response('false', 'No open id url in the creator part of the xml',
                                            'no account identifier')
         print(open_id)
-        #if open id not verified:
-        # return self.formulate_response('false', 'unknown event type', 'no account identifier'
-        #                                    , 'USER_NOT_FOUND')
+
+        # TODO
+        # verify open id before proceeding
 
         if event_type == 'SUBSCRIPTION_ORDER':
-            return self.process_subscription_order_event(email, open_id, xml_fragment)
+            return self.process_subscription_order_event(xml_fragment)
         elif event_type == 'SUBSCRIPTION_CHANGE':
-            return self.process_subscription_change_event(email, open_id, xml_fragment)
+            return self.process_subscription_change_event(xml_fragment)
         elif event_type == 'SUBSCRIPTION_CANCEL':
-            return self.process_subscription_cancel_event(email, open_id, xml_fragment)
+            return self.process_subscription_cancel_event(xml_fragment)
 
     def create_user(self, first_name, last_name, email):
         """will try to create the user. if the user already exists an error will be returned"""
@@ -156,7 +171,7 @@ class IbmAccountManagement(object):
         else:
             log.error("There is an existing user with email %s in the db. Aborting operation!" % email)
             return self.formulate_response('false', 'unknown event type', 'no account identifier'
-                                               , 'USER_ALREADY_EXISTS')
+                                           , 'USER_ALREADY_EXISTS')
 
         if type(email) != 'str' or email.find('@') == -1:
             return self.formulate_response('false', 'Email supplied is not correct', None)
@@ -172,16 +187,21 @@ class IbmAccountManagement(object):
         user.status = "confirmed"
         user.registration_date = time()
         user.create()
+        self.account_identifier = email
 
-    def find_user(self, email):
-        # will try to fetch the user. if the user does not exist an error will be returned
+    def find_user(self, email, error_code):  # USER_NOT_FOUND in cancel ACCOUNT_NOT_FOUND everywhere else
+        """ will try to fetch the user. if the user does not exist an error will be returned """
         print "Searching for user"
+        user = User.get_from_email(email)
+        if user is None:
+            log.error("Could not find user with email %s in the database" % email)
+            return self.formulate_response('false', 'unknown event type', email, error_code)
 
-    def process_subscription_order_event(self, email, open_id, xml_fragment):
-        """processes an xml file for a new subscription order"""
+    def process_subscription_order_event(self, xml_fragment):
+        """ processes an xml file for a new subscription order """
         payload_element = xml_fragment.find('payload')
         if payload_element is None:
-            return self.formulate_response('false', 'No payload element in the xml', 'no account identifier')
+            return self.formulate_response('false', 'No payload element in the xml', self.account_identifier)
 
         order_element = payload_element.find('order')
         if order_element is None:
@@ -217,8 +237,8 @@ class IbmAccountManagement(object):
         return self.formulate_response('true', 'Account creation successful for Fake Co. by Alice',
                                        'new account identifier')
 
-    def process_subscription_cancel_event(self, email, open_id, xml_fragment):
-        """processes the subscription cancelling event"""
+    def process_subscription_cancel_event(self, xml_fragment):
+        """ processes the subscription cancelling event """
         payload_element = xml_fragment.find('payload')
         if payload_element is None:
             return self.formulate_response('false', 'No payload element in the xml', 'no account identifier')
@@ -236,7 +256,8 @@ class IbmAccountManagement(object):
 
         return self.formulate_response('true', 'Account creation successful for Fake Co. by Alice', account_identifier)
 
-    def process_subscription_change_event(self, email, open_id, xml_fragment):
+    def process_subscription_change_event(self, xml_fragment):
+        """ processes the subscription change event """
         payload_element = xml_fragment.find('payload')
         if payload_element is None:
             return self.formulate_response('false', 'No payload element in the xml', 'no account identifier')
@@ -283,6 +304,7 @@ class IbmAccountManagement(object):
         return self.formulate_response('true', 'Account creation successful for Fake Co. by Alice', account_identifier)
 
     def process_subscription_notice_event(self, xml_fragment):
+        """ processes the periodic subscription event """
         payload_element = xml_fragment.find('payload')
         if payload_element is None:
             return self.formulate_response('false', 'No payload element in the xml', 'no account identifier')
@@ -316,7 +338,7 @@ class IbmAccountManagement(object):
 
         return self.formulate_response('true', '', account_identifier)
 
-    def formulate_response(self, success, message, account_identifier, error_code='UNKNOWN_ERROR'):
+    def formulate_response(self, success, message, error_code='UNKNOWN_ERROR'):
         """creates the response expected by ibm"""
         result = xml.Element('result')
         success_element = xml.SubElement(result, 'success')
@@ -324,7 +346,7 @@ class IbmAccountManagement(object):
         message_element = xml.SubElement(result, 'message')
         message_element.text = message
         identifier_element = xml.SubElement(result, 'account_identifier')
-        identifier_element.text = account_identifier
+        identifier_element.text = self.account_identifier if self.account_identifier is not None else "no account identifier"
         if success == 'false' and error_code is not None:
             error_code_element = xml.SubElement(result, 'error_code')
             error_code_element.text = error_code
@@ -344,9 +366,9 @@ class IbmAccountManagement(object):
 
 
 # def test_file_parser(file_name):
-#     with open(file_name, 'r') as my_file:
-#         data = my_file.read().replace('\n', '')
-#         print IbmAccountManagement.parse_event_file(data)
+# with open(file_name, 'r') as my_file:
+# data = my_file.read().replace('\n', '')
+# print IbmAccountManagement.parse_event_file(data)
 #
 #
 # def do_multiple_tests():
