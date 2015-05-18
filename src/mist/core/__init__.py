@@ -98,6 +98,8 @@ def main(global_config, **settings):
 
     config.add_route('socketio', '/socket.io/*remaining')
 
+    config.add_route('ibm_oauth', '/ibm_oauth/{url}')
+
     config.scan()
 
     # Set logging level
