@@ -257,6 +257,7 @@ class User(mist.io.model.User):
     metrics = make_field(Metrics)()
     enterprise_plan = DictField()
     script_ids = ListField()
+    is_ibm_user = BoolField()
 
     password_reset_token_ip_addr = StrField()
     password_reset_token = StrField()
