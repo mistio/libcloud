@@ -1,25 +1,22 @@
 import logging
 import requests
 import oauth2
+import jwt
+import mist.core.helpers
 
 from enum import Enum
 from time import time
-from mist.core.model import User
+from bson.objectid import ObjectId
 
-import xml.etree.ElementTree as xml
+from mist.core.model import User, Plan
+from mist.core import config
+from mist.core.exceptions import UserNotFoundError, NotFoundError
+
+import xml.etree.ElementTree as ParseXml
 
 consumer_key = 'Dummy'
 consumer_secret = 'secret'
 request_url = "https://www.appdirect.com/AppDirect/rest/api/events/dummyChange"
-
-# import random
-# import jwt
-#
-# from mist.core import config
-#
-# from mist.core.exceptions import BadRequestError
-# from mist.core.exceptions import UnauthorizedError
-# from mist.core.exceptions import RequiredParameterMissingError
 
 # TODO
 # Can I reliably identify an AppDirect user with a user email address?
@@ -76,22 +73,31 @@ class IbmAccountStateManagement(object):
                     return True
         return False
 
+        # current account state examples in methods.py line 174
+
 
 class IbmAccountManagement(object):
-    # set the necessary urls and start the account management process
-    def __init__(self, url):
+    def __init__(self, url, get_file=True, respond=True):
+        """ set the necessary urls and start the account management process """
         if url is None:
             log.error("No url provided when creating new IbmAccountManagement object")
         self.url_to_visit_event_xml = url
         self.url_to_answer = ""
-        self.fetch_event_file()
         self.account_identifier = None
         self.open_id_url = None
         self.email = None
+        self.xml = None
+        self.xml_response = None
+        self.event_type = None
+        self.user = None
+        if get_file:
+            self.get_event_file()
+        if respond:
+            print "Now i will send back the response(eventually)"
 
-    def fetch_event_file(self):
+    def get_event_file(self):
         log.info("Fetching xml event file from url " + self.url_to_visit_event_xml)
-        # resp = requests.get(url)
+        resp = requests.get(self.url_to_visit_event_xml)
         # log.info("Response received is: " + resp.text)
         # xml_string_payload = resp.text
 
@@ -103,279 +109,287 @@ class IbmAccountManagement(object):
 
         # The OAuth Client request works just like httplib2 for the most part.
         resp, content = client.request(self.url_to_visit_event_xml)
-        print resp
-        print content
+        # print resp
+        # print content
         log.info("Fetched the response: " + resp)
         log.info("Fetched content: " + content)
         # after it is tested it will continue to the parse_event_file method
+        self.xml = ParseXml.fromstring(content)
+        if not self.xml.tag == 'Event' and not self.xml.tag == 'event':
+            self.construct_response('false', 'Malformed xml')
+            return
+        self.parse_event_file()
 
-    def parse_event_file(self, xml_file_contents):
-        """gets the xml file retrieved from ibm and processes it"""
-        root = xml.fromstring(xml_file_contents)
-        if not root.tag == 'Event' and not root.tag == 'event':
-            return self.formulate_response('false', 'No event type in the xml', 'the Dude')
+    def fetch_xml_field(self, route, xml_fragment=None):
+        """ will traverse the xml along the route and return the text if it exists """
+        if xml_fragment is None:
+            xml_fragment = self.xml
+        if xml_fragment is None:
+            log.error("No xml file has been loaded to process")
+            return None
+        if type(route) is not list and type(route) is not str:
+            log.error("Route(%s) given to fetch_xml_field is not valid(%s)" % (str(route), type(route)))
+            return None
+        elif type(route) is str:
+            element = xml_fragment.find(route)
+            if element is None:
+                return None
+            return element.text
         else:
-            type_element = root.find('type')
-            if type_element is None:
-                return self.formulate_response('false', 'No type for event', 'no account identifier')
-            event_type = type_element.text
-            if event_type is None:
-                return self.formulate_response('false', 'No type for event', 'no account identifier')
-            if event_type == 'SUBSCRIPTION_ORDER' or event_type == 'SUBSCRIPTION_CHANGE' \
-                    or event_type == 'SUBSCRIPTION_CANCEL':
-                return self.get_creator_and_proceed(event_type, root)
-            elif event_type == 'SUBSCRIPTION_NOTICE':
-                return self.process_subscription_notice_event(root)
+            element = xml_fragment
+            for el in route:
+                if type(el) is str:
+                    element = element.find(el)
+                    if element is None:
+                        log.error("Xml file has no element named %s" % el)
+                        return None
+                else:
+                    log.error("Wrong route(%s) passed to the fetch_xml_field method" % str(route))
+                    return None
+            return element.text
+
+    def fetch_xml_field_and_handle_error(self, route, xml_error_message, xml_fragment=None, error_code=None):
+        value = self.fetch_xml_field(route, xml_fragment)
+        if value is None:
+            if error_code is None:
+                self.construct_response('false', xml_error_message)
             else:
-                return self.formulate_response('false', 'unknown event type', 'INVALID_RESPONSE')
+                self.construct_response('false', xml_error_message, error_code)
+        return value
 
-    def get_creator_and_proceed(self, event_type, xml_fragment):
+    def parse_event_file(self):
+        """gets the xml file retrieved from ibm and processes it"""
+
+        self.event_type = self.fetch_xml_field_and_handle_error(['type'], 'No type for event')
+        if self.event_type is not None:
+            if self.event_type in ['SUBSCRIPTION_ORDER', 'SUBSCRIPTION_CHANGE', 'SUBSCRIPTION_CANCEL']:
+                self.get_creator_and_proceed()
+            elif self.event_type == 'SUBSCRIPTION_NOTICE':
+                self.process_subscription_notice_event()
+            else:
+                log.error("Received event file with unknown event %s" % self.event_type)
+                self.construct_response('false', 'unknown event type', 'INVALID_RESPONSE')
+
+    def get_creator_and_proceed(self):
         """retrieves the creator of the event and sends the file for further processing"""
-        creator_element = xml_fragment.find('creator')
-        if creator_element is None:
-            return self.formulate_response('false', 'No creator field in the xml', 'no account identifier')
 
-        email_element = creator_element.find('email')
-        if email_element is None:
-            return self.formulate_response('false', 'No email in the creator part of the xml', 'no account identifier')
-        email = email_element.text
-        if email is None:
-            return self.formulate_response('false', 'No email in the creator part of the xml', 'no account identifier')
+        self.email = self.fetch_xml_field_and_handle_error(['creator', 'email'], 'No creator field in the xml')
+        if self.email is None:
+            return
+        self.open_id_url = self.fetch_xml_field_and_handle_error(['creator', 'openId'],
+                                                                 'No open id url in the creator part of the xml')
+        if self.open_id_url is None:
+            return
 
-        open_id_element = creator_element.find('openId')
-        if open_id_element is None:
-            return self.formulate_response('false', 'No open id url in the creator part of the xml',
-                                           'no account identifier')
-        open_id = open_id_element.text
-        if open_id is None:
-            return self.formulate_response('false', 'No open id url in the creator part of the xml',
-                                           'no account identifier')
-        print(open_id)
+        log.info("Open ID url of user is %s" % self.open_id_url)
 
         # TODO
         # verify open id before proceeding
 
-        if event_type == 'SUBSCRIPTION_ORDER':
-            return self.process_subscription_order_event(xml_fragment)
-        elif event_type == 'SUBSCRIPTION_CHANGE':
-            return self.process_subscription_change_event(xml_fragment)
-        elif event_type == 'SUBSCRIPTION_CANCEL':
-            return self.process_subscription_cancel_event(xml_fragment)
+        if self.event_type == 'SUBSCRIPTION_ORDER':
+            self.process_subscription_order_event()
+        elif self.event_type == 'SUBSCRIPTION_CHANGE':
+            self.process_subscription_change_event()
+        elif self.event_type == 'SUBSCRIPTION_CANCEL':
+            self.process_subscription_cancel_event()
 
-    def create_user(self, first_name, last_name, email):
+    def find_plan_with_title(self, title):
+        for p in config.PLANS:
+            if p['title'].lower() == title.lower():
+                return p
+
+        raise NotFoundError("Plan '%s' not found." % title)
+
+    def create_user(self, first_name, last_name, edition):
         """will try to create the user. if the user already exists an error will be returned"""
-        print "Trying to create user"
-        user = User.get_from_email(email)
-        if user is None:
-            log.info("There is no user with email %s.Creating a new one!" % email)
-        else:
-            log.error("There is an existing user with email %s in the db. Aborting operation!" % email)
-            return self.formulate_response('false', 'unknown event type', 'no account identifier'
-                                           , 'USER_ALREADY_EXISTS')
+        try:
+            mist.core.helpers.user_from_email(self.email)
+            log.error("There is an existing user with email %s in the db. Aborting operation!" % self.email)
+            self.construct_response('false', 'unknown event type', 'USER_ALREADY_EXISTS')
+            return
+        except UserNotFoundError:
+            log.info("Creating user with first name: %s, last name: %s, email: %s", (first_name, last_name, self.email))
+            user = User()
 
-        if type(email) != 'str' or email.find('@') == -1:
-            return self.formulate_response('false', 'Email supplied is not correct', None)
-
-        host, domain = email.split('@', 1)
-
-        log.info("Creating user with first name: %s, last name: %s, email: %s", )
-
-        user = User()
         user.first_name = first_name
         user.last_name = last_name
-        user.email = "%s@%s" % (host, domain)
+        user.email = self.email
         user.status = "confirmed"
+        # password is bla
+        user.password = '$pbkdf2-sha512$20000$0DoH4Nx7L0WIkRKCsJbSWg$x5n9fHewtrqYt5/TF5Rq7IM/EfLIsAG434Ri1tXeq5Amfd15MX1ikpk//o8e1RL9OBjpmc/fAYzi/Hxg4x1pSg'
+
+        config_plan = self.find_plan_with_title(edition)
+
+        plan = Plan()
+        plan['title'] = config_plan['title']
+        plan['machine_limit'] = config_plan['machine_limit']
+        plan['started'] = time()
+
+        user.is_ibm_user = True
         user.registration_date = time()
+        user.plans.append(plan)
         user.create()
-        self.account_identifier = email
 
-    def find_user(self, email, error_code):  # USER_NOT_FOUND in cancel ACCOUNT_NOT_FOUND everywhere else
+        self.user = user
+        self.account_identifier = str(self.user._dict['_id'])
+
+    def find_user(self, field_value, error_code, field='email'):
         """ will try to fetch the user. if the user does not exist an error will be returned """
-        print "Searching for user"
-        user = User.get_from_email(email)
-        if user is None:
-            log.error("Could not find user with email %s in the database" % email)
-            return self.formulate_response('false', 'unknown event type', email, error_code)
+        log.info("Searching for key %s and value %s" % (field, str(field_value)))
+        try:
+            self.user = mist.core.helpers.user_from_field(field, field_value)
+            log.info("User has been found and has email %s" % self.user.email)
+        except UserNotFoundError:
+            log.error("Could not find user with key %s and value %s in the database" % (field, field_value))
+            self.construct_response('false', 'unknown event type', 'No account identifier', error_code)
+            self.user = None
 
-    def process_subscription_order_event(self, xml_fragment):
+    def process_subscription_order_event(self):
         """ processes an xml file for a new subscription order """
-        payload_element = xml_fragment.find('payload')
-        if payload_element is None:
-            return self.formulate_response('false', 'No payload element in the xml', self.account_identifier)
 
-        order_element = payload_element.find('order')
-        if order_element is None:
-            return self.formulate_response('false', 'No order element in the xml', 'no account identifier')
-
-        edition_element = order_element.find('editionCode')
-        if edition_element is None:
-            return self.formulate_response('false', 'No edition in the xml', 'no account identifier')
-        edition = edition_element.text
+        edition = self.fetch_xml_field_and_handle_error(['payload', 'order', 'editionCode'], 'No edition in the xml')
         if edition is None:
-            return self.formulate_response('false', 'No edition in the xml', 'no account identifier')
-        print edition
+            return
 
-        quantity_element = order_element.find('item').find('quantity')
-        if quantity_element is None:
-            return self.formulate_response('false', 'No quantity in the xml', 'no account identifier')
-        quantity = quantity_element.text
-        if quantity is None:
-            return self.formulate_response('false', 'No quantity in the xml', 'no account identifier')
-        print quantity
+        # quantity = self.fetch_xml_field_and_handle_error(['payload', 'order', 'item', 'quantity'],
+        #                                                  'No edition in the xml')
+        # if quantity is None:
+        #     return
+        # log.info("quantity is %s" % quantity)
+        # unit = self.fetch_xml_field_and_handle_error(['payload', 'order', 'item', 'unit'], 'No edition in the xml')
+        # if unit is None:
+        #     return
+        # log.info("unit is %s" % unit)
 
-        unit_element = order_element.find('item').find('unit')
-        if unit_element is None:
-            return self.formulate_response('false', 'No unit in the xml', 'no account identifier')
-        unit = unit_element.text
-        if unit is None:
-            return self.formulate_response('false', 'No unit in the xml', 'no account identifier')
-        print unit
+        first_name = self.fetch_xml_field_and_handle_error(['creator', 'firstName'], 'No first name in the xml')
+        if first_name is None:
+            return
 
-        # create a new account for the user
-        # create a good password if everything is valid until now
+        last_name = self.fetch_xml_field_and_handle_error(['creator', 'lastName'], 'No last name in the xml')
+        if last_name is None:
+            return
 
-        return self.formulate_response('true', 'Account creation successful for Fake Co. by Alice',
-                                       'new account identifier')
+        self.create_user(first_name, last_name, edition)
+        if self.user is None:
+            return
 
-    def process_subscription_cancel_event(self, xml_fragment):
-        """ processes the subscription cancelling event """
-        payload_element = xml_fragment.find('payload')
-        if payload_element is None:
-            return self.formulate_response('false', 'No payload element in the xml', 'no account identifier')
+        self.construct_response('true', 'Account creation successful for Fake Co. by Alice', self.account_identifier)
 
-        account_identifier_element = payload_element.find('account')
-        if account_identifier_element is None:
-            return self.formulate_response('false', 'No account in the xml', 'no account identifier')
-        account_identifier_element = account_identifier_element.find('accountIdentifier')
-        if account_identifier_element is None:
-            return self.formulate_response('false', 'No account identifier in the xml', 'no account identifier')
-        account_identifier = account_identifier_element.text
-        if account_identifier is None:
-            return self.formulate_response('false', 'No account identifier in the xml', 'no account identifier')
-        print(account_identifier)
-
-        return self.formulate_response('true', 'Account creation successful for Fake Co. by Alice', account_identifier)
-
-    def process_subscription_change_event(self, xml_fragment):
+    def process_subscription_change_event(self):
         """ processes the subscription change event """
-        payload_element = xml_fragment.find('payload')
-        if payload_element is None:
-            return self.formulate_response('false', 'No payload element in the xml', 'no account identifier')
 
-        account_identifier_element = payload_element.find('account')
-        if account_identifier_element is None:
-            return self.formulate_response('false', 'No account in the xml', 'no account identifier')
-        account_identifier_element = account_identifier_element.find('accountIdentifier')
-        if account_identifier_element is None:
-            return self.formulate_response('false', 'No account identifier in the xml', 'no account identifier')
-        account_identifier = account_identifier_element.text
-        if account_identifier is None:
-            return self.formulate_response('false', 'No account identifier in the xml', 'no account identifier')
-        print(account_identifier)
+        self.account_identifier = self.fetch_xml_field_and_handle_error(['payload', 'account', 'accountIdentifier'],
+                                                                        'No account identifier in the xml')
+        if self.account_identifier is None:
+            return
 
-        order_element = payload_element.find('order')
-        if order_element is None:
-            return self.formulate_response('false', 'No order element in the xml', 'no account identifier')
+        log.info("Looking for user with object id %s(%s)" % (str(ObjectId(self.account_identifier)), self.account_identifier))
 
-        edition_element = order_element.find('editionCode')
-        if edition_element is None:
-            return self.formulate_response('false', 'No edition in the xml', 'no account identifier')
-        edition = edition_element.text
+        self.find_user(ObjectId(self.account_identifier), 'ACCOUNT_NOT_FOUND', '_id')
+        if self.user is None:
+            return
+
+        # verify open id
+
+        edition = self.fetch_xml_field_and_handle_error(['payload', 'order', 'editionCode'],
+                                                        'No order element in the xml')
         if edition is None:
-            return self.formulate_response('false', 'No edition in the xml', 'no account identifier')
-        print edition
+            return
 
-        quantity_element = order_element.find('item').find('quantity')
-        if quantity_element is None:
-            return self.formulate_response('false', 'No quantity in the xml', 'no account identifier')
-        quantity = quantity_element.text
-        if quantity is None:
-            return self.formulate_response('false', 'No quantity in the xml', 'no account identifier')
-        print quantity
+        # quantity = self.fetch_xml_field_and_handle_error(['payload', 'order', 'item', 'quantity'],
+        #                                                  'No quantity in the xml')
+        # if quantity is None:
+        #     return
+        # log.info("Quantity is %s" % quantity)
+        # unit = self.fetch_xml_field_and_handle_error(['payload', 'order', 'item', 'unit'], 'No unit in the xml')
+        # if unit is None:
+        #     return
+        # log.info("Unit is %s" % unit)
 
-        unit_element = order_element.find('item').find('unit')
-        if unit_element is None:
-            return self.formulate_response('false', 'No unit in the xml', 'no account identifier')
-        unit = unit_element.text
-        if unit is None:
-            return self.formulate_response('false', 'No unit in the xml', 'no account identifier')
-        print unit
+        config_plan = self.find_plan_with_title(edition)
 
-        return self.formulate_response('true', 'Account creation successful for Fake Co. by Alice', account_identifier)
+        log.info("Current plans of the user are:")
+        for p in self.user.plans:
+            log.info("%s" % p)
 
-    def process_subscription_notice_event(self, xml_fragment):
+        plan = Plan()
+        plan.title = config_plan['title']
+        plan.machine_limit = config_plan['machine_limit']
+        plan.started = time()
+
+        with self.user.lock_n_load():
+            if config_plan['title'].lower() == self.user.plans[-1].title.lower():
+                self.construct_response('false', 'User is already subscribed to this plan')
+                return
+
+            self.user.plans.append(plan)
+            self.user.save()
+
+        self.construct_response('true', 'Subscription change successful for Fake Co. by Alice', self.account_identifier)
+
+    def process_subscription_notice_event(self):
         """ processes the periodic subscription event """
-        payload_element = xml_fragment.find('payload')
-        if payload_element is None:
-            return self.formulate_response('false', 'No payload element in the xml', 'no account identifier')
 
-        account_identifier_element = payload_element.find('account')
-        if account_identifier_element is None:
-            return self.formulate_response('false', 'No account in the xml', 'no account identifier')
-        account_identifier_element = account_identifier_element.find('accountIdentifier')
-        if account_identifier_element is None:
-            return self.formulate_response('false', 'No account identifier in the xml', 'no account identifier')
-        account_identifier = account_identifier_element.text
-        if account_identifier is None:
-            return self.formulate_response('false', 'No account identifier in the xml', 'no account identifier')
-        print(account_identifier)
+        self.account_identifier = self.fetch_xml_field_and_handle_error(['payload', 'account', 'accountIdentifier'],
+                                                                        'No account identifier in the xml')
+        if self.account_identifier is None:
+            return
+        log.info('Account identifier is %s' % self.account_identifier)
 
-        status_element = payload_element.find('status')
-        if status_element is None:
-            return self.formulate_response('false', 'No status in the xml', 'no account identifier')
-        status = status_element.text
+        status = self.fetch_xml_field_and_handle_error(['payload', 'account', 'status'], 'No status in the xml')
         if status is None:
-            return self.formulate_response('false', 'No status in the xml', 'no account identifier')
-        print(account_identifier)
+            return
+        log.info('Status is %s' % status)
 
-        type_element = xml_fragment.find('type')
+        type_element = self.fetch_xml_field_and_handle_error(['payload', 'notice', 'type'], 'No type in the xml')
         if type_element is None:
-            return self.formulate_response('false', 'No type in the xml', 'no account identifier')
-        type_text = type_element.text
-        if type_text is None:
-            return self.formulate_response('false', 'No type in the xml', 'no account identifier')
-        print type_text
+            return
+        log.info('Type is %s' % type_element)
 
-        return self.formulate_response('true', '', account_identifier)
+        self.find_user(None, 'ACCOUNT_NOT_FOUND')
 
-    def formulate_response(self, success, message, error_code='UNKNOWN_ERROR'):
+        self.construct_response('true', '', self.account_identifier)
+
+    def process_subscription_cancel_event(self):
+        """ processes the subscription cancelling event """
+
+        self.account_identifier = self.fetch_xml_field_and_handle_error(['payload', 'account', 'accountIdentifier'],
+                                                                        'No account identifier in the xml')
+        if self.account_identifier is None:
+            return
+        log.info("Account identifier is %s" % self.account_identifier)
+        # self.find_user('', 'USER_NOT_FOUND', '')
+        # if self.user is None:
+        #     return
+        # cur plan as dict in helpers.py
+        # cancel plan
+        self.construct_response('true', 'Account cancellation successful for Fake Co. by Alice',
+                                self.account_identifier)
+
+    def construct_response(self, success, message, error_code='UNKNOWN_ERROR'):
         """creates the response expected by ibm"""
-        result = xml.Element('result')
-        success_element = xml.SubElement(result, 'success')
+        result = ParseXml.Element('result')
+        success_element = ParseXml.SubElement(result, 'success')
         success_element.text = success
-        message_element = xml.SubElement(result, 'message')
+        message_element = ParseXml.SubElement(result, 'message')
         message_element.text = message
-        identifier_element = xml.SubElement(result, 'account_identifier')
+        identifier_element = ParseXml.SubElement(result, 'account_identifier')
         identifier_element.text = self.account_identifier if self.account_identifier is not None else "no account identifier"
         if success == 'false' and error_code is not None:
-            error_code_element = xml.SubElement(result, 'error_code')
+            error_code_element = ParseXml.SubElement(result, 'error_code')
             error_code_element.text = error_code
 
-        xml_response = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + xml.tostring(result)
+        self.xml_response = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + ParseXml.tostring(result)
 
-        req = oauth2.Request("GET", request_url)
+    def respond(self):
+        print("Responding to url: " + self.url_to_answer)
+        # req = oauth2.Request("GET", request_url)
         # Python-oauth22 Request.sign() does not include a timestamp or nonce by default
-        req['oauth_timestamp'] = oauth2.Request.make_timestamp()
-        req['oauth_nonce'] = oauth2.Request.make_nonce()
-        sig_method = oauth2.SignatureMethod_HMAC_SHA1()
-        consumer = oauth2.Consumer(consumer_key, consumer_secret)
-        req.sign_request(sig_method, consumer, token=None)
-        print req.to_url()
-
-        return xml_response
-
-
-# def test_file_parser(file_name):
-# with open(file_name, 'r') as my_file:
-# data = my_file.read().replace('\n', '')
-# print IbmAccountManagement.parse_event_file(data)
-#
-#
-# def do_multiple_tests():
-#     test_file_parser('./subscription_order_event.xml')
-#     print "\n"
-#     test_file_parser('./subscription_cancel_event.xml')
-#     print "\n"
-#     test_file_parser('./subscription_change_event.xml')
-#     print "\n"
-#     test_file_parser('./subscription_notice_event.xml')
+        # req['oauth_timestamp'] = oauth2.Request.make_timestamp()
+        # req['oauth_nonce'] = oauth2.Request.make_nonce()
+        # sig_method = oauth2.SignatureMethod_HMAC_SHA1()
+        # consumer = oauth2.Consumer(consumer_key, consumer_secret)
+        # req.sign_request(sig_method, consumer, token=None)
+        # print req.to_url()
+        #
+        # return xml_response
