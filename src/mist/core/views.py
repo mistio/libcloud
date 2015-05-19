@@ -1704,7 +1704,7 @@ def socketio(request):
     )
     return {}
 
-@view_config(route_name='ibm_oauth', request_method='GET', renderer='json')
+@view_config(route_name='ibm_subscr', request_method='GET', renderer='json')
 def get_ibm_oauth(request):
     """
     handles subscription API of IBM marketplace
