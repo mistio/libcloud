@@ -50,7 +50,7 @@ import mist.io.views
 
 import mist.core.sockio
 
-from mist.core.ibm_oauth import IbmSubScriptionApi
+from mist.core.ibm_oauth import IbmSubscriptionApi
 
 # import xml.etree.ElementTree as ParseXml
 
