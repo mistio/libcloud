@@ -76,7 +76,7 @@ class IbmAccountStateManagement(object):
         # current account state examples in methods.py line 174
 
 
-class IbmAccountManagement(object):
+class IbmSubscriptionApi(object):
     def __init__(self, url, get_file=True, respond=True):
         """ set the necessary urls and start the account management process """
         if url is None:
@@ -283,7 +283,8 @@ class IbmAccountManagement(object):
         if self.account_identifier is None:
             return
 
-        log.info("Looking for user with object id %s(%s)" % (str(ObjectId(self.account_identifier)), self.account_identifier))
+        log.info("Looking for user with object id %s(%s)" % (
+        str(ObjectId(self.account_identifier)), self.account_identifier))
 
         self.find_user(ObjectId(self.account_identifier), 'ACCOUNT_NOT_FOUND', '_id')
         if self.user is None:
@@ -331,7 +332,8 @@ class IbmAccountManagement(object):
         """ processes the periodic subscription event """
 
         self.account_identifier = self.fetch_xml_field_and_handle_error(['payload', 'account', 'accountIdentifier'],
-                                                                        'No account identifier in the xml')
+                                                                        'No account identifier in the xml',
+                                                                        error_code='ACCOUNT_NOT_FOUND')
         if self.account_identifier is None:
             return
         log.info('Account identifier is %s' % self.account_identifier)
@@ -346,8 +348,6 @@ class IbmAccountManagement(object):
             return
         log.info('Type is %s' % type_element)
 
-        self.find_user(None, 'ACCOUNT_NOT_FOUND')
-
         self.construct_response('true', '', self.account_identifier)
 
     def process_subscription_cancel_event(self):
@@ -357,12 +357,18 @@ class IbmAccountManagement(object):
                                                                         'No account identifier in the xml')
         if self.account_identifier is None:
             return
-        log.info("Account identifier is %s" % self.account_identifier)
-        # self.find_user('', 'USER_NOT_FOUND', '')
-        # if self.user is None:
-        #     return
-        # cur plan as dict in helpers.py
-        # cancel plan
+
+        log.info("Looking for user with object id %s(%s)" % (
+        str(ObjectId(self.account_identifier)), self.account_identifier))
+
+        self.find_user(ObjectId(self.account_identifier), 'ACCOUNT_NOT_FOUND', '_id')
+        if self.user is None:
+            return
+
+        with self.user.lock_n_load():
+            self.user.plans[-1].expiration = time()
+            self.user.save()
+
         self.construct_response('true', 'Account cancellation successful for Fake Co. by Alice',
                                 self.account_identifier)
 

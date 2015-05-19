@@ -50,9 +50,9 @@ import mist.io.views
 
 import mist.core.sockio
 
-from mist.core.ibm_oauth import IbmAccountManagement
+from mist.core.ibm_oauth import IbmSubScriptionApi
 
-import xml.etree.ElementTree as ParseXml
+# import xml.etree.ElementTree as ParseXml
 
 ## from mist.io.views import *
 from mist.core import exceptions
@@ -1707,38 +1707,26 @@ def socketio(request):
 @view_config(route_name='ibm_oauth', request_method='GET', renderer='json')
 def get_ibm_oauth(request):
     """
-    starting integration of ibm stuff to platform
+    handles subscription API of IBM marketplace
 
     """
-    # event_url = request.matchdict.get('url', '')
-    # params = params_from_request(request)
-    # return_to = params.get('return_to', '')
-
-    # log.info("Woring directory: %s" % os.getcwd())
-    # log.info("Ibm oauth request params: %s" % params_from_request(request))
-    # log.info("Ibm oauth request headers: %s" % request.json_body)
     return_value = {
-        # 'matchdict': request.matchdict.get('url', '')
-        # 'working_directory': os.getcwd()
     }
 
-    # for key, value in request.headers.iteritems():
-    #     return_value[key] = value
+    ibm_oauth_test = IbmSubScriptionApi(request.matchdict.get('url', ''), True, True)
 
-    ibm_oauth_test = IbmAccountManagement(request.matchdict.get('url', ''), False, False)
-
-    with open('./src/mist/core/tests/ibm xml examples/subscription_change_event.xml', 'r') as my_file:
-        ibm_oauth_test.xml = ParseXml.fromstring(my_file.read().replace('\n', ''))
-    ibm_oauth_test.parse_event_file()
-
-    return_value['account_identifier'] = ibm_oauth_test.account_identifier
-    return_value['url_to_visit_event_xml'] = ibm_oauth_test.url_to_visit_event_xml
-    return_value['url_to_answer'] = ibm_oauth_test.url_to_answer
-    return_value['open_id_url'] = ibm_oauth_test.open_id_url
-    return_value['email'] = ibm_oauth_test.email
-    return_value['xml_response'] = ibm_oauth_test.xml_response
-    return_value['original_xml'] = ParseXml.tostring(ibm_oauth_test.xml)
-    return_value['event_type'] = ibm_oauth_test.event_type
+    # stuff for testing reasons
+    # with open('./src/mist/core/tests/ibm xml examples/subscription_cancel_event.xml', 'r') as my_file:
+    #     ibm_oauth_test.xml = ParseXml.fromstring(my_file.read().replace('\n', ''))
+    # ibm_oauth_test.parse_event_file()
+    # return_value['account_identifier'] = ibm_oauth_test.account_identifier
+    # return_value['url_to_visit_event_xml'] = ibm_oauth_test.url_to_visit_event_xml
+    # return_value['url_to_answer'] = ibm_oauth_test.url_to_answer
+    # return_value['open_id_url'] = ibm_oauth_test.open_id_url
+    # return_value['email'] = ibm_oauth_test.email
+    # return_value['xml_response'] = ibm_oauth_test.xml_response
+    # return_value['original_xml'] = ParseXml.tostring(ibm_oauth_test.xml)
+    # return_value['event_type'] = ibm_oauth_test.event_type
 
     return return_value
 
