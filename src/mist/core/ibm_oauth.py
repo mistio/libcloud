@@ -92,6 +92,7 @@ class IbmSubscriptionApi(object):
         self.user = None
         if get_file:
             self.get_event_file()
+            log.info("Response is: %s" % str(self.xml_response))
         if respond:
             print "Now i will send back the response(eventually)"
 

@@ -1710,6 +1710,10 @@ def get_ibm_oauth(request):
     handles subscription API of IBM marketplace
 
     """
+    if request.matchdict.get('url', '') is None:
+        log.error("No url provided when creating new IbmAccountManagement object")
+        raise BadRequestError("No url value passed")
+
     return_value = {
     }
 
