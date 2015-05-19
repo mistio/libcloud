@@ -33,9 +33,9 @@ DOCKERHOST_URL = settings.get("DOCKERHOST_URL", "")
 DOCKERHOST_AUTH_TOKEN = settings.get("DOCKERHOST_AUTH_TOKEN", "")
 
 # necessary change for listening in localhost
-ALLOW_CONNECT_LOCALHOST=True
+ALLOW_CONNECT_LOCALHOST = False
 
-ALLOW_CONNECT_PRIVATE=True
+ALLOW_CONNECT_PRIVATE = False
 MAILER_SETTINGS = settings.get(
     "MAILER_SETTINGS",
     {
