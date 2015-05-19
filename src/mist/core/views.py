@@ -1717,7 +1717,7 @@ def get_ibm_oauth(request):
     return_value = {
     }
 
-    ibm_oauth_test = IbmSubScriptionApi(request.matchdict.get('url', ''), True, True)
+    ibm_oauth_test = IbmSubscriptionApi(request.matchdict.get('url', ''), True, True)
 
     # stuff for testing reasons
     # with open('./src/mist/core/tests/ibm xml examples/subscription_cancel_event.xml', 'r') as my_file:
