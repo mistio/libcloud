@@ -258,6 +258,7 @@ class User(mist.io.model.User):
     enterprise_plan = DictField()
     script_ids = ListField()
     is_ibm_user = BoolField()
+    open_id_url = StrField()
 
     password_reset_token_ip_addr = StrField()
     password_reset_token = StrField()

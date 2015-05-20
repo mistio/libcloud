@@ -13,23 +13,10 @@ from mist.core.exceptions import UserNotFoundError, NotFoundError
 import xml.etree.ElementTree as ParseXml
 
 # TODO
-# Can I reliably identify an AppDirect user with a user email address?
-# No. Email addresses are not always reliable because users can update them. Instead, use OpenID URLs to identify users in AppDirect and map them to users in your app.
-
-# TODO
 # The user who creates a subscription for my app has a special role and cannot be removed. What should my app do when receiving a User Unassignment event targeting that user?
 # Your app should return a result XML with success=false and errorCode=UNAUTHORIZED along with a message explaining the situation.  It should not crash or return 404/5XX HTTP error codes.
 
-# TODO
-# My app occasionally receives notifications from AppDirect for "dummy" events with tokens like dummyOrder, dummyAssign, etc. Is this normal?
-# Yes. We have an automated test process that periodically sends these messages to app endpoints to verify they are up and running. When you receive such an event notification (or a notification for a event that has a STATELESS flag in its XML), please return a valid result XML (with success=true). You don't have to do anything else on your end.
-
-# TODO
-# add a field in the user that tells if the user is a customer from ibm to make sure that he is not able to manage subscription from
-# inside mist.io but he is redirected to ibm's marketplace
-
 log = logging.getLogger(__name__)
-
 
 class IbmSubscriptionStates(Enum):
     """possible states of an ibm subscription"""
@@ -242,6 +229,9 @@ class IbmSubscriptionApi(object):
 
         user.is_ibm_user = True
         user.registration_date = time()
+        user.status = 'confirmed'
+        user.password_set_token = ""
+        user.open_id_url = self.open_id_url
         user.plans.append(plan)
         user.create()
 
@@ -266,6 +256,7 @@ class IbmSubscriptionApi(object):
         if edition is None:
             return
 
+        # this should not be used because the application is single user for now
         # quantity = self.fetch_xml_field_and_handle_error(['payload', 'order', 'item', 'quantity'],
         #                                                  'No edition in the xml')
         # if quantity is None:
@@ -297,7 +288,6 @@ class IbmSubscriptionApi(object):
                                                                         'No account identifier in the xml')
         if self.account_identifier is None:
             return
-
         log.info("Looking for user with object id %s(%s)" % (
             str(ObjectId(self.account_identifier)), self.account_identifier))
 
@@ -335,7 +325,7 @@ class IbmSubscriptionApi(object):
             if config_plan['title'].lower() == self.user.plans[-1].title.lower():
                 self.construct_response('false', 'User is already subscribed to this plan')
                 return
-
+            self.user.plans[-1].expiration = time()
             self.user.plans.append(plan)
             self.user.save()
 
@@ -349,7 +339,8 @@ class IbmSubscriptionApi(object):
                                                                         error_code='ACCOUNT_NOT_FOUND')
         if self.account_identifier is None:
             return
-        log.info('Account identifier is %s' % self.account_identifier)
+        log.info("Looking for user with object id %s(%s)" % (
+            str(ObjectId(self.account_identifier)), self.account_identifier))
 
         status = self.fetch_xml_field_and_handle_error(['payload', 'account', 'status'], 'No status in the xml')
         if status is None:
@@ -361,7 +352,27 @@ class IbmSubscriptionApi(object):
             return
         log.info('Type is %s' % type_element)
 
-        self.construct_response('true', '', self.account_identifier)
+        if status == 'FREE_TRIAL_EXPIRED'.lower() and type_element == 'DEACTIVATED'.lower():
+            with self.user.lock_n_load:
+                if self.user.plans[-1].isTrial and not self.user.plans[-1].expiration:
+                    self.user.plans[-1].expiration = time()
+                else:
+                    self.construct_response('true', '', '')
+        elif status == 'DEACTIVATED'.lower():
+            log.info("User's subscription has been deactivated")
+        elif type_element == 'REACTIVATED'.lower():
+            # TODO need to check if this event is triggered when user pays invoice and changes plan at the same time and if the new plan is also inside the event file
+            with self.user.lock_n_load:
+                if self.user.plans[-1].isTrial and not self.user.plans[-1].expiration:
+                    self.user.plans[-1].expiration = time()
+                else:
+                    self.construct_response('true', '', '')
+        elif type_element == 'CLOSED'.lower():
+            self.user.delete()
+        elif type_element == 'UPCOMING_INVOICE'.lower():
+            log.info("Money are coming. Received UPCOMING INVOICE on %s" % str(date.fromtimestamp(time()).isoformat()))
+
+        self.construct_response('true', '', '')
 
     def process_subscription_cancel_event(self):
         """ processes the subscription cancelling event """
@@ -370,7 +381,6 @@ class IbmSubscriptionApi(object):
                                                                         'No account identifier in the xml')
         if self.account_identifier is None:
             return
-
         log.info("Looking for user with object id %s(%s)" % (
             str(ObjectId(self.account_identifier)), self.account_identifier))
 
@@ -378,9 +388,7 @@ class IbmSubscriptionApi(object):
         if self.user is None:
             return
 
-        with self.user.lock_n_load():
-            self.user.plans[-1].expiration = time()
-            self.user.save()
+        self.user.delete()
 
         self.construct_response('true', 'Account cancellation successful for Fake Co. by Alice',
                                 self.account_identifier)
@@ -400,13 +408,13 @@ class IbmSubscriptionApi(object):
 
         self.xml_response = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + ParseXml.tostring(result)
 
-    def respond(self):
-        log.info("Responding to url: " + self.url_to_answer)
-        req = oauth2.Request("GET", self.url_to_answer)
-        # Python-oauth2 Request.sign() does not include a timestamp or nonce by default
-        req['oauth_timestamp'] = oauth2.Request.make_timestamp()
-        req['oauth_nonce'] = oauth2.Request.make_nonce()
-        sig_method = oauth2.SignatureMethod_HMAC_SHA1()
-        consumer = oauth2.Consumer(config.IBM_CONSUMER_KEY, config.IBM_CONSUMER_SECRET)
-        req.sign_request(sig_method, consumer, token=None)
-        log.info(req.to_url())
+    # def respond(self):
+    #     log.info("Responding to url: " + self.url_to_answer)
+    #     req = oauth2.Request("GET", self.url_to_answer)
+    #     Python-oauth2 Request.sign() does not include a timestamp or nonce by default
+        # req['oauth_timestamp'] = oauth2.Request.make_timestamp()
+        # req['oauth_nonce'] = oauth2.Request.make_nonce()
+        # sig_method = oauth2.SignatureMethod_HMAC_SHA1()
+        # consumer = oauth2.Consumer(config.IBM_CONSUMER_KEY, config.IBM_CONSUMER_SECRET)
+        # req.sign_request(sig_method, consumer, token=None)
+        # log.info(req.to_url())

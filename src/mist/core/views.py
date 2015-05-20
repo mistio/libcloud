@@ -1716,8 +1716,8 @@ def get_ibm_oauth(request):
         log.error("No url provided when creating new IbmAccountManagement object")
         raise BadRequestError("No url value passed")
 
-    return_value = {
-    }
+    # return_value = {
+    # }
 
     ibm_subscription_api = IbmSubscriptionApi(request.matchdict.get('url', ''), True, True)
 
@@ -1734,7 +1734,7 @@ def get_ibm_oauth(request):
     # return_value['original_xml'] = ParseXml.tostring(ibm_oauth_test.xml)
     # return_value['event_type'] = ibm_oauth_test.event_type
 
-    return return_value
+    return ibm_subscription_api.xml_response
 
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
