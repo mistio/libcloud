@@ -56,7 +56,7 @@ def delete_emails(context):
         return
 
     for num in data[0].split():
-       box.store(num, '+FLAGS', '\\Deleted')
+        box.store(num, '+FLAGS', '\\Deleted')
     box.expunge()
     logout_email(box)
 
@@ -66,8 +66,17 @@ def receive_mail(context, seconds):
     end_time = time() + int(seconds)
 
     while time() < end_time:
-        box = login_email()
-        box.select("INBOX")
+        try:
+            box = login_email()
+            if not box:
+                print "Login failed. Retrying"
+                continue
+            inbox = box.select("INBOX")
+        except Exception as e:
+            print "Login failed.", e
+            print "Retrying"
+            continue
+
         typ, data = box.search(None, 'ALL')
 
         if data[0].split():
@@ -81,8 +90,11 @@ def receive_mail(context, seconds):
 
 def login_email():
     box = imaplib.IMAP4_SSL("imap.gmail.com")
-    box.login(TEST_EMAIL, TEST_PASSWORD)
-    return box
+    login = box.login(TEST_EMAIL, TEST_PASSWORD)
+    if 'OK' in login:
+        return box
+    else:
+        return False
 
 
 def logout_email(box):
