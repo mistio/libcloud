@@ -398,8 +398,9 @@ class IbmSubscriptionApi(object):
         result = ParseXml.Element('result')
         success_element = ParseXml.SubElement(result, 'success')
         success_element.text = success
-        message_element = ParseXml.SubElement(result, 'message')
-        message_element.text = message
+        if message is not None:
+            message_element = ParseXml.SubElement(result, 'message')
+            message_element.text = message
         identifier_element = ParseXml.SubElement(result, 'account_identifier')
         identifier_element.text = self.account_identifier if self.account_identifier is not None else "no account identifier"
         if success == 'false' and error_code is not None:
