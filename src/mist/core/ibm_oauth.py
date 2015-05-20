@@ -5,9 +5,10 @@ import mist.core.helpers
 from enum import Enum
 from time import time
 from bson.objectid import ObjectId
+from pyramid.response import Response
 
-from mist.core.model import User, Plan
 from mist.core import config
+from mist.core.model import User, Plan
 from mist.core.exceptions import UserNotFoundError, NotFoundError
 
 import xml.etree.ElementTree as ParseXml
@@ -58,7 +59,7 @@ class IbmAccountStateManagement(object):
 
 
 class IbmSubscriptionApi(object):
-    def __init__(self, url, get_file=True, respond=True, original_request=None):
+    def __init__(self, url, get_file=True, original_request=None):
         """ set the necessary urls and start the account management process """
         if url is None:
             log.error("No url provided when creating new IbmAccountManagement object")
@@ -97,13 +98,11 @@ class IbmSubscriptionApi(object):
 
         elif config.VERIFY_IBM_REQUESTS:
             log.error("Did not get the original request and therefore cannot verify that the request is signed")
-            self.construct_response('false', 'Cannot verify the signature of the event request')
+            self.construct_response('false', 'Cannot verify the signature of the event request', response_code=401)
             return
         if get_file:
             self.get_event_file()
             log.info("Response is: %s" % str(self.xml_response))
-        if respond:
-            print "Now i will send back the response(eventually)"
 
     def get_event_file(self):
         log.info("Fetching xml event file from url " + self.url_to_visit_for_event_xml)
@@ -121,7 +120,7 @@ class IbmSubscriptionApi(object):
 
         self.xml = ParseXml.fromstring(content)
         if not self.xml.tag == 'Event' and not self.xml.tag == 'event':
-            self.construct_response('false', 'Malformed xml')
+            self.construct_response('false', 'Malformed xml', response_code=401)
             return
         self.parse_event_file()
 
@@ -157,9 +156,9 @@ class IbmSubscriptionApi(object):
         value = self.fetch_xml_field(route, xml_fragment)
         if value is None:
             if error_code is None:
-                self.construct_response('false', xml_error_message)
+                self.construct_response('false', xml_error_message, response_code=401)
             else:
-                self.construct_response('false', xml_error_message, error_code)
+                self.construct_response('false', xml_error_message, error_code, response_code=401)
         return value
 
     def parse_event_file(self):
@@ -173,7 +172,7 @@ class IbmSubscriptionApi(object):
                 self.process_subscription_notice_event()
             else:
                 log.error("Received event file with unknown event %s" % self.event_type)
-                self.construct_response('false', 'unknown event type', 'INVALID_RESPONSE')
+                self.construct_response('false', 'unknown event type', 'INVALID_RESPONSE', response_code=401)
 
     def get_creator_and_proceed(self):
         """retrieves the creator of the event and sends the file for further processing"""
@@ -207,7 +206,7 @@ class IbmSubscriptionApi(object):
         try:
             mist.core.helpers.user_from_email(self.email)
             log.error("There is an existing user with email %s in the db. Aborting operation!" % self.email)
-            self.construct_response('false', 'unknown event type', 'USER_ALREADY_EXISTS')
+            self.construct_response('false', 'unknown event type', 'USER_ALREADY_EXISTS', response_code=401)
             return
         except UserNotFoundError:
             log.info("Creating user with first name: %s, last name: %s, email: %s", (first_name, last_name, self.email))
@@ -246,7 +245,7 @@ class IbmSubscriptionApi(object):
             log.info("User has been found and has email %s" % self.user.email)
         except UserNotFoundError:
             log.error("Could not find user with key %s and value %s in the database" % (field, field_value))
-            self.construct_response('false', 'unknown event type', 'No account identifier', error_code)
+            self.construct_response('false', 'unknown event type', 'No account identifier', error_code, response_code=401)
             self.user = None
 
     def process_subscription_order_event(self):
@@ -323,7 +322,7 @@ class IbmSubscriptionApi(object):
 
         with self.user.lock_n_load():
             if config_plan['title'].lower() == self.user.plans[-1].title.lower():
-                self.construct_response('false', 'User is already subscribed to this plan')
+                self.construct_response('false', 'User is already subscribed to this plan', response_code=401)
                 return
             self.user.plans[-1].expiration = time()
             self.user.plans.append(plan)
@@ -357,7 +356,7 @@ class IbmSubscriptionApi(object):
                 if self.user.plans[-1].isTrial and not self.user.plans[-1].expiration:
                     self.user.plans[-1].expiration = time()
                 else:
-                    self.construct_response('true', '', '')
+                    self.construct_response('true', '', '', response_code=401)
         elif status == 'DEACTIVATED'.lower():
             log.info("User's subscription has been deactivated")
         elif type_element == 'REACTIVATED'.lower():
@@ -366,13 +365,13 @@ class IbmSubscriptionApi(object):
                 if self.user.plans[-1].isTrial and not self.user.plans[-1].expiration:
                     self.user.plans[-1].expiration = time()
                 else:
-                    self.construct_response('true', '', '')
+                    self.construct_response('true', '', '', response_code=401)
         elif type_element == 'CLOSED'.lower():
             self.user.delete()
         elif type_element == 'UPCOMING_INVOICE'.lower():
             log.info("Money are coming. Received UPCOMING INVOICE on %s" % str(date.fromtimestamp(time()).isoformat()))
 
-        self.construct_response('true', '', '')
+        self.construct_response('true', '', '', response_code=401)
 
     def process_subscription_cancel_event(self):
         """ processes the subscription cancelling event """
@@ -393,7 +392,7 @@ class IbmSubscriptionApi(object):
         self.construct_response('true', 'Account cancellation successful for Fake Co. by Alice',
                                 self.account_identifier)
 
-    def construct_response(self, success, message, error_code='UNKNOWN_ERROR'):
+    def construct_response(self, success, message, error_code='UNKNOWN_ERROR', response_code=200):
         """creates the response expected by ibm"""
         result = ParseXml.Element('result')
         success_element = ParseXml.SubElement(result, 'success')
@@ -408,6 +407,13 @@ class IbmSubscriptionApi(object):
             error_code_element.text = error_code
 
         self.xml_response = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + ParseXml.tostring(result)
+
+        self.response_object = Response(self.xml_response)
+        self.response_object.content_type = "text/xml"
+        if success == 'true':
+            self.response_object.status = 200
+        else:
+            self.response_object.status = response_code
 
     # def respond(self):
     #     log.info("Responding to url: " + self.url_to_answer)
