@@ -52,8 +52,6 @@ import mist.core.sockio
 
 from mist.core.ibm_oauth import IbmSubscriptionApi
 
-# import xml.etree.ElementTree as ParseXml
-
 ## from mist.io.views import *
 from mist.core import exceptions
 
@@ -1704,12 +1702,16 @@ def socketio(request):
     )
     return {}
 
+SHARED_SECRET = 'secret!!'
+
 @view_config(route_name='ibm_subscr', request_method='GET', renderer='json')
 def get_ibm_oauth(request):
     """
     handles subscription API of IBM marketplace
 
     """
+    log.info("Received an ibm event request headers: %s\n\n and request body: %s" % (request.headers, request.body))
+
     if request.matchdict.get('url', '') is None:
         log.error("No url provided when creating new IbmAccountManagement object")
         raise BadRequestError("No url value passed")
@@ -1717,7 +1719,7 @@ def get_ibm_oauth(request):
     return_value = {
     }
 
-    ibm_oauth_test = IbmSubscriptionApi(request.matchdict.get('url', ''), True, True)
+    ibm_subscription_api = IbmSubscriptionApi(request.matchdict.get('url', ''), True, True)
 
     # stuff for testing reasons
     # with open('./src/mist/core/tests/ibm xml examples/subscription_cancel_event.xml', 'r') as my_file:
@@ -1734,21 +1736,22 @@ def get_ibm_oauth(request):
 
     return return_value
 
-    # try:
-    #     user = user_from_request(request)
-    #     if not service:
-    #         return HTTPFound(urllib.unquote(return_to) or '/')
-    #     if service.lower() == 'zendesk':
-    #         return HTTPFound(zendesk_sso(user, return_to))
-    #     raise BadRequestError("Invalid service '%s'." % service)
-    # except UserUnauthorizedError:
-    #     return {
-    #         'login': True,
-    #         'service': service,
-    #         'return_to': return_to,
-    #         'layout' : splash_layout(),
-    #         'privacy_policy': config.PRIVACY_POLICY,
-    #         'tos': config.TOS,
-    #         'github_auth_url': oauth2login.get_auth_url('github', request),
-    #         'google_auth_url': oauth2login.get_auth_url('google', request),
-    #     }
+@view_config(route_name='open_id_login', request_method='GET', renderer='json')
+def open_id_login(request):
+    if request.matchdict.get('openIdUrl', '') is None:
+        log.error("No url provided when trying to authenticate via OpenId")
+        raise BadRequestError("No url value passed")
+
+    return {}
+
+
+@view_config(route_name='open_id_success', request_method='GET', renderer='json')
+def ibm_oid_succ(request):
+    if request.matchdict.get('openIdUrl', '') is None:
+        log.error("No OpenId url provided when trying to login user")
+        raise BadRequestError("No url value passed")
+    # if request.matchdict.get('accountIdentifier', '') is None:
+    #     log.error("No url provided when creating new IbmAccountManagement object")
+    #     raise BadRequestError("No url value passed")
+
+    return {}

@@ -211,7 +211,7 @@ IBM_CONSUMER_KEY = 'Dummy'
 IBM_CONSUMER_SECRET = 'secret'
 IBM_DUMMY_REQUEST_URL = "https://www.appdirect.com/AppDirect/rest/api/events/dummyChange"
 """ This boolean can be set to False when testing the service to prevent verification of requests"""
-VERIFY_IBM_REQUESTS = False
+VERIFY_IBM_REQUESTS = True
 
 
 """

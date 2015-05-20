@@ -1,5 +1,4 @@
 import logging
-import requests
 import oauth2
 import mist.core.helpers
 
