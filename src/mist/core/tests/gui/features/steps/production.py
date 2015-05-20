@@ -64,17 +64,17 @@ def delete_emails(context):
 @then(u'I should receive an email within {seconds} seconds')
 def receive_mail(context, seconds):
     end_time = time() + int(seconds)
+    error = ""
 
     while time() < end_time:
         try:
             box = login_email()
             if not box:
-                print "Login failed. Retrying"
+                error = "login failed"
                 continue
             inbox = box.select("INBOX")
         except Exception as e:
-            print "Login failed.", e
-            print "Retrying"
+            error = e
             continue
 
         typ, data = box.search(None, 'ALL')
@@ -85,7 +85,8 @@ def receive_mail(context, seconds):
             logout_email(box)
             sleep(10)
 
-    assert False, u'Did not receive an email within %s seconds' % seconds
+    assert False, u'Did not receive an email within %s seconds. %s' % (seconds,
+                                                                       error)
 
 
 def login_email():
