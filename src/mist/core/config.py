@@ -33,9 +33,9 @@ DOCKERHOST_URL = settings.get("DOCKERHOST_URL", "")
 DOCKERHOST_AUTH_TOKEN = settings.get("DOCKERHOST_AUTH_TOKEN", "")
 
 # necessary change for listening in localhost
-ALLOW_CONNECT_LOCALHOST = False
+ALLOW_CONNECT_LOCALHOST = True
 
-ALLOW_CONNECT_PRIVATE = False
+ALLOW_CONNECT_PRIVATE = True
 MAILER_SETTINGS = settings.get(
     "MAILER_SETTINGS",
     {
@@ -201,7 +201,23 @@ PLANS = [
     }
 ]
 
-NO_CACHE_URLS = [ '/', '/backends', '/login', '/keys' ]
+NO_CACHE_URLS = ['/', '/backends', '/login', '/keys']
+
+"""
+================= IBM Subscription API Constants ================
+"""
+
+IBM_CONSUMER_KEY = 'Dummy'
+IBM_CONSUMER_SECRET = 'secret'
+IBM_DUMMY_REQUEST_URL = "https://www.appdirect.com/AppDirect/rest/api/events/dummyChange"
+""" This boolean can be set to False when testing the service to prevent verification of requests"""
+VERIFY_IBM_REQUESTS = False
+
+
+"""
+=================================================================
+"""
+
 
 SESSION_OPTS = {
     'session.type': 'ext:memcached',

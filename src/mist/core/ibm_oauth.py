@@ -1,7 +1,6 @@
 import logging
 import requests
 import oauth2
-import jwt
 import mist.core.helpers
 
 from enum import Enum
@@ -13,10 +12,6 @@ from mist.core import config
 from mist.core.exceptions import UserNotFoundError, NotFoundError
 
 import xml.etree.ElementTree as ParseXml
-
-consumer_key = 'Dummy'
-consumer_secret = 'secret'
-request_url = "https://www.appdirect.com/AppDirect/rest/api/events/dummyChange"
 
 # TODO
 # Can I reliably identify an AppDirect user with a user email address?
@@ -77,11 +72,11 @@ class IbmAccountStateManagement(object):
 
 
 class IbmSubscriptionApi(object):
-    def __init__(self, url, get_file=True, respond=True):
+    def __init__(self, url, get_file=True, respond=True, original_request=None):
         """ set the necessary urls and start the account management process """
         if url is None:
             log.error("No url provided when creating new IbmAccountManagement object")
-        self.url_to_visit_event_xml = url
+        self.url_to_visit_for_event_xml = url
         self.url_to_answer = ""
         self.account_identifier = None
         self.open_id_url = None
@@ -90,6 +85,34 @@ class IbmSubscriptionApi(object):
         self.xml_response = None
         self.event_type = None
         self.user = None
+        if config.VERIFY_IBM_REQUESTS and original_request is not None:
+            log.info("Verifying Ibm request")
+            auth_header = {}
+            if 'Authorization' in original_request.headers:
+                auth_header = {'Authorization': original_request.headers['Authorization']}
+
+            req = oauth2.Request.from_request(
+                original_request.method,
+                original_request.url,
+                headers=auth_header,
+                query_string=original_request.query_string)
+
+            try:
+                oauth2.Server(oauth2.SignatureMethod_HMAC_SHA1).verify_request(req,
+                                                                               oauth2.Consumer(config.IBM_CONSUMER_KEY,
+                                                                                               config.IBM_CONSUMER_SECRET),
+                                                                               None)
+            except oauth2.Error, e:
+                print e
+            except KeyError, e:
+                print e
+            except Exception, e:
+                print e
+
+        elif config.VERIFY_IBM_REQUESTS:
+            log.error("Did not get the original request and therefore cannot verify that the request is signed")
+            self.construct_response('false', 'Cannot verify the signature of the event request')
+            return
         if get_file:
             self.get_event_file()
             log.info("Response is: %s" % str(self.xml_response))
@@ -97,24 +120,19 @@ class IbmSubscriptionApi(object):
             print "Now i will send back the response(eventually)"
 
     def get_event_file(self):
-        log.info("Fetching xml event file from url " + self.url_to_visit_event_xml)
-        resp = requests.get(self.url_to_visit_event_xml)
-        # log.info("Response received is: " + resp.text)
-        # xml_string_payload = resp.text
+        log.info("Fetching xml event file from url " + self.url_to_visit_for_event_xml)
 
         # Create your consumer with the proper key/secret.
-        consumer = oauth2.Consumer(consumer_key, consumer_secret)
+        consumer = oauth2.Consumer(config.IBM_CONSUMER_KEY, config.IBM_CONSUMER_SECRET)
 
         # Create our client.
         client = oauth2.Client(consumer)
 
         # The OAuth Client request works just like httplib2 for the most part.
-        resp, content = client.request(self.url_to_visit_event_xml)
-        # print resp
-        # print content
+        resp, content = client.request(self.url_to_visit_for_event_xml)
         log.info("Fetched the response: " + resp)
         log.info("Fetched content: " + content)
-        # after it is tested it will continue to the parse_event_file method
+
         self.xml = ParseXml.fromstring(content)
         if not self.xml.tag == 'Event' and not self.xml.tag == 'event':
             self.construct_response('false', 'Malformed xml')
@@ -183,9 +201,6 @@ class IbmSubscriptionApi(object):
             return
 
         log.info("Open ID url of user is %s" % self.open_id_url)
-
-        # TODO
-        # verify open id before proceeding
 
         if self.event_type == 'SUBSCRIPTION_ORDER':
             self.process_subscription_order_event()
@@ -285,13 +300,11 @@ class IbmSubscriptionApi(object):
             return
 
         log.info("Looking for user with object id %s(%s)" % (
-        str(ObjectId(self.account_identifier)), self.account_identifier))
+            str(ObjectId(self.account_identifier)), self.account_identifier))
 
         self.find_user(ObjectId(self.account_identifier), 'ACCOUNT_NOT_FOUND', '_id')
         if self.user is None:
             return
-
-        # verify open id
 
         edition = self.fetch_xml_field_and_handle_error(['payload', 'order', 'editionCode'],
                                                         'No order element in the xml')
@@ -360,7 +373,7 @@ class IbmSubscriptionApi(object):
             return
 
         log.info("Looking for user with object id %s(%s)" % (
-        str(ObjectId(self.account_identifier)), self.account_identifier))
+            str(ObjectId(self.account_identifier)), self.account_identifier))
 
         self.find_user(ObjectId(self.account_identifier), 'ACCOUNT_NOT_FOUND', '_id')
         if self.user is None:
@@ -389,14 +402,12 @@ class IbmSubscriptionApi(object):
         self.xml_response = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + ParseXml.tostring(result)
 
     def respond(self):
-        print("Responding to url: " + self.url_to_answer)
-        # req = oauth2.Request("GET", request_url)
-        # Python-oauth22 Request.sign() does not include a timestamp or nonce by default
-        # req['oauth_timestamp'] = oauth2.Request.make_timestamp()
-        # req['oauth_nonce'] = oauth2.Request.make_nonce()
-        # sig_method = oauth2.SignatureMethod_HMAC_SHA1()
-        # consumer = oauth2.Consumer(consumer_key, consumer_secret)
-        # req.sign_request(sig_method, consumer, token=None)
-        # print req.to_url()
-        #
-        # return xml_response
+        log.info("Responding to url: " + self.url_to_answer)
+        req = oauth2.Request("GET", self.url_to_answer)
+        # Python-oauth2 Request.sign() does not include a timestamp or nonce by default
+        req['oauth_timestamp'] = oauth2.Request.make_timestamp()
+        req['oauth_nonce'] = oauth2.Request.make_nonce()
+        sig_method = oauth2.SignatureMethod_HMAC_SHA1()
+        consumer = oauth2.Consumer(config.IBM_CONSUMER_KEY, config.IBM_CONSUMER_SECRET)
+        req.sign_request(sig_method, consumer, token=None)
+        log.info(req.to_url())
