@@ -4,6 +4,7 @@ import mist.core.helpers
 
 from enum import Enum
 from time import time
+from datetime import date
 from bson.objectid import ObjectId
 from pyramid.response import Response
 
@@ -62,9 +63,9 @@ class IbmSubscriptionApi(object):
     def __init__(self, url, get_file=True, original_request=None):
         """ set the necessary urls and start the account management process """
         if url is None:
-            log.error("No url provided when creating new IbmAccountManagement object")
+            log.error('No url provided when creating new IbmAccountManagement object')
         self.url_to_visit_for_event_xml = url
-        self.url_to_answer = ""
+        self.url_to_answer = ''
         self.account_identifier = None
         self.open_id_url = None
         self.email = None
@@ -73,7 +74,7 @@ class IbmSubscriptionApi(object):
         self.event_type = None
         self.user = None
         if config.VERIFY_IBM_REQUESTS and original_request is not None:
-            log.info("Verifying Ibm request")
+            log.info('Verifying Ibm request')
             auth_header = {}
             if 'Authorization' in original_request.headers:
                 auth_header = {'Authorization': original_request.headers['Authorization']}
@@ -97,15 +98,15 @@ class IbmSubscriptionApi(object):
                 print e
 
         elif config.VERIFY_IBM_REQUESTS:
-            log.error("Did not get the original request and therefore cannot verify that the request is signed")
+            log.error('Did not get the original request and therefore cannot verify that the request is signed')
             self.construct_response('false', 'Cannot verify the signature of the event request', response_code=401)
             return
         if get_file:
             self.get_event_file()
-            log.info("Response is: %s" % str(self.xml_response))
+            log.info('Response is: %s' % str(self.xml_response))
 
     def get_event_file(self):
-        log.info("Fetching xml event file from url " + self.url_to_visit_for_event_xml)
+        log.info('Fetching xml event file from url ' + self.url_to_visit_for_event_xml)
 
         # Create your consumer with the proper key/secret.
         consumer = oauth2.Consumer(config.IBM_CONSUMER_KEY, config.IBM_CONSUMER_SECRET)
@@ -115,8 +116,8 @@ class IbmSubscriptionApi(object):
 
         # The OAuth Client request works just like httplib2 for the most part.
         resp, content = client.request(self.url_to_visit_for_event_xml)
-        log.info("Fetched the response: " + resp)
-        log.info("Fetched content: " + content)
+        log.info('Fetched the response: ' + resp)
+        log.info('Fetched content: ' + content)
 
         self.xml = ParseXml.fromstring(content)
         if not self.xml.tag == 'Event' and not self.xml.tag == 'event':
@@ -129,10 +130,10 @@ class IbmSubscriptionApi(object):
         if xml_fragment is None:
             xml_fragment = self.xml
         if xml_fragment is None:
-            log.error("No xml file has been loaded to process")
+            log.error('No xml file has been loaded to process')
             return None
         if type(route) is not list and type(route) is not str:
-            log.error("Route(%s) given to fetch_xml_field is not valid(%s)" % (str(route), type(route)))
+            log.error('Route(%s) given to fetch_xml_field is not valid(%s)' % (str(route), type(route)))
             return None
         elif type(route) is str:
             element = xml_fragment.find(route)
@@ -145,10 +146,10 @@ class IbmSubscriptionApi(object):
                 if type(el) is str:
                     element = element.find(el)
                     if element is None:
-                        log.error("Xml file has no element named %s" % el)
+                        log.error('Xml file has no element named %s' % el)
                         return None
                 else:
-                    log.error("Wrong route(%s) passed to the fetch_xml_field method" % str(route))
+                    log.error('Wrong route(%s) passed to the fetch_xml_field method' % str(route))
                     return None
             return element.text
 
@@ -171,7 +172,7 @@ class IbmSubscriptionApi(object):
             elif self.event_type == 'SUBSCRIPTION_NOTICE':
                 self.process_subscription_notice_event()
             else:
-                log.error("Received event file with unknown event %s" % self.event_type)
+                log.error('Received event file with unknown event %s' % self.event_type)
                 self.construct_response('false', 'unknown event type', 'INVALID_RESPONSE', response_code=401)
 
     def get_creator_and_proceed(self):
@@ -185,7 +186,7 @@ class IbmSubscriptionApi(object):
         if self.open_id_url is None:
             return
 
-        log.info("Open ID url of user is %s" % self.open_id_url)
+        log.info('Open ID url of user is %s' % self.open_id_url)
 
         if self.event_type == 'SUBSCRIPTION_ORDER':
             self.process_subscription_order_event()
@@ -199,39 +200,61 @@ class IbmSubscriptionApi(object):
             if p['title'].lower() == title.lower():
                 return p
 
-        raise NotFoundError("Plan '%s' not found." % title)
+        raise NotFoundError('Plan %s not found.' % title)
+
+    def downgrade_user_to_free_plan(self):
+        with self.user.lock_n_load:
+            if len(self.user.plans) == 0 or (len(self.user.plans) > 1 and not self.user.plans[-1].isTrial):
+                edition = 'Basic'
+                config_plan = self.find_plan_with_title(edition)
+                plan = Plan()
+                plan['title'] = config_plan['title']
+                plan['machine_limit'] = config_plan['machine_limit']
+                plan['started'] = time()
+                plan['isTrial'] = True
+                plan['isExpired'] = False
+                self.user.plans.append(plan)
+                self.user.save()
 
     def create_user(self, first_name, last_name, edition):
         """will try to create the user. if the user already exists an error will be returned"""
         try:
             mist.core.helpers.user_from_email(self.email)
-            log.error("There is an existing user with email %s in the db. Aborting operation!" % self.email)
+            log.error('There is an existing user with email %s in the db. Aborting operation!' % self.email)
             self.construct_response('false', 'unknown event type', 'USER_ALREADY_EXISTS', response_code=401)
             return
         except UserNotFoundError:
-            log.info("Creating user with first name: %s, last name: %s, email: %s", (first_name, last_name, self.email))
+            log.info('Creating user with first name: %s, last name: %s, email: %s', (first_name, last_name, self.email))
             user = User()
 
         user.first_name = first_name
         user.last_name = last_name
         user.email = self.email
-        user.status = "confirmed"
+        user.status = 'confirmed'
         # password is bla
         user.password = '$pbkdf2-sha512$20000$0DoH4Nx7L0WIkRKCsJbSWg$x5n9fHewtrqYt5/TF5Rq7IM/EfLIsAG434Ri1tXeq5Amfd15MX1ikpk//o8e1RL9OBjpmc/fAYzi/Hxg4x1pSg'
-
-        config_plan = self.find_plan_with_title(edition)
-
-        plan = Plan()
-        plan['title'] = config_plan['title']
-        plan['machine_limit'] = config_plan['machine_limit']
-        plan['started'] = time()
 
         user.is_ibm_user = True
         user.registration_date = time()
         user.status = 'confirmed'
-        user.password_set_token = ""
+        user.password_set_token = ''
         user.open_id_url = self.open_id_url
+
+        if edition.lower() == 'Lite'.lower() or edition.lower() == 'Lite+':
+            edition = 'Basic'
+
+        config_plan = self.find_plan_with_title(edition)
+        plan = Plan()
+        plan['title'] = config_plan['title']
+        plan['machine_limit'] = config_plan['machine_limit']
+        plan['started'] = time()
+        if edition.lower() == 'Lite'.lower() or edition.lower() == 'Lite+':
+            plan['isTrial'] = True
+        else:
+            plan['isTrial'] = False
+        plan['isExpired'] = False
         user.plans.append(plan)
+
         user.create()
 
         self.user = user
@@ -239,12 +262,12 @@ class IbmSubscriptionApi(object):
 
     def find_user(self, field_value, error_code, field='email'):
         """ will try to fetch the user. if the user does not exist an error will be returned """
-        log.info("Searching for key %s and value %s" % (field, str(field_value)))
+        log.info('Searching for key %s and value %s' % (field, str(field_value)))
         try:
             self.user = mist.core.helpers.user_from_field(field, field_value)
-            log.info("User has been found and has email %s" % self.user.email)
+            log.info('User has been found and has email %s' % self.user.email)
         except UserNotFoundError:
-            log.error("Could not find user with key %s and value %s in the database" % (field, field_value))
+            log.error('Could not find user with key %s and value %s in the database' % (field, field_value))
             self.construct_response('false', 'unknown event type', 'No account identifier', error_code, response_code=401)
             self.user = None
 
@@ -260,11 +283,11 @@ class IbmSubscriptionApi(object):
         #                                                  'No edition in the xml')
         # if quantity is None:
         #     return
-        # log.info("quantity is %s" % quantity)
+        # log.info('quantity is %s' % quantity)
         # unit = self.fetch_xml_field_and_handle_error(['payload', 'order', 'item', 'unit'], 'No edition in the xml')
         # if unit is None:
         #     return
-        # log.info("unit is %s" % unit)
+        # log.info('unit is %s' % unit)
 
         first_name = self.fetch_xml_field_and_handle_error(['creator', 'firstName'], 'No first name in the xml')
         if first_name is None:
@@ -287,7 +310,7 @@ class IbmSubscriptionApi(object):
                                                                         'No account identifier in the xml')
         if self.account_identifier is None:
             return
-        log.info("Looking for user with object id %s(%s)" % (
+        log.info('Looking for user with object id %s(%s)' % (
             str(ObjectId(self.account_identifier)), self.account_identifier))
 
         self.find_user(ObjectId(self.account_identifier), 'ACCOUNT_NOT_FOUND', '_id')
@@ -303,17 +326,17 @@ class IbmSubscriptionApi(object):
         #                                                  'No quantity in the xml')
         # if quantity is None:
         #     return
-        # log.info("Quantity is %s" % quantity)
+        # log.info('Quantity is %s' % quantity)
         # unit = self.fetch_xml_field_and_handle_error(['payload', 'order', 'item', 'unit'], 'No unit in the xml')
         # if unit is None:
         #     return
-        # log.info("Unit is %s" % unit)
+        # log.info('Unit is %s' % unit)
 
         config_plan = self.find_plan_with_title(edition)
 
-        log.info("Current plans of the user are:")
+        log.info('Current plans of the user are:')
         for p in self.user.plans:
-            log.info("%s" % p)
+            log.info('%s' % p)
 
         plan = Plan()
         plan.title = config_plan['title']
@@ -338,7 +361,7 @@ class IbmSubscriptionApi(object):
                                                                         error_code='ACCOUNT_NOT_FOUND')
         if self.account_identifier is None:
             return
-        log.info("Looking for user with object id %s(%s)" % (
+        log.info('Looking for user with object id %s(%s)' % (
             str(ObjectId(self.account_identifier)), self.account_identifier))
 
         status = self.fetch_xml_field_and_handle_error(['payload', 'account', 'status'], 'No status in the xml')
@@ -351,14 +374,17 @@ class IbmSubscriptionApi(object):
             return
         log.info('Type is %s' % type_element)
 
-        if status == 'FREE_TRIAL_EXPIRED'.lower() and type_element == 'DEACTIVATED'.lower():
-            with self.user.lock_n_load:
-                if self.user.plans[-1].isTrial and not self.user.plans[-1].expiration:
-                    self.user.plans[-1].expiration = time()
-                else:
-                    self.construct_response('true', '', '', response_code=401)
-        elif status == 'DEACTIVATED'.lower():
-            log.info("User's subscription has been deactivated")
+        if status.lower() == 'FREE_TRIAL_EXPIRED'.lower() and type_element.lower() == 'DEACTIVATED'.lower():
+            # with self.user.lock_n_load:
+            #     if len(self.user.plans.len) != 0 and not self.user.plans[-1].isTrial and self.user.plans[-1].expiration < time():
+            #         log.info('User is in trial and his trial has expired. Leaving him as he is')
+            #         self.user.plans[-1].expiration = time()
+            #         self.user.save()
+            #     elif len(self.user.plans.len) != 0:
+            #         log.info('User is in trial and his trial has expired. Leaving him as he is')
+            self.downgrade_user_to_free_plan()
+        elif status.lower() == 'DEACTIVATED'.lower():
+            self.downgrade_user_to_free_plan()
         elif type_element == 'REACTIVATED'.lower():
             # TODO need to check if this event is triggered when user pays invoice and changes plan at the same time and if the new plan is also inside the event file
             with self.user.lock_n_load:
@@ -369,7 +395,7 @@ class IbmSubscriptionApi(object):
         elif type_element == 'CLOSED'.lower():
             self.user.delete()
         elif type_element == 'UPCOMING_INVOICE'.lower():
-            log.info("Money are coming. Received UPCOMING INVOICE on %s" % str(date.fromtimestamp(time()).isoformat()))
+            log.info('Money are coming. Received UPCOMING INVOICE on %s' % str(date.fromtimestamp(time()).isoformat()))
 
         self.construct_response('true', '', '', response_code=401)
 
@@ -380,7 +406,7 @@ class IbmSubscriptionApi(object):
                                                                         'No account identifier in the xml')
         if self.account_identifier is None:
             return
-        log.info("Looking for user with object id %s(%s)" % (
+        log.info('Looking for user with object id %s(%s)' % (
             str(ObjectId(self.account_identifier)), self.account_identifier))
 
         self.find_user(ObjectId(self.account_identifier), 'ACCOUNT_NOT_FOUND', '_id')
@@ -401,23 +427,23 @@ class IbmSubscriptionApi(object):
             message_element = ParseXml.SubElement(result, 'message')
             message_element.text = message
         identifier_element = ParseXml.SubElement(result, 'account_identifier')
-        identifier_element.text = self.account_identifier if self.account_identifier is not None else "no account identifier"
+        identifier_element.text = self.account_identifier if self.account_identifier is not None else ''
         if success == 'false' and error_code is not None:
             error_code_element = ParseXml.SubElement(result, 'error_code')
             error_code_element.text = error_code
 
-        self.xml_response = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + ParseXml.tostring(result)
+        self.xml_response = "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>" + ParseXml.tostring(result)
 
         self.response_object = Response(self.xml_response)
-        self.response_object.content_type = "text/xml"
+        self.response_object.content_type = 'text/xml'
         if success == 'true':
             self.response_object.status = 200
         else:
             self.response_object.status = response_code
 
     # def respond(self):
-    #     log.info("Responding to url: " + self.url_to_answer)
-    #     req = oauth2.Request("GET", self.url_to_answer)
+    #     log.info('Responding to url: ' + self.url_to_answer)
+    #     req = oauth2.Request('GET', self.url_to_answer)
     #     Python-oauth2 Request.sign() does not include a timestamp or nonce by default
         # req['oauth_timestamp'] = oauth2.Request.make_timestamp()
         # req['oauth_nonce'] = oauth2.Request.make_nonce()
