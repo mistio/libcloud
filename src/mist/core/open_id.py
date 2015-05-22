@@ -43,7 +43,7 @@ class OpenIdAuthentication:
         self.sessions = sessions
         self.trust_root = trust_root
         self.base_url = base_url
-        self.success_url = "/%s/success/" % str(account_identifier)
+        self.success_url = "/open_id_login/%s/success/" % str(account_identifier)
         self.return_url = self.base_url + self.success_url
         self.immediate = immediate
         # creating the temporary directory for open id filestore to function
