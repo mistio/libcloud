@@ -26,6 +26,7 @@ from Crypto.Hash.SHA256 import SHA256Hash
 
 from pyramid.response import Response
 from pyramid.view import view_config as pyramid_view_config
+import beaker.session
 
 from mist.io.helpers import amqp_subscribe, amqp_publish
 from mist.core.exceptions import *
@@ -1024,3 +1025,11 @@ def tarball_from_files(files):
     tarball.close()
     fobj.seek(0)
     return fobj.read()
+
+
+def get_session_by_id(session_id):
+    """Returns beaker session given id"""
+    opts = {key.split('.', 1)[1]: val
+            for key, val in config.SESSION_OPTS.iteritems()
+            if key.startswith('session.')}
+    return beaker.session.Session({}, session_id, **opts)
