@@ -1,7 +1,5 @@
 import logging
 
-
-
 # from Cookie import SimpleCookie
 # import cgi
 # import urlparse
@@ -21,6 +19,9 @@ from openid.store.filestore import FileOpenIDStore
 from openid.consumer.consumer import Consumer
 
 log = logging.getLogger(__name__)
+temporary_directory = mkdtemp()
+log.info("Created temp dir with path %s" % temporary_directory)
+
 
 
 class OpenIdAuthentication:
@@ -48,9 +49,7 @@ class OpenIdAuthentication:
         self.return_url = self.base_url + self.success_url
         self.immediate = immediate
         # creating the temporary directory for open id filestore to function
-        self.temp_dir = mkdtemp()
-        log.info("Created temp dir with path %s" % self.temp_dir)
-        self.open_id_store = FileOpenIDStore(self.temp_dir)
+        self.open_id_store = FileOpenIDStore(temporary_directory)
 
         if account_identifier not in sessions:
             sessions[account_identifier] = {}
