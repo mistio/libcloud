@@ -1,4 +1,3 @@
-import urlparse
 import json
 import stripe
 import urllib
@@ -27,6 +26,7 @@ from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
 from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import zendesk_sso
+from mist.core.helpers import is_valid_hostname
 
 OK = Response("OK", 200)
 
@@ -51,6 +51,8 @@ import mist.io.views
 import mist.core.sockio
 
 from mist.core.ibm_oauth import IbmSubscriptionApi
+from mist.core.open_id import OpenIdAuthentication
+from openid.consumer.discover import DiscoveryFailure
 
 ## from mist.io.views import *
 from mist.core import exceptions
@@ -1716,12 +1718,10 @@ def get_ibm_oauth(request):
         log.error("No url provided when creating new IbmAccountManagement object")
         raise BadRequestError("No url value passed")
 
-    # return_value = {
-    # }
-
     ibm_subscription_api = IbmSubscriptionApi(request.matchdict.get('url', ''), True, True)
 
     # stuff for testing reasons
+    # return_value = {}
     # with open('./src/mist/core/tests/ibm xml examples/subscription_cancel_event.xml', 'r') as my_file:
     #     ibm_oauth_test.xml = ParseXml.fromstring(my_file.read().replace('\n', ''))
     # ibm_oauth_test.parse_event_file()
@@ -1736,22 +1736,59 @@ def get_ibm_oauth(request):
 
     return ibm_subscription_api.xml_response
 
+sessions = {}
+
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
     if request.matchdict.get('openIdUrl', '') is None:
         log.error("No url provided when trying to authenticate via OpenId")
         raise BadRequestError("No url value passed")
 
-    return {}
+    params = params_from_request(request)
+    url = params['openIdUrl']
+    if is_valid_hostname(url):
+        # try:
+        #     user = user_from_field('open_id_url', url)
+        # except UserNotFoundError:
+        #     return {
+        #         'Cannot find user for url': url
+        #     }
+        # account_identifier = str(user._dict['_id'])
+        try:
+            # open_id_authentication = OpenIdAuthentication(account_identifier, sessions, "georgetos.mist.io", request.application_url, url)
+            open_id_authentication = OpenIdAuthentication("bla", sessions, "georgetos.mist.io", request.application_url, "/bla", url, True)
+        except IOError:
+            return {
+                'error': 'Could not create temporary directory for OpenID filestore'
+            }
+        log.info("Sessions: %s" % str(sessions))
+        try:
+            post_response_for_redirection = open_id_authentication.normalize_and_discover()
+        except DiscoveryFailure:
+            return {
+                'error': 'Could not discover open id identity server'
+            }
+        else:
+            if post_response_for_redirection is None:
+                return {
+                    'error': 'No response from OpenID provider'
+                }
+            # if execution reaches this point then the provider wants a POST redirect
+            # which has been returned successfully from the OpenIDAuthentication class
+            return post_response_for_redirection
+    return {
+        'error': 'Unknown user'
+    }
 
 
 @view_config(route_name='open_id_success', request_method='GET', renderer='json')
 def ibm_oid_succ(request):
     if request.matchdict.get('openIdUrl', '') is None:
-        log.error("No OpenId url provided when trying to login user")
+        log.error("No OpenId url provided to show which request was successful")
         raise BadRequestError("No url value passed")
-    # if request.matchdict.get('accountIdentifier', '') is None:
-    #     log.error("No url provided when creating new IbmAccountManagement object")
-    #     raise BadRequestError("No url value passed")
-
+    if request.matchdict.get('accountIdentifier', '') is None:
+        log.error("No account identifier provided to show which request was successful")
+        raise BadRequestError("No url value passed")
+    # login in views 687
+    # www.google.com/accounts/o8/id
     return {}

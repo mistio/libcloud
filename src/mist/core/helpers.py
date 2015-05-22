@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import zlib
 import struct
@@ -329,7 +330,6 @@ def user_from_request(request, ext_auth=True, admin=False, redirect=False):
     if not email:
         # Redirect to login
         if redirect and not check_api_token and request.method == 'GET':
-            url = request.path
             query = "?" + request.query_string if request.query_string else ''
             return_to = urllib.quote(request.path + query)
             url = "/login?return_to=" + return_to
@@ -1024,3 +1024,14 @@ def tarball_from_files(files):
     tarball.close()
     fobj.seek(0)
     return fobj.read()
+
+# code from http://stackoverflow.com/questions/2532053/validate-a-hostname-string#2532344
+def is_valid_hostname(hostname):
+    if len(hostname) > 255:
+        return False
+    # strip exactly one dot from the right, if present
+    if hostname[-1] == ".":
+        hostname = hostname[:-1]
+    allowed = re.compile(r'^(http:\/\/|https:\/\/)?[A-Z\d.]{4,253}\/?$', re.IGNORECASE)
+    return allowed.match(hostname) is not None
+    # return all(allowed.match(x) for x in hostname.split("."))
