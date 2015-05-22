@@ -116,6 +116,7 @@ class OpenIdAuthentication:
                     if self.immediate and self.return_url is None:
                         raise ValueError("Immediate is True however self.return_url is None")
 
+                    log.info("urls passed to markup are %s and %s" % (self.trust_root, self.return_url))
                     form_html = request.htmlMarkup(self.trust_root,
                                                    self.return_url,
                                                    self.immediate
