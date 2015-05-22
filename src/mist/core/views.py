@@ -1756,7 +1756,7 @@ def open_id_login(request):
         # account_identifier = str(user._dict['_id'])
         try:
             # open_id_authentication = OpenIdAuthentication(account_identifier, sessions, "georgetos.mist.io", request.application_url, url)
-            open_id_authentication = OpenIdAuthentication("bla", sessions, request.application_url, request.application_url, "/bla", url, True)
+            open_id_authentication = OpenIdAuthentication("bla", sessions, request.application_url, request.application_url, url, True)
         except IOError:
             return {
                 'error': 'Could not create temporary directory for OpenID filestore'
