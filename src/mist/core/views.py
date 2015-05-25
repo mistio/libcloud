@@ -1705,11 +1705,12 @@ def socketio(request):
     return {}
 
 @view_config(route_name='ibm_subscr', request_method='GET', renderer='json')
-def get_ibm_oauth(request):
+def handle_ibm_subscr(request):
     """
     handles subscription API of IBM marketplace
 
     """
+    log.info("\n\n\n\n\nInitiating ibm subscription handling\n\n\n\n\n")
     params = params_from_request(request)
     try:
         url = params['url']
