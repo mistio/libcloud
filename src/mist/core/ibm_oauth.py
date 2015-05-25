@@ -120,7 +120,11 @@ class IbmSubscriptionApi(object):
             log.info('Fetched the response: ' + resp)
             log.info('Fetched content: ' + content)
         except ValueError:
-            log.error("Could not resolve url %s that was given to the service" % self.url_to_visit_for_event_xml)
+            log.error("This doesn't appear to be a valid url %s" % self.url_to_visit_for_event_xml)
+            self.construct_response('false', 'Wrong URL')
+            return
+        except ServerNotFoundError:
+            log.error("Could not locate server with url %s" % self.url_to_visit_for_event_xml)
             self.construct_response('false', 'Wrong URL')
             return
 
