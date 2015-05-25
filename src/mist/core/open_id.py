@@ -1,11 +1,5 @@
 import logging
 
-# from Cookie import SimpleCookie
-# import cgi
-# import urlparse
-# import cgitb
-# import sys
-#
 # from openid.oidutil import appendArgs
 # from openid.cryptutil import randomString
 # from openid.fetchers import setDefaultFetcher, Urllib2Fetcher
@@ -46,7 +40,6 @@ class OpenIdAuthentication:
         self.success_url = "/open_id_login/%s/success/" % str(account_identifier)
         self.return_url = self.base_url + self.success_url
         self.immediate = immediate
-        # creating the temporary directory for open id filestore to function
         self.open_id_store = FileOpenIDStore(temporary_directory)
 
         if account_identifier not in sessions:
@@ -57,8 +50,6 @@ class OpenIdAuthentication:
            throws consumer.DiscoveryFailure.
            It handles the Initiation and Normalization procedures of the OpenID process
         """
-        # use_sreg = 'use_sreg' in self.query
-        # use_pape = 'use_pape' in self.query
         # use_stateless = 'use_stateless' in self.query
 
         log.info("Visiting url %s for OpenId authentication" % self.open_id_provider_url)
