@@ -75,27 +75,27 @@ class IbmSubscriptionApi(object):
         self.user = None
         if config.VERIFY_IBM_REQUESTS and original_request is not None:
             log.info('Verifying Ibm request')
-            auth_header = {}
-            if 'Authorization' in original_request.headers:
-                auth_header = {'Authorization': original_request.headers['Authorization']}
-
-            req = oauth2.Request.from_request(
-                original_request.method,
-                original_request.url,
-                headers=auth_header,
-                query_string=original_request.query_string)
-
-            try:
-                oauth2.Server(oauth2.SignatureMethod_HMAC_SHA1).verify_request(req,
-                                                                               oauth2.Consumer(config.IBM_CONSUMER_KEY,
-                                                                                               config.IBM_CONSUMER_SECRET),
-                                                                               None)
-            except oauth2.Error, e:
-                print e
-            except KeyError, e:
-                print e
-            except Exception, e:
-                print e
+            # auth_header = {}
+            # if 'Authorization' in original_request.headers:
+            #     auth_header = {'Authorization': original_request.headers['Authorization']}
+            #
+            # req = oauth2.Request.from_request(
+            #     original_request.method,
+            #     original_request.url,
+            #     headers=auth_header,
+            #     query_string=original_request.query_string)
+            #
+            # try:
+            #     oauth2.Server(oauth2.SignatureMethod_HMAC_SHA1).verify_request(req,
+            #                                                                    oauth2.Consumer(config.IBM_CONSUMER_KEY,
+            #                                                                                    config.IBM_CONSUMER_SECRET),
+            #                                                                    None)
+            # except oauth2.Error, e:
+            #     log.error(e)
+            # except KeyError, e:
+            #     log.error(e)
+            # except Exception, e:
+            #     log.error(e)
 
         elif config.VERIFY_IBM_REQUESTS:
             log.error('Did not get the original request and therefore cannot verify that the request is signed')
@@ -115,9 +115,14 @@ class IbmSubscriptionApi(object):
         client = oauth2.Client(consumer)
 
         # The OAuth Client request works just like httplib2 for the most part.
-        resp, content = client.request(self.url_to_visit_for_event_xml)
-        log.info('Fetched the response: ' + resp)
-        log.info('Fetched content: ' + content)
+        try:
+            resp, content = client.request(self.url_to_visit_for_event_xml)
+            log.info('Fetched the response: ' + resp)
+            log.info('Fetched content: ' + content)
+        except ValueError:
+            log.error("Could not resolve url %s that was given to the service" % self.url_to_visit_for_event_xml)
+            self.construct_response('false', 'Wrong URL')
+            return
 
         self.xml = ParseXml.fromstring(content)
         if not self.xml.tag == 'Event' and not self.xml.tag == 'event':
@@ -427,7 +432,7 @@ class IbmSubscriptionApi(object):
             message_element = ParseXml.SubElement(result, 'message')
             message_element.text = message
         identifier_element = ParseXml.SubElement(result, 'account_identifier')
-        identifier_element.text = self.account_identifier if self.account_identifier is not None else ''
+        identifier_element.text = self.account_identifier if self.account_identifier is not None else ' '
         if success == 'false' and error_code is not None:
             error_code_element = ParseXml.SubElement(result, 'error_code')
             error_code_element.text = error_code

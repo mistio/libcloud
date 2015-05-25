@@ -1710,13 +1710,15 @@ def get_ibm_oauth(request):
     handles subscription API of IBM marketplace
 
     """
-    log.info("Received an ibm event request headers: %s\n\n and request body: %s" % (request.headers, request.body))
+    params = params_from_request(request)
+    try:
+        url = params['url']
+    except KeyError:
+        log.error("No url passed to ibm_subscr method")
+        raise BadRequestError("No url value given")
+    log.info("Received an ibm event request : %s\n\n" % str(request))
 
-    if request.matchdict.get('url', '') is None:
-        log.error("No url provided when creating new IbmAccountManagement object")
-        raise BadRequestError("No url value passed")
-
-    ibm_subscription_api = IbmSubscriptionApi(request.matchdict.get('url', ''), True, True)
+    ibm_subscription_api = IbmSubscriptionApi(url, True, True)
 
     # stuff for testing reasons
     # return_value = {}
@@ -1738,12 +1740,12 @@ sessions = {}
 
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
-    if request.matchdict.get('openIdUrl', '') is None:
-        log.error("No url provided when trying to authenticate via OpenId")
-        raise BadRequestError("No url value passed")
 
     params = params_from_request(request)
     url = params['openIdUrl']
+    if url is None:
+        log.error("No url value passed to open id login method")
+        raise BadRequestError("No url value given")
     if is_valid_hostname(url):
         # try:
         #     user = user_from_field('open_id_url', url)

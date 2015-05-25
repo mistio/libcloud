@@ -98,9 +98,9 @@ def main(global_config, **settings):
 
     config.add_route('socketio', '/socket.io/*remaining')
 
-    config.add_route('ibm_subscr', '/ibm_subscr/{url}')
+    config.add_route('ibm_subscr', '/ibm_subscr')
 
-    config.add_route('open_id_login', '/open_id_login/')
+    config.add_route('open_id_login', '/open_id_login')
 
     config.add_route('open_id_success', '/open_id_login/{accountIdentifier}/success/')
 
