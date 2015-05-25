@@ -1704,8 +1704,6 @@ def socketio(request):
     )
     return {}
 
-SHARED_SECRET = 'secret!!'
-
 @view_config(route_name='ibm_subscr', request_method='GET', renderer='json')
 def get_ibm_oauth(request):
     """
