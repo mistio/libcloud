@@ -96,8 +96,6 @@ def main(global_config, **settings):
     config.add_route('script', '/scripts/{script_id}')
     config.add_route('job', '/jobs/{job_id}')
 
-    config.add_route('socketio', '/socket.io/*remaining')
-
     config.scan()
 
     # Set logging level

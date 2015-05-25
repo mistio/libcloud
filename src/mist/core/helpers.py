@@ -355,6 +355,21 @@ def user_from_request(request, ext_auth=True, admin=False, redirect=False):
     return user
 
 
+def user_from_session_id(session_id):
+    """Returns beaker session given id"""
+    opts = {key.split('.', 1)[1]: val
+            for key, val in config.SESSION_OPTS.iteritems()
+            if key.startswith('session.')}
+    session = beaker.session.Session({}, session_id, **opts)
+    if 'email' in session:
+        email = session.get('su') or session['email']
+        try:
+            return user_from_email(email)
+        except UserNotFoundError:
+            pass
+    raise UserUnauthorizedError()
+
+
 class CheckSumError(Exception):
     pass
 
@@ -1025,11 +1040,3 @@ def tarball_from_files(files):
     tarball.close()
     fobj.seek(0)
     return fobj.read()
-
-
-def get_session_by_id(session_id):
-    """Returns beaker session given id"""
-    opts = {key.split('.', 1)[1]: val
-            for key, val in config.SESSION_OPTS.iteritems()
-            if key.startswith('session.')}
-    return beaker.session.Session({}, session_id, **opts)
