@@ -118,7 +118,8 @@ class OpenIdAuthentication:
                     log.info("urls passed to markup are %s and %s" % (self.trust_root, self.return_url))
                     form_html = request.htmlMarkup(self.trust_root,
                                                    self.return_url,
-                                                   self.immediate
+                                                   self.immediate,
+                                                   form_tag_attrs={'id': 'openid_message'}
                                                    )
                     return Response(form_html)
 
