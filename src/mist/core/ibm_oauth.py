@@ -10,6 +10,7 @@ from pyramid.response import Response
 
 from mist.core import config
 from mist.core.model import User, Plan
+from httplib2 import ServerNotFoundError
 from mist.core.exceptions import UserNotFoundError, NotFoundError
 
 import xml.etree.ElementTree as ParseXml
