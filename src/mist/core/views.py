@@ -1704,7 +1704,7 @@ def socketio(request):
     )
     return {}
 
-@view_config(route_name='ibm_subscr', request_method='GET', renderer='json')
+@view_config(route_name='ibm_subscr', request_method='GET')
 def get_ibm_subscr(request):
     """
     handles subscription API of IBM marketplace
@@ -1733,13 +1733,7 @@ def get_ibm_subscr(request):
     # return_value['original_xml'] = ParseXml.tostring(ibm_oauth_test.xml)
     # return_value['event_type'] = ibm_oauth_test.event_type
 
-    response = Response
-    # In either case.
-    response.status = "200 OK"
-    response.status_int = 200
-    response.content_type = "text/plain"
-    response.charset = "utf-8"
-    return response
+    return OK
 
 sessions = {}
 

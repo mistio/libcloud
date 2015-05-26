@@ -77,13 +77,9 @@ class IbmSubscriptionApi(object):
         self.user = None
         if config.VERIFY_IBM_REQUESTS and original_request is not None:
             log.info('Verifying Ibm request')
-            # auth_header = {}
             if 'Authorization' not in original_request.headers:
-                # auth_header = {'Authorization': original_request.headers['Authorization']}
-                # else:
                 self.construct_response('false', 'No encryption signature in the request')
                 return
-            log.info('Got authorization headers from the request: %s' % str(original_request.headers['Authorization']))
             req = oauth2.Request.from_request(
                 original_request.method,
                 original_request.url,
@@ -91,9 +87,7 @@ class IbmSubscriptionApi(object):
                 query_string=original_request.query_string)
 
             try:
-                log.info('Creating oauth Server object')
                 server = oauth2.Server(oauth2.SignatureMethod_HMAC_SHA1)
-                log.info('Verifying request')
                 server.verify_request(req, oauth2.Consumer(config.IBM_CONSUMER_KEY, config.IBM_CONSUMER_SECRET), None)
                 log.info('Request has been verified')
             except oauth2.Error, e:
