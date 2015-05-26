@@ -279,7 +279,7 @@ class IbmSubscriptionApi(object):
         try:
             self.user = mist.core.helpers.user_from_field(field, field_value)
             log.info('User has been found and has email %s' % self.user.email)
-        except UserNotFoundError:
+        except UserNotFoundError, InvalidId:
             log.error('Could not find user with key %s and value %s in the database' % (field, field_value))
             self.construct_response('false', 'unknown event type', 'No account identifier', error_code,
                                     response_code=401)
