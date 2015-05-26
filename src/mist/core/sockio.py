@@ -1,5 +1,6 @@
 import time
 import json
+import random
 
 from sockjs.tornado import SockJSRouter
 
@@ -94,13 +95,13 @@ class ShellConnection(mist.io.sock.ShellConnection):
 class LogsConsumer(Consumer):
     def __init__(self, email, callback,
                  amqp_url='amqp://guest:guest@127.0.0.1/'):
-        super(UserUpdatesConsumer, self).__init__(
+        super(LogsConsumer, self).__init__(
             amqp_url=amqp_url,
             exchange='events',
             queue='mist-logs-%d' % random.randrange(2 ** 20),
             exchange_type='topic',
             routing_key = '%s.*.*.*' % email.lower().replace('.', '^'),
-            # exchange_kwargs={'auto_delete': True},
+            exchange_kwargs={'auto_delete': True},
             queue_kwargs={'auto_delete': True, 'exclusive': True},
         )
         self.callback = callback
@@ -115,7 +116,7 @@ class LogsConsumer(Consumer):
                 body[key] = val
         except:
             pass
-        self.callback(body)
+        self.callback(json.loads(body))
 
 
 class LogsConnection(mist.io.sock.MistConnection):
@@ -144,6 +145,7 @@ class LogsConnection(mist.io.sock.MistConnection):
             self.send('event', event)
 
     def on_get_logs(self, params):
+        log.info('on_get_logs: params %s', params)
         kwargs = {}
         event_type = params.get('event_type')
         if event_type:
@@ -194,6 +196,14 @@ class LogsConnection(mist.io.sock.MistConnection):
         log_entry.pop('_traceback', None)
         log_entry.pop('_stories', None)
         return log_entry
+
+    def on_close(self):
+        if self.consumer is not None:
+            try:
+                self.consumer.stop()
+            except Exception as exc:
+                log.error("Error closing pika consumer: %r", exc)
+        super(LogsConnection, self).on_close()
 
 
 class ManageLogsConnection(LogsConnection):
