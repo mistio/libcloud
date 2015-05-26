@@ -1705,7 +1705,7 @@ def socketio(request):
     return {}
 
 @view_config(route_name='ibm_subscr', request_method='GET', renderer='json')
-def handle_ibm_subscr(request):
+def get_ibm_subscr(request):
     """
     handles subscription API of IBM marketplace
 
@@ -1736,6 +1736,16 @@ def handle_ibm_subscr(request):
     # return_value['event_type'] = ibm_oauth_test.event_type
 
     return ibm_subscription_api.xml_response
+
+@view_config(route_name='ibm_subscr', request_method='POST', renderer='json')
+def post_ibm_subscr(request):
+    """
+    handles subscription API of IBM marketplace
+
+    """
+    log.info("\n\n\n\n\nInitiating ibm subscription handling with pooooooooooooooooost\n\n\n\n\n")
+    log.info('%s' % str(request))
+    raise BadRequestError
 
 sessions = {}
 
