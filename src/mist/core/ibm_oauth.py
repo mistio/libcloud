@@ -315,18 +315,18 @@ class IbmSubscriptionApi(object):
             return
         log.info('Looking for user with object id %s' % str(self.account_identifier))
 
-        self.find_user(ObjectId(self.account_identifier), 'ACCOUNT_NOT_FOUND', '_id')
-        if self.user is None:
-            return
-
-        edition = self.fetch_xml_field_and_handle_error(['payload', 'order', 'editionCode'],
-                                                        'No order element in the xml')
-        if edition is None:
-            return
-
-        if edition.lower() == 'Premium'.lower() and self.account_identifier.lower() == 'dummy-account'.lower():
+        if self.account_identifier.lower() == 'dummy-account'.lower():
             log.info("A test change event has been sent")
         else:
+            self.find_user(ObjectId(self.account_identifier), 'ACCOUNT_NOT_FOUND', '_id')
+            if self.user is None:
+                return
+
+            edition = self.fetch_xml_field_and_handle_error(['payload', 'order', 'editionCode'],
+                                                            'No order element in the xml')
+            if edition is None:
+                return
+
             config_plan = self.find_plan_with_title(edition)
 
             log.info('Current plans of the user are:')
