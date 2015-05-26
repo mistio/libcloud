@@ -1717,7 +1717,7 @@ def get_ibm_subscr(request):
         log.error("No url passed to ibm_subscr method")
         raise BadRequestError("No url value given")
 
-    ibm_subscription_api = IbmSubscriptionApi(url, get_file=True, original_request=request, respond=False)
+    ibm_subscription_api = IbmSubscriptionApi(url, original_request=request, get_file=True, respond=True)
 
     # stuff for testing reasons
     # return_value = {}

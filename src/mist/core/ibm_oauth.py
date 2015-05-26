@@ -62,7 +62,7 @@ class IbmAccountStateManagement(object):
 
 
 class IbmSubscriptionApi(object):
-    def __init__(self, url, get_file=True, original_request=None, respond=True):
+    def __init__(self, url, original_request=None, get_file=True, respond=True):
         """ set the necessary urls and start the account management process """
         if url is None:
             log.error('No url provided when creating new IbmAccountManagement object')
@@ -231,7 +231,7 @@ class IbmSubscriptionApi(object):
     def create_user(self, first_name, last_name, edition):
         """will try to create the user. if the user already exists an error will be returned"""
         try:
-            user = mist.core.helpers.user_from_email(self.email)
+            user = mist.core.helpers.user_from_field('open_id_url', self.open_id_url)
             if user is not None:
                 log.error('There is an existing user with email %s in the db. Aborting operation!' % self.email)
                 self.construct_response('false', 'unknown event type', 'USER_ALREADY_EXISTS', response_code=401)
@@ -467,4 +467,10 @@ class IbmSubscriptionApi(object):
         sig_method = oauth2.SignatureMethod_HMAC_SHA1()
         consumer = oauth2.Consumer(config.IBM_CONSUMER_KEY, config.IBM_CONSUMER_SECRET)
         req.sign_request(sig_method, consumer, token=None)
-        log.info(req.to_url())
+
+        log.info('Sending xml response to url: %s' % req.to_url())
+
+        client = oauth2.Client(consumer)
+        resp, content = client.request(req.to_url())
+
+        log.info('Result of xml response is: %s' % resp)
