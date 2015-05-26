@@ -265,7 +265,7 @@ class IbmSubscriptionApi(object):
             plan.isTrial = True
         else:
             config_plan = self.find_plan_with_title(edition)
-            plan['isTrial'] = False
+            plan.isTrial = False
 
         plan['title'] = config_plan['title']
         plan['machine_limit'] = config_plan['machine_limit']
