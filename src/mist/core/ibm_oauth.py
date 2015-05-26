@@ -292,17 +292,6 @@ class IbmSubscriptionApi(object):
         if edition is None:
             return
 
-        # this should not be used because the application is single user for now
-        # quantity = self.fetch_xml_field_and_handle_error(['payload', 'order', 'item', 'quantity'],
-        #                                                  'No edition in the xml')
-        # if quantity is None:
-        #     return
-        # log.info('quantity is %s' % quantity)
-        # unit = self.fetch_xml_field_and_handle_error(['payload', 'order', 'item', 'unit'], 'No edition in the xml')
-        # if unit is None:
-        #     return
-        # log.info('unit is %s' % unit)
-
         first_name = self.fetch_xml_field_and_handle_error(['creator', 'firstName'], 'No first name in the xml')
         if first_name is None:
             return
@@ -324,8 +313,7 @@ class IbmSubscriptionApi(object):
                                                                         'No account identifier in the xml')
         if self.account_identifier is None:
             return
-        log.info('Looking for user with object id %s(%s)' % (
-            str(ObjectId(self.account_identifier)), self.account_identifier))
+        log.info('Looking for user with object id %s' % str(self.account_identifier))
 
         self.find_user(ObjectId(self.account_identifier), 'ACCOUNT_NOT_FOUND', '_id')
         if self.user is None:
@@ -336,34 +324,27 @@ class IbmSubscriptionApi(object):
         if edition is None:
             return
 
-        # quantity = self.fetch_xml_field_and_handle_error(['payload', 'order', 'item', 'quantity'],
-        #                                                  'No quantity in the xml')
-        # if quantity is None:
-        #     return
-        # log.info('Quantity is %s' % quantity)
-        # unit = self.fetch_xml_field_and_handle_error(['payload', 'order', 'item', 'unit'], 'No unit in the xml')
-        # if unit is None:
-        #     return
-        # log.info('Unit is %s' % unit)
+        if edition.lower() == 'Premium'.lower() and self.account_identifier.lower() == 'dummy-account'.lower():
+            log.info("A test change event has been sent")
+        else:
+            config_plan = self.find_plan_with_title(edition)
 
-        config_plan = self.find_plan_with_title(edition)
+            log.info('Current plans of the user are:')
+            for p in self.user.plans:
+                log.info('%s' % p)
 
-        log.info('Current plans of the user are:')
-        for p in self.user.plans:
-            log.info('%s' % p)
+            plan = Plan()
+            plan.title = config_plan['title']
+            plan.machine_limit = config_plan['machine_limit']
+            plan.started = time()
 
-        plan = Plan()
-        plan.title = config_plan['title']
-        plan.machine_limit = config_plan['machine_limit']
-        plan.started = time()
-
-        with self.user.lock_n_load():
-            if config_plan['title'].lower() == self.user.plans[-1].title.lower():
-                self.construct_response('false', 'User is already subscribed to this plan', response_code=401)
-                return
-            self.user.plans[-1].expiration = time()
-            self.user.plans.append(plan)
-            self.user.save()
+            with self.user.lock_n_load():
+                if config_plan['title'].lower() == self.user.plans[-1].title.lower():
+                    self.construct_response('false', 'User is already subscribed to this plan', response_code=401)
+                    return
+                self.user.plans[-1].expiration = time()
+                self.user.plans.append(plan)
+                self.user.save()
 
         self.construct_response('true', 'Subscription change successful for Fake Co. by Alice', self.account_identifier)
 
@@ -389,13 +370,6 @@ class IbmSubscriptionApi(object):
         log.info('Type is %s' % type_element)
 
         if status.lower() == 'FREE_TRIAL_EXPIRED'.lower() and type_element.lower() == 'DEACTIVATED'.lower():
-            # with self.user.lock_n_load:
-            #     if len(self.user.plans.len) != 0 and not self.user.plans[-1].isTrial and self.user.plans[-1].expiration < time():
-            #         log.info('User is in trial and his trial has expired. Leaving him as he is')
-            #         self.user.plans[-1].expiration = time()
-            #         self.user.save()
-            #     elif len(self.user.plans.len) != 0:
-            #         log.info('User is in trial and his trial has expired. Leaving him as he is')
             self.downgrade_user_to_free_plan()
         elif status.lower() == 'DEACTIVATED'.lower():
             self.downgrade_user_to_free_plan()
