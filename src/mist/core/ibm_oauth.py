@@ -356,34 +356,36 @@ class IbmSubscriptionApi(object):
                                                                         error_code='ACCOUNT_NOT_FOUND')
         if self.account_identifier is None:
             return
-        log.info('Looking for user with object id %s(%s)' % (
-            str(ObjectId(self.account_identifier)), self.account_identifier))
+        log.info('Looking for user with object id %s' % str(self.account_identifier))
 
-        status = self.fetch_xml_field_and_handle_error(['payload', 'account', 'status'], 'No status in the xml')
-        if status is None:
-            return
-        log.info('Status is %s' % status)
+        if self.account_identifier.lower() == 'dummy-account'.lower():
+            log.info("A test change event has been sent")
+        else:
+            status = self.fetch_xml_field_and_handle_error(['payload', 'account', 'status'], 'No status in the xml')
+            if status is None:
+                return
+            log.info('Status is %s' % status)
 
-        type_element = self.fetch_xml_field_and_handle_error(['payload', 'notice', 'type'], 'No type in the xml')
-        if type_element is None:
-            return
-        log.info('Type is %s' % type_element)
+            type_element = self.fetch_xml_field_and_handle_error(['payload', 'notice', 'type'], 'No type in the xml')
+            if type_element is None:
+                return
+            log.info('Type is %s' % type_element)
 
-        if status.lower() == 'FREE_TRIAL_EXPIRED'.lower() and type_element.lower() == 'DEACTIVATED'.lower():
-            self.downgrade_user_to_free_plan()
-        elif status.lower() == 'DEACTIVATED'.lower():
-            self.downgrade_user_to_free_plan()
-        elif type_element == 'REACTIVATED'.lower():
-            # TODO need to check if this event is triggered when user pays invoice and changes plan at the same time and if the new plan is also inside the event file
-            with self.user.lock_n_load:
-                if self.user.plans[-1].isTrial and not self.user.plans[-1].expiration:
-                    self.user.plans[-1].expiration = time()
-                else:
-                    self.construct_response('true', '', '', response_code=401)
-        elif type_element == 'CLOSED'.lower():
-            self.user.delete()
-        elif type_element == 'UPCOMING_INVOICE'.lower():
-            log.info('Money are coming. Received UPCOMING INVOICE on %s' % str(date.fromtimestamp(time()).isoformat()))
+            if status.lower() == 'FREE_TRIAL_EXPIRED'.lower() and type_element.lower() == 'DEACTIVATED'.lower():
+                self.downgrade_user_to_free_plan()
+            elif status.lower() == 'DEACTIVATED'.lower():
+                self.downgrade_user_to_free_plan()
+            elif type_element == 'REACTIVATED'.lower():
+                # TODO need to check if this event is triggered when user pays invoice and changes plan at the same time and if the new plan is also inside the event file
+                with self.user.lock_n_load:
+                    if self.user.plans[-1].isTrial and not self.user.plans[-1].expiration:
+                        self.user.plans[-1].expiration = time()
+                    else:
+                        self.construct_response('true', '', '', response_code=401)
+            elif type_element == 'CLOSED'.lower():
+                self.user.delete()
+            elif type_element == 'UPCOMING_INVOICE'.lower():
+                log.info('Money are coming. Received UPCOMING INVOICE on %s' % str(date.fromtimestamp(time()).isoformat()))
 
         self.construct_response('true', '', '', response_code=401)
 
@@ -394,14 +396,16 @@ class IbmSubscriptionApi(object):
                                                                         'No account identifier in the xml')
         if self.account_identifier is None:
             return
-        log.info('Looking for user with object id %s(%s)' % (
-            str(ObjectId(self.account_identifier)), self.account_identifier))
+        log.info('Looking for user with object id %s' % str(self.account_identifier))
 
-        self.find_user(ObjectId(self.account_identifier), 'ACCOUNT_NOT_FOUND', '_id')
-        if self.user is None:
-            return
+        if self.account_identifier.lower() == 'dummy-account'.lower():
+            log.info("A test change event has been sent")
+        else:
+            self.find_user(ObjectId(self.account_identifier), 'ACCOUNT_NOT_FOUND', '_id')
+            if self.user is None:
+                return
 
-        self.user.delete()
+            self.user.delete()
 
         self.construct_response('true', 'Account cancellation successful for Fake Co. by Alice',
                                 self.account_identifier)
