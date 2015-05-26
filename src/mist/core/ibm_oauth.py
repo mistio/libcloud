@@ -288,23 +288,35 @@ class IbmSubscriptionApi(object):
     def process_subscription_order_event(self):
         """ processes an xml file for a new subscription order """
 
-        edition = self.fetch_xml_field_and_handle_error(['payload', 'order', 'editionCode'], 'No edition in the xml')
-        if edition is None:
-            return
+        flag = self.fetch_xml_field('flag')
 
-        first_name = self.fetch_xml_field_and_handle_error(['creator', 'firstName'], 'No first name in the xml')
-        if first_name is None:
-            return
+        if (flag is not None and flag == 'STATELESS'.lower()) or \
+                        self.account_identifier.lower() == 'dummy-account'.lower():
+            log.info("A test order event has been sent")
+            self.construct_response('true', 'Account creation successful for Fake Co. by Alice',
+                                    self.account_identifier)
+        else:
+            edition = self.fetch_xml_field_and_handle_error(['payload', 'order', 'editionCode'],
+                                                            'No edition in the xml')
+            if edition is None:
+                return
 
-        last_name = self.fetch_xml_field_and_handle_error(['creator', 'lastName'], 'No last name in the xml')
-        if last_name is None:
-            return
+            first_name = self.fetch_xml_field_and_handle_error(['creator', 'firstName'], 'No first name in the xml')
+            if first_name is None:
+                return
 
-        self.create_user(first_name, last_name, edition)
-        if self.user is None:
-            return
+            last_name = self.fetch_xml_field_and_handle_error(['creator', 'lastName'], 'No last name in the xml')
+            if last_name is None:
+                return
 
-        self.construct_response('true', 'Account creation successful for Fake Co. by Alice', self.account_identifier)
+            company = self.fetch_xml_field(['payload', 'company', 'name'], 'No company in the xml')
+
+            self.create_user(first_name, last_name, edition)
+            if self.user is None:
+                return
+
+            self.construct_response('true', 'Account creation successful for %s by %s' % (company, first_name),
+                                    self.account_identifier)
 
     def process_subscription_change_event(self):
         """ processes the subscription change event """
@@ -315,7 +327,10 @@ class IbmSubscriptionApi(object):
             return
         log.info('Looking for user with object id %s' % str(self.account_identifier))
 
-        if self.account_identifier.lower() == 'dummy-account'.lower():
+        flag = self.fetch_xml_field('flag')
+
+        if (flag is not None and flag == 'STATELESS'.lower()) or \
+                        self.account_identifier.lower() == 'dummy-account'.lower():
             log.info("A test change event has been sent")
         else:
             self.find_user(ObjectId(self.account_identifier), 'ACCOUNT_NOT_FOUND', '_id')
@@ -358,7 +373,10 @@ class IbmSubscriptionApi(object):
             return
         log.info('Looking for user with object id %s' % str(self.account_identifier))
 
-        if self.account_identifier.lower() == 'dummy-account'.lower():
+        flag = self.fetch_xml_field('flag')
+
+        if (flag is not None and flag == 'STATELESS'.lower()) or \
+                        self.account_identifier.lower() == 'dummy-account'.lower():
             log.info("A test change event has been sent")
         else:
             status = self.fetch_xml_field_and_handle_error(['payload', 'account', 'status'], 'No status in the xml')
@@ -385,7 +403,8 @@ class IbmSubscriptionApi(object):
             elif type_element == 'CLOSED'.lower():
                 self.user.delete()
             elif type_element == 'UPCOMING_INVOICE'.lower():
-                log.info('Money are coming. Received UPCOMING INVOICE on %s' % str(date.fromtimestamp(time()).isoformat()))
+                log.info(
+                    'Money are coming. Received UPCOMING INVOICE on %s' % str(date.fromtimestamp(time()).isoformat()))
 
         self.construct_response('true', '', '', response_code=401)
 
