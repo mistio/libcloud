@@ -226,11 +226,11 @@ class IbmSubscriptionApi(object):
                 edition = 'Basic'
                 config_plan = self.find_plan_with_title(edition)
                 plan = Plan()
-                plan['title'] = config_plan['title']
-                plan['machine_limit'] = config_plan['machine_limit']
-                plan['started'] = time()
-                plan['isTrial'] = True
-                plan['isExpired'] = False
+                plan.title = config_plan['title']
+                plan.machine_limit = config_plan['machine_limit']
+                plan.started = time()
+                plan.isTrial = True
+                plan.isExpired = False
                 self.user.plans.append(plan)
                 self.user.save()
 
@@ -261,22 +261,25 @@ class IbmSubscriptionApi(object):
         plan = Plan()
         if edition.lower() == 'Lite'.lower() or edition.lower() == 'Lite+'.lower() or edition.lower() == 'Lite +'.lower():
             config_plan = self.find_plan_with_title('Basic')
-            # plan['isTrial'] = True
             plan.isTrial = True
         else:
             config_plan = self.find_plan_with_title(edition)
             plan.isTrial = False
 
-        plan['title'] = config_plan['title']
-        plan['machine_limit'] = config_plan['machine_limit']
-        plan['started'] = time()
-        plan['isExpired'] = False
+        plan.title = config_plan['title']
+        plan.machine_limit = config_plan['machine_limit']
+        plan.started = time()
+        plan.isExpired = False
         user.plans.append(plan)
 
         user.create()
 
         self.user = user
         self.account_identifier = str(self.user._dict['_id'])
+        if self.account_identifier is None:
+            log.error('Account identifier is None after saving new user in the db')
+            self.construct_response('false', 'Could not create user in the database :(')
+            raise ValueError
 
     def find_user(self, field_value, error_code, field='email'):
         """ will try to fetch the user. if the user does not exist an error will be returned """
