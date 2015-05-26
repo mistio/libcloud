@@ -1718,7 +1718,7 @@ def get_ibm_subscr(request):
         raise BadRequestError("No url value given")
     log.info("Received an ibm event request : %s\n\n" % str(request))
 
-    ibm_subscription_api = IbmSubscriptionApi(url, True, True)
+    ibm_subscription_api = IbmSubscriptionApi(url, get_file=True, original_request=request)
 
     # stuff for testing reasons
     # return_value = {}
@@ -1756,7 +1756,8 @@ def open_id_login(request):
         # account_identifier = str(user._dict['_id'])
         try:
             # open_id_authentication = OpenIdAuthentication(account_identifier, sessions, "georgetos.mist.io", request.application_url, url)
-            open_id_authentication = OpenIdAuthentication("bla", sessions, "georgetos.mist.io", "georgetos.mist.io", url, True)
+            open_id_authentication = OpenIdAuthentication("bla", sessions, "georgetos.mist.io", "georgetos.mist.io",
+                                                          url, True)
         except IOError:
             return {
                 'error': 'Could not create temporary directory for OpenID filestore'
