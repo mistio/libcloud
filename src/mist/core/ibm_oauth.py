@@ -21,6 +21,7 @@ import xml.etree.ElementTree as ParseXml
 
 log = logging.getLogger(__name__)
 
+
 class IbmSubscriptionStates(Enum):
     """possible states of an ibm subscription"""
     NONE = 0
@@ -76,27 +77,31 @@ class IbmSubscriptionApi(object):
         self.user = None
         if config.VERIFY_IBM_REQUESTS and original_request is not None:
             log.info('Verifying Ibm request')
-            # auth_header = {}
-            # if 'Authorization' in original_request.headers:
-            #     auth_header = {'Authorization': original_request.headers['Authorization']}
-            #
-            # req = oauth2.Request.from_request(
-            #     original_request.method,
-            #     original_request.url,
-            #     headers=auth_header,
-            #     query_string=original_request.query_string)
-            #
-            # try:
-            #     oauth2.Server(oauth2.SignatureMethod_HMAC_SHA1).verify_request(req,
-            #                                                                    oauth2.Consumer(config.IBM_CONSUMER_KEY,
-            #                                                                                    config.IBM_CONSUMER_SECRET),
-            #                                                                    None)
-            # except oauth2.Error, e:
-            #     log.error(e)
-            # except KeyError, e:
-            #     log.error(e)
-            # except Exception, e:
-            #     log.error(e)
+            auth_header = {}
+            if 'Authorization' in original_request.headers:
+                auth_header = {'Authorization': original_request.headers['Authorization']}
+            else:
+                self.construct_response('false', 'No encryption signature in the request')
+                return
+            log.info('Got authorization headers from the request: %s' % str(auth_header))
+            req = oauth2.Request.from_request(
+                original_request.method,
+                original_request.url,
+                headers=auth_header,
+                query_string=original_request.query_string)
+
+            try:
+                oauth2.Server(oauth2.SignatureMethod_HMAC_SHA1).verify_request(req,
+                                                                               oauth2.Consumer(config.IBM_CONSUMER_KEY,
+                                                                                               config.IBM_CONSUMER_SECRET),
+                                                                               None)
+                log.info('Request has been verified')
+            except oauth2.Error, e:
+                log.error(e)
+            except KeyError, e:
+                log.error(e)
+            except Exception, e:
+                log.error(e)
 
         elif config.VERIFY_IBM_REQUESTS:
             log.error('Did not get the original request and therefore cannot verify that the request is signed')
@@ -118,8 +123,8 @@ class IbmSubscriptionApi(object):
         # The OAuth Client request works just like httplib2 for the most part.
         try:
             resp, content = client.request(self.url_to_visit_for_event_xml)
-            log.info('Fetched the response: ' + resp)
-            log.info('Fetched content: ' + content)
+            log.info('Fetched the response: %s' % resp)
+            log.info('Fetched content: %s' % content)
         except ValueError:
             log.error("This doesn't appear to be a valid url %s" % self.url_to_visit_for_event_xml)
             self.construct_response('false', 'Wrong URL')
@@ -278,7 +283,8 @@ class IbmSubscriptionApi(object):
             log.info('User has been found and has email %s' % self.user.email)
         except UserNotFoundError:
             log.error('Could not find user with key %s and value %s in the database' % (field, field_value))
-            self.construct_response('false', 'unknown event type', 'No account identifier', error_code, response_code=401)
+            self.construct_response('false', 'unknown event type', 'No account identifier', error_code,
+                                    response_code=401)
             self.user = None
 
     def process_subscription_order_event(self):
@@ -451,13 +457,13 @@ class IbmSubscriptionApi(object):
         else:
             self.response_object.status = response_code
 
-    # def respond(self):
-    #     log.info('Responding to url: ' + self.url_to_answer)
-    #     req = oauth2.Request('GET', self.url_to_answer)
-    #     Python-oauth2 Request.sign() does not include a timestamp or nonce by default
-        # req['oauth_timestamp'] = oauth2.Request.make_timestamp()
-        # req['oauth_nonce'] = oauth2.Request.make_nonce()
-        # sig_method = oauth2.SignatureMethod_HMAC_SHA1()
-        # consumer = oauth2.Consumer(config.IBM_CONSUMER_KEY, config.IBM_CONSUMER_SECRET)
-        # req.sign_request(sig_method, consumer, token=None)
-        # log.info(req.to_url())
+            # def respond(self):
+            #     log.info('Responding to url: ' + self.url_to_answer)
+            #     req = oauth2.Request('GET', self.url_to_answer)
+            #     Python-oauth2 Request.sign() does not include a timestamp or nonce by default
+            # req['oauth_timestamp'] = oauth2.Request.make_timestamp()
+            # req['oauth_nonce'] = oauth2.Request.make_nonce()
+            # sig_method = oauth2.SignatureMethod_HMAC_SHA1()
+            # consumer = oauth2.Consumer(config.IBM_CONSUMER_KEY, config.IBM_CONSUMER_SECRET)
+            # req.sign_request(sig_method, consumer, token=None)
+            # log.info(req.to_url())
