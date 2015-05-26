@@ -62,7 +62,7 @@ class IbmAccountStateManagement(object):
 
 
 class IbmSubscriptionApi(object):
-    def __init__(self, url, original_request=None, get_file=True, respond=True):
+    def __init__(self, url, original_request=None, get_file=True):
         """ set the necessary urls and start the account management process """
         if url is None:
             log.error('No url provided when creating new IbmAccountManagement object')
@@ -103,8 +103,6 @@ class IbmSubscriptionApi(object):
         if get_file:
             self.get_event_file()
             log.info('Response is: %s' % str(self.xml_response))
-        if respond:
-            self.respond()
 
     def get_event_file(self):
         log.info('Fetching xml event file from url ' + self.url_to_visit_for_event_xml)
@@ -177,15 +175,13 @@ class IbmSubscriptionApi(object):
 
         self.event_type = self.fetch_xml_field_and_handle_error(['type'], 'No type for event')
         if self.event_type is not None:
-            self.url_to_answer = self.fetch_xml_field_and_handle_error(['returnUrl'], 'No url to return to')
-            if self.url_to_answer is not None:
-                if self.event_type in ['SUBSCRIPTION_ORDER', 'SUBSCRIPTION_CHANGE', 'SUBSCRIPTION_CANCEL']:
-                    self.get_creator_and_proceed()
-                elif self.event_type == 'SUBSCRIPTION_NOTICE':
-                    self.process_subscription_notice_event()
-                else:
-                    log.error('Received event file with unknown event %s' % self.event_type)
-                    self.construct_response('false', 'unknown event type', 'INVALID_RESPONSE', response_code=401)
+            if self.event_type in ['SUBSCRIPTION_ORDER', 'SUBSCRIPTION_CHANGE', 'SUBSCRIPTION_CANCEL']:
+                self.get_creator_and_proceed()
+            elif self.event_type == 'SUBSCRIPTION_NOTICE':
+                self.process_subscription_notice_event()
+            else:
+                log.error('Received event file with unknown event %s' % self.event_type)
+                self.construct_response('false', 'unknown event type', 'INVALID_RESPONSE', response_code=401)
 
     def get_creator_and_proceed(self):
         """retrieves the creator of the event and sends the file for further processing"""
@@ -237,7 +233,8 @@ class IbmSubscriptionApi(object):
                 self.construct_response('false', 'unknown event type', 'USER_ALREADY_EXISTS', response_code=401)
                 return
         except UserNotFoundError:
-            log.info('Creating user with first name: %s, last name: %s, email: %s', (first_name, last_name, self.email))
+            log.info(
+                'Creating user with first name: %s, last name: %s, email: %s' % (first_name, last_name, self.email))
             user = User()
 
         user.first_name = first_name
@@ -457,20 +454,3 @@ class IbmSubscriptionApi(object):
             self.response_object.status = 200
         else:
             self.response_object.status = response_code
-
-    def respond(self):
-        log.info('Responding to url: ' + self.url_to_answer)
-        req = oauth2.Request('GET', self.url_to_answer)
-        # Python-oauth2 Request.sign() does not include a timestamp or nonce by default
-        req['oauth_timestamp'] = oauth2.Request.make_timestamp()
-        req['oauth_nonce'] = oauth2.Request.make_nonce()
-        sig_method = oauth2.SignatureMethod_HMAC_SHA1()
-        consumer = oauth2.Consumer(config.IBM_CONSUMER_KEY, config.IBM_CONSUMER_SECRET)
-        req.sign_request(sig_method, consumer, token=None)
-
-        log.info('Sending xml response to url: %s' % req.to_url())
-
-        client = oauth2.Client(consumer)
-        resp, content = client.request(req.to_url())
-
-        log.info('Result of xml response is: %s' % resp)
