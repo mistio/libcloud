@@ -62,7 +62,7 @@ class IbmAccountStateManagement(object):
 
 
 class IbmSubscriptionApi(object):
-    def __init__(self, url, get_file=True, original_request=None):
+    def __init__(self, url, get_file=True, original_request=None, respond=True):
         """ set the necessary urls and start the account management process """
         if url is None:
             log.error('No url provided when creating new IbmAccountManagement object')
@@ -77,24 +77,24 @@ class IbmSubscriptionApi(object):
         self.user = None
         if config.VERIFY_IBM_REQUESTS and original_request is not None:
             log.info('Verifying Ibm request')
-            auth_header = {}
-            if 'Authorization' in original_request.headers:
-                auth_header = {'Authorization': original_request.headers['Authorization']}
-            else:
+            # auth_header = {}
+            if 'Authorization' not in original_request.headers:
+                # auth_header = {'Authorization': original_request.headers['Authorization']}
+                # else:
                 self.construct_response('false', 'No encryption signature in the request')
                 return
-            log.info('Got authorization headers from the request: %s' % str(auth_header))
+            log.info('Got authorization headers from the request: %s' % str(original_request.headers['Authorization']))
             req = oauth2.Request.from_request(
                 original_request.method,
                 original_request.url,
-                headers=auth_header,
+                headers=original_request.headers,
                 query_string=original_request.query_string)
 
             try:
-                oauth2.Server(oauth2.SignatureMethod_HMAC_SHA1).verify_request(req,
-                                                                               oauth2.Consumer(config.IBM_CONSUMER_KEY,
-                                                                                               config.IBM_CONSUMER_SECRET),
-                                                                               None)
+                log.info('Creating oauth Server object')
+                server = oauth2.Server(oauth2.SignatureMethod_HMAC_SHA1)
+                log.info('Verifying request')
+                server.verify_request(req, oauth2.Consumer(config.IBM_CONSUMER_KEY, config.IBM_CONSUMER_SECRET), None)
                 log.info('Request has been verified')
             except oauth2.Error, e:
                 log.error(e)
@@ -102,7 +102,6 @@ class IbmSubscriptionApi(object):
                 log.error(e)
             except Exception, e:
                 log.error(e)
-
         elif config.VERIFY_IBM_REQUESTS:
             log.error('Did not get the original request and therefore cannot verify that the request is signed')
             self.construct_response('false', 'Cannot verify the signature of the event request', response_code=401)
@@ -110,6 +109,8 @@ class IbmSubscriptionApi(object):
         if get_file:
             self.get_event_file()
             log.info('Response is: %s' % str(self.xml_response))
+        if respond:
+            self.respond()
 
     def get_event_file(self):
         log.info('Fetching xml event file from url ' + self.url_to_visit_for_event_xml)
@@ -182,13 +183,15 @@ class IbmSubscriptionApi(object):
 
         self.event_type = self.fetch_xml_field_and_handle_error(['type'], 'No type for event')
         if self.event_type is not None:
-            if self.event_type in ['SUBSCRIPTION_ORDER', 'SUBSCRIPTION_CHANGE', 'SUBSCRIPTION_CANCEL']:
-                self.get_creator_and_proceed()
-            elif self.event_type == 'SUBSCRIPTION_NOTICE':
-                self.process_subscription_notice_event()
-            else:
-                log.error('Received event file with unknown event %s' % self.event_type)
-                self.construct_response('false', 'unknown event type', 'INVALID_RESPONSE', response_code=401)
+            self.url_to_answer = self.fetch_xml_field_and_handle_error(['returnUrl'], 'No url to return to')
+            if self.url_to_answer is not None:
+                if self.event_type in ['SUBSCRIPTION_ORDER', 'SUBSCRIPTION_CHANGE', 'SUBSCRIPTION_CANCEL']:
+                    self.get_creator_and_proceed()
+                elif self.event_type == 'SUBSCRIPTION_NOTICE':
+                    self.process_subscription_notice_event()
+                else:
+                    log.error('Received event file with unknown event %s' % self.event_type)
+                    self.construct_response('false', 'unknown event type', 'INVALID_RESPONSE', response_code=401)
 
     def get_creator_and_proceed(self):
         """retrieves the creator of the event and sends the file for further processing"""
@@ -255,18 +258,18 @@ class IbmSubscriptionApi(object):
         user.password_set_token = ''
         user.open_id_url = self.open_id_url
 
-        if edition.lower() == 'Lite'.lower() or edition.lower() == 'Lite+':
-            edition = 'Basic'
-
-        config_plan = self.find_plan_with_title(edition)
         plan = Plan()
+        if edition.lower() == 'Lite'.lower() or edition.lower() == 'Lite+'.lower() or edition.lower() == 'Lite +'.lower():
+            config_plan = self.find_plan_with_title('Basic')
+            # plan['isTrial'] = True
+            plan.isTrial = True
+        else:
+            config_plan = self.find_plan_with_title(edition)
+            plan['isTrial'] = False
+
         plan['title'] = config_plan['title']
         plan['machine_limit'] = config_plan['machine_limit']
         plan['started'] = time()
-        if edition.lower() == 'Lite'.lower() or edition.lower() == 'Lite+':
-            plan['isTrial'] = True
-        else:
-            plan['isTrial'] = False
         plan['isExpired'] = False
         user.plans.append(plan)
 
@@ -457,13 +460,13 @@ class IbmSubscriptionApi(object):
         else:
             self.response_object.status = response_code
 
-            # def respond(self):
-            #     log.info('Responding to url: ' + self.url_to_answer)
-            #     req = oauth2.Request('GET', self.url_to_answer)
-            #     Python-oauth2 Request.sign() does not include a timestamp or nonce by default
-            # req['oauth_timestamp'] = oauth2.Request.make_timestamp()
-            # req['oauth_nonce'] = oauth2.Request.make_nonce()
-            # sig_method = oauth2.SignatureMethod_HMAC_SHA1()
-            # consumer = oauth2.Consumer(config.IBM_CONSUMER_KEY, config.IBM_CONSUMER_SECRET)
-            # req.sign_request(sig_method, consumer, token=None)
-            # log.info(req.to_url())
+    def respond(self):
+        log.info('Responding to url: ' + self.url_to_answer)
+        req = oauth2.Request('GET', self.url_to_answer)
+        # Python-oauth2 Request.sign() does not include a timestamp or nonce by default
+        req['oauth_timestamp'] = oauth2.Request.make_timestamp()
+        req['oauth_nonce'] = oauth2.Request.make_nonce()
+        sig_method = oauth2.SignatureMethod_HMAC_SHA1()
+        consumer = oauth2.Consumer(config.IBM_CONSUMER_KEY, config.IBM_CONSUMER_SECRET)
+        req.sign_request(sig_method, consumer, token=None)
+        log.info(req.to_url())

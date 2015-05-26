@@ -1716,9 +1716,8 @@ def get_ibm_subscr(request):
     except KeyError:
         log.error("No url passed to ibm_subscr method")
         raise BadRequestError("No url value given")
-    log.info("Received an ibm event request : %s\n\n" % str(request))
 
-    ibm_subscription_api = IbmSubscriptionApi(url, get_file=True, original_request=request)
+    ibm_subscription_api = IbmSubscriptionApi(url, get_file=True, original_request=request, respond=False)
 
     # stuff for testing reasons
     # return_value = {}
@@ -1734,7 +1733,13 @@ def get_ibm_subscr(request):
     # return_value['original_xml'] = ParseXml.tostring(ibm_oauth_test.xml)
     # return_value['event_type'] = ibm_oauth_test.event_type
 
-    return ibm_subscription_api.xml_response
+    response = Response
+    # In either case.
+    response.status = "200 OK"
+    response.status_int = 200
+    response.content_type = "text/plain"
+    response.charset = "utf-8"
+    return response
 
 sessions = {}
 
