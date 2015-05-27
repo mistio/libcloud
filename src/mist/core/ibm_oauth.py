@@ -152,7 +152,7 @@ class IbmSubscriptionApi(object):
             element = xml_fragment
             for el in route:
                 if type(el) is str:
-                    log.info('Checking for element %s in the xml element %s' % (el, ParseXml.tostringlist(element)))
+                    log.info('Checking for element %s in the xml element %s' % (el, ParseXml.tostring(element)))
                     element = element.find(el)
                     if element is None:
                         log.error('Xml file has no element named %s' % el)
