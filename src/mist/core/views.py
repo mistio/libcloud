@@ -1742,11 +1742,8 @@ open_id_object_dir = {}
 def open_id_login(request):
 
     params = params_from_request(request)
-    url = params['openIdUrl']
-    if url is None:
-        log.error("No url value passed to open id login method")
-        raise BadRequestError("No url value given")
-    if is_valid_hostname(url):
+    if 'openIdUrl' in params:
+        url = params['openIdUrl']
         try:
             user = user_from_field('open_id_url', url)
         except UserNotFoundError:
@@ -1756,7 +1753,7 @@ def open_id_login(request):
         account_identifier = str(user._dict['_id'])
         try:
             open_id_authentication = OpenIdAuthentication(account_identifier, sessions, request.host, request.host, url,
-                                                          True)
+                                                          '/open_id_login/success', True)
             open_id_object_dir[account_identifier] = open_id_authentication
         except IOError:
             return {
@@ -1777,9 +1774,10 @@ def open_id_login(request):
             # if execution reaches this point then the provider wants a POST redirect
             # which has been returned successfully from the OpenIDAuthentication class
             return post_response_for_redirection
-    return {
-        'error': 'Unknown user'
-    }
+    else:
+        log.error("No url value passed to open id login method")
+        raise BadRequestError("No url value given")
+
 
 
 @view_config(route_name='open_id_login_success', request_method='GET', renderer='json')

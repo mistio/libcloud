@@ -43,12 +43,12 @@ class OpenIdAuthentication:
         self.immediate = immediate
         self.open_id_store = FileOpenIDStore(temporary_directory)
 
+        if account_identifier not in sessions:
+            sessions[account_identifier] = {}
         log.info("Session before new consumer creation is: %s" % str(self.sessions[self.account_identifier]))
         self.open_id_consumer = Consumer(self.sessions[self.account_identifier], self.open_id_store)
         log.info("Session after new consumer creation is: %s" % str(self.sessions[self.account_identifier]))
         log.info("Return url is %s" % self.return_url)
-        if account_identifier not in sessions:
-            sessions[account_identifier] = {}
 
     def normalize_and_discover(self):
         """Process the form submission, initiating OpenID verification.
