@@ -313,6 +313,8 @@ class IbmSubscriptionApi(object):
 
             company = self.fetch_xml_field_and_handle_error(['payload', 'company', 'name'],
                                                             'No company name in the xml')
+            if company is None:
+                return
 
             self.create_user(first_name, last_name, edition)
             if self.user is None:
@@ -341,6 +343,11 @@ class IbmSubscriptionApi(object):
             if edition is None:
                 return
 
+            company = self.fetch_xml_field_and_handle_error(['payload', 'company', 'name'],
+                                                            'No company name in the xml')
+            if company is None:
+                return
+
             config_plan = self.find_plan_with_title(edition)
 
             log.info('Current plans of the user are:')
@@ -360,7 +367,7 @@ class IbmSubscriptionApi(object):
                 self.user.plans.append(plan)
                 self.user.save()
 
-        self.construct_response('true', 'Subscription change successful for Fake Co. by Alice', self.account_identifier)
+        self.construct_response('true', 'Subscription change successful for %s by %s' % (self.user.first_name), self.account_identifier)
 
     def process_subscription_notice_event(self):
         """ processes the periodic subscription event """
@@ -421,14 +428,14 @@ class IbmSubscriptionApi(object):
 
             self.account_identifier = str(self.user._dict['_id'])
 
-            first_name = self.user.first_name
-
             company = self.fetch_xml_field_and_handle_error(['payload', 'company', 'name'],
                                                             'No company name in the xml')
+            if company is None:
+                return
 
             self.user.delete()
 
-        self.construct_response('true', 'Account cancellation successful for %s by %s' % (company, first_name),
+        self.construct_response('true', 'Account cancellation successful for %s by %s' % (company, self.user.first_name),
                                 self.account_identifier)
 
     def construct_response(self, success, message, error_code='UNKNOWN_ERROR', response_code=200):
