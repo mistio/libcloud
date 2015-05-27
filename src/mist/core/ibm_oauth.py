@@ -273,7 +273,8 @@ class IbmSubscriptionApi(object):
             self.construct_response('false', 'Could not create user in the database :(')
             raise ValueError
         else:
-            log.info('Created user with email %s and account identifier %s' % (self.user.email, self.account_identifier))
+            log.info(
+                'Created user with email %s and account identifier %s' % (self.user.email, self.account_identifier))
 
     def find_user(self, field_value, error_code, field='email'):
         """ will try to fetch the user. if the user does not exist an error will be returned """
@@ -323,21 +324,17 @@ class IbmSubscriptionApi(object):
     def process_subscription_change_event(self):
         """ processes the subscription change event """
 
-        self.account_identifier = self.fetch_xml_field_and_handle_error(['payload', 'account', 'accountIdentifier'],
-                                                                        'No account identifier in the xml')
-        if self.account_identifier is None:
-            return
-        log.info('Looking for user with object id %s' % str(self.account_identifier))
-
         flag = self.fetch_xml_field('flag')
 
-        if (flag is not None and flag == 'STATELESS'.lower()) or \
-                        self.account_identifier.lower() == 'dummy-account'.lower():
+        if flag is not None and flag == 'STATELESS'.lower():
             log.info("A test change event has been sent")
         else:
-            self.find_user(ObjectId(self.account_identifier), 'ACCOUNT_NOT_FOUND', '_id')
+            self.find_user(self.open_id_url, 'ACCOUNT_NOT_FOUND', 'open_id_url')
             if self.user is None:
+                self.construct_response('false', 'No such user in the database')
                 return
+
+            self.account_identifier = str(self.user._dict['_id'])
 
             edition = self.fetch_xml_field_and_handle_error(['payload', 'order', 'editionCode'],
                                                             'No order element in the xml')
@@ -368,19 +365,18 @@ class IbmSubscriptionApi(object):
     def process_subscription_notice_event(self):
         """ processes the periodic subscription event """
 
-        self.account_identifier = self.fetch_xml_field_and_handle_error(['payload', 'account', 'accountIdentifier'],
-                                                                        'No account identifier in the xml',
-                                                                        error_code='ACCOUNT_NOT_FOUND')
-        if self.account_identifier is None:
-            return
-        log.info('Looking for user with object id %s' % str(self.account_identifier))
-
         flag = self.fetch_xml_field('flag')
 
-        if (flag is not None and flag == 'STATELESS'.lower()) or \
-                        self.account_identifier.lower() == 'dummy-account'.lower():
+        if flag is not None and flag == 'STATELESS'.lower():
             log.info("A test change event has been sent")
         else:
+            self.find_user(self.open_id_url, 'ACCOUNT_NOT_FOUND', 'open_id_url')
+            if self.user is None:
+                self.construct_response('false', 'No such user in the database')
+                return
+
+            self.account_identifier = str(self.user._dict['_id'])
+
             status = self.fetch_xml_field_and_handle_error(['payload', 'account', 'status'], 'No status in the xml')
             if status is None:
                 return
@@ -408,27 +404,31 @@ class IbmSubscriptionApi(object):
                 log.info(
                     'Money are coming. Received UPCOMING INVOICE on %s' % str(date.fromtimestamp(time()).isoformat()))
 
-        self.construct_response('true', '', '', response_code=401)
+        self.construct_response('true', '', '')  # , response_code=401)
 
     def process_subscription_cancel_event(self):
         """ processes the subscription cancelling event """
 
-        self.account_identifier = self.fetch_xml_field_and_handle_error(['payload', 'account', 'accountIdentifier'],
-                                                                        'No account identifier in the xml')
-        if self.account_identifier is None:
-            return
-        log.info('Looking for user with object id %s' % str(self.account_identifier))
+        flag = self.fetch_xml_field('flag')
 
-        if self.account_identifier.lower() == 'dummy-account'.lower():
+        if flag is not None and flag == 'STATELESS'.lower():
             log.info("A test change event has been sent")
         else:
-            self.find_user(ObjectId(self.account_identifier), 'ACCOUNT_NOT_FOUND', '_id')
+            self.find_user(self.open_id_url, 'ACCOUNT_NOT_FOUND', 'open_id_url')
             if self.user is None:
+                self.construct_response('false', 'No such user in the database')
                 return
+
+            self.account_identifier = str(self.user._dict['_id'])
+
+            first_name = self.user.first_name
+
+            company = self.fetch_xml_field_and_handle_error(['payload', 'company', 'name'],
+                                                            'No company name in the xml')
 
             self.user.delete()
 
-        self.construct_response('true', 'Account cancellation successful for Fake Co. by Alice',
+        self.construct_response('true', 'Account cancellation successful for %s by %s' % (company, first_name),
                                 self.account_identifier)
 
     def construct_response(self, success, message, error_code='UNKNOWN_ERROR', response_code=200):
