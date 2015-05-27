@@ -152,6 +152,7 @@ class IbmSubscriptionApi(object):
             element = xml_fragment
             for el in route:
                 if type(el) is str:
+                    log.info('Checking for element %s in the xml fragment' % el)
                     element = element.find(el)
                     if element is None:
                         log.error('Xml file has no element named %s' % el)
@@ -251,7 +252,7 @@ class IbmSubscriptionApi(object):
         user.open_id_url = self.open_id_url
 
         plan = Plan()
-        if edition.lower() == 'Lite'.lower() or edition.lower() == 'Lite+'.lower() or edition.lower() == 'Lite +'.lower():
+        if edition.lower() in ['Free'.lower(), 'Lite'.lower(), 'Lite+'.lower(), 'Lite +'.lower()]:
             config_plan = self.find_plan_with_title('Basic')
             plan.isTrial = True
         else:
