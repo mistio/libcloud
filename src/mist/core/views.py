@@ -1791,4 +1791,6 @@ def open_id_login_success(request):
     account_identifier = params['accountIdentifier']
     if account_identifier not in open_id_object_dir:
         return Response(404, 'No such open id authentication session was created')
+    open_id_handler = open_id_object_dir[account_identifier]
+    open_id_handler.process_redirect(request)
     return OK
