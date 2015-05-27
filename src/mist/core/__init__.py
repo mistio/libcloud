@@ -102,7 +102,7 @@ def main(global_config, **settings):
 
     config.add_route('open_id_login', '/open_id_login')
 
-    config.add_route('open_id_success', '/open_id_login/{accountIdentifier}/success/')
+    config.add_route('open_id_login_success', '/open_id_login/success/')
 
     config.scan()
 

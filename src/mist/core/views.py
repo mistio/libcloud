@@ -1736,6 +1736,7 @@ def get_ibm_subscr(request):
     return Response(body=ibm_subscription_api.xml_response, content_type='text/xml', status=200, charset='utf-8')
 
 sessions = {}
+open_id_object_dir = {}
 
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
@@ -1746,17 +1747,17 @@ def open_id_login(request):
         log.error("No url value passed to open id login method")
         raise BadRequestError("No url value given")
     if is_valid_hostname(url):
-        # try:
-        #     user = user_from_field('open_id_url', url)
-        # except UserNotFoundError:
-        #     return {
-        #         'Cannot find user for url': url
-        #     }
-        # account_identifier = str(user._dict['_id'])
         try:
-            # open_id_authentication = OpenIdAuthentication(account_identifier, sessions, "georgetos.mist.io", request.application_url, url)
-            open_id_authentication = OpenIdAuthentication("bla", sessions, "georgetos.mist.io", "georgetos.mist.io",
-                                                          url, True)
+            user = user_from_field('open_id_url', url)
+        except UserNotFoundError:
+            return {
+                'Cannot find user for url': url
+            }
+        account_identifier = str(user._dict['_id'])
+        try:
+            open_id_authentication = OpenIdAuthentication(account_identifier, sessions, request.host, request.host, url,
+                                                          True)
+            open_id_object_dir[account_identifier] = open_id_authentication
         except IOError:
             return {
                 'error': 'Could not create temporary directory for OpenID filestore'
@@ -1781,14 +1782,13 @@ def open_id_login(request):
     }
 
 
-@view_config(route_name='open_id_success', request_method='GET', renderer='json')
-def ibm_oid_succ(request):
-    if request.matchdict.get('openIdUrl', '') is None:
-        log.error("No OpenId url provided to show which request was successful")
-        raise BadRequestError("No url value passed")
-    if request.matchdict.get('accountIdentifier', '') is None:
+@view_config(route_name='open_id_login_success', request_method='GET', renderer='json')
+def open_id_login_success(request):
+    params = params_from_request(request)
+    if 'accountIdentifier' not in params:
         log.error("No account identifier provided to show which request was successful")
-        raise BadRequestError("No url value passed")
-    # login in views 687
-    # www.google.com/accounts/o8/id
-    return {}
+        raise BadRequestError("No account identifier value passed")
+    account_identifier = params['accountIdentifier']
+    if account_identifier not in open_id_object_dir:
+        return Response(404, 'No such open id authentication session was created')
+    return OK
