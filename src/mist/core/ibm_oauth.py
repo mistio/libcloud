@@ -152,7 +152,6 @@ class IbmSubscriptionApi(object):
             element = xml_fragment
             for el in route:
                 if type(el) is str:
-                    log.info('Checking for element %s in the xml element %s' % (el, ParseXml.tostring(element)))
                     element = element.find(el)
                     if element is None:
                         log.error('Xml file has no element named %s' % el)
@@ -309,7 +308,8 @@ class IbmSubscriptionApi(object):
             if last_name is None:
                 return
 
-            company = self.fetch_xml_field(['payload', 'company', 'name'], 'No company name in the xml')
+            company = self.fetch_xml_field_and_handle_error(['payload', 'company', 'name'],
+                                                            'No company name in the xml')
 
             self.create_user(first_name, last_name, edition)
             if self.user is None:
