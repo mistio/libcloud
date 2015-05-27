@@ -111,6 +111,7 @@ class OpenIdAuthentication:
                                                    self.immediate,
                                                    form_tag_attrs={'id': 'openid_message'}
                                                    )
+                    log.info('Markup produced is: %s' % form_html)
                     return Response(form_html)
 
                     # this is for testing reasons and will load the post page but without the autoload function
