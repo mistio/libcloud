@@ -1752,7 +1752,7 @@ def open_id_login(request):
             }
         account_identifier = str(user._dict['_id'])
         try:
-            open_id_authentication = OpenIdAuthentication(account_identifier, sessions, request.host, request.host, url,
+            open_id_authentication = OpenIdAuthentication(account_identifier, sessions, "georgetos.mist.io", "georgetos.mist.io", url,
                                                           '/open_id_login/success', True)
             open_id_object_dir[account_identifier] = open_id_authentication
         except IOError:
