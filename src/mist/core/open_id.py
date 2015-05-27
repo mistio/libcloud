@@ -1,5 +1,6 @@
 import urllib
 import logging
+import openid
 
 # from openid.oidutil import appendArgs
 # from openid.cryptutil import randomString

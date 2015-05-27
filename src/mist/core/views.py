@@ -1752,16 +1752,16 @@ def open_id_login(request):
             }
         account_identifier = str(user._dict['_id'])
         try:
-            open_id_authentication = OpenIdAuthentication(account_identifier, sessions, "georgetos.mist.io/*", "http://georgetos.mist.io", url,
+            open_id_handler = OpenIdAuthentication(account_identifier, sessions, "georgetos.mist.io/*", "http://georgetos.mist.io", url,
                                                           '/open_id_login/success', True)
-            open_id_object_dir[account_identifier] = open_id_authentication
+            open_id_object_dir[account_identifier] = open_id_handler
         except IOError:
             return {
                 'error': 'Could not create temporary directory for OpenID filestore'
             }
         log.info("Sessions: %s" % str(sessions))
         try:
-            post_response_for_redirection = open_id_authentication.normalize_and_discover()
+            post_response_for_redirection = open_id_handler.normalize_and_discover()
         except DiscoveryFailure:
             return {
                 'error': 'Could not discover open id identity server'
