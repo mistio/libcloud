@@ -290,8 +290,7 @@ class IbmSubscriptionApi(object):
 
         flag = self.fetch_xml_field('flag')
 
-        if (flag is not None and flag == 'STATELESS'.lower()) or \
-                        self.account_identifier.lower() == 'dummy-account'.lower():
+        if flag is not None and flag.lower == 'STATELESS'.lower():
             log.info("A test order event has been sent")
             self.construct_response('true', 'Account creation successful for Fake Co. by Alice',
                                     self.account_identifier)
