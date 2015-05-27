@@ -97,7 +97,7 @@ class OpenIdAuthentication:
                     # self.send_header('Location', redirect_url)
                     # self.writeUserHeader()
                     # self.end_headers()
-
+                    log.info("Sessions before redirecting is: %s" % str(self.sessions))
                     raise RedirectError(redirect_url)
                 else:
                     log.info("OpenID Provider %s requested a POST" % self.open_id_provider_url)
@@ -112,6 +112,7 @@ class OpenIdAuthentication:
                                                    form_tag_attrs={'id': 'openid_message'}
                                                    )
                     log.info('Markup produced is: %s' % form_html)
+                    log.info("Sessions before responding is: %s" % str(self.sessions))
                     return Response(form_html)
 
                     # this is for testing reasons and will load the post page but without the autoload function
