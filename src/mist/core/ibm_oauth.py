@@ -272,6 +272,8 @@ class IbmSubscriptionApi(object):
             log.error('Account identifier is None after saving new user in the db')
             self.construct_response('false', 'Could not create user in the database :(')
             raise ValueError
+        else:
+            log.info('Created user with email %s and account identifier %s' % (self.user.email, self.account_identifier))
 
     def find_user(self, field_value, error_code, field='email'):
         """ will try to fetch the user. if the user does not exist an error will be returned """
