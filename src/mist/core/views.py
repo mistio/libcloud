@@ -54,6 +54,7 @@ from mist.core.ibm_oauth import IbmSubscriptionApi
 from mist.core.open_id import OpenIdAuthentication
 from openid.consumer.discover import DiscoveryFailure
 from bson.objectid import ObjectId
+from memcache import Client as MemcacheClient
 
 from mist.core import exceptions
 
@@ -1739,10 +1740,25 @@ def get_ibm_subscr(request):
 def open_id_login(request):
 
     params = params_from_request(request)
-    beaker_session = request.environ['beaker.session']
-    beaker_session['openId'] = "bla"
-    beaker_session.save()
-    log.info('Session id is %s' % str(beaker_session))
+    # beaker_session = request.environ['beaker.session']
+    # beaker_session['openId'] = "bla"
+    # beaker_session.save()
+    # log.info('Session id is %s' % str(beaker_session))
+    # def __init__(self, memcache_host, mongo_uri, mongo_db, mongo_coll,
+    #              mongo_id="_id", mongo_client=None, memcache_client=None,
+    #              _dict=None):
+    #     super(OODictMongoMemcache, self).__init__(
+    #         mongo_uri, mongo_db, mongo_coll, mongo_id,
+    #         mongo_client, _dict
+    #     )
+    #     self._memcache_host = memcache_host
+    # self._memcache_lock = memache_lock
+    # if memcache_client is None:
+    # else:
+    #     self._memcache = memcache_client
+    # config.MEMCACHED_HOST
+    memcache_client = MemcacheClient(config.MEMCACHED_HOST)
+    memcache_client.set('openId', 'bla')
     if 'openIdUrl' in params:
         open_id_url = params['openIdUrl']
         try:
@@ -1798,16 +1814,22 @@ def open_id_login_success(request):
             raise RequiredParameterMissingError('No claimed id returned from the OpenId provider')
         if params['openid.claimed_id'] != user.open_id_url:
             raise BadRequestError('Claimed id and user id do not match!')
-    beaker_session = request.environ['beaker.session']
-    log.info('Session id is %s' % str(beaker_session))
-    open_id_str = beaker_session['openId']
+    # beaker_session = request.environ['beaker.session']
+    # log.info('Session id is %s' % str(beaker_session))
+    # open_id_str = beaker_session['openId']
+    # if not open_id_str:
+    #     open_id_str = beaker_session.get('openId', '')
+    #     log.info('Not there yet')
+    # if open_id_str:
+    #     log.info('Bingo!!!!!!!!!!!!!!!!! %s' % open_id_str)
+    # else:
+    #     log.info('Fuuuuuuuuuuuuuuuuuuuuck')
+    memcache_client = MemcacheClient(config.MEMCACHED_HOST)
+    open_id_str = memcache_client.get('openId')
     if not open_id_str:
-        open_id_str = beaker_session.get('openId', '')
-        log.info('Not there yet')
-    if open_id_str:
-        log.info('Bingo!!!!!!!!!!!!!!!!! %s' % open_id_str)
-    else:
         log.info('Fuuuuuuuuuuuuuuuuuuuuck')
+    else:
+        log.info('Bingo!!!!!!!!!!!!!!!!! %s' % open_id_str)
     open_id_handler = OpenIdAuthentication(account_identifier, {},
                                            "http://georgetos.mist.io/open_id_login",
                                            "http://georgetos.mist.io", '/open_id_login/success',
