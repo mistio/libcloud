@@ -1741,8 +1741,8 @@ def open_id_login(request):
     params = params_from_request(request)
     beaker_session = request.environ['beaker.session']
     beaker_session['openId'] = "bla"
-    log.info('Session id is %s' % str(beaker_session))
     beaker_session.save()
+    log.info('Session id is %s' % str(beaker_session))
     if 'openIdUrl' in params:
         open_id_url = params['openIdUrl']
         try:
@@ -1799,7 +1799,7 @@ def open_id_login_success(request):
         if params['openid.claimed_id'] != user.open_id_url:
             raise BadRequestError('Claimed id and user id do not match!')
     beaker_session = request.environ['beaker.session']
-    log.info('Session id is %s' % beaker_session['id'])
+    log.info('Session id is %s' % str(beaker_session))
     open_id_str = beaker_session['openId']
     if not open_id_str:
         open_id_str = beaker_session.get('openId', '')
