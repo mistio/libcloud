@@ -100,7 +100,8 @@ CELERY_SETTINGS = {
 CELERY_SETTINGS.update(settings.get('CELERY_SETTINGS', {}))
 #SCRIPTS_CELERY_SETTINGS.update(settings.get('SCRIPTS_CELERY_SETTINGS', {})
 
-
+OPEN_ID_SESSIONS = {}
+OPEN_ID_OBJECT_DIR = {}
 
 BACKENDS = settings.get("BACKENDS", {})
 KEYPAIRS = settings.get("KEYPAIRS", {})
