@@ -53,10 +53,7 @@ import mist.core.sockio
 from mist.core.ibm_oauth import IbmSubscriptionApi
 from mist.core.open_id import OpenIdAuthentication
 from openid.consumer.discover import DiscoveryFailure
-from mist.core.config import OPEN_ID_OBJECT_DIR
-from mist.core.config import OPEN_ID_SESSIONS
 
-## from mist.io.views import *
 from mist.core import exceptions
 
 import logging
@@ -1751,11 +1748,9 @@ def open_id_login(request):
             }
         account_identifier = str(user._dict['_id'])
         try:
-            open_id_handler = OpenIdAuthentication(account_identifier, OPEN_ID_SESSIONS,
+            open_id_handler = OpenIdAuthentication(account_identifier, {},
                                                    "http://georgetos.mist.io/open_id_login",
                                                    "http://georgetos.mist.io", '/open_id_login/success', url, True)
-            OPEN_ID_OBJECT_DIR.__setitem__(account_identifier, open_id_handler)
-            log.info('Avaialble kleys are %s' % str(OPEN_ID_OBJECT_DIR.keys()))
         except IOError:
             return {
                 'error': 'Could not create temporary directory for OpenID filestore'
@@ -1788,9 +1783,8 @@ def open_id_login_success(request):
         raise BadRequestError("No account identifier value passed")
     account_identifier = params['accountIdentifier']
     log.info('Account identifier of redirect from open id provider is %s' % account_identifier)
-    log.info('Avaialble kleys are %s' % str(OPEN_ID_OBJECT_DIR.keys()))
-    if account_identifier not in OPEN_ID_OBJECT_DIR:
-        return Response(404, 'No such open id authentication session was created')
-    open_id_handler = OPEN_ID_OBJECT_DIR[account_identifier]
+    open_id_handler = OpenIdAuthentication(account_identifier, {},
+                                                   "http://georgetos.mist.io/open_id_login",
+                                                   "http://georgetos.mist.io", '/open_id_login/success', url, True)
     open_id_handler.process_redirect(request)
     return OK
