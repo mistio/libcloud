@@ -53,6 +53,7 @@ import mist.core.sockio
 from mist.core.ibm_oauth import IbmSubscriptionApi
 from mist.core.open_id import OpenIdAuthentication
 from openid.consumer.discover import DiscoveryFailure
+from bson.objectid import ObjectId
 
 from mist.core import exceptions
 
@@ -1785,7 +1786,7 @@ def open_id_login_success(request):
     account_identifier = params['accountIdentifier']
     log.info('Account identifier of redirect from open id provider is %s' % account_identifier)
     try:
-        user = user_from_field('_id', account_identifier)
+        user = user_from_field('_id', ObjectId(account_identifier))
     except UserNotFoundError:
         raise BadRequestError('User could not be found with that account identifier')
     else:

@@ -89,7 +89,6 @@ class OpenIdAuthentication:
                 # if use_pape:
                 #     self.requestPAPEDetails(request)
 
-                log.info("ShouldRedirect is %s" % str(request.shouldSendRedirect()))
                 if request.shouldSendRedirect():
                     redirect_url = request.redirectURL(self.trust_root, self.return_url, self.immediate)
                     log.info("OpenID Provider %s requested a redirect and the url is %s" % (
@@ -106,13 +105,13 @@ class OpenIdAuthentication:
                     if self.immediate and self.return_url is None:
                         raise ValueError("Immediate is True however self.return_url is None")
 
-                    log.info("urls passed to markup are %s and %s" % (self.trust_root, self.return_url))
+                    # log.info("urls passed to markup are %s and %s" % (self.trust_root, self.return_url))
                     form_html = request.htmlMarkup(self.trust_root,
                                                    self.return_url,
                                                    self.immediate,
                                                    form_tag_attrs={'id': 'openid_message'}
                                                    )
-                    log.info('Markup produced is: %s' % form_html)
+                    # log.info('Markup produced is: %s' % form_html)
                     log.info("Sessions before responding is: %s" % str(self.sessions))
                     return Response(form_html)
 
