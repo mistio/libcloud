@@ -166,6 +166,7 @@ class OpenIdAuthentication:
                 # message += ("  This is an i-name, and its persistent ID is %s"
                 #             % (cgi.escape(info.endpoint.canonicalID),))
                 log.info("Success with canonical Id %s" % info.endpoint.canonicalID)
+                log.info("Session object is %s" % str(self.sessions[self.account_identifier]))
                 # login in views 687
         elif info.status == openid.consumer.consumer.CANCEL:
             # cancelled
