@@ -1742,11 +1742,9 @@ def open_id_login(request):
     if 'openIdUrl' in params:
         open_id_url = params['openIdUrl']
         try:
-            user = user_from_field('open_id_url', url)
+            user = user_from_field('open_id_url', open_id_url)
         except UserNotFoundError:
-            return {
-                'Cannot find user for url': url
-            }
+            raise BadRequestError('Can not find user with open id url %s' % open_id_url)
         account_identifier = str(user._dict['_id'])
         try:
             open_id_handler = OpenIdAuthentication(account_identifier, {},
