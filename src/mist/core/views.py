@@ -1741,6 +1741,7 @@ def open_id_login(request):
     params = params_from_request(request)
     beaker_session = request.environ['beaker.session']
     beaker_session['openId'] = "bla"
+    beaker_session.save()
     if 'openIdUrl' in params:
         open_id_url = params['openIdUrl']
         try:
