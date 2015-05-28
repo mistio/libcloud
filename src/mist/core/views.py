@@ -1739,7 +1739,8 @@ def get_ibm_subscr(request):
 def open_id_login(request):
 
     params = params_from_request(request)
-    request.environ['openId'] = "bla"
+    beaker_session = request.environ['beaker.session']
+    beaker_session['openId'] = "bla"
     if 'openIdUrl' in params:
         open_id_url = params['openIdUrl']
         try:
@@ -1793,7 +1794,8 @@ def open_id_login_success(request):
             raise BadRequestError('User has no open id url registered to his account')
         if 'openid.claimed_id' in params:
             log.info('Claimed id is: %s' % params['openid.claimed_id'])
-    if 'openId' in request.environ:
+    beaker_session = request.environ['beaker.session']
+    if 'openId' in beaker_session:
         log.info('Bingo!!!!!!!!!!!!!!!!!')
     else:
         log.info('Fuuuuuuuuuuuuuuuuuuuuck')
