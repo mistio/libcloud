@@ -21,7 +21,7 @@ log.info("Created temp dir with path %s" % temporary_directory)
 
 
 class OpenIdAuthentication:
-    def __init__(self, account_identifier, sessions, trust_root, host_url, open_id_url, context_path, immediate,
+    def __init__(self, account_identifier, sessions, trust_root, host_url, context_path, open_id_url, immediate,
                  use_sreg=False, use_ax=False):
         if account_identifier is None:
             raise ValueError("Account Identifier is None")

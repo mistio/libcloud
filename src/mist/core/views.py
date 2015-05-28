@@ -1754,8 +1754,9 @@ def open_id_login(request):
         try:
             open_id_handler = OpenIdAuthentication(account_identifier, sessions,
                                                    "http://georgetos.mist.io/open_id_login",
-                                                   "http://georgetos.mist.io", url, '/open_id_login/success', True)
+                                                   "http://georgetos.mist.io", '/open_id_login/success', url, True)
             open_id_object_dir.__setitem__(account_identifier, open_id_handler)
+            log.info('Avaialble kleys are %s' % str(open_id_object_dir.keys()))
         except IOError:
             return {
                 'error': 'Could not create temporary directory for OpenID filestore'
@@ -1789,7 +1790,7 @@ def open_id_login_success(request):
     account_identifier = params['accountIdentifier']
     log.info('Account identifier of redirect from open id provider is %s' % account_identifier)
     log.info('Avaialble kleys are %s' % str(open_id_object_dir.keys()))
-    if not open_id_object_dir.has_key(account_identifier):
+    if account_identifier not in open_id_object_dir:
         return Response(404, 'No such open id authentication session was created')
     open_id_handler = open_id_object_dir[account_identifier]
     open_id_handler.process_redirect(request)
