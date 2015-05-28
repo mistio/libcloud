@@ -1783,8 +1783,10 @@ def open_id_login_success(request):
         raise BadRequestError("No account identifier value passed")
     account_identifier = params['accountIdentifier']
     log.info('Account identifier of redirect from open id provider is %s' % account_identifier)
+    user = user_from_field('_id', account_identifier)
     open_id_handler = OpenIdAuthentication(account_identifier, {},
-                                                   "http://georgetos.mist.io/open_id_login",
-                                                   "http://georgetos.mist.io", '/open_id_login/success', url, True)
+                                           "http://georgetos.mist.io/open_id_login",
+                                           "http://georgetos.mist.io", '/open_id_login/success',
+                                           user.open_id_url, True)
     open_id_handler.process_redirect(request)
     return OK
