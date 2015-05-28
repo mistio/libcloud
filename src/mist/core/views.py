@@ -1739,7 +1739,7 @@ def open_id_login(request):
 
     params = params_from_request(request)
     if 'openIdUrl' in params:
-        url = params['openIdUrl']
+        open_id_url = params['openIdUrl']
         try:
             user = user_from_field('open_id_url', url)
         except UserNotFoundError:
@@ -1750,7 +1750,8 @@ def open_id_login(request):
         try:
             open_id_handler = OpenIdAuthentication(account_identifier, {},
                                                    "http://georgetos.mist.io/open_id_login",
-                                                   "http://georgetos.mist.io", '/open_id_login/success', url, True)
+                                                   "http://georgetos.mist.io", '/open_id_login/success',
+                                                   open_id_url, True)
         except IOError:
             return {
                 'error': 'Could not create temporary directory for OpenID filestore'
@@ -1786,10 +1787,12 @@ def open_id_login_success(request):
     try:
         user = user_from_field('_id', account_identifier)
     except UserNotFoundError:
-        raise BadRequestError("User could not be found with that account identifier")
+        raise BadRequestError('User could not be found with that account identifier')
     else:
         if user.open_id_url is None:
-            raise BadRequestError("User has no open id url registered to his account")
+            raise BadRequestError('User has no open id url registered to his account')
+        if 'openid.claimed_id' in params:
+            log.info('Claimed id is: %s' % params['openid.claimed_id'])
     open_id_handler = OpenIdAuthentication(account_identifier, {},
                                            "http://georgetos.mist.io/open_id_login",
                                            "http://georgetos.mist.io", '/open_id_login/success',
