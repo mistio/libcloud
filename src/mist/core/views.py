@@ -1793,8 +1793,10 @@ def open_id_login_success(request):
     else:
         if user.open_id_url is None:
             raise BadRequestError('User has no open id url registered to his account')
-        if 'openid.claimed_id' in params:
-            log.info('Claimed id is: %s' % params['openid.claimed_id'])
+        if 'openid.claimed_id' not in params:
+            raise BadRequestError('No claimed id returned from the OpenId provider')
+        if params['openid.claimed_id'] != user.open_id_url:
+            raise BadRequestError('Claimed id and user id do not match!')
     beaker_session = request.environ['beaker.session']
     if 'openId' in beaker_session:
         log.info('Bingo!!!!!!!!!!!!!!!!!')
