@@ -1787,7 +1787,9 @@ def open_id_login_success(request):
         log.error("No account identifier provided to show which request was successful")
         raise BadRequestError("No account identifier value passed")
     account_identifier = params['accountIdentifier']
-    if account_identifier not in open_id_object_dir:
+    log.info('Account identifier of redirect from open id provider is %s' % account_identifier)
+    log.info('Avaialble kleys are %s' % str(open_id_object_dir.keys()))
+    if not open_id_object_dir.has_key(account_identifier):
         return Response(404, 'No such open id authentication session was created')
     open_id_handler = open_id_object_dir[account_identifier]
     open_id_handler.process_redirect(request)
