@@ -1739,6 +1739,7 @@ def get_ibm_subscr(request):
 def open_id_login(request):
 
     params = params_from_request(request)
+    request.environ['openId'] = "bla"
     if 'openIdUrl' in params:
         open_id_url = params['openIdUrl']
         try:
@@ -1792,6 +1793,10 @@ def open_id_login_success(request):
             raise BadRequestError('User has no open id url registered to his account')
         if 'openid.claimed_id' in params:
             log.info('Claimed id is: %s' % params['openid.claimed_id'])
+    if 'openId' in request.environ:
+        log.info('Bingo!!!!!!!!!!!!!!!!!')
+    else:
+        log.info('Fuuuuuuuuuuuuuuuuuuuuck')
     open_id_handler = OpenIdAuthentication(account_identifier, {},
                                            "http://georgetos.mist.io/open_id_login",
                                            "http://georgetos.mist.io", '/open_id_login/success',
