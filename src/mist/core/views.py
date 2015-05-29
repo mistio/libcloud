@@ -1752,7 +1752,7 @@ def open_id_login(request):
     oid_temp_dir = memcache_client.get(key='oid_temp_dir')
     if not oid_temp_dir:
         oid_temp_dir = mkdtemp()
-        memcache_client.set(key='oid_temp_dir', val='oid_temp_dir')
+        memcache_client.set(key='oid_temp_dir', val=oid_temp_dir)
         log.info("Created temporary directory for open id with path %s" % oid_temp_dir)
 
     oid_object_id = memcache_client.incr(key='oid_atomic_id')
@@ -1769,11 +1769,12 @@ def open_id_login(request):
         account_identifier = str(user._dict['_id'])
         try:
             # initializing object and adding it to the cache
-            open_id_handler = OpenIdAuthentication(account_identifier, {}, oid_object_id,
+            session_dict = {}
+            open_id_handler = OpenIdAuthentication(account_identifier, session_dict, oid_object_id,
                                                    "http://georgetos.mist.io/open_id_login",
                                                    "http://georgetos.mist.io", '/open_id_login/success',
                                                    open_id_url, oid_temp_dir, True)
-            memcache_client.set(key=oid_object_id, val=open_id_handler)
+            memcache_client.set(key=oid_object_id, val=session_dict)
         except IOError:
             return {
                 'error': 'Could not create temporary directory for OpenID filestore'
@@ -1823,12 +1824,13 @@ def open_id_login_success(request):
         if params['openid.claimed_id'] != user.open_id_url:
             raise BadRequestError('Claimed id and user id do not match!')
     memcache_client = MemcacheClient(config.MEMCACHED_HOST)
-    open_id_handler = memcache_client.get(oid_object_id)
-    if open_id_handler.account_identifier != account_identifier:
-        raise BadRequestError("Account identifier returned different from object's account identifier!")
-    # open_id_handler = OpenIdAuthentication(account_identifier, {},
-    #                                        "http://georgetos.mist.io/open_id_login",
-    #                                        "http://georgetos.mist.io", '/open_id_login/success',
-    #                                        user.open_id_url, True)
+    session_dict = memcache_client.get(key=oid_object_id)
+    oid_temp_dir = memcache_client.get(key='oid_temp_dir')
+    # if open_id_handler.account_identifier != account_identifier:
+    #     raise BadRequestError("Account identifier returned different from object's account identifier!")
+    open_id_handler = OpenIdAuthentication(account_identifier, session_dict, oid_object_id,
+                                           "http://georgetos.mist.io/open_id_login",
+                                           "http://georgetos.mist.io", '/open_id_login/success',
+                                           user.open_id_url, oid_temp_dir, True)
     open_id_handler.process_redirect(request)
     return OK
