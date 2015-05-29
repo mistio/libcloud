@@ -98,7 +98,7 @@ class SubscriptionManager(object):
                 self.construct_response('false', xml_error_message, response_code=401)
             else:
                 self.construct_response('false', xml_error_message, error_code, response_code=401)
-        return value
+        return value[0]
 
     def parse_event_file(self):
         """gets the xml file retrieved from ibm and processes it"""
@@ -223,7 +223,7 @@ class SubscriptionManager(object):
 
         flag = self.fetch_xml_field('flag')
 
-        if flag is not None and flag.lower() == 'STATELESS'.lower():
+        if flag is not None and flag[0].lower() == 'STATELESS'.lower():
             log.info("A test order event has been sent")
             self.construct_response('true', 'Account creation successful for Fake Co. by Alice',
                                     self.account_identifier)
@@ -258,7 +258,7 @@ class SubscriptionManager(object):
 
         flag = self.fetch_xml_field('flag')
 
-        if flag is not None and flag == 'STATELESS'.lower():
+        if flag is not None and flag[0].lower() == 'STATELESS'.lower():
             log.info("A test change event has been sent")
         else:
             self.find_user(self.open_id_url, 'ACCOUNT_NOT_FOUND', 'open_id_url')
@@ -304,7 +304,7 @@ class SubscriptionManager(object):
 
         flag = self.fetch_xml_field('flag')
 
-        if flag is not None and flag == 'STATELESS'.lower():
+        if flag is not None and flag[0].lower() == 'STATELESS'.lower():
             log.info("A test change event has been sent")
         else:
             self.find_user(self.open_id_url, 'ACCOUNT_NOT_FOUND', 'open_id_url')
@@ -348,7 +348,7 @@ class SubscriptionManager(object):
 
         flag = self.fetch_xml_field('flag')
 
-        if flag is not None and flag == 'STATELESS'.lower():
+        if flag is not None and flag[0].lower() == 'STATELESS'.lower():
             log.info("A test change event has been sent")
         else:
             self.find_user(self.open_id_url, 'ACCOUNT_NOT_FOUND', 'open_id_url')

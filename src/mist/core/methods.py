@@ -1343,9 +1343,10 @@ def fetch_xml_field(route, xml_fragment):
         the string contianed if it exists. If there are more than one elements
         with the same path then a list of strings will be returned. If the fragment
         contains no elements that much the path None will be returned
+
         :param route: A string or a list of strings to look for
         :param xml_fragment: The xml fragment where the method will search
-        :return: None or a list of strings contained within the tags specified
+        :return: List of strings contained within the tags specified
 
         """
         if xml_fragment is None:
@@ -1353,18 +1354,23 @@ def fetch_xml_field(route, xml_fragment):
         if type(route) is not list and type(route) is not str:
             raise TypeError('Path given should be either a string or list of strings')
         elif type(route) is str:
-            element = xml_fragment.findall(route)
-            if element is None:
-                return None
-            return element.text
+            route = [route]
+
+        texts = []
+        route = [str(part) if type(part) is not str else part for part in route]
+        log.info('Route is %s' % str(route))
+        tag_name = route[0]
+        next_route = route[1:len(route)]
+        log.info('Next Route is %s' % str(next_route))
+        elements = xml_fragment.findall(tag_name)
+        if not next_route:
+            log.info('finished path')
+            for element in elements:
+                if element.text is not None:
+                    log.info('appending %s' % element.text)
+                    texts.append(element.text)
         else:
-            element = xml_fragment
-            for el in route:
-                if type(el) is str:
-                    element = element.find(el)
-                    if element is None:
-                        log.error('Xml file has no element named %s' % el)
-                        return None
-                else:
-                    raise TypeError('Path given should be either a string or list of strings')
-            return element.text
+            for element in elements:
+                texts += fetch_xml_field(next_route, element)
+        log.info('Returning %s' % str(texts))
+        return texts

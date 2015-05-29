@@ -1815,7 +1815,7 @@ def open_id_login_success(request):
             raise RequiredParameterMissingError('No claimed id returned from the OpenId provider')
         if params['openid.claimed_id'] != user.open_id_url:
             raise BadRequestError('Claimed id and user id do not match!')
-        
+
     memcache_client = MemcacheClient(config.MEMCACHED_HOST)
     session_dict = memcache_client.get(key=str(oid_object_id))
     oid_temp_dir = memcache_client.get(key='oid_temp_dir')
