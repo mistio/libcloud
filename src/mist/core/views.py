@@ -1773,7 +1773,7 @@ def open_id_login(request):
                                                    "http://georgetos.mist.io/open_id_login",
                                                    "http://georgetos.mist.io", '/open_id_login/success',
                                                    open_id_url, oid_temp_dir, True)
-            memcache_client.set(key=oid_object_id, val=open_id_handler, time=600)
+            memcache_client.set(key=oid_object_id, val=open_id_handler)
         except IOError:
             return {
                 'error': 'Could not create temporary directory for OpenID filestore'

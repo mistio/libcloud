@@ -1,6 +1,7 @@
 import urllib
 import logging
 import openid
+from time import time
 
 # from openid.oidutil import appendArgs
 # from openid.cryptutil import randomString
@@ -35,6 +36,7 @@ class OpenIdAuthentication:
         self.sessions = sessions
         self.trust_root = trust_root
         self.host_url = host_url
+        self.creation_time = time()
         self.return_url = self.host_url + context_path + '?' + urllib.urlencode(
             {'accountIdentifier': self.account_identifier, 'sid': cache_id})
         self.immediate = immediate
