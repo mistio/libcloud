@@ -1746,19 +1746,19 @@ def open_id_login(request):
     # checking open id atomic counter if it exists or initializing it
     atomic_counter = memcache_client.get(key='oid_atomic_id')
     if not atomic_counter:
-        memcache_client.set(key='oid_atomic_id', value=0)
+        memcache_client.set(key='oid_atomic_id', val=0)
 
     # checking if temporary directory has been created or initializing it
     oid_temp_dir = memcache_client.get(key='oid_temp_dir')
     if not oid_temp_dir:
         oid_temp_dir = mkdtemp()
-        memcache_client.set(key='oid_temp_dir', value='oid_temp_dir')
+        memcache_client.set(key='oid_temp_dir', val='oid_temp_dir')
         log.info("Created temporary directory for open id with path %s" % oid_temp_dir)
 
     oid_object_id = memcache_client.incr(key='oid_atomic_id')
     # safety check for overflow of integer, even though it most probably will never be needed
     if oid_object_id > 2**30:
-        memcache_client.set(key='oid_atomic_id', value=0)
+        memcache_client.set(key='oid_atomic_id', val=0)
     oid_object_id = str(oid_object_id)
     if 'openIdUrl' in params:
         open_id_url = params['openIdUrl']
@@ -1773,7 +1773,7 @@ def open_id_login(request):
                                                    "http://georgetos.mist.io/open_id_login",
                                                    "http://georgetos.mist.io", '/open_id_login/success',
                                                    open_id_url, oid_temp_dir, True)
-            memcache_client.set(oid_object_id, open_id_handler, 600)
+            memcache_client.set(key=oid_object_id, val=open_id_handler, time=600)
         except IOError:
             return {
                 'error': 'Could not create temporary directory for OpenID filestore'
