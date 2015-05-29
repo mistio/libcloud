@@ -75,3 +75,15 @@ class RedirectError(MistError):
     def __init__(self, url=''):
         super(RedirectError, self).__init__(url)
         self.url = url
+
+class OpenIdServiceNotFoundError(NotFoundError):
+    msg = "OpenID service was not found"
+
+class SREGNotSupportedError(ServiceUnavailableError):
+    msg = "OpenID provider does not support sreg"
+
+class AXNotSupportedError(ServiceUnavailableError):
+    msg = "OpenID provider does not support ax"
+
+class PAPENotSupportedError(ServiceUnavailableError):
+    msg = "OpenID provider does not support pape"

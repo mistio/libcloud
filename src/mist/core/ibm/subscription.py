@@ -1,8 +1,7 @@
-import logging
 import oauth2
+import logging
 import mist.core.helpers
 
-from enum import Enum
 from time import time
 from datetime import date
 from bson.objectid import ObjectId
@@ -11,57 +10,15 @@ from pyramid.response import Response
 from mist.core import config
 from mist.core.model import User, Plan
 from httplib2 import ServerNotFoundError
-from mist.core.exceptions import UserNotFoundError, NotFoundError
+from mist.core.methods import fetch_xml_field
+from mist.io.exceptions import NotFoundError
+from mist.core.exceptions import UserNotFoundError
 
 import xml.etree.ElementTree as ParseXml
 
-# TODO
-# The user who creates a subscription for my app has a special role and cannot be removed. What should my app do when receiving a User Unassignment event targeting that user?
-# Your app should return a result XML with success=false and errorCode=UNAUTHORIZED along with a message explaining the situation.  It should not crash or return 404/5XX HTTP error codes.
-
 log = logging.getLogger(__name__)
 
-
-class IbmSubscriptionStates(Enum):
-    """possible states of an ibm subscription"""
-    NONE = 0
-    FREE_TRIAL = 1
-    ACTIVE = 2
-    FREE_TRIAL_EXPIRED = 3
-    SUSPENDED = 4
-    CANCELLED = 5
-
-
-class IbmAccountStateManagement(object):
-    """valid transitions of account state"""
-    valid_subscription_transitions = {
-        IbmSubscriptionStates.NONE: [IbmSubscriptionStates.FREE_TRIAL,
-                                     IbmSubscriptionStates.ACTIVE],
-        IbmSubscriptionStates.FREE_TRIAL: [IbmSubscriptionStates.ACTIVE,
-                                           IbmSubscriptionStates.FREE_TRIAL_EXPIRED,
-                                           IbmSubscriptionStates.CANCELLED],
-        IbmSubscriptionStates.FREE_TRIAL_EXPIRED: [IbmSubscriptionStates.CANCELLED,
-                                                   IbmSubscriptionStates.ACTIVE],
-        IbmSubscriptionStates.ACTIVE: [IbmSubscriptionStates.SUSPENDED,
-                                       IbmSubscriptionStates.CANCELLED],
-        IbmSubscriptionStates.SUSPENDED: [IbmSubscriptionStates.CANCELLED,
-                                          IbmSubscriptionStates.ACTIVE],
-        IbmSubscriptionStates.CANCELLED: []
-    }
-
-    def is_transition_valid(self, initial_state, next_state):
-        """checks if a transition is valid"""
-        if initial_state is not None and next_state is not None:
-            if isinstance(initial_state, IbmSubscriptionStates) and isinstance(next_state, IbmSubscriptionStates) \
-                    and initial_state != next_state:
-                if self.valid_subscription_transitions.get(initial_state).__contains__(next_state):
-                    return True
-        return False
-
-        # current account state examples in methods.py line 174
-
-
-class IbmSubscriptionApi(object):
+class SubscriptionManager(object):
     def __init__(self, url, original_request=None, get_file=True):
         """ set the necessary urls and start the account management process """
         if url is None:
@@ -133,36 +90,9 @@ class IbmSubscriptionApi(object):
             return
         self.parse_event_file()
 
-    def fetch_xml_field(self, route, xml_fragment=None):
-        """ will traverse the xml along the route and return the text if it exists """
-        if xml_fragment is None:
-            xml_fragment = self.xml
-        if xml_fragment is None:
-            log.error('No xml file has been loaded to process')
-            return None
-        if type(route) is not list and type(route) is not str:
-            log.error('Route(%s) given to fetch_xml_field is not valid(%s)' % (str(route), type(route)))
-            return None
-        elif type(route) is str:
-            element = xml_fragment.find(route)
-            if element is None:
-                return None
-            return element.text
-        else:
-            element = xml_fragment
-            for el in route:
-                if type(el) is str:
-                    element = element.find(el)
-                    if element is None:
-                        log.error('Xml file has no element named %s' % el)
-                        return None
-                else:
-                    log.error('Wrong route(%s) passed to the fetch_xml_field method' % str(route))
-                    return None
-            return element.text
-
-    def fetch_xml_field_and_handle_error(self, route, xml_error_message, xml_fragment=None, error_code=None):
-        value = self.fetch_xml_field(route, xml_fragment)
+    def fetch_xml_field_and_handle_error(self, route, xml_error_message, fragment=None, error_code=None):
+        xml_fragment = self.xml if fragment is None else fragment
+        value = fetch_xml_field(route, xml_fragment)
         if value is None:
             if error_code is None:
                 self.construct_response('false', xml_error_message, response_code=401)

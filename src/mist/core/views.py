@@ -50,8 +50,8 @@ import mist.io.views
 
 import mist.core.sockio
 
-from mist.core.ibm_oauth import IbmSubscriptionApi
-from mist.core.open_id import OpenIdAuthentication
+from mist.core.ibm.subscription import SubscriptionManager
+from mist.core.openid import OpenIdAuthentication
 from openid.consumer.discover import DiscoveryFailure
 from bson.objectid import ObjectId
 from memcache import Client as MemcacheClient
@@ -1719,21 +1719,7 @@ def get_ibm_subscr(request):
         log.error("No url passed to ibm_subscr method")
         raise BadRequestError("No url value given")
 
-    ibm_subscription_api = IbmSubscriptionApi(url, original_request=request, get_file=True)
-
-    # stuff for testing reasons
-    # return_value = {}
-    # with open('./src/mist/core/tests/ibm xml examples/subscription_cancel_event.xml', 'r') as my_file:
-    #     ibm_oauth_test.xml = ParseXml.fromstring(my_file.read().replace('\n', ''))
-    # ibm_oauth_test.parse_event_file()
-    # return_value['account_identifier'] = ibm_oauth_test.account_identifier
-    # return_value['url_to_visit_event_xml'] = ibm_oauth_test.url_to_visit_event_xml
-    # return_value['url_to_answer'] = ibm_oauth_test.url_to_answer
-    # return_value['open_id_url'] = ibm_oauth_test.open_id_url
-    # return_value['email'] = ibm_oauth_test.email
-    # return_value['xml_response'] = ibm_oauth_test.xml_response
-    # return_value['original_xml'] = ParseXml.tostring(ibm_oauth_test.xml)
-    # return_value['event_type'] = ibm_oauth_test.event_type
+    ibm_subscription_api = SubscriptionManager(url, original_request=request, get_file=True)
 
     return Response(body=ibm_subscription_api.xml_response, content_type='text/xml', status=200, charset='utf-8')
 
@@ -1794,7 +1780,6 @@ def open_id_login(request):
             # which has been returned successfully from the OpenIDAuthentication class
             return post_response_for_redirection
     else:
-        log.error("No url value passed to open id login method")
         raise BadRequestError("No url value given")
 
 
@@ -1802,16 +1787,23 @@ def open_id_login(request):
 @view_config(route_name='open_id_login_success', request_method='GET', renderer='json')
 def open_id_login_success(request):
     params = params_from_request(request)
+
     if 'accountIdentifier' not in params:
         log.error("No account identifier provided to show which request was successful")
         raise BadRequestError("No account identifier value passed")
     account_identifier = params['accountIdentifier']
     log.info('Account identifier of redirect from open id provider is %s' % account_identifier)
+
     if 'sid' not in params:
-        log.error("No sid provided to show which request was successful")
         raise BadRequestError("No sid value passed")
     oid_object_id = params['sid']
-    log.info('Open id object atomic id of redirect from open id provider is %s' % account_identifier)
+    log.info('Open id object atomic id of redirect from open id provider is %s' % oid_object_id)
+
+    if 'openid.response_nonce' not in params:
+        raise BadRequestError("No nonce passed")
+    oid_nonce = params['openid.response_nonce']
+    log.info('Open id response nonce is %s' % oid_nonce)
+
     try:
         user = user_from_field('_id', ObjectId(account_identifier))
     except UserNotFoundError:
@@ -1823,12 +1815,10 @@ def open_id_login_success(request):
             raise RequiredParameterMissingError('No claimed id returned from the OpenId provider')
         if params['openid.claimed_id'] != user.open_id_url:
             raise BadRequestError('Claimed id and user id do not match!')
+        
     memcache_client = MemcacheClient(config.MEMCACHED_HOST)
     session_dict = memcache_client.get(key=str(oid_object_id))
     oid_temp_dir = memcache_client.get(key='oid_temp_dir')
-    log.info('Open id atomic id is %s' % oid_object_id)
-    # if open_id_handler.account_identifier != account_identifier:
-    #     raise BadRequestError("Account identifier returned different from object's account identifier!")
     open_id_handler = OpenIdAuthentication(account_identifier, session_dict, oid_object_id,
                                            "http://georgetos.mist.io/open_id_login",
                                            "http://georgetos.mist.io", '/open_id_login/success',
