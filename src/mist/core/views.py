@@ -51,7 +51,7 @@ import mist.io.views
 import mist.core.sockio
 
 from mist.core.ibm.subscription import SubscriptionManager
-from mist.core.openid import OpenIdAuthentication
+from mist.core.oid import OpenIdAuthentication
 from openid.consumer.discover import DiscoveryFailure
 from bson.objectid import ObjectId
 from memcache import Client as MemcacheClient

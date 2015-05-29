@@ -135,7 +135,7 @@ class OpenIdAuthentication:
             # In the case of failure, if info is non-None, it is the
             # URL that we were verifying. We include it in the error
             # message to help the user figure out what happened.
-            raise BadRequestError("Verification of url %s failed" % url)
+            raise BadRequestError("Verification of url %s failed" % self.open_id_provider_url)
         elif info.status == openid.consumer.consumer.SUCCESS:
             # Success means that the transaction completed without
             # error. If info is None, it means that the user cancelled
