@@ -55,6 +55,7 @@ from mist.core.open_id import OpenIdAuthentication
 from openid.consumer.discover import DiscoveryFailure
 from bson.objectid import ObjectId
 from memcache import Client as MemcacheClient
+from tempfile import mkdtemp
 
 from mist.core import exceptions
 
@@ -1740,25 +1741,25 @@ def get_ibm_subscr(request):
 def open_id_login(request):
 
     params = params_from_request(request)
-    # beaker_session = request.environ['beaker.session']
-    # beaker_session['openId'] = "bla"
-    # beaker_session.save()
-    # log.info('Session id is %s' % str(beaker_session))
-    # def __init__(self, memcache_host, mongo_uri, mongo_db, mongo_coll,
-    #              mongo_id="_id", mongo_client=None, memcache_client=None,
-    #              _dict=None):
-    #     super(OODictMongoMemcache, self).__init__(
-    #         mongo_uri, mongo_db, mongo_coll, mongo_id,
-    #         mongo_client, _dict
-    #     )
-    #     self._memcache_host = memcache_host
-    # self._memcache_lock = memache_lock
-    # if memcache_client is None:
-    # else:
-    #     self._memcache = memcache_client
-    # config.MEMCACHED_HOST
     memcache_client = MemcacheClient(config.MEMCACHED_HOST)
-    memcache_client.set('openId', 'bla')
+
+    # checking open id atomic counter if it exists or initializing it
+    atomic_counter = memcache_client.get(key='oid_atomic_id')
+    if not atomic_counter:
+        memcache_client.set(key='oid_atomic_id', value=0)
+
+    # checking if temporary directory has been created or initializing it
+    oid_temp_dir = memcache_client.get(key='oid_temp_dir')
+    if not oid_temp_dir:
+        oid_temp_dir = mkdtemp()
+        memcache_client.set(key='oid_temp_dir', value='oid_temp_dir')
+        log.info("Created temporary directory for open id with path %s" % oid_temp_dir)
+
+    oid_object_id = memcache_client.incr(key='oid_atomic_id')
+    # safety check for overflow of integer, even though it most probably will never be needed
+    if oid_object_id > 2**30:
+        memcache_client.set(key='oid_atomic_id', value=0)
+    oid_object_id = str(oid_object_id)
     if 'openIdUrl' in params:
         open_id_url = params['openIdUrl']
         try:
@@ -1767,10 +1768,12 @@ def open_id_login(request):
             raise BadRequestError('Can not find user with open id url %s' % open_id_url)
         account_identifier = str(user._dict['_id'])
         try:
-            open_id_handler = OpenIdAuthentication(account_identifier, {},
+            # initializing object and adding it to the cache
+            open_id_handler = OpenIdAuthentication(account_identifier, {}, oid_object_id,
                                                    "http://georgetos.mist.io/open_id_login",
                                                    "http://georgetos.mist.io", '/open_id_login/success',
-                                                   open_id_url, True)
+                                                   open_id_url, oid_temp_dir, True)
+            memcache_client.set(oid_object_id, open_id_handler, 600)
         except IOError:
             return {
                 'error': 'Could not create temporary directory for OpenID filestore'
@@ -1803,6 +1806,11 @@ def open_id_login_success(request):
         raise BadRequestError("No account identifier value passed")
     account_identifier = params['accountIdentifier']
     log.info('Account identifier of redirect from open id provider is %s' % account_identifier)
+    if 'sid' not in params:
+        log.error("No sid provided to show which request was successful")
+        raise BadRequestError("No sid value passed")
+    oid_object_id = params['sid']
+    log.info('Open id object atomic id of redirect from open id provider is %s' % account_identifier)
     try:
         user = user_from_field('_id', ObjectId(account_identifier))
     except UserNotFoundError:
@@ -1814,25 +1822,13 @@ def open_id_login_success(request):
             raise RequiredParameterMissingError('No claimed id returned from the OpenId provider')
         if params['openid.claimed_id'] != user.open_id_url:
             raise BadRequestError('Claimed id and user id do not match!')
-    # beaker_session = request.environ['beaker.session']
-    # log.info('Session id is %s' % str(beaker_session))
-    # open_id_str = beaker_session['openId']
-    # if not open_id_str:
-    #     open_id_str = beaker_session.get('openId', '')
-    #     log.info('Not there yet')
-    # if open_id_str:
-    #     log.info('Bingo!!!!!!!!!!!!!!!!! %s' % open_id_str)
-    # else:
-    #     log.info('Fuuuuuuuuuuuuuuuuuuuuck')
     memcache_client = MemcacheClient(config.MEMCACHED_HOST)
-    open_id_str = memcache_client.get('openId')
-    if not open_id_str:
-        log.info('Fuuuuuuuuuuuuuuuuuuuuck')
-    else:
-        log.info('Bingo!!!!!!!!!!!!!!!!! %s' % open_id_str)
-    open_id_handler = OpenIdAuthentication(account_identifier, {},
-                                           "http://georgetos.mist.io/open_id_login",
-                                           "http://georgetos.mist.io", '/open_id_login/success',
-                                           user.open_id_url, True)
+    open_id_handler = memcache_client.get(oid_object_id)
+    if open_id_handler.account_identifier != account_identifier:
+        raise BadRequestError("Account identifier returned different from object's account identifier!")
+    # open_id_handler = OpenIdAuthentication(account_identifier, {},
+    #                                        "http://georgetos.mist.io/open_id_login",
+    #                                        "http://georgetos.mist.io", '/open_id_login/success',
+    #                                        user.open_id_url, True)
     open_id_handler.process_redirect(request)
     return OK

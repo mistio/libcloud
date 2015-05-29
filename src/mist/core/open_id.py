@@ -4,10 +4,8 @@ import openid
 
 # from openid.oidutil import appendArgs
 # from openid.cryptutil import randomString
-# from openid.fetchers import setDefaultFetcher, Urllib2Fetcher
 # from openid.extensions import pape, sreg
 
-from tempfile import mkdtemp
 from pyramid.response import Response
 from mist.core.helpers import params_from_request
 from mist.core.exceptions import RedirectError
@@ -16,13 +14,11 @@ from openid.store.filestore import FileOpenIDStore
 from openid.consumer.consumer import Consumer
 
 log = logging.getLogger(__name__)
-temporary_directory = mkdtemp()
-log.info("Created temp dir with path %s" % temporary_directory)
 
 
 class OpenIdAuthentication:
-    def __init__(self, account_identifier, sessions, trust_root, host_url, context_path, open_id_url, immediate,
-                 use_sreg=False, use_ax=False):
+    def __init__(self, account_identifier, sessions, cache_id, trust_root, host_url, context_path, open_id_url,
+                 temporary_directory, immediate, use_sreg=False, use_ax=False):
         if account_identifier is None:
             raise ValueError("Account Identifier is None")
         if sessions is None or type(sessions) is not dict:
@@ -40,7 +36,7 @@ class OpenIdAuthentication:
         self.trust_root = trust_root
         self.host_url = host_url
         self.return_url = self.host_url + context_path + '?' + urllib.urlencode(
-            {'accountIdentifier': self.account_identifier})
+            {'accountIdentifier': self.account_identifier, 'sid': cache_id})
         self.immediate = immediate
         self.open_id_store = FileOpenIDStore(temporary_directory)
 
@@ -185,9 +181,6 @@ class OpenIdAuthentication:
             # failure message. The library should supply debug
             # information in a log.
             raise BadRequestError('Verification failed.')
-
-            # self.render(message, css_class, display_identifier,
-            #             sreg_data=sreg_resp, pape_data=pape_resp)
 
             # def requestRegistrationData(self, request):
             #     sreg_request = sreg.SRegRequest(
