@@ -44,7 +44,6 @@ class OpenIdAuthentication:
 
         if account_identifier not in sessions:
             sessions[account_identifier] = {}
-        log.info("Session before new consumer creation is: %s" % str(self.sessions[self.account_identifier]))
         self.open_id_consumer = Consumer(self.sessions[self.account_identifier], self.open_id_store)
         log.info("Session after new consumer creation is: %s" % str(self.sessions[self.account_identifier]))
         log.info("Return url is %s" % self.return_url)

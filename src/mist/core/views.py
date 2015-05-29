@@ -1824,8 +1824,9 @@ def open_id_login_success(request):
         if params['openid.claimed_id'] != user.open_id_url:
             raise BadRequestError('Claimed id and user id do not match!')
     memcache_client = MemcacheClient(config.MEMCACHED_HOST)
-    session_dict = memcache_client.get(key=oid_object_id)
+    session_dict = memcache_client.get(key=str(oid_object_id))
     oid_temp_dir = memcache_client.get(key='oid_temp_dir')
+    log.info('Open id atomic id is %s' % oid_object_id)
     # if open_id_handler.account_identifier != account_identifier:
     #     raise BadRequestError("Account identifier returned different from object's account identifier!")
     open_id_handler = OpenIdAuthentication(account_identifier, session_dict, oid_object_id,
