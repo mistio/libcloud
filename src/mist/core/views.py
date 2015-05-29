@@ -1789,20 +1789,14 @@ def open_id_login_success(request):
     params = params_from_request(request)
 
     if 'accountIdentifier' not in params:
-        log.error("No account identifier provided to show which request was successful")
-        raise BadRequestError("No account identifier value passed")
+        raise RequiredParameterMissingError("No account identifier value passed")
     account_identifier = params['accountIdentifier']
     log.info('Account identifier of redirect from open id provider is %s' % account_identifier)
 
     if 'sid' not in params:
-        raise BadRequestError("No sid value passed")
+        raise RequiredParameterMissingError("No sid value passed")
     oid_object_id = params['sid']
     log.info('Open id object atomic id of redirect from open id provider is %s' % oid_object_id)
-
-    if 'openid.response_nonce' not in params:
-        raise BadRequestError("No nonce passed")
-    oid_nonce = params['openid.response_nonce']
-    log.info('Open id response nonce is %s' % oid_nonce)
 
     try:
         user = user_from_field('_id', ObjectId(account_identifier))
@@ -1810,11 +1804,7 @@ def open_id_login_success(request):
         raise BadRequestError('User could not be found with that account identifier')
     else:
         if user.open_id_url is None:
-            raise BadRequestError('User has no open id url registered to his account')
-        if 'openid.claimed_id' not in params:
-            raise RequiredParameterMissingError('No claimed id returned from the OpenId provider')
-        if params['openid.claimed_id'] != user.open_id_url:
-            raise BadRequestError('Claimed id and user id do not match!')
+            raise UnknownOpenIdError
 
     memcache_client = MemcacheClient(config.MEMCACHED_HOST)
     session_dict = memcache_client.get(key=str(oid_object_id))
@@ -1823,5 +1813,5 @@ def open_id_login_success(request):
                                            "http://georgetos.mist.io/open_id_login",
                                            "http://georgetos.mist.io", '/open_id_login/success',
                                            user.open_id_url, oid_temp_dir, True)
-    open_id_handler.process_redirect(request)
+    open_id_handler.process_redirect(user, request)
     return OK

@@ -1,19 +1,20 @@
 import urllib
 import logging
 import openid
+
 from time import time
-
-# from openid.oidutil import appendArgs
-# from openid.cryptutil import randomString
-
 from pyramid.response import Response
 from mist.core.helpers import params_from_request
-from mist.core.exceptions import RedirectError, OpenIdServiceNotFoundError, SREGNotSupportedError, AXNotSupportedError, \
-    PAPENotSupportedError
 
-from openid.store.filestore import FileOpenIDStore
-from openid.consumer.consumer import Consumer
+from mist.core import config
 from openid.extensions import pape, sreg, ax
+from openid.consumer.consumer import Consumer
+from memcache import Client as MemcacheClient
+from openid.store.filestore import FileOpenIDStore
+from mist.core.exceptions import RedirectError, OpenIdServiceNotFoundError, SREGNotSupportedError, AXNotSupportedError, \
+    PAPENotSupportedError, OpenIdDuplicateNonceError, OpenIdFaillure
+# from openid.oidutil import appendArgs
+# from openid.cryptutil import randomString
 
 log = logging.getLogger(__name__)
 
@@ -113,50 +114,65 @@ class OpenIdAuthentication:
 
                     return Response(form_html)
 
-    def process_redirect(self, request):
+    def process_redirect(self, user, request):
         """
             Handle the redirect from the OpenID server.
         """
         log.info('Handling redirect for account identifier %s' % self.account_identifier)
         oidconsumer = self.open_id_consumer
 
+        params = params_from_request(request)
+
+        # Starting with security checks
+        if 'openid.claimed_id' not in params:
+            raise RequiredParameterMissingError('No claimed id returned from the OpenId provider')
+        if params['openid.claimed_id'] != user.open_id_url:
+            raise BadRequestError('Claimed id and user id do not match!')
+
+        if 'openid.response_nonce' not in params:
+            raise RequiredParameterMissingError("No nonce passed")
+        oid_nonce = params['openid.response_nonce']
+        log.info('Open id response nonce is %s' % oid_nonce)
+
+        # check if nonce has been found again otherwise add it to the list
+        memcache_client = MemcacheClient(config.MEMCACHED_HOST)
+        nonces = memcache_client.get('oid_nonces')
+        if nonces is None:
+            nonces = []
+        if oid_nonce in nonces:
+            raise OpenIdDuplicateNonceError
+        nonces.append(oid_nonce)
+        memcache_client.set('oid_nonces', nonces, 86400)
+
         # Ask the library to check the response that the server sent us. Status is a code indicating the response type.
-        # info is
-        # either None or a string containing more information about
-        # the return type.
+        # info is either None or a string containing more information about the return type.
         query_dict = params_from_request(request)
         info = oidconsumer.complete(query_dict, self.return_url)
 
-        sreg_resp = None
-        pape_resp = None
+        # TODO add sreg, ax and pape stuff to the class
+        # sreg_resp = None
+        # pape_resp = None
+
         display_identifier = info.getDisplayIdentifier()
 
         if info.status == openid.consumer.consumer.FAILURE and display_identifier:
-            # In the case of failure, if info is non-None, it is the
-            # URL that we were verifying. We include it in the error
-            # message to help the user figure out what happened.
-            raise BadRequestError("Verification of url %s failed" % self.open_id_provider_url)
+            raise OpenIdFaillure
         elif info.status == openid.consumer.consumer.SUCCESS:
-            # Success means that the transaction completed without
-            # error. If info is None, it means that the user cancelled
-            # the verification.
-            # This is a successful verification attempt. If this
-            # was a real application, we would do our login,
-            # comment posting, etc. here.
-            # fmt = "You have successfully verified %s as your identity."
-            # message = fmt % (cgi.escape(display_identifier),)
+            # Success means that the transaction completed without error. If info is None, it means that the user
+            # cancelled the verification.
             log.info("Person with identifier %s has been identified" % display_identifier)
+
             # sreg_resp = sreg.SRegResponse.fromSuccessResponse(info)
             # pape_resp = pape.Response.fromSuccessResponse(info)
+
             if info.endpoint.canonicalID:
                 # You should authorize i-name users by their canonicalID,
                 # rather than their more human-friendly identifiers.  That
                 # way their account with you is not compromised if their
                 # i-name registration expires and is bought by someone else.
                 log.info("Success with canonical Id %s" % info.endpoint.canonicalID)
-                log.info("Session object is %s" % str(self.sessions[self.account_identifier]))
         elif info.status == openid.consumer.consumer.CANCEL:
-            # cancelled
+            # Open id procedure cancelled
             log.info('Verification cancelled')
             raise RedirectError('/')
             # elif info.status == openid.consumer.consumer.SETUP_NEEDED:
@@ -187,3 +203,4 @@ class OpenIdAuthentication:
     #         request.addExtension(pape_request)
     #     else:
     #         raise PAPENotSupportedError
+    # def requestAXDetails():
