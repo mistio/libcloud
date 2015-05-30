@@ -1726,8 +1726,6 @@ def get_ibm_subscr(request):
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
 
-    log.info('Hostname is: %s %s' % (request.host, request.host_url))
-
     params = params_from_request(request)
     memcache_client = MemcacheClient(config.MEMCACHED_HOST)
 
@@ -1769,10 +1767,10 @@ def open_id_login(request):
             }
             oid_config_copy = IBM_OID_CONFIG.copy()
             session_dict = {}
-            oid_config_copy.__setattr__('sessions', session_dict)
-            oid_config_copy.__setattr__('cache_id', oid_object_id)
-            oid_config_copy.__setattr__('open_id_url', open_id_url)
-            oid_config_copy.__setattr__('temporary_directory', oid_temp_dir)
+            oid_config_copy.__setitem__('sessions', session_dict)
+            oid_config_copy.__setitem__('cache_id', oid_object_id)
+            oid_config_copy.__setitem__('open_id_url', open_id_url)
+            oid_config_copy.__setitem__('temporary_directory', oid_temp_dir)
             open_id_handler = OpenIdAuthentication(**oid_config_copy)
             memcache_client.set(key=oid_object_id, val=session_dict)
         except IOError:
