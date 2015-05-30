@@ -1726,7 +1726,7 @@ def get_ibm_subscr(request):
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
 
-    log.info('Hostname is: %s' % request.domain)
+    log.info('Hostname is: %s %s' % (request.host, request.host_url))
 
     params = params_from_request(request)
     memcache_client = MemcacheClient(config.MEMCACHED_HOST)
