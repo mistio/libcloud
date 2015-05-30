@@ -2,7 +2,7 @@ import urllib
 import logging
 import openid
 
-from time import time
+from time import time, strptime, struct_time, mktime
 from pyramid.response import Response
 from mist.core.helpers import params_from_request
 
@@ -191,6 +191,9 @@ class OpenIdAuthentication:
             raise BadRequestError('Verification failed.')
 
     def requestRegistrationData(self, request):
+        """ Will be used to get sreg data
+        Eventually
+        """
         if sreg.supportsSreg(request.endpoint):
             sreg_request = sreg.SRegRequest(required=['nickname'], optional=['fullname', 'email'])
             request.addExtension(sreg_request)
