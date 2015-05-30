@@ -56,6 +56,7 @@ from openid.consumer.discover import DiscoveryFailure
 from bson.objectid import ObjectId
 from memcache import Client as MemcacheClient
 from tempfile import mkdtemp
+from openid.store.nonce import mkNonce, checkTimestamp, split
 
 from mist.core import exceptions
 
@@ -704,6 +705,9 @@ def login(request):
     return_to = urllib.unquote(params.get('return_to', '/'))
     mist_api_token = params.get('token')
 
+    openid_token = params.get('openid_token')
+    log.info('open id token is %s' % openid_token)
+
     if not email:
         raise RequiredParameterMissingError('email')
     email = email.lower()
@@ -756,6 +760,24 @@ def login(request):
     elif mist_api_token:
         if mist_api_token != user.mist_api_token:
             raise UserUnauthorizedError()
+    elif openid_token:
+        log.info('Log in through token')
+        # stuff supposed to be done by the open id handler
+        openid_token = mkNonce()
+        memcache_client = MemcacheClient(config.MEMCACHED_HOST)
+        memcache_client.set('open_id_success_tokens', [])
+        tokens = memcache_client.get('open_id_success_tokens')
+        tokens.append(openid_token)
+        memcache_client.set('open_id_success_tokens', tokens)
+
+        # stuff done to log in the user
+        tokens = memcache_client.get('open_id_success_tokens')
+        if openid_token in tokens:
+            tokens.remove(openid_token)
+            memcache_client.set('open_id_success_tokens', tokens)
+            # should also do some checks over here for how fresh the token is
+        else:
+            UserUnauthorizedError('Open id token was not valid. Please retry!')
     else:
         raise RequiredParameterMissingError("'password' or 'token'")
 

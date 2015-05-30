@@ -7,6 +7,7 @@ from pyramid.response import Response
 from mist.core.helpers import params_from_request
 
 from mist.core import config
+from openid.store.nonce import checkTimestamp, mkNonce
 from openid.extensions import pape, sreg, ax
 from openid.consumer.consumer import Consumer
 from memcache import Client as MemcacheClient
@@ -156,14 +157,17 @@ class OpenIdAuthentication:
             # cancelled the verification.
             log.info("Person with identifier %s has been identified" % display_identifier)
 
-            session = request.environ['beaker.session']
-            session.invalidate()
-            session['email'] = user.email
-            session.save()
-            with user.lock_n_load():
-                user.last_login = time()
-                user.user_agent = request.user_agent
-                user.save()
+            open_id_login_nonce = mkNonce()
+            log.info("Made nonce: %s" % open_id_login_nonce)
+
+            # session = request.environ['beaker.session']
+            # session.invalidate()
+            # session['email'] = user.email
+            # session.save()
+            # with user.lock_n_load():
+            #     user.last_login = time()
+            #     user.user_agent = request.user_agent
+            #     user.save()
 
             # sreg_resp = sreg.SRegResponse.fromSuccessResponse(info)
             # pape_resp = pape.Response.fromSuccessResponse(info)
@@ -172,6 +176,7 @@ class OpenIdAuthentication:
                 # If user has a canonical id it is better to use that to authenticate him
                 # for now ibm users don't seem to have that
                 log.info("Success with canonical Id %s" % response.endpoint.canonicalID)
+            raise RedirectError('/login?openid_token=bla&email=pavlos@mist.io')
         elif response.status == openid.consumer.consumer.CANCEL:
             # Open id procedure cancelled
             log.info('Verification cancelled')
