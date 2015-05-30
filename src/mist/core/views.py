@@ -1755,7 +1755,7 @@ def open_id_login(request):
         account_identifier = str(user._dict['_id'])
         try:
             # initializing object and adding it to the cache
-            IBM_OID_CONFIG = {
+            OID_CONFIG = {
                 'account_identifier': account_identifier,
                 'trust_root': 'http://georgetos.mist.io/open_id_login',
                 'host_url': "http://georgetos.mist.io",
@@ -1765,7 +1765,7 @@ def open_id_login(request):
                 'use_ax': False,
                 'use_pape': False
             }
-            oid_config_copy = IBM_OID_CONFIG.copy()
+            oid_config_copy = OID_CONFIG.copy()
             session_dict = {}
             oid_config_copy.__setitem__('sessions', session_dict)
             oid_config_copy.__setitem__('cache_id', oid_object_id)

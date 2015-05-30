@@ -123,12 +123,6 @@ class OpenIdAuthentication:
 
         params = params_from_request(request)
 
-        # Starting with security checks
-        if 'openid.claimed_id' not in params:
-            raise RequiredParameterMissingError('No claimed id returned from the OpenId provider')
-        if params['openid.claimed_id'] != user.open_id_url:
-            raise BadRequestError('Claimed id and user id do not match!')
-
         if 'openid.response_nonce' not in params:
             raise RequiredParameterMissingError("No nonce passed")
         oid_nonce = params['openid.response_nonce']
@@ -161,6 +155,7 @@ class OpenIdAuthentication:
             # Success means that the transaction completed without error. If info is None, it means that the user
             # cancelled the verification.
             log.info("Person with identifier %s has been identified" % display_identifier)
+            log.info("Info returned is %s" % str(info))
 
             # sreg_resp = sreg.SRegResponse.fromSuccessResponse(info)
             # pape_resp = pape.Response.fromSuccessResponse(info)
