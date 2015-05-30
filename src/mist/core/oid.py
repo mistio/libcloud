@@ -141,43 +141,41 @@ class OpenIdAuthentication:
         # Ask the library to check the response that the server sent us. Status is a code indicating the response type.
         # info is either None or a string containing more information about the return type.
         query_dict = params_from_request(request)
-        info = oidconsumer.complete(query_dict, self.return_url)
+        response = oidconsumer.complete(query_dict, self.return_url)
 
         # TODO add sreg, ax and pape stuff to the class
         # sreg_resp = None
         # pape_resp = None
 
-        display_identifier = info.getDisplayIdentifier()
+        display_identifier = response.getDisplayIdentifier()
 
-        if info.status == openid.consumer.consumer.FAILURE and display_identifier:
+        if response.status == openid.consumer.consumer.FAILURE and display_identifier:
             raise OpenIdFaillure
-        elif info.status == openid.consumer.consumer.SUCCESS:
+        elif response.status == openid.consumer.consumer.SUCCESS:
             # Success means that the transaction completed without error. If info is None, it means that the user
             # cancelled the verification.
             log.info("Person with identifier %s has been identified" % display_identifier)
-            log.info("Info returned is %s" % str(info))
+
+            session = request.environ['beaker.session']
+            session.invalidate()
+            session['email'] = user.email
+            session.save()
+            with user.lock_n_load():
+                user.last_login = time()
+                user.user_agent = request.user_agent
+                user.save()
 
             # sreg_resp = sreg.SRegResponse.fromSuccessResponse(info)
             # pape_resp = pape.Response.fromSuccessResponse(info)
 
-            if info.endpoint.canonicalID:
-                # You should authorize i-name users by their canonicalID,
-                # rather than their more human-friendly identifiers.  That
-                # way their account with you is not compromised if their
-                # i-name registration expires and is bought by someone else.
-                log.info("Success with canonical Id %s" % info.endpoint.canonicalID)
-        elif info.status == openid.consumer.consumer.CANCEL:
+            if response.endpoint.canonicalID:
+                # If user has a canonical id it is better to use that to authenticate him
+                # for now ibm users don't seem to have that
+                log.info("Success with canonical Id %s" % response.endpoint.canonicalID)
+        elif response.status == openid.consumer.consumer.CANCEL:
             # Open id procedure cancelled
             log.info('Verification cancelled')
             raise RedirectError('/')
-            # elif info.status == openid.consumer.consumer.SETUP_NEEDED:
-            # if info.setup_url:
-            #     message = '<a href=%s>Setup needed</a>' % (
-            #         quoteattr(info.setup_url),)
-            # else:
-            # This means auth didn't succeed, but you're welcome to try
-            # non-immediate mode.
-            # message = 'Setup needed'
         else:
             # Either we don't understand the code or there is no
             # openid_url included with the error. Give a generic
