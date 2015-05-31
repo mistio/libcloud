@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta content='True' name='HandheldFriendly' />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=0" />
-    <title>mist.io - account settings</title>
+    <title>mist.io - account settings - lalala</title>
     <link rel="icon" href="core/favicon.ico" />
     <link rel="stylesheet" media="all" href=""/>
 
@@ -27,8 +27,9 @@
     <script tal:content="string: var EMAIL=${email}" />
     <script tal:content="string: var LOGLEVEL=${js_log_level}" />
     <script tal:content="string: var MON_COUNT=${mon_machines}" />
-    <script src="https://checkout.stripe.com/v2/checkout.js"></script>
     <script tal:content="string: var CSRF_TOKEN=${csrf_token}" />
+
+    <script src="https://checkout.stripe.com/v2/checkout.js"></script>
 
     <script src="core/require/require.js"></script>
     <script>
@@ -51,18 +52,22 @@
     </script>
 </head>
 
-<body style="background-color: #c2c3c4; overflow:hidden;">
+<body style="background-color: #c2c3c4; overflow:hidden">
 
     <!-- Loading screen -->
     <div id="splash">
-        <div class="mist-logo"></div>
+        <div class="mist-logo">
+            <div class="mist-progress-wrapper">
+                <div class="mist-progress"></div>
+            </div>
+        </div>
     </div>
 
     <script type="text/x-handlebars" data-template-name="application">
         {{outlet}}
     </script>
     <script type="text/x-handlebars" data-template-name="index">
-        {{view Mist.HomeView}}
+        {{view "home"}}
     </script>
     <script type="text/x-handlebars" data-template-name="feedback">
         {{view Mist.FeedbackView}}

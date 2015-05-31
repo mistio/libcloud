@@ -8,12 +8,12 @@ define('app/views/log_list', ['app/views/page'],
 
         'use strict';
 
-        var MIN_LOGS_DISPLAYED = 30;
+        var MIN_LOGS_DISPLAYED = 20;
         var MAX_LOGS_REQUESTED = 300;
         var LOGS_REQUEST_INTERVAL = 500;
         var EVENT_TYPES = ['job', 'shell', 'request', 'session', 'incident'];
 
-        return PageView.extend({
+        return App.LogListView = PageView.extend({
 
 
             //
@@ -23,6 +23,7 @@ define('app/views/log_list', ['app/views/page'],
             //
 
 
+            firstRequest: true,
             forceFlag: 'all',
             filterString: '',
             noMoreLogs: false,
@@ -51,6 +52,7 @@ define('app/views/log_list', ['app/views/page'],
                 this._initializeScrolling();
                 this._initializeSocket();
                 this._updateLogTime();
+                this.set('firstRequest', true);
                 this.search();
                 Mist.l = this;
             }.on('didInsertElement'),
@@ -71,7 +73,8 @@ define('app/views/log_list', ['app/views/page'],
 
 
             search: function () {
-                if (!Mist.logs.socket.socket.connected)  {
+
+                if (!Mist.logs)  {
                     Ember.run.later(this, function () {
                         this.search();
                     }, 350);
@@ -82,6 +85,7 @@ define('app/views/log_list', ['app/views/page'],
                 this.set('fetchingHistory', true);
                 this._processFilterString();
                 Mist.logs.emit('get_logs',  this._generatePayload());
+                this.set('firstRequest', false);
             },
 
 
@@ -161,8 +165,15 @@ define('app/views/log_list', ['app/views/page'],
 
 
             _initializeSocket: function () {
-                Mist.get('logs').on('logs', this, this.handleResponse);
-                Mist.get('logs').on('event', this, this.handleStream);
+                if (!Mist.get('logs'))  {
+                    Ember.run.later(this, function () {
+                        Mist.get('logs').on('logs', this, this.handleResponse);
+                        Mist.get('logs').on('event', this, this.handleStream);
+                    }, 350);
+                } else {
+                    Mist.get('logs').on('logs', this, this.handleResponse);
+                    Mist.get('logs').on('event', this, this.handleStream);
+                }
             },
 
 
@@ -192,7 +203,7 @@ define('app/views/log_list', ['app/views/page'],
                 // Prepare filter
                 var filter = this.get('filterString').trim().toLowerCase().split(' ').map(function (term) {
                     return term.trim();
-                }).unique().removeObject("");
+                }).uniq().removeObject('');
 
                 // Extract include terms
                 var includeTerms = filter.filter(function (word) {
@@ -269,7 +280,10 @@ define('app/views/log_list', ['app/views/page'],
 
             _generatePayload: function () {
 
-                var payload = {limit: MAX_LOGS_REQUESTED};
+                var limit = this.get('firstRequest') ? MIN_LOGS_DISPLAYED :
+                    MAX_LOGS_REQUESTED;
+
+                var payload = {limit: limit};
 
                 if (this.get('showErrors') != null)
                     payload.error = this.get('showErrors');
@@ -293,7 +307,23 @@ define('app/views/log_list', ['app/views/page'],
                         payload.event_type = forceFlag;
                 }
 
+                if (DEBUG_LOGS) {
+                    info('Requesting logs:', payload)
+                }
+
+                this._injectExtraParams(payload);
+
                 return payload;
+            },
+
+
+            _injectExtraParams: function (payload) {
+                var extraParams = this.get('extraParams');
+                if (!extraParams)
+                    return;
+                forIn(extraParams, function (value, name) {
+                    payload[name] = extraParams.get(name);
+                });
             },
 
 

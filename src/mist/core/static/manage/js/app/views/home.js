@@ -1,14 +1,14 @@
-define('app/views/home', ['app/views/templated'],
+define('app/views/home', ['app/views/page'],
     //
     //  Home View
     //
     //  @returns Class
     //
-    function (TemplatedView) {
+    function (PageView) {
 
         'use strict';
 
-        return TemplatedView.extend({
+        return PageView.extend({
 
 
             actions: {

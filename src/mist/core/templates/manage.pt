@@ -39,11 +39,13 @@
 
 <body style="background-color: #c2c3c4; overflow:hidden">
 
-    <div id="dummy-page" data-role="page"></div>
-
     <!-- Loading screen -->
     <div id="splash">
-        <div class="mist-logo"></div>
+        <div class="mist-logo">
+            <div class="mist-progress-wrapper">
+                <div class="mist-progress"></div>
+            </div>
+        </div>
     </div>
 
     <!-- Notification widget -->
@@ -68,13 +70,12 @@
     <script type="text/x-handlebars" data-template-name="users">
         {{view Mist.userListView}}
     </script>
-    <script type="text/x-handlebars" data-template-name="promo">
+    <script type="text/x-handlebars" data-template-name="promo1">
         {{view Mist.promoView}}
     </script>
-    <script type="text/x-handlebars" data-template-name="user">
+    <script type="text/x-handlebars" data-template-name="user1">
         {{view Mist.userView}}
     </script>
-
 </body>
 
 </html>

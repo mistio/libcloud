@@ -1,43 +1,37 @@
 define('app/templates/templates', ['ember'], function() {
-
-if (!JS_BUILD) {
-  require([
-    'text!app/templates/confirmation.html',
-    'text!app/templates/home.html',
-    'text!app/templates/log_list.html',
-    'text!app/templates/log_list_item.html',
-    'text!app/templates/promo_create.html',
-    'text!app/templates/promo.html',
-    'text!app/templates/promo_list.html',
-    'text!app/templates/promo_list_item.html',
-    'text!app/templates/user_actions.html',
-    'text!app/templates/user.html',
-    'text!app/templates/user_list.html',
-    'text!app/templates/user_list_item.html',
-    'ember'],
-  function() {
-    Ember.TEMPLATES['confirmation/html'] = Ember.Handlebars.compile(arguments[0]);
-    Ember.TEMPLATES['home/html'] = Ember.Handlebars.compile(arguments[1]);
-    Ember.TEMPLATES['log_list/html'] = Ember.Handlebars.compile(arguments[2]);
-    Ember.TEMPLATES['log_list_item/html'] = Ember.Handlebars.compile(arguments[3]);
-    Ember.TEMPLATES['promo_create/html'] = Ember.Handlebars.compile(arguments[4]);
-    Ember.TEMPLATES['promo/html'] = Ember.Handlebars.compile(arguments[5]);
-    Ember.TEMPLATES['promo_list/html'] = Ember.Handlebars.compile(arguments[6]);
-    Ember.TEMPLATES['promo_list_item/html'] = Ember.Handlebars.compile(arguments[7]);
-    Ember.TEMPLATES['user_actions/html'] = Ember.Handlebars.compile(arguments[8]);
-    Ember.TEMPLATES['user/html'] = Ember.Handlebars.compile(arguments[9]);
-    Ember.TEMPLATES['user_list/html'] = Ember.Handlebars.compile(arguments[10]);
-    Ember.TEMPLATES['user_list_item/html'] = Ember.Handlebars.compile(arguments[11]);
-
-    Ember.run.next(function() {
-      initialize();
-    });
-  });
-  return;
-}
-
-
-Ember.TEMPLATES["confirmation/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+  return function (callback) {
+    if (!JS_BUILD) {
+      require([
+        'text!app/templates/confirmation.hbs',
+        'text!app/templates/home.hbs',
+        'text!app/templates/log_list.hbs',
+        'text!app/templates/log_list_item.hbs',
+        'text!app/templates/promo.hbs',
+        'text!app/templates/promo_create.hbs',
+        'text!app/templates/promo_list.hbs',
+        'text!app/templates/promo_list_item.hbs',
+        'text!app/templates/user.hbs',
+        'text!app/templates/user_actions.hbs',
+        'text!app/templates/user_list.hbs',
+        'text!app/templates/user_list_item.hbs',
+      ], function () {
+        Ember.TEMPLATES['confirmation'] = Ember.Handlebars.compile(arguments[0]);
+        Ember.TEMPLATES['home'] = Ember.Handlebars.compile(arguments[1]);
+        Ember.TEMPLATES['log_list'] = Ember.Handlebars.compile(arguments[2]);
+        Ember.TEMPLATES['log_list_item'] = Ember.Handlebars.compile(arguments[3]);
+        Ember.TEMPLATES['promo'] = Ember.Handlebars.compile(arguments[4]);
+        Ember.TEMPLATES['promo_create'] = Ember.Handlebars.compile(arguments[5]);
+        Ember.TEMPLATES['promo_list'] = Ember.Handlebars.compile(arguments[6]);
+        Ember.TEMPLATES['promo_list_item'] = Ember.Handlebars.compile(arguments[7]);
+        Ember.TEMPLATES['user'] = Ember.Handlebars.compile(arguments[8]);
+        Ember.TEMPLATES['user_actions'] = Ember.Handlebars.compile(arguments[9]);
+        Ember.TEMPLATES['user_list'] = Ember.Handlebars.compile(arguments[10]);
+        Ember.TEMPLATES['user_list_item'] = Ember.Handlebars.compile(arguments[11]);
+        callback();
+      });
+      return;
+    }
+Ember.TEMPLATES["confirmation"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression;
@@ -61,7 +55,7 @@ helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   return buffer;
   
 });
-Ember.TEMPLATES["home/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["home"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
@@ -150,7 +144,7 @@ function program10(depth0,data) {
   return buffer;
   }
 
-  data.buffer.push("<div id=\"home-page\" data-role=\"page\" class=\"ui-page-active ui-page ui-page-theme-a\">\n\n    <div class=\"ui-header ui-bar-b\">\n\n        <a class=\"ui-btn ui-btn-left ui-btn-icon-left ui-icon-carat-l\n            ui-corner-all responsive-button\" href=\"/\">mist.io</a>\n\n        <h1 class=\"ui-title\">mist.io - manage</h1>\n\n    </div>\n\n    <div role=\"main\" class=\"ui-content\" data-theme=\"a\">\n\n        <ul class=\"ui-listview ui-listview-inset ui-corner-all ui-shadow\">\n\n            <li class=\"ui-li-has-count ui-first-child\">\n\n                <a class=\"ui-btn ui-btn-icon-right ui-icon-carat-r\" href=\"#/users\">\n\n                    Users\n\n                    ");
+  data.buffer.push("<div id=\"home-page\" data-role=\"page\" class=\"ui-page-active ui-page\">\n\n    <div class=\"ui-header ui-bar-b\">\n\n        <a class=\"ui-btn ui-btn-left ui-btn-icon-left ui-icon-carat-l\n            ui-corner-all responsive-button\" href=\"/\">mist.io</a>\n\n        <h1 class=\"ui-title\">mist.io - manage</h1>\n\n    </div>\n\n    <div role=\"main\" class=\"ui-content\" data-theme=\"a\">\n\n        <ul class=\"ui-listview ui-listview-inset ui-corner-all ui-shadow\">\n\n            <li class=\"ui-li-has-count ui-first-child\">\n\n                <a class=\"ui-btn ui-btn-icon-right ui-icon-carat-r\" href=\"#/users\">\n\n                    Users\n\n                    ");
   stack1 = helpers['if'].call(depth0, "Mist.usersController.loading", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n\n                    <span class=\"ui-li-count ui-body-a\">");
@@ -190,7 +184,7 @@ function program10(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["log_list/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["log_list"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
@@ -275,7 +269,7 @@ function program5(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["log_list_item/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["log_list_item"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
@@ -377,91 +371,7 @@ function program11(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["promo_create/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
-this.compilerInfo = [4,'>= 1.0.0'];
-helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
-  var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
-
-function program1(depth0,data) {
-  
-  
-  data.buffer.push("\n                <div class=\"ajax-loader\"></div>\n            ");
-  }
-
-  data.buffer.push("<div id=\"promo-create\" data-role=\"panel\" data-position=\"right\" data-display=\"overlay\"\n    class=\"side-panel ui-panel ui-panel-position-right ui-panel-display-overlay\n    ui-body-inherit ui-panel-animate ui-panel-closed\">\n\n    <div class=\"ui-panel-inner\">\n\n        <div class=\"ui-header ui-bar-b\">\n            <h1 class=\"ui-title\">Create Promo</h1>\n        </div>\n\n        <div role=\"main\" class=\"content\" data-theme=\"a\">\n\n            <!--\n                Plan Title\n            -->\n\n            <label for=\"promo-title\">Title:</label>\n            ");
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
-    'id': ("promo-title"),
-    'valueBinding': ("Mist.promoCreateController.newPromo.title")
-  },hashTypes:{'id': "STRING",'valueBinding': "STRING"},hashContexts:{'id': depth0,'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
-  data.buffer.push("\n\n\n            <label for=\"promo-discount\">Discount: <span>(%)</span></label>\n            ");
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
-    'id': ("promo-discount"),
-    'valueBinding': ("Mist.promoCreateController.newPromo.discount")
-  },hashTypes:{'id': "STRING",'valueBinding': "STRING"},hashContexts:{'id': depth0,'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
-  data.buffer.push("\n\n\n            <label for=\"#promo-duration\">Duration: <span>(days)</span></label>\n            ");
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
-    'id': ("promo-duration"),
-    'valueBinding': ("Mist.promoCreateController.newPromo.duration")
-  },hashTypes:{'id': "STRING",'valueBinding': "STRING"},hashContexts:{'id': depth0,'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
-  data.buffer.push("\n\n\n            <label for=\"#promo-users\">Maximum users:</label>\n            ");
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
-    'id': ("promo-users"),
-    'valueBinding': ("Mist.promoCreateController.newPromo.maxUsers")
-  },hashTypes:{'id': "STRING",'valueBinding': "STRING"},hashContexts:{'id': depth0,'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
-  data.buffer.push("\n\n\n            <label for=\"promo-day\">Expiration date:</label>\n            <div id=\"promo-timepicker\">\n                ");
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
-    'class': ("date"),
-    'placeholder': ("day"),
-    'valueBinding': ("Mist.promoCreateController.newPromo.expiration.day")
-  },hashTypes:{'class': "STRING",'placeholder': "STRING",'valueBinding': "STRING"},hashContexts:{'class': depth0,'placeholder': depth0,'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
-  data.buffer.push("\n                ");
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
-    'class': ("date"),
-    'placeholder': ("month"),
-    'valueBinding': ("Mist.promoCreateController.newPromo.expiration.month")
-  },hashTypes:{'class': "STRING",'placeholder': "STRING",'valueBinding': "STRING"},hashContexts:{'class': depth0,'placeholder': depth0,'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
-  data.buffer.push("\n                ");
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
-    'class': ("date"),
-    'placeholder': ("year"),
-    'valueBinding': ("Mist.promoCreateController.newPromo.expiration.year")
-  },hashTypes:{'class': "STRING",'placeholder': "STRING",'valueBinding': "STRING"},hashContexts:{'class': depth0,'placeholder': depth0,'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
-  data.buffer.push("\n            </div>\n\n            <label>Plans:</label>\n            <div class=\"ui-controlgroup ui-controlgroup-vertical ui-corner-all\">\n                <div class=\"ui-controlgroup-controls\">\n                    <label>");
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.Checkbox", {hash:{
-    'data-mini': ("true"),
-    'checkedBinding': ("Mist.promoCreateController.newPromo.hasBasic")
-  },hashTypes:{'data-mini': "STRING",'checkedBinding': "STRING"},hashContexts:{'data-mini': depth0,'checkedBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
-  data.buffer.push("\n                            Basic\n                    </label>\n                    <label>");
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.Checkbox", {hash:{
-    'data-mini': ("true"),
-    'checkedBinding': ("Mist.promoCreateController.newPromo.hasStartup")
-  },hashTypes:{'data-mini': "STRING",'checkedBinding': "STRING"},hashContexts:{'data-mini': depth0,'checkedBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
-  data.buffer.push("\n                            Startup\n                    </label>\n                </div>\n            </div>\n\n\n            <label>Other options:</label>\n            <div class=\"ui-controlgroup ui-controlgroup-vertical ui-corner-all\">\n                <div class=\"ui-controlgroup-controls\">\n                    <label>");
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.Checkbox", {hash:{
-    'data-mini': ("true"),
-    'checkedBinding': ("Mist.promoCreateController.newPromo.sendToPurchase")
-  },hashTypes:{'data-mini': "STRING",'checkedBinding': "STRING"},hashContexts:{'data-mini': depth0,'checkedBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
-  data.buffer.push("\n                            Redirect to account page after registration\n                    </label>\n                    <label>");
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.Checkbox", {hash:{
-    'data-mini': ("true"),
-    'checkedBinding': ("Mist.promoCreateController.newPromo.useStripe")
-  },hashTypes:{'data-mini': "STRING",'checkedBinding': "STRING"},hashContexts:{'data-mini': depth0,'checkedBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
-  data.buffer.push("\n                            Require credit card\n                    </label>\n                </div>\n            </div>\n\n\n            ");
-  stack1 = helpers['if'].call(depth0, "Mist.promosController.creatingPromo", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],data:data});
-  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
-  data.buffer.push("\n\n\n            <div class=\"ok-cancel ui-grid-a\">\n                <div class=\"ui-block-a\">\n                    <a class=\"ui-btn ui-corner-all ui-btn-a\" ");
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "backClicked", {hash:{
-    'target': ("view")
-  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">Back</a>\n                </div>\n                <div class=\"ui-block-b\">\n                    <a class=\"ui-btn ui-corner-all ui-btn-b\" ");
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "createClicked", {hash:{
-    'target': ("view")
-  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">Create</a>\n                </div>\n            </div>\n        </div>\n    </div>\n</div>\n");
-  return buffer;
-  
-});
-Ember.TEMPLATES["promo/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["promo"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
@@ -548,7 +458,91 @@ function program4(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["promo_list/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["promo_create"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+this.compilerInfo = [4,'>= 1.0.0'];
+helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
+  var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
+
+function program1(depth0,data) {
+  
+  
+  data.buffer.push("\n                <div class=\"ajax-loader\"></div>\n            ");
+  }
+
+  data.buffer.push("<div id=\"promo-create\" data-role=\"panel\" data-position=\"right\" data-display=\"overlay\"\n    class=\"side-panel ui-panel ui-panel-position-right ui-panel-display-overlay\n    ui-body-inherit ui-panel-animate ui-panel-closed\">\n\n    <div class=\"ui-panel-inner\">\n\n        <div class=\"ui-header ui-bar-b\">\n            <h1 class=\"ui-title\">Create Promo</h1>\n        </div>\n\n        <div role=\"main\" class=\"content\" data-theme=\"a\">\n\n            <!--\n                Plan Title\n            -->\n\n            <label for=\"promo-title\">Title:</label>\n            ");
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
+    'id': ("promo-title"),
+    'valueBinding': ("Mist.promoCreateController.newPromo.title")
+  },hashTypes:{'id': "STRING",'valueBinding': "STRING"},hashContexts:{'id': depth0,'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
+  data.buffer.push("\n\n\n            <label for=\"promo-discount\">Discount: <span>(%)</span></label>\n            ");
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
+    'id': ("promo-discount"),
+    'valueBinding': ("Mist.promoCreateController.newPromo.discount")
+  },hashTypes:{'id': "STRING",'valueBinding': "STRING"},hashContexts:{'id': depth0,'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
+  data.buffer.push("\n\n\n            <label for=\"#promo-duration\">Duration: <span>(days)</span></label>\n            ");
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
+    'id': ("promo-duration"),
+    'valueBinding': ("Mist.promoCreateController.newPromo.duration")
+  },hashTypes:{'id': "STRING",'valueBinding': "STRING"},hashContexts:{'id': depth0,'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
+  data.buffer.push("\n\n\n            <label for=\"#promo-users\">Maximum users:</label>\n            ");
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
+    'id': ("promo-users"),
+    'valueBinding': ("Mist.promoCreateController.newPromo.maxUsers")
+  },hashTypes:{'id': "STRING",'valueBinding': "STRING"},hashContexts:{'id': depth0,'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
+  data.buffer.push("\n\n\n            <label for=\"promo-day\">Expiration date:</label>\n            <div id=\"promo-timepicker\">\n                ");
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
+    'class': ("date"),
+    'placeholder': ("day"),
+    'valueBinding': ("Mist.promoCreateController.newPromo.expiration.day")
+  },hashTypes:{'class': "STRING",'placeholder': "STRING",'valueBinding': "STRING"},hashContexts:{'class': depth0,'placeholder': depth0,'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
+  data.buffer.push("\n                ");
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
+    'class': ("date"),
+    'placeholder': ("month"),
+    'valueBinding': ("Mist.promoCreateController.newPromo.expiration.month")
+  },hashTypes:{'class': "STRING",'placeholder': "STRING",'valueBinding': "STRING"},hashContexts:{'class': depth0,'placeholder': depth0,'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
+  data.buffer.push("\n                ");
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
+    'class': ("date"),
+    'placeholder': ("year"),
+    'valueBinding': ("Mist.promoCreateController.newPromo.expiration.year")
+  },hashTypes:{'class': "STRING",'placeholder': "STRING",'valueBinding': "STRING"},hashContexts:{'class': depth0,'placeholder': depth0,'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
+  data.buffer.push("\n            </div>\n\n            <label>Plans:</label>\n            <div class=\"ui-controlgroup ui-controlgroup-vertical ui-corner-all\">\n                <div class=\"ui-controlgroup-controls\">\n                    <label>");
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.Checkbox", {hash:{
+    'data-mini': ("true"),
+    'checkedBinding': ("Mist.promoCreateController.newPromo.hasBasic")
+  },hashTypes:{'data-mini': "STRING",'checkedBinding': "STRING"},hashContexts:{'data-mini': depth0,'checkedBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
+  data.buffer.push("\n                            Basic\n                    </label>\n                    <label>");
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.Checkbox", {hash:{
+    'data-mini': ("true"),
+    'checkedBinding': ("Mist.promoCreateController.newPromo.hasStartup")
+  },hashTypes:{'data-mini': "STRING",'checkedBinding': "STRING"},hashContexts:{'data-mini': depth0,'checkedBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
+  data.buffer.push("\n                            Startup\n                    </label>\n                </div>\n            </div>\n\n\n            <label>Other options:</label>\n            <div class=\"ui-controlgroup ui-controlgroup-vertical ui-corner-all\">\n                <div class=\"ui-controlgroup-controls\">\n                    <label>");
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.Checkbox", {hash:{
+    'data-mini': ("true"),
+    'checkedBinding': ("Mist.promoCreateController.newPromo.sendToPurchase")
+  },hashTypes:{'data-mini': "STRING",'checkedBinding': "STRING"},hashContexts:{'data-mini': depth0,'checkedBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
+  data.buffer.push("\n                            Redirect to account page after registration\n                    </label>\n                    <label>");
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.Checkbox", {hash:{
+    'data-mini': ("true"),
+    'checkedBinding': ("Mist.promoCreateController.newPromo.useStripe")
+  },hashTypes:{'data-mini': "STRING",'checkedBinding': "STRING"},hashContexts:{'data-mini': depth0,'checkedBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
+  data.buffer.push("\n                            Require credit card\n                    </label>\n                </div>\n            </div>\n\n\n            ");
+  stack1 = helpers['if'].call(depth0, "Mist.promosController.creatingPromo", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],data:data});
+  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
+  data.buffer.push("\n\n\n            <div class=\"ok-cancel ui-grid-a\">\n                <div class=\"ui-block-a\">\n                    <a class=\"ui-btn ui-corner-all ui-btn-a\" ");
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "backClicked", {hash:{
+    'target': ("view")
+  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
+  data.buffer.push(">Back</a>\n                </div>\n                <div class=\"ui-block-b\">\n                    <a class=\"ui-btn ui-corner-all ui-btn-b\" ");
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "createClicked", {hash:{
+    'target': ("view")
+  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
+  data.buffer.push(">Create</a>\n                </div>\n            </div>\n        </div>\n    </div>\n</div>\n");
+  return buffer;
+  
+});
+Ember.TEMPLATES["promo_list"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
@@ -596,7 +590,7 @@ function program1(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["promo_list_item/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["promo_list_item"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
@@ -624,106 +618,7 @@ function program1(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["user_actions/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
-this.compilerInfo = [4,'>= 1.0.0'];
-helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
-  var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
-
-function program1(depth0,data) {
-  
-  var buffer = '', stack1;
-  data.buffer.push("\n                <li data-icon=\"false\">\n                    <a class=\"ui-btn ui-mini\"\n                    ");
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "promoClicked", "title", {hash:{
-    'target': ("view")
-  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0,depth0],types:["STRING","ID"],data:data})));
-  data.buffer.push(">");
-  stack1 = helpers._triageMustache.call(depth0, "title", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
-  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
-  data.buffer.push("</a>\n                </li>\n                ");
-  return buffer;
-  }
-
-function program3(depth0,data) {
-  
-  var buffer = '';
-  data.buffer.push("\n\n                <a class=\"ui-btn ui-mini ui-btn-corner-all\"\n                    ");
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "assignEnterpriseClicked", {hash:{
-    'target': ("view")
-  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">\n                    Assign Enterprise Plan\n                </a>\n\n                <div id=\"enterprise-plan-bundle\" class=\"inline-form\">\n                    <label>Price in dollars:</label>\n                    ");
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
-    'valueBinding': ("Mist.userActionsController.enterprisePrice")
-  },hashTypes:{'valueBinding': "STRING"},hashContexts:{'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
-  data.buffer.push("\n                    <label>Machine limit:</label>\n                    ");
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
-    'valueBinding': ("Mist.userActionsController.enterpriseMachinesLimit")
-  },hashTypes:{'valueBinding': "STRING"},hashContexts:{'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
-  data.buffer.push("\n                    <a class=\"ui-btn ui-btn-b ui-mini ui-btn-corner-all\"\n                        ");
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "assignEnterpriseOkClicked", {hash:{
-    'target': ("view")
-  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">OK</a>\n                </div>\n\n            ");
-  return buffer;
-  }
-
-function program5(depth0,data) {
-  
-  var buffer = '';
-  data.buffer.push("\n\n                <a class=\"ui-btn ui-mini ui-btn-corner-all\"\n                    ");
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "removeEnterpriseClicked", {hash:{
-    'target': ("view")
-  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">\n                    Remove Enterprise Plan\n                </a>\n\n            ");
-  return buffer;
-  }
-
-  data.buffer.push("<div id=\"user-actions-screen\" class=\"ui-popup-screen ui-screen-hidden ui-overlay-b\"></div>\n<div id=\"user-actions-popup\"\n     class=\"ui-popup-container ui-popup-hidden ui-body-inherit ui-overlay-shadow ui-corner-all\">\n\n    <div id=\"user-actions\"\n         class=\"ui-popup mid-popup\"\n         data-role=\"popup\"\n         data-enhanced=\"true\"\n         data-transition=\"slideup\"\n         data-position-to=\"#user-actions-btn\">\n\n        <div data-role=\"header\" data-theme=\"b\">\n            <h1>Actions</h1>\n        </div>\n\n        <div role=\"main\" class=\"ui-content\" data-theme=\"a\">\n\n            <!--\n                PROMO ASSIGNMENT\n            -->\n\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "assignPromoClicked", {hash:{
-    'target': ("view")
-  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">Assign promo</a>\n\n            <ul id=\"select-promo-code\" class=\"inline-form\" data-role=\"listview\" data-inset=\"true\">\n                ");
-  stack1 = helpers.each.call(depth0, "Mist.promosController.content", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],data:data});
-  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
-  data.buffer.push("\n            </ul>\n\n\n            <!--\n                ENTERPRISE ASSIGNMENT\n            -->\n\n            ");
-  stack1 = helpers.unless.call(depth0, "Mist.userActionsController.hasEnterprise", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(5, program5, data),fn:self.program(3, program3, data),contexts:[depth0],types:["ID"],data:data});
-  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
-  data.buffer.push("\n\n            <!--\n                PLAN EXTENTION\n            -->\n\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\"\n                ");
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "extendPlanClicked", {hash:{
-    'target': ("view")
-  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">Extend Plan</a>\n\n            <div id=\"extend-plan-bundle\" class=\"inline-form\">\n                <label>Additional days:</label>\n                ");
-  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
-    'valueBinding': ("Mist.userActionsController.additionalDays")
-  },hashTypes:{'valueBinding': "STRING"},hashContexts:{'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
-  data.buffer.push("\n                <a class=\"ui-btn ui-btn-b ui-mini ui-btn-corner-all\"\n                    ");
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "extendPlanOkClicked", {hash:{
-    'target': ("view")
-  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">OK</a>\n            </div>\n\n            <!--\n                OTHER STUFF\n            -->\n\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "grantAdminClicked", {hash:{
-    'target': ("view")
-  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">Grant admin</a>\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "removeAdminClicked", {hash:{
-    'target': ("view")
-  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">Revoke admin</a>\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "makePendingClicked", {hash:{
-    'target': ("view")
-  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">Make pending</a>\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "makeConfirmedClicked", {hash:{
-    'target': ("view")
-  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">Make confirmed</a>\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "backClicked", {hash:{
-    'target': ("view")
-  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">Back</a>\n\n        </div>\n    </div>\n</div>\n");
-  return buffer;
-  
-});
-Ember.TEMPLATES["user/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["user"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, self=this, helperMissing=helpers.helperMissing, escapeExpression=this.escapeExpression;
@@ -905,7 +800,106 @@ function program10(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["user_list/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["user_actions"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+this.compilerInfo = [4,'>= 1.0.0'];
+helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
+  var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
+
+function program1(depth0,data) {
+  
+  var buffer = '', stack1;
+  data.buffer.push("\n                <li data-icon=\"false\">\n                    <a class=\"ui-btn ui-mini\"\n                    ");
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "promoClicked", "title", {hash:{
+    'target': ("view")
+  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0,depth0],types:["STRING","ID"],data:data})));
+  data.buffer.push(">");
+  stack1 = helpers._triageMustache.call(depth0, "title", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
+  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
+  data.buffer.push("</a>\n                </li>\n                ");
+  return buffer;
+  }
+
+function program3(depth0,data) {
+  
+  var buffer = '';
+  data.buffer.push("\n\n                <a class=\"ui-btn ui-mini ui-btn-corner-all\"\n                    ");
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "assignEnterpriseClicked", {hash:{
+    'target': ("view")
+  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
+  data.buffer.push(">\n                    Assign Enterprise Plan\n                </a>\n\n                <div id=\"enterprise-plan-bundle\" class=\"inline-form\">\n                    <label>Price in dollars:</label>\n                    ");
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
+    'valueBinding': ("Mist.userActionsController.enterprisePrice")
+  },hashTypes:{'valueBinding': "STRING"},hashContexts:{'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
+  data.buffer.push("\n                    <label>Machine limit:</label>\n                    ");
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
+    'valueBinding': ("Mist.userActionsController.enterpriseMachinesLimit")
+  },hashTypes:{'valueBinding': "STRING"},hashContexts:{'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
+  data.buffer.push("\n                    <a class=\"ui-btn ui-btn-b ui-mini ui-btn-corner-all\"\n                        ");
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "assignEnterpriseOkClicked", {hash:{
+    'target': ("view")
+  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
+  data.buffer.push(">OK</a>\n                </div>\n\n            ");
+  return buffer;
+  }
+
+function program5(depth0,data) {
+  
+  var buffer = '';
+  data.buffer.push("\n\n                <a class=\"ui-btn ui-mini ui-btn-corner-all\"\n                    ");
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "removeEnterpriseClicked", {hash:{
+    'target': ("view")
+  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
+  data.buffer.push(">\n                    Remove Enterprise Plan\n                </a>\n\n            ");
+  return buffer;
+  }
+
+  data.buffer.push("<div id=\"user-actions-screen\" class=\"ui-popup-screen ui-screen-hidden ui-overlay-b\"></div>\n<div id=\"user-actions-popup\"\n     class=\"ui-popup-container ui-popup-hidden ui-body-inherit ui-overlay-shadow ui-corner-all\">\n\n    <div id=\"user-actions\"\n         class=\"ui-popup mid-popup\"\n         data-role=\"popup\"\n         data-enhanced=\"true\"\n         data-transition=\"slideup\"\n         data-position-to=\"#user-actions-btn\">\n\n        <div data-role=\"header\" data-theme=\"b\">\n            <h1>Actions</h1>\n        </div>\n\n        <div role=\"main\" class=\"ui-content\" data-theme=\"a\">\n\n            <!--\n                PROMO ASSIGNMENT\n            -->\n\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "assignPromoClicked", {hash:{
+    'target': ("view")
+  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
+  data.buffer.push(">Assign promo</a>\n\n            <ul id=\"select-promo-code\" class=\"inline-form\" data-role=\"listview\" data-inset=\"true\">\n                ");
+  stack1 = helpers.each.call(depth0, "Mist.promosController.content", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],data:data});
+  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
+  data.buffer.push("\n            </ul>\n\n\n            <!--\n                ENTERPRISE ASSIGNMENT\n            -->\n\n            ");
+  stack1 = helpers.unless.call(depth0, "Mist.userActionsController.hasEnterprise", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(5, program5, data),fn:self.program(3, program3, data),contexts:[depth0],types:["ID"],data:data});
+  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
+  data.buffer.push("\n\n            <!--\n                PLAN EXTENTION\n            -->\n\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\"\n                ");
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "extendPlanClicked", {hash:{
+    'target': ("view")
+  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
+  data.buffer.push(">Extend Plan</a>\n\n            <div id=\"extend-plan-bundle\" class=\"inline-form\">\n                <label>Additional days:</label>\n                ");
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
+    'valueBinding': ("Mist.userActionsController.additionalDays")
+  },hashTypes:{'valueBinding': "STRING"},hashContexts:{'valueBinding': depth0},contexts:[depth0],types:["ID"],data:data})));
+  data.buffer.push("\n                <a class=\"ui-btn ui-btn-b ui-mini ui-btn-corner-all\"\n                    ");
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "extendPlanOkClicked", {hash:{
+    'target': ("view")
+  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
+  data.buffer.push(">OK</a>\n            </div>\n\n            <!--\n                OTHER STUFF\n            -->\n\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "grantAdminClicked", {hash:{
+    'target': ("view")
+  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
+  data.buffer.push(">Grant admin</a>\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "removeAdminClicked", {hash:{
+    'target': ("view")
+  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
+  data.buffer.push(">Revoke admin</a>\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "makePendingClicked", {hash:{
+    'target': ("view")
+  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
+  data.buffer.push(">Make pending</a>\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "makeConfirmedClicked", {hash:{
+    'target': ("view")
+  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
+  data.buffer.push(">Make confirmed</a>\n            <a class=\"ui-btn ui-mini ui-btn-corner-all\" ");
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "backClicked", {hash:{
+    'target': ("view")
+  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
+  data.buffer.push(">Back</a>\n\n        </div>\n    </div>\n</div>\n");
+  return buffer;
+  
+});
+Ember.TEMPLATES["user_list"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
@@ -963,7 +957,7 @@ function program3(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["user_list_item/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["user_list_item"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, helper, options, escapeExpression=this.escapeExpression, self=this, helperMissing=helpers.helperMissing;
@@ -1023,10 +1017,6 @@ function program6(depth0,data) {
   return buffer;
   
 });
-
-Ember.run.next(function() {
-  initialize();
+    callback();
+  }
 });
-});
-
-
