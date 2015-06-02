@@ -1744,6 +1744,11 @@ def open_id_login(request):
             if 'email' in session and session['email'] == user.email:
                 log.info('User is already logged in:)')
                 raise RedirectError('/')
+            elif 'email' not in session:
+                log.info('User has not logged in yet')
+            elif session['email'] != user.email:
+                log.info("User's db email is different than the one in his session. Aborting!")
+                raise BadRequestError('Session error')
         except UserNotFoundError:
             raise BadRequestError('Can not find user with open id url %s' % open_id_url)
         account_identifier = str(user._dict['_id'])
