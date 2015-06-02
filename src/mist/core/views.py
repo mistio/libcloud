@@ -1729,11 +1729,6 @@ def open_id_login(request):
     params = params_from_request(request)
     memcache_client = MemcacheClient(config.MEMCACHED_HOST)
 
-    # checking open id atomic counter if it exists or initializing it
-    atomic_counter = memcache_client.get(key='oid_atomic_id')
-    if not atomic_counter:
-        memcache_client.set(key='oid_atomic_id', val=0)
-
     # checking if temporary directory has been created or initializing it
     oid_temp_dir = memcache_client.get(key='oid_temp_dir')
     if not oid_temp_dir:
@@ -1745,6 +1740,10 @@ def open_id_login(request):
         open_id_url = params['openIdUrl']
         try:
             user = user_from_field('open_id_url', open_id_url)
+            session_email = request.environ['beaker.session']
+            if session_email is not None and session_email == user.email:
+                log.info('User is already logged in:)')
+                raise RedirectError('/')
         except UserNotFoundError:
             raise BadRequestError('Can not find user with open id url %s' % open_id_url)
         account_identifier = str(user._dict['_id'])
