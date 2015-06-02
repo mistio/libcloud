@@ -55,7 +55,7 @@ class OpenIdAuthentication:
             It handles the Initiation and Normalization procedures of the OpenID process
             throws consumer.DiscoveryFailure.
         """
-        log.info("Visiting url %s for OpenId authentication" % self.open_id_provider_url)
+        log.info("Visiting OpenId identity server for url %s" % self.open_id_provider_url)
 
         # Visiting the url of the OpenId identity server and if it exists retrieving the XRDS document
         if type(self.open_id_provider_url) is unicode:
@@ -71,32 +71,24 @@ class OpenIdAuthentication:
             # The request object returned will be used to add extension arguments to the request like sreg, ax or pape.
 
             if request is None:
-                log.info("Request received for url %s id None" % self.open_id_provider_url)
+                log.info("Response from OpenId identity server is None for url %s" % self.open_id_provider_url)
                 raise TypeError("Request received from open id provider is None")
             else:
-                log.info("Retrieved request from OpenID provider: \n%s" % str(request.__dict__))
+                log.info("Retrieved response from OpenID identity server: \n%s" % str(request.__dict__))
 
-                if self.use_sreg:
-                    self.requestRegistrationData(request)
-
+                # if self.use_sreg:
+                #     self.requestRegistrationData(request)
                 # if self.use_pape:
                 #     self.requestPAPEDetails(request)
-                #
                 # if self.use_ax:
                 #     self.requestAXDetails(request)
 
                 if request.shouldSendRedirect():
                     redirect_url = request.redirectURL(self.trust_root, self.return_url, self.immediate)
-                    log.info("OpenID Provider %s requested a redirect and the url is %s" % (
-                        self.open_id_provider_url, redirect_url))
-                    # self.send_response(302)
-                    # self.send_header('Location', redirect_url)
-                    # self.writeUserHeader()
-                    # self.end_headers()
-                    log.info("Sessions before redirecting is: %s" % str(self.sessions))
+                    log.info("OpenID Provider requested a redirect to %s" % redirect_url)
                     raise RedirectError(redirect_url)
                 else:
-                    log.info("OpenID Provider %s requested a POST" % self.open_id_provider_url)
+                    log.info("OpenID Provider requested a POST")
 
                     if self.immediate and self.return_url is None:
                         raise ValueError("Immediate is True however self.return_url is None")
@@ -155,7 +147,7 @@ class OpenIdAuthentication:
         elif response.status == openid.consumer.consumer.SUCCESS:
             # Success means that the transaction completed without error. If info is None, it means that the user
             # cancelled the verification.
-            log.info("Person with identifier %s and email %s has been identified" % (display_identifier, user.email))
+            log.info("Person with OpenId %s and email %s has been identified successfully" % (display_identifier, user.email))
 
             session = request.environ['beaker.session']
             session.invalidate()
