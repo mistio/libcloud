@@ -1742,11 +1742,6 @@ def open_id_login(request):
         memcache_client.set(key='oid_temp_dir', val=oid_temp_dir)
         log.info("Created temporary directory for open id with path %s" % oid_temp_dir)
 
-    oid_object_id = memcache_client.incr(key='oid_atomic_id')
-    # safety check for overflow of integer, even though it most probably will never be needed
-    if oid_object_id > 2**30:
-        memcache_client.set(key='oid_atomic_id', val=0)
-    oid_object_id = str(oid_object_id)
     if 'openIdUrl' in params:
         open_id_url = params['openIdUrl']
         try:
@@ -1768,7 +1763,6 @@ def open_id_login(request):
             }
             oid_config_copy = OID_CONFIG.copy()
             oid_config_copy.__setitem__('sessions', {})
-            oid_config_copy.__setitem__('cache_id', oid_object_id)
             oid_config_copy.__setitem__('open_id_url', open_id_url)
             oid_config_copy.__setitem__('temporary_directory', oid_temp_dir)
             log.info('Session of the request that sent the initial open id request is %s' % str(request.environ['beaker.session']))
