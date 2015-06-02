@@ -1727,7 +1727,6 @@ def get_ibm_subscr(request):
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
     log.info('Request received to validate user is %s' % str(request))
-    log.info('Cookies currently are: %s' % str(request.cookies))
 
     params = params_from_request(request)
     memcache_client = MemcacheClient(config.MEMCACHED_HOST)
@@ -1790,12 +1789,9 @@ def open_id_login(request):
     else:
         raise BadRequestError("No url value given")
 
-
-
 @view_config(route_name='open_id_login_success', request_method='GET', renderer='json')
 def open_id_login_success(request):
     log.info('Request received after login attempt to OpenId provider %s' % str(request))
-    log.info('Cookies currently are: %s' % str(request.cookies))
 
     params = params_from_request(request)
 
