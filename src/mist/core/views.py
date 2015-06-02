@@ -1811,8 +1811,8 @@ def open_id_login_success(request):
     memcache_client = MemcacheClient(config.MEMCACHED_HOST)
     oid_temp_dir = memcache_client.get(key='oid_temp_dir')
     open_id_handler = OpenIdAuthentication(account_identifier, {},
-                                           "http://georgetos.mist.io/open_id_login",
-                                           "http://georgetos.mist.io", '/open_id_login/success',
+                                           config.CORE_URI,
+                                           config.CORE_URI, '/open_id_login/success',
                                            user.open_id_url, oid_temp_dir, True)
     open_id_handler.process_redirect(user, request)
     return OK
