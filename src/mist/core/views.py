@@ -705,9 +705,6 @@ def login(request):
     return_to = urllib.unquote(params.get('return_to', '/'))
     mist_api_token = params.get('token')
 
-    openid_token = params.get('openid_token')
-    log.info('open id token is %s' % openid_token)
-
     if not email:
         raise RequiredParameterMissingError('email')
     email = email.lower()
@@ -760,24 +757,6 @@ def login(request):
     elif mist_api_token:
         if mist_api_token != user.mist_api_token:
             raise UserUnauthorizedError()
-    elif openid_token:
-        log.info('Log in through token')
-        # stuff supposed to be done by the open id handler
-        openid_token = mkNonce()
-        memcache_client = MemcacheClient(config.MEMCACHED_HOST)
-        memcache_client.set('open_id_success_tokens', [])
-        tokens = memcache_client.get('open_id_success_tokens')
-        tokens.append(openid_token)
-        memcache_client.set('open_id_success_tokens', tokens)
-
-        # stuff done to log in the user
-        tokens = memcache_client.get('open_id_success_tokens')
-        if openid_token in tokens:
-            tokens.remove(openid_token)
-            memcache_client.set('open_id_success_tokens', tokens)
-            # should also do some checks over here for how fresh the token is
-        else:
-            UserUnauthorizedError('Open id token was not valid. Please retry!')
     else:
         raise RequiredParameterMissingError("'password' or 'token'")
 
@@ -1788,14 +1767,12 @@ def open_id_login(request):
                 'use_pape': False
             }
             oid_config_copy = OID_CONFIG.copy()
-            session_dict = {}
-            oid_config_copy.__setitem__('sessions', session_dict)
+            oid_config_copy.__setitem__('sessions', {})
             oid_config_copy.__setitem__('cache_id', oid_object_id)
             oid_config_copy.__setitem__('open_id_url', open_id_url)
             oid_config_copy.__setitem__('temporary_directory', oid_temp_dir)
             log.info('Session of the request that sent the initial open id request is %s' % str(request.environ['beaker.session']))
             open_id_handler = OpenIdAuthentication(**oid_config_copy)
-            memcache_client.set(key=oid_object_id, val=session_dict)
         except IOError:
             return {
                 'error': 'Could not create temporary directory for OpenID filestore'
@@ -1828,11 +1805,6 @@ def open_id_login_success(request):
     account_identifier = params['accountIdentifier']
     log.info('Account identifier of redirect from open id provider is %s' % account_identifier)
 
-    if 'sid' not in params:
-        raise RequiredParameterMissingError("No sid value passed")
-    oid_object_id = params['sid']
-    log.info('Open id object atomic id of redirect from open id provider is %s' % oid_object_id)
-
     try:
         user = user_from_field('_id', ObjectId(account_identifier))
     except UserNotFoundError:
@@ -1842,9 +1814,8 @@ def open_id_login_success(request):
             raise UnknownOpenIdError
 
     memcache_client = MemcacheClient(config.MEMCACHED_HOST)
-    session_dict = memcache_client.get(key=str(oid_object_id))
     oid_temp_dir = memcache_client.get(key='oid_temp_dir')
-    open_id_handler = OpenIdAuthentication(account_identifier, session_dict, oid_object_id,
+    open_id_handler = OpenIdAuthentication(account_identifier, {},
                                            "http://georgetos.mist.io/open_id_login",
                                            "http://georgetos.mist.io", '/open_id_login/success',
                                            user.open_id_url, oid_temp_dir, True)

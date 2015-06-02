@@ -21,7 +21,7 @@ log = logging.getLogger(__name__)
 
 
 class OpenIdAuthentication:
-    def __init__(self, account_identifier, sessions, cache_id, trust_root, host_url, context_path, open_id_url,
+    def __init__(self, account_identifier, sessions, trust_root, host_url, context_path, open_id_url,
                  temporary_directory, immediate, use_sreg=False, use_ax=False, use_pape=False):
         if account_identifier is None:
             raise ValueError("Account Identifier is None")
@@ -42,7 +42,7 @@ class OpenIdAuthentication:
         self.host_url = host_url
         self.creation_time = time()
         self.return_url = self.host_url + context_path + '?' + urllib.urlencode(
-            {'accountIdentifier': self.account_identifier, 'sid': cache_id})
+            {'accountIdentifier': self.account_identifier})
         self.immediate = immediate
         self.open_id_store = FileOpenIDStore(temporary_directory)
 
@@ -130,14 +130,14 @@ class OpenIdAuthentication:
         log.info('Open id response nonce is %s' % oid_nonce)
 
         # check if nonce has been found again otherwise add it to the list
-        memcache_client = MemcacheClient(config.MEMCACHED_HOST)
-        nonces = memcache_client.get('oid_nonces')
-        if nonces is None:
-            nonces = []
-        if oid_nonce in nonces:
-            raise OpenIdDuplicateNonceError
-        nonces.append(oid_nonce)
-        memcache_client.set('oid_nonces', nonces, 86400)
+        # memcache_client = MemcacheClient(config.MEMCACHED_HOST)
+        # nonces = memcache_client.get('oid_nonces')
+        # if nonces is None:
+        #     nonces = []
+        # if oid_nonce in nonces:
+        #     raise OpenIdDuplicateNonceError
+        # nonces.append(oid_nonce)
+        # memcache_client.set('oid_nonces', nonces, 86400)
 
         # Ask the library to check the response that the server sent us. Status is a code indicating the response type.
         # info is either None or a string containing more information about the return type.
@@ -155,12 +155,7 @@ class OpenIdAuthentication:
         elif response.status == openid.consumer.consumer.SUCCESS:
             # Success means that the transaction completed without error. If info is None, it means that the user
             # cancelled the verification.
-            log.info("Person with identifier %s has been identified" % display_identifier)
-
-            open_id_login_nonce = mkNonce()
-            log.info("Made nonce: %s" % open_id_login_nonce)
-
-            log.info('Session of the request that finished the open id verification is %s' % str(request.environ['beaker.session']))
+            log.info("Person with identifier %s and email %s has been identified" % (display_identifier, user.email))
 
             session = request.environ['beaker.session']
             session.invalidate()
