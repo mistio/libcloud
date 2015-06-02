@@ -178,6 +178,7 @@ class OpenIdAuthentication:
             # openid_url included with the error. Give a generic
             # failure message. The library should supply debug
             # information in a log.
+            log.info('Response is: %s' % str(response))
             raise BadRequestError('Verification failed.')
 
     def requestRegistrationData(self, request):
