@@ -1740,8 +1740,8 @@ def open_id_login(request):
         open_id_url = params['openIdUrl']
         try:
             user = user_from_field('open_id_url', open_id_url)
-            session_email = request.environ['beaker.session']['email']
-            if session_email is not None and session_email == user.email:
+            session = request.environ['beaker.session']
+            if 'email' in session and session['email'] == user.email:
                 log.info('User is already logged in:)')
                 raise RedirectError('/')
         except UserNotFoundError:
