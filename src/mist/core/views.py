@@ -1752,22 +1752,20 @@ def open_id_login(request):
         account_identifier = str(user._dict['_id'])
         try:
             # initializing object and adding it to the cache
-            OID_CONFIG = {
+            oid_config = {
                 'account_identifier': account_identifier,
                 'trust_root': '%s/open_id_login' % config.CORE_URI,
                 'host_url': config.CORE_URI,
                 'context_path': '/open_id_login/success',
+                'open_id_url': open_id_url,
                 'immediate': False,
                 'use_sreg': False,
                 'use_ax': False,
-                'use_pape': False
+                'use_pape': False,
+                'sessions': {},
+                'temporary_directory': oid_temp_dir
             }
-            oid_config_copy = OID_CONFIG.copy()
-            oid_config_copy.__setitem__('sessions', {})
-            oid_config_copy.__setitem__('open_id_url', open_id_url)
-            oid_config_copy.__setitem__('temporary_directory', oid_temp_dir)
-            log.info('Session of the request that sent the initial open id request is %s' % str(request.environ['beaker.session']))
-            open_id_handler = OpenIdAuthentication(**oid_config_copy)
+            open_id_handler = OpenIdAuthentication(**oid_config)
         except IOError:
             return {
                 'error': 'Could not create temporary directory for OpenID filestore'
@@ -1807,12 +1805,21 @@ def open_id_login_success(request):
     else:
         if user.open_id_url is None:
             raise UnknownOpenIdError
-
     memcache_client = MemcacheClient(config.MEMCACHED_HOST)
     oid_temp_dir = memcache_client.get(key='oid_temp_dir')
-    open_id_handler = OpenIdAuthentication(account_identifier, {},
-                                           config.CORE_URI,
-                                           config.CORE_URI, '/open_id_login/success',
-                                           user.open_id_url, oid_temp_dir, True)
+    oid_config = {
+                'account_identifier': account_identifier,
+                'trust_root': '%s/open_id_login' % config.CORE_URI,
+                'host_url': config.CORE_URI,
+                'context_path': '/open_id_login/success',
+                'open_id_url': user.open_id_url,
+                'immediate': False,
+                'use_sreg': False,
+                'use_ax': False,
+                'use_pape': False,
+                'sessions': {},
+                'temporary_directory': oid_temp_dir
+            }
+    open_id_handler = OpenIdAuthentication(**oid_config)
     open_id_handler.process_redirect(user, request)
     return OK

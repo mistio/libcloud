@@ -121,17 +121,7 @@ class OpenIdAuthentication:
         oid_nonce = params['openid.response_nonce']
         log.info('Open id response nonce is %s' % oid_nonce)
 
-        # check if nonce has been found again otherwise add it to the list
-        # memcache_client = MemcacheClient(config.MEMCACHED_HOST)
-        # nonces = memcache_client.get('oid_nonces')
-        # if nonces is None:
-        #     nonces = []
-        # if oid_nonce in nonces:
-        #     raise OpenIdDuplicateNonceError
-        # nonces.append(oid_nonce)
-        # memcache_client.set('oid_nonces', nonces, 86400)
-
-        # Ask the library to check the response that the server sent us. Status is a code indicating the response type.
+        # Library checks the response that the server sent us. Status is a code indicating the response type.
         # info is either None or a string containing more information about the return type.
         query_dict = params_from_request(request)
         response = oidconsumer.complete(query_dict, self.return_url)
@@ -174,10 +164,8 @@ class OpenIdAuthentication:
             log.info('Verification cancelled')
             raise RedirectError('/')
         else:
-            # Either we don't understand the code or there is no
-            # openid_url included with the error. Give a generic
-            # failure message. The library should supply debug
-            # information in a log.
+            # Either we don't understand the code or there is no openid_url included with the error. The library should
+            # supply debug information in a log.
             log.info('Response is: %s' % str(response))
             raise BadRequestError('Verification failed.')
 

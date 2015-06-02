@@ -1024,14 +1024,3 @@ def tarball_from_files(files):
     tarball.close()
     fobj.seek(0)
     return fobj.read()
-
-# code from http://stackoverflow.com/questions/2532053/validate-a-hostname-string#2532344
-def is_valid_hostname(hostname):
-    if len(hostname) > 255:
-        return False
-    # strip exactly one dot from the right, if present
-    if hostname[-1] == ".":
-        hostname = hostname[:-1]
-    allowed = re.compile(r'^(http:\/\/|https:\/\/)?[A-Z\d.]{4,253}\/?$', re.IGNORECASE)
-    return allowed.match(hostname) is not None
-    # return all(allowed.match(x) for x in hostname.split("."))
