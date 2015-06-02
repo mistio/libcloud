@@ -1754,8 +1754,8 @@ def open_id_login(request):
             # initializing object and adding it to the cache
             OID_CONFIG = {
                 'account_identifier': account_identifier,
-                'trust_root': 'http://georgetos.mist.io/open_id_login',
-                'host_url': "http://georgetos.mist.io",
+                'trust_root': '%s/open_id_login' % config.CORE_URI,
+                'host_url': config.CORE_URI,
                 'context_path': '/open_id_login/success',
                 'immediate': False,
                 'use_sreg': False,
