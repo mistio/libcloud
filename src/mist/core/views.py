@@ -1655,6 +1655,17 @@ def show_job(request):
     return job
 
 
+@view_config(route_name='story', request_method='DELETE', renderer='json')
+def close_story(request):
+    """Close story"""
+    user = user_from_request(request)
+    if user.role != 'Admin':
+        raise UserUnauthorizedError()
+    story_id = request.matchdict['story_id']
+    mist.core.helpers.close_story(story_id)
+    return OK
+
+
 @view_config(route_name='logs', request_method='GET', renderer='json')
 def get_logs(request):
     """Get latest logs"""

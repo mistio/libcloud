@@ -669,6 +669,12 @@ def log_story(event, _mongo_conn=None):
     return ret
 
 
+def close_story(story_id):
+    conn = MongoClient(config.MONGO_URI)
+    conn['mist'].stories.remove({'story_id': story_id})
+    conn.close()
+
+
 def get_stories(story_type='', email='', backend_id='', machine_id='',
                 script_id='', rule_id='',
                 error=False, pending=None, sort='started_at', sort_order=-1,
