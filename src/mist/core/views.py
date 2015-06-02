@@ -26,7 +26,6 @@ from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
 from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import zendesk_sso
-from mist.core.helpers import is_valid_hostname
 
 OK = Response("OK", 200)
 
@@ -56,7 +55,6 @@ from openid.consumer.discover import DiscoveryFailure
 from bson.objectid import ObjectId
 from memcache import Client as MemcacheClient
 from tempfile import mkdtemp
-from openid.store.nonce import mkNonce, checkTimestamp, split
 
 from mist.core import exceptions
 
