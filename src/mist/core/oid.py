@@ -158,6 +158,7 @@ class OpenIdAuthentication:
                 user.user_agent = request.user_agent
                 user.save()
 
+            log.info('Cookies after identifying user are: %s' % str(request.cookies))
             # sreg_resp = sreg.SRegResponse.fromSuccessResponse(info)
             # pape_resp = pape.Response.fromSuccessResponse(info)
 
