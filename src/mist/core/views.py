@@ -1793,6 +1793,7 @@ def open_id_login(request):
             oid_config_copy.__setitem__('cache_id', oid_object_id)
             oid_config_copy.__setitem__('open_id_url', open_id_url)
             oid_config_copy.__setitem__('temporary_directory', oid_temp_dir)
+            log.info('Session of the request that sent the initial open id request is %s' % str(request.environ['beaker.session']))
             open_id_handler = OpenIdAuthentication(**oid_config_copy)
             memcache_client.set(key=oid_object_id, val=session_dict)
         except IOError:

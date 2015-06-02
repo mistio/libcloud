@@ -160,6 +160,8 @@ class OpenIdAuthentication:
             open_id_login_nonce = mkNonce()
             log.info("Made nonce: %s" % open_id_login_nonce)
 
+            log.info('Session of the request that finished the open id verification is %s' % str(request.environ['beaker.session']))
+
             session = request.environ['beaker.session']
             session.invalidate()
             session['email'] = user.email
@@ -176,7 +178,7 @@ class OpenIdAuthentication:
                 # If user has a canonical id it is better to use that to authenticate him
                 # for now ibm users don't seem to have that
                 log.info("Success with canonical Id %s" % response.endpoint.canonicalID)
-                
+
             raise RedirectError('/')
         elif response.status == openid.consumer.consumer.CANCEL:
             # Open id procedure cancelled
