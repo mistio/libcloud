@@ -247,9 +247,6 @@ class SubscriptionManager(object):
             config_plan = PlanManagementMixin.translate_ibm_plan(edition)
             if config_plan is None:
                 raise NotFoundError('No plan with title %s' % edition)
-            log.info('Current plans of the user are:')
-            for p in self.user.plans:
-                log.info('%s' % p)
 
             with self.user.lock_n_load():
                 PlanManagementMixin.assign_user_to_plan(self.user, config_plan)
@@ -394,6 +391,8 @@ class PlanManagementMixin:
                 user.plans[-1].expiration = time()
                 if save:
                     user.save()
+            elif len(user.plans) > 0 and user.plans[-1].expiration == 0.0:
+                log.info('The new check has is the right one')
         else:
             new_plan = Plan()
             new_plan.title = plan['title']
@@ -403,7 +402,12 @@ class PlanManagementMixin:
             # if user already has an active plan then we expire it
             if len(user.plans) > 0 and user.plans[-1].expiration is None:
                 user.plans[-1].expiration = time()
+            if len(user.plans) > 0 and user.plans[-1].expiration == 0.0:
+                log.info('The new check has is the right one')
             # and then append the new plan
             user.plans.append(new_plan)
             if save:
                 user.save()
+        log.info('Current plans of the user are:\n')
+        for p in user.plans:
+            log.info('%s' % p)
