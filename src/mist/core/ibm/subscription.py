@@ -373,9 +373,9 @@ class PlanManagementMixin:
 
     @staticmethod
     def find_plan_with_title(title):
-        for p in config.PLANS:
-            if p['title'].lower() == title.lower():
-                return p
+        for plan in config.PLANS:
+            if plan['title'].lower() == title.lower():
+                return plan
         return None
 
     @staticmethod
@@ -389,7 +389,7 @@ class PlanManagementMixin:
         :param save: if set to false user will not be saved after the changes
         """
         # user will get the free plan
-        if plan.title.lower() == 'Lite'.lower():
+        if plan['title'].lower() == 'Lite'.lower():
             if len(user.plans) > 0 and user.plans[-1].expiration is None:
                 user.plans[-1].expiration = time()
                 if save:
