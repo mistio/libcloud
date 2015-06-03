@@ -330,7 +330,7 @@ class SubscriptionManager(object):
                 return
 
             self.account_identifier = str(self.user._dict['_id'])
-            log.inf('Deleting user: %s, %s, %s, %s' % (
+            log.info('Deleting user: %s, %s, %s, %s' % (
                     self.user.first_name, self.user.last_name, self.user.open_id_url, self.user.email))
             self.user.delete()
 
