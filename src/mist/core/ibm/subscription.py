@@ -299,7 +299,7 @@ class SubscriptionManager(object):
             elif status.lower() == 'DEACTIVATED'.lower():
                 with self.user.lock_n_load():
                     PlanManagementMixin.assign_user_to_plan(self.user, PlanManagementMixin.translate_ibm_plan('Lite'))
-            elif type_element == 'REACTIVATED'.lower():
+            elif type_element.lower() == 'REACTIVATED'.lower():
                 if len(self.user.plans) > 0:
                     new_plan = PlanManagementMixin.find_plan_with_title(self.user.plans[-1].title)
                 else:
