@@ -405,6 +405,7 @@ class PlanManagementMixin:
         :param plan: the new plan. it should be one of the standard plans from config.py
         :param save: if set to false user will not be saved after the changes
         """
+        log.info('Adding new plan to user %s' % str(plan))
         # user will get the free plan
         if plan['title'].lower() == 'Lite'.lower():
             if len(user.plans) > 0 and (user.plans[-1].expiration is None or user.plans[-1].expiration == 0.0):
