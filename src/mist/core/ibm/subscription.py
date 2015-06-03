@@ -292,8 +292,7 @@ class SubscriptionManager(object):
                 with self.user.lock_n_load:
                     PlanManagementMixin.assign_user_to_plan(self.user, new_plan)
             elif type_element == 'CLOSED'.lower():
-                with self.user.lock_n_load:
-                    self.user.delete()
+                self.user.delete()
             elif type_element == 'UPCOMING_INVOICE'.lower():
                 log.info(
                     'Money are coming. Received UPCOMING INVOICE on %s' % str(date.fromtimestamp(time()).isoformat()))
@@ -314,8 +313,7 @@ class SubscriptionManager(object):
                 return
 
             self.account_identifier = str(self.user._dict['_id'])
-            with self.user.lock_n_load:
-                self.user.delete()
+            self.user.delete()
 
         self.construct_response('true', 'Account cancellation successful for %s' % self.user.first_name)
 
