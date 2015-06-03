@@ -161,7 +161,7 @@ class SubscriptionManager(object):
         user.password_set_token = ''
         user.open_id_url = self.open_id_url
 
-        config_plan = PlanManagementMixin.find_plan_with_title(edition)
+        config_plan = PlanManagementMixin.translate_ibm_plan(edition)
         if config_plan is None:
             raise NotFoundError('No plan with title %s found' % edition)
         PlanManagementMixin.assign_user_to_plan(user, config_plan, save=False)
@@ -244,7 +244,7 @@ class SubscriptionManager(object):
             if edition is None:
                 return
 
-            config_plan = PlanManagementMixin.find_plan_with_title(edition)
+            config_plan = PlanManagementMixin.translate_ibm_plan(edition)
             if config_plan is None:
                 raise NotFoundError('No plan with title %s' % edition)
             log.info('Current plans of the user are:')
@@ -283,15 +283,15 @@ class SubscriptionManager(object):
 
             if status.lower() == 'FREE_TRIAL_EXPIRED'.lower() and type_element.lower() == 'DEACTIVATED'.lower():
                 with self.user.lock_n_load:
-                    PlanManagementMixin.assign_user_to_plan(self.user, PlanManagementMixin.find_plan_with_title('Lite'))
+                    PlanManagementMixin.assign_user_to_plan(self.user, PlanManagementMixin.translate_ibm_plan('Lite'))
             elif status.lower() == 'DEACTIVATED'.lower():
                 with self.user.lock_n_load:
-                    PlanManagementMixin.assign_user_to_plan(self.user, PlanManagementMixin.find_plan_with_title('Lite'))
+                    PlanManagementMixin.assign_user_to_plan(self.user, PlanManagementMixin.translate_ibm_plan('Lite'))
             elif type_element == 'REACTIVATED'.lower():
                 if len(self.user.plans) > 0:
                     new_plan = PlanManagementMixin.find_plan_with_title(self.user.plans[-1].title)
                 else:
-                    new_plan = PlanManagementMixin.find_plan_with_title('Lite')
+                    new_plan = PlanManagementMixin.translate_ibm_plan('Lite')
                 with self.user.lock_n_load:
                     PlanManagementMixin.assign_user_to_plan(self.user, new_plan)
             elif type_element == 'CLOSED'.lower():
