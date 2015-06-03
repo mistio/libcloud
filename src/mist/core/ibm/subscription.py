@@ -18,6 +18,7 @@ import xml.etree.ElementTree as ParseXml
 
 log = logging.getLogger(__name__)
 
+
 class SubscriptionManager(object):
     def __init__(self, url, original_request=None, get_file=True):
         """ set the necessary urls and start the account management process """
@@ -32,6 +33,7 @@ class SubscriptionManager(object):
         self.xml_response = None
         self.event_type = None
         self.user = None
+        self.response_object = None
         if config.VERIFY_IBM_REQUESTS and original_request is not None:
             log.info('Verifying Ibm request')
             if 'Authorization' not in original_request.headers:
@@ -133,27 +135,6 @@ class SubscriptionManager(object):
         elif self.event_type == 'SUBSCRIPTION_CANCEL':
             self.process_subscription_cancel_event()
 
-    def find_plan_with_title(self, title):
-        for p in config.PLANS:
-            if p['title'].lower() == title.lower():
-                return p
-
-        raise NotFoundError('Plan %s not found.' % title)
-
-    def downgrade_user_to_free_plan(self):
-        with self.user.lock_n_load:
-            if len(self.user.plans) == 0 or (len(self.user.plans) > 1 and not self.user.plans[-1].isTrial):
-                edition = 'Basic'
-                config_plan = self.find_plan_with_title(edition)
-                plan = Plan()
-                plan.title = config_plan['title']
-                plan.machine_limit = config_plan['machine_limit']
-                plan.started = time()
-                plan.isTrial = True
-                plan.isExpired = False
-                self.user.plans.append(plan)
-                self.user.save()
-
     def create_user(self, first_name, last_name, edition):
         """will try to create the user. if the user already exists an error will be returned"""
         try:
@@ -180,20 +161,10 @@ class SubscriptionManager(object):
         user.password_set_token = ''
         user.open_id_url = self.open_id_url
 
-        plan = Plan()
-        if edition.lower() in ['Free'.lower(), 'Lite'.lower(), 'Lite+'.lower(), 'Lite +'.lower()]:
-            config_plan = self.find_plan_with_title('Basic')
-            plan.isTrial = True
-        else:
-            config_plan = self.find_plan_with_title(edition)
-            plan.isTrial = False
-
-        plan.title = config_plan['title']
-        plan.machine_limit = config_plan['machine_limit']
-        plan.started = time()
-        plan.isExpired = False
-        user.plans.append(plan)
-
+        config_plan = PlanManagementMixin.find_plan_with_title(edition)
+        if config_plan is None:
+            raise NotFoundError('No plan with title %s found' % edition)
+        PlanManagementMixin.assign_user_to_plan(user, config_plan, save=False)
         user.create()
 
         self.user = user
@@ -273,24 +244,15 @@ class SubscriptionManager(object):
             if edition is None:
                 return
 
-            config_plan = self.find_plan_with_title(edition)
-
+            config_plan = PlanManagementMixin.find_plan_with_title(edition)
+            if config_plan is None:
+                raise NotFoundError('No plan with title %s' % edition)
             log.info('Current plans of the user are:')
             for p in self.user.plans:
                 log.info('%s' % p)
 
-            plan = Plan()
-            plan.title = config_plan['title']
-            plan.machine_limit = config_plan['machine_limit']
-            plan.started = time()
-
             with self.user.lock_n_load():
-                if config_plan['title'].lower() == self.user.plans[-1].title.lower():
-                    self.construct_response('false', 'User is already subscribed to this plan', response_code=401)
-                    return
-                self.user.plans[-1].expiration = time()
-                self.user.plans.append(plan)
-                self.user.save()
+                PlanManagementMixin.assign_user_to_plan(self.user, config_plan)
 
         self.construct_response('true', 'Subscription change successful for %s' % self.user.first_name)
 
@@ -320,23 +282,26 @@ class SubscriptionManager(object):
             log.info('Type is %s' % type_element)
 
             if status.lower() == 'FREE_TRIAL_EXPIRED'.lower() and type_element.lower() == 'DEACTIVATED'.lower():
-                self.downgrade_user_to_free_plan()
-            elif status.lower() == 'DEACTIVATED'.lower():
-                self.downgrade_user_to_free_plan()
-            elif type_element == 'REACTIVATED'.lower():
-                # TODO need to check if this event is triggered when user pays invoice and changes plan at the same time and if the new plan is also inside the event file
                 with self.user.lock_n_load:
-                    if self.user.plans[-1].isTrial and not self.user.plans[-1].expiration:
-                        self.user.plans[-1].expiration = time()
-                    else:
-                        self.construct_response('true', '', '', response_code=401)
+                    PlanManagementMixin.assign_user_to_plan(self.user, PlanManagementMixin.find_plan_with_title('Lite'))
+            elif status.lower() == 'DEACTIVATED'.lower():
+                with self.user.lock_n_load:
+                    PlanManagementMixin.assign_user_to_plan(self.user, PlanManagementMixin.find_plan_with_title('Lite'))
+            elif type_element == 'REACTIVATED'.lower():
+                if len(self.user.plans) > 0:
+                    new_plan = PlanManagementMixin.find_plan_with_title(self.user.plans[-1].title)
+                else:
+                    new_plan = PlanManagementMixin.find_plan_with_title('Lite')
+                with self.user.lock_n_load:
+                    PlanManagementMixin.assign_user_to_plan(self.user, new_plan)
             elif type_element == 'CLOSED'.lower():
-                self.user.delete()
+                with self.user.lock_n_load:
+                    self.user.delete()
             elif type_element == 'UPCOMING_INVOICE'.lower():
                 log.info(
                     'Money are coming. Received UPCOMING INVOICE on %s' % str(date.fromtimestamp(time()).isoformat()))
 
-        self.construct_response('true', '', '')  # , response_code=401)
+        self.construct_response('true', '', '')
 
     def process_subscription_cancel_event(self):
         """ processes the subscription cancelling event """
@@ -352,7 +317,8 @@ class SubscriptionManager(object):
                 return
 
             self.account_identifier = str(self.user._dict['_id'])
-            self.user.delete()
+            with self.user.lock_n_load:
+                self.user.delete()
 
         self.construct_response('true', 'Account cancellation successful for %s' % self.user.first_name)
 
@@ -378,3 +344,66 @@ class SubscriptionManager(object):
             self.response_object.status = 200
         else:
             self.response_object.status = response_code
+
+
+class PlanManagementMixin:
+    @staticmethod
+    def get_plan_of_user(plans):
+        """checks the users plans and returns the plan
+        from the config file that matches the edition
+        that he purchased from the IBM marketplace
+        """
+        # if user has no plans in his history he is in the Lite edition
+        if len(plans) == 0:
+            return PlanManagementMixin.find_plan_with_title('Lite')
+        else:
+            # user's last plan has expired which means that he now has a free edition
+            if plans[-1].expiration < time():
+                return PlanManagementMixin.find_plan_with_title('Lite')
+            # else user has a plan other than Lite
+            else:
+                return PlanManagementMixin.find_plan_with_title(plans[-1].title)
+
+    @staticmethod
+    def translate_ibm_plan(plan_title):
+        if plan_title.lower() in ['Free'.lower(), 'Lite'.lower(), 'Lite+'.lower(), 'Lite +'.lower()]:
+            return PlanManagementMixin.find_plan_with_title('Lite')
+        else:
+            return PlanManagementMixin.find_plan_with_title(plan_title)
+
+    @staticmethod
+    def find_plan_with_title(title):
+        for p in config.PLANS:
+            if p['title'].lower() == title.lower():
+                return p
+        return None
+
+    @staticmethod
+    def assign_user_to_plan(user, plan, save=True):
+        """
+        user will be assigned a new plan.
+        it is the responsibillity of the calling method to lock the user if
+        it is needed.
+        :param user:
+        :param plan: the new plan. it should be one of the standard plans from config.py
+        :param save: if set to false user will not be saved after the changes
+        """
+        # user will get the free plan
+        if plan.title.lower() == 'Lite'.lower():
+            if len(user.plans) > 0 and user.plans[-1].expiration is None:
+                user.plans[-1].expiration = time()
+                if save:
+                    user.save()
+        else:
+            new_plan = Plan()
+            new_plan.title = plan['title']
+            new_plan.machine_limit = plan['machine_limit']
+            new_plan.started = time()
+
+            # if user already has an active plan then we expire it
+            if len(user.plans) > 0 and user.plans[-1].expiration is None:
+                user.plans[-1].expiration = time()
+            # and then append the new plan
+            user.plans.append(new_plan)
+            if save:
+                user.save()
