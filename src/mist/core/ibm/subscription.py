@@ -143,7 +143,7 @@ class SubscriptionManager(object):
             if user is not None:
                 log.error(
                     'There is an existing user with open id url %s and email %s in the db. Aborting operation!' % (
-                        self.open_id_url, self.email))
+                        user.open_id_url, user.email))
                 self.construct_response('false', 'User already exists', 'USER_ALREADY_EXISTS', response_code=401)
                 return
         except UserNotFoundError:
@@ -153,7 +153,7 @@ class SubscriptionManager(object):
                 if user is not None:
                     log.error(
                         'There is an existing user with open id url %s and email %s in the db. Aborting operation!' % (
-                            self.open_id_url, self.email))
+                            user.open_id_url, user.email))
                     self.construct_response('false', 'User already exists', 'USER_ALREADY_EXISTS', response_code=401)
                     return
             except UserNotFoundError:
