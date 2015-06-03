@@ -177,7 +177,7 @@ class SubscriptionManager(object):
         config_plan = PlanManagementMixin.translate_ibm_plan(edition)
         if config_plan is None:
             raise NotFoundError('No plan with title %s found' % edition)
-        PlanManagementMixin.assign_user_to_plan(user, config_plan, save=False)
+        PlanManagementMixin.assign_user_to_plan(user, config_plan, isTrial=True, save=False)
         user.create()
 
         self.user = user
@@ -393,7 +393,7 @@ class PlanManagementMixin:
         return None
 
     @staticmethod
-    def assign_user_to_plan(user, plan, save=True):
+    def assign_user_to_plan(user, plan, isTrial=False, save=True):
         """
         user will be assigned a new plan.
         it is the responsibillity of the calling method to lock the user if
@@ -413,6 +413,7 @@ class PlanManagementMixin:
             new_plan.title = plan['title']
             new_plan.machine_limit = plan['machine_limit']
             new_plan.started = time()
+            new_plan.isTrial = isTrial
 
             # if user already has an active plan then we expire it
             if len(user.plans) > 0 and (user.plans[-1].expiration is None or user.plans[-1].expiration == 0.0):
