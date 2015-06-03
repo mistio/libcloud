@@ -69,7 +69,7 @@ class OpenIdAuthentication:
                 raise TypeError("Request received from open id provider is None")
             else:
                 log.info("Retrieved response from OpenID identity server: \n%s" % str(request.__dict__))
-
+                log.info('Return url is %s' % self.return_url)
                 # if self.use_sreg:
                 #     self.requestRegistrationData(request)
                 # if self.use_pape:
