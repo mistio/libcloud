@@ -221,7 +221,7 @@ class SubscriptionManager(object):
     def process_subscription_order_event(self):
         """ processes an xml file for a new subscription order """
 
-        flag = self.fetch_xml_field('flag')
+        flag = fetch_xml_field('flag', self.xml)
 
         if flag is not None and flag[0].lower() == 'STATELESS'.lower():
             log.info("A test order event has been sent")
@@ -256,7 +256,7 @@ class SubscriptionManager(object):
     def process_subscription_change_event(self):
         """ processes the subscription change event """
 
-        flag = self.fetch_xml_field('flag')
+        flag = fetch_xml_field('flag', self.xml)
 
         if flag is not None and flag[0].lower() == 'STATELESS'.lower():
             log.info("A test change event has been sent")
@@ -302,7 +302,7 @@ class SubscriptionManager(object):
     def process_subscription_notice_event(self):
         """ processes the periodic subscription event """
 
-        flag = self.fetch_xml_field('flag')
+        flag = fetch_xml_field('flag', self.xml)
 
         if flag is not None and flag[0].lower() == 'STATELESS'.lower():
             log.info("A test change event has been sent")
@@ -346,7 +346,7 @@ class SubscriptionManager(object):
     def process_subscription_cancel_event(self):
         """ processes the subscription cancelling event """
 
-        flag = self.fetch_xml_field('flag')
+        flag = fetch_xml_field('flag', self.xml)
 
         if flag is not None and flag[0].lower() == 'STATELESS'.lower():
             log.info("A test change event has been sent")
