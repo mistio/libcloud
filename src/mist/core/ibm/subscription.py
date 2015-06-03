@@ -387,12 +387,10 @@ class PlanManagementMixin:
         """
         # user will get the free plan
         if plan['title'].lower() == 'Lite'.lower():
-            if len(user.plans) > 0 and user.plans[-1].expiration is None:
+            if len(user.plans) > 0 and (user.plans[-1].expiration is None or user.plans[-1].expiration == 0.0):
                 user.plans[-1].expiration = time()
                 if save:
                     user.save()
-            elif len(user.plans) > 0 and user.plans[-1].expiration == 0.0:
-                log.info('The new check has is the right one')
         else:
             new_plan = Plan()
             new_plan.title = plan['title']
@@ -400,10 +398,8 @@ class PlanManagementMixin:
             new_plan.started = time()
 
             # if user already has an active plan then we expire it
-            if len(user.plans) > 0 and user.plans[-1].expiration is None:
+            if len(user.plans) > 0 and (user.plans[-1].expiration is None or user.plans[-1].expiration == 0.0):
                 user.plans[-1].expiration = time()
-            if len(user.plans) > 0 and user.plans[-1].expiration == 0.0:
-                log.info('The new check has is the right one')
             # and then append the new plan
             user.plans.append(new_plan)
             if save:
