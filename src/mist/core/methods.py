@@ -1363,6 +1363,9 @@ def fetch_xml_field(route, xml_fragment):
         next_route = route[1:len(route)]
         log.info('Next Route is %s' % str(next_route))
         elements = xml_fragment.findall(tag_name)
+        if elements is None or len(elements) == 0:
+            log.info('No element with that name. Returning []')
+            return []
         if not next_route:
             log.info('finished path')
             for element in elements:

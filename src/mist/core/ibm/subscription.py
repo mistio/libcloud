@@ -273,11 +273,6 @@ class SubscriptionManager(object):
             if edition is None:
                 return
 
-            company = self.fetch_xml_field_and_handle_error(['payload', 'company', 'name'],
-                                                            'No company name in the xml')
-            if company is None:
-                return
-
             config_plan = self.find_plan_with_title(edition)
 
             log.info('Current plans of the user are:')
@@ -297,7 +292,7 @@ class SubscriptionManager(object):
                 self.user.plans.append(plan)
                 self.user.save()
 
-        self.construct_response('true', 'Subscription change successful for %s by %s' % (self.user.first_name), self.account_identifier)
+        self.construct_response('true', 'Subscription change successful for %s' % self.user.first_name)
 
     def process_subscription_notice_event(self):
         """ processes the periodic subscription event """
@@ -357,16 +352,9 @@ class SubscriptionManager(object):
                 return
 
             self.account_identifier = str(self.user._dict['_id'])
-
-            company = self.fetch_xml_field_and_handle_error(['payload', 'company', 'name'],
-                                                            'No company name in the xml')
-            if company is None:
-                return
-
             self.user.delete()
 
-        self.construct_response('true', 'Account cancellation successful for %s by %s' % (company, self.user.first_name),
-                                self.account_identifier)
+        self.construct_response('true', 'Account cancellation successful for %s' % self.user.first_name)
 
     def construct_response(self, success, message, error_code='UNKNOWN_ERROR', response_code=200):
         """creates the response expected by ibm"""
