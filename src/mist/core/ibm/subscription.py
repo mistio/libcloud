@@ -143,7 +143,7 @@ class SubscriptionManager(object):
             if user is not None:
                 log.error(
                     'There is an existing user with open id url %s and email %s in the db. Aborting operation!' % (
-                    self.open_id_url, self.email))
+                        self.open_id_url, self.email))
                 self.construct_response('false', 'unknown event type', 'USER_ALREADY_EXISTS', response_code=401)
                 return
         except UserNotFoundError:
@@ -153,7 +153,7 @@ class SubscriptionManager(object):
                 if user is not None:
                     log.error(
                         'There is an existing user with open id url %s and email %s in the db. Aborting operation!' % (
-                        self.open_id_url, self.email))
+                            self.open_id_url, self.email))
                     self.construct_response('false', 'unknown event type', 'USER_ALREADY_EXISTS', response_code=401)
                     return
             except UserNotFoundError:
@@ -330,7 +330,8 @@ class SubscriptionManager(object):
                 return
 
             self.account_identifier = str(self.user._dict['_id'])
-            log.inf('Deleting user: %s' % str(self.user))
+            log.inf('Deleting user: %s, %s, %s, %s' % (
+                    self.user.first_name, self.user.last_name, self.user.open_id_url, self.user.email))
             self.user.delete()
 
         self.construct_response('true', 'Account cancellation successful for %s' % self.user.first_name)
