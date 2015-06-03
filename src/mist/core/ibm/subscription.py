@@ -138,15 +138,28 @@ class SubscriptionManager(object):
     def create_user(self, first_name, last_name, edition):
         """will try to create the user. if the user already exists an error will be returned"""
         try:
+            log.info('Checking if there is a user with open id url %s' % self.open_id_url)
             user = mist.core.helpers.user_from_field('open_id_url', self.open_id_url)
             if user is not None:
-                log.error('There is an existing user with email %s in the db. Aborting operation!' % self.email)
+                log.error(
+                    'There is an existing user with open id url %s and email %s in the db. Aborting operation!' % (
+                    self.open_id_url, self.email))
                 self.construct_response('false', 'unknown event type', 'USER_ALREADY_EXISTS', response_code=401)
                 return
         except UserNotFoundError:
-            log.info(
-                'Creating user with first name: %s, last name: %s, email: %s' % (first_name, last_name, self.email))
-            user = User()
+            try:
+                log.info('Checking if there is a user with email %s' % self.email)
+                user = mist.core.helpers.user_from_field('email', self.email)
+                if user is not None:
+                    log.error(
+                        'There is an existing user with open id url %s and email %s in the db. Aborting operation!' % (
+                        self.open_id_url, self.email))
+                    self.construct_response('false', 'unknown event type', 'USER_ALREADY_EXISTS', response_code=401)
+                    return
+            except UserNotFoundError:
+                log.info(
+                    'Creating user with first name: %s, last name: %s, email: %s' % (first_name, last_name, self.email))
+                user = User()
 
         user.first_name = first_name
         user.last_name = last_name
