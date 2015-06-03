@@ -331,7 +331,7 @@ class SubscriptionManager(object):
 
             self.account_identifier = str(self.user._dict['_id'])
             log.info('Deleting user: %s, %s, %s, %s' % (
-                    self.user.first_name, self.user.last_name, self.user.open_id_url, self.user.email))
+                     self.user.first_name, self.user.last_name, self.user.open_id_url, self.user.email))
             self.user.delete()
 
         self.construct_response('true', 'Account cancellation successful for %s' % self.user.first_name)
