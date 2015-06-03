@@ -9,6 +9,7 @@ from pyramid.response import Response
 
 from mist.core import config
 from mist.core.model import User, Plan
+from mist.core.helpers import log_event
 from httplib2 import ServerNotFoundError
 from mist.core.methods import fetch_xml_field
 from mist.io.exceptions import NotFoundError
@@ -166,7 +167,7 @@ class SubscriptionManager(object):
         user.email = self.email
         user.status = 'confirmed'
         # password is bla
-        user.password = '$pbkdf2-sha512$20000$0DoH4Nx7L0WIkRKCsJbSWg$x5n9fHewtrqYt5/TF5Rq7IM/EfLIsAG434Ri1tXeq5Amfd15MX1ikpk//o8e1RL9OBjpmc/fAYzi/Hxg4x1pSg'
+        # user.password = '$pbkdf2-sha512$20000$0DoH4Nx7L0WIkRKCsJbSWg$x5n9fHewtrqYt5/TF5Rq7IM/EfLIsAG434Ri1tXeq5Amfd15MX1ikpk//o8e1RL9OBjpmc/fAYzi/Hxg4x1pSg'
 
         user.is_ibm_user = True
         user.registration_date = time()
@@ -233,7 +234,7 @@ class SubscriptionManager(object):
             self.create_user(first_name, last_name, edition)
             if self.user is None:
                 return
-
+            log_event(self.user.email, 'request', action='ibm subscription order')
             self.construct_response('true', 'Account creation successful for %s by %s' % (company, first_name),
                                     self.account_identifier)
 
@@ -265,7 +266,7 @@ class SubscriptionManager(object):
 
             with self.user.lock_n_load():
                 PlanManagementMixin.assign_user_to_plan(self.user, config_plan)
-
+        log_event(self.user.email, 'request', action='plan changed to %s' % config_plan['title'])
         self.construct_response('true', 'Subscription change successful for %s' % self.user.first_name)
 
     def process_subscription_notice_event(self):
@@ -293,15 +294,11 @@ class SubscriptionManager(object):
                 return
             log.info('Type is %s' % type_element)
 
-            # if status.lower() == 'FREE_TRIAL_EXPIRED'.lower() and type_element.lower() == 'DEACTIVATED'.lower():
-            #     with self.user.lock_n_load():
-            #         PlanManagementMixin.assign_user_to_plan(self.user, PlanManagementMixin.translate_ibm_plan('Lite'))
-            # elif status.lower() == 'DEACTIVATED'.lower():
-            #     with self.user.lock_n_load():
-            #         PlanManagementMixin.assign_user_to_plan(self.user, PlanManagementMixin.translate_ibm_plan('Lite'))
             if type_element.lower() == 'DEACTIVATED'.lower():
+                new_plan = PlanManagementMixin.translate_ibm_plan('Lite')
                 with self.user.lock_n_load():
-                    PlanManagementMixin.assign_user_to_plan(self.user, PlanManagementMixin.translate_ibm_plan('Lite'))
+                    PlanManagementMixin.assign_user_to_plan(self.user, new_plan)
+                log_event(self.user.email, 'request', action='plan changed to %s' % new_plan['title'])
             elif type_element.lower() == 'REACTIVATED'.lower():
                 if len(self.user.plans) > 0:
                     new_plan = PlanManagementMixin.find_plan_with_title(self.user.plans[-1].title)
@@ -309,11 +306,13 @@ class SubscriptionManager(object):
                     new_plan = PlanManagementMixin.translate_ibm_plan('Lite')
                 with self.user.lock_n_load():
                     PlanManagementMixin.assign_user_to_plan(self.user, new_plan)
+                log_event(self.user.email, 'request', action='plan changed to %s' % new_plan['title'])
             elif type_element.lower() == 'CLOSED'.lower():
                 self.user.delete()
             elif type_element.lower() == 'UPCOMING_INVOICE'.lower():
                 log.info(
                     'Money are coming. Received UPCOMING INVOICE on %s' % str(date.fromtimestamp(time()).isoformat()))
+                log_event(self.user.email, 'request', action='invoice from ibm received')
 
         self.construct_response('true', '', '')
 

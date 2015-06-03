@@ -4,7 +4,7 @@ import openid
 
 from time import time
 from pyramid.response import Response
-from mist.core.helpers import params_from_request
+from mist.core.helpers import params_from_request, log_event
 
 from openid.extensions import pape, sreg, ax
 from openid.consumer.consumer import Consumer
@@ -144,6 +144,7 @@ class OpenIdAuthentication:
 
             log.info('Session of identified user is: %s' % str(session))
             log.info('Cookies after identifying user are: %s' % str(request.cookies))
+            log_event(session['email'], 'request', action='login')
             # sreg_resp = sreg.SRegResponse.fromSuccessResponse(info)
             # pape_resp = pape.Response.fromSuccessResponse(info)
 
