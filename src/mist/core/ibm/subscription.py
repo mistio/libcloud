@@ -244,6 +244,8 @@ class SubscriptionManager(object):
 
         if flag is not None and flag[0].lower() == 'STATELESS'.lower():
             log.info("A test change event has been sent")
+            self.construct_response('true', 'Subscription change successful for Alice')
+            return
         else:
             self.find_user(self.open_id_url, 'ACCOUNT_NOT_FOUND', 'open_id_url')
             if self.user is None:
@@ -319,6 +321,8 @@ class SubscriptionManager(object):
 
         if flag is not None and flag[0].lower() == 'STATELESS'.lower():
             log.info("A test change event has been sent")
+            self.construct_response('true', 'Account cancellation successful for Alice')
+            return
         else:
             self.find_user(self.open_id_url, 'ACCOUNT_NOT_FOUND', 'open_id_url')
             if self.user is None:
