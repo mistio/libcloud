@@ -1707,15 +1707,6 @@ from social.apps.pyramid_app.utils import psa
 @view_config(route_name='social.auth', request_method='GET')
 @psa('social.complete')
 def psa_login(request):
-    import ipdb
-    ipdb.set_trace()
-    # backend = request.matchdict['provider']
-    # if backend is None:
-    #     raise ValueError('No backend given')
-    # try:
-    #     user_from_request(request)
-    # except UserUnauthorizedError:
-    #     log.info('User has not logged in before. Starting authentication with %s.' % backend)
     backend = request.backend
     return do_auth(backend, redirect_name='next')
 

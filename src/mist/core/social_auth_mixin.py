@@ -5,6 +5,7 @@ from social.storage.base import UserMixin
 from memcache import Client as MemcacheClient
 from mist.core.model import User, UserNotFoundError
 from mist.core.config import MEMCACHED_HOST
+from social.strategies.pyramid_strategy import PyramidStrategy
 
 log = logging.getLogger(__name__)
 
@@ -162,3 +163,25 @@ class SocialAuthUserModel:
             self.user_mongo_id = None
         self.user_mongo_id = str(value._dict['_id'])
 
+
+class MistStrategy(PyramidStrategy):
+    """
+    a class that overrides the PyramidStrategy and handles the integration with beaker session
+    """
+
+    def session_get(self, name, default=None):
+        """Return session value for given key"""
+        import ipdb; ipdb.set_trace()
+        return self.request.environ['beaker.session']
+
+    def session_set(self, name, value):
+        """Set session value for given key"""
+        import ipdb; ipdb.set_trace()
+        session = self.request.environ['beaker.session']
+        session.set(name, value)
+
+    def session_pop(self, name):
+        """Pop session value for given key"""
+        import ipdb; ipdb.set_trace()
+        session = self.request.environ['beaker.session']
+        return session.get(name, '')
