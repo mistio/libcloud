@@ -25,6 +25,7 @@ class MistSocialUserMixin(UserMixin):
     def changed(cls, user):
         """The given user instance is ready to be saved"""
         # maybe there should be a wrapper that gets the values and these are flushed to the actual object
+        import ipdb; ipdb.set_trace()
         log.info('Social auth library said that user %s, %s, %s should be saved' % (user.first_name, user.last_name, user.email))
         with user.lock_n_load():
             user.save()
@@ -32,6 +33,7 @@ class MistSocialUserMixin(UserMixin):
     @classmethod
     def get_username(cls, user):
         """Return the username for given user"""
+        import ipdb; ipdb.set_trace()
         log.info('Social auth library requested for the username. Returning: %s' % user.username)
         # raise NotImplementedError('Implement in subclass')
         return user.username
@@ -39,6 +41,7 @@ class MistSocialUserMixin(UserMixin):
     @classmethod
     def user_model(cls, **kwargs):
         """Return the user model"""
+        import ipdb; ipdb.set_trace()
         log.info('Social auth library requested for user model with args %s' % str(kwargs))
         return User()
 
@@ -48,18 +51,21 @@ class MistSocialUserMixin(UserMixin):
         that there won't be any problems because StrField is a custom class in mist.io.dal that
         we have created and MongoDB doesn't have a specific threshold apart from the fact tha each
         document must not be larger than 16mb"""
+        import ipdb; ipdb.set_trace()
         return 250
 
     @classmethod
     def allowed_to_disconnect(cls, user, backend_name, association_id=None):
         """Return if it's safe to disconnect the social account for the
         given user"""
+        import ipdb; ipdb.set_trace()
         log.info("Social auth library asks if it's ok to disconnect user %s, %s, %s" % user.first_name, user.last_name, user.email)
         return True
 
     @classmethod
     def disconnect(cls, **kwargs):
         """Disconnect the social account for the given user"""
+        import ipdb; ipdb.set_trace()
         log.info('Social auth library asked to disconnect user with args %s' % str(kwargs))
 
     @classmethod
@@ -68,6 +74,7 @@ class MistSocialUserMixin(UserMixin):
         Return True/False if a User instance exists with the given arguments.
         Arguments are directly passed to filter() manager method.
         """
+        import ipdb; ipdb.set_trace()
         log.info('Social auth library asked if user exists with args: %s' % str(kwargs))
         if 'username' in kwargs:
             field = 'username'
@@ -87,6 +94,7 @@ class MistSocialUserMixin(UserMixin):
     @classmethod
     def create_user(cls, username, email=None):
         """Create a user with given username and (optional) email"""
+        import ipdb; ipdb.set_trace()
         log.info('Social auth library asked to create a user with email %s and username %s' % (email, username))
         if email is None:
             raise ValueError('email is none')
@@ -94,12 +102,14 @@ class MistSocialUserMixin(UserMixin):
     @classmethod
     def get_user(cls, pk):
         """Return user instance for given id"""
+        import ipdb; ipdb.set_trace()
         log.info('Social auth library request user with pk %s' % pk)
         return None
 
     @classmethod
     def get_users_by_email(cls, email):
         """Return users instances for given email address"""
+        import ipdb; ipdb.set_trace()
         log.info('Social auth library requested users with email %s' % email)
         if email is None:
             raise ValueError('Email is None')
@@ -112,12 +122,14 @@ class MistSocialUserMixin(UserMixin):
     @classmethod
     def get_social_auth(cls, provider, uid):
         """Return UserSocialAuth for given provider and uid"""
+        import ipdb; ipdb.set_trace()
         log.info('Social auth library request Social auth user with %s and %s' % (provider, uid))
         return MemcacheClient(MEMCACHED_HOST).memcache.get('%s:%s' % (provider, uid))
 
     @classmethod
     def get_social_auth_for_user(cls, user, provider=None, id=None):
         """Return all the UserSocialAuth instances for given user"""
+        import ipdb; ipdb.set_trace()
         log.info('Social auth library asked for the social auth for user %s, %s, %s')
         memcache_client = MemcacheClient(MEMCACHED_HOST)
         memcache_key = memcache_client.get(user.email)
@@ -126,6 +138,7 @@ class MistSocialUserMixin(UserMixin):
     @classmethod
     def create_social_auth(cls, user, uid, provider):
         """Create a UserSocialAuth instance for given user"""
+        import ipdb; ipdb.set_trace()
         log.info('Social auth library requested to crete a SocialAuthUserModel with %s, %s, %s provider %s and uid %s' % (user.first_name, user.last_name, user.email, provider, uid))
         social_auth_user_model = SocialAuthUserModel()
         social_auth_user_model.uid = uid
@@ -164,24 +177,21 @@ class SocialAuthUserModel:
         self.user_mongo_id = str(value._dict['_id'])
 
 
-class MistStrategy(PyramidStrategy):
+class BeakerStrategy(PyramidStrategy):
     """
     a class that overrides the PyramidStrategy and handles the integration with beaker session
     """
 
     def session_get(self, name, default=None):
         """Return session value for given key"""
-        import ipdb; ipdb.set_trace()
         return self.request.environ['beaker.session']
 
     def session_set(self, name, value):
         """Set session value for given key"""
-        import ipdb; ipdb.set_trace()
         session = self.request.environ['beaker.session']
         session.set(name, value)
 
     def session_pop(self, name):
         """Pop session value for given key"""
-        import ipdb; ipdb.set_trace()
         session = self.request.environ['beaker.session']
         return session.get(name, '')

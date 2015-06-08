@@ -50,6 +50,7 @@ import mist.io.views
 
 import mist.core.sockio
 
+from social.apps.pyramid_app.utils import psa
 from social.actions import do_auth, do_complete, do_disconnect
 
 ## from mist.io.views import *
@@ -1701,8 +1702,6 @@ def socketio(request):
         request=request
     )
     return {}
-
-from social.apps.pyramid_app.utils import psa
 
 @view_config(route_name='social.auth', request_method='GET')
 @psa('social.complete')
