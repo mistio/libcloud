@@ -2,10 +2,9 @@ import logging
 
 from bson.objectid import ObjectId
 from social.storage.base import UserMixin
-from mist.io.dal import StrField, DictField
 from memcache import Client as MemcacheClient
 from mist.core.model import User, UserNotFoundError
-from mist.core.config import MONGO_URI, MEMCACHED_HOST
+from mist.core.config import MEMCACHED_HOST
 
 log = logging.getLogger(__name__)
 
