@@ -1,11 +1,13 @@
 import logging
 
+from mist.core.config import CORE_URI
 from bson.objectid import ObjectId
 from social.storage.base import UserMixin
 from memcache import Client as MemcacheClient
 from mist.core.model import User, UserNotFoundError
 from mist.core.config import MEMCACHED_HOST
 from social.strategies.pyramid_strategy import PyramidStrategy
+from social.utils import build_absolute_uri
 
 log = logging.getLogger(__name__)
 
@@ -195,3 +197,7 @@ class BeakerStrategy(PyramidStrategy):
         """Pop session value for given key"""
         session = self.request.environ['beaker.session']
         return session.get(name, '')
+
+    def build_absolute_uri(self, path=None):
+        """Build absolute URI with given (optional) path"""
+        return build_absolute_uri(CORE_URI, path)
