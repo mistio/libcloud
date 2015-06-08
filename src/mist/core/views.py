@@ -50,6 +50,8 @@ import mist.io.views
 
 import mist.core.sockio
 
+from social.actions import do_auth, do_complete, do_disconnect
+
 ## from mist.io.views import *
 from mist.core import exceptions
 
@@ -1699,3 +1701,29 @@ def socketio(request):
         request=request
     )
     return {}
+
+from social.apps.pyramid_app.utils import psa
+
+@view_config(route_name='social.auth', request_method='GET')
+@psa('social.complete')
+def psa_login(request):
+    import ipdb
+    ipdb.set_trace()
+    # backend = request.matchdict['provider']
+    # if backend is None:
+    #     raise ValueError('No backend given')
+    # try:
+    #     user_from_request(request)
+    # except UserUnauthorizedError:
+    #     log.info('User has not logged in before. Starting authentication with %s.' % backend)
+    backend = request.backend
+    return do_auth(backend, redirect_name='next')
+
+@view_config(route_name='social.complete', request_method=('GET', 'POST'))
+@psa('social.complete')
+def complete(request, *args, **kwargs):
+    raise RedirectError('/')
+    # do_login = module_member(request.backend.setting('LOGIN_FUNCTION'))
+    # return do_complete(request.backend, do_login, request.user,
+    #                    redirect_name='next', *args, **kwargs)
+

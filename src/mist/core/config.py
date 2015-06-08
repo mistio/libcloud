@@ -107,12 +107,12 @@ BACKEND_KEYS = settings.get(
     "BACKEND_KEYS",
     {
         'EC2': {
-            'api_key' : '',
-            'api_secret' : ''
+            'api_key': '',
+            'api_secret': ''
         },
         'Rackspace': {
-            'username' : '',
-            'api_key' : ''
+            'username': '',
+            'api_key': ''
         }
     }
 )
@@ -200,7 +200,7 @@ PLANS = [
     }
 ]
 
-NO_CACHE_URLS = [ '/', '/backends', '/login', '/keys' ]
+NO_CACHE_URLS = ['/', '/backends', '/login', '/keys']
 
 SESSION_OPTS = {
     'session.type': 'ext:memcached',
@@ -213,6 +213,37 @@ SESSION_OPTS = {
 if CORE_URI.startswith('https'):
     SESSION_OPTS['session.secure'] = True
     SESSION_OPTS['session.httponly'] = True
+
+###############################################################
+# SOCIAL AUTH LIBRARY CONSTANTS
+###############################################################
+SOCIAL_AUTH_SETTINGS = {
+
+    'SOCIAL_AUTH_LOGIN_URL': '/',
+    'SOCIAL_AUTH_LOGIN_REDIRECT_URL': '/done',
+    # 'SOCIAL_AUTH_USER_MODEL': 'mist.core.models.User',
+    'SOCIAL_AUTH_STORAGE': 'mist.core.models.User',
+
+    'SOCIAL_AUTH_LOGIN_FUNCTION': 'mist.core.social_auth_mixin.login_user',
+    'SOCIAL_AUTH_LOGGEDIN_FUNCTION': 'mist.core.social_auth_mixin.login_required',
+
+    'SOCIAL_AUTH_AUTHENTICATION_BACKENDS': (
+        'social.backends.google.GoogleOAuth2',
+        'social.backends.github.GithubOAuth2'
+    )
+}
+
+SOCIAL_AUTH_KEYS = {
+    'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY': '',
+    'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET': '',
+
+    'SOCIAL_AUTH_GITHUB_KEY': '',
+    'SOCIAL_AUTH_GITHUB_SECRET': ''
+}
+
+###############################################################
+# SOCIAL AUTH LIBRARY CONSTANTS
+###############################################################
 
 BETA_ACCESS_USERS = settings.get('BETA_ACCESS_USERS', [])
 
