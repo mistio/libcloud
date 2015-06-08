@@ -98,9 +98,6 @@ def main(global_config, **settings):
 
     config.add_route('socketio', '/socket.io/*remaining')
 
-    config.include('mist.core.settings')
-    config.include('mist.core.local_settings')
-
     config.add_route('social.auth', '/social_auth/login/{backend}')
     config.add_route('social.complete', '/social_auth/complete/{backend}')
 

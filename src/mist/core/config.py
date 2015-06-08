@@ -234,11 +234,11 @@ SOCIAL_AUTH_SETTINGS = {
 }
 
 SOCIAL_AUTH_KEYS = {
-    'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY': '',
-    'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET': '',
+    'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY': 'bla',
+    'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET': 'bl@',
 
-    'SOCIAL_AUTH_GITHUB_KEY': '',
-    'SOCIAL_AUTH_GITHUB_SECRET': ''
+    'SOCIAL_AUTH_GITHUB_KEY': 'blaaa',
+    'SOCIAL_AUTH_GITHUB_SECRET': 'bl@@@'
 }
 
 ###############################################################
