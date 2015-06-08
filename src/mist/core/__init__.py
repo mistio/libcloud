@@ -13,8 +13,6 @@ from mist.core.cache import CacheMiddleware
 from mist.core.config import SESSION_OPTS
 from mist.core.helpers import log_event, ip_from_request, params_from_request
 
-from social.apps.pyramid_app.models import init_social
-
 log = logging.getLogger(__name__)
 
 
@@ -110,8 +108,6 @@ def main(global_config, **settings):
     config.registry.settings.update(config.SOCIAL_AUTH_SETTINGS)
 
     config.scan()
-
-    # config.scan('social.apps.pyramid_app')
 
     # Set logging level
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(msg)s")
