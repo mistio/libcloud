@@ -193,6 +193,8 @@ class BeakerStrategy(PyramidStrategy):
         if path is not None and path != '':
             social_auth_prefix = get_helper("PREFIX")
             context_path = path.split(social_auth_prefix)
+            if len(context_path) > 1:
+                context_path = context_path[1]
             if not host_url.endswith('/'):
                 host_url += '/'
             if social_auth_prefix.startswith('/'):
@@ -200,4 +202,4 @@ class BeakerStrategy(PyramidStrategy):
             if social_auth_prefix.endswith('/') and context_path.startswith('/'):
                 context_path = context_path[1:]
             host_url += social_auth_prefix + context_path
-        return build_absolute_uri(CORE_URI, None)
+        return build_absolute_uri(host_url, None)
