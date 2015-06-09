@@ -220,9 +220,6 @@ if CORE_URI.startswith('https'):
 SOCIAL_AUTH_SETTINGS = {
 
     'SOCIAL_AUTH_PREFIX': 'social_auth',
-    # 'SOCIAL_AUTH_LOGIN_URL': '/',
-    # 'SOCIAL_AUTH_LOGIN_REDIRECT_URL': '/done',
-    # 'SOCIAL_AUTH_USER_MODEL': 'mist.core.models.User',
     'SOCIAL_AUTH_STORAGE': 'mist.core.model.User',
     'SOCIAL_AUTH_STRATEGY': 'mist.core.social_auth.BeakerStrategy',
     'SOCIAL_AUTH_LOGIN_FUNCTION': 'mist.core.social_auth.login_user',
@@ -237,7 +234,6 @@ SOCIAL_AUTH_SETTINGS = {
 
 SOCIAL_AUTH_KEYS = {
     'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY': '888048670535-91sm15o3aullst7kj076jjfck55pr819.apps.googleusercontent.com',
-    # 'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY': 'AIzaSyCcixzVpKy6WIBvR4Tmh6nXelSlj09ddgE',
     'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET': 'ZowEs_1FM0PoBM4IcKELsKKQ',
     'SOCIAL_AUTH_GOOGLE_OAUTH2_SCOPE': ["https://www.googleapis.com/auth/identitytoolkit"],
 
