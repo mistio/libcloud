@@ -236,8 +236,8 @@ SOCIAL_AUTH_SETTINGS = {
 }
 
 SOCIAL_AUTH_KEYS = {
-    'GOOGLE_OAUTH2_CLIENT_ID': '888048670535-91sm15o3aullst7kj076jjfck55pr819.apps.googleusercontent.com',
-    'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY': 'AIzaSyCcixzVpKy6WIBvR4Tmh6nXelSlj09ddgE',
+    'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY': '888048670535-91sm15o3aullst7kj076jjfck55pr819.apps.googleusercontent.com',
+    # 'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY': 'AIzaSyCcixzVpKy6WIBvR4Tmh6nXelSlj09ddgE',
     'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET': 'ZowEs_1FM0PoBM4IcKELsKKQ',
     'SOCIAL_AUTH_GOOGLE_OAUTH2_SCOPE': ["https://www.googleapis.com/auth/identitytoolkit"],
 
