@@ -174,17 +174,23 @@ class BeakerStrategy(PyramidStrategy):
 
     def session_get(self, name, default=None):
         """Return session value for given key"""
-        return self.request.environ['beaker.session']
+        session = self.request.environ['beaker.session']
+        value = session.get(name, default)
+        return value
 
     def session_set(self, name, value):
         """Set session value for given key"""
-        session = self.request.environ['beaker.session']
-        session.set(name, value)
+        if name is not None:
+            session = self.request.environ['beaker.session']
+            session.set(name, value)
+            session.save()
 
     def session_pop(self, name):
         """Pop session value for given key"""
         session = self.request.environ['beaker.session']
-        return session.get(name, '')
+        if name is not None and name in session:
+            del session[name]
+            session.save()
 
     def build_absolute_uri(self, path=None):
         """Build absolute URI with given (optional) path"""
