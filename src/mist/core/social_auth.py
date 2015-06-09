@@ -190,7 +190,7 @@ class BeakerStrategy(PyramidStrategy):
         """Return session value for given key"""
         ipdb.set_trace()
         session = self.request.environ['beaker.session']
-        value = session.get(name, default)
+        value = session[name] if name is not None and name in session else default
         return value
 
     def session_set(self, name, value):
@@ -198,7 +198,7 @@ class BeakerStrategy(PyramidStrategy):
         ipdb.set_trace()
         if name is not None:
             session = self.request.environ['beaker.session']
-            session.set(name, value)
+            session[name] = value
             session.save()
 
     def session_pop(self, name):
