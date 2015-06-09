@@ -200,5 +200,6 @@ class BeakerStrategy(PyramidStrategy):
 
     def build_absolute_uri(self, path=None):
         """Build absolute URI with given (optional) path"""
+        import ipdb; ipdb.set_trace()
         log.info('Building absolute uri for host url %s and path %s' % (CORE_URI, path))
         return build_absolute_uri(CORE_URI, path)

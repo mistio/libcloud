@@ -226,6 +226,7 @@ SOCIAL_AUTH_SETTINGS = {
     'SOCIAL_AUTH_STRATEGY': 'mist.core.social_auth.BeakerStrategy',
     'SOCIAL_AUTH_LOGIN_FUNCTION': 'mist.core.social_auth.login_user',
     'SOCIAL_AUTH_LOGGEDIN_FUNCTION': 'mist.core.social_auth.login_required',
+    'SOCIAL_AUTH_REDIRECT_IS_HTTPS': True,
 
     'SOCIAL_AUTH_AUTHENTICATION_BACKENDS': (
         'social.backends.google.GoogleOAuth2',
