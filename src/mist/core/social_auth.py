@@ -188,14 +188,12 @@ class BeakerStrategy(PyramidStrategy):
 
     def session_get(self, name, default=None):
         """Return session value for given key"""
-        ipdb.set_trace()
         session = self.request.environ['beaker.session']
         value = session[name] if name is not None and name in session else default
         return value
 
     def session_set(self, name, value):
         """Set session value for given key"""
-        ipdb.set_trace()
         if name is not None:
             session = self.request.environ['beaker.session']
             session[name] = value
@@ -203,7 +201,6 @@ class BeakerStrategy(PyramidStrategy):
 
     def session_pop(self, name):
         """Pop session value for given key"""
-        ipdb.set_trace()
         session = self.request.environ['beaker.session']
         if name is not None and name in session:
             del session[name]
@@ -211,7 +208,6 @@ class BeakerStrategy(PyramidStrategy):
 
     def build_absolute_uri(self, path=None):
         """Build absolute URI with given (optional) path"""
-        ipdb.set_trace()
         log.info('Building absolute uri for host url %s and path %s' % (CORE_URI, path))
         host_url = CORE_URI
         if path is not None and path != '':
