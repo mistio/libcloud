@@ -52,6 +52,7 @@ import mist.core.sockio
 
 from social.apps.pyramid_app.utils import psa
 from social.actions import do_auth, do_complete, do_disconnect
+from social.utils import module_member
 
 ## from mist.io.views import *
 from mist.core import exceptions
@@ -1712,8 +1713,7 @@ def psa_login(request):
 @view_config(route_name='social.complete', request_method=('GET', 'POST'))
 @psa('social.complete')
 def complete(request, *args, **kwargs):
-    raise RedirectError('/')
-    # do_login = module_member(request.backend.setting('LOGIN_FUNCTION'))
-    # return do_complete(request.backend, do_login, request.user,
-    #                    redirect_name='next', *args, **kwargs)
+    do_login = module_member(request.backend.setting('LOGIN_FUNCTION'))
+    return do_complete(request.backend, do_login, request.user,
+                       redirect_name='next', *args, **kwargs)
 
