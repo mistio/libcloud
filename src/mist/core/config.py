@@ -219,8 +219,9 @@ if CORE_URI.startswith('https'):
 ###############################################################
 SOCIAL_AUTH_SETTINGS = {
 
-    'SOCIAL_AUTH_LOGIN_URL': '/',
-    'SOCIAL_AUTH_LOGIN_REDIRECT_URL': '/done',
+    'SOCIAL_AUTH_PREFIX': 'social_auth',
+    # 'SOCIAL_AUTH_LOGIN_URL': '/',
+    # 'SOCIAL_AUTH_LOGIN_REDIRECT_URL': '/done',
     # 'SOCIAL_AUTH_USER_MODEL': 'mist.core.models.User',
     'SOCIAL_AUTH_STORAGE': 'mist.core.model.User',
     'SOCIAL_AUTH_STRATEGY': 'mist.core.social_auth.BeakerStrategy',
