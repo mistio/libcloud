@@ -1714,6 +1714,10 @@ def psa_login(request):
 @psa('social.complete')
 def complete(request, *args, **kwargs):
     do_login = module_member(request.backend.setting('LOGIN_FUNCTION'))
-    return do_complete(request.backend, do_login, request.user,
+    try:
+        user = user_from_request(request)
+    except UserUnauthorizedError:
+        user = None
+    return do_complete(request.backend, do_login, user,
                        redirect_name='next', *args, **kwargs)
 
