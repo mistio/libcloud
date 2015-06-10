@@ -11,16 +11,19 @@ from mist.core.config import MEMCACHED_HOST
 from social.utils import build_absolute_uri
 from social.apps.pyramid_app.utils import get_helper
 from social.strategies.pyramid_strategy import PyramidStrategy
+from social.storage.base import BaseStorage
 
 log = logging.getLogger(__name__)
 
 def login_user(backend, user, user_social_auth):
+    ipdb.set_trace()
     backend.strategy.session_set('user_id', user.id)
 
 def login_required(request):
+    ipdb.set_trace()
     return getattr(request, 'user', None) is not None
 
-class MistSocialUserMixin(UserMixin):
+class MistUserMixin(UserMixin):
 
     ################################################################
     # Functions for creating and administering mist.core.model.Users
@@ -160,25 +163,14 @@ class MistSocialUserMixin(UserMixin):
         return social_auth_user_model
 
 
-class SocialAuthUserModel:
+class MistSocialAuthStorage(BaseStorage):
 
-    user_mongo_id = None
-    # __user = None
-    provider = ''
-    uid = None
-    extra_data = None
+    user = MistUserMixin
 
-    @property
-    def user(self):
-        if self.user_mongo_id is None:
-            return None
-        return User().get_from_field('_id', ObjectId(self.user_mongo_id))
-
-    @user.setter
-    def user(self, value):
-        if value is None:
-            self.user_mongo_id = None
-        self.user_mongo_id = str(value._dict['_id'])
+    @classmethod
+    def is_integrity_error(cls, exception):
+        """Check if given exception flags an integrity error in the DB"""
+        log.error("Received this exception: %s" % exception)
 
 
 class BeakerStrategy(PyramidStrategy):
