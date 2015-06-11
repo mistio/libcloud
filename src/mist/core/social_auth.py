@@ -15,16 +15,18 @@ import ipdb
 
 log = logging.getLogger(__name__)
 
+
 def login_user(backend, user, user_social_auth):
     ipdb.set_trace()
     backend.strategy.session_set('user_id', user.id)
+
 
 def login_required(request):
     ipdb.set_trace()
     return getattr(request, 'user', None) is not None
 
-class MistUserMixin(UserMixin):
 
+class MistUserMixin(UserMixin):
     ################################################################
     # Functions for creating and administering mist.core.model.Users
     ################################################################
@@ -33,7 +35,8 @@ class MistUserMixin(UserMixin):
     def changed(cls, user):
         """The given user instance is ready to be saved"""
         ipdb.set_trace()
-        log.info('Social auth library said that user %s, %s, %s should be saved' % (user.first_name, user.last_name, user.email))
+        log.info('Social auth library said that user %s, %s, %s should be saved' % (
+        user.first_name, user.last_name, user.email))
         with user.lock_n_load():
             user.save()
 
@@ -65,7 +68,8 @@ class MistUserMixin(UserMixin):
         """Return if it's safe to disconnect the social account for the
         given user"""
         ipdb.set_trace()
-        log.info("Social auth library asks if it's ok to disconnect user %s, %s, %s" % user.first_name, user.last_name, user.email)
+        log.info("Social auth library asks if it's ok to disconnect user %s, %s, %s" % user.first_name, user.last_name,
+                 user.email)
         return True
 
     @classmethod
@@ -136,7 +140,7 @@ class MistUserMixin(UserMixin):
         return user
 
     @classmethod
-    def get_social_auth_for_user(cls, user, provider=None, id=None):
+    def get_social_auth_for_user(cls, user, provider=None, uid=None):
         """Return all the UserSocialAuth instances for given user"""
         ipdb.set_trace()
         log.info('Social auth library asked for the social auth for user %s, %s, %s')
@@ -147,12 +151,14 @@ class MistUserMixin(UserMixin):
     def create_social_auth(cls, user, uid, provider):
         """Create a UserSocialAuth instance for given user"""
         ipdb.set_trace()
-        log.info('Social auth library requested to crete a SocialAuthUserModel with %s, %s, %s provider %s and uid %s' % (user.first_name, user.last_name, user.email, provider, uid))
+        log.info(
+            'Social auth library requested to crete a SocialAuthUserModel '
+            'with %s, %s, %s provider %s and uid %s' % (user.first_name, user.last_name, user.email, provider, uid))
         social_auth_user = SocialAuthUser(user=user, uid=uid, provider=provider)
         return social_auth_user
 
-class SocialAuthUser:
 
+class SocialAuthUser:
     """
     This class is used instead of the UserMixin so that there is better control
     of what is changed and what not. Eventually all the changes are pushed to Memcached
@@ -165,7 +171,11 @@ class SocialAuthUser:
             self.extra_data = None
             self.user_social_auth_dict = dict()
             self.user_social_auth_dict['mongo_id'] = str(kwargs['user'].__dict__['_id'])
-            self.user_social_auth_dict['uid'] = kwargs['uid']
+            if self.user_social_auth_dict['is_unicode']:
+                uid = kwargs['uid'].encode('ascii', 'ignore')
+            else:
+                uid = kwargs['uid']
+            self.user_social_auth_dict['uid'] = uid
             self.user_social_auth_dict['is_unicode'] = isinstance(kwargs['provider'], unicode)
             if self.user_social_auth_dict['is_unicode']:
                 provider = kwargs['provider'].encode('ascii', 'ignore')
@@ -173,8 +183,9 @@ class SocialAuthUser:
                 provider = kwargs['provider']
             self.user_social_auth_dict['provider'] = provider
             self.user_social_auth_dict['access_token'] = ''
-            # there will be a second key holding the mongo_id of the dict so that there are multiple way of retrieving it
-            social_auth_user_secondary_key = '%s:%s' % (provider, kwargs['uid'])
+            # there will be a second key holding the mongo_id of the dict so that there are multiple
+            # way of retrieving it
+            social_auth_user_secondary_key = '%s:%s' % (provider, uid)
             self.memcache_client = MemcachedClient(MEMCACHED_HOST)
             self.memcache_client.set(self.user_social_auth_dict['mongo_id'], self.user_social_auth_dict)
             self.memcache_client.set(social_auth_user_secondary_key, str(kwargs['user'].__dict__['_id']))
@@ -183,7 +194,7 @@ class SocialAuthUser:
         """get the dict from memcache and then return the field"""
         mongo_id = self.user_social_auth_dict['mongo_id']
         self.user_social_auth_dict = SocialAuthUser.get_cached_social_auth_dict_for_mongo_id(mongo_id)
-        return self.user_social_auth_dict['access_token']
+        return self.user_social_auth_dict[name]
 
     def set_and_cache(self, field, value):
         """set the new value and then cache the result"""
@@ -206,6 +217,8 @@ class SocialAuthUser:
     def get_cached_social_auth_dict_for_provider_and_uid(provider, uid):
         if isinstance(provider, unicode):
             provider = provider.encode('ascii', 'ignore')
+        if isinstance(uid, unicode):
+            uid = uid.encode('ascii', 'ignore')
         memcache_client = MemcachedClient(MEMCACHED_HOST)
         mongo_id = memcache_client.get('%s:%s' % (provider, uid))
         social_auth_user = None
@@ -270,7 +283,6 @@ class SocialAuthUser:
 
 
 class MistSocialAuthStorage(BaseStorage):
-
     user = MistUserMixin
 
     @classmethod
