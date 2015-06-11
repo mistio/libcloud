@@ -86,6 +86,8 @@ class MistUserMixin(UserMixin):
         """
         ipdb.set_trace()
         log.info('Social auth library asked if user exists with args: %s' % str(kwargs))
+        field = None
+        value = None
         if 'username' in kwargs:
             field = 'username'
             value = kwargs['username']
@@ -94,6 +96,10 @@ class MistUserMixin(UserMixin):
             value = kwargs['email']
         else:
             return False
+        if field is not None and isinstance(field, unicode):
+            field = field.encode('ascii', 'ignore')
+        if value is not None and isinstance(value, unicode):
+            value = value.encode('ascii', 'ignore')
         try:
             user = User()
             user.get_from_field(field, value)
