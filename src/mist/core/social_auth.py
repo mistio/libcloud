@@ -60,7 +60,6 @@ class MistUserMixin(UserMixin):
         that there won't be any problems because StrField is a custom class in mist.io.dal that
         we have created and MongoDB doesn't have a specific threshold apart from the fact tha each
         document must not be larger than 16mb"""
-        ipdb.set_trace()
         return 250
 
     @classmethod
@@ -83,6 +82,7 @@ class MistUserMixin(UserMixin):
         """
         Return True/False if a User instance exists with the given arguments.
         Arguments are directly passed to filter() manager method.
+        This checks is a user with that username has already logged in
         """
         ipdb.set_trace()
         log.info('Social auth library asked if user exists with args: %s' % str(kwargs))
@@ -100,20 +100,23 @@ class MistUserMixin(UserMixin):
             field = field.encode('ascii', 'ignore')
         if value is not None and isinstance(value, unicode):
             value = value.encode('ascii', 'ignore')
-        try:
-            user = User()
-            user.get_from_field(field, value)
-        except UserNotFoundError:
-            return False
-        return user is not None
+        return MemcachedClient(MEMCACHED_HOST).get(value) is not None
 
     @classmethod
     def create_user(cls, username, email=None):
-        """Create a user with given username and (optional) email"""
+        """
+        Create a user with given username and (optional) email
+        Actually it is used to return the User model that corresponds to a user with this username
+        It doesn't create a new user in the database
+        """
         ipdb.set_trace()
         log.info('Social auth library asked to create a user with email %s and username %s' % (email, username))
-        if email is None:
-            raise ValueError('email is none')
+        if isinstance(username, unicode):
+            username = username.encode('ascii', 'ignore')
+        try:
+            return User().get_from_field('username', username)
+        except UserNotFoundError:
+            return None
 
     @classmethod
     def get_user(cls, pk):
@@ -190,12 +193,13 @@ class SocialAuthUser:
                 provider = kwargs['provider']
             self.user_social_auth_dict['provider'] = provider
             self.user_social_auth_dict['access_token'] = ''
-            # there will be a second key holding the mongo_id of the dict so that there are multiple
-            # way of retrieving it
+            # there will be a second key holding the mongo_id of the dict and a third for
+            # searching with the username so that there are multiple way of retrieving it
             social_auth_user_secondary_key = '%s:%s' % (provider, uid)
             self.memcache_client = MemcachedClient(MEMCACHED_HOST)
             self.memcache_client.set(self.user_social_auth_dict['mongo_id'], self.user_social_auth_dict)
             self.memcache_client.set(social_auth_user_secondary_key, str(kwargs['user'].__dict__['_id']))
+            self.memcache_client.set(kwargs['user'].username, str(kwargs['user'].__dict__['_id']))
 
     def sync_and_get(self, name):
         """get the dict from memcache and then return the field"""
