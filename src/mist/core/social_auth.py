@@ -5,7 +5,7 @@ import ipdb
 from mist.core.config import CORE_URI
 from bson.objectid import ObjectId
 from social.storage.base import UserMixin
-from memcache import Client as MemcacheClient
+from memcache import Client as MemcachedClient
 from mist.core.model import User, UserNotFoundError
 from mist.core.config import MEMCACHED_HOST
 from social.utils import build_absolute_uri
@@ -32,7 +32,6 @@ class MistUserMixin(UserMixin):
     @classmethod
     def changed(cls, user):
         """The given user instance is ready to be saved"""
-        # maybe there should be a wrapper that gets the values and these are flushed to the actual object
         ipdb.set_trace()
         log.info('Social auth library said that user %s, %s, %s should be saved' % (user.first_name, user.last_name, user.email))
         with user.lock_n_load():
@@ -43,7 +42,6 @@ class MistUserMixin(UserMixin):
         """Return the username for given user"""
         ipdb.set_trace()
         log.info('Social auth library requested for the username. Returning: %s' % user.username)
-        # raise NotImplementedError('Implement in subclass')
         return user.username
 
     @classmethod
@@ -73,6 +71,7 @@ class MistUserMixin(UserMixin):
     @classmethod
     def disconnect(cls, **kwargs):
         """Disconnect the social account for the given user"""
+        ipdb.set_trace()
         log.info('Social auth library asked to disconnect user with args %s' % str(kwargs))
 
     @classmethod
@@ -96,7 +95,7 @@ class MistUserMixin(UserMixin):
             user.get_from_field(field, value)
         except UserNotFoundError:
             return False
-        return True
+        return user is not None
 
     @classmethod
     def create_user(cls, username, email=None):
@@ -130,37 +129,127 @@ class MistUserMixin(UserMixin):
     def get_social_auth(cls, provider, uid):
         """Return UserSocialAuth for given provider and uid"""
         ipdb.set_trace()
-        log.info('Social auth library request Social auth user with %s and %s' % (provider, uid))
-        return MemcacheClient(MEMCACHED_HOST).memcache.get('%s:%s' % (provider, uid))
+        log.info('Social auth library requested user with id %s from provider %s' % (uid, provider))
+        user = None
+        if provider == 'google-oauth2':
+            user = SocialAuthUser.get_cached_social_auth_dict_for_provider_and_uid(provider, uid)
+        return user
 
     @classmethod
     def get_social_auth_for_user(cls, user, provider=None, id=None):
         """Return all the UserSocialAuth instances for given user"""
         ipdb.set_trace()
         log.info('Social auth library asked for the social auth for user %s, %s, %s')
-        memcache_client = MemcacheClient(MEMCACHED_HOST)
-        memcache_key = memcache_client.get(user.email)
-        return memcache_client.get(memcache_key)
+        social_auth_user = SocialAuthUser.get_cached_social_auth_dict_for_mongo_id(str(user.__dict__['_id']))
+        return social_auth_user
 
     @classmethod
     def create_social_auth(cls, user, uid, provider):
         """Create a UserSocialAuth instance for given user"""
         ipdb.set_trace()
         log.info('Social auth library requested to crete a SocialAuthUserModel with %s, %s, %s provider %s and uid %s' % (user.first_name, user.last_name, user.email, provider, uid))
-        social_auth_user_model = SocialAuthUserModel()
-        social_auth_user_model.uid = uid
-        social_auth_user_model.provider = provider
-        # we will not keep the user itself but a his id so that
-        # the SocialAuthUserModel can be saved in memcache
-        social_auth_user_model.user_mongo_id = str(user._dict['_id'])
-        social_auth_user_model.user = None
-        # saving the SocialAuthUserModel in memcache with key provider:uid
-        # and the key itself will be saved with key email
-        memcache_client = MemcacheClient(MEMCACHED_HOST)
-        social_auth_user_memcache_key = '%s:%s' % (provider, uid)
-        memcache_client.set(social_auth_user_memcache_key, social_auth_user_model)
-        memcache_client.set(user.email, social_auth_user_memcache_key)
-        return social_auth_user_model
+        social_auth_user = SocialAuthUser(user, uid, provider)
+        return social_auth_user
+
+class SocialAuthUser:
+
+    """
+    This class is used instead of the UserMixin so that there is better control
+    of what is changed and what not. Eventually all the changes are pushed to Memcached
+    """
+
+    def __init__(self, user, uid, provider):
+        social_auth_user_secondary_key = '%s:%s' % (provider, uid)
+        self.extra_data = None
+        self.user_social_auth_dict = dict()
+        self.user_social_auth_dict['mongo_id'] = str(user.__dict__['_id'])
+        self.user_social_auth_dict['uid'] = uid
+        self.user_social_auth_dict['provider'] = provider
+        self.user_social_auth_dict['access_token'] = ''
+        self.memcache_client = MemcachedClient(MEMCACHED_HOST)
+        self.memcache_client.set(self.user_social_auth_dict['mongo_id'], self.user_social_auth_dict)
+        self.memcache_client.set(social_auth_user_secondary_key, str(user.__dict__['_id']))
+
+    def sync_and_get(self, name):
+        """get the dict from memcache and then return the field"""
+        mongo_id = self.user_social_auth_dict['mongo_id']
+        self.user_social_auth_dict = SocialAuthUser.get_cached_social_auth_dict_for_mongo_id(mongo_id)
+        return self.user_social_auth_dict['access_token']
+
+    def set_and_cache(self, field, value):
+        """set the new value and then cache the result"""
+        mongo_id = self.user_social_auth_dict['mongo_id']
+        self.user_social_auth_dict = SocialAuthUser.get_cached_social_auth_dict_for_mongo_id(mongo_id)
+        self.user_social_auth_dict[field] = value
+        self.memcache_client.set(self.user_social_auth_dict['mongo_id'], self.user_social_auth_dict)
+
+    @staticmethod
+    def get_cached_social_auth_dict_for_mongo_id(mongo_id):
+        memcache_client = MemcachedClient(MEMCACHED_HOST)
+        return memcache_client.get(mongo_id)
+
+    @staticmethod
+    def delete_social_auth_form_cache(social_auth_user):
+        # social_auth_user.memcache_client.delete()
+        pass
+
+    @staticmethod
+    def get_cached_social_auth_dict_for_provider_and_uid(provider, uid):
+        memcache_client = MemcachedClient(MEMCACHED_HOST)
+        return memcache_client.get('%s:%s' % (provider, uid))
+
+    @property
+    def access_token(self):
+        log.info("Requested access token for user with id %s" % self.user_social_auth_dict['mongo_id'])
+        return self.user_social_auth_dict['access_token']
+
+    @access_token.setter
+    def access_token(self, value):
+        log.info("Setting the access token %s for user with id %s" % (value, self.user_social_auth_dict['mongo_id']))
+        self.set_and_cache('access_token', value)
+
+    @property
+    def user(self):
+        log.info("Requested access token for user with id %s" % self.user_social_auth_dict['mongo_id'])
+        mongo_id = self.sync_and_get('mongo_id')
+        try:
+            return User().get_from_field("_id", ObjectId(mongo_id))
+        except UserNotFoundError:
+            return None
+
+    @user.setter
+    def user(self, value):
+        log.info("Setting the access token %s for user with id %s" % (value, self.user_social_auth_dict['mongo_id']))
+
+    @property
+    def provider(self):
+        log.info("Requested access token for user with id %s" % self.user_social_auth_dict['mongo_id'])
+        return self.user_social_auth_dict['access_token']
+
+    @provider.setter
+    def provider(self, value):
+        log.info("Setting the access token %s for user with id %s" % (value, self.user_social_auth_dict['mongo_id']))
+        self.set_and_cache('access_token', value)
+
+    @property
+    def uid(self):
+        log.info("Requested access token for user with id %s" % self.user_social_auth_dict['mongo_id'])
+        return self.user_social_auth_dict['access_token']
+
+    @uid.setter
+    def uid(self, value):
+        log.info("Setting the access token %s for user with id %s" % (value, self.user_social_auth_dict['mongo_id']))
+        self.set_and_cache('access_token', value)
+
+    @property
+    def extra_data(self):
+        log.info("Requested extra data for user with email %s" % self.user_social_auth_dict['mongo_id'])
+        return self.user_social_auth_dict['access_token']
+
+    @extra_data.setter
+    def extra_data(self, value):
+        log.info("Setting the access token %s for user with id %s" % (value, self.user_social_auth_dict['mongo_id']))
+        self.set_and_cache('access_token', value)
 
 
 class MistSocialAuthStorage(BaseStorage):
