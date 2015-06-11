@@ -176,7 +176,8 @@ class SocialAuthUser:
             else:
                 uid = kwargs['uid']
             self.user_social_auth_dict['uid'] = uid
-            self.user_social_auth_dict['is_unicode'] = isinstance(kwargs['provider'], unicode)
+            self.user_social_auth_dict['is_provider_unicode'] = isinstance(kwargs['provider'], unicode)
+            self.user_social_auth_dict['is_uid_unicode'] = isinstance(kwargs['uid'], unicode)
             if self.user_social_auth_dict['is_unicode']:
                 provider = kwargs['provider'].encode('ascii', 'ignore')
             else:
@@ -249,7 +250,7 @@ class SocialAuthUser:
     def provider(self):
         log.info("Requested provider for user with id %s" % self.user_social_auth_dict['mongo_id'])
         provider = self.sync_and_get('provider')
-        if self.user_social_auth_dict['is_unicode']:
+        if self.user_social_auth_dict['is_provider_unicode']:
             provider = provider.encode('utf-8', 'ignore')
         return provider
 
@@ -258,17 +259,27 @@ class SocialAuthUser:
         log.info("Setting the provider %s for user with id %s" % (value, self.user_social_auth_dict['mongo_id']))
         if isinstance(value, unicode):
             value = value.encode('ascii', 'ignore')
-            self.set_and_cache('is_unicode', True)
+            self.user_social_auth_dict['is_provider_unicode'] = True
+        else:
+            self.user_social_auth_dict['is_provider_unicode'] = False
         self.set_and_cache('provider', value)
 
     @property
     def uid(self):
         log.info("Requested uid for user with id %s" % self.user_social_auth_dict['mongo_id'])
-        return self.sync_and_get('uid')
+        uid = self.sync_and_get('uid')
+        if self.user_social_auth_dict['is_uid_unicode']:
+            uid = uid.encode('utf-8', 'ignore')
+        return uid
 
     @uid.setter
     def uid(self, value):
         log.info("Setting the uid %s for user with id %s" % (value, self.user_social_auth_dict['mongo_id']))
+        if isinstance(value, unicode):
+            value = value.encode('ascii', 'ignore')
+            self.user_social_auth_dict['is_uid_unicode'] = True
+        else:
+            self.user_social_auth_dict['is_uid_unicode'] = False
         self.set_and_cache('uid', value)
 
     @property
