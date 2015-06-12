@@ -1,14 +1,13 @@
 import logging
 
 from bson.objectid import ObjectId
-from mist.core.config import CORE_URI
-from social.storage.base import UserMixin
-from mist.core.config import MEMCACHED_HOST
 from social.utils import build_absolute_uri
-from social.storage.base import BaseStorage
+from mist.core.helpers import user_from_field
 from memcache import Client as MemcachedClient
 from mist.core.model import User, UserNotFoundError
 from social.apps.pyramid_app.utils import get_helper
+from mist.core.config import CORE_URI, MEMCACHED_HOST
+from social.storage.base import UserMixin, BaseStorage
 from social.strategies.pyramid_strategy import PyramidStrategy
 
 import ipdb
@@ -82,7 +81,8 @@ class MistUserMixin(UserMixin):
         """
         Return True/False if a User instance exists with the given arguments.
         Arguments are directly passed to filter() manager method.
-        This checks is a user with that username has already logged in
+        This checks is a user with that username has already logged in so it checks the cache and
+        not the database
         """
         ipdb.set_trace()
         log.info('Social auth library asked if user exists with args: %s' % str(kwargs))
@@ -114,7 +114,8 @@ class MistUserMixin(UserMixin):
         if isinstance(username, unicode):
             username = username.encode('ascii', 'ignore')
         try:
-            return User().get_from_field('username', username)
+            user = user_from_field('username', username)
+            return user
         except UserNotFoundError:
             return None
 
@@ -132,7 +133,11 @@ class MistUserMixin(UserMixin):
         log.info('Social auth library requested users with email %s' % email)
         if email is None:
             raise ValueError('Email is None')
-        return User().get_from_email(email)
+        try:
+            user = user_from_field('email', email)
+            return user
+        except UserNotFoundError:
+            return None
 
     ##########################################################
     # Functions for creating and administering SocialAuthUsers
@@ -252,7 +257,8 @@ class SocialAuthUser:
         log.info("Requested access token for user with id %s" % self.user_social_auth_dict['mongo_id'])
         mongo_id = self.sync_and_get('mongo_id')
         try:
-            return User().get_from_field("_id", ObjectId(mongo_id))
+            user = user_from_field('_id', ObjectId(mongo_id))
+            return user
         except UserNotFoundError:
             return None
 

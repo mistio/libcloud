@@ -265,7 +265,6 @@ class User(mist.io.model.User):
     mist_api_token = StrField()
     user_agent = StrField()
 
-    # used by social auth library to
     username = StrField()
 
     def get_from_field(self, key, value, flush=False):
