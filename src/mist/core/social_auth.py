@@ -158,7 +158,7 @@ class MistUserMixin(UserMixin):
         """Return all the UserSocialAuth instances for given user"""
         ipdb.set_trace()
         log.info('Social auth library asked for the social auth for user %s, %s, %s')
-        social_auth_user = SocialAuthUser.get_cached_social_auth_dict_for_mongo_id(str(user.__dict__['_id']))
+        social_auth_user = SocialAuthUser.get_cached_social_auth_dict_for_mongo_id(str(user._dict['_id']))
         return social_auth_user
 
     @classmethod
@@ -184,7 +184,7 @@ class SocialAuthUser:
         else:
             self.extra_data = None
             self.user_social_auth_dict = dict()
-            self.user_social_auth_dict['mongo_id'] = str(kwargs['user'].__dict__['_id'])
+            self.user_social_auth_dict['mongo_id'] = str(kwargs['user']._dict['_id'])
             if self.user_social_auth_dict['is_unicode']:
                 uid = kwargs['uid'].encode('ascii', 'ignore')
             else:
@@ -203,8 +203,8 @@ class SocialAuthUser:
             social_auth_user_secondary_key = '%s:%s' % (provider, uid)
             self.memcache_client = MemcachedClient(MEMCACHED_HOST)
             self.memcache_client.set(self.user_social_auth_dict['mongo_id'], self.user_social_auth_dict)
-            self.memcache_client.set(social_auth_user_secondary_key, str(kwargs['user'].__dict__['_id']))
-            self.memcache_client.set(kwargs['user'].username, str(kwargs['user'].__dict__['_id']))
+            self.memcache_client.set(social_auth_user_secondary_key, str(kwargs['user']._dict['_id']))
+            self.memcache_client.set(kwargs['user'].username, str(kwargs['user']._dict['_id']))
 
     def sync_and_get(self, name):
         """get the dict from memcache and then return the field"""
