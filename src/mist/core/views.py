@@ -1718,6 +1718,8 @@ def complete(request, *args, **kwargs):
         user = user_from_request(request)
     except UserUnauthorizedError:
         user = None
-    return do_complete(request.backend, do_login, user,
-                       redirect_name='next', *args, **kwargs)
+    if user is not None:
+        raise RedirectError('/')
+    return do_complete(backend=request.backend, login=do_login, user=None,
+                       redirect_name='next', request=request)
 

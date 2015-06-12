@@ -18,6 +18,16 @@ import ipdb
 
 log = logging.getLogger(__name__)
 
+def auth_allowed(backend, details, response, *args, **kwargs):
+    ipdb.set_trace()
+    email = details.get('email')
+    if isinstance(email, unicode):
+        email = email.encode('ascii', 'ignore')
+    try:
+        user = user_from_field('email', email)
+        return user is not None
+    except UserNotFoundError:
+        return False
 
 def login_user(backend, user, user_social_auth):
     ipdb.set_trace()
@@ -30,6 +40,9 @@ def login_required(request):
 
 
 class MistUserMixin(UserMixin):
+
+    social_auth_user = None
+
     ################################################################
     # Functions for creating and administering mist.core.model.Users
     ################################################################
