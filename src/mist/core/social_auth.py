@@ -185,18 +185,18 @@ class SocialAuthUser:
             self.extra_data = None
             self.user_social_auth_dict = dict()
             self.user_social_auth_dict['mongo_id'] = str(kwargs['user']._dict['_id'])
-            if self.user_social_auth_dict['is_unicode']:
-                uid = kwargs['uid'].encode('ascii', 'ignore')
-            else:
-                uid = kwargs['uid']
-            self.user_social_auth_dict['uid'] = uid
             self.user_social_auth_dict['is_provider_unicode'] = isinstance(kwargs['provider'], unicode)
             self.user_social_auth_dict['is_uid_unicode'] = isinstance(kwargs['uid'], unicode)
-            if self.user_social_auth_dict['is_unicode']:
+            if self.user_social_auth_dict['is_provider_unicode']:
                 provider = kwargs['provider'].encode('ascii', 'ignore')
             else:
                 provider = kwargs['provider']
             self.user_social_auth_dict['provider'] = provider
+            if self.user_social_auth_dict['is_uid_unicode']:
+                uid = kwargs['uid'].encode('ascii', 'ignore')
+            else:
+                uid = kwargs['uid']
+            self.user_social_auth_dict['uid'] = uid
             self.user_social_auth_dict['access_token'] = ''
             # there will be a second key holding the mongo_id of the dict and a third for
             # searching with the username so that there are multiple way of retrieving it
