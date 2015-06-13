@@ -10,8 +10,7 @@ as class methods.
 """
 
 from time import time
-import datetime
-from datetime import date, datetime, timedelta
+from datetime import date
 from bson.objectid import ObjectId
 
 from pymongo import MongoClient

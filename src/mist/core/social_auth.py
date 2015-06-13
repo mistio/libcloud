@@ -15,6 +15,7 @@ from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidde
 from bson.objectid import ObjectId
 from social.strategies.utils import get_current_strategy
 from social.backends.utils import get_backend
+from datetime import datetime, timedelta
 
 import ipdb
 
@@ -53,8 +54,6 @@ def login_required(request):
 
 
 class MistUserMixin(UserMixin):
-
-    social_auth_user_wrapper = None
 
     ################################################################
     # Functions for creating and administering mist.core.model.Users
@@ -178,12 +177,14 @@ class MistUserMixin(UserMixin):
         """Return UserSocialAuth for given provider and uid"""
         ipdb.set_trace()
         log.info('Social auth library requested user with id %s from provider %s' % (uid, provider))
-        social_auth_user = None
+        social_auth_user_wrapper = None
         try:
             social_auth_user = SocialAuthUser().get_from_multiple_fields(provider=provider, uid=uid)
+            if social_auth_user is not None:
+                social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user)
         except NotFoundError:
             pass
-        return social_auth_user
+        return social_auth_user_wrapper
 
     @classmethod
     def get_social_auth_for_user(cls, user, provider=None, uid=None):
@@ -192,9 +193,10 @@ class MistUserMixin(UserMixin):
         log.info('Social auth library asked for the social auth for user %s, %s, %s')
         try:
             social_auth_users = SocialAuthUser.get_all_social_auth_instances_for_user(str(user._dict['_id']))
+            social_auth_user_wrappers = [SocialAuthUserWrapper(social_auth_user) for social_auth_user in social_auth_users]
         except NotFoundError:
-            social_auth_users = None
-        return social_auth_users
+            social_auth_user_wrappers = []
+        return social_auth_user_wrappers
 
     @classmethod
     def create_social_auth(cls, user, uid, provider):
@@ -209,7 +211,7 @@ class MistUserMixin(UserMixin):
         social_auth_user.uid = uid
         with social_auth_user.lock_n_load:
             social_auth_user.save()
-        return social_auth_user
+        return SocialAuthUserWrapper(social_auth_user)
 
 
 class MistSocialAuthStorage(BaseStorage):
