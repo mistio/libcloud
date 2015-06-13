@@ -69,7 +69,7 @@ class MistUserMixin(UserMixin):
         """Return the user model"""
         ipdb.set_trace()
         log.info('Social auth library requested for user model with args %s' % str(kwargs))
-        return User()
+        return User
 
     @classmethod
     def username_max_length(cls):
