@@ -206,12 +206,13 @@ class MistUserMixin(UserMixin):
             'Social auth library requested to crete a SocialAuthUserModel '
             'with %s, %s, %s provider %s and uid %s' % (user.first_name, user.last_name, user.email, provider, uid))
         social_auth_user = SocialAuthUser()
-        social_auth_user.user = user
         social_auth_user.provider = provider
         social_auth_user.uid = uid
+        social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user)
+        social_auth_user_wrapper.user = user
         with social_auth_user.lock_n_load:
             social_auth_user.save()
-        return SocialAuthUserWrapper(social_auth_user)
+        return social_auth_user_wrapper
 
 
 class MistSocialAuthStorage(BaseStorage):
