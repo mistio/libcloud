@@ -1,21 +1,17 @@
-import time
 import logging
 
-from bson.objectid import ObjectId
-from datetime import datetime, timedelta
+
 from social.utils import build_absolute_uri
-from social.backends.utils import get_backend
 from memcache import Client as MemcachedClient
-from mist.core.model import User, UserNotFoundError
+from mist.core.model import User, UserNotFoundError, SocialAuthUser
 from social.apps.pyramid_app.utils import get_helper
 from mist.core.config import CORE_URI, MEMCACHED_HOST
 from social.storage.base import UserMixin, BaseStorage
-from social.strategies.utils import get_current_strategy
 from social.strategies.pyramid_strategy import PyramidStrategy
 from mist.core.helpers import user_from_field, user_from_request
 from mist.core.exceptions import UserUnauthorizedError, RedirectError
-from social.exceptions import AuthAlreadyAssociated, AuthException, \
-                              AuthForbidden
+from mist.io.exceptions import NotFoundError
+from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidden
 
 import ipdb
 
@@ -179,18 +175,23 @@ class MistUserMixin(UserMixin):
         """Return UserSocialAuth for given provider and uid"""
         ipdb.set_trace()
         log.info('Social auth library requested user with id %s from provider %s' % (uid, provider))
-        user = None
-        if provider == 'google-oauth2':
-            user = SocialAuthUser.get_cached_social_auth_dict_for_provider_and_uid(provider, uid)
-        return user
+        social_auth_user = None
+        try:
+            social_auth_user = SocialAuthUser().get_from_multiple_fields(provider=provider, uid=uid)
+        except NotFoundError:
+            pass
+        return social_auth_user
 
     @classmethod
     def get_social_auth_for_user(cls, user, provider=None, uid=None):
         """Return all the UserSocialAuth instances for given user"""
         ipdb.set_trace()
         log.info('Social auth library asked for the social auth for user %s, %s, %s')
-        social_auth_user = SocialAuthUser.get_cached_social_auth_dict_for_mongodb_id(str(user._dict['_id']))
-        return social_auth_user
+        try:
+            social_auth_users = SocialAuthUser.get_all_social_auth_instances_for_user(str(user._dict['_id']))
+        except NotFoundError:
+            social_auth_users = None
+        return social_auth_users
 
     @classmethod
     def create_social_auth(cls, user, uid, provider):
@@ -199,204 +200,13 @@ class MistUserMixin(UserMixin):
         log.info(
             'Social auth library requested to crete a SocialAuthUserModel '
             'with %s, %s, %s provider %s and uid %s' % (user.first_name, user.last_name, user.email, provider, uid))
-        social_auth_user = SocialAuthUser(user=user, uid=uid, provider=provider)
+        social_auth_user = SocialAuthUser()
+        social_auth_user.user = user
+        social_auth_user.provider = provider
+        social_auth_user.uid = uid
+        with social_auth_user.lock_n_load:
+            social_auth_user.save()
         return social_auth_user
-
-
-class SocialAuthUser:
-    """
-    This class is used instead of the UserMixin so that there is better control
-    of what is changed and what not. Eventually all the changes are pushed to Memcached
-    """
-
-    def __init__(self, **kwargs):
-        if 'existing' in kwargs:
-            self.social_auth_user_dict = kwargs['existing']
-        else:
-            self.extra_data = None
-            self.social_auth_user_dict = dict()
-            self.social_auth_user_dict['mongodb_id'] = str(kwargs['user']._dict['_id'])
-            self.social_auth_user_dict['is_provider_unicode'] = isinstance(kwargs['provider'], unicode)
-            self.social_auth_user_dict['is_uid_unicode'] = isinstance(kwargs['uid'], unicode)
-            if self.social_auth_user_dict['is_provider_unicode']:
-                provider = kwargs['provider'].encode('ascii', 'ignore')
-            else:
-                provider = kwargs['provider']
-            self.social_auth_user_dict['provider'] = provider
-            if self.social_auth_user_dict['is_uid_unicode']:
-                uid = kwargs['uid'].encode('ascii', 'ignore')
-            else:
-                uid = kwargs['uid']
-            self.social_auth_user_dict['uid'] = uid
-            self.social_auth_user_dict['access_token'] = ''
-            self.social_auth_user_dict['extra_data'] = {}
-            # there will be a second key holding the mongodb_id of the dict and a third for
-            # searching with the username so that there are multiple way of retrieving it
-            social_auth_user_secondary_key = '%s:%s' % (provider, uid)
-            self.memcache_client = MemcachedClient(MEMCACHED_HOST)
-            self.memcache_client.set(self.social_auth_user_dict['mongodb_id'], self.social_auth_user_dict)
-            self.memcache_client.set(social_auth_user_secondary_key, str(kwargs['user']._dict['_id']))
-            self.memcache_client.set(kwargs['user'].username, str(kwargs['user']._dict['_id']))
-
-    def sync_and_get(self, name):
-        """get the dict from memcache and then return the field"""
-        mongodb_id = self.social_auth_user_dict['mongodb_id']
-        self.social_auth_user_dict = SocialAuthUser.get_cached_social_auth_dict_for_mongodb_id(mongodb_id)
-        return self.social_auth_user_dict[name]
-
-    def set_and_cache(self, field, value):
-        """set the new value and then cache the result"""
-        mongodb_id = self.social_auth_user_dict['mongodb_id']
-        self.social_auth_user_dict = SocialAuthUser.get_cached_social_auth_dict_for_mongodb_id(mongodb_id)
-        self.social_auth_user_dict[field] = value
-        self.flush_to_cache()
-
-    def flush_to_cache(self):
-        self.memcache_client.set(self.social_auth_user_dict['mongodb_id'], self.social_auth_user_dict)
-
-    @staticmethod
-    def get_cached_social_auth_dict_for_mongodb_id(mongodb_id):
-        memcache_client = MemcachedClient(MEMCACHED_HOST)
-        return memcache_client.get(mongodb_id)
-
-    @staticmethod
-    def delete_social_auth_form_cache(social_auth_user):
-        # social_auth_user.memcache_client.delete()
-        pass
-
-    @staticmethod
-    def get_cached_social_auth_dict_for_provider_and_uid(provider, uid):
-        if isinstance(provider, unicode):
-            provider = provider.encode('ascii', 'ignore')
-        if isinstance(uid, unicode):
-            uid = uid.encode('ascii', 'ignore')
-        memcache_client = MemcachedClient(MEMCACHED_HOST)
-        mongodb_id = memcache_client.get('%s:%s' % (provider, uid))
-        social_auth_user = None
-        if mongodb_id is not None:
-            memcache_client.get(mongodb_id)
-        return social_auth_user
-
-    @property
-    def access_token(self):
-        log.info("Requested access token for user with id %s" % self.social_auth_user_dict['mongodb_id'])
-        return self.social_auth_user_dict['access_token']
-
-    @access_token.setter
-    def access_token(self, value):
-        log.info("Setting the access token %s for user with id %s" % (value, self.social_auth_user_dict['mongodb_id']))
-        self.set_and_cache('access_token', value)
-
-    @property
-    def user(self):
-        log.info("Requested access token for user with id %s" % self.social_auth_user_dict['mongodb_id'])
-        mongodb_id = self.sync_and_get('mongodb_id')
-        try:
-            user = user_from_field('_id', ObjectId(mongodb_id))
-            return user
-        except UserNotFoundError:
-            return None
-
-    @property
-    def provider(self):
-        log.info("Requested provider for user with id %s" % self.social_auth_user_dict['mongodb_id'])
-        provider = self.sync_and_get('provider')
-        if self.social_auth_user_dict['is_provider_unicode']:
-            provider = provider.encode('utf-8', 'ignore')
-        return provider
-
-    @provider.setter
-    def provider(self, value):
-        log.info("Setting the provider %s for user with id %s" % (value, self.social_auth_user_dict['mongodb_id']))
-        if isinstance(value, unicode):
-            value = value.encode('ascii', 'ignore')
-            self.social_auth_user_dict['is_provider_unicode'] = True
-        else:
-            self.social_auth_user_dict['is_provider_unicode'] = False
-        self.set_and_cache('provider', value)
-
-    @property
-    def uid(self):
-        log.info("Requested uid for user with id %s" % self.social_auth_user_dict['mongodb_id'])
-        uid = self.sync_and_get('uid')
-        if self.social_auth_user_dict['is_uid_unicode']:
-            uid = uid.encode('utf-8', 'ignore')
-        return uid
-
-    @uid.setter
-    def uid(self, value):
-        log.info("Setting the uid %s for user with id %s" % (value, self.social_auth_user_dict['mongodb_id']))
-        if isinstance(value, unicode):
-            value = value.encode('ascii', 'ignore')
-            self.social_auth_user_dict['is_uid_unicode'] = True
-        else:
-            self.social_auth_user_dict['is_uid_unicode'] = False
-        self.set_and_cache('uid', value)
-
-    @property
-    def extra_data(self):
-        log.info("Requested extra data for user with email %s" % self.social_auth_user_dict['mongodb_id'])
-        extra_data = self.sync_and_get('extra_data')
-        return extra_data
-
-    @extra_data.setter
-    def extra_data(self, value):
-        log.info("Setting the extra data %s for user with id %s" % (value, self.social_auth_user_dict['mongodb_id']))
-        self.social_auth_user_dict['extra_data'].update(value)
-        self.flush_to_cache()
-
-    def get_backend(self, strategy=None):
-        strategy = strategy or get_current_strategy()
-        if strategy:
-            return get_backend(strategy.get_backends(), self.provider)
-
-    def refresh_token(self, strategy, *args, **kwargs):
-        extra_data = self.sync_and_get('extra_data')
-        token = extra_data.get('refresh_token') or extra_data.get('access_token')
-        backend = self.get_backend(strategy)
-        if token and backend and hasattr(backend, 'refresh_token'):
-            backend = backend(strategy=strategy)
-            response = backend.refresh_token(token, *args, **kwargs)
-            access_token = response.get('access_token')
-            refresh_token = response.get('refresh_token')
-
-            if access_token or refresh_token:
-                if access_token:
-                    extra_data['access_token'] = access_token
-                if refresh_token:
-                    extra_data['refresh_token'] = refresh_token
-                self.social_auth_user_dict['extra_data'].update(extra_data)
-                self.flush_to_cache()
-
-    def expiration_datetime(self):
-        """Return provider session live seconds. Returns a timedelta ready to
-        use with session.set_expiry().
-
-        If provider returns a timestamp instead of session seconds to live, the
-        timedelta is inferred from current time (using UTC timezone). None is
-        returned if there's no value stored or it's invalid.
-        """
-        extra_data = self.sync_and_get('extra_data')
-        if extra_data and 'expires' in extra_data:
-            try:
-                expires = int(extra_data.get('expires'))
-            except (ValueError, TypeError):
-                return None
-
-            now = datetime.utcnow()
-
-            # Detect if expires is a timestamp
-            if expires > time.mktime(now.timetuple()):
-                # expires is a datetime
-                return datetime.fromtimestamp(expires) - now
-            else:
-                # expires is a timedelta
-                return timedelta(seconds=expires)
-
-    def set_extra_data(self, extra_data=None):
-        if extra_data is not None:
-            self.extra_data = extra_data
-        return True
 
 
 class MistSocialAuthStorage(BaseStorage):

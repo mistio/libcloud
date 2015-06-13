@@ -11,7 +11,8 @@ as class methods.
 
 from time import time
 import datetime
-from datetime import date
+from datetime import date, datetime, timedelta
+from bson.objectid import ObjectId
 
 from pymongo import MongoClient
 from memcache import Client as MemcacheClient
@@ -27,6 +28,9 @@ from mist.core.exceptions import RuleNotFoundError, UserNotFoundError
 from mist.io.exceptions import MachineNotFoundError
 from mist.io.exceptions import NotFoundError
 from mist.io.model import Keypair
+from social.strategies.utils import get_current_strategy
+from social.backends.utils import get_backend
+from mist.core.helpers import user_from_field
 
 
 import mist.io.model
@@ -362,7 +366,7 @@ def get_users_count(mongo_uri=None, confirmed=False):
     conn = MongoClient(mongo_uri or config.MONGO_URI)
     db = conn['mist']
     if confirmed:
-        users_count = db.users.find({'status':'confirmed'})
+        users_count = db.users.find({'status': 'confirmed'})
     else:
         users_count = db.users.find()
     return users_count.count()
@@ -537,3 +541,147 @@ def get_shell_capture(capture_id):
     if not cap:
         raise NotFoundError("ShellCapture: '%s'" % capture_id)
     return cap
+
+
+class SocialAuthUser(OODictMongoMemcacheLock):
+    """
+    This class is used instead of the UserMixin so that there is better control
+    of what is changed and what not. Eventually all the changes are pushed to Memcached
+    """
+
+    mongodb_user_id = StrField()
+    access_token = StrField()
+    provider_str = StrField()
+    uid_str = StrField()
+    is_uid_unicode = BoolField()
+    is_provider_unicode = BoolField()
+    extra_data = DictField()
+
+    def __init__(self, _dict=None, mongo_client=None, memcache_client=None):
+        return super(User, self).__init__(
+            memcache_host=config.MEMCACHED_HOST,
+            mongo_uri=config.MONGO_URI,
+            mongo_db='mist',
+            mongo_coll='social_auth_users',
+            mongo_id='_id',
+            mongo_client=mongo_client,
+            memcache_client=memcache_client,
+            _dict=_dict
+        )
+
+    @property
+    def user(self):
+        log.info("Requested access token for user with id %s" % self.social_auth_user_dict['mongodb_id'])
+        try:
+            user = user_from_field('_id', ObjectId(self.mongodb_user_id))
+            return user
+        except UserNotFoundError:
+            return None
+
+    @user.setter
+    def user(self, user):
+        if user is None or not isinstance(user, User):
+            raise ValueError("user provided is either None or not of the correct type")
+        self.mongodb_user_id = str(user._dict['_id'])
+
+    @property
+    def provider(self):
+        provider = self.provider_str
+        if self.is_provider_unicode:
+            provider = provider.encode('unicode', 'ignore')
+        return provider
+
+    @provider.setter
+    def provider(self, value):
+        if value is None:
+            raise ValueError('Provider must not be None in SocialAuthUser')
+        if isinstance(value, unicode):
+            self.is_provider_unicode = True
+            self.provider_str = value.encode('ascii', 'ignore')
+        else:
+            self.provider_str = value
+
+    @property
+    def uid(self):
+        uid = self.uid_str
+        if self.is_uid_unicode:
+            uid = uid.encode('unicode', 'ignore')
+        return uid
+
+    @uid.setter
+    def uid(self, value):
+        if value is None:
+            raise ValueError('Provider must not be None in SocialAuthUser')
+        if isinstance(value, unicode):
+            self.is_uid_unicode = True
+            self.uid_str = value.encode('ascii', 'ignore')
+        else:
+            self.uid_str = value
+
+    def get_backend(self, strategy=None):
+        strategy = strategy or get_current_strategy()
+        if strategy:
+            return get_backend(strategy.get_backends(), self.provider)
+
+    def refresh_token(self, strategy, *args, **kwargs):
+        token = self.extra_data['refresh_token'] or self.extra_data['access_token']
+        backend = self.get_backend(strategy)
+        if token and backend and hasattr(backend, 'refresh_token'):
+            backend = backend(strategy=strategy)
+            response = backend.refresh_token(token, *args, **kwargs)
+            access_token = response.get('access_token')
+            refresh_token = response.get('refresh_token')
+
+            if access_token or refresh_token:
+                if access_token:
+                    self.extra_data['access_token'] = access_token
+                if refresh_token:
+                    self.extra_data['refresh_token'] = refresh_token
+
+    def expiration_datetime(self):
+        """Return provider session live seconds. Returns a timedelta ready to
+        use with session.set_expiry().
+
+        If provider returns a timestamp instead of session seconds to live, the
+        timedelta is inferred from current time (using UTC timezone). None is
+        returned if there's no value stored or it's invalid.
+        """
+        if self.extra_data and 'expires' in self.extra_data:
+            try:
+                expires = int(self.extra_data.get('expires'))
+            except (ValueError, TypeError):
+                return None
+
+            now = datetime.utcnow()
+
+            # Detect if expires is a timestamp
+            if expires > time.mktime(now.timetuple()):
+                # expires is a datetime
+                return datetime.fromtimestamp(expires) - now
+            else:
+                # expires is a timedelta
+                return timedelta(seconds=expires)
+
+    def set_extra_data(self, extra_data=None):
+        if self.extra_data is None:
+            self.extra_data = extra_data
+        else:
+            self.extra_data.update(extra_data)
+        return True
+
+    def get_from_multiple_fields(self, **kwargs):
+        """Get SocialAuthUser using multiple keys if you have to"""
+        item = self._get_mongo_coll().find_one(kwargs) or {}
+        self._reinit(item)
+        if not self:
+            raise NotFoundError("%s" % str(kwargs))
+
+    @staticmethod
+    def get_all_social_auth_instances_for_user(user_id):
+        conn = MongoClient(config.MONGO_URI)
+        db = conn['mist']
+        ret = []
+        if user_id is not None:
+            social_auth_users_cursor = db.social_auth_users.find({'mongodb_user_id': ObjectId(user_id)})
+            ret = [SocialAuthUser(_dict=sau) for sau in social_auth_users_cursor]
+        return ret
