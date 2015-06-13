@@ -12,6 +12,9 @@ from mist.core.helpers import user_from_field, user_from_request
 from mist.core.exceptions import UserUnauthorizedError, RedirectError
 from mist.io.exceptions import NotFoundError
 from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidden
+from bson.objectid import ObjectId
+from social.strategies.utils import get_current_strategy
+from social.backends.utils import get_backend
 
 import ipdb
 
@@ -51,7 +54,7 @@ def login_required(request):
 
 class MistUserMixin(UserMixin):
 
-    social_auth_user = None
+    social_auth_user_wrapper = None
 
     ################################################################
     # Functions for creating and administering mist.core.model.Users
@@ -260,3 +263,112 @@ class BeakerStrategy(PyramidStrategy):
                 context_path = context_path[1:]
             host_url += social_auth_prefix + context_path
         return build_absolute_uri(host_url, None)
+
+class SocialAuthUserWrapper:
+
+    social_auth_user = None
+
+    def __init__(self, social_auth_user):
+        self.social_auth_user = social_auth_user
+
+    @property
+    def user(self):
+        if self.social_auth_user.mongodb_user_id is None:
+            return None
+        try:
+            user = user_from_field('_id', ObjectId(self.social_auth_user.mongodb_user_id))
+            return user
+        except UserNotFoundError:
+            return None
+
+    @user.setter
+    def user(self, user):
+        if user is None or not isinstance(user, User):
+            self.social_auth_user.mongodb_user_id = None
+        else:
+            self.social_auth_user.mongodb_user_id = str(user._dict['_id'])
+
+    @property
+    def provider(self):
+        provider = self.social_auth_user.provider_str
+        if self.social_auth_user.is_provider_unicode:
+            provider = provider.encode('unicode', 'ignore')
+        return provider
+
+    @provider.setter
+    def provider(self, value):
+        if value is None:
+            raise ValueError('Provider must not be None in SocialAuthUser')
+        if isinstance(value, unicode):
+            self.social_auth_user.is_provider_unicode = True
+            self.social_auth_user.provider_str = value.encode('ascii', 'ignore')
+        else:
+            self.social_auth_user.provider_str = value
+
+    @property
+    def uid(self):
+        uid = self.social_auth_user.uid_str
+        if self.social_auth_user.is_uid_unicode:
+            uid = uid.encode('unicode', 'ignore')
+        return uid
+
+    @uid.setter
+    def uid(self, value):
+        if value is None:
+            raise ValueError('Provider must not be None in SocialAuthUser')
+        if isinstance(value, unicode):
+            self.social_auth_user.is_uid_unicode = True
+            self.social_auth_user.uid_str = value.encode('ascii', 'ignore')
+        else:
+            self.social_auth_user.uid_str = value
+
+    def get_backend(self, strategy=None):
+        strategy = strategy or get_current_strategy()
+        if strategy:
+            return get_backend(strategy.get_backends(), self.provider)
+
+    def refresh_token(self, strategy, *args, **kwargs):
+        token = self.social_auth_user.extra_data['refresh_token'] or self.social_auth_user.extra_data['access_token']
+        backend = self.social_auth_user.get_backend(strategy)
+        if token and backend and hasattr(backend, 'refresh_token'):
+            backend = backend(strategy=strategy)
+            response = backend.refresh_token(token, *args, **kwargs)
+            access_token = response.get('access_token')
+            refresh_token = response.get('refresh_token')
+
+            if access_token or refresh_token:
+                if access_token:
+                    self.social_auth_user.extra_data['access_token'] = access_token
+                if refresh_token:
+                    self.social_auth_user.extra_data['refresh_token'] = refresh_token
+
+    def expiration_datetime(self):
+        """Return provider session live seconds. Returns a timedelta ready to
+        use with session.set_expiry().
+
+        If provider returns a timestamp instead of session seconds to live, the
+        timedelta is inferred from current time (using UTC timezone). None is
+        returned if there's no value stored or it's invalid.
+        """
+        if self.social_auth_user.extra_data and 'expires' in self.social_auth_user.extra_data:
+            try:
+                expires = int(self.social_auth_user.extra_data.get('expires'))
+            except (ValueError, TypeError):
+                return None
+
+            now = datetime.utcnow()
+
+            # Detect if expires is a timestamp
+            if expires > time.mktime(now.timetuple()):
+                # expires is a datetime
+                return datetime.fromtimestamp(expires) - now
+            else:
+                # expires is a timedelta
+                return timedelta(seconds=expires)
+
+    def set_extra_data(self, extra_data=None):
+        if self.social_auth_user.extra_data is None:
+            self.social_auth_user.extra_data = extra_data
+        else:
+            self.social_auth_user.extra_data.update(extra_data)
+        return True

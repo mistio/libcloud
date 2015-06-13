@@ -28,8 +28,6 @@ from mist.core.exceptions import RuleNotFoundError, UserNotFoundError
 from mist.io.exceptions import MachineNotFoundError
 from mist.io.exceptions import NotFoundError
 from mist.io.model import Keypair
-from social.strategies.utils import get_current_strategy
-from social.backends.utils import get_backend
 
 
 import mist.io.model
@@ -569,108 +567,6 @@ class SocialAuthUser(OODictMongoMemcacheLock):
             memcache_client=memcache_client,
             _dict=_dict
         )
-
-    @property
-    def user(self):
-        if self.mongodb_user_id is None:
-            return None
-        try:
-            user = mist.core.helpers.user_from_field('_id', ObjectId(self.mongodb_user_id))
-            return user
-        except UserNotFoundError:
-            return None
-
-    @user.setter
-    def user(self, user):
-        if user is None or not isinstance(user, User):
-            self.mongodb_user_id = None
-        else:
-            self.mongodb_user_id = str(user._dict['_id'])
-
-    # @property
-    # def provider(self):
-    #     provider = self.provider_str
-    #     if self.is_provider_unicode:
-    #         provider = provider.encode('unicode', 'ignore')
-    #     return provider
-    #
-    # @provider.setter
-    # def provider(self, value):
-    #     if value is None:
-    #         raise ValueError('Provider must not be None in SocialAuthUser')
-    #     if isinstance(value, unicode):
-    #         self.is_provider_unicode = True
-    #         self.provider_str = value.encode('ascii', 'ignore')
-    #     else:
-    #         self.provider_str = value
-    #
-    # @property
-    # def uid(self):
-    #     uid = self.uid_str
-    #     if self.is_uid_unicode:
-    #         uid = uid.encode('unicode', 'ignore')
-    #     return uid
-    #
-    # @uid.setter
-    # def uid(self, value):
-    #     if value is None:
-    #         raise ValueError('Provider must not be None in SocialAuthUser')
-    #     if isinstance(value, unicode):
-    #         self.is_uid_unicode = True
-    #         self.uid_str = value.encode('ascii', 'ignore')
-    #     else:
-    #         self.uid_str = value
-
-    def get_backend(self, strategy=None):
-        strategy = strategy or get_current_strategy()
-        if strategy:
-            return get_backend(strategy.get_backends(), self.provider)
-
-    def refresh_token(self, strategy, *args, **kwargs):
-        token = self.extra_data['refresh_token'] or self.extra_data['access_token']
-        backend = self.get_backend(strategy)
-        if token and backend and hasattr(backend, 'refresh_token'):
-            backend = backend(strategy=strategy)
-            response = backend.refresh_token(token, *args, **kwargs)
-            access_token = response.get('access_token')
-            refresh_token = response.get('refresh_token')
-
-            if access_token or refresh_token:
-                if access_token:
-                    self.extra_data['access_token'] = access_token
-                if refresh_token:
-                    self.extra_data['refresh_token'] = refresh_token
-
-    def expiration_datetime(self):
-        """Return provider session live seconds. Returns a timedelta ready to
-        use with session.set_expiry().
-
-        If provider returns a timestamp instead of session seconds to live, the
-        timedelta is inferred from current time (using UTC timezone). None is
-        returned if there's no value stored or it's invalid.
-        """
-        if self.extra_data and 'expires' in self.extra_data:
-            try:
-                expires = int(self.extra_data.get('expires'))
-            except (ValueError, TypeError):
-                return None
-
-            now = datetime.utcnow()
-
-            # Detect if expires is a timestamp
-            if expires > time.mktime(now.timetuple()):
-                # expires is a datetime
-                return datetime.fromtimestamp(expires) - now
-            else:
-                # expires is a timedelta
-                return timedelta(seconds=expires)
-
-    def set_extra_data(self, extra_data=None):
-        if self.extra_data is None:
-            self.extra_data = extra_data
-        else:
-            self.extra_data.update(extra_data)
-        return True
 
     def get_from_multiple_fields(self, **kwargs):
         """Get SocialAuthUser using multiple keys if you have to"""
