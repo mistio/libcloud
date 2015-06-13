@@ -30,7 +30,6 @@ from mist.io.exceptions import NotFoundError
 from mist.io.model import Keypair
 from social.strategies.utils import get_current_strategy
 from social.backends.utils import get_backend
-from mist.core.helpers import user_from_field
 
 
 import mist.io.model
@@ -573,7 +572,7 @@ class SocialAuthUser(OODictMongoMemcacheLock):
     def user(self):
         log.info("Requested access token for user with id %s" % self.social_auth_user_dict['mongodb_id'])
         try:
-            user = user_from_field('_id', ObjectId(self.mongodb_user_id))
+            user = mist.core.user_from_field('_id', ObjectId(self.mongodb_user_id))
             return user
         except UserNotFoundError:
             return None
