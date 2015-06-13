@@ -207,10 +207,10 @@ class MistUserMixin(UserMixin):
             'with %s, %s, %s provider %s and uid %s' % (user.first_name, user.last_name, user.email, provider, uid))
         social_auth_user = SocialAuthUser()
         social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user)
-        social_auth_user_wrapper.user = user
-        social_auth_user_wrapper.provider = provider
-        social_auth_user_wrapper.uid = uid
-        with social_auth_user.lock_n_load:
+        with social_auth_user.lock_n_load():
+            social_auth_user_wrapper.user = user
+            social_auth_user_wrapper.provider = provider
+            social_auth_user_wrapper.uid = uid
             social_auth_user.save()
         return social_auth_user_wrapper
 
