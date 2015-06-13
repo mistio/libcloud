@@ -4,7 +4,6 @@ import logging
 from bson.objectid import ObjectId
 from datetime import datetime, timedelta
 from social.utils import build_absolute_uri
-from mist.core.helpers import user_from_field
 from social.backends.utils import get_backend
 from memcache import Client as MemcachedClient
 from mist.core.model import User, UserNotFoundError
@@ -13,6 +12,8 @@ from mist.core.config import CORE_URI, MEMCACHED_HOST
 from social.storage.base import UserMixin, BaseStorage
 from social.strategies.utils import get_current_strategy
 from social.strategies.pyramid_strategy import PyramidStrategy
+from mist.core.helpers import user_from_field, user_from_request
+from mist.core.exceptions import UserUnauthorizedError, RedirectError
 from social.exceptions import AuthAlreadyAssociated, AuthException, \
                               AuthForbidden
 
@@ -22,6 +23,15 @@ log = logging.getLogger(__name__)
 
 def auth_allowed(backend, details, response, *args, **kwargs):
     ipdb.set_trace()
+    if 'request' not in kwargs:
+        raise AuthException('Request not present in the pipeline args')
+    try:
+        user = user_from_request(kwargs['request'])
+    except UserUnauthorizedError:
+        pass
+    else:
+        if user is not None:
+            raise RedirectError('/')
     email = details.get('email')
     if isinstance(email, unicode):
         email = email.encode('ascii', 'ignore')
@@ -29,6 +39,7 @@ def auth_allowed(backend, details, response, *args, **kwargs):
         user = user_from_field('email', email)
         if user is None:
             raise AuthForbidden(backend)
+        return {'user': user}
     except UserNotFoundError:
         raise AuthForbidden(backend)
 
