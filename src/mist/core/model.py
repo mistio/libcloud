@@ -547,10 +547,8 @@ class SocialAuthUser(OODictMongoMemcacheLock):
 
     mongodb_user_id = StrField()
     access_token = StrField()
-    provider = StrField()
-    # provider_str = StrField()
-    uid = StrField()
-    # uid_str = StrField()
+    provider_str = StrField()
+    uid_str = StrField()
     is_uid_unicode = BoolField()
     is_provider_unicode = BoolField()
     extra_data = DictField()
