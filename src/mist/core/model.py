@@ -550,8 +550,10 @@ class SocialAuthUser(OODictMongoMemcacheLock):
 
     mongodb_user_id = StrField()
     access_token = StrField()
-    provider_str = StrField()
-    uid_str = StrField()
+    provider = StrField()
+    # provider_str = StrField()
+    uid = StrField()
+    # uid_str = StrField()
     is_uid_unicode = BoolField()
     is_provider_unicode = BoolField()
     extra_data = DictField()
@@ -571,8 +573,10 @@ class SocialAuthUser(OODictMongoMemcacheLock):
     @property
     def user(self):
         log.info("Requested access token for user with id %s" % self.social_auth_user_dict['mongodb_id'])
+        if self.mongodb_user_id is None:
+            return None
         try:
-            user = mist.core.user_from_field('_id', ObjectId(self.mongodb_user_id))
+            user = mist.core.helpers.user_from_field('_id', ObjectId(self.mongodb_user_id))
             return user
         except UserNotFoundError:
             return None
@@ -580,42 +584,43 @@ class SocialAuthUser(OODictMongoMemcacheLock):
     @user.setter
     def user(self, user):
         if user is None or not isinstance(user, User):
-            raise ValueError("user provided is either None or not of the correct type")
-        self.mongodb_user_id = str(user._dict['_id'])
-
-    @property
-    def provider(self):
-        provider = self.provider_str
-        if self.is_provider_unicode:
-            provider = provider.encode('unicode', 'ignore')
-        return provider
-
-    @provider.setter
-    def provider(self, value):
-        if value is None:
-            raise ValueError('Provider must not be None in SocialAuthUser')
-        if isinstance(value, unicode):
-            self.is_provider_unicode = True
-            self.provider_str = value.encode('ascii', 'ignore')
+            self.mongodb_user_id = None
         else:
-            self.provider_str = value
+            self.mongodb_user_id = str(user._dict['_id'])
 
-    @property
-    def uid(self):
-        uid = self.uid_str
-        if self.is_uid_unicode:
-            uid = uid.encode('unicode', 'ignore')
-        return uid
-
-    @uid.setter
-    def uid(self, value):
-        if value is None:
-            raise ValueError('Provider must not be None in SocialAuthUser')
-        if isinstance(value, unicode):
-            self.is_uid_unicode = True
-            self.uid_str = value.encode('ascii', 'ignore')
-        else:
-            self.uid_str = value
+    # @property
+    # def provider(self):
+    #     provider = self.provider_str
+    #     if self.is_provider_unicode:
+    #         provider = provider.encode('unicode', 'ignore')
+    #     return provider
+    #
+    # @provider.setter
+    # def provider(self, value):
+    #     if value is None:
+    #         raise ValueError('Provider must not be None in SocialAuthUser')
+    #     if isinstance(value, unicode):
+    #         self.is_provider_unicode = True
+    #         self.provider_str = value.encode('ascii', 'ignore')
+    #     else:
+    #         self.provider_str = value
+    #
+    # @property
+    # def uid(self):
+    #     uid = self.uid_str
+    #     if self.is_uid_unicode:
+    #         uid = uid.encode('unicode', 'ignore')
+    #     return uid
+    #
+    # @uid.setter
+    # def uid(self, value):
+    #     if value is None:
+    #         raise ValueError('Provider must not be None in SocialAuthUser')
+    #     if isinstance(value, unicode):
+    #         self.is_uid_unicode = True
+    #         self.uid_str = value.encode('ascii', 'ignore')
+    #     else:
+    #         self.uid_str = value
 
     def get_backend(self, strategy=None):
         strategy = strategy or get_current_strategy()
