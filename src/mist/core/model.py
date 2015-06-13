@@ -572,7 +572,6 @@ class SocialAuthUser(OODictMongoMemcacheLock):
 
     @property
     def user(self):
-        log.info("Requested access token for user with id %s" % self.social_auth_user_dict['mongodb_id'])
         if self.mongodb_user_id is None:
             return None
         try:
