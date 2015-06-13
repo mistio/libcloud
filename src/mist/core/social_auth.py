@@ -13,6 +13,8 @@ from mist.core.config import CORE_URI, MEMCACHED_HOST
 from social.storage.base import UserMixin, BaseStorage
 from social.strategies.utils import get_current_strategy
 from social.strategies.pyramid_strategy import PyramidStrategy
+from social.exceptions import AuthAlreadyAssociated, AuthException, \
+                              AuthForbidden
 
 import ipdb
 
@@ -25,9 +27,10 @@ def auth_allowed(backend, details, response, *args, **kwargs):
         email = email.encode('ascii', 'ignore')
     try:
         user = user_from_field('email', email)
-        return user is not None
+        if user is None:
+            raise AuthForbidden(backend)
     except UserNotFoundError:
-        return False
+        raise AuthForbidden(backend)
 
 def login_user(backend, user, user_social_auth):
     ipdb.set_trace()
