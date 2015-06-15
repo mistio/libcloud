@@ -23,7 +23,6 @@ import ipdb
 log = logging.getLogger(__name__)
 
 def auth_allowed(backend, details, response, *args, **kwargs):
-    ipdb.set_trace()
     if 'request' not in kwargs:
         raise AuthException('Request not present in the pipeline args')
     try:
@@ -44,10 +43,17 @@ def auth_allowed(backend, details, response, *args, **kwargs):
     except UserNotFoundError:
         raise AuthForbidden(backend)
 
-def login_user(backend, user, user_social_auth):
+def monadic_login_user(request):
     ipdb.set_trace()
-    backend.strategy.session_set('user_id', user.id)
-
+    def login_user(backend, user, social_user):
+        if user is None or social_user is None:
+            raise ValueError
+        session = request.environ['beaker.session']
+        session['email'] = user.email
+        session.save()
+    if request is None:
+        raise ValueError('Request is None. I am so dissapointed with you!!!')
+    return login_user
 
 def login_required(request):
     ipdb.set_trace()
@@ -63,24 +69,21 @@ class MistUserMixin(UserMixin):
     @classmethod
     def changed(cls, user):
         """The given user instance is ready to be saved"""
-        ipdb.set_trace()
         log.info('Social auth library said that user %s, %s, %s should be saved' % (user.first_name,
                                                                                     user.last_name,
                                                                                     user.email))
-        with user.lock_n_load():
-            user.save()
+        # with user.lock_n_load():
+        #     user.save()
 
     @classmethod
     def get_username(cls, user):
         """Return the username for given user"""
-        ipdb.set_trace()
         log.info('Social auth library requested for the username. Returning: %s' % user.username)
         return user.username
 
     @classmethod
     def user_model(cls, **kwargs):
         """Return the user model"""
-        ipdb.set_trace()
         log.info('Social auth library requested for user model with args %s' % str(kwargs))
         return User
 
@@ -112,49 +115,49 @@ class MistUserMixin(UserMixin):
         """
         Return True/False if a User instance exists with the given arguments.
         Arguments are directly passed to filter() manager method.
-        This checks is a user with that username has already logged in so it checks the cache and
-        not the database
         """
         ipdb.set_trace()
         log.info('Social auth library asked if user exists with args: %s' % str(kwargs))
-        # TODO will need to check this code again when there are more than one providers
         if 'username' in kwargs:
-            # field = 'username'
+            field = 'username'
             value = kwargs['username']
         elif 'email' in kwargs:
-            # field = 'email'
+            field = 'email'
             value = kwargs['email']
         else:
             return False
-        # if field is not None and isinstance(field, unicode):
-        #     field = field.encode('ascii', 'ignore')
         if value is not None and isinstance(value, unicode):
             value = value.encode('ascii', 'ignore')
-        return MemcachedClient(MEMCACHED_HOST).get(value) is not None
+        try:
+            user = User().get_from_field(field, value)
+            return user
+        except UserNotFoundError:
+            return None
 
     @classmethod
     def create_user(cls, username, email=None):
         """
         Create a user with given username and (optional) email
         Actually it is used to return the User model that corresponds to a user with this username
-        It doesn't create a new user in the database
+        It doesn't create a new user in the database. For now it should not be used until work on
+        registration is started
         """
-        ipdb.set_trace()
-        log.info('Social auth library asked to create a user with email %s and username %s' % (email, username))
-        if isinstance(username, unicode):
-            username = username.encode('ascii', 'ignore')
-        try:
-            user = user_from_field('username', username)
-            return user
-        except UserNotFoundError:
-            return None
+        raise NotImplementedError
+        # log.info('Social auth library asked to create a user with email %s and username %s' % (email, username))
+        # if isinstance(username, unicode):
+        #     username = username.encode('ascii', 'ignore')
+        # try:
+        #     user = user_from_field('username', username)
+        #     return user
+        # except UserNotFoundError:
+        #     return None
 
-    @classmethod
-    def get_user(cls, pk):
-        """Return user instance for given id"""
-        ipdb.set_trace()
-        log.info('Social auth library request user with pk %s' % pk)
-        return None
+    # @classmethod
+    # def get_user(cls, pk):
+    #     """Return user instance for given id"""
+    #     ipdb.set_trace()
+    #     log.info('Social auth library request user with pk %s' % pk)
+    #     return None
 
     @classmethod
     def get_users_by_email(cls, email):
@@ -202,7 +205,6 @@ class MistUserMixin(UserMixin):
     @classmethod
     def create_social_auth(cls, user, uid, provider):
         """Create a UserSocialAuth instance for given user"""
-        ipdb.set_trace()
         log.info(
             'Social auth library requested to crete a SocialAuthUserModel '
             'with %s, %s, %s provider %s and uid %s' % (user.first_name, user.last_name, user.email, provider, uid))

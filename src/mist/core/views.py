@@ -52,7 +52,7 @@ import mist.core.sockio
 
 from social.apps.pyramid_app.utils import psa
 from social.actions import do_auth, do_complete, do_disconnect
-from social.utils import module_member
+from mist.core.social_auth import monadic_login_user
 
 ## from mist.io.views import *
 from mist.core import exceptions
@@ -1713,13 +1713,14 @@ def psa_login(request):
 @view_config(route_name='social.complete', request_method=('GET', 'POST'))
 @psa('social.complete')
 def complete(request, *args, **kwargs):
-    do_login = module_member(request.backend.setting('LOGIN_FUNCTION'))
+    do_login = monadic_login_user(request)
     try:
         user = user_from_request(request)
     except UserUnauthorizedError:
         user = None
     if user is not None:
         raise RedirectError('/')
-    return do_complete(backend=request.backend, login=do_login, user=None,
-                       redirect_name='next', request=request)
+    do_complete(backend=request.backend, login=do_login, user=None,
+                redirect_name='next', request=request)
+    raise RedirectError('/')
 

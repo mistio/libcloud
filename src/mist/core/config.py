@@ -223,7 +223,7 @@ SOCIAL_AUTH_SETTINGS = {
     'SOCIAL_AUTH_STORAGE': 'mist.core.social_auth.MistSocialAuthStorage',
     'SOCIAL_AUTH_USER_MODEL': 'mist.core.model.User',
     'SOCIAL_AUTH_STRATEGY': 'mist.core.social_auth.BeakerStrategy',
-    'SOCIAL_AUTH_LOGIN_FUNCTION': 'mist.core.social_auth.login_user',
+    # 'SOCIAL_AUTH_LOGIN_FUNCTION': 'mist.core.social_auth.login_user',
     'SOCIAL_AUTH_LOGGEDIN_FUNCTION': 'mist.core.social_auth.login_required',
 
     'SOCIAL_AUTH_AUTHENTICATION_BACKENDS': (
