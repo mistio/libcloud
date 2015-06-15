@@ -33,7 +33,7 @@ Feature: Production
     When I click the button that contains "Add Rule"
     And I wait for 3 seconds
     And I click the button that contains "Load"
-    And I click the button that contains "Pi"
+    And I click the button that contains "pi"
     And I fill "0" as rule value
     And I wait for 2 seconds
 
