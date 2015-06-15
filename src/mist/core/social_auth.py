@@ -16,6 +16,7 @@ from bson.objectid import ObjectId
 from social.strategies.utils import get_current_strategy
 from social.backends.utils import get_backend
 from datetime import datetime, timedelta
+import hashlib
 
 import ipdb
 
@@ -208,10 +209,14 @@ class MistUserMixin(UserMixin):
         social_auth_user = SocialAuthUser()
         social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user)
         with social_auth_user.lock_n_load():
+            hash_object = hashlib.sha256("%s,%s,%s" % (user.username, user.email, uid))
+            hex_dig = hash_object.hexdigest()
+            log.info('Secondary id of new SocialAuthUser is %s' % hex_dig)
             social_auth_user_wrapper.user = user
             social_auth_user_wrapper.provider = provider
             social_auth_user_wrapper.uid = uid
             social_auth_user.save()
+            social_auth_user.secondary_id = hex_dig
         return social_auth_user_wrapper
 
 

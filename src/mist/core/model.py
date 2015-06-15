@@ -545,6 +545,7 @@ class SocialAuthUser(OODictMongoMemcacheLock):
     of what is changed and what not. Eventually all the changes are pushed to Memcached
     """
 
+    secondary_id = StrField()
     mongodb_user_id = StrField()
     access_token = StrField()
     provider_str = StrField()
@@ -560,6 +561,7 @@ class SocialAuthUser(OODictMongoMemcacheLock):
             mongo_db='mist',
             mongo_coll='social_auth_users',
             mongo_client=mongo_client,
+            mongo_id='secondary_id',
             memcache_client=memcache_client,
             _dict=_dict
         )
