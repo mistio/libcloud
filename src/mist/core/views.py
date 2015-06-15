@@ -1722,5 +1722,4 @@ def complete(request, *args, **kwargs):
         raise RedirectError('/')
     do_complete(backend=request.backend, login=do_login, user=None,
                 redirect_name='next', request=request)
-    raise RedirectError('/')
-
+    raise UserUnauthorizedError

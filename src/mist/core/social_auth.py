@@ -255,6 +255,11 @@ class BeakerStrategy(PyramidStrategy):
             del session[name]
             session.save()
 
+    def redirect(self, url):
+        if url is None:
+            raise ValueError('url is None')
+        raise RedirectError(url)
+
     def build_absolute_uri(self, path=None):
         """Build absolute URI with given (optional) path"""
         log.info('Building absolute uri for host url %s and path %s' % (CORE_URI, path))
