@@ -2,7 +2,6 @@ import logging
 
 
 from social.utils import build_absolute_uri
-from memcache import Client as MemcachedClient
 from mist.core.model import User, UserNotFoundError, SocialAuthUser
 from social.apps.pyramid_app.utils import get_helper
 from mist.core.config import CORE_URI, MEMCACHED_HOST
@@ -15,6 +14,7 @@ from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidde
 from bson.objectid import ObjectId
 from social.strategies.utils import get_current_strategy
 from social.backends.utils import get_backend
+import time
 from datetime import datetime, timedelta
 import hashlib
 
@@ -44,7 +44,6 @@ def auth_allowed(backend, details, response, *args, **kwargs):
         raise AuthForbidden(backend)
 
 def monadic_login_user(request):
-    ipdb.set_trace()
     def login_user(backend, user, social_user):
         if user is None or social_user is None:
             raise ValueError
