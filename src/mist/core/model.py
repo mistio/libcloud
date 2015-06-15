@@ -560,8 +560,8 @@ class SocialAuthUser(OODictMongoMemcacheLock):
             mongo_uri=config.MONGO_URI,
             mongo_db='mist',
             mongo_coll='social_auth_users',
-            mongo_client=mongo_client,
             mongo_id='secondary_id',
+            mongo_client=mongo_client,
             memcache_client=memcache_client,
             _dict=_dict
         )
