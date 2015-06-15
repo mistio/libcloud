@@ -215,7 +215,8 @@ class MistUserMixin(UserMixin):
         hex_dig = hash_object.hexdigest()
         log.info('Secondary id of new SocialAuthUser is %s' % hex_dig)
         social_auth_user.secondary_id = hex_dig
-        social_auth_user.save()
+        with social_auth_user.lock_n_load():
+            social_auth_user.save()
         return social_auth_user_wrapper
 
 
