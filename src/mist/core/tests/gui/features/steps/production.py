@@ -56,7 +56,7 @@ def delete_emails(context):
         return
 
     for num in data[0].split():
-       box.store(num, '+FLAGS', '\\Deleted')
+        box.store(num, '+FLAGS', '\\Deleted')
     box.expunge()
     logout_email(box)
 
@@ -64,10 +64,19 @@ def delete_emails(context):
 @then(u'I should receive an email within {seconds} seconds')
 def receive_mail(context, seconds):
     end_time = time() + int(seconds)
+    error = ""
 
     while time() < end_time:
-        box = login_email()
-        box.select("INBOX")
+        try:
+            box = login_email()
+            if not box:
+                error = "login failed"
+                continue
+            inbox = box.select("INBOX")
+        except Exception as e:
+            error = e
+            continue
+
         typ, data = box.search(None, 'ALL')
 
         if data[0].split():
@@ -76,13 +85,17 @@ def receive_mail(context, seconds):
             logout_email(box)
             sleep(10)
 
-    assert False, u'Did not receive an email within %s seconds' % seconds
+    assert False, u'Did not receive an email within %s seconds. %s' % (seconds,
+                                                                       error)
 
 
 def login_email():
     box = imaplib.IMAP4_SSL("imap.gmail.com")
-    box.login(TEST_EMAIL, TEST_PASSWORD)
-    return box
+    login = box.login(TEST_EMAIL, TEST_PASSWORD)
+    if 'OK' in login:
+        return box
+    else:
+        return False
 
 
 def logout_email(box):
