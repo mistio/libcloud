@@ -1,24 +1,22 @@
 import logging
 
 
+import time
+import hashlib
+from bson.objectid import ObjectId
+from mist.core.config import CORE_URI
+from datetime import datetime, timedelta
 from social.utils import build_absolute_uri
-from mist.core.model import User, UserNotFoundError, SocialAuthUser
+from mist.io.exceptions import NotFoundError
+from social.backends.utils import get_backend
 from social.apps.pyramid_app.utils import get_helper
-from mist.core.config import CORE_URI, MEMCACHED_HOST
 from social.storage.base import UserMixin, BaseStorage
+from social.strategies.utils import get_current_strategy
 from social.strategies.pyramid_strategy import PyramidStrategy
 from mist.core.helpers import user_from_field, user_from_request
+from mist.core.model import User, UserNotFoundError, SocialAuthUser
 from mist.core.exceptions import UserUnauthorizedError, RedirectError
-from mist.io.exceptions import NotFoundError
 from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidden
-from bson.objectid import ObjectId
-from social.strategies.utils import get_current_strategy
-from social.backends.utils import get_backend
-import time
-from datetime import datetime, timedelta
-import hashlib
-
-import ipdb
 
 log = logging.getLogger(__name__)
 
@@ -55,9 +53,7 @@ def monadic_login_user(request):
     return login_user
 
 def login_required(request):
-    ipdb.set_trace()
     return getattr(request, 'user', None) is not None
-
 
 class MistUserMixin(UserMixin):
 
@@ -98,7 +94,6 @@ class MistUserMixin(UserMixin):
     def allowed_to_disconnect(cls, user, backend_name, association_id=None):
         """Return if it's safe to disconnect the social account for the
         given user"""
-        ipdb.set_trace()
         log.info("Social auth library asks if it's ok to disconnect user %s, %s, %s" % user.first_name, user.last_name,
                  user.email)
         return True
@@ -106,7 +101,6 @@ class MistUserMixin(UserMixin):
     @classmethod
     def disconnect(cls, **kwargs):
         """Disconnect the social account for the given user"""
-        ipdb.set_trace()
         log.info('Social auth library asked to disconnect user with args %s' % str(kwargs))
 
     @classmethod
@@ -115,7 +109,6 @@ class MistUserMixin(UserMixin):
         Return True/False if a User instance exists with the given arguments.
         Arguments are directly passed to filter() manager method.
         """
-        ipdb.set_trace()
         log.info('Social auth library asked if user exists with args: %s' % str(kwargs))
         if 'username' in kwargs:
             field = 'username'
@@ -154,14 +147,12 @@ class MistUserMixin(UserMixin):
     # @classmethod
     # def get_user(cls, pk):
     #     """Return user instance for given id"""
-    #     ipdb.set_trace()
     #     log.info('Social auth library request user with pk %s' % pk)
     #     return None
 
     @classmethod
     def get_users_by_email(cls, email):
         """Return users instances for given email address"""
-        ipdb.set_trace()
         log.info('Social auth library requested users with email %s' % email)
         if email is None:
             raise ValueError('Email is None')
@@ -178,7 +169,6 @@ class MistUserMixin(UserMixin):
     @classmethod
     def get_social_auth(cls, provider, uid):
         """Return UserSocialAuth for given provider and uid"""
-        ipdb.set_trace()
         log.info('Social auth library requested user with id %s from provider %s' % (uid, provider))
         social_auth_user_wrapper = None
         try:
@@ -192,7 +182,6 @@ class MistUserMixin(UserMixin):
     @classmethod
     def get_social_auth_for_user(cls, user, provider=None, uid=None):
         """Return all the UserSocialAuth instances for given user"""
-        ipdb.set_trace()
         log.info('Social auth library asked for the social auth for user %s, %s, %s')
         try:
             social_auth_users = SocialAuthUser.get_all_social_auth_instances_for_user(str(user._dict['_id']))
