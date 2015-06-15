@@ -13,7 +13,7 @@ define('app/views/log_list', ['app/views/page'],
         var LOGS_REQUEST_INTERVAL = 500;
         var EVENT_TYPES = ['job', 'shell', 'request', 'session', 'incident'];
 
-        return App.LogListView = PageView.extend({
+        return PageView.extend({
 
 
             //
@@ -48,13 +48,13 @@ define('app/views/log_list', ['app/views/page'],
 
 
             load: function () {
+                warn('loading logs');
                 this._initializeController();
                 this._initializeScrolling();
                 this._initializeSocket();
                 this._updateLogTime();
                 this.set('firstRequest', true);
                 this.search();
-                Mist.l = this;
             }.on('didInsertElement'),
 
 
@@ -75,6 +75,7 @@ define('app/views/log_list', ['app/views/page'],
             search: function () {
 
                 if (!Mist.logs)  {
+                    warn('search logs later');
                     Ember.run.later(this, function () {
                         this.search();
                     }, 350);
@@ -96,11 +97,11 @@ define('app/views/log_list', ['app/views/page'],
                     this.set('noMoreLogs', true);
                 this.set('fetchingHistory', false);
                 Ember.run(this, function () {
-                    Mist.logsController._appendContent(
+                    Mist.logsController._appendModel(
                         this.filter(logs)
                     );
                 });
-                if (logs.length && Mist.logsController.content.length < MIN_LOGS_DISPLAYED) {
+                if (logs.length && Mist.logsController.model.length < MIN_LOGS_DISPLAYED) {
                     this.set('disableScrollFetch', true);
                     Ember.run.later(this, function () {
                         this.search();
@@ -113,7 +114,7 @@ define('app/views/log_list', ['app/views/page'],
 
             handleStream: function (log) {
                 Ember.run(this, function () {
-                    Mist.logsController._prependContent(
+                    Mist.logsController._prependModel(
                         this.filter([log])
                     )
                 });
@@ -268,7 +269,7 @@ define('app/views/log_list', ['app/views/page'],
             _updateLogTime: function () {
                 if (this.$()) {
                     Ember.run(this, function () {
-                        Mist.logsController.content.forEach(function (log) {
+                        Mist.logsController.model.forEach(function (log) {
                             log.propertyWillChange('time');
                             log.propertyDidChange('time');
                         });

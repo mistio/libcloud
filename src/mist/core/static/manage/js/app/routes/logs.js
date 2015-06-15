@@ -13,6 +13,9 @@ define('app/routes/logs', ['app/routes/base'],
                 Ember.run.next(function() {
                     document.title = 'mist.io - logs';
                 });
+            },
+            setupController: function() {
+                warn('setup controller logs');
             }
         });
     }

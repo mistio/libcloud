@@ -10,8 +10,10 @@ define('app/routes/index', ['app/routes/base'],
 
         return App.IndexRoute = BaseRoute.extend({
 
-            documentTitle: 'mist.io - home'
-
+            documentTitle: 'mist.io - home',
+            setupController: function (controller) {
+                this.container.lookup('view:home');
+            }
         });
     }
 );

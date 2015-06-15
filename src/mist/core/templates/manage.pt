@@ -59,22 +59,16 @@
         {{outlet}}
     </script>
     <script type="text/x-handlebars" data-template-name="index">
-        {{view Mist.homeView}}
+        {{view "home"}}
     </script>
     <script type="text/x-handlebars" data-template-name="promos">
-        {{view Mist.promoListView}}
+        {{view "promos"}}
     </script>
     <script type="text/x-handlebars" data-template-name="logs">
-        {{view Mist.logListView}}
+        {{view "logs"}}
     </script>
     <script type="text/x-handlebars" data-template-name="users">
-        {{view Mist.userListView}}
-    </script>
-    <script type="text/x-handlebars" data-template-name="promo1">
-        {{view Mist.promoView}}
-    </script>
-    <script type="text/x-handlebars" data-template-name="user1">
-        {{view Mist.userView}}
+        {{view "users"}}
     </script>
 </body>
 

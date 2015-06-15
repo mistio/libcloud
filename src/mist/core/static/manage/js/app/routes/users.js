@@ -15,9 +15,12 @@ define('app/routes/users', ['app/routes/base'],
                 });
             },
             exit: function() {
-                Mist.usersController.content.forEach(function(user) {
+                Mist.usersController.model.forEach(function(user) {
                     user.set('selected', false);
                 });
+            },
+            setupController: function() {
+                warn('setup controller users');
             }
         });
     }

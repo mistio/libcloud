@@ -15,9 +15,12 @@ define('app/routes/promos', ['app/routes/base'],
                 });
             },
             exit: function() {
-                Mist.promosController.content.forEach(function(promo){
+                Mist.promosController.model.forEach(function(promo){
                      promo.set('selected', false);
                 });
+            },
+            setupController: function() {
+                warn('setup controller promos');
             }
         });
     }

@@ -22,6 +22,7 @@ define('app/views/user_actions', ['app/views/popup'],
                 this._super();
                 $('#extend-plan-bundle').hide();
                 $('#select-promo-code').hide();
+                warn('yo');
             },
 
 

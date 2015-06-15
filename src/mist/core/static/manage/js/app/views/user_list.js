@@ -71,7 +71,7 @@ define('app/views/user_list', ['app/views/page'],
                 if (Mist.userSearchController.searchTerm)
                     this.set('baseUsers', Mist.userSearchController.searchResults);
                 else
-                    this.set('baseUsers', Mist.usersController.content);
+                    this.set('baseUsers', Mist.usersController.model);
 
                 this.updateRenderedUsers();
             },
