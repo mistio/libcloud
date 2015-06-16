@@ -197,14 +197,16 @@ class MistUserMixin(UserMixin):
             'Social auth library requested to crete a SocialAuthUserModel '
             'with %s, %s, %s provider %s and uid %s' % (user.first_name, user.last_name, user.email, provider, uid))
         social_auth_user = SocialAuthUser()
-        social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user)
-        social_auth_user_wrapper.user = user
-        social_auth_user_wrapper.provider = provider
-        social_auth_user_wrapper.uid = uid
         hash_object = hashlib.sha256("%s,%s,%s" % (user.username, user.email, uid))
         hex_dig = hash_object.hexdigest()
         log.info('Secondary id of new SocialAuthUser is %s' % hex_dig)
         social_auth_user.secondary_id = hex_dig
+        with social_auth_user.lock_n_load():
+            social_auth_user.save()
+        social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user)
+        social_auth_user_wrapper.user = user
+        social_auth_user_wrapper.provider = provider
+        social_auth_user_wrapper.uid = uid
         with social_auth_user.lock_n_load():
             social_auth_user.save()
         return social_auth_user_wrapper
