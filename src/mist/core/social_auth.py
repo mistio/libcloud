@@ -178,7 +178,8 @@ class MistUserMixin(UserMixin):
         if uid is not None and isinstance(uid, unicode):
             uid = uid.encode('ascii', 'ignore')
         try:
-            social_auth_user = SocialAuthUser().get_from_multiple_fields(provider_str=provider, uid_str=uid)
+            social_auth_user = SocialAuthUser()
+            social_auth_user = social_auth_user.get_from_multiple_fields({'provider_st': provider, 'uid_str': uid})
             if social_auth_user is not None:
                 social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user)
         except NotFoundError:
@@ -325,7 +326,7 @@ class SocialAuthUserWrapper(object):
     @uid.setter
     def uid(self, value):
         value = '' if value is None else value.encode('ascii', 'ignore') if isinstance(value, unicode) else value
-        log.info('Setting value %s as provider in SocialAuthUser' % value)
+        log.info('Setting value %s as uid in SocialAuthUser' % value)
         self.social_auth_user.is_uid_unicode = isinstance(value, unicode)
         self.social_auth_user.uid_str = value
 

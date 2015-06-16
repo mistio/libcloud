@@ -564,12 +564,14 @@ class SocialAuthUser(OODictMongo):
             _dict=_dict
         )
 
-    def get_from_multiple_fields(self, **kwargs):
+    def get_from_multiple_fields(self, query_params):
         """Get SocialAuthUser using multiple keys if you have to"""
-        item = self._get_mongo_coll().find_one(kwargs) or {}
+        log.info('Searching for SocialAuthUser with query %s' % query_params)
+        item = self._get_mongo_coll().find_one(query_params) or {}
+        log.info('Result returned is %s' % item)
         self._reinit(item)
         if not self:
-            raise NotFoundError("%s" % str(kwargs))
+            raise NotFoundError("%s" % str(query_params))
 
     @staticmethod
     def get_all_social_auth_instances_for_user(user_id):
