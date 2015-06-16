@@ -67,8 +67,7 @@ class MistUserMixin(UserMixin):
         log.info('Social auth library said that user %s, %s, %s should be saved' % (user.first_name,
                                                                                     user.last_name,
                                                                                     user.email))
-        # with user.lock_n_load():
-        #     user.save()
+        user.save()
 
     @classmethod
     def get_username(cls, user):
@@ -199,13 +198,12 @@ class MistUserMixin(UserMixin):
         social_auth_user = SocialAuthUser()
         hash_object = hashlib.sha256("%s,%s,%s" % (user.username, user.email, uid))
         hex_dig = hash_object.hexdigest()
-        log.info('Secondary id of new SocialAuthUser is %s' % hex_dig)
         social_auth_user.secondary_id = hex_dig
         social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user)
         social_auth_user_wrapper.user = user
         social_auth_user_wrapper.provider = provider
         social_auth_user_wrapper.uid = uid
-        social_auth_user.create()
+        social_auth_user.save()
         return social_auth_user_wrapper
 
 
@@ -266,7 +264,7 @@ class BeakerStrategy(PyramidStrategy):
             host_url += social_auth_prefix + context_path
         return build_absolute_uri(host_url, None)
 
-class SocialAuthUserWrapper:
+class SocialAuthUserWrapper(object):
 
     social_auth_user = None
 
@@ -294,6 +292,8 @@ class SocialAuthUserWrapper:
     @property
     def provider(self):
         provider = self.social_auth_user.provider_str
+        if provider is None:
+            return None
         if self.social_auth_user.is_provider_unicode:
             provider = provider.encode('unicode', 'ignore')
         return provider
@@ -308,6 +308,8 @@ class SocialAuthUserWrapper:
     @property
     def uid(self):
         uid = self.social_auth_user.uid_str
+        if uid is None:
+            return None
         if self.social_auth_user.is_uid_unicode:
             uid = uid.encode('unicode', 'ignore')
         return uid
