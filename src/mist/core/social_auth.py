@@ -173,8 +173,12 @@ class MistUserMixin(UserMixin):
         """Return UserSocialAuth for given provider and uid"""
         log.info('Social auth library requested user with id %s from provider %s' % (uid, provider))
         social_auth_user_wrapper = None
+        if provider is not None and isinstance(provider, unicode):
+            provider = provider.encode('ascii', 'ignore')
+        if uid is not None and isinstance(uid, unicode):
+            uid = uid.encode('ascii', 'ignore')
         try:
-            social_auth_user = SocialAuthUser().get_from_multiple_fields(provider=provider, uid=uid)
+            social_auth_user = SocialAuthUser().get_from_multiple_fields(provider=provider, username=uid)
             if social_auth_user is not None:
                 social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user)
         except NotFoundError:
