@@ -201,12 +201,13 @@ class MistUserMixin(UserMixin):
         hex_dig = hash_object.hexdigest()
         log.info('Secondary id of new SocialAuthUser is %s' % hex_dig)
         social_auth_user.secondary_id = hex_dig
+        social_auth_user.create()
         social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user)
         social_auth_user_wrapper.user = user
         social_auth_user_wrapper.provider = provider
         social_auth_user_wrapper.uid = uid
-        social_auth_user.create()
-        social_auth_user_wrapper.social_auth_user = social_auth_user
+        with social_auth_user.lock_n_load():
+            social_auth_user.save()
         return social_auth_user_wrapper
 
 
@@ -300,13 +301,9 @@ class SocialAuthUserWrapper:
 
     @provider.setter
     def provider(self, value):
-        if value is None:
-            raise ValueError('Provider must not be None in SocialAuthUser')
-        if isinstance(value, unicode):
-            self.social_auth_user.is_provider_unicode = True
-            self.social_auth_user.provider_str = value.encode('ascii', 'ignore')
-        else:
-            self.social_auth_user.provider_str = value
+        value = '' if value is None else value.encode('ascii', 'ignore') if isinstance(value, unicode) else value
+        self.social_auth_user.is_provider_unicode = isinstance(value, unicode)
+        self.social_auth_user.provider_str = value
 
     @property
     def uid(self):
@@ -317,13 +314,9 @@ class SocialAuthUserWrapper:
 
     @uid.setter
     def uid(self, value):
-        if value is None:
-            raise ValueError('Provider must not be None in SocialAuthUser')
-        if isinstance(value, unicode):
-            self.social_auth_user.is_uid_unicode = True
-            self.social_auth_user.uid_str = value.encode('ascii', 'ignore')
-        else:
-            self.social_auth_user.uid_str = value
+        value = '' if value is None else value.encode('ascii', 'ignore') if isinstance(value, unicode) else value
+        self.social_auth_user.is_uid_unicode = isinstance(value, unicode)
+        self.social_auth_user.uid_str = value
 
     def get_backend(self, strategy=None):
         strategy = strategy or get_current_strategy()
