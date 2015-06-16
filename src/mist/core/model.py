@@ -539,7 +539,7 @@ def get_shell_capture(capture_id):
     return cap
 
 
-class SocialAuthUser(OODictMongoMemcacheLock):
+class SocialAuthUser(OODictMongo):
     """
     This class is used instead of the UserMixin so that there is better control
     of what is changed and what not. Eventually all the changes are pushed to Memcached
