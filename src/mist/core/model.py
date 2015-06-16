@@ -556,13 +556,11 @@ class SocialAuthUser(OODictMongo):
 
     def __init__(self, _dict=None, mongo_client=None, memcache_client=None):
         return super(SocialAuthUser, self).__init__(
-            memcache_host=config.MEMCACHED_HOST,
             mongo_uri=config.MONGO_URI,
             mongo_db='mist',
             mongo_coll='social_auth_users',
             mongo_id='secondary_id',
             mongo_client=mongo_client,
-            memcache_client=memcache_client,
             _dict=_dict
         )
 
