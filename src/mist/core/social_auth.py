@@ -1,6 +1,5 @@
 import logging
 
-
 import time
 import hashlib
 from bson.objectid import ObjectId
@@ -19,6 +18,7 @@ from mist.core.exceptions import UserUnauthorizedError, RedirectError
 from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidden
 
 log = logging.getLogger(__name__)
+
 
 def auth_allowed(backend, details, response, *args, **kwargs):
     if 'request' not in kwargs:
@@ -41,6 +41,7 @@ def auth_allowed(backend, details, response, *args, **kwargs):
     except UserNotFoundError:
         raise AuthForbidden(backend)
 
+
 def monadic_login_user(request):
     def login_user(backend, user, social_user):
         if user is None or social_user is None:
@@ -48,15 +49,17 @@ def monadic_login_user(request):
         session = request.environ['beaker.session']
         session['email'] = user.email
         session.save()
+
     if request is None:
         raise ValueError('Request is None. I am so dissapointed with you!!!')
     return login_user
 
+
 def login_required(request):
     return getattr(request, 'user', None) is not None
 
-class MistUserMixin(UserMixin):
 
+class MistUserMixin(UserMixin):
     ################################################################
     # Functions for creating and administering mist.core.model.Users
     ################################################################
@@ -184,7 +187,8 @@ class MistUserMixin(UserMixin):
         log.info('Social auth library asked for the social auth for user %s, %s, %s')
         try:
             social_auth_users = SocialAuthUser.get_all_social_auth_instances_for_user(str(user._dict['_id']))
-            social_auth_user_wrappers = [SocialAuthUserWrapper(social_auth_user) for social_auth_user in social_auth_users]
+            social_auth_user_wrappers = [SocialAuthUserWrapper(social_auth_user) for social_auth_user in
+                                         social_auth_users]
         except NotFoundError:
             social_auth_user_wrappers = []
         return social_auth_user_wrappers
@@ -264,8 +268,8 @@ class BeakerStrategy(PyramidStrategy):
             host_url += social_auth_prefix + context_path
         return build_absolute_uri(host_url, None)
 
-class SocialAuthUserWrapper(object):
 
+class SocialAuthUserWrapper(object):
     social_auth_user = None
 
     def __init__(self, social_auth_user):
