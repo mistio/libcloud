@@ -289,6 +289,7 @@ class SocialAuthUserWrapper:
             self.social_auth_user.mongodb_user_id = None
         else:
             self.social_auth_user.mongodb_user_id = str(user._dict['_id'])
+            log.info('Set mongo id %s in SocialAuthUser' % self.social_auth_user.mongodb_user_id)
 
     @property
     def provider(self):
@@ -300,6 +301,7 @@ class SocialAuthUserWrapper:
     @provider.setter
     def provider(self, value):
         value = '' if value is None else value.encode('ascii', 'ignore') if isinstance(value, unicode) else value
+        log.info('Setting value %s as provider in SocialAuthUser' % value)
         self.social_auth_user.is_provider_unicode = isinstance(value, unicode)
         self.social_auth_user.provider_str = value
 
@@ -313,6 +315,7 @@ class SocialAuthUserWrapper:
     @uid.setter
     def uid(self, value):
         value = '' if value is None else value.encode('ascii', 'ignore') if isinstance(value, unicode) else value
+        log.info('Setting value %s as provider in SocialAuthUser' % value)
         self.social_auth_user.is_uid_unicode = isinstance(value, unicode)
         self.social_auth_user.uid_str = value
 
