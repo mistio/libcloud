@@ -836,7 +836,7 @@ def logout(request):
         user = user_from_field('email', session['email'])
         strategy = load_strategy(request)
         backend_name = session['backend']
-        backend = load_backend(strategy, backend_name, '/')
+        backend = load_backend(strategy, backend_name, '')
         social_user = SocialAuthUser()
         social_user.get_from_field('secondary_id', session['association_id'])
         do_disconnect(backend, user, session['association_id'], redirect_name='/', request=request)
