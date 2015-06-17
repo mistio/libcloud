@@ -264,7 +264,7 @@ SOCIAL_AUTH_SETTINGS = {
         , 'social.pipeline.social_auth.social_user'
 
         # Make up a username for this person, appends a random string at the end if
-        # there's any collision.
+        # there's any collision. Inside here the user_exists method is called
         , 'social.pipeline.user.get_username'
 
         # Send a validation email to the user to verify its email address.

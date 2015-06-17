@@ -1714,8 +1714,13 @@ def socketio(request):
 @view_config(route_name='social.auth', request_method='GET')
 @psa('social.complete')
 def psa_login(request):
-    backend = request.backend
-    return do_auth(backend, redirect_name='next')
+    try:
+        user_from_request(request)
+    except UserUnauthorizedError:
+        pass
+    else:
+        raise RedirectError('/')
+    return do_auth(backend=request.backend, redirect_name=None)
 
 @view_config(route_name='social.complete', request_method=('GET', 'POST'))
 @psa('social.complete')
@@ -1725,7 +1730,7 @@ def complete(request, *args, **kwargs):
         user = user_from_request(request)
     except UserUnauthorizedError:
         user = None
-    if user is not None:
+    else:
         raise RedirectError('/')
     do_complete(backend=request.backend, login=do_login, user=None,
                 redirect_name='next', request=request)

@@ -37,11 +37,12 @@ def auth_allowed(backend, details, response, *args, **kwargs):
         email = email.encode('ascii', 'ignore')
     try:
         user = user_from_field('email', email)
-        if user is None:
-            raise AuthForbidden(backend)
         return {'user': user}
     except UserNotFoundError:
-        raise AuthForbidden(backend)
+        if 'register_user' not in kwargs:
+            raise AuthForbidden(backend)
+        else:
+            return {}
 
 
 def monadic_login_user(request):
@@ -130,45 +131,43 @@ class MistUserMixin(UserMixin):
         Arguments are directly passed to filter() manager method.
         """
         log.info('Social auth library asked if user exists with args: %s' % str(kwargs))
-        if 'username' in kwargs:
-            field = 'username'
-            value = kwargs['username']
-        elif 'email' in kwargs:
+        if 'email' in kwargs:
             field = 'email'
             value = kwargs['email']
         else:
-            return False
+            raise AuthException('No username or email returned by the provider')
         if value is not None and isinstance(value, unicode):
             value = value.encode('ascii', 'ignore')
         try:
             user = User().get_from_field(field, value)
             return user
         except UserNotFoundError:
-            return None
-
-    @classmethod
-    def create_user(cls, username, email=None):
-        """
-        Create a user with given username and (optional) email
-        Actually it is used to return the User model that corresponds to a user with this username
-        It doesn't create a new user in the database. For now it should not be used until work on
-        registration is started
-        """
-        raise NotImplementedError
-        # log.info('Social auth library asked to create a user with email %s and username %s' % (email, username))
-        # if isinstance(username, unicode):
-        #     username = username.encode('ascii', 'ignore')
-        # try:
-        #     user = user_from_field('username', username)
-        #     return user
-        # except UserNotFoundError:
-        #     return None
-
-    # @classmethod
-    # def get_user(cls, pk):
-    #     """Return user instance for given id"""
-    #     log.info('Social auth library request user with pk %s' % pk)
-    #     return None
+            if 'register_user' in kwargs and kwargs['register_user']:
+                if 'email' in kwargs and kwargs['email']:
+                    user = User()
+                    user.email = kwargs['email'].lower()
+                    if 'name' in kwargs['email']:
+                        name = kwargs['name']
+                        user.first_name = name[0]
+                        user.last_name = name[1] if len(name) > 1 else ''
+                    if 'first_name' in kwargs:
+                        user.first_name = kwargs['first_name']
+                    if 'firstname' in kwargs:
+                        user.first_name = kwargs['firstname']
+                    if 'last_name' in kwargs:
+                        user.last_name = kwargs['last_name']
+                    if 'lastname' in kwargs:
+                        user.last_name = kwargs['lastname']
+                    if 'username' in kwargs:
+                        user.username = kwargs['username']
+                    user.registration_date = time.time()
+                    user.status = 'confirmed'
+                    user.create()
+                    return user
+                else:
+                    raise ValueError('No email supplied from the authentication provider to create the user')
+            else:
+                return None
 
     @classmethod
     def get_users_by_email(cls, email):
