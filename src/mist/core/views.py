@@ -822,6 +822,8 @@ def login_get(request):
         }
 
 
+from social.apps.pyramid_app.utils import load_strategy
+
 @view_config(route_name='logout')
 def logout(request):
     """User logs out.
@@ -832,7 +834,9 @@ def logout(request):
     session = request.environ['beaker.session']
     if 'using_external_auth' in session and session['using_external_auth']:
         user = user_from_field('email', session['email'])
-        backend = load_backend(request.strategy, backend, '/')
+        strategy = load_strategy(request)
+        backend_name = session['backend']
+        backend = load_backend(strategy, backend_name, '/')
         social_user = SocialAuthUser()
         social_user.get_from_field('secondary_id', session['association_id'])
         do_disconnect(backend, user, session['association_id'], redirect_name='/', request=request)
