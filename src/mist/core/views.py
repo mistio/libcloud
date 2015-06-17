@@ -831,9 +831,6 @@ def logout(request):
     """
     session = request.environ['beaker.session']
     if 'using_external_auth' in session and session['using_external_auth']:
-        backend = request.matchdict.get('backend')
-        if not backend:
-                return HTTPNotFound('Missing backend')
         user = user_from_field('email', session['email'])
         backend = load_backend(request.strategy, backend, '/')
         social_user = SocialAuthUser()
