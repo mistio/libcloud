@@ -43,6 +43,7 @@ def auth_allowed(backend, details, response, *args, **kwargs):
     except UserNotFoundError:
         raise AuthForbidden(backend)
 
+
 def monadic_login_user(request):
     def login_user(backend, user, social_user):
         if user is None or social_user is None:
@@ -57,6 +58,7 @@ def monadic_login_user(request):
     if request is None:
         raise ValueError('Request is None. I am so disappointed with you!!!')
     return login_user
+
 
 def allowed_to_disconnect(strategy, user, name, user_storage, association_id=None, *args, **kwargs):
     """Disconnect the social account for the given user"""
@@ -73,13 +75,16 @@ def allowed_to_disconnect(strategy, user, name, user_storage, association_id=Non
     else:
         raise NotAllowedToDisconnect('User has no session associated with him')
 
+
 def disconnect(strategy, entries, user_storage, *args, **kwargs):
     request = kwargs['request']
     session = request.environ['beaker.session']
     session.delete()
 
+
 def login_required(request):
     return getattr(request, 'user', None) is not None
+
 
 def ensure_email_is_verified(backend, details, **kwargs):
     return {}
@@ -218,13 +223,15 @@ class MistUserMixin(UserMixin):
             'with %s, %s, %s provider %s and uid %s' % (user.first_name, user.last_name, user.email, provider, uid))
 
         try:
-            SocialAuthUser().get_from_multiple_fields({'provider_str': provider if not isinstance(provider, unicode) else provider.encode('ascii', 'ignore'),
-                                                        'uid_str': uid if not isinstance(uid, unicode) else uid.encode('ascii', 'ignore')
-                                                        })
+            SocialAuthUser().get_from_multiple_fields(
+                {'provider_str': provider if not isinstance(provider, unicode) else provider.encode('ascii', 'ignore'),
+                 'uid_str': uid if not isinstance(uid, unicode) else uid.encode('ascii', 'ignore')
+                 })
         except NotFoundError:
             pass
         else:
-            raise AuthAlreadyAssociated("User with email %s is already associated with provider %s" % (user.email, provider))
+            raise AuthAlreadyAssociated(
+                "User with email %s is already associated with provider %s" % (user.email, provider))
         social_auth_user = SocialAuthUser()
         hash_object = hashlib.sha256("%s,%s,%s" % (user.username, user.email, uid))
         hex_dig = hash_object.hexdigest()

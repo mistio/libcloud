@@ -50,7 +50,7 @@ import mist.io.views
 
 import mist.core.sockio
 
-from social.apps.pyramid_app.utils import psa, load_backend
+from social.apps.pyramid_app.utils import psa, load_backend, load_strategy
 from social.actions import do_auth, do_complete, do_disconnect
 from mist.core.social_auth import monadic_login_user
 
@@ -820,9 +820,6 @@ def login_get(request):
             'tos': config.TOS,
             'csrf_token': json.dumps(get_csrf_token(request)),
         }
-
-
-from social.apps.pyramid_app.utils import load_strategy
 
 @view_config(route_name='logout')
 def logout(request):
