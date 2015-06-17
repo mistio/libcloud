@@ -1727,11 +1727,11 @@ def psa_login(request):
 def complete(request, *args, **kwargs):
     do_login = monadic_login_user(request)
     try:
-        user = user_from_request(request)
+        user_from_request(request)
     except UserUnauthorizedError:
-        user = None
+        pass
     else:
         raise RedirectError('/')
     do_complete(backend=request.backend, login=do_login, user=None,
-                redirect_name='next', request=request)
+                redirect_name=None, request=request)
     raise UserUnauthorizedError
