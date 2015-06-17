@@ -1711,8 +1711,8 @@ def socketio(request):
     )
     return {}
 
-@view_config(route_name='social.auth', request_method='GET')
-@psa('social.complete')
+@view_config(route_name='social.auth.login', request_method='GET')
+@psa('social.auth.complete')
 def psa_login(request):
     try:
         user_from_request(request)
@@ -1722,8 +1722,21 @@ def psa_login(request):
         raise RedirectError('/')
     return do_auth(backend=request.backend, redirect_name=None)
 
-@view_config(route_name='social.complete', request_method=('GET', 'POST'))
-@psa('social.complete')
+@view_config(route_name='social.auth.register', request_method='GET')
+@psa('social.auth.complete')
+def psa_register(request):
+    try:
+        user_from_request(request)
+    except UserUnauthorizedError:
+        session = request.environ['breaker.session']
+        session['register_user'] = True
+        session.save()
+    else:
+        raise RedirectError('/')
+    return do_auth(backend=request.backend, redirect_name=None)
+
+@view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
+@psa('social.auth.complete')
 def complete(request, *args, **kwargs):
     do_login = monadic_login_user(request)
     do_complete(backend=request.backend, login=do_login, user=None,

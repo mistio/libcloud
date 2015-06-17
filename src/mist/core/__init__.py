@@ -98,8 +98,9 @@ def main(global_config, **settings):
 
     config.add_route('socketio', '/socket.io/*remaining')
 
-    config.add_route('social.auth', '/social_auth/login/{backend}')
-    config.add_route('social.complete', '/social_auth/complete/{backend}')
+    config.add_route('social.auth.login', '/social_auth/login/{backend}')
+    config.add_route('social.auth.register', '/social_auth/register/{backend}')
+    config.add_route('social.auth.complete', '/social_auth/complete/{backend}')
 
     config.registry.settings.update(SOCIAL_AUTH_KEYS)
     config.registry.settings.update(SOCIAL_AUTH_SETTINGS)

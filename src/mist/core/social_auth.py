@@ -39,7 +39,8 @@ def auth_allowed(backend, details, response, *args, **kwargs):
         user = user_from_field('email', email)
         return {'user': user}
     except UserNotFoundError:
-        if 'register_user' not in kwargs:
+        session = kwargs['request'].environ['beaker.session']
+        if 'register_user' not in session:
             raise AuthForbidden(backend)
         else:
             return {}
@@ -142,7 +143,8 @@ class MistUserMixin(UserMixin):
             user = User().get_from_field(field, value)
             return user
         except UserNotFoundError:
-            if 'register_user' in kwargs and kwargs['register_user']:
+            session = kwargs['request'].environ['beaker.session']
+            if 'register_user' in session and session['register_user']:
                 if 'email' in kwargs and kwargs['email']:
                     user = User()
                     user.email = kwargs['email'].lower()
