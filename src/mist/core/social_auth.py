@@ -179,7 +179,7 @@ class MistUserMixin(UserMixin):
             uid = uid.encode('ascii', 'ignore')
         try:
             social_auth_user = SocialAuthUser()
-            social_auth_user.get_from_multiple_fields({'provider_st': provider, 'uid_str': uid})
+            social_auth_user.get_from_multiple_fields({'provider_str': provider, 'uid_str': uid})
             social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user)
         except NotFoundError:
             pass
