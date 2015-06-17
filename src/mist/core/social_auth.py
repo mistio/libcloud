@@ -51,7 +51,7 @@ def monadic_login_user(request):
         session['email'] = user.email
         session['using_external_auth'] = True
         session['backend'] = backend.name
-        session['association_id'] = social_user.secondary_id
+        session['association_id'] = social_user.social_auth_user.secondary_id
         session.save()
 
     if request is None:
