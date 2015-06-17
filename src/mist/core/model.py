@@ -347,6 +347,11 @@ class User(mist.io.model.User):
                 pass
         return scripts
 
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self._dict == other._dict
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
 
 def get_all_users(mongo_uri=None):
     conn = MongoClient(mongo_uri or config.MONGO_URI)
