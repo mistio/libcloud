@@ -180,8 +180,7 @@ class MistUserMixin(UserMixin):
         try:
             social_auth_user = SocialAuthUser()
             social_auth_user.get_from_multiple_fields({'provider_st': provider, 'uid_str': uid})
-            if social_auth_user is not None:
-                social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user)
+            social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user)
         except NotFoundError:
             pass
         return social_auth_user_wrapper
