@@ -15,7 +15,7 @@ from social.strategies.pyramid_strategy import PyramidStrategy
 from mist.core.helpers import user_from_field, user_from_request
 from mist.core.model import User, UserNotFoundError, SocialAuthUser
 from mist.core.exceptions import UserUnauthorizedError, RedirectError
-from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidden
+from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidden, NotAllowedToDisconnect
 
 log = logging.getLogger(__name__)
 
@@ -31,6 +31,8 @@ def auth_allowed(backend, details, response, *args, **kwargs):
         if user is not None:
             raise RedirectError('/')
     email = details.get('email')
+    if email is None:
+        return AuthException('Did not get an email from the authentication provider')
     if isinstance(email, unicode):
         email = email.encode('ascii', 'ignore')
     try:
@@ -41,22 +43,46 @@ def auth_allowed(backend, details, response, *args, **kwargs):
     except UserNotFoundError:
         raise AuthForbidden(backend)
 
-
 def monadic_login_user(request):
     def login_user(backend, user, social_user):
         if user is None or social_user is None:
             raise ValueError
         session = request.environ['beaker.session']
         session['email'] = user.email
+        session['using_external_auth'] = True
+        session['backend'] = backend.name
+        session['association_id'] = social_user.secondary_id
         session.save()
 
     if request is None:
-        raise ValueError('Request is None. I am so dissapointed with you!!!')
+        raise ValueError('Request is None. I am so disappointed with you!!!')
     return login_user
 
+def allowed_to_disconnect(strategy, user, name, user_storage, association_id=None, *args, **kwargs):
+    """Disconnect the social account for the given user"""
+    log.info('Social auth library asked to disconnect user with args %s' % str(kwargs))
+    if 'request' in kwargs:
+        request = kwargs['request']
+        session = request.environ['beaker.session']
+        if 'email' in session:
+            email = session['email']
+            if not email or user.email != email:
+                raise NotAllowedToDisconnect("User's email and email in session do not match!")
+        else:
+            raise NotAllowedToDisconnect('User has no session associated with him')
+    else:
+        raise NotAllowedToDisconnect('User has no session associated with him')
+
+def disconnect(strategy, entries, user_storage, *args, **kwargs):
+    request = kwargs['request']
+    session = request.environ['beaker.session']
+    session.delete()
 
 def login_required(request):
     return getattr(request, 'user', None) is not None
+
+def ensure_email_is_verified(backend, details, **kwargs):
+    return {}
 
 
 class MistUserMixin(UserMixin):
@@ -91,19 +117,6 @@ class MistUserMixin(UserMixin):
         we have created and MongoDB doesn't have a specific threshold apart from the fact tha each
         document must not be larger than 16mb"""
         return 250
-
-    @classmethod
-    def allowed_to_disconnect(cls, user, backend_name, association_id=None):
-        """Return if it's safe to disconnect the social account for the
-        given user"""
-        log.info("Social auth library asks if it's ok to disconnect user %s, %s, %s" % user.first_name, user.last_name,
-                 user.email)
-        return True
-
-    @classmethod
-    def disconnect(cls, **kwargs):
-        """Disconnect the social account for the given user"""
-        log.info('Social auth library asked to disconnect user with args %s' % str(kwargs))
 
     @classmethod
     def user_exists(cls, *args, **kwargs):
@@ -203,6 +216,15 @@ class MistUserMixin(UserMixin):
         log.info(
             'Social auth library requested to crete a SocialAuthUserModel '
             'with %s, %s, %s provider %s and uid %s' % (user.first_name, user.last_name, user.email, provider, uid))
+
+        try:
+            SocialAuthUser().get_from_multiple_fields({'provider_str': provider if not isinstance(provider, unicode) else provider.encode('ascii', 'ignore'),
+                                                        'uid_str': uid if not isinstance(uid, unicode) else uid.encode('ascii', 'ignore')
+                                                        })
+        except NotFoundError:
+            pass
+        else:
+            raise AuthAlreadyAssociated("User with email %s is already associated with provider %s" % (user.email, provider))
         social_auth_user = SocialAuthUser()
         hash_object = hashlib.sha256("%s,%s,%s" % (user.username, user.email, uid))
         hex_dig = hash_object.hexdigest()

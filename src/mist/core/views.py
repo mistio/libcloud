@@ -43,14 +43,14 @@ from mist.core.helpers import has_beta_access
 from mist.core.exceptions import *
 
 from mist.core import config
-from mist.core.model import User, Promo, Plan, get_all_users, get_users_count, get_all_promos, Backend
+from mist.core.model import User, Promo, Plan, get_all_users, get_users_count, get_all_promos, Backend, SocialAuthUser
 import mist.io.methods
 import mist.core.methods
 import mist.io.views
 
 import mist.core.sockio
 
-from social.apps.pyramid_app.utils import psa
+from social.apps.pyramid_app.utils import psa, load_backend
 from social.actions import do_auth, do_complete, do_disconnect
 from mist.core.social_auth import monadic_login_user
 
@@ -830,7 +830,16 @@ def logout(request):
 
     """
     session = request.environ['beaker.session']
-    if 'su' in session:
+    if 'using_external_auth' in session and session['using_external_auth']:
+        backend = request.matchdict.get('backend')
+        if not backend:
+                return HTTPNotFound('Missing backend')
+        user = user_from_field('email', session['email'])
+        backend = load_backend(request.strategy, backend, '/')
+        social_user = SocialAuthUser()
+        social_user.get_from_field('secondary_id', session['association_id'])
+        do_disconnect(backend, user, session['association_id'], redirect_name='/', request=request)
+    elif 'su' in session:
         log.warn("Su logout")
         del session['su']
         session.save()

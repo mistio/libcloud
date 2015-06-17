@@ -223,6 +223,8 @@ SOCIAL_AUTH_SETTINGS = {
     'SOCIAL_AUTH_STORAGE': 'mist.core.social_auth.MistSocialAuthStorage',
     'SOCIAL_AUTH_USER_MODEL': 'mist.core.model.User',
     'SOCIAL_AUTH_STRATEGY': 'mist.core.social_auth.BeakerStrategy',
+    # the LOGGEDIN_FUNCTION is only used when the user is trying to disconnect
+    # to make sure that he is logged in. currenlty it is not used
     'SOCIAL_AUTH_LOGGEDIN_FUNCTION': 'mist.core.social_auth.login_required',
     'SOCIAL_AUTH_LOGIN_REDIRECT_URL': '/',
 
@@ -252,6 +254,12 @@ SOCIAL_AUTH_SETTINGS = {
         # such user then the process is stopped.
         , 'mist.core.social_auth.auth_allowed'
 
+        # checks if the provider is among the untrusted providers
+        # and then hits an endpoint to check if the email has been
+        # verified. untrusted are providers that do not enforce email
+        # validation like Github.
+        , 'mist.core.social_auth.ensure_email_is_verified'
+
         # Checks if the current social-account is already associated in the site.
         , 'social.pipeline.social_auth.social_user'
 
@@ -279,7 +287,25 @@ SOCIAL_AUTH_SETTINGS = {
 
         # Update the user record with any changed info from the auth service.
         # , 'social.pipeline.user.user_details'
-    )
+    ),
+
+    'SOCIAL_AUTH_DISCONNECT_PIPELINE': (
+        # Verifies that the social association can be disconnected from the current
+        # user (ensure that the user login mechanism is not compromised by this
+        # disconnection).
+        'mist.core.social_auth.allowed_to_disconnect'
+
+        # Collects the social associations to disconnect.
+        , 'social.pipeline.disconnect.get_entries'
+
+        # Revoke any access_token when possible.
+        , 'social.pipeline.disconnect.revoke_tokens'
+
+        # Removes the social associations.
+        , 'mist.core.social_auth.disconnect'
+    ),
+
+    'SOCIAL_AUTH_UNTRUSTED_PROVIDERS': ['github']
 
 }
 
