@@ -1726,12 +1726,6 @@ def psa_login(request):
 @psa('social.complete')
 def complete(request, *args, **kwargs):
     do_login = monadic_login_user(request)
-    try:
-        user_from_request(request)
-    except UserUnauthorizedError:
-        pass
-    else:
-        raise RedirectError('/')
     do_complete(backend=request.backend, login=do_login, user=None,
                 redirect_name=None, request=request)
     raise UserUnauthorizedError
