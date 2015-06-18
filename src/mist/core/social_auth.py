@@ -351,9 +351,7 @@ class SocialAuthUserWrapper(object):
     def provider(self):
         provider = self.social_auth_user.provider_str
         if provider is None:
-            return None
-        if self.social_auth_user.is_provider_unicode:
-            provider = provider.encode('unicode', 'ignore')
+            return ''
         return provider
 
     @provider.setter
