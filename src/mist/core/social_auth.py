@@ -14,11 +14,11 @@ from social.strategies.utils import get_current_strategy
 from social.strategies.pyramid_strategy import PyramidStrategy
 from mist.core.helpers import user_from_field, user_from_request
 from mist.core.model import User, UserNotFoundError, SocialAuthUser
+from social.pipeline.user import create_user as pipeline_create_user
 from mist.core.exceptions import UserUnauthorizedError, RedirectError
 from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidden, NotAllowedToDisconnect
 
 log = logging.getLogger(__name__)
-
 
 def auth_allowed(backend, details, response, *args, **kwargs):
     if 'request' not in kwargs:
@@ -83,6 +83,15 @@ def disconnect(strategy, entries, user_storage, *args, **kwargs):
     session = request.environ['beaker.session']
     session.delete()
 
+def create_user(strategy, details, user=None, *args, **kwargs):
+    if user:
+        return {'is_new': False}
+
+    session = kwargs['request'].environ['beaker.session']
+    if 'register_user' in session and session['register_user']:
+        return pipeline_create_user(strategy, details, None, args, kwargs)
+    else:
+        raise AuthForbidden("No such user in the database")
 
 def login_required(request):
     return getattr(request, 'user', None) is not None
@@ -143,33 +152,36 @@ class MistUserMixin(UserMixin):
             user = User().get_from_field(field, value)
             return user
         except UserNotFoundError:
-            session = kwargs['request'].environ['beaker.session']
-            if 'register_user' in session and session['register_user']:
-                if 'email' in kwargs and kwargs['email']:
-                    user = User()
-                    user.email = kwargs['email'].lower()
-                    if 'name' in kwargs['email']:
-                        name = kwargs['name']
-                        user.first_name = name[0]
-                        user.last_name = name[1] if len(name) > 1 else ''
-                    if 'first_name' in kwargs:
-                        user.first_name = kwargs['first_name']
-                    if 'firstname' in kwargs:
-                        user.first_name = kwargs['firstname']
-                    if 'last_name' in kwargs:
-                        user.last_name = kwargs['last_name']
-                    if 'lastname' in kwargs:
-                        user.last_name = kwargs['lastname']
-                    if 'username' in kwargs:
-                        user.username = kwargs['username']
-                    user.registration_date = time.time()
-                    user.status = 'confirmed'
-                    user.create()
-                    return user
-                else:
-                    raise ValueError('No email supplied from the authentication provider to create the user')
+            return None
+
+    @classmethod
+    def create_user(cls, *args, **kwargs):
+        if 'email' in kwargs and kwargs['email']:
+            if 'username' in kwargs:
+                username = kwargs['username']
             else:
-                return None
+                username = ''
+            user = User()
+            user.email = kwargs['email'].lower()
+            if 'name' in kwargs['email']:
+                name = kwargs['name']
+                user.first_name = name[0]
+                user.last_name = name[1] if len(name) > 1 else ''
+            if 'first_name' in kwargs:
+                user.first_name = kwargs['first_name']
+            if 'firstname' in kwargs:
+                user.first_name = kwargs['firstname']
+            if 'last_name' in kwargs:
+                user.last_name = kwargs['last_name']
+            if 'lastname' in kwargs:
+                user.last_name = kwargs['lastname']
+            user.username = username
+            user.registration_date = time.time()
+            user.status = 'confirmed'
+            user.create()
+            return user
+        else:
+            raise ValueError('No email supplied from the authentication provider to create the user')
 
     @classmethod
     def get_users_by_email(cls, email):

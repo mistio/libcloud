@@ -278,6 +278,11 @@ SOCIAL_AUTH_SETTINGS = {
         # Create a user account if we haven't found one yet.
         # , 'social.pipeline.user.create_user'
 
+        # This method is a proxy for the create_user of the pipeline
+        # it will allow the calling of the pipeline method only if the register_new_user
+        # flag is set to true otherwise it will raise an exception
+        , 'mist.core.social_auth.create_user'
+
         # Create the record that associated the social account with this user.
         , 'social.pipeline.social_auth.associate_user'
 
