@@ -214,6 +214,8 @@ class MistUserMixin(UserMixin):
             provider = provider.encode('ascii', 'ignore')
         if uid is not None and isinstance(uid, unicode):
             uid = uid.encode('ascii', 'ignore')
+        else:
+            uid = str(uid)
         try:
             social_auth_user = SocialAuthUser()
             social_auth_user.get_from_multiple_fields({'provider_str': provider, 'uid_str': uid})
