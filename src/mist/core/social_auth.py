@@ -20,6 +20,7 @@ from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidde
 
 log = logging.getLogger(__name__)
 
+
 def auth_allowed(backend, details, response, *args, **kwargs):
     if 'request' not in kwargs:
         raise AuthException('Request not present in the pipeline args')
@@ -83,6 +84,7 @@ def disconnect(strategy, entries, user_storage, *args, **kwargs):
     session = request.environ['beaker.session']
     session.delete()
 
+
 def create_user(strategy, details, user=None, *args, **kwargs):
     if user:
         return {'is_new': False}
@@ -92,6 +94,7 @@ def create_user(strategy, details, user=None, *args, **kwargs):
         return pipeline_create_user(strategy, details, None, args, kwargs)
     else:
         raise AuthForbidden("No such user in the database")
+
 
 def login_required(request):
     return getattr(request, 'user', None) is not None
@@ -222,7 +225,7 @@ class MistUserMixin(UserMixin):
     @classmethod
     def get_social_auth_for_user(cls, user, provider=None, uid=None):
         """Return all the UserSocialAuth instances for given user"""
-        log.info('Social auth library asked for the social auth for user %s, %s, %s')
+        log.info('Social auth library asked for the social auth for user %s, %s, %s' % (user.email, provider, uid))
         try:
             social_auth_users = SocialAuthUser.get_all_social_auth_instances_for_user(str(user._dict['_id']))
             social_auth_user_wrappers = [SocialAuthUserWrapper(social_auth_user) for social_auth_user in
@@ -239,10 +242,10 @@ class MistUserMixin(UserMixin):
             'with %s, %s, %s provider %s and uid %s' % (user.first_name, user.last_name, user.email, provider, uid))
 
         try:
-            SocialAuthUser().get_from_multiple_fields(
-                {'provider_str': provider if not isinstance(provider, unicode) else provider.encode('ascii', 'ignore'),
-                 'uid_str': uid if not isinstance(uid, unicode) else uid.encode('ascii', 'ignore')
-                 })
+            SocialAuthUser().get_from_multiple_fields({
+                'provider_str': provider.encode('ascii', 'ignore') if isinstance(provider, unicode) else str(provider),
+                'uid_str': uid.encode('ascii', 'ignore') if isinstance(uid, unicode) else str(uid)
+                })
         except NotFoundError:
             pass
         else:
@@ -353,26 +356,20 @@ class SocialAuthUserWrapper(object):
 
     @provider.setter
     def provider(self, value):
-        value = '' if value is None else value.encode('ascii', 'ignore') if isinstance(value, unicode) else value
         log.info('Setting value %s as provider in SocialAuthUser' % value)
-        self.social_auth_user.is_provider_unicode = isinstance(value, unicode)
-        self.social_auth_user.provider_str = value
+        self.social_auth_user.provider_str = '' if value is None else value.encode('ascii', 'ignore') if isinstance(value, unicode) else value
 
     @property
     def uid(self):
         uid = self.social_auth_user.uid_str
         if uid is None:
-            return None
-        if self.social_auth_user.is_uid_unicode:
-            uid = uid.encode('unicode', 'ignore')
+            return ''
         return uid
 
     @uid.setter
     def uid(self, value):
-        value = '' if value is None else value.encode('ascii', 'ignore') if isinstance(value, unicode) else value
         log.info('Setting value %s as uid in SocialAuthUser' % value)
-        self.social_auth_user.is_uid_unicode = isinstance(value, unicode)
-        self.social_auth_user.uid_str = value
+        self.social_auth_user.uid_str = value.encode('ascii', 'ignore') if isinstance(value, unicode) else str(value)
 
     def get_backend(self, strategy=None):
         strategy = strategy or get_current_strategy()

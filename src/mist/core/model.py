@@ -555,8 +555,6 @@ class SocialAuthUser(OODictMongo):
     access_token = StrField()
     provider_str = StrField()
     uid_str = StrField()
-    is_uid_unicode = BoolField()
-    is_provider_unicode = BoolField()
     extra_data = DictField()
 
     def __init__(self, _dict=None, mongo_client=None, memcache_client=None):
@@ -585,5 +583,8 @@ class SocialAuthUser(OODictMongo):
         ret = []
         if user_id is not None:
             social_auth_users_cursor = db.social_auth_users.find({'mongodb_user_id': ObjectId(user_id)})
+            log.info("Social auth users are %s" % db.social_auth_users.find({'mongodb_user_id': ObjectId(user_id)}).count())
+            for sau in social_auth_users_cursor:
+                log.info("%s" % sau.uid_str)
             ret = [SocialAuthUser(_dict=sau) for sau in social_auth_users_cursor]
         return ret
