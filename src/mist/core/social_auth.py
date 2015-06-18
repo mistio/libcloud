@@ -144,6 +144,9 @@ class MistUserMixin(UserMixin):
         if 'email' in kwargs:
             field = 'email'
             value = kwargs['email']
+        elif 'username' in kwargs:
+            field = 'username'
+            value = kwargs['username']
         else:
             raise AuthException('No username or email returned by the provider')
         if value is not None and isinstance(value, unicode):
