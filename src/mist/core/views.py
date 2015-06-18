@@ -1728,7 +1728,7 @@ def psa_register(request):
     try:
         user_from_request(request)
     except UserUnauthorizedError:
-        session = request.environ['breaker.session']
+        session = request.environ['beaker.session']
         session['register_user'] = True
         session.save()
     else:
