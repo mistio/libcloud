@@ -164,6 +164,7 @@ class MistUserMixin(UserMixin):
     @classmethod
     def create_user(cls, *args, **kwargs):
         if 'email' in kwargs and kwargs['email']:
+            log.info('Social auth library wants to create a new User with email %s' % kwargs['email'])
             if 'username' in kwargs:
                 username = kwargs['username']
             else:
@@ -209,7 +210,7 @@ class MistUserMixin(UserMixin):
     @classmethod
     def get_social_auth(cls, provider, uid):
         """Return UserSocialAuth for given provider and uid"""
-        log.info('Social auth library requested user with id %s from provider %s' % (uid, provider))
+        log.info('Social auth library requested the social auth user with id %s from provider %s' % (uid, provider))
         social_auth_user_wrapper = None
         if provider is not None and isinstance(provider, unicode):
             provider = provider.encode('ascii', 'ignore')
@@ -228,7 +229,7 @@ class MistUserMixin(UserMixin):
     @classmethod
     def get_social_auth_for_user(cls, user, provider=None, uid=None):
         """Return all the UserSocialAuth instances for given user"""
-        log.info('Social auth library asked for the social auth for user %s, %s, %s' % (user.email, provider, uid))
+        log.info('Social auth library requested the social auths for user %s, %s, %s' % (user.email, provider, uid))
         try:
             social_auth_users = SocialAuthUser.get_all_social_auth_instances_for_user(str(user._dict['_id']))
             social_auth_user_wrappers = [SocialAuthUserWrapper(social_auth_user) for social_auth_user in
@@ -241,7 +242,7 @@ class MistUserMixin(UserMixin):
     def create_social_auth(cls, user, uid, provider):
         """Create a UserSocialAuth instance for given user"""
         log.info(
-            'Social auth library requested to crete a SocialAuthUserModel '
+            'Social auth library requested to create a SocialAuthUserModel '
             'with %s, %s, %s provider %s and uid %s' % (user.first_name, user.last_name, user.email, provider, uid))
 
         try:
