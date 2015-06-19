@@ -49,6 +49,7 @@ def auth_allowed(backend, details, response, *args, **kwargs):
 
 def monadic_login_user(request):
     def login_user(backend, user, social_user):
+        log.info("Logging in user for request: %s\nwith email: %s" % (request, user.email))
         if user is None or social_user is None:
             raise ValueError
         session = request.environ['beaker.session']
