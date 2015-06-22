@@ -1738,6 +1738,8 @@ def psa_register(request):
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
 @psa('social.auth.complete')
 def complete(request, *args, **kwargs):
+    session = request.environ['beaker.session']
+    session['register_user'] = False
     do_login = monadic_login_user(request)
     do_complete(backend=request.backend, login=do_login, user=None,
                 redirect_name=None, request=request)

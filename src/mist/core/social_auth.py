@@ -22,7 +22,7 @@ from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidde
 log = logging.getLogger(__name__)
 
 
-def auth_allowed(backend, details, response, *args, **kwargs):
+def auth_allowed(backend, details, verified_emails, response, *args, **kwargs):
     if 'request' not in kwargs:
         raise AuthException('Request not present in the pipeline args')
     try:
@@ -32,12 +32,12 @@ def auth_allowed(backend, details, response, *args, **kwargs):
     else:
         if user is not None:
             raise RedirectError('/')
-    verified_emails = kwargs['verified_emails']
     provider = backend.name
     provider = provider.encode('ascii', 'ignore') if isinstance(provider, unicode) else provider
     session = kwargs['request'].environ['beaker.session']
     register_user = 'register_user' in session and session['register_user']
-    if len(verified_emails) == 0:
+    del session['register_user']
+    if not verified_emails or len(verified_emails) == 0:
         if provider == 'github':
             # Search based on the user id of the github user id
             # This should be used as the last resort for a user that has already been connected with an existing account
@@ -47,7 +47,10 @@ def auth_allowed(backend, details, response, *args, **kwargs):
                 social_auth_user.get_from_multiple_fields({'provider_str': provider, 'uid_str': uid})
                 try:
                     user = user_from_field('_id', ObjectId(social_auth_user.mongodb_user_id))
-                    return {'user': user}
+                    return {
+                        'user': user,
+                        'register_user': register_user
+                    }
                 except UserNotFoundError:
                     pass
             except NotFoundError:
@@ -67,14 +70,20 @@ def auth_allowed(backend, details, response, *args, **kwargs):
                 user = user_from_field('email', email)
                 if not register_user:
                     # if we are not trying to register a user then the user that we found is returned
-                    return {'user': user}
+                    return {
+                        'user': user,
+                        'register_user': register_user
+                    }
                 else:
                     raise AuthForbidden('There is already a user with email %s in the database. '
                                         'Can not register please sign in' % email)
             except UserNotFoundError:
                 pass
         if register_user:
-            return {}
+            return {
+                'user': None,
+                'register_user': register_user
+            }
         raise AuthForbidden('No user found with one of the emails given by the provider')
 
 
@@ -117,12 +126,11 @@ def disconnect(strategy, entries, user_storage, *args, **kwargs):
     session.delete()
 
 
-def create_user(strategy, details, user=None, *args, **kwargs):
+def create_user(strategy, details, register_user, user=None, *args, **kwargs):
     if user:
         return {'is_new': False}
 
-    session = kwargs['request'].environ['beaker.session']
-    if 'register_user' in session and session['register_user']:
+    if register_user:
         return pipeline_create_user(strategy, details, None, args, kwargs)
     else:
         raise AuthForbidden("No such user in the database")
