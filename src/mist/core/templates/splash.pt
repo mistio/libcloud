@@ -212,6 +212,9 @@
 
                     <p>By signing up, you agree to our <a class="signup-tos-btn" data-inline="true">terms of service</a>.</p>
 
+                    <div><a id="signup-google">Sign up with Google</a></div>
+                    <div><a id="signup-github">Sign up with GitHub</a></div>
+
                     <div class="ajax-loader"></div>
                     <div class="ajax-error"></div>
 
@@ -288,7 +291,9 @@
                 <label class="modal-label">Password :</label>
                 <input type="password" id="signin-password" name="password"/>
 
-                <a id="signin-forgot">Forgot your password?</a>
+                <div><a id="signin-forgot">Forgot your password?</a></div>
+                <div><a id="signin-google">Sign in with Google</a></div>
+                <div><a id="signin-github">Sign in with GitHub</a></div>
 
                 <div class="ajax-loader"></div>
                 <div class="ajax-error"></div>
