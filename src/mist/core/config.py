@@ -259,7 +259,7 @@ SOCIAL_AUTH_SETTINGS = {
         # and then hits an endpoint to check if the email has been
         # verified. untrusted are providers that do not enforce email
         # validation like Github.
-        , 'mist.core.social_auth.ensure_email_is_verified'
+        , 'mist.core.social_auth.get_verified_emails'
 
         # This method is a proxy for the create_user of the pipeline
         # it will allow the calling of the pipeline method only if the register_new_user
