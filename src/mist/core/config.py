@@ -227,6 +227,7 @@ SOCIAL_AUTH_SETTINGS = {
     # to make sure that he is logged in. currenlty it is not used
     'SOCIAL_AUTH_LOGGEDIN_FUNCTION': 'mist.core.social_auth.login_required',
     'SOCIAL_AUTH_LOGIN_REDIRECT_URL': '/',
+    'SOCIAL_AUTH_GITHUB_SCOPE': ['user'],
 
     'SOCIAL_AUTH_AUTHENTICATION_BACKENDS': (
         'social.backends.google.GoogleOAuth2',

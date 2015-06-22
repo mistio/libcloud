@@ -2,6 +2,7 @@ import logging
 
 import time
 import hashlib
+from urllib2 import HTTPError
 from bson.objectid import ObjectId
 from mist.core.config import CORE_URI
 from datetime import datetime, timedelta
@@ -101,8 +102,22 @@ def login_required(request):
     return getattr(request, 'user', None) is not None
 
 
-def ensure_email_is_verified(backend, details, **kwargs):
-    return {}
+def ensure_email_is_verified(backend, details, *args, **kwargs):
+    log.info('Access token is %s for provider %s' % (kwargs['response']['access_token'], backend.name))
+    provider = backend.name
+    provider = provider.encode('ascii', 'ignore') if isinstance(provider, unicode) else provider
+    if provider == 'github':
+        try:
+            verified_emails = map(lambda x: x['email'].encode('ascii', 'ignore'), filter(lambda x: x['verified'], backend._user_data(kwargs['response']['access_token'], '/emails')))
+        except HTTPError:
+            log.info('Could not get the emails of the github user. Error is %s' % HTTPError.msg)
+            verified_emails = []
+    else:
+        verified_emails = []
+    log.info('Verified emails are: %s' % verified_emails)
+    return {
+        'verified_emails': verified_emails
+    }
 
 
 class MistUserMixin(UserMixin):
