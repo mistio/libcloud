@@ -132,7 +132,7 @@ def login_required(request):
     return getattr(request, 'user', None) is not None
 
 
-def get_verified_emails(backend, *args, **kwargs):
+def get_verified_emails(backend, details, *args, **kwargs):
     """
     If the provider is GitHub then the method will try to fetch the verfied emails and build a list
     with them otherwise the list of verified emails is going to be the email sent by Google
@@ -154,8 +154,10 @@ def get_verified_emails(backend, *args, **kwargs):
             verified_emails = []
     else:
         # Currently authenticating via google means that the user's email is verified
-        verified_emails = [kwargs['email'].encode('ascii', 'ignore') if isinstance(kwargs['email'], unicode)
-                           else kwargs['email']]
+        if 'email' not in details:
+            raise AuthForbidden("No email returned by the provider")
+        verified_emails = [details.get('email').encode('ascii', 'ignore') if isinstance(details.get('email'), unicode)
+                           else details.get('email')]
     log.info('Verified emails are: %s' % verified_emails)
     return {'verified_emails': verified_emails}
 
