@@ -32,20 +32,50 @@ def auth_allowed(backend, details, response, *args, **kwargs):
     else:
         if user is not None:
             raise RedirectError('/')
-    email = details.get('email')
-    if email is None:
-        return AuthException('Did not get an email from the authentication provider')
-    if isinstance(email, unicode):
-        email = email.encode('ascii', 'ignore')
-    try:
-        user = user_from_field('email', email)
-        return {'user': user}
-    except UserNotFoundError:
-        session = kwargs['request'].environ['beaker.session']
-        if 'register_user' not in session:
-            raise AuthForbidden(backend)
+    verified_emails = kwargs['verified_emails']
+    provider = backend.name
+    provider = provider.encode('ascii', 'ignore') if isinstance(provider, unicode) else provider
+    session = kwargs['request'].environ['beaker.session']
+    register_user = 'register_user' in session and session['register_user']
+    if len(verified_emails) == 0:
+        if provider == 'github':
+            # Search based on the user id of the github user id
+            # This should be used as the last resort for a user that has already been connected with an existing account
+            uid = kwargs['uid']
+            try:
+                social_auth_user = SocialAuthUser()
+                social_auth_user.get_from_multiple_fields({'provider_str': provider, 'uid_str': uid})
+                try:
+                    user = user_from_field('_id', ObjectId(social_auth_user.mongodb_user_id))
+                    return {'user': user}
+                except UserNotFoundError:
+                    pass
+            except NotFoundError:
+                pass
+            if register_user:
+                raise AuthForbidden("Can't register user that has no emails verified in github")
+            else:
+                raise AuthForbidden("Can't login user because no user found connected with uid supplied by github has "
+                                    "been found")
         else:
+            # Search based on the uid is allowed for now only for github users. Otherwise an exception is raised
+            raise AuthForbidden('No verified emails given by the provider')
+    else:
+        # Else based on the verified emails
+        for email in verified_emails:
+            try:
+                user = user_from_field('email', email)
+                if not register_user:
+                    # if we are not trying to register a user then the user that we found is returned
+                    return {'user': user}
+                else:
+                    raise AuthForbidden('There is already a user with email %s in the database. '
+                                        'Can not register please sign in' % email)
+            except UserNotFoundError:
+                pass
+        if register_user:
             return {}
+        raise AuthForbidden('No user found with one of the emails given by the provider')
 
 
 def monadic_login_user(request):
@@ -104,6 +134,8 @@ def login_required(request):
 
 def get_verified_emails(backend, *args, **kwargs):
     """
+    If the provider is GitHub then the method will try to fetch the verfied emails and build a list
+    with them otherwise the list of verified emails is going to be the email sent by Google
     :param backend: the backend used for authentication
     :return: a list of all the verified emails for the user
     """
@@ -122,11 +154,10 @@ def get_verified_emails(backend, *args, **kwargs):
             verified_emails = []
     else:
         # Currently authenticating via google means that the user's email is verified
-        verified_emails = [kwargs['email']]
+        verified_emails = [kwargs['email'].encode('ascii', 'ignore') if isinstance(kwargs['email'], unicode)
+                           else kwargs['email']]
     log.info('Verified emails are: %s' % verified_emails)
-    return {
-        'verified_emails': verified_emails
-    }
+    return {'verified_emails': verified_emails}
 
 
 class MistUserMixin(UserMixin):

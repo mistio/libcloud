@@ -250,16 +250,16 @@ SOCIAL_AUTH_SETTINGS = {
         # defined).
         # , 'social.pipeline.social_auth.auth_allowed'
 
-        # Used instead of the standard auth_allowed function because it checks
-        # if there is a user with the email given in the database. If there is no
-        # such user then the process is stopped.
-        , 'mist.core.social_auth.auth_allowed'
-
         # checks if the provider is among the untrusted providers
         # and then hits an endpoint to check if the email has been
         # verified. untrusted are providers that do not enforce email
         # validation like Github.
         , 'mist.core.social_auth.get_verified_emails'
+
+        # Used instead of the standard auth_allowed function because it checks
+        # if there is a user with the email given in the database. If there is no
+        # such user then the process is stopped.
+        , 'mist.core.social_auth.auth_allowed'
 
         # This method is a proxy for the create_user of the pipeline
         # it will allow the calling of the pipeline method only if the register_new_user
