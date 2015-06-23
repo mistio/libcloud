@@ -227,34 +227,32 @@ class MistUserMixin(UserMixin):
             return None
 
     @classmethod
-    def create_user(cls, *args, **kwargs):
-        if 'email' in kwargs and kwargs['email']:
-            log.info('Social auth library wants to create a new User with email %s' % kwargs['email'])
-            if 'username' in kwargs:
-                username = kwargs['username']
-            else:
-                username = ''
-            user = User()
-            user.email = kwargs['email'].lower()
-            if 'name' in kwargs['email']:
-                name = kwargs['name']
-                user.first_name = name[0]
-                user.last_name = name[1] if len(name) > 1 else ''
-            if 'first_name' in kwargs:
-                user.first_name = kwargs['first_name']
-            if 'firstname' in kwargs:
-                user.first_name = kwargs['firstname']
-            if 'last_name' in kwargs:
-                user.last_name = kwargs['last_name']
-            if 'lastname' in kwargs:
-                user.last_name = kwargs['lastname']
-            user.username = username
-            user.registration_date = time.time()
-            user.status = 'confirmed'
-            user.create()
-            return user
+    def create_user(cls, verified_emails, *args, **kwargs):
+        email = verified_emails[0]
+        log.info('Social auth library wants to create a new User with email %s(from %s)' % (email, verified_emails))
+        if 'username' in kwargs:
+            username = kwargs['username']
         else:
-            raise ValueError('No email supplied from the authentication provider to create the user')
+            username = ''
+        user = User()
+        user.email = email.lower()
+        if 'name' in kwargs:
+            name = kwargs['name']
+            user.first_name = name[0]
+            user.last_name = name[1] if len(name) > 1 else ''
+        if 'first_name' in kwargs:
+            user.first_name = kwargs['first_name']
+        if 'firstname' in kwargs:
+            user.first_name = kwargs['firstname']
+        if 'last_name' in kwargs:
+            user.last_name = kwargs['last_name']
+        if 'lastname' in kwargs:
+            user.last_name = kwargs['lastname']
+        user.username = username
+        user.registration_date = time.time()
+        user.status = 'confirmed'
+        user.create()
+        return user
 
     @classmethod
     def get_users_by_email(cls, email):
