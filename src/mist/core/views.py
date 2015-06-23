@@ -1712,7 +1712,7 @@ def socketio(request):
     return {}
 
 @view_config(route_name='social.auth.login', request_method='GET')
-@psa('social.auth.complete')
+@psa()
 def psa_login(request):
     try:
         user_from_request(request)
@@ -1723,7 +1723,7 @@ def psa_login(request):
     return do_auth(backend=request.backend, redirect_name=None)
 
 @view_config(route_name='social.auth.register', request_method='GET')
-@psa('social.auth.complete')
+@psa()
 def psa_register(request):
     try:
         user_from_request(request)
@@ -1736,7 +1736,7 @@ def psa_register(request):
     return do_auth(backend=request.backend, redirect_name=None)
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
-@psa('social.auth.complete')
+@psa()
 def complete(request, *args, **kwargs):
     session = request.environ['beaker.session']
     session['register_user'] = False
