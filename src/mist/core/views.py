@@ -57,6 +57,9 @@ from mist.core.social_auth import monadic_login_user
 ## from mist.io.views import *
 from mist.core import exceptions
 
+from social.exceptions import AuthException, AuthForbidden, AuthCanceled, AuthFailed, NotAllowedToDisconnect, \
+    AuthAlreadyAssociated
+
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
@@ -836,7 +839,10 @@ def logout(request):
         backend = load_backend(strategy, backend_name, '')
         social_user = SocialAuthUser()
         social_user.get_from_field('secondary_id', session['association_id'])
-        do_disconnect(backend, user, session['association_id'], redirect_name='/', request=request)
+        try:
+            do_disconnect(backend, user, session['association_id'], redirect_name='/', request=request)
+        except NotAllowedToDisconnect:
+            raise RedirectError('/')
     elif 'su' in session:
         log.warn("Su logout")
         del session['su']
@@ -1741,6 +1747,9 @@ def complete(request, *args, **kwargs):
     session = request.environ['beaker.session']
     session['register_user'] = False
     do_login = monadic_login_user(request)
-    do_complete(backend=request.backend, login=do_login, user=None,
-                redirect_name=None, request=request)
-    raise UserUnauthorizedError
+    try:
+        do_complete(backend=request.backend, login=do_login, user=None,
+                    redirect_name=None, request=request)
+    except (AuthException, AuthForbidden, AuthCanceled, AuthFailed, AuthAlreadyAssociated, ValueError) as e:
+        pass
+    raise RedirectError('/')
