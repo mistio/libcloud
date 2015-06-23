@@ -37,61 +37,6 @@ class MainConnection(mist.io.sock.MainConnection):
         return super(MainConnection, self).on_close()
 
 
-class ShellConnection(mist.io.sock.ShellConnection):
-    def on_open(self, conn_info):
-        super(ShellConnection, self).on_open(conn_info)
-        ip, user_agent, session_id = mist.io.sock.get_conn_info(conn_info)
-        self.log_kwargs = {'ip': ip,
-                           'user_agent': user_agent,
-                           'shell_id': self.session_id,
-                           'email': self.user.email,
-                           'event_type': 'shell'}
-        self.started_at = 0
-        self.capture = []
-        self.provider = ''
-
-    def on_shell_open(self, data):
-        self.started_at = time.time()
-        super(ShellConnection, self).on_shell_open(data)
-        self.log_kwargs.update(self.ssh_info)
-        log_event(action='open', **self.log_kwargs)
-
-    def emit_shell_data(self, data):
-        # capture data coming from server to termjs
-        self.capture.append((time.time(), 'data', data))
-        super(ShellConnection, self).emit_shell_data(data)
-
-    def on_shell_resize(self, columns, rows):
-        # capture term resize event coming from termjs to server
-        self.capture.append((time.time(), 'resize', (columns, rows)))
-        super(ShellConnection, self).on_shell_resize(columns, rows)
-
-    def on_close(self):
-        if self.ssh_info:
-            # if not self.ssh_info then namespace initialized
-            # but shell_open has happened
-            if self.capture:
-                # save captured data
-                capture = mist.core.model.ShellCapture()
-                capture.email = self.user.email
-                capture.capture_id = self.session_id
-                capture.backend_id = self.ssh_info['backend_id']
-                capture.machine_id = self.ssh_info['machine_id']
-                capture.key_id = self.ssh_info.get('key_id')
-                capture.host = self.ssh_info['host']
-                capture.ssh_user = self.ssh_info.get('ssh_user')
-                capture.started_at = self.started_at
-                capture.finished_at = time.time()
-                capture.columns = self.ssh_info['columns']
-                capture.rows = self.ssh_info['rows']
-                capture.capture = [(tstamp - self.capture[0][0], event, data)
-                                   for tstamp, event, data in self.capture]
-                capture.save()
-        self.log_kwargs.update(self.ssh_info)
-        log_event(action='close', **self.log_kwargs)
-        return super(ShellConnection, self).on_close()
-
-
 class LogsConsumer(Consumer):
     def __init__(self, email, callback,
                  amqp_url='amqp://guest:guest@127.0.0.1/'):
@@ -222,7 +167,7 @@ def make_router():
     return SockJSRouter(
         MultiplexConnection.get(
             main=MainConnection,
-            shell=ShellConnection,
+            shell=mist.io.sock.ShellConnection,
             logs=LogsConnection,
             manage_logs=ManageLogsConnection,
         ),
