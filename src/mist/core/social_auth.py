@@ -166,6 +166,8 @@ def get_verified_emails(backend, details, *args, **kwargs):
             raise AuthForbidden("No email returned by the provider")
         verified_emails = [details.get('email').encode('ascii', 'ignore') if isinstance(details.get('email'), unicode)
                            else details.get('email')]
+    # this is done to prevent duplicate emails being passed on to the rest of the pipeline
+    verified_emails = set(verified_emails)
     log.info('Verified emails are: %s' % verified_emails)
     return {'verified_emails': verified_emails}
 
