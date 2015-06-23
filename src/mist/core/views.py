@@ -1718,7 +1718,7 @@ def socketio(request):
     return {}
 
 @view_config(route_name='social.auth.login', request_method='GET')
-@psa()
+@psa('social.auth.complete')
 def psa_login(request):
     try:
         user_from_request(request)
@@ -1729,7 +1729,7 @@ def psa_login(request):
     return do_auth(backend=request.backend, redirect_name=None)
 
 @view_config(route_name='social.auth.register', request_method='GET')
-@psa()
+@psa('social.auth.complete')
 def psa_register(request):
     try:
         user_from_request(request)
@@ -1751,5 +1751,5 @@ def complete(request, *args, **kwargs):
         do_complete(backend=request.backend, login=do_login, user=None,
                     redirect_name=None, request=request)
     except (AuthException, AuthForbidden, AuthCanceled, AuthFailed, AuthAlreadyAssociated, ValueError) as e:
-        log.error("There has been an exception while authenticating %s" % e)
+        log.error("There has been an exception while authenticating %s, %s, %s" % (e, e.message, e.args))
     raise RedirectError('/')
