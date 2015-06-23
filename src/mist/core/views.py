@@ -1751,5 +1751,5 @@ def complete(request, *args, **kwargs):
         do_complete(backend=request.backend, login=do_login, user=None,
                     redirect_name=None, request=request)
     except (AuthException, AuthForbidden, AuthCanceled, AuthFailed, AuthAlreadyAssociated, ValueError) as e:
-        pass
+        log.error("There has been an exception while authenticating %s" % e)
     raise RedirectError('/')
