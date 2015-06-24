@@ -12,6 +12,7 @@ class ShellHubWorker(mist.io.hub.shell.ShellHubWorker):
         super(ShellHubWorker, self).__init__(*args, **kwargs)
         self.capture = []
         self.capture_started_at = 0
+        self.user = mist.core.helpers.user_from_email(self.params['email'])
 
     def on_ready(self, msg=''):
         super(ShellHubWorker, self).on_ready(msg)
