@@ -50,8 +50,8 @@ import mist.io.views
 
 import mist.core.sockio
 
-from social.apps.pyramid_app.utils import psa, load_backend, load_strategy
-from social.actions import do_auth, do_complete, do_disconnect
+from social.apps.pyramid_app.utils import psa
+from social.actions import do_auth, do_complete
 from mist.core.social_auth import monadic_login_user
 
 ## from mist.io.views import *
@@ -832,18 +832,7 @@ def logout(request):
 
     """
     session = request.environ['beaker.session']
-    if 'using_external_auth' in session and session['using_external_auth']:
-        user = user_from_field('email', session['email'])
-        strategy = load_strategy(request)
-        backend_name = session['backend']
-        backend = load_backend(strategy, backend_name, '')
-        social_user = SocialAuthUser()
-        social_user.get_from_field('secondary_id', session['association_id'])
-        try:
-            do_disconnect(backend, user, session['association_id'], redirect_name='/', request=request)
-        except NotAllowedToDisconnect:
-            raise RedirectError('/')
-    elif 'su' in session:
+    if 'su' in session:
         log.warn("Su logout")
         del session['su']
         session.save()
@@ -1734,9 +1723,7 @@ def psa_register(request):
     try:
         user_from_request(request)
     except UserUnauthorizedError:
-        session = request.environ['beaker.session']
-        session['register_user'] = True
-        session.save()
+        pass
     else:
         raise RedirectError('/')
     return do_auth(backend=request.backend, redirect_name=None)
@@ -1744,12 +1731,11 @@ def psa_register(request):
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
 @psa('social.auth.complete')
 def complete(request, *args, **kwargs):
-    session = request.environ['beaker.session']
-    session['register_user'] = False
     do_login = monadic_login_user(request)
     try:
         do_complete(backend=request.backend, login=do_login, user=None,
                     redirect_name=None, request=request)
     except (AuthException, AuthForbidden, AuthCanceled, AuthFailed, AuthAlreadyAssociated, ValueError) as e:
         log.error("There has been an exception while authenticating %s, %s, %s" % (e, e.message, e.args))
+
     raise RedirectError('/')

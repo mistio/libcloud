@@ -5,139 +5,21 @@ import hashlib
 from urllib2 import HTTPError
 from bson.objectid import ObjectId
 from mist.core.config import CORE_URI
+from social.actions import do_disconnect
 from datetime import datetime, timedelta
 from social.utils import build_absolute_uri
 from mist.io.exceptions import NotFoundError
 from social.backends.utils import get_backend
-from social.apps.pyramid_app.utils import get_helper
 from social.storage.base import UserMixin, BaseStorage
 from social.strategies.utils import get_current_strategy
 from social.strategies.pyramid_strategy import PyramidStrategy
 from mist.core.helpers import user_from_field, user_from_request
+from social.apps.pyramid_app.utils import get_helper, load_strategy
 from mist.core.model import User, UserNotFoundError, SocialAuthUser
-from social.pipeline.user import create_user as pipeline_create_user
 from mist.core.exceptions import UserUnauthorizedError, RedirectError
 from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidden, NotAllowedToDisconnect
 
 log = logging.getLogger(__name__)
-
-
-def auth_allowed(backend, details, verified_emails, response, *args, **kwargs):
-    if 'request' not in kwargs:
-        raise AuthException('Request not present in the pipeline args')
-    try:
-        user = user_from_request(kwargs['request'])
-    except UserUnauthorizedError:
-        pass
-    else:
-        if user is not None:
-            raise RedirectError('/')
-    provider = backend.name
-    provider = provider.encode('ascii', 'ignore') if isinstance(provider, unicode) else provider
-    session = kwargs['request'].environ['beaker.session']
-    register_user = 'register_user' in session and session['register_user']
-    del session['register_user']
-    if not verified_emails or len(verified_emails) == 0:
-        if provider == 'github':
-            # Search based on the user id of the github user id
-            # This should be used as the last resort for a user that has already been connected with an existing account
-            uid = kwargs['uid']
-            try:
-                social_auth_user = SocialAuthUser()
-                social_auth_user.get_from_multiple_fields({'provider_str': provider, 'uid_str': uid})
-                try:
-                    user = user_from_field('_id', ObjectId(social_auth_user.mongodb_user_id))
-                    return {
-                        'user': user,
-                        'register_user': register_user
-                    }
-                except UserNotFoundError:
-                    pass
-            except NotFoundError:
-                pass
-            if register_user:
-                raise AuthForbidden("Can't register user that has no emails verified in github")
-            else:
-                raise AuthForbidden("Can't login user because no user found connected with uid supplied by github has "
-                                    "been found")
-        else:
-            # Search based on the uid is allowed for now only for github users. Otherwise an exception is raised
-            raise AuthForbidden('No verified emails given by the provider')
-    else:
-        # Else based on the verified emails
-        for email in verified_emails:
-            try:
-                user = user_from_field('email', email)
-                if not register_user:
-                    # if we are not trying to register a user then the user that we found is returned
-                    return {
-                        'user': user,
-                        'register_user': register_user
-                    }
-                else:
-                    raise AuthForbidden('There is already a user with email %s in the database. '
-                                        'Can not register please sign in' % email)
-            except UserNotFoundError:
-                pass
-        if register_user:
-            return {
-                'user': None,
-                'register_user': register_user
-            }
-        raise AuthForbidden('No user found with one of the emails given by the provider')
-
-
-def monadic_login_user(request):
-    def login_user(backend, user, social_user):
-        log.info("Logging in user for request: %s\nwith email: %s" % (request, user.email))
-        if user is None or social_user is None:
-            raise ValueError
-        session = request.environ['beaker.session']
-        session['email'] = user.email
-        session['using_external_auth'] = True
-        session['backend'] = backend.name
-        session['association_id'] = social_user.social_auth_user.secondary_id
-        session.save()
-
-    if request is None:
-        raise ValueError('Request is None. I am so disappointed with you!!!')
-    return login_user
-
-
-def allowed_to_disconnect(strategy, user, name, user_storage, association_id=None, *args, **kwargs):
-    """Disconnect the social account for the given user"""
-    log.info('Social auth library asked to disconnect user with args %s' % str(kwargs))
-    if 'request' in kwargs:
-        request = kwargs['request']
-        session = request.environ['beaker.session']
-        if 'email' in session:
-            email = session['email']
-            if not email or user.email != email:
-                raise NotAllowedToDisconnect("User's email and email in session do not match!")
-        else:
-            raise NotAllowedToDisconnect('User has no session associated with him')
-    else:
-        raise NotAllowedToDisconnect('User has no session associated with him')
-
-
-def disconnect(strategy, entries, user_storage, *args, **kwargs):
-    request = kwargs['request']
-    session = request.environ['beaker.session']
-    session.delete()
-
-
-def create_user(strategy, details, register_user, user=None, *args, **kwargs):
-    if user:
-        return {'is_new': False}
-
-    if register_user:
-        return pipeline_create_user(strategy, details, None, args, kwargs)
-    else:
-        raise AuthForbidden("No such user in the database")
-
-
-def login_required(request):
-    return getattr(request, 'user', None) is not None
 
 
 def get_verified_emails(backend, details, *args, **kwargs):
@@ -169,8 +51,99 @@ def get_verified_emails(backend, details, *args, **kwargs):
     # this is done to prevent duplicate emails being passed on to the rest of the pipeline
     verified_emails = set(verified_emails)
     log.info('Verified emails are: %s' % verified_emails)
-    return {'verified_emails': verified_emails}
+    return {
+        'verified_emails': verified_emails
+    }
 
+def auth_allowed(backend, details, verified_emails, response, request=None, *args, **kwargs):
+    if not request:
+        raise AuthException('Request not present in the pipeline args')
+    try:
+        user = user_from_request(kwargs['request'])
+    except UserUnauthorizedError:
+        pass
+    else:
+        if user is not None:
+            raise RedirectError('/')
+    provider = backend.name.encode('ascii', 'ignore') if isinstance(backend.name, unicode) else backend.name
+    if not verified_emails or len(verified_emails) == 0:
+        if provider == 'github':
+            # Search based on the user id of the github user id
+            # This should be used as the last resort for a user that has already been connected with an existing account
+            uid = kwargs['uid']
+            try:
+                social_auth_user = SocialAuthUser()
+                social_auth_user.get_from_multiple_fields({'provider_str': provider, 'uid_str': uid})
+                if not social_auth_user:
+                    return {
+                        'user': None
+                    }
+                try:
+                    # Make sure that the user id is correct
+                    user = user_from_field('_id', ObjectId(social_auth_user.mongodb_user_id))
+                    return {
+                        'user': user
+                    }
+                except UserNotFoundError:
+                    return {
+                        'user': None
+                    }
+            except NotFoundError:
+                pass
+        else:
+            # Search based on the uid is allowed for now only for github users. Otherwise an exception is raised
+            raise AuthForbidden('No verified emails given by the provider')
+    else:
+        # Else based on the verified emails
+        for email in verified_emails:
+            try:
+                user = user_from_field('email', email)
+                return {
+                    'user': user
+                }
+            except UserNotFoundError:
+                pass
+        return {
+            'user': None
+        }
+
+def login_required(request):
+    return getattr(request, 'user', None) is not None
+
+def monadic_login_user(request):
+    def login_user(backend, user, social_user):
+        log.info("Logging in user for request: %s\nwith email: %s" % (request, user.email))
+        if user is None or social_user is None:
+            raise ValueError
+        session = request.environ['beaker.session']
+        session['email'] = user.email
+        session.save()
+        # this will revoke all the tokens sent by the provider
+        do_disconnect(backend, user, social_user.social_auth_user.secondary_id, redirect_name='/', request=request)
+
+    if request is None:
+        raise ValueError('Request is None. I am so disappointed with you!!!')
+    return login_user
+
+
+def allowed_to_disconnect(strategy, user, name, user_storage, association_id=None, *args, **kwargs):
+    """Disconnect the social account for the given user"""
+    log.info('Social auth library asked to disconnect user with args %s' % str(kwargs))
+    if 'request' in kwargs:
+        request = kwargs['request']
+        session = request.environ['beaker.session']
+        if 'email' in session:
+            email = session['email']
+            if not email or user.email != email:
+                raise NotAllowedToDisconnect("User's email and email in session do not match!")
+        else:
+            raise NotAllowedToDisconnect('User has no session associated with him')
+    else:
+        raise NotAllowedToDisconnect('User has no session associated with him')
+
+
+def disconnect(strategy, entries, user_storage, *args, **kwargs):
+    pass
 
 class MistUserMixin(UserMixin):
     ################################################################

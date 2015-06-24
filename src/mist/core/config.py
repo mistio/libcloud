@@ -261,10 +261,8 @@ SOCIAL_AUTH_SETTINGS = {
         # such user then the process is stopped.
         , 'mist.core.social_auth.auth_allowed'
 
-        # This method is a proxy for the create_user of the pipeline
-        # it will allow the calling of the pipeline method only if the register_new_user
-        # flag is set to true otherwise it will raise an exception
-        , 'mist.core.social_auth.create_user'
+        # Create a user account if we haven't found one yet.
+        , 'social.pipeline.user.create_user'
 
         # Checks if the current social-account is already associated in the site.
         , 'social.pipeline.social_auth.social_user'
@@ -281,9 +279,6 @@ SOCIAL_AUTH_SETTINGS = {
         # a similar email address. Disabled by default.
         # , 'social.pipeline.social_auth.associate_by_email'
 
-        # Create a user account if we haven't found one yet.
-        # , 'social.pipeline.user.create_user'
-
         # Create the record that associated the social account with this user.
         , 'social.pipeline.social_auth.associate_user'
 
@@ -293,6 +288,9 @@ SOCIAL_AUTH_SETTINGS = {
 
         # Update the user record with any changed info from the auth service.
         # , 'social.pipeline.user.user_details'
+
+        # Revoke all tokens that have been sent from the provider
+        , 'mist.core.social_auth.cleanup_tokens'
     ),
 
     'SOCIAL_AUTH_DISCONNECT_PIPELINE': (
@@ -308,7 +306,7 @@ SOCIAL_AUTH_SETTINGS = {
         , 'social.pipeline.disconnect.revoke_tokens'
 
         # Removes the social associations.
-        , 'mist.core.social_auth.disconnect'
+        # , 'mist.core.social_auth.disconnect'
     ),
 
     'SOCIAL_AUTH_UNTRUSTED_PROVIDERS': ['github']
