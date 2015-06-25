@@ -1717,17 +1717,6 @@ def psa_login(request):
         raise RedirectError('/')
     return do_auth(backend=request.backend, redirect_name=None)
 
-@view_config(route_name='social.auth.register', request_method='GET')
-@psa('social.auth.complete')
-def psa_register(request):
-    try:
-        user_from_request(request)
-    except UserUnauthorizedError:
-        pass
-    else:
-        raise RedirectError('/')
-    return do_auth(backend=request.backend, redirect_name=None)
-
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
 @psa('social.auth.complete')
 def complete(request, *args, **kwargs):

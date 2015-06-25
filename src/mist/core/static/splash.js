@@ -265,7 +265,7 @@ $(document).ready(function() {
      *  Signup button via Google click event handler
      */
     $('#signup-google').click(function() {
-        var url = "./social_auth/register/google-oauth2";
+        var url = "./social_auth/login/google-oauth2";
         $(location).attr('href',url);
     });
 
@@ -273,7 +273,7 @@ $(document).ready(function() {
      *  Signup button via GitHub click event handler
      */
     $('#signup-github').click(function() {
-        var url = "./social_auth/register/github";
+        var url = "./social_auth/login/github";
         $(location).attr('href',url);
     });
 

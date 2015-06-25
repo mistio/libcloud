@@ -302,11 +302,7 @@ SOCIAL_AUTH_SETTINGS = {
         # Revoke any access_token when possible.
         , 'social.pipeline.disconnect.revoke_tokens'
 
-        # Removes the social associations.
-        # , 'mist.core.social_auth.disconnect'
-    ),
-
-    'SOCIAL_AUTH_UNTRUSTED_PROVIDERS': ['github']
+    )
 
 }
 
