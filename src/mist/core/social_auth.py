@@ -10,13 +10,13 @@ from datetime import datetime, timedelta
 from social.utils import build_absolute_uri
 from mist.io.exceptions import NotFoundError
 from social.backends.utils import get_backend
+from social.apps.pyramid_app.utils import get_helper
 from social.storage.base import UserMixin, BaseStorage
 from social.strategies.utils import get_current_strategy
 from social.strategies.pyramid_strategy import PyramidStrategy
-from mist.core.helpers import user_from_field, user_from_request
-from social.apps.pyramid_app.utils import get_helper, load_strategy
 from mist.core.model import User, UserNotFoundError, SocialAuthUser
 from mist.core.exceptions import UserUnauthorizedError, RedirectError
+from mist.core.helpers import user_from_field, user_from_request, user_from_email
 from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidden, NotAllowedToDisconnect
 
 log = logging.getLogger(__name__)
@@ -49,13 +49,14 @@ def get_verified_emails(backend, details, *args, **kwargs):
         verified_emails = [details.get('email').encode('ascii', 'ignore') if isinstance(details.get('email'), unicode)
                            else details.get('email')]
     # this is done to prevent duplicate emails being passed on to the rest of the pipeline
-    verified_emails = set(verified_emails)
+    verified_emails = list(set(verified_emails))
     log.info('Verified emails are: %s' % verified_emails)
     return {
         'verified_emails': verified_emails
     }
 
-def auth_allowed(backend, details, verified_emails, response, request=None, *args, **kwargs):
+
+def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
     log.info('Checking if authentication is allowed for user with verified email %s' % verified_emails)
     if not request:
         raise AuthException('Request not present in the pipeline args')
@@ -101,8 +102,9 @@ def auth_allowed(backend, details, verified_emails, response, request=None, *arg
         # Else based on the verified emails
         for email in verified_emails:
             try:
-                user = user_from_field('email', email)
-                log.info('User with email %s has not been found' % user.email)
+                log.info('Looking for user with email %s' % email)
+                user = user_from_email(email)
+                log.info('User with email %s has been found' % user.email)
                 return {
                     'user': user
                 }
@@ -113,8 +115,10 @@ def auth_allowed(backend, details, verified_emails, response, request=None, *arg
             'user': None
         }
 
+
 def login_required(request):
     return getattr(request, 'user', None) is not None
+
 
 def monadic_login_user(request):
     def login_user(backend, user, social_user):
@@ -132,7 +136,7 @@ def monadic_login_user(request):
     return login_user
 
 
-def allowed_to_disconnect(strategy, user, name, user_storage, association_id=None, *args, **kwargs):
+def allowed_to_disconnect(user, association_id=None, *args, **kwargs):
     """Disconnect the social account for the given user"""
     log.info('Social auth library asked to disconnect user with args %s' % str(kwargs))
     if 'request' in kwargs:
@@ -150,6 +154,7 @@ def allowed_to_disconnect(strategy, user, name, user_storage, association_id=Non
 
 def disconnect(strategy, entries, user_storage, *args, **kwargs):
     pass
+
 
 class MistUserMixin(UserMixin):
     ################################################################
@@ -193,23 +198,24 @@ class MistUserMixin(UserMixin):
         log.info('Social auth library asked if user exists with args: %s' % str(kwargs))
         if 'username' in kwargs:
             try:
-                user = User().get_from_field('username', kwargs['username'])
+                user = user_from_field('username', kwargs['username'])
                 return user
             except UserNotFoundError:
                 pass
         elif 'email' in kwargs:
             try:
-                user = User().get_from_email(kwargs['email'])
+                user = user_from_email(kwargs['email'])
                 return user
             except UserNotFoundError:
                 pass
         elif 'verified_emails' in kwargs:
             for email in kwargs['verified_emails']:
                 try:
-                    user = User().get_from_email(email)
+                    user = user_from_email(email)
                     return user
                 except UserNotFoundError:
                     pass
+        log.info('User has not been found')
         return None
 
     @classmethod
