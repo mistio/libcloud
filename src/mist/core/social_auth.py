@@ -56,6 +56,7 @@ def get_verified_emails(backend, details, *args, **kwargs):
     }
 
 def auth_allowed(backend, details, verified_emails, response, request=None, *args, **kwargs):
+    log.info('Checking if authentication is allowed for user with verified email %s' % verified_emails)
     if not request:
         raise AuthException('Request not present in the pipeline args')
     try:
@@ -75,16 +76,19 @@ def auth_allowed(backend, details, verified_emails, response, request=None, *arg
                 social_auth_user = SocialAuthUser()
                 social_auth_user.get_from_multiple_fields({'provider_str': provider, 'uid_str': uid})
                 if not social_auth_user:
+                    log.info('User with github uid %s has not been found' % uid)
                     return {
                         'user': None
                     }
                 try:
                     # Make sure that the user id is correct
                     user = user_from_field('_id', ObjectId(social_auth_user.mongodb_user_id))
+                    log.info('User with github uid %s and email %s has been found' % (uid, user.email))
                     return {
                         'user': user
                     }
                 except UserNotFoundError:
+                    log.info('User with github uid %s has not been found' % uid)
                     return {
                         'user': None
                     }
@@ -98,11 +102,13 @@ def auth_allowed(backend, details, verified_emails, response, request=None, *arg
         for email in verified_emails:
             try:
                 user = user_from_field('email', email)
+                log.info('User with email %s has not been found' % user.email)
                 return {
                     'user': user
                 }
             except UserNotFoundError:
                 pass
+        log.info('User with one of %s has not been found' % verified_emails)
         return {
             'user': None
         }
@@ -185,21 +191,26 @@ class MistUserMixin(UserMixin):
         Arguments are directly passed to filter() manager method.
         """
         log.info('Social auth library asked if user exists with args: %s' % str(kwargs))
-        if 'email' in kwargs:
-            field = 'email'
-            value = kwargs['email']
-        elif 'username' in kwargs:
-            field = 'username'
-            value = kwargs['username']
-        else:
-            raise AuthException('No username or email returned by the provider')
-        if value is not None and isinstance(value, unicode):
-            value = value.encode('ascii', 'ignore')
-        try:
-            user = User().get_from_field(field, value)
-            return user
-        except UserNotFoundError:
-            return None
+        if 'username' in kwargs:
+            try:
+                user = User().get_from_field('username', kwargs['username'])
+                return user
+            except UserNotFoundError:
+                pass
+        elif 'email' in kwargs:
+            try:
+                user = User().get_from_email(kwargs['email'])
+                return user
+            except UserNotFoundError:
+                pass
+        elif 'verified_emails' in kwargs:
+            for email in kwargs['verified_emails']:
+                try:
+                    user = User().get_from_email(email)
+                    return user
+                except UserNotFoundError:
+                    pass
+        return None
 
     @classmethod
     def create_user(cls, verified_emails, *args, **kwargs):
