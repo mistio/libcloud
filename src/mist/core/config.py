@@ -288,9 +288,6 @@ SOCIAL_AUTH_SETTINGS = {
 
         # Update the user record with any changed info from the auth service.
         # , 'social.pipeline.user.user_details'
-
-        # Revoke all tokens that have been sent from the provider
-        , 'mist.core.social_auth.cleanup_tokens'
     ),
 
     'SOCIAL_AUTH_DISCONNECT_PIPELINE': (

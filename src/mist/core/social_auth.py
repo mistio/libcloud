@@ -59,7 +59,7 @@ def auth_allowed(backend, details, verified_emails, response, request=None, *arg
     if not request:
         raise AuthException('Request not present in the pipeline args')
     try:
-        user = user_from_request(kwargs['request'])
+        user = user_from_request(request)
     except UserUnauthorizedError:
         pass
     else:
