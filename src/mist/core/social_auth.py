@@ -50,7 +50,7 @@ def get_verified_emails(backend, details, *args, **kwargs):
                            else details.get('email')]
     # this is done to prevent duplicate emails being passed on to the rest of the pipeline
     verified_emails = list(set(verified_emails))
-    log.info('Verified emails are: %s' % verified_emails)
+    log.info('User has %s verified emails: %s' % (len(verified_emails), verified_emails))
     return {
         'verified_emails': verified_emails
     }
@@ -76,7 +76,7 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
             try:
                 social_auth_user = SocialAuthUser()
                 social_auth_user.get_from_multiple_fields({'provider_str': provider, 'uid_str': uid})
-                if not social_auth_user:
+                if not social_auth_user or not social_auth_user.mongodb_user_id:
                     log.info('User with github uid %s has not been found' % uid)
                     raise AuthForbidden('User is not associated in the database and has no verified emails')
                 try:
