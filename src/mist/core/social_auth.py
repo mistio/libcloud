@@ -76,24 +76,20 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
             try:
                 social_auth_user = SocialAuthUser()
                 social_auth_user.get_from_multiple_fields({'provider_str': provider, 'uid_str': uid})
-                if not social_auth_user or not social_auth_user.mongodb_user_id:
-                    log.info('User with github uid %s has not been found' % uid)
-                    raise AuthForbidden('User is not associated in the database and has no verified emails')
                 try:
                     # Make sure that the user id is correct
                     user = user_from_field('_id', ObjectId(social_auth_user.mongodb_user_id))
-                    log.info('User with github uid %s and email %s has been found' % (uid, user.email))
+                    log.info('User with GitHub uid %s and email %s has been found' % (uid, user.email))
                     return {
                         'user': user
                     }
                 except UserNotFoundError:
-                    log.info('User with github uid %s has not been found' % uid)
-                    raise AuthForbidden("User is associated in the database but the user id doesn't belong to any actual user")
+                    log.info("There is a social_auth_user with id %s but no corresponding user with id %s" %
+                             (social_auth_user._dict['_id'], social_auth_user.mongodb_user_id))
             except NotFoundError:
-                pass
-        else:
-            # Search based on the uid is allowed for now only for github users. Otherwise an exception is raised
-            raise AuthForbidden('No verified emails given by the provider')
+                log.info('No Social Auth User with uid %s' % uid)
+        log.info('User has not been found in the database and has no verified emails')
+        raise AuthForbidden("User is associated in the database but the user id doesn't belong to any actual user")
     else:
         # Else based on the verified emails
         for email in verified_emails:
