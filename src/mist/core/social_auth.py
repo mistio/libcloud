@@ -78,9 +78,7 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
                 social_auth_user.get_from_multiple_fields({'provider_str': provider, 'uid_str': uid})
                 if not social_auth_user:
                     log.info('User with github uid %s has not been found' % uid)
-                    return {
-                        'user': None
-                    }
+                    raise AuthForbidden('User is not associated in the database and has no verified emails')
                 try:
                     # Make sure that the user id is correct
                     user = user_from_field('_id', ObjectId(social_auth_user.mongodb_user_id))
@@ -90,9 +88,7 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
                     }
                 except UserNotFoundError:
                     log.info('User with github uid %s has not been found' % uid)
-                    return {
-                        'user': None
-                    }
+                    raise AuthForbidden("User is associated in the database but the user id doesn't belong to any actual user")
             except NotFoundError:
                 pass
         else:
