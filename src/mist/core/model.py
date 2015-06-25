@@ -572,6 +572,8 @@ class SocialAuthUser(OODictMongo):
         log.info('Searching for SocialAuthUser with query %s' % query_params)
         item = self._get_mongo_coll().find_one(query_params) or {}
         log.info('Result returned is %s' % item)
+        if not bool(item):
+            raise NotFoundError("%s" % str(query_params))
         self._reinit(item)
         if not self:
             raise NotFoundError("%s" % str(query_params))
