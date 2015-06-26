@@ -68,30 +68,9 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
         if user is not None:
             raise RedirectError('/')
     provider = backend.name.encode('ascii', 'ignore') if isinstance(backend.name, unicode) else backend.name
-    if not verified_emails or len(verified_emails) == 0:
-        if provider == 'github':
-            # Search based on the user id of the github user id
-            # This should be used as the last resort for a user that has already been connected with an existing account
-            uid = kwargs['uid']
-            try:
-                social_auth_user = SocialAuthUser()
-                social_auth_user.get_from_multiple_fields({'provider_str': provider, 'uid_str': uid})
-                try:
-                    # Make sure that the user id is correct
-                    user = user_from_field('_id', ObjectId(social_auth_user.mongodb_user_id))
-                    log.info('User with GitHub uid %s and email %s has been found' % (uid, user.email))
-                    return {
-                        'user': user
-                    }
-                except UserNotFoundError:
-                    log.info("There is a social_auth_user with id %s but no corresponding user with id %s" %
-                             (social_auth_user._dict['_id'], social_auth_user.mongodb_user_id))
-            except NotFoundError:
-                log.info('No Social Auth User with uid %s' % uid)
-        log.info('User has not been found in the database and has no verified emails')
-        raise AuthForbidden("User is associated in the database but the user id doesn't belong to any actual user")
-    else:
-        # Else based on the verified emails
+
+    if verified_emails and len(verified_emails) > 0:
+        # Search in the database for user based on the verified emails
         for email in verified_emails:
             try:
                 log.info('Looking for user with email %s' % email)
@@ -103,9 +82,33 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
             except UserNotFoundError:
                 pass
         log.info('User with one of %s has not been found' % verified_emails)
-        return {
-            'user': None
-        }
+
+    if provider == 'github':
+        # Search based on the user id of the github user
+        # This should be used as the last resort for a user that has already been connected with an existing account
+        uid = kwargs['uid']
+        uid = uid.encode('ascii', 'ignore') if isinstance(uid, unicode) else str(uid)
+        try:
+            social_auth_user = SocialAuthUser()
+            social_auth_user.get_from_multiple_fields({'provider_str': provider, 'uid_str': uid})
+            try:
+                # Make sure that the user id is correct
+                user = user_from_field('_id', ObjectId(social_auth_user.mongodb_user_id))
+                log.info('User with GitHub uid %s and email %s has been found' % (uid, user.email))
+                return {
+                    'user': user
+                }
+            except UserNotFoundError:
+                log.info("There is a social_auth_user with id %s but no corresponding user with id %s" %
+                         (social_auth_user._dict['_id'], social_auth_user.mongodb_user_id))
+        except NotFoundError:
+            log.info('No Social Auth User with uid %s' % uid)
+    elif not verified_emails or len(verified_emails) == 0:
+        log.info('User has not been found in the database and has no verified emails')
+        raise AuthForbidden("User is associated in the database but the user id doesn't belong to any actual user")
+    return {
+        'user': None
+    }
 
 
 def login_required(request):
