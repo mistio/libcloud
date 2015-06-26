@@ -3,7 +3,6 @@ import json
 import zlib
 import struct
 import tarfile
-import pickle
 import StringIO
 import memcache
 from Crypto.Cipher import AES
@@ -428,7 +427,7 @@ def log_event(email, event_type, action, error=None, story_id='',
 
     try:
         def _default(obj):
-            return {'_python_object': pickle.dumps(obj)}
+            return {'_python_object': str(obj)}
 
         event = {
             'email': str(email),
@@ -450,8 +449,6 @@ def log_event(email, event_type, action, error=None, story_id='',
                       email, event_type, error, action, kwargs, exc)
             stories = []
     except Exception as exc:
-        import pdb
-        pdb.set_trace()
         log.error("failed to log event: %s %s %s %s %s Error %r",
                   email, event_type, error, action, kwargs, exc)
         return
