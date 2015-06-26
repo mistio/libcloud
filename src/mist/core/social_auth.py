@@ -237,6 +237,7 @@ class MistUserMixin(UserMixin):
             user.last_name = kwargs['lastname']
         user.username = username
         user.registration_date = time.time()
+        user.activation_date = time.time()
         user.status = 'confirmed'
         user.create()
         return user
