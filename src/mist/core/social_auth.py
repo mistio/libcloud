@@ -280,8 +280,7 @@ class MistUserMixin(UserMixin):
     def get_social_auth_for_user(cls, user, provider=None, uid=None):
         """Return all the UserSocialAuth instances for given user"""
         log.info('Social auth library requested the social auths for user %s, %s, %s' % (user.email, provider, uid))
-        return [SocialAuthUserWrapper(user.social_auth_users[pr], user) for pr in
-                user.social_auth_users]
+        return map(lambda pr: SocialAuthUserWrapper(user.social_auth_users[pr], user), user.social_auth_users)
 
     @classmethod
     def create_social_auth(cls, user, uid, provider):
