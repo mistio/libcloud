@@ -3,12 +3,10 @@ import logging
 import time
 import hashlib
 from urllib2 import HTTPError
-from bson.objectid import ObjectId
 from mist.core.config import CORE_URI
 from social.actions import do_disconnect
 from datetime import datetime, timedelta
 from social.utils import build_absolute_uri
-from mist.io.exceptions import NotFoundError
 from social.backends.utils import get_backend
 from social.apps.pyramid_app.utils import get_helper
 from social.storage.base import UserMixin, BaseStorage
@@ -95,6 +93,7 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
             }
         except UserNotFoundError:
             log.info('No User with external authentication uid %s has been found' % uid)
+            raise AuthForbidden("Cannot register a user that has no verified email")
     elif not verified_emails or len(verified_emails) == 0:
         log.info('User has not been found in the database and has no verified emails')
         raise AuthForbidden("User is associated in the database but the user id doesn't belong to any actual user")
