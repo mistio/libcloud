@@ -133,8 +133,7 @@ class LogsConnection(mist.io.sock.MistConnection):
             log.info('Will emit %d closed_incidents for %s', len(closed),
                      self.user.email)
             stories.extend(closed)
-        if stories:
-            self.send(ename, stories)
+        self.send(ename, stories)
 
     def filter_log_entry(self, log_entry):
         log_entry.pop('_exc', None)
