@@ -89,20 +89,12 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
         uid = kwargs['uid']
         uid = uid.encode('ascii', 'ignore') if isinstance(uid, unicode) else str(uid)
         try:
-            social_auth_user = SocialAuthUser()
-            social_auth_user.get_from_multiple_fields({'provider_str': provider, 'uid_str': uid})
-            try:
-                # Make sure that the user id is correct
-                user = user_from_field('_id', ObjectId(social_auth_user.mongodb_user_id))
-                log.info('User with GitHub uid %s and email %s has been found' % (uid, user.email))
-                return {
-                    'user': user
-                }
-            except UserNotFoundError:
-                log.info("There is a social_auth_user with id %s but no corresponding user with id %s" %
-                         (social_auth_user._dict['_id'], social_auth_user.mongodb_user_id))
-        except NotFoundError:
-            log.info('No Social Auth User with uid %s' % uid)
+            user = SocialAuthUser.get_user_with_social_auth_creds(uid=uid, provider='github')
+            return {
+                'user': user
+            }
+        except UserNotFoundError:
+            log.info('No User with external authentication uid %s has been found' % uid)
     elif not verified_emails or len(verified_emails) == 0:
         log.info('User has not been found in the database and has no verified emails')
         raise AuthForbidden("User is associated in the database but the user id doesn't belong to any actual user")
@@ -262,32 +254,32 @@ class MistUserMixin(UserMixin):
     def get_social_auth(cls, provider, uid):
         """Return UserSocialAuth for given provider and uid"""
         log.info('Social auth library requested the social auth user with id %s from provider %s' % (uid, provider))
-        social_auth_user_wrapper = None
-        if provider is not None and isinstance(provider, unicode):
+        if isinstance(provider, unicode):
             provider = provider.encode('ascii', 'ignore')
-        if uid is not None and isinstance(uid, unicode):
+        if isinstance(uid, unicode):
             uid = uid.encode('ascii', 'ignore')
         else:
             uid = str(uid)
+
         try:
-            social_auth_user = SocialAuthUser()
-            social_auth_user.get_from_multiple_fields({'provider_str': provider, 'uid_str': uid})
-            social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user)
-        except NotFoundError:
-            pass
-        return social_auth_user_wrapper
+            user = SocialAuthUser.get_user_with_social_auth_creds(provider=provider, uid=uid)
+            for key in user.social_auth_users:
+                log.info('%s, %s' % (user.social_auth_users[key].provider_str, user.social_auth_users[key].uid_str))
+            social_auth_user = filter(lambda creds: creds.provider_str == provider and creds.uid_str == uid,
+                                      map(lambda pr: user.social_auth_users[pr], user.social_auth_users))
+            if not social_auth_user:
+                return None
+            else:
+                return SocialAuthUserWrapper(social_auth_user, user)
+        except UserNotFoundError:
+            return None
 
     @classmethod
     def get_social_auth_for_user(cls, user, provider=None, uid=None):
         """Return all the UserSocialAuth instances for given user"""
         log.info('Social auth library requested the social auths for user %s, %s, %s' % (user.email, provider, uid))
-        try:
-            social_auth_users = SocialAuthUser.get_all_social_auth_instances_for_user(str(user._dict['_id']))
-            social_auth_user_wrappers = [SocialAuthUserWrapper(social_auth_user) for social_auth_user in
-                                         social_auth_users]
-        except NotFoundError:
-            social_auth_user_wrappers = []
-        return social_auth_user_wrappers
+        return [SocialAuthUserWrapper(social_auth_user, user) for social_auth_user in
+                user.social_auth_users]
 
     @classmethod
     def create_social_auth(cls, user, uid, provider):
@@ -296,25 +288,23 @@ class MistUserMixin(UserMixin):
             'Social auth library requested to create a SocialAuthUserModel '
             'with %s, %s, %s provider %s and uid %s' % (user.first_name, user.last_name, user.email, provider, uid))
 
-        try:
-            SocialAuthUser().get_from_multiple_fields({
-                'provider_str': provider.encode('ascii', 'ignore') if isinstance(provider, unicode) else str(provider),
-                'uid_str': uid.encode('ascii', 'ignore') if isinstance(uid, unicode) else str(uid)
-            })
-        except NotFoundError:
-            pass
-        else:
+        social_auth_user_wrapper = cls.get_social_auth(provider, uid)
+        if social_auth_user_wrapper is not None:
             raise AuthAlreadyAssociated(
                 "User with email %s is already associated with provider %s" % (user.email, provider))
+
         social_auth_user = SocialAuthUser()
         hash_object = hashlib.sha256("%s,%s,%s" % (user.username, user.email, uid))
         hex_dig = hash_object.hexdigest()
+
         social_auth_user.secondary_id = hex_dig
-        social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user)
-        social_auth_user_wrapper.user = user
+        social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user, user)
         social_auth_user_wrapper.provider = provider
         social_auth_user_wrapper.uid = uid
-        social_auth_user.save()
+        with user.lock_n_load():
+            user.social_auth_users[social_auth_user.provider_str] = social_auth_user
+            user.save()
+
         return social_auth_user_wrapper
 
 
@@ -379,26 +369,9 @@ class BeakerStrategy(PyramidStrategy):
 class SocialAuthUserWrapper(object):
     social_auth_user = None
 
-    def __init__(self, social_auth_user):
+    def __init__(self, social_auth_user, user):
         self.social_auth_user = social_auth_user
-
-    @property
-    def user(self):
-        if self.social_auth_user.mongodb_user_id is None:
-            return None
-        try:
-            user = user_from_field('_id', ObjectId(self.social_auth_user.mongodb_user_id))
-            return user
-        except UserNotFoundError:
-            return None
-
-    @user.setter
-    def user(self, user):
-        if user is None or not isinstance(user, User):
-            self.social_auth_user.mongodb_user_id = None
-        else:
-            self.social_auth_user.mongodb_user_id = str(user._dict['_id'])
-            log.info('Set mongo id %s in SocialAuthUser' % self.social_auth_user.mongodb_user_id)
+        self.user = user
 
     @property
     def provider(self):

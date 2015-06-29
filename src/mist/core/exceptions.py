@@ -75,3 +75,6 @@ class RedirectError(MistError):
     def __init__(self, url=''):
         super(RedirectError, self).__init__(url)
         self.url = url
+
+class SocialAuthUserNotFound(NotFoundError):
+    msg = 'Social Auth User not found'
