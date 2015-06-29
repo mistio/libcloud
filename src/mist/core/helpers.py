@@ -598,6 +598,12 @@ def log_story(event, _mongo_conn=None):
                 if started['action'] == 'run_script':
                     if eaction == 'script_finished':
                         update['$set']['finished_at'] = event['time']
+                elif started['action'] == 'deploy_collectd_started':
+                    if eaction == 'deploy_collectd_finished':
+                        update['$set']['finished_at'] = event['time']
+                elif started['action'] == 'undeploy_collectd_started':
+                    if eaction == 'undeploy_collectd_finished':
+                        update['$set']['finished_at'] = event['time']
                 elif started['action'] == 'create_machine':
                     assert 'summary' in story
                     inc = {}
