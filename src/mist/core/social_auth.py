@@ -263,14 +263,16 @@ class MistUserMixin(UserMixin):
 
         try:
             user = SocialAuthUser.get_user_with_social_auth_creds(provider=provider, uid=uid)
-            for key in user.social_auth_users:
-                log.info('%s, %s' % (user.social_auth_users[key].provider_str, user.social_auth_users[key].uid_str))
-            social_auth_user = filter(lambda creds: creds.provider_str == provider and creds.uid_str == uid,
-                                      map(lambda pr: user.social_auth_users[pr], user.social_auth_users))
-            if not social_auth_user:
+            social_auth_user_wrappers = map(lambda social_auth_user: SocialAuthUserWrapper(social_auth_user, user),
+                                            filter(
+                                                lambda creds: creds.provider_str == provider and creds.uid_str == uid,
+                                                map(lambda pr: user.social_auth_users[pr], user.social_auth_users)))
+            if not social_auth_user_wrappers:
                 return None
+            elif len(social_auth_user_wrappers) > 1:
+                raise ValueError('More than one entries exists for user with uid %s and provider %s' % (uid, provider))
             else:
-                return SocialAuthUserWrapper(social_auth_user, user)
+                return social_auth_user_wrappers[0]
         except UserNotFoundError:
             return None
 
