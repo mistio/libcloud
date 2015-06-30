@@ -14,7 +14,7 @@ from social.strategies.utils import get_current_strategy
 from social.strategies.pyramid_strategy import PyramidStrategy
 from mist.core.model import User, UserNotFoundError, SocialAuthUser
 from mist.core.exceptions import UserUnauthorizedError, RedirectError
-from mist.core.helpers import user_from_field, user_from_request, user_from_email
+from mist.core.helpers import user_from_field, user_from_request, user_from_email, log_event
 from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidden, NotAllowedToDisconnect
 
 log = logging.getLogger(__name__)
@@ -231,6 +231,7 @@ class MistUserMixin(UserMixin):
         user.activation_date = time.time()
         user.status = 'confirmed'
         user.create()
+        log_event(user.email, 'request', 'register')
         return user
 
     @classmethod
