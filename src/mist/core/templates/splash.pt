@@ -213,7 +213,7 @@
                     <p>By signing up, you agree to our <a class="signup-tos-btn" data-inline="true">terms of service</a>.</p>
 
                     <div>
-                        <div class="abcRioButton abcRioButtonRed btn-google" id="signup-google">
+                        <div class="abcRioButton abcRioButtonBlue btn-google" id="signup-google">
                             <div class="abcRioButtonContentWrapper">
                                 <div style="margin:5px 0 0 10px;" class="abcRioButtonIcon">
                                     <div style="width:28px;height:28px;" class="abcRioButtonSvgImageWithFallback abcRioButtonIconImage abcRioButtonIconImage20">
@@ -312,7 +312,7 @@
 
                 <div><a id="signin-forgot">Forgot your password?</a></div>
                 <div>
-                    <div class="abcRioButton abcRioButtonRed btn-google" id="signin-google">
+                    <div class="abcRioButton abcRioButtonBlue btn-google" id="signin-google">
                             <div class="abcRioButtonContentWrapper">
                                 <div style="margin:5px 0 0 10px;" class="abcRioButtonIcon">
                                     <div style="width:28px;height:28px;" class="abcRioButtonSvgImageWithFallback abcRioButtonIconImage abcRioButtonIconImage20">
@@ -360,16 +360,16 @@
                             white-space: nowrap;
                             width: auto;
                         }
-                        .abcRioButtonRed {
-                            background-color: #dd4b39;
+                        .abcRioButtonBlue {
+                            background-color: #4184F3;
                             border: none;
                             -webkit-box-shadow: 0 1px 0 rgba(0,0,0,.1);
                             box-shadow: 0 1px 0 rgba(0,0,0,.1);
                         }
-                        .abcRioButtonRed div div div svg g path {
+                        .abcRioButtonBlue div div div svg g path {
   							fill: #fff;
   						}
-						.abcRioButtonRed div span span{
+						.abcRioButtonBlue div span span{
                             color: #fff !important;
                         }
                         .abcRioButtonContentWrapper {
@@ -377,7 +377,7 @@
                             width: 100%;
                         }
                         .abcRioButtonContentWrapper,
-                        .abcRioButtonRed .abcRioButtonContentWrapper {
+                        .abcRioButtonBlue .abcRioButtonContentWrapper {
                             border: 1px solid transparent;
                         }
                         .abcRioButtonSvg {
@@ -394,7 +394,7 @@
                         .btn-google::after {
   							content: "";
   							height: 40px;
-  							background-color: #fff;
+  							background-color: #3770DF;
   							width: 1px;
   							position: absolute;
   							top: 0px;

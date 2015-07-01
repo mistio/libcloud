@@ -230,6 +230,7 @@ class MistUserMixin(UserMixin):
         user.registration_date = time.time()
         user.activation_date = time.time()
         user.status = 'confirmed'
+        user.plans = []
         user.create()
         log_event(user.email, 'request', 'register')
         return user
