@@ -7,14 +7,13 @@ from mist.core.config import CORE_URI
 from social.actions import do_disconnect
 from datetime import datetime, timedelta
 from social.utils import build_absolute_uri
-from mist.core.methods import purchase_plan
 from social.backends.utils import get_backend
 from social.apps.pyramid_app.utils import get_helper
 from social.storage.base import UserMixin, BaseStorage
 from social.strategies.utils import get_current_strategy
 from social.strategies.pyramid_strategy import PyramidStrategy
-from mist.core.model import User, UserNotFoundError, SocialAuthUser
 from mist.core.exceptions import UserUnauthorizedError, RedirectError
+from mist.core.model import User, UserNotFoundError, SocialAuthUser, Plan
 from mist.core.helpers import user_from_field, user_from_request, user_from_email, log_event
 from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidden, NotAllowedToDisconnect
 
@@ -232,9 +231,15 @@ class MistUserMixin(UserMixin):
         user.registration_date = time.time()
         user.activation_date = time.time()
         user.status = 'confirmed'
+        plan = Plan()
+        plan.title = 'Startup'
+        plan.machine_limit = 20
+        plan.started = time.time()
+        plan.expiration = time.time() + 60 * 60 * 24 * 15
+        plan.isTrial = True
         user.plans = []
+        user.plans.append(plan)
         user.create()
-        purchase_plan(user, 'Lite')
         log_event(user.email, 'request', 'register')
         return user
 
