@@ -7,6 +7,7 @@ from mist.core.config import CORE_URI
 from social.actions import do_disconnect
 from datetime import datetime, timedelta
 from social.utils import build_absolute_uri
+from mist.core.methods import purchase_plan
 from social.backends.utils import get_backend
 from social.apps.pyramid_app.utils import get_helper
 from social.storage.base import UserMixin, BaseStorage
@@ -233,6 +234,7 @@ class MistUserMixin(UserMixin):
         user.status = 'confirmed'
         user.plans = []
         user.create()
+        purchase_plan(user, 'Lite')
         log_event(user.email, 'request', 'register')
         return user
 
