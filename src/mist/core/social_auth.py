@@ -81,7 +81,7 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
                 pass
         log.info('User with one of %s has not been found' % verified_emails)
 
-    if provider == 'github':
+    if provider == 'github' and 'uid' in kwargs:
         # Search based on the user id of the github user
         # This should be used as the last resort for a user that has already been connected with an existing account
         uid = kwargs['uid']
@@ -93,10 +93,11 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
             }
         except UserNotFoundError:
             log.info('No User with external authentication uid %s has been found' % uid)
-            raise AuthForbidden("Cannot register a user that has no verified email")
-    elif not verified_emails or len(verified_emails) == 0:
+
+    if not verified_emails or len(verified_emails) == 0:
         log.info('User has not been found in the database and has no verified emails')
-        raise AuthForbidden("User is associated in the database but the user id doesn't belong to any actual user")
+        raise AuthForbidden("No emails provided and no user with that uid found in the database")
+
     return {
         'user': None
     }
