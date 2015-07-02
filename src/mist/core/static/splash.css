@@ -520,12 +520,12 @@ px      68    160    252    344    436    528    620    712    804    896    */
     background-color: #444;
 }
 
-#header .header-item.blog, #header .header-item.about, #header .header-item.pricing {
+#header .header-item.blog, #header .header-item.about, #header .header-item.pricing, #header .header-item.docs {
     font-weight: normal;
     line-height: 24px;
 }
 
-#header .header-item.blog:hover, #header .header-item.about:hover, #header .header-item.pricing:hover, #header {
+#header .header-item.blog:hover, #header .header-item.about:hover, #header .header-item.pricing:hover, #header .header-item.docs:hover, #header {
     font-weight: bold;
 }
 
@@ -2109,7 +2109,7 @@ px      68    160    252    */
         width: 81%;
     }
 
-    #header-sections .about {
+    #header-sections .about, #header-sections .docs {
         display: none;
     }
 
@@ -2257,7 +2257,7 @@ px      68    160    252    344    436    */
         margin: 14px 4px;
     }
 
-    #header .header-item.about {
+    #header .header-item.about, #header .header-item.docs {
         display: none;
     }
 }

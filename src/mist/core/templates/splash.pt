@@ -59,6 +59,24 @@
      mixpanel.init("6175413d7db86dbb0381ff84f8b9bd67");
      </script>
 
+    <!-- FB retargeting-->
+    <script>(function() {
+        var _fbq = window._fbq || (window._fbq = []);
+        if (!_fbq.loaded) {
+            var fbds = document.createElement('script');
+            fbds.async = true;
+            fbds.src = '//connect.facebook.net/en_US/fbds.js';
+            var s = document.getElementsByTagName('script')[0];
+            s.parentNode.insertBefore(fbds, s);
+            _fbq.loaded = true;
+        }
+        _fbq.push(['addPixelId', '1647503578815528']);
+        })();
+        window._fbq = window._fbq || [];
+        window._fbq.push(['track', 'PixelInitialized', {}]);
+    </script>
+    <noscript><img height="1" width="1" alt="" style="display:none" src="https://www.facebook.com/tr?id=1647503578815528&amp;ev=PixelInitialized" /></noscript>
+
 </head>
 
 <body lang="en">
@@ -84,6 +102,7 @@
               <!--a class="header-item right button" data-rel="popup" href="#signup">Sign Up</a-->
               <a class="header-item right button signin" data-rel="popup" href="#signin" id="login-header-link">Sign In</a>
               <a class="header-item right blog" href="http://blog.mist.io">BLOG</a>
+              <a class="header-item right docs" href="http://docs.mist.io">DOCS</a>
               <a class="header-item right pricing" id="pricing-link-top" href="pricing">PRICING</a>
               <a class="header-item right about" id="about-link" href="about">ABOUT</a>
             </span>
@@ -382,35 +401,6 @@
                 <label>You will soon receive an email with further instructions.</label>
             </div>
         </div>
-
-    <!--modal bad key --
-    <div data-role="dialog" class="modal fade" id="badkey">
-      <div class="modal-header" data-role="header">
-        <h4>Bad key!</h4>
-      </div>
-      <div data-role="content">
-          <div class="modal-body" data-role="content">
-            <div class="modal-label">
-               <label class="modal-label">The activation key you supplied is invalid.</label>
-            </div>
-          </div>
-      </div>
-    </div> -->
-
-    <!--modal pwreset success --
-    <div data-role="dialog" class="modal fade" id="pwreset_success">
-      <div class="modal-header" data-role="header">
-        <h4>Password reset succesful!</h4>
-      </div>
-      <div data-role="content">
-          <div class="modal-body" data-role="content">
-            <div class="modal-label">
-               <label class="modal-label">You can now <a href="#login">login</a> with your new password!</label>
-            </div>
-          </div>
-       </div>
-    </div> -->
-
     </div>
 
     <script src="/core/splash.js"></script>
