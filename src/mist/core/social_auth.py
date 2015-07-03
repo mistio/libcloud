@@ -3,7 +3,7 @@ import logging
 import time
 import hashlib
 from urllib2 import HTTPError
-from mist.core.config import CORE_URI
+from mist.core import config
 from social.actions import do_disconnect
 from datetime import datetime, timedelta
 from social.utils import build_absolute_uri
@@ -359,8 +359,8 @@ class BeakerStrategy(PyramidStrategy):
 
     def build_absolute_uri(self, path=None):
         """Build absolute URI with given (optional) path"""
-        log.info('Building absolute uri for host url %s and path %s' % (CORE_URI, path))
-        host_url = CORE_URI
+        log.info('Building absolute uri for host url %s and path %s' % (config.CORE_URI, path))
+        host_url = config.CORE_URI
         if path is not None and path != '':
             social_auth_prefix = get_helper("PREFIX")
             context_path = path.split(social_auth_prefix)
