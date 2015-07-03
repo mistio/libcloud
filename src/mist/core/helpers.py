@@ -27,6 +27,7 @@ from Crypto.Hash.SHA256 import SHA256Hash
 
 from pyramid.response import Response
 from pyramid.view import view_config as pyramid_view_config
+import beaker.session
 
 from mist.io.helpers import amqp_subscribe, amqp_publish
 from mist.core.exceptions import *
@@ -356,6 +357,21 @@ def user_from_request(request, ext_auth=True, admin=False, redirect=False):
     return user
 
 
+def user_from_session_id(session_id):
+    """Returns beaker session given id"""
+    opts = {key.split('.', 1)[1]: val
+            for key, val in config.SESSION_OPTS.iteritems()
+            if key.startswith('session.')}
+    session = beaker.session.Session({}, session_id, **opts)
+    if 'email' in session:
+        email = session.get('su') or session['email']
+        try:
+            return user_from_email(email)
+        except UserNotFoundError:
+            pass
+    raise UserUnauthorizedError()
+
+
 class CheckSumError(Exception):
     pass
 
@@ -588,6 +604,12 @@ def log_story(event, _mongo_conn=None):
                 if started['action'] == 'run_script':
                     if eaction == 'script_finished':
                         update['$set']['finished_at'] = event['time']
+                elif started['action'] == 'deploy_collectd_started':
+                    if eaction == 'deploy_collectd_finished':
+                        update['$set']['finished_at'] = event['time']
+                elif started['action'] == 'undeploy_collectd_started':
+                    if eaction == 'undeploy_collectd_finished':
+                        update['$set']['finished_at'] = event['time']
                 elif started['action'] == 'create_machine':
                     assert 'summary' in story
                     inc = {}
@@ -657,6 +679,12 @@ def log_story(event, _mongo_conn=None):
     if not _mongo_conn:
         conn.close()
     return ret
+
+
+def close_story(story_id):
+    conn = MongoClient(config.MONGO_URI)
+    conn['mist'].stories.remove({'story_id': story_id})
+    conn.close()
 
 
 def get_stories(story_type='', email='', backend_id='', machine_id='',

@@ -28,20 +28,22 @@ define('app/views/user', ['app/views/page'],
             //
 
 
-            load: function () {
+            load: function (user) {
+                // Set userRequest in controller
+                Mist.usersController.set('userRequest', Mist.getUserIdByUrl());
 
                 // Add event listeners
                 Mist.usersController.on('onUserListChange', this, 'updateModel');
 
                 this.updateModel();
                 this.updateButtons();
-
             }.on('didInsertElement'),
 
 
             unload: function () {
 
                 // Remove event listeners
+                Mist.usersController.set('userRequest', null);
                 Mist.usersController.off('onUserListChange', this, 'updateModel');
 
             }.on('willDestroyElement'),
@@ -55,7 +57,6 @@ define('app/views/user', ['app/views/page'],
 
 
             updateModel: function () {
-
                 // Check there is a requested user
                 // through the address bar and retrieve it
                 var user = Mist.usersController.getRequestedUser();

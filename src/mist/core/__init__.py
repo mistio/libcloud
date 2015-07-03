@@ -98,8 +98,7 @@ def main(global_config, **settings):
     config.add_route('scripts', '/scripts')
     config.add_route('script', '/scripts/{script_id}')
     config.add_route('job', '/jobs/{job_id}')
-
-    config.add_route('socketio', '/socket.io/*remaining')
+    config.add_route('story', '/stories/{story_id}')
 
     config.add_route('social.auth.login', '/social_auth/login/{backend}')
     config.add_route('social.auth.complete', '/social_auth/complete/{backend}')
