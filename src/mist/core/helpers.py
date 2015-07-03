@@ -738,8 +738,8 @@ def subscribe_log_events_raw(callback=None, routing_keys=('#')):
         # print msg.delivery_info.get('routing_key'),
         try:
             if 'email' in event and 'type' in event and 'action' in event:
-                print event.pop('email'), event.pop('type'),
-                event.pop('action')
+                print event.pop('email'), event.pop('type'), \
+                    event.pop('action')
             err = event.pop('error', False)
             if err:
                 print '  error:', err
