@@ -18,7 +18,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             //
 
 
-            content: [],
+            model: [],
             loading: null,
             promoRequest: null,
             selectedPromos: [],
@@ -38,7 +38,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                 this.set('loading', true);
                 Mist.ajax.GET('/promo_codes', {
                 }).success(function (promos) {
-                    that._setContent(promos);
+                    that._setModel(promos);
                 }).error(function () {
                     that._reload();
                     Mist.notificationController.notify('Failed to load promos');
@@ -111,7 +111,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             },
 
             getPromo: function (promoTitle) {
-                return this.content.findBy('title', promoTitle);
+                return this.model.findBy('title', promoTitle);
             },
 
 
@@ -129,13 +129,13 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             },
 
 
-            _setContent: function (promos) {
+            _setModel: function (promos) {
                 Ember.run(this, function () {
-                    var newContent = [];
+                    var newModel = [];
                     promos.forEach(function (promo) {
-                        newContent.push(Promo.create(promo));
+                        newModel.push(Promo.create(promo));
                     });
-                    this.set('content', newContent);
+                    this.set('model', newModel);
                     this.trigger('onPromoListChange');
                 });
             },
@@ -143,7 +143,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
 
             _createPromo: function (promo) {
                 Ember.run(this, function () {
-                    this.content.pushObject(Promo.create(promo));
+                    this.model.pushObject(Promo.create(promo));
                     this.trigger('onPromoListChange');
                 });
             },
@@ -151,7 +151,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
 
             _deletePromo: function (promoId) {
                 Ember.run(this, function () {
-                    this.content.removeObject(this.getPromo(promoId));
+                    this.model.removeObject(this.getPromo(promoId));
                     this.trigger('onPromoListChange');
                     this.trigger('onPromoDelete');
                 });
@@ -161,7 +161,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             _updateSelectedPromos: function () {
                 Ember.run(this, function () {
                     var newSelectedPromos = [];
-                    this.content.forEach(function (promo) {
+                    this.model.forEach(function (promo) {
                         if (promo.selected) newSelectedPromos.push(promo);
                     });
                     this.set('selectedPromos', newSelectedPromos);
@@ -173,7 +173,7 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
             _updateActivePromos: function () {
                 var that = this;
                 Ember.run(function () {
-                    Mist.usersController.content.forEach(function(user) {
+                    Mist.usersController.model.forEach(function(user) {
                         if (user.plan)
                             if (user.plan.promo_code)
                                 if (that.promoExists(user.plan.promo_code))
@@ -193,12 +193,12 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
 
             selectedPromosObserver: function () {
                 Ember.run.once(this, '_updateSelectedPromos');
-            }.observes('content.@each.selected'),
+            }.observes('model.@each.selected'),
 
 
             activePromoObserver: function () {
                 Ember.run.once(this, '_updateActivePromos');
-            }.observes('content.@each', 'Mist.usersController.content')
+            }.observes('model.@each', 'Mist.usersController.model')
         });
     }
 );

@@ -65,7 +65,7 @@ define('app/controllers/user_search', ['ember'],
                 this.set('isSearching', true);
                 this.set('searchResults', []);
 
-                var chunkSize = Math.ceil(Mist.usersController.content.length / 10);
+                var chunkSize = Math.ceil(Mist.usersController.model.length / 10);
                 this.recursiveChunkSearch(this.searchTerm.toLowerCase(), 0, chunkSize);
             },
 
@@ -86,7 +86,7 @@ define('app/controllers/user_search', ['ember'],
 
                 Ember.run.later(this, function () {
 
-                    var users = Mist.usersController.content;
+                    var users = Mist.usersController.model;
                     var usersLength = users.length;
 
                     if (this.pendingSearchCancelation || startIndex >= usersLength) {

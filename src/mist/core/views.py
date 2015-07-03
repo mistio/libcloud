@@ -10,7 +10,7 @@ from datetime import date
 import calendar
 from hashlib import sha256
 
-## from pyramid.view import view_config as pyramid_view_config
+# from pyramid.view import view_config as pyramid_view_config
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.renderers import render_to_response
@@ -19,16 +19,12 @@ from pyramid.renderers import get_renderer
 from pymongo import MongoClient
 
 from stripe.error import StripeError
-from socketio import socketio_manage
-
 
 from mist.core.helpers import encrypt
 from mist.core.helpers import decrypt
 from mist.core.helpers import clear_cache
 from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import zendesk_sso
-
-OK = Response("OK", 200)
 
 from mist.core.helpers import view_config
 from mist.core.helpers import user_from_request, user_from_email
@@ -43,14 +39,13 @@ from mist.core.helpers import has_beta_access
 from mist.core.exceptions import *
 
 from mist.core import config
-from mist.core.model import User, Promo, Plan, get_all_users, get_users_count, get_all_promos, Backend
+from mist.core.model import User, Promo, Plan, Backend
+from mist.core.model import get_all_users, get_users_count, get_all_promos
 import mist.io.methods
 import mist.core.methods
 import mist.io.views
 
-import mist.core.sockio
-
-## from mist.io.views import *
+# from mist.io.views import *
 from mist.core import exceptions
 
 import logging
@@ -59,6 +54,7 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
                     datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
+OK = Response("OK", 200)
 
 
 @view_config(context=Exception)
@@ -162,7 +158,7 @@ def manage(request):
     """Manage app main view."""
     user = user_from_request(request, admin=True, redirect=True)
     return {
-        'js_build' : json.dumps(config.JS_BUILD),
+        'js_build': json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
         'csrf_token': json.dumps(get_csrf_token(request)),
     }
@@ -239,7 +235,7 @@ def account(request):
         'card': json.dumps(user.card),
         'stripe_public_api_key': json.dumps(config.STRIPE_PUBLIC_APIKEY),
         'mon_machines': json.dumps(monitored_machines),
-        'js_build' : json.dumps(config.JS_BUILD),
+        'js_build': json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
         'csrf_token': json.dumps(get_csrf_token(request)),
     }
@@ -320,7 +316,7 @@ def receive_stripe_webhooks(request):
             with user.lock_n_load():
                 user.plans[-1].expiration = time()
                 user.save()
-            ## Currently we don't disable monitoring, we simply notify admins
+            # Currently we don't disable monitoring, we simply notify admins
             subject = "Plan subscription expired (stripe webhook)"
             body = "User: %s\nMonitored machines: %d\nPlan:\n%s" % \
                    (user.email, user.count_mon_machines(), user.plans[-1])
@@ -460,8 +456,8 @@ def delete_user(request, renderer='json'):
 @view_config(route_name='user_actions', request_method='POST', renderer='json')
 def update_user(request, renderer='json'):
     """Perform user related actions, only for admins.
-       Currently supports change status, from pending to confirmed and vice versa,
-       grant/prohibit admin role
+       Currently supports change status, from pending to confirmed and vice
+       versa, grant/prohibit admin role
     """
     user = user_from_request(request, admin=True)
     params = params_from_request(request)
@@ -597,22 +593,25 @@ def splash_layout():
 
 @view_config(route_name='about', renderer='templates/about.pt')
 def about(request):
-    return {'layout' : splash_layout(),
+    return {'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS}
 
+
 @view_config(route_name='pledge', renderer='templates/pledge.pt')
 def pledge(request):
-    return {'layout' : splash_layout(),
+    return {'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS}
+
 
 @view_config(route_name='pricing', renderer='templates/pricing.pt')
 def pricing(request):
     """User visits pricing page."""
-    return {'layout' : splash_layout(),
+    return {'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS}
+
 
 @view_config(route_name='plans', renderer='json')
 def list_plans(request):
@@ -649,12 +648,12 @@ def home(request):
         user = user_from_request(request)
     except UserUnauthorizedError:
         return {
-            'layout' : splash_layout(),
+            'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS,
             'token': token,
             'csrf_token': json.dumps(get_csrf_token(request)),
-            ## 'signup': bool(token)
+            # 'signup': bool(token)
         }
 
     return render_to_response(
@@ -679,7 +678,8 @@ def home(request):
 
 
 @view_config(route_name='login', request_method='POST', renderer='json')
-@view_config(route_name='login_service', request_method='POST', renderer='json')
+@view_config(route_name='login_service', request_method='POST',
+             renderer='json')
 def login(request):
     """User posts authentication credentials (email, password).
 
@@ -771,7 +771,7 @@ def login(request):
     return {
         'auth': True,
         'redirect': redirect,
-        'csrf_token':get_csrf_token(request),
+        'csrf_token': get_csrf_token(request),
     }
 
 
@@ -811,7 +811,7 @@ def login_get(request):
             'login': True,
             'service': service,
             'return_to': return_to,
-            'layout' : splash_layout(),
+            'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS,
             'csrf_token': json.dumps(get_csrf_token(request)),
@@ -974,7 +974,7 @@ def reset_password(request):
         return render_to_response(
             'templates/home.pt',
             {
-                'layout' : splash_layout(),
+                'layout': splash_layout(),
                 'privacy_policy': config.PRIVACY_POLICY,
                 'tos': config.TOS,
                 'pw_reset': True
@@ -1018,7 +1018,7 @@ def set_password(request):
         return render_to_response(
             'templates/home.pt',
             {
-                'layout' : splash_layout(),
+                'layout': splash_layout(),
                 'privacy_policy': config.PRIVACY_POLICY,
                 'tos': config.TOS,
                 'pw_set': True
@@ -1053,7 +1053,7 @@ def set_password(request):
 
         body = "one step closer to world domination!\n%s/%s confirmed" \
             % (get_users_count(confirmed=True), get_users_count())
-        subject='[mist.io] new user: %s' % user.email,
+        subject = '[mist.io] new user: %s' % user.email,
         send_email(subject, body, 'we@mist.io')
 
         # log in user
@@ -1120,7 +1120,7 @@ def update_monitoring(request):
             tenant_name=params.get('backend_tenant_name', ''),
             machine_hostname=params.get('name', ''),
             region=params.get('backend_region', ''),
-            remove_on_error = False,
+            remove_on_error=False,
         )
         log.info("Recieved backend's information from standalone io.")
         if b_id != backend_id:
@@ -1234,12 +1234,12 @@ def update_metric(request):
     return {}
 
 
-## @view_config(route_name='metric', request_method='DELETE', renderer='json')
-## def remove_metric(request):
-    ## user = user_from_request(request)
-    ## metric_id = request.matchdict['metric']
-    ## mist.core.methods.remove_metric(user, metric_id)
-    ## return {}
+# @view_config(route_name='metric', request_method='DELETE', renderer='json')
+# def remove_metric(request):
+    # user = user_from_request(request)
+    # metric_id = request.matchdict['metric']
+    # mist.core.methods.remove_metric(user, metric_id)
+    # return {}
 
 
 @view_config(route_name='new_metrics', request_method='POST')
@@ -1266,7 +1266,8 @@ def new_metrics(request):
         # save metric metadata if not already there (from other machine)
         metric = user.metrics[metric_id]
         if not metric.name and name and not metric.unit and unit:
-            mist.core.methods.update_metric(user, metric_id, name=name, unit=unit)
+            mist.core.methods.update_metric(user, metric_id, name=name,
+                                            unit=unit)
         elif not metric.name and name:
             mist.core.methods.update_metric(user, metric_id, name=name)
         elif not metric.unit and unit:
@@ -1275,7 +1276,8 @@ def new_metrics(request):
     return OK
 
 
-@view_config(route_name='deploy_plugin', request_method='POST', renderer='json')
+@view_config(route_name='deploy_plugin', request_method='POST',
+             renderer='json')
 def deploy_plugin(request):
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
@@ -1309,7 +1311,8 @@ def deploy_plugin(request):
         raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
 
 
-@view_config(route_name='deploy_plugin', request_method='DELETE', renderer='json')
+@view_config(route_name='deploy_plugin', request_method='DELETE',
+             renderer='json')
 def undeploy_plugin(request):
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
@@ -1345,14 +1348,15 @@ def update_rule(request):
     reminder_offset = params.get('reminder_offset')
     if reminder_offset is not None:
         try:
-            # sanitize reminder offset (cast to int) and enforce that it's a multiple
-            # of 60 so that it can be displayed as minutes in the ui
+            # sanitize reminder offset (cast to int) and enforce that it's a
+            # multiple of 60 so that it can be displayed as minutes in the ui
             reminder_offset = int(reminder_offset)
             if reminder_offset < 0:
                 raise ValueError()
             reminder_offset -= reminder_offset % 60
         except (ValueError, TypeError):
-            raise BadRequestError("Invalid value for reminder_offset: %r" % reminder_offset)
+            raise BadRequestError("Invalid value for reminder_offset: %r" %
+                                  reminder_offset)
     # backend/machine id's are only sent when creating rule for the first time
     backend_id = params.get('backendId')  # why CamelCase?
     machine_id = params.get('machineId')
@@ -1547,7 +1551,8 @@ def list_machines(request):
             from mist.io.tasks import update_machine_count
             update_machine_count.delay(user.email, backend_id, len(machines))
         except Exception as e:
-            log.error('Cannot update machine count for user %s: %r' % (user.email, e))
+            log.error('Cannot update machine count for user %s: %r' %
+                      (user.email, e))
 
     return machines
 
@@ -1650,6 +1655,17 @@ def show_job(request):
     return job
 
 
+@view_config(route_name='story', request_method='DELETE', renderer='json')
+def close_story(request):
+    """Close story"""
+    user = user_from_request(request)
+    if user.role != 'Admin':
+        raise UserUnauthorizedError()
+    story_id = request.matchdict['story_id']
+    mist.core.helpers.close_story(story_id)
+    return OK
+
+
 @view_config(route_name='logs', request_method='GET', renderer='json')
 def get_logs(request):
     """Get latest logs"""
@@ -1684,18 +1700,3 @@ def get_logs(request):
     else:
         kwargs['email'] = user.email
     return list(get_log_events(**kwargs))
-
-
-@view_config(route_name='socketio', renderer='json')
-def socketio(request):
-    socketio_manage(
-        request.environ,
-        namespaces={
-            '/mist': mist.core.sockio.MistNamespace,
-            '/shell': mist.core.sockio.ShellNamespace,
-            '/logs': mist.core.sockio.LogsNamespace,
-            '/manage_logs': mist.core.sockio.ManageLogsNamespace,
-        },
-        request=request
-    )
-    return {}
