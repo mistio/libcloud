@@ -175,24 +175,24 @@ def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
     plan = user.plans.get_curr_plan()
     mon_count = user.count_mon_machines()
     if plan is None and mon_count:
-        raise PaymentRequiredError("Please upgrade to a plan to enable monitoring.")
-    if plan.has_expired() and mon_count:
-        raise PaymentRequiredError("Plan has expired. Please upgrade to a plan "
-                             "to enable monitoring.")
-    if mon_count >= plan.machine_limit:
+        raise PaymentRequiredError("Please upgrade to a plan to enable"
+                                   " monitoring.")
+    if plan and plan.has_expired() and mon_count:
+        raise PaymentRequiredError("Plan has expired. Please upgrade to a plan"
+                                   " to enable monitoring.")
+    if plan and mon_count >= plan.machine_limit:
         log.error("User %s tried to enable monitoring for a machine but "
                   "there are already %d machines with monitoring enabled.",
                   user.email, mon_count)
         raise PaymentRequiredError("Monitoring is limited to %s machines for "
                                    "your plan. Please upgrade your plan."
                                    % mon_count)
-        #TODO: redirect to plans page?
+        # TODO: redirect to plans page?
 
     # if machine has an entry, just update it
     if machine_id in user.backends[backend_id].machines:
         machine = user.backends[backend_id].machines[machine_id]
-    else:
-    # else create the machine object
+    else:  # else create the machine object
         machine = Machine()
 
     if not machine.monitor_server:
@@ -282,7 +282,8 @@ def check_monitoring(user):
                 monitored_machines_2[machine.uuid] = {
                     'backend_id': backend_id,
                     'machine_id': machine_id,
-                    'installation_status': machine.installation_status.as_dict(),
+                    'installation_status':
+                        machine.installation_status.as_dict(),
                 }
                 for metric_id in machine.metrics:
                     if metric_id in custom_metrics:
@@ -344,12 +345,12 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
         elif ret.status_code != 200:
             log.error("disable_monitoring: Monitor server bad response %d:%s",
                       ret.status_code, ret.text)
-            ## raise MonitorServerUnavailableError()
+            # raise MonitorServerUnavailableError()
         log.debug("Monitor server good response in disable_monitoring")
     except Exception as exc:
         log.error("Exception %s while asking monitor server in "
                   "disable_monitoring", exc)
-        ## raise MonitorServerUnavailableError()
+        # raise MonitorServerUnavailableError()
 
     # since we succesfully disabled in monitor server, update local database
     with user.lock_n_load():
@@ -428,7 +429,7 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
     if promo_code:
         if promo_code not in user.promo_codes:
             raise ForbiddenError("User doesn't have '%s' promo assigned.",
-                                  promo_code)
+                                 promo_code)
         promo = Promo()
         promo.get_from_code(promo_code)
         if not promo:
@@ -444,8 +445,8 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
         if not user.customerId:
             log.info("Creating user %s in stripe.", user.email)
             customer = stripe.Customer.create(
-                description = user.email,
-                email = user.email
+                description=user.email,
+                email=user.email
             )
             with user.lock_n_load():
                 user.customerId = customer.id
@@ -533,7 +534,8 @@ def _clean_monitor_metrics(user, data):
     return dict([_clean_monitor_metric(user, item) for item in data])
 
 
-def get_stats(user, backend_id, machine_id, start='', stop='', step='', metrics=''):
+def get_stats(user, backend_id, machine_id, start='', stop='', step='',
+              metrics=''):
     """Get all monitor data for this machine
 
     We contact the monitor server to get all collected data for a certain
@@ -627,20 +629,20 @@ def find_metrics(user, backend_id, machine_id):
     for metric_id in metrics:
         metrics[metric_id]['id'] = metric_id
 
-    ## # complex custom metrics won't appear unless manually added
-    ## for metric_id in machine.metrics:
-        ## metric = user.metrics.get(metric_id, Metric())
-        ## log.warning("find_metrics manually adding complex custom metrics!")
-        ## if "%(head)s" in metrid_id:
-            ## metrics.append({
-                ## 'metric_id': metric_id,
-                ## 'name': metric.name,
-                ## 'unit': metric.unit,
-                ## '_target': metric_id,
-                ## 'max_value': None,
-                ## 'min_value': None,
-                ## 'priority': -100,
-            ## })
+    # # complex custom metrics won't appear unless manually added
+    # for metric_id in machine.metrics:
+        # metric = user.metrics.get(metric_id, Metric())
+        # log.warning("find_metrics manually adding complex custom metrics!")
+        # if "%(head)s" in metrid_id:
+        #     metrics.append({
+        #         'metric_id': metric_id,
+        #         'name': metric.name,
+        #         'unit': metric.unit,
+        #         '_target': metric_id,
+        #         'max_value': None,
+        #         'min_value': None,
+        #         'priority': -100,
+        #     })
 
     return metrics
 
@@ -679,20 +681,20 @@ def disassoc_metric(user, backend_id, machine_id, metric_id):
     trigger_session_update(user.email, ['monitoring'])
 
 
-## def remove_metric(user, metric_id):
-    ## with user.lock_n_load():
-        ## if metric_id not in user.metrics:
-            ## raise NotFoundError("Invalid metric_id")
-        ## metric = user.metrics[metric_id]
-        ## for rule_id, rule in user.rules.items():
-            ## if rule.metric == metric_id:
-                ## delete_rule(user, rule_id)
-        ## for backend_id, backend in user.backends.items():
-            ## for machine_id, machine in backend.machines.items():
-                ## if metric_id in machine.metrics:
-                    ## machine.metrics.remove(metric_id)
-        ## del user.metrics[metric_id]
-        ## user.save()
+# def remove_metric(user, metric_id):
+#     with user.lock_n_load():
+#         if metric_id not in user.metrics:
+#             raise NotFoundError("Invalid metric_id")
+#         metric = user.metrics[metric_id]
+#         for rule_id, rule in user.rules.items():
+#             if rule.metric == metric_id:
+#                 delete_rule(user, rule_id)
+#         for backend_id, backend in user.backends.items():
+#             for machine_id, machine in backend.machines.items():
+#                 if metric_id in machine.metrics:
+#                     machine.metrics.remove(metric_id)
+#         del user.metrics[metric_id]
+#         user.save()
 
 
 def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
@@ -732,10 +734,10 @@ def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
         if rule.aggregate in ('any', 'avg'):
             condition += ' for %s value' % rule.aggregate
         if rule.reminder_offset:
-            # rules are always checked for the last minute and the first notification
-            # is sent reminder_offset secs after the rule is triggered. This creates
-            # the false impression that the rule is being checked for the last
-            # 1 + reminder_offset / 60 minutes
+            # rules are always checked for the last minute and the first
+            # notification is sent reminder_offset secs after the rule is
+            # triggered. This createsthe false impression that the rule is
+            # being checked for the last 1 + reminder_offset / 60 minutes
             period = int(1 + rule.reminder_offset / 60)
             condition += ' within %s mins' % period
         fval = metric.format_value(value)
@@ -809,7 +811,7 @@ def _log_alert(user, rule_id, value, triggered, timestamp, incident_id,
 
 
 def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
-                 backend_id='', machine_id='', action=''):
+                  backend_id='', machine_id='', action=''):
     """Notify user that alert was triggered.
 
     params:
@@ -942,8 +944,8 @@ def rule_triggered(user, backend_id, machine_id, rule_id,
                 except Exception as exc:
                     _log_alert(user, rule_id, value, triggered, timestamp,
                                incident_id, error="Couldn't reboot machine.")
-                    log.error("Error %r rebooting machine with uuid '%s' for user "
-                              "'%s'.", exc, machine.uuid, user.email)
+                    log.error("Error %r rebooting machine with uuid '%s'"
+                              " for user '%s'.", exc, machine.uuid, user.email)
                     raise InternalServerError()
                 action = rule.action
                 _log_alert(user, rule_id, value, triggered, timestamp,
@@ -1139,7 +1141,7 @@ def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
             'duration': 'repeating',
             'duration_in_months': promo.duration / 30,
             'percent_off': promo.discount,
-            #'redeem_by': promo.expiration,
+            # 'redeem_by': promo.expiration,
         }
         if promo.max_users:
             coupon['max_redemptions'] = promo.max_users
@@ -1252,7 +1254,7 @@ def add_script(user, name, script, location_type,
         raise BadRequestError(
             "Param 'exec_type' must be in ('executable', 'ansible', "
             "'collectd_python_plugin')."
-    )
+            )
     if exec_type == 'collectd_python_plugin' and location_type != 'inline':
         raise BadRequestError("When 'exec_type' is 'collectd_python_plugin', "
                               "only allowed 'location_type' is 'inline'.")
@@ -1306,7 +1308,7 @@ def edit_script(user, script_id, new_name):
     script.name = new_name
     script.save()
     log.info("Renamed script '%s' to '%s'.", script_id, new_name)
-    #trigger_session_update(user.email, ['scripts'])
+    # trigger_session_update(user.email, ['scripts'])
 
 
 def run_script(user, script_id, backend_id, machine_id, params=None):
