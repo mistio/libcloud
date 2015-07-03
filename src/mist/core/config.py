@@ -22,9 +22,9 @@ except Exception as exc:
     log.error("Error parsing settings py: %r", exc)
 
 CORE_URI = settings.get("CORE_URI", "http://localhost:8000")
-## SSL_VERIFY mainly affects the io app. The only time (currently) that also
-## affects core is to pass the --no-check-certificate to the wget command
-## to deploy collectd (in io code but used from core)
+# SSL_VERIFY mainly affects the io app. The only time (currently) that also
+# affects core is to pass the --no-check-certificate to the wget command
+# to deploy collectd (in io code but used from core)
 SSL_VERIFY = settings.get("SSL_VERIFY", True)
 MONGO_URI = settings.get("MONGO_URI", "localhost:27017")
 MONITOR_URI = settings.get("MONITOR_URI", "http://monitor.mist.io:6545")
@@ -43,6 +43,13 @@ MAILER_SETTINGS = settings.get(
     }
 )
 
+SOCIAL_AUTH_KEYS = {
+    'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY': settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_KEY', '248894560877-0e2noic0gkp8s1pashrkia2euf4vmf2p@developer.gserviceaccount.com'),
+    'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET': settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET', '_9T17SeyjjrDrqjx5DEWe8t1'),
+
+    'SOCIAL_AUTH_GITHUB_KEY': settings.get('SOCIAL_AUTH_GITHUB_KEY', '518b8ba8ffdea402f47d'),
+    'SOCIAL_AUTH_GITHUB_SECRET': settings.get('SOCIAL_AUTH_GITHUB_SECRET', 'b4fc24bfc4dff14cc6f9722af38ec8e6ce5597bd')
+}
 
 EMAIL_FROM = settings.get("EMAIL_FROM", "mist.io <we@mist.io>")
 EMAIL_ALERTS_BCC = settings.get("EMAIL_ALERTS_BCC", "")
