@@ -82,7 +82,7 @@
                 <h2 class="section-title">Integrate &amp; extend</h2>
                     
                 <ul>
-                  <li>Use <a target="_new" href="/docs/index.html">the API</a>.</li>
+                  <li>Use <a target="_new" href="http://docs.mist.io/category/35-restful-api">the API</a>.</li>
                   <li>Get <a target="_new" href="https://github.com/mistio/mist.io">the source</a>.</li>
                   <li>Write custom plugins.</li>
                 </ul>

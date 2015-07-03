@@ -37,6 +37,7 @@ Supposing you have all the above then clone mist.core and run buildout with:
     git clone gitosis@git.unweb.me:mist.core.git
     cd mist.core
     virtualenv --no-site-packages .
+    ./bin/pip install python-social-auth ansible
     mkdir downloads
     ./bin/python bootstrap.py
     ./bin/buildout -v

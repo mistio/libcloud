@@ -90,6 +90,46 @@
     }
 }
 
+.google-button {
+    color: white !important;
+    text-shadow: none !important;
+    background: url('images/google_icon.png') #dd4b39 5px 50% no-repeat !important;
+}
+
+.google-button:hover {
+    background: url('images/google_icon.png') #e74b37 5px 50% no-repeat !important;
+}
+
+.github-button {
+    background-image: url('images/github_icon.png') !important;
+    background-position: 5px 50% !important;
+    background-repeat: no-repeat !important;
+}
+
+.github-button:hover {
+}
+
+.signin-separator {
+    text-align: center;
+    margin-bottom: 6px;
+    margin-top: -8px;
+}
+
+.signin-separator h6 {
+    display: inline-block;
+    margin: 0;
+    padding: 8px;
+    text-transform: uppercase;
+    font-size: 12px;
+    background-color: rgb(255, 255, 255);
+}
+
+.signin-separator hr {
+    margin: -21px auto 10px auto;
+    width: 90%;
+    border-top: 1px solid #dbdbdb;
+}
+
 
 /* ToS / Privacy popup
 -----------------------------------------------------------------------------------------------------------*/
@@ -480,12 +520,12 @@ px      68    160    252    344    436    528    620    712    804    896    */
     background-color: #444;
 }
 
-#header .header-item.blog, #header .header-item.about, #header .header-item.pricing {
+#header .header-item.blog, #header .header-item.about, #header .header-item.pricing, #header .header-item.docs {
     font-weight: normal;
     line-height: 24px;
 }
 
-#header .header-item.blog:hover, #header .header-item.about:hover, #header .header-item.pricing:hover, #header {
+#header .header-item.blog:hover, #header .header-item.about:hover, #header .header-item.pricing:hover, #header .header-item.docs:hover, #header {
     font-weight: bold;
 }
 
@@ -2069,7 +2109,7 @@ px      68    160    252    */
         width: 81%;
     }
 
-    #header-sections .about {
+    #header-sections .about, #header-sections .docs {
         display: none;
     }
 
@@ -2217,7 +2257,7 @@ px      68    160    252    344    436    */
         margin: 14px 4px;
     }
 
-    #header .header-item.about {
+    #header .header-item.about, #header .header-item.docs {
         display: none;
     }
 }
