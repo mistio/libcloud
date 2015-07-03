@@ -307,14 +307,6 @@ SOCIAL_AUTH_SETTINGS = {
 
 }
 
-SOCIAL_AUTH_KEYS = {
-    'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY': '888048670535-91sm15o3aullst7kj076jjfck55pr819.apps.googleusercontent.com',
-    'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET': 'ZowEs_1FM0PoBM4IcKELsKKQ',
-
-    'SOCIAL_AUTH_GITHUB_KEY': '9bca0d9c94d52c5debaf',
-    'SOCIAL_AUTH_GITHUB_SECRET': 'bc7505f16188a6307e6d6cdd5fa4df14f39ebfb8'
-}
-
 ###############################################################
 # SOCIAL AUTH LIBRARY CONSTANTS
 ###############################################################

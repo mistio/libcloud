@@ -10,7 +10,8 @@ from beaker.middleware import SessionMiddleware
 from mist.io import main as iomain
 from mist.core.cache import CacheMiddleware
 ## from mist.io import add_routes as add_routes_io
-from mist.core.config import SESSION_OPTS, SOCIAL_AUTH_SETTINGS, SOCIAL_AUTH_KEYS
+from mist.core.config import SESSION_OPTS, SOCIAL_AUTH_SETTINGS
+from mist.core.settings import SOCIAL_AUTH_KEYS
 from mist.core.helpers import log_event, ip_from_request, params_from_request
 
 log = logging.getLogger(__name__)
