@@ -43,14 +43,6 @@ MAILER_SETTINGS = settings.get(
     }
 )
 
-SOCIAL_AUTH_KEYS = {
-    'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY': settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_KEY', '248894560877-mul904thrmkm6c1dq1mtjdgmrt0hcnr0.apps.googleusercontent.com'),
-    'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET': settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET', '_9T17SeyjjrDrqjx5DEWe8t1'),
-
-    'SOCIAL_AUTH_GITHUB_KEY': settings.get('SOCIAL_AUTH_GITHUB_KEY', '518b8ba8ffdea402f47d'),
-    'SOCIAL_AUTH_GITHUB_SECRET': settings.get('SOCIAL_AUTH_GITHUB_SECRET', 'b4fc24bfc4dff14cc6f9722af38ec8e6ce5597bd')
-}
-
 EMAIL_FROM = settings.get("EMAIL_FROM", "mist.io <we@mist.io>")
 EMAIL_ALERTS_BCC = settings.get("EMAIL_ALERTS_BCC", "")
 
