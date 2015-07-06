@@ -20,9 +20,22 @@ from pymongo import MongoClient
 
 from stripe.error import StripeError
 
-from mist.core.helpers import encrypt
-from mist.core.helpers import decrypt
-from mist.core.helpers import clear_cache
+from social.apps.pyramid_app.utils import psa
+from social.actions import do_auth, do_complete
+from social.exceptions import AuthException, AuthForbidden, AuthCanceled
+from social.exceptions import AuthFailed, NotAllowedToDisconnect
+from social.exceptions import AuthAlreadyAssociated
+
+import mist.io.methods
+import mist.io.views
+import mist.core.methods
+
+from mist.core import config
+from mist.core import exceptions
+
+from mist.core.exceptions import *
+
+from mist.core.helpers import encrypt, decrypt, clear_cache
 from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import zendesk_sso
 
@@ -36,17 +49,10 @@ from mist.core.helpers import get_rand_token
 from mist.core.helpers import mac_sign, mac_verify
 from mist.core.helpers import has_beta_access
 
-from mist.core.exceptions import *
-
-from mist.core import config
-from mist.core.model import User, Promo, Plan, Backend
+from mist.core.model import User, Promo, Plan, Backend, SocialAuthUser
 from mist.core.model import get_all_users, get_users_count, get_all_promos
-import mist.io.methods
-import mist.core.methods
-import mist.io.views
 
-# from mist.io.views import *
-from mist.core import exceptions
+from mist.core.social_auth import monadic_login_user
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -1700,3 +1706,30 @@ def get_logs(request):
     else:
         kwargs['email'] = user.email
     return list(get_log_events(**kwargs))
+
+
+@view_config(route_name='social.auth.login', request_method='GET')
+@psa('social.auth.complete')
+def psa_login(request):
+    try:
+        user_from_request(request)
+    except UserUnauthorizedError:
+        pass
+    else:
+        raise RedirectError('/')
+    return do_auth(backend=request.backend, redirect_name=None)
+
+
+@view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
+@psa('social.auth.complete')
+def complete(request, *args, **kwargs):
+    do_login = monadic_login_user(request)
+    try:
+        do_complete(backend=request.backend, login=do_login, user=None,
+                    redirect_name=None, request=request)
+    except (AuthException, AuthForbidden, AuthCanceled, AuthFailed,
+            AuthAlreadyAssociated, ValueError) as e:
+        log.error("There has been an exception while authenticating %s, %s, "
+                  "%s", e, e.message, e.args)
+
+    raise RedirectError('/')
