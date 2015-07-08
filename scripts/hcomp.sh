@@ -18,7 +18,7 @@
 ROOT_DIR=""
 OUT_PATH=""
 FILE_COUNT=""
-TEMPLATES_DIR="src/mist/core/static/account/js/app/templates"
+TEMPLATES_DIR="src/mist/io/static/js/app/templates"
 
 
 ################################################################################
@@ -32,6 +32,7 @@ setupPaths(){
     if [ "$1" -a "$1" != "--script" ]
     then
         ROOT_DIR="$1"
+        TEMPLATES_DIR="src/mist/core/static/$ROOT_DIR/js/app/templates"
     else
         IS_CORE=`pwd | grep mist.core`
         if [ "$IS_CORE" ]
@@ -40,9 +41,9 @@ setupPaths(){
         else
             ROOT_DIR=`eval pwd | sed 's%mist.io.*%mist.io%g'`
         fi
+        TEMPLATES_DIR="$ROOT_DIR/$TEMPLATES_DIR"
     fi
 
-    TEMPLATES_DIR="$ROOT_DIR/$TEMPLATES_DIR"
     OUT_PATH="$TEMPLATES_DIR/templates.js"
     FILE_COUNT=`eval ls -l $TEMPLATES_DIR | grep .hbs | wc -l | tr -d ' '`
 }
