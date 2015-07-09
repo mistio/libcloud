@@ -1,21 +1,18 @@
 import json
-import stripe
 import urllib
 import traceback
 import copy
-
-from time import time, strftime
+from time import time
 from datetime import date
-import calendar
-from hashlib import sha256
+
+import stripe
+
 
 ## from pyramid.view import view_config as pyramid_view_config
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.renderers import render_to_response
 from pyramid.renderers import get_renderer
-
-from pymongo import MongoClient
 
 from stripe.error import StripeError
 from socketio import socketio_manage
@@ -36,7 +33,6 @@ from mist.core.helpers import params_from_request, ip_from_request
 from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_rand_token
-from mist.core.helpers import mac_sign, mac_verify
 from mist.core.helpers import has_beta_access
 
 from mist.core.exceptions import *
@@ -49,7 +45,7 @@ import mist.io.views
 
 import mist.core.sockio
 
-from mist.core.ibm.subscription import SubscriptionManager
+from mist.core.ibm_subscription import SubscriptionManager
 from mist.core.oid import OpenIdAuthentication
 from openid.consumer.discover import DiscoveryFailure
 from bson.objectid import ObjectId
@@ -1764,7 +1760,6 @@ def open_id_login(request):
                 'use_sreg': False,
                 'use_ax': False,
                 'use_pape': False,
-                'sessions': {},
                 'temporary_directory': oid_temp_dir
             }
             open_id_handler = OpenIdAuthentication(**oid_config)
@@ -1819,7 +1814,6 @@ def open_id_login_success(request):
                 'use_sreg': False,
                 'use_ax': False,
                 'use_pape': False,
-                'sessions': {},
                 'temporary_directory': oid_temp_dir
             }
     open_id_handler = OpenIdAuthentication(**oid_config)

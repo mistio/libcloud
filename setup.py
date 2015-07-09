@@ -26,7 +26,6 @@ requires = [
     'stripe',
     'websocket-client',
     'python-openid',
-    'enum34',
     'oauth2'
 ]
 
