@@ -132,15 +132,24 @@ function program10(depth0,data) {
     'target': ("view")
   },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0,depth0],types:["STRING","ID"],data:data})));
   data.buffer.push(">\n                                    <span class=\"machine\">\n                                        ");
-  stack1 = helpers._triageMustache.call(depth0, "machineName", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers._triageMustache.call(depth0, "email", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push(":\n                                    </span>\n                                    <span class=\"rule-condition\">\n                                        ");
-  stack1 = helpers._triageMustache.call(depth0, "ruleText", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers.each.call(depth0, "logs", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(11, program11, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n                                    </span>\n                                    <span class=\"time\">\n                                        ");
   stack1 = helpers._triageMustache.call(depth0, "prettyTime", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n                                    </span>\n                                </a>\n                            </li>\n                        ");
+  return buffer;
+  }
+function program11(depth0,data) {
+  
+  var buffer = '', stack1;
+  data.buffer.push("\n                                        ");
+  stack1 = helpers._triageMustache.call(depth0, "host", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
+  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
+  data.buffer.push("\n                                        ");
   return buffer;
   }
 
