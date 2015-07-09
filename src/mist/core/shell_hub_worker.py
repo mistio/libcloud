@@ -17,7 +17,7 @@ class ShellHubWorker(mist.io.hub.shell.ShellHubWorker):
     def on_ready(self, msg=''):
         super(ShellHubWorker, self).on_ready(msg)
         mist.core.helpers.log_event(action='open', event_type='shell',
-                                    **self.params)
+                                    shell_id=self.uuid, **self.params)
 
     def emit_shell_data(self, data):
         self.capture.append((time.time(), 'data', data))
@@ -50,7 +50,7 @@ class ShellHubWorker(mist.io.hub.shell.ShellHubWorker):
                                    for tstamp, event, data in self.capture]
                 capture.save()
             mist.core.helpers.log_event(action='close', event_type='shell',
-                                        **self.params)
+                                        shell_id=self.uuid, **self.params)
         super(ShellHubWorker, self).stop()
 
 
