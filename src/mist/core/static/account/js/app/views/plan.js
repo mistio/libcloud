@@ -37,7 +37,7 @@ define('app/views/plan', ['app/views/templated'],
             expirationDate: function() {
                 if (this.plan.expiration) {
                     var d = new Date(this.plan.expiration * 1000);
-                    return Mist.getMonthName(d) + " " + d.getDate() + ", " + d.getFullYear();
+                    return d.getMonthName() + " " + d.getDate() + ", " + d.getFullYear();
                 }
                 return '';
             }.property('plan.expiration'),
