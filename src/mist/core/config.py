@@ -205,9 +205,8 @@ NO_CACHE_URLS = ['/', '/backends', '/login', '/keys']
 ================= IBM Subscription API Constants ================
 """
 
-IBM_CONSUMER_KEY = 'mistio-3718'
-IBM_CONSUMER_SECRET = 'BsLPJM2ZInK0DR5C'
-IBM_DUMMY_REQUEST_URL = "https://www.appdirect.com/AppDirect/rest/api/events/dummyChange"
+IBM_CONSUMER_KEY = settings.get('IBM_CONSUMER_KEY')
+IBM_CONSUMER_SECRET = settings.get('IBM_CONSUMER_SECRET')
 """ This boolean can be set to False when testing the service to prevent verification of requests"""
 VERIFY_IBM_REQUESTS = True
 
