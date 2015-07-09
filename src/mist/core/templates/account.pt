@@ -33,7 +33,7 @@
 
     <script src="core/require/require.js"></script>
     <script>
-        if (JS_BUILD) {
+        if (0 && JS_BUILD) {
             require.config({
                 baseUrl: 'core/account/js/',
                 paths: {
@@ -68,9 +68,6 @@
     </script>
     <script type="text/x-handlebars" data-template-name="index">
         {{view "home"}}
-    </script>
-    <script type="text/x-handlebars" data-template-name="feedback">
-        {{view "feedback"}}
     </script>
 </body>
 </html>

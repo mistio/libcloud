@@ -10,14 +10,14 @@ require.config({
     baseUrl: 'core/manage/js/',
     waitSeconds: 200,
     paths: {
-        text: '/resources/js/lib/require/text',
-        ember: '/resources/js/lib/ember-1.6.0.min',
-        common: '/resources/js/lib/common',
-        jquery: '/resources/js/lib/jquery-2.1.1.min',
-        jqm: '/resources/js/lib/jquery.mobile-1.4.5.min',
-        handlebars: '/resources/js/lib/handlebars-1.3.0.min',
-        socket: '/resources/js/lib/sockjs.min',
-        multiplex: '/resources/js/lib/multiplex'
+        text: 'lib/require/text',
+        ember: 'lib/ember-1.6.0.min',
+        common: 'lib/common',
+        jquery: 'lib/jquery-2.1.1.min',
+        jqm: 'lib/jquery.mobile-1.4.5.min',
+        handlebars: 'lib/handlebars-1.3.0.min',
+        socket: 'lib/sockjs.min',
+        multiplex: 'lib/multiplex'
     },
     deps: ['jquery', 'common'],
     callback: function () {
