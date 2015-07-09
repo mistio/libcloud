@@ -41,6 +41,7 @@ def add_user():
     user.email = "%s@%s" % (host, domain)
     user.status = "confirmed"
     user.registration_date = time() - random.randint(0, 60 * 60 * 24 * 365)
+    # this is the hash of the "bla" password
     user.password = '$pbkdf2-sha512$20000$0DoH4Nx7L0WIkRKCsJbSWg$x5n9fHewtrqYt5/TF5Rq7IM/EfLIsAG434Ri1tXeq5Amfd15MX1ikpk//o8e1RL9OBjpmc/fAYzi/Hxg4x1pSg'
     user.create()
     user = User.get_from_field(user, 'email', "%s@%s" % (host, domain))
