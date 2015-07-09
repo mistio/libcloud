@@ -6,29 +6,30 @@ DEBUG_SOCKET = false;
 DEBUG_STATS = false;
 DEBUG_LOGS = false;
 
-
 // Define libraries
 require.config({
     baseUrl: 'core/account/js/',
     waitSeconds: 200,
     paths: {
-        jquery: '/resources/js/lib/jquery-2.1.1.min',
-        common: '/resources/js/lib/common',
-        text: '/resources/js/lib/require/text',
-        ember: '/resources/js/lib/ember-1.6.0.min',
-        handlebars: '/resources/js/lib/handlebars-1.3.0.min',
-        jqm: '/resources/js/lib/jquery.mobile-1.4.5.min',
-        md5: '/resources/js/lib/md5',
+        text: 'lib/require/text',
+        ember: 'lib/ember-1.6.0.min',
+        common: 'lib/common',
+        jquery: 'lib/jquery-2.1.1.min',
+        jqm: 'lib/jquery.mobile-1.4.5.min',
+        handlebars: 'lib/handlebars-1.3.0.min',
+        md5: 'lib/md5'
     },
     deps: ['jquery', 'common'],
     callback: function () {
-        fontTest = $('#font-test')
+        fontTest = $('#font-test');
+        warn('initializing appLoader', appLoader);
+        warn(LOADER_STEPS);
         handleMobileInit();
         appLoader.init(LOADER_STEPS);
     },
     shim: {
         'ember': {
-            deps: ['handlebars', 'md5', 'text', 'jquery']
+            deps: ['handlebars', 'md5', 'text']
         }
     }
 });
@@ -52,31 +53,7 @@ var LOADER_STEPS =  {
                 appLoader.complete('load files');
             });
         }
-    },/*
-    'load images': {
-        before: [],
-        exec: function () {
-            loadImages(function () {
-                appLoader.complete('load images');
-            });
-        }
     },
-    'load socket': {
-        before: [],
-        exec: function () {
-            require(['socket'], function () {
-                appLoader.complete('load socket');
-            });
-        }
-    },
-    'load multiplex': {
-        before: [],
-        exec: function () {
-            require(['multiplex'], function () {
-                appLoader.complete('load multiplex');
-            });
-        }
-    },*/
     'load jqm': {
         before: ['load ember'],
         exec: function () {
@@ -101,29 +78,7 @@ var LOADER_STEPS =  {
                 appLoader.complete('init app');
             }].concat(appLoader.buffer.files));
         }
-    }/*,
-    'init connections': {
-        before: ['load socket', 'load ember', 'init app'],
-        exec: function () {
-            Mist.set('ajax', Ajax(CSRF_TOKEN));
-            Mist.set('main', new Socket({
-                namespace: 'main',
-                onConnect: function (socket) {
-                    Mist.set('logs', new Socket({
-                        namespace: 'logs'
-                    }));
-                },
-            }));
-            if (appLoader)
-                appLoader.complete('init connections');
-        }
-    },
-    'fetch first data': {
-        before: ['init connections'],
-        exec: function () {
-            appLoader.complete('fetch first data');
-        }
-    }*/
+    }
 };
 
 
@@ -229,4 +184,4 @@ var loadApp = function(
     App.MessageBoxView = MessageBox;
 
     return App;
-}
+};

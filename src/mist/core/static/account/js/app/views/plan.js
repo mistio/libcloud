@@ -98,7 +98,7 @@ define('app/views/plan', ['app/views/templated'],
                         }
 
                         // Update popup text
-                        if (plan.weightIndex > Mist.plansController.currentPlan.weightIndex) {
+                        if (Mist.plansController.currentPlan == undefined || plan.weightIndex > Mist.plansController.currentPlan.weightIndex) {
                             $('#change-plan-action').text('upgrade to another plan');
                         } else if (plan.weightIndex < Mist.plansController.currentPlan.weightIndex) {
                             $('#change-plan-action').text('downgrade to another plan');
