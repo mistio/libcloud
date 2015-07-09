@@ -1738,12 +1738,12 @@ def open_id_login(request):
             user = user_from_field('open_id_url', open_id_url)
             session = request.environ['beaker.session']
             if 'email' in session and session['email'] == user.email:
-                log.info('User is already logged in:)')
+                log.warning('User is already logged in:)')
                 raise RedirectError('/')
             elif 'email' not in session:
                 log.info('User has not logged in yet')
             elif session['email'] != user.email:
-                log.info("User's db email is different than the one in his session. Aborting!")
+                log.error("User's db email is different than the one in his session. Aborting!")
                 raise BadRequestError('Session error')
         except UserNotFoundError:
             raise BadRequestError('Can not find user with open id url %s' % open_id_url)
