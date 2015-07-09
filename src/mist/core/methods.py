@@ -68,7 +68,8 @@ stripe.api_key = config.STRIPE_SECRET_APIKEY
 
 def enable_monitoring(user, backend_id, machine_id,
                       name='', dns_name='', public_ips=None,
-                      no_ssh=False, dry=False, job_id='', plugins=None):
+                      no_ssh=False, dry=False, job_id='', plugins=None,
+                      deploy_async=True):
     """Enable monitoring for a machine.
 
     * Notifies monitor server to enable monitoring for machine.
@@ -146,7 +147,10 @@ def enable_monitoring(user, backend_id, machine_id,
 
     if not no_ssh:
         # install collectd to the machine
-        mist.core.tasks.deploy_collectd.delay(
+        deploy = mist.core.tasks.deploy_collectd
+        if deploy_async:
+            deploy = deploy.delay
+        deploy(
             user.email, backend_id, machine_id, extra_vars, job_id=job_id,
             plugins=plugins,
         )
