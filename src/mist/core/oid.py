@@ -12,7 +12,7 @@ from mist.core.exceptions import RedirectError, OpenIdServiceNotFoundError, Open
 
 log = logging.getLogger(__name__)
 
-class OpenIdAuthentication:
+class OpenIdAuthentication(object):
     def __init__(self, account_identifier, trust_root, host_url,
                  context_path, open_id_url, temporary_directory,
                  immediate, sessions={},
