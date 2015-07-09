@@ -10,7 +10,8 @@ from time import time, sleep, strftime
 import datetime
 from pymongo import MongoClient
 from bson.objectid import ObjectId
-import jwt, uuid
+import jwt
+import uuid
 from contextlib import contextmanager
 from copy import deepcopy
 from random import randrange
@@ -26,6 +27,7 @@ from Crypto.Hash.SHA256 import SHA256Hash
 
 from pyramid.response import Response
 from pyramid.view import view_config as pyramid_view_config
+import beaker.session
 
 from mist.io.helpers import amqp_subscribe, amqp_publish
 from mist.core.exceptions import *
@@ -72,7 +74,7 @@ def logging_view_decorator(func):
             # don't log these views no matter what
             return response
 
-        ### log request ###
+        # log request #
         log_dict = {
             'event_type': 'request',
             'action': request.real_view_name,
@@ -216,7 +218,7 @@ def logging_view_decorator(func):
         filename = "%s/%s" % (directory, int(time()))
         with open(filename, 'w+') as f:
             f.write(msg)
-            ## traceback.print_exc(file=f)
+            # traceback.print_exc(file=f)
 
         return response
 
@@ -225,7 +227,8 @@ def logging_view_decorator(func):
 
 def view_config(*args, **kwargs):
     """Override pyramid's view_config to log API requests and responses."""
-    return pyramid_view_config(*args, decorator=logging_view_decorator, **kwargs)
+    return pyramid_view_config(*args, decorator=logging_view_decorator,
+                               **kwargs)
 
 
 def params_from_request(request):
@@ -353,8 +356,24 @@ def user_from_request(request, ext_auth=True, admin=False, redirect=False):
     return user
 
 
+def user_from_session_id(session_id):
+    """Returns beaker session given id"""
+    opts = {key.split('.', 1)[1]: val
+            for key, val in config.SESSION_OPTS.iteritems()
+            if key.startswith('session.')}
+    session = beaker.session.Session({}, session_id, **opts)
+    if 'email' in session:
+        email = session.get('su') or session['email']
+        try:
+            return user_from_email(email)
+        except UserNotFoundError:
+            pass
+    raise UserUnauthorizedError()
+
+
 class CheckSumError(Exception):
     pass
+
 
 def _lazysecret(secret, blocksize=32, padding='}'):
     """pads secret if not legal AES block size (16, 24, 32)"""
@@ -416,19 +435,22 @@ def clear_cache(key):
 
 
 def log_event(email, event_type, action, error=None, story_id='',
-             _mongo_conn=None, **kwargs):
+              _mongo_conn=None, **kwargs):
     """Log dict of the keyword arguments passed"""
     conn = _mongo_conn if _mongo_conn else MongoClient(config.MONGO_URI)
     coll = conn['mist'].logging
 
     try:
+        def _default(obj):
+            return {'_python_object': str(obj)}
+
         event = {
             'email': str(email),
             'type': str(event_type),
             'action': str(action),
             'time': time(),
             'error': error if error is not None else False,
-            'extra': json.dumps(kwargs),
+            'extra': json.dumps(kwargs, default=_default),
         }
         for key in ('backend_id', 'machine_id', 'script_id', 'rule_id',
                     'job_id', 'shell_id', 'session_id', 'incident_id'):
@@ -473,10 +495,10 @@ def log_story(event, _mongo_conn=None):
     conn = _mongo_conn if _mongo_conn else MongoClient(config.MONGO_URI)
     coll = conn['mist'].stories
 
-    ### find all relevant stories
+    # find all relevant stories
     prev_stories, new_stories = [], []
-    ## autodiscover/autocreate relevant stories based on
-    ## job_id, incident_id, shell_id, session_id
+    # autodiscover/autocreate relevant stories based on
+    # job_id, incident_id, shell_id, session_id
     for story_type in ('job', 'incident', 'shell', 'session'):
         story_id_lbl = '%s_id' % story_type
         if story_id_lbl in story:
@@ -491,7 +513,7 @@ def log_story(event, _mongo_conn=None):
                     _story = {'type': story_type, 'story_id': story_id}
                     _story.update(story)
                     new_stories.append(_story)
-    ## manual discovery of relevant stories for specific cases
+    # manual discovery of relevant stories for specific cases
     # close any relevant incidents if appropriate
     closes_inc = ('update_rule', 'delete_rule', 'destroy_machine',
                   'disable_monitoring')
@@ -581,6 +603,12 @@ def log_story(event, _mongo_conn=None):
                 if started['action'] == 'run_script':
                     if eaction == 'script_finished':
                         update['$set']['finished_at'] = event['time']
+                elif started['action'] == 'deploy_collectd_started':
+                    if eaction == 'deploy_collectd_finished':
+                        update['$set']['finished_at'] = event['time']
+                elif started['action'] == 'undeploy_collectd_started':
+                    if eaction == 'undeploy_collectd_finished':
+                        update['$set']['finished_at'] = event['time']
                 elif started['action'] == 'create_machine':
                     assert 'summary' in story
                     inc = {}
@@ -650,6 +678,12 @@ def log_story(event, _mongo_conn=None):
     if not _mongo_conn:
         conn.close()
     return ret
+
+
+def close_story(story_id):
+    conn = MongoClient(config.MONGO_URI)
+    conn['mist'].stories.remove({'story_id': story_id})
+    conn.close()
 
 
 def get_stories(story_type='', email='', backend_id='', machine_id='',
@@ -728,10 +762,11 @@ def subscribe_log_events_raw(callback=None, routing_keys=('#')):
 
     def echo(msg):
         event = msg.body
-	# print msg.delivery_info.get('routing_key'),
+        # print msg.delivery_info.get('routing_key'),
         try:
             if 'email' in event and 'type' in event and 'action' in event:
-                print event.pop('email'), event.pop('type'), event.pop('action')
+                print event.pop('email'), event.pop('type'), \
+                    event.pop('action')
             err = event.pop('error', False)
             if err:
                 print '  error:', err
@@ -810,12 +845,13 @@ def zendesk_sso(user, return_to=''):
         'jti': str(uuid.uuid1()),
         'name': str(user.first_name + ' ' + user.last_name),
         'email': user.email,
-        'external_id' : str(user._dict.get('_id'))
+        'external_id': str(user._dict.get('_id'))
     }
     subdomain = 'mistio'
     shared_key = 'm62Svl6f9uk66sPVY94IfSMybeWzmVyTlkmsCsRy49ZP4m61'
     token = jwt.encode(payload, shared_key)
-    return "https://" + subdomain + ".zendesk.com/access/jwt?jwt=" + token + "&return_to=" + return_to
+    return "https://" + subdomain + ".zendesk.com/access/jwt?jwt=" + token + \
+           "&return_to=" + return_to
 
 
 def send_email(subject, body, recipients, sender=None, bcc=None):
@@ -902,8 +938,8 @@ def choose_monitor_server():
     # log.debug("monitor = '%s' (%d)" % (monitors, monitors.count()))
     # best_monitor = monitors[0]
     # for monitor in monitors:
-        # if monitor['users'] < best_monitor['users']:
-            # best_monitor = monitor
+    #     if monitor['users'] < best_monitor['users']:
+    #         best_monitor = monitor
     # return best_monitor
     return {'uri': config.MONITOR_URI}
 

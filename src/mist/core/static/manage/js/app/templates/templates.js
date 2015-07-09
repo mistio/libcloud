@@ -1,43 +1,37 @@
 define('app/templates/templates', ['ember'], function() {
-
-if (!JS_BUILD) {
-  require([
-    'text!app/templates/confirmation.html',
-    'text!app/templates/home.html',
-    'text!app/templates/log_list.html',
-    'text!app/templates/log_list_item.html',
-    'text!app/templates/promo_create.html',
-    'text!app/templates/promo.html',
-    'text!app/templates/promo_list.html',
-    'text!app/templates/promo_list_item.html',
-    'text!app/templates/user_actions.html',
-    'text!app/templates/user.html',
-    'text!app/templates/user_list.html',
-    'text!app/templates/user_list_item.html',
-    'ember'],
-  function() {
-    Ember.TEMPLATES['confirmation/html'] = Ember.Handlebars.compile(arguments[0]);
-    Ember.TEMPLATES['home/html'] = Ember.Handlebars.compile(arguments[1]);
-    Ember.TEMPLATES['log_list/html'] = Ember.Handlebars.compile(arguments[2]);
-    Ember.TEMPLATES['log_list_item/html'] = Ember.Handlebars.compile(arguments[3]);
-    Ember.TEMPLATES['promo_create/html'] = Ember.Handlebars.compile(arguments[4]);
-    Ember.TEMPLATES['promo/html'] = Ember.Handlebars.compile(arguments[5]);
-    Ember.TEMPLATES['promo_list/html'] = Ember.Handlebars.compile(arguments[6]);
-    Ember.TEMPLATES['promo_list_item/html'] = Ember.Handlebars.compile(arguments[7]);
-    Ember.TEMPLATES['user_actions/html'] = Ember.Handlebars.compile(arguments[8]);
-    Ember.TEMPLATES['user/html'] = Ember.Handlebars.compile(arguments[9]);
-    Ember.TEMPLATES['user_list/html'] = Ember.Handlebars.compile(arguments[10]);
-    Ember.TEMPLATES['user_list_item/html'] = Ember.Handlebars.compile(arguments[11]);
-
-    Ember.run.next(function() {
-      initialize();
-    });
-  });
-  return;
-}
-
-
-Ember.TEMPLATES["confirmation/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+  return function (callback) {
+    if (!JS_BUILD) {
+      require([
+        'text!app/templates/confirmation.hbs',
+        'text!app/templates/home.hbs',
+        'text!app/templates/log_list.hbs',
+        'text!app/templates/log_list_item.hbs',
+        'text!app/templates/promo_create.hbs',
+        'text!app/templates/promo.hbs',
+        'text!app/templates/promo_list.hbs',
+        'text!app/templates/promo_list_item.hbs',
+        'text!app/templates/user_actions.hbs',
+        'text!app/templates/user.hbs',
+        'text!app/templates/user_list.hbs',
+        'text!app/templates/user_list_item.hbs',
+      ], function () {
+        Ember.TEMPLATES['confirmation'] = Ember.Handlebars.compile(arguments[0]);
+        Ember.TEMPLATES['home'] = Ember.Handlebars.compile(arguments[1]);
+        Ember.TEMPLATES['log_list'] = Ember.Handlebars.compile(arguments[2]);
+        Ember.TEMPLATES['log_list_item'] = Ember.Handlebars.compile(arguments[3]);
+        Ember.TEMPLATES['promo_create'] = Ember.Handlebars.compile(arguments[4]);
+        Ember.TEMPLATES['promo'] = Ember.Handlebars.compile(arguments[5]);
+        Ember.TEMPLATES['promo_list'] = Ember.Handlebars.compile(arguments[6]);
+        Ember.TEMPLATES['promo_list_item'] = Ember.Handlebars.compile(arguments[7]);
+        Ember.TEMPLATES['user_actions'] = Ember.Handlebars.compile(arguments[8]);
+        Ember.TEMPLATES['user'] = Ember.Handlebars.compile(arguments[9]);
+        Ember.TEMPLATES['user_list'] = Ember.Handlebars.compile(arguments[10]);
+        Ember.TEMPLATES['user_list_item'] = Ember.Handlebars.compile(arguments[11]);
+        callback();
+      });
+      return;
+    }
+Ember.TEMPLATES["confirmation"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression;
@@ -61,7 +55,7 @@ helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   return buffer;
   
 });
-Ember.TEMPLATES["home/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["home"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
@@ -138,10 +132,10 @@ function program10(depth0,data) {
     'target': ("view")
   },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0,depth0],types:["STRING","ID"],data:data})));
   data.buffer.push(">\n                                    <span class=\"machine\">\n                                        ");
-  stack1 = helpers._triageMustache.call(depth0, "machineName", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers._triageMustache.call(depth0, "email", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push(":\n                                    </span>\n                                    <span class=\"rule-condition\">\n                                        ");
-  stack1 = helpers._triageMustache.call(depth0, "ruleText", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers.each.call(depth0, "logs", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(11, program11, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n                                    </span>\n                                    <span class=\"time\">\n                                        ");
   stack1 = helpers._triageMustache.call(depth0, "prettyTime", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
@@ -149,18 +143,27 @@ function program10(depth0,data) {
   data.buffer.push("\n                                    </span>\n                                </a>\n                            </li>\n                        ");
   return buffer;
   }
+function program11(depth0,data) {
+  
+  var buffer = '', stack1;
+  data.buffer.push("\n                                        ");
+  stack1 = helpers._triageMustache.call(depth0, "host", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
+  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
+  data.buffer.push("\n                                        ");
+  return buffer;
+  }
 
-  data.buffer.push("<div id=\"home-page\" data-role=\"page\" class=\"ui-page-active ui-page ui-page-theme-a\">\n\n    <div class=\"ui-header ui-bar-b\">\n\n        <a class=\"ui-btn ui-btn-left ui-btn-icon-left ui-icon-carat-l\n            ui-corner-all responsive-button\" href=\"/\">mist.io</a>\n\n        <h1 class=\"ui-title\">mist.io - manage</h1>\n\n    </div>\n\n    <div role=\"main\" class=\"ui-content\" data-theme=\"a\">\n\n        <ul class=\"ui-listview ui-listview-inset ui-corner-all ui-shadow\">\n\n            <li class=\"ui-li-has-count ui-first-child\">\n\n                <a class=\"ui-btn ui-btn-icon-right ui-icon-carat-r\" href=\"#/users\">\n\n                    Users\n\n                    ");
+  data.buffer.push("<div id=\"home-page\" data-role=\"page\" class=\"ui-page-active ui-page\">\n\n    <div class=\"ui-header ui-bar-b\">\n\n        <a class=\"ui-btn ui-btn-left ui-btn-icon-left ui-icon-carat-l\n            ui-corner-all responsive-button\" href=\"/\">mist.io</a>\n\n        <h1 class=\"ui-title\">mist.io - manage</h1>\n\n    </div>\n\n    <div role=\"main\" class=\"ui-content\" data-theme=\"a\">\n\n        <ul class=\"ui-listview ui-listview-inset ui-corner-all ui-shadow\">\n\n            <li class=\"ui-li-has-count ui-first-child\">\n\n                <a class=\"ui-btn ui-btn-icon-right ui-icon-carat-r\" href=\"#/users\">\n\n                    Users\n\n                    ");
   stack1 = helpers['if'].call(depth0, "Mist.usersController.loading", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n\n                    <span class=\"ui-li-count ui-body-a\">");
-  stack1 = helpers._triageMustache.call(depth0, "Mist.usersController.content.length", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers._triageMustache.call(depth0, "Mist.usersController.model.length", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("</span>\n                </a>\n            </li>\n\n            <li class=\"ui-li-has-count\">\n\n                <a class=\"ui-btn ui-btn-icon-right ui-icon-carat-r\" href=\"#/promos\">\n\n                    Promos\n\n                    ");
   stack1 = helpers['if'].call(depth0, "Mist.promosController.loading", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(3, program3, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n                    <span class=\"ui-li-count ui-body-a\">");
-  stack1 = helpers._triageMustache.call(depth0, "Mist.promosController.content.length", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers._triageMustache.call(depth0, "Mist.promosController.model.length", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("</span>\n                </a>\n            </li>\n\n            <li class=\"ui-li-has-count ui-last-child\">\n\n                <a class=\"ui-btn ui-btn-icon-right ui-icon-carat-r\" href=\"#/logs\">\n\n                    Logs\n\n                    ");
   stack1 = helpers['if'].call(depth0, "Mist.logsController.loading", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(3, program3, data),contexts:[depth0],types:["ID"],data:data});
@@ -190,7 +193,7 @@ function program10(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["log_list/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["log_list"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
@@ -263,7 +266,7 @@ function program5(depth0,data) {
   stack1 = helpers['if'].call(depth0, "view.searching", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n\n        <ul class=\"ui-listview ui-listview-inset ui-corner-all ui-shadow\"\n            data-role=\"listview\"\n            data-enhanced=\"true\"\n            data-inset=\"true\">\n            ");
-  stack1 = helpers.each.call(depth0, "Mist.logsController", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(3, program3, data),contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers.each.call(depth0, "Mist.logsController.model", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(3, program3, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n        </ul>\n\n        ");
   stack1 = helpers['if'].call(depth0, "view.fetchingHistory", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],data:data});
@@ -275,7 +278,7 @@ function program5(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["log_list_item/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["log_list_item"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
@@ -377,7 +380,7 @@ function program11(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["promo_create/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["promo_create"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
@@ -461,7 +464,7 @@ function program1(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["promo/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["promo"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
@@ -548,7 +551,7 @@ function program4(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["promo_list/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["promo_list"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
@@ -574,7 +577,7 @@ function program1(depth0,data) {
     'target': ("view")
   },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
   data.buffer.push(">Create\n        </a>\n\n        <form class=\"ui-filterable\">\n            <div class=\"ui-input-search ui-body-inherit ui-corner-all ui-shadow-inset ui-input-has-clear\">\n                <input id=\"promo-filter\" placeholder=\"Filter promos...\" data-inset=\"false\"\n                    data-enhanced=\"true\" data-type=\"search\">\n                <a class=\"ui-input-clear ui-btn ui-icon-delete ui-btn-icon-notext\n                    ui-corner-allui-input-clear-hidden\"></a>\n            </div>\n        </form>\n\n        <ul class=\"checkbox-list ui-listview ui-listview-inset ui-corner-all ui-shadow\"\n            data-role=\"listview\"\n            data-filter=\"true\"\n            data-enhanced=\"true\"\n            data-input=\"#promo-filter\"\n            data-inset=\"true\">\n            ");
-  stack1 = helpers.each.call(depth0, "Mist.promosController.content", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers.each.call(depth0, "Mist.promosController.model", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n        </ul>\n\n        <div class=\"mid-padding\"></div>\n\n    </div>\n\n    ");
   data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.promoCreateView", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data})));
@@ -596,7 +599,7 @@ function program1(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["promo_list_item/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["promo_list_item"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
@@ -624,7 +627,7 @@ function program1(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["user_actions/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["user_actions"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
@@ -682,7 +685,7 @@ function program5(depth0,data) {
     'target': ("view")
   },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
   data.buffer.push(">Assign promo</a>\n\n            <ul id=\"select-promo-code\" class=\"inline-form\" data-role=\"listview\" data-inset=\"true\">\n                ");
-  stack1 = helpers.each.call(depth0, "Mist.promosController.content", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers.each.call(depth0, "Mist.promosController.model", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n            </ul>\n\n\n            <!--\n                ENTERPRISE ASSIGNMENT\n            -->\n\n            ");
   stack1 = helpers.unless.call(depth0, "Mist.userActionsController.hasEnterprise", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(5, program5, data),fn:self.program(3, program3, data),contexts:[depth0],types:["ID"],data:data});
@@ -723,7 +726,7 @@ function program5(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["user/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["user"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, self=this, helperMissing=helpers.helperMissing, escapeExpression=this.escapeExpression;
@@ -905,7 +908,7 @@ function program10(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["user_list/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["user_list"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, escapeExpression=this.escapeExpression, self=this;
@@ -963,7 +966,7 @@ function program3(depth0,data) {
   return buffer;
   
 });
-Ember.TEMPLATES["user_list_item/html"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
+Ember.TEMPLATES["user_list_item"] = Ember.Handlebars.template(function anonymous(Handlebars,depth0,helpers,partials,data) {
 this.compilerInfo = [4,'>= 1.0.0'];
 helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
   var buffer = '', stack1, helper, options, escapeExpression=this.escapeExpression, self=this, helperMissing=helpers.helperMissing;
@@ -1023,10 +1026,6 @@ function program6(depth0,data) {
   return buffer;
   
 });
-
-Ember.run.next(function() {
-  initialize();
+    callback();
+  }
 });
-});
-
-

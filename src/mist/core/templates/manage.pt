@@ -18,12 +18,12 @@
     <script src="core/require/require.js"></script>
 
     <script>
-        if (JS_BUILD) {
+        if (0 && JS_BUILD) {
             require.config({
                 baseUrl: 'core/manage/js/',
                 paths: {
                     //the optimized mist.js source file.
-                    "app": "../build/mist-1426624929"
+                    "app": "../build/mist-1436463772"
                 }
             });
             require(["app"]);
@@ -39,11 +39,13 @@
 
 <body style="background-color: #c2c3c4; overflow:hidden">
 
-    <div id="dummy-page" data-role="page"></div>
-
     <!-- Loading screen -->
     <div id="splash">
-        <div class="mist-logo"></div>
+        <div class="mist-logo">
+            <div class="mist-progress-wrapper">
+                <div class="mist-progress"></div>
+            </div>
+        </div>
     </div>
 
     <!-- Notification widget -->
@@ -57,24 +59,17 @@
         {{outlet}}
     </script>
     <script type="text/x-handlebars" data-template-name="index">
-        {{view Mist.homeView}}
+        {{view "home"}}
     </script>
     <script type="text/x-handlebars" data-template-name="promos">
-        {{view Mist.promoListView}}
+        {{view "promos"}}
     </script>
     <script type="text/x-handlebars" data-template-name="logs">
-        {{view Mist.logListView}}
+        {{view "logs"}}
     </script>
     <script type="text/x-handlebars" data-template-name="users">
-        {{view Mist.userListView}}
+        {{view "users"}}
     </script>
-    <script type="text/x-handlebars" data-template-name="promo">
-        {{view Mist.promoView}}
-    </script>
-    <script type="text/x-handlebars" data-template-name="user">
-        {{view Mist.userView}}
-    </script>
-
 </body>
 
 </html>

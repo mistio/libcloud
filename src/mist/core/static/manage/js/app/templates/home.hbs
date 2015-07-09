@@ -1,4 +1,4 @@
-<div id="home-page" data-role="page" class="ui-page-active ui-page ui-page-theme-a">
+<div id="home-page" data-role="page" class="ui-page-active ui-page">
 
     <div class="ui-header ui-bar-b">
 
@@ -23,7 +23,7 @@
                         <div class="ajax-loader"></div>
                     {{/if}}
 
-                    <span class="ui-li-count ui-body-a">{{Mist.usersController.content.length}}</span>
+                    <span class="ui-li-count ui-body-a">{{Mist.usersController.model.length}}</span>
                 </a>
             </li>
 
@@ -38,7 +38,7 @@
                         <div class="ajax-loader"></div>
 
                     {{/if}}
-                    <span class="ui-li-count ui-body-a">{{Mist.promosController.content.length}}</span>
+                    <span class="ui-li-count ui-body-a">{{Mist.promosController.model.length}}</span>
                 </a>
             </li>
 
@@ -126,10 +126,12 @@
                                 <a class="ui-icon-carat-r ui-btn ui-btn-icon-right"
                                     {{action "shellClicked" this target="view"}}>
                                     <span class="machine">
-                                        {{this.machineName}}:
+                                        {{this.email}}:
                                     </span>
                                     <span class="rule-condition">
-                                        {{this.ruleText}}
+                                        {{#each this.logs}}
+                                        {{this.host}}
+                                        {{/each}}
                                     </span>
                                     <span class="time">
                                         {{this.prettyTime}}

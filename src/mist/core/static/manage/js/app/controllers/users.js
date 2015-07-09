@@ -18,7 +18,7 @@ define('app/controllers/users', ['app/models/user', 'ember'],
             //
 
 
-            content: [],
+            model: [],
             loading: null,
             userRequest: null,
 
@@ -181,7 +181,7 @@ define('app/controllers/users', ['app/models/user', 'ember'],
 
 
             getUser: function (userId) {
-                return this.content.findBy('id', userId);
+                return this.model.findBy('id', userId);
             },
 
 
@@ -201,12 +201,12 @@ define('app/controllers/users', ['app/models/user', 'ember'],
 
             _setContent: function (users) {
                 Ember.run(this, function () {
-                    var newContent = [];
+                    var newModel = [];
                     users.forEach(function (user) {
                         user.id = user.email;
-                        newContent.push(User.create(user));
+                        newModel.push(User.create(user));
                     });
-                    this.set('content', newContent);
+                    this.set('model', newModel);
                     this.trigger('onUserListChange');
                 });
             },
@@ -214,7 +214,7 @@ define('app/controllers/users', ['app/models/user', 'ember'],
 
             _deleteUser: function (userId) {
                 Ember.run(this, function () {
-                    this.content.removeObject(this.getUser(userId));
+                    this.model.removeObject(this.getUser(userId));
                     this.trigger('onUserListChange');
                     this.trigger('onUserDelete');
                 });
@@ -224,7 +224,7 @@ define('app/controllers/users', ['app/models/user', 'ember'],
             _updateSelectedUsers: function () {
                 Ember.run(this, function () {
                     var newSelectedUsers = [];
-                    this.content.forEach(function (user) {
+                    this.model.forEach(function (user) {
                         if (user.selected) newSelectedUsers.push(user);
                     });
                     this.set('selectedUsers', newSelectedUsers);
@@ -242,7 +242,7 @@ define('app/controllers/users', ['app/models/user', 'ember'],
 
             selectedUsersObserver: function () {
                 Ember.run.once(this, '_updateSelectedUsers');
-            }.observes('content.@each.selected')
+            }.observes('model.@each.selected')
         });
     }
 );

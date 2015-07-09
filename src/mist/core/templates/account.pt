@@ -27,17 +27,18 @@
     <script tal:content="string: var EMAIL=${email}" />
     <script tal:content="string: var LOGLEVEL=${js_log_level}" />
     <script tal:content="string: var MON_COUNT=${mon_machines}" />
-    <script src="https://checkout.stripe.com/v2/checkout.js"></script>
     <script tal:content="string: var CSRF_TOKEN=${csrf_token}" />
+
+    <script src="https://checkout.stripe.com/v2/checkout.js"></script>
 
     <script src="core/require/require.js"></script>
     <script>
-        if (JS_BUILD) {
+        if (0 && JS_BUILD) {
             require.config({
                 baseUrl: 'core/account/js/',
                 paths: {
                     //the optimized mist.js source file.
-                    "app": "../build/mist-1426624929"
+                    "app": "../build/mist-1436463772"
                 }
             });
             require(["app"]);
@@ -51,21 +52,22 @@
     </script>
 </head>
 
-<body style="background-color: #c2c3c4; overflow:hidden;">
+<body style="background-color: #c2c3c4; overflow:hidden">
 
     <!-- Loading screen -->
     <div id="splash">
-        <div class="mist-logo"></div>
+        <div class="mist-logo">
+            <div class="mist-progress-wrapper">
+                <div class="mist-progress"></div>
+            </div>
+        </div>
     </div>
 
     <script type="text/x-handlebars" data-template-name="application">
         {{outlet}}
     </script>
     <script type="text/x-handlebars" data-template-name="index">
-        {{view Mist.HomeView}}
-    </script>
-    <script type="text/x-handlebars" data-template-name="feedback">
-        {{view Mist.FeedbackView}}
+        {{view "home"}}
     </script>
 </body>
 </html>

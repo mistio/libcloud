@@ -99,3 +99,6 @@ class OpenIdDuplicateNonceError(ValueError):
 
 class OpenIdFaillure(UnauthorizedError):
     msg = "OpenId verification failed"
+
+class SocialAuthUserNotFound(NotFoundError):
+    msg = 'Social Auth User not found'
