@@ -20,6 +20,10 @@ def given_production_creds(context):
 def visit_production(context):
     context.browser.get("https://mist.io")
 
+@when(u'I click the Sign in button to login')
+def click_sign_in(context):
+    button = context.browser.find_element_by_id("signin-button")
+    button.click()
 
 @when(u'I fill my production credentials')
 def fill_prod_creds(context):
