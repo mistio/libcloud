@@ -12,7 +12,7 @@ Feature: Production
     And I wait for 3 seconds
     And I fill my production credentials
     And I wait for 2 seconds
-    And I click the "Sign in" button inside the "Sign in to your account" popup
+    And I click the Sign in button to login
     Then I should be logged in to production within 30 seconds
 
     When I ensure "NephoScale" backend is enabled

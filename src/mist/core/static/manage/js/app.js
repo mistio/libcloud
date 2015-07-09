@@ -104,7 +104,7 @@ var LOADER_STEPS = {
         before: ['load socket', 'load ember', 'init app'],
         exec: function () {
             Mist.set('logs', new Socket({
-                namespace: 'logs',
+                namespace: 'manage_logs',
                 onConnect: function (socket) {
                     warn('connected log socket');
                 },
@@ -469,7 +469,7 @@ var loadImages = function (callback) {
 var setupChannelEvents = function (socket, namespace, callback) {
     if (namespace == 'main')
         return setupMainChannel(socket, callback);
-    else if (namespace == 'logs')
+    else if (namespace == 'manage_logs')
         return setupLogChannel(socket, callback);
     else return callback();
 };
