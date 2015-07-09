@@ -22,7 +22,7 @@
             <a class="ui-btn ui-mini ui-btn-corner-all" {{action "assignPromoClicked" target="view"}}>Assign promo</a>
 
             <ul id="select-promo-code" class="inline-form" data-role="listview" data-inset="true">
-                {{#each Mist.promosController.content}}
+                {{#each Mist.promosController.model}}
                 <li data-icon="false">
                     <a class="ui-btn ui-mini"
                     {{action "promoClicked" title target="view"}}>{{title}}</a>

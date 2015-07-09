@@ -37,7 +37,7 @@ define('app/views/plan', ['app/views/templated'],
             expirationDate: function() {
                 if (this.plan.expiration) {
                     var d = new Date(this.plan.expiration * 1000);
-                    return Mist.getMonthName(d) + " " + d.getDate() + ", " + d.getFullYear();
+                    return d.getMonthName() + " " + d.getDate() + ", " + d.getFullYear();
                 }
                 return '';
             }.property('plan.expiration'),
@@ -98,7 +98,7 @@ define('app/views/plan', ['app/views/templated'],
                         }
 
                         // Update popup text
-                        if (plan.weightIndex > Mist.plansController.currentPlan.weightIndex) {
+                        if (Mist.plansController.currentPlan == undefined || plan.weightIndex > Mist.plansController.currentPlan.weightIndex) {
                             $('#change-plan-action').text('upgrade to another plan');
                         } else if (plan.weightIndex < Mist.plansController.currentPlan.weightIndex) {
                             $('#change-plan-action').text('downgrade to another plan');

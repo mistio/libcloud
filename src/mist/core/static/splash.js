@@ -261,6 +261,21 @@ $(document).ready(function() {
         }
     });
 
+    /**
+     *  Signup button via Google click event handler
+     */
+    $('#signup-google').click(function() {
+        var url = "./social_auth/login/google-oauth2";
+        $(location).attr('href',url);
+    });
+
+    /**
+     *  Signup button via GitHub click event handler
+     */
+    $('#signup-github').click(function() {
+        var url = "./social_auth/login/github";
+        $(location).attr('href',url);
+    });
 
     /**
      *  Signup button click event handler
@@ -611,6 +626,21 @@ $(document).ready(function() {
         }, 500);
     });
 
+    /**
+     *  Sign in via Google link click event handler
+     */
+    $('#signin-google').click(function() {
+        var url = "./social_auth/login/google-oauth2";
+        $(location).attr('href',url);
+    });
+
+    /**
+     *  Sign in via GitHub link click event handler
+     */
+    $('#signin-github').click(function() {
+        var url = "./social_auth/login/github";
+        $(location).attr('href',url);
+    });
 
     /**
      *  Sign In button click event handler

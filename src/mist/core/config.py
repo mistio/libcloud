@@ -22,9 +22,9 @@ except Exception as exc:
     log.error("Error parsing settings py: %r", exc)
 
 CORE_URI = settings.get("CORE_URI", "http://localhost:8000")
-## SSL_VERIFY mainly affects the io app. The only time (currently) that also
-## affects core is to pass the --no-check-certificate to the wget command
-## to deploy collectd (in io code but used from core)
+# SSL_VERIFY mainly affects the io app. The only time (currently) that also
+# affects core is to pass the --no-check-certificate to the wget command
+# to deploy collectd (in io code but used from core)
 SSL_VERIFY = settings.get("SSL_VERIFY", True)
 MONGO_URI = settings.get("MONGO_URI", "localhost:27017")
 MONITOR_URI = settings.get("MONITOR_URI", "http://monitor.mist.io:6545")
@@ -43,6 +43,14 @@ MAILER_SETTINGS = settings.get(
     }
 )
 
+SOCIAL_AUTH_KEYS = {
+    'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY':
+        settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_KEY'),
+    'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET':
+        settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET'),
+    'SOCIAL_AUTH_GITHUB_KEY': settings.get('SOCIAL_AUTH_GITHUB_KEY'),
+    'SOCIAL_AUTH_GITHUB_SECRET': settings.get('SOCIAL_AUTH_GITHUB_SECRET')
+}
 
 EMAIL_FROM = settings.get("EMAIL_FROM", "mist.io <we@mist.io>")
 EMAIL_ALERTS_BCC = settings.get("EMAIL_ALERTS_BCC", "")
@@ -107,12 +115,12 @@ BACKEND_KEYS = settings.get(
     "BACKEND_KEYS",
     {
         'EC2': {
-            'api_key' : '',
-            'api_secret' : ''
+            'api_key': '',
+            'api_secret': ''
         },
         'Rackspace': {
-            'username' : '',
-            'api_key' : ''
+            'username': '',
+            'api_key': ''
         }
     }
 )
@@ -200,7 +208,7 @@ PLANS = [
     }
 ]
 
-NO_CACHE_URLS = [ '/', '/backends', '/login', '/keys' ]
+NO_CACHE_URLS = ['/', '/backends', '/login', '/keys']
 
 SESSION_OPTS = {
     'session.type': 'ext:memcached',
@@ -213,6 +221,103 @@ SESSION_OPTS = {
 if CORE_URI.startswith('https'):
     SESSION_OPTS['session.secure'] = True
     SESSION_OPTS['session.httponly'] = True
+
+###############################################################
+# SOCIAL AUTH LIBRARY CONSTANTS
+###############################################################
+SOCIAL_AUTH_SETTINGS = {
+
+    'SOCIAL_AUTH_PREFIX': 'social_auth',
+    'SOCIAL_AUTH_STORAGE': 'mist.core.social_auth.MistSocialAuthStorage',
+    'SOCIAL_AUTH_USER_MODEL': 'mist.core.model.User',
+    'SOCIAL_AUTH_STRATEGY': 'mist.core.social_auth.BeakerStrategy',
+    'SOCIAL_AUTH_USER_FIELDS': ['username', 'verified_emails'],
+    # the LOGGEDIN_FUNCTION is only used when the user is trying to disconnect
+    # to make sure that he is logged in. currently it is not used
+    'SOCIAL_AUTH_LOGGEDIN_FUNCTION': 'mist.core.social_auth.login_required',
+    'SOCIAL_AUTH_LOGIN_REDIRECT_URL': '/',
+    'SOCIAL_AUTH_GITHUB_SCOPE': ['user'],
+
+    'SOCIAL_AUTH_AUTHENTICATION_BACKENDS': (
+        'social.backends.google.GoogleOAuth2',
+        'social.backends.github.GithubOAuth2'
+    ),
+
+    'SOCIAL_AUTH_PIPELINE': (
+        # Get the information we can about the user and return it in a simple
+        # format to create the user instance later. On some cases the details are
+        # already part of the auth response from the provider, but sometimes this
+        # could hit a provider API.
+        'social.pipeline.social_auth.social_details'
+
+        # Get the social uid from whichever service we're authing thru. The uid is
+        # the unique identifier of the given user in the provider.
+        , 'social.pipeline.social_auth.social_uid'
+
+        # Verifies that the current auth process is valid within the current
+        # project, this is were emails and domains whitelists are applied (if
+        # defined).
+        # , 'social.pipeline.social_auth.auth_allowed'
+
+        # checks if the provider is among the untrusted providers
+        # and then hits an endpoint to check if the email has been
+        # verified. untrusted are providers that do not enforce email
+        # validation like Github.
+        , 'mist.core.social_auth.get_verified_emails'
+
+        # Used instead of the standard auth_allowed function because it checks
+        # if there is a user with the email given in the database. If there is no
+        # such user then the process is stopped.
+        , 'mist.core.social_auth.auth_allowed'
+
+        # Create a user account if we haven't found one yet.
+        , 'social.pipeline.user.create_user'
+
+        # Checks if the current social-account is already associated in the site.
+        , 'social.pipeline.social_auth.social_user'
+
+        # Make up a username for this person, appends a random string at the end if
+        # there's any collision. Inside here the user_exists method is called
+        , 'social.pipeline.user.get_username'
+
+        # Send a validation email to the user to verify its email address.
+        # Disabled by default.
+        # , 'social.pipeline.mail.mail_validation'
+
+        # Associates the current social details with another user account with
+        # a similar email address. Disabled by default.
+        # , 'social.pipeline.social_auth.associate_by_email'
+
+        # Create the record that associated the social account with this user.
+        , 'social.pipeline.social_auth.associate_user'
+
+        # Populate the extra_data field in the social record with the values
+        # specified by settings (and the default ones like access_token, etc).
+        , 'social.pipeline.social_auth.load_extra_data'
+
+        # Update the user record with any changed info from the auth service.
+        # , 'social.pipeline.user.user_details'
+    ),
+
+    'SOCIAL_AUTH_DISCONNECT_PIPELINE': (
+        # Verifies that the social association can be disconnected from the current
+        # user (ensure that the user login mechanism is not compromised by this
+        # disconnection).
+        'mist.core.social_auth.allowed_to_disconnect'
+
+        # Collects the social associations to disconnect.
+        , 'social.pipeline.disconnect.get_entries'
+
+        # Revoke any access_token when possible.
+        , 'social.pipeline.disconnect.revoke_tokens'
+
+    )
+
+}
+
+###############################################################
+# SOCIAL AUTH LIBRARY CONSTANTS
+###############################################################
 
 BETA_ACCESS_USERS = settings.get('BETA_ACCESS_USERS', [])
 

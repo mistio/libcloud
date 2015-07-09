@@ -36,7 +36,7 @@
             data-enhanced="true"
             data-input="#promo-filter"
             data-inset="true">
-            {{#each Mist.promosController.content}}
+            {{#each Mist.promosController.model}}
                 {{view Mist.promoListItemView promoBinding="this" class="checkbox-link"}}
             {{/each}}
         </ul>

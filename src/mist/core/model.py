@@ -10,8 +10,8 @@ as class methods.
 """
 
 from time import time
-import datetime
 from datetime import date
+from bson.objectid import ObjectId
 
 from pymongo import MongoClient
 from memcache import Client as MemcacheClient
@@ -26,14 +26,15 @@ from mist.core.dal import OODictMongo, OODictMongoMemcacheLock
 from mist.core.exceptions import RuleNotFoundError, UserNotFoundError
 from mist.io.exceptions import MachineNotFoundError
 from mist.io.exceptions import NotFoundError
+from mist.core.exceptions import SocialAuthUserNotFound
 from mist.io.model import Keypair
-
 
 import mist.io.model
 import mist.core.helpers
 from mist.core import config
 
 import logging
+
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
@@ -67,7 +68,7 @@ class Rule(OODict):
     action = StrField()
     aggregate = StrField('all')  # must be in ('all', 'avg', 'any')
     reminder_offset = IntField()  # seconds to wait
-                                  # before sending notifications
+    # before sending notifications
 
 
 class Rules(FieldsDict):
@@ -155,7 +156,7 @@ class Metric(OODict):
                 fval = "%.1f MB" % (float(value) / 1024 / 1024)
             if self.unit == 'B/s':
                 fval += '/s'
-        elif self.unit in ('%', ):
+        elif self.unit in ('%',):
             fval = "%.1f%%" % float(value)
         else:
             fval = "%s %s" % (value, self.unit)
@@ -218,8 +219,55 @@ class Backend(mist.io.model.Backend):
 
 
 class Backends(mist.io.model.Backends):
-
     _item_type = make_field(Backend)
+
+
+class SocialAuthUser(OODict):
+    """
+    This class is used instead of the UserMixin so that there is better control
+    of what is changed and what not. Eventually all the changes are pushed to Memcached
+    """
+
+    secondary_id = StrField()
+    access_token = StrField()
+    provider_str = StrField()
+    uid_str = StrField()
+    extra_data = DictField()
+
+    @staticmethod
+    def get_user_with_social_auth_creds(uid=None, provider=None, email=None):
+        """Get SocialAuthUser using multiple keys if you have to"""
+
+        if not provider and not uid and not email:
+            raise ValueError('All parameters are None')
+        elif not uid:
+            raise ValueError('Uid is None')
+        elif not provider:
+            raise ValueError('Provider is None')
+
+        query = {'social_auth_users.%s.uid_str' % provider: uid}
+        if email:
+            query['email'] = email
+
+        log.info('Searching for SocialAuthUser with parameters %s, %s, %s and query will be %s' % (
+        uid, provider, email, query))
+        conn = MongoClient(config.MONGO_URI)
+        db = conn['mist']
+        cursor = db.users.find(query)
+        log.info('Size of mongo cursor is %s' % cursor.count())
+        if cursor.count() > 1:
+            raise SystemError(
+                'More than one users with the same external authentication credentials %s exists!!!!' % query)
+        elif cursor.count() == 0:
+            raise UserNotFoundError
+        user_dict = cursor[0]
+        log.info('User returned is %s' % user_dict)
+        return User(_dict=user_dict)
+
+
+class SocialAuthUsers(FieldsDict):
+    _item_type = make_field(SocialAuthUser)
+    _key_error = SocialAuthUserNotFound
 
 
 class User(mist.io.model.User):
@@ -264,6 +312,10 @@ class User(mist.io.model.User):
 
     mist_api_token = StrField()
     user_agent = StrField()
+
+    social_auth_users = make_field(SocialAuthUsers)()
+
+    username = StrField()
 
     def get_from_field(self, key, value, flush=False):
         super(User, self).get_from_field(key, value, flush)
@@ -345,6 +397,12 @@ class User(mist.io.model.User):
                 pass
         return scripts
 
+    def __eq__(self, other):
+        return isinstance(other, self.__class__) and self._dict == other._dict
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
 
 def get_all_users(mongo_uri=None):
     conn = MongoClient(mongo_uri or config.MONGO_URI)
@@ -360,16 +418,16 @@ def get_users_count(mongo_uri=None, confirmed=False):
     conn = MongoClient(mongo_uri or config.MONGO_URI)
     db = conn['mist']
     if confirmed:
-        users_count = db.users.find({'status':'confirmed'})
+        users_count = db.users.find({'status': 'confirmed'})
     else:
         users_count = db.users.find()
     return users_count.count()
+
 
 ##############
 
 
 class User2UUID(OODictMongo):
-
     email = StrField()
     machine_list = ListField()
 
@@ -380,7 +438,6 @@ class User2UUID(OODictMongo):
     def get_from_uuid(self, uuid):
         entry = self._get_mongo_coll().find_one({'machine_list': {'$in': [uuid]}}) or {}
         self._reinit(entry)
-
 
     def __init__(self, _dict=None, mongo_client=None):
         return super(User2UUID, self).__init__(
@@ -394,7 +451,6 @@ class User2UUID(OODictMongo):
 
 
 class Promo(OODictMongo):
-
     code = StrField()
     url_token = StrField()
     plans = ListField()
@@ -418,12 +474,12 @@ class Promo(OODictMongo):
         days = self.duration
         duration = "%d days" % days
         if days >= 30:
-            months = round(float(days)/30)
+            months = round(float(days) / 30)
             duration = "%d month" % months
             if months > 1:
                 duration += 's'
             if not months % 12:
-                years = months/12
+                years = months / 12
                 duration = "%d year" % years
                 if years > 1:
                     duration += 's'
@@ -438,7 +494,7 @@ class Promo(OODictMongo):
             'discount': self.discount,
             'duration': self.duration,
             'expiration': date.fromtimestamp(self.expiration).isoformat(),
-            'urlToken' : self.url_token,
+            'urlToken': self.url_token,
             'description': self.describe(),
             'stripeCouponId': self.stripe_coupon_id,
             'sendToPurchase': self.send_to_purchase
