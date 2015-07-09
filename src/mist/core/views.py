@@ -1710,20 +1710,6 @@ def get_logs(request):
         kwargs['email'] = user.email
     return list(get_log_events(**kwargs))
 
-@view_config(route_name='socketio', renderer='json')
-def socketio(request):
-    socketio_manage(
-        request.environ,
-        namespaces={
-            '/mist': mist.core.sockio.MistNamespace,
-            '/shell': mist.core.sockio.ShellNamespace,
-            '/logs': mist.core.sockio.LogsNamespace,
-            '/manage_logs': mist.core.sockio.ManageLogsNamespace,
-        },
-        request=request
-    )
-    return {}
-
 @view_config(route_name='ibm_subscr', request_method='GET')
 def get_ibm_subscr(request):
     """
