@@ -79,6 +79,7 @@
                         target="_blank"
                         {{bind-attr href="ibmMarketplaceUrl"}}>
                             <div>Upgrade in the IBM Marketplace</div>
+                    </a>
                 {{else}}
                     <a class="purchase-btn"
                        data-role="button"
@@ -116,14 +117,15 @@
                         target="_blank"
                         {{bind-attr href="ibmMarketplaceUrl"}}>
                             <div>Downgrade in the IBM Marketplace</div>
+                    </a>
                 {{else}}
                     <a class="purchase-btn"
                         data-role="button"
                         data-theme="a"
                         {{action "purchaseClicked" target="view"}}>
                             <div>Downgrade</div>
+                    </a>
                 {{/if}}
-                </a>
             {{/if}} {{/if}}
 
         {{else}}
