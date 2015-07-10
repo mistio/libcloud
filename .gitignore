@@ -26,5 +26,6 @@ src/paramiko
 src/fabric
 src/deploy_collectd
 src/run_script
+src/mist/core/static/node_modules
 *~
 lib64
