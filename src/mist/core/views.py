@@ -229,6 +229,9 @@ def account(request):
         for key in ('price', 'machine_limit', 'description'):
             plans[-1][key] = user.enterprise_plan[key]
 
+    if user.is_ibm_user:
+        plans = filter(lambda x: x['is_ibm_compatible'], plans)
+
     return {
         'email': json.dumps(user.email),
         'company_name': json.dumps(user.feedback.company_name),
@@ -247,6 +250,8 @@ def account(request):
         'js_build': json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
         'csrf_token': json.dumps(get_csrf_token(request)),
+        'is_ibm_user': json.dumps(user.is_ibm_user),
+        'ibm_marketplace_url': json.dumps(config.IBM_MARKETPLACE_URL)
     }
 
 

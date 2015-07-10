@@ -188,25 +188,29 @@ PLANS = [
         'title': 'Lite',
         'description': 'No monitoring',
         'price': 0,
-        'machine_limit': 0
+        'machine_limit': 0,
+        'is_ibm_compatible': False
     },
     {
         'title': 'Basic',
         'description': '',
         'price': 39,
-        'machine_limit': 5
+        'machine_limit': 5,
+        'is_ibm_compatible': True
     },
     {
         'title': 'Startup',
         'description': '',
         'price': 149,
-        'machine_limit': 20
+        'machine_limit': 20,
+        'is_ibm_compatible': True
     },
     {
         'title': 'Enterprise',
         'description': 'Contact us',
         'price': None,
-        'machine_limit': None
+        'machine_limit': None,
+        'is_ibm_compatible': False
     }
 ]
 
@@ -220,6 +224,7 @@ IBM_CONSUMER_KEY = settings.get('IBM_CONSUMER_KEY')
 IBM_CONSUMER_SECRET = settings.get('IBM_CONSUMER_SECRET')
 """ This boolean can be set to False when testing the service to prevent verification of requests"""
 VERIFY_IBM_REQUESTS = True
+IBM_MARKETPLACE_URL = "https://marketplace.ibmcloud.com/"
 
 
 """

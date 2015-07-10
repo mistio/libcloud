@@ -72,12 +72,21 @@
             -->
 
             {{#if view.plan.isUpgrade}}
-                <a class="purchase-btn"
-                   data-role="button"
-                   data-theme="d"
-                   {{action "purchaseClicked" target="view"}}>
-                       <div>Upgrade</div>
-                </a>
+                {{#if view.plan.isIbmPlan}}
+                    <a class="purchase-btn"
+                        data-role="button"
+                        data-theme="a"
+                        target="_blank"
+                        {{bind-attr href="ibmMarketplaceUrl"}}>
+                            <div>Upgrade in the IBM Marketplace</div>
+                {{else}}
+                    <a class="purchase-btn"
+                       data-role="button"
+                       data-theme="d"
+                       {{action "purchaseClicked" target="view"}}>
+                           <div>Upgrade</div>
+                    </a>
+                {{/if}}
             {{else}} {{#if view.plan.isCurrentPlan}}
 
                 <!--
@@ -99,13 +108,21 @@
                            <div>Your plan</div>
                     </a>
                 {{/if}}
-
             {{else}}
-                <a class="purchase-btn"
-                   data-role="button"
-                   data-theme="a"
-                   {{action "purchaseClicked" target="view"}}>
-                       <div>Downgrade</div>
+                {{#if view.plan.isIbmPlan}}
+                    <a class="purchase-btn"
+                        data-role="button"
+                        data-theme="a"
+                        target="_blank"
+                        {{bind-attr href="ibmMarketplaceUrl"}}>
+                            <div>Downgrade in the IBM Marketplace</div>
+                {{else}}
+                    <a class="purchase-btn"
+                        data-role="button"
+                        data-theme="a"
+                        {{action "purchaseClicked" target="view"}}>
+                            <div>Downgrade</div>
+                {{/if}}
                 </a>
             {{/if}} {{/if}}
 
