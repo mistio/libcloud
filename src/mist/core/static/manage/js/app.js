@@ -11,11 +11,11 @@ require.config({
     waitSeconds: 200,
     paths: {
         text: 'lib/require/text',
-        ember: 'lib/ember-1.6.0.min',
+        ember: 'lib/ember.debug',
         common: 'lib/common',
         jquery: 'lib/jquery-2.1.1.min',
         jqm: 'lib/jquery.mobile-1.4.5.min',
-        handlebars: 'lib/handlebars-1.3.0.min',
+        htmlbars: 'lib/ember-template-compiler',
         socket: 'lib/sockjs.min',
         multiplex: 'lib/multiplex'
     },
@@ -27,7 +27,7 @@ require.config({
     },
     shim: {
         'ember': {
-            deps: ['handlebars', 'text', 'jquery', 'socket']
+            deps: ['htmlbars', 'text', 'jquery', 'socket']
         }
     }
 });

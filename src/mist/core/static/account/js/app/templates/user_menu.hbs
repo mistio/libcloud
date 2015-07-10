@@ -1,6 +1,5 @@
 <a id="me-btn"
-   class="ui-btn-right"
-   data-role="button"
+   class="ui-btn-right ui-btn"
    {{action "meClicked" target="view"}}>
     {{#if view.gravatarURL}}
         <img class="gravatar-image" {{bind-attr src="view.gravatarURL"}}/>
@@ -15,10 +14,9 @@
 
         <a href="https://mistio.zendesk.com/access/login"
            target="_blank"
-           data-role="button"
-           data-mini="true">Support</a>
+           class="ui-btn ui-mini">Support</a>
 
-        <button data-mini="true" {{action "logoutClicked" target="view"}}>Logout</a>
+        <button data-mini="true" {{action "logoutClicked" target="view"}}>Logout</button>
 
     </div>
 

@@ -16,15 +16,14 @@
 
     <div id="password-container">
         <a id="change-password"
-           data-role="button"
-           data-theme="d"
+           class="ui-btn ui-btn-d"
            {{action "changePasswordClicked" target="view"}}>Change Password</a>
     </div>
 
-    <!-- 
-        
-        ACCOUNT DETAILS 
-    
+    <!--
+
+        ACCOUNT DETAILS
+
     -->
 
     <div id="account-details" data-role="collapsible" data-collapsed="true">
@@ -81,8 +80,7 @@
                     {{/if}}
                 </label>
                 <div id="save-details">
-                    <a data-role="button"
-                       data-theme="d"
+                    <a class="ui-btn ui-btn-d"
                        {{action "saveDetails" target="view"}}>Save Details</a>
                 </div>
             </div>
@@ -90,9 +88,9 @@
     </div>
 
     <!--
-        
+
         BILLING
-        
+
     -->
 
     <div id="billing" data-role="collapsible" data-collapsed="false">
@@ -105,9 +103,9 @@
     </div>
 
     <!--
-        
+
         INVOICE AND PAYMENTS
-        
+
     -->
 
     {{#if Mist.detailsController.detailsCreditCard}}
@@ -124,8 +122,7 @@
             <div data-role="fieldcontain">
                 <label for="change-card"></label>
                 <div id="change-card">
-                    <a data-theme="d"
-                       data-role="button"
+                    <a class="ui-btn ui-btn-d"
                        {{action "submitNewCard" target="view"}}>Change credit card</a>
                 </div>
             </div>
@@ -133,10 +130,10 @@
     </div>
     {{/if}}
 
-    <!-- 
-        
+    <!--
+
         SUBSCRIPTION HISTORY
-    
+
     -->
 
     {{# if Mist.plan_records}}

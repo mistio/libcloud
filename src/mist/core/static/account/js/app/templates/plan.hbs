@@ -53,9 +53,7 @@
                 So, if there is an available promo, we show "Get it!" no matter what.
             -->
 
-            <a class="purchase-btn"
-               data-role="button"
-               data-theme="d"
+            <a class="purchase-btn ui-btn ui-btn-d"
                {{action "purchaseClicked" target="view"}}>
                    <div>Get it!</div>
             </a>
@@ -72,9 +70,7 @@
             -->
 
             {{#if view.plan.isUpgrade}}
-                <a class="purchase-btn"
-                   data-role="button"
-                   data-theme="d"
+                <a class="purchase-btn ui-btn ui-btn-d"
                    {{action "purchaseClicked" target="view"}}>
                        <div>Upgrade</div>
                 </a>
@@ -101,9 +97,7 @@
                 {{/if}}
 
             {{else}}
-                <a class="purchase-btn"
-                   data-role="button"
-                   data-theme="a"
+                <a class="purchase-btn ui-btn ui-btn-a"
                    {{action "purchaseClicked" target="view"}}>
                        <div>Downgrade</div>
                 </a>
@@ -118,15 +112,11 @@
             -->
 
             {{#if view.plan.isCurrentPlan}}
-                <a class="purchase-btn ui-state-disabled"
-                   data-role="button"
-                   data-theme="d">
+                <a class="purchase-btn ui-state-disabled ui-btn ui-btn-d">
                        <div>Your plan</div>
                 </a>
             {{else}}
-                <a class="purchase-btn"
-                   data-role="button"
-                   data-theme="d"
+                <a class="purchase-btn ui-btn ui-btn-d"
                    {{action "infoClicked" target="view"}}>
                        <div>Info</div>
                 </a>

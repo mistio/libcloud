@@ -9,7 +9,7 @@
                     <input type="text" id="details-user-first-name" {{bindAttr value="view.firstName"}}  />
                 </div>
                 <div class="details-required" id="details-first-name-required">*required</div>
-                
+
                 <div class="field-legend">What's your last name? </div>
                 <div class="field-input">
                     <input type="text" id="details-user-last-name" {{bindAttr value="view.lastName"}}  />
@@ -73,7 +73,7 @@
                 </div>
                 <div class="details-required" id="details-host-required">*required</div>
 
-                <a id="next-page" data-role="button" data-theme="b" {{action "nextPage" target="view"}}>Next</a>
+                <a id="next-page" class="ui-btn ui-btn-b" {{action "nextPage" target="view"}}>Next</a>
             </div>
             <div id="page-two" style="display:none;">
                 <div class="field-legend">How did you discover mist.io? </div>
@@ -123,10 +123,9 @@
                     <textarea cols="40" rows="8" name="textarea" id="details-improve"></textarea>
                 </div>
 
-                <a id="prev-page" data-role="button" data-theme="b" {{action "prevPage" target="view"}}>Previous</a>
-                <a id="send-feedback" data-role="button" data-theme="b" {{action "sendFeedback" target="view"}}>Send</a>
+                <a id="prev-page" class="ui-btn ui-btn-b" {{action "prevPage" target="view"}}>Previous</a>
+                <a id="send-feedback" class="ui-btn ui-btn-b" {{action "sendFeedback" target="view"}}>Send</a>
                 <div class="ajax-loader"></div>
             </div>
         </div>
     </div>
-    
