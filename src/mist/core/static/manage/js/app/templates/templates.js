@@ -1,6 +1,6 @@
 define('app/templates/templates', ['ember'], function() {
   return function (callback) {
-    if (!JS_BUILD) {
+    if (JS_BUILD) {
       require([
         'text!app/templates/confirmation.hbs',
         'text!app/templates/home.hbs',
