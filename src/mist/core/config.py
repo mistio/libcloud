@@ -36,9 +36,6 @@ ALLOW_CONNECT_PRIVATE = settings.get('ALLOW_CONNECT_PRIVATE', True)
 
 
 # necessary change for listening in localhost
-ALLOW_CONNECT_LOCALHOST = True
-
-ALLOW_CONNECT_PRIVATE = True
 MAILER_SETTINGS = settings.get(
     "MAILER_SETTINGS",
     {
