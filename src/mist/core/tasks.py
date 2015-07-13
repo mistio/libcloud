@@ -104,7 +104,8 @@ def undeploy_collectd(email, backend_id, machine_id):
 
 @app.task(soft_time_limit=3600, time_limit=3630)
 def run_script(email, script_id, backend_id, machine_id, params='', host='',
-               key_id='', username='', password='', port=22, job_id=''):
+               key_id='', username='', password='', port=22, job_id='',
+               action_prefix=''):
     ret = {
         'job_id': job_id or uuid.uuid4().hex,
         'email': email,
@@ -186,7 +187,7 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
     except Exception as exc:
         ret['error'] = str(exc)
     event = mist.core.helpers.log_event(
-        event_type='job', action='script_started', **ret
+        event_type='job', action=action_prefix+'script_started', **ret
     )
     log.info('Script started: %s', ret)
     if not ret['error']:
@@ -219,7 +220,8 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
             ret['error'] = 'Script execution time limit exceeded'
         except Exception as exc:
             ret['error'] = str(exc)
-    mist.core.helpers.log_event(event_type='job', action='script_finished',
+    mist.core.helpers.log_event(event_type='job',
+                                action=action_prefix+'script_finished',
                                 **ret)
     if ret['error']:
         log.info('Script failed: %s', ret)
