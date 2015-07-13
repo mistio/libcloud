@@ -423,7 +423,7 @@ function program19(depth0,data) {
   
   var buffer = '', stack1;
   data.buffer.push(" ");
-  stack1 = helpers['if'].call(depth0, "view.priceText", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(31, program31, data),fn:self.program(20, program20, data),contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers['if'].call(depth0, "view.priceText", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(37, program37, data),fn:self.program(20, program20, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push(" ");
   return buffer;
@@ -432,41 +432,61 @@ function program20(depth0,data) {
   
   var buffer = '', stack1;
   data.buffer.push("\n\n            <!--\n                Next, we have the plans that have a price. You might say:\n                \"Hey, every plan has a price, even the Lite ($0)!\".That's true\n                my friend, however we do not show a price for the Enterprise plan.\n                But what if the name of this plan changes for some reason?\n                In order to stay away from trouble, only the price is being\n                checked. If the price exists, you can buy it on the spot.\n            -->\n\n            ");
-  stack1 = helpers['if'].call(depth0, "view.plan.isUpgrade", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(23, program23, data),fn:self.program(21, program21, data),contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers['if'].call(depth0, "view.plan.isUpgrade", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(26, program26, data),fn:self.program(21, program21, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n\n        ");
   return buffer;
   }
 function program21(depth0,data) {
   
+  var buffer = '', stack1;
+  data.buffer.push("\n                ");
+  stack1 = helpers['if'].call(depth0, "view.plan.isIbmPlan", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(24, program24, data),fn:self.program(22, program22, data),contexts:[depth0],types:["ID"],data:data});
+  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
+  data.buffer.push("\n            ");
+  return buffer;
+  }
+function program22(depth0,data) {
+  
   var buffer = '';
-  data.buffer.push("\n                <a class=\"purchase-btn\"\n                   data-role=\"button\"\n                   data-theme=\"d\"\n                   ");
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "purchaseClicked", {hash:{
-    'target': ("view")
-  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">\n                       <div>Upgrade</div>\n                </a>\n            ");
+  data.buffer.push("\n                    <a class=\"purchase-btn\"\n                        data-role=\"button\"\n                        data-theme=\"a\"\n                        target=\"_blank\"\n                        ");
+  data.buffer.push(escapeExpression(helpers['bind-attr'].call(depth0, {hash:{
+    'href': ("ibmMarketplaceUrl")
+  },hashTypes:{'href': "STRING"},hashContexts:{'href': depth0},contexts:[],types:[],data:data})));
+  data.buffer.push(">\n                            <div>Upgrade in the IBM Marketplace</div>\n                    </a>\n                ");
   return buffer;
   }
 
-function program23(depth0,data) {
+function program24(depth0,data) {
+  
+  var buffer = '';
+  data.buffer.push("\n                    <a class=\"purchase-btn\"\n                       data-role=\"button\"\n                       data-theme=\"d\"\n                       ");
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "purchaseClicked", {hash:{
+    'target': ("view")
+  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
+  data.buffer.push(">\n                           <div>Upgrade</div>\n                    </a>\n                ");
+  return buffer;
+  }
+
+function program26(depth0,data) {
   
   var buffer = '', stack1;
   data.buffer.push(" ");
-  stack1 = helpers['if'].call(depth0, "view.plan.isCurrentPlan", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(29, program29, data),fn:self.program(24, program24, data),contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers['if'].call(depth0, "view.plan.isCurrentPlan", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(32, program32, data),fn:self.program(27, program27, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push(" ");
   return buffer;
   }
-function program24(depth0,data) {
+function program27(depth0,data) {
   
   var buffer = '', stack1;
   data.buffer.push("\n\n                <!--\n                    If the users plan is about to expire,\n                    let him renew it. Otherwise disable the button\n                -->\n\n                ");
-  stack1 = helpers['if'].call(depth0, "view.expirationDate", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(27, program27, data),fn:self.program(25, program25, data),contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers['if'].call(depth0, "view.expirationDate", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(30, program30, data),fn:self.program(28, program28, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
-  data.buffer.push("\n\n            ");
+  data.buffer.push("\n            ");
   return buffer;
   }
-function program25(depth0,data) {
+function program28(depth0,data) {
   
   var buffer = '';
   data.buffer.push("\n                    <a class=\"purchase-btn\"\n                       data-role=\"button\"\n                       data-theme=\"d\"\n                       ");
@@ -477,39 +497,59 @@ function program25(depth0,data) {
   return buffer;
   }
 
-function program27(depth0,data) {
+function program30(depth0,data) {
   
   
   data.buffer.push("\n                    <a class=\"purchase-btn ui-state-disabled\"\n                       data-role=\"button\"\n                       data-theme=\"d\">\n                           <div>Your plan</div>\n                    </a>\n                ");
   }
 
-function program29(depth0,data) {
+function program32(depth0,data) {
+  
+  var buffer = '', stack1;
+  data.buffer.push("\n                ");
+  stack1 = helpers['if'].call(depth0, "view.plan.isIbmPlan", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(35, program35, data),fn:self.program(33, program33, data),contexts:[depth0],types:["ID"],data:data});
+  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
+  data.buffer.push("\n            ");
+  return buffer;
+  }
+function program33(depth0,data) {
   
   var buffer = '';
-  data.buffer.push("\n                <a class=\"purchase-btn\"\n                   data-role=\"button\"\n                   data-theme=\"a\"\n                   ");
-  data.buffer.push(escapeExpression(helpers.action.call(depth0, "purchaseClicked", {hash:{
-    'target': ("view")
-  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">\n                       <div>Downgrade</div>\n                </a>\n            ");
+  data.buffer.push("\n                    <a class=\"purchase-btn\"\n                        data-role=\"button\"\n                        data-theme=\"a\"\n                        target=\"_blank\"\n                        ");
+  data.buffer.push(escapeExpression(helpers['bind-attr'].call(depth0, {hash:{
+    'href': ("ibmMarketplaceUrl")
+  },hashTypes:{'href': "STRING"},hashContexts:{'href': depth0},contexts:[],types:[],data:data})));
+  data.buffer.push(">\n                            <div>Downgrade in the IBM Marketplace</div>\n                    </a>\n                ");
   return buffer;
   }
 
-function program31(depth0,data) {
+function program35(depth0,data) {
+  
+  var buffer = '';
+  data.buffer.push("\n                    <a class=\"purchase-btn\"\n                        data-role=\"button\"\n                        data-theme=\"a\"\n                        ");
+  data.buffer.push(escapeExpression(helpers.action.call(depth0, "purchaseClicked", {hash:{
+    'target': ("view")
+  },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
+  data.buffer.push(">\n                            <div>Downgrade</div>\n                    </a>\n                ");
+  return buffer;
+  }
+
+function program37(depth0,data) {
   
   var buffer = '', stack1;
   data.buffer.push("\n\n            <!--\n                Finally, we have the plan(s) that do not have a price.\n                And the only way to purchase them is to get in touch\n                with us!\n            -->\n\n            ");
-  stack1 = helpers['if'].call(depth0, "view.plan.isCurrentPlan", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(34, program34, data),fn:self.program(32, program32, data),contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers['if'].call(depth0, "view.plan.isCurrentPlan", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(40, program40, data),fn:self.program(38, program38, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n\n        ");
   return buffer;
   }
-function program32(depth0,data) {
+function program38(depth0,data) {
   
   
   data.buffer.push("\n                <a class=\"purchase-btn ui-state-disabled\"\n                   data-role=\"button\"\n                   data-theme=\"d\">\n                       <div>Your plan</div>\n                </a>\n            ");
   }
 
-function program34(depth0,data) {
+function program40(depth0,data) {
   
   var buffer = '';
   data.buffer.push("\n                <a class=\"purchase-btn\"\n                   data-role=\"button\"\n                   data-theme=\"d\"\n                   ");
@@ -520,7 +560,7 @@ function program34(depth0,data) {
   return buffer;
   }
 
-function program36(depth0,data) {
+function program42(depth0,data) {
   
   var buffer = '', stack1;
   data.buffer.push("\n            expires on ");
@@ -556,7 +596,7 @@ function program36(depth0,data) {
   stack1 = helpers['if'].call(depth0, "view.plan.promo.notUsed", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(19, program19, data),fn:self.program(17, program17, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n\n        <!--\n            And that concludes your tutorial on the plan button\n        -->\n\n    </div>\n    <div class=\"plan-expiration\">\n        ");
-  stack1 = helpers['if'].call(depth0, "view.expirationDate", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(36, program36, data),contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers['if'].call(depth0, "view.expirationDate", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(42, program42, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n    </div>\n</div>");
   return buffer;
