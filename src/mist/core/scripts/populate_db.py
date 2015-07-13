@@ -1,14 +1,16 @@
 import random
 from time import time
 
+names_is_imported = True
+
 try:
     import names
 except ImportError:
     print "Could not import 'names' module"
+    names_is_imported = False
     pass
 
 from mist.core.model import User
-
 
 EMAIL_PROVIDERS = [
     'gmail.com',
@@ -28,14 +30,25 @@ EMAIL_PROVIDERS = [
 
 def add_user():
     user = User()
-    user.first_name = names.get_first_name()
-    user.last_name = names.get_last_name()
+    if names_is_imported:
+        user.first_name = names.get_first_name()
+        user.last_name = names.get_last_name()
+    else:
+        user.first_name = 'Phil'
+        user.last_name = 'Latio'
     host = "%s%d" % (user.first_name.lower(), random.randint(0, 10000))
     domain = EMAIL_PROVIDERS[random.randrange(0, len(EMAIL_PROVIDERS))]
     user.email = "%s@%s" % (host, domain)
     user.status = "confirmed"
     user.registration_date = time() - random.randint(0, 60 * 60 * 24 * 365)
+    # this is the hash of the "bla" password
+    user.password = '$pbkdf2-sha512$20000$0DoH4Nx7L0WIkRKCsJbSWg$x5n9fHewtrqYt5/TF5Rq7IM/EfLIsAG434Ri1tXeq5Amfd15MX1ikpk//o8e1RL9OBjpmc/fAYzi/Hxg4x1pSg'
     user.create()
+    user = User.get_from_field(user, 'email', "%s@%s" % (host, domain))
+    if user is not None:
+        print "Added user with email %s and password %s" % (user.email, user.password)
+    else:
+        print "User could not be inserted to the database"
 
 
 if __name__ == "__main__":

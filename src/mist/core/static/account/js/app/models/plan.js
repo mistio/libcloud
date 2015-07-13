@@ -18,6 +18,8 @@ define('app/models/plan', ['ember'],
             expiration: null,
             hasExpired: null,
             isCurrentPlan: null,
+            isIbmPlan: false,
+            ibmMarketplaceUrl: null,
 
 
             /**
@@ -47,10 +49,15 @@ define('app/models/plan', ['ember'],
 
                 } else {
 
+                    if (Mist.is_ibm_user) {
+                        this.set('isIbmPlan', true);
+                        this.set('ibmMarketplaceUrl', Mist.ibm_marketplace_url);
+                    }
                     // Check if this plan is an upgrade or a downgrade
                     // related to current plan
                     var cPlan = Mist.plansController.currentPlan;
-                    this.set('isUpgrade', cPlan ? cPlan.weightIndex < this.weightIndex : false);
+                    this.set('isUpgrade',
+                        cPlan ? cPlan.weightIndex < this.weightIndex : false);
                 }
 
                 var that = this;

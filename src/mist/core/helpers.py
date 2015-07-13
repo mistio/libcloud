@@ -332,7 +332,6 @@ def user_from_request(request, ext_auth=True, admin=False, redirect=False):
     if not email:
         # Redirect to login
         if redirect and not check_api_token and request.method == 'GET':
-            url = request.path
             query = "?" + request.query_string if request.query_string else ''
             return_to = urllib.quote(request.path + query)
             url = "/login?return_to=" + return_to

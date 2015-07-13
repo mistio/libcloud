@@ -1,22 +1,18 @@
-import urlparse
 import json
-import stripe
 import urllib
 import traceback
 import copy
-
-from time import time, strftime
+from time import time
 from datetime import date
-import calendar
-from hashlib import sha256
+
+import stripe
+
 
 # from pyramid.view import view_config as pyramid_view_config
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.renderers import render_to_response
 from pyramid.renderers import get_renderer
-
-from pymongo import MongoClient
 
 from stripe.error import StripeError
 
@@ -46,12 +42,19 @@ from mist.core.helpers import params_from_request, ip_from_request
 from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_rand_token
-from mist.core.helpers import mac_sign, mac_verify
 from mist.core.helpers import has_beta_access
 
 from mist.core.model import User, Promo, Plan, Backend, SocialAuthUser
 from mist.core.model import get_all_users, get_users_count, get_all_promos
 
+from mist.core.ibm_subscription import SubscriptionManager
+from mist.core.oid import OpenIdAuthentication
+from openid.consumer.discover import DiscoveryFailure
+from bson.objectid import ObjectId
+from memcache import Client as MemcacheClient
+from tempfile import mkdtemp
+
+from mist.core import exceptions
 from mist.core.social_auth import monadic_login_user
 
 import logging
@@ -226,6 +229,9 @@ def account(request):
         for key in ('price', 'machine_limit', 'description'):
             plans[-1][key] = user.enterprise_plan[key]
 
+    if user.is_ibm_user:
+        plans = filter(lambda x: x['is_ibm_compatible'], plans)
+
     return {
         'email': json.dumps(user.email),
         'company_name': json.dumps(user.feedback.company_name),
@@ -244,6 +250,8 @@ def account(request):
         'js_build': json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
         'csrf_token': json.dumps(get_csrf_token(request)),
+        'is_ibm_user': json.dumps(user.is_ibm_user),
+        'ibm_marketplace_url': json.dumps(config.IBM_MARKETPLACE_URL)
     }
 
 
@@ -1707,6 +1715,124 @@ def get_logs(request):
         kwargs['email'] = user.email
     return list(get_log_events(**kwargs))
 
+@view_config(route_name='ibm_subscr', request_method='GET')
+def get_ibm_subscr(request):
+    """
+    handles subscription API of IBM marketplace
+
+    """
+    params = params_from_request(request)
+    try:
+        url = params['url']
+    except KeyError:
+        log.error("No url passed to ibm_subscr method")
+        raise BadRequestError("No url value given")
+
+    ibm_subscription_api = SubscriptionManager(url, original_request=request, get_file=True)
+
+    return Response(body=ibm_subscription_api.xml_response, content_type='text/xml', status=200, charset='utf-8')
+
+@view_config(route_name='open_id_login', request_method='GET', renderer='json')
+def open_id_login(request):
+    log.info('Request received to validate user is %s' % str(request))
+
+    params = params_from_request(request)
+    memcache_client = MemcacheClient(config.MEMCACHED_HOST)
+
+    # checking if temporary directory has been created or initializing it
+    oid_temp_dir = memcache_client.get(key='oid_temp_dir')
+    if not oid_temp_dir:
+        oid_temp_dir = mkdtemp()
+        memcache_client.set(key='oid_temp_dir', val=oid_temp_dir)
+        log.info("Created temporary directory for open id with path %s" % oid_temp_dir)
+
+    if 'openIdUrl' in params:
+        open_id_url = params['openIdUrl']
+        try:
+            user = user_from_field('open_id_url', open_id_url)
+            session = request.environ['beaker.session']
+            if 'email' in session and session['email'] == user.email:
+                log.warning('User is already logged in:)')
+                raise RedirectError('/')
+            elif 'email' not in session:
+                log.info('User has not logged in yet')
+            elif session['email'] != user.email:
+                log.error("User's db email is different than the one in his session. Aborting!")
+                raise BadRequestError('Session error')
+        except UserNotFoundError:
+            raise BadRequestError('Can not find user with open id url %s' % open_id_url)
+        account_identifier = str(user._dict['_id'])
+        try:
+            # initializing object and adding it to the cache
+            oid_config = {
+                'account_identifier': account_identifier,
+                'trust_root': '%s/open_id_login' % config.CORE_URI,
+                'host_url': config.CORE_URI,
+                'context_path': '/open_id_login/success',
+                'open_id_url': open_id_url,
+                'immediate': False,
+                'use_sreg': False,
+                'use_ax': False,
+                'use_pape': False,
+                'temporary_directory': oid_temp_dir
+            }
+            open_id_handler = OpenIdAuthentication(**oid_config)
+        except IOError:
+            return {
+                'error': 'Could not create temporary directory for OpenID filestore'
+            }
+        try:
+            post_response_for_redirection = open_id_handler.normalize_and_discover()
+        except DiscoveryFailure:
+            return {
+                'error': 'Could not discover open id identity server'
+            }
+        else:
+            if post_response_for_redirection is None:
+                return {
+                    'error': 'No response from OpenID provider'
+                }
+            # if execution reaches this point then the provider wants a POST redirect
+            # which has been returned successfully from the OpenIDAuthentication class
+            return post_response_for_redirection
+    else:
+        raise BadRequestError("No url value given")
+
+@view_config(route_name='open_id_login_success', request_method='GET', renderer='json')
+def open_id_login_success(request):
+    log.info('Request received after login attempt to OpenId provider %s' % str(request))
+
+    params = params_from_request(request)
+
+    if 'accountIdentifier' not in params:
+        raise RequiredParameterMissingError("No account identifier value passed")
+    account_identifier = params['accountIdentifier']
+    log.info('Account identifier of redirect from open id provider is %s' % account_identifier)
+
+    try:
+        user = user_from_field('_id', ObjectId(account_identifier))
+    except UserNotFoundError:
+        raise BadRequestError('User could not be found with that account identifier')
+    else:
+        if user.open_id_url is None:
+            raise UnknownOpenIdError
+    memcache_client = MemcacheClient(config.MEMCACHED_HOST)
+    oid_temp_dir = memcache_client.get(key='oid_temp_dir')
+    oid_config = {
+                'account_identifier': account_identifier,
+                'trust_root': '%s/open_id_login' % config.CORE_URI,
+                'host_url': config.CORE_URI,
+                'context_path': '/open_id_login/success',
+                'open_id_url': user.open_id_url,
+                'immediate': False,
+                'use_sreg': False,
+                'use_ax': False,
+                'use_pape': False,
+                'temporary_directory': oid_temp_dir
+            }
+    open_id_handler = OpenIdAuthentication(**oid_config)
+    open_id_handler.process_redirect(user, request)
+    return OK
 
 @view_config(route_name='social.auth.login', request_method='GET')
 @psa('social.auth.complete')
