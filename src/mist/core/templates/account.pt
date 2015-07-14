@@ -44,7 +44,7 @@
             require(["app"]);
         }else{
             require.config({
-                // not optimized js, usefull for bedugging
+                // not optimized js, usefull for debugging
                 baseUrl: 'core/account/js/'
             });
             require(["app"]);

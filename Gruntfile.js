@@ -17,7 +17,7 @@ module.exports = function(grunt) {
 		},
 		bower_concat: {
 			all: {
-				dest: 'build/vendor.js',
+				dest: 'src/mist/core/static/vendor.js',
 				bowerOptions: {
 					relative: false
 				}
