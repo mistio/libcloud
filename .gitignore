@@ -7,6 +7,7 @@ eggs
 include
 /lib
 var
+bower_components
 .mr.developer.cfg
 .installed.cfg
 .project

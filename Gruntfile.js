@@ -28,5 +28,5 @@ module.exports = function(grunt) {
 	grunt.loadNpmTasks('grunt-ember-templates');
 	grunt.loadNpmTasks('grunt-bower-concat');
 
-	grunt.registerTask('default', ['bower_concat:all']);
+	grunt.registerTask('default', ['bower_concat:all', 'emberTemplates']);
 };
