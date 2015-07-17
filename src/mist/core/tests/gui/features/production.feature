@@ -15,6 +15,7 @@ Feature: Production
     And I click the Sign in button to login
     Then I should be logged in to production within 30 seconds
 
+    When I wait for 10 seconds
     When I ensure "NephoScale" backend is enabled
     And I wait for 10 seconds
     Then Images counter should be greater than 0 within 80 seconds
