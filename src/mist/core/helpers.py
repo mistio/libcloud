@@ -132,8 +132,9 @@ def logging_view_decorator(func):
                 log_dict['machine_id'] = params.pop('machineId')
         if 'script_id' not in log_dict and 'script_id' in params:
             log_dict['script_id'] = params['script_id']
-        for key in ('priv', 'password', 'new_password', 'apikey', 'apisecret'):
-            if key in params:
+        for key in ('priv', 'password', 'new_password', 'apikey', 'apisecret',
+                    'cert_file', 'key_file'):
+            if params.get(key):
                 params[key] = '***CENSORED***'
         if log_dict['action'] == 'add_backend':
             provider = params.get('provider')
