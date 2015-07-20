@@ -106,6 +106,12 @@ def main(global_config, **settings):
     config.registry.settings.update(SOCIAL_AUTH_KEYS)
     config.registry.settings.update(SOCIAL_AUTH_SETTINGS)
 
+    config.add_route('ibm_subscr', '/ibm_subscr')
+
+    config.add_route('open_id_login', '/open_id_login')
+
+    config.add_route('open_id_login_success', '/open_id_login/success')
+
     config.scan()
 
     # Set logging level

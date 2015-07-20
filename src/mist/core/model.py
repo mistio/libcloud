@@ -44,7 +44,7 @@ log = logging.getLogger(__name__)
 # Here we define the password manager used for user's passwords
 # It's very extensible, so that at any point we can migrate to other hashing
 # functions, raise the number of iterations etc.
-# User's passwords will be updated upon first succesful login.
+# User's passwords will be updated upon first successful login.
 # hex_sha256 corresponds to the old (unsalted) way of storing passwords which
 # we deprecate for security reasons. The new scheme is PBKDF2 using SHA-512 as
 # as hash function with a minimum of 20000 rounds.
@@ -305,6 +305,8 @@ class User(mist.io.model.User):
     metrics = make_field(Metrics)()
     enterprise_plan = DictField()
     script_ids = ListField()
+    is_ibm_user = BoolField()
+    open_id_url = StrField()
 
     password_reset_token_ip_addr = StrField()
     password_reset_token = StrField()

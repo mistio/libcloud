@@ -15,6 +15,7 @@ Feature: Production
     And I click the Sign in button to login
     Then I should be logged in to production within 30 seconds
 
+    When I wait for 10 seconds
     When I ensure "NephoScale" backend is enabled
     And I wait for 10 seconds
     Then Images counter should be greater than 0 within 80 seconds
@@ -48,9 +49,9 @@ Feature: Production
     When I click the button that contains "Machines"
     And I choose the "testingmachine" machine
     And I click the "Actions" button
-    And I wait for 1 seconds
+    And I wait for 4 seconds
     And I click the "Reboot" button inside the "Actions" popup
-    And I wait for 1 seconds
+    And I wait for 2 seconds
     And I click the "Yes" button
     And I wait for 2 seconds
     Then "testingmachine" machine state should be "running" within 200 seconds

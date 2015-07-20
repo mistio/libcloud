@@ -28,3 +28,9 @@ src/deploy_collectd
 src/run_script
 *~
 lib64
+# Pycharm files
+.idea
+# Erlang crash file
+erl_crash.dump
+# cloudpy script appearing in the top directory
+cloudpy

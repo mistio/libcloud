@@ -132,8 +132,9 @@ def logging_view_decorator(func):
                 log_dict['machine_id'] = params.pop('machineId')
         if 'script_id' not in log_dict and 'script_id' in params:
             log_dict['script_id'] = params['script_id']
-        for key in ('priv', 'password', 'new_password', 'apikey', 'apisecret'):
-            if key in params:
+        for key in ('priv', 'password', 'new_password', 'apikey', 'apisecret',
+                    'cert_file', 'key_file'):
+            if params.get(key):
                 params[key] = '***CENSORED***'
         if log_dict['action'] == 'add_backend':
             provider = params.get('provider')
@@ -332,7 +333,6 @@ def user_from_request(request, ext_auth=True, admin=False, redirect=False):
     if not email:
         # Redirect to login
         if redirect and not check_api_token and request.method == 'GET':
-            url = request.path
             query = "?" + request.query_string if request.query_string else ''
             return_to = urllib.quote(request.path + query)
             url = "/login?return_to=" + return_to

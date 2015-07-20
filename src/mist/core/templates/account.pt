@@ -28,6 +28,8 @@
     <script tal:content="string: var LOGLEVEL=${js_log_level}" />
     <script tal:content="string: var MON_COUNT=${mon_machines}" />
     <script tal:content="string: var CSRF_TOKEN=${csrf_token}" />
+    <script tal:content="string: var IS_IBM_USER=${is_ibm_user}" />
+    <script tal:content="string: var IBM_MARKETPLACE_URL=${ibm_marketplace_url}" />
 
     <script src="https://checkout.stripe.com/v2/checkout.js"></script>
 
@@ -38,7 +40,7 @@
                 baseUrl: 'core/account/js/',
                 paths: {
                     //the optimized mist.js source file.
-                    "app": "../build/mist-1436463772"
+                    "app": "../build/mist-1436820726"
                 }
             });
             require(["app"]);

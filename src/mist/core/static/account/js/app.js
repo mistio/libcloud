@@ -137,6 +137,8 @@ var loadApp = function(
     App.set('plan_records', USER_PLANS ? USER_PLANS : []);
     App.set('mon_count', MON_COUNT);
     App.set('promo_codes', PROMO_CODES);
+    App.set('is_ibm_user', IS_IBM_USER);
+    App.set('ibm_marketplace_url', IBM_MARKETPLACE_URL);
     App.set('isClientMobile',
         (/iPhone|iPod|iPad|Android|BlackBerry|Windows Phone/)
         .test(navigator.userAgent)

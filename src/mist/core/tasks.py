@@ -104,7 +104,8 @@ def undeploy_collectd(email, backend_id, machine_id):
 
 @app.task(soft_time_limit=3600, time_limit=3630)
 def run_script(email, script_id, backend_id, machine_id, params='', host='',
-               key_id='', username='', password='', port=22, job_id=''):
+               key_id='', username='', password='', port=22, job_id='',
+               action_prefix=''):
     ret = {
         'job_id': job_id or uuid.uuid4().hex,
         'email': email,
@@ -146,7 +147,7 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
             user, backend_id, machine_id, username, password, port
         )
         if script.location_type == 'inline':
-            remote_path = "/tmp/mist_script_%s" % ret['job_id']
+            path = "/tmp/mist_script_%s" % ret['job_id']
             source = script.script
             if script.exec_type == 'collectd_python_plugin':
                 # wrap collectd python plugin so that it can run as script
@@ -154,39 +155,37 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
                     source = '#!/usr/bin/env python\n\n' + source
                 source += '\n\nprint read()\n'
             sftp = shell.ssh.open_sftp()
-            sftp.putfo(StringIO.StringIO(source), remote_path)
-            command = "chmod +x %s\n%s %s" % (remote_path, remote_path, params)
-        else:
-            if script.location_type == 'github':
-                url = 'https://api.github.com/repos/%s/tarball' % script.script
-                token = config.GITHUB_BOT_TOKEN
-                if token:
-                    headers = {'Authorization': 'token %s' % token}
-                else:
-                    headers = {}
-                resp = requests.get(url, headers=headers,
-                                    allow_redirects=False)
-                if resp.ok and resp.is_redirect and 'location' in resp.headers:
-                    url = resp.headers['location']
+            sftp.putfo(StringIO.StringIO(source), path)
+        elif script.location_type == 'github':
+            path = 'https://api.github.com/repos/%s/tarball' % script.script
+            token = config.GITHUB_BOT_TOKEN
+            if token:
+                headers = {'Authorization': 'token %s' % token}
             else:
-                url = script.script
-            wparams = "-v"
-            if script.exec_type == 'ansible':
-                wparams += " -a"
-                params = '"%s"' % params.replace('"', r'\"')
-            if params:
-                wparams += " -p %s" % params
-            if script.entrypoint:
-                wparams += " -f %s" % script.entrypoint
-            wparams += " %s" % url
-            with open('src/run_script/run.py') as fobj:
-                wscript = fobj.read()
-            command = "python - %s << EOF\n%s\nEOF\n" % (wparams, wscript)
+                headers = {}
+            resp = requests.get(path, headers=headers,
+                                allow_redirects=False)
+            if resp.ok and resp.is_redirect and 'location' in resp.headers:
+                path = resp.headers['location']
+        else:  # url
+            path = script.script
+        wparams = "-v"
+        if script.exec_type == 'ansible':
+            wparams += " -a"
+            params = '"%s"' % params.replace('"', r'\"')
+        if params:
+            wparams += " -p %s" % params
+        if script.entrypoint:
+            wparams += " -f %s" % script.entrypoint
+        wparams += " %s" % path
+        with open('src/run_script/run.py') as fobj:
+            wscript = fobj.read()
+        command = "python - %s << EOF\n%s\nEOF\n" % (wparams, wscript)
         ret['command'] = command
     except Exception as exc:
         ret['error'] = str(exc)
     event = mist.core.helpers.log_event(
-        event_type='job', action='script_started', **ret
+        event_type='job', action=action_prefix+'script_started', **ret
     )
     log.info('Script started: %s', ret)
     if not ret['error']:
@@ -219,7 +218,8 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
             ret['error'] = 'Script execution time limit exceeded'
         except Exception as exc:
             ret['error'] = str(exc)
-    mist.core.helpers.log_event(event_type='job', action='script_finished',
+    mist.core.helpers.log_event(event_type='job',
+                                action=action_prefix+'script_finished',
                                 **ret)
     if ret['error']:
         log.info('Script failed: %s', ret)
