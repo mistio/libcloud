@@ -145,7 +145,7 @@ class SubscriptionManager(object):
                 log.error(
                     'There is an existing user with open id url %s and email %s in the db. Aborting operation!' % (
                         user.open_id_url, user.email))
-                self.construct_response('false', 'User already exists', 'USER_ALREADY_EXISTS', response_code=401)
+                self.construct_response('false', 'User with this email already exists', 'USER_ALREADY_EXISTS', response_code=401)
                 return
         except UserNotFoundError:
             try:
@@ -199,7 +199,7 @@ class SubscriptionManager(object):
             log.info('User has been found and has email %s' % self.user.email)
         except UserNotFoundError, InvalidId:
             log.error('Could not find user with key %s and value %s in the database' % (field, field_value))
-            self.construct_response('false', 'unknown event type', 'No account identifier', error_code,
+            self.construct_response('false', 'Could not locate account', error_code,
                                     response_code=401)
             self.user = None
 
