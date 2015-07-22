@@ -30,6 +30,7 @@ Feature: Production
     When I remove previous rules
     And I wait for 1 seconds
 
+    When I delete old emails
     When I focus on the "Add Rule" button
     When I click the button that contains "Add Rule"
     And I wait for 3 seconds
@@ -38,7 +39,6 @@ Feature: Production
     And I fill "0" as rule value
     And I wait for 2 seconds
 
-    When I delete old emails
     Then I should receive an email within 160 seconds
     When I remove previous rules
 
