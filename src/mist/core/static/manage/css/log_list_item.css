@@ -87,7 +87,13 @@
 }
 
 .no-logs {
-    border-top: 3px solid #eee;
+    border: 1px solid #eee;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    padding: .7em 1em;
+    background: #f6f6f6;
+    color: #333;
 }
 
 #log-list-page .details td > div {
