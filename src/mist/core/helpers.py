@@ -885,17 +885,21 @@ def send_email(subject, body, recipients, sender=None, bcc=None):
     username = mail_settings.get('mail.username')
     password = mail_settings.get('mail.password')
     tls = mail_settings.get('mail.tls')
-    try:
-        server = smtplib.SMTP(host, port)
-        if tls:
-            server.starttls()
-            server.login(username, password)
-        ret = server.sendmail(sender, recipients, message)
-        server.quit()
-        return True
-    except smtplib.SMTPException as exc:
-        log.error("Could not send email! Error: %r", exc)
-        return False
+
+    # try 3 times to circumvent network issues
+    for attempt in range(3):
+        try:
+            server = smtplib.SMTP(host, port)
+            if tls:
+                server.starttls()
+                server.login(username, password)
+            ret = server.sendmail(sender, recipients, message)
+            server.quit()
+            return True
+        except smtplib.SMTPException as exc:
+            if attempt is 2:
+                log.error("Could not send email! Error: %r", exc)
+                return False
 
 
 def ip_from_request(request):
