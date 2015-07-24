@@ -898,10 +898,12 @@ def send_email(subject, body, recipients, sender=None, bcc=None):
             return True
         except smtplib.SMTPException as exc:
             if attempt is 2:
-                log.error("Could not send email! Error: %r", exc)
+                log.error("Could not send email after 3 retries! Error: %r", exc)
                 return False
             else:
-                sleep(1)
+                log.warn("Could not send email! Error: %r", exc)
+                log.warn("Retrying in 5 seconds...")
+                sleep(5)
 
 
 def ip_from_request(request):
