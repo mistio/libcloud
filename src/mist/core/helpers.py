@@ -900,6 +900,8 @@ def send_email(subject, body, recipients, sender=None, bcc=None):
             if attempt is 2:
                 log.error("Could not send email! Error: %r", exc)
                 return False
+            else:
+                sleep(1)
 
 
 def ip_from_request(request):
