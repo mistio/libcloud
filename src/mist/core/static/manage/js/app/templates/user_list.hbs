@@ -16,7 +16,7 @@
         {{/if}}
 
         {{view Mist.TextField
-            valueBinding="Mist.userSearchController.searchTerm"
+            value=Mist.userSearchController.searchTerm
             name="search-term-input"
             placeholder="Search users ..."
             id="search-term-input"}}
@@ -28,8 +28,8 @@
         <ul data-role="listview"
             data-inset="true"
             class="checkbox-list">
-            {{#each view.renderedUsers}}
-                {{view Mist.userListItemView userBinding="this" class="checkbox-link"}}
+            {{#each view.renderedUsers as |user|}}
+                {{view Mist.userListItemView user=user class="checkbox-link"}}
             {{/each}}
         </ul>
 
@@ -49,12 +49,12 @@
 
         <div class="ui-block-a">
             <a class="ui-btn ui-corner-all ui-btn-icon-left ui-icon-delete"
-                {{action "deleteClicked" target="view"}}>Delete</a>
+                {{action "deleteClicked" target=view}}>Delete</a>
         </div>
 
         <div class="ui-block-b">
             <a id="user-actions-btn" class="ui-btn ui-corner-all ui-btn-icon-left ui-icon-gear"
-                {{action "actionsClicked" target="view"}}>Actions</a>
+                {{action "actionsClicked" target=view}}>Actions</a>
         </div>
     </div>
 

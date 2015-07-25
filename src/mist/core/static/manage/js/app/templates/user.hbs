@@ -8,7 +8,7 @@
         <h1>{{view.user.email}}</h1>
 
         <a class="ui-btn ui-btn-icon-right ui-icon-eye ui-corner-all ui-state-disabled responsive-button"
-            {{action "suClicked" target="view"}}># su</a>
+            {{action "suClicked" target=view}}># su</a>
 
     </div>
 
@@ -81,10 +81,10 @@
             <h4>Backends ({{view.user.backends.length}})</h4>
 
             <table class="info-table">
-                {{#each view.user.backends}}
+                {{#each view.user.backends as |backend|}}
                 <tr>
-                    <td>Title: {{this.title}}</td>
-                    <td>Machine count: {{this.machine_count}}</td>
+                    <td>Title: {{backend.title}}</td>
+                    <td>Machine count: {{backend.machine_count}}</td>
                 </tr>
                 {{/each}}
                 <tr><td></td><td></td></tr> <!-- Decorative row -->
@@ -166,14 +166,14 @@
             <h4>Subscription History</h4>
 
             <table class="info-table">
-                {{#each view.user.plans}}
+                {{#each view.user.plans as |plan|}}
                     <tr>
-                        <td>{{this.time}}: {{this.title}} plan {{this.planAction}}</td>
+                        <td>{{plan.time}}: {{plan.title}} plan {{plan.planAction}}</td>
                         <td>
-                            {{#if this.promo_code}}
+                            {{#if plan.promo_code}}
                                 Promo:
-                                {{#link-to "promo" this.promo_code}}
-                                    {{this.promo_code}}
+                                {{#link-to "promo" plan.promo_code}}
+                                    {{plan.promo_code}}
                                 {{/link-to}}
                             {{/if}}
                         </td>
@@ -187,25 +187,25 @@
 
     </div>
 
-    {{view Mist.userActionsView}}
+    {{view "userActions"}}
 
-    {{view Mist.confirmationView}}
+    {{view "confirmation"}}
 
     <div class="ui-grid-b" data-role="footer" data-theme="b">
 
         <div class="ui-block-a">
             <a class="ui-btn ui-corner-all ui-btn-icon-left ui-icon-delete"
-                {{action "deleteClicked" target="view"}}>Delete</a>
+                {{action "deleteClicked" target=view}}>Delete</a>
         </div>
 
         <div class="ui-block-b">
             <a class="ui-btn ui-corner-all ui-btn-icon-left ui-icon-bullets"
-                {{action "logsClicked" target="view"}}>Logs</a>
+                {{action "logsClicked" target=view}}>Logs</a>
         </div>
 
         <div class="ui-block-c">
             <a id="user-actions-btn" class="ui-btn ui-corner-all ui-btn-icon-left ui-icon-gear"
-                {{action "actionsClicked" target="view"}}>Actions</a>
+                {{action "actionsClicked" target=view}}>Actions</a>
         </div>
     </div>
 </div>

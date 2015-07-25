@@ -61,26 +61,6 @@ var loadApp = function(
     App.set('confirmationController', ConfirmationController.create());
     App.set('notificationController', NotificationController.create());
 
-    warn('setting views');
-    App.__container__.register('view:home', HomeView , { singleton: true });
-    App.__container__.register('view:users', UserListView);
-    App.__container__.register('view:user', UserView);
-    App.__container__.register('view:promos', PromoListView);
-    App.__container__.register('view:promo', PromoView);
-    App.__container__.register('view:logs', LogListView);
-    App.set('homeView', HomeView);
-    App.set('userView', UserView);
-    App.set('userListView', UserListView);
-    App.set('userListItemView', UserListItemView);
-    App.set('userActionsView', UserActionsView);
-    App.set('promoView', PromoView);
-    App.set('promoListView', PromoListView);
-    App.set('promoListItemView', PromoListItemView);
-    App.set('promoCreateView', PromoCreateView);
-    App.set('logListView', LogListView);
-    App.set('logListItemView', LogListItemView);
-    App.set('confirmationView', ConfirmationView);
-
     // Ember custom widgets
 
     App.Checkbox = Ember.Checkbox.extend({
@@ -98,7 +78,6 @@ var loadApp = function(
     });
 
     // Mist functions
-
     App.getMonthName = function (date) {
         return ['January','February','March','April','May','June','July',
         'August','September','October','November','December'][date.getMonth()];
@@ -115,10 +94,6 @@ var loadApp = function(
 
     App.getUserIdByUrl = function() {
         return window.location.href.split('/')[5];
-    };
-
-    App.getViewName = function (view) {
-        return view.constructor.toString().split('.')[1].split('View')[0];
     };
 
     App.capitalize = function (string) {

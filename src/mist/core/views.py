@@ -164,9 +164,12 @@ def manage(request):
     """Manage app main view."""
     user = user_from_request(request, admin=True, redirect=True)
     return {
+        'email': json.dumps(user.email),
+        'css_build': config.CSS_BUILD,
         'js_build': json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
         'csrf_token': json.dumps(get_csrf_token(request)),
+        'last_build': config.LAST_BUILD
     }
 
 
@@ -244,6 +247,7 @@ def account(request):
         'js_build': json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
         'csrf_token': json.dumps(get_csrf_token(request)),
+        'last_build': config.LAST_BUILD,
     }
 
 

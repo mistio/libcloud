@@ -8,7 +8,7 @@ define('app/controllers/users', ['app/models/user', 'ember'],
 
         'use strict';
 
-        return Ember.ArrayController.extend(Ember.Evented, {
+        return Ember.Controller.extend(Ember.Evented, {
 
 
             //
@@ -31,11 +31,11 @@ define('app/controllers/users', ['app/models/user', 'ember'],
 
 
             load: function (callback) {
-
+                warn('load users controller');
                 var that = this;
                 this.set('loading', true);
                 Mist.ajax.GET('/users', {}).success(function (users) {
-                    that._setContent(users);
+                    that._setModel(users);
                 }).error(function () {
                     that._reload();
                     Mist.notificationController.notify('Failed to load users');
@@ -199,7 +199,7 @@ define('app/controllers/users', ['app/models/user', 'ember'],
             },
 
 
-            _setContent: function (users) {
+            _setModel: function (users) {
                 Ember.run(this, function () {
                     var newModel = [];
                     users.forEach(function (user) {

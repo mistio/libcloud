@@ -21,7 +21,7 @@ define('app/views/templated', ['ember'],
             init: function () {
 
                 this._super();
-                this.set('template', this.templateForName(this.getName()));
+                //this.set('template', this.templateForName(this.getName()));
             }
         });
     }

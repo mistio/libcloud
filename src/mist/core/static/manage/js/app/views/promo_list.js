@@ -8,8 +8,9 @@ define('app/views/promo_list', ['app/views/page'],
 
         'use strict';
 
-        return PageView.extend({
+        return App.PromoListView = PageView.extend({
 
+            templateName: 'promo_list',
 
             //
             //

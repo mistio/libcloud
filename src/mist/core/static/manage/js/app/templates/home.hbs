@@ -59,28 +59,28 @@
         </ul>
 
         <div class="ui-grid-b">
-            <div {{bind-attr class="view.hasIncidents::no-width :ui-block-a"}}>
+            <div class="{{if view.hasIncidents '' 'no-width'}} ui-block-a">
                 <div class="ui-body">
                     <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents header">
                         <li class="ui-li-divider ui-bar-a ui-first-child">Incidents</li>
                         <li class="ui-li-divider ui-bar-a ui--child" style="display:none;"></li>
                     </ul>
                     <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents">
-                        {{#each Mist.openIncidents}}
-                            {{#unless this.isClosed}}
+                        {{#each Mist.openIncidents as |incident|}}
+                            {{#unless incident.isClosed}}
                                 <li class="ui-bar-b incident">
                                     <a class="ui-icon-alert ui-btn ui-btn-icon-right"
-                                        {{action "incidentClicked" this target="view"}}>
+                                        {{action "incidentClicked" incident target=view}}>
                                         <span class="machine">
-                                            {{this.machineName}}:
+                                            {{incident.machineName}}:
                                         </span>
                                         <span class="rule-condition">
-                                            {{this.ruleText}}
+                                            {{incident.ruleText}}
                                         </span>
                                         <span class="time">
-                                            {{this.prettyTime}}
+                                            {{incident.prettyTime}}
                                         </span>
-                                        {{this.email}}
+                                        {{incident.email}}
                                     </a>
                                 </li>
                             {{/unless}}
@@ -88,25 +88,25 @@
                     </ul>
                 </div>
             </div>
-            <div {{bind-attr class="view.hasSessions::no-width :ui-block-b"}}>
+            <div class="{{if view.hasSessions '' 'no-width'}} ui-block-b">
                 <div class="ui-body">
                     <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents header">
                         <li class="ui-li-divider ui-bar-a ui-first-child">Sessions</li>
                         <li class="ui-li-divider ui-bar-a ui--child" style="display:none;"></li>
                     </ul>
                     <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents">
-                        {{#each Mist.openSessions}}
+                        {{#each Mist.openSessions as |session|}}
                             <li class="ui-bar-a">
                                 <a class="ui-icon-user ui-btn ui-btn-icon-right"
-                                    {{action "sessionClicked" this target="view"}}>
+                                    {{action "sessionClicked" session target="view"}}>
                                     <span class="machine">
-                                        {{this.email}}
+                                        {{session.email}}
                                     </span>
                                     <span class="rule-condition">
-                                        {{this.ruleText}}
+                                        {{session.ruleText}}
                                     </span>
                                     <span class="time">
-                                        {{this.prettyTime}}
+                                        {{session.prettyTime}}
                                     </span>
                                 </a>
                             </li>
@@ -114,27 +114,27 @@
                     </ul>
                 </div>
             </div>
-            <div {{bind-attr class="view.hasShells::no-width :ui-block-b"}}>
+            <div class="{{if view.hasShells '' 'no-width'}} ui-block-b">
                 <div class="ui-body">
                     <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents header">
                         <li class="ui-li-divider ui-bar-a ui-first-child">Shells</li>
                         <li class="ui-li-divider ui-bar-a ui--child" style="display:none;"></li>
                     </ul>
                     <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents">
-                        {{#each Mist.openShells}}
+                        {{#each Mist.openShells as |shell|}}
                             <li class="ui-bar-a">
                                 <a class="ui-icon-carat-r ui-btn ui-btn-icon-right"
-                                    {{action "shellClicked" this target="view"}}>
+                                    {{action "shellClicked" shell target=view}}>
                                     <span class="machine">
-                                        {{this.email}}:
+                                        {{shell.email}}:
                                     </span>
                                     <span class="rule-condition">
-                                        {{#each this.logs}}
-                                        {{this.host}}
+                                        {{#each shell.logs as |log|}}
+                                        {{log.host}}
                                         {{/each}}
                                     </span>
                                     <span class="time">
-                                        {{this.prettyTime}}
+                                        {{shell.prettyTime}}
                                     </span>
                                 </a>
                             </li>

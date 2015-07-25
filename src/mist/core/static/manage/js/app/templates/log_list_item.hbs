@@ -1,5 +1,5 @@
-<span {{bind-attr class="view.collapsedClass"}}>
-    <a class="ui-btn" {{action "toggleCollapse" target="view"}}>
+<span class={{view.collapsedClass}}>
+    <a class="ui-btn" {{action "toggleCollapse" target=view}}>
 
         <div class="ui-grid-b">
             <div class="ui-block-a">
@@ -33,7 +33,7 @@
             <tr>
                 <td>User</td>
                 <td>
-                    <a {{action "userClicked" target="view"}}>
+                    <a {{action "userClicked" target=view}}>
                         {{view.filteredEmail}}
                     </a>
                 </td>

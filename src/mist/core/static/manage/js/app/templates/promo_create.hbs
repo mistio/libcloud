@@ -17,25 +17,25 @@
             <label for="promo-title">Title:</label>
             {{view Mist.TextField
                    id="promo-title"
-                   valueBinding="Mist.promoCreateController.newPromo.title"}}
+                   value=Mist.promoCreateController.newPromo.title}}
 
 
             <label for="promo-discount">Discount: <span>(%)</span></label>
             {{view Mist.TextField
                    id="promo-discount"
-                   valueBinding="Mist.promoCreateController.newPromo.discount"}}
+                   value=Mist.promoCreateController.newPromo.discount}}
 
 
             <label for="#promo-duration">Duration: <span>(days)</span></label>
             {{view Mist.TextField
                    id="promo-duration"
-                   valueBinding="Mist.promoCreateController.newPromo.duration"}}
+                   value=Mist.promoCreateController.newPromo.duration}}
 
 
             <label for="#promo-users">Maximum users:</label>
             {{view Mist.TextField
                    id="promo-users"
-                   valueBinding="Mist.promoCreateController.newPromo.maxUsers"}}
+                   value=Mist.promoCreateController.newPromo.maxUsers}}
 
 
             <label for="promo-day">Expiration date:</label>
@@ -43,15 +43,15 @@
                 {{view Mist.TextField
                        class="date"
                        placeholder="day"
-                       valueBinding="Mist.promoCreateController.newPromo.expiration.day"}}
+                       value=Mist.promoCreateController.newPromo.expiration.day}}
                 {{view Mist.TextField
                        class="date"
                        placeholder="month"
-                       valueBinding="Mist.promoCreateController.newPromo.expiration.month"}}
+                       value=Mist.promoCreateController.newPromo.expiration.month}}
                 {{view Mist.TextField
                        class="date"
                        placeholder="year"
-                       valueBinding="Mist.promoCreateController.newPromo.expiration.year"}}
+                       value=Mist.promoCreateController.newPromo.expiration.year}}
             </div>
 
             <label>Plans:</label>
@@ -59,12 +59,12 @@
                 <div class="ui-controlgroup-controls">
                     <label>{{view Mist.Checkbox
                                   data-mini="true"
-                                  checkedBinding="Mist.promoCreateController.newPromo.hasBasic"}}
+                                  checked=Mist.promoCreateController.newPromo.hasBasic}}
                             Basic
                     </label>
                     <label>{{view Mist.Checkbox
                                   data-mini="true"
-                                  checkedBinding="Mist.promoCreateController.newPromo.hasStartup"}}
+                                  checked=Mist.promoCreateController.newPromo.hasStartup}}
                             Startup
                     </label>
                 </div>
@@ -76,12 +76,12 @@
                 <div class="ui-controlgroup-controls">
                     <label>{{view Mist.Checkbox
                                   data-mini="true"
-                                  checkedBinding="Mist.promoCreateController.newPromo.sendToPurchase"}}
+                                  checked=Mist.promoCreateController.newPromo.sendToPurchase}}
                             Redirect to account page after registration
                     </label>
                     <label>{{view Mist.Checkbox
                                   data-mini="true"
-                                  checkedBinding="Mist.promoCreateController.newPromo.useStripe"}}
+                                  checked=Mist.promoCreateController.newPromo.useStripe}}
                             Require credit card
                     </label>
                 </div>
@@ -95,10 +95,10 @@
 
             <div class="ok-cancel ui-grid-a">
                 <div class="ui-block-a">
-                    <a class="ui-btn ui-corner-all ui-btn-a" {{action "backClicked" target="view"}}>Back</a>
+                    <a class="ui-btn ui-corner-all ui-btn-a" {{action "backClicked" target=view}}>Back</a>
                 </div>
                 <div class="ui-block-b">
-                    <a class="ui-btn ui-corner-all ui-btn-b" {{action "createClicked" target="view"}}>Create</a>
+                    <a class="ui-btn ui-corner-all ui-btn-b" {{action "createClicked" target=view}}>Create</a>
                 </div>
             </div>
         </div>

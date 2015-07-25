@@ -30,19 +30,30 @@ define('app/views/controlled', ['app/views/templated'],
 
             init: function () {
                 this._super();
-                this.set('controllerName', Mist.getViewName(this) + 'Controller');
+                if (!this.get('controllerName')){
+                    this.set('controllerName', this.getControllerName());
+                }
             },
 
 
             didInsertElement: function () {
                 this._super();
-                Mist.get(this.controllerName).set('view', this);
+                var controller = Mist.get(this.controllerName);
+                if (!controller)
+                    warn('cannot find ', this.controllerName);
+                if (controller) {
+                    warn('setting controller view', this.controllerName);
+                    controller.set('view', this);
+                }
+
             },
 
 
             willDestroyElement: function () {
                 this._super();
-                Mist.get(this.controllerName).set('view', null);
+                var controller = Mist.get(this.controllerName);
+                if (controller)
+                    controller.set('view', null);
             }
         });
     }

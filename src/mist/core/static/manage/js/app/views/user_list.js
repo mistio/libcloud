@@ -8,8 +8,7 @@ define('app/views/user_list', ['app/views/page'],
 
         'use strict';
 
-        return PageView.extend({
-
+        return App.UserListView = PageView.extend({
 
             //
             //
@@ -17,7 +16,7 @@ define('app/views/user_list', ['app/views/page'],
             //
             //
 
-
+            templateName: 'user_list',
             baseUsers: [],
             renderedUsers: [],
             renderingMoreUsers: null,
@@ -31,7 +30,7 @@ define('app/views/user_list', ['app/views/page'],
 
 
             load: function () {
-
+                warn('load user list view');
                 // Add event listeners
                 Mist.userSearchController.on('onSearchEnd', this, 'updateBaseUsers');
                 Mist.usersController.on('onUserListChange', this, 'updateBaseUsers');
@@ -62,7 +61,10 @@ define('app/views/user_list', ['app/views/page'],
 
 
             updateRenderedUsers: function () {
-                this.set('renderedUsers', this.baseUsers.slice(0, 25));
+                var that = this;
+                Ember.run.next(function(){
+                    that.set('renderedUsers', that.baseUsers.slice(0, 25));
+                });
             },
 
 

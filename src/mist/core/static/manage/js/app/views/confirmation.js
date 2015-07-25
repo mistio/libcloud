@@ -8,8 +8,10 @@ define('app/views/confirmation', ['app/views/popup'],
 
         'use strict';
 
-        return PopupView.extend({
+        return App.ConfirmationView = PopupView.extend({
 
+            templateName: 'confirmation',
+            controllerName: 'confirmationController',
 
             //
             //

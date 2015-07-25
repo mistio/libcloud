@@ -17,7 +17,7 @@ define('app/views/user_list_item', ['app/views/list_item'],
             //
             //
 
-
+            templateName: 'user_list_item',
             user: null,
 
 

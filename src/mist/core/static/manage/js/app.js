@@ -40,6 +40,7 @@ var LOADER_STEPS = {
         exec: function () {
             require(['ember'], function () {
                 extendEmberView();
+                Ember.ENV._ENABLE_LEGACY_VIEW_SUPPORT = true;
                 appLoader.complete('load ember');
             });
         },
@@ -70,7 +71,7 @@ var LOADER_STEPS = {
         }
     },
     'load multiplex': {
-        before: [],
+        before: ['load socket'],
         exec: function () {
             require(['multiplex'], function () {
                 appLoader.complete('load multiplex');
@@ -85,16 +86,8 @@ var LOADER_STEPS = {
             });
         }
     },
-    'load templates': {
-        before: ['load ember', 'load files'],
-        exec: function () {
-            //appLoader.buffer.files[0](function () {
-                appLoader.complete('load templates');
-            //});
-        }
-    },
     'init app': {
-        before: ['load templates'],
+        before: ['load jqm'],
         exec: function () {
             loadApp.apply(null, [function () {
                 appLoader.complete('init app');

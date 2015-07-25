@@ -13,7 +13,7 @@ define('app/views/log_list', ['app/views/page'],
         var LOGS_REQUEST_INTERVAL = 500;
         var EVENT_TYPES = ['job', 'shell', 'request', 'session', 'incident'];
 
-        return PageView.extend({
+        return App.LogListView = PageView.extend({
 
 
             //
@@ -22,7 +22,7 @@ define('app/views/log_list', ['app/views/page'],
             //
             //
 
-
+            templateName: 'log_list',
             firstRequest: true,
             forceFlag: 'all',
             filterString: '',
@@ -179,7 +179,7 @@ define('app/views/log_list', ['app/views/page'],
 
 
             _initializeController: function () {
-                Mist.logsController.clear();
+                //Mist.logsController.clear();
             },
 
 

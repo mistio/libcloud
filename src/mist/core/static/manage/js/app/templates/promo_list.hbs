@@ -13,12 +13,12 @@
 
         <a id="select-promos-btn"
            class="ui-btn ui-corner-all ui-btn-a ui-btn-icon-right ui-icon-arrow-d responsive-button"
-           {{action "selectClicked" target="view"}}>Select
+           {{action "selectClicked" target=view}}>Select
         </a>
 
         <a id="create-promo-btn"
            class="ui-btn ui-corner-all ui-btn-b ui-btn-icon-right ui-icon-plus responsive-button"
-           {{action "createClicked" target="view"}}>Create
+           {{action "createClicked" target=view}}>Create
         </a>
 
         <form class="ui-filterable">
@@ -36,8 +36,8 @@
             data-enhanced="true"
             data-input="#promo-filter"
             data-inset="true">
-            {{#each Mist.promosController.model}}
-                {{view Mist.promoListItemView promoBinding="this" class="checkbox-link"}}
+            {{#each Mist.promosController.model as |promo|}}
+                {{view Mist.promoListItemView promo=promo class="checkbox-link"}}
             {{/each}}
         </ul>
 
@@ -62,10 +62,10 @@
 
             <ul data-role='listview'>
                 <li data-icon="false">
-                    <a {{action "selectionModeClicked" true target="view"}}>All</a>
+                    <a {{action "selectionModeClicked" true target=view}}>All</a>
                 </li>
                 <li data-icon="false">
-                    <a {{action "selectionModeClicked" false target="view"}}>None</a>
+                    <a {{action "selectionModeClicked" false target=view}}>None</a>
                 </li>
             </ul>
         </div>
@@ -73,7 +73,7 @@
 
     <div class="ui-footer ui-bar-b">
         <a class="ui-btn ui-corner-all ui-btn-icon-left ui-icon-delete"
-                {{action "deleteClicked" target="view"}}>Delete</a>
+                {{action "deleteClicked" target=view}}>Delete</a>
     </div>
 
 </div>

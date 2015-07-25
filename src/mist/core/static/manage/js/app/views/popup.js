@@ -30,13 +30,6 @@ define('app/views/popup', ['app/views/controlled'],
 
             init: function () {
                 this._super();
-                this.set('popupId', '#' +
-                    Mist.decapitalizeArray(
-                        Mist.splitWords(
-                            Mist.getViewName(this)
-                        )
-                    ).join('-')
-                );
             },
 
 

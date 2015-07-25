@@ -8,8 +8,16 @@ define('app/views/home', ['app/views/page'],
 
         'use strict';
 
-        return PageView.extend({
+        return App.HomeView = PageView.extend({
 
+            templateName: 'home',
+
+            //
+            //  Initialization
+            //
+            load: function () {
+                warn('load home view');
+            },
 
             actions: {
 

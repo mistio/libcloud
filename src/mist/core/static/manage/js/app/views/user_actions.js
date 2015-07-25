@@ -8,7 +8,9 @@ define('app/views/user_actions', ['app/views/popup'],
 
         'use strict';
 
-        return PopupView.extend({
+        return App.UserActionsView = PopupView.extend({
+
+            templateName: 'user_actions',
 
             //
             //  Methods

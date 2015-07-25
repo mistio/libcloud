@@ -8,7 +8,7 @@ define('app/views/user', ['app/views/page'],
 
         'use strict';
 
-        return PageView.extend({
+        return App.UserView = PageView.extend({
 
 
             //
@@ -36,7 +36,6 @@ define('app/views/user', ['app/views/page'],
                 Mist.usersController.on('onUserListChange', this, 'updateModel');
 
                 this.updateModel();
-                this.updateButtons();
             }.on('didInsertElement'),
 
 
@@ -65,17 +64,6 @@ define('app/views/user', ['app/views/page'],
 
                 // Get a reference of user model
                 this.set('user', this.get('controller').get('model'));
-            },
-
-
-            updateButtons: function () {
-                if (this.user.id) {
-                    $('#user-page .ui-footer a').removeClass('ui-state-disabled');
-                    $('#user-page .ui-btn-right').removeClass('ui-state-disabled');
-                } else {
-                    $('#user-page .ui-footer a').addClass('ui-state-disabled');
-                    $('#user-page .ui-btn-right').addClass('ui-state-disabled');
-                }
             },
 
 
