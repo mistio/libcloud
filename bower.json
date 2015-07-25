@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "homepage": "https://github.com/mistio/mist.core",
   "authors": [
-    "Marios Fakiolas <fakiolasmarios@gmail.com>"
+      "Dimitris Moraitis <dimo@mist.io>",
+      "Marios Fakiolas <marios@mist.io>"
   ],
-  "description": "Cloud management in your pocket",
-  "license": "MIT",
+  "description": "flexible cloud management",
+  "license": "Copyright 2015, all rights reserved",
   "ignore": [
     "**/.*",
     "node_modules",
@@ -15,15 +16,20 @@
     "tests"
   ],
   "dependencies": {
+    "jquery": "~2.1.4",
     "jquery-mobile-bower": "~1.4.5",
     "c3": "~0.4.10",
-    "ember": "~1.13.2",
+    "ember": "~1.13.4",
     "md5": "~0.3.0",
-    "multiplex": "*",
-    "socket.io": "~1.3.5",
     "sockjs": "~0.3.4",
     "term.js": "~0.0.3",
     "requirejs": "~2.1.19",
     "requirejs-text": "~2.0.14"
+  },
+  "resolutions": {
+    "ember": "~1.13.4",
+    "ember-load-initializers": "0.1.5",
+    "ember-data": "1.13.5",
+    "ember-qunit": "0.4.1"
   }
 }

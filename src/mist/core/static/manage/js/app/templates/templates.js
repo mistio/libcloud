@@ -2,35 +2,53 @@ define('app/templates/templates', ['ember'], function() {
   return function (callback) {
     if (JS_BUILD) {
       require([
+        'text!app/templates/application.hbs',
         'text!app/templates/confirmation.hbs',
         'text!app/templates/home.hbs',
+        'text!app/templates/index.hbs',
         'text!app/templates/log_list.hbs',
         'text!app/templates/log_list_item.hbs',
+        'text!app/templates/logs.hbs',
         'text!app/templates/promo.hbs',
         'text!app/templates/promo_create.hbs',
         'text!app/templates/promo_list.hbs',
         'text!app/templates/promo_list_item.hbs',
+        'text!app/templates/promos.hbs',
         'text!app/templates/user.hbs',
         'text!app/templates/user_actions.hbs',
         'text!app/templates/user_list.hbs',
         'text!app/templates/user_list_item.hbs',
+        'text!app/templates/users.hbs',
       ], function () {
-        Ember.TEMPLATES['confirmation'] = Ember.HTMLBars.compile(arguments[0]);
-        Ember.TEMPLATES['home'] = Ember.HTMLBars.compile(arguments[1]);
-        Ember.TEMPLATES['log_list'] = Ember.HTMLBars.compile(arguments[2]);
-        Ember.TEMPLATES['log_list_item'] = Ember.HTMLBars.compile(arguments[3]);
-        Ember.TEMPLATES['promo'] = Ember.HTMLBars.compile(arguments[4]);
-        Ember.TEMPLATES['promo_create'] = Ember.HTMLBars.compile(arguments[5]);
-        Ember.TEMPLATES['promo_list'] = Ember.HTMLBars.compile(arguments[6]);
-        Ember.TEMPLATES['promo_list_item'] = Ember.HTMLBars.compile(arguments[7]);
-        Ember.TEMPLATES['user'] = Ember.HTMLBars.compile(arguments[8]);
-        Ember.TEMPLATES['user_actions'] = Ember.HTMLBars.compile(arguments[9]);
-        Ember.TEMPLATES['user_list'] = Ember.HTMLBars.compile(arguments[10]);
-        Ember.TEMPLATES['user_list_item'] = Ember.HTMLBars.compile(arguments[11]);
+        Ember.TEMPLATES['application'] = Ember.HTMLBars.compile(arguments[0]);
+        Ember.TEMPLATES['confirmation'] = Ember.HTMLBars.compile(arguments[1]);
+        Ember.TEMPLATES['home'] = Ember.HTMLBars.compile(arguments[2]);
+        Ember.TEMPLATES['index'] = Ember.HTMLBars.compile(arguments[3]);
+        Ember.TEMPLATES['log_list'] = Ember.HTMLBars.compile(arguments[4]);
+        Ember.TEMPLATES['log_list_item'] = Ember.HTMLBars.compile(arguments[5]);
+        Ember.TEMPLATES['logs'] = Ember.HTMLBars.compile(arguments[6]);
+        Ember.TEMPLATES['promo'] = Ember.HTMLBars.compile(arguments[7]);
+        Ember.TEMPLATES['promo_create'] = Ember.HTMLBars.compile(arguments[8]);
+        Ember.TEMPLATES['promo_list'] = Ember.HTMLBars.compile(arguments[9]);
+        Ember.TEMPLATES['promo_list_item'] = Ember.HTMLBars.compile(arguments[10]);
+        Ember.TEMPLATES['promos'] = Ember.HTMLBars.compile(arguments[11]);
+        Ember.TEMPLATES['user'] = Ember.HTMLBars.compile(arguments[12]);
+        Ember.TEMPLATES['user_actions'] = Ember.HTMLBars.compile(arguments[13]);
+        Ember.TEMPLATES['user_list'] = Ember.HTMLBars.compile(arguments[14]);
+        Ember.TEMPLATES['user_list_item'] = Ember.HTMLBars.compile(arguments[15]);
+        Ember.TEMPLATES['users'] = Ember.HTMLBars.compile(arguments[16]);
         callback();
       });
       return;
     }
+Ember.TEMPLATES["application"] = Ember.HTMLBars.template({"compiler":[6,">= 2.0.0-beta.1"],"main":function(depth0,helpers,partials,data) {
+  var stack1, buffer = '';
+  stack1 = helpers._triageMustache.call(depth0, "outlet", {"name":"_triageMustache","hash":{},"hashTypes":{},"hashContexts":{},"types":["ID"],"contexts":[depth0],"data":data});
+  if (stack1 != null) { data.buffer.push(stack1); }
+  data.buffer.push("\n");
+  return buffer;
+},"useData":true});
+
 Ember.TEMPLATES["confirmation"] = Ember.HTMLBars.template({"compiler":[6,">= 2.0.0-beta.1"],"main":function(depth0,helpers,partials,data) {
   var stack1, escapeExpression=this.escapeExpression, buffer = '';
   data.buffer.push("<div id=\"confirmation-screen\" class=\"ui-popup-screen ui-screen-hidden ui-overlay-b\"></div>\n<div id=\"confirmation-popup\"\n     class=\"ui-popup-container ui-popup-hidden ui-body-inherit ui-overlay-shadow ui-corner-all\">\n\n    <div id=\"confirmation\"\n         class=\"ui-popup ui-corner-all\"\n         data-role=\"popup\"\n         data-enhanced=\"true\"\n         data-transition=\"flip\"\n         data-dismissible=\"false\">\n\n        <div data-role=\"header\" data-theme=\"b\">\n            <h1>");
@@ -160,6 +178,13 @@ Ember.TEMPLATES["home"] = Ember.HTMLBars.template({"1":function(depth0,helpers,p
   stack1 = helpers.each.call(depth0, "Mist.openShells", {"name":"each","hash":{},"hashTypes":{},"hashContexts":{},"fn":this.program(10, data),"inverse":this.noop,"types":["ID"],"contexts":[depth0],"data":data});
   if (stack1 != null) { data.buffer.push(stack1); }
   data.buffer.push("                    </ul>\n                </div>\n            </div>\n        </div>\n    </div>\n</div>\n");
+  return buffer;
+},"useData":true});
+
+Ember.TEMPLATES["index"] = Ember.HTMLBars.template({"compiler":[6,">= 2.0.0-beta.1"],"main":function(depth0,helpers,partials,data) {
+  var escapeExpression=this.escapeExpression, buffer = '';
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "home", {"name":"view","hash":{},"hashTypes":{},"hashContexts":{},"types":["STRING"],"contexts":[depth0],"data":data})));
+  data.buffer.push("\n");
   return buffer;
 },"useData":true});
 
@@ -309,6 +334,13 @@ Ember.TEMPLATES["log_list_item"] = Ember.HTMLBars.template({"1":function(depth0,
   stack1 = helpers.each.call(depth0, "view.details", {"name":"each","hash":{},"hashTypes":{},"hashContexts":{},"fn":this.program(11, data),"inverse":this.noop,"types":["ID"],"contexts":[depth0],"data":data});
   if (stack1 != null) { data.buffer.push(stack1); }
   data.buffer.push("        </table>\n    </div>\n</span>");
+  return buffer;
+},"useData":true});
+
+Ember.TEMPLATES["logs"] = Ember.HTMLBars.template({"compiler":[6,">= 2.0.0-beta.1"],"main":function(depth0,helpers,partials,data) {
+  var escapeExpression=this.escapeExpression, buffer = '';
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "logs", {"name":"view","hash":{},"hashTypes":{},"hashContexts":{},"types":["STRING"],"contexts":[depth0],"data":data})));
+  data.buffer.push("\n");
   return buffer;
 },"useData":true});
 
@@ -525,6 +557,13 @@ Ember.TEMPLATES["promo_list_item"] = Ember.HTMLBars.template({"1":function(depth
   stack1 = helpers['if'].call(depth0, "view.promo.isActive", {"name":"if","hash":{},"hashTypes":{},"hashContexts":{},"fn":this.program(1, data),"inverse":this.noop,"types":["ID"],"contexts":[depth0],"data":data});
   if (stack1 != null) { data.buffer.push(stack1); }
   data.buffer.push("        </div>\n    </div>\n\n</a>\n");
+  return buffer;
+},"useData":true});
+
+Ember.TEMPLATES["promos"] = Ember.HTMLBars.template({"compiler":[6,">= 2.0.0-beta.1"],"main":function(depth0,helpers,partials,data) {
+  var escapeExpression=this.escapeExpression, buffer = '';
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "promos", {"name":"view","hash":{},"hashTypes":{},"hashContexts":{},"types":["STRING"],"contexts":[depth0],"data":data})));
+  data.buffer.push("\n");
   return buffer;
 },"useData":true});
 
@@ -860,6 +899,13 @@ Ember.TEMPLATES["user_list_item"] = Ember.HTMLBars.template({"1":function(depth0
   data.buffer.push("</label>\r\n\r\n");
   stack1 = ((helpers['link-to'] || (depth0 && depth0['link-to']) || helperMissing).call(depth0, "user", "view.user", {"name":"link-to","hash":{},"hashTypes":{},"hashContexts":{},"fn":this.program(1, data),"inverse":this.noop,"types":["STRING","ID"],"contexts":[depth0,depth0],"data":data}));
   if (stack1 != null) { data.buffer.push(stack1); }
+  return buffer;
+},"useData":true});
+
+Ember.TEMPLATES["users"] = Ember.HTMLBars.template({"compiler":[6,">= 2.0.0-beta.1"],"main":function(depth0,helpers,partials,data) {
+  var escapeExpression=this.escapeExpression, buffer = '';
+  data.buffer.push(escapeExpression(helpers.view.call(depth0, "users", {"name":"view","hash":{},"hashTypes":{},"hashContexts":{},"types":["STRING"],"contexts":[depth0],"data":data})));
+  data.buffer.push("\n");
   return buffer;
 },"useData":true});    callback();
       }

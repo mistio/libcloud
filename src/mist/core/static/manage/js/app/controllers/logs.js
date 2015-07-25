@@ -1,6 +1,6 @@
 define('app/controllers/logs', ['app/models/log', 'ember'],
     //
-    //  Users Controller
+    //  Logs Controller
     //
     //  @returns Class
     //

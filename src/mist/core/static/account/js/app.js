@@ -2,8 +2,7 @@ var startTime = Date.now();
 
 window.App = new Object();
 
-DEBUG_SOCKET = false;
-DEBUG_STATS = false;
+DEBUG_SOCKET = true;
 DEBUG_LOGS = false;
 
 // Define libraries
@@ -11,29 +10,28 @@ require.config({
     baseUrl: 'core/account/js/',
     waitSeconds: 200,
     paths: {
-        text: 'lib/require/text',
-        ember: 'lib/ember.debug',
-        common: 'lib/common',
-        jquery: 'lib/jquery-2.1.1.min',
-        jqm: 'lib/jquery.mobile-1.4.5.min',
-        htmlbars: 'lib/ember-template-compiler',
-        md5: 'lib/md5'
+        jquery: '../../dist/jquery/jquery.min',
+        jqm: '../../dist/jqm/js/jquery.mobile-1.4.5.min',
+        text: '../../dist/requirejs-text/text',
+        ember: '../../dist/ember/ember.prod',
+        templates: '../../dist/templates',
+        socket: '../../dist/sockjs/sockjs.min',
+        common: '../../dist/common',
+        multiplex: '../../dist/multiplex',
+        init: 'init'
     },
     deps: ['jquery', 'common'],
     callback: function () {
-        fontTest = $('#font-test');
-        warn('initializing appLoader', appLoader);
-        warn(LOADER_STEPS);
+        fontTest = $('#font-test')
         handleMobileInit();
         appLoader.init(LOADER_STEPS);
     },
     shim: {
         'ember': {
-            deps: ['htmlbars', 'md5', 'text']
+            deps: ['text', 'jquery', 'socket']
         }
     }
 });
-
 
 var LOADER_STEPS =  {
     'load ember': {
@@ -81,11 +79,10 @@ var LOADER_STEPS =  {
     }
 };
 
-
 // Load our app
 var loadFiles = function (callback) {
     require([
-        'app/templates/templates',
+        'templates',
         'app/views/home',
         'app/views/plan',
         'app/views/feedback',
@@ -97,91 +94,4 @@ var loadFiles = function (callback) {
         'app/controllers/details',
         'app/controllers/subscription'
     ], callback);
-};
-
-var loadApp = function(
-                    callback,
-                    TemplatesBuild,
-                    Home,
-                    Plan,
-                    Feedback,
-                    UserMenu,
-                    Countries,
-                    MessageBox,
-                    PlansController,
-                    NotificationController,
-                    DetailsController,
-                    SubscriptionController
-                    ) {
-
-    // Hide error boxes on page unload
-    window.onbeforeunload = function() {
-        $('.ui-loader').hide();
-    };
-
-    // Ember Application
-    App.ready = callback;
-    App = Ember.Application.create(App);
-    window.Mist  = App;
-
-    // Globals
-    App.set('plans', PLANS ? PLANS : []);
-    App.set('email', EMAIL);
-    App.set('firstName', FIRST_NAME);
-    App.set('lastName', LAST_NAME);
-    App.set('country', COUNTRY);
-    App.set('number_of_servers', NUMBER_OF_SERVERS);
-    App.set('number_of_people', NUMBER_OF_PEOPLE);
-    App.set('company_name', COMPANY_NAME);
-    App.set('current_plan', CURRENT_PLAN);
-    App.set('plan_records', USER_PLANS ? USER_PLANS : []);
-    App.set('mon_count', MON_COUNT);
-    App.set('promo_codes', PROMO_CODES);
-    App.set('isClientMobile',
-        (/iPhone|iPod|iPad|Android|BlackBerry|Windows Phone/)
-        .test(navigator.userAgent)
-    );
-
-    // Check if current plan has expired
-    if (App.current_plan &&  App.current_plan.has_expired) {
-        App.set('current_plan', {
-            title: 'Lite'
-        });
-    }
-
-    // Ember controllers
-
-    App.set('plansController', PlansController.create());
-    App.set('detailsController', DetailsController.create());
-    App.set('notificationController', NotificationController.create());
-    App.set('subscriptionController', SubscriptionController.create());
-
-    App.Router.map(function() {
-        this.route('account');
-        this.route('feedback');
-    });
-
-    App.Checkbox = Ember.Checkbox.extend({
-        attributeBindings: [
-            'name',
-            'id',
-            'data-inline'
-        ],
-    });
-
-    App.TextField = Ember.TextField.extend({
-        attributeBindings: [
-            'name',
-            'data-theme'
-        ]
-    });
-
-    App.PlanView = Plan;
-    App.HomeView = Home;
-    App.UserMenuView = UserMenu;
-    App.FeedbackView = Feedback;
-    App.CountriesView = Countries;
-    App.MessageBoxView = MessageBox;
-
-    return App;
 };

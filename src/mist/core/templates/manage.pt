@@ -54,22 +54,6 @@
         <h1></h1>
     </div>
 
-    <!-- Ember Views -->
-    <script type="text/x-handlebars" data-template-name="application">
-        {{outlet}}
-    </script>
-    <script type="text/x-handlebars" data-template-name="index">
-        {{view "home"}}
-    </script>
-    <script type="text/x-handlebars" data-template-name="promos">
-        {{view "promos"}}
-    </script>
-    <script type="text/x-handlebars" data-template-name="logs">
-        {{view "logs"}}
-    </script>
-    <script type="text/x-handlebars" data-template-name="users">
-        {{view "users"}}
-    </script>
 </body>
 
 </html>
