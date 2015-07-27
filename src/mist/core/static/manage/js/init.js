@@ -308,6 +308,9 @@ var setupLogChannel = function (socket, callback) {
     }).on('open_shells', function (shells) {
         Mist.set('openShells', shells);
     }).emit('ready');
+
+    Mist.logsController.load();
+
     if (callback)
         callback();
 };

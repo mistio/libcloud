@@ -5,12 +5,12 @@ define('app/views/home', ['app/views/templated'],
      *  @returns Class
      */
     function(TemplatedView) {
-        return TemplatedView.extend({
+        return App.HomeView = TemplatedView.extend({
 
             /**
              *  Properties
              */
-
+             templateName: 'home',
 
 
             /**

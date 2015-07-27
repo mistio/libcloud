@@ -41,29 +41,13 @@
                     <span class="ui-li-count ui-body-a">{{Mist.promosController.model.length}}</span>
                 </a>
             </li>
-
-            <li class="ui-li-has-count ui-last-child">
-
-                <a class="ui-btn ui-btn-icon-right ui-icon-carat-r" href="#/logs">
-
-                    Logs
-
-                    {{#if Mist.logsController.loading}}
-
-                        <div class="ajax-loader"></div>
-
-                    {{/if}}
-
-                </a>
-            </li>
         </ul>
 
         <div class="ui-grid-b">
-            <div class="{{if view.hasIncidents '' 'no-width'}} ui-block-a">
+            <div class="ui-block-a">
                 <div class="ui-body">
                     <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents header">
                         <li class="ui-li-divider ui-bar-a ui-first-child">Incidents</li>
-                        <li class="ui-li-divider ui-bar-a ui--child" style="display:none;"></li>
                     </ul>
                     <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents">
                         {{#each Mist.openIncidents as |incident|}}
@@ -88,17 +72,15 @@
                     </ul>
                 </div>
             </div>
-            <div class="{{if view.hasSessions '' 'no-width'}} ui-block-b">
+            <div class="ui-block-b">
                 <div class="ui-body">
                     <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents header">
                         <li class="ui-li-divider ui-bar-a ui-first-child">Sessions</li>
-                        <li class="ui-li-divider ui-bar-a ui--child" style="display:none;"></li>
                     </ul>
                     <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents">
                         {{#each Mist.openSessions as |session|}}
                             <li class="ui-bar-a">
-                                <a class="ui-icon-user ui-btn ui-btn-icon-right"
-                                    {{action "sessionClicked" session target="view"}}>
+                                {{#link-to "user" session.email class="ui-icon-user ui-btn ui-btn-icon-right"}}
                                     <span class="machine">
                                         {{session.email}}
                                     </span>
@@ -108,17 +90,16 @@
                                     <span class="time">
                                         {{session.prettyTime}}
                                     </span>
-                                </a>
+                                {{/link-to}}
                             </li>
                         {{/each}}
                     </ul>
                 </div>
             </div>
-            <div class="{{if view.hasShells '' 'no-width'}} ui-block-b">
+            <div class="ui-block-b">
                 <div class="ui-body">
                     <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents header">
                         <li class="ui-li-divider ui-bar-a ui-first-child">Shells</li>
-                        <li class="ui-li-divider ui-bar-a ui--child" style="display:none;"></li>
                     </ul>
                     <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents">
                         {{#each Mist.openShells as |shell|}}
@@ -143,5 +124,8 @@
                 </div>
             </div>
         </div>
+
+        {{view "logList"}}
+        
     </div>
 </div>

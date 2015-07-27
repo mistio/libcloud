@@ -6,7 +6,8 @@ define('app/views/feedback', ['app/views/templated'],
      * @returns Class
      */
     function(TemplatedView) {
-        return TemplatedView.extend({
+        return App.FeedbackView = TemplatedView.extend({
+            templateName: 'feedback',
             gravatarURL: 'https://www.gravatar.com/avatar/'+md5(EMAIL)+'?d=blank&s=40',
             email: EMAIL,
             country: COUNTRY,
@@ -76,7 +77,7 @@ define('app/views/feedback', ['app/views/templated'],
                 $('#details-country-required').hide();
                 $('#details-number_of_people-required').hide();
                 $('#details-number_of_servers-required').hide();
-                                
+
                 if ($('#details-user-first-name').val() && $('#details-user-last-name').val() && $('#details-company-name').val() && $('#details-country').val() && $('#details-number_of_people').val() && $('#details-number_of_servers').val()) {
                     $('#feedback-dialog .ajax-loader').show();
                     $('#send-feedback').addClass('ui-disabled');
@@ -103,11 +104,11 @@ define('app/views/feedback', ['app/views/templated'],
                     }
 
                     Mist.ajax.POST('/account', {
-                        "action": 'update_details', 
+                        "action": 'update_details',
                         "first_name": $('#details-user-first-name').val(),
                         "last_name": $('#details-user-last-name').val(),
                         "company_name": $('#details-company-name').val(),
-                        "country": $('#details-country').val(),                        
+                        "country": $('#details-country').val(),
                         "number_of_servers": $('#details-number_of_servers').val(),
                         "number_of_people": $('#details-number_of_people').val(),
                         "hosted": hosted,

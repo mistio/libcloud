@@ -16,11 +16,12 @@ require.config({
         ember: '../../dist/ember/ember.debug',
         compiler: '../../dist/ember/ember-template-compiler',
         socket: '../../dist/sockjs/sockjs.min',
+        md5: '../../dist/md5/build/md5.min',
         common: '../../dist/common',
         multiplex: '../../dist/multiplex',
         init: 'init'
     },
-    deps: ['jquery', 'common'],
+    deps: ['jquery', 'common', 'init'],
     callback: function () {
         fontTest = $('#font-test')
         handleMobileInit();
@@ -28,7 +29,7 @@ require.config({
     },
     shim: {
         'ember': {
-            deps: ['text', 'jquery', 'socket']
+            deps: ['text', 'jquery', 'socket', 'md5', 'compiler']
         }
     }
 });
@@ -63,9 +64,9 @@ var LOADER_STEPS =  {
     'load templates': {
         before: ['load ember', 'load files'],
         exec: function () {
-            //appLoader.buffer.files[0](function () {
+            appLoader.buffer.files[0](function () {
                 appLoader.complete('load templates');
-            //});
+            });
         }
     },
     'init app': {

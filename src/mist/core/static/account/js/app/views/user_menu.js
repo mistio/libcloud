@@ -1,19 +1,23 @@
-define('app/views/user_menu', ['app/views/templated'],
+define('app/views/user_menu', ['app/views/templated', 'md5'],
     /**
      *  User Menu View
      *
      *  @returns Class
      */
-    function(TemplatedView) {
-        return TemplatedView.extend({
+    function (TemplatedView) {
+
+        'use strict';
+
+        return App.UserMenuView = TemplatedView.extend({
 
             /**
              *  Properties
              */
-
-            //TODO: change the logo_splash.png to user.png
+            templateName: 'user_menu',
+            isNotCore: !IS_CORE,
+            accountUrl: '/account',
             gravatarURL: EMAIL && ('https://www.gravatar.com/avatar/' + md5(EMAIL) + '?d=' +
-                  encodeURIComponent('https://mist.io/resources/images/sprite-images/user.png') +'&s=36'),
+                  encodeURIComponent('https://mist.io/resources/images/sprite-images/user.png') +'&s=96'),
 
 
             /**
@@ -28,8 +32,15 @@ define('app/views/user_menu', ['app/views/templated'],
                     $('#user-menu-popup').popup('open');
                 },
 
+                loginClicked: function() {
+                    $('#user-menu-popup').popup('close');
+                    Ember.run.later(function() {
+                        Mist.loginController.open();
+                    }, 300);
+                },
+
                 logoutClicked: function() {
-                    window.location = '/logout';
+                    Mist.loginController.logout();
                 }
             }
         });

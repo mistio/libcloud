@@ -1,14 +1,14 @@
-define('app/views/log_list_item', ['app/views/templated'],
+define('app/views/log_list_item', ['app/views/list_item'],
     //
     //  Log List Item View
     //
     //  @returns Class
     //
-    function (TemplatedView) {
+    function (ListItemView) {
 
         'use strict';
 
-        return TemplatedView.extend({
+        return App.LogListItemView = ListItemView.extend({
 
 
             //
@@ -17,7 +17,7 @@ define('app/views/log_list_item', ['app/views/templated'],
             //
             //
 
-
+            templateName: 'log_list_item',
             log: null,
             tagName: 'li',
             isCollapsed: true,
@@ -35,10 +35,11 @@ define('app/views/log_list_item', ['app/views/templated'],
                 forIn(this.log, function (value, property) {
                     if (property == 'time')
                         return;
-                    details.push({
-                        key: property,
-                        value: value instanceof Object ? JSON.stringify(value) : value
-                    });
+                    if (value !== undefined && value !== null)
+                        details.push({
+                            key: property,
+                            value: value instanceof Object ? JSON.stringify(value) : value
+                        });
                 })
                 return details.sort(function (a, b) {
                     if (a.key > b.key)
@@ -56,12 +57,12 @@ define('app/views/log_list_item', ['app/views/templated'],
 
 
             prettyTime: function () {
-                return Mist.dateFromNow(this.get('log').get('time'));
+                return this.get('log').get('date').getTimeFromNow();
             }.property('log.time'),
 
 
             fullPrettyTime: function () {
-                return Mist.prettyDateTime(this.get('log').get('time'));
+                return this.get('log').get('date').getPrettyDateTime();
             }.property('log.time'),
 
 
@@ -86,26 +87,18 @@ define('app/views/log_list_item', ['app/views/templated'],
             backendTitle: function () {
                 var log = this.get('log');
                 var backendId = log.get('backend_id');
-                var user = Mist.usersController.getUser(log.get('email'));
-                if (backendId && user) {
-                    var backend = user.backends.findBy('id', backendId);
-                    if (backend)
-                        return backend.title;
-                }
+                if (Mist.backendsController.backendExists(backendId))
+                    return Mist.backendsController.getBackend(backendId).title;
                 return false;
             }.property('log.backend_id'),
 
 
-            //
-            //
-            //  Initialization
-            //
-            //
-
-
-            load: function () {
-                this.set('isCollapsed', true);
-            }.on('didInsertElement'),
+            machineLink: function () {
+                var log = this.get('log');
+                var backendId = log.get('backend_id');
+                var machineId = log.get('machine_id');
+                return Mist.backendsController.getMachine(machineId, backendId);
+            }.property('log.machine_id'),
 
 
             //
@@ -118,18 +111,25 @@ define('app/views/log_list_item', ['app/views/templated'],
             actions: {
 
                 toggleCollapse: function () {
+                    this.propertyDidChange('machineLink');
                     if (this.get('isCollapsed')) {
                         this.set('isCollapsed', false);
-                        this.$().find('.details').slideDown();
+                        Ember.run.next(this, function () {
+                            this.$('.details').slideDown();
+                        });
                     } else {
-                        this.set('isCollapsed', true);
-                        this.$().find('.details').slideUp();
+                        var that = this;
+                        Ember.run.next(this, function(){
+                            this.$('.details').slideUp(function () {
+                               that.set('isCollapsed', true);
+                            });
+                        });
                     }
                 },
 
 
                 userClicked: function (user) {
-                    Mist.Router.router.transitionTo('user',
+                    Mist.__container__.lookup('router:main').transitionTo('user',
                         Mist.usersController.getUser(
                             this.get('log').get('email')
                         )

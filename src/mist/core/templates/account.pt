@@ -6,10 +6,18 @@
     <meta content='True' name='HandheldFriendly' />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=0" />
     <title>mist.io - account settings</title>
-    <link rel="icon" href="core/favicon.ico" />
-    <link rel="stylesheet" media="all" href=""/>
+    <link rel="icon" href="resources/favicon.ico" />
 
-    <link rel="stylesheet" type='text/css' href="core/account/account.css" />
+    <link href="//fonts.googleapis.com/css?family=Open+Sans:300,400" rel="stylesheet" type="text/css">
+
+    <!--link rel="stylesheet" type='text/css' href="core/manage/manage.css" /-->
+    <link rel="stylesheet" type='text/css' href="resources/main.css"
+          tal:condition="not:css_build"/>
+
+    <link rel="stylesheet" href="resources/dist/mist${last_build}.css"
+          tal:condition="css_build" />
+
+    <!--link rel="stylesheet" type='text/css' href="core/account/account.css" /-->
 
     <script tal:content="string: var JS_BUILD=${js_build}" />
     <script tal:content="string: var PLANS=${plans}" />
@@ -31,23 +39,23 @@
 
     <script src="https://checkout.stripe.com/v2/checkout.js"></script>
 
-    <script src="core/require/require.js"></script>
+    <script src="resources/dist/requirejs/require.js"></script>
     <script>
-        if (0 && JS_BUILD) {
+        if (JS_BUILD) {
             require.config({
-                baseUrl: 'core/account/js/',
+                baseUrl: 'resources/js/',
                 paths: {
                     //the optimized mist.js source file.
-                    "app": "../build/mist-1436463772"
+                    "app": "../dist/mist_account${last_build}"
                 }
             });
             require(["app"]);
         }else{
             require.config({
-                // not optimized js, usefull for debugging
+                // not optimized js, usefull for bedugging
                 baseUrl: 'core/account/js/'
             });
-            require(["app"]);
+            require(["dev"]);
         }
     </script>
 </head>
@@ -62,12 +70,5 @@
             </div>
         </div>
     </div>
-
-    <script type="text/x-handlebars" data-template-name="application">
-        {{outlet}}
-    </script>
-    <script type="text/x-handlebars" data-template-name="index">
-        {{view "home"}}
-    </script>
 </body>
 </html>

@@ -17,7 +17,7 @@
     <div id="password-container">
         <a id="change-password"
            class="ui-btn ui-btn-d"
-           {{action "changePasswordClicked" target="view"}}>Change Password</a>
+           {{action "changePasswordClicked" target=view}}>Change Password</a>
     </div>
 
     <!--
@@ -33,19 +33,19 @@
                 <label for="details-first-name">What's your first name?</label>
                 {{view Mist.TextField
                        id="details-first-name"
-                       valueBinding="Mist.detailsController.detailsFirstName"}}
+                       value=Mist.detailsController.detailsFirstName}}
             </div>
             <div data-role="fieldcontain">
                 <label for="details-first-name">What's your last name?</label>
                 {{view Mist.TextField
                        id="details-last-name"
-                       valueBinding="Mist.detailsController.detailsLastName"}}
+                       value=Mist.detailsController.detailsLastName}}
             </div>
             <div data-role="fieldcontain">
                 <label for="details-first-name">What's your company's name?</label>
                 {{view Mist.TextField
                        id="details-company-name"
-                       valueBinding="Mist.detailsController.detailsCompanyName"}}
+                       value=Mist.detailsController.detailsCompanyName}}
             </div>
             <div data-role="fieldcontain">
                 <label for="details-country">Where is your business located?</label>
@@ -81,7 +81,7 @@
                 </label>
                 <div id="save-details">
                     <a class="ui-btn ui-btn-d"
-                       {{action "saveDetails" target="view"}}>Save Details</a>
+                       {{action "saveDetails" target=view}}>Save Details</a>
                 </div>
             </div>
         </div>
@@ -96,8 +96,8 @@
     <div id="billing" data-role="collapsible" data-collapsed="false">
         <h3>Billing</h3>
         <div>
-            {{#each Mist.plansController.content}}
-                {{view Mist.PlanView planBinding="this"}}
+            {{#each Mist.plansController.model as |plan|}}
+                {{view Mist.PlanView plan=plan}}
             {{/each}}
         </div>
     </div>
@@ -117,13 +117,13 @@
                 {{view Mist.TextField
                        id="current-card"
                        class="ui-disabled"
-                       valueBinding="Mist.detailsController.creditCardDummy"}}
+                       value=Mist.detailsController.creditCardDummy}}
             </div>
             <div data-role="fieldcontain">
                 <label for="change-card"></label>
                 <div id="change-card">
                     <a class="ui-btn ui-btn-d"
-                       {{action "submitNewCard" target="view"}}>Change credit card</a>
+                       {{action "submitNewCard" target=view}}>Change credit card</a>
                 </div>
             </div>
         </div>
@@ -145,17 +145,17 @@
                 <span class="plan-title">Plan</span>
                 <span class="plan-head-action plan-title">Action</span>
             </div>
-            {{#each Mist.subscriptionController.content}}
-                <div {{bind-attr class=":plan-record this.isStart::plan-end"}}>
-                    <span class="plan-date">{{this.date}}</span>
-                    <span class="plan-title">{{this.title}}
-                    {{#if this.isTrial}}
+            {{#each Mist.subscriptionController.model as |plan|}}
+                <div class="plan-record {{if this.isStart '' 'plan-end'}}">
+                    <span class="plan-date">{{plan.date}}</span>
+                    <span class="plan-title">{{plan.title}}
+                    {{#if plan.isTrial}}
                         (trial)
-                    {{else}} {{#if this.promo_code}}
+                    {{else}} {{#if plan.promo_code}}
                         (promo)
                     {{/if}} {{/if}}
                     </span>
-                    <span class="plan-action">{{this.planAction}}</span>
+                    <span class="plan-action">{{plan.planAction}}</span>
                 </div>
             {{/each}}
         </div>
@@ -180,8 +180,8 @@
             <div class="ajax-loader"></div>
         {{/if}}
         <div class="btn-full ok-cancel" data-role="controlgroup" data-type="horizontal">
-            <button id="button-back-password" {{action "closePasswordDialog" target="view"}}>Back</button>
-            <button data-theme="d" id="button-change-password" {{action "submitPassword" target="view"}}>Save</button>
+            <button id="button-back-password" {{action "closePasswordDialog" target=view}}>Back</button>
+            <button data-theme="d" id="button-change-password" {{action "submitPassword" target=view}}>Save</button>
         </div>
     </div>
 </div>
@@ -195,8 +195,8 @@
         <p>By downgrading to the Lite plan, monitoring and automation will be disabled for all of your machines.</p>
         <p>Do you want to continue?</p>
         <div class="ok-cancel" data-role="controlgroup" data-type="horizontal">
-            <button data-theme="d" {{action "rejectCancelation" target="view"}}>No</button>
-            <button {{action "confirmCancelation" target="view"}}>Yes</button>
+            <button data-theme="d" {{action "rejectCancelation" target=view}}>No</button>
+            <button {{action "confirmCancelation" target=view}}>Yes</button>
         </div>
     </div>
 </div>
@@ -208,16 +208,16 @@
     </div>
     <div data-role="content" data-theme="a">
         <p>You are about to <span id="change-plan-action"></span>. Click yes to continue.</p>
-        <a id="have-promo-link" {{action "havePromoClicked" target="view"}}>Do you have a promo code?</a>
+        <a id="have-promo-link" {{action "havePromoClicked" target=view}}>Do you have a promo code?</a>
         <div id="purchase-promo-bundle">
             <label for="promo-code">Promo code (optional):</label>
             {{view Mist.TextField
                id="promo-code"
-               valueBinding="Mist.subscriptionController.promoCode"}}
+               value=Mist.subscriptionController.promoCode}}
         </div>
         <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
-            <button {{action "cancelChangePlan" target="view"}}>No</button>
-            <button data-theme="d" {{action "confirmChangePlan" target="view"}}>Yes</button>
+            <button {{action "cancelChangePlan" target=view}}>No</button>
+            <button data-theme="d" {{action "confirmChangePlan" target=view}}>Yes</button>
         </div>
     </div>
 </div>
@@ -237,11 +237,11 @@
         <p></p>
         <p></p>
         <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>
-        <button {{action "closeInfo" target="view"}}>OK</button>
+        <button {{action "closeInfo" target=view}}>OK</button>
     </div>
 </div>
 
-{{view Mist.MessageBoxView}}
+{{view "messageBox"}}
 
 
 <div id="please-wait" class="text-align" data-role="popup" data-overlay-theme="a" data-dismissible="false">

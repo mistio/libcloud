@@ -5,8 +5,8 @@ define('app/views/countries', ['app/views/templated'],
      * @returns Class
      */
     function(TemplatedView) {
-        return TemplatedView.extend({
-
+        return App.CountriesView = TemplatedView.extend({
+            templateName: 'countries'
         });
     }
 );

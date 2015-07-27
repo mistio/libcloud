@@ -1,4 +1,4 @@
-<div {{bind-attr class=":plan isCurrentPlan:current"}}>
+<div class="plan {{if model.isCurrentPlan 'current'}}">
     <div class="plan-title">
 
         {{view.plan.title}}

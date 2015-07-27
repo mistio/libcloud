@@ -1,3 +1,5 @@
+IS_CORE = true;
+
 var loadApp = function(
                     callback,
                     TemplatesBuild,
@@ -74,13 +76,6 @@ var loadApp = function(
             'data-theme'
         ]
     });
-
-    App.PlanView = Plan;
-    App.HomeView = Home;
-    App.UserMenuView = UserMenu;
-    App.FeedbackView = Feedback;
-    App.CountriesView = Countries;
-    App.MessageBoxView = MessageBox;
 
     return App;
 };

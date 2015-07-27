@@ -20,8 +20,31 @@ define('app/controllers/logs', ['app/models/log', 'ember'],
 
             model: [],
             loading: null,
-            userRequest: null,
+            view: null,
+            prettyTimeReady: false,
 
+
+            load: function() {
+                if (!Mist.logs)  {
+                    Ember.run.later(this, function () {
+                        Mist.get('logs').on('logs', this, this.handleResponse);
+                        Mist.get('logs').on('event', this, this.handleStream);
+                    }, 350);
+                } else {
+                    Mist.get('logs').on('logs', this, this.handleResponse);
+                    Mist.get('logs').on('event', this, this.handleStream);
+                }
+            },
+
+            handleResponse: function(logs){
+                if (this.get('view'))
+                    this.get('view').handleResponse(logs);
+            },
+
+            handleStream: function(log) {
+                if (this.get('view'))
+                    this.get('view').handleStream(log);
+            },
 
             //
             //

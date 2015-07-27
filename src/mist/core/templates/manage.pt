@@ -7,7 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=0" />
     <title>mist.io - manage</title>
     <link rel="icon" href="resources/favicon.ico" />
-    <link rel="stylesheet" media="all" href=""/>
+
+    <link href="//fonts.googleapis.com/css?family=Open+Sans:300,400" rel="stylesheet" type="text/css">
 
     <!--link rel="stylesheet" type='text/css' href="core/manage/manage.css" /-->
     <link rel="stylesheet" type='text/css' href="resources/main.css"
@@ -42,7 +43,7 @@
     </script>
 </head>
 
-<body style="background-color: #c2c3c4; overflow:hidden">
+<body>
 
     <!-- Loading screen -->
     <div id="splash">

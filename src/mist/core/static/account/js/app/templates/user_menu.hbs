@@ -1,23 +1,48 @@
-<a id="me-btn"
-   class="ui-btn-right ui-btn"
-   {{action "meClicked" target="view"}}>
-    {{#if view.gravatarURL}}
-        <img class="gravatar-image" {{bind-attr src="view.gravatarURL"}}/>
-    {{else}}
-        <img class="gravatar-image" src="resources/images/user.png" />
-    {{/if}}
-    &nbsp;</a>
+<a id="me-btn" {{action "meClicked" target=view}}>
+{{#if view.gravatarURL}}
+<img class="gravatar-image" src="{{view.gravatarURL}}" />
+{{else}}
+<span class="gravatar-image user"></span>
+{{/if}}
+&nbsp;</a>
 
-<div id="user-menu-popup" data-role="popup" data-position-to="#me-btn" data-theme="b" data-overlay-theme="b" data-transition="flip">
+<div id="user-menu-popup" class="ui-mini" data-role="popup" data-position-to="#me-btn" data-theme="a" data-overlay-theme="b" data-transition="flip">
 
-    <div data-role="content">
+	{{#if Mist.authenticated}}
+	<div class="ui-header user-email">{{EMAIL}}</div>
+	{{/if}}
 
-        <a href="https://mistio.zendesk.com/access/login"
+	<ul class="ui-listview">
+
+        <li><a href="http://docs.mist.io/contact"
            target="_blank"
-           class="ui-btn ui-mini">Support</a>
+           class="ui-btn ui-btn-icon-left ui-mini icon-support">
+           Support</a></li>
 
-        <button data-mini="true" {{action "logoutClicked" target="view"}}>Logout</button>
+        <li><a href="http://docs.mist.io/"
+           target="_blank"
+           class="ui-btn ui-btn-icon-left ui-mini icon-docs">
+           Docs</a></li>
 
-    </div>
+        {{#if Mist.authenticated}}
 
+            <li><a class="ui-btn ui-btn-icon-left ui-mini icon-user"
+               href={{view.accountUrl}}
+               target={{view.isNotCore}}>Account</a></li>
+
+
+            {{#if Mist.isCore}}
+                <li><a class="ui-btn ui-btn-icon-left ui-mini icon-x"
+                    {{action "logoutClicked" target=view}}>Logout</a></li>
+            {{/if}}
+        {{else}}
+            {{#unless Mist.isCore}}
+                <li><a class="ui-btn ui-mini ui-btn-icon-left icon-lock"
+                    {{action "loginClicked" target=view}}>Login</a></li>
+            {{/unless}}
+        {{/if}}
+
+    </ul>
 </div>
+
+{{view "messageBox"}}
