@@ -145,7 +145,7 @@ class SubscriptionManager(object):
                 log.error(
                     'There is an existing user with open id url %s and email %s in the db. Aborting operation!' % (
                         user.open_id_url, user.email))
-                self.construct_response('false', 'User already exists', 'USER_ALREADY_EXISTS', response_code=401)
+                self.construct_response('false', 'User with this email already exists', 'USER_ALREADY_EXISTS', response_code=401)
                 return
         except UserNotFoundError:
             try:
@@ -199,7 +199,7 @@ class SubscriptionManager(object):
             log.info('User has been found and has email %s' % self.user.email)
         except UserNotFoundError, InvalidId:
             log.error('Could not find user with key %s and value %s in the database' % (field, field_value))
-            self.construct_response('false', 'unknown event type', 'No account identifier', error_code,
+            self.construct_response('false', 'Could not locate account', error_code,
                                     response_code=401)
             self.user = None
 
@@ -340,32 +340,31 @@ class SubscriptionManager(object):
                                 'Account cancellation successful for %s',
                                 self.user.first_name)
 
+    def construct_response(self, success, message, error_code='UNKNOWN_ERROR',
+                           response_code=200):
+        """creates the response expected by ibm"""
+        result = ParseXml.Element('result')
+        success_element = ParseXml.SubElement(result, 'success')
+        success_element.text = success
+        if message is not None:
+            message_element = ParseXml.SubElement(result, 'message')
+            message_element.text = message
+        identifier_element = ParseXml.SubElement(result, 'account_identifier')
+        identifier_element.text = self.account_identifier if self.account_identifier \
+                                                             is not None else ' '
+        if success == 'false' and error_code is not None:
+            error_code_element = ParseXml.SubElement(result, 'error_code')
+            error_code_element.text = error_code
 
-def construct_response(self, success, message, error_code='UNKNOWN_ERROR',
-                       response_code=200):
-    """creates the response expected by ibm"""
-    result = ParseXml.Element('result')
-    success_element = ParseXml.SubElement(result, 'success')
-    success_element.text = success
-    if message is not None:
-        message_element = ParseXml.SubElement(result, 'message')
-        message_element.text = message
-    identifier_element = ParseXml.SubElement(result, 'account_identifier')
-    identifier_element.text = self.account_identifier if self.account_identifier \
-                                                         is not None else ' '
-    if success == 'false' and error_code is not None:
-        error_code_element = ParseXml.SubElement(result, 'error_code')
-        error_code_element.text = error_code
+        self.xml_response = "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>" \
+                            + ParseXml.tostring(result)
 
-    self.xml_response = "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>" \
-                        + ParseXml.tostring(result)
-
-    self.response_object = Response(self.xml_response)
-    self.response_object.content_type = 'text/xml'
-    if success == 'true':
-        self.response_object.status = 200
-    else:
-        self.response_object.status = response_code
+        self.response_object = Response(self.xml_response)
+        self.response_object.content_type = 'text/xml'
+        if success == 'true':
+            self.response_object.status = 200
+        else:
+            self.response_object.status = response_code
 
 
 def get_plan_of_user(plans):
