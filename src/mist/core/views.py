@@ -1843,7 +1843,7 @@ def psa_login(request):
         pass
     else:
         raise RedirectError('/')
-    return do_auth(backend=request.backend, redirect_name=None)
+    return do_auth(request.backend, None)
 
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
