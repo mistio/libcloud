@@ -840,21 +840,6 @@ def get_log_events(email='', event_type='', action='', error=None,
     connection.close()
 
 
-def zendesk_sso(user, return_to=''):
-    payload = {
-        'iat': int(time()),
-        'jti': str(uuid.uuid1()),
-        'name': str(user.first_name + ' ' + user.last_name),
-        'email': user.email,
-        'external_id': str(user._dict.get('_id'))
-    }
-    subdomain = 'mistio'
-    shared_key = 'm62Svl6f9uk66sPVY94IfSMybeWzmVyTlkmsCsRy49ZP4m61'
-    token = jwt.encode(payload, shared_key)
-    return "https://" + subdomain + ".zendesk.com/access/jwt?jwt=" + token + \
-           "&return_to=" + return_to
-
-
 def send_email(subject, body, recipients, sender=None, bcc=None):
     """Send email.
 

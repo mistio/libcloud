@@ -33,7 +33,6 @@ from mist.core.exceptions import *
 
 from mist.core.helpers import encrypt, decrypt, clear_cache
 from mist.core.helpers import log_event, get_log_events
-from mist.core.helpers import zendesk_sso
 
 from mist.core.helpers import view_config
 from mist.core.helpers import user_from_request, user_from_email
@@ -701,7 +700,7 @@ def login(request):
     local url upon successfull authentication.
 
     There is also an optional 'service' parameter, mainly meant to be used for
-    SSO. Currently the only valid value for 'service' is 'zendesk'.
+    SSO. 
 
     """
     session = request.environ['beaker.session']
@@ -778,8 +777,6 @@ def login(request):
     if not service:
         # TODO: check that return_to is a local url
         redirect = return_to
-    elif service.lower() == 'zendesk':
-        redirect = zendesk_sso(user, return_to)
     else:
         raise BadRequestError("Invalid service '%s'." % service)
     return {
@@ -800,7 +797,7 @@ def login_get(request):
     local url upon successfull authentication.
 
     There is also an optional 'service' parameter, mainly meant to be used for
-    SSO. Currently the only valid value for 'service' is 'zendesk'.
+    SSO. 
 
     """
     # check if user sent a GET instead of POST, process it accordingly
@@ -817,8 +814,6 @@ def login_get(request):
         user = user_from_request(request)
         if not service:
             return HTTPFound(urllib.unquote(return_to) or '/')
-        if service.lower() == 'zendesk':
-            return HTTPFound(zendesk_sso(user, return_to))
         raise BadRequestError("Invalid service '%s'." % service)
     except UserUnauthorizedError:
         return {
