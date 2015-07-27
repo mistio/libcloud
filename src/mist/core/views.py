@@ -17,7 +17,7 @@ from pyramid.renderers import get_renderer
 from stripe.error import StripeError
 
 from social.apps.pyramid_app.utils import psa
-from social.actions import do_auth, do_complete
+from social.actions import do_complete
 from social.exceptions import AuthException, AuthForbidden, AuthCanceled
 from social.exceptions import AuthFailed, NotAllowedToDisconnect
 from social.exceptions import AuthAlreadyAssociated
@@ -43,7 +43,7 @@ from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_rand_token
 from mist.core.helpers import has_beta_access
 
-from mist.core.model import User, Promo, Plan, Backend, SocialAuthUser
+from mist.core.model import User, Promo, Plan, Backend
 from mist.core.model import get_all_users, get_users_count, get_all_promos
 
 from mist.core.ibm_subscription import SubscriptionManager
@@ -1843,7 +1843,7 @@ def psa_login(request):
         pass
     else:
         raise RedirectError('/')
-    return do_auth(request.backend, None)
+    return deferred_do_auth_call
 
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))

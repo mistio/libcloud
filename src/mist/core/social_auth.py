@@ -4,10 +4,10 @@ import time
 import hashlib
 from urllib2 import HTTPError
 from mist.core import config
-from social.actions import do_disconnect
 from datetime import datetime, timedelta
 from social.utils import build_absolute_uri
 from social.backends.utils import get_backend
+from social.actions import do_disconnect, do_auth
 from social.apps.pyramid_app.utils import get_helper
 from social.storage.base import UserMixin, BaseStorage
 from social.strategies.utils import get_current_strategy
@@ -19,6 +19,16 @@ from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidde
 
 log = logging.getLogger(__name__)
 
+
+def deferred_do_auth_call(request):
+    """
+    this function is used so that the name backend is not mentioned in views.py
+    with any meaning other than the one used by mist.io so that the are no
+    semantic conflicts
+    :param request:
+    :return:
+    """
+    return do_auth(backend=request.backend, redirect_name=None)
 
 def get_verified_emails(backend, details, *args, **kwargs):
     """
