@@ -13,8 +13,8 @@ from social.storage.base import UserMixin, BaseStorage
 from social.strategies.utils import get_current_strategy
 from social.strategies.pyramid_strategy import PyramidStrategy
 from mist.core.exceptions import UserUnauthorizedError, RedirectError
-from mist.core.model import User, UserNotFoundError, SocialAuthUser, Plan
-from mist.core.helpers import user_from_field, user_from_request, user_from_email, log_event
+from mist.core.model import User, UserNotFoundError, SocialAuthUser, Plan, get_users_count
+from mist.core.helpers import user_from_field, user_from_request, user_from_email, log_event, ip_from_request, send_email
 from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidden, NotAllowedToDisconnect
 
 log = logging.getLogger(__name__)
@@ -115,6 +115,15 @@ def monadic_login_user(request):
         session = request.environ['beaker.session']
         session['email'] = user.email
         session.save()
+        log_event(email=user.email,
+                  request_method=request.method,
+                  request_path=request.path,
+                  request_ip=ip_from_request(request),
+                  user_agent=request.user_agent,
+                  event_type='request',
+                  action='SSO login',
+                  provider=backend.name,
+                  error='')
         # this will revoke all the tokens sent by the provider
         do_disconnect(backend, user, social_user.social_auth_user.secondary_id, redirect_name='/', request=request)
 
@@ -206,7 +215,7 @@ class MistUserMixin(UserMixin):
         return None
 
     @classmethod
-    def create_user(cls, verified_emails, *args, **kwargs):
+    def create_user(cls, verified_emails, request, backend, *args, **kwargs):
         email = verified_emails[0]
         log.info('Social auth library wants to create a new User with email %s(from %s)' % (email, verified_emails))
         if 'username' in kwargs:
@@ -240,7 +249,26 @@ class MistUserMixin(UserMixin):
         user.plans = []
         user.plans.append(plan)
         user.create()
-        log_event(user.email, 'request', 'register')
+
+        log_event_kwargs = {
+            'email': user.email,
+            'request_method': request.method,
+            'request_path': request.path,
+            'request_ip': ip_from_request(request),
+            'user_agent': request.user_agent,
+            'event_type': 'request',
+            'action': 'SSO registation',
+            'authentication provider': backend.name,
+            'error': ''
+        }
+
+        log_event(**log_event_kwargs)
+
+        body = "one step closer to world domination!\n%s/%s confirmed from %s" \
+            % (get_users_count(confirmed=True), get_users_count(), backend.name)
+        subject = '[mist.io] new user: %s' % user.email,
+        send_email(subject, body, 'we@mist.io')
+
         return user
 
     @classmethod

@@ -188,8 +188,27 @@ class SubscriptionManager(object):
             self.construct_response('false', 'Could not create user in the database :(')
             raise ValueError
         else:
-            log.info(
-                'Created user with email %s and account identifier %s' % (self.user.email, self.account_identifier))
+            log.info('Created user with email %s and account identifier %s'
+                     % (self.user.email, self.account_identifier))
+
+        # log_event_kwargs = {
+        #     'email': user.email,
+        #     'request_method': request.method,
+        #     'request_path': request.path,
+        #     'request_ip': ip_from_request(request),
+        #     'user_agent': request.user_agent,
+        #     'event_type': 'request',
+        #     'action': 'SSO registation',
+        #     'authentication provider': backend.name,
+        #     'error': ''
+        # }
+        #
+        # log_event(**log_event_kwargs)
+        #
+        # body = "one step closer to world domination!\n%s/%s confirmed from %s" \
+        #     % (get_users_count(confirmed=True), get_users_count(), backend.name)
+        # subject = '[mist.io] new user: %s' % user.email,
+        # send_email(subject, body, 'we@mist.io')
 
     def find_user(self, field_value, error_code, field='email'):
         """ will try to fetch the user. if the user does not exist an error will be returned """
