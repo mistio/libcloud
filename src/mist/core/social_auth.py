@@ -121,8 +121,8 @@ def monadic_login_user(request):
                   request_ip=ip_from_request(request),
                   user_agent=request.user_agent,
                   event_type='request',
-                  action='SSO login',
-                  provider=backend.name,
+                  action='login',
+                  authentication_provider=backend.name,
                   error='')
         # this will revoke all the tokens sent by the provider
         do_disconnect(backend, user, social_user.social_auth_user.secondary_id, redirect_name='/', request=request)
@@ -257,8 +257,8 @@ class MistUserMixin(UserMixin):
             'request_ip': ip_from_request(request),
             'user_agent': request.user_agent,
             'event_type': 'request',
-            'action': 'SSO registation',
-            'authentication provider': backend.name,
+            'action': 'register',
+            'authentication_provider': backend.name,
             'error': ''
         }
 

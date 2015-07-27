@@ -1723,9 +1723,14 @@ def get_ibm_subscr(request):
         log.error("No url passed to ibm_subscr method")
         raise BadRequestError("No url value given")
 
-    ibm_subscription_api = SubscriptionManager(url, original_request=request, get_file=True)
+    ibm_subscription_api = SubscriptionManager(url,
+                                               original_request=request,
+                                               get_file=True)
 
-    return Response(body=ibm_subscription_api.xml_response, content_type='text/xml', status=200, charset='utf-8')
+    return Response(body=ibm_subscription_api.xml_response,
+                    content_type='text/xml',
+                    status=200,
+                    charset='utf-8')
 
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
