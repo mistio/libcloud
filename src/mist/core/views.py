@@ -54,7 +54,7 @@ from memcache import Client as MemcacheClient
 from tempfile import mkdtemp
 
 from mist.core import exceptions
-from mist.core.social_auth import monadic_login_user
+from mist.core.social_auth import monadic_login_user, deferred_do_auth_call
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -1843,7 +1843,7 @@ def psa_login(request):
         pass
     else:
         raise RedirectError('/')
-    return deferred_do_auth_call
+    return deferred_do_auth_call(request)
 
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
