@@ -840,7 +840,7 @@ def get_log_events(email='', event_type='', action='', error=None,
     connection.close()
 
 
-def send_email(subject, body, recipients, sender=None, bcc=None):
+def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
     """Send email.
 
     subject: email's subject
@@ -872,7 +872,7 @@ def send_email(subject, body, recipients, sender=None, bcc=None):
     tls = mail_settings.get('mail.tls')
 
     # try 3 times to circumvent network issues
-    for attempt in range(3):
+    for attempt in range(attempts):
         try:
             server = smtplib.SMTP(host, port)
             if tls:
@@ -882,8 +882,9 @@ def send_email(subject, body, recipients, sender=None, bcc=None):
             server.quit()
             return True
         except smtplib.SMTPException as exc:
-            if attempt is 2:
-                log.error("Could not send email after 3 retries! Error: %r", exc)
+            if attempt == attempts - 1:
+                log.error("Could not send email after %d retries! Error: %r",
+                          attempts, exc)
                 return False
             else:
                 log.warn("Could not send email! Error: %r", exc)
