@@ -24,6 +24,14 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
 log = logging.getLogger(__name__)
 
 
+@app.task(bind=True, default_retry_delay=5, max_retries=3)
+def send_email(self, subject, body, recipients, sender=None, bcc=None):
+    if not mist.core.methods.send_email(subject, body, recipients,
+                                        sender=sender, bcc=bcc, attempts=1):
+        raise self.retry()
+    return True
+
+
 @app.task
 def deploy_collectd(email, backend_id, machine_id, extra_vars, job_id='',
                     plugins=None):

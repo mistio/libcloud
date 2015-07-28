@@ -840,22 +840,7 @@ def get_log_events(email='', event_type='', action='', error=None,
     connection.close()
 
 
-def zendesk_sso(user, return_to=''):
-    payload = {
-        'iat': int(time()),
-        'jti': str(uuid.uuid1()),
-        'name': str(user.first_name + ' ' + user.last_name),
-        'email': user.email,
-        'external_id': str(user._dict.get('_id'))
-    }
-    subdomain = 'mistio'
-    shared_key = 'm62Svl6f9uk66sPVY94IfSMybeWzmVyTlkmsCsRy49ZP4m61'
-    token = jwt.encode(payload, shared_key)
-    return "https://" + subdomain + ".zendesk.com/access/jwt?jwt=" + token + \
-           "&return_to=" + return_to
-
-
-def send_email(subject, body, recipients, sender=None, bcc=None):
+def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
     """Send email.
 
     subject: email's subject
@@ -885,17 +870,26 @@ def send_email(subject, body, recipients, sender=None, bcc=None):
     username = mail_settings.get('mail.username')
     password = mail_settings.get('mail.password')
     tls = mail_settings.get('mail.tls')
-    try:
-        server = smtplib.SMTP(host, port)
-        if tls:
-            server.starttls()
-            server.login(username, password)
-        ret = server.sendmail(sender, recipients, message)
-        server.quit()
-        return True
-    except smtplib.SMTPException as exc:
-        log.error("Could not send email! Error: %r", exc)
-        return False
+
+    # try 3 times to circumvent network issues
+    for attempt in range(attempts):
+        try:
+            server = smtplib.SMTP(host, port)
+            if tls:
+                server.starttls()
+                server.login(username, password)
+            ret = server.sendmail(sender, recipients, message)
+            server.quit()
+            return True
+        except smtplib.SMTPException as exc:
+            if attempt == attempts - 1:
+                log.error("Could not send email after %d retries! Error: %r",
+                          attempts, exc)
+                return False
+            else:
+                log.warn("Could not send email! Error: %r", exc)
+                log.warn("Retrying in 5 seconds...")
+                sleep(5)
 
 
 def ip_from_request(request):

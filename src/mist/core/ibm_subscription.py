@@ -8,12 +8,12 @@ from bson.objectid import ObjectId
 from pyramid.response import Response
 
 from mist.core import config
-from mist.core.model import User, Plan
-from mist.core.helpers import log_event
 from httplib2 import ServerNotFoundError
 from mist.core.methods import fetch_xml_field
 from mist.io.exceptions import NotFoundError
 from mist.core.exceptions import UserNotFoundError
+from mist.core.model import User, Plan, get_users_count
+from mist.core.helpers import log_event, ip_from_request, send_email
 
 import xml.etree.ElementTree as ParseXml
 
@@ -35,6 +35,7 @@ class SubscriptionManager(object):
         self.event_type = None
         self.user = None
         self.response_object = None
+        self.original_request = original_request
         if config.VERIFY_IBM_REQUESTS and original_request is not None:
             log.info('Verifying Ibm request')
             if 'Authorization' not in original_request.headers:
@@ -145,7 +146,7 @@ class SubscriptionManager(object):
                 log.error(
                     'There is an existing user with open id url %s and email %s in the db. Aborting operation!' % (
                         user.open_id_url, user.email))
-                self.construct_response('false', 'User already exists', 'USER_ALREADY_EXISTS', response_code=401)
+                self.construct_response('false', 'User with this email already exists', 'USER_ALREADY_EXISTS', response_code=401)
                 return
         except UserNotFoundError:
             try:
@@ -188,8 +189,27 @@ class SubscriptionManager(object):
             self.construct_response('false', 'Could not create user in the database :(')
             raise ValueError
         else:
-            log.info(
-                'Created user with email %s and account identifier %s' % (self.user.email, self.account_identifier))
+            log.info('Created user with email %s and account identifier %s'
+                     % (self.user.email, self.account_identifier))
+
+        log_event_kwargs = {
+            'email': user.email,
+            'request_method': self.original_request.method,
+            'request_path': self.original_request.path,
+            'request_ip': ip_from_request(self.original_request),
+            'user_agent': self.original_request.user_agent,
+            'event_type': 'request',
+            'action': 'register',
+            'authentication_provider': 'IBM Marketplace',
+            'error': ''
+        }
+
+        log_event(**log_event_kwargs)
+
+        body = "one step closer to world domination!\n%s/%s confirmed from %s" \
+            % (get_users_count(confirmed=True), get_users_count(), 'IBM Marketplace')
+        subject = '[mist.io] new user: %s' % user.email,
+        send_email(subject, body, 'we@mist.io')
 
     def find_user(self, field_value, error_code, field='email'):
         """ will try to fetch the user. if the user does not exist an error will be returned """
@@ -199,7 +219,7 @@ class SubscriptionManager(object):
             log.info('User has been found and has email %s' % self.user.email)
         except UserNotFoundError, InvalidId:
             log.error('Could not find user with key %s and value %s in the database' % (field, field_value))
-            self.construct_response('false', 'unknown event type', 'No account identifier', error_code,
+            self.construct_response('false', 'Could not locate account', error_code,
                                     response_code=401)
             self.user = None
 
@@ -340,32 +360,31 @@ class SubscriptionManager(object):
                                 'Account cancellation successful for %s',
                                 self.user.first_name)
 
+    def construct_response(self, success, message, error_code='UNKNOWN_ERROR',
+                           response_code=200):
+        """creates the response expected by ibm"""
+        result = ParseXml.Element('result')
+        success_element = ParseXml.SubElement(result, 'success')
+        success_element.text = success
+        if message is not None:
+            message_element = ParseXml.SubElement(result, 'message')
+            message_element.text = message
+        identifier_element = ParseXml.SubElement(result, 'account_identifier')
+        identifier_element.text = self.account_identifier if self.account_identifier \
+                                                             is not None else ' '
+        if success == 'false' and error_code is not None:
+            error_code_element = ParseXml.SubElement(result, 'error_code')
+            error_code_element.text = error_code
 
-def construct_response(self, success, message, error_code='UNKNOWN_ERROR',
-                       response_code=200):
-    """creates the response expected by ibm"""
-    result = ParseXml.Element('result')
-    success_element = ParseXml.SubElement(result, 'success')
-    success_element.text = success
-    if message is not None:
-        message_element = ParseXml.SubElement(result, 'message')
-        message_element.text = message
-    identifier_element = ParseXml.SubElement(result, 'account_identifier')
-    identifier_element.text = self.account_identifier if self.account_identifier \
-                                                         is not None else ' '
-    if success == 'false' and error_code is not None:
-        error_code_element = ParseXml.SubElement(result, 'error_code')
-        error_code_element.text = error_code
+        self.xml_response = "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>" \
+                            + ParseXml.tostring(result)
 
-    self.xml_response = "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>" \
-                        + ParseXml.tostring(result)
-
-    self.response_object = Response(self.xml_response)
-    self.response_object.content_type = 'text/xml'
-    if success == 'true':
-        self.response_object.status = 200
-    else:
-        self.response_object.status = response_code
+        self.response_object = Response(self.xml_response)
+        self.response_object.content_type = 'text/xml'
+        if success == 'true':
+            self.response_object.status = 200
+        else:
+            self.response_object.status = response_code
 
 
 def get_plan_of_user(plans):

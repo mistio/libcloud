@@ -17,7 +17,7 @@ from pyramid.renderers import get_renderer
 from stripe.error import StripeError
 
 from social.apps.pyramid_app.utils import psa
-from social.actions import do_auth, do_complete
+from social.actions import do_complete
 from social.exceptions import AuthException, AuthForbidden, AuthCanceled
 from social.exceptions import AuthFailed, NotAllowedToDisconnect
 from social.exceptions import AuthAlreadyAssociated
@@ -33,7 +33,6 @@ from mist.core.exceptions import *
 
 from mist.core.helpers import encrypt, decrypt, clear_cache
 from mist.core.helpers import log_event, get_log_events
-from mist.core.helpers import zendesk_sso
 
 from mist.core.helpers import view_config
 from mist.core.helpers import user_from_request, user_from_email
@@ -44,7 +43,7 @@ from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_rand_token
 from mist.core.helpers import has_beta_access
 
-from mist.core.model import User, Promo, Plan, Backend, SocialAuthUser
+from mist.core.model import User, Promo, Plan, Backend
 from mist.core.model import get_all_users, get_users_count, get_all_promos
 
 from mist.core.ibm_subscription import SubscriptionManager
@@ -55,7 +54,7 @@ from memcache import Client as MemcacheClient
 from tempfile import mkdtemp
 
 from mist.core import exceptions
-from mist.core.social_auth import monadic_login_user
+from mist.core.social_auth import monadic_login_user, deferred_do_auth_call
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -701,7 +700,7 @@ def login(request):
     local url upon successfull authentication.
 
     There is also an optional 'service' parameter, mainly meant to be used for
-    SSO. Currently the only valid value for 'service' is 'zendesk'.
+    SSO. 
 
     """
     session = request.environ['beaker.session']
@@ -778,8 +777,6 @@ def login(request):
     if not service:
         # TODO: check that return_to is a local url
         redirect = return_to
-    elif service.lower() == 'zendesk':
-        redirect = zendesk_sso(user, return_to)
     else:
         raise BadRequestError("Invalid service '%s'." % service)
     return {
@@ -800,7 +797,7 @@ def login_get(request):
     local url upon successfull authentication.
 
     There is also an optional 'service' parameter, mainly meant to be used for
-    SSO. Currently the only valid value for 'service' is 'zendesk'.
+    SSO. 
 
     """
     # check if user sent a GET instead of POST, process it accordingly
@@ -817,8 +814,6 @@ def login_get(request):
         user = user_from_request(request)
         if not service:
             return HTTPFound(urllib.unquote(return_to) or '/')
-        if service.lower() == 'zendesk':
-            return HTTPFound(zendesk_sso(user, return_to))
         raise BadRequestError("Invalid service '%s'." % service)
     except UserUnauthorizedError:
         return {
@@ -1728,9 +1723,14 @@ def get_ibm_subscr(request):
         log.error("No url passed to ibm_subscr method")
         raise BadRequestError("No url value given")
 
-    ibm_subscription_api = SubscriptionManager(url, original_request=request, get_file=True)
+    ibm_subscription_api = SubscriptionManager(url,
+                                               original_request=request,
+                                               get_file=True)
 
-    return Response(body=ibm_subscription_api.xml_response, content_type='text/xml', status=200, charset='utf-8')
+    return Response(body=ibm_subscription_api.xml_response,
+                    content_type='text/xml',
+                    status=200,
+                    charset='utf-8')
 
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
@@ -1843,7 +1843,7 @@ def psa_login(request):
         pass
     else:
         raise RedirectError('/')
-    return do_auth(backend=request.backend, redirect_name=None)
+    return deferred_do_auth_call(request)
 
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
