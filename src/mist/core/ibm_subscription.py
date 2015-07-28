@@ -8,12 +8,12 @@ from bson.objectid import ObjectId
 from pyramid.response import Response
 
 from mist.core import config
-from mist.core.model import User, Plan
-from mist.core.helpers import log_event
 from httplib2 import ServerNotFoundError
 from mist.core.methods import fetch_xml_field
 from mist.io.exceptions import NotFoundError
 from mist.core.exceptions import UserNotFoundError
+from mist.core.model import User, Plan, get_users_count
+from mist.core.helpers import log_event, ip_from_request, send_email
 
 import xml.etree.ElementTree as ParseXml
 
@@ -35,6 +35,7 @@ class SubscriptionManager(object):
         self.event_type = None
         self.user = None
         self.response_object = None
+        self.original_request = original_request
         if config.VERIFY_IBM_REQUESTS and original_request is not None:
             log.info('Verifying Ibm request')
             if 'Authorization' not in original_request.headers:
@@ -188,8 +189,27 @@ class SubscriptionManager(object):
             self.construct_response('false', 'Could not create user in the database :(')
             raise ValueError
         else:
-            log.info(
-                'Created user with email %s and account identifier %s' % (self.user.email, self.account_identifier))
+            log.info('Created user with email %s and account identifier %s'
+                     % (self.user.email, self.account_identifier))
+
+        log_event_kwargs = {
+            'email': user.email,
+            'request_method': self.original_request.method,
+            'request_path': self.original_request.path,
+            'request_ip': ip_from_request(self.original_request),
+            'user_agent': self.original_request.user_agent,
+            'event_type': 'request',
+            'action': 'register',
+            'authentication provider': 'IBM Marketplace',
+            'error': ''
+        }
+
+        log_event(**log_event_kwargs)
+
+        body = "one step closer to world domination!\n%s/%s confirmed from %s" \
+            % (get_users_count(confirmed=True), get_users_count(), 'IBM Marketplace')
+        subject = '[mist.io] new user: %s' % user.email,
+        send_email(subject, body, 'we@mist.io')
 
     def find_user(self, field_value, error_code, field='email'):
         """ will try to fetch the user. if the user does not exist an error will be returned """

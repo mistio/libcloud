@@ -159,15 +159,24 @@ class OpenIdAuthentication(object):
 
             log.info('Session of identified user is: %s', str(session))
             log.info('Cookies after identifying user are: %s', str(request.cookies))
-            log_event(session['email'], 'request', action='login',
-                      ip=ip_from_request(request), user_agent=request.user_agent)
+
+            log_event(email=session['email'],
+                      request_method=request.method,
+                      request_path=request.path,
+                      request_ip=ip_from_request(request),
+                      user_agent=request.user_agent,
+                      event_type='request',
+                      action='login',
+                      provider='Open Id',
+                      error='')
             # sreg_resp = sreg.SRegResponse.fromSuccessResponse(info)
             # pape_resp = pape.Response.fromSuccessResponse(info)
 
             if response.endpoint.canonicalID:
                 # If user has a canonical id it is better to use that to authenticate him
                 # for now ibm users don't seem to have that
-                log.info("Success with canonical Id %s" % response.endpoint.canonicalID)
+                log.info("Success with canonical Id %s"
+                         % response.endpoint.canonicalID)
 
             raise RedirectError('/')
         elif response.status == openid.consumer.consumer.CANCEL:
