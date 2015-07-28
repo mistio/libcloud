@@ -200,7 +200,7 @@ class SubscriptionManager(object):
             'user_agent': self.original_request.user_agent,
             'event_type': 'request',
             'action': 'register',
-            'authentication provider': 'IBM Marketplace',
+            'authentication_provider': 'IBM Marketplace',
             'error': ''
         }
 

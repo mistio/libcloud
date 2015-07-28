@@ -125,6 +125,10 @@ def monadic_login_user(request):
         session = request.environ['beaker.session']
         session['email'] = user.email
         session.save()
+        if backend.name != "google-oauth2":
+            authentication_provider = backend.name
+        else:
+            authentication_provider = "google"
         log_event(email=user.email,
                   request_method=request.method,
                   request_path=request.path,
@@ -132,7 +136,7 @@ def monadic_login_user(request):
                   user_agent=request.user_agent,
                   event_type='request',
                   action='login',
-                  authentication_provider=backend.name,
+                  authentication_provider=authentication_provider,
                   error='')
         # this will revoke all the tokens sent by the provider
         do_disconnect(backend, user, social_user.social_auth_user.secondary_id, redirect_name='/', request=request)
