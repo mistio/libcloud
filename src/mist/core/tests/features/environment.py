@@ -17,7 +17,7 @@ ADMIN_EMAIL = 'mockadmin@mist.io'
 ADMIN_PASS = 'mockadminpass'
 TEST_EMAIL = 'tester@mist.io'
 TEST_PASS = 'test_pass'
-scenarios = ["login", "backends", "keys", "machines", "images"]
+scenarios = ["login", "backends", "keys", "machines", "images", "sso"]
 
 
 def get_mongo_connection():
