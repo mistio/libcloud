@@ -25,11 +25,30 @@ Feature: SSO Login
     @wip
     Scenario: Register with Google
 
+#        When I visit "GOOGLE_ACCOUNT_PAGE" until "history_state0" loads
+#        And I wait for 2 seconds
+#        Then I input my "GOOGLE_TEST_EMAIL" in the field with id "Email"
+#        And I press the button with id "next"
+#        And I wait for 1 seconds
+#        Then I input my "GOOGLE_TEST_EMAIL_PASSWORD" in the field with id "Passwd"
+#        And I press the button with id "signIn"
+#        And I wait for 20 seconds
+
         When I click the "TRY NOW FOR FREE" button in the splash page
         Then I should see a header with title "Welcome to mist.io!"
         When I click the "Sign up with Google" button
         And I wait for 3 seconds
-        Then Then I should see a header with title "Sign in with your Google Account"
+        Then I should see a header with title "Sign in with your Google Account"
+        Then I input my "GOOGLE_TEST_EMAIL" in the field with id "Email"
+        And I press the button with id "next"
+        And I wait for 1 seconds
+        Then I input my "GOOGLE_TEST_EMAIL_PASSWORD" in the field with id "Passwd"
+        And I press the button with id "signIn"
+        And I wait for 20 seconds
+
+
+
+
 #        When I click the "SIGN IN" button
 #            Then I should see "Sign in to your account"
 #        When I click the "Sign in with Google" button

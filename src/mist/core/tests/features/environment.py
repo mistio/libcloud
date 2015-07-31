@@ -101,7 +101,6 @@ def before_all(context):
         user.delete()
     except:
         pass
-    import behaving
     # context.sms_path = os.path.join(os.path.dirname(behaving.__file__), '../../var/sms/')
     context.mail_path = os.getcwd() + '/var/mail/'
     benv.before_all(context)

@@ -10,7 +10,7 @@ from mist.core import config
 from mist.core.helpers import user_from_email
 
 try:
-    from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR
+    from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR, GOOGLE_ACCOUNT_PAGE, GOOGLE_TEST_EMAIL, GOOGLE_TEST_EMAIL_PASSWORD
 except ImportError:
     pass
 
@@ -57,6 +57,10 @@ def before_all(context):
     context.credentials = CREDENTIALS
     context.machine_name = "TESTMACHINE" + str(random.randint(1, 10000))
     context.key_name = "TESTKEY" + str(random.randint(1, 10000))
+    context.mist_configuration = dict()
+    context.mist_configuration['GOOGLE_ACCOUNT_PAGE'] = GOOGLE_ACCOUNT_PAGE
+    context.mist_configuration['GOOGLE_TEST_EMAIL'] = GOOGLE_TEST_EMAIL
+    context.mist_configuration['GOOGLE_TEST_EMAIL_PASSWORD'] = GOOGLE_TEST_EMAIL_PASSWORD
 
 
 def after_step(context, step):
