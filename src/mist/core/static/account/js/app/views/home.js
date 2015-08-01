@@ -10,7 +10,7 @@ define('app/views/home', ['app/views/templated'],
             /**
              *  Properties
              */
-
+            pass_method: PASS_METHOD,
 
 
             /**
@@ -171,7 +171,7 @@ define('app/views/home', ['app/views/templated'],
 
 
                 submitPassword: function() {
-                    if (!($('#current-password').val() && $('#new-password').val() && $('#repeat-password').val())) {
+                    if (this.get('pass_method') && !($('#current-password').val() && $('#new-password').val() && $('#repeat-password').val())) {
                         Mist.notificationController.notify('Error: Password is empty');
                         $('#current-password').focus();
                     } else if ($('#new-password').val() !== $('#repeat-password').val()) {
@@ -191,7 +191,7 @@ define('app/views/home', ['app/views/templated'],
                         this.set('savingPassword', true);
                         Mist.ajax.POST('/account', {
                             "action": 'update_password',
-                            "current_password": $('#current-password').val(),
+                            "current_password": that.get('pass_method') ? $('#current-password').val() : '',
                             "password": $('#new-password').val()
                         }).success(function() {
                             $('#change-password-dialog .ajax-loader').hide();
@@ -206,6 +206,7 @@ define('app/views/home', ['app/views/templated'],
                             $('#change-password-ok').removeClass('ui-disabled');
                         }).complete(function() {
                             that.set('savingPassword', false);
+                            that.set('pass_method', true);
                         });
                      }
                 },
