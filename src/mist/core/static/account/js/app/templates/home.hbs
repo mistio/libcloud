@@ -174,9 +174,9 @@
     </div>
     <div data-role="content" data-theme="a">
 
-        {{#if view.pass_method}}
-        <label for="current-password">Current Password:</label>
-        <input type="password" data-mini="true" id="current-password"/>
+        {{#if view.has_pass}}
+            <label for="current-password">Current Password:</label>
+            <input type="password" data-mini="true" id="current-password"/>
         {{/if}}
 
         <label for="new-password">New Password:</label>
