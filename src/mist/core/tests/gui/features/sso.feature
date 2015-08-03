@@ -17,15 +17,6 @@ Feature: SSO Login
         Then I should see a button that contains "Sign up with Github"
 
     @web
-    Scenario: Check that Both External Authentication Login Buttons are visible
-
-        When I click the "SIGN IN" button in the splash page
-        And I wait for 1 seconds
-        Then I should see a header with title "Sign in to your account"
-        Then I should see a button that contains "Sign in with Google"
-        Then I should see a button that contains "Sign in with Github"
-
-    @web
     Scenario: Register with Google
 
         When I click the "TRY NOW FOR FREE" button in the splash page
