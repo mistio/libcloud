@@ -66,5 +66,6 @@ def check_if_user_exists(context, email):
         user_from_email(email)
     except UserNotFoundError:
         return
-    raise ValueError("There is already a user with that email in the database")
+    raise ValueError("There is already a user with that email in the database. "
+                     "Aborting!")
 
