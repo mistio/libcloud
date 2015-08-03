@@ -11,22 +11,29 @@ Feature: SSO Login
 
         When I visit the splash page
         And I wait for 5 seconds
-        And I should see a button that contains "Sign up with Google"
-        And I should see a button that contains "Sign up with Github"
+        When I click the "TRY NOW FOR FREE" button in the splash page
+        And I wait for 1 seconds
+        Then I should see a button that contains "Sign up with Google"
+        Then I should see a button that contains "Sign up with Github"
 
     @web
     Scenario: Check that Both External Authentication Login Buttons are visible
 
+        When I visit the splash page
+        And I wait for 5 seconds
         When I click the "SIGN IN" button in the splash page
+        And I wait for 1 seconds
         Then I should see a header with title "Sign in to your account"
-        And I should see a button that contains "Sign in with Google"
-        And I should see a button that contains "Sign in with Github"
+        Then I should see a button that contains "Sign in with Google"
+        Then I should see a button that contains "Sign in with Github"
 
     @web
     Scenario: Register with Google
 
         When I visit the splash page
         And I wait for 5 seconds
+        When I click the "TRY NOW FOR FREE" button in the splash page
+        And I wait for 1 seconds
         When I click the "Sign up with Google" button
         And I wait for 5 seconds
         Then I input my "GOOGLE_TEST_EMAIL" in the field with id "Email"
@@ -46,6 +53,8 @@ Feature: SSO Login
 
         When I visit the splash page
         And I wait for 5 seconds
+        When I click the "TRY NOW FOR FREE" button in the splash page
+        And I wait for 1 seconds
         When I click the "Sign up with Github" button
         And I wait for 5 seconds
         Then I input my "GITHUB_TEST_EMAIL" in the field with id "login_field"
