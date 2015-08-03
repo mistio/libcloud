@@ -39,5 +39,9 @@ def click_button(context, text):
     for button in buttons:
         if text in button.text:
             return
+    buttons = context.browser.find_elements_by_class_name("button")
+    for button in buttons:
+        if text in button.text:
+            return
 
     assert False, u'Could not find button that contains %s' % text

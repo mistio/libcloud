@@ -4,6 +4,8 @@ Feature: SSO Login
 
     Background:
         When I visit mist.io
+        Given There is no user in the db with email "GOOGLE_TEST_EMAIL"
+        Given There is no user in the db with email "GITHUB_TEST_EMAIL"
 
     @web
     Scenario: Check that Both External Authentication Signup Buttons are visible
@@ -22,42 +24,38 @@ Feature: SSO Login
         And I should see a button that contains "Sign in with Github"
 
     @web
-    @wip
     Scenario: Register with Google
-
-#        When I visit "GOOGLE_ACCOUNT_PAGE" until "history_state0" loads
-#        And I wait for 2 seconds
-#        Then I input my "GOOGLE_TEST_EMAIL" in the field with id "Email"
-#        And I press the button with id "next"
-#        And I wait for 1 seconds
-#        Then I input my "GOOGLE_TEST_EMAIL_PASSWORD" in the field with id "Passwd"
-#        And I press the button with id "signIn"
-#        And I wait for 20 seconds
 
         When I click the "TRY NOW FOR FREE" button in the splash page
         Then I should see a header with title "Welcome to mist.io!"
+        And I wait for 1 seconds
         When I click the "Sign up with Google" button
-        And I wait for 3 seconds
-        Then I should see a header with title "Sign in with your Google Account"
+        And I wait for 5 seconds
         Then I input my "GOOGLE_TEST_EMAIL" in the field with id "Email"
         And I press the button with id "next"
         And I wait for 1 seconds
         Then I input my "GOOGLE_TEST_EMAIL_PASSWORD" in the field with id "Passwd"
         And I press the button with id "signIn"
         And I wait for 20 seconds
+        When I click the Gravatar
+        When I click the "Logout" button
+        And I wait for 3 seconds
+        Then I should see a button that contains "TRY NOW FOR FREE"
 
 
+    @web
+    Scenario: Register with Github
 
-
-#        When I click the "SIGN IN" button
-#            Then I should see "Sign in to your account"
-#        When I click the "Sign in with Google" button
-#        And I Wait for 5 seconds
-#            Then I should see "Sign in with your Google Account"
-#        When I fill in my google test mail
-#        And I press the "Next" button
-#            Then I should see "tester.mist.io@gmail.com" within 2 seconds
-#        When I fill in my google password
-#        And I click the "Sign in" button
-#            Then I should see "mist.io" after 10 seconds
-#        When I click my gravatar
+        When I click the "TRY NOW FOR FREE" button in the splash page
+        Then I should see a header with title "Welcome to mist.io!"
+        And I wait for 1 seconds
+        When I click the "Sign up with Github" button
+        And I wait for 5 seconds
+        Then I input my "GITHUB_TEST_EMAIL" in the field with id "login_field"
+        Then I input my "GITHUB_TEST_EMAIL_PASSWORD" in the field with id "password"
+        And I click the Sign In button in the Github form
+        And I wait for 20 seconds
+        When I click the Gravatar
+        When I click the "Logout" button
+        And I wait for 3 seconds
+        Then I should see a button that contains "TRY NOW FOR FREE"
