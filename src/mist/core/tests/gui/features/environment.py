@@ -48,7 +48,7 @@ def before_all(context):
     benv.before_all(context)
     context.browser = choose_driver()
     if LOCAL:
-        context.mist_url = "http://localhost:8000"
+        context.mist_url = "https://staging.ops.mist.io"
     else:
         docker_info = docker_all_in_one(flavor="io")
         context.remote_info = docker_info

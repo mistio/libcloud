@@ -3,14 +3,14 @@ Feature: SSO Login
 
 
     Background:
+        When I visit the splash page
+        And I wait for 5 seconds
         Given There is no user in the db with email "GOOGLE_TEST_EMAIL"
         Given There is no user in the db with email "GITHUB_TEST_EMAIL"
 
     @web
     Scenario: Check that Both External Authentication Signup Buttons are visible
 
-        When I visit the splash page
-        And I wait for 5 seconds
         When I click the "TRY NOW FOR FREE" button in the splash page
         And I wait for 1 seconds
         Then I should see a button that contains "Sign up with Google"
@@ -19,8 +19,6 @@ Feature: SSO Login
     @web
     Scenario: Check that Both External Authentication Login Buttons are visible
 
-        When I visit the splash page
-        And I wait for 5 seconds
         When I click the "SIGN IN" button in the splash page
         And I wait for 1 seconds
         Then I should see a header with title "Sign in to your account"
@@ -30,8 +28,6 @@ Feature: SSO Login
     @web
     Scenario: Register with Google
 
-        When I visit the splash page
-        And I wait for 5 seconds
         When I click the "TRY NOW FOR FREE" button in the splash page
         And I wait for 1 seconds
         When I click the "Sign up with Google" button
@@ -51,8 +47,6 @@ Feature: SSO Login
     @web
     Scenario: Register with Github
 
-        When I visit the splash page
-        And I wait for 5 seconds
         When I click the "TRY NOW FOR FREE" button in the splash page
         And I wait for 1 seconds
         When I click the "Sign up with Github" button
