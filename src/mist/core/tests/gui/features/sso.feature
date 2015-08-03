@@ -3,15 +3,14 @@ Feature: SSO Login
 
 
     Background:
-        When I visit mist.io
         Given There is no user in the db with email "GOOGLE_TEST_EMAIL"
         Given There is no user in the db with email "GITHUB_TEST_EMAIL"
 
     @web
     Scenario: Check that Both External Authentication Signup Buttons are visible
 
-        When I click the "TRY NOW FOR FREE" button in the splash page
-        Then I should see a header with title "Welcome to mist.io!"
+        When I visit the splash page
+        And I wait for 5 seconds
         And I should see a button that contains "Sign up with Google"
         And I should see a button that contains "Sign up with Github"
 
@@ -26,9 +25,8 @@ Feature: SSO Login
     @web
     Scenario: Register with Google
 
-        When I click the "TRY NOW FOR FREE" button in the splash page
-        Then I should see a header with title "Welcome to mist.io!"
-        And I wait for 1 seconds
+        When I visit the splash page
+        And I wait for 5 seconds
         When I click the "Sign up with Google" button
         And I wait for 5 seconds
         Then I input my "GOOGLE_TEST_EMAIL" in the field with id "Email"
@@ -46,9 +44,8 @@ Feature: SSO Login
     @web
     Scenario: Register with Github
 
-        When I click the "TRY NOW FOR FREE" button in the splash page
-        Then I should see a header with title "Welcome to mist.io!"
-        And I wait for 1 seconds
+        When I visit the splash page
+        And I wait for 5 seconds
         When I click the "Sign up with Github" button
         And I wait for 5 seconds
         Then I input my "GITHUB_TEST_EMAIL" in the field with id "login_field"
