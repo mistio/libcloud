@@ -1,4 +1,6 @@
 from mist.io.tests.gui.features.steps.general import *
+from time import sleep
+from selenium.webdriver import ActionChains
 
 try:
     from mist.io.tests.settings import LOCAL
@@ -45,3 +47,23 @@ def click_button(context, text):
             return
 
     assert False, u'Could not find button that contains %s' % text
+
+
+@when(u'I click the special "{text}" button')
+def click_button(context, text):
+    button_found = None
+    for i in range(0, 10):
+        try:
+            buttons = context.browser.find_elements_by_class_name("ui-btn")
+            for button in buttons:
+                # msg += button.text + " : "
+                if button.text == text:
+                    button_found = button
+                    button.click()
+                    return
+        except:
+            if button_found:
+                ActionChains(context.browser).move_to_element_with_offset(button_found,0, 20).click().perform()
+        sleep(1)
+
+    assert False, u'Could not find %s button' % text
