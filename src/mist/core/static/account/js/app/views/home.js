@@ -174,7 +174,7 @@ define('app/views/home', ['app/views/templated'],
                     if (this.get('hasPass') && !($('#current-password').val() && $('#new-password').val() && $('#repeat-password').val())) {
                         Mist.notificationController.notify('Error: Password is empty');
                         $('#current-password').focus();
-                    } else if (!this.get('hasPass') && !($('#new-password').val() &&  !$('#repeat-password').val())) {
+                    } else if (!this.get('hasPass') && !($('#new-password').val() &&  $('#repeat-password').val())) {
                         Mist.notificationController.notify('Error: Password is empty');
                         $('#new-password').focus();
                     } else if ($('#new-password').val().length < 6) {
