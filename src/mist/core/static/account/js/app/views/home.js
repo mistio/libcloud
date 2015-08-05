@@ -172,10 +172,10 @@ define('app/views/home', ['app/views/templated'],
 
                 submitPassword: function() {
                     if (this.get('hasPass') && !($('#current-password').val() && $('#new-password').val() && $('#repeat-password').val())) {
-                        Mist.notificationController.notify('Error: Password is empty');
+                        Mist.notificationController.notify('Error: Password is empty1');
                         $('#current-password').focus();
                     } else if (!this.get('hasPass') && !($('#new-password').val() &&  $('#repeat-password').val())) {
-                        Mist.notificationController.notify('Error: Password is empty');
+                        Mist.notificationController.notify('Error: Password is empty2');
                         $('#new-password').focus();
                     } else if ($('#new-password').val().length < 6) {
                         Mist.notificationController.notify('Error: Password too short');
@@ -203,13 +203,13 @@ define('app/views/home', ['app/views/templated'],
                             $('#new-password').val('');
                             $('#repeat-password').val('');
                             $('#change-password-dialog').popup('close');
+                            that.set('hasPass', true);
                         }).error(function(message) {
                             Mist.notificationController.notify(message);
                             $('#change-password-dialog .ajax-loader').hide();
                             $('#change-password-ok').removeClass('ui-disabled');
                         }).complete(function() {
                             that.set('savingPassword', false);
-                            that.set('hasPass', true);
                         });
                      }
                 },
