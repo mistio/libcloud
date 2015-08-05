@@ -357,20 +357,18 @@ class User(mist.io.model.User):
         This will also update the password if it's using a deprecated scheme.
 
         """
-        if not self.password:
-            log.error("empty password in the db, this should never happen")
+        if not password:
             return False
-        elif not password:
-            return False
-        ok, new_hash = pwd_context.verify_and_update(password, self.password)
-        if not ok:
-            return False
-        if new_hash:
-            # hashed password was using a deprecated scheme, update it
-            log.info("Updating user's password.")
-            with self.lock_n_load():
-                self.password = new_hash
-                self.save()
+        if self.password:
+            ok, new_hash = pwd_context.verify_and_update(password, self.password)
+            if not ok:
+                return False
+            if new_hash:
+                # hashed password was using a deprecated scheme, update it
+                log.info("Updating user's password.")
+                with self.lock_n_load():
+                    self.password = new_hash
+                    self.save()
         return True
 
     def resolve_uuid(self, uuid):

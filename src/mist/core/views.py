@@ -396,14 +396,14 @@ def update_user_settings(request):
         current_password = params.get('current_password', '')
         password = params.get('password', '')
         # check if current_password provided
-        if not current_password:
+        if not current_password and (user.password and user.password != ''):
             raise RequiredParameterMissingError("Current password")
-        # check if current_password valid
-        if not user.check_password(current_password):
-            raise UnauthorizedError("Invalid current password")
         # check if new password provided
         if not password:
             raise RequiredParameterMissingError("New password")
+        # check if current_password valid
+        if not user.check_password(current_password):
+            raise UnauthorizedError("Invalid current password")
         # set new password
         user.set_password(password)
         return {}
