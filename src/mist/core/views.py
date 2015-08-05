@@ -250,7 +250,8 @@ def account(request):
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
         'csrf_token': json.dumps(get_csrf_token(request)),
         'is_ibm_user': json.dumps(user.is_ibm_user),
-        'ibm_marketplace_url': json.dumps(config.IBM_MARKETPLACE_URL)
+        'ibm_marketplace_url': json.dumps(config.IBM_MARKETPLACE_URL),
+        'has_pass': json.dump(user.password is not None and user.password != '')
     }
 
 
