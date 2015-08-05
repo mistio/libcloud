@@ -357,9 +357,9 @@ class User(mist.io.model.User):
         This will also update the password if it's using a deprecated scheme.
 
         """
-        if not password:
-            return False
-        if self.password:
+        if self.password and self.password != '':
+            if not password or password == '':
+                return False
             ok, new_hash = pwd_context.verify_and_update(password, self.password)
             if not ok:
                 return False
@@ -369,7 +369,9 @@ class User(mist.io.model.User):
                 with self.lock_n_load():
                     self.password = new_hash
                     self.save()
-        return True
+            return True
+        else:
+            return not password or password == ''
 
     def resolve_uuid(self, uuid):
         for backend_id, backend in self.backends.items():
