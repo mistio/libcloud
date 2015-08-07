@@ -18,7 +18,8 @@
         <a id="change-password"
            data-role="button"
            data-theme="d"
-           {{action "changePasswordClicked" target="view"}}>Change Password</a>
+           {{action "changePasswordClicked" target="view"}}>
+           {{#if view.hasPass}}Change Password{{else}}Set Password{{/if}}</a>
     </div>
 
     <!--
@@ -170,7 +171,7 @@
 
 <div id="change-password-dialog" class="large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
     <div data-role="header" data-theme="b">
-        <h1>Change password</h1>
+        <h1>{{#if view.hasPass}}Change Password{{else}}Set Password{{/if}}</h1>
     </div>
     <div data-role="content" data-theme="a">
 
