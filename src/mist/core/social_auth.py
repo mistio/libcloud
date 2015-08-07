@@ -119,7 +119,8 @@ def login_required(request):
 
 def monadic_login_user(request):
     def login_user(backend, user, social_user):
-        log.info("Logging in user for request: %s\nwith email: %s" % (request, user.email))
+        log.info("Logging in user for request: %s\nwith email: %s" % (request,
+                                                                      user.email))
         if user is None or social_user is None:
             raise ValueError
         session = request.environ['beaker.session']
@@ -139,7 +140,8 @@ def monadic_login_user(request):
                   authentication_provider=authentication_provider,
                   error='')
         # this will revoke all the tokens sent by the provider
-        do_disconnect(backend, user, social_user.social_auth_user.secondary_id, redirect_name='/', request=request)
+        do_disconnect(backend, user, social_user.social_auth_user.secondary_id,
+                      redirect_name='/', request=request)
 
     if request is None:
         raise ValueError('Request is None. I am so disappointed with you!!!')
@@ -174,21 +176,22 @@ class MistUserMixin(UserMixin):
     @classmethod
     def changed(cls, user):
         """The given user instance is ready to be saved"""
-        log.info('Social auth library said that user %s, %s, %s should be saved' % (user.first_name,
-                                                                                    user.last_name,
-                                                                                    user.email))
+        log.info('Social auth library said that user %s, %s, %s '
+                 'should be saved' % (user.first_name, user.last_name, user.email))
         user.save()
 
     @classmethod
     def get_username(cls, user):
         """Return the username for given user"""
-        log.info('Social auth library requested for the username. Returning: %s' % user.username)
+        log.info('Social auth library requested for the username. '
+                 'Returning: %s' % user.username)
         return user.username
 
     @classmethod
     def user_model(cls, **kwargs):
         """Return the user model"""
-        log.info('Social auth library requested for user model with args %s' % str(kwargs))
+        log.info('Social auth library requested for user model with args %s' %
+                 str(kwargs))
         return User
 
     @classmethod
@@ -205,7 +208,8 @@ class MistUserMixin(UserMixin):
         Return True/False if a User instance exists with the given arguments.
         Arguments are directly passed to filter() manager method.
         """
-        log.info('Social auth library asked if user exists with args: %s' % str(kwargs))
+        log.info('Social auth library asked if user exists with args: %s' %
+                 str(kwargs))
         if 'username' in kwargs:
             try:
                 user = user_from_field('username', kwargs['username'])
@@ -231,7 +235,8 @@ class MistUserMixin(UserMixin):
     @classmethod
     def create_user(cls, verified_emails, request, backend, *args, **kwargs):
         email = verified_emails[0]
-        log.info('Social auth library wants to create a new User with email %s(from %s)' % (email, verified_emails))
+        log.info('Social auth library wants to create a new User '
+                 'with email %s(from %s)' % (email, verified_emails))
         if 'username' in kwargs:
             username = kwargs['username']
         else:
@@ -304,7 +309,8 @@ class MistUserMixin(UserMixin):
     @classmethod
     def get_social_auth(cls, provider, uid):
         """Return UserSocialAuth for given provider and uid"""
-        log.info('Social auth library requested the social auth user with id %s from provider %s' % (uid, provider))
+        log.info('Social auth library requested the social auth user with id %s'
+                 ' from provider %s' % (uid, provider))
         if isinstance(provider, unicode):
             provider = provider.encode('ascii', 'ignore')
         if isinstance(uid, unicode):
@@ -313,7 +319,7 @@ class MistUserMixin(UserMixin):
             uid = str(uid)
 
         try:
-            user = SocialAuthUser.get_user_with_social_auth_creds(provider=provider, uid=uid)
+            user = SocialAuthUser.get_user_with_social_auth_creds(provider, uid)
             social_auth_user_wrappers = map(lambda social_auth_user: SocialAuthUserWrapper(social_auth_user, user),
                                             filter(
                                                 lambda creds: creds.provider_str == provider and creds.uid_str == uid,
@@ -321,7 +327,8 @@ class MistUserMixin(UserMixin):
             if not social_auth_user_wrappers:
                 return None
             elif len(social_auth_user_wrappers) > 1:
-                raise ValueError('More than one entries exists for user with uid %s and provider %s' % (uid, provider))
+                raise ValueError('More than one entries exists for user with '
+                                 'uid %s and provider %s' % (uid, provider))
             else:
                 return social_auth_user_wrappers[0]
         except UserNotFoundError:
@@ -330,23 +337,33 @@ class MistUserMixin(UserMixin):
     @classmethod
     def get_social_auth_for_user(cls, user, provider=None, uid=None):
         """Return all the UserSocialAuth instances for given user"""
-        log.info('Social auth library requested the social auths for user %s, %s, %s' % (user.email, provider, uid))
-        return map(lambda pr: SocialAuthUserWrapper(user.social_auth_users[pr], user), user.social_auth_users)
+        log.info('Social auth library requested the social auths for user %s,'
+                 ' %s, %s' % (user.email, provider, uid))
+        return map(lambda pr:
+                   SocialAuthUserWrapper(user.social_auth_users[pr], user),
+                   user.social_auth_users)
 
     @classmethod
     def create_social_auth(cls, user, uid, provider):
         """Create a UserSocialAuth instance for given user"""
         log.info(
             'Social auth library requested to create a SocialAuthUserModel '
-            'with %s, %s, %s provider %s and uid %s' % (user.first_name, user.last_name, user.email, provider, uid))
+            'with %s, %s, %s provider %s and uid %s' % (user.first_name,
+                                                        user.last_name,
+                                                        user.email,
+                                                        provider,
+                                                        uid))
 
         social_auth_user_wrapper = cls.get_social_auth(provider, uid)
         if social_auth_user_wrapper is not None:
             raise AuthAlreadyAssociated(
-                "User with email %s is already associated with provider %s" % (user.email, provider))
+                "User with email %s is already associated with provider %s" %
+                (user.email, provider))
 
         social_auth_user = SocialAuthUser()
-        hash_object = hashlib.sha256("%s,%s,%s" % (user.username, user.email, uid))
+        hash_object = hashlib.sha256("%s,%s,%s" % (user.username,
+                                                   user.email,
+                                                   uid))
         hex_dig = hash_object.hexdigest()
 
         social_auth_user.secondary_id = hex_dig
@@ -401,7 +418,8 @@ class BeakerStrategy(PyramidStrategy):
 
     def build_absolute_uri(self, path=None):
         """Build absolute URI with given (optional) path"""
-        log.info('Building absolute uri for host url %s and path %s' % (config.CORE_URI, path))
+        log.info('Building absolute uri for host url %s and path %s' %
+                 (config.CORE_URI, path))
         host_url = config.CORE_URI
         if path is not None and path != '':
             social_auth_prefix = get_helper("PREFIX")

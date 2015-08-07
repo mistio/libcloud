@@ -249,19 +249,20 @@ class SocialAuthUser(OODict):
         if email:
             query['email'] = email
 
-        log.info('Searching for SocialAuthUser with parameters %s, %s, %s and query will be %s' % (
-        uid, provider, email, query))
+        log.info('Searching for SocialAuthUser with parameters %s, %s, %s and '
+                 'query will be %s' % (uid, provider, email, query))
         conn = MongoClient(config.MONGO_URI)
         db = conn['mist']
         cursor = db.users.find(query)
         log.info('Size of mongo cursor is %s' % cursor.count())
         if cursor.count() > 1:
             raise SystemError(
-                'More than one users with the same external authentication credentials %s exists!!!!' % query)
+                'More than one users with the same external authentication '
+                'credentials %s exists!!!!' % query)
         elif cursor.count() == 0:
             raise UserNotFoundError
         user_dict = cursor[0]
-        log.info('User returned is %s' % user_dict)
+        log.info('User returned is %s' % user_dict['email'])
         return User(_dict=user_dict)
 
 
@@ -400,7 +401,8 @@ class User(mist.io.model.User):
         return scripts
 
     def __eq__(self, other):
-        return isinstance(other, self.__class__) and self._dict == other._dict
+        return isinstance(other, self.__class__) and \
+               self._dict['_id'] == other._dict['_id']
 
     def __ne__(self, other):
         return not self.__eq__(other)
