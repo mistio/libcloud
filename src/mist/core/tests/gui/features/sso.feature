@@ -4,7 +4,6 @@ Feature: SSO Login
 
     Background:
         When I visit mist.io
-        And I wait for 25 seconds
         Given I am not logged in to mist.io
 
     @web
