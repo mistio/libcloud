@@ -11,7 +11,7 @@ Feature: Add second-tier backends
     When I visit mist.io
     When I click the "Add cloud" button
     And I click the button that contains "Select provider"
-    And I click the "<provider>" button
+    And I click the special "<provider>" button
     And I wait for 1 seconds
     And I use my "<credentials>" credentials
     And I click the "Add" button
@@ -21,7 +21,7 @@ Feature: Add second-tier backends
     | provider              | credentials  |
     | Azure                 | AZURE        |
     | DigitalOcean          | DIGITALOCEAN |
-    | Google Compute Engine | GCE          |
+#    | Google Compute Engine | GCE          |
     | HP Helion Cloud       | HP           |
     | Linode                | LINODE       |
     | NephoScale            | NEPHOSCALE   |

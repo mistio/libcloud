@@ -17,7 +17,7 @@ ADMIN_EMAIL = 'mockadmin@mist.io'
 ADMIN_PASS = 'mockadminpass'
 TEST_EMAIL = 'tester@mist.io'
 TEST_PASS = 'test_pass'
-scenarios = ["login", "backends", "keys", "machines", "images"]
+scenarios = ["login", "backends", "keys", "machines", "images", "sso"]
 
 
 def get_mongo_connection():
@@ -39,7 +39,6 @@ def create_admin_user():
     user.feedback.company_name = "mist.io"
     user.role = 'Admin'
 
-
     plan = Plan()
     plan.title = 'Startup'
     plan.machine_limit = 20
@@ -56,14 +55,14 @@ def create_feature_user(feature):
         print "Can't connect to mongodb"
 
     users = conn.mist.users
-    users.remove({'email' : feature+ADMIN_EMAIL})
+    users.remove({'email': feature + ADMIN_EMAIL})
 
-    user = {'email'     : feature+ADMIN_EMAIL,
-            'password'  : sha256(feature+ADMIN_PASS).hexdigest(),
-            'status'    : 'confirmed',
-            'backends'  : {},
-            'keypairs'  : {},
-            'role'      : 'Admin'
+    user = {'email'   : feature + ADMIN_EMAIL,
+            'password': sha256(feature + ADMIN_PASS).hexdigest(),
+            'status'  : 'confirmed',
+            'backends': {},
+            'keypairs': {},
+            'role'    : 'Admin'
             }
     users.save(user, safe=True)
 
@@ -74,7 +73,7 @@ def remove_admin_user():
         print "Can't connect to mongodb"
 
     users = conn.mist.users
-    users.remove({'email' : ADMIN_EMAIL}, safe=True)
+    users.remove({'email': ADMIN_EMAIL}, safe=True)
 
 
 def remove_feature_user(feature):
@@ -83,7 +82,7 @@ def remove_feature_user(feature):
         print "Can't connect to mongodb"
 
     users = conn.mist.users
-    users.remove({'email' : feature+ADMIN_EMAIL}, safe=True)
+    users.remove({'email': feature + ADMIN_EMAIL}, safe=True)
 
 
 def remove_test_user():
@@ -92,7 +91,7 @@ def remove_test_user():
         print "Can't connect to mongodb"
 
     users = conn.mist.users
-    users.remove({'email' : TEST_EMAIL}, safe=True)
+    users.remove({'email': TEST_EMAIL}, safe=True)
 
 
 def before_all(context):
@@ -102,14 +101,13 @@ def before_all(context):
         user.delete()
     except:
         pass
-    import behaving
-    #context.sms_path = os.path.join(os.path.dirname(behaving.__file__), '../../var/sms/')
-    context.mail_path = os.getcwd() +  '/var/mail/'
+    # context.sms_path = os.path.join(os.path.dirname(behaving.__file__), '../../var/sms/')
+    context.mail_path = os.getcwd() + '/var/mail/'
     benv.before_all(context)
-    i = int(random()*10000000)
-    #TEST_EMAIL = "tester@mist.io"
+    i = int(random() * 10000000)
+    # TEST_EMAIL = "tester@mist.io"
     TEST_NAME = 'John Doe%s' % i
-    TEST_COMPANY = 'Doe%s Inc' %i
+    TEST_COMPANY = 'Doe%s Inc' % i
     context.name = TEST_NAME
     context.company = TEST_COMPANY
     context.email = TEST_EMAIL
@@ -117,10 +115,8 @@ def before_all(context):
     create_admin_user()
 
 
-
 def after_all(context):
     benv.after_all(context)
-
 
 
 def before_feature(context, feature):
@@ -143,6 +139,7 @@ def before_scenario(context, scenario):
     PERSONAS = pickle.load(open(pickle_file, "rb"))
 
     context.personas = PERSONAS
+
 
 def after_scenario(context, scenario):
     benv.after_scenario(context, scenario)
