@@ -5,8 +5,6 @@ Feature: SSO Login
     Background:
         When I visit mist.io
         And I wait for 5 seconds
-        Given There is no user in the db with email "GOOGLE_TEST_EMAIL"
-        Given There is no user in the db with email "GITHUB_TEST_EMAIL"
 
     @web
     Scenario: Register with Google
