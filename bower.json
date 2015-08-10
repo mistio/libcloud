@@ -27,10 +27,6 @@
         "requirejs-text": "~2.0.14"
     },
     "resolutions": {
-        "ember": "~1.13.4",
-        "ember-load-initializers": "0.1.5",
-        "ember-data": "1.13.5",
-        "ember-qunit": "0.4.1",
         "jquery": "~2.1.4"
     }
 }
