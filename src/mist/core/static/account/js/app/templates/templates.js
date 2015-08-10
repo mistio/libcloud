@@ -117,10 +117,22 @@ helpers = this.merge(helpers, Ember.Handlebars.helpers); data = data || {};
 function program1(depth0,data) {
   
   
-  data.buffer.push("\n                        <div class=\"ajax-loader\"></div>\n                    ");
+  data.buffer.push("Change Password");
   }
 
 function program3(depth0,data) {
+  
+  
+  data.buffer.push("Set Password");
+  }
+
+function program5(depth0,data) {
+  
+  
+  data.buffer.push("\n                        <div class=\"ajax-loader\"></div>\n                    ");
+  }
+
+function program7(depth0,data) {
   
   var buffer = '';
   data.buffer.push("\n                ");
@@ -131,7 +143,7 @@ function program3(depth0,data) {
   return buffer;
   }
 
-function program5(depth0,data) {
+function program9(depth0,data) {
   
   var buffer = '';
   data.buffer.push("\n    <div id=\"invoice\" data-role=\"collapsible\" data-collapsed=\"true\">\n        <h3>Invoice and Payments</h3>\n        <div class=\"details-container\">\n            <div data-role=\"fieldcontain\">\n                <label for=\"current-card\">Your credit card:</label>\n                ");
@@ -148,16 +160,16 @@ function program5(depth0,data) {
   return buffer;
   }
 
-function program7(depth0,data) {
+function program11(depth0,data) {
   
   var buffer = '', stack1;
   data.buffer.push("\n    <div id=\"subscription-history\" data-role=\"collapsible\" data-collapsed=\"true\">\n        <h3>Subscription History</h3>\n        <div class=\"plan-records\">\n            <div class=\"plan-record plan-end head\">\n                <span class=\"plan-date\">Date</span>\n                <span class=\"plan-title\">Plan</span>\n                <span class=\"plan-head-action plan-title\">Action</span>\n            </div>\n            ");
-  stack1 = helpers.each.call(depth0, "Mist.subscriptionController.content", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(8, program8, data),contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers.each.call(depth0, "Mist.subscriptionController.content", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(12, program12, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n        </div>\n    </div>\n    ");
   return buffer;
   }
-function program8(depth0,data) {
+function program12(depth0,data) {
   
   var buffer = '', stack1;
   data.buffer.push("\n                <div ");
@@ -171,7 +183,7 @@ function program8(depth0,data) {
   stack1 = helpers._triageMustache.call(depth0, "title", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n                    ");
-  stack1 = helpers['if'].call(depth0, "isTrial", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(11, program11, data),fn:self.program(9, program9, data),contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers['if'].call(depth0, "isTrial", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(15, program15, data),fn:self.program(13, program13, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n                    </span>\n                    <span class=\"plan-action\">");
   stack1 = helpers._triageMustache.call(depth0, "planAction", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data});
@@ -179,28 +191,34 @@ function program8(depth0,data) {
   data.buffer.push("</span>\n                </div>\n            ");
   return buffer;
   }
-function program9(depth0,data) {
+function program13(depth0,data) {
   
   
   data.buffer.push("\n                        (trial)\n                    ");
   }
 
-function program11(depth0,data) {
+function program15(depth0,data) {
   
   var buffer = '', stack1;
   data.buffer.push(" ");
-  stack1 = helpers['if'].call(depth0, "promo_code", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(12, program12, data),contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers['if'].call(depth0, "promo_code", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(16, program16, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push(" ");
   return buffer;
   }
-function program12(depth0,data) {
+function program16(depth0,data) {
   
   
   data.buffer.push("\n                        (promo)\n                    ");
   }
 
-function program14(depth0,data) {
+function program18(depth0,data) {
+  
+  
+  data.buffer.push("\n            <label for=\"current-password\">Current Password:</label>\n            <input type=\"password\" data-mini=\"true\" id=\"current-password\"/>\n        ");
+  }
+
+function program20(depth0,data) {
   
   
   data.buffer.push("\n            <div class=\"ajax-loader\"></div>\n        ");
@@ -215,7 +233,10 @@ function program14(depth0,data) {
   data.buffer.push(escapeExpression(helpers.action.call(depth0, "changePasswordClicked", {hash:{
     'target': ("view")
   },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">Change Password</a>\n    </div>\n\n    <!-- \n        \n        ACCOUNT DETAILS \n    \n    -->\n\n    <div id=\"account-details\" data-role=\"collapsible\" data-collapsed=\"true\">\n        <h3>Account Details</h3>\n        <div class=\"details-container\">\n            <div data-role=\"fieldcontain\">\n                <label for=\"details-first-name\">What's your first name?</label>\n                ");
+  data.buffer.push(">\n           ");
+  stack1 = helpers['if'].call(depth0, "view.hasPass", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(3, program3, data),fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],data:data});
+  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
+  data.buffer.push("</a>\n    </div>\n\n    <!--\n\n        ACCOUNT DETAILS\n\n    -->\n\n    <div id=\"account-details\" data-role=\"collapsible\" data-collapsed=\"true\">\n        <h3>Account Details</h3>\n        <div class=\"details-container\">\n            <div data-role=\"fieldcontain\">\n                <label for=\"details-first-name\">What's your first name?</label>\n                ");
   data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.TextField", {hash:{
     'id': ("details-first-name"),
     'valueBinding': ("Mist.detailsController.detailsFirstName")
@@ -233,23 +254,29 @@ function program14(depth0,data) {
   data.buffer.push("\n            </div>\n            <div data-role=\"fieldcontain\">\n                <label for=\"details-country\">Where is your business located?</label>\n                <select id=\"details-country\">\n                    ");
   data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.CountriesView", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data})));
   data.buffer.push("\n                </select>\n            </div>\n            <div data-role=\"fieldcontain\">\n                <label for=\"details-num-of-people\">How many people work there?</label>\n                <select id=\"details-num-of-people\">\n                    <option value=\"\">-- Select --</option>\n                    <option value=\"1-5\">1-5</option>\n                    <option value=\"6-20\">6-20</option>\n                    <option value=\"21-100\">21-100</option>\n                    <option value=\"100+\">100+</option>\n                </select>\n            </div>\n            <div data-role=\"fieldcontain\">\n                <label for=\"details-num-of-servers\">How many servers do you have?</label>\n                <select id=\"details-num-of-servers\">\n                    <option value=\"\">-- Select --</option>\n                    <option value=\"1-5\">1-5</option>\n                    <option value=\"6-20\">6-20</option>\n                    <option value=\"21-100\">21-100</option>\n                    <option value=\"100+\">100+</option>\n                </select>\n            </div>\n            <div data-role=\"fieldcontain\">\n                <label id=\"details-loader\" for=\"save-details\">\n                    ");
-  stack1 = helpers['if'].call(depth0, "Mist.detailsController.savingDetails", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],data:data});
+  stack1 = helpers['if'].call(depth0, "Mist.detailsController.savingDetails", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(5, program5, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n                </label>\n                <div id=\"save-details\">\n                    <a data-role=\"button\"\n                       data-theme=\"d\"\n                       ");
   data.buffer.push(escapeExpression(helpers.action.call(depth0, "saveDetails", {hash:{
     'target': ("view")
   },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
-  data.buffer.push(">Save Details</a>\n                </div>\n            </div>\n        </div>\n    </div>\n\n    <!--\n        \n        BILLING\n        \n    -->\n\n    <div id=\"billing\" data-role=\"collapsible\" data-collapsed=\"false\">\n        <h3>Billing</h3>\n        <div>\n            ");
-  stack1 = helpers.each.call(depth0, "Mist.plansController.content", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(3, program3, data),contexts:[depth0],types:["ID"],data:data});
+  data.buffer.push(">Save Details</a>\n                </div>\n            </div>\n        </div>\n    </div>\n\n    <!--\n\n        BILLING\n\n    -->\n\n    <div id=\"billing\" data-role=\"collapsible\" data-collapsed=\"false\">\n        <h3>Billing</h3>\n        <div>\n            ");
+  stack1 = helpers.each.call(depth0, "Mist.plansController.content", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(7, program7, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
-  data.buffer.push("\n        </div>\n    </div>\n\n    <!--\n        \n        INVOICE AND PAYMENTS\n        \n    -->\n\n    ");
-  stack1 = helpers['if'].call(depth0, "Mist.detailsController.detailsCreditCard", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(5, program5, data),contexts:[depth0],types:["ID"],data:data});
+  data.buffer.push("\n        </div>\n    </div>\n\n    <!--\n\n        INVOICE AND PAYMENTS\n\n    -->\n\n    ");
+  stack1 = helpers['if'].call(depth0, "Mist.detailsController.detailsCreditCard", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(9, program9, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
-  data.buffer.push("\n\n    <!-- \n        \n        SUBSCRIPTION HISTORY\n    \n    -->\n\n    ");
-  stack1 = helpers['if'].call(depth0, "Mist.plan_records", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(7, program7, data),contexts:[depth0],types:["ID"],data:data});
+  data.buffer.push("\n\n    <!--\n\n        SUBSCRIPTION HISTORY\n\n    -->\n\n    ");
+  stack1 = helpers['if'].call(depth0, "Mist.plan_records", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(11, program11, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
-  data.buffer.push("\n\n</div>\n\n\n<div id=\"change-password-dialog\" class=\"large-popup\" data-role=\"popup\" data-overlay-theme=\"b\" data-transition=\"flip\">\n    <div data-role=\"header\" data-theme=\"b\">\n        <h1>Change password</h1>\n    </div>\n    <div data-role=\"content\" data-theme=\"a\">\n        <label for=\"current-password\">Current Password:</label>\n        <input type=\"password\" data-mini=\"true\" id=\"current-password\"/>\n        <label for=\"new-password\">New Password:</label>\n        <input type=\"password\" data-mini=\"true\" id=\"new-password\"/>\n        <label for=\"repeat-password\">Confirm New Password:</label>\n        <input type=\"password\" data-mini=\"true\" id=\"repeat-password\"/>\n        ");
-  stack1 = helpers['if'].call(depth0, "view.savingPassword", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(14, program14, data),contexts:[depth0],types:["ID"],data:data});
+  data.buffer.push("\n\n</div>\n\n\n<div id=\"change-password-dialog\" class=\"large-popup\" data-role=\"popup\" data-overlay-theme=\"b\" data-transition=\"flip\">\n    <div data-role=\"header\" data-theme=\"b\">\n        <h1>");
+  stack1 = helpers['if'].call(depth0, "view.hasPass", {hash:{},hashTypes:{},hashContexts:{},inverse:self.program(3, program3, data),fn:self.program(1, program1, data),contexts:[depth0],types:["ID"],data:data});
+  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
+  data.buffer.push("</h1>\n    </div>\n    <div data-role=\"content\" data-theme=\"a\">\n\n        ");
+  stack1 = helpers['if'].call(depth0, "view.hasPass", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(18, program18, data),contexts:[depth0],types:["ID"],data:data});
+  if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
+  data.buffer.push("\n\n        <label for=\"new-password\">New Password:</label>\n        <input type=\"password\" data-mini=\"true\" id=\"new-password\"/>\n        <label for=\"repeat-password\">Confirm New Password:</label>\n        <input type=\"password\" data-mini=\"true\" id=\"repeat-password\"/>\n        ");
+  stack1 = helpers['if'].call(depth0, "view.savingPassword", {hash:{},hashTypes:{},hashContexts:{},inverse:self.noop,fn:self.program(20, program20, data),contexts:[depth0],types:["ID"],data:data});
   if(stack1 || stack1 === 0) { data.buffer.push(stack1); }
   data.buffer.push("\n        <div class=\"btn-full ok-cancel\" data-role=\"controlgroup\" data-type=\"horizontal\">\n            <button id=\"button-back-password\" ");
   data.buffer.push(escapeExpression(helpers.action.call(depth0, "closePasswordDialog", {hash:{
@@ -290,7 +317,7 @@ function program14(depth0,data) {
   },hashTypes:{'target': "STRING"},hashContexts:{'target': depth0},contexts:[depth0],types:["STRING"],data:data})));
   data.buffer.push(">OK</button>\n    </div>\n</div>\n\n");
   data.buffer.push(escapeExpression(helpers.view.call(depth0, "Mist.MessageBoxView", {hash:{},hashTypes:{},hashContexts:{},contexts:[depth0],types:["ID"],data:data})));
-  data.buffer.push("\n\n\n<div id=\"please-wait\" class=\"text-align\" data-role=\"popup\" data-overlay-theme=\"a\" data-dismissible=\"false\">\n    <div data-role=\"header\" data-theme=\"b\">\n        <h1>Loading</h1>\n    </div>\n    <div data-role=\"content\" data-theme=\"a\">\n        <p>Please wait ...</p>\n        <div class=\"ajax-loader\"></div>\n    </div>\n</div>");
+  data.buffer.push("\n\n\n<div id=\"please-wait\" class=\"text-align\" data-role=\"popup\" data-overlay-theme=\"a\" data-dismissible=\"false\">\n    <div data-role=\"header\" data-theme=\"b\">\n        <h1>Loading</h1>\n    </div>\n    <div data-role=\"content\" data-theme=\"a\">\n        <p>Please wait ...</p>\n        <div class=\"ajax-loader\"></div>\n    </div>\n</div>\n");
   return buffer;
   
 });
