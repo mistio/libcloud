@@ -250,7 +250,8 @@ def account(request):
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
         'csrf_token': json.dumps(get_csrf_token(request)),
         'is_ibm_user': json.dumps(user.is_ibm_user),
-        'ibm_marketplace_url': json.dumps(config.IBM_MARKETPLACE_URL)
+        'ibm_marketplace_url': json.dumps(config.IBM_MARKETPLACE_URL),
+        'has_pass': json.dumps(user.password is not None and user.password != '')
     }
 
 
@@ -395,14 +396,14 @@ def update_user_settings(request):
         current_password = params.get('current_password', '')
         password = params.get('password', '')
         # check if current_password provided
-        if not current_password:
+        if not current_password and (user.password and user.password != ''):
             raise RequiredParameterMissingError("Current password")
-        # check if current_password valid
-        if not user.check_password(current_password):
-            raise UnauthorizedError("Invalid current password")
         # check if new password provided
         if not password:
             raise RequiredParameterMissingError("New password")
+        # check if current_password valid
+        if not user.check_password(current_password):
+            raise UnauthorizedError("Invalid current password")
         # set new password
         user.set_password(password)
         return {}

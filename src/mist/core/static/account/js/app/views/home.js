@@ -10,7 +10,7 @@ define('app/views/home', ['app/views/templated'],
             /**
              *  Properties
              */
-
+            hasPass: HAS_PASS,
 
 
             /**
@@ -171,17 +171,20 @@ define('app/views/home', ['app/views/templated'],
 
 
                 submitPassword: function() {
-                    if (!($('#current-password').val() && $('#new-password').val() && $('#repeat-password').val())) {
-                        Mist.notificationController.notify('Error: Password is empty');
+                    if (this.get('hasPass') && !($('#current-password').val() && $('#new-password').val() && $('#repeat-password').val())) {
+                        Mist.notificationController.notify('Error: Password is empty1');
                         $('#current-password').focus();
-                    } else if ($('#new-password').val() !== $('#repeat-password').val()) {
-                        Mist.notificationController.notify('Error: Passwords do not mach');
+                    } else if (!this.get('hasPass') && !($('#new-password').val() &&  $('#repeat-password').val())) {
+                        Mist.notificationController.notify('Error: Password is empty2');
                         $('#new-password').focus();
                     } else if ($('#new-password').val().length < 6) {
                         Mist.notificationController.notify('Error: Password too short');
                         $('#new-password').focus();
                     } else if (((!($('#new-password').val().match(/([0-9])/))) && (!($('#new-password').val().match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!($('#new-password').val().match(/([a-zA-Z])/)))) {
                         Mist.notificationController.notify('Error: Password should have at least one special character or number and a letter');
+                        $('#new-password').focus();
+                    } else if ($('#new-password').val() !== $('#repeat-password').val()) {
+                        Mist.notificationController.notify('Error: Passwords do not mach');
                         $('#new-password').focus();
                     } else {
                         $('#change-password-dialog .ajax-loader').show();
@@ -191,7 +194,7 @@ define('app/views/home', ['app/views/templated'],
                         this.set('savingPassword', true);
                         Mist.ajax.POST('/account', {
                             "action": 'update_password',
-                            "current_password": $('#current-password').val(),
+                            "current_password": that.get('hasPass') ? $('#current-password').val() : '',
                             "password": $('#new-password').val()
                         }).success(function() {
                             $('#change-password-dialog .ajax-loader').hide();
@@ -200,6 +203,7 @@ define('app/views/home', ['app/views/templated'],
                             $('#new-password').val('');
                             $('#repeat-password').val('');
                             $('#change-password-dialog').popup('close');
+                            that.set('hasPass', true);
                         }).error(function(message) {
                             Mist.notificationController.notify(message);
                             $('#change-password-dialog .ajax-loader').hide();

@@ -249,19 +249,20 @@ class SocialAuthUser(OODict):
         if email:
             query['email'] = email
 
-        log.info('Searching for SocialAuthUser with parameters %s, %s, %s and query will be %s' % (
-        uid, provider, email, query))
+        log.info('Searching for SocialAuthUser with parameters %s, %s, %s and '
+                 'query will be %s' % (uid, provider, email, query))
         conn = MongoClient(config.MONGO_URI)
         db = conn['mist']
         cursor = db.users.find(query)
         log.info('Size of mongo cursor is %s' % cursor.count())
         if cursor.count() > 1:
             raise SystemError(
-                'More than one users with the same external authentication credentials %s exists!!!!' % query)
+                'More than one users with the same external authentication '
+                'credentials %s exists!!!!' % query)
         elif cursor.count() == 0:
             raise UserNotFoundError
         user_dict = cursor[0]
-        log.info('User returned is %s' % user_dict)
+        log.info('User returned is %s' % user_dict['email'])
         return User(_dict=user_dict)
 
 
@@ -357,21 +358,21 @@ class User(mist.io.model.User):
         This will also update the password if it's using a deprecated scheme.
 
         """
-        if not self.password:
-            log.error("empty password in the db, this should never happen")
-            return False
-        elif not password:
-            return False
-        ok, new_hash = pwd_context.verify_and_update(password, self.password)
-        if not ok:
-            return False
-        if new_hash:
-            # hashed password was using a deprecated scheme, update it
-            log.info("Updating user's password.")
-            with self.lock_n_load():
-                self.password = new_hash
-                self.save()
-        return True
+        if self.password and self.password != '':
+            if not password or password == '':
+                return False
+            ok, new_hash = pwd_context.verify_and_update(password, self.password)
+            if not ok:
+                return False
+            if new_hash:
+                # hashed password was using a deprecated scheme, update it
+                log.info("Updating user's password.")
+                with self.lock_n_load():
+                    self.password = new_hash
+                    self.save()
+            return True
+        else:
+            return not password or password == ''
 
     def resolve_uuid(self, uuid):
         for backend_id, backend in self.backends.items():
@@ -400,7 +401,8 @@ class User(mist.io.model.User):
         return scripts
 
     def __eq__(self, other):
-        return isinstance(other, self.__class__) and self._dict == other._dict
+        return isinstance(other, self.__class__) and \
+               self._dict['_id'] == other._dict['_id']
 
     def __ne__(self, other):
         return not self.__eq__(other)

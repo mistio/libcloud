@@ -13,7 +13,7 @@ define('app/views/user_menu', ['app/views/templated'],
 
             //TODO: change the logo_splash.png to user.png
             gravatarURL: EMAIL && ('https://www.gravatar.com/avatar/' + md5(EMAIL) + '?d=' +
-                  encodeURIComponent('https://mist.io/resources/images/sprite-images/user.png') +'&s=36'),
+                  encodeURIComponent('https://mist.io/resources/images/sprite-images/user.png') +'&s=' + (window.devicePixelRatio > 1.5 ? 72 : 36)),
 
 
             /**
