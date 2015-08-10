@@ -1,6 +1,7 @@
 from mist.core.tests.gui.features.steps.login import *
 from mist.core.helpers import user_from_email
 from mist.core.exceptions import UserNotFoundError
+from selenium.common.exceptions import NoSuchElementException
 
 
 @when(u'I visit "{page}" until "{element_id}" loads')
@@ -69,3 +70,20 @@ def check_if_user_exists(context, email):
     raise ValueError("There is already a user with that email in the database. "
                      "Aborting!")
 
+@given(u'I am not logged in to mist.io')
+def step_impl(context):
+    """
+    Checks to see if it is currently logged in to mist.io
+    and if it is it logs out
+    :param context:
+    :return:
+    """
+    try:
+        gravatar = context.browser.find_element_by_id("me-btn")
+        if gravatar:
+            context.execute_steps(u'''
+            When I click the Gravatar
+            When I click the "Logout" button
+            And I wait for 3 seconds''')
+    except NoSuchElementException as e:
+        pass

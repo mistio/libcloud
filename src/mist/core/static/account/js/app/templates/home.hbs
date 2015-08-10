@@ -18,13 +18,14 @@
         <a id="change-password"
            data-role="button"
            data-theme="d"
-           {{action "changePasswordClicked" target="view"}}>Change Password</a>
+           {{action "changePasswordClicked" target="view"}}>
+           {{#if view.hasPass}}Change Password{{else}}Set Password{{/if}}</a>
     </div>
 
-    <!-- 
-        
-        ACCOUNT DETAILS 
-    
+    <!--
+
+        ACCOUNT DETAILS
+
     -->
 
     <div id="account-details" data-role="collapsible" data-collapsed="true">
@@ -90,9 +91,9 @@
     </div>
 
     <!--
-        
+
         BILLING
-        
+
     -->
 
     <div id="billing" data-role="collapsible" data-collapsed="false">
@@ -105,9 +106,9 @@
     </div>
 
     <!--
-        
+
         INVOICE AND PAYMENTS
-        
+
     -->
 
     {{#if Mist.detailsController.detailsCreditCard}}
@@ -133,10 +134,10 @@
     </div>
     {{/if}}
 
-    <!-- 
-        
+    <!--
+
         SUBSCRIPTION HISTORY
-    
+
     -->
 
     {{# if Mist.plan_records}}
@@ -170,11 +171,15 @@
 
 <div id="change-password-dialog" class="large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
     <div data-role="header" data-theme="b">
-        <h1>Change password</h1>
+        <h1>{{#if view.hasPass}}Change Password{{else}}Set Password{{/if}}</h1>
     </div>
     <div data-role="content" data-theme="a">
-        <label for="current-password">Current Password:</label>
-        <input type="password" data-mini="true" id="current-password"/>
+
+        {{#if view.hasPass}}
+            <label for="current-password">Current Password:</label>
+            <input type="password" data-mini="true" id="current-password"/>
+        {{/if}}
+
         <label for="new-password">New Password:</label>
         <input type="password" data-mini="true" id="new-password"/>
         <label for="repeat-password">Confirm New Password:</label>

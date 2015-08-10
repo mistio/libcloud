@@ -221,7 +221,7 @@ IBM_CONSUMER_KEY = settings.get('IBM_CONSUMER_KEY')
 IBM_CONSUMER_SECRET = settings.get('IBM_CONSUMER_SECRET')
 """ This boolean can be set to False when testing the service to prevent verification of requests"""
 VERIFY_IBM_REQUESTS = True
-IBM_MARKETPLACE_URL = "https://marketplace.ibmcloud.com/"
+IBM_MARKETPLACE_URL = "https://marketplace.ibmcloud.com/account/apps"
 
 
 """
@@ -249,7 +249,7 @@ SOCIAL_AUTH_SETTINGS = {
     'SOCIAL_AUTH_STORAGE': 'mist.core.social_auth.MistSocialAuthStorage',
     'SOCIAL_AUTH_USER_MODEL': 'mist.core.model.User',
     'SOCIAL_AUTH_STRATEGY': 'mist.core.social_auth.BeakerStrategy',
-    'SOCIAL_AUTH_USER_FIELDS': ['username', 'verified_emails'],
+    'SOCIAL_AUTH_USER_FIELDS': ['username', 'verified_emails', 'request', 'backend'],
     # the LOGGEDIN_FUNCTION is only used when the user is trying to disconnect
     # to make sure that he is logged in. currently it is not used
     'SOCIAL_AUTH_LOGGEDIN_FUNCTION': 'mist.core.social_auth.login_required',

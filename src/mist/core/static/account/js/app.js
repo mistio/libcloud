@@ -129,6 +129,7 @@ var loadApp = function(
     App.set('email', EMAIL);
     App.set('firstName', FIRST_NAME);
     App.set('lastName', LAST_NAME);
+    App.set('hasPass', HAS_PASS);
     App.set('country', COUNTRY);
     App.set('number_of_servers', NUMBER_OF_SERVERS);
     App.set('number_of_people', NUMBER_OF_PEOPLE);

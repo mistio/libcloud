@@ -43,6 +43,7 @@
 
 #me-btn img {
     border-radius: 2em;
+    width: 36px;
 }
 
 
@@ -568,6 +569,11 @@
 
 #prompt-dialog .ui-btn {
     margin-top: 20px;
+}
+
+#change-password-dialog .ui-mini {
+    margin-left: 0;
+    margin-right: 0;
 }
 
 /* Rules that seem invalid
