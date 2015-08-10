@@ -16,12 +16,13 @@ require.config({
         ember: '../../dist/ember/ember.prod',
         templates: '../../dist/templates',
         socket: '../../dist/sockjs/sockjs.min',
+        md5: '../../dist/md5/build/md5.min',
         common: '../../dist/common',
         multiplex: '../../dist/multiplex',
         init: 'init'
     },
     deps: ['jquery', 'common'],
-    callback: function () {
+    callback: function() {
         fontTest = $('#font-test')
         handleMobileInit();
         appLoader.init(LOADER_STEPS);
@@ -33,11 +34,11 @@ require.config({
     }
 });
 
-var LOADER_STEPS =  {
+var LOADER_STEPS = {
     'load ember': {
         before: [],
-        exec: function () {
-            require(['ember'], function () {
+        exec: function() {
+            require(['ember'], function() {
                 extendEmberView();
                 appLoader.complete('load ember');
             });
@@ -45,8 +46,8 @@ var LOADER_STEPS =  {
     },
     'load files': {
         before: [],
-        exec: function () {
-            loadFiles(function () {
+        exec: function() {
+            loadFiles(function() {
                 appLoader.buffer.files = Array.prototype.slice.call(arguments);
                 appLoader.complete('load files');
             });
@@ -54,24 +55,24 @@ var LOADER_STEPS =  {
     },
     'load jqm': {
         before: ['load ember'],
-        exec: function () {
-            require(['jqm'], function () {
+        exec: function() {
+            require(['jqm'], function() {
                 appLoader.complete('load jqm');
             });
         }
     },
     'load templates': {
         before: ['load ember', 'load files'],
-        exec: function () {
-            appLoader.buffer.files[0](function () {
+        exec: function() {
+            appLoader.buffer.files[0](function() {
                 appLoader.complete('load templates');
             });
         }
     },
     'init app': {
         before: ['load templates'],
-        exec: function () {
-            loadApp.apply(null, [function () {
+        exec: function() {
+            loadApp.apply(null, [function() {
                 Mist.set('ajax', Ajax(CSRF_TOKEN));
                 appLoader.complete('init app');
             }].concat(appLoader.buffer.files));
@@ -80,7 +81,7 @@ var LOADER_STEPS =  {
 };
 
 // Load our app
-var loadFiles = function (callback) {
+var loadFiles = function(callback) {
     require([
         'templates',
         'app/views/home',
