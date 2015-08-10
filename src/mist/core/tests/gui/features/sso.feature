@@ -12,7 +12,7 @@ Feature: SSO Login
         When I click the "TRY NOW FOR FREE" button in the splash page
         And I wait for 1 seconds
         When I click the "Sign up with Google" button
-        And I wait for 15 seconds
+        And I wait for 20 seconds
         Then I input my "GOOGLE_TEST_EMAIL" in the field with id "Email"
         And I press the button with id "next"
         And I wait for 1 seconds
