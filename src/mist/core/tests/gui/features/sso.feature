@@ -9,14 +9,6 @@ Feature: SSO Login
         Given There is no user in the db with email "GITHUB_TEST_EMAIL"
 
     @web
-    Scenario: Check that Both External Authentication Signup Buttons are visible
-
-        When I click the "TRY NOW FOR FREE" button in the splash page
-        And I wait for 1 seconds
-        Then I should see a button that contains "Sign up with Google"
-        Then I should see a button that contains "Sign up with Github"
-
-    @web
     Scenario: Register with Google
 
         When I click the "TRY NOW FOR FREE" button in the splash page
