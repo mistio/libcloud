@@ -4,10 +4,11 @@ Feature: SSO Login
 
     Background:
         When I visit mist.io
-        And I wait for 5 seconds
+        And I wait for 25 seconds
+        Given I am not logged in to mist.io
 
     @web
-    Scenario: Register with Google
+    Scenario: Login with Google
 
         When I click the "TRY NOW FOR FREE" button in the splash page
         And I wait for 1 seconds
@@ -26,7 +27,7 @@ Feature: SSO Login
 
 
     @web
-    Scenario: Register with Github
+    Scenario: Login with Github
 
         When I click the "TRY NOW FOR FREE" button in the splash page
         And I wait for 1 seconds
