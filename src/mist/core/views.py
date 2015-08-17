@@ -609,7 +609,8 @@ def splash_layout():
 def about(request):
     return {'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
-            'tos': config.TOS}
+            'tos': config.TOS,
+            'csrf_token': json.dumps(get_csrf_token(request))}
 
 
 @view_config(route_name='pledge', renderer='templates/pledge.pt')
@@ -624,7 +625,8 @@ def pricing(request):
     """User visits pricing page."""
     return {'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
-            'tos': config.TOS}
+            'tos': config.TOS,
+            'csrf_token': json.dumps(get_csrf_token(request))}
 
 
 @view_config(route_name='plans', renderer='json')
@@ -701,7 +703,7 @@ def login(request):
     local url upon successfull authentication.
 
     There is also an optional 'service' parameter, mainly meant to be used for
-    SSO. 
+    SSO.
 
     """
     session = request.environ['beaker.session']
@@ -798,7 +800,7 @@ def login_get(request):
     local url upon successfull authentication.
 
     There is also an optional 'service' parameter, mainly meant to be used for
-    SSO. 
+    SSO.
 
     """
     # check if user sent a GET instead of POST, process it accordingly
