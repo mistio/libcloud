@@ -203,9 +203,6 @@ module.exports = function(grunt) {
                 link: 'dist/mist_account' + timestamp + '.js'
             }
         },
-		clean : [
-			'dist/mist*'
-		],
         'string-replace': {
             version: {
                 files: {
