@@ -2,10 +2,9 @@
 Feature: Login Scenarios
 
   Background:
-    When I visit the splash page
+    When I visit mist.io
 
   Scenario: Sign Up success
-    And I wait for 5 seconds
     When I click the "TRY NOW FOR FREE" button in the splash page
     And I wait for 2 seconds
     And I fill in my sign up info
@@ -21,7 +20,6 @@ Feature: Login Scenarios
     And I click the "Logout" button
 
   Scenario: Forgot password
-    And I wait for 5 seconds
     When I click the "SIGN IN" button in the splash page
     And I click that I forgot my password
     And I wait for 1 seconds

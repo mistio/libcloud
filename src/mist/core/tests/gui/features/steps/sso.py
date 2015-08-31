@@ -1,32 +1,34 @@
 from mist.core.tests.gui.features.steps.login import *
 from mist.core.helpers import user_from_email
 from mist.core.exceptions import UserNotFoundError
-from selenium.common.exceptions import NoSuchElementException
 
 
-@when(u'I visit "{page}" until "{element_id}" loads')
-def visit_page_and_wait_for_load(context, page, element_id):
-    url = context.mist_configuration.get(page, None)
-    if not url:
-        raise ValueError("No such page identifier has been configured(%s)",
-                         page)
+@when(u'There is no user with email "{user_email}"')
+def step_impl(context, user_email):
+    """
+    dummy function for now
+    """
     try:
-        context.browser.get(url)
-        end_time = time() + 10
-        while time() < end_time:
-            some_element = context.browser.find_element_by_id(element_id)
-            display = some_element.value_of_css_property("display")
-            if 'none' in display:
-                return
-            sleep(2)
-        assert False, u'Page took longer than %s seconds to load' % str(10)
-    except:
-        sleep(5)
+        user = user_from_email(user_email)
+        user.delete()
+    except UserNotFoundError:
+        pass
+
+
+@when(u'There is a user with email "{user_email}"')
+def step_impl(context, user_email):
+    """
+    dummy function for now
+    """
+    try:
+        user_from_email(user_email)
+    except UserNotFoundError:
+        pass
 
 
 @then(u'I input my "{email}" in the field with id "{element_id}"')
 def give_input_to_a_field(context, email, element_id):
-    email = context.mist_configuration.get(email, None)
+    email = context.mist_config.get(email, None)
     if not email:
         raise ValueError("No such email has been configured(%s)", email)
     field = context.browser.find_element_by_id(element_id)
@@ -37,6 +39,12 @@ def give_input_to_a_field(context, email, element_id):
 
 @then(u'I press the button with id "{button_id}"')
 def press_button_with_id(context, button_id):
+    """
+    This is a function for the Google login form
+    :param context:
+    :param button_id:
+    :return:
+    """
     button = context.browser.find_element_by_id(button_id)
     if not button:
         raise ValueError("Could not find any button with id %s", button_id)
@@ -50,7 +58,8 @@ def press_button_with_id(context):
     :param context:
     :return:
     """
-    button = context.browser.execute_script("return $('#login > form > div.auth-form-body > input.btn')")
+    button = context.browser.execute_script("return $('#login > form > "
+                                            "div.auth-form-body > input.btn')")
     if not button:
         raise ValueError("Could not find Sign In button in github form")
     if type(button) == list and len(button) > 1:
@@ -58,32 +67,47 @@ def press_button_with_id(context):
     button[0].click()
 
 
-@given(u'There is no user in the db with email "{email}"')
-def check_if_user_exists(context, email):
-    email = context.mist_configuration.get(email, None)
-    if not email:
-        raise ValueError("No such email found in the configuration")
-    try:
-        user_from_email(email)
-    except UserNotFoundError:
-        return
-    raise ValueError("There is already a user with that email in the database. "
-                     "Aborting!")
+@then(u'I do the Google login')
+def do_google_login(context):
+    """
+    this function will check whether or not the test has been forwarded to the
+    google authentication page or to the mist plash page and act
+    accordingly
+    """
+    if not str(context.browser.current_url).startswith(context.mist_config['MIST_URL']):
+        context.execute_steps(u'''
+            Then I input my "GOOGLE_TEST_EMAIL" in the field with id "Email"
+            And I press the button with id "next"
+            And I wait for 1 seconds
+            Then I input my "GOOGLE_TEST_EMAIL_PASSWORD" in the field with id "Passwd"
+            And I press the button with id "signIn"
+            And I wait for 5 seconds
+            Then I wait for the mist.io splash page to load
+        ''')
+    else:
+        context.execute_steps(u'''
+            Then I wait for 5 seconds
+            Then I wait for the mist.io splash page to load
+        ''')
 
-@given(u'I am not logged in to mist.io')
-def step_impl(context):
+
+@then(u'I do the Github login')
+def do_github_login(context):
     """
-    Checks to see if it is currently logged in to mist.io
-    and if it is it logs out
-    :param context:
-    :return:
+    this function will check whether or not the test has been forwarded to the
+    github authentication page or to the mist plash page and act
+    accordingly
     """
-    try:
-        gravatar = context.browser.find_element_by_id("me-btn")
-        if gravatar:
-            context.execute_steps(u'''
-            When I click the Gravatar
-            When I click the "Logout" button
-            And I wait for 3 seconds''')
-    except NoSuchElementException as e:
-        pass
+    if not str(context.browser.current_url).startswith(context.mist_config['MIST_URL']):
+        context.execute_steps(u'''
+            Then I input my "GITHUB_TEST_EMAIL" in the field with id "login_field"
+            Then I input my "GITHUB_TEST_EMAIL_PASSWORD" in the field with id "password"
+            And I click the Sign In button in the Github form
+            And I wait for 5 seconds
+            Then I wait for the mist.io splash page to load
+        ''')
+    else:
+        context.execute_steps(u'''
+            Then I wait for 5 seconds
+            Then I wait for the mist.io splash page to load
+        ''')
