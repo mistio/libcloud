@@ -79,8 +79,6 @@ def login_click_link_in_email(context):
     links = URL_RE.findall(mail.get_payload().replace('=\n', ''))
     assert links, u'link not found'
     url = links[0]
-    # import ipdb
-    # ipdb.set_trace()
     context.browser.get(url)
 
 
