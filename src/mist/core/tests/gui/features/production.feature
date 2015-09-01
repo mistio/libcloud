@@ -3,19 +3,17 @@ Feature: Production
 
 
   Background:
-    Given production credentials
-    When I visit production
+    When I visit mist.io
 
   @alert
   Scenario: Production monitor/alert testing
     When I click the "SIGN IN" button in the splash page
     And I wait for 3 seconds
     And I fill my production credentials
-    And I wait for 2 seconds
     And I click the Sign in button to login
-    Then I should be logged in to production within 30 seconds
+    And I wait for 2 seconds
+    Then I wait for the mist.io splash page to load for max 30 seconds
 
-    When I wait for 10 seconds
     When I ensure "NephoScale" backend is enabled
     And I wait for 10 seconds
     Then Images counter should be greater than 0 within 80 seconds
@@ -44,7 +42,10 @@ Feature: Production
 
   @celery
   Scenario: Celery test with rebooting machine
-    Then I should be logged in to production within 30 seconds
+    Then I wait for the mist.io splash page to load for max 30 seconds
+    And I wait for 10 seconds
+    Then I logout
+    And I wait for 10 seconds
     Then Images counter should be greater than 0 within 80 seconds
     When I click the button that contains "Machines"
     And I choose the "testingmachine" machine
@@ -55,3 +56,25 @@ Feature: Production
     And I click the "Yes" button
     And I wait for 2 seconds
     Then "testingmachine" machine state should be "running" within 200 seconds
+
+#  @google_sso_registration
+#  Scenario: Test google authentication registration
+#    When I click the "SIGN IN" button in the splash page
+#    When I click the "Sign in with Google" button
+#    And I wait for 3 seconds
+#    Then I do the Google login
+#    Then I logout
+#
+##  @google_sso_signin
+##  Scenario: Test google authentication sign in
+#
+#  @github_sso_registration
+#  Scenario: Test github authentication registration
+#    When I click the "SIGN IN" button in the splash page
+#    When I click the "Sign in with Google" button
+#    And I wait for 3 seconds
+#    Then I do the Google login
+#    Then I logout
+
+#  @github_sso_signin
+#  Scenario: Test github authentication sign in
