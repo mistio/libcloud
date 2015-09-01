@@ -223,7 +223,7 @@
 }
 
 #billing .plan-discount-description, #billing .plan-discount-price {
-    color: green;
+    color: #64b247;
 }
 
 #billing .plan-expiration {
@@ -266,9 +266,21 @@
     padding-top: 10px;
     width: 100%;
     box-sizing: border-box;
+    font-size: 14px;
+    border-bottom: 1px solid #E4E4E4;
+    color: #7f7f7f;
+}
+
+#subscription-history .plan-record:hover {
+    background-color: #f2f2f2;
 }
 
 #subscription-history .plan-record.head {
+    background-color: #E4E4E4;
+    color: #444;
+}
+
+#subscription-history .plan-record.head:hover {
     background-color: #E4E4E4;
 }
 
@@ -284,27 +296,34 @@
     box-sizing: border-box;
 }
 
+@media only screen and  (max-width: 500px) {
+    #subscription-history .plan-record .plan-date {
+        padding-left: 20px;
+    }
+
+    #subscription-history .plan-record span {
+        vertical-align: middle;
+    }
+}
+
 #subscription-history .plan-record .plan-title,
 #subscription-history .plan-record .plan-action {
     width: 24%;
 }
 
 #subscription-history .plan-head-action {
-    color: black !important;
     text-align: right !important;
 }
 
-#subscription-history .plan-end {
-    border-bottom: 1px solid #CACACA;
-}
+
 
 #subscription-history .plan-action {
     text-align: right !important;
-    color: #026302;
+    color: #444;
 }
 
 #subscription-history .plan-end .plan-action {
-    color: #883438 !important;
+    color: #d96557 !important;
 }
 
 @media only screen and  (max-width: 340px) {
@@ -450,7 +469,7 @@
 }
 
 .details-required {
-    color: red;
+    color: #d96557;
     display: none;
     width: 10px;
     float: left;

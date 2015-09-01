@@ -7,19 +7,19 @@ define('app/controllers/subscription', ['app/models/plan_record', 'ember'],
     function(PlanRecord) {
         return Ember.Object.extend({
 
-            content: [],
+            model: [],
             promoCode: null,
             selectedPlan: null,
 
             load: function() {
                 var that = this;
                 Mist.plan_records.forEach(function(planRecord) {
-                    that.content.pushObject(PlanRecord.create(planRecord));
+                    that.model.pushObject(PlanRecord.create(planRecord));
                 });
             }.on('init'),
 
             reload: function() {
-                this.set('content', []);
+                this.set('model', []);
                 this.load();
             },
 

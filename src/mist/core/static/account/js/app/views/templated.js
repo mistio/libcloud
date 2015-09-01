@@ -17,7 +17,7 @@ define('app/views/templated', ['ember'],
             //
             //
 
-
+            
             init: function () {
 
                 this._super();
