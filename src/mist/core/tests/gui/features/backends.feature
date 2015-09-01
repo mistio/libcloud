@@ -2,7 +2,6 @@
 Feature: Add second-tier backends
 
   Background:
-    Given backends credentials
     Given Test user is added
     Given I am logged in to mist.io
 

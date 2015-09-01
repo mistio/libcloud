@@ -2,7 +2,6 @@
 Feature: Machines
 
   Background:
-    Given backends credentials
     Given Test user is added
     Given I am logged in to mist.io
     When I visit mist.io
