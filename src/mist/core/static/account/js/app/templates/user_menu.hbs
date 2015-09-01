@@ -1,16 +1,16 @@
 <a id="me-btn" {{action "meClicked" target=view}}>
-{{#if view.gravatarURL}}
-<img class="gravatar-image" src="{{view.gravatarURL}}" />
-{{else}}
-<span class="gravatar-image user"></span>
-{{/if}}
+	<span class="name">{{EMAIL}}</span>
+
+	{{#if view.gravatarURL}}
+		<img class="gravatar-image" src="{{view.gravatarURL}}" />
+	{{else}}
+		<span class="gravatar-image user"></span>
+	{{/if}}
 &nbsp;</a>
 
-<div id="user-menu-popup" class="ui-mini" data-role="popup" data-position-to="#me-btn" data-theme="a" data-overlay-theme="b" data-transition="flip">
+<div id="user-menu-popup" class="ui-mini" data-role="popup" data-position-to="#me-btn img" data-theme="a" data-overlay-theme="b" data-transition="flip">
 
-	{{#if Mist.authenticated}}
 	<div class="ui-header user-email">{{EMAIL}}</div>
-	{{/if}}
 
 	<ul class="ui-listview">
 
@@ -24,23 +24,8 @@
            class="ui-btn ui-btn-icon-left ui-mini icon-docs">
            Docs</a></li>
 
-        {{#if Mist.authenticated}}
-
-            <li><a class="ui-btn ui-btn-icon-left ui-mini icon-user"
-               href={{view.accountUrl}}
-               target={{view.isNotCore}}>Account</a></li>
-
-
-            {{#if Mist.isCore}}
-                <li><a class="ui-btn ui-btn-icon-left ui-mini icon-x"
-                    {{action "logoutClicked" target=view}}>Logout</a></li>
-            {{/if}}
-        {{else}}
-            {{#unless Mist.isCore}}
-                <li><a class="ui-btn ui-mini ui-btn-icon-left icon-lock"
-                    {{action "loginClicked" target=view}}>Login</a></li>
-            {{/unless}}
-        {{/if}}
+        <li><a class="ui-btn ui-btn-icon-left ui-mini icon-x"
+            {{action "logoutClicked" target=view}}>Logout</a></li>
 
     </ul>
 </div>

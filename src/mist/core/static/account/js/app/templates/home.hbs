@@ -1,255 +1,269 @@
-<div data-role="header" data-theme="b">
+<div id="account-page" data-role="page" class="ui-page-active">
+    <!-- Page header -->
+    <div data-role="header" data-theme="a">
+        <div class="header-grid">
+            <div class="ui-grid-b">
+                <div class="ui-block-a">
+                    <a href="/" class="responsive-button ui-btn icon-prev ui-alt-icon ui-caps
+                    ui-btn-icon-left ui-corner-all nav-back"><span>Home</span></a>
+                </div>
 
-    <a class="responsive-button" data-icon="home" href="/">Home</a>
+                <div class="ui-block-b">
+                    <h1 class="ui-title">My Account</h1>
+                </div>
 
-    <h1>mist.io - account settings</h1>
-
-    {{view Mist.UserMenuView}}
-
-</div>
-
-<div data-role="content" id="home">
-
-    <div id="email-container">
-        <h1 id="account-email">{{Mist.email}}</h1>
+                <div class="ui-block-c">
+                    <div class="user-menu">
+                        {{view Mist.UserMenuView}}
+                    </div>
+                </div>
+            </div>
+            <!-- /grid-b -->
+        </div>
     </div>
 
-    <div id="password-container">
-        <a id="change-password"
-           class="ui-btn ui-btn-d"
-           {{action "changePasswordClicked" target=view}}>Change Password</a>
-    </div>
+    <div data-role="content" id="home" data-theme="a">
+        <div id="password-container">
+            <a id="change-password"
+               class="ui-btn ui-btn-d ui-caps"
+               {{action "changePasswordClicked" target=view}}>Change Password</a>
+        </div>
 
-    <!--
+        <!--
 
-        ACCOUNT DETAILS
+            ACCOUNT DETAILS
 
-    -->
+        -->
 
-    <div id="account-details" data-role="collapsible" data-collapsed="true">
-        <h3>Account Details</h3>
-        <div class="details-container">
-            <div data-role="fieldcontain">
-                <label for="details-first-name">What's your first name?</label>
-                {{view Mist.TextField
-                       id="details-first-name"
-                       value=Mist.detailsController.detailsFirstName}}
+        <div id="account-details" class="ui-shadow" data-role="collapsible" data-theme="a" data-collapsed="true">
+            <h3>Account Details</h3>
+            <div class="details-container">
+                <form {{action "saveDetails" on="submit" target=view}}>
+                    <div data-role="fieldcontain">
+                        <label for="details-first-name">What's your first name?</label>
+                        {{view Mist.TextField
+                               id="details-first-name"
+                               value=Mist.detailsController.detailsFirstName}}
+                    </div>
+                    <div data-role="fieldcontain">
+                        <label for="details-first-name">What's your last name?</label>
+                        {{view Mist.TextField
+                               id="details-last-name"
+                               value=Mist.detailsController.detailsLastName}}
+                    </div>
+                    <div data-role="fieldcontain">
+                        <label for="details-first-name">What's your company's name?</label>
+                        {{view Mist.TextField
+                               id="details-company-name"
+                               value=Mist.detailsController.detailsCompanyName}}
+                    </div>
+                    <div data-role="fieldcontain">
+                        <label for="details-country">Where is your business located?</label>
+                        <select id="details-country">
+                            {{view Mist.CountriesView}}
+                        </select>
+                    </div>
+                    <div data-role="fieldcontain">
+                        <label for="details-num-of-people">How many people work there?</label>
+                        <select id="details-num-of-people">
+                            <option value="">-- Select --</option>
+                            <option value="1-5">1-5</option>
+                            <option value="6-20">6-20</option>
+                            <option value="21-100">21-100</option>
+                            <option value="100+">100+</option>
+                        </select>
+                    </div>
+                    <div data-role="fieldcontain">
+                        <label for="details-num-of-servers">How many servers do you have?</label>
+                        <select id="details-num-of-servers">
+                            <option value="">-- Select --</option>
+                            <option value="1-5">1-5</option>
+                            <option value="6-20">6-20</option>
+                            <option value="21-100">21-100</option>
+                            <option value="100+">100+</option>
+                        </select>
+                    </div>
+                    <div data-role="fieldcontain">
+                        <label id="details-loader" for="save-details">
+                            {{#if Mist.detailsController.savingDetails}}
+                                <div class="ajax-loader"></div>
+                            {{/if}}
+                        </label>
+                        <div id="save-details">
+                            <button type="submit" class="ui-btn ui-btn-d ui-caps">Save Details</button>
+                        </div>
+                    </div>
+                </form>
             </div>
-            <div data-role="fieldcontain">
-                <label for="details-first-name">What's your last name?</label>
-                {{view Mist.TextField
-                       id="details-last-name"
-                       value=Mist.detailsController.detailsLastName}}
+        </div>
+
+        <!--
+
+            BILLING
+
+        -->
+
+        <div id="billing" class="ui-shadow" data-role="collapsible" data-collapsed="false">
+            <h3>Billing</h3>
+            <div>
+                {{#each Mist.plansController.model as |plan|}}
+                    {{view Mist.PlanView plan=plan}}
+                {{/each}}
             </div>
-            <div data-role="fieldcontain">
-                <label for="details-first-name">What's your company's name?</label>
-                {{view Mist.TextField
-                       id="details-company-name"
-                       value=Mist.detailsController.detailsCompanyName}}
-            </div>
-            <div data-role="fieldcontain">
-                <label for="details-country">Where is your business located?</label>
-                <select id="details-country">
-                    {{view Mist.CountriesView}}
-                </select>
-            </div>
-            <div data-role="fieldcontain">
-                <label for="details-num-of-people">How many people work there?</label>
-                <select id="details-num-of-people">
-                    <option value="">-- Select --</option>
-                    <option value="1-5">1-5</option>
-                    <option value="6-20">6-20</option>
-                    <option value="21-100">21-100</option>
-                    <option value="100+">100+</option>
-                </select>
-            </div>
-            <div data-role="fieldcontain">
-                <label for="details-num-of-servers">How many servers do you have?</label>
-                <select id="details-num-of-servers">
-                    <option value="">-- Select --</option>
-                    <option value="1-5">1-5</option>
-                    <option value="6-20">6-20</option>
-                    <option value="21-100">21-100</option>
-                    <option value="100+">100+</option>
-                </select>
-            </div>
-            <div data-role="fieldcontain">
-                <label id="details-loader" for="save-details">
-                    {{#if Mist.detailsController.savingDetails}}
-                        <div class="ajax-loader"></div>
-                    {{/if}}
-                </label>
-                <div id="save-details">
-                    <a class="ui-btn ui-btn-d"
-                       {{action "saveDetails" target=view}}>Save Details</a>
+        </div>
+
+        <!--
+
+            INVOICE AND PAYMENTS
+
+        -->
+
+        {{#if Mist.detailsController.detailsCreditCard}}
+        <div id="invoice" class="ui-shadow" data-role="collapsible" data-collapsed="true">
+            <h3>Invoice and Payments</h3>
+            <div class="details-container">
+                <div data-role="fieldcontain">
+                    <label for="current-card">Your credit card:</label>
+                    {{view Mist.TextField
+                           id="current-card"
+                           class="ui-disabled"
+                           value=Mist.detailsController.creditCardDummy}}
+                </div>
+                <div data-role="fieldcontain">
+                    <label for="change-card"></label>
+                    <div id="change-card">
+                        <a class="ui-btn ui-btn-d"
+                           {{action "submitNewCard" target=view}}>Change credit card</a>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-
-    <!--
-
-        BILLING
-
-    -->
-
-    <div id="billing" data-role="collapsible" data-collapsed="false">
-        <h3>Billing</h3>
-        <div>
-            {{#each Mist.plansController.model as |plan|}}
-                {{view Mist.PlanView plan=plan}}
-            {{/each}}
-        </div>
-    </div>
-
-    <!--
-
-        INVOICE AND PAYMENTS
-
-    -->
-
-    {{#if Mist.detailsController.detailsCreditCard}}
-    <div id="invoice" data-role="collapsible" data-collapsed="true">
-        <h3>Invoice and Payments</h3>
-        <div class="details-container">
-            <div data-role="fieldcontain">
-                <label for="current-card">Your credit card:</label>
-                {{view Mist.TextField
-                       id="current-card"
-                       class="ui-disabled"
-                       value=Mist.detailsController.creditCardDummy}}
-            </div>
-            <div data-role="fieldcontain">
-                <label for="change-card"></label>
-                <div id="change-card">
-                    <a class="ui-btn ui-btn-d"
-                       {{action "submitNewCard" target=view}}>Change credit card</a>
-                </div>
-            </div>
-        </div>
-    </div>
-    {{/if}}
-
-    <!--
-
-        SUBSCRIPTION HISTORY
-
-    -->
-
-    {{# if Mist.plan_records}}
-    <div id="subscription-history" data-role="collapsible" data-collapsed="true">
-        <h3>Subscription History</h3>
-        <div class="plan-records">
-            <div class="plan-record plan-end head">
-                <span class="plan-date">Date</span>
-                <span class="plan-title">Plan</span>
-                <span class="plan-head-action plan-title">Action</span>
-            </div>
-            {{#each Mist.subscriptionController.model as |plan|}}
-                <div class="plan-record {{if this.isStart '' 'plan-end'}}">
-                    <span class="plan-date">{{plan.date}}</span>
-                    <span class="plan-title">{{plan.title}}
-                    {{#if plan.isTrial}}
-                        (trial)
-                    {{else}} {{#if plan.promo_code}}
-                        (promo)
-                    {{/if}} {{/if}}
-                    </span>
-                    <span class="plan-action">{{plan.planAction}}</span>
-                </div>
-            {{/each}}
-        </div>
-    </div>
-    {{/if}}
-
-</div>
-
-
-<div id="change-password-dialog" class="large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
-    <div data-role="header" data-theme="b">
-        <h1>Change password</h1>
-    </div>
-    <div data-role="content" data-theme="a">
-        <label for="current-password">Current Password:</label>
-        <input type="password" data-mini="true" id="current-password"/>
-        <label for="new-password">New Password:</label>
-        <input type="password" data-mini="true" id="new-password"/>
-        <label for="repeat-password">Confirm New Password:</label>
-        <input type="password" data-mini="true" id="repeat-password"/>
-        {{#if view.savingPassword}}
-            <div class="ajax-loader"></div>
         {{/if}}
-        <div class="btn-full ok-cancel" data-role="controlgroup" data-type="horizontal">
-            <button id="button-back-password" {{action "closePasswordDialog" target=view}}>Back</button>
-            <button data-theme="d" id="button-change-password" {{action "submitPassword" target=view}}>Save</button>
+
+        <!--
+
+            SUBSCRIPTION HISTORY
+
+        -->
+
+        {{# if Mist.plan_records}}
+        <div id="subscription-history" class="ui-shadow" data-role="collapsible" data-collapsed="true">
+            <h3>Subscription History</h3>
+            <div class="plan-records">
+                <div class="plan-record plan-end head">
+                    <span class="plan-date">Date</span>
+                    <span class="plan-title">Plan</span>
+                    <span class="plan-head-action plan-title">Action</span>
+                </div>
+                {{#each Mist.subscriptionController.model as |plan|}}
+                    <div class="plan-record {{if this.isStart '' 'plan-end'}}">
+                        <span class="plan-date">{{plan.date}}</span>
+                        <span class="plan-title">{{plan.title}}
+                        {{#if plan.isTrial}}
+                            (trial)
+                        {{else}} {{#if plan.promo_code}}
+                            (promo)
+                        {{/if}} {{/if}}
+                        </span>
+                        <span class="plan-action">{{plan.planAction}}</span>
+                    </div>
+                {{/each}}
+            </div>
+        </div>
+        {{/if}}
+
+    </div>
+
+    <div id="change-password-dialog" class="large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
+        <div class="ui-header ui-bar-b ui-caps">
+            <h1 class="ui-title">Change password</h1>
+
+            <a class="close" {{action "closePasswordDialog" target=view}}  data-rel="back">&#10005;</a>
+        </div>
+
+        <div data-role="content" data-theme="a">
+            <form {{action "submitPassword" on="submit" target=view}}>
+                <label for="current-password">Current Password</label>
+                <input type="password" data-mini="true" id="current-password"/>
+                <label for="new-password">New Password</label>
+                <input type="password" data-mini="true" id="new-password"/>
+                <label for="repeat-password">Confirm New Password</label>
+                <input type="password" data-mini="true" id="repeat-password"/>
+                {{#if view.savingPassword}}
+                    <div class="ajax-loader"></div>
+                {{/if}}
+                <div class="btn-full ok-cancel" data-role="controlgroup" data-type="horizontal">
+                    <button type="submit" class="ui-btn ui-btn-d ui-caps" id="button-change-password" {{action "submitPassword" target=view}}>Save</button>
+                </div>
+            </form>
         </div>
     </div>
-</div>
 
 
-<div id="cancel-plan-popup" class="text-align large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
-    <div data-role="header" data-theme="b">
-        <h1>Cancel subscription</h1>
-    </div>
-    <div data-role="content" data-theme="a">
-        <p>By downgrading to the Lite plan, monitoring and automation will be disabled for all of your machines.</p>
-        <p>Do you want to continue?</p>
-        <div class="ok-cancel" data-role="controlgroup" data-type="horizontal">
-            <button data-theme="d" {{action "rejectCancelation" target=view}}>No</button>
-            <button {{action "confirmCancelation" target=view}}>Yes</button>
+    <div id="cancel-plan-popup" class="text-align large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
+        <div data-role="header" data-theme="b">
+            <h1>Cancel subscription</h1>
+        </div>
+        <div data-role="content" data-theme="a">
+            <p>By downgrading to the Lite plan, monitoring and automation will be disabled for all of your machines.</p>
+            <p>Do you want to continue?</p>
+            <div class="ok-cancel" data-role="controlgroup" data-type="horizontal">
+                <button data-theme="d" {{action "rejectCancelation" target=view}}>No</button>
+                <button {{action "confirmCancelation" target=view}}>Yes</button>
+            </div>
         </div>
     </div>
-</div>
 
 
-<div id="change-plan-dialog" class="text-align large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
-    <div data-role="header" data-theme="b">
-        <h1>Change Subscription</h1>
-    </div>
-    <div data-role="content" data-theme="a">
-        <p>You are about to <span id="change-plan-action"></span>. Click yes to continue.</p>
-        <a id="have-promo-link" {{action "havePromoClicked" target=view}}>Do you have a promo code?</a>
-        <div id="purchase-promo-bundle">
-            <label for="promo-code">Promo code (optional):</label>
-            {{view Mist.TextField
-               id="promo-code"
-               value=Mist.subscriptionController.promoCode}}
+    <div id="change-plan-dialog" class="text-align large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
+        <div data-role="header" data-theme="b">
+            <h1>Change Subscription</h1>
         </div>
-        <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
-            <button {{action "cancelChangePlan" target=view}}>No</button>
-            <button data-theme="d" {{action "confirmChangePlan" target=view}}>Yes</button>
+        <div data-role="content" data-theme="a">
+            <p>You are about to <span id="change-plan-action"></span>. Click yes to continue.</p>
+            <a id="have-promo-link" {{action "havePromoClicked" target=view}}>Do you have a promo code?</a>
+            <div id="purchase-promo-bundle">
+                <label for="promo-code">Promo code (optional)</label>
+                {{view Mist.TextField
+                   id="promo-code"
+                   value=Mist.subscriptionController.promoCode}}
+            </div>
+            <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
+                <button {{action "cancelChangePlan" target=view}}>No</button>
+                <button data-theme="d" {{action "confirmChangePlan" target=view}}>Yes</button>
+            </div>
         </div>
     </div>
-</div>
 
 
-<div id="info-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
-    <div data-role="header" data-theme="b">
-        <h1>Contact info</h1>
+    <div id="info-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
+        <div data-role="header" data-theme="b">
+            <h1>Contact info</h1>
+        </div>
+        <div data-role="content" data-theme="a">
+            <p>Your Enterprise plan is just around the corner!</p>
+            <p>Contact us in the most conventient way for you</p>
+            <p></p>
+            <p><strong>Phone: </strong>+1-650-666-9298</p>
+            <p></p>
+            <p><strong>Email: </strong>info@mist.io</p>
+            <p></p>
+            <p></p>
+            <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>
+            <button {{action "closeInfo" target=view}}>OK</button>
+        </div>
     </div>
-    <div data-role="content" data-theme="a">
-        <p>Your Enterprise plan is just around the corner!</p>
-        <p>Contact us in the most conventient way for you</p>
-        <p></p>
-        <p><strong>Phone: </strong>+1-650-666-9298</p>
-        <p></p>
-        <p><strong>Email: </strong>info@mist.io</p>
-        <p></p>
-        <p></p>
-        <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>
-        <button {{action "closeInfo" target=view}}>OK</button>
-    </div>
-</div>
 
-{{view "messageBox"}}
+    {{view "messageBox"}}
 
 
-<div id="please-wait" class="text-align" data-role="popup" data-overlay-theme="a" data-dismissible="false">
-    <div data-role="header" data-theme="b">
-        <h1>Loading</h1>
-    </div>
-    <div data-role="content" data-theme="a">
-        <p>Please wait ...</p>
-        <div class="ajax-loader"></div>
+    <div id="please-wait" class="text-align" data-role="popup" data-overlay-theme="a" data-dismissible="false">
+        <div data-role="header" data-theme="b">
+            <h1>Loading</h1>
+        </div>
+        <div data-role="content" data-theme="a">
+            <p>Please wait ...</p>
+            <div class="ajax-loader"></div>
+        </div>
     </div>
 </div>

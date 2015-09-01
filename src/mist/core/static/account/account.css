@@ -1,72 +1,27 @@
-
-/* Import css files
+/* Header
 -----------------------------------------------------------------------------------------------------------*/
+#account-page .ui-block-b .ui-title {
+    text-align: center;
+}
 
-@import url('../theme.css');
-@import url('../jquery.mobile.icons.min.css');
-@import url('../jquery.mobile.structure-1.4.5.min.css');
-
-
-/* Splash
+/* Content
 -----------------------------------------------------------------------------------------------------------*/
-#splash {
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    left: 0;
-    top: 0;
-    background: linear-gradient( #3c3c3c /*{a-bar-background-start}*/, #111 /*{a-bar-background-end}*/) /*{b-bar-background-color}*/;
-    z-index: 100000;
+#home {
+    background-color: transparent;
+    border: none;
 }
-
-.mist-logo {
-    width: 280px;
-    height: 280px;
-    background: url("logo_splash.png") center no-repeat;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    margin-left: -140px;
-    margin-top: -140px;
+.ui-loader-verbose {
+    border: none
 }
-
-
-/* User menu
------------------------------------------------------------------------------------------------------------*/
-#me-btn {
-    background: transparent;
-    height: 36px;
-    padding: 0px;
-    border-width: 0px;
-    margin-right: 6px;
+.ui-loader-verbose h1 {
+    color: #fff;
 }
-
-#me-btn img {
-    border-radius: 2em;
-}
-
-
-/* Ajax loader
------------------------------------------------------------------------------------------------------------*/
-.ajax-loader {
-    background-image: url("../ajax-loader.gif");
-    background-position: center !important;
-    background-repeat: no-repeat;
-    margin: 0 auto;
-    height: 16px;
-    width: 16px;
-}
-
 
 /* Popups
 -----------------------------------------------------------------------------------------------------------*/
 .large-popup.ui-popup {
     width: 355px !important;
     max-width: 99%;
-}
-.large-popup.ui-popup  .ok-cancel a,
-.large-popup.ui-popup .ok-cancel button {
-    width: 127px !important;
 }
 
 .text-align p {
@@ -77,25 +32,58 @@
     margin: 0 auto;
 }
 
-@media only screen and  (max-width: 386px) {
-    .large-popup.ui-popup .ok-cancel button {
-        width: 93px !important;
-    }
+/* Collapsible
+-----------------------------------------------------------------------------------------------------------*/
+#account-page .ui-collapsible {
+    margin: 10px 0 20px;
+}
+#account-page .ui-collapsible .ajax-loader {
+    display: inline;
+    float: right;
+}
+#account-page .ui-collapsible .ui-collapsible-heading a {
+    background-color: #d4d4d4;
+    border: none;
+    padding: 20px 70px 16px !important;
+}
+#account-page .ui-collapsible .ui-collapsible-heading a:hover {
+    color: #474747 !important;
+}
+#account-page .ui-collapsible .ui-collapsible-content {
+    background-color: #faf9f4;
+    padding: 10px 20px !important;
+}
+
+/* Forms
+-----------------------------------------------------------------------------------------------------------*/
+.ui-field-contain {
+    margin: 0 auto;
+}
+
+.ui-field-contain label {
+    margin: 1em 0 .4em;
+}
+
+.ui-field-contain .ui-input-text {
+    margin: .5em 0;
 }
 
 
 /* Account details
 -----------------------------------------------------------------------------------------------------------*/
+#account-details .ui-field-contain {
+    border: none;
+}
 
 #account-details .ui-field-contain > div {
     max-width: 70%;
     float: right;
     margin-top: 10px;
+    margin-bottom: 10px;
 }
 
 #account-details .ui-field-contain label {
     position: relative;
-    top: 20px;
     width: 235px !important;
 }
 
@@ -127,11 +115,11 @@
 
     #account-details .ui-field-contain > div {
         min-width: 100%;
+        margin: 0;
     }
 
     #account-details .ui-field-contain label {
-        top: 0;
-        margin-top: 12px;
+        width: 100% !important;
     }
 
     #account-details #details-loader {
@@ -268,11 +256,16 @@
 /* Subscription history
 -----------------------------------------------------------------------------------------------------------*/
 
+#account-page #subscription-history .ui-collapsible-content {
+    padding: 0 !important;
+}
+
 #subscription-history .plan-record {
     padding-bottom: 10px;
     padding-left: 10px;
     padding-top: 10px;
     width: 100%;
+    box-sizing: border-box;
 }
 
 #subscription-history .plan-record.head {
@@ -286,8 +279,9 @@
 }
 
 #subscription-history .plan-record .plan-date {
-    font-weight: bold;
     width: 45%;
+    padding-left: 60px;
+    box-sizing: border-box;
 }
 
 #subscription-history .plan-record .plan-title,
@@ -325,27 +319,6 @@
 
 #account-details, #subscription-plans, #credit-card, #invoice {
     clear: both;
-}
-
-.ui-collapsible-inset .ui-collapsible-content {
-    background-color: #FFFFFF;
-    background: none;
-    padding: 0px;
-    margin-top: -1px;
-    overflow: auto;
-}
-
-#invoice .ui-collapsible-inset .ui-collapsible-content {
-    overflow: hidden !important;
-}
-
-.details-container {
-    background-color: #FFFFFF !important;
-    padding: 20px;
-    border: 1px solid #CCCCCC;
-    overflow:hidden;
-    margin-top: -20px;
-    zoom:1;
 }
 
 .field-input textarea {
@@ -522,8 +495,12 @@
     width: 345px;
 }
 
+#change-password-dialog .ui-input-text {
+    margin: .5em 0;
+}
+
 #change-password-dialog label{
-    margin-top: 10px;
+    margin: 1em 0 .4em;
 }
 
 /*

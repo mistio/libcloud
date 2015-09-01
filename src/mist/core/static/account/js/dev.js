@@ -39,7 +39,7 @@ var LOADER_STEPS =  {
         before: [],
         exec: function () {
             require(['ember'], function () {
-                extendEmberView();
+                // extendEmberView();
                 appLoader.complete('load ember');
             });
         },
