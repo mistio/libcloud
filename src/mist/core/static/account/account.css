@@ -271,6 +271,10 @@
     color: #7f7f7f;
 }
 
+#subscription-history .plan-record:last-of-type {
+    border-bottom: none;
+}
+
 #subscription-history .plan-record:hover {
     background-color: #f2f2f2;
 }
@@ -315,15 +319,17 @@
     text-align: right !important;
 }
 
-
-
 #subscription-history .plan-action {
     text-align: right !important;
     color: #444;
 }
 
+#subscription-history .plan-action {
+    color: #64b247;
+}
+
 #subscription-history .plan-end .plan-action {
-    color: #d96557 !important;
+    color: #d96557;
 }
 
 @media only screen and  (max-width: 340px) {
