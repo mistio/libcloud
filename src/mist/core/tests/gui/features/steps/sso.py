@@ -1,29 +1,4 @@
 from mist.core.tests.gui.features.steps.login import *
-from mist.core.helpers import user_from_email
-from mist.core.exceptions import UserNotFoundError
-
-
-@when(u'There is no user with email "{user_email}"')
-def step_impl(context, user_email):
-    """
-    dummy function for now
-    """
-    try:
-        user = user_from_email(user_email)
-        user.delete()
-    except UserNotFoundError:
-        pass
-
-
-@when(u'There is a user with email "{user_email}"')
-def step_impl(context, user_email):
-    """
-    dummy function for now
-    """
-    try:
-        user_from_email(user_email)
-    except UserNotFoundError:
-        pass
 
 
 @then(u'I input my "{email}" in the field with id "{element_id}"')
