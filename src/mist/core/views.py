@@ -266,7 +266,7 @@ def delete_account(request):
         raise ValueError('No password provided')
     if not email:
         raise ValueError('No email provided')
-    plaintext_password = str(plaintext_password)
+    
     if config.SSO_TEST_EMAIL == "" or config.SSO_TEST_PASSWORD == "":
         raise MethodNotAllowedError("Configuration error")
     if email != config.SSO_TEST_EMAIL:
@@ -279,7 +279,7 @@ def delete_account(request):
         user = user_from_email(email)
     except UserNotFoundError:
         return OK
-    if not user.check_password(password=plaintext_password):
+    if not user.check_password(password=plaintext_password) and user.password != '':
         raise MethodNotAllowedError("Password is wrong!!")
     user.delete()
     return OK
