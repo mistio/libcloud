@@ -275,7 +275,10 @@ def delete_account(request):
         raise MethodNotAllowedError("The password must match the test user's"
                                     "password")
 
-    user = user_from_email(email)
+    try:
+        user = user_from_email(email)
+    except UserNotFoundError:
+        return OK
     if not user.check_password(password=plaintext_password):
         raise MethodNotAllowedError("Password is wrong!!")
     user.delete()
