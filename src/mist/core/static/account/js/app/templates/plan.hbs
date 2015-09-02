@@ -1,4 +1,4 @@
-<div class="plan {{if model.isCurrentPlan 'current'}}">
+<div class="plan {{if view.plan.isCurrentPlan 'current'}}">
     <div class="plan-title">
 
         {{view.plan.title}}
@@ -82,9 +82,7 @@
                 -->
 
                 {{#if view.expirationDate}}
-                    <a class="purchase-btn ui-caps"
-                       data-role="button"
-                       data-theme="d"
+                    <a class="purchase-btn ui-btn ui-caps ui-btn-d"
                        {{action "purchaseClicked" target="view"}}>
                            <div>Renew</div>
                     </a>

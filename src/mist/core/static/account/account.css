@@ -197,8 +197,14 @@
     width: 23%;
 }
 
+#billing .plans:after {
+    content: '';
+    float: none;
+    display: table;
+}
+
 #billing .plan.current {
-    background-color: #ECECF5
+    background-color: #F2F2F2
 }
 
 #billing .plan-title {
@@ -230,7 +236,7 @@
     color: #DC888C;
 }
 
-@media only screen and  (max-width: 720px) {
+@media only screen and  (max-width: 850px) {
 
     #billing .plan {
         width: 46%;
@@ -242,7 +248,7 @@
     }
 }
 
-@media only screen and  (max-width: 510px) {
+@media only screen and  (max-width: 650px) {
 
     #billing .plan {
         width: 96%;

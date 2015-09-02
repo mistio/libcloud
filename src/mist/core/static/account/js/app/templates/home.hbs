@@ -105,7 +105,7 @@
 
         <div id="billing" class="ui-shadow" data-role="collapsible" data-collapsed="false">
             <h3>Billing</h3>
-            <div>
+            <div class="plans">
                 {{#each Mist.plansController.model as |plan|}}
                     {{view Mist.PlanView plan=plan}}
                 {{/each}}
@@ -156,7 +156,7 @@
                     <span class="plan-head-action plan-title">Action</span>
                 </div>
                 {{#each Mist.subscriptionController.model as |plan|}}
-                    <div class="plan-record {{if this.isStart '' 'plan-end'}}">
+                    <div class="plan-record {{if plan.isStart '' 'plan-end'}}">
                         <span class="plan-date">{{plan.date}}</span>
                         <span class="plan-title">{{plan.title}}
                         {{#if plan.isTrial}}
@@ -175,7 +175,7 @@
     </div>
 
     <div id="change-password-dialog" class="large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
-        <div class="ui-header ui-bar-b ui-caps">
+        <div class="ui-header ui-caps">
             <h1 class="ui-title">Change password</h1>
 
             <a class="close" {{action "closePasswordDialog" target=view}}  data-rel="back">&#10005;</a>
@@ -201,24 +201,26 @@
 
 
     <div id="cancel-plan-popup" class="text-align large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
-        <div data-role="header" data-theme="b">
-            <h1>Cancel subscription</h1>
+        <div class="ui-header ui-caps">
+            <h1 class="ui-title">Cancel subscription</h1>
         </div>
+
         <div data-role="content" data-theme="a">
             <p>By downgrading to the Lite plan, monitoring and automation will be disabled for all of your machines.</p>
             <p>Do you want to continue?</p>
             <div class="ok-cancel" data-role="controlgroup" data-type="horizontal">
-                <button data-theme="d" {{action "rejectCancelation" target=view}}>No</button>
-                <button {{action "confirmCancelation" target=view}}>Yes</button>
+                <button class="back ui-caps" {{action "rejectCancelation" target=view}}>No</button>
+                <button class="yes ui-caps" data-theme="d" {{action "confirmCancelation" target=view}}>Yes</button>
             </div>
         </div>
     </div>
 
 
     <div id="change-plan-dialog" class="text-align large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
-        <div data-role="header" data-theme="b">
-            <h1>Change Subscription</h1>
+        <div class="ui-header ui-caps">
+            <h1 class="ui-title">Change Subscription</h1>
         </div>
+
         <div data-role="content" data-theme="a">
             <p>You are about to <span id="change-plan-action"></span>. Click yes to continue.</p>
             <a id="have-promo-link" {{action "havePromoClicked" target=view}}>Do you have a promo code?</a>
@@ -229,28 +231,26 @@
                    value=Mist.subscriptionController.promoCode}}
             </div>
             <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
-                <button {{action "cancelChangePlan" target=view}}>No</button>
-                <button data-theme="d" {{action "confirmChangePlan" target=view}}>Yes</button>
+                <button class="back ui-caps" {{action "cancelChangePlan" target=view}}>No</button>
+                <button class="yes ui-caps" {{action "confirmChangePlan" target=view}}>Yes</button>
             </div>
         </div>
     </div>
 
 
     <div id="info-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
-        <div data-role="header" data-theme="b">
-            <h1>Contact info</h1>
+        <div class="ui-header ui-caps">
+            <h1 class="ui-title">Contact info</h1>
+
+            <a class="close" {{action "closeInfo" target=view}}  data-rel="back">&#10005;</a>
         </div>
+
         <div data-role="content" data-theme="a">
             <p>Your Enterprise plan is just around the corner!</p>
             <p>Contact us in the most conventient way for you</p>
-            <p></p>
             <p><strong>Phone: </strong>+1-650-666-9298</p>
-            <p></p>
             <p><strong>Email: </strong>info@mist.io</p>
-            <p></p>
-            <p></p>
             <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>
-            <button {{action "closeInfo" target=view}}>OK</button>
         </div>
     </div>
 
