@@ -72,7 +72,6 @@ def given_user(context):
     user.feedback.company_name = "mist.io"
     user.role = 'Admin'
 
-
     plan = Plan()
     plan.title = 'Startup'
     plan.machine_limit = 20
@@ -80,7 +79,7 @@ def given_user(context):
     user.plans.append(plan)
 
     user.create()
-    user.set_password(context.password1)
+    user.set_password(context.mist_config['PASSWORD1'])
 
 
 @when(u'I fill in my sign up info')

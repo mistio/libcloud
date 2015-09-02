@@ -1,6 +1,7 @@
 from time import sleep
 from mist.io.tests.gui.features.steps.backends import *
 
+
 @when(u'I ensure "{title}" backend is enabled')
 def ensure_backend_enabled(context, title):
     backends = context.browser.find_element_by_id("backend-buttons")
