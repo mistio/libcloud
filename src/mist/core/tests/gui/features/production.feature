@@ -57,24 +57,36 @@ Feature: Production
     And I wait for 2 seconds
     Then "testingmachine" machine state should be "running" within 200 seconds
 
-#  @google_sso_registration
-#  Scenario: Test google authentication registration
-#    When I click the "SIGN IN" button in the splash page
-#    When I click the "Sign in with Google" button
-#    And I wait for 3 seconds
-#    Then I do the Google login
-#    Then I logout
-#
-##  @google_sso_signin
-##  Scenario: Test google authentication sign in
-#
-#  @github_sso_registration
-#  Scenario: Test github authentication registration
-#    When I click the "SIGN IN" button in the splash page
-#    When I click the "Sign in with Google" button
-#    And I wait for 3 seconds
-#    Then I do the Google login
-#    Then I logout
+  @google_sso_registration
+  Scenario: Test google authentication registration
+    Given That the account with email "tester.mist.io@gmail.com" is deleted
+    When I click the "SIGN IN" button in the splash page
+    When I click the "Sign in with Google" button
+    And I wait for 3 seconds
+    Then I do the Google login
+    Then I logout
 
-#  @github_sso_signin
-#  Scenario: Test github authentication sign in
+  @google_sso_signin
+  Scenario: Test google authentication sign in
+    When I click the "SIGN IN" button in the splash page
+    When I click the "Sign in with Google" button
+    And I wait for 3 seconds
+    Then I do the Google login
+    Then I logout
+
+  @github_sso_registration
+  Scenario: Test google authentication registration
+    Given That the account with email "tester.mist.io@gmail.com" is deleted
+    When I click the "SIGN IN" button in the splash page
+    When I click the "Sign in with Github" button
+    And I wait for 3 seconds
+    Then I do the Github login
+    Then I logout
+
+  @github_sso_signin
+  Scenario: Test google authentication sign in
+    When I click the "SIGN IN" button in the splash page
+    When I click the "Sign in with Github" button
+    And I wait for 3 seconds
+    Then I do the Github login
+    Then I logout
