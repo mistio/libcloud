@@ -4,7 +4,6 @@ Feature: Machines
   Background:
     Given Test user is added
     Given I am logged in to mist.io
-    When I visit mist.io
 
   @machines-ec2
   Scenario: Machine Actions EC2

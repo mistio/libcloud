@@ -4,7 +4,6 @@ Feature: Actions for Images
   Background:
     Given Test user is added
     Given I am logged in to mist.io
-    When I visit mist.io
     Given "EC2" backend added
 
   Scenario: Star image from Advanced search
