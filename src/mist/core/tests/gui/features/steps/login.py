@@ -11,6 +11,20 @@ from mist.core.model import User, Plan
 
 @when(u'I log in to mist.io')
 def log_in(context):
+    """
+    First wait for the popup to appear and then
+    input the creds of the test user in the sign in popup
+    and click the Sign in button
+    """
+    signin_popup = context.browser.find_element_by_id('signin-popup')
+    end_time = time() + 5
+    while time() < end_time and \
+            signin_popup.value_of_css_property("width") == '1px':
+        sleep(1)
+
+    assert signin_popup.value_of_css_property("width") != '1px', \
+        u'Sign in popup has not appeared yet'
+
     email_input = context.browser.find_element_by_id("signin-email")
     email_input.send_keys(context.mist_config['EMAIL'])
 
