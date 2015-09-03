@@ -7,8 +7,6 @@ Feature: Add second-tier backends
 
   @all-backends
   Scenario Outline:
-    When I visit mist.io
-    Then I wait for the mist.io splash page to load
     When I click the "Add cloud" button
     And I click the button that contains "Select provider"
     And I click the special "<provider>" button
