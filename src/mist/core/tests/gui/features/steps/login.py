@@ -4,6 +4,7 @@ from time import sleep, time
 
 from behave import *
 from behaving.mail.steps import *
+from selenium.common.exceptions import WebDriverException
 
 from mist.core.model import User, Plan
 
@@ -17,7 +18,19 @@ def log_in(context):
     password_input.send_keys(context.mist_config['PASSWORD1'])
 
     button = context.browser.find_element_by_id("signin-button")
-    button.click()
+    try:
+        button.click()
+    except WebDriverException:
+        # this exception happens when the click happens too fast
+        # and the button hasn't had time to become activated
+        max_time = time() + 5
+        while time() < max_time:
+            if 'ui-state-disabled' not in button.get_attribute("class"):
+                break
+            sleep(1)
+        # if the button click produces an exception again then something
+        # else is wrong and the exception is left to propagate
+        button.click()
 
 
 @given(u'I am logged in to mist.io')
