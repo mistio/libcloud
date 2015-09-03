@@ -35,24 +35,26 @@ def log_in(context):
 
 @given(u'I am logged in to mist.io')
 def given_logged_in(context):
-    if not str(context.browser.current_url).startswith(context.mist_config['MIST_URL']):
+    if not str(context.browser.current_url).startswith(
+            context.mist_config['MIST_URL']):
         context.execute_steps(u'When I visit mist.io')
     try:
         context.browser.find_element_by_id("splash")
-        context.execute_steps(u"Then I wait for the mist.io splash page to load")
+        context.execute_steps(
+            u'Then I wait for the mist.io splash page to load')
         return
     except:
         context.execute_steps(u"""
             When I click the "SIGN IN" button in the splash page
             And I log in to mist.io
-            And I wait for 5 seconds
             Then I wait for the mist.io splash page to load
         """)
 
 
 @given(u'I am not logged in to mist.io')
 def given_not_logged_in(context):
-    if not str(context.browser.current_url).startswith(context.mist_config['MIST_URL']):
+    if not str(context.browser.current_url).startswith(
+            context.mist_config['MIST_URL']):
         context.execute_steps(u'When I visit mist.io')
     try:
         context.browser.find_element_by_id("splash")
@@ -154,4 +156,3 @@ def fill_email_for_reset(context):
 def click_gravatar(context):
     gravatar = context.browser.find_element_by_id("me-btn")
     gravatar.click()
-

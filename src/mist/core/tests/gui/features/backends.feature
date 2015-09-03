@@ -13,7 +13,7 @@ Feature: Add second-tier backends
     And I wait for 1 seconds
     And I use my "<credentials>" credentials
     And I click the "Add" button
-    Then the "<provider>" backend should be added within 30 seconds
+    Then the "<provider>" backend should be added within 50 seconds
 
     Examples: Providers
     | provider              | credentials  |
@@ -26,6 +26,6 @@ Feature: Add second-tier backends
 #    | OpenStack             | OPENSTACK    |
     | Rackspace             | RACKSPACE    |
     | SoftLayer             | SOFTLAYER    |
-    | VMware vCloud         | VMWARE       |
+#    | VMware vCloud         | VMWARE       |
 #    | EC2                  | EC2          |
 #    | Docker               | DOCKER       |
