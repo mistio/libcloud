@@ -32,7 +32,7 @@ define('app/controllers/details', [
             },
 
             allDetailsSubmited: function() {
-                if ( this.detailsSaved || (LAST_NAME && FIRST_NAME && COMPANY_NAME && 
+                if ( this.detailsSaved || (LAST_NAME && FIRST_NAME && COMPANY_NAME &&
                                            COUNTRY && NUMBER_OF_PEOPLE && NUMBER_OF_SERVERS)) {
                     return true;
                 }
@@ -42,7 +42,7 @@ define('app/controllers/details', [
             saveDetails: function() {
 
                 if (this.detailsReady) {
-                    
+
                     var that = this;
                     this.set('savingDetails', true);
                     Mist.ajax.POST('/account', {
@@ -63,7 +63,7 @@ define('app/controllers/details', [
                     });
 
                 } else {
-                    Mist.notificationController.notify('Please fill all availble areas');
+                    Mist.notificationController.notify('Please fill all available areas');
                 }
             },
 

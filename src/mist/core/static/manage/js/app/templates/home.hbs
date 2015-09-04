@@ -1,12 +1,21 @@
-<div id="home-page" data-role="page" class="ui-page-active ui-page">
+<div id="home-page" data-role="page" class="ui-page-active">
+    <!-- Page header -->
+    <div data-role="header" data-theme="a">
+        <div class="header-grid">
+            <div class="ui-grid-b">
+                <div class="ui-block-a">
+                    <a href="/" class="responsive-button ui-btn icon-prev ui-alt-icon ui-caps
+                    ui-btn-icon-left ui-corner-all nav-back"><span>mist.io</span></a>
+                </div>
 
-    <div class="ui-header ui-bar-b">
+                <div class="ui-block-b">
+                    <h1 class="ui-title">mist.io - manage</h1>
+                </div>
 
-        <a class="ui-btn ui-btn-left ui-btn-icon-left ui-icon-carat-l
-            ui-corner-all responsive-button" href="/">mist.io</a>
-
-        <h1 class="ui-title">mist.io - manage</h1>
-
+                <div class="ui-block-c"></div>
+            </div>
+            <!-- /grid-b -->
+        </div>
     </div>
 
     <div role="main" class="ui-content" data-theme="a">
@@ -126,6 +135,6 @@
         </div>
 
         {{view "logList"}}
-        
+
     </div>
 </div>

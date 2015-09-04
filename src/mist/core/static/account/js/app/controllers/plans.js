@@ -7,7 +7,7 @@ define('app/controllers/plans', ['app/models/plan', 'ember'],
     function(Plan) {
         return Ember.Object.extend({
 
-            content: [],
+            model: [],
 
             load: function() {
 
@@ -19,19 +19,19 @@ define('app/controllers/plans', ['app/models/plan', 'ember'],
                 Ember.run.next(function() {
                     Mist.plans.forEach(function(plan, index) {
                         plan.weightIndex = index;
-                        that.content.pushObject(Plan.create(plan));
+                        that.model.pushObject(Plan.create(plan));
                     });
                 });
 
             }.on('init'),
 
             reload: function() {
-                this.set('content', []);
+                this.set('model', []);
                 this.load();
             },
 
             getPlan: function(title) {
-                return this.content.findBy('title', title);
+                return this.model.findBy('title', title);
             }
         });
     }

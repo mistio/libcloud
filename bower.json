@@ -28,7 +28,6 @@
     "requirejs-text": "~2.0.14"
   },
   "resolutions": {
-    "jquery": "~2.1.4",
-    "ember": "~1.13.9"
+    "jquery": "~2.1.4"
   }
 }
