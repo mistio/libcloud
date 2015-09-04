@@ -672,6 +672,8 @@ def home(request):
         {
             'project': 'mist.io',
             'email': json.dumps(user.email),
+            'first_name': json.dumps(user.first_name),
+            'last_name': json.dumps(user.last_name),
             'supported_providers': json.dumps(config.SUPPORTED_PROVIDERS_V_2),
             'core_uri': json.dumps(config.CORE_URI),
             'auth': json.dumps(True),
