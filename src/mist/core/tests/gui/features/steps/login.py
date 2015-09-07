@@ -49,8 +49,12 @@ def log_in(context):
 
 @given(u'I am logged in to mist.io')
 def given_logged_in(context):
-    if not str(context.browser.current_url).startswith(
-            context.mist_config['MIST_URL']):
+    current_url = str(context.browser.current_url)
+    mist_url = context.mist_config['MIST_URL']
+    if not current_url.startswith(mist_url):
+        context.execute_steps(u'When I visit mist.io')
+    elif current_url.startswith(mist_url) and not (current_url.endswith("#") or
+                                                   current_url.endswith(mist_url)):
         context.execute_steps(u'When I visit mist.io')
     try:
         context.browser.find_element_by_id("splash")
