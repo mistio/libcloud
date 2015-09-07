@@ -10,15 +10,13 @@ Feature: Production
     When I click the "SIGN IN" button in the splash page
     And I wait for 3 seconds
     And I fill my production credentials
-    And I click the Sign in button to login
-    And I wait for 2 seconds
+    When I click the button "Sign in"
     Then I wait for the mist.io splash page to load for max 30 seconds
-
+    And I wait for 5 seconds
     When I ensure "NephoScale" backend is enabled
-    And I wait for 10 seconds
     Then Images counter should be greater than 0 within 80 seconds
     When I click the button "Machines"
-    And I wait for 1 seconds
+    And I wait for 2 seconds
     And I click the button "jenkinsmaster"
     And I wait for 12 seconds
 
@@ -29,7 +27,7 @@ Feature: Production
     And I wait for 1 seconds
 
     When I delete old emails
-    When I focus on the "Add Rule"
+    When I focus on the "Add Rule" button
     When I click the button "Add Rule"
     And I wait for 3 seconds
     And I click the button "Load"
@@ -43,9 +41,6 @@ Feature: Production
   @celery
   Scenario: Celery test with rebooting machine
     Then I wait for the mist.io splash page to load for max 30 seconds
-    And I wait for 10 seconds
-    Then I logout
-    And I wait for 10 seconds
     Then Images counter should be greater than 0 within 80 seconds
     When I click the button "Machines"
     And I choose the "testingmachine" machine
@@ -57,36 +52,44 @@ Feature: Production
     And I wait for 2 seconds
     Then "testingmachine" machine state should be "running" within 200 seconds
 
-  @google_sso_registration
-  Scenario: Test google authentication registration
-    Given That the account with email "tester.mist.io@gmail.com" is deleted
+  @google_sso_signin
+  Scenario: Test google authentication sign in
+    Given I am not logged in to mist.io
     When I click the "SIGN IN" button in the splash page
-    When I click the "Sign in with Google"
+    And I wait for 1 seconds
+    When I click the button "Sign in with Google"
     And I wait for 3 seconds
     Then I do the Google login
     Then I logout
 
-  @google_sso_signin
+  @github_sso_signin
   Scenario: Test google authentication sign in
+    Given I am not logged in to mist.io
     When I click the "SIGN IN" button in the splash page
-    When I click the "Sign in with Google"
+    And I wait for 1 seconds
+    When I click the button "Sign in with Github"
+    And I wait for 3 seconds
+    Then I do the Github login
+    Then I logout
+
+  @google_sso_registration
+  Scenario: Test google authentication registration
+    Given I am not logged in to mist.io
+    Given That the account with email "register.mist.io@gmail.com" is deleted
+    Given special Google account for registration testing
+    When I click the "SIGN IN" button in the splash page
+    When I click the button "Sign in with Google"
     And I wait for 3 seconds
     Then I do the Google login
     Then I logout
 
   @github_sso_registration
   Scenario: Test google authentication registration
-    Given That the account with email "tester.mist.io@gmail.com" is deleted
+    Given I am not logged in to mist.io
+    Given That the account with email "register.mist.io@gmail.com" is deleted
+    Given special Github account for registration testing
     When I click the "SIGN IN" button in the splash page
-    When I click the "Sign in with Github"
-    And I wait for 3 seconds
-    Then I do the Github login
-    Then I logout
-
-  @github_sso_signin
-  Scenario: Test google authentication sign in
-    When I click the "SIGN IN" button in the splash page
-    When I click the "Sign in with Github"
+    When I click the button "Sign in with Github"
     And I wait for 3 seconds
     Then I do the Github login
     Then I logout

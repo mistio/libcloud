@@ -6,15 +6,12 @@ from behave import *
 from time import sleep, time
 
 try:
-    from mist.io.tests.settings import TEST_EMAIL, TEST_PASSWORD
+    from mist.io.tests.settings import  GOOGLE_REGISTRATION_TEST_EMAIL, \
+                                        GOOGLE_REGISTRATION_TEST_PASSWORD, \
+                                        GITHUB_REGISTRATION_TEST_EMAIL, \
+                                        GITHUB_REGISTRATION_TEST_PASSWORD
 except ImportError:
     pass
-
-
-@when(u'I click the Sign in button to login')
-def click_sign_in(context):
-    button = context.browser.find_element_by_id("signin-button")
-    button.click()
 
 
 @when(u'I fill my production credentials')
@@ -28,7 +25,7 @@ def fill_prod_creds(context):
 
 @when(u'I delete old emails')
 def delete_emails(context):
-    box = login_email()
+    box = login_email(context)
     box.select("INBOX")
     typ, data = box.search(None, 'ALL')
     if not data[0].split():
@@ -47,7 +44,7 @@ def receive_mail(context, seconds):
 
     while time() < end_time:
         try:
-            box = login_email()
+            box = login_email(context)
             if not box:
                 error = "login failed"
                 continue
@@ -68,9 +65,10 @@ def receive_mail(context, seconds):
                                                                        error)
 
 
-def login_email():
+def login_email(context):
     box = imaplib.IMAP4_SSL("imap.gmail.com")
-    login = box.login(TEST_EMAIL, TEST_PASSWORD)
+    login = box.login(context.mist_config['EMAIL'],
+                      context.mist_config['PASSWORD1'])
     if 'OK' in login:
         return box
     else:
@@ -85,10 +83,22 @@ def logout_email(box):
 @given(u'That the account with email "{email}" is deleted')
 def delete_email_acount(context, email):
     # requests.packages.urllib3.disable_warnings()
-    payload = {'password': context.mist_config['PASSWORD1']}
-    url = "{0}/{1}/{2}".format(context.mist_config['MIST_URL'], 'delete_account'
-                               , email)
-    response = requests.post(url, data=payload)
-    if response.status_code != 200:
-        raise requests.RequestException
+    # payload = {'password': context.mist_config['PASSWORD1']}
+    # url = "{0}/{1}/{2}".format(context.mist_config['MIST_URL'], 'delete_account'
+    #                            , email)
+    # response = requests.post(url, data=payload)
+    # if response.status_code != 200:
+    #     raise requests.RequestException
+    pass
 
+
+@given(u'special {service} account for registration testing')
+def override_sso_creds(context, service):
+    if service == 'Google':
+        context.mist_config['GOOGLE_TEST_EMAIL'] = GOOGLE_REGISTRATION_TEST_EMAIL
+        context.mist_config['GOOGLE_TEST_PASSWORD'] = GOOGLE_REGISTRATION_TEST_PASSWORD
+    elif service == 'Github':
+        context.mist_config['GITHUB_TEST_EMAIL'] = GITHUB_REGISTRATION_TEST_EMAIL
+        context.mist_config['GITHUB_TEST_PASSWORD'] = GITHUB_REGISTRATION_TEST_PASSWORD
+    else:
+        raise ValueError("Unknown authentication provider")
