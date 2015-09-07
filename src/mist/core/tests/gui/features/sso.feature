@@ -10,7 +10,7 @@ Feature: SSO Login
 
     Scenario: Register with Google
 
-        Given There is no user with email "tester.mist.io@gmail.com"
+        Given There is no user in the db with email "tester.mist.io@gmail.com"
         When I click the "TRY NOW FOR FREE" button in the splash page
         When I click the button "Sign up with Google"
         And I wait for 5 seconds
@@ -19,7 +19,7 @@ Feature: SSO Login
 
     Scenario: Register with Github
 
-        Given There is no user with email "tester.mist.io@gmail.com"
+        Given There is no user in the db with email "tester.mist.io@gmail.com"
         When I click the "TRY NOW FOR FREE" button in the splash page
         When I click the button "Sign up with Github"
         And I wait for 5 seconds
@@ -28,7 +28,7 @@ Feature: SSO Login
 
     Scenario: Register while registered with Google
 
-        Given There is a user with email "tester.mist.io@gmail.com"
+        Given There is a user in the db with email "tester.mist.io@gmail.com"
         When I click the "TRY NOW FOR FREE" button in the splash page
         When I click the button "Sign up with Google"
         Then I wait for 3 seconds
@@ -37,7 +37,7 @@ Feature: SSO Login
 
     Scenario: Register while registered with Github
 
-        Given There is a user with email "tester.mist.io@gmail.com"
+        Given There is a user in the db with email "tester.mist.io@gmail.com"
         When I click the "TRY NOW FOR FREE" button in the splash page
         When I click the button "Sign up with Github"
         Then I wait for 3 seconds
@@ -46,7 +46,7 @@ Feature: SSO Login
 
     Scenario: Login while not registered with Google
 
-        Given There is no user with email "tester.mist.io@gmail.com"
+        Given There is no user in the db with email "tester.mist.io@gmail.com"
         When I click the "SIGN IN" button in the splash page
         When I click the button "Sign in with Google"
         And I wait for 3 seconds
@@ -55,7 +55,7 @@ Feature: SSO Login
 
     Scenario: Login while not registered with Github
 
-        Given There is no user with email "tester.mist.io@gmail.com"
+        Given There is no user in the db with email "tester.mist.io@gmail.com"
         When I click the "SIGN IN" button in the splash page
         When I click the button "Sign in with Github"
         And I wait for 3 seconds
@@ -64,7 +64,7 @@ Feature: SSO Login
 
     Scenario: Login with Google
 
-        Given There is a user with email "tester.mist.io@gmail.com"
+        Given There is a user in the db with email "tester.mist.io@gmail.com"
         When I click the "SIGN IN" button in the splash page
         When I click the button "Sign in with Google"
         And I wait for 3 seconds
@@ -73,7 +73,7 @@ Feature: SSO Login
 
     Scenario: Login with Github
 
-        Given There is a user with email "tester.mist.io@gmail.com"
+        Given There is a user in the db with email "tester.mist.io@gmail.com"
         When I click the "SIGN IN" button in the splash page
         When I click the button "Sign in with Github"
         And I wait for 3 seconds

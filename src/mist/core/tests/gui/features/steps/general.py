@@ -59,8 +59,8 @@ def check_if_user_exists(context, email):
         return
 
 
-@given(u'There is a user with email "{user_email}"')
-def step_impl(context, user_email):
+@given(u'There is a user in the db with email "{email}"')
+def step_impl(context, email):
     if context.mist_config['DUMMY_USER_DB_CHECK']:
         return
-    user_from_email(user_email)
+    user_from_email(email)
