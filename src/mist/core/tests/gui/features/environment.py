@@ -12,8 +12,8 @@ from mist.core.helpers import user_from_email
 try:
     from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR, \
         MIST_URL, NAME, EMAIL, PASSWORD1, PASSWORD2, MAIL_PATH, DUMMY_USER_DB_CHECK, \
-        GOOGLE_TEST_EMAIL, GOOGLE_TEST_EMAIL_PASSWORD, \
-        GITHUB_TEST_EMAIL, GITHUB_TEST_EMAIL_PASSWORD
+        GOOGLE_TEST_EMAIL, GOOGLE_TEST_PASSWORD, \
+        GITHUB_TEST_EMAIL, GITHUB_TEST_PASSWORD
 except ImportError:
     pass
 
@@ -61,11 +61,9 @@ def before_all(context):
     context.mist_config['PASSWORD2'] = PASSWORD2
     context.mist_config['DUMMY_USER_DB_CHECK'] = DUMMY_USER_DB_CHECK
     context.mist_config['GOOGLE_TEST_EMAIL'] = GOOGLE_TEST_EMAIL
-    context.mist_config[
-        'GOOGLE_TEST_EMAIL_PASSWORD'] = GOOGLE_TEST_EMAIL_PASSWORD
+    context.mist_config['GOOGLE_TEST_PASSWORD'] = GOOGLE_TEST_PASSWORD
     context.mist_config['GITHUB_TEST_EMAIL'] = GITHUB_TEST_EMAIL
-    context.mist_config[
-        'GITHUB_TEST_EMAIL_PASSWORD'] = GITHUB_TEST_EMAIL_PASSWORD
+    context.mist_config['GITHUB_TEST_PASSWORD'] = GITHUB_TEST_PASSWORD
 
     if not LOCAL:
         docker_info = docker_all_in_one(flavor="io")
