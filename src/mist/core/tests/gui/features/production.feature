@@ -3,7 +3,7 @@ Feature: Production
 
 
   Background:
-    When I visit mist.io
+    When I visit mist.core
 
   @alert
   Scenario: Production monitor/alert testing
@@ -54,7 +54,7 @@ Feature: Production
 
   @google_sso_signin
   Scenario: Test google authentication sign in
-    Given I am not logged in to mist.io
+    Given I am not logged in to mist.core
     When I click the "SIGN IN" button in the splash page
     And I wait for 1 seconds
     When I click the button "Sign in with Google"
@@ -64,7 +64,7 @@ Feature: Production
 
   @github_sso_signin
   Scenario: Test google authentication sign in
-    Given I am not logged in to mist.io
+    Given I am not logged in to mist.core
     When I click the "SIGN IN" button in the splash page
     And I wait for 1 seconds
     When I click the button "Sign in with Github"
@@ -74,7 +74,7 @@ Feature: Production
 
   @google_sso_registration
   Scenario: Test google authentication registration
-    Given I am not logged in to mist.io
+    Given I am not logged in to mist.core
     Given That the account with email "register.mist.io@gmail.com" is deleted
     Given special Google account for registration testing
     When I click the "SIGN IN" button in the splash page
@@ -85,7 +85,7 @@ Feature: Production
 
   @github_sso_registration
   Scenario: Test google authentication registration
-    Given I am not logged in to mist.io
+    Given I am not logged in to mist.core
     Given That the account with email "register.mist.io@gmail.com" is deleted
     Given special Github account for registration testing
     When I click the "SIGN IN" button in the splash page

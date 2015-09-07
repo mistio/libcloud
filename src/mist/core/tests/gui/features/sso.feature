@@ -4,8 +4,8 @@ Feature: SSO Login
 
     Background:
 
-        When I visit mist.io
-        Given I am not logged in to mist.io
+        When I visit mist.core
+        Given I am not logged in to mist.core
 
 
     Scenario: Register with Google

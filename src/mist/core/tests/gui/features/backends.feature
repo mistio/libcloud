@@ -3,7 +3,7 @@ Feature: Add second-tier backends
 
   Background:
     Given Test user is added
-    Given I am logged in to mist.io
+    Given I am logged in to mist.core
 
   @all-backends
   Scenario Outline:

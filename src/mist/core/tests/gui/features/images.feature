@@ -3,7 +3,7 @@ Feature: Actions for Images
 
   Background:
     Given Test user is added
-    Given I am logged in to mist.io
+    Given I am logged in to mist.core
     Given "EC2" backend added
 
   Scenario: Star image from Advanced search

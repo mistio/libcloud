@@ -4,12 +4,11 @@ from time import sleep, time
 
 from behave import *
 from behaving.mail.steps import *
-from selenium.common.exceptions import WebDriverException
-
+from mist.core.tests.gui.features.steps.general import wait_for_log_in_page_to_load
 from mist.core.model import User, Plan
 
 
-@when(u'I log in to mist.io')
+@when(u'I log in to mist.core')
 def log_in(context):
     """
     First wait for the popup to appear and then
@@ -35,33 +34,34 @@ def log_in(context):
     context.execute_steps(u'When I click the button "Sign in"')
 
 
-@given(u'I am logged in to mist.io')
+@given(u'I am logged in to mist.core')
 def given_logged_in(context):
     current_url = str(context.browser.current_url)
     mist_url = context.mist_config['MIST_URL']
     if not current_url.startswith(mist_url):
-        context.execute_steps(u'When I visit mist.io')
+        context.execute_steps(u'When I visit mist.core')
     elif current_url.startswith(mist_url) and not (current_url.endswith("#") or
                                                    current_url.endswith(mist_url)):
-        context.execute_steps(u'When I visit mist.io')
+        context.execute_steps(u'When I visit mist.core')
     try:
         context.browser.find_element_by_id("splash")
         context.execute_steps(
             u'Then I wait for the mist.io splash page to load')
         return
     except:
+        wait_for_log_in_page_to_load(context)
         context.execute_steps(u"""
             When I click the "SIGN IN" button in the splash page
-            And I log in to mist.io
+            And I log in to mist.core
             Then I wait for the mist.io splash page to load
         """)
 
 
-@given(u'I am not logged in to mist.io')
+@given(u'I am not logged in to mist.core')
 def given_not_logged_in(context):
     if not str(context.browser.current_url).startswith(
             context.mist_config['MIST_URL']):
-        context.execute_steps(u'When I visit mist.io')
+        context.execute_steps(u'When I visit mist.core')
     try:
         context.browser.find_element_by_id("splash")
         context.execute_steps(u"""

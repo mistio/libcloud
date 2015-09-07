@@ -2,7 +2,7 @@
 Feature: Login Scenarios
 
   Background:
-    When I visit mist.io
+    When I visit mist.core
 
   Scenario: Sign Up success
     When I click the "TRY NOW FOR FREE" button in the splash page
@@ -15,7 +15,7 @@ Feature: Login Scenarios
     And I set the password
     And I wait for 2 seconds
     And I click the "OK" button inside the "Password set" popup
-    And I visit mist.io
+    And I visit mist.core
     And I click the Gravatar
     And I click the button "Logout"
 

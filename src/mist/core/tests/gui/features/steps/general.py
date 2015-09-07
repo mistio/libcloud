@@ -2,11 +2,59 @@ from mist.io.tests.gui.features.steps.general import *
 from mist.core.helpers import user_from_email
 from mist.core.exceptions import UserNotFoundError
 
+from time import time, sleep
+from selenium.common.exceptions import NoSuchElementException, WebDriverException
+
 try:
     from mist.io.tests.settings import LOCAL
 except ImportError:
     LOCAL = True
     pass
+
+
+@when(u'I visit mist.core')
+def visit(context):
+    """
+    This method will visit the mist.io instance specified by MIST_URL in the
+    settings file and if it lands on the sign in page then it will wait for
+    the page to load, otherwise if it lands in the splash page then it will
+    sleep for one second and then proceed. If you wish to wait for the splash
+    page to load then you should use the "Then I wait for the mist.io splash
+    page to load" rule.
+    """
+    context.browser.get(context.mist_config['MIST_URL'])
+    try:
+        sleep(1)
+        context.browser.find_element_by_id("splash")
+        sleep(1)
+        return
+    except NoSuchElementException:
+        pass
+    wait_for_log_in_page_to_load(context)
+
+
+def wait_for_log_in_page_to_load(context):
+    timeout = 120 if LOCAL else 160
+    end_time = time() + timeout
+    while time() < end_time:
+        try:
+            login_page = context.browser.find_element_by_id("signup-popup")
+            display = login_page.value_of_css_property("display")
+            width = login_page.value_of_css_property("width")
+
+            if 'block' in display:
+                if width == '1px':
+                    return
+                else:
+                    raise NoSuchElementException
+
+            if not display or 'none' in display:
+                return
+
+        except NoSuchElementException as e:
+            sleep(5)
+
+    assert False, u'Page took longer than %s seconds to load' % str(timeout)
 
 
 @when(u'I click the "{text}" button in the splash page')

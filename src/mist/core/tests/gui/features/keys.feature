@@ -3,8 +3,8 @@ Feature: Actions for Keys
 
   Background:
     Given Test user is added
-    Given I am logged in to mist.io
-    When I visit mist.io
+    Given I am logged in to mist.core
+    When I visit mist.core
 
   @keys-actions
   Scenario: Add Key
