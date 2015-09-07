@@ -25,7 +25,7 @@ Feature: Add second-tier backends
     | NephoScale            | NEPHOSCALE   |
     | Rackspace             | RACKSPACE    |
     | SoftLayer             | SOFTLAYER    |
-#    | VMware vCloud         | VMWARE       |
-#    | EC2                   | EC2          |
+    | EC2                   | EC2          |
+    | VMware vCloud         | VMWARE       |
 #    | Docker                | DOCKER       |
 #    | OpenStack             | OPENSTACK    |
