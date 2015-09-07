@@ -85,7 +85,7 @@ def given_not_logged_in(context):
 def logout(context):
     context.execute_steps(u"""
         When I click the Gravatar
-        When I click the "Logout" button
+        When I click the button "Logout"
         And I wait for 5 seconds
         Then I should see a button that contains "TRY NOW FOR FREE"
     """)

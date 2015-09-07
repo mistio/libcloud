@@ -7,12 +7,12 @@ Feature: Add second-tier backends
 
   @all-backends
   Scenario Outline:
-    When I click the "Add cloud" button
-    And I click the button that contains "Select provider"
-    And I click the special "<provider>" button
+    When I click the button "Add cloud"
+    And I click the button "Select provider"
+    And I click the button "<provider>"
     And I wait for 1 seconds
     And I use my "<credentials>" credentials
-    And I click the "Add" button
+    And I click the button "Add"
     Then the "<provider>" backend should be added within 50 seconds
 
     Examples: Providers

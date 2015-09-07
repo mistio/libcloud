@@ -12,7 +12,7 @@ Feature: SSO Login
 
         Given There is no user with email "tester.mist.io@gmail.com"
         When I click the "TRY NOW FOR FREE" button in the splash page
-        When I click the "Sign up with Google" button
+        When I click the button "Sign up with Google"
         And I wait for 5 seconds
         Then I do the Google login
         Then I logout
@@ -21,7 +21,7 @@ Feature: SSO Login
 
         Given There is no user with email "tester.mist.io@gmail.com"
         When I click the "TRY NOW FOR FREE" button in the splash page
-        When I click the "Sign up with Github" button
+        When I click the button "Sign up with Github"
         And I wait for 5 seconds
         Then I do the Github login
         Then I logout
@@ -30,7 +30,7 @@ Feature: SSO Login
 
         Given There is a user with email "tester.mist.io@gmail.com"
         When I click the "TRY NOW FOR FREE" button in the splash page
-        When I click the "Sign up with Google" button
+        When I click the button "Sign up with Google"
         Then I wait for 3 seconds
         Then I do the Google login
         Then I logout
@@ -39,7 +39,7 @@ Feature: SSO Login
 
         Given There is a user with email "tester.mist.io@gmail.com"
         When I click the "TRY NOW FOR FREE" button in the splash page
-        When I click the "Sign up with Github" button
+        When I click the button "Sign up with Github"
         Then I wait for 3 seconds
         Then I do the Github login
         Then I logout
@@ -48,7 +48,7 @@ Feature: SSO Login
 
         Given There is no user with email "tester.mist.io@gmail.com"
         When I click the "SIGN IN" button in the splash page
-        When I click the "Sign in with Google" button
+        When I click the button "Sign in with Google"
         And I wait for 3 seconds
         Then I do the Google login
         Then I logout
@@ -57,7 +57,7 @@ Feature: SSO Login
 
         Given There is no user with email "tester.mist.io@gmail.com"
         When I click the "SIGN IN" button in the splash page
-        When I click the "Sign in with Github" button
+        When I click the button "Sign in with Github"
         And I wait for 3 seconds
         Then I do the Github login
         Then I logout
@@ -66,7 +66,7 @@ Feature: SSO Login
 
         Given There is a user with email "tester.mist.io@gmail.com"
         When I click the "SIGN IN" button in the splash page
-        When I click the "Sign in with Google" button
+        When I click the button "Sign in with Google"
         And I wait for 3 seconds
         Then I do the Google login
         Then I logout
@@ -75,7 +75,7 @@ Feature: SSO Login
 
         Given There is a user with email "tester.mist.io@gmail.com"
         When I click the "SIGN IN" button in the splash page
-        When I click the "Sign in with Github" button
+        When I click the button "Sign in with Github"
         And I wait for 3 seconds
         Then I do the Github login
         Then I logout

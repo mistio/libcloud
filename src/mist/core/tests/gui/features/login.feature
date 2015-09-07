@@ -17,7 +17,7 @@ Feature: Login Scenarios
     And I click the "OK" button inside the "Password set" popup
     And I visit mist.io
     And I click the Gravatar
-    And I click the "Logout" button
+    And I click the button "Logout"
 
   Scenario: Forgot password
     When I click the "SIGN IN" button in the splash page
