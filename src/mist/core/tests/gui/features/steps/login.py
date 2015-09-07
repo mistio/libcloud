@@ -31,20 +31,8 @@ def log_in(context):
     password_input = context.browser.find_element_by_id("signin-password")
     password_input.send_keys(context.mist_config['PASSWORD1'])
 
-    button = context.browser.find_element_by_id("signin-button")
-    try:
-        button.click()
-    except WebDriverException:
-        # this exception happens when the click happens too fast
-        # and the button hasn't had time to become activated
-        max_time = time() + 5
-        while time() < max_time:
-            if 'ui-state-disabled' not in button.get_attribute("class"):
-                break
-            sleep(1)
-        # if the button click produces an exception again then something
-        # else is wrong and the exception is left to propagate
-        button.click()
+    # button = context.browser.find_element_by_id("signin-button")
+    context.execute_steps(u'When I click the button "Sign in"')
 
 
 @given(u'I am logged in to mist.io')
