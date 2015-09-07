@@ -19,13 +19,13 @@ Feature: Add second-tier backends
     | provider              | credentials  |
     | Azure                 | AZURE        |
     | DigitalOcean          | DIGITALOCEAN |
-#    | Google Compute Engine | GCE          |
+    | Google Compute Engine | GCE          |
     | HP Helion Cloud       | HP           |
     | Linode                | LINODE       |
     | NephoScale            | NEPHOSCALE   |
-#    | OpenStack             | OPENSTACK    |
     | Rackspace             | RACKSPACE    |
     | SoftLayer             | SOFTLAYER    |
 #    | VMware vCloud         | VMWARE       |
-#    | EC2                  | EC2          |
-#    | Docker               | DOCKER       |
+#    | EC2                   | EC2          |
+#    | Docker                | DOCKER       |
+#    | OpenStack             | OPENSTACK    |
