@@ -16,9 +16,6 @@ def give_input_to_a_field(context, email, element_id):
 def press_button_with_id(context, button_id):
     """
     This is a function for the Google login form
-    :param context:
-    :param button_id:
-    :return:
     """
     button = context.browser.find_element_by_id(button_id)
     if not button:
@@ -30,8 +27,6 @@ def press_button_with_id(context, button_id):
 def press_button_with_id(context):
     """
     This is a very specific method only for the Github sign in form
-    :param context:
-    :return:
     """
     button = context.browser.execute_script("return $('#login > form > "
                                             "div.auth-form-body > input.btn')")
@@ -54,7 +49,7 @@ def do_google_login(context):
             Then I input my "GOOGLE_TEST_EMAIL" in the field with id "Email"
             And I press the button with id "next"
             And I wait for 1 seconds
-            Then I input my "GOOGLE_TEST_EMAIL_PASSWORD" in the field with id "Passwd"
+            Then I input my "GOOGLE_TEST_PASSWORD" in the field with id "Passwd"
             And I press the button with id "signIn"
             And I wait for 5 seconds
             Then I wait for the mist.io splash page to load
@@ -76,7 +71,7 @@ def do_github_login(context):
     if not str(context.browser.current_url).startswith(context.mist_config['MIST_URL']):
         context.execute_steps(u'''
             Then I input my "GITHUB_TEST_EMAIL" in the field with id "login_field"
-            Then I input my "GITHUB_TEST_EMAIL_PASSWORD" in the field with id "password"
+            Then I input my "GITHUB_TEST_PASSWORD" in the field with id "password"
             And I click the Sign In button in the Github form
             And I wait for 5 seconds
             Then I wait for the mist.io splash page to load
