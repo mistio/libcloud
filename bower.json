@@ -28,6 +28,7 @@
     "requirejs-text": "~2.0.14"
   },
   "resolutions": {
-    "jquery": "~2.1.4"
+    "jquery": "~2.1.4",
+    "d3": "~3.5.6"
   }
 }
