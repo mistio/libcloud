@@ -4,7 +4,7 @@ Feature: Actions for Images
   Background:
     Given Test user is added
     Given I am logged in to mist.core
-    Given "EC2" backend added
+    Given "EC2" backend has been added
 
   Scenario: Star image from Advanced search
     When I click the button "Images"

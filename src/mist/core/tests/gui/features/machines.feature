@@ -4,7 +4,7 @@ Feature: Machines
   Background:
     Given Test user is added
     Given I am logged in to mist.core
-    Given "EC2" backend added
+    Given "EC2" backend has been added
 
   @machine-creation
   Scenario: Machine Creation with EC2
