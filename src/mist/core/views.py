@@ -1634,12 +1634,16 @@ def edit_script(request):
     """Edit script (rename only as for now)"""
     script_id = request.matchdict['script_id']
     new_name = params_from_request(request).get('new_name')
+    new_description = params_from_request(request).get('new_description')
     if not new_name:
         raise RequiredParameterMissingError("new_name")
 
     user = user_from_request(request)
-    mist.core.methods.edit_script(user, script_id, new_name)
-    return {'new_name': new_name}
+    mist.core.methods.edit_script(user, script_id, new_name, new_description)
+    ret = {'new_name': new_name}
+    if new_description.__class__ is str or new_description.__class__ is unicode:
+        ret['new_description'] = new_description
+    return ret
 
 
 @view_config(route_name='script', request_method='POST', renderer='json')
