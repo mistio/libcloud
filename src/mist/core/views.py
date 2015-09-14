@@ -249,6 +249,7 @@ def account(request):
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
         'csrf_token': json.dumps(get_csrf_token(request)),
         'last_build': config.LAST_BUILD,
+        'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
     }
 
 
