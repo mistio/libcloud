@@ -837,6 +837,7 @@ def logout(request):
     If user is an admin under su, he returns to his regular user.
 
     """
+    user = user_from_request(request)
     session = request.environ['beaker.session']
     if 'su' in session:
         log.warn("Su logout")
@@ -845,6 +846,8 @@ def logout(request):
     elif 'email' in session:
         log_event(session['email'], 'request', action='logout')
         session.delete()
+    if user.is_ibm_user:
+        raise RedirectError(config.IBM_MARKETPLACE_URL)
     return HTTPFound('/')
 
 
