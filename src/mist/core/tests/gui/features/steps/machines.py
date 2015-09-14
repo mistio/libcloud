@@ -1,7 +1,5 @@
 from time import sleep, time
 from mist.io.tests.gui.features.steps.machines import *
-from selenium.common.exceptions import NoSuchElementException
-import re
 
 
 @when(u'I remove previous tags')

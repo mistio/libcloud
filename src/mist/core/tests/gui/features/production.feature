@@ -30,7 +30,7 @@ Feature: Production
   @celery
   Scenario: Celery test with rebooting machine
     Given I am logged in to mist.core
-    Then I wait for links in homepage to appear
+    Then I wait for the links in homepage to appear
     When I visit the Machines page after loading
     And I choose the "testingmachine" machine
     And I click the button "Actions"
