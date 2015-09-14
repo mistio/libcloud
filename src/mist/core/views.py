@@ -27,7 +27,6 @@ import mist.io.views
 import mist.core.methods
 
 from mist.core import config
-from mist.core import exceptions
 
 from mist.core.exceptions import *
 
@@ -1716,6 +1715,7 @@ def get_logs(request):
         kwargs['email'] = user.email
     return list(get_log_events(**kwargs))
 
+
 @view_config(route_name='ibm_subscr', request_method='GET')
 def get_ibm_subscr(request):
     """
@@ -1737,6 +1737,7 @@ def get_ibm_subscr(request):
                     content_type='text/xml',
                     status=200,
                     charset='utf-8')
+
 
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
@@ -1804,6 +1805,7 @@ def open_id_login(request):
     else:
         raise BadRequestError("No url value given")
 
+
 @view_config(route_name='open_id_login_success', request_method='GET', renderer='json')
 def open_id_login_success(request):
     log.info('Request received after login attempt to OpenId provider %s' % str(request))
@@ -1839,6 +1841,7 @@ def open_id_login_success(request):
     open_id_handler = OpenIdAuthentication(**oid_config)
     open_id_handler.process_redirect(user, request)
     return OK
+
 
 @view_config(route_name='social.auth.login', request_method='GET')
 @psa('social.auth.complete')
