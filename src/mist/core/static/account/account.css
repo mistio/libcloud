@@ -201,6 +201,7 @@
     content: '';
     float: none;
     display: table;
+    clear: both;
 }
 
 #billing .plan.current {

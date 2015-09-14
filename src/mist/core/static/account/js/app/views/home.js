@@ -95,6 +95,7 @@ define('app/views/home', ['app/views/templated'],
                 $('#details-num-of-people').val(detCtrl.detailsNumOfPeople);
                 $('#details-num-of-servers').val(detCtrl.detailsNumOfServers);
                 this.handleDropDowns();
+                $('body').enhanceWithin();
             },
 
             handleDropDowns: function() {
