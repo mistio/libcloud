@@ -30,5 +30,6 @@ src/deploy_collectd
 src/run_script
 src/mist/core/static/node_modules
 node_modules
+pip-selfcheck.json
 *~
 lib64
