@@ -61,6 +61,14 @@ var LOADER_STEPS = {
             });
         }
     },
+    'load images': {
+        before: [],
+        exec: function () {
+            loadImages(function () {
+                appLoader.complete('load images');
+            });
+        }
+    },    
     'load templates': {
         before: ['load ember', 'load files'],
         exec: function() {

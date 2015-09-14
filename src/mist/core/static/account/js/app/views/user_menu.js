@@ -40,7 +40,7 @@ define('app/views/user_menu', ['app/views/templated', 'md5'],
                 },
 
                 logoutClicked: function() {
-                    Mist.loginController.logout();
+                    window.location = '/logout';
                 }
             }
         });

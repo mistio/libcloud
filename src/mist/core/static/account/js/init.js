@@ -51,7 +51,6 @@ var loadApp = function(
     }
 
     // Ember controllers
-
     App.set('plansController', PlansController.create());
     App.set('detailsController', DetailsController.create());
     App.set('notificationController', NotificationController.create());

@@ -89,13 +89,14 @@ define('app/views/home', ['app/views/templated'],
 
 
             renderPage: function() {
-
                 var detCtrl = Mist.detailsController;
                 $('#details-country').val(detCtrl.detailsBusinessLocation);
                 $('#details-num-of-people').val(detCtrl.detailsNumOfPeople);
                 $('#details-num-of-servers').val(detCtrl.detailsNumOfServers);
                 this.handleDropDowns();
-                $('body').enhanceWithin();
+                Ember.run.next(function () {
+                    $('body').enhanceWithin();
+                });
             },
 
             handleDropDowns: function() {
