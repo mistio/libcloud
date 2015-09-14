@@ -1,5 +1,4 @@
 import imaplib
-import requests
 
 from behave import *
 
