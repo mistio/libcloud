@@ -6,7 +6,7 @@ Feature: Production
     Given I am logged in to mist.core
     Then I wait for the links in homepage to appear
     When I ensure "NephoScale" backend is enabled
-    When I visit the Machines page after loading
+    When I visit the Machines page after the counter has loaded
     And I click the button "jenkinsmaster"
     And I wait for 12 seconds
 
@@ -31,7 +31,7 @@ Feature: Production
   Scenario: Celery test with rebooting machine
     Given I am logged in to mist.core
     Then I wait for the links in homepage to appear
-    When I visit the Machines page after loading
+    When I visit the Machines page after the counter has loaded
     And I choose the "testingmachine" machine
     And I click the button "Actions"
     And I wait for 4 seconds

@@ -8,9 +8,7 @@ Feature: Machines
 
   @machine-creation
   Scenario: Machine Creation with EC2
-    Then Images counter should be greater than 0 within 80 seconds
-    When I click the button "Machines"
-    And I wait for 1 seconds
+    When I visit the Machines page after the Images counter has loaded
     And I click the button "Create"
     And I fill in a random machine name
     And I click the "Select Provider" button inside the "Create Machine" panel
@@ -50,7 +48,7 @@ Feature: Machines
 
   @machine-probing
   Scenario: Machine probing
-    When I visit the Machines page after loading
+    When I visit the Machines page after the counter has loaded
     And I click the button "sshtesting"
     And I wait for 2 seconds
     Given ssh key with name "TESTING_MACHINE" is added
@@ -64,7 +62,7 @@ Feature: Machines
 
   @machine-ssh
   Scenario: Connect with ssh
-    When I visit the Machines page after loading
+    When I visit the Machines page after the counter has loaded
     And I click the button "sshtesting"
     And I wait for 2 seconds
     Given ssh key with name "TESTING_MACHINE" is added
