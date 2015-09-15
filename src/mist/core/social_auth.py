@@ -34,7 +34,7 @@ def deferred_do_auth_call(request):
     return do_auth(backend=request.backend, redirect_name=None)
 
 
-def get_verified_emails(backend, details, *args, **kwargs):
+def get_user_info(backend, details, *args, **kwargs):
     """
     If the provider is GitHub then the method will try to fetch the verfied
     emails and build a list
@@ -48,6 +48,9 @@ def get_verified_emails(backend, details, *args, **kwargs):
     provider = backend.name
     provider = provider.encode('ascii', 'ignore') if isinstance(provider,
                                                                 unicode) else provider
+    first_name = ''
+    last_name = ''
+    company = ''
     if provider == 'github':
         try:
             verified_emails = map(
@@ -61,6 +64,9 @@ def get_verified_emails(backend, details, *args, **kwargs):
             log.info('Could not get the emails of the github user. Error is %s'
                      % HTTPError.msg)
             verified_emails = []
+        first_name = str(kwargs.get('name', {}).get('givenName', ''))
+        last_name = str(kwargs.get('name', {}).get('familyName', ''))
+        company = ''
     else:
         # Currently authenticating via google means that the user's email is
         # verified
@@ -69,13 +75,20 @@ def get_verified_emails(backend, details, *args, **kwargs):
         verified_emails = [details.get('email').encode('ascii', 'ignore')
                            if isinstance(details.get('email'), unicode)
                            else details.get('email')]
+        names = str(kwargs.get('name', {})).split(' ')
+        first_name = names[0]
+        last_name = names[1] if len(names) > 1 else ''
+        company = str(kwargs.get('company', ''))
     # this is done to prevent duplicate emails being passed on to the rest of
     # the pipeline
     verified_emails = list(set(verified_emails))
     log.info('User has %s verified emails: %s' % (len(verified_emails),
                                                   verified_emails))
     return {
-        'verified_emails': verified_emails
+        'verified_emails': verified_emails,
+        'first_name': first_name,
+        'last_name': last_name,
+        'company': company
     }
 
 
