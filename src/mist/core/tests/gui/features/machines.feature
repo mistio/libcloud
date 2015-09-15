@@ -4,13 +4,11 @@ Feature: Machines
   Background:
     Given Test user is added
     Given I am logged in to mist.core
+    Given "EC2" backend has been added
 
-  @machines-ec2
-  Scenario: Machine Actions EC2
-    Given "EC2" backend added
-    Then Images counter should be greater than 0 within 80 seconds
-    When I click the button "Machines"
-    And I wait for 1 seconds
+  @machine-creation
+  Scenario: Machine Creation with EC2
+    When I visit the Machines page after the Images counter has loaded
     And I click the button "Create"
     And I fill in a random machine name
     And I click the "Select Provider" button inside the "Create Machine" panel
@@ -32,7 +30,6 @@ Feature: Machines
     And I click the "Launch" button inside the "Create Machine" panel
     Then I should see the "randomly_created" machine added within 10 seconds
     And "randomly_created" machine state should be "running" within 400 seconds
-    When I wait for 5 seconds
 
     When I choose the "randomly_created" machine
     And I click the button "Actions"
@@ -40,11 +37,35 @@ Feature: Machines
     And I click the button "Reboot"
     And I wait for 1 seconds
     And I click the button "Yes"
-    Then "randomly_created" machine state should be "running" within 200 seconds
 
+    Then "randomly_created" machine state should be "running" within 200 seconds
     When I click the button "Actions"
     And I wait for 1 seconds
     And I click the button "Destroy"
     And I wait for 1 seconds
     And I click the button "Yes"
     Then "randomly_created" machine state should be "terminated" within 200 seconds
+
+  @machine-probing
+  Scenario: Machine probing
+    When I visit the Machines page after the counter has loaded
+    And I click the button "sshtesting"
+    And I wait for 2 seconds
+    Given ssh key with name "TESTING_MACHINE" is added
+    Then I click the button "Probe"
+    And I wait for probing to finish for 100 seconds max
+    And probing was successful
+
+#  @machine-monitoring
+#  Scenario: Machine graph monitoring
+#    When I visit the Machines page after loading
+
+  @machine-ssh
+  Scenario: Connect with ssh
+    When I visit the Machines page after the counter has loaded
+    And I click the button "sshtesting"
+    And I wait for 2 seconds
+    Given ssh key with name "TESTING_MACHINE" is added
+    Then I click the button "Shell"
+    And I test the ssh connection
+    And I wait for 1 seconds
