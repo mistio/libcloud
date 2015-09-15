@@ -8,7 +8,7 @@ Feature: Machines
 
   @machine-creation
   Scenario: Machine Creation with EC2
-    When I visit the Machine page after the Images counter has loaded
+    When I visit the Machines page after the Images counter has loaded
     And I click the button "Create"
     And I fill in a random machine name
     And I click the "Select Provider" button inside the "Create Machine" panel
