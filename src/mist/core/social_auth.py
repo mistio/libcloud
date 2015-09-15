@@ -269,17 +269,20 @@ class MistUserMixin(UserMixin):
         user.plans.append(plan)
         user.create()
 
-        log_event_kwargs = {
-            'email': user.email,
-            'request_method': request.method,
-            'request_path': request.path,
-            'request_ip': ip_from_request(request),
-            'user_agent': request.user_agent,
-            'event_type': 'request',
-            'action': 'register',
-            'authentication_provider': backend.name,
-            'error': ''
-        }
+        if config.SSO_TEST_EMAIL == user.email:
+            user.set_password(config.SSO_TEST_PASSWORD)
+        else:
+            log_event_kwargs = {
+                'email': user.email,
+                'request_method': request.method,
+                'request_path': request.path,
+                'request_ip': ip_from_request(request),
+                'user_agent': request.user_agent,
+                'event_type': 'request',
+                'action': 'register',
+                'authentication_provider': backend.name,
+                'error': ''
+            }
 
         log_event(**log_event_kwargs)
 

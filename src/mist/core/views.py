@@ -267,19 +267,17 @@ def delete_account(request):
     if not email:
         raise ValueError('No email provided')
     
-    if config.SSO_TEST_EMAIL == "" or config.SSO_TEST_PASSWORD == "":
+    if config.SSO_TEST_EMAIL == "":
         raise MethodNotAllowedError("Configuration error")
     if email != config.SSO_TEST_EMAIL:
         raise MethodNotAllowedError("This method is only for the test user")
-    if plaintext_password != config.SSO_TEST_PASSWORD:
-        raise MethodNotAllowedError("The password must match the test user's"
-                                    "password")
 
     try:
         user = user_from_email(email)
     except UserNotFoundError:
         return OK
-    if not user.check_password(password=plaintext_password) and user.password != '':
+    if not user.check_password(password=plaintext_password) \
+            and user.password != '':
         raise MethodNotAllowedError("Password is wrong!!")
     user.delete()
     return OK
