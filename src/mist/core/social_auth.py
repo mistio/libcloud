@@ -273,7 +273,8 @@ class MistUserMixin(UserMixin):
         return None
 
     @classmethod
-    def create_user(cls, verified_emails, request, backend, *args, **kwargs):
+    def create_user(cls, verified_emails, first_name, last_name, company,
+                    request, backend, *args, **kwargs):
         email = verified_emails[0]
         log.info('Social auth library wants to create a new User '
                  'with email %s(from %s)' % (email, verified_emails))
@@ -283,18 +284,9 @@ class MistUserMixin(UserMixin):
             username = ''
         user = User()
         user.email = email.lower()
-        if 'name' in kwargs:
-            name = kwargs['name']
-            user.first_name = name[0]
-            user.last_name = name[1] if len(name) > 1 else ''
-        if 'first_name' in kwargs:
-            user.first_name = kwargs['first_name']
-        if 'firstname' in kwargs:
-            user.first_name = kwargs['firstname']
-        if 'last_name' in kwargs:
-            user.last_name = kwargs['last_name']
-        if 'lastname' in kwargs:
-            user.last_name = kwargs['lastname']
+        user.first_name = first_name
+        user.last_name = last_name
+        user.feedback.company = company
         user.username = username
         user.registration_date = time.time()
         user.activation_date = time.time()
