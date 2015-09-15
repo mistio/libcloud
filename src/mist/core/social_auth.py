@@ -303,6 +303,9 @@ class MistUserMixin(UserMixin):
 
         log_event_kwargs = {
             'email': user.email,
+            'first_name': user.first_name,
+            'last_name': user.last_name,
+            'company': user.company,
             'request_method': request.method,
             'request_path': request.path,
             'request_ip': ip_from_request(request),
