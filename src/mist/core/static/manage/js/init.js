@@ -9,19 +9,7 @@ var loadApp = function(
                 UserSearchController,
                 UserActionsController,
                 ConfirmationController,
-                NotificationController,
-                HomeView,
-                UserView,
-                UserListView,
-                PromoView,
-                PromoListView,
-                PromoCreateView,
-                LogListView,
-                ConfirmationView,
-                UserActionsView,
-                UserListItemView,
-                PromoListItemView,
-                LogListItemView){
+                NotificationController){
 
     // Hide error boxes on page unload
     window.onbeforeunload = function() {

@@ -41,6 +41,7 @@
             require(["dev"]);
         }
     </script>
+    <link rel="stylesheet" href="resources/jquery.mobile.icons.min.css" />
 </head>
 
 <body>

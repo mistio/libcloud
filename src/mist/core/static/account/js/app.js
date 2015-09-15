@@ -21,7 +21,7 @@ require.config({
         multiplex: '../../dist/multiplex',
         init: 'init'
     },
-    deps: ['jquery', 'common'],
+    deps: ['jquery', 'common', 'init'],
     callback: function() {
         fontTest = $('#font-test')
         handleMobileInit();
@@ -39,7 +39,6 @@ var LOADER_STEPS = {
         before: [],
         exec: function() {
             require(['ember'], function() {
-                extendEmberView();
                 appLoader.complete('load ember');
             });
         },
@@ -61,20 +60,12 @@ var LOADER_STEPS = {
             });
         }
     },
-    'load images': {
-        before: [],
-        exec: function () {
-            loadImages(function () {
-                appLoader.complete('load images');
-            });
-        }
-    },    
     'load templates': {
         before: ['load ember', 'load files'],
         exec: function() {
-            appLoader.buffer.files[0](function() {
+            //appLoader.buffer.files[0](function() {
                 appLoader.complete('load templates');
-            });
+            //});
         }
     },
     'init app': {
@@ -91,7 +82,7 @@ var LOADER_STEPS = {
 // Load our app
 var loadFiles = function(callback) {
     require([
-        'templates',
+        '../../dist/templates_account',
         'app/views/home',
         'app/views/plan',
         'app/views/feedback',
