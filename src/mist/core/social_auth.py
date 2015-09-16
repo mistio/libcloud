@@ -64,10 +64,10 @@ def get_user_info(backend, details, *args, **kwargs):
             log.info('Could not get the emails of the github user. Error is %s'
                      % HTTPError.msg)
             verified_emails = []
-        names = str(kwargs.get('name', '')).split(' ')
+        names = str(kwargs.get('response', {}).get('name', '')).split(' ')
         first_name = names[0]
         last_name = names[1] if len(names) > 1 else ''
-        company = str(kwargs.get('company', ''))
+        company = str(kwargs.get('response', {}).get('company', ''))
     else:
         # Currently authenticating via google means that the user's email is
         # verified
