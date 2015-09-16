@@ -2,10 +2,9 @@
 Feature: Login Scenarios
 
   Background:
-    When I visit the splash page
+    When I visit mist.core
 
   Scenario: Sign Up success
-    And I wait for 5 seconds
     When I click the "TRY NOW FOR FREE" button in the splash page
     And I wait for 2 seconds
     And I fill in my sign up info
@@ -16,12 +15,11 @@ Feature: Login Scenarios
     And I set the password
     And I wait for 2 seconds
     And I click the "OK" button inside the "Password set" popup
-    And I visit mist.io
+    And I visit mist.core
     And I click the Gravatar
-    And I click the "Logout" button
+    And I click the button "Logout"
 
   Scenario: Forgot password
-    And I wait for 5 seconds
     When I click the "SIGN IN" button in the splash page
     And I click that I forgot my password
     And I wait for 1 seconds
