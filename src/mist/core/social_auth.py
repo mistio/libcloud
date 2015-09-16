@@ -286,7 +286,7 @@ class MistUserMixin(UserMixin):
         user.email = email.lower()
         user.first_name = first_name
         user.last_name = last_name
-        user.feedback.company = company
+        user.feedback.company_name = company
         user.username = username
         user.registration_date = time.time()
         user.activation_date = time.time()
