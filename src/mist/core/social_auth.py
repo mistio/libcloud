@@ -305,7 +305,7 @@ class MistUserMixin(UserMixin):
             'email': user.email,
             'first_name': user.first_name,
             'last_name': user.last_name,
-            'company': user.company,
+            'company': user.feedback.company_name,
             'request_method': request.method,
             'request_path': request.path,
             'request_ip': ip_from_request(request),
