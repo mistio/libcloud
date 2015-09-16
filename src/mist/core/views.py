@@ -1665,7 +1665,7 @@ def show_job(request):
     job_id = request.matchdict['job_id']
     job = mist.core.helpers.get_story(job_id)
     if job['email'] != user.email:
-        return NotFound(job_id)
+        return NotFoundError(job_id)
     return job
 
 
