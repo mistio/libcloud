@@ -387,7 +387,7 @@ class User(mist.io.model.User):
             script.get_from_field('script_id', script_id)
             if script:
                 return script
-        raise NotFoundError("Script: '%s'" % name)
+        raise NotFoundError("Script: '%s'" % script_id)
 
     def get_scripts(self, deleted=False):
         scripts = []
