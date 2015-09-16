@@ -64,9 +64,10 @@ def get_user_info(backend, details, *args, **kwargs):
             log.info('Could not get the emails of the github user. Error is %s'
                      % HTTPError.msg)
             verified_emails = []
-        first_name = str(kwargs.get('name', {}).get('givenName', ''))
-        last_name = str(kwargs.get('name', {}).get('familyName', ''))
-        company = ''
+        names = str(kwargs.get('name', {})).split(' ')
+        first_name = names[0]
+        last_name = names[1] if len(names) > 1 else ''
+        company = str(kwargs.get('company', ''))
     else:
         # Currently authenticating via google means that the user's email is
         # verified
@@ -75,10 +76,9 @@ def get_user_info(backend, details, *args, **kwargs):
         verified_emails = [details.get('email').encode('ascii', 'ignore')
                            if isinstance(details.get('email'), unicode)
                            else details.get('email')]
-        names = str(kwargs.get('name', {})).split(' ')
-        first_name = names[0]
-        last_name = names[1] if len(names) > 1 else ''
-        company = str(kwargs.get('company', ''))
+        first_name = str(kwargs.get('name', {}).get('givenName', ''))
+        last_name = str(kwargs.get('name', {}).get('familyName', ''))
+        company = ''
     # this is done to prevent duplicate emails being passed on to the rest of
     # the pipeline
     verified_emails = list(set(verified_emails))
