@@ -865,6 +865,7 @@ def logout(request):
     If user is an admin under su, he returns to his regular user.
 
     """
+    user = user_from_request(request)
     session = request.environ['beaker.session']
     if 'su' in session:
         log.warn("Su logout")
@@ -873,6 +874,8 @@ def logout(request):
     elif 'email' in session:
         log_event(session['email'], 'request', action='logout')
         session.delete()
+    if user.is_ibm_user:
+        raise RedirectError(config.IBM_MARKETPLACE_URL)
     return HTTPFound('/')
 
 
@@ -1741,6 +1744,7 @@ def get_logs(request):
         kwargs['email'] = user.email
     return list(get_log_events(**kwargs))
 
+
 @view_config(route_name='ibm_subscr', request_method='GET')
 def get_ibm_subscr(request):
     """
@@ -1762,6 +1766,7 @@ def get_ibm_subscr(request):
                     content_type='text/xml',
                     status=200,
                     charset='utf-8')
+
 
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
@@ -1829,6 +1834,7 @@ def open_id_login(request):
     else:
         raise BadRequestError("No url value given")
 
+
 @view_config(route_name='open_id_login_success', request_method='GET', renderer='json')
 def open_id_login_success(request):
     log.info('Request received after login attempt to OpenId provider %s' % str(request))
@@ -1864,6 +1870,7 @@ def open_id_login_success(request):
     open_id_handler = OpenIdAuthentication(**oid_config)
     open_id_handler.process_redirect(user, request)
     return OK
+
 
 @view_config(route_name='social.auth.login', request_method='GET')
 @psa('social.auth.complete')
