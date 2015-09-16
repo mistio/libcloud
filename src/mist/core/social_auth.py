@@ -318,8 +318,7 @@ class MistUserMixin(UserMixin):
                 'authentication_provider': backend.name,
                 'error': ''
             }
-
-        log_event(**log_event_kwargs)
+            log_event(**log_event_kwargs)
 
         body = "one step closer to world domination!\n%s/%s confirmed from %s" \
             % (get_users_count(confirmed=True), get_users_count(), backend.name)
