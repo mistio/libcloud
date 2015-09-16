@@ -13,9 +13,12 @@ from social.storage.base import UserMixin, BaseStorage
 from social.strategies.utils import get_current_strategy
 from social.strategies.pyramid_strategy import PyramidStrategy
 from mist.core.exceptions import UserUnauthorizedError, RedirectError
-from mist.core.model import User, UserNotFoundError, SocialAuthUser, Plan, get_users_count
-from mist.core.helpers import user_from_field, user_from_request, user_from_email, log_event, ip_from_request, send_email
-from social.exceptions import AuthAlreadyAssociated, AuthException, AuthForbidden, NotAllowedToDisconnect
+from mist.core.model import User, UserNotFoundError, SocialAuthUser, Plan, \
+    get_users_count
+from mist.core.helpers import user_from_field, user_from_request, \
+    user_from_email, log_event, ip_from_request, send_email
+from social.exceptions import AuthAlreadyAssociated, AuthException, \
+    AuthForbidden, NotAllowedToDisconnect
 
 log = logging.getLogger(__name__)
 
@@ -30,42 +33,68 @@ def deferred_do_auth_call(request):
     """
     return do_auth(backend=request.backend, redirect_name=None)
 
-def get_verified_emails(backend, details, *args, **kwargs):
+
+def get_user_info(backend, details, *args, **kwargs):
     """
-    If the provider is GitHub then the method will try to fetch the verfied emails and build a list
-    with them otherwise the list of verified emails is going to be the email sent by Google
+    If the provider is GitHub then the method will try to fetch the verfied
+    emails and build a list
+    with them otherwise the list of verified emails is going to be the email
+     sent by Google
     :param backend: the backend used for authentication
     :return: a list of all the verified emails for the user
     """
-    log.info('Access token is %s for provider %s' % (kwargs['response']['access_token'], backend.name))
+    log.info('Access token is %s for provider %s' % (
+    kwargs['response']['access_token'], backend.name))
     provider = backend.name
-    provider = provider.encode('ascii', 'ignore') if isinstance(provider, unicode) else provider
+    provider = provider.encode('ascii', 'ignore') if isinstance(provider,
+                                                                unicode) else provider
+    first_name = ''
+    last_name = ''
+    company = ''
     if provider == 'github':
         try:
-            verified_emails = map(lambda x: x['email'].encode('ascii', 'ignore'),
-                                  filter(lambda x: x['verified'],
-                                         backend._user_data(kwargs['response']['access_token'], '/emails')
-                                         )
-                                  )
+            verified_emails = map(
+                lambda x: x['email'].encode('ascii', 'ignore'),
+                filter(lambda x: x['verified'],
+                       backend._user_data(kwargs['response']['access_token'],
+                                          '/emails')
+                       )
+                )
         except HTTPError:
-            log.info('Could not get the emails of the github user. Error is %s' % HTTPError.msg)
+            log.info('Could not get the emails of the github user. Error is %s'
+                     % HTTPError.msg)
             verified_emails = []
+        names = str(kwargs.get('response', {}).get('name', '')).split(' ')
+        first_name = names[0]
+        last_name = names[1] if len(names) > 1 else ''
+        company = str(kwargs.get('response', {}).get('company', ''))
     else:
-        # Currently authenticating via google means that the user's email is verified
+        # Currently authenticating via google means that the user's email is
+        # verified
         if 'email' not in details:
             raise AuthForbidden("No email returned by the provider")
-        verified_emails = [details.get('email').encode('ascii', 'ignore') if isinstance(details.get('email'), unicode)
+        verified_emails = [details.get('email').encode('ascii', 'ignore')
+                           if isinstance(details.get('email'), unicode)
                            else details.get('email')]
-    # this is done to prevent duplicate emails being passed on to the rest of the pipeline
+        first_name = str(kwargs.get('name', {}).get('givenName', ''))
+        last_name = str(kwargs.get('name', {}).get('familyName', ''))
+        company = ''
+    # this is done to prevent duplicate emails being passed on to the rest of
+    # the pipeline
     verified_emails = list(set(verified_emails))
-    log.info('User has %s verified emails: %s' % (len(verified_emails), verified_emails))
+    log.info('User has %s verified emails: %s' % (len(verified_emails),
+                                                  verified_emails))
     return {
-        'verified_emails': verified_emails
+        'verified_emails': verified_emails,
+        'first_name': first_name,
+        'last_name': last_name,
+        'company': company
     }
 
 
 def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
-    log.info('Checking if authentication is allowed for user with verified email %s' % verified_emails)
+    log.info('Checking if authentication is allowed for user with verified'
+             ' email %s' % verified_emails)
     if not request:
         raise AuthException('Request not present in the pipeline args')
     try:
@@ -75,7 +104,8 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
     else:
         if user is not None:
             raise RedirectError('/')
-    provider = backend.name.encode('ascii', 'ignore') if isinstance(backend.name, unicode) else backend.name
+    provider = backend.name.encode('ascii', 'ignore') \
+        if isinstance(backend.name, unicode) else backend.name
 
     if verified_emails and len(verified_emails) > 0:
         # Search in the database for user based on the verified emails
@@ -93,7 +123,8 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
 
     if provider == 'github' and 'uid' in kwargs:
         # Search based on the user id of the github user
-        # This should be used as the last resort for a user that has already been connected with an existing account
+        # This should be used as the last resort for a user that has already
+        # been connected with an existing account
         uid = kwargs['uid']
         uid = uid.encode('ascii', 'ignore') if isinstance(uid, unicode) else str(uid)
         try:
@@ -102,11 +133,14 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
                 'user': user
             }
         except UserNotFoundError:
-            log.info('No User with external authentication uid %s has been found' % uid)
+            log.info('No User with external authentication uid %s has been '
+                     'found' % uid)
 
     if not verified_emails or len(verified_emails) == 0:
-        log.info('User has not been found in the database and has no verified emails')
-        raise AuthForbidden("No emails provided and no user with that uid found in the database")
+        log.info('User has not been found in the database and has no verified '
+                 'emails')
+        raise AuthForbidden("No emails provided and no user with that uid "
+                            "found in the database")
 
     return {
         'user': None
@@ -150,16 +184,19 @@ def monadic_login_user(request):
 
 def allowed_to_disconnect(user, association_id=None, *args, **kwargs):
     """Disconnect the social account for the given user"""
-    log.info('Social auth library asked to disconnect user with args %s' % str(kwargs))
+    log.info('Social auth library asked to disconnect user with args %s'
+             % str(kwargs))
     if 'request' in kwargs:
         request = kwargs['request']
         session = request.environ['beaker.session']
         if 'email' in session:
             email = session['email']
             if not email or user.email != email:
-                raise NotAllowedToDisconnect("User's email and email in session do not match!")
+                raise NotAllowedToDisconnect("User's email and email in "
+                                             "session do not match!")
         else:
-            raise NotAllowedToDisconnect('User has no session associated with him')
+            raise NotAllowedToDisconnect('User has no session associated with'
+                                         ' him')
     else:
         raise NotAllowedToDisconnect('User has no session associated with him')
 
@@ -196,10 +233,13 @@ class MistUserMixin(UserMixin):
 
     @classmethod
     def username_max_length(cls):
-        """Return the max length for username. This is a random number large enough to make sure
-        that there won't be any problems because StrField is a custom class in mist.io.dal that
-        we have created and MongoDB doesn't have a specific threshold apart from the fact tha each
-        document must not be larger than 16mb"""
+        """
+        Return the max length for username. This is a random number large
+         enough to make sure that there won't be any problems because StrField
+         is a custom class in mist.io.dal that we have created and MongoDB
+          doesn't have a specific threshold apart from the fact tha each
+        document must not be larger than 16mb
+        """
         return 250
 
     @classmethod
@@ -233,7 +273,8 @@ class MistUserMixin(UserMixin):
         return None
 
     @classmethod
-    def create_user(cls, verified_emails, request, backend, *args, **kwargs):
+    def create_user(cls, verified_emails, first_name, last_name, company,
+                    request, backend, *args, **kwargs):
         email = verified_emails[0]
         log.info('Social auth library wants to create a new User '
                  'with email %s(from %s)' % (email, verified_emails))
@@ -243,18 +284,9 @@ class MistUserMixin(UserMixin):
             username = ''
         user = User()
         user.email = email.lower()
-        if 'name' in kwargs:
-            name = kwargs['name']
-            user.first_name = name[0]
-            user.last_name = name[1] if len(name) > 1 else ''
-        if 'first_name' in kwargs:
-            user.first_name = kwargs['first_name']
-        if 'firstname' in kwargs:
-            user.first_name = kwargs['firstname']
-        if 'last_name' in kwargs:
-            user.last_name = kwargs['last_name']
-        if 'lastname' in kwargs:
-            user.last_name = kwargs['lastname']
+        user.first_name = first_name
+        user.last_name = last_name
+        user.feedback.company_name = company
         user.username = username
         user.registration_date = time.time()
         user.activation_date = time.time()
@@ -271,6 +303,9 @@ class MistUserMixin(UserMixin):
 
         log_event_kwargs = {
             'email': user.email,
+            'first_name': user.first_name,
+            'last_name': user.last_name,
+            'company': user.feedback.company_name,
             'request_method': request.method,
             'request_path': request.path,
             'request_ip': ip_from_request(request),
@@ -320,10 +355,14 @@ class MistUserMixin(UserMixin):
 
         try:
             user = SocialAuthUser.get_user_with_social_auth_creds(provider, uid)
-            social_auth_user_wrappers = map(lambda social_auth_user: SocialAuthUserWrapper(social_auth_user, user),
-                                            filter(
-                                                lambda creds: creds.provider_str == provider and creds.uid_str == uid,
-                                                map(lambda pr: user.social_auth_users[pr], user.social_auth_users)))
+            social_auth_user_wrappers = map(
+                lambda social_auth_user: SocialAuthUserWrapper(social_auth_user,
+                                                               user),
+                filter(
+                    lambda
+                        creds: creds.provider_str == provider and creds.uid_str == uid,
+                    map(lambda pr: user.social_auth_users[pr],
+                        user.social_auth_users)))
             if not social_auth_user_wrappers:
                 return None
             elif len(social_auth_user_wrappers) > 1:
@@ -388,7 +427,8 @@ class MistSocialAuthStorage(BaseStorage):
 
 class BeakerStrategy(PyramidStrategy):
     """
-    a class that overrides the PyramidStrategy and handles the integration with beaker session
+    a class that overrides the PyramidStrategy and handles the integration with
+     beaker session
     """
 
     def session_get(self, name, default=None):
@@ -453,8 +493,9 @@ class SocialAuthUserWrapper(object):
     @provider.setter
     def provider(self, value):
         log.info('Setting value %s as provider in SocialAuthUser' % value)
-        self.social_auth_user.provider_str = '' if value is None else value.encode('ascii', 'ignore') if isinstance(
-            value, unicode) else value
+        self.social_auth_user.provider_str = '' if value is None \
+            else value.encode('ascii', 'ignore') if isinstance(value, unicode) \
+            else value
 
     @property
     def uid(self):
@@ -466,7 +507,8 @@ class SocialAuthUserWrapper(object):
     @uid.setter
     def uid(self, value):
         log.info('Setting value %s as uid in SocialAuthUser' % value)
-        self.social_auth_user.uid_str = value.encode('ascii', 'ignore') if isinstance(value, unicode) else str(value)
+        self.social_auth_user.uid_str = value.encode('ascii', 'ignore') \
+            if isinstance(value, unicode) else str(value)
 
     def get_backend(self, strategy=None):
         strategy = strategy or get_current_strategy()
