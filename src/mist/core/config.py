@@ -35,6 +35,9 @@ ALLOW_CONNECT_LOCALHOST = settings.get('ALLOW_CONNECT_LOCALHOST', True)
 ALLOW_CONNECT_PRIVATE = settings.get('ALLOW_CONNECT_PRIVATE', True)
 
 
+SSO_TEST_EMAIL = settings.get("SSO_TEST_EMAIL", "")
+SSO_TEST_PASSWORD = settings.get("SSO_TEST_PASSWORD", "")
+
 # necessary change for listening in localhost
 MAILER_SETTINGS = settings.get(
     "MAILER_SETTINGS",

@@ -19,7 +19,7 @@ from stripe.error import StripeError
 from social.apps.pyramid_app.utils import psa
 from social.actions import do_complete
 from social.exceptions import AuthException, AuthForbidden, AuthCanceled
-from social.exceptions import AuthFailed, NotAllowedToDisconnect
+from social.exceptions import AuthFailed
 from social.exceptions import AuthAlreadyAssociated
 
 import mist.io.methods
@@ -252,6 +252,35 @@ def account(request):
         'ibm_marketplace_url': json.dumps(config.IBM_MARKETPLACE_URL),
         'has_pass': json.dumps(user.password is not None and user.password != '')
     }
+
+
+@view_config(route_name='delete_account', request_method='POST')
+def delete_account(request):
+    """
+    A user requests his account to be deleted. In order to verify the request
+    the user's password should be included as a parameter.
+    """
+    email = request.matchdict['email']
+    plaintext_password = params_from_request(request).get('password', None)
+    if not plaintext_password:
+        raise ValueError('No password provided')
+    if not email:
+        raise ValueError('No email provided')
+    
+    if config.SSO_TEST_EMAIL == "":
+        raise MethodNotAllowedError("Configuration error")
+    if email != config.SSO_TEST_EMAIL:
+        raise MethodNotAllowedError("This method is only for the test user")
+
+    try:
+        user = user_from_email(email)
+    except UserNotFoundError:
+        return OK
+    if not user.check_password(password=plaintext_password) \
+            and user.password != '':
+        raise MethodNotAllowedError("Password is wrong!!")
+    user.delete()
+    return OK
 
 
 @view_config(route_name='card', request_method='POST', renderer='json')

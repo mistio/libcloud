@@ -301,22 +301,24 @@ class MistUserMixin(UserMixin):
         user.plans.append(plan)
         user.create()
 
-        log_event_kwargs = {
-            'email': user.email,
-            'first_name': user.first_name,
-            'last_name': user.last_name,
-            'company': user.feedback.company_name,
-            'request_method': request.method,
-            'request_path': request.path,
-            'request_ip': ip_from_request(request),
-            'user_agent': request.user_agent,
-            'event_type': 'request',
-            'action': 'register',
-            'authentication_provider': backend.name,
-            'error': ''
-        }
-
-        log_event(**log_event_kwargs)
+        if config.SSO_TEST_EMAIL == user.email:
+            user.set_password(config.SSO_TEST_PASSWORD)
+        else:
+            log_event_kwargs = {
+                'email': user.email,
+                'first_name': user.first_name,
+                'last_name': user.last_name,
+                'company': user.feedback.company_name,
+                'request_method': request.method,
+                'request_path': request.path,
+                'request_ip': ip_from_request(request),
+                'user_agent': request.user_agent,
+                'event_type': 'request',
+                'action': 'register',
+                'authentication_provider': backend.name,
+                'error': ''
+            }
+            log_event(**log_event_kwargs)
 
         body = "one step closer to world domination!\n%s/%s confirmed from %s" \
             % (get_users_count(confirmed=True), get_users_count(), backend.name)
