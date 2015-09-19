@@ -59,29 +59,21 @@
                     </div>
                     <div data-role="fieldcontain">
                         <label for="details-country">Where is your business located?</label>
-                        <select id="details-country">
-                            {{view Mist.CountriesView}}
-                        </select>
+                        {{view "select" content=view.countries
+                                        prompt="-- Select --"
+                                        selection=Mist.detailsController.detailsBusinessLocation}}
                     </div>
                     <div data-role="fieldcontain">
                         <label for="details-num-of-people">How many people work there?</label>
-                        <select id="details-num-of-people">
-                            <option value="">-- Select --</option>
-                            <option value="1-5">1-5</option>
-                            <option value="6-20">6-20</option>
-                            <option value="21-100">21-100</option>
-                            <option value="100+">100+</option>
-                        </select>
+                        {{view "select" content=view.number_of_people
+                                        prompt="-- Select --"
+                                        selection=Mist.detailsController.detailsNumOfPeople}}
                     </div>
                     <div data-role="fieldcontain">
                         <label for="details-num-of-servers">How many servers do you have?</label>
-                        <select id="details-num-of-servers">
-                            <option value="">-- Select --</option>
-                            <option value="1-5">1-5</option>
-                            <option value="6-20">6-20</option>
-                            <option value="21-100">21-100</option>
-                            <option value="100+">100+</option>
-                        </select>
+                        {{view "select" content=view.number_of_servers
+                                        prompt="-- Select --"
+                                        selection=Mist.detailsController.detailsNumOfServers}}
                     </div>
                     <div data-role="fieldcontain">
                         <label id="details-loader" for="save-details">

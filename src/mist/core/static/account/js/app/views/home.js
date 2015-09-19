@@ -7,30 +7,103 @@ define('app/views/home', ['app/views/templated'],
     function(TemplatedView) {
         return App.HomeView = TemplatedView.extend({
 
-            /**
-             *  Properties
-             */
-             templateName: 'home',
+            //
+            //  Properties
+            //
+            templateName: 'home',
+            countries: ["Afghanistan", "Åland Islands", "Albania", "Algeria",
+                        "American Samoa", "AndorrA", "Angola", "Anguilla",
+                        "Antarctica", "Antigua and Barbuda", "Argentina",
+                        "Armenia", "Aruba", "Australia", "Austria",
+                        "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh",
+                        "Barbados", "Belarus", "Belgium", "Belize", "Benin",
+                        "Bermuda", "Bhutan", "Bolivia",
+                        "Bosnia and Herzegovina", "Botswana", "Bouvet Island",
+                        "Brazil", "British Indian Ocean Territory",
+                        "Brunei Darussalam", "Bulgaria", "Burkina Faso",
+                        "Burundi", "Cambodia", "Cameroon", "Canada",
+                        "Cape Verde", "Cayman Islands",
+                        "Central African Republic", "Chad", "Chile", "China",
+                        "Christmas Island", "Cocos (Keeling) Islands",
+                        "Colombia", "Comoros", "Congo",
+                        "Congo, The Democratic Republic of the",
+                        "Cook Islands", "Costa Rica", "Cote D'Ivoire",
+                        "Croatia", "Cuba", "Cyprus", "Czech Republic",
+                        "Denmark", "Djibouti", "Dominica",
+                        "Dominican Republic", "Ecuador", "Egypt",
+                        "El Salvador", "Equatorial Guinea", "Eritrea",
+                        "Estonia", "Ethiopia", "Falkland Islands (Malvinas)",
+                        "Faroe Islands", "Fiji", "Finland", "France",
+                        "French Guiana", "French Polynesia",
+                        "French Southern Territories", "Gabon", "Gambia",
+                        "Georgia", "Germany", "Ghana", "Gibraltar", "Greece",
+                        "Greenland", "Grenada", "Guadeloupe", "Guam",
+                        "Guatemala", "Guernsey", "Guinea", "Guinea-Bissau",
+                        "Guyana", "Haiti", "Heard Island and Mcdonald Islands",
+                        "Holy See (Vatican City State)", "Honduras",
+                        "Hong Kong", "Hungary", "Iceland", "India",
+                        "Indonesia", "Iran, Islamic Republic Of", "Iraq",
+                        "Ireland", "Isle of Man", "Israel", "Italy", "Jamaica",
+                        "Japan", "Jersey", "Jordan", "Kazakhstan", "Kenya",
+                        "Kiribati", "Korea, Democratic People'S Republic of",
+                        "Korea, Republic of", "Kuwait", "Kyrgyzstan",
+                        "Lao People'S Democratic Republic", "Latvia", "Lebanon",
+                        "Lesotho", "Liberia", "Libyan Arab Jamahiriya",
+                        "Liechtenstein", "Lithuania", "Luxembourg", "Macao",
+                        "Macedonia, The Former Yugoslav Republic of",
+                        "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali",
+                        "Malta", "Marshall Islands", "Martinique", "Mauritania",
+                        "Mauritius", "Mayotte", "Mexico",
+                        "Micronesia, Federated States of",
+                        "Moldova, Republic of", "Monaco", "Mongolia",
+                        "Montserrat", "Morocco", "Mozambique", "Myanmar",
+                        "Namibia", "Nauru", "Nepal", "Netherlands",
+                        "Netherlands Antilles", "New Caledonia", "New Zealand",
+                        "Nicaragua", "Niger", "Nigeria", "Niue",
+                        "Norfolk Island", "Northern Mariana Islands", "Norway",
+                        "Oman", "Pakistan", "Palau",
+                        "Palestinian Territory, Occupied", "Panama",
+                        "Papua New Guinea", "Paraguay", "Peru", "Philippines",
+                        "Pitcairn", "Poland", "Portugal", "Puerto Rico",
+                        "Qatar", "Reunion", "Romania", "Russian Federation",
+                        "RWANDA", "Saint Helena", "Saint Kitts and Nevis",
+                        "Saint Lucia", "Saint Pierre and Miquelon",
+                        "Saint Vincent and the Grenadines", "Samoa",
+                        "San Marino", "Sao Tome and Principe", "Saudi Arabia",
+                        "Senegal", "Serbia and Montenegro", "Seychelles",
+                        "Sierra Leone", "Singapore", "Slovakia", "Slovenia",
+                        "Solomon Islands", "Somalia", "South Africa",
+                        "South Georgia and the South Sandwich Islands",
+                        "Spain", "Sri Lanka", "Sudan", "Suriname",
+                        "Svalbard and Jan Mayen", "Swaziland", "Sweden",
+                        "Switzerland", "Syrian Arab Republic",
+                        "Taiwan, Province of China", "Tajikistan",
+                        "Tanzania, United Republic of", "Thailand",
+                        "Timor-Leste", "Togo", "Tokelau", "Tonga",
+                        "Trinidad and Tobago", "Tunisia", "Turkey",
+                        "Turkmenistan", "Turks and Caicos Islands", "Tuvalu",
+                        "Uganda", "Ukraine", "United Arab Emirates",
+                        "United Kingdom", "United States",
+                        "United States Minor Outlying Islands", "Uruguay",
+                        "Uzbekistan", "Vanuatu", "Venezuela", "Viet Nam",
+                        "Virgin Islands, British", "Virgin Islands, U.S.",
+                        "Wallis and Futuna", "Western Sahara", "Yemen",
+                        "Zambia", "Zimbabwe" ],
+            number_of_people: ["1-5", "6-20", "21-100", "100+"],
+            number_of_servers: ["1-5", "6-20", "21-100", "100+"],
 
-
-            /**
-             *
-             *  Initialization
-             *
-             */
+            //
+            //  Initialization
+            //
 
             load: function() {
-
                 // Get data from registration
                 var data = JSON.parse(sessionStorage.getItem('data'));
                 sessionStorage.clear();
                 Mist.set('data', data);
 
                 if (data) {
-
                     // Here falls the redirected user after registration
-                    this.renderPage(true);
-
                     var promo = null;
                     var hasPromo = data.hasPromo;
                     var selectedPlan = data.selectedPlan;
@@ -81,60 +154,25 @@ define('app/views/home', ['app/views/templated'],
                     }
                 } else {
                     // Here falls the regular user that visits his account page
-                    Ember.run.next(this, function() {
-                        this.renderPage();
-                    });
                 }
+                Ember.run.next(this, function() {
+                    $('body').enhanceWithin();
+                });
             }.on('didInsertElement'),
 
 
-            renderPage: function() {
-                var detCtrl = Mist.detailsController;
-                $('#details-country').val(detCtrl.detailsBusinessLocation);
-                $('#details-num-of-people').val(detCtrl.detailsNumOfPeople);
-                $('#details-num-of-servers').val(detCtrl.detailsNumOfServers);
-                this.handleDropDowns();
-                Ember.run.next(function () {
-                    $('body').enhanceWithin();
-                });
-            },
-
-            handleDropDowns: function() {
-
-                $('#details-country').off('change');
-                $('#details-num-of-people').off('change');
-                $('#details-num-of-servers').off('change');
-
-                $('#details-country').on('change', function(event) {
-                    Mist.detailsController.set('detailsBusinessLocation', event.target.value);
-                });
-                $('#details-num-of-people').on('change', function(event) {
-                    Mist.detailsController.set('detailsNumOfPeople', event.target.value);
-                });
-                $('#details-num-of-servers').on('change', function(event) {
-                    Mist.detailsController.set('detailsNumOfServers', event.target.value);
-                });
-            },
-
-
-            /**
-             *
-             *  Actions
-             *
-             */
+            //
+            //  Actions
+            //
 
             actions: {
-
-
                 changePasswordClicked: function(){
                     $("#change-password-dialog").popup('open');
                 },
 
-
                 saveDetails: function() {
                     Mist.detailsController.saveDetails();
                 },
-
 
                 submitNewCard: function() {
                     Mist.subscriptionController.startStripeTracker();
@@ -163,14 +201,12 @@ define('app/views/home', ['app/views/templated'],
                     });
                 },
 
-
                 closePasswordDialog: function() {
                     $('#current-password').val('');
                     $('#new-password').val('');
                     $('#repeat-password').val('');
                     $('#change-password-dialog').popup('close');
                 },
-
 
                 submitPassword: function() {
                     if (!($('#current-password').val() && $('#new-password').val() && $('#repeat-password').val())) {
@@ -217,7 +253,6 @@ define('app/views/home', ['app/views/templated'],
                     $('#cancel-plan-popup').popup('close');
                 },
 
-
                 confirmCancelation: function() {
                     $('#cancel-plan-popup').popup('close');
                     Ember.run.later(function() {
@@ -227,23 +262,19 @@ define('app/views/home', ['app/views/templated'],
                     }, 250);
                 },
 
-
                 havePromoClicked: function() {
                     $('#purchase-promo-bundle').slideDown();
                     $('#have-promo-link').hide();
                 },
 
-
                 cancelChangePlan: function() {
                     $("#change-plan-dialog").popup('close');
                 },
-
 
                 confirmChangePlan: function() {
                     $("#change-plan-dialog").popup('close');
                     Mist.subscriptionController.purchase();
                 },
-
 
                 closeInfo: function(){
                     $('#info-popup').popup('close');
