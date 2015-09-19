@@ -4,24 +4,20 @@ define('app/views/confirmation', ['app/views/popup'],
     //
     //  @returns Class
     //
-    function (PopupView) {
+    function (PopupComponent) {
 
         'use strict';
 
-        return App.ConfirmationView = PopupView.extend({
+        return App.ConfirmationComponent = PopupComponent.extend({
 
-            templateName: 'confirmation',
+            layoutName: 'confirmation',
             controllerName: 'confirmationController',
 
             //
-            //
             //  Actions
             //
-            //
-
 
             actions: {
-
                 confirm: function (didConfirm) {
                     Mist.confirmationController.confirm(didConfirm);
                 }

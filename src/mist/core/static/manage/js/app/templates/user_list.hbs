@@ -37,8 +37,8 @@
         <ul data-role="listview"
             data-inset="true"
             class="checkbox-list">
-            {{#each view.renderedUsers as |user|}}
-                {{view Mist.userListItemView user=user class="checkbox-link"}}
+            {{#each this.renderedUsers as |user|}}
+                {{component "user-list-item" user=user class="checkbox-link"}}
             {{/each}}
         </ul>
 

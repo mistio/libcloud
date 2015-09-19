@@ -4,29 +4,23 @@ define('app/views/user_list_item', ['app/views/list_item'],
     //
     //  @returns Class
     //
-    function (ListItemView) {
+    function (ListItemComponent) {
 
         'use strict';
 
-        return ListItemView.extend({
+        return App.UserListItemComponent = ListItemComponent.extend({
 
-
-            //
             //
             //  Properties
             //
-            //
 
-            templateName: 'user_list_item',
+            layoutName: 'user_list_item',
             user: null,
 
 
             //
-            //
             //  Methods
             //
-            //
-
 
             updateCheckbox: function () {
                 Ember.run.next(this, function () {
@@ -36,11 +30,8 @@ define('app/views/user_list_item', ['app/views/list_item'],
 
 
             //
-            //
             //  Observers
             //
-            //
-
 
             userSelectedObserver: function () {
                 Ember.run.once(this, 'updateCheckbox');

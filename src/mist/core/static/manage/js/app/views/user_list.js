@@ -1,46 +1,43 @@
-define('app/views/user_list', ['app/views/page'],
+define('app/views/user_list', ['app/views/controlled'],
     //
     //  User List View
     //
     //  @returns Class
     //
-    function (PageView) {
+    function (ControlledComponent) {
 
         'use strict';
 
-        return App.UserListView = PageView.extend({
+        return App.UserListComponent = ControlledComponent.extend({
 
-            //
             //
             //  Properties
             //
-            //
 
-            templateName: 'user_list',
+            layoutName: 'user_list',
             baseUsers: [],
             renderedUsers: [],
             renderingMoreUsers: null,
+            controllerName: 'usersController',
 
 
-            //
             //
             //  Initialization
             //
-            //
-
 
             load: function () {
-                warn('load user list view');
-                // Add event listeners
-                Mist.userSearchController.on('onSearchEnd', this, 'updateBaseUsers');
-                Mist.usersController.on('onUserListChange', this, 'updateBaseUsers');
-                Mist.usersController.on('onSelectedUsersChange', this, 'updateFooter');
+                Ember.run.next(this ,function() {
+                    warn('load user list view');
+                    // Add event listeners
+                    Mist.userSearchController.on('onSearchEnd', this, 'updateBaseUsers');
+                    Mist.usersController.on('onUserListChange', this, 'updateBaseUsers');
+                    Mist.usersController.on('onSelectedUsersChange', this, 'updateFooter');
 
-                this.handlePageScroll();
-                this.updateBaseUsers();
-
+                    this.handlePageScroll();
+                    this.updateBaseUsers();
+                    warn('updated base users', this.get('renderedUsers'));
+                });
             }.on('didInsertElement'),
-
 
             unload: function () {
 
@@ -49,27 +46,19 @@ define('app/views/user_list', ['app/views/page'],
                 Mist.usersController.off('onUserListChange', this, 'updateBaseUsers');
                 Mist.usersController.off('onSelectedUsersChange', this, 'updateFooter');
                 $(window).off('scroll');
-
             }.on('willDestroyElement'),
 
 
             //
-            //
             //  Methods
             //
-            //
-
 
             updateRenderedUsers: function () {
-                var that = this;
-                Ember.run.next(function(){
-                    that.set('renderedUsers', that.baseUsers.slice(0, 25));
-                });
+                this.set('renderedUsers', this.baseUsers.slice(0, 25));
+                warn('updated rendered users', this.get('renderedUsers'));
             },
 
-
             updateBaseUsers: function () {
-
                 if (Mist.userSearchController.searchTerm)
                     this.set('baseUsers', Mist.userSearchController.searchResults);
                 else
@@ -78,7 +67,6 @@ define('app/views/user_list', ['app/views/page'],
                 this.updateRenderedUsers();
             },
 
-
             updateFooter: function () {
                 if (Mist.usersController.selectedUsers.length)
                     $('#user-list-page .ui-footer').slideDown();
@@ -86,9 +74,7 @@ define('app/views/user_list', ['app/views/page'],
                     $('#user-list-page .ui-footer').slideUp();
             },
 
-
             renderMoreUsers: function () {
-
                 if (this.renderedUsers.length == this.baseUsers.length)
                     return;
 
@@ -103,7 +89,6 @@ define('app/views/user_list', ['app/views/page'],
                 });
             },
 
-
             handlePageScroll: function () {
                 var that = this;
                 Ember.run.later(function () {
@@ -116,17 +101,11 @@ define('app/views/user_list', ['app/views/page'],
 
 
             //
-            //
             //  Actions
             //
-            //
-
 
             actions: {
-
-
                 deleteClicked: function () {
-
                     var userMails = Mist.arrayToListString(Mist.usersController.selectedUsers, 'id');
                     var text = 'Are you sure you want to delete these users: ' + userMails + ' ?';
 
@@ -137,7 +116,6 @@ define('app/views/user_list', ['app/views/page'],
                             });
                     });
                 },
-
 
                 actionsClicked: function () {
                     Mist.userActionsController.open(Mist.usersController.selectedUsers);

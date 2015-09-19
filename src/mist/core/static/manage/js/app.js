@@ -20,7 +20,7 @@ require.config({
         multiplex: '../../dist/multiplex',
         init: 'init'
     },
-    deps: ['jquery', 'common', 'init'],
+    deps: ['jquery', 'common', 'init', 'ember'],
     callback: function () {
         fontTest = $('#font-test')
         handleMobileInit();
