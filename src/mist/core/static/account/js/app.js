@@ -87,7 +87,6 @@ var loadFiles = function(callback) {
         'app/views/plan',
         'app/views/feedback',
         'app/views/user_menu',
-        'app/views/countries',
         'app/views/messagebox',
         'app/controllers/plans',
         'app/controllers/notification',

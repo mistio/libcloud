@@ -7,7 +7,6 @@ var loadApp = function(
                     Plan,
                     Feedback,
                     UserMenu,
-                    Countries,
                     MessageBox,
                     PlansController,
                     NotificationController,
