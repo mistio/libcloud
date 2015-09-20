@@ -79,7 +79,7 @@ define('app/views/user', ['app/views/page'],
                         if (didConfirm)
                             Mist.usersController.deleteUser(userId, function (success) {
                                 if (success)
-                                    Mist.Router.router.transitionTo('users');
+                                    Mist.__container__.lookup('router:main').transitionTo('users');
                             });
                     });
                 },

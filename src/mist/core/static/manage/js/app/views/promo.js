@@ -68,7 +68,7 @@ define('app/views/promo', ['app/views/page'],
                         if (didConfirm)
                             Mist.promosController.deletePromo(promoTitle, function (success) {
                                 if (success)
-                                    Mist.Router.router.transitionTo('promos');
+                                    Mist.__container__.lookup('router:main').transitionTo('promos');
                             });
                     });
                 }
