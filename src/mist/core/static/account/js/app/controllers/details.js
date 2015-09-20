@@ -53,12 +53,12 @@ define('app/controllers/details', [
                     this.set('savingDetails', true);
                     Mist.ajax.POST('/account', {
                         'action'           : 'update_details',
-                        'first_name'       : this.detailsFirstName,
-                        'last_name'        : this.detailsLastName,
-                        'company_name'     : this.detailsCompanyName,
-                        'country'          : this.detailsBusinessLocation,
-                        'number_of_servers': this.detailsNumOfServers,
-                        'number_of_people' : this.detailsNumOfPeople
+                        'first_name'       : that.detailsFirstName,
+                        'last_name'        : that.detailsLastName,
+                        'company_name'     : that.detailsCompanyName,
+                        'country'          : that.detailsBusinessLocation,
+                        'number_of_servers': that.detailsNumOfServers,
+                        'number_of_people' : that.detailsNumOfPeople
                     }).success(function() {
                         that.set('detailsSaved', true);
                         Mist.notificationController.notify('Account details saved!');
@@ -75,7 +75,7 @@ define('app/controllers/details', [
 
             savePassword: function() {
                 if (!this.passwordReady) {
-                    Mist.notificationController.notify('Error: Fill all fields');
+                    Mist.notificationController.notify('Error: Please fill all available areas');
                     $('#current-password').focus();
                 } else {
                     if (this.passwordNew !== this.passwordRepeat) {
@@ -111,11 +111,31 @@ define('app/controllers/details', [
                 }
             },
 
+            changeCountry: function(detailsBusinessLocation) {
+                this.set('detailsBusinessLocation', detailsBusinessLocation);
+            },
+
+            changeNumOfPeople: function(detailsNumOfPeople) {
+                this.set('detailsNumOfPeople', detailsNumOfPeople);
+            },
+
+            changeNumOfServers: function(detailsNumOfServers) {
+                this.set('detailsNumOfServers', detailsNumOfServers);
+            },
+
+            // 
+            // Observers
+            // 
+
             detailsReadyObserver: function() {
                 var ready = false;
                 if (this.detailsLastName && this.detailsFirstName && this.detailsCompanyName &&
                     this.detailsNumOfPeople && this.detailsNumOfServers && this.detailsBusinessLocation) {
                         ready = true;
+
+                    if (ready && this.savingDetails) {
+                        ready = false;
+                    }
                 }
                 this.set('detailsReady', ready);
             }.observes('detailsLastName',
@@ -123,7 +143,8 @@ define('app/controllers/details', [
                        'detailsCompanyName',
                        'detailsNumOfPeople',
                        'detailsNumOfServers',
-                       'detailsBusinessLocation'),
+                       'detailsBusinessLocation',
+                       'savingDetails'),
 
             passwordReadyObserver: function() {
                 var ready = false;

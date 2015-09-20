@@ -68,9 +68,48 @@
     margin: .5em 0;
 }
 
+#details-country-button,
+#details-num-of-people-button,
+#details-num-of-servers-button {
+    padding: 5.6px 10.5px !important;
+    line-height: 19.6px;
+    font-size: 14px;
+    box-shadow: none;
+    background-color: #fff;
+    color: #444;
+    border: 1px solid #b5b5b5;
+}
+#details-country-button:hover,
+#details-num-of-people-button:hover,
+#details-num-of-servers-button:hover {
+    border-color: #a3a3a3;
+}
+#details-country-button:hover span,
+#details-num-of-people-button:hover span,
+#details-num-of-servers-button:hover span {
+    color: #444;
+}
+#details-country-button:after,
+#details-num-of-people-button:after,
+#details-num-of-servers-button:after {
+    content: '\0072';
+    color: #444;
+    font-size: 14px;
+    margin-top: -6px;
+    background-image: none;
+}
+
 
 /* Account details - Security
 -----------------------------------------------------------------------------------------------------------*/
+
+#account-details.ui-collapsible .ajax-loader,
+#security.ui-collapsible .ajax-loader {
+    display: block;
+    position: static;
+    float: none;
+}
+
 #account-details.ui-collapsible .ui-collapsible-content,
 #security.ui-collapsible .ui-collapsible-content {
     padding: 10px 30px !important;

@@ -13,6 +13,7 @@ define('app/views/user_menu', ['app/views/templated', 'md5'],
             /**
              *  Properties
              */
+             
             templateName: 'user_menu',
             isNotCore: !IS_CORE,
             accountUrl: '/account',

@@ -155,10 +155,17 @@ define('app/views/home', ['app/views/templated'],
                 } else {
                     // Here falls the regular user that visits his account page
                 }
-                Ember.run.next(this, function() {
-                    $('body').enhanceWithin();
-                });
             }.on('didInsertElement'),
+
+
+            // 
+            // Methods
+            // 
+
+            _selectedValue: function(el, values) {
+                var selectedIndex = el.selectedIndex - 1;
+                return selectedIndex > -1 ? values[selectedIndex] : null;
+            },
 
 
             //
@@ -172,8 +179,22 @@ define('app/views/home', ['app/views/templated'],
                 },
 
                 submitPassword: function() {
-                    console.log('pass1');
                     Mist.detailsController.savePassword();
+                },
+
+                changeCountry: function() {
+                    var country = this._selectedValue(this.$('select#details-country')[0], this.get('countries'));
+                    Mist.detailsController.changeCountry(country);
+                },
+
+                changeNumOfPeople: function() {
+                    var numOfPeople = this._selectedValue(this.$('select#details-num-of-people')[0], this.get('number_of_people'));
+                    Mist.detailsController.changeNumOfPeople(numOfPeople);
+                },
+
+                changeNumOfServers: function() {
+                    var numOfServers = this._selectedValue(this.$('select#details-num-of-servers')[0], this.get('number_of_servers'));
+                    Mist.detailsController.changeNumOfServers(numOfServers);
                 },
 
                 submitNewCard: function() {

@@ -36,48 +36,64 @@
                 <form {{action "saveDetails" on="submit" target=view}}>
                     <div data-role="fieldcontain">
                         <label for="details-first-name">What's your first name?</label>
-                        {{view Mist.TextField
-                               id="details-first-name"
-                               value=Mist.detailsController.detailsFirstName}}
+                        {{input value=Mist.detailsController.detailsFirstName id="details-first-name"}}
                     </div>
+
                     <div data-role="fieldcontain">
-                        <label for="details-first-name">What's your last name?</label>
-                        {{view Mist.TextField
-                               id="details-last-name"
-                               value=Mist.detailsController.detailsLastName}}
+                        <label for="details-last-name">What's your last name?</label>
+                        {{input value=Mist.detailsController.detailsLastName id="details-last-name"}}
                     </div>
+
                     <div data-role="fieldcontain">
-                        <label for="details-first-name">What's your company's name?</label>
-                        {{view Mist.TextField
-                               id="details-company-name"
-                               value=Mist.detailsController.detailsCompanyName}}
+                        <label for="details-company-name">What's your company's name?</label>
+                        {{input value=Mist.detailsController.detailsCompanyName id="details-company-name"}}
                     </div>
+
                     <div data-role="fieldcontain">
                         <label for="details-country">Where is your business located?</label>
-                        {{view "select" content=view.countries
-                                        prompt="-- Select --"
-                                        selection=Mist.detailsController.detailsBusinessLocation}}
+                        <select id="details-country" {{action 'changeCountry' on='change' target=view}}>
+                            <option selected={{is-equal '' Mist.detailsController.detailsBusinessLocation}}>-- Select --</option>
+                            {{#each view.countries key="@index" as |item|}}
+                                <option value="{{item}}" selected={{is-equal item Mist.detailsController.detailsBusinessLocation}}>
+                                {{item}}
+                                </option>
+                            {{/each}}
+                        </select>
                     </div>
+
                     <div data-role="fieldcontain">
                         <label for="details-num-of-people">How many people work there?</label>
-                        {{view "select" content=view.number_of_people
-                                        prompt="-- Select --"
-                                        selection=Mist.detailsController.detailsNumOfPeople}}
+                        <select id="details-num-of-people" {{action 'changeNumOfPeople' on='change' target=view}}>
+                            <option selected={{is-equal '' Mist.detailsController.detailsNumOfPeople}}>-- Select --</option>
+                            {{#each view.number_of_people key="@index" as |item|}}
+                                <option value="{{item}}" selected={{is-equal item Mist.detailsController.detailsNumOfPeople}}>
+                                {{item}}
+                                </option>
+                            {{/each}}
+                        </select>
                     </div>
+
                     <div data-role="fieldcontain">
                         <label for="details-num-of-servers">How many servers do you have?</label>
-                        {{view "select" content=view.number_of_servers
-                                        prompt="-- Select --"
-                                        selection=Mist.detailsController.detailsNumOfServers}}
+                        <select id="details-num-of-servers" {{action 'changeNumOfServers' on='change' target=view}}>
+                            <option selected={{is-equal '' Mist.detailsController.detailsNumOfServers}}>-- Select --</option>
+                            {{#each view.number_of_servers key="@index" as |item|}}
+                                <option value="{{item}}" selected={{is-equal item Mist.detailsController.detailsNumOfServers}}>
+                                {{item}}
+                                </option>
+                            {{/each}}
+                        </select>
                     </div>
+
                     <div data-role="fieldcontain">
-                        <label id="details-loader" for="save-details">
+                        <label for="save-details"></label>
+
+                        <div id="save-details">
                             {{#if Mist.detailsController.savingDetails}}
                                 <div class="ajax-loader"></div>
                             {{/if}}
-                        </label>
-                        <div id="save-details">
-                            <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps">Save Details</button>
+
+                            <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.detailsController.detailsReady '' 'ui-state-disabled'}}">Save Details</button>
                         </div>
                     </div>
                 </form>
@@ -111,12 +127,13 @@
                     </div>
 
                     <div data-role="fieldcontain">
-                        <label id="details-loader" for="save-details">
+                        <label for="save-password"></label>
+                        
+                        <div id="save-password">
                             {{#if Mist.detailsController.savingPassword}}
                                 <div class="ajax-loader"></div>
                             {{/if}}
-                        </label>
-                        <div id="save-password">
+
                             <button type="submit" class="ui-btn ui-shadow ui-btn-d ui-caps {{if Mist.detailsController.passwordReady '' 'ui-state-disabled'}}" id="button-change-password">Change Password</button>
                         </div>
                     </div>
