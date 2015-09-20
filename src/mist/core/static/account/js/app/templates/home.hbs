@@ -23,11 +23,6 @@
     </div>
 
     <div data-role="content" id="home" data-theme="a">
-        <div id="password-container">
-            <a id="change-password"
-               class="ui-btn ui-btn-d ui-caps"
-               {{action "changePasswordClicked" target=view}}>Change Password</a>
-        </div>
 
         <!--
 
@@ -82,7 +77,47 @@
                             {{/if}}
                         </label>
                         <div id="save-details">
-                            <button type="submit" class="ui-btn ui-btn-d ui-caps">Save Details</button>
+                            <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps">Save Details</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!--
+
+            SECURITY
+
+        -->
+
+        <div id="security" class="ui-shadow" data-role="collapsible" data-collapsed="true">
+            <h3>Security</h3>
+            <div class="security-container">
+                <form {{action "submitPassword" on="submit" target=view}}>
+
+                    <div data-role="fieldcontain">
+                        <label for="current-password">Current Password</label>
+                        <input type="password" id="current-password"/>
+                    </div>
+
+                    <div data-role="fieldcontain">
+                        <label for="new-password">New Password</label>
+                        <input type="password" id="new-password"/>
+                    </div>
+
+                    <div data-role="fieldcontain">
+                        <label for="repeat-password">Confirm New Password</label>
+                        <input type="password" id="repeat-password"/>
+                    </div>
+
+                    <div data-role="fieldcontain">
+                        <label id="details-loader" for="save-details">
+                            {{#if view.savingPassword}}
+                                <div class="ajax-loader"></div>
+                            {{/if}}
+                        </label>
+                        <div id="save-password">
+                            <button type="submit" class="ui-btn ui-shadow ui-btn-d ui-caps" id="button-change-password">Change Password</button>
                         </div>
                     </div>
                 </form>
@@ -124,7 +159,7 @@
                 <div data-role="fieldcontain">
                     <label for="change-card"></label>
                     <div id="change-card">
-                        <a class="ui-btn ui-btn-d"
+                        <a class="ui-btn ui-shadow ui-btn-d"
                            {{action "submitNewCard" target=view}}>Change credit card</a>
                     </div>
                 </div>
@@ -164,31 +199,6 @@
         </div>
         {{/if}}
 
-    </div>
-
-    <div id="change-password-dialog" class="large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
-        <div class="ui-header ui-caps">
-            <h1 class="ui-title">Change password</h1>
-
-            <a class="close" {{action "closePasswordDialog" target=view}}  data-rel="back">&#10005;</a>
-        </div>
-
-        <div data-role="content" data-theme="a">
-            <form {{action "submitPassword" on="submit" target=view}}>
-                <label for="current-password">Current Password</label>
-                <input type="password" data-mini="true" id="current-password"/>
-                <label for="new-password">New Password</label>
-                <input type="password" data-mini="true" id="new-password"/>
-                <label for="repeat-password">Confirm New Password</label>
-                <input type="password" data-mini="true" id="repeat-password"/>
-                {{#if view.savingPassword}}
-                    <div class="ajax-loader"></div>
-                {{/if}}
-                <div class="btn-full ok-cancel" data-role="controlgroup" data-type="horizontal">
-                    <button type="submit" class="ui-btn ui-btn-d ui-caps" id="button-change-password" {{action "submitPassword" target=view}}>Save</button>
-                </div>
-            </form>
-        </div>
     </div>
 
 

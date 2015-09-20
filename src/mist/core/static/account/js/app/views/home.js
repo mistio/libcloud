@@ -166,9 +166,6 @@ define('app/views/home', ['app/views/templated'],
             //
 
             actions: {
-                changePasswordClicked: function(){
-                    $("#change-password-dialog").popup('open');
-                },
 
                 saveDetails: function() {
                     Mist.detailsController.saveDetails();

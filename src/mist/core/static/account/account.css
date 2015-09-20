@@ -69,67 +69,90 @@
 }
 
 
-/* Account details
+/* Account details - Security
 -----------------------------------------------------------------------------------------------------------*/
-#account-details .ui-field-contain {
+#account-details.ui-collapsible .ui-collapsible-content,
+#security.ui-collapsible .ui-collapsible-content {
+    padding: 10px 30px !important;
+}
+
+#account-details .details-container:after,
+#security .security-container:after {
+    content: '';
+    clear: both;
+    display: table;
+}
+
+#account-details .ui-field-contain,
+#security .ui-field-contain {
     border: none;
 }
 
-#account-details .ui-field-contain > div {
+#account-details .ui-field-contain > div,
+#security .ui-field-contain > div {
     max-width: 70%;
     float: right;
     margin-top: 10px;
     margin-bottom: 10px;
 }
 
-#account-details .ui-field-contain label {
+#account-details .ui-field-contain label,
+#security .ui-field-contain label {
     position: relative;
     width: 235px !important;
 }
 
-#account-details .ajax-loader {
+#account-details .ajax-loader,
+#security .ajax-loader {
     left: -4px;
     position: relative;
     top: 5px;
 }
 
-#save-details {
+#save-details,
+#save-password {
     width: 100%;
 }
 
 @media only screen and  (max-width: 950px) {
 
-    #account-details .ui-field-contain > div {
+    #account-details .ui-field-contain > div,
+    #security .ui-field-contain > div {
         max-width: 60%;
     }
 }
 
 @media only screen and  (max-width: 720px) {
 
-    #account-details .ui-field-contain > div {
+    #account-details .ui-field-contain > div,
+    #security .ui-field-contain > div {
         max-width: 45%;
     }
 }
 
 @media only screen and  (max-width: 620px) {
 
-    #account-details .ui-field-contain > div {
+    #account-details .ui-field-contain > div,
+    #security .ui-field-contain > div {
         min-width: 100%;
         margin: 0;
     }
 
-    #account-details .ui-field-contain label {
+    #account-details .ui-field-contain label,
+    #security .ui-field-contain label {
         width: 100% !important;
     }
 
-    #account-details #details-loader {
+    #account-details #details-loader,
+    #security #details-loader {
         width: 100% !important;
     }
 }
 
 @media only screen and  (max-width: 450px) {
 
-    #account-details .ui-field-contain .ui-input-text {
+    #account-details .ui-field-contain .ui-input-text,
+    #security .ui-field-contain .ui-input-text {
         padding: 0 !important; /* Overrides jqm css */
     }
 }
