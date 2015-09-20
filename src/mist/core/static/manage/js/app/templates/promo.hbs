@@ -9,7 +9,7 @@
                 </div>
 
                 <div class="ui-block-b">
-                    <h1 class="ui-title">{{view.promo.title}}</h1>
+                    <h1 class="ui-title">{{model.title}}</h1>
                 </div>
 
                 <div class="ui-block-c"></div>
@@ -25,57 +25,57 @@
             <table class="info-table">
                 <tr>
                     <td>Description</td>
-                    <td>{{view.promo.description}}</td>
+                    <td>{{model.description}}</td>
                 </tr>
                 <tr>
                     <td>Discount</td>
-                    <td>{{view.promo.discount}} %</td>
+                    <td>{{model.discount}} %</td>
                 </tr>
                 <tr>
                     <td>Duration</td>
-                    <td>{{view.promo.duration}} days</td>
+                    <td>{{model.duration}} days</td>
                 </tr>
                 <tr>
                     <td>Expiration</td>
-                    <td>{{view.promo.expiration}}</td>
+                    <td>{{model.expiration}}</td>
                 </tr>
                 <tr>
                     <td>Full link</td>
-                    <td>{{Mist.baseUrl}}/?p={{view.promo.urlToken}}</td>
+                    <td>{{Mist.baseUrl}}/?p={{model.urlToken}}</td>
                 </tr>
                 <tr>
                     <td>Max number of users</td>
-                    <td>{{view.promo.maxUsers}}</td>
+                    <td>{{model.maxUsers}}</td>
                 </tr>
                 <tr>
                     <td>Plans</td>
                     <td>
-                        {{#each view.promo.plans}}
-                            <span>{{this}} &nbsp&nbsp</span>
+                        {{#each model.plans as |plan|}}
+                            <span>{{plan}} &nbsp&nbsp</span>
                         {{/each}}
                     </td>
                 </tr>
                 <tr>
                     <td>Stripe Id</td>
-                    <td>{{view.promo.stripeCouponId}}</td>
+                    <td>{{model.stripeCouponId}}</td>
                 </tr>
                 <tr>
                     <td>Url token</td>
-                    <td>{{view.promo.urlToken}}</td>
+                    <td>{{model.urlToken}}</td>
                 </tr>
             </table>
         </div>
 
-        {{#if view.promo.users.length}}
+        {{#if model.users.length}}
         <div id="promo-users" data-role="collapsible">
-            <h3>Users ({{view.promo.users.length}})</h3>
+            <h3>Users ({{model.users.length}})</h3>
             <table class="info-table">
-                {{#each view.promo.users}}
+                {{#each model.users as |user|}}
                 <tr>
                     <td>
-                        <a {{action "userClicked" this target="view"}}>
-                            {{this}}
-                        </a>
+                        {{#link-to "user" user}}
+                            {{user}}
+                        {{/link-to}}
                     </td>
                 </tr>
                 {{/each}}
@@ -87,11 +87,11 @@
 
     </div>
 
-    {{view Mist.confirmationView}}
+    {{component "confirmation-dialog"}}
 
-    <div class="single-action-footer" data-role="footer" data-theme="b">
+    <div class="single-action-footer ui-footer">
         <a class="ui-btn ui-caps ui-btn-icon-right icon-xx"
-            {{action "deleteClicked" target=view}}>
+            {{action "deleteClicked"}}>
                 Delete
         </a>
     </div>

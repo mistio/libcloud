@@ -8,10 +8,12 @@ define('app/views/confirmation', ['app/views/popup'],
 
         'use strict';
 
-        return App.ConfirmationComponent = PopupComponent.extend({
+        return App.ConfirmationDialogComponent = PopupComponent.extend({
 
             layoutName: 'confirmation',
             controllerName: 'confirmationController',
+            popupId: '#confirmation',
+
 
             //
             //  Actions

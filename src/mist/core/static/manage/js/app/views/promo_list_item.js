@@ -1,33 +1,28 @@
-define('app/views/promo_list_item', ['app/views/templated'],
+define('app/views/promo_list_item', [],
     //
     //  Promo List Item View
     //
     //  @returns Class
     //
-    function (TemplatedView) {
+    function () {
 
         'use strict';
 
-        return TemplatedView.extend({
+        return App.PromoListItemComponent = Ember.Component.extend({
 
-
-            //
             //
             //  Properties
             //
             //
 
-
             promo: null,
             tagName: 'li',
+            layoutName: 'promo_list_item',
 
 
-            //
             //
             //  Methods
             //
-            //
-
 
             updateCheckbox: function () {
                 $('#' + this.elementId + ' label')
@@ -37,31 +32,20 @@ define('app/views/promo_list_item', ['app/views/templated'],
 
 
             //
-            //
             //  Actions
-            //
             //
 
 
             actions: {
-
                 checkboxClicked: function () {
                     this.promo.set('selected', !this.promo.selected);
-                },
-
-
-                linkClicked: function () {
-                    Mist.Router.router.transitionTo('promo', this.promo);
                 }
             },
 
 
             //
-            //
             //  Observers
             //
-            //
-
 
             promoSelectedObserver: function () {
                 Ember.run.once(this, 'updateCheckbox');

@@ -3,8 +3,7 @@
         {{action "checkboxClicked" target=view}}></label>
 </div>
 
-<a class="ui-btn ui-btn-icon-right ui-icon-carat-r" {{action "linkClicked" target=view}}>
-
+{{#link-to "promo" view.promo}}
     <div class="ui-grid-a">
         <div class="ui-block-a promo-name">{{unbound view.promo.title}}</div>
         <div class="ui-block-b">
@@ -14,4 +13,4 @@
         </div>
     </div>
 
-</a>
+{{/link-to}}

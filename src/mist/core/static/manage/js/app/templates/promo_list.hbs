@@ -46,7 +46,7 @@
             data-input="#promo-filter"
             data-inset="true">
             {{#each Mist.promosController.model as |promo|}}
-                {{view Mist.promoListItemView promo=promo class="checkbox-link"}}
+                {{component "promo-list-item" promo=promo class="checkbox-link"}}
             {{/each}}
         </ul>
 
@@ -54,9 +54,9 @@
 
     </div>
 
-    {{view Mist.promoCreateView}}
+    {{component "promo-create"}}
 
-    {{view Mist.confirmationView}}
+    {{component "confirmation-dialog"}}
 
     <div id="select-promos-screen" class="ui-popup-screen ui-screen-hidden ui-overlay-b"></div>
     <div id="select-promos-popup"

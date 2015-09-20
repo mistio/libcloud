@@ -40,7 +40,6 @@ define('app/views/user_list', ['app/views/controlled'],
             }.on('didInsertElement'),
 
             unload: function () {
-
                 // Remove event listeners
                 Mist.userSearchController.off('onSearchEnd', this, 'updateBaseUsers');
                 Mist.usersController.off('onUserListChange', this, 'updateBaseUsers');

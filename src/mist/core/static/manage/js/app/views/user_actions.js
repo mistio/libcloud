@@ -4,13 +4,15 @@ define('app/views/user_actions', ['app/views/popup'],
     //
     //  @returns Class
     //
-    function (PopupView) {
+    function (PopupComponent) {
 
         'use strict';
 
-        return App.UserActionsView = PopupView.extend({
+        return App.UserActionsComponent = PopupComponent.extend({
 
-            templateName: 'user_actions',
+            layoutName: 'user_actions',
+            controllerName: "userActionsController",
+            popupId: "#user-actions",
 
             //
             //  Methods

@@ -10,23 +10,16 @@ define('app/views/user', ['app/views/page'],
 
         return App.UserView = PageView.extend({
 
-
-            //
             //
             //  Properties
             //
-            //
-
 
             user: null,
 
 
             //
-            //
             //  Initialization
             //
-            //
-
 
             load: function (user) {
                 // Set userRequest in controller
@@ -34,13 +27,13 @@ define('app/views/user', ['app/views/page'],
 
                 // Add event listeners
                 Mist.usersController.on('onUserListChange', this, 'updateModel');
-
-                this.updateModel();
+                Ember.run.next(this, function(){
+                    this.updateModel();
+                })
             }.on('didInsertElement'),
 
 
             unload: function () {
-
                 // Remove event listeners
                 Mist.usersController.set('userRequest', null);
                 Mist.usersController.off('onUserListChange', this, 'updateModel');
@@ -49,11 +42,8 @@ define('app/views/user', ['app/views/page'],
 
 
             //
-            //
             //  Methods
             //
-            //
-
 
             updateModel: function () {
                 // Check there is a requested user
@@ -68,11 +58,8 @@ define('app/views/user', ['app/views/page'],
 
 
             //
-            //
             //  Actions
             //
-            //
-
 
             actions: {
 
@@ -80,15 +67,11 @@ define('app/views/user', ['app/views/page'],
                     window.location = '/su?email=' + this.user.email;
                 },
 
-
                 actionsClicked: function () {
                     Mist.userActionsController.open(this.user);
                 },
 
-
                 deleteClicked: function () {
-
-
                     var userId = this.user.id;
                     var text = 'Are you sure you want to delete "' + userId + '" ?';
 
@@ -101,9 +84,8 @@ define('app/views/user', ['app/views/page'],
                     });
                 },
 
-
                 logsClicked: function () {
-                    Mist.Router.router.transitionTo('logs');
+                    Mist.__container__.lookup('router:main').transitionTo('logs');
                     Ember.run.later(this, function () {
                         $('#log-filter').val(this.get('user').get('email')).trigger('change');
                     }, 500);
@@ -112,16 +94,12 @@ define('app/views/user', ['app/views/page'],
 
 
             //
-            //
             //  Observers
             //
-            //
-
 
             userObserver: function () {
                 Ember.run.once(this, 'updateButtons');
             }.observes('user'),
-
 
             modelObserver: function () {
                 Ember.run.once(this, 'updateModel');
