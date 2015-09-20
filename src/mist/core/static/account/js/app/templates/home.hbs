@@ -97,27 +97,27 @@
 
                     <div data-role="fieldcontain">
                         <label for="current-password">Current Password</label>
-                        <input type="password" id="current-password"/>
+                        {{input value=Mist.detailsController.passwordCurrent type="password" id="current-password"}}
                     </div>
 
                     <div data-role="fieldcontain">
                         <label for="new-password">New Password</label>
-                        <input type="password" id="new-password"/>
+                        {{input value=Mist.detailsController.passwordNew type="password" id="new-password"}}
                     </div>
 
                     <div data-role="fieldcontain">
                         <label for="repeat-password">Confirm New Password</label>
-                        <input type="password" id="repeat-password"/>
+                        {{input value=Mist.detailsController.passwordRepeat type="password" id="repeat-password"}}
                     </div>
 
                     <div data-role="fieldcontain">
                         <label id="details-loader" for="save-details">
-                            {{#if view.savingPassword}}
+                            {{#if Mist.detailsController.savingPassword}}
                                 <div class="ajax-loader"></div>
                             {{/if}}
                         </label>
                         <div id="save-password">
-                            <button type="submit" class="ui-btn ui-shadow ui-btn-d ui-caps" id="button-change-password">Change Password</button>
+                            <button type="submit" class="ui-btn ui-shadow ui-btn-d ui-caps {{if Mist.detailsController.passwordReady '' 'ui-state-disabled'}}" id="button-change-password">Change Password</button>
                         </div>
                     </div>
                 </form>

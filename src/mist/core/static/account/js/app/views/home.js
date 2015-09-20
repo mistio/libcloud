@@ -12,7 +12,7 @@ define('app/views/home', ['app/views/templated'],
             //
             templateName: 'home',
             countries: ["Afghanistan", "Åland Islands", "Albania", "Algeria",
-                        "American Samoa", "AndorrA", "Angola", "Anguilla",
+                        "American Samoa", "Andorra", "Angola", "Anguilla",
                         "Antarctica", "Antigua and Barbuda", "Argentina",
                         "Armenia", "Aruba", "Australia", "Austria",
                         "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh",
@@ -171,6 +171,11 @@ define('app/views/home', ['app/views/templated'],
                     Mist.detailsController.saveDetails();
                 },
 
+                submitPassword: function() {
+                    console.log('pass1');
+                    Mist.detailsController.savePassword();
+                },
+
                 submitNewCard: function() {
                     Mist.subscriptionController.startStripeTracker();
                     var token = function(res){
@@ -197,54 +202,6 @@ define('app/views/home', ['app/views/templated'],
                         email:       Mist.email
                     });
                 },
-
-                closePasswordDialog: function() {
-                    $('#current-password').val('');
-                    $('#new-password').val('');
-                    $('#repeat-password').val('');
-                    $('#change-password-dialog').popup('close');
-                },
-
-                submitPassword: function() {
-                    if (!($('#current-password').val() && $('#new-password').val() && $('#repeat-password').val())) {
-                        Mist.notificationController.notify('Error: Password is empty');
-                        $('#current-password').focus();
-                    } else if ($('#new-password').val() !== $('#repeat-password').val()) {
-                        Mist.notificationController.notify('Error: Passwords do not mach');
-                        $('#new-password').focus();
-                    } else if ($('#new-password').val().length < 6) {
-                        Mist.notificationController.notify('Error: Password too short');
-                        $('#new-password').focus();
-                    } else if (((!($('#new-password').val().match(/([0-9])/))) && (!($('#new-password').val().match(/([!,%,&,@,#,$,^,*,?,_,~])/)))) || (!($('#new-password').val().match(/([a-zA-Z])/)))) {
-                        Mist.notificationController.notify('Error: Password should have at least one special character or number and a letter');
-                        $('#new-password').focus();
-                    } else {
-                        $('#change-password-dialog .ajax-loader').show();
-                        $('#change-password-ok').addClass('ui-disabled');
-
-                        var that = this;
-                        this.set('savingPassword', true);
-                        Mist.ajax.POST('/account', {
-                            "action": 'update_password',
-                            "current_password": $('#current-password').val(),
-                            "password": $('#new-password').val()
-                        }).success(function() {
-                            $('#change-password-dialog .ajax-loader').hide();
-                            $('#change-password-ok').removeClass('ui-disabled');
-                            $('#current-password').val('');
-                            $('#new-password').val('');
-                            $('#repeat-password').val('');
-                            $('#change-password-dialog').popup('close');
-                        }).error(function(message) {
-                            Mist.notificationController.notify(message);
-                            $('#change-password-dialog .ajax-loader').hide();
-                            $('#change-password-ok').removeClass('ui-disabled');
-                        }).complete(function() {
-                            that.set('savingPassword', false);
-                        });
-                     }
-                },
-
 
                 rejectCancelation: function() {
                     $('#cancel-plan-popup').popup('close');

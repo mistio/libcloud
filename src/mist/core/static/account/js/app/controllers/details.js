@@ -11,6 +11,7 @@ define('app/controllers/details', [
 
 
             savingDetails: null,
+            savingPassword: null,
 
             detailsSaved: null,
             detailsReady: null,
@@ -23,6 +24,11 @@ define('app/controllers/details', [
             detailsBusinessLocation: COUNTRY,
             detailsNumOfPeople: NUMBER_OF_PEOPLE,
             detailsNumOfServers: NUMBER_OF_SERVERS,
+
+            passwordReady: null,
+            passwordCurrent: null,
+            passwordNew: null,
+            passwordRepeat: null,
 
             creditCardDummy: '****-****-****-' + CARD,
 
@@ -67,6 +73,44 @@ define('app/controllers/details', [
                 }
             },
 
+            savePassword: function() {
+                if (!this.passwordReady) {
+                    Mist.notificationController.notify('Error: Fill all fields');
+                    $('#current-password').focus();
+                } else {
+                    if (this.passwordNew !== this.passwordRepeat) {
+                        Mist.notificationController.notify('Error: Passwords do not mach');
+                        $('#new-password').focus();
+                    } else if (this.passwordNew.length < 6) {
+                        Mist.notificationController.notify('Error: Password should be at least 6 characters long');
+                        $('#new-password').focus();
+                    } else if ((!this.passwordNew.match(/([0-9])/) && !this.passwordNew.match(/([!,%,&,@,#,$,^,*,?,_,~])/)) || !this.passwordNew.match(/([a-zA-Z])/)) {
+                        Mist.notificationController.notify('Error: Password should have at least one special character or number and a letter');
+                        $('#new-password').focus();
+                    } else {
+                        var that = this;
+                        this.set('savingPassword', true);
+                        Mist.ajax.POST('/account', {
+                            "action": 'update_password',
+                            "current_password": that.passwordCurrent,
+                            "password": that.passwordNew
+                        }).success(function() {
+                            that.setProperties({
+                                passwordCurrent: null,
+                                passwordNew: null,
+                                passwordRepeat: null
+                            });
+                            $('#security :input').blur();
+                            Mist.notificationController.notify('Your password was successfully updated');
+                        }).error(function(message) {
+                            Mist.notificationController.notify(message);
+                        }).complete(function() {
+                            that.set('savingPassword', false);
+                        });
+                    }
+                }
+            },
+
             detailsReadyObserver: function() {
                 var ready = false;
                 if (this.detailsLastName && this.detailsFirstName && this.detailsCompanyName &&
@@ -79,7 +123,22 @@ define('app/controllers/details', [
                        'detailsCompanyName',
                        'detailsNumOfPeople',
                        'detailsNumOfServers',
-                       'detailsBusinessLocation')
+                       'detailsBusinessLocation'),
+
+            passwordReadyObserver: function() {
+                var ready = false;
+                if (this.passwordCurrent && this.passwordNew && this.passwordRepeat) {
+                    ready = true;
+
+                    if (ready && this.savingPassword) {
+                        ready = false;
+                    }
+                }
+                this.set('passwordReady', ready);
+            }.observes('passwordCurrent',
+                       'passwordNew',
+                       'passwordRepeat',
+                       'savingPassword')
         });
     }
 );
