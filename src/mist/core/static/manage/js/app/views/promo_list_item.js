@@ -35,7 +35,6 @@ define('app/views/promo_list_item', [],
             //  Actions
             //
 
-
             actions: {
                 checkboxClicked: function () {
                     this.promo.set('selected', !this.promo.selected);

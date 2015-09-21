@@ -6,10 +6,10 @@ define('app/helpers/isEqual', ['ember'],
     //
     function () {
 
-    	'use strict'
+    	'use strict';
 
     	return App.IsEqualHelper = Ember.Helper.extend({
-            compute(params, hash) {
+            compute: function(params, hash) {
                 return params[0] === params[1];
             }
     	});
