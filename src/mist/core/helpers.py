@@ -132,8 +132,9 @@ def logging_view_decorator(func):
                 log_dict['machine_id'] = params.pop('machineId')
         if 'script_id' not in log_dict and 'script_id' in params:
             log_dict['script_id'] = params['script_id']
-        for key in ('priv', 'password', 'new_password', 'apikey', 'apisecret'):
-            if key in params:
+        for key in ('priv', 'password', 'new_password', 'apikey', 'apisecret',
+                    'cert_file', 'key_file'):
+            if params.get(key):
                 params[key] = '***CENSORED***'
         if log_dict['action'] == 'add_backend':
             provider = params.get('provider')
@@ -332,7 +333,6 @@ def user_from_request(request, ext_auth=True, admin=False, redirect=False):
     if not email:
         # Redirect to login
         if redirect and not check_api_token and request.method == 'GET':
-            url = request.path
             query = "?" + request.query_string if request.query_string else ''
             return_to = urllib.quote(request.path + query)
             url = "/login?return_to=" + return_to
@@ -840,22 +840,7 @@ def get_log_events(email='', event_type='', action='', error=None,
     connection.close()
 
 
-def zendesk_sso(user, return_to=''):
-    payload = {
-        'iat': int(time()),
-        'jti': str(uuid.uuid1()),
-        'name': str(user.first_name + ' ' + user.last_name),
-        'email': user.email,
-        'external_id': str(user._dict.get('_id'))
-    }
-    subdomain = 'mistio'
-    shared_key = 'm62Svl6f9uk66sPVY94IfSMybeWzmVyTlkmsCsRy49ZP4m61'
-    token = jwt.encode(payload, shared_key)
-    return "https://" + subdomain + ".zendesk.com/access/jwt?jwt=" + token + \
-           "&return_to=" + return_to
-
-
-def send_email(subject, body, recipients, sender=None, bcc=None):
+def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
     """Send email.
 
     subject: email's subject
@@ -885,17 +870,26 @@ def send_email(subject, body, recipients, sender=None, bcc=None):
     username = mail_settings.get('mail.username')
     password = mail_settings.get('mail.password')
     tls = mail_settings.get('mail.tls')
-    try:
-        server = smtplib.SMTP(host, port)
-        if tls:
-            server.starttls()
-            server.login(username, password)
-        ret = server.sendmail(sender, recipients, message)
-        server.quit()
-        return True
-    except smtplib.SMTPException as exc:
-        log.error("Could not send email! Error: %r", exc)
-        return False
+
+    # try 3 times to circumvent network issues
+    for attempt in range(attempts):
+        try:
+            server = smtplib.SMTP(host, port)
+            if tls:
+                server.starttls()
+                server.login(username, password)
+            ret = server.sendmail(sender, recipients, message)
+            server.quit()
+            return True
+        except smtplib.SMTPException as exc:
+            if attempt == attempts - 1:
+                log.error("Could not send email after %d retries! Error: %r",
+                          attempts, exc)
+                return False
+            else:
+                log.warn("Could not send email! Error: %r", exc)
+                log.warn("Retrying in 5 seconds...")
+                sleep(5)
 
 
 def ip_from_request(request):

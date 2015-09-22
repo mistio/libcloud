@@ -68,7 +68,8 @@ stripe.api_key = config.STRIPE_SECRET_APIKEY
 
 def enable_monitoring(user, backend_id, machine_id,
                       name='', dns_name='', public_ips=None,
-                      no_ssh=False, dry=False, job_id='', plugins=None):
+                      no_ssh=False, dry=False, job_id='', plugins=None,
+                      deploy_async=True):
     """Enable monitoring for a machine.
 
     * Notifies monitor server to enable monitoring for machine.
@@ -146,7 +147,10 @@ def enable_monitoring(user, backend_id, machine_id,
 
     if not no_ssh:
         # install collectd to the machine
-        mist.core.tasks.deploy_collectd.delay(
+        deploy = mist.core.tasks.deploy_collectd
+        if deploy_async:
+            deploy = deploy.delay
+        deploy(
             user.email, backend_id, machine_id, extra_vars, job_id=job_id,
             plugins=plugins,
         )
@@ -852,8 +856,8 @@ def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
                                       info['since'],
                                       machine_link)
 
-    return send_email(subject, body, user.email, sender,
-                      bcc=config.EMAIL_ALERTS_BCC)
+    return mist.core.tasks.send_email.delay(subject, body, user.email, sender,
+                                            bcc=config.EMAIL_ALERTS_BCC)
 
 
 def _nodata_action(user, backend_id, machine_id, triggered,
@@ -1340,3 +1344,41 @@ def deploy_and_assoc_python_plugin_from_script(user, backend_id, machine_id,
                   name=script.name, unit=script.extra.get('value_unit', ''))
     assoc_metric(user, backend_id, machine_id, metric_id)
     return ret
+
+
+def fetch_xml_field(route, xml_fragment):
+        """ Follow the route and fetch content of tag
+
+        Generic method that will traverse the xml along the route and return
+        the string contianed if it exists. If there are more than one elements
+        with the same path then a list of strings will be returned. If the fragment
+        contains no elements that much the path None will be returned
+
+        :param route: A string or a list of strings to look for
+        :param xml_fragment: The xml fragment where the method will search
+        :return: List of strings contained within the tags specified
+
+        """
+        if xml_fragment is None:
+            raise ValueError('No xml provided to traverse')
+        if type(route) is not list and type(route) is not str:
+            raise TypeError('Path given should be either a string or list of strings')
+        elif type(route) is str:
+            route = [route]
+
+        texts = []
+        route = [str(part) if type(part) is not str else part for part in route]
+        tag_name = route[0]
+        next_route = route[1:len(route)]
+        elements = xml_fragment.findall(tag_name)
+        if elements is None or len(elements) == 0:
+            log.info('No element with that name. Returning []')
+            return []
+        if not next_route:
+            for element in elements:
+                if element.text is not None:
+                    texts.append(element.text)
+        else:
+            for element in elements:
+                texts += fetch_xml_field(next_route, element)
+        return texts

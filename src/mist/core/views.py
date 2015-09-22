@@ -1,14 +1,12 @@
-import urlparse
 import json
-import stripe
 import urllib
 import traceback
 import copy
-
-from time import time, strftime
+from time import time
 from datetime import date
-import calendar
-from hashlib import sha256
+
+import stripe
+
 
 # from pyramid.view import view_config as pyramid_view_config
 from pyramid.httpexceptions import HTTPFound
@@ -16,14 +14,12 @@ from pyramid.response import Response
 from pyramid.renderers import render_to_response
 from pyramid.renderers import get_renderer
 
-from pymongo import MongoClient
-
 from stripe.error import StripeError
 
 from social.apps.pyramid_app.utils import psa
-from social.actions import do_auth, do_complete
+from social.actions import do_complete
 from social.exceptions import AuthException, AuthForbidden, AuthCanceled
-from social.exceptions import AuthFailed, NotAllowedToDisconnect
+from social.exceptions import AuthFailed
 from social.exceptions import AuthAlreadyAssociated
 
 import mist.io.methods
@@ -31,13 +27,11 @@ import mist.io.views
 import mist.core.methods
 
 from mist.core import config
-from mist.core import exceptions
 
 from mist.core.exceptions import *
 
 from mist.core.helpers import encrypt, decrypt, clear_cache
 from mist.core.helpers import log_event, get_log_events
-from mist.core.helpers import zendesk_sso
 
 from mist.core.helpers import view_config
 from mist.core.helpers import user_from_request, user_from_email
@@ -46,13 +40,20 @@ from mist.core.helpers import params_from_request, ip_from_request
 from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_rand_token
-from mist.core.helpers import mac_sign, mac_verify
 from mist.core.helpers import has_beta_access
 
-from mist.core.model import User, Promo, Plan, Backend, SocialAuthUser
+from mist.core.model import User, Promo, Plan, Backend
 from mist.core.model import get_all_users, get_users_count, get_all_promos
 
-from mist.core.social_auth import monadic_login_user
+from mist.core.ibm_subscription import SubscriptionManager
+from mist.core.oid import OpenIdAuthentication
+from openid.consumer.discover import DiscoveryFailure
+from bson.objectid import ObjectId
+from memcache import Client as MemcacheClient
+from tempfile import mkdtemp
+
+from mist.core import exceptions
+from mist.core.social_auth import monadic_login_user, deferred_do_auth_call
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -229,6 +230,9 @@ def account(request):
         for key in ('price', 'machine_limit', 'description'):
             plans[-1][key] = user.enterprise_plan[key]
 
+    if user.is_ibm_user:
+        plans = filter(lambda x: x['is_ibm_compatible'], plans)
+
     return {
         'email': json.dumps(user.email),
         'company_name': json.dumps(user.feedback.company_name),
@@ -250,7 +254,39 @@ def account(request):
         'csrf_token': json.dumps(get_csrf_token(request)),
         'last_build': config.LAST_BUILD,
         'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
+        'is_ibm_user': json.dumps(user.is_ibm_user),
+        'ibm_marketplace_url': json.dumps(config.IBM_MARKETPLACE_URL),
+        'has_pass': json.dumps(user.password is not None and user.password != '')
     }
+
+
+@view_config(route_name='delete_account', request_method='POST')
+def delete_account(request):
+    """
+    A user requests his account to be deleted. In order to verify the request
+    the user's password should be included as a parameter.
+    """
+    email = request.matchdict['email']
+    plaintext_password = params_from_request(request).get('password', None)
+    if not plaintext_password:
+        raise ValueError('No password provided')
+    if not email:
+        raise ValueError('No email provided')
+
+    if config.SSO_TEST_EMAIL == "":
+        raise MethodNotAllowedError("Configuration error")
+    if email != config.SSO_TEST_EMAIL:
+        raise MethodNotAllowedError("This method is only for the test user")
+
+    try:
+        user = user_from_email(email)
+    except UserNotFoundError:
+        return OK
+    if not user.check_password(password=plaintext_password) \
+            and user.password != '':
+        raise MethodNotAllowedError("Password is wrong!!")
+    user.delete()
+    return OK
 
 
 @view_config(route_name='card', request_method='POST', renderer='json')
@@ -394,14 +430,14 @@ def update_user_settings(request):
         current_password = params.get('current_password', '')
         password = params.get('password', '')
         # check if current_password provided
-        if not current_password:
+        if not current_password and (user.password and user.password != ''):
             raise RequiredParameterMissingError("Current password")
-        # check if current_password valid
-        if not user.check_password(current_password):
-            raise UnauthorizedError("Invalid current password")
         # check if new password provided
         if not password:
             raise RequiredParameterMissingError("New password")
+        # check if current_password valid
+        if not user.check_password(current_password):
+            raise UnauthorizedError("Invalid current password")
         # set new password
         user.set_password(password)
         return {}
@@ -607,7 +643,8 @@ def splash_layout():
 def about(request):
     return {'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
-            'tos': config.TOS}
+            'tos': config.TOS,
+            'csrf_token': json.dumps(get_csrf_token(request))}
 
 
 @view_config(route_name='pledge', renderer='templates/pledge.pt')
@@ -622,7 +659,8 @@ def pricing(request):
     """User visits pricing page."""
     return {'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
-            'tos': config.TOS}
+            'tos': config.TOS,
+            'csrf_token': json.dumps(get_csrf_token(request))}
 
 
 @view_config(route_name='plans', renderer='json')
@@ -702,7 +740,7 @@ def login(request):
     local url upon successfull authentication.
 
     There is also an optional 'service' parameter, mainly meant to be used for
-    SSO. Currently the only valid value for 'service' is 'zendesk'.
+    SSO.
 
     """
     session = request.environ['beaker.session']
@@ -779,8 +817,6 @@ def login(request):
     if not service:
         # TODO: check that return_to is a local url
         redirect = return_to
-    elif service.lower() == 'zendesk':
-        redirect = zendesk_sso(user, return_to)
     else:
         raise BadRequestError("Invalid service '%s'." % service)
     return {
@@ -801,7 +837,7 @@ def login_get(request):
     local url upon successfull authentication.
 
     There is also an optional 'service' parameter, mainly meant to be used for
-    SSO. Currently the only valid value for 'service' is 'zendesk'.
+    SSO.
 
     """
     # check if user sent a GET instead of POST, process it accordingly
@@ -818,8 +854,6 @@ def login_get(request):
         user = user_from_request(request)
         if not service:
             return HTTPFound(urllib.unquote(return_to) or '/')
-        if service.lower() == 'zendesk':
-            return HTTPFound(zendesk_sso(user, return_to))
         raise BadRequestError("Invalid service '%s'." % service)
     except UserUnauthorizedError:
         return {
@@ -840,6 +874,7 @@ def logout(request):
     If user is an admin under su, he returns to his regular user.
 
     """
+    user = user_from_request(request)
     session = request.environ['beaker.session']
     if 'su' in session:
         log.warn("Su logout")
@@ -848,6 +883,8 @@ def logout(request):
     elif 'email' in session:
         log_event(session['email'], 'request', action='logout')
         session.delete()
+    if user.is_ibm_user:
+        raise RedirectError(config.IBM_MARKETPLACE_URL)
     return HTTPFound('/')
 
 
@@ -1670,7 +1707,7 @@ def show_job(request):
     job_id = request.matchdict['job_id']
     job = mist.core.helpers.get_story(job_id)
     if job['email'] != user.email:
-        return NotFound(job_id)
+        return NotFoundError(job_id)
     return job
 
 
@@ -1721,6 +1758,133 @@ def get_logs(request):
     return list(get_log_events(**kwargs))
 
 
+@view_config(route_name='ibm_subscr', request_method='GET')
+def get_ibm_subscr(request):
+    """
+    handles subscription API of IBM marketplace
+
+    """
+    params = params_from_request(request)
+    try:
+        url = params['url']
+    except KeyError:
+        log.error("No url passed to ibm_subscr method")
+        raise BadRequestError("No url value given")
+
+    ibm_subscription_api = SubscriptionManager(url,
+                                               original_request=request,
+                                               get_file=True)
+
+    return Response(body=ibm_subscription_api.xml_response,
+                    content_type='text/xml',
+                    status=200,
+                    charset='utf-8')
+
+
+@view_config(route_name='open_id_login', request_method='GET', renderer='json')
+def open_id_login(request):
+    log.info('Request received to validate user is %s' % str(request))
+
+    params = params_from_request(request)
+    memcache_client = MemcacheClient(config.MEMCACHED_HOST)
+
+    # checking if temporary directory has been created or initializing it
+    oid_temp_dir = memcache_client.get(key='oid_temp_dir')
+    if not oid_temp_dir:
+        oid_temp_dir = mkdtemp()
+        memcache_client.set(key='oid_temp_dir', val=oid_temp_dir)
+        log.info("Created temporary directory for open id with path %s" % oid_temp_dir)
+
+    if 'openIdUrl' in params:
+        open_id_url = params['openIdUrl']
+        try:
+            user = user_from_field('open_id_url', open_id_url)
+            session = request.environ['beaker.session']
+            if 'email' in session and session['email'] == user.email:
+                log.warning('User is already logged in:)')
+                raise RedirectError('/')
+            elif 'email' not in session:
+                log.info('User has not logged in yet')
+            elif session['email'] != user.email:
+                log.error("User's db email is different than the one in his session. Aborting!")
+                raise BadRequestError('Session error')
+        except UserNotFoundError:
+            raise BadRequestError('Can not find user with open id url %s' % open_id_url)
+        account_identifier = str(user._dict['_id'])
+        try:
+            # initializing object and adding it to the cache
+            oid_config = {
+                'account_identifier': account_identifier,
+                'trust_root': '%s/open_id_login' % config.CORE_URI,
+                'host_url': config.CORE_URI,
+                'context_path': '/open_id_login/success',
+                'open_id_url': open_id_url,
+                'immediate': False,
+                'use_sreg': False,
+                'use_ax': False,
+                'use_pape': False,
+                'temporary_directory': oid_temp_dir
+            }
+            open_id_handler = OpenIdAuthentication(**oid_config)
+        except IOError:
+            return {
+                'error': 'Could not create temporary directory for OpenID filestore'
+            }
+        try:
+            post_response_for_redirection = open_id_handler.normalize_and_discover()
+        except DiscoveryFailure:
+            return {
+                'error': 'Could not discover open id identity server'
+            }
+        else:
+            if post_response_for_redirection is None:
+                return {
+                    'error': 'No response from OpenID provider'
+                }
+            # if execution reaches this point then the provider wants a POST redirect
+            # which has been returned successfully from the OpenIDAuthentication class
+            return post_response_for_redirection
+    else:
+        raise BadRequestError("No url value given")
+
+
+@view_config(route_name='open_id_login_success', request_method='GET', renderer='json')
+def open_id_login_success(request):
+    log.info('Request received after login attempt to OpenId provider %s' % str(request))
+
+    params = params_from_request(request)
+
+    if 'accountIdentifier' not in params:
+        raise RequiredParameterMissingError("No account identifier value passed")
+    account_identifier = params['accountIdentifier']
+    log.info('Account identifier of redirect from open id provider is %s' % account_identifier)
+
+    try:
+        user = user_from_field('_id', ObjectId(account_identifier))
+    except UserNotFoundError:
+        raise BadRequestError('User could not be found with that account identifier')
+    else:
+        if user.open_id_url is None:
+            raise UnknownOpenIdError
+    memcache_client = MemcacheClient(config.MEMCACHED_HOST)
+    oid_temp_dir = memcache_client.get(key='oid_temp_dir')
+    oid_config = {
+                'account_identifier': account_identifier,
+                'trust_root': '%s/open_id_login' % config.CORE_URI,
+                'host_url': config.CORE_URI,
+                'context_path': '/open_id_login/success',
+                'open_id_url': user.open_id_url,
+                'immediate': False,
+                'use_sreg': False,
+                'use_ax': False,
+                'use_pape': False,
+                'temporary_directory': oid_temp_dir
+            }
+    open_id_handler = OpenIdAuthentication(**oid_config)
+    open_id_handler.process_redirect(user, request)
+    return OK
+
+
 @view_config(route_name='social.auth.login', request_method='GET')
 @psa('social.auth.complete')
 def psa_login(request):
@@ -1730,7 +1894,7 @@ def psa_login(request):
         pass
     else:
         raise RedirectError('/')
-    return do_auth(backend=request.backend, redirect_name=None)
+    return deferred_do_auth_call(request)
 
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))

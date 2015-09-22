@@ -44,7 +44,7 @@ log = logging.getLogger(__name__)
 # Here we define the password manager used for user's passwords
 # It's very extensible, so that at any point we can migrate to other hashing
 # functions, raise the number of iterations etc.
-# User's passwords will be updated upon first succesful login.
+# User's passwords will be updated upon first successful login.
 # hex_sha256 corresponds to the old (unsalted) way of storing passwords which
 # we deprecate for security reasons. The new scheme is PBKDF2 using SHA-512 as
 # as hash function with a minimum of 20000 rounds.
@@ -249,19 +249,20 @@ class SocialAuthUser(OODict):
         if email:
             query['email'] = email
 
-        log.info('Searching for SocialAuthUser with parameters %s, %s, %s and query will be %s' % (
-        uid, provider, email, query))
+        log.info('Searching for SocialAuthUser with parameters %s, %s, %s and '
+                 'query will be %s' % (uid, provider, email, query))
         conn = MongoClient(config.MONGO_URI)
         db = conn['mist']
         cursor = db.users.find(query)
         log.info('Size of mongo cursor is %s' % cursor.count())
         if cursor.count() > 1:
             raise SystemError(
-                'More than one users with the same external authentication credentials %s exists!!!!' % query)
+                'More than one users with the same external authentication '
+                'credentials %s exists!!!!' % query)
         elif cursor.count() == 0:
             raise UserNotFoundError
         user_dict = cursor[0]
-        log.info('User returned is %s' % user_dict)
+        log.info('User returned is %s' % user_dict['email'])
         return User(_dict=user_dict)
 
 
@@ -305,6 +306,8 @@ class User(mist.io.model.User):
     metrics = make_field(Metrics)()
     enterprise_plan = DictField()
     script_ids = ListField()
+    is_ibm_user = BoolField()
+    open_id_url = StrField()
 
     password_reset_token_ip_addr = StrField()
     password_reset_token = StrField()
@@ -355,21 +358,21 @@ class User(mist.io.model.User):
         This will also update the password if it's using a deprecated scheme.
 
         """
-        if not self.password:
-            log.error("empty password in the db, this should never happen")
-            return False
-        elif not password:
-            return False
-        ok, new_hash = pwd_context.verify_and_update(password, self.password)
-        if not ok:
-            return False
-        if new_hash:
-            # hashed password was using a deprecated scheme, update it
-            log.info("Updating user's password.")
-            with self.lock_n_load():
-                self.password = new_hash
-                self.save()
-        return True
+        if self.password and self.password != '':
+            if not password or password == '':
+                return False
+            ok, new_hash = pwd_context.verify_and_update(password, self.password)
+            if not ok:
+                return False
+            if new_hash:
+                # hashed password was using a deprecated scheme, update it
+                log.info("Updating user's password.")
+                with self.lock_n_load():
+                    self.password = new_hash
+                    self.save()
+            return True
+        else:
+            return not password or password == ''
 
     def resolve_uuid(self, uuid):
         for backend_id, backend in self.backends.items():
@@ -384,7 +387,7 @@ class User(mist.io.model.User):
             script.get_from_field('script_id', script_id)
             if script:
                 return script
-        raise NotFoundError("Script: '%s'" % name)
+        raise NotFoundError("Script: '%s'" % script_id)
 
     def get_scripts(self, deleted=False):
         scripts = []
@@ -398,7 +401,8 @@ class User(mist.io.model.User):
         return scripts
 
     def __eq__(self, other):
-        return isinstance(other, self.__class__) and self._dict == other._dict
+        return isinstance(other, self.__class__) and \
+               self._dict['_id'] == other._dict['_id']
 
     def __ne__(self, other):
         return not self.__eq__(other)

@@ -24,7 +24,9 @@ requires = [
     'mixpanel-py',
     'httpagentparser',
     'stripe',
-    'websocket-client'
+    'websocket-client',
+    'python-openid',
+    'oauth2'
 ]
 
 setup(name='mist.core',

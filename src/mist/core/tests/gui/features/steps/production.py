@@ -5,55 +5,26 @@ from behave import *
 from time import sleep, time
 
 try:
-    from mist.io.tests.settings import TEST_EMAIL, TEST_PASSWORD
+    from mist.io.tests.settings import  GOOGLE_REGISTRATION_TEST_EMAIL, \
+                                        GOOGLE_REGISTRATION_TEST_PASSWORD, \
+                                        GITHUB_REGISTRATION_TEST_EMAIL, \
+                                        GITHUB_REGISTRATION_TEST_PASSWORD
 except ImportError:
     pass
 
-
-@given(u'production credentials')
-def given_production_creds(context):
-    context.production_mail = TEST_EMAIL
-    context.production_password = TEST_PASSWORD
-
-
-@when(u'I visit production')
-def visit_production(context):
-    context.browser.get("https://mist.io")
-
-@when(u'I click the Sign in button to login')
-def click_sign_in(context):
-    button = context.browser.find_element_by_id("signin-button")
-    button.click()
 
 @when(u'I fill my production credentials')
 def fill_prod_creds(context):
     email_textfield = context.browser.find_element_by_id("signin-email")
     password_textfield = context.browser.find_element_by_id("signin-password")
 
-    email_textfield.send_keys(context.production_mail)
-    password_textfield.send_keys(context.production_password)
-
-
-@then(u'I should be logged in to production within {seconds} seconds')
-def production_splash(context, seconds):
-    end_time = time() + int(seconds)
-
-    while time() < end_time:
-        try:
-            splash_page = context.browser.find_element_by_id("splash")
-            display = splash_page.value_of_css_property("display")
-            if 'none' in display:
-                return
-            sleep(2)
-        except:
-            sleep(2)
-
-    assert False, u'Splash page is not loaded within %s seconds' % seconds
+    email_textfield.send_keys(context.mist_config['EMAIL'])
+    password_textfield.send_keys(context.mist_config['PASSWORD1'])
 
 
 @when(u'I delete old emails')
 def delete_emails(context):
-    box = login_email()
+    box = login_email(context)
     box.select("INBOX")
     typ, data = box.search(None, 'ALL')
     if not data[0].split():
@@ -72,7 +43,7 @@ def receive_mail(context, seconds):
 
     while time() < end_time:
         try:
-            box = login_email()
+            box = login_email(context)
             if not box:
                 error = "login failed"
                 continue
@@ -93,9 +64,10 @@ def receive_mail(context, seconds):
                                                                        error)
 
 
-def login_email():
+def login_email(context):
     box = imaplib.IMAP4_SSL("imap.gmail.com")
-    login = box.login(TEST_EMAIL, TEST_PASSWORD)
+    login = box.login(context.mist_config['EMAIL'],
+                      context.mist_config['PASSWORD1'])
     if 'OK' in login:
         return box
     else:
@@ -105,3 +77,27 @@ def login_email():
 def logout_email(box):
     box.close()
     box.logout()
+
+
+@given(u'That the account with email "{email}" is deleted')
+def delete_email_acount(context, email):
+    # requests.packages.urllib3.disable_warnings()
+    # payload = {'password': context.mist_config['PASSWORD1']}
+    # url = "{0}/{1}/{2}".format(context.mist_config['MIST_URL'], 'delete_account'
+    #                            , email)
+    # response = requests.post(url, data=payload)
+    # if response.status_code != 200:
+    #     raise requests.RequestException
+    pass
+
+
+@given(u'special {service} account for registration testing')
+def override_sso_creds(context, service):
+    if service == 'Google':
+        context.mist_config['GOOGLE_TEST_EMAIL'] = GOOGLE_REGISTRATION_TEST_EMAIL
+        context.mist_config['GOOGLE_TEST_PASSWORD'] = GOOGLE_REGISTRATION_TEST_PASSWORD
+    elif service == 'Github':
+        context.mist_config['GITHUB_TEST_EMAIL'] = GITHUB_REGISTRATION_TEST_EMAIL
+        context.mist_config['GITHUB_TEST_PASSWORD'] = GITHUB_REGISTRATION_TEST_PASSWORD
+    else:
+        raise ValueError("Unknown authentication provider")

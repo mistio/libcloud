@@ -33,3 +33,9 @@ node_modules
 pip-selfcheck.json
 *~
 lib64
+# Pycharm files
+.idea
+# Erlang crash file
+erl_crash.dump
+# cloudpy script appearing in the top directory
+cloudpy

@@ -76,5 +76,29 @@ class RedirectError(MistError):
         super(RedirectError, self).__init__(url)
         self.url = url
 
+class OpenIdServiceNotFoundError(NotFoundError):
+    msg = "OpenID service was not found"
+
+class SREGNotSupportedError(ServiceUnavailableError):
+    msg = "OpenID provider does not support sreg"
+
+class AXNotSupportedError(ServiceUnavailableError):
+    msg = "OpenID provider does not support ax"
+
+class PAPENotSupportedError(ServiceUnavailableError):
+    msg = "OpenID provider does not support pape"
+
+class UnknownOpenIdError(NotFoundError):
+    mag = "No user with such open id url"
+
+class ClaimedIdOpenIdMismatchError(NotFoundError):
+    msg = "Claimed id and Open id do not match"
+
+class OpenIdDuplicateNonceError(ValueError):
+    msg = "Nonce returned by provider has been found again. Aborting!"
+
+class OpenIdFaillure(UnauthorizedError):
+    msg = "OpenId verification failed"
+
 class SocialAuthUserNotFound(NotFoundError):
     msg = 'Social Auth User not found'

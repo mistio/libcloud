@@ -91,6 +91,7 @@ def main(global_config, **settings):
     config.add_route('set_password', '/set_password')
     config.add_route('forgot_password', '/forgot')
     config.add_route('reset_password', '/reset_password')
+    config.add_route('delete_account', '/delete_account/{email}')
     config.add_route('check_auth', '/auth')
     config.add_route('su', '/su')
     config.add_route('stripe', '/stripe')
@@ -105,6 +106,12 @@ def main(global_config, **settings):
 
     config.registry.settings.update(SOCIAL_AUTH_KEYS)
     config.registry.settings.update(SOCIAL_AUTH_SETTINGS)
+
+    config.add_route('ibm_subscr', '/ibm_subscr')
+
+    config.add_route('open_id_login', '/open_id_login')
+
+    config.add_route('open_id_login_success', '/open_id_login/success')
 
     config.scan()
 
