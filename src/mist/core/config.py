@@ -22,6 +22,7 @@ except Exception as exc:
     log.error("Error parsing settings py: %r", exc)
 
 CORE_URI = settings.get("CORE_URI", "http://localhost:8000")
+AMQP_URI = settings.get("AMQP_URI", "localhost:5672")
 # SSL_VERIFY mainly affects the io app. The only time (currently) that also
 # affects core is to pass the --no-check-certificate to the wget command
 # to deploy collectd (in io code but used from core)
