@@ -1,0 +1,8 @@
+#!/bin/bash
+
+cd src/coreos-kubernetes/single-node/
+vagrant $@
+rc=$?
+cd -
+exit $rc
+
