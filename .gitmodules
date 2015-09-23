@@ -1,0 +1,15 @@
+[submodule "src/deploy_collectd"]
+	path = src/deploy_collectd
+	url = git@github.com:mistio/deploy_collectd
+[submodule "src/libcloud"]
+	path = src/libcloud
+	url = git@github.com:mistio/libcloud
+[submodule "src/mist.io"]
+	path = src/mist.io
+	url = git@github.com:mistio/mist.io
+[submodule "src/run_script"]
+	path = src/run_script
+	url = git@github.com:mistio/run_script
+[submodule "src/coreos-kubernetes"]
+	path = src/coreos-kubernetes
+	url = git@github.com:mistio/coreos-kubernetes

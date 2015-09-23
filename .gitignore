@@ -15,17 +15,11 @@ var
 *.pyo
 *.egg-info
 docs/build
-src/libcloud
-src/mist.io
 .DS_Store
 .Python
 local
 settings.py
 settings.yaml
-src/paramiko
-src/fabric
-src/deploy_collectd
-src/run_script
 *~
 lib64
 # Pycharm files
