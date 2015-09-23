@@ -28,3 +28,4 @@ lib64
 erl_crash.dump
 # cloudpy script appearing in the top directory
 cloudpy
+kubectl
