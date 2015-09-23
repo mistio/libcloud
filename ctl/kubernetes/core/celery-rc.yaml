@@ -1,0 +1,23 @@
+kind: ReplicationController
+apiVersion: v1
+metadata:
+  name: celery
+spec:
+  replicas: 1
+  selector:
+    app: celery
+  template:
+    metadata:
+      labels:
+        app: celery
+    spec:
+      volumes:
+        - name: src
+          hostPath:
+            path: /mist.core/
+      containers:
+        - name: celery
+          image: mist/celery
+          volumeMounts:
+            - name: src
+              mountPath: /mist.core

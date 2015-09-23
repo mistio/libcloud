@@ -1,0 +1,11 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: uwsgi
+  labels:
+    name: uwsgi
+spec:
+  ports:
+    - port: 80
+  selector:
+    app: uwsgi
