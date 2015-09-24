@@ -23,6 +23,7 @@ except Exception as exc:
 
 CORE_URI = settings.get("CORE_URI", "http://localhost:8000")
 AMQP_URI = settings.get("AMQP_URI", "localhost:5672")
+BROKER_URL = settings.get("BROKER_URL", "amqp://guest:guest@127.0.0.1/")
 # SSL_VERIFY mainly affects the io app. The only time (currently) that also
 # affects core is to pass the --no-check-certificate to the wget command
 # to deploy collectd (in io code but used from core)
@@ -98,7 +99,7 @@ PY_LOG_FORMAT_DATE = settings.get("PY_LOG_FORMAT_DATE", "%Y-%m-%d %H:%M:%S")
 GITHUB_BOT_TOKEN = settings.get("GITHUB_BOT_TOKEN", "")
 
 CELERY_SETTINGS = {
-    'BROKER_URL': 'amqp://guest:guest@127.0.0.1/',
+    'BROKER_URL': BROKER_URL,
     'CELERY_TASK_SERIALIZER': 'json',
     'CELERYD_LOG_FORMAT': PY_LOG_FORMAT,
     'CELERYD_TASK_LOG_FORMAT': PY_LOG_FORMAT,
@@ -235,7 +236,7 @@ IBM_MARKETPLACE_URL = "https://marketplace.ibmcloud.com/account/apps"
 
 SESSION_OPTS = {
     'session.type': 'ext:memcached',
-    'session.url': '127.0.0.1:11211',
+    'session.url': MEMCACHED_HOST[0],
     'session.cookie_expires': True,
     'session.lock_dir': 'var/lock',
     'session.autosave': False,
