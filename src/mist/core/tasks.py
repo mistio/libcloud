@@ -200,7 +200,7 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
         try:
             exit_code, wstdout = shell.command(command)
             shell.disconnect()
-            wstdout = wstdout.decode('utf-8', 'ignore')
+            wstdout = wstdout.encode('utf-8', 'ignore')
             wstdout = wstdout.replace('\r\n', '\n').replace('\r', '\n')
             ret['wrapper_stdout'] = wstdout
             ret['exit_code'] = exit_code
