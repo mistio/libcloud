@@ -7,9 +7,10 @@ Feature: Machines
     Given "EC2" backend has been added
 
   @machine-creation
-  Scenario: Machine Creation with EC2
+  Scenario: Machine Actions EC2
     When I visit the Machines page after the Images counter has loaded
-    And I click the button "Create"
+    And I click the button "Create Machine"
+    And I wait for 1 seconds
     And I fill in a random machine name
     And I click the "Select Provider" button inside the "Create Machine" panel
     And I click the "EC2" button inside the "Create Machine" panel

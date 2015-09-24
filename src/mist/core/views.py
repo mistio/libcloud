@@ -165,9 +165,12 @@ def manage(request):
     """Manage app main view."""
     user = user_from_request(request, admin=True, redirect=True)
     return {
+        'email': json.dumps(user.email),
+        'css_build': config.CSS_BUILD,
         'js_build': json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
         'csrf_token': json.dumps(get_csrf_token(request)),
+        'last_build': config.LAST_BUILD
     }
 
 
@@ -245,9 +248,12 @@ def account(request):
         'card': json.dumps(user.card),
         'stripe_public_api_key': json.dumps(config.STRIPE_PUBLIC_APIKEY),
         'mon_machines': json.dumps(monitored_machines),
+        'css_build': config.CSS_BUILD,
         'js_build': json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
         'csrf_token': json.dumps(get_csrf_token(request)),
+        'last_build': config.LAST_BUILD,
+        'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
         'is_ibm_user': json.dumps(user.is_ibm_user),
         'ibm_marketplace_url': json.dumps(config.IBM_MARKETPLACE_URL),
         'has_pass': json.dumps(user.password is not None and user.password != '')
@@ -266,7 +272,7 @@ def delete_account(request):
         raise ValueError('No password provided')
     if not email:
         raise ValueError('No email provided')
-    
+
     if config.SSO_TEST_EMAIL == "":
         raise MethodNotAllowedError("Configuration error")
     if email != config.SSO_TEST_EMAIL:
@@ -705,6 +711,8 @@ def home(request):
         {
             'project': 'mist.io',
             'email': json.dumps(user.email),
+            'first_name': json.dumps(user.first_name),
+            'last_name': json.dumps(user.last_name),
             'supported_providers': json.dumps(config.SUPPORTED_PROVIDERS_V_2),
             'core_uri': json.dumps(config.CORE_URI),
             'auth': json.dumps(True),
@@ -715,7 +723,8 @@ def home(request):
             'is_core': json.dumps(True),
             'csrf_token': json.dumps(get_csrf_token(request)),
             'builtin_metrics': json.dumps(config.BUILTIN_METRICS),
-            'beta_features': json.dumps(has_beta_access(user))
+            'beta_features': json.dumps(has_beta_access(user)),
+            'last_build': config.LAST_BUILD
         },
         request=request
     )
@@ -1663,12 +1672,16 @@ def edit_script(request):
     """Edit script (rename only as for now)"""
     script_id = request.matchdict['script_id']
     new_name = params_from_request(request).get('new_name')
+    new_description = params_from_request(request).get('new_description')
     if not new_name:
         raise RequiredParameterMissingError("new_name")
 
     user = user_from_request(request)
-    mist.core.methods.edit_script(user, script_id, new_name)
-    return {'new_name': new_name}
+    mist.core.methods.edit_script(user, script_id, new_name, new_description)
+    ret = {'new_name': new_name}
+    if new_description.__class__ is str or new_description.__class__ is unicode:
+        ret['new_description'] = new_description
+    return ret
 
 
 @view_config(route_name='script', request_method='POST', renderer='json')

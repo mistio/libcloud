@@ -5,11 +5,12 @@ define('app/views/messagebox', ['app/views/templated'],
      * @returns Class
      */
     function(TemplatedView) {
-        return TemplatedView.extend({
+        return App.MessageBoxView = TemplatedView.extend({
 
+            templateName: 'messagebox',
 
             closeMessage: function() {
-                
+
                 $('#message-box').popup('close');
                 var controller = Mist.notificationController;
                 if (controller.msgCallback) {

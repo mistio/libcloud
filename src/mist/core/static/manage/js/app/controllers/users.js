@@ -1,4 +1,4 @@
-define('app/controllers/users', ['app/models/user', 'ember'],
+define('app/controllers/users', ['app/models/user'],
     //
     //  Users Controller
     //
@@ -8,15 +8,11 @@ define('app/controllers/users', ['app/models/user', 'ember'],
 
         'use strict';
 
-        return Ember.ArrayController.extend(Ember.Evented, {
+        return Ember.Controller.extend(Ember.Evented, {
 
-
-            //
             //
             //  Properties
             //
-            //
-
 
             model: [],
             loading: null,
@@ -24,18 +20,15 @@ define('app/controllers/users', ['app/models/user', 'ember'],
 
 
             //
-            //
             //  Initialization
             //
-            //
-
 
             load: function (callback) {
-
+                warn('load users controller');
                 var that = this;
                 this.set('loading', true);
                 Mist.ajax.GET('/users', {}).success(function (users) {
-                    that._setContent(users);
+                    that._setModel(users);
                 }).error(function () {
                     that._reload();
                     Mist.notificationController.notify('Failed to load users');
@@ -47,11 +40,8 @@ define('app/controllers/users', ['app/models/user', 'ember'],
 
 
             //
-            //
             //  Methods
             //
-            //
-
 
             deleteUser: function (userId, callback) {
                 var that = this;
@@ -65,7 +55,6 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                     if (callback) callback(success, userId);
                 });
             },
-
 
             changeUserRole: function (user, isAdmin, callback) {
                 var that = this;
@@ -83,7 +72,6 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                 });
             },
 
-
             changeUserStatus: function (user, status, callback) {
                 var that = this;
                 this.set('changingUserStatus', true);
@@ -99,7 +87,6 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                     if (callback) callback(success);
                 });
             },
-
 
             assignPromo: function (user, promo, callback) {
                 var that = this;
@@ -119,7 +106,6 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                 });
             },
 
-
             extendPlan: function (user, additionalDays, callback) {
                 var that = this;
                 this.set('extendingPlan', true);
@@ -135,7 +121,6 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                     if (callback) callback(success);
                 });
             },
-
 
             assignEnterprise: function (user, price, machinesLimit, callback) {
                 var that = this;
@@ -156,7 +141,6 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                 });
             },
 
-
             removeEnterprise: function (user, callback) {
                 var that = this;
                 this.set('removingEnterprise', true);
@@ -174,11 +158,9 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                 });
             },
 
-
             getRequestedUser: function () {
                 return this.getUser(this.userRequest);
             },
-
 
             getUser: function (userId) {
                 return this.model.findBy('id', userId);
@@ -186,11 +168,8 @@ define('app/controllers/users', ['app/models/user', 'ember'],
 
 
             //
-            //
             //  Pseudo-Private Methods
             //
-            //
-
 
             _reload: function () {
                 Ember.run.later(this, function () {
@@ -198,8 +177,7 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                 }, 2000);
             },
 
-
-            _setContent: function (users) {
+            _setModel: function (users) {
                 Ember.run(this, function () {
                     var newModel = [];
                     users.forEach(function (user) {
@@ -211,7 +189,6 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                 });
             },
 
-
             _deleteUser: function (userId) {
                 Ember.run(this, function () {
                     this.model.removeObject(this.getUser(userId));
@@ -219,7 +196,6 @@ define('app/controllers/users', ['app/models/user', 'ember'],
                     this.trigger('onUserDelete');
                 });
             },
-
 
             _updateSelectedUsers: function () {
                 Ember.run(this, function () {
@@ -234,11 +210,8 @@ define('app/controllers/users', ['app/models/user', 'ember'],
 
 
             //
-            //
             //  Observers
             //
-            //
-
 
             selectedUsersObserver: function () {
                 Ember.run.once(this, '_updateSelectedUsers');

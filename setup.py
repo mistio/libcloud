@@ -30,7 +30,7 @@ requires = [
 ]
 
 setup(name='mist.core',
-      version='0.9.12',
+      version='0.9.13',
       description='cloud management web app',
       long_description=README + '\n\n' +  CHANGES,
       classifiers=[

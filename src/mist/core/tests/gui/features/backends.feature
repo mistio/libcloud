@@ -8,7 +8,7 @@ Feature: Add second-tier backends
   @all-backends
   Scenario Outline:
     When I click the button "Add cloud"
-    And I click the button "Select provider"
+    And I wait for 1 seconds
     And I click the button "<provider>"
     And I wait for 1 seconds
     And I use my "<credentials>" credentials
@@ -19,13 +19,13 @@ Feature: Add second-tier backends
     | provider              | credentials  |
     | Azure                 | AZURE        |
     | DigitalOcean          | DIGITALOCEAN |
-    | Google Compute Engine | GCE          |
+    | GCE                   | GCE          |
     | HP Helion Cloud       | HP           |
     | Linode                | LINODE       |
     | NephoScale            | NEPHOSCALE   |
     | Rackspace             | RACKSPACE    |
     | SoftLayer             | SOFTLAYER    |
     | EC2                   | EC2          |
-    | VMware vCloud         | VMWARE       |
+#    | VMware vCloud         | VMWARE       |
 #    | Docker                | DOCKER       |
 #    | OpenStack             | OPENSTACK    |
