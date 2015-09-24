@@ -6,8 +6,9 @@ define('app/views/feedback', ['app/views/templated'],
      * @returns Class
      */
     function(TemplatedView) {
-        return TemplatedView.extend({
-            gravatarURL: 'https://www.gravatar.com/avatar/'+md5(EMAIL)+'?d=blank&s='+(window.devicePixelRatio > 1.5 ? 72 : 36),
+        return App.FeedbackView = TemplatedView.extend({
+            templateName: 'feedback',
+            gravatarURL: 'https://www.gravatar.com/avatar/'+md5(EMAIL)+'?d=blank&s=40',
             email: EMAIL,
             country: COUNTRY,
             number_of_people: NUMBER_OF_PEOPLE,

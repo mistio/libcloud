@@ -1,4 +1,4 @@
-define('app/models/base', ['ember'],
+define('app/models/base', [],
     //
     //  Base Model
     //
@@ -10,13 +10,9 @@ define('app/models/base', ['ember'],
 
         return Ember.Object.extend(Ember.Evented, {
 
-
-            //
             //
             //  Properties
             //
-            //
-
 
             id: null,
             name: null,
@@ -24,11 +20,8 @@ define('app/models/base', ['ember'],
 
 
             //
-            //
             //  Initialization
             //
-            //
-
 
             load: function () {
                 this._convertProperties();
@@ -36,11 +29,8 @@ define('app/models/base', ['ember'],
 
 
             //
-            //
             //  Methods
             //
-            //
-
 
             update: function (data) {
                 forIn(this, data, function (value, key) {
@@ -52,11 +42,8 @@ define('app/models/base', ['ember'],
 
 
             //
-            //
             //  Pseudo-Private methods
             //
-            //
-
 
             _convertProperties: function () {
                 var properties = this.get('convertProperties');
@@ -72,7 +59,6 @@ define('app/models/base', ['ember'],
                     delete this[before];
                 });
             },
-
 
             _processProperties: function () {
                 var processors = this.get('processProperties');

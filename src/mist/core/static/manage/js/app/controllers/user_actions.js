@@ -1,4 +1,4 @@
-define('app/controllers/user_actions', ['ember'],
+define('app/controllers/user_actions', [],
     //
     //  User Actions Controller
     //
@@ -10,13 +10,9 @@ define('app/controllers/user_actions', ['ember'],
 
         return Ember.Object.extend({
 
-
-            //
             //
             //  Properties
             //
-            //
-
 
             view: null,
             users: null,
@@ -28,11 +24,8 @@ define('app/controllers/user_actions', ['ember'],
 
 
             //
-            //
             //  Methods
             //
-            //
-
 
             open: function (users, callback) {
                 this.view.open();
@@ -42,12 +35,10 @@ define('app/controllers/user_actions', ['ember'],
                 this.set('users', users instanceof Array ? users : [users]);
             },
 
-
             close: function () {
                 this.view.close();
                 this.clear();
             },
-
 
             grantAdmin: function () {
                 this.users.forEach(function (user) {
@@ -55,13 +46,11 @@ define('app/controllers/user_actions', ['ember'],
                 });
             },
 
-
             revokeAdmin: function () {
                 this.users.forEach(function (user) {
                     Mist.usersController.changeUserRole(user, '0');
                 });
             },
-
 
             makePending: function () {
                 this.users.forEach(function (user) {
@@ -69,13 +58,11 @@ define('app/controllers/user_actions', ['ember'],
                 });
             },
 
-
             makeConfirmed: function () {
                 this.users.forEach(function (user) {
                     Mist.usersController.changeUserStatus(user, 'confirmed');
                 });
             },
-
 
             assignPromo: function (promo) {
                 this.users.forEach(function (user) {
@@ -83,14 +70,12 @@ define('app/controllers/user_actions', ['ember'],
                 });
             },
 
-
             extendPlan: function () {
                 var days = this.additionalDays;
                 this.users.forEach(function (user) {
                     Mist.usersController.extendPlan(user, days);
                 });
             },
-
 
             assignEnterprise: function () {
                 this.users.forEach(function (user) {
@@ -100,13 +85,11 @@ define('app/controllers/user_actions', ['ember'],
                 }, this);
             },
 
-
             removeEnterprise: function () {
                 this.users.forEach(function (user) {
                     Mist.usersController.removeEnterprise(user);
                 }, this);
             },
-
 
             clear: function () {
                 this.set('users', null)
@@ -118,11 +101,8 @@ define('app/controllers/user_actions', ['ember'],
 
 
             //
-            //
             //  Observers
             //
-            //
-
 
             hasEnterpriseObserver: function () {
                 this.set('hasEnterprise', this.users ? !this.users.findBy('hasEnterprise', false) : false);

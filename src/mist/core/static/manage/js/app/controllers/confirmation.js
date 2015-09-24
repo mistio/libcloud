@@ -1,4 +1,4 @@
-define('app/controllers/confirmation', ['ember'],
+define('app/controllers/confirmation', [],
     //
     //  Confirmation Controller
     //
@@ -10,13 +10,9 @@ define('app/controllers/confirmation', ['ember'],
 
         return Ember.Object.extend({
 
-
-            //
             //
             //  Properties
             //
-            //
-
 
             view: null,
             text: null,
@@ -25,11 +21,8 @@ define('app/controllers/confirmation', ['ember'],
 
 
             //
-            //
             //  Methods
             //
-            //
-
 
             open: function (text, title, callback) {
                 this.set('text', text)
@@ -39,18 +32,15 @@ define('app/controllers/confirmation', ['ember'],
                 this.view.open();
             },
 
-
             close: function () {
                 this.view.close();
                 this.clear();
             },
 
-
             confirm: function (didConfirm) {
                 this.callback(didConfirm);
                 this.close();
             },
-
 
             clear: function () {
                 this.set('text', null)
