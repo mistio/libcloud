@@ -6,7 +6,7 @@ import tornado.web
 import tornado.ioloop
 
 import mist.io.sock
-import mist.core.sockio
+import mist.core.sock
 
 
 log = logging.getLogger(__name__)
@@ -28,6 +28,6 @@ if __name__ == '__main__':
     signal.signal(signal.SIGTERM, sig_handler)
     signal.signal(signal.SIGINT, sig_handler)  # also catch KeyboardInterrupt
 
-    app = tornado.web.Application(mist.core.sockio.make_router().urls)
+    app = tornado.web.Application(mist.core.sock.make_router().urls)
     app.listen(port)
     tornado.ioloop.IOLoop.instance().start()

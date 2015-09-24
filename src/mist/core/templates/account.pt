@@ -6,8 +6,30 @@
     <meta content='True' name='HandheldFriendly' />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=0" />
     <title>mist.io - account settings</title>
-    <link rel="icon" href="core/favicon.ico" />
-    <link rel="stylesheet" media="all" href=""/>
+    <link rel="apple-touch-icon" sizes="57x57" href="/resources/images/favicons/apple-touch-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="/resources/images/favicons/apple-touch-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="/resources/images/favicons/apple-touch-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="/resources/images/favicons/apple-touch-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="/resources/images/favicons/apple-touch-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="/resources/images/favicons/apple-touch-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="/resources/images/favicons/apple-touch-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/resources/images/favicons/apple-touch-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/resources/images/favicons/apple-touch-icon-180x180.png">
+    <link rel="icon" type="image/png" href="/resources/images/favicons/favicon-32x32.png" sizes="32x32">
+    <link rel="icon" type="image/png" href="/resources/images/favicons/favicon-194x194.png" sizes="194x194">
+    <link rel="icon" type="image/png" href="/resources/images/favicons/favicon-96x96.png" sizes="96x96">
+    <link rel="icon" type="image/png" href="/resources/images/favicons/android-chrome-192x192.png" sizes="192x192">
+    <link rel="icon" type="image/png" href="/resources/images/favicons/favicon-16x16.png" sizes="16x16">
+    <link rel="manifest" href="/resources/images/favicons/manifest.json">
+    <meta name="msapplication-TileColor" content="#ffffff">
+    <meta name="msapplication-TileImage" content="/resources/images/favicons/mstile-144x144.png">
+    <meta name="theme-color" content="#ffffff">
+
+    <link href="//fonts.googleapis.com/css?family=Open+Sans:300,400" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" type='text/css' href="resources/main.css"
+          tal:condition="not:css_build"/>
+    <link rel="stylesheet" href="resources/dist/mist${last_build}.css"
+          tal:condition="css_build" />
 
     <link rel="stylesheet" type='text/css' href="core/account/account.css" />
 
@@ -15,7 +37,6 @@
     <script tal:content="string: var PLANS=${plans}" />
     <script tal:content="string: var FIRST_NAME=${first_name}" />
     <script tal:content="string: var LAST_NAME=${last_name}" />
-    <script tal:content="string: var HAS_PASS=${has_pass}" />
     <script tal:content="string: var COUNTRY=${country}" />
     <script tal:content="string: var NUMBER_OF_SERVERS=${number_of_servers}" />
     <script tal:content="string: var NUMBER_OF_PEOPLE=${number_of_people}" />
@@ -29,19 +50,17 @@
     <script tal:content="string: var LOGLEVEL=${js_log_level}" />
     <script tal:content="string: var MON_COUNT=${mon_machines}" />
     <script tal:content="string: var CSRF_TOKEN=${csrf_token}" />
-    <script tal:content="string: var IS_IBM_USER=${is_ibm_user}" />
-    <script tal:content="string: var IBM_MARKETPLACE_URL=${ibm_marketplace_url}" />
 
     <script src="https://checkout.stripe.com/v2/checkout.js"></script>
 
-    <script src="core/require/require.js"></script>
+    <script src="resources/dist/requirejs/require.js"></script>
     <script>
-        if (0 && JS_BUILD) {
+        if (JS_BUILD) {
             require.config({
-                baseUrl: 'core/account/js/',
+                baseUrl: 'resources/js/',
                 paths: {
                     //the optimized mist.js source file.
-                    "app": "../build/mist-1439235896"
+                    "app": "../dist/mist_account${last_build}"
                 }
             });
             require(["app"]);
@@ -50,10 +69,25 @@
                 // not optimized js, usefull for bedugging
                 baseUrl: 'core/account/js/'
             });
-            require(["app"]);
+            require(["dev"]);
         }
     </script>
+
+    <script tal:condition="google_analytics_id" tal:define="ANALYTICS_ID string:${google_analytics_id}">
+      (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+      (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+      })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+      ga('create', '${ANALYTICS_ID}', 'mist.io');
+      ga('require', 'linkid', 'linkid.js');
+      ga('require', 'displayfeatures');
+      ga('send', 'pageview');
+
+    </script>
+    <link rel="stylesheet" href="resources/jquery.mobile.icons.min.css" />
 </head>
+
 
 <body style="background-color: #c2c3c4; overflow:hidden">
 
@@ -65,12 +99,5 @@
             </div>
         </div>
     </div>
-
-    <script type="text/x-handlebars" data-template-name="application">
-        {{outlet}}
-    </script>
-    <script type="text/x-handlebars" data-template-name="index">
-        {{view "home"}}
-    </script>
 </body>
 </html>

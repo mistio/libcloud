@@ -1,9 +1,0 @@
-/* Promo List Item View
------------------------------------------------------------------------------------------------------------*/
-
-.promo-name {
-    overflow: hidden;
-    padding-right: 16px;
-    width: 40% !important;
-    text-overflow: ellipsis;
-}

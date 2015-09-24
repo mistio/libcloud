@@ -1,5 +1,6 @@
 bin
 cloudpy
+dist
 parts
 develop-eggs
 downloads
@@ -7,6 +8,7 @@ eggs
 include
 /lib
 var
+bower_components
 .mr.developer.cfg
 .installed.cfg
 .project
@@ -26,6 +28,9 @@ src/paramiko
 src/fabric
 src/deploy_collectd
 src/run_script
+src/mist/core/static/node_modules
+node_modules
+pip-selfcheck.json
 *~
 lib64
 # Pycharm files

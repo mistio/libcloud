@@ -10,51 +10,35 @@ define('app/views/promo', ['app/views/page'],
 
         return PageView.extend({
 
-
-            //
             //
             //  Properties
             //
-            //
-
 
             promo: null,
 
 
             //
-            //
             //  Initialization
             //
-            //
-
 
             load: function () {
-
                 // Add event listeners
                 Mist.promosController.on('onPromoListChange', this, 'updateModel');
 
                 this.updateModel();
-
             }.on('didInsertElement'),
 
-
             unload: function () {
-
                 // Remove event listeners
                 Mist.promosController.off('onPromoListChange', this, 'updateModel');
-
             }.on('willDestroyElement'),
 
 
             //
-            //
             //  Methods
             //
-            //
-
 
             updateModel: function () {
-
                 // Check if user has requested a specific promo
                 // through the address bar and retrieve it
                 var promo = Mist.promosController.getRequestedPromo();
@@ -72,17 +56,11 @@ define('app/views/promo', ['app/views/page'],
 
 
             //
-            //
             //  Actions
             //
-            //
-
 
             actions: {
-
-
                 deleteClicked: function () {
-
                     var promoTitle = this.promo.title;
                     var text = 'Are you sure you want to delete "' + promoTitle + '" ?';
 
@@ -90,21 +68,9 @@ define('app/views/promo', ['app/views/page'],
                         if (didConfirm)
                             Mist.promosController.deletePromo(promoTitle, function (success) {
                                 if (success)
-                                    Mist.Router.router.transitionTo('promos');
+                                    Mist.__container__.lookup('router:main').transitionTo('promos');
                             });
                     });
-                },
-
-
-                userClicked: function (user) {
-
-                    // Why on earth does is user
-                    // recieved as a char array?
-                    // Needs inspection
-                    user = user.concat();
-
-                    Mist.Router.router.transitionTo('user',
-                        Mist.usersController.getUser(user));
                 }
             },
 

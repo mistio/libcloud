@@ -1,4 +1,4 @@
-define('app/controllers/promos', ['app/models/promo', 'ember'],
+define('app/controllers/promos', ['app/models/promo'],
     //
     //  Promos Controller
     //
@@ -8,15 +8,11 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
 
         'use strict';
 
-        return Ember.ArrayController.extend(Ember.Evented, {
+        return Ember.Controller.extend(Ember.Evented, {
 
-
-            //
             //
             //  Properties
             //
-            //
-
 
             model: [],
             loading: null,
@@ -27,11 +23,8 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
 
 
             //
-            //
             //  Initialization
             //
-            //
-
 
             load: function (callback) {
                 var that = this;
@@ -50,14 +43,10 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
 
 
             //
-            //
             //  Methods
             //
-            //
-
 
             createPromo: function (promo, callback) {
-
                 var expiration = new Date(
                     promo.expiration.year,
                     promo.expiration.month - 1,
@@ -85,7 +74,6 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                 });
             },
 
-
             deletePromo: function (promoTitle, callback) {
                 var that = this;
                 this.set('deletingPromo', true);
@@ -100,11 +88,9 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                 });
             },
 
-
             getRequestedPromo: function () {
                 return this.getPromo(this.promoRequest);
             },
-
 
             promoExists: function (promoTitle) {
                 return !!this.getPromo(promoTitle);
@@ -116,18 +102,14 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
 
 
             //
-            //
             //  Pseudo-Private Methods
             //
-            //
-
 
             _reload: function () {
                 Ember.run.later(this, function () {
                     this.load();
                 }, 2000);
             },
-
 
             _setModel: function (promos) {
                 Ember.run(this, function () {
@@ -140,14 +122,12 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                 });
             },
 
-
             _createPromo: function (promo) {
                 Ember.run(this, function () {
                     this.model.pushObject(Promo.create(promo));
                     this.trigger('onPromoListChange');
                 });
             },
-
 
             _deletePromo: function (promoId) {
                 Ember.run(this, function () {
@@ -156,7 +136,6 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                     this.trigger('onPromoDelete');
                 });
             },
-
 
             _updateSelectedPromos: function () {
                 Ember.run(this, function () {
@@ -168,7 +147,6 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
                     this.trigger('onSelectedPromosChange');
                 });
             },
-
 
             _updateActivePromos: function () {
                 var that = this;
@@ -185,20 +163,16 @@ define('app/controllers/promos', ['app/models/promo', 'ember'],
 
 
             //
-            //
             //  Observers
             //
-            //
-
 
             selectedPromosObserver: function () {
                 Ember.run.once(this, '_updateSelectedPromos');
             }.observes('model.@each.selected'),
 
-
             activePromoObserver: function () {
                 Ember.run.once(this, '_updateActivePromos');
-            }.observes('model.@each', 'Mist.usersController.model')
+            }.observes('model.[]', 'Mist.usersController.model')
         });
     }
 );

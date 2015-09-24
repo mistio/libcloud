@@ -1,7 +1,4 @@
-define('app/controllers/notification', [
-    'ember',
-    'jquery',
-    ],
+define('app/controllers/notification', ['ember'],
     /**
      * Notification controller
      *
@@ -16,32 +13,12 @@ define('app/controllers/notification', [
             msgPart2: '',
             msgPart3: '',
 
-            notify: function(message){
-                if(this.timeout){
-                    clearTimeout(this.timeout);
-                }
-                log("notification: " + message);
-                $.mobile.loading( 'show', {
-                            text: message,
-                            textVisible: true,
-                            textonly: true,
-                            theme: "b"
-                });
-                this.timeout = setTimeout("$.mobile.loading( 'hide' )", 2000);
-            },
-            
-            warn: function(message){
-                if(this.timeout){
-                    clearTimeout(this.timeout);
-                }
-                log("warning: " + message);
-                $.mobile.loading( 'show', {
-                            text: message,
-                            textVisible: true,
-                            textonly: true,
-                            theme: $.mobile.pageLoadErrorMessageTheme
-                });
-                this.timeout = setTimeout("$.mobile.loading( 'hide' )", 5000);
+            notify: function (message) {
+                $('#notification-popup h1').text(message);
+                $('#notification-popup').show();
+                Ember.run.later(function () {
+                    $('#notification-popup').hide();
+                }, this.timeout ? this.timeout : 5000);
             },
             
             showMessagebox: function() {

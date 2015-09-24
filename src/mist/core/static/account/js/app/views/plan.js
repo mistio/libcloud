@@ -5,14 +5,14 @@ define('app/views/plan', ['app/views/templated'],
      *  @returns Class
      */
     function(TemplatedView) {
-        return TemplatedView.extend({
+        return App.PlanView = TemplatedView.extend({
 
             /**
              *  Properties
              */
 
+            templateName: 'plan',
             plan: null,
-
 
             /**
              *

@@ -1,4 +1,4 @@
-define('app/models/promo', ['ember'],
+define('app/models/promo', [],
     //
     //  Promo Model
     //
@@ -10,13 +10,9 @@ define('app/models/promo', ['ember'],
 
         return Ember.Object.extend({
 
-
-            //
             //
             //  Properties
             //
-            //
-
 
             id: null,
             plans: null,
@@ -34,11 +30,8 @@ define('app/models/promo', ['ember'],
 
 
             //
-            //
             //  Initialization
             //
-            //
-
 
             init: function () {
                 this.set('id', this.title);

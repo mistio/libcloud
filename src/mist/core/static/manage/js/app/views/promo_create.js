@@ -4,19 +4,20 @@ define('app/views/promo_create', ['app/views/panel'],
     //
     //  @returns Class
     //
-    function (PanelView) {
+    function (PanelComponent) {
 
         'use strict';
 
-        return PanelView.extend({
+        return App.PromoCreateComponent = PanelComponent.extend({
+
+            layoutName: 'promo_create',
+            controllerName: 'promoCreateController',
+            panelId: '#promo-create',
 
 
-            //
             //
             //  Methods
             //
-            //
-
 
             refreshCheckboxes: function () {
                 Ember.run.next(this, function () {
@@ -27,18 +28,13 @@ define('app/views/promo_create', ['app/views/panel'],
 
 
             //
-            //
             //  Actions
             //
-            //
-
 
             actions: {
-
                 backClicked: function () {
                     Mist.promoCreateController.close();
                 },
-
 
                 createClicked: function () {
                     Mist.promoCreateController.create();

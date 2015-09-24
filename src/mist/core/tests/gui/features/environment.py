@@ -10,7 +10,10 @@ from mist.core import config
 from mist.core.helpers import user_from_email
 
 try:
-    from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR, GOOGLE_TEST_EMAIL, GOOGLE_TEST_EMAIL_PASSWORD, GITHUB_TEST_EMAIL, GITHUB_TEST_EMAIL_PASSWORD
+    from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR, \
+        MIST_URL, NAME, EMAIL, PASSWORD1, PASSWORD2, MAIL_PATH, DUMMY_USER_DB_CHECK, \
+        GOOGLE_TEST_EMAIL, GOOGLE_TEST_PASSWORD, \
+        GITHUB_TEST_EMAIL, GITHUB_TEST_PASSWORD
 except ImportError:
     pass
 
@@ -19,49 +22,54 @@ from mist.io.tests.helpers.selenium_utils import choose_driver
 
 
 def before_all(context):
-
-    context.name = "Mist Tester"
-    context.email = "tester@mist.io"
-    context.password1 = "!2#4mist"
-    context.password2 = "!2#4mister"
+    """
+    Load the configuration settings and setup the context
+    :param context:
+    :return:
+    """
     try:
-        user = user_from_email(context.email)
+        user = user_from_email(EMAIL)
         user.delete()
     except:
         pass
     try:
         with MongoClient(config.MONGO_URI) as conn:
-            username = context.email
-            password = sha256(context.password1).hexdigest()
+            username = EMAIL
+            password = sha256(PASSWORD1).hexdigest()
             users = conn.mist.users
-            users.remove({'email' : username})
+            users.remove({'email': EMAIL})
             user = {'email': username,
                     'password': password,
                     'status': 'confirmed',
-                    'role': 'Admin'}
+                    'role': 'Admin'
+                    }
             users.save(user, safe=True)
     except:
         pass
 
-
-    context.mail_path = os.getcwd() + '/var/mail/'
     benv.before_all(context)
     context.browser = choose_driver()
-    if LOCAL:
-        context.mist_url = "http://localhost:8000"
-    else:
+
+    context.mist_config = dict()
+    context.mist_config['MAIL_PATH'] = os.getcwd() + MAIL_PATH
+    context.mist_config['CREDENTIALS'] = CREDENTIALS
+    context.mist_config['MACHINE_NAME'] = "TESTMACHINE" + str(random.randint(1, 10000))
+    context.mist_config['KEY_NAME'] = "TESTKEY" + str(random.randint(1, 10000))
+    context.mist_config['NAME'] = NAME
+    context.mist_config['EMAIL'] = EMAIL
+    context.mist_config['PASSWORD1'] = PASSWORD1
+    context.mist_config['PASSWORD2'] = PASSWORD2
+    context.mist_config['DUMMY_USER_DB_CHECK'] = DUMMY_USER_DB_CHECK
+    context.mist_config['GOOGLE_TEST_EMAIL'] = GOOGLE_TEST_EMAIL
+    context.mist_config['GOOGLE_TEST_PASSWORD'] = GOOGLE_TEST_PASSWORD
+    context.mist_config['GITHUB_TEST_EMAIL'] = GITHUB_TEST_EMAIL
+    context.mist_config['GITHUB_TEST_PASSWORD'] = GITHUB_TEST_PASSWORD
+
+    if not LOCAL:
         docker_info = docker_all_in_one(flavor="io")
         context.remote_info = docker_info
-        context.mist_url = docker_info['URL']
 
-    context.credentials = CREDENTIALS
-    context.machine_name = "TESTMACHINE" + str(random.randint(1, 10000))
-    context.key_name = "TESTKEY" + str(random.randint(1, 10000))
-    context.mist_configuration = dict()
-    context.mist_configuration['GOOGLE_TEST_EMAIL'] = GOOGLE_TEST_EMAIL
-    context.mist_configuration['GOOGLE_TEST_EMAIL_PASSWORD'] = GOOGLE_TEST_EMAIL_PASSWORD
-    context.mist_configuration['GITHUB_TEST_EMAIL'] = GITHUB_TEST_EMAIL
-    context.mist_configuration['GITHUB_TEST_EMAIL_PASSWORD'] = GITHUB_TEST_EMAIL_PASSWORD
+    context.mist_config['MIST_URL'] = MIST_URL if LOCAL else docker_info['URL']
 
 
 def after_step(context, step):

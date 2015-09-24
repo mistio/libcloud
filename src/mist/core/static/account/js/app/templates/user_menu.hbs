@@ -1,25 +1,33 @@
-<a id="me-btn"
-   class="ui-btn-right"
-   data-role="button"
-   {{action "meClicked" target="view"}}>
-    {{#if view.gravatarURL}}
-        <img class="gravatar-image" {{bind-attr src="view.gravatarURL"}}/>
-    {{else}}
-        <img class="gravatar-image" src="resources/images/user.png" />
-    {{/if}}
-    &nbsp;</a>
+<a id="me-btn" {{action "meClicked" target=view}}>
+	<span class="owner {{if view.hasName 'name'}}">{{view.gravatarName}}</span>
 
-<div id="user-menu-popup" data-role="popup" data-position-to="#me-btn" data-theme="b" data-overlay-theme="b" data-transition="flip">
+	{{#if view.gravatarURL}}
+		<img class="gravatar-image" src="{{view.gravatarURL}}" />
+	{{else}}
+		<span class="gravatar-image user"></span>
+	{{/if}}
+&nbsp;</a>
 
-    <div data-role="content">
+<div id="user-menu-popup" class="ui-mini" data-role="popup" data-position-to="#me-btn img" data-theme="a" data-overlay-theme="b" data-transition="flip">
 
-        <a href="http://docs.mist.io/contact"
+	<div class="ui-header user-email">{{view.gravatarName}}</div>
+
+	<ul class="ui-listview">
+
+        <li><a href="http://docs.mist.io/contact"
            target="_blank"
-           data-role="button"
-           data-mini="true">Support</a>
+           class="ui-btn ui-btn-icon-left ui-mini icon-support">
+           Support</a></li>
 
-        <a data-role="button" data-mini="true" {{action "logoutClicked" target="view"}}>Logout</a>
+        <li><a href="http://docs.mist.io/"
+           target="_blank"
+           class="ui-btn ui-btn-icon-left ui-mini icon-docs">
+           Docs</a></li>
 
-    </div>
+        <li><a class="ui-btn ui-btn-icon-left ui-mini icon-x"
+            {{action "logoutClicked" target=view}}>Logout</a></li>
 
+    </ul>
 </div>
+
+{{view "messageBox"}}
