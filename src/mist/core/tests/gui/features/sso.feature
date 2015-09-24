@@ -3,40 +3,79 @@ Feature: SSO Login
 
 
     Background:
-        When I visit mist.io
-        Given I am not logged in to mist.io
 
-    @web
+        When I visit mist.core
+        Given I am not logged in to mist.core
+
+
+    Scenario: Register with Google
+
+        Given There is no user in the db with email "tester.mist.io@gmail.com"
+        When I click the "TRY NOW FOR FREE" button in the splash page
+        When I click the button "Sign up with Google"
+        And I wait for 5 seconds
+        Then I do the Google login
+        Then I logout
+
+    Scenario: Register with Github
+
+        Given There is no user in the db with email "tester.mist.io@gmail.com"
+        When I click the "TRY NOW FOR FREE" button in the splash page
+        When I click the button "Sign up with Github"
+        And I wait for 5 seconds
+        Then I do the Github login
+        Then I logout
+
+    Scenario: Register while registered with Google
+
+        Given There is a user in the db with email "tester.mist.io@gmail.com"
+        When I click the "TRY NOW FOR FREE" button in the splash page
+        When I click the button "Sign up with Google"
+        Then I wait for 3 seconds
+        Then I do the Google login
+        Then I logout
+
+    Scenario: Register while registered with Github
+
+        Given There is a user in the db with email "tester.mist.io@gmail.com"
+        When I click the "TRY NOW FOR FREE" button in the splash page
+        When I click the button "Sign up with Github"
+        Then I wait for 3 seconds
+        Then I do the Github login
+        Then I logout
+
+    Scenario: Login while not registered with Google
+
+        Given There is no user in the db with email "tester.mist.io@gmail.com"
+        When I click the "SIGN IN" button in the splash page
+        When I click the button "Sign in with Google"
+        And I wait for 3 seconds
+        Then I do the Google login
+        Then I logout
+
+    Scenario: Login while not registered with Github
+
+        Given There is no user in the db with email "tester.mist.io@gmail.com"
+        When I click the "SIGN IN" button in the splash page
+        When I click the button "Sign in with Github"
+        And I wait for 3 seconds
+        Then I do the Github login
+        Then I logout
+
     Scenario: Login with Google
 
-        When I click the "TRY NOW FOR FREE" button in the splash page
-        And I wait for 1 seconds
-        When I click the "Sign up with Google" button
-        And I wait for 20 seconds
-        Then I input my "GOOGLE_TEST_EMAIL" in the field with id "Email"
-        And I press the button with id "next"
-        And I wait for 1 seconds
-        Then I input my "GOOGLE_TEST_EMAIL_PASSWORD" in the field with id "Passwd"
-        And I press the button with id "signIn"
-        And I wait for 20 seconds
-        When I click the Gravatar
-        When I click the "Logout" button
+        Given There is a user in the db with email "tester.mist.io@gmail.com"
+        When I click the "SIGN IN" button in the splash page
+        When I click the button "Sign in with Google"
         And I wait for 3 seconds
-        Then I should see a button that contains "TRY NOW FOR FREE"
+        Then I do the Google login
+        Then I logout
 
-
-    @web
     Scenario: Login with Github
 
-        When I click the "TRY NOW FOR FREE" button in the splash page
-        And I wait for 1 seconds
-        When I click the "Sign up with Github" button
-        And I wait for 10 seconds
-        Then I input my "GITHUB_TEST_EMAIL" in the field with id "login_field"
-        Then I input my "GITHUB_TEST_EMAIL_PASSWORD" in the field with id "password"
-        And I click the Sign In button in the Github form
-        And I wait for 20 seconds
-        When I click the Gravatar
-        When I click the "Logout" button
+        Given There is a user in the db with email "tester.mist.io@gmail.com"
+        When I click the "SIGN IN" button in the splash page
+        When I click the button "Sign in with Github"
         And I wait for 3 seconds
-        Then I should see a button that contains "TRY NOW FOR FREE"
+        Then I do the Github login
+        Then I logout

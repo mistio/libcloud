@@ -9,95 +9,121 @@
 #
 #   Dependencies:
 #   https://github.com/npm/npm
-#   https://github.com/gabrielgrant/node-ember-precompile
+#   grunt-ember-templates
+#   grunt-cli
 #
 ################################################################################
 
 
 # Define globals
-ROOT_DIR=""
 OUT_PATH=""
 FILE_COUNT=""
-TEMPLATES_DIR="src/mist/io/static/js/app/templates"
-
-
-################################################################################
-#  Function: setupPaths
-#  Description: Use some logic to determine the root dir of mist.io project.
-#    Then get templates' directory and set the path of the output file
-#  Parameters:
-#    $1 -> Explicitly define the root directory of mist.io project (optional)
-setupPaths(){
-
-    if [ "$1" -a "$1" != "--script" ]
-    then
-        ROOT_DIR="$1"
-        TEMPLATES_DIR="src/mist/core/static/$ROOT_DIR/js/app/templates"
-    else
-        IS_CORE=`pwd | grep mist.core`
-        if [ "$IS_CORE" ]
-        then
-            ROOT_DIR=`eval pwd | sed 's%mist.core.*%mist.core/src/mist.io%g'`
-        else
-            ROOT_DIR=`eval pwd | sed 's%mist.io.*%mist.io%g'`
-        fi
-        TEMPLATES_DIR="$ROOT_DIR/$TEMPLATES_DIR"
-    fi
-
-    OUT_PATH="$TEMPLATES_DIR/templates.js"
-    FILE_COUNT=`eval ls -l $TEMPLATES_DIR | grep .hbs | wc -l | tr -d ' '`
-}
-
+TEMPLATES_DIR_MANAGE="src/mist/core/static/manage/js/app/templates"
+OUT_PATH_MANAGE="$TEMPLATES_DIR_MANAGE/templates.js"
+TEMPLATES_DIR_ACCOUNT="src/mist/core/static/account/js/app/templates"
+OUT_PATH_ACCOUNT="$TEMPLATES_DIR_ACCOUNT/templates.js"
 
 ################################################################################
 #  Function: generateScript
 #  Description: Implement step 1, as described in the header of this file
 #  Parameters: None
-generateScript(){
+generateScriptManage(){
 
     # Define templates file and require ember.js
-    echo "define('app/templates/templates', ['ember'], function() {" > $OUT_PATH
+    echo "define('app/templates/templates', ['ember'], function() {" > $OUT_PATH_MANAGE
 
     # Return a function to be called when the app needs to load the templates
-    echo "  return function (callback) {" >> $OUT_PATH
+    echo "  return function (callback) {" >> $OUT_PATH_MANAGE
 
     # Make sure the script doesn't run when JS_BUILD is true
-    echo "    if (!JS_BUILD) {" >> $OUT_PATH
+    echo "    if (!JS_BUILD) {" >> $OUT_PATH_MANAGE
 
     # Require all hbs files
-    echo "      require([" >> $OUT_PATH
+    echo "      require([" >> $OUT_PATH_MANAGE
 
+    FILE_COUNT=`eval ls -l $TEMPLATES_DIR_MANAGE | grep .hbs | wc -l | tr -d ' '`
     i=0
-    for f in $TEMPLATES_DIR"/"*.hbs
+    for f in $TEMPLATES_DIR_MANAGE"/"*.hbs
     do
         i=$((i + 1))
         echo -ne "\rGenerating require parameters ($i/$FILE_COUNT)"
-        echo "        'text!app/templates/""$(basename $f)""'," >> $OUT_PATH
+        echo "        'text!app/templates/""$(basename $f)""'," >> $OUT_PATH_MANAGE
     done
 
     echo -ne "\rGenerating require parameters ($FILE_COUNT/$FILE_COUNT) DONE"
 
     # Generate template compilation statements
     echo ""
-    echo "      ], function () {" >> $OUT_PATH
+    echo "      ], function () {" >> $OUT_PATH_MANAGE
 
     i=0
-    for f in $TEMPLATES_DIR"/"*.hbs
+    for f in $TEMPLATES_DIR_MANAGE"/"*.hbs
     do
         i=$((i + 1))
         echo -ne "\rGenerating compilation statements ($i/$FILE_COUNT)"
         filename=$(basename "$f")
         filename="${filename%.*}"
         var="Ember.TEMPLATES['$filename']"
-        value="Ember.Handlebars.compile(arguments[$((i-1))]);"
-        echo "        $var = $value" >> $OUT_PATH
+        value="Ember.HTMLBars.compile(arguments[$((i-1))]);"
+        echo "        $var = $value" >> $OUT_PATH_MANAGE
     done
 
     # Terminate script
     echo "        callback();
       });
       return;
-    }" >> $OUT_PATH
+    }" >> $OUT_PATH_MANAGE
+
+    echo -ne "\rGenerating compilation statements ($FILE_COUNT/$FILE_COUNT) DONE"
+    echo ""
+}
+
+generateScriptAccount(){
+
+    # Define templates file and require ember.js
+    echo "define('app/templates/templates', ['ember'], function() {" > $OUT_PATH_ACCOUNT
+
+    # Return a function to be called when the app needs to load the templates
+    echo "  return function (callback) {" >> $OUT_PATH_ACCOUNT
+
+    # Make sure the script doesn't run when JS_BUILD is true
+    echo "    if (!JS_BUILD) {" >> $OUT_PATH_ACCOUNT
+
+    # Require all hbs files
+    echo "      require([" >> $OUT_PATH_ACCOUNT
+
+    FILE_COUNT=`eval ls -l $TEMPLATES_DIR_ACCOUNT | grep .hbs | wc -l | tr -d ' '`
+    i=0
+    for f in $TEMPLATES_DIR_ACCOUNT"/"*.hbs
+    do
+        i=$((i + 1))
+        echo -ne "\rGenerating require parameters ($i/$FILE_COUNT)"
+        echo "        'text!app/templates/""$(basename $f)""'," >> $OUT_PATH_ACCOUNT
+    done
+
+    echo -ne "\rGenerating require parameters ($FILE_COUNT/$FILE_COUNT) DONE"
+
+    # Generate template compilation statements
+    echo ""
+    echo "      ], function () {" >> $OUT_PATH_ACCOUNT
+
+    i=0
+    for f in $TEMPLATES_DIR_ACCOUNT"/"*.hbs
+    do
+        i=$((i + 1))
+        echo -ne "\rGenerating compilation statements ($i/$FILE_COUNT)"
+        filename=$(basename "$f")
+        filename="${filename%.*}"
+        var="Ember.TEMPLATES['$filename']"
+        value="Ember.HTMLBars.compile(arguments[$((i-1))]);"
+        echo "        $var = $value" >> $OUT_PATH_ACCOUNT
+    done
+
+    # Terminate script
+    echo "        callback();
+      });
+      return;
+    }" >> $OUT_PATH_ACCOUNT
 
     echo -ne "\rGenerating compilation statements ($FILE_COUNT/$FILE_COUNT) DONE"
     echo ""
@@ -109,27 +135,11 @@ generateScript(){
 #  Description: Implements step 2, as described in the header of this file
 #  Parameters: None
 compileTemplates(){
-
-
-    # Skip this step if user only wants the script
-    if [ $# -gt 0 ]
-    then
-        if [ "${@: -1}" == "--script" ]
-        then
-            echo "Compiling templates (0/$FILE_COUNT) SKIPPED"
-            return -1
-        fi
-    fi
-
-    # Compile templates
-    i=0
-    for f in $TEMPLATES_DIR"/"*.hbs
-    do
-        i=$((i + 1))
-        echo -ne "\rCompiling templates ($i/$FILE_COUNT)"
-        ember-precompile "$f" >> $OUT_PATH
-    done
-
+    grunt
+    cat src/mist/core/static/account/js/app/templates/templates_new.js >> src/mist/core/static/account/js/app/templates/templates.js
+    rm src/mist/core/static/account/js/app/templates/templates_new.js
+    cat src/mist/core/static/manage/js/app/templates/templates_new.js >> src/mist/core/static/manage/js/app/templates/templates.js
+    rm src/mist/core/static/manage/js/app/templates/templates_new.js
     echo -ne "\rCompiling templates ($FILE_COUNT/$FILE_COUNT) DONE"
     echo ""
 }
@@ -139,15 +149,18 @@ finish() {
 
     # Terminate file
     echo "    callback();
-  }
-});" >> $OUT_PATH
-
+      }
+    });" >> $OUT_PATH_MANAGE
+    echo "    callback();
+    }
+    });" >> $OUT_PATH_ACCOUNT
 }
 
 
 main(){
     setupPaths $@
-    generateScript $@
+    generateScriptManage $@
+    generateScriptAccount $@
     compileTemplates $@
     finish $@
 }

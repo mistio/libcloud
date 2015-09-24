@@ -1,4 +1,4 @@
-define('app/controllers/promo_create', ['ember'],
+define('app/controllers/promo_create', [],
     //
     //  Promo Create Controller
     //
@@ -10,36 +10,27 @@ define('app/controllers/promo_create', ['ember'],
 
         return Ember.Object.extend({
 
-
-            //
             //
             //  Properties
             //
-            //
-
 
             view: null,
             newPromo: null,
 
 
             //
-            //
             //  Methods
             //
-            //
-
 
             open: function () {
                 this.view.open();
                 this.clear();
             },
 
-
             close: function () {
                 this.view.close();
                 this.clear();
             },
-
 
             create: function () {
                 var that = this;
@@ -48,9 +39,7 @@ define('app/controllers/promo_create', ['ember'],
                 });
             },
 
-
             clear: function () {
-
                 this.set('newPromo', {
                     title: null,
                     plans: null,
@@ -67,20 +56,15 @@ define('app/controllers/promo_create', ['ember'],
                     hasBasic: null,
                     hasStartup: null
                 });
-
                 this.view.refreshCheckboxes();
             },
 
 
             //
-            //
             //  Observers
             //
-            //
-
 
             newPromoPlansObserver: function () {
-
                 var plans = [];
 
                 if (this.newPromo.hasBasic)

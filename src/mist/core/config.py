@@ -23,6 +23,7 @@ except Exception as exc:
 
 CORE_URI = settings.get("CORE_URI", "http://localhost:8000")
 AMQP_URI = settings.get("AMQP_URI", "localhost:5672")
+BROKER_URL = settings.get("BROKER_URL", "amqp://guest:guest@127.0.0.1/")
 # SSL_VERIFY mainly affects the io app. The only time (currently) that also
 # affects core is to pass the --no-check-certificate to the wget command
 # to deploy collectd (in io code but used from core)
@@ -35,6 +36,9 @@ DOCKERHOST_AUTH_TOKEN = settings.get("DOCKERHOST_AUTH_TOKEN", "")
 ALLOW_CONNECT_LOCALHOST = settings.get('ALLOW_CONNECT_LOCALHOST', True)
 ALLOW_CONNECT_PRIVATE = settings.get('ALLOW_CONNECT_PRIVATE', True)
 
+
+SSO_TEST_EMAIL = settings.get("SSO_TEST_EMAIL", "")
+SSO_TEST_PASSWORD = settings.get("SSO_TEST_PASSWORD", "")
 
 # necessary change for listening in localhost
 MAILER_SETTINGS = settings.get(
@@ -86,6 +90,7 @@ GOOGLE_ANALYTICS_ID = settings.get("GOOGLE_ANALYTICS_ID", "")
 CSS_BUILD = settings.get("CSS_BUILD", False)
 JS_BUILD = settings.get("JS_BUILD", False)
 JS_LOG_LEVEL = settings.get("JS_LOG_LEVEL", 3)
+LAST_BUILD = settings.get("LAST_BUILD", '')
 
 PY_LOG_LEVEL = settings.get("PY_LOG_LEVEL", logging.INFO)
 PY_LOG_FORMAT = settings.get("PY_LOG_FORMAT", '%(asctime)s %(levelname)s %(threadName)s %(module)s - %(funcName)s: %(message)s')
@@ -94,7 +99,7 @@ PY_LOG_FORMAT_DATE = settings.get("PY_LOG_FORMAT_DATE", "%Y-%m-%d %H:%M:%S")
 GITHUB_BOT_TOKEN = settings.get("GITHUB_BOT_TOKEN", "")
 
 CELERY_SETTINGS = {
-    'BROKER_URL': 'amqp://guest:guest@127.0.0.1/',
+    'BROKER_URL': BROKER_URL,
     'CELERY_TASK_SERIALIZER': 'json',
     'CELERYD_LOG_FORMAT': PY_LOG_FORMAT,
     'CELERYD_TASK_LOG_FORMAT': PY_LOG_FORMAT,
@@ -231,7 +236,7 @@ IBM_MARKETPLACE_URL = "https://marketplace.ibmcloud.com/account/apps"
 
 SESSION_OPTS = {
     'session.type': 'ext:memcached',
-    'session.url': '127.0.0.1:11211',
+    'session.url': MEMCACHED_HOST[0],
     'session.cookie_expires': True,
     'session.lock_dir': 'var/lock',
     'session.autosave': False,
@@ -250,7 +255,8 @@ SOCIAL_AUTH_SETTINGS = {
     'SOCIAL_AUTH_STORAGE': 'mist.core.social_auth.MistSocialAuthStorage',
     'SOCIAL_AUTH_USER_MODEL': 'mist.core.model.User',
     'SOCIAL_AUTH_STRATEGY': 'mist.core.social_auth.BeakerStrategy',
-    'SOCIAL_AUTH_USER_FIELDS': ['username', 'verified_emails', 'request', 'backend'],
+    'SOCIAL_AUTH_USER_FIELDS': ['username', 'verified_emails', 'request',
+                                'backend', 'first_name', 'last_name', 'company'],
     # the LOGGEDIN_FUNCTION is only used when the user is trying to disconnect
     # to make sure that he is logged in. currently it is not used
     'SOCIAL_AUTH_LOGGEDIN_FUNCTION': 'mist.core.social_auth.login_required',
@@ -264,13 +270,13 @@ SOCIAL_AUTH_SETTINGS = {
 
     'SOCIAL_AUTH_PIPELINE': (
         # Get the information we can about the user and return it in a simple
-        # format to create the user instance later. On some cases the details are
-        # already part of the auth response from the provider, but sometimes this
-        # could hit a provider API.
+        # format to create the user instance later. On some cases the details
+        # are already part of the auth response from the provider, but
+        # sometimes this could hit a provider API.
         'social.pipeline.social_auth.social_details'
 
-        # Get the social uid from whichever service we're authing thru. The uid is
-        # the unique identifier of the given user in the provider.
+        # Get the social uid from whichever service we're authing thru. The
+        # uid is the unique identifier of the given user in the provider.
         , 'social.pipeline.social_auth.social_uid'
 
         # Verifies that the current auth process is valid within the current
@@ -282,21 +288,22 @@ SOCIAL_AUTH_SETTINGS = {
         # and then hits an endpoint to check if the email has been
         # verified. untrusted are providers that do not enforce email
         # validation like Github.
-        , 'mist.core.social_auth.get_verified_emails'
+        , 'mist.core.social_auth.get_user_info'
 
         # Used instead of the standard auth_allowed function because it checks
-        # if there is a user with the email given in the database. If there is no
-        # such user then the process is stopped.
+        # if there is a user with the email given in the database. If there is
+        # no such user then the process is stopped.
         , 'mist.core.social_auth.auth_allowed'
 
         # Create a user account if we haven't found one yet.
         , 'social.pipeline.user.create_user'
 
-        # Checks if the current social-account is already associated in the site.
+        # Checks if the current social-account is already associated in the site
         , 'social.pipeline.social_auth.social_user'
 
-        # Make up a username for this person, appends a random string at the end if
-        # there's any collision. Inside here the user_exists method is called
+        # Make up a username for this person, appends a random string at the
+        # end if there's any collision. Inside here the user_exists method is
+        # called
         , 'social.pipeline.user.get_username'
 
         # Send a validation email to the user to verify its email address.
@@ -319,9 +326,9 @@ SOCIAL_AUTH_SETTINGS = {
     ),
 
     'SOCIAL_AUTH_DISCONNECT_PIPELINE': (
-        # Verifies that the social association can be disconnected from the current
-        # user (ensure that the user login mechanism is not compromised by this
-        # disconnection).
+        # Verifies that the social association can be disconnected from the
+        # current user (ensure that the user login mechanism is not compromised
+        #  by this disconnection).
         'mist.core.social_auth.allowed_to_disconnect'
 
         # Collects the social associations to disconnect.

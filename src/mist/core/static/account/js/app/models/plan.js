@@ -18,8 +18,6 @@ define('app/models/plan', ['ember'],
             expiration: null,
             hasExpired: null,
             isCurrentPlan: null,
-            isIbmPlan: false,
-            ibmMarketplaceUrl: null,
 
 
             /**
@@ -29,49 +27,46 @@ define('app/models/plan', ['ember'],
              */
 
             load: function() {
+                Ember.run.next(this, function() {
+                    var currentPlan, planWeight;
 
-                var currentPlan = Mist.current_plan;
-
-                // Check if this is the current plan
-                if (currentPlan.title == this.title) {
-
-                    this.set('isCurrentPlan', true);
-
-                    // Save current_plan information in this model
-                    this.set('started', currentPlan.started);
-                    this.set('isTrial', currentPlan.isTrial);
-                    this.set('promo', currentPlan.promo_code);
-                    this.set('expiration', currentPlan.expiration);
-                    this.set('hasExpired', currentPlan.has_expired);
-
-                    // Infrom controller that this is the current plan
-                    Mist.plansController.set('currentPlan', this);
-
-                } else {
-
-                    if (Mist.is_ibm_user) {
-                        this.set('isIbmPlan', true);
-                        this.set('ibmMarketplaceUrl', Mist.ibm_marketplace_url);
+                    if (Mist.current_plan == undefined)
+                        currentPlan = Mist.plansController.model[0];
+                    else {
+                        currentPlan = Mist.plansController.model.findBy('title', Mist.current_plan.title) || Mist.plansController.model[0];
                     }
-                    // Check if this plan is an upgrade or a downgrade
-                    // related to current plan
-                    var cPlan = Mist.plansController.currentPlan;
-                    this.set('isUpgrade',
-                        cPlan ? cPlan.weightIndex < this.weightIndex : false);
-                }
 
-                var that = this;
+                    // Check if this is the current plan
+                    if (currentPlan.weightIndex == this.weightIndex) {
+                        this.set('isCurrentPlan', true);
 
-                // Check if there is an available promo code
-                Mist.promo_codes.some(function(promo) {
-                    promo.plans.some(function(promo_plan) {
-                        if (promo_plan == that.title) {
-                            promo.notUsed = true;
-                            that.set('promo', promo);
-                        }
+                        // Save current_plan information in this model
+                        this.set('started', currentPlan.started);
+                        this.set('isTrial', currentPlan.isTrial);
+                        this.set('promo', currentPlan.promo_code);
+                        this.set('expiration', currentPlan.expiration);
+                        this.set('hasExpired', currentPlan.has_expired);
+
+                        // Infrom controller that this is the current plan
+                        Mist.plansController.set('currentPlan', this);
+                    } else {
+                        // Check if this plan is an upgrade or a downgrade
+                        // related to current plan
+                        this.set('isUpgrade', currentPlan.weightIndex < this.weightIndex);
+                    }
+
+                    var that = this;
+
+                    // Check if there is an available promo code
+                    Mist.promo_codes.some(function(promo) {
+                        promo.plans.some(function(promo_plan) {
+                            if (promo_plan == that.title) {
+                                promo.notUsed = true;
+                                that.set('promo', promo);
+                            }
+                        });
                     });
                 });
-
             }.on('init'),
 
 

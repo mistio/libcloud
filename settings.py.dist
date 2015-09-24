@@ -39,6 +39,7 @@
 
 # CSS_BUILD = False
 # JS_BUILD = False
+# LAST_BUILD = ""
 # JS_LOG_LEVEL = 3
 
 ## API token for gh_exc bot that parses exception logs and posts

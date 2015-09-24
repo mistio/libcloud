@@ -84,8 +84,7 @@ function prepareRJS {
 function buildHTML {
 
     cd $WORKSPACE
-    ./scripts/hcomp.sh manage
-    ./scripts/hcomp.sh account
+    ./scripts/hcomp.sh
 }
 
 function buildJS {

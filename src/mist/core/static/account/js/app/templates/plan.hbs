@@ -1,4 +1,4 @@
-<div {{bind-attr class=":plan isCurrentPlan:current"}}>
+<div class="plan {{if view.plan.isCurrentPlan 'current'}}">
     <div class="plan-title">
 
         {{view.plan.title}}
@@ -53,9 +53,7 @@
                 So, if there is an available promo, we show "Get it!" no matter what.
             -->
 
-            <a class="purchase-btn"
-               data-role="button"
-               data-theme="d"
+            <a class="purchase-btn ui-btn ui-shadow ui-caps ui-btn-d"
                {{action "purchaseClicked" target="view"}}>
                    <div>Get it!</div>
             </a>
@@ -72,22 +70,10 @@
             -->
 
             {{#if view.plan.isUpgrade}}
-                {{#if view.plan.isIbmPlan}}
-                    <a class="purchase-btn"
-                        data-role="button"
-                        data-theme="a"
-                        target="_blank"
-                        {{bind-attr href="ibmMarketplaceUrl"}}>
-                            <div>Upgrade in the IBM Marketplace</div>
-                    </a>
-                {{else}}
-                    <a class="purchase-btn"
-                       data-role="button"
-                       data-theme="d"
-                       {{action "purchaseClicked" target="view"}}>
-                           <div>Upgrade</div>
-                    </a>
-                {{/if}}
+                <a class="purchase-btn ui-btn ui-shadow ui-caps ui-btn-d"
+                   {{action "purchaseClicked" target="view"}}>
+                       <div>Upgrade</div>
+                </a>
             {{else}} {{#if view.plan.isCurrentPlan}}
 
                 <!--
@@ -96,36 +82,23 @@
                 -->
 
                 {{#if view.expirationDate}}
-                    <a class="purchase-btn"
-                       data-role="button"
-                       data-theme="d"
+                    <a class="purchase-btn ui-btn ui-shadow ui-caps ui-btn-d"
                        {{action "purchaseClicked" target="view"}}>
                            <div>Renew</div>
                     </a>
                 {{else}}
-                    <a class="purchase-btn ui-state-disabled"
+                    <a class="purchase-btn ui-shadow ui-state-disabled ui-caps"
                        data-role="button"
                        data-theme="d">
                            <div>Your plan</div>
                     </a>
                 {{/if}}
+
             {{else}}
-                {{#if view.plan.isIbmPlan}}
-                    <a class="purchase-btn"
-                        data-role="button"
-                        data-theme="a"
-                        target="_blank"
-                        {{bind-attr href="ibmMarketplaceUrl"}}>
-                            <div>Downgrade in the IBM Marketplace</div>
-                    </a>
-                {{else}}
-                    <a class="purchase-btn"
-                        data-role="button"
-                        data-theme="a"
-                        {{action "purchaseClicked" target="view"}}>
-                            <div>Downgrade</div>
-                    </a>
-                {{/if}}
+                <a class="purchase-btn ui-btn ui-shadow ui-caps ui-btn-a"
+                   {{action "purchaseClicked" target="view"}}>
+                       <div>Downgrade</div>
+                </a>
             {{/if}} {{/if}}
 
         {{else}}
@@ -137,15 +110,11 @@
             -->
 
             {{#if view.plan.isCurrentPlan}}
-                <a class="purchase-btn ui-state-disabled"
-                   data-role="button"
-                   data-theme="d">
+                <a class="purchase-btn ui-shadow ui-state-disabled ui-btn ui-caps ui-btn-d">
                        <div>Your plan</div>
                 </a>
             {{else}}
-                <a class="purchase-btn"
-                   data-role="button"
-                   data-theme="d"
+                <a class="purchase-btn ui-btn ui-shadow ui-caps ui-btn-d"
                    {{action "infoClicked" target="view"}}>
                        <div>Info</div>
                 </a>

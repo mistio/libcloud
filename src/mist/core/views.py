@@ -19,7 +19,7 @@ from stripe.error import StripeError
 from social.apps.pyramid_app.utils import psa
 from social.actions import do_complete
 from social.exceptions import AuthException, AuthForbidden, AuthCanceled
-from social.exceptions import AuthFailed, NotAllowedToDisconnect
+from social.exceptions import AuthFailed
 from social.exceptions import AuthAlreadyAssociated
 
 import mist.io.methods
@@ -27,7 +27,6 @@ import mist.io.views
 import mist.core.methods
 
 from mist.core import config
-from mist.core import exceptions
 
 from mist.core.exceptions import *
 
@@ -166,9 +165,12 @@ def manage(request):
     """Manage app main view."""
     user = user_from_request(request, admin=True, redirect=True)
     return {
+        'email': json.dumps(user.email),
+        'css_build': config.CSS_BUILD,
         'js_build': json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
         'csrf_token': json.dumps(get_csrf_token(request)),
+        'last_build': config.LAST_BUILD
     }
 
 
@@ -246,13 +248,45 @@ def account(request):
         'card': json.dumps(user.card),
         'stripe_public_api_key': json.dumps(config.STRIPE_PUBLIC_APIKEY),
         'mon_machines': json.dumps(monitored_machines),
+        'css_build': config.CSS_BUILD,
         'js_build': json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
         'csrf_token': json.dumps(get_csrf_token(request)),
+        'last_build': config.LAST_BUILD,
+        'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
         'is_ibm_user': json.dumps(user.is_ibm_user),
         'ibm_marketplace_url': json.dumps(config.IBM_MARKETPLACE_URL),
         'has_pass': json.dumps(user.password is not None and user.password != '')
     }
+
+
+@view_config(route_name='delete_account', request_method='POST')
+def delete_account(request):
+    """
+    A user requests his account to be deleted. In order to verify the request
+    the user's password should be included as a parameter.
+    """
+    email = request.matchdict['email']
+    plaintext_password = params_from_request(request).get('password', None)
+    if not plaintext_password:
+        raise ValueError('No password provided')
+    if not email:
+        raise ValueError('No email provided')
+
+    if config.SSO_TEST_EMAIL == "":
+        raise MethodNotAllowedError("Configuration error")
+    if email != config.SSO_TEST_EMAIL:
+        raise MethodNotAllowedError("This method is only for the test user")
+
+    try:
+        user = user_from_email(email)
+    except UserNotFoundError:
+        return OK
+    if not user.check_password(password=plaintext_password) \
+            and user.password != '':
+        raise MethodNotAllowedError("Password is wrong!!")
+    user.delete()
+    return OK
 
 
 @view_config(route_name='card', request_method='POST', renderer='json')
@@ -609,7 +643,8 @@ def splash_layout():
 def about(request):
     return {'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
-            'tos': config.TOS}
+            'tos': config.TOS,
+            'csrf_token': json.dumps(get_csrf_token(request))}
 
 
 @view_config(route_name='pledge', renderer='templates/pledge.pt')
@@ -624,7 +659,8 @@ def pricing(request):
     """User visits pricing page."""
     return {'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
-            'tos': config.TOS}
+            'tos': config.TOS,
+            'csrf_token': json.dumps(get_csrf_token(request))}
 
 
 @view_config(route_name='plans', renderer='json')
@@ -675,6 +711,8 @@ def home(request):
         {
             'project': 'mist.io',
             'email': json.dumps(user.email),
+            'first_name': json.dumps(user.first_name),
+            'last_name': json.dumps(user.last_name),
             'supported_providers': json.dumps(config.SUPPORTED_PROVIDERS_V_2),
             'core_uri': json.dumps(config.CORE_URI),
             'auth': json.dumps(True),
@@ -685,7 +723,8 @@ def home(request):
             'is_core': json.dumps(True),
             'csrf_token': json.dumps(get_csrf_token(request)),
             'builtin_metrics': json.dumps(config.BUILTIN_METRICS),
-            'beta_features': json.dumps(has_beta_access(user))
+            'beta_features': json.dumps(has_beta_access(user)),
+            'last_build': config.LAST_BUILD
         },
         request=request
     )
@@ -701,7 +740,7 @@ def login(request):
     local url upon successfull authentication.
 
     There is also an optional 'service' parameter, mainly meant to be used for
-    SSO. 
+    SSO.
 
     """
     session = request.environ['beaker.session']
@@ -798,7 +837,7 @@ def login_get(request):
     local url upon successfull authentication.
 
     There is also an optional 'service' parameter, mainly meant to be used for
-    SSO. 
+    SSO.
 
     """
     # check if user sent a GET instead of POST, process it accordingly
@@ -835,6 +874,7 @@ def logout(request):
     If user is an admin under su, he returns to his regular user.
 
     """
+    user = user_from_request(request)
     session = request.environ['beaker.session']
     if 'su' in session:
         log.warn("Su logout")
@@ -843,6 +883,8 @@ def logout(request):
     elif 'email' in session:
         log_event(session['email'], 'request', action='logout')
         session.delete()
+    if user.is_ibm_user:
+        raise RedirectError(config.IBM_MARKETPLACE_URL)
     return HTTPFound('/')
 
 
@@ -1630,12 +1672,16 @@ def edit_script(request):
     """Edit script (rename only as for now)"""
     script_id = request.matchdict['script_id']
     new_name = params_from_request(request).get('new_name')
+    new_description = params_from_request(request).get('new_description')
     if not new_name:
         raise RequiredParameterMissingError("new_name")
 
     user = user_from_request(request)
-    mist.core.methods.edit_script(user, script_id, new_name)
-    return {'new_name': new_name}
+    mist.core.methods.edit_script(user, script_id, new_name, new_description)
+    ret = {'new_name': new_name}
+    if new_description.__class__ is str or new_description.__class__ is unicode:
+        ret['new_description'] = new_description
+    return ret
 
 
 @view_config(route_name='script', request_method='POST', renderer='json')
@@ -1661,7 +1707,7 @@ def show_job(request):
     job_id = request.matchdict['job_id']
     job = mist.core.helpers.get_story(job_id)
     if job['email'] != user.email:
-        return NotFound(job_id)
+        return NotFoundError(job_id)
     return job
 
 
@@ -1711,6 +1757,7 @@ def get_logs(request):
         kwargs['email'] = user.email
     return list(get_log_events(**kwargs))
 
+
 @view_config(route_name='ibm_subscr', request_method='GET')
 def get_ibm_subscr(request):
     """
@@ -1732,6 +1779,7 @@ def get_ibm_subscr(request):
                     content_type='text/xml',
                     status=200,
                     charset='utf-8')
+
 
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
@@ -1799,6 +1847,7 @@ def open_id_login(request):
     else:
         raise BadRequestError("No url value given")
 
+
 @view_config(route_name='open_id_login_success', request_method='GET', renderer='json')
 def open_id_login_success(request):
     log.info('Request received after login attempt to OpenId provider %s' % str(request))
@@ -1834,6 +1883,7 @@ def open_id_login_success(request):
     open_id_handler = OpenIdAuthentication(**oid_config)
     open_id_handler.process_redirect(user, request)
     return OK
+
 
 @view_config(route_name='social.auth.login', request_method='GET')
 @psa('social.auth.complete')
