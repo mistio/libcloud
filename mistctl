@@ -1,0 +1,40 @@
+#!/usr/bin/env python
+
+import os
+import subprocess
+import argparse
+import sys
+
+
+def init_environment():
+    """
+    Initialize environment (instal vagrant, vagrant plugins, kubectl etc)
+    """
+    vag_exists = os.popen("which vagrant").read()
+    if vag_exists:
+        print "==> Vagrant found"
+    else:
+        print "==> You have to install vagrant first"
+        sys.exit(666)
+
+    installed_plugins = os.popen("vagrant plugin list").read()
+
+    if "vagrant-triggers" in installed_plugins:
+        print "==> vagrant-triggers plugin found"
+    else:
+        subprocess.call("vagrant plugin install vagrant-triggers", shell=True)
+
+
+def main():
+    main_parser = argparse.ArgumentParser(description="Command and Conquer our cluster")
+    subparsers = main_parser.add_subparsers(help='action to perform', dest='action')
+
+    p_init_env = subparsers.add_parser('init', description="Initiaize environment")
+
+    args = main_parser.parse_args()
+
+    if args.action == 'init':
+        init_environment()
+
+if __name__ == "__main__":
+    main()
