@@ -1,8 +1,10 @@
 #!/usr/bin/env python
+# PYTHON_ARGCOMPLETE_OK
 
 import os
 import subprocess
 import argparse
+import argcomplete
 import sys
 
 
@@ -10,6 +12,8 @@ def init_environment():
     """
     Initialize environment (instal vagrant, vagrant plugins, kubectl etc)
     """
+
+    # Check Vagrant
     vag_exists = os.popen("which vagrant").read()
     if vag_exists:
         print "==> Vagrant found"
@@ -24,6 +28,37 @@ def init_environment():
     else:
         subprocess.call("vagrant plugin install vagrant-triggers", shell=True)
 
+    # Check Nodejs and bower-grunt
+    npm_exists = os.popen("which npm").read()
+    if npm_exists:
+        print "==> npm found"
+    else:
+        print "==> You have to install nodejs and npm"
+        sys.exit(666)
+
+    print "==> Installing npm packages"
+    subprocess.call("npm install .", shell=True)
+
+    print "==> Bower installing"
+    subprocess.call("./node_modules/bower/bin/bower install --config.interactive=false", shell=True)
+
+    print "==> Grunt build"
+    subprocess.call("./node_modules/grunt-cli/bin/grunt --force && ln -fs `pwd`/dist `pwd`/src/mist.io/src/mist/io/static/dist", shell=True)
+
+    print
+    print "==> You are ready to go!"
+
+
+def vagrant(action, environment):
+    """
+    Vagrant actions
+    """
+    path = "src/coreos-kubernetes/%s/" % environment
+    subprocess.call("cd %s && vagrant %s && cd -" % (path, action), shell=True)
+
+
+def attach(environment):
+    path = "src/coreos-kubernetes/%s/" % environment
 
 def main():
     main_parser = argparse.ArgumentParser(description="Command and Conquer our cluster")
@@ -31,10 +66,25 @@ def main():
 
     p_init_env = subparsers.add_parser('init', description="Initiaize environment")
 
+    p_attach = subparsers.add_parser('attach', description="Attach to a running container")
+    p_vagrant = subparsers.add_parser('vagrant', description="Vagrant actions")
+    group = p_vagrant.add_argument_group('vagrant')
+    group.add_argument('vagrant_action', help="Vagrant action to perform")
+
+    vagrant_environments = ['single-node', 'multi-node']
+    for parser in [p_vagrant, p_attach]:
+        parser.add_argument('--environment', choices=vagrant_environments, default='single-node',
+                            help="Which environment to use")
+
+    argcomplete.autocomplete(main_parser)
     args = main_parser.parse_args()
 
     if args.action == 'init':
         init_environment()
+    elif args.action == 'attach':
+        attach(args.environment)
+    elif args.action == 'vagrant':
+        vagrant(args.vagrant_action, args.environment)
 
 if __name__ == "__main__":
     main()
