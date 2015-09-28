@@ -9,12 +9,12 @@ import sys
 
 
 def start_mist():
-    subprocess.call("kubectl create -f ctl/kubernetes/core", shell=True)
+    subprocess.call("./kubectl create -f ctl/kubernetes/core", shell=True)
 
 
 def init_environment():
     """
-    Initialize environment (instal vagrant, vagrant plugins, kubectl etc)
+    Initialize environment (install vagrant, vagrant plugins, kubectl etc)
     """
 
     # Check Vagrant
@@ -71,15 +71,15 @@ def attach(environment):
 
 def update(rc, image_tag):
     image = "mist/%s:%s" % (rc, image_tag)
-    subprocess.call("kubectl rolling-update %s --image=%s" % (rc, image), shell=True)
+    subprocess.call("./kubectl rolling-update %s --image=%s" % (rc, image), shell=True)
     sys.exit(0)
 
 
 def restart_rc(rc):
     print "==> Scaling rc:%s to 0" % rc
-    subprocess.call("kubectl scale rc %s --replicas=0" % rc, shell=True)
+    subprocess.call("./kubectl scale rc %s --replicas=0" % rc, shell=True)
     print "==> Scaling up rc:%s to 1" % rc
-    subprocess.call("kubectl scale rc %s --replicas=1" % rc, shell=True)
+    subprocess.call("./kubectl scale rc %s --replicas=1" % rc, shell=True)
 
 
 def main():
