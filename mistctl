@@ -8,6 +8,10 @@ import argcomplete
 import sys
 
 
+def start_mist():
+    subprocess.call("kubectl create -f ctl/kubernetes/core", shell=True)
+
+
 def init_environment():
     """
     Initialize environment (instal vagrant, vagrant plugins, kubectl etc)
@@ -80,6 +84,7 @@ def main():
     subparsers = main_parser.add_subparsers(help='action to perform', dest='action')
 
     p_init_env = subparsers.add_parser('init', description="Initialize environment")
+    p_start_mist_env = subparsers.add_parser('start_mist', description="Start mist kubernetes services")
 
     p_attach = subparsers.add_parser('attach', description="Attach to a running container")
     p_vagrant = subparsers.add_parser('vagrant', description="Vagrant actions")
@@ -106,6 +111,8 @@ def main():
 
     if args.action == 'init':
         init_environment()
+    elif args.action == 'start_mist':
+        start_mist()
     elif args.action == 'attach':
         attach(args.environment)
     elif args.action == 'vagrant':
