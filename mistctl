@@ -59,12 +59,27 @@ def vagrant(action, environment):
 
 def attach(environment):
     path = "src/coreos-kubernetes/%s/" % environment
+    return path
+
+
+def update(rc, image_tag):
+    image = "mist/%s:%s" % (rc, image_tag)
+    subprocess.call("kubectl rolling-update %s --image=%s" % (rc, image), shell=True)
+    sys.exit(0)
+
+
+def restart_rc(rc):
+    print "==> Scaling rc:%s to 0" % rc
+    subprocess.call("kubectl scale rc %s --replicas=0" % rc, shell=True)
+    print "==> Scaling up rc:%s to 1" % rc
+    subprocess.call("kubectl scale rc %s --replicas=1" % rc, shell=True)
+
 
 def main():
     main_parser = argparse.ArgumentParser(description="Command and Conquer our cluster")
     subparsers = main_parser.add_subparsers(help='action to perform', dest='action')
 
-    p_init_env = subparsers.add_parser('init', description="Initiaize environment")
+    p_init_env = subparsers.add_parser('init', description="Initialize environment")
 
     p_attach = subparsers.add_parser('attach', description="Attach to a running container")
     p_vagrant = subparsers.add_parser('vagrant', description="Vagrant actions")
@@ -76,7 +91,17 @@ def main():
         parser.add_argument('--environment', choices=vagrant_environments, default='single-node',
                             help="Which environment to use")
 
+    p_update = subparsers.add_parser('update', description="Update images of a running rc")
+    group = p_update.add_argument_group('rc_update')
+    group.add_argument('rc', help="Which ReplicationController to update")
+    group.add_argument('image_tag', help="Which version/tag of the image to use", default="latest")
     argcomplete.autocomplete(main_parser)
+
+    p_restart = subparsers.add_parser('restart', description="Restart rcs")
+    group = p_restart.add_argument_group('rc_restart')
+
+    choices = ['all', 'uwsgi', 'sockjs', 'rabbitmq', 'mongodb', 'celery', 'celery-scripts', 'memcached', 'nginx']
+    group.add_argument('rc', help="Which ReplicationController to restart", choices=choices)
     args = main_parser.parse_args()
 
     if args.action == 'init':
@@ -85,6 +110,15 @@ def main():
         attach(args.environment)
     elif args.action == 'vagrant':
         vagrant(args.vagrant_action, args.environment)
+    elif args.action == 'update':
+        update(args.rc, args.image_tag)
+    elif args.action == 'restart':
+        if args.rc == 'all':
+            rcs = ['uwsgi', 'sockjs', 'rabbitmq', 'mongodb', 'celery', 'celery-scripts', 'memcached', 'nginx']
+            for rc in rcs:
+                restart_rc(rc)
+        else:
+            restart_rc(args.rc)
 
 if __name__ == "__main__":
     main()
