@@ -33,21 +33,24 @@ def init_environment():
         subprocess.call("vagrant plugin install vagrant-triggers", shell=True)
 
     # Check Nodejs and bower-grunt
-    npm_exists = os.popen("which npm").read()
-    if npm_exists:
-        print "==> npm found"
-    else:
-        print "==> You have to install nodejs and npm"
-        sys.exit(666)
+    # npm_exists = os.popen("which npm").read()
+    # if npm_exists:
+    #     print "==> npm found"
+    # else:
+    #     print "==> You have to install nodejs and npm"
+    #     sys.exit(666)
+    #
+    # print "==> Installing npm packages"
+    # subprocess.call("npm install .", shell=True)
+    #
+    # print "==> Bower installing"
+    # subprocess.call("./node_modules/bower/bin/bower install --config.interactive=false", shell=True)
+    #
+    # print "==> Grunt build"
+    # subprocess.call("./node_modules/grunt-cli/bin/grunt --force && ln -fs `pwd`/dist `pwd`/src/mist.io/src/mist/io/static/dist", shell=True)
 
-    print "==> Installing npm packages"
-    subprocess.call("npm install .", shell=True)
-
-    print "==> Bower installing"
-    subprocess.call("./node_modules/bower/bin/bower install --config.interactive=false", shell=True)
-
-    print "==> Grunt build"
-    subprocess.call("./node_modules/grunt-cli/bin/grunt --force && ln -fs `pwd`/dist `pwd`/src/mist.io/src/mist/io/static/dist", shell=True)
+    print "==> Configuring settings.py"
+    subprocess.call("cp settings.kubernetes settings.py", shell=True)
 
     print
     print "==> You are ready to go!"
