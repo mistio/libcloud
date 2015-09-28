@@ -13,3 +13,6 @@
 [submodule "src/coreos-kubernetes"]
 	path = src/coreos-kubernetes
 	url = git@github.com:mistio/coreos-kubernetes
+[submodule "src/mist.monitor"]
+	path = src/mist.monitor
+	url = git@github.com:mistio/mist.monitor.git
