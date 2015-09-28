@@ -8,7 +8,16 @@ RUN apt-key adv --keyserver keyserver.ubuntu.com --recv-keys F7B8CEA6056E8E56 &&
                        git \
                        python-dev \
                        build-essential \
-                       python-virtualenv && \
+                       python-virtualenv \
+                       flex \
+                       automake \
+                       bison \
+                       autoconf \
+                       libtool \
+                       pkg-config \
+                       libgcrypt11-dev \
+                       libperl-dev \
+                       librrd-dev && \
     apt-get remove -y python-pip \
                       python-requests \
                       python-six && \
