@@ -70,6 +70,13 @@ Feature: Production
     When I click the button "Sign in with Google"
     And I wait for 3 seconds
     Then I do the Google login
+    Then my name should be "Register Bot"
+    Then I visit the Account page
+    Then I wait for the mist.io splash page to load
+    When I click the button "Account Details"
+    And I wait for 3 seconds
+    Then I should read "Register" in input with id "details-first-name"
+    And I should read "Bot" in input with id "details-last-name"
     Then I logout
 
   @github_sso_registration
@@ -81,4 +88,9 @@ Feature: Production
     When I click the button "Sign in with Github"
     And I wait for 3 seconds
     Then I do the Github login
+    Then my name should be "Register Bot"
+    Then I visit the Account page
+    Then I wait for the mist.io splash page to load
+    And I should read "Register" in input with id "details-first-name"
+    And I should read "Bot" in input with id "details-last-name"
     Then I logout

@@ -5,11 +5,13 @@ from behave import *
 
 from time import sleep, time
 
+from selenium.common.exceptions import NoSuchElementException
+
 try:
-    from mist.io.tests.settings import  GOOGLE_REGISTRATION_TEST_EMAIL, \
-                                        GOOGLE_REGISTRATION_TEST_PASSWORD, \
-                                        GITHUB_REGISTRATION_TEST_EMAIL, \
-                                        GITHUB_REGISTRATION_TEST_PASSWORD
+    from mist.io.tests.settings import GOOGLE_REGISTRATION_TEST_EMAIL, \
+                                       GOOGLE_REGISTRATION_TEST_PASSWORD, \
+                                       GITHUB_REGISTRATION_TEST_EMAIL, \
+                                       GITHUB_REGISTRATION_TEST_PASSWORD
 except ImportError:
     pass
 
@@ -102,3 +104,28 @@ def override_sso_creds(context, service):
         context.mist_config['GITHUB_TEST_PASSWORD'] = GITHUB_REGISTRATION_TEST_PASSWORD
     else:
         raise ValueError("Unknown authentication provider")
+
+
+@then(u'my name should be "{my_name}"')
+def check_user_name(context, my_name):
+    user_span = context.browser.find_element_by_class_name('owner')
+    assert user_span.text.lower() == my_name.lower(), "Name appearing on the" \
+                                                      " screen is not " \
+                                                      "than %s" % my_name
+
+
+@then(u'I visit the Account page')
+def visit_account_page(context):
+    context.browser.get(context.mist_config['MIST_URL'] + '/account')
+
+
+@then(u'I should read "{something}" in input with id "{input_id}"')
+def check_input_for_text(context, something, input_id):
+    input = None
+    try:
+        input = context.browser.find_element_by_id(input_id)
+    except NoSuchElementException:
+        pass
+    assert input, 'Could not find element with id %s' % input_id
+    assert input.get_attribute('value').lower() == something.lower(), \
+        "Input text did not match what was expected"
