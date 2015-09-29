@@ -39,7 +39,7 @@ class MainConnection(mist.io.sock.MainConnection):
 
 class LogsConsumer(Consumer):
     def __init__(self, email, callback,
-                 amqp_url='amqp://guest:guest@127.0.0.1/'):
+                 amqp_url=config.BROKER_URL):
         super(LogsConsumer, self).__init__(
             amqp_url=amqp_url,
             exchange='events',
