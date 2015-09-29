@@ -282,8 +282,7 @@ def delete_account(request):
         user = user_from_email(email)
     except UserNotFoundError:
         return OK
-    if not user.check_password(password=plaintext_password) \
-            and user.password != '':
+    if not user.check_password(password=plaintext_password):
         raise MethodNotAllowedError("Password is wrong!!")
     user.delete()
     return OK
