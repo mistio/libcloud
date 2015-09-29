@@ -352,11 +352,10 @@ class User(mist.io.model.User):
             self.password = hashed_pwd
             self.save()
 
-    def check_password(self, password):
-        """Return True if password matches, False otherwise.
-
+    def check_password(self, password, no_password_allowed=True):
+        """
+        Return True if password matches, False otherwise.
         This will also update the password if it's using a deprecated scheme.
-
         """
         if self.password and self.password != '':
             if not password or password == '':
@@ -372,7 +371,7 @@ class User(mist.io.model.User):
                     self.save()
             return True
         else:
-            return not password or password == ''
+            return no_password_allowed
 
     def resolve_uuid(self, uuid):
         for backend_id, backend in self.backends.items():
