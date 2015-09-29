@@ -1,4 +1,5 @@
 import imaplib
+import requests
 
 from behave import *
 
@@ -81,14 +82,14 @@ def logout_email(box):
 
 @given(u'That the account with email "{email}" is deleted')
 def delete_email_acount(context, email):
-    # requests.packages.urllib3.disable_warnings()
-    # payload = {'password': context.mist_config['PASSWORD1']}
-    # url = "{0}/{1}/{2}".format(context.mist_config['MIST_URL'], 'delete_account'
-    #                            , email)
-    # response = requests.post(url, data=payload)
-    # if response.status_code != 200:
-    #     raise requests.RequestException
-    pass
+    requests.packages.urllib3.disable_warnings()
+    payload = {'password': context.mist_config['PASSWORD1']}
+    url = "{0}/{1}/{2}".format(context.mist_config['MIST_URL'], 'delete_account'
+                               , email)
+    response = requests.post(url, data=payload)
+    if response.status_code != 200:
+        raise requests.RequestException("Status code of response received "
+                                        "was not 200")
 
 
 @given(u'special {service} account for registration testing')
