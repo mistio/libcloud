@@ -26,6 +26,7 @@ requires = [
     'stripe',
     'websocket-client',
     'python-openid',
+    'python-social-auth',
     'oauth2'
 ]
 
