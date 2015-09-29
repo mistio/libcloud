@@ -6,6 +6,7 @@ import subprocess
 import argparse
 import argcomplete
 import sys
+import random
 
 try:
     import argcomplete
@@ -63,7 +64,6 @@ def init_environment():
     print "==> Configuring settings.py"
     subprocess.call("cp settings.kubernetes settings.py", shell=True)
 
-    print
     print "==> You are ready to go!"
     sys.exit(0)
 
@@ -78,7 +78,7 @@ def vagrant(action, environment):
 
 def attach(environment):
     path = "src/coreos-kubernetes/%s/" % environment
-    return path
+    print "==>Not implemented yet :("
 
 
 def update(rc, image_tag):
@@ -104,7 +104,11 @@ def status():
         print "==> Kubernetes up and running"
         t.close()
     except:
-        print "==> kubernetes is not up yet!"
+        rand = random.randint(100, 100000)
+        if rand % 5 == 4:
+            print "==> Kubernetes is not up yet! Have a coffe and BE PATIENT!"
+        else:
+            print "==> Kubernetes is not up yet!"
         sys.exit(1)
 
     subprocess.call("./kubectl get pods", shell=True)
@@ -114,7 +118,7 @@ def main():
 
     p_init_env = subparsers.add_parser('init', description="Initialize environment")
     p_buildjs_env = subparsers.add_parser('buildjs', description="Build Js")
-    p_status_env = subparsers.add_parser('status', description='Status of the KUbernetes master and pods')
+    p_status_env = subparsers.add_parser('status', description='Status of the Kubernetes master and pods')
     p_start_mist_env = subparsers.add_parser('initmist', description="Start mist kubernetes services")
 
     p_attach = subparsers.add_parser('attach', description="Attach to a running container")
