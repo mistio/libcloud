@@ -7,9 +7,37 @@ import argparse
 import argcomplete
 import sys
 
+try:
+    import argcomplete
+    argcomplete_present = True
+except ImportError:
+    argcomplete_present = False
+
 
 def start_mist():
     subprocess.call("./kubectl create -f ctl/kubernetes/core", shell=True)
+
+
+def build_js():
+    """
+    Check Nodejs, bower, grunt and build js files
+    """
+    npm_exists = os.popen("which npm").read()
+    if npm_exists:
+        print "==> npm found"
+    else:
+        print "==> You have to install nodejs and npm"
+        sys.exit(666)
+
+    print "==> Installing npm packages"
+    subprocess.call("npm install .", shell=True)
+
+    print "==> Bower installing"
+    subprocess.call("./node_modules/bower/bin/bower install --config.interactive=false", shell=True)
+
+    print "==> Grunt build"
+    subprocess.call("./node_modules/grunt-cli/bin/grunt --force && ln -fs `pwd`/dist `pwd`/src/mist.io/src/mist/io/static/dist", shell=True)
+    sys.exit(0)
 
 
 def init_environment():
@@ -32,28 +60,12 @@ def init_environment():
     else:
         subprocess.call("vagrant plugin install vagrant-triggers", shell=True)
 
-    # Check Nodejs and bower-grunt
-    # npm_exists = os.popen("which npm").read()
-    # if npm_exists:
-    #     print "==> npm found"
-    # else:
-    #     print "==> You have to install nodejs and npm"
-    #     sys.exit(666)
-    #
-    # print "==> Installing npm packages"
-    # subprocess.call("npm install .", shell=True)
-    #
-    # print "==> Bower installing"
-    # subprocess.call("./node_modules/bower/bin/bower install --config.interactive=false", shell=True)
-    #
-    # print "==> Grunt build"
-    # subprocess.call("./node_modules/grunt-cli/bin/grunt --force && ln -fs `pwd`/dist `pwd`/src/mist.io/src/mist/io/static/dist", shell=True)
-
     print "==> Configuring settings.py"
     subprocess.call("cp settings.kubernetes settings.py", shell=True)
 
     print
     print "==> You are ready to go!"
+    sys.exit(0)
 
 
 def vagrant(action, environment):
@@ -82,12 +94,28 @@ def restart_rc(rc):
     subprocess.call("./kubectl scale rc %s --replicas=1" % rc, shell=True)
 
 
+def status():
+    import telnetlib
+    host = "172.17.4.99"
+    port = 443
+    t = telnetlib.Telnet()
+    try:
+        t.open(host, port, 5)
+        print "==> Kubernetes up and running"
+        t.close()
+    except:
+        print "==> kubernetes is not up yet!"
+        sys.exit(1)
+
+    subprocess.call("./kubectl get pods", shell=True)
 def main():
     main_parser = argparse.ArgumentParser(description="Command and Conquer our cluster")
     subparsers = main_parser.add_subparsers(help='action to perform', dest='action')
 
     p_init_env = subparsers.add_parser('init', description="Initialize environment")
-    p_start_mist_env = subparsers.add_parser('start_mist', description="Start mist kubernetes services")
+    p_buildjs_env = subparsers.add_parser('buildjs', description="Build Js")
+    p_status_env = subparsers.add_parser('status', description='Status of the KUbernetes master and pods')
+    p_start_mist_env = subparsers.add_parser('initmist', description="Start mist kubernetes services")
 
     p_attach = subparsers.add_parser('attach', description="Attach to a running container")
     p_vagrant = subparsers.add_parser('vagrant', description="Vagrant actions")
@@ -103,7 +131,6 @@ def main():
     group = p_update.add_argument_group('rc_update')
     group.add_argument('rc', help="Which ReplicationController to update")
     group.add_argument('image_tag', help="Which version/tag of the image to use", default="latest")
-    argcomplete.autocomplete(main_parser)
 
     p_restart = subparsers.add_parser('restart', description="Restart rcs")
     group = p_restart.add_argument_group('rc_restart')
@@ -112,9 +139,14 @@ def main():
     group.add_argument('rc', help="Which ReplicationController to restart", choices=choices)
     args = main_parser.parse_args()
 
+    if argcomplete_present:
+        argcomplete.autocomplete(main_parser)
+
     if args.action == 'init':
         init_environment()
-    elif args.action == 'start_mist':
+    elif args.action == 'buildjs':
+        build_js()
+    elif args.action == 'initmist':
         start_mist()
     elif args.action == 'attach':
         attach(args.environment)
@@ -129,6 +161,8 @@ def main():
                 restart_rc(rc)
         else:
             restart_rc(args.rc)
+    elif args.action == 'status':
+        status()
 
 if __name__ == "__main__":
     main()
