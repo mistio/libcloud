@@ -1,14 +1,12 @@
 FROM mist/monitor_base
 MAINTAINER mist.io <support@mist.io>
 
-RUN pip install uWSGI==2.0.10
+ADD uwsgi.ini /uwsgi.ini
 
-ADD start-monitor.sh /start-monitor.sh
+ADD start_monitor.sh /start_monitor.sh
 
-ADD production.ini /production.ini
-
-EXPOSE 6545
+RUN pip install uwsgi
 
 WORKDIR /mist.monitor
 
-ENTRYPOINT ["bash", "/start-monitor.sh"]
+ENTRYPOINT ["bash", "/start_monitor.sh"]
