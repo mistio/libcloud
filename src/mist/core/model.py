@@ -357,7 +357,8 @@ class User(mist.io.model.User):
         Return True if password matches, False otherwise.
         This will also update the password if it's using a deprecated scheme.
         """
-        ok, new_hash = pwd_context.verify_and_update(password, self.password)
+        ok, new_hash = pwd_context.verify_and_update(password, self.password) \
+            if self.password else (not password, None)
         if ok and new_hash:
             # hashed password was using a deprecated scheme, update it
             log.info("Updating user's password.")
