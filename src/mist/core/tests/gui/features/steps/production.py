@@ -85,7 +85,7 @@ def logout_email(box):
 @given(u'That the account with email "{email}" is deleted')
 def delete_email_acount(context, email):
     requests.packages.urllib3.disable_warnings()
-    payload = {'password': context.mist_config['PASSWORD1']}
+    payload = {'password': ''}
     url = "{0}/{1}/{2}".format(context.mist_config['MIST_URL'], 'delete_account'
                                , email)
     response = requests.post(url, data=payload)
