@@ -1216,6 +1216,27 @@ def remove_enterprise_plan(user):
         user.save()
 
 
+def list_tags(user, resource_type, backend_id=None, machine_id=None):
+    "List tags for specified resource_type"
+    # TODO
+    tags = []
+
+    return tags
+
+
+def set_tag(user, tag, resource_type, backend_id=None, machine_id=None):
+    "Saves tag in the db for specified resource_type"
+    # TODO: save tag in the db
+    # TODO: append on key if it exists
+    return []
+
+
+def delete_tag(user, tag, resource_type, backend_id=None, machine_id=None):
+    "Delete tag in the db for specified resource_type"
+    # TODO: delete tag in the db
+    return []
+
+
 def add_script(user, name, script, location_type,
                exec_type='executable', entrypoint='', description='',
                **kwargs):

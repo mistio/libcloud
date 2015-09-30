@@ -1563,11 +1563,54 @@ def star_image(request):
     return response
 
 
-@view_config(route_name='machine_metadata', request_method='DELETE',
-             renderer='json')
-def delete_machine_metadata(request):
+@view_config(route_name='machine_tags', request_method='GET', renderer='json')
+def list_machine_tags(request):
+    "List tags for machine"
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
 
-    response = mist.io.views.delete_machine_metadata(request)
+    tags = mist.core.methods.list_tags(user, resource_type='machine',
+        backend_id=backend_id, machine_id=machine_id)
+
+    return tags
+
+
+@view_config(route_name='machine_tags', request_method='POST',
+             renderer='json')
+def set_machine_tags(request):
+    "Sets tags for machine"
+    # TODO
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    tags = request.json_body['tags']
+    for tag in tags:
+        mist.core.methods.set_tag(user, tag, resource_type='machine',
+            backend_id=backend_id, machine_id=machine_id)
+
+    tags = mist.core.methods.list_tags(user, resource_type='machine',
+        backend_id=backend_id, machine_id=machine_id)
+
+    return tags
+
+
+@view_config(route_name='machine_tag', request_method='DELETE',
+             renderer='json')
+def delete_machine_tag(request):
+    " Deletes a tag from the provider and from the db"
+    # delete from provider
+    mist.io.views.delete_machine_tag(request)
+
+    # TODO: delete from db
+
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    tag = request.matchdict['tag']
+
+    response = mist.core.views.delete_tag(user, tag, resource_type='machine',
+            backend_id=backend_id, machine_id=machine_id)
 
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
@@ -1577,16 +1620,17 @@ def delete_machine_metadata(request):
     return response
 
 
-@view_config(route_name='machine_metadata', request_method='POST',
+@view_config(route_name='machine_tag', request_method='PUT',
              renderer='json')
-def set_machine_metadata(request):
-
-    response = mist.io.views.set_machine_metadata(request)
-
+def set_machine_tag(request):
+    "Set a tag on the db"
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
-    key = "%s/backends/%s/machines" % (user.email, backend_id)
-    clear_cache(key)
+    machine_id = request.matchdict['machine']
+    tag = request.matchdict['tag']
+
+    response = mist.core.methods.set_tag(user, tag, resource_type='machine',
+            backend_id=backend_id, machine_id=machine_id)
 
     return response
 
