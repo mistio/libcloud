@@ -869,13 +869,13 @@ def login_get(request):
 
 @view_config(route_name='logout')
 def logout(request):
-    """User logs out.
-
+    """
+    User logs out.
     If user is an admin under su, he returns to his regular user.
-
     """
     user = user_from_request(request)
     session = request.environ['beaker.session']
+    ibm_marketplace_redirect = session.get('from_ibm', False)
     if 'su' in session:
         log.warn("Su logout")
         del session['su']
@@ -883,7 +883,7 @@ def logout(request):
     elif 'email' in session:
         log_event(session['email'], 'request', action='logout')
         session.delete()
-    if user.is_ibm_user:
+    if user.is_ibm_user and ibm_marketplace_redirect:
         raise RedirectError(config.IBM_MARKETPLACE_URL)
     return HTTPFound('/')
 
