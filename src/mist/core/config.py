@@ -254,7 +254,8 @@ SOCIAL_AUTH_SETTINGS = {
     'SOCIAL_AUTH_USER_MODEL': 'mist.core.model.User',
     'SOCIAL_AUTH_STRATEGY': 'mist.core.social_auth.BeakerStrategy',
     'SOCIAL_AUTH_USER_FIELDS': ['username', 'verified_emails', 'request',
-                                'backend', 'first_name', 'last_name', 'company'],
+                                'backend', 'first_name', 'last_name', 'company'
+                                , 'g_plus_url', 'github_url'],
     # the LOGGEDIN_FUNCTION is only used when the user is trying to disconnect
     # to make sure that he is logged in. currently it is not used
     'SOCIAL_AUTH_LOGGEDIN_FUNCTION': 'mist.core.social_auth.login_required',
