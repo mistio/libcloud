@@ -356,9 +356,16 @@ class User(mist.io.model.User):
         """
         Return True if password matches, False otherwise.
         This will also update the password if it's using a deprecated scheme.
+        If user.password is empty because the user registered through SSO then
+        the password passed as argument should be empty otherwise False will be
+        returned.
         """
-        ok, new_hash = pwd_context.verify_and_update(password, self.password) \
-            if self.password else (not password, None)
+        if not self.password:
+            if not password:
+                return True
+            else:
+                return False
+        ok, new_hash = pwd_context.verify_and_update(password, self.password)
         if ok and new_hash:
             # hashed password was using a deprecated scheme, update it
             log.info("Updating user's password.")
