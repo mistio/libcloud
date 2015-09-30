@@ -4,6 +4,7 @@ metadata:
   name: nginx
   labels:
     name: nginx
+    component: core
 spec:
   type: NodePort
   ports:
@@ -11,3 +12,4 @@ spec:
       nodePort: 30080
   selector:
     app: nginx
+    component: core

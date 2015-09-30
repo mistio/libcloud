@@ -6,10 +6,12 @@ spec:
   replicas: 1
   selector:
     app: nginx
+    component: core
   template:
     metadata:
       labels:
         app: nginx
+        component: core
     spec:
       containers:
         - name: nginx

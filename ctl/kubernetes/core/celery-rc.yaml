@@ -6,10 +6,12 @@ spec:
   replicas: 1
   selector:
     app: celery
+    component: core
   template:
     metadata:
       labels:
         app: celery
+        component: core
     spec:
       volumes:
         - name: src
