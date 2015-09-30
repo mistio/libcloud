@@ -268,8 +268,6 @@ def delete_account(request):
     """
     email = request.matchdict['email']
     plaintext_password = params_from_request(request).get('password', None)
-    if not plaintext_password:
-        raise ValueError('No password provided')
     if not email:
         raise ValueError('No email provided')
 
