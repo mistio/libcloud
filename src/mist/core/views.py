@@ -875,7 +875,7 @@ def logout(request):
     """
     user = user_from_request(request)
     session = request.environ['beaker.session']
-    ibm_marketplace_redirect = session.get('from_ibm', False)
+    ibm_marketplace_redirect = 'from_ibm' in session and session['from_ibm']
     if 'su' in session:
         log.warn("Su logout")
         del session['su']
