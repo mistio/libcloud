@@ -6,6 +6,7 @@ from behave import *
 from behaving.mail.steps import *
 from mist.core.tests.gui.features.steps.general import wait_for_log_in_page_to_load
 from mist.core.model import User, Plan
+from selenium.common.exceptions import NoSuchElementException
 
 
 @when(u'I log in to mist.core')
@@ -25,12 +26,22 @@ def log_in(context):
         u'Sign in popup has not appeared yet'
 
     email_input = context.browser.find_element_by_id("signin-email")
-    email_input.send_keys(context.mist_config['EMAIL'])
-
     password_input = context.browser.find_element_by_id("signin-password")
-    password_input.send_keys(context.mist_config['PASSWORD1'])
+    end_time = time() + 5
+    while time() < end_time:
+        while email_input.get_attribute('value') != '':
+            email_input.send_keys(u'\ue003')
+        while password_input.get_attribute('value') != '':
+            password_input.send_keys(u'\ue003')
+        email_input.send_keys(context.mist_config['EMAIL'])
+        password_input.send_keys(context.mist_config['PASSWORD1'])
+        if email_input.get_attribute('value') == context.mist_config['EMAIL']\
+                and password_input.get_attribute('value') == context.mist_config['PASSWORD1']:
+            sleep(1)
+            break
+        assert time() + 1 > end_time, "Could not set correctly the "
+        sleep(1)
 
-    # button = context.browser.find_element_by_id("signin-button")
     context.execute_steps(u'When I click the button "Sign in"')
 
 
@@ -59,19 +70,21 @@ def given_logged_in(context):
 
 @given(u'I am not logged in to mist.core')
 def given_not_logged_in(context):
+    if context.browser.current_url == context.mist_config['MIST_URL']:
+        return
     if not str(context.browser.current_url).startswith(
             context.mist_config['MIST_URL']):
         context.execute_steps(u'When I visit mist.core')
     try:
         context.browser.find_element_by_id("splash")
-        context.execute_steps(u"""
-            Then I wait for the mist.io splash page to load
-            And I logout
-        """)
-        return
-    except:
+        context.execute_steps(u"Then I wait for the mist.io splash page to load")
+    except NoSuchElementException:
         pass
-
+    try:
+        gravatar = context.browser.find_element_by_id("me-btn")
+        context.execute_steps(u"Then I logout")
+    except NoSuchElementException:
+        pass
 
 @then(u'I logout')
 def logout(context):
@@ -160,5 +173,13 @@ def fill_email_for_reset(context):
 
 @when(u'I click the Gravatar')
 def click_gravatar(context):
+    user_popup = context.browser.find_element_by_id('user-menu-popup-popup')
     gravatar = context.browser.find_element_by_id("me-btn")
-    gravatar.click()
+    for i in range(0, 2):
+        gravatar.click()
+        while 'ui-popup-hidden' in user_popup.get_attribute('class'):
+            sleep(1)
+        if 'ui-popup-hidden' not in user_popup.get_attribute('class'):
+            return
+        assert i != 1, "I clicked the gravatar button twice but the user menu" \
+                       "did not appear :("
