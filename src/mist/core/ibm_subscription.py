@@ -347,15 +347,11 @@ class SubscriptionManager(object):
             return
         else:
             self.find_user(self.open_id_url, 'ACCOUNT_NOT_FOUND', 'open_id_url')
-            if self.user is None:
-                self.construct_response('false', 'No such user in the database')
-                return
-
-            self.account_identifier = str(self.user._dict['_id'])
-            log.info('Deleting user: %s, %s, %s, %s', self.user.first_name,
-                     self.user.last_name, self.user.open_id_url, self.user.email)
-            self.user.delete()
-
+            if self.user:
+                self.account_identifier = str(self.user._dict['_id'])
+                log.info('Deleting user: %s, %s, %s, %s', self.user.first_name,
+                         self.user.last_name, self.user.open_id_url, self.user.email)
+                self.user.delete()
         self.construct_response('true',
                                 'Account cancellation successful for %s',
                                 self.user.first_name)
