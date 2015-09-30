@@ -360,19 +360,18 @@ class User(mist.io.model.User):
         the password passed as argument should be empty otherwise False will be
         returned.
         """
-        if not self.password:
-            if not password:
-                return True
-            else:
-                return False
+        if not self.password or not password:
+            return False
         ok, new_hash = pwd_context.verify_and_update(password, self.password)
-        if ok and new_hash:
+        if not ok:
+            return False
+        if new_hash:
             # hashed password was using a deprecated scheme, update it
             log.info("Updating user's password.")
             with self.lock_n_load():
                 self.password = new_hash
                 self.save()
-        return ok
+        return True
 
     def resolve_uuid(self, uuid):
         for backend_id, backend in self.backends.items():
