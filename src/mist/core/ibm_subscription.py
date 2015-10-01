@@ -352,9 +352,7 @@ class SubscriptionManager(object):
                 log.info('Deleting user: %s, %s, %s, %s', self.user.first_name,
                          self.user.last_name, self.user.open_id_url, self.user.email)
                 self.user.delete()
-        self.construct_response('true',
-                                'Account cancellation successful for %s',
-                                self.user.first_name)
+        self.construct_response('true', 'Account cancellation successful')
 
     def construct_response(self, success, message, error_code='UNKNOWN_ERROR',
                            response_code=200):
@@ -399,6 +397,7 @@ def get_plan_of_user(plans):
         else:
             return find_plan_with_title(plans[-1].title)
 
+
 def translate_ibm_plan(plan_title):
     if plan_title.lower() in ['Free'.lower(), 'Lite'.lower(), 'Lite+'.lower(),
                               'Lite +'.lower()]:
@@ -406,11 +405,13 @@ def translate_ibm_plan(plan_title):
     else:
         return find_plan_with_title(plan_title)
 
+
 def find_plan_with_title(title):
     for plan in config.PLANS:
         if plan['title'].lower() == title.lower():
             return plan
     return None
+
 
 def assign_user_to_plan(user, plan, isTrial=False, save=True):
     """
