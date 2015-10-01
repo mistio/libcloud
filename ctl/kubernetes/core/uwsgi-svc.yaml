@@ -4,10 +4,10 @@ metadata:
   name: uwsgi
   labels:
     name: uwsgi
-    component: uwsgi
+    component: core
 spec:
   ports:
     - port: 80
   selector:
     app: uwsgi
-    component: uwsgi
+    component: core
