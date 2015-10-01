@@ -1581,18 +1581,54 @@ def list_machine_tags(request):
 def set_machine_tags(request):
     "Sets tags for machine"
     # TODO
+
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
     tags = request.json_body['tags']
+    if type(tags) != list:
+        raise BadRequestError('tags should be list of tags')
+
     for tag in tags:
-        mist.core.methods.set_tag(user, tag, resource_type='machine',
-            backend_id=backend_id, machine_id=machine_id)
+        try:
+            tag_key = tag['id']
+            tag_value = tag['value']
+        except:
+            raise BadRequestError('tag should be dict with key as id and value as value')
+
+        kwargs = {}
+        kwargs['backend_id'] = backend_id
+        kwargs['machine_id'] = machine_id
+        mist.core.methods.set_tag(user, tag_key, tag_value, resource_type='machine', kwargs)
 
     tags = mist.core.methods.list_tags(user, resource_type='machine',
         backend_id=backend_id, machine_id=machine_id)
 
     return tags
+
+
+@view_config(route_name='machine_tag', request_method='PUT',
+             renderer='json')
+def set_machine_tag(request):
+    "Set a tag on the db"
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    tag = request.matchdict['tag']
+
+    try:
+        tag_key = tag['id']
+        tag_value = tag['value']
+    except:
+        raise BadRequestError('tag should be dict with key as id and value as value')
+
+    kwargs = {}
+    kwargs['backend_id'] = backend_id
+    kwargs['machine_id'] = machine_id
+
+    response = mist.core.methods.set_tag(user, tag_key, tag_value, resource_type='machine', kwargs)
+
+    return response
 
 
 @view_config(route_name='machine_tag', request_method='DELETE',
@@ -1616,21 +1652,6 @@ def delete_machine_tag(request):
     backend_id = request.matchdict['backend']
     key = "%s/backends/%s/machines" % (user.email, backend_id)
     clear_cache(key)
-
-    return response
-
-
-@view_config(route_name='machine_tag', request_method='PUT',
-             renderer='json')
-def set_machine_tag(request):
-    "Set a tag on the db"
-    user = user_from_request(request)
-    backend_id = request.matchdict['backend']
-    machine_id = request.matchdict['machine']
-    tag = request.matchdict['tag']
-
-    response = mist.core.methods.set_tag(user, tag, resource_type='machine',
-            backend_id=backend_id, machine_id=machine_id)
 
     return response
 

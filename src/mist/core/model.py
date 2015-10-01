@@ -400,6 +400,20 @@ class User(mist.io.model.User):
                 pass
         return scripts
 
+    def get_tags_for_resource_type(self, resource_type, backend_id=None, machine_id=None):
+        conn = MongoClient(mongo_uri or config.MONGO_URI)
+        db = conn['mist']
+        ret = []
+        tags_cursor = db.tags.find()
+        return []
+
+    def get_tag(self, tag_key, resource_type, kwargs):
+        tag = Tag(mongo_client=self._mongo_client)
+        tag.get_from_field('tag_id', tag_key)
+        if tag:
+            return tag
+        raise None
+
     def __eq__(self, other):
         return isinstance(other, self.__class__) and \
                self._dict['_id'] == other._dict['_id']
@@ -426,6 +440,7 @@ def get_users_count(mongo_uri=None, confirmed=False):
     else:
         users_count = db.users.find()
     return users_count.count()
+
 
 
 ##############
@@ -557,6 +572,27 @@ class Script(OODictMongo):
         db = self._mongo_client['mist']
         cursor = db.ansible_jobs.find({'script_id': self.script_id})
         # FIXME
+
+
+class Tag(OODictMongo):
+    tag_id = StrField()
+    value = ListField()
+
+    resource_type = StrField()
+    backend_id = StrField()
+    machine_id = StrField()
+
+    user = StrField()
+
+    def __init__(self, _dict=None, mongo_client=None):
+        return super(Tag, self).__init__(
+            mongo_uri=config.MONGO_URI,
+            mongo_db='mist',
+            mongo_coll='tags',
+            mongo_id='tag_id',
+            mongo_client=mongo_client,
+            _dict=_dict
+        )
 
 
 class ShellCapture(OODictMongo):

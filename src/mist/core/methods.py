@@ -30,7 +30,7 @@ from mist.core.helpers import get_rand_token, curr_plan_as_dict
 from mist.core.helpers import mac_sign, mac_verify
 from mist.core.helpers import tarball_from_files
 from mist.core.model import Machine, Rule, Plan, Promo, Metric
-from mist.core.model import Script
+from mist.core.model import Script, Tag
 from mist.core.model import InstallationStatus
 
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
@@ -1219,16 +1219,46 @@ def remove_enterprise_plan(user):
 def list_tags(user, resource_type, backend_id=None, machine_id=None):
     "List tags for specified resource_type"
     # TODO
-    tags = []
-
+    tags = user.get_tags_for_resource_type(resource_type=resource_type, backend_id=None, machine_id=None)
     return tags
 
 
-def set_tag(user, tag, resource_type, backend_id=None, machine_id=None):
+def get_tag(user, tag_key, resource_type, kwargs={}):
+    "Return tag from the db"
+    tag = user.get_tag(tag_key=tag_key, resource_type=resource_type, backend_id=None, machine_id=None)
+    return tag
+
+
+def set_tag(user, tag_key, tag_value, resource_type, kwargs={}):
     "Saves tag in the db for specified resource_type"
     # TODO: save tag in the db
     # TODO: append on key if it exists
-    return []
+    if not tag_key:
+        raise RequiredParameterMissingError('tag_key')
+    if not tag_value:
+        raise RequiredParameterMissingError('tag_value')
+    if not resource_type:
+        raise RequiredParameterMissingError('resource_type')
+
+    # TODO: add reserved keys here
+    if tag_key in ('resource_type', 'machine_id', 'backend_id'):
+        raise BadRequestError("reserved name for key, cannot be used")
+
+    tag_obj = get_tag(user, tag_key, resource_type, kwargs={})
+    if tag_obj:
+        # append tag_value
+        tag_obj.value = tag_value.append(tag_value)
+    else:
+        tag_obj = Tag()
+        tag_obj.tag_id = tag_key
+        tag_obj.value = tag_value
+        tag_obj.resource_type = resource_type
+
+        tag_obj.machine_id = kwargs.get('machine_id')
+        tag_obj.backend_id = kwargs.get('backend_id')
+
+        tag_obj.create()
+    return tag_obj.tag_id
 
 
 def delete_tag(user, tag, resource_type, backend_id=None, machine_id=None):
