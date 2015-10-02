@@ -57,6 +57,7 @@ SOCIAL_AUTH_KEYS = {
 }
 
 EMAIL_FROM = settings.get("EMAIL_FROM", "mist.io <we@mist.io>")
+EMAIL_ALERTS = settings.get("EMAIL_ALERTS", "alert@mist.io")
 EMAIL_ALERTS_BCC = settings.get("EMAIL_ALERTS_BCC", "")
 
 SECRET = settings.get("SECRET", "alatopipero")
