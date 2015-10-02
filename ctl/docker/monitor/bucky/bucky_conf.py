@@ -9,17 +9,18 @@ collectd_port = 25826
 collectd_enabled = True
 collectd_counter_eq_derive = True
 collectd_workers = 4
-collectd_auth_file = "/bucky/collectd.passwd"
+collectd_auth_file = "/mist.monitor/conf/collectd.passwd"
 collectd_security_level = 1  # 0: None, 1: Sign, 2: Encrypt
-collectd_types = ["types.db", "types-perfwatcher.db"]
+collectd_types = ["/mist.monitor/conf/types.db",
+                  "/mist.monitor/conf/types-perfwatcher.db"]
 from mist.bucky_extras.collectd_converters import PingConverter
 from mist.bucky_extras.collectd_converters import MistPythonConverter
 collectd_converters = {
     'ping': PingConverter(),
     'mist.python': MistPythonConverter(),
 }
-graphite_ip = "127.0.0.1"
-graphite_port = 2014
+graphite_ip = "graphite"
+graphite_port = 2004  # 2004 is pickle protocol, 2003 plaintext protocol
 graphite_pickle_enabled = True
 name_prefix = "bucky"
 name_postfix = None
@@ -30,6 +31,5 @@ from mist.bucky_extras.processors.core_observer import NewMetricsObserver
 from mist.bucky_extras.processors.composite import gen_composite_processor
 processor = gen_composite_processor(
     TimeConverterSingleThread(13),
-    NewMetricsObserver(path='conf/discovered_metrics.conf'),
+    NewMetricsObserver(path='/mist.monitor/conf/discovered_metrics.conf'),
 )
-

@@ -1,10 +1,10 @@
 FROM mist/monitor_base
 MAINTAINER mist.io <support@mist.io>
 
-RUN git clone https://github.com/dimrozakis/bucky.git
+ADD bucky_conf.py /bucky_conf.py
 
-RUN cd /bucky && python setup.py install
+ADD start_bucky.sh /start_bucky.sh
 
-ADD bucky_conf.py /bucky/bucky_conf.py
+WORKDIR /mist.monitor/src/bucky
 
-
+ENTRYPOINT ["bash", "/start_bucky.sh"]

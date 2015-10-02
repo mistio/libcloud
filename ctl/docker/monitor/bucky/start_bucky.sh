@@ -1,7 +1,6 @@
 #!/bin/bash
 
+pip install -e /mist.monitor/src/bucky
 pip install -e /mist.monitor
 
-cd bucky
-python bucky.py bucky_conf.py
-
+python bucky.py /bucky_conf.py
