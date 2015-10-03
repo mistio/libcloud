@@ -91,6 +91,9 @@ define('app/views/home', ['app/views/templated'],
                         "Zambia", "Zimbabwe" ],
             number_of_people: ["1-5", "6-20", "21-100", "100+"],
             number_of_servers: ["1-5", "6-20", "21-100", "100+"],
+            hasPass: Ember.computed(function() {
+                return HAS_PASS;
+            }),
 
             //
             //  Initialization
@@ -180,6 +183,16 @@ define('app/views/home', ['app/views/templated'],
 
                 submitPassword: function() {
                     Mist.detailsController.savePassword();
+                },
+
+                setPassword: function() {
+                    Mist.ajax.POST('/forgot')
+                    .success(function() {
+                        Mist.notificationController.notify('An email was sent to your email account: "' + Mist.detailsController.detailsEmail +'"');
+                    })
+                    .error(function(message) {
+                        Mist.notificationController.notify('An error occured: ' + message);
+                    });
                 },
 
                 changeCountry: function() {
