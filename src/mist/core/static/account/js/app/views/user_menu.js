@@ -1,37 +1,36 @@
-define('app/views/user_menu', ['app/views/templated', 'md5'],
+define('app/views/user_menu', ['ember', 'md5'],
     /**
-     *  User Menu View
+     *  User Menu Component
      *
      *  @returns Class
      */
-    function (TemplatedView) {
+    function () {
 
         'use strict';
 
-        return App.UserMenuView = TemplatedView.extend({
+        return App.UserMenuComponent = Ember.Component.extend({
 
-            /**
-             *  Properties
-             */
+            // 
+            // Properties
+            // 
              
             templateName: 'user_menu',
             isNotCore: !IS_CORE,
             accountUrl: '/account',
             gravatarURL: EMAIL && ('https://www.gravatar.com/avatar/' + md5(EMAIL) + '?d=' +
                   encodeURIComponent('https://mist.io/resources/images/sprite-images/user.png') +'&s='+(window.devicePixelRatio > 1.5 ? 100 : 50)),
-            hasName: Ember.computed(function() {
-                return FIRST_NAME && LAST_NAME;
+            hasName: Ember.computed('Mist.detailsController.detailsFirstName', 'Mist.detailsController.detailsLastName', function() {
+                return Mist.detailsController.detailsFirstName && Mist.detailsController.detailsLastName;
             }),
             gravatarName: Ember.computed('hasName', function() {
-                return this.get('hasName') ? FIRST_NAME + ' ' + LAST_NAME : EMAIL;
+                return this.get('hasName') ? Mist.detailsController.detailsFirstName + ' ' + Mist.detailsController.detailsLastName : EMAIL;
             }),
 
 
-            /**
-             *
-             *  Actions
-             *
-             */
+            // 
+            // Actions
+            //
+
 
             actions: {
 
