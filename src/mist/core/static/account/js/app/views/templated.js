@@ -19,12 +19,7 @@ define('app/views/templated', ['ember'],
 
 
             init: function () {
-
                 this._super();
-                Ember.run.next(function(){
-                    $('body').enhanceWithin();
-                });
-                //this.set('template', this.templateForName(this.getName()));
             }
         });
     }
