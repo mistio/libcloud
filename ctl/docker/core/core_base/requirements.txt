@@ -1,6 +1,6 @@
 alabaster==0.7.6
 amqp==1.4.6
-ansible==1.7.2
+ansible==1.9.3
 anyjson==0.3.3
 argh==0.26.1
 Babel==2.0
@@ -11,9 +11,9 @@ behaving==1.4.1
 billiard==3.3.0.19
 celery==3.1.17
 certifi==14.5.14
-chardet==2.0.1
+chardet==2.3.0
 colorama==0.2.5
-customerio==0.1.8
+customerio==0.1.6
 Cython==0.23.2
 docutils==0.12
 ecdsa==0.11
@@ -26,7 +26,7 @@ httpagentparser==1.7.8
 httplib2==0.9.1
 Jinja2==2.7.3
 kombu==3.0.24
-libvirt-python==1.2.11
+libvirt-python==1.2.20
 MarkupSafe==0.23
 mixpanel-py==4.0.3
 netaddr==0.7.18
@@ -51,7 +51,7 @@ pyramid==1.4
 pysphere==0.1.7
 python-memcached==1.57
 python-openid==2.2.5
-python-social-auth==0.2.11
+python-social-auth==0.2.13
 pytz==2014.10
 pyvmomi==5.5.0.2014.1.1
 PyYAML==3.11

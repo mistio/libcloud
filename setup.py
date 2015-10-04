@@ -32,7 +32,6 @@ setup(name='mist.core',
       test_suite="mist.core",
       entry_points={
          'console_scripts': [
-            'cacher = mist.core.cache:run',
             'dbinit = mist.core.scripts.helpers:dbinit',
             'dbchange = mist.core.scripts.helpers:dbchange',
             'update_metrics = mist.core.scripts.helpers:update_metrics',
