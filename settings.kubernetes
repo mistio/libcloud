@@ -13,7 +13,7 @@ SSL_VERIFY = False
 
 MONGO_URI = "mongodb:27017"
 
-# MONITOR_URI = "http://monitor.mist.io:6545"
+MONITOR_URI = "http://monitor"
 MEMCACHED_HOST = ["memcached:11211"]
 
 # Logs formatting
@@ -77,5 +77,5 @@ JS_BUILD = False
 
 
 ## Permit connections to localhost/private ip's
-# ALLOW_CONNECT_LOCALHOST = True
-# ALLOW_CONNECT_PRIVATE = True
+ALLOW_CONNECT_LOCALHOST = True
+ALLOW_CONNECT_PRIVATE = True
