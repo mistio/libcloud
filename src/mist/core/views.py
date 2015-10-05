@@ -1569,10 +1569,10 @@ def list_machine_tags(request):
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
-
-    tags = mist.core.methods.list_tags(user, resource_type='machine',
-        backend_id=backend_id, machine_id=machine_id)
-
+    kwargs = {}
+    kwargs['backend_id'] = backend_id
+    kwargs['machine_id'] = machine_id
+    tags = mist.core.methods.list_tags(user, resource_type='machine', **kwargs)
     return tags
 
 
@@ -1585,24 +1585,28 @@ def set_machine_tags(request):
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
-    tags = request.json_body['tags']
+    try:
+        tags = request.json_body['tags']
+    except:
+        raise BadRequestError('tags should be list of tags')
     if type(tags) != list:
         raise BadRequestError('tags should be list of tags')
 
+    kwargs = {}
+    kwargs['backend_id'] = backend_id
+    kwargs['machine_id'] = machine_id
+
     for tag in tags:
         try:
-            tag_key = tag['id']
-            tag_value = tag['value']
+            for tag_key, tag_value in tag.items():
+                mist.core.methods.set_tag(user, tag_key, tag_value, resource_type='machine', **kwargs)
         except:
-            raise BadRequestError('tag should be dict with key as id and value as value')
+            continue
 
-        kwargs = {}
-        kwargs['backend_id'] = backend_id
-        kwargs['machine_id'] = machine_id
-        mist.core.methods.set_tag(user, tag_key, tag_value, resource_type='machine', kwargs)
-
-    tags = mist.core.methods.list_tags(user, resource_type='machine',
-        backend_id=backend_id, machine_id=machine_id)
+    kwargs = {}
+    kwargs['backend_id'] = backend_id
+    kwargs['machine_id'] = machine_id
+    tags = mist.core.methods.list_tags(user, resource_type='machine', **kwargs)
 
     return tags
 
@@ -1615,18 +1619,20 @@ def set_machine_tag(request):
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
     tag = request.matchdict['tag']
-
     try:
-        tag_key = tag['id']
-        tag_value = tag['value']
+        tag_value = request.json_body['value']
     except:
-        raise BadRequestError('tag should be dict with key as id and value as value')
+        raise BadRequestError('no value provided')
+
+    if type(tag_value) not in [str, unicode, list]:
+        raise BadRequestError('value should be a string or list of strings')
+
 
     kwargs = {}
     kwargs['backend_id'] = backend_id
     kwargs['machine_id'] = machine_id
 
-    response = mist.core.methods.set_tag(user, tag_key, tag_value, resource_type='machine', kwargs)
+    response = mist.core.methods.set_tag(user, tag, tag_value, resource_type='machine', **kwargs)
 
     return response
 
@@ -1636,6 +1642,7 @@ def set_machine_tag(request):
 def delete_machine_tag(request):
     " Deletes a tag from the provider and from the db"
     # delete from provider
+
     mist.io.views.delete_machine_tag(request)
 
     # TODO: delete from db
@@ -1645,8 +1652,11 @@ def delete_machine_tag(request):
     machine_id = request.matchdict['machine']
     tag = request.matchdict['tag']
 
-    response = mist.core.views.delete_tag(user, tag, resource_type='machine',
-            backend_id=backend_id, machine_id=machine_id)
+    kwargs = {}
+    kwargs['backend_id'] = backend_id
+    kwargs['machine_id'] = machine_id
+
+    response = mist.core.views.delete_tag(user, tag, resource_type='machine', **kwargs)
 
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
