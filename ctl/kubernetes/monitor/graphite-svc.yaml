@@ -1,0 +1,14 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: graphite
+  labels:
+    name: graphite
+    component: monitor
+spec:
+  ports:
+    - port: 80
+    - port: 2014
+  selector:
+    app: graphite
+    component: monitor
