@@ -9,7 +9,7 @@
                 </div>
 
                 <div class="ui-block-b">
-                    <h1 class="ui-title">Users</h1>
+                    <h1 class="ui-title">{{view.name}}</h1>
                 </div>
 
                 <div class="ui-block-c">
@@ -189,6 +189,11 @@
                 {{/each}}
             </table>
 
+        </div>
+
+        <div class="logs ui-shadow" data-role="collapsible" data-collapsed="false">
+           <h4>Activity log</h4>
+           {{component "log-list"}}
         </div>
 
         <div class="mid-padding"></div>

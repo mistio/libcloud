@@ -15,6 +15,9 @@ define('app/views/user', ['app/views/page'],
             //
 
             user: null,
+            name: Ember.computed('user', function() {
+                return this.get('user.first_name') && this.get('user.last_name') ? this.get('user.first_name') + ' ' + this.get('user.last_name') : this.get('user.email');
+            }),
 
 
             //
@@ -24,6 +27,11 @@ define('app/views/user', ['app/views/page'],
             load: function (user) {
                 // Set userRequest in controller
                 Mist.usersController.set('userRequest', Mist.getUserIdByUrl());
+
+                // Set logs list initial search term current user's email
+                Ember.run.later(this, function () {
+                    $('#log-filter').val(this.get('user').get('email')).trigger('change');
+                }, 500);
 
                 // Add event listeners
                 Mist.usersController.on('onUserListChange', this, 'updateModel');
