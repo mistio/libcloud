@@ -400,19 +400,39 @@ class User(mist.io.model.User):
                 pass
         return scripts
 
-    def get_tags_for_resource_type(self, resource_type, backend_id=None, machine_id=None):
-        conn = MongoClient(mongo_uri or config.MONGO_URI)
+    def get_tags_for_resource_type(self, resource_type, **kwargs):
+        conn = MongoClient(config.MONGO_URI)
         db = conn['mist']
-        ret = []
-        tags_cursor = db.tags.find()
-        return []
+        query_dict = {}
+        query_dict['resource_type'] = resource_type
 
-    def get_tag(self, tag_key, resource_type, kwargs):
-        tag = Tag(mongo_client=self._mongo_client)
-        tag.get_from_field('tag_id', tag_key)
-        if tag:
+        for key in kwargs:
+            if key in ('backend_id', 'machine_id'):
+                query_dict[key] = kwargs[key]
+        tags_cursor = db.tags.find(query_dict)
+
+        tags = [tag for tag in tags_cursor]
+
+        return tags
+
+    def get_tag(self, tag_key, resource_type, **kwargs):
+        conn = MongoClient(config.MONGO_URI)
+        db = conn['mist']
+        query_dict = {}
+        query_dict['resource_type'] = resource_type
+        query_dict['tag_id'] = tag_key
+
+        for key in kwargs:
+            if key in ('backend_id', 'machine_id'):
+                query_dict[key] = kwargs[key]
+        tags_cursor = db.tags.find(query_dict)
+        if tags_cursor.count() > 0:
+            tag = Tag(mongo_client=self._mongo_client)
+            tag.get_from_field('_id', tags_cursor[0].get('_id'))
             return tag
-        raise None
+            #return Tag(tags_cursor[0], mongo_client=self._mongo_client)
+
+        return None
 
     def __eq__(self, other):
         return isinstance(other, self.__class__) and \
@@ -589,7 +609,7 @@ class Tag(OODictMongo):
             mongo_uri=config.MONGO_URI,
             mongo_db='mist',
             mongo_coll='tags',
-            mongo_id='tag_id',
+            mongo_id='_id',
             mongo_client=mongo_client,
             _dict=_dict
         )
