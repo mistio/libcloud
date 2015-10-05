@@ -7,8 +7,10 @@ metadata:
     component: monitor
 spec:
   ports:
-    - port: 80
-    - port: 2014
+    - name: http
+      port: 80
+    - name: pickle
+      port: 2014
   selector:
     app: graphite
     component: monitor

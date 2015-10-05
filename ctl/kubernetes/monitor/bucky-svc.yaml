@@ -10,6 +10,7 @@ spec:
   ports:
     - port: 25826
       nodePort: 30826
+      protocol: UDP
   selector:
     app: bucky
     component: monitor

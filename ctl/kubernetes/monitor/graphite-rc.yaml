@@ -20,7 +20,9 @@ spec:
         - name: carbon-cache
           image: mist/carbon_cache
           ports:
+            - containerPort: 2003
             - containerPort: 2004
+            - containerPort: 7002
           volumeMounts:
             - name: storage
               mountPath: /opt/graphite/storage/whisper
