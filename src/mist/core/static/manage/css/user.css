@@ -74,6 +74,11 @@
     background-color: #EDECE8;
 }
 
+.inline-form .btn {
+    margin-left: 0;
+    margin-right: 0;
+}
+
 /* Conditional for < 500px */
 @media only screen and  (max-width: 500px) {
     #user-page .info-table tr td:nth-child(1) {

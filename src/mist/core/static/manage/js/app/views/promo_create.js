@@ -38,11 +38,19 @@ define('app/views/promo_create', ['app/views/panel'],
             //  Methods
             //
 
-            refreshCheckboxes: function () {
+            clear: function() {
                 Ember.run.next(this, function () {
-                    $(this.panelId + ' .ember-checkbox')
-                    .checkboxradio('refresh');
+                    this.refreshCheckboxes();
+                    $('select').each(function() {
+                        $(this)
+                        .find('option:eq(0)').attr('selected', 'selected').end()
+                        .selectmenu("refresh", true);
+                    });
                 });
+            },
+
+            refreshCheckboxes: function () {
+                $(this.panelId + ' .ember-checkbox').checkboxradio('refresh');
             },
 
             selectedValue: function(el, values) {

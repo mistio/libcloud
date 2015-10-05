@@ -60,7 +60,7 @@ define('app/controllers/promo_create', [],
                     hasBasic: null,
                     hasStartup: null
                 });
-                this.view.refreshCheckboxes();
+                this.view.clear();
             },
 
             updateFormReady: function() {
