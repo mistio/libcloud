@@ -16,6 +16,7 @@ define('app/controllers/promo_create', [],
 
             view: null,
             newPromo: null,
+            formReady: null,
 
 
             //
@@ -23,8 +24,9 @@ define('app/controllers/promo_create', [],
             //
 
             open: function () {
-                this.view.open();
                 this.clear();
+                this.updateFormReady();
+                this.view.open();                
             },
 
             close: function () {
@@ -33,10 +35,12 @@ define('app/controllers/promo_create', [],
             },
 
             create: function () {
-                var that = this;
-                Mist.promosController.createPromo(this.newPromo, function (success) {
-                    if (success) that.close();
-                });
+                if (this.formReady) {
+                    var that = this;
+                    Mist.promosController.createPromo(this.newPromo, function (success) {
+                        if (success) that.close();
+                    });
+                }
             },
 
             clear: function () {
@@ -59,6 +63,42 @@ define('app/controllers/promo_create', [],
                 this.view.refreshCheckboxes();
             },
 
+            updateFormReady: function() {
+                var formReady = false;
+                if (this.newPromo.title &&
+                    this.newPromo.plans &&
+                    this.newPromo.maxUsers &&
+                    this.newPromo.discount &&
+                    this.newPromo.duration &&
+                    this.newPromo.expiration.day &&
+                    this.newPromo.expiration.month &&
+                    this.newPromo.expiration.year &&
+                    (this.newPromo.hasBasic || this.newPromo.hasStartup) ) {
+                    formReady = true;
+
+                    if (formReady && Mist.promosController.creatingPromo) {
+                        formReady = false;
+                    }
+                }
+                this.set('formReady', formReady);
+            },
+
+            changePromoDiscount: function(discount) {
+                this.set('newPromo.discount', discount);
+            },
+
+            changePromoExpirationYear: function(year) {
+                this.set('newPromo.expiration.year', year);
+            },
+
+            changePromoExpirationMonth: function(month) {
+                this.set('newPromo.expiration.month', month);
+            },
+
+            changePromoExpirationDay: function(day) {
+                this.set('newPromo.expiration.day', day);
+            },
+
 
             //
             //  Observers
@@ -75,7 +115,21 @@ define('app/controllers/promo_create', [],
 
                 this.set('newPromo.plans', plans.length ? plans : null);
 
-            }.observes('newPromo.hasBasic', 'newPromo.hasStartup')
+            }.observes('newPromo.hasBasic', 'newPromo.hasStartup'),
+
+
+            formObserver: function () {
+                Ember.run.once(this, 'updateFormReady');
+            }.observes('newPromo.title',
+                    'newPromo.plans',
+                    'newPromo.maxUsers',
+                    'newPromo.discount',
+                    'newPromo.duration',
+                    'newPromo.expiration.day',
+                    'newPromo.expiration.month',
+                    'newPromo.expiration.year',
+                    'newPromo.hasBasic',
+                    'newPromo.hasStartup')
         });
     }
 );

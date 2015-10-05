@@ -20,110 +20,116 @@
 
     <div role="main" class="ui-content" data-theme="a">
 
-
-        <div class="ui-grid-a">
-            <div class="ui-block-a">
-                <ul class="ui-listview ui-listview-inset ui-shadow">
-                    <li class="ui-li-has-count ui-first-child">
-                        <a class="ui-btn ui-btn-icon-right icon-next" href="#/users">
-                            Users
-                            {{#if Mist.usersController.loading}}
-                                <div class="ajax-loader"></div>
-                            {{/if}}
-                            <span class="ui-li-count ui-body-a">{{Mist.usersController.model.length}}</span>
-                        </a>
-                    </li>
-
-                    <li class="ui-li-has-count">
-                        <a class="ui-btn ui-btn-icon-right icon-next" href="#/promos">
-                            Promos
-                            {{#if Mist.promosController.loading}}
-                                <div class="ajax-loader"></div>
-                            {{/if}}
-                            <span class="ui-li-count ui-body-a">{{Mist.promosController.model.length}}</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-            <div class="ui-block-b">
-                <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents header">
-                    <li class="ui-li-divider ui-bar-a ui-first-child">Incidents</li>
-                </ul>
-                <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents">
-                    {{#each Mist.openIncidents as |incident|}}
-                        {{#unless incident.isClosed}}
-                            <li class="ui-bar-b incident">
-                                <a class="ui-icon-alert ui-btn ui-btn-icon-right"
-                                    {{action "incidentClicked" incident target=view}}>
-                                    <span class="machine">
-                                        {{incident.machineName}}:
-                                    </span>
-                                    <span class="rule-condition">
-                                        {{incident.ruleText}}
-                                    </span>
-                                    <span class="time">
-                                        {{incident.prettyTime}}
-                                    </span>
-                                    {{incident.email}}
+        <div id="dashboard-options">
+            <div class="ui-grid-a">
+                <div class="ui-block-a">
+                    <div class="options-list ui-shadow">
+                        <ul class="ui-listview ui-listview-inset">
+                            <li class="ui-li-has-count ui-first-child">
+                                <a class="ui-btn ui-btn-icon-right icon-next" href="#/users">
+                                    Users
+                                    {{#if Mist.usersController.loading}}
+                                        <div class="ajax-loader"></div>
+                                    {{/if}}
+                                    <span class="ui-li-count ui-body-a">{{Mist.usersController.model.length}}</span>
                                 </a>
                             </li>
-                        {{/unless}}
-                    {{/each}}
-                </ul>
+
+                            <li class="ui-li-has-count">
+                                <a class="ui-btn ui-btn-icon-right icon-next" href="#/promos">
+                                    Promos
+                                    {{#if Mist.promosController.loading}}
+                                        <div class="ajax-loader"></div>
+                                    {{/if}}
+                                    <span class="ui-li-count ui-body-a">{{Mist.promosController.model.length}}</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="ui-block-b">
+                    <div class="incidents ui-shadow">
+                        <h4 class="ui-caps">Incidents</h4>
+                        <ul class="ui-listview ui-listview-inset">
+                            {{#each Mist.openIncidents as |incident|}}
+                                {{#unless incident.isClosed}}
+                                    <li class="ui-bar-b incident">
+                                        <a class="ui-icon-alert ui-btn ui-btn-icon-right"
+                                            {{action "incidentClicked" incident target=view}}>
+                                            <span class="machine">
+                                                {{incident.machineName}}:
+                                            </span>
+                                            <span class="rule-condition">
+                                                {{incident.ruleText}}
+                                            </span>
+                                            <span class="time">
+                                                {{incident.prettyTime}}
+                                            </span>
+                                            {{incident.email}}
+                                        </a>
+                                    </li>
+                                {{/unless}}
+                            {{/each}}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ui-grid-a">
+                <div class="ui-block-a">
+                    <div class="sessions ui-shadow">
+                        <h4 class="ui-caps">Sessions</h4>
+                        <ul class="ui-listview ui-listview-inset">
+                            {{#each Mist.openSessions as |session|}}
+                                <li class="ui-bar-a">
+                                    {{#link-to "user" session.email class="icon-user ui-btn ui-btn-icon-right"}}
+                                        <span class="machine">
+                                            {{session.email}}
+                                        </span>
+                                        <span class="rule-condition">
+                                            {{session.ruleText}}
+                                        </span>
+                                        <span class="time">
+                                            {{session.prettyTime}}
+                                        </span>
+                                    {{/link-to}}
+                                </li>
+                            {{/each}}
+                        </ul>
+                    </div>
+                </div>
+                <div class="ui-block-b">
+                    <div class="shells ui-shadow">
+                        <h4 class="ui-caps">Shells</h4>
+                        <ul class="ui-listview ui-listview-inset">
+                            {{#each Mist.openShells as |shell|}}
+                                <li class="ui-bar-a">
+                                    <a class="ui-icon-carat-r ui-btn ui-btn-icon-right"
+                                        {{action "shellClicked" shell target=view}}>
+                                        <span class="machine">
+                                            {{shell.email}}:
+                                        </span>
+                                        <span class="rule-condition">
+                                            {{#each shell.logs as |log|}}
+                                            {{log.host}}
+                                            {{/each}}
+                                        </span>
+                                        <span class="time">
+                                            {{shell.prettyTime}}
+                                        </span>
+                                    </a>
+                                </li>
+                            {{/each}}
+                        </ul>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="ui-grid-a">
-            <div class="ui-block-a">
-                <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents header">
-                    <li class="ui-li-divider ui-bar-a ui-first-child">Sessions</li>
-                </ul>
-                <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents">
-                    {{#each Mist.openSessions as |session|}}
-                        <li class="ui-bar-a">
-                            {{#link-to "user" session.email class="icon-user ui-btn ui-btn-icon-right"}}
-                                <span class="machine">
-                                    {{session.email}}
-                                </span>
-                                <span class="rule-condition">
-                                    {{session.ruleText}}
-                                </span>
-                                <span class="time">
-                                    {{session.prettyTime}}
-                                </span>
-                            {{/link-to}}
-                        </li>
-                    {{/each}}
-                </ul>
-            </div>
-            <div class="ui-block-b">
-                <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents header">
-                    <li class="ui-li-divider ui-bar-a ui-first-child">Shells</li>
-                </ul>
-                <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents">
-                    {{#each Mist.openShells as |shell|}}
-                        <li class="ui-bar-a">
-                            <a class="ui-icon-carat-r ui-btn ui-btn-icon-right"
-                                {{action "shellClicked" shell target=view}}>
-                                <span class="machine">
-                                    {{shell.email}}:
-                                </span>
-                                <span class="rule-condition">
-                                    {{#each shell.logs as |log|}}
-                                    {{log.host}}
-                                    {{/each}}
-                                </span>
-                                <span class="time">
-                                    {{shell.prettyTime}}
-                                </span>
-                            </a>
-                        </li>
-                    {{/each}}
-                </ul>
-            </div>
+        <div class="logs ui-shadow" data-role="collapsible" data-collapsed="false">
+           <h4>Activity log</h4>
+           {{component "log-list"}}
         </div>
-
-        {{component "log-list"}}
 
     </div>
 </div>

@@ -93,6 +93,11 @@ define('app/views/promo_list', ['app/views/page'],
 
                 createClicked: function () {
                     Mist.promoCreateController.open();
+                },
+
+
+                clearClicked: function () {
+                    Mist.promosController._clearSearch();
                 }
             }
         });

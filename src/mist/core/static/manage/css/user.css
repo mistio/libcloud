@@ -1,6 +1,8 @@
 /* User View
 -----------------------------------------------------------------------------------------------------------*/
-
+#user-page .ui-footer {
+    display: block;
+}
 #user-page .header-grid .ui-block-c {
     text-align: right;
 }
