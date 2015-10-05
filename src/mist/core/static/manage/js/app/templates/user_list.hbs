@@ -19,35 +19,31 @@
     </div>
 
     <div role="main" class="ui-content" data-theme="a">
+        <div id="user-list-container" class="ui-shadow">
+            <div class="users-header">
+                <div class="user-search-container">
+                    {{#if Mist.userSearchController.searchTerm}}
+                        <span {{action "clearClicked" target=view}} class="icon-xx"></span>
+                    {{else}}
+                        <span class="icon-search"></span>
+                    {{/if}}
+                    {{input value=Mist.userSearchController.searchTerm placeholder="Filter users" id="search-term-input" class="user-search"}}
+                </div>
+            </div>
 
-        {{#if Mist.usersController.loading}}
-            <div class="ajax-loader"></div>
-        {{/if}}
+            <ul id="users-list" data-role="listview"
+                data-inset="true"
+                class="checkbox-list">
+                {{#each this.renderedUsers as |user|}}
+                    {{component "user-list-item" user=user class="checkbox-link"}}
+                {{/each}}
+            </ul>
 
-        <div class="user-search-container">
-            {{#if Mist.userSearchController.searchTerm}}
-                <span {{action "clearClicked" target=view}} class="icon-xx"></span>
-            {{else}}
-                <span class="icon-search"></span>
+            {{#if view.renderingMoreUsers}}
+                <div class="ajax-loader"></div>
             {{/if}}
-            {{input value=Mist.userSearchController.searchTerm placeholder="Filter users" id="search-term-input" class="user-search"}}
-        </div>
 
-        {{#if Mist.userSearchController.isSearching}}
-            <div class="ajax-loader"></div>
-        {{/if}}
-
-        <ul id="users-list" data-role="listview"
-            data-inset="true"
-            class="checkbox-list">
-            {{#each this.renderedUsers as |user|}}
-                {{component "user-list-item" user=user class="checkbox-link"}}
-            {{/each}}
-        </ul>
-
-        {{#if view.renderingMoreUsers}}
-            <div class="ajax-loader"></div>
-        {{/if}}
+        </div>        
 
         <div class="mid-padding"></div>
 

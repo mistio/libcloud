@@ -12,7 +12,18 @@
 #user-list-page .user-search {
     padding-right: 35px;
 }
-
+#user-list-page #users-list {
+    margin: 0;
+    box-shadow: none;
+}
+#user-list-page .users-header {
+    padding: 8px 15px;
+    box-sizing: border-box;
+    background-color: #d4d4d4;
+    margin: 0;
+    overflow: visible;
+    height: 65px;
+}
 #user-list-page .user-search-container [class*='icon-'] {
     color: #7f7f7f;
     display: inline-block;
