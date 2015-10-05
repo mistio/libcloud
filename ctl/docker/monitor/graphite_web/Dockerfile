@@ -7,10 +7,14 @@ RUN apt-key adv --keyserver keyserver.ubuntu.com --recv-keys F7B8CEA6056E8E56 &&
 
 ADD requirements.txt /requirements.txt
 
-RUN PYTHONPATH=/opt/graphite/lib:/opt/graphite/webapp pip install -r /requirements.txt
+ENV DJANGO_SETTINGS_MODULE graphite.settings
 
-# carbon conf
-# storage schemas
-# init script
-# syncdb
-#local settings
+RUN pip install -r /requirements.txt
+
+ADD local_settings.py /opt/graphite/webapp/graphite/local_settings.py
+
+RUN python /opt/graphite/webapp/graphite/manage.py syncdb --noinput
+
+ADD start.sh /start.sh
+
+ENTRYPOINT ["bash", "/start.sh"]

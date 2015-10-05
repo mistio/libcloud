@@ -1,7 +1,6 @@
 FROM mist/graphite_base
 MAINTAINER mist.io <support@mist.io>
 
-# carbon conf
-# storage schemas
-# init script
-# cronjob
+ADD carbon.conf /opt/graphite/conf/carbon.conf
+
+ENTRYPOINT ["/opt/graphite/bin/carbon-cache.py", "start"]
