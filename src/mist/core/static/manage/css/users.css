@@ -1,0 +1,59 @@
+/* Users List View
+-----------------------------------------------------------------------------------------------------------*/
+
+#users-list .ui-grid-a > div {
+	font-weight: 400;
+}
+
+#user-list-page .user-search-container {
+    position: relative;
+}
+
+#user-list-page .user-search {
+    padding-right: 35px;
+}
+
+#user-list-page .user-search-container [class*='icon-'] {
+    color: #7f7f7f;
+    display: inline-block;
+    background-color: #e8e8e8;
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    padding: 0 8px 0 10px;
+    box-sizing: border-box;
+    height: 30.8px;
+    line-height: 30.8px;
+}
+#user-list-page .user-search-container [class*='icon-']:after {
+    font-size: 14px;
+    color: #444;
+}
+
+#user-list-page .user-search-container .icon-xx:hover {
+    cursor: pointer;
+}
+
+@media only screen and (max-width: 600px) {
+	#users-list a {
+		height: 50px;
+	}
+	#users-list .checkbox-link .ui-checkbox label {
+		margin-top: 0;
+		height: 70px;
+	}
+	#users-list .ui-btn {
+		padding-left: 0;
+	}
+	#users-list .ui-block-a {
+		position: absolute;
+		left: 0;
+		top: 11px;
+	}
+	#users-list .ui-block-b {
+		position: absolute;
+		left: 0;
+		top: 45px;
+		font-size: .9em;
+	}
+}
