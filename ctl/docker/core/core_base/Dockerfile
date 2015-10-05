@@ -26,3 +26,5 @@ RUN pip install setuptools==3.3
 ADD requirements.txt /requirements.txt
 
 RUN pip install -r /requirements.txt
+
+RUN pip install libvirt-python==1.2.20

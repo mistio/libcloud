@@ -26,7 +26,6 @@ httpagentparser==1.7.8
 httplib2==0.9.1
 Jinja2==2.7.3
 kombu==3.0.24
-libvirt-python==1.2.20
 MarkupSafe==0.23
 mixpanel-py==4.0.3
 netaddr==0.7.18
