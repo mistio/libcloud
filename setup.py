@@ -6,28 +6,7 @@ here = os.path.abspath(os.path.dirname(__file__))
 README = open(os.path.join(here, 'README.txt')).read()
 CHANGES = open(os.path.join(here, 'CHANGES.txt')).read()
 
-requires = [
-    'mist.io',
-    'beaker',
-    'python-memcached',
-    'gevent',
-    'pymongo',
-    'cython',
-    'requests',
-    'behaving',
-    'customerio',
-    'pyjwt',
-    'nose',
-    'passlib',
-    'pygithub',
-    'watchdog',
-    'mixpanel-py',
-    'httpagentparser',
-    'stripe',
-    'websocket-client',
-    'python-openid',
-    'oauth2'
-]
+requires = []
 
 setup(name='mist.core',
       version='0.9.13',
@@ -53,7 +32,6 @@ setup(name='mist.core',
       test_suite="mist.core",
       entry_points={
          'console_scripts': [
-            'cacher = mist.core.cache:run',
             'dbinit = mist.core.scripts.helpers:dbinit',
             'dbchange = mist.core.scripts.helpers:dbchange',
             'update_metrics = mist.core.scripts.helpers:update_metrics',

@@ -1,0 +1,16 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: graphite
+  labels:
+    name: graphite
+    component: monitor
+spec:
+  ports:
+    - name: http
+      port: 80
+    - name: pickle
+      port: 2004
+  selector:
+    app: graphite
+    component: monitor
