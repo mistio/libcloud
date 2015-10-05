@@ -1216,42 +1216,46 @@ def remove_enterprise_plan(user):
         user.save()
 
 
-def list_tags(user, resource_type, backend_id=None, machine_id=None):
+def list_tags(user, resource_type, **kwargs):
     "List tags for specified resource_type"
     # TODO
-    tags = user.get_tags_for_resource_type(resource_type=resource_type, backend_id=None, machine_id=None)
+    backend_id = kwargs.get('backend_id')
+    machine_id = kwargs.get('machine_id')
+    tags = user.get_tags_for_resource_type(resource_type=resource_type, **kwargs)
+    tags = [{tag.get('tag_id'):tag.get('value')} for tag in tags]
+
     return tags
 
 
-def get_tag(user, tag_key, resource_type, kwargs={}):
+def get_tag(user, tag_key, resource_type, **kwargs):
     "Return tag from the db"
-    tag = user.get_tag(tag_key=tag_key, resource_type=resource_type, backend_id=None, machine_id=None)
+    tag = user.get_tag(tag_key=tag_key, resource_type=resource_type, **kwargs)
     return tag
 
 
-def set_tag(user, tag_key, tag_value, resource_type, kwargs={}):
+def set_tag(user, tag_key, tag_value, resource_type, **kwargs):
     "Saves tag in the db for specified resource_type"
-    # TODO: save tag in the db
-    # TODO: append on key if it exists
     if not tag_key:
         raise RequiredParameterMissingError('tag_key')
     if not tag_value:
         raise RequiredParameterMissingError('tag_value')
     if not resource_type:
         raise RequiredParameterMissingError('resource_type')
-
-    # TODO: add reserved keys here
-    if tag_key in ('resource_type', 'machine_id', 'backend_id'):
-        raise BadRequestError("reserved name for key, cannot be used")
-
-    tag_obj = get_tag(user, tag_key, resource_type, kwargs={})
+    tag_obj = get_tag(user, tag_key, resource_type, **kwargs)
     if tag_obj:
         # append tag_value
-        tag_obj.value = tag_value.append(tag_value)
+        if type(tag_value) in [unicode, str]:
+            tag_obj.value.append(tag_value)
+        elif type(tag_value) is list:
+            tag_obj.value.extend(tag_value)
+        tag_obj.save()
     else:
         tag_obj = Tag()
         tag_obj.tag_id = tag_key
-        tag_obj.value = tag_value
+        if type(tag_value) in [unicode, str]:
+            tag_obj.value.append(tag_value)
+        elif type(tag_value) is list:
+            tag_obj.value.extend(tag_value)
         tag_obj.resource_type = resource_type
 
         tag_obj.machine_id = kwargs.get('machine_id')
