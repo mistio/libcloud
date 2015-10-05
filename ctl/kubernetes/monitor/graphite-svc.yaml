@@ -10,7 +10,7 @@ spec:
     - name: http
       port: 80
     - name: pickle
-      port: 2014
+      port: 2004
   selector:
     app: graphite
     component: monitor
