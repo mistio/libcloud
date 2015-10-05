@@ -96,6 +96,21 @@
     cursor: pointer;
 }
 
+@media only screen and  (max-width: 600px) {
+    #promo-list-page .creation-button {
+        width: 63px;
+        height: 63px;
+        padding: 0 !important;
+    }
+    #promo-list-page .creation-button span {
+        display: none;
+    }
+
+    #promo-list-page .promo-search-container {
+        margin-right: 85px !important;
+    }
+}
+
 @media only screen and (max-width: 420px) {
 
     #promo-list-page .ui-filterable {
