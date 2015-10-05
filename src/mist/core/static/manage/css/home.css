@@ -1,5 +1,9 @@
 /* Home Page CSS
 -----------------------------------------------------------------------------------------------------------*/
+
+.ui-header .ui-block-b .ui-title {
+    text-align: center !important;
+}
 #home-page #add-backend-btn {
     float: right;
     margin-right: 0px;
@@ -23,11 +27,6 @@
 #home-page .ui-grid-a .ui-block-b {
     transition: width .5s;
     -webkit-transition: width .5s;
-}
-
-#home-page .ui-grid-a {
-   margin-top: -20px;
-   clear: both;
 }
 
 #home-page ul.incidents {
@@ -80,15 +79,14 @@ ul.incidents li a.ui-btn:after {
     right: 8px !important;
 }
 
-
-ul.incidents li a .machine {
-    font-weight: bold;
-}
-
 #home-page .ui-body {
     padding: 0;
 }
 
 #home-page .logs {
     clear: both;
+}
+.icon-user:after {
+    left: initial !important;
+    top: 1.6em !important;
 }

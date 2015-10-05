@@ -1,6 +1,80 @@
 /* User View
 -----------------------------------------------------------------------------------------------------------*/
 
-#user-page .ui-footer {
-    display: block;
+#user-page .header-grid .ui-block-c {
+    text-align: right;
+}
+#user-page .header-grid .su {
+	background-color: #fff !important;
+	margin-top: 15px !important;
+	margin-left: 0 !important;
+	border-color: #fff !important;
+	text-transform: uppercase;
+}
+#user-page .header-grid .icon-user:after {
+	font-size: 12px;
+}
+#user-page .header-grid .su:hover {
+    color: #7f7f7f !important;
+}
+
+/* Collapsible
+-----------------------------------------------------------------------------------------------------------*/
+#user-page .ui-collapsible {
+    margin: 10px 0 20px;
+}
+#user-page .ui-collapsible .ajax-loader {
+    display: inline;
+    float: right;
+}
+#user-page .ui-collapsible .ui-collapsible-heading a {
+    background-color: #d4d4d4;
+    border: none;
+    padding: 20px 70px 16px !important;
+}
+#user-page .ui-collapsible .ui-collapsible-heading a:hover {
+    color: #474747 !important;
+}
+#user-page .ui-collapsible .ui-collapsible-content {
+    background-color: #faf9f4;
+    padding: 0;
+}
+
+/* Info Tables
+-----------------------------------------------------------------------------------------------------------*/
+#user-page .info-table td {
+    margin: 0;
+    width: 50%;
+    font-size: 14px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #eeedeb;
+}
+#user-page .info-table tr:last-child td {
+    border-bottom: none;
+}
+#user-page .info-table tr td:nth-child(1) {
+    padding-left: 70px;
+}
+#user-page .info-table tr td:nth-child(2) {
+    color: #7f7f7f;
+}
+#user-page .info-table tr {
+    background-color: #faf9f4;
+    border: none;
+}
+#user-page .info-table tr.total {
+    background-color: #EDECE8;
+}
+#user-page .info-table tr:hover {
+    background-color: #f2f2f2;
+}
+#user-page .info-table tr.total:hover {
+    background-color: #EDECE8;
+}
+
+/* Conditional for < 500px */
+@media only screen and  (max-width: 500px) {
+    #user-page .info-table tr td:nth-child(1) {
+        padding-left: 30px;
+    }
 }

@@ -18,8 +18,8 @@
             <p>{{Mist.confirmationController.text}}</p>
 
             <div class="ok-cancel" data-role="controlgroup" data-type="horizontal">
-                <a class="ui-btn ui-caps back ui-btn-b" {{action "confirm" false target=view}}>No</a>
-                <a class="ui-btn ui-caps yes ui-btn-a" {{action "confirm" true target=view}}>Yes</a>
+                <a class="ui-btn ui-caps back" {{action "confirm" false target=view}}>No</a>
+                <a class="ui-btn ui-caps ui-shadow no" {{action "confirm" true target=view}}>Yes</a>
             </div>
 
         </div>

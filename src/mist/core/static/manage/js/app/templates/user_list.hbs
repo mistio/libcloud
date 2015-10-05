@@ -24,17 +24,20 @@
             <div class="ajax-loader"></div>
         {{/if}}
 
-        {{view Mist.TextField
-            value=Mist.userSearchController.searchTerm
-            name="search-term-input"
-            placeholder="Search users ..."
-            id="search-term-input"}}
+        <div class="user-search-container">
+            {{#if Mist.userSearchController.searchTerm}}
+                <span {{action "clearClicked" target=view}} class="icon-xx"></span>
+            {{else}}
+                <span class="icon-search"></span>
+            {{/if}}
+            {{input value=Mist.userSearchController.searchTerm placeholder="Filter users" id="search-term-input" class="user-search"}}
+        </div>
 
         {{#if Mist.userSearchController.isSearching}}
             <div class="ajax-loader"></div>
         {{/if}}
 
-        <ul data-role="listview"
+        <ul id="users-list" data-role="listview"
             data-inset="true"
             class="checkbox-list">
             {{#each this.renderedUsers as |user|}}
@@ -61,7 +64,7 @@
                     {{action "deleteClicked" target=view}}>Delete</a>
             </div>
             <div class="ui-block-b">
-                <a id="user-actions-btn" class="ui-btn ui-caps ui-btn-icon-right icon-gear"
+                <a id="user-actions-btn" class="ui-btn ui-caps ui-btn-icon-right icon-cog"
                     {{action "actionsClicked" target=view}}>Actions</a>
             </div>
         </div>

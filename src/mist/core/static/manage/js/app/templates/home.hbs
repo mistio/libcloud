@@ -9,7 +9,7 @@
                 </div>
 
                 <div class="ui-block-b">
-                    <h1 class="ui-title">mist.io - manage</h1>
+                    <h1 class="ui-title">Manage</h1>
                 </div>
 
                 <div class="ui-block-c"></div>
@@ -25,7 +25,7 @@
             <div class="ui-block-a">
                 <ul class="ui-listview ui-listview-inset ui-shadow">
                     <li class="ui-li-has-count ui-first-child">
-                        <a class="ui-btn ui-btn-icon-right ui-icon-carat-r" href="#/users">
+                        <a class="ui-btn ui-btn-icon-right icon-next" href="#/users">
                             Users
                             {{#if Mist.usersController.loading}}
                                 <div class="ajax-loader"></div>
@@ -35,7 +35,7 @@
                     </li>
 
                     <li class="ui-li-has-count">
-                        <a class="ui-btn ui-btn-icon-right ui-icon-carat-r" href="#/promos">
+                        <a class="ui-btn ui-btn-icon-right icon-next" href="#/promos">
                             Promos
                             {{#if Mist.promosController.loading}}
                                 <div class="ajax-loader"></div>
@@ -81,7 +81,7 @@
                 <ul class="ui-listview ui-listview-inset ui-corner-all ui-shadow incidents">
                     {{#each Mist.openSessions as |session|}}
                         <li class="ui-bar-a">
-                            {{#link-to "user" session.email class="ui-icon-user ui-btn ui-btn-icon-right"}}
+                            {{#link-to "user" session.email class="icon-user ui-btn ui-btn-icon-right"}}
                                 <span class="machine">
                                     {{session.email}}
                                 </span>

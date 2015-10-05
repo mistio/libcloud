@@ -30,7 +30,6 @@
           tal:condition="not:css_build"/>
     <link rel="stylesheet" href="resources/dist/mist${last_build}.css"
           tal:condition="css_build" />
-
     <link rel="stylesheet" type='text/css' href="core/account/account.css" />
 
     <script tal:content="string: var JS_BUILD=${js_build}" />
