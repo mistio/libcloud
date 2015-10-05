@@ -10,11 +10,15 @@
     content: '';
     clear: both;
 }
+#dashboard-options .ui-block-a,
+#dashboard-options .ui-block-b {
+    margin-bottom: 30px;
+}
 #home-page .ui-content {
     padding-top: 30px;
 }
 #home-page .ui-grid-a {
-    margin-top: 0;
+    margin: 0;
 }
 #home-page .options-list .ui-btn {
     color: #444;
