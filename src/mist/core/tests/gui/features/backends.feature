@@ -26,6 +26,6 @@ Feature: Add second-tier backends
     | Rackspace             | RACKSPACE    |
     | SoftLayer             | SOFTLAYER    |
     | EC2                   | EC2          |
-    | VMware vCloud         | VMWARE       |
+#    | VMware vCloud         | VMWARE       |
 ##    | Docker                | DOCKER       |
 ##    | OpenStack             | OPENSTACK    |
