@@ -170,7 +170,7 @@ define('app/controllers/promos', ['app/models/promo'],
                     if (this.searchTerm) {
                         var that = this;
                         this.model.forEach(function(promo) {
-                            var regex = new RegExp(that.searchTerm);
+                            var regex = new RegExp(that.searchTerm, 'i');
 
                             if (regex.test(promo.title)) {
                                 promos.push(promo);

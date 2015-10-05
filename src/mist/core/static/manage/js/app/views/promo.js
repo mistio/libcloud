@@ -8,7 +8,7 @@ define('app/views/promo', ['app/views/page'],
 
         'use strict';
 
-        return PageView.extend({
+        return App.PromoView = PageView.extend({
 
             //
             //  Properties
