@@ -17,4 +17,6 @@ RUN python /opt/graphite/webapp/graphite/manage.py syncdb --noinput
 
 ADD start.sh /start.sh
 
+RUN chown -R graphite /opt/graphite
+
 ENTRYPOINT ["bash", "/start.sh"]

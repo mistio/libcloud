@@ -20,3 +20,5 @@ ENV PYTHONPATH /opt/graphite/lib:/opt/graphite/webapp
 RUN pip install -r /requirements.txt
 
 ADD storage-schemas.conf /opt/graphite/conf/storage-schemas.conf
+
+RUN chown -R graphite /opt/graphite
