@@ -129,8 +129,8 @@ class OpenIdAuthentication(object):
         log.info('Open id response nonce is %s' % oid_nonce)
 
         # Library checks the response that the server sent us. Status is a code
-        # indicating the response type. info is either None or a string containing
-        # more information about the return type.
+        # indicating the response type info is either None or a string
+        # containing more information about the response type.
         query_dict = params_from_request(request)
         response = oidconsumer.complete(query_dict, self.return_url)
 
@@ -151,6 +151,7 @@ class OpenIdAuthentication(object):
             session = request.environ['beaker.session']
             session.invalidate()
             session['email'] = user.email
+            session['from_ibm'] = True
             session.save()
             with user.lock_n_load():
                 user.last_login = time()

@@ -51,6 +51,8 @@ def get_user_info(backend, details, *args, **kwargs):
     first_name = ''
     last_name = ''
     company = ''
+    g_plus_url = ''
+    github_url = ''
     if provider == 'github':
         try:
             verified_emails = map(
@@ -68,6 +70,7 @@ def get_user_info(backend, details, *args, **kwargs):
         first_name = names[0]
         last_name = names[1] if len(names) > 1 else ''
         company = str(kwargs.get('response', {}).get('company', ''))
+        github_url = str(kwargs.get('response', {}).get('html_url', ''))
     else:
         # Currently authenticating via google means that the user's email is
         # verified
@@ -76,9 +79,10 @@ def get_user_info(backend, details, *args, **kwargs):
         verified_emails = [details.get('email').encode('ascii', 'ignore')
                            if isinstance(details.get('email'), unicode)
                            else details.get('email')]
-        first_name = str(kwargs.get('name', {}).get('givenName', ''))
-        last_name = str(kwargs.get('name', {}).get('familyName', ''))
+        first_name = str(kwargs.get('response', {}).get('name', {}).get('givenName', ''))
+        last_name = str(kwargs.get('response', {}).get('name', {}).get('familyName', ''))
         company = ''
+        g_plus_url = str(kwargs.get('response', {}).get('url', ''))
     # this is done to prevent duplicate emails being passed on to the rest of
     # the pipeline
     verified_emails = list(set(verified_emails))
@@ -88,7 +92,9 @@ def get_user_info(backend, details, *args, **kwargs):
         'verified_emails': verified_emails,
         'first_name': first_name,
         'last_name': last_name,
-        'company': company
+        'company': company,
+        'g_plus_url': g_plus_url,
+        'github_url': github_url
     }
 
 
@@ -274,7 +280,7 @@ class MistUserMixin(UserMixin):
 
     @classmethod
     def create_user(cls, verified_emails, first_name, last_name, company,
-                    request, backend, *args, **kwargs):
+                    request, backend, github_url, g_plus_url, *args, **kwargs):
         email = verified_emails[0]
         log.info('Social auth library wants to create a new User '
                  'with email %s(from %s)' % (email, verified_emails))
@@ -291,6 +297,9 @@ class MistUserMixin(UserMixin):
         user.registration_date = time.time()
         user.activation_date = time.time()
         user.status = 'confirmed'
+        user.g_plus_url = g_plus_url
+        user.github_url = github_url
+
         plan = Plan()
         plan.title = 'Startup'
         plan.machine_limit = 20
@@ -313,7 +322,9 @@ class MistUserMixin(UserMixin):
             'event_type': 'request',
             'action': 'register',
             'authentication_provider': backend.name,
-            'error': ''
+            'error': '',
+            'user_url': github_url if github_url else
+                        g_plus_url if g_plus_url else ''
         }
         log_event(**log_event_kwargs)
 
