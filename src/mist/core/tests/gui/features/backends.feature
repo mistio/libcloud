@@ -22,10 +22,10 @@ Feature: Add second-tier backends
     | GCE                   | GCE          |
     | HP Helion Cloud       | HP           |
     | Linode                | LINODE       |
-    | NephoScale            | NEPHOSCALE   |
+#    | NephoScale            | NEPHOSCALE   |
     | Rackspace             | RACKSPACE    |
     | SoftLayer             | SOFTLAYER    |
     | EC2                   | EC2          |
-#    | VMware vCloud         | VMWARE       |
-#    | Docker                | DOCKER       |
-#    | OpenStack             | OPENSTACK    |
+    | VMware vCloud         | VMWARE       |
+##    | Docker                | DOCKER       |
+##    | OpenStack             | OPENSTACK    |
