@@ -356,26 +356,25 @@ class User(mist.io.model.User):
             self.save()
 
     def check_password(self, password):
-        """Return True if password matches, False otherwise.
-
-        This will also update the password if it's using a deprecated scheme.
-
         """
-        if self.password and self.password != '':
-            if not password or password == '':
-                return False
-            ok, new_hash = pwd_context.verify_and_update(password, self.password)
-            if not ok:
-                return False
-            if new_hash:
-                # hashed password was using a deprecated scheme, update it
-                log.info("Updating user's password.")
-                with self.lock_n_load():
-                    self.password = new_hash
-                    self.save()
-            return True
-        else:
-            return not password or password == ''
+        Return True if password matches, False otherwise.
+        This will also update the password if it's using a deprecated scheme.
+        If user.password is empty because the user registered through SSO then
+        the password passed as argument should be empty otherwise False will be
+        returned.
+        """
+        if not self.password or not password:
+            return False
+        ok, new_hash = pwd_context.verify_and_update(password, self.password)
+        if not ok:
+            return False
+        if new_hash:
+            # hashed password was using a deprecated scheme, update it
+            log.info("Updating user's password.")
+            with self.lock_n_load():
+                self.password = new_hash
+                self.save()
+        return True
 
     def resolve_uuid(self, uuid):
         for backend_id, backend in self.backends.items():
