@@ -1641,11 +1641,6 @@ def set_machine_tag(request):
              renderer='json')
 def delete_machine_tag(request):
     " Deletes a tag from the provider and from the db"
-    # delete from provider
-
-    mist.io.views.delete_machine_tag(request)
-
-    # TODO: delete from db
 
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
@@ -1656,10 +1651,13 @@ def delete_machine_tag(request):
     kwargs['backend_id'] = backend_id
     kwargs['machine_id'] = machine_id
 
-    response = mist.core.views.delete_tag(user, tag, resource_type='machine', **kwargs)
+    response = mist.core.methods.delete_tag(user, tag, resource_type='machine', **kwargs)
 
-    user = user_from_request(request)
-    backend_id = request.matchdict['backend']
+    # delete from provider
+    try:
+        mist.io.views.delete_machine_tag(request)
+    except:
+        pass
     key = "%s/backends/%s/machines" % (user.email, backend_id)
     clear_cache(key)
 

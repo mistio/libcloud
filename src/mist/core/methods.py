@@ -1262,13 +1262,21 @@ def set_tag(user, tag_key, tag_value, resource_type, **kwargs):
         tag_obj.backend_id = kwargs.get('backend_id')
 
         tag_obj.create()
-    return tag_obj.tag_id
+    return {tag_obj.tag_id: tag_obj.value}
 
 
-def delete_tag(user, tag, resource_type, backend_id=None, machine_id=None):
+def delete_tag(user, tag, resource_type, **kwargs):
     "Delete tag in the db for specified resource_type"
-    # TODO: delete tag in the db
-    return []
+    tag_obj = get_tag(user, tag, resource_type, **kwargs)
+
+    if tag_obj:
+        tag_obj.delete()
+    else:
+        raise BadRequestError("tag not found")
+
+    tags = user.get_tags_for_resource_type(resource_type=resource_type, **kwargs)
+    tags = [{tag.get('tag_id'):tag.get('value')} for tag in tags]
+    return tags
 
 
 def add_script(user, name, script, location_type,
