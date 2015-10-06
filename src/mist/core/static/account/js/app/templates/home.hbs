@@ -14,7 +14,7 @@
 
                 <div class="ui-block-c">
                     <div class="user-menu">
-                        {{view Mist.UserMenuView}}
+                        {{component "user-menu"}}
                     </div>
                 </div>
             </div>
@@ -109,6 +109,7 @@
         <div id="security" class="ui-shadow" data-role="collapsible" data-collapsed="true">
             <h3>Security</h3>
             <div class="security-container">
+                {{#if view.hasPass}}
                 <form {{action "submitPassword" on="submit" target=view}}>
 
                     <div data-role="fieldcontain">
@@ -138,6 +139,10 @@
                         </div>
                     </div>
                 </form>
+                {{else}}
+                    <a id="set-password" class="ui-btn ui-btn-d ui-shadow ui-caps" {{action "setPassword" target="view"}}>Set Password</a>
+                    <p class="text-center">* For security reasons, since you haven't specified a password before, an email will be sent to your email: "{{Mist.detailsController.detailsEmail}}" to guide you through the process</p>
+                {{/if}}
             </div>
         </div>
 

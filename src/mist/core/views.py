@@ -268,8 +268,6 @@ def delete_account(request):
     """
     email = request.matchdict['email']
     plaintext_password = params_from_request(request).get('password', None)
-    if not plaintext_password:
-        raise ValueError('No password provided')
     if not email:
         raise ValueError('No email provided')
 
@@ -282,8 +280,7 @@ def delete_account(request):
         user = user_from_email(email)
     except UserNotFoundError:
         return OK
-    if not user.check_password(password=plaintext_password) \
-            and user.password != '':
+    if not user.check_password(password=plaintext_password):
         raise MethodNotAllowedError("Password is wrong!!")
     user.delete()
     return OK
@@ -869,13 +866,13 @@ def login_get(request):
 
 @view_config(route_name='logout')
 def logout(request):
-    """User logs out.
-
+    """
+    User logs out.
     If user is an admin under su, he returns to his regular user.
-
     """
     user = user_from_request(request)
     session = request.environ['beaker.session']
+    ibm_marketplace_redirect = 'from_ibm' in session and session['from_ibm']
     if 'su' in session:
         log.warn("Su logout")
         del session['su']
@@ -883,7 +880,7 @@ def logout(request):
     elif 'email' in session:
         log_event(session['email'], 'request', action='logout')
         session.delete()
-    if user.is_ibm_user:
+    if user.is_ibm_user and ibm_marketplace_redirect:
         raise RedirectError(config.IBM_MARKETPLACE_URL)
     return HTTPFound('/')
 
