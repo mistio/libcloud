@@ -1,12 +1,48 @@
 /* Promo List View
 -----------------------------------------------------------------------------------------------------------*/
 
-#promo-list-page #create-promo-btn {
-    float: right;
-}
-
 #promo-list-page #select-promos-btn {
     float: left;
+    font-weight: normal;
+    background-color: transparent;
+    color: #b5b5b5;
+    border-width: 0;
+    padding: .4em .75em !important;
+    text-align: left;
+    width: 14px;
+    height: 22px;
+    margin: 18px 5px 10px 11px;
+    font-size: 14px;
+    line-height: 1.6em;
+    z-index: 2;
+}
+#promo-list-page #select-promos-btn:hover {
+    color: #444 !important;
+}
+#promo-list-page .creation-button {
+    margin: 0;
+    float: right;
+    padding: 20px 60px 20px 25px !important;
+    font-weight: 400 !important;
+    font-size: 18px;
+    position: relative;
+    top: 0;
+    right: 0;
+    z-index: 1000;
+}
+#promo-list-page .creation-button:after {
+    background-image: none;
+    margin: 0;
+    content: '+';
+    color: #fff !important;
+    position: absolute;
+    right: 1px;
+    top: -6px;
+    width: 60px;
+    height: 60px;
+    text-align: center;
+    font-size: 34px;
+    line-height: 60px;
 }
 
 #promo-list-page .ui-filterable {
@@ -14,6 +50,65 @@
     clear: both;
     position: relative;
     margin: 10px 118px -44px 118px !important;
+}
+
+#promo-list-page .promos-header {
+    background-color: #d4d4d4;
+    margin-top: 1%;
+    overflow: visible;
+    height: 65px;
+}
+
+#promo-list {
+    margin-top: -48px;
+    box-shadow: none;
+}
+
+#promo-list-page .promo-search-container {
+    position: relative;
+    top: -56px;
+    margin-left: 50px;
+    margin-right: 260px;
+}
+
+#promo-list-page .promo-search {
+    padding-right: 35px;
+}
+
+#promo-list-page .promo-search-container [class*='icon-'] {
+    color: #7f7f7f;
+    display: inline-block;
+    background-color: #e8e8e8;
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    padding: 0 8px 0 10px;
+    box-sizing: border-box;
+    height: 30.8px;
+    line-height: 30.8px;
+}
+#promo-list-page .promo-search-container [class*='icon-']:after {
+    font-size: 14px;
+    color: #444;
+}
+
+#promo-list-page .promo-search-container .icon-xx:hover {
+    cursor: pointer;
+}
+
+@media only screen and  (max-width: 600px) {
+    #promo-list-page .creation-button {
+        width: 63px;
+        height: 63px;
+        padding: 0 !important;
+    }
+    #promo-list-page .creation-button span {
+        display: none;
+    }
+
+    #promo-list-page .promo-search-container {
+        margin-right: 85px !important;
+    }
 }
 
 @media only screen and (max-width: 420px) {

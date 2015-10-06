@@ -9,11 +9,11 @@
                 </div>
 
                 <div class="ui-block-b">
-                    <h1 class="ui-title">Users</h1>
+                    <h1 class="ui-title">{{view.name}}</h1>
                 </div>
 
                 <div class="ui-block-c">
-                    <a class="ui-btn ui-btn-icon-right icon-user ui-state-disabled responsive-button"
+                    <a class="ui-btn ui-btn-icon-right icon-user su"
                         {{action "suClicked" target=view}}># su</a>
                 </div>
             </div>
@@ -40,7 +40,7 @@
             Basic Info Collapsbile
         -->
 
-        <div data-role="collapsible" data-collapsed="false">
+        <div data-role="collapsible" data-collapsed="false" class="ui-shadow">
 
             <h4>Basic Info</h4>
 
@@ -85,7 +85,7 @@
             Backends Collapsible
         -->
 
-        <div data-role="collapsible">
+        <div data-role="collapsible" class="ui-shadow">
 
             <h4>Backends ({{view.user.backends.length}})</h4>
 
@@ -96,8 +96,7 @@
                     <td>Machine count: {{backend.machine_count}}</td>
                 </tr>
                 {{/each}}
-                <tr><td></td><td></td></tr> <!-- Decorative row -->
-                <tr>
+                <tr class="total">
                     <td>Total Machines</td>
                     <td>{{view.user.total_machine_count}}</td>
                 </tr>
@@ -109,7 +108,7 @@
             Feedback Collapsible
         -->
 
-        <div data-role="collapsible">
+        <div data-role="collapsible" class="ui-shadow">
 
             <h4>Feedback</h4>
 
@@ -170,7 +169,7 @@
             Subsription History Collapsbile
         -->
 
-        <div data-role="collapsible">
+        <div data-role="collapsible" class="ui-shadow">
 
             <h4>Subscription History</h4>
 
@@ -192,6 +191,11 @@
 
         </div>
 
+        <div class="logs ui-shadow" data-role="collapsible" data-collapsed="true">
+           <h4>Activity log</h4>
+           {{component "log-list"}}
+        </div>
+
         <div class="mid-padding"></div>
 
     </div>
@@ -200,18 +204,14 @@
 
     {{component "confirmation-dialog"}}
 
-    <div class="tri-action-footer" data-role="footer" data-theme="b">
-        <div class="ui-grid-b">
+    <div class="dual-action-footer" data-role="footer" data-theme="b">
+        <div class="ui-grid-a">
             <div class="ui-block-a">
                 <a class="ui-btn ui-btn-icon-right ui-caps icon-xx"
                     {{action "deleteClicked" target=view}}>Delete</a>
             </div>
             <div class="ui-block-b">
-                <a class="ui-btn ui-btn-icon-right ui-caps icon-list"
-                    {{action "logsClicked" target=view}}>Logs</a>
-            </div>
-            <div class="ui-block-c">
-                <a id="user-actions-btn" class="ui-btn ui-btn-icon-right ui-caps icon-gear"
+                <a id="user-actions-btn" class="ui-btn ui-btn-icon-right ui-caps icon-cog"
                     {{action "actionsClicked" target=view}}>Actions</a>
             </div>
         </div>

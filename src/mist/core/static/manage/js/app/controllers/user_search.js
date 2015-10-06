@@ -68,6 +68,12 @@ define('app/controllers/user_search', [],
                 }
             },
 
+
+            clearSearch: function() {
+                this.set('searchTerm', null);
+            },
+
+
             recursiveChunkSearch: function (term, startIndex, chunkLength) {
                 Ember.run.later(this, function () {
                     var users = Mist.usersController.model;

@@ -13,8 +13,8 @@
 }
 
 #user-actions .inline-form {
-    border: 2px solid #c7c7c7;
-    border-radius: 5px;
+    border: 2px solid #eeedeb;
     padding: 10px;
-    background-color: #f6f6f6;
+    background-color: #f2f2f2;
+    box-shadow: none;
 }

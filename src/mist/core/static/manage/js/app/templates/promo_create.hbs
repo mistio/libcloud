@@ -4,103 +4,133 @@
 
     <div class="ui-panel-inner">
 
-        <div class="ui-header ui-caps">
-            <h1 class="ui-title">Create Promo</h1>
-
-            <a class="close" {{action "backClicked" target=view}}  data-rel="back">&#10005;</a>
+        <div class="ui-header ui-bar-b">
+            <h1 class="ui-title ui-caps">Create Promo</h1>
         </div>
 
-        <div role="main" class="content" data-theme="a">
+        <div role="main" class="ui-content" data-theme="a">
 
             <!--
                 Plan Title
             -->
 
-            <label for="promo-title">Title:</label>
-            {{view Mist.TextField
-                   id="promo-title"
-                   value=Mist.promoCreateController.newPromo.title}}
+            <div class="form-field required {{if Mist.promoCreateController.newPromo.title 'filled' 'empty'}}">
+              <label for="promo-title">Title</label>
+              {{view Mist.TextField
+                     id="promo-title"
+                     value=Mist.promoCreateController.newPromo.title}}
+            </div>            
 
-
-            <label for="promo-discount">Discount: <span>(%)</span></label>
-            {{view Mist.TextField
-                   id="promo-discount"
-                   value=Mist.promoCreateController.newPromo.discount}}
-
-
-            <label for="#promo-duration">Duration: <span>(days)</span></label>
-            {{view Mist.TextField
-                   id="promo-duration"
-                   value=Mist.promoCreateController.newPromo.duration}}
-
-
-            <label for="#promo-users">Maximum users:</label>
-            {{view Mist.TextField
-                   id="promo-users"
-                   value=Mist.promoCreateController.newPromo.maxUsers}}
-
-
-            <label for="promo-day">Expiration date:</label>
-            <div id="promo-timepicker">
-                {{view Mist.TextField
-                       class="date"
-                       placeholder="day"
-                       value=Mist.promoCreateController.newPromo.expiration.day}}
-                {{view Mist.TextField
-                       class="date"
-                       placeholder="month"
-                       value=Mist.promoCreateController.newPromo.expiration.month}}
-                {{view Mist.TextField
-                       class="date"
-                       placeholder="year"
-                       value=Mist.promoCreateController.newPromo.expiration.year}}
+            <div class="form-field required {{if Mist.promoCreateController.newPromo.discount 'filled' 'empty'}}">
+              <label for="promo-discount">Discount <span>(%)</span></label>
+              <select id="promo-discount" {{action 'changePromoDiscount' on='change' target=view}}>
+                  <option selected={{is-equal '' Mist.promoCreateController.newPromo.discount}}>Select Discount</option>
+                  {{#each view.discountOptions key="@index" as |item|}}
+                      <option value="{{item}}" selected={{is-equal item Mist.promoCreateController.newPromo.discount}}>
+                      {{item}}
+                      </option>
+                  {{/each}}
+              </select>
             </div>
 
-            <label>Plans:</label>
-            <div class="ui-controlgroup ui-controlgroup-vertical ui-corner-all">
-                <div class="ui-controlgroup-controls">
-                    <label>{{view Mist.Checkbox
-                                  data-mini="true"
-                                  checked=Mist.promoCreateController.newPromo.hasBasic}}
-                            Basic
-                    </label>
-                    <label>{{view Mist.Checkbox
-                                  data-mini="true"
-                                  checked=Mist.promoCreateController.newPromo.hasStartup}}
-                            Startup
-                    </label>
+            <div class="form-field required {{if Mist.promoCreateController.newPromo.duration 'filled' 'empty'}}">
+              <label for="#promo-duration">Duration <span>(days)</span></label>
+              {{view Mist.TextField
+                     id="promo-duration"
+                     value=Mist.promoCreateController.newPromo.duration}}
+            </div>
+
+            <div class="form-field required {{if Mist.promoCreateController.newPromo.maxUsers 'filled' 'empty'}}">
+              <label for="#promo-users">Maximum users</label>
+              {{view Mist.TextField
+                     id="promo-users"
+                     value=Mist.promoCreateController.newPromo.maxUsers}}
+            </div>
+
+            <div class="form-field">
+              <label for="promo-day">Expiration date</label>
+              <div id="promo-timepicker">
+                <div class="date required {{if Mist.promoCreateController.newPromo.expiration.year 'filled' 'empty'}}">
+                  <select id="promo-expiration-year" {{action 'changePromoExpirationYear' on='change' target=view}}>
+                      <option selected={{is-equal '' Mist.promoCreateController.newPromo.expiration.year}}>--Year--</option>
+                      {{#each view.expirationYearOptions key="@index" as |item|}}
+                          <option value="{{item}}" selected={{is-equal item Mist.promoCreateController.newPromo.expiration.year}}>
+                          {{item}}
+                          </option>
+                      {{/each}}
+                  </select>
                 </div>
-            </div>
 
-
-            <label>Other options:</label>
-            <div class="ui-controlgroup ui-controlgroup-vertical ui-corner-all">
-                <div class="ui-controlgroup-controls">
-                    <label>{{view Mist.Checkbox
-                                  data-mini="true"
-                                  checked=Mist.promoCreateController.newPromo.sendToPurchase}}
-                            Redirect to account page after registration
-                    </label>
-                    <label>{{view Mist.Checkbox
-                                  data-mini="true"
-                                  checked=Mist.promoCreateController.newPromo.useStripe}}
-                            Require credit card
-                    </label>
+                <div class="date required {{if Mist.promoCreateController.newPromo.expiration.month 'filled' 'empty'}}">
+                  <select id="promo-expiration-month" {{action 'changePromoExpirationMonth' on='change' target=view}}>
+                      <option selected={{is-equal '' Mist.promoCreateController.newPromo.expiration.month}}>--Month--</option>
+                      {{#each view.expirationMonthOptions key="@index" as |item|}}
+                          <option value="{{item}}" selected={{is-equal item Mist.promoCreateController.newPromo.expiration.month}}>
+                          {{item}}
+                          </option>
+                      {{/each}}
+                  </select>
                 </div>
+
+                <div class="date required {{if Mist.promoCreateController.newPromo.expiration.day 'filled' 'empty'}}">
+                  <select id="promo-expiration-day" {{action 'changePromoExpirationDay' on='change' target=view}}>
+                      <option selected={{is-equal '' Mist.promoCreateController.newPromo.expiration.day}}>--Day--</option>
+                      {{#each view.expirationDayOptions key="@index" as |item|}}
+                          <option value="{{item}}" selected={{is-equal item Mist.promoCreateController.newPromo.expiration.day}}>
+                          {{item}}
+                          </option>
+                      {{/each}}
+                  </select>  
+                </div>                 
+              </div>
             </div>
 
+            <div class="form-field">
+              <label>Plans</label>
+              <div class="ui-controlgroup ui-controlgroup-vertical ui-corner-all">
+                  <div class="ui-controlgroup-controls">
+                      <label>{{view Mist.Checkbox
+                                    data-mini="true"
+                                    checked=Mist.promoCreateController.newPromo.hasBasic}}
+                              Basic
+                      </label>
+                      <label>{{view Mist.Checkbox
+                                    data-mini="true"
+                                    checked=Mist.promoCreateController.newPromo.hasStartup}}
+                              Startup
+                      </label>
+                  </div>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label>Other options</label>
+              <div class="ui-controlgroup ui-controlgroup-vertical ui-corner-all">
+                  <div class="ui-controlgroup-controls">
+                      <label>{{view Mist.Checkbox
+                                    data-mini="true"
+                                    checked=Mist.promoCreateController.newPromo.sendToPurchase}}
+                              Redirect to account page after registration
+                      </label>
+                      <label>{{view Mist.Checkbox
+                                    data-mini="true"
+                                    checked=Mist.promoCreateController.newPromo.useStripe}}
+                              Require credit card
+                      </label>
+                  </div>
+              </div>
+            </div>
 
             {{#if Mist.promosController.creatingPromo}}
                 <div class="ajax-loader"></div>
             {{/if}}
 
-
             <div class="ok-cancel ui-grid-a">
                 <div class="ui-block-a">
-                    <a class="ui-btn ui-btn-a back" {{action "backClicked" target=view}}>Back</a>
+                    <a class="ui-btn ui-btn-a ui-caps back" {{action "backClicked" target=view}}>Back</a>
                 </div>
                 <div class="ui-block-b">
-                    <a class="ui-btn ui-btn-d" {{action "createClicked" target=view}}>Create</a>
+                    <a class="ui-btn ui-btn-d ui-caps {{if Mist.promoCreateController.formReady '' 'ui-state-disabled'}}" {{action "createClicked" target=view}}>Create</a>
                 </div>
             </div>
         </div>

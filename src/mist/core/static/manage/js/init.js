@@ -204,7 +204,7 @@ var loadApp = function(
     App.arrayToListString = function(array, attribute) {
         var listString = '';
         array.forEach(function(item, index) {
-            listString += item[attribute];
+            listString += '"' + item[attribute] + '"';
             if (index < array.length - 1)
                 listString += ', ';
         });
