@@ -1580,7 +1580,6 @@ def list_machine_tags(request):
              renderer='json')
 def set_machine_tags(request):
     "Sets tags for machine"
-    # TODO
 
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
@@ -1678,6 +1677,16 @@ def list_machines(request):
         except Exception as e:
             log.error('Cannot update machine count for user %s: %r' %
                       (user.email, e))
+
+    for machine in machines:
+        kwargs = {}
+        kwargs['backend_id'] = backend_id
+        kwargs['machine_id'] = machine.get('id')
+        mistio_tags = mist.core.methods.list_tags(user, resource_type='machine', **kwargs)
+        mistio_tags = [json.dumps(tag) for tag in mistio_tags]
+        for tag in mistio_tags:
+            machine['tags'].append(tag)
+        # FIXME: improve
 
     return machines
 
