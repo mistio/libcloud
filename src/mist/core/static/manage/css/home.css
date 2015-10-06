@@ -95,9 +95,7 @@
     background-color: #f2f2f2;
 }
 
-#home-page ul.incidents {
-    margin-top: 0;
-    max-height: 300px;
+#home-page .incidents .ui-listview {
     overflow-y: auto;
 }
 
