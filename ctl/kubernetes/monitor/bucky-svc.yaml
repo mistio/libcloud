@@ -1,0 +1,16 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: bucky
+  labels:
+    name: bucky
+    component: monitor
+spec:
+  type: NodePort
+  ports:
+    - port: 25826
+      nodePort: 25826
+      protocol: UDP
+  selector:
+    app: bucky
+    component: monitor

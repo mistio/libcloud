@@ -18,40 +18,41 @@
         </div>
     </div>
 
-    <div role="main" class="ui-content" data-theme="a">
+    <div data-role="content">
+        <div id="promo-list-container" class="ui-shadow">
+            <div class="ui-grid-b promos-header">
+                <div class="ui-block-a">
+                    <a id="select-promos-btn" class="responsive-button ui-btn ui-btn-add ui-btn-d icon-down
+                            ui-btn-icon-right" {{action "selectClicked" target=view}}></a>
+                </div>
+                <div class="ui-block-b"></div>
+                <div class="ui-block-c">
+                    <a id="create-promo-btn"
+                       class="creation-button responsive-button ui-btn ui-btn-add ui-btn-d ui-icon-plus
+                            ui-btn-icon-right ui-caps"
+                       {{action "createClicked" target=view}}><span>Create promo</span></a>
+               </div>
+            </div><!-- /grid-b -->
 
-        <a id="select-promos-btn"
-           class="ui-btn ui-corner-all ui-btn-a ui-btn-icon-right ui-icon-arrow-d responsive-button"
-           {{action "selectClicked" target=view}}>Select
-        </a>
-
-        <a id="create-promo-btn"
-           class="ui-btn ui-corner-all ui-btn-b ui-btn-icon-right ui-icon-plus responsive-button"
-           {{action "createClicked" target=view}}>Create
-        </a>
-
-        <form class="ui-filterable">
-            <div class="ui-input-search ui-body-inherit ui-corner-all ui-shadow-inset ui-input-has-clear">
-                <input id="promo-filter" placeholder="Filter promos..." data-inset="false"
-                    data-enhanced="true" data-type="search">
-                <a class="ui-input-clear ui-btn ui-icon-delete ui-btn-icon-notext
-                    ui-corner-allui-input-clear-hidden"></a>
+            <div class="promo-search-container">
+                {{#if Mist.promosController.searchTerm}}
+                    <span {{action "clearClicked" target=view}} class="icon-xx"></span>
+                {{else}}
+                    <span class="icon-search"></span>
+                {{/if}}
+                {{input value=Mist.promosController.searchTerm placeholder="Filter promos" class="promo-search"}}
             </div>
-        </form>
 
-        <ul class="checkbox-list ui-listview ui-listview-inset ui-corner-all ui-shadow"
-            data-role="listview"
-            data-filter="true"
-            data-enhanced="true"
-            data-input="#promo-filter"
-            data-inset="true">
-            {{#each Mist.promosController.model as |promo|}}
-                {{component "promo-list-item" promo=promo class="checkbox-link"}}
-            {{/each}}
-        </ul>
+            <ul id="promo-list" data-role="listview"
+                data-inset="true"
+                class="checkbox-list">
+                {{#each Mist.promosController.filteredPromos as |promo|}}
+                    {{component "promo-list-item" promo=promo class="checkbox-link"}}
+                {{/each}}
+            </ul>
+        </div>
 
         <div class="mid-padding"></div>
-
     </div>
 
     {{component "promo-create"}}
