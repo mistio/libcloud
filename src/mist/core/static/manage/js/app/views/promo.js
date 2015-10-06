@@ -62,7 +62,7 @@ define('app/views/promo', ['app/views/page'],
             actions: {
                 deleteClicked: function () {
                     var promoTitle = this.promo.title;
-                    var text = 'Are you sure you want to delete "' + promoTitle + '" ?';
+                    var text = 'Are you sure you want to delete this promo: "' + promoTitle + '" ?';
 
                     Mist.confirmationController.open(text, 'Delete promo', function (didConfirm) {
                         if (didConfirm)

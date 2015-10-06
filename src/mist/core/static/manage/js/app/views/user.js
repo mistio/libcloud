@@ -81,7 +81,7 @@ define('app/views/user', ['app/views/page'],
 
                 deleteClicked: function () {
                     var userId = this.user.id;
-                    var text = 'Are you sure you want to delete "' + userId + '" ?';
+                    var text = 'Are you sure you want to delete this user: "' + userId + '" ?';
 
                     Mist.confirmationController.open(text, 'Delete user', function (didConfirm) {
                         if (didConfirm)
