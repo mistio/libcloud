@@ -1,14 +1,14 @@
-define('app/views/promo_list_item', [],
+define('app/views/promo_list_item', ['app/views/list_item'],
     //
     //  Promo List Item View
     //
     //  @returns Class
     //
-    function () {
+    function (ListItemComponent) {
 
         'use strict';
 
-        return App.PromoListItemComponent = Ember.Component.extend({
+        return App.PromoListItemComponent = ListItemComponent.extend({
 
             //
             //  Properties

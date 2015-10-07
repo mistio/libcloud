@@ -104,9 +104,13 @@ define('app/views/user_list', ['app/views/controlled'],
             //
 
             actions: {
+                clearClicked: function() {
+                    Mist.userSearchController.clearSearch();
+                },
+
                 deleteClicked: function () {
                     var userMails = Mist.arrayToListString(Mist.usersController.selectedUsers, 'id');
-                    var text = 'Are you sure you want to delete these users: ' + userMails + ' ?';
+                    var text = 'Are you sure you want to delete ' + (Mist.usersController.selectedUsers.length > 1 ? 'these users: ' : 'this user: ') + userMails + ' ?';
 
                     Mist.confirmationController.open(text, 'Delete users', function (didConfirm) {
                         if (didConfirm)

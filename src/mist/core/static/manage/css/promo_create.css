@@ -6,14 +6,82 @@
     min-width: 320px;
 }
 
-#promo-create #promo-timepicker input {
-    text-align: center;
+#promo-create .ui-panel-inner {
+    padding: 0;
 }
 
-#promo-create #promo-timepicker .ui-input-text {
-    width: 31%;
+#promo-create .ui-content {
+    padding: 15px;
+}
+
+#promo-create .ui-panel-inner .ui-header {
+    padding: 15px;
+}
+
+#promo-create .ui-panel-inner .ui-header .ui-title {
+    font-size: 18px;
+    color: #000;
+    text-align: left;
+    padding: 0;
+    margin: 0;
+}
+
+#promo-create #promo-timepicker .date {
+    text-align: center;
+    width: 32%;
     margin-bottom: 20px;
-    display: inline-block;
+    display: block;
+    float: left;    
+}
+#promo-create #promo-timepicker .date + .date {
+    margin-left: 2%;
+}
+#promo-create #promo-discount-button,
+#promo-create #promo-expiration-year-button,
+#promo-create #promo-expiration-month-button,
+#promo-create #promo-expiration-day-button {
+    padding: 5.6px 10.5px !important;
+    line-height: 19.6px;
+    font-size: 14px;
+    box-shadow: none;
+    background-color: #fff;
+    color: #444;
+    border: 1px solid #b5b5b5;
+    text-align: left;
+}
+#promo-create .required.empty #promo-discount-button,
+#promo-create .required.empty #promo-expiration-year-button,
+#promo-create .required.empty #promo-expiration-month-button,
+#promo-create .required.empty #promo-expiration-day-button {
+    border-color: #0099cc;
+}
+#promo-create #promo-discount-button:hover,
+#promo-create #promo-expiration-year-button:hover,
+#promo-create #promo-expiration-month-button:hover,
+#promo-create #promo-expiration-day-button:hover {
+    border-color: #a3a3a3;
+}
+#promo-create .required.empty #promo-discount-button:hover,
+#promo-create .required.empty #promo-expiration-year-button:hover,
+#promo-create .required.empty #promo-expiration-month-button:hover,
+#promo-create .required.empty #promo-expiration-day-button:hover {
+    border-color: #0099cc;
+}
+#promo-create #promo-discount-button:hover span,
+#promo-create #promo-expiration-year-button:hover span,
+#promo-create #promo-expiration-month-button:hover span,
+#promo-create #promo-expiration-day-button:hover span {
+    color: #444;
+}
+#promo-create #promo-discount-button:after,
+#promo-create #promo-expiration-year-button:after,
+#promo-create #promo-expiration-month-button:after,
+#promo-create #promo-expiration-day-button:after {
+    content: '\0072';
+    color: #444;
+    font-size: 14px;
+    margin-top: -6px;
+    background-image: none;
 }
 
 #promo-create .ok-cancel {
@@ -40,4 +108,30 @@
 #promo-create .ok-cancel div:nth-child(2) .ui-btn {
     border-top-left-radius: 0px;
     border-bottom-left-radius: 0px;
+}
+
+#promo-create .ui-checkbox label:hover {
+    background-color: #FAF9F4;
+    border-color: #FAF9F4;
+    color: #000000 !important;
+}
+
+#promo-create .ui-checkbox label:after {
+    background-image: none !important;
+    background-color: transparent !important;
+    opacity: 1;
+    -webkit-transition: color .2s linear;
+    transition: color .2s linear;
+}
+
+#promo-create .ui-checkbox label.ui-checkbox-on:after {
+    color: #000;
+}
+
+#promo-create .ui-checkbox label.ui-checkbox-off:after {
+    color: #d1d1d1;
+}
+
+#promo-create .ui-checkbox label.ui-checkbox-off:hover:after {
+    color: #444444 !important;
 }

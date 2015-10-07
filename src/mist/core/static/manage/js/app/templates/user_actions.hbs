@@ -3,14 +3,16 @@
      class="ui-popup-container ui-popup-hidden ui-body-inherit ui-overlay-shadow ui-corner-all">
 
     <div id="user-actions"
-         class="ui-popup mid-popup"
+         class="ui-popup large-popup"
          data-role="popup"
          data-enhanced="true"
          data-transition="slideup"
          data-position-to="#user-actions-btn">
 
-        <div data-role="header" data-theme="b">
-            <h1>Actions</h1>
+        <div class="ui-header ui-bar-b ui-caps">
+            <h1 class="ui-title">Actions</h1>
+
+            <a href="javascript:void(0)" class="close" {{action "backClicked" target=view}}>&#10005;</a>
         </div>
 
         <div role="main" class="ui-content" data-theme="a">
@@ -19,7 +21,7 @@
                 PROMO ASSIGNMENT
             -->
 
-            <a class="ui-btn ui-mini ui-btn-corner-all" {{action "assignPromoClicked" target=view}}>Assign promo</a>
+            <a class="ui-btn ui-btn-d ui-caps ui-shadow" {{action "assignPromoClicked" target=view}}>Assign promo</a>
 
             <ul id="select-promo-code" class="inline-form" data-role="listview" data-inset="true">
                 {{#each Mist.promosController.model as |promo|}}
@@ -37,23 +39,29 @@
 
             {{#unless Mist.userActionsController.hasEnterprise}}
 
-                <a class="ui-btn ui-mini ui-btn-corner-all"
+                <a class="ui-btn ui-btn-d ui-caps ui-shadow"
                     {{action "assignEnterpriseClicked" target="view"}}>
                     Assign Enterprise Plan
                 </a>
 
                 <div id="enterprise-plan-bundle" class="inline-form">
-                    <label>Price in dollars:</label>
-                    {{view Mist.TextField value=Mist.userActionsController.enterprisePrice}}
-                    <label>Machine limit:</label>
-                    {{view Mist.TextField value=Mist.userActionsController.enterpriseMachinesLimit}}
-                    <a class="ui-btn ui-btn-b ui-mini ui-btn-corner-all"
-                        {{action "assignEnterpriseOkClicked" target="view"}}>OK</a>
+                    <form {{action "assignEnterpriseOkClicked" on="submit" target=view}}>
+                        <div class="form-field required {{if Mist.userActionsController.enterprisePrice 'filled' 'empty'}}">
+                            <label>Price in dollars</label>
+                            {{view Mist.TextField value=Mist.userActionsController.enterprisePrice}}
+                        </div>
+                        
+                        <div class="form-field required {{if Mist.userActionsController.enterpriseMachinesLimit 'filled' 'empty'}}">
+                            <label>Machine limit</label>
+                            {{view Mist.TextField value=Mist.userActionsController.enterpriseMachinesLimit}}
+                        </div>
+                        <button type="submit" class="ui-btn ui-btn-d ui-shadow {{if Mist.userActionsController.enterprisePlanFormReady '' 'ui-state-disabled'}}">OK</button>
+                    </form>
                 </div>
 
             {{else}}
 
-                <a class="ui-btn ui-mini ui-btn-corner-all"
+                <a class="ui-btn ui-btn-d ui-caps"
                     {{action "removeEnterpriseClicked" target=view}}>
                     Remove Enterprise Plan
                 </a>
@@ -64,26 +72,28 @@
                 PLAN EXTENTION
             -->
 
-            <a class="ui-btn ui-mini ui-btn-corner-all"
+            <a class="ui-btn ui-btn-d ui-caps ui-shadow"
                 {{action "extendPlanClicked" target=view}}>Extend Plan</a>
 
             <div id="extend-plan-bundle" class="inline-form">
-                <label>Additional days:</label>
-                {{view Mist.TextField value=Mist.userActionsController.additionalDays}}
-                <a class="ui-btn ui-btn-b ui-mini ui-btn-corner-all"
-                    {{action "extendPlanOkClicked" target=view}}>OK</a>
+                <form {{action "extendPlanOkClicked" on="submit" target=view}}>
+                    <div class="form-field required {{if Mist.userActionsController.additionalDays 'filled' 'empty'}}">
+                        <label>Additional days</label>
+                        {{view Mist.TextField value=Mist.userActionsController.additionalDays}}
+                    </div>
+
+                    <button type="submit" class="ui-btn ui-btn-d ui-shadow {{if Mist.userActionsController.extendPlanFormReady '' 'ui-state-disabled'}}">OK</button>
+                </form>
             </div>
 
             <!--
                 OTHER STUFF
             -->
 
-            <a class="ui-btn ui-mini ui-btn-corner-all" {{action "grantAdminClicked" target=view}}>Grant admin</a>
-            <a class="ui-btn ui-mini ui-btn-corner-all" {{action "removeAdminClicked" target=view}}>Revoke admin</a>
-            <a class="ui-btn ui-mini ui-btn-corner-all" {{action "makePendingClicked" target=view}}>Make pending</a>
-            <a class="ui-btn ui-mini ui-btn-corner-all" {{action "makeConfirmedClicked" target=view}}>Make confirmed</a>
-            <a class="ui-btn ui-mini ui-btn-corner-all" {{action "backClicked" target=view}}>Back</a>
-
+            <a class="ui-btn ui-btn-d ui-caps ui-shadow" {{action "grantAdminClicked" target=view}}>Grant admin</a>
+            <a class="ui-btn ui-btn-d ui-caps ui-shadow" {{action "removeAdminClicked" target=view}}>Revoke admin</a>
+            <a class="ui-btn ui-btn-d ui-caps ui-shadow" {{action "makePendingClicked" target=view}}>Make pending</a>
+            <a class="ui-btn ui-btn-d ui-caps ui-shadow" {{action "makeConfirmedClicked" target=view}}>Make confirmed</a>
         </div>
     </div>
 </div>

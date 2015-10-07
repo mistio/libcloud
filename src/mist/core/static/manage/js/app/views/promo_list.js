@@ -80,7 +80,7 @@ define('app/views/promo_list', ['app/views/page'],
                 deleteClicked: function () {
 
                     var promoTitles = Mist.arrayToListString(Mist.promosController.selectedPromos, 'id');
-                    var text = 'Are you sure you want to delete these promos: ' + promoTitles + ' ?';
+                    var text = 'Are you sure you want to delete ' + (Mist.promosController.selectedPromos.length > 1 ? 'these promos: ' : 'this promo: ') + promoTitles + ' ?';
 
                     Mist.confirmationController.open(text, 'Delete promos', function (didConfirm) {
                         if (didConfirm)
@@ -93,6 +93,11 @@ define('app/views/promo_list', ['app/views/page'],
 
                 createClicked: function () {
                     Mist.promoCreateController.open();
+                },
+
+
+                clearClicked: function () {
+                    Mist.promosController._clearSearch();
                 }
             }
         });

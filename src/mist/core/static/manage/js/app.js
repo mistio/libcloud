@@ -146,7 +146,8 @@ var loadFiles = function (callback) {
         'app/routes/user',
         'app/routes/promos',
         'app/routes/promo',
-        'app/routes/logs'
+        'app/routes/logs',
 
+        'app/helpers/isEqual'
     ], callback);
 };
