@@ -976,9 +976,20 @@ def confirm(request):
 
 @view_config(route_name='forgot_password', request_method='POST')
 def forgot_password(request):
-    """User visits password forgot form and submits his email."""
-    params = params_from_request(request)
-    email = params.get('email')
+    """
+    User visits password forgot form and submits his email
+    or user presses the set password button in the account page
+    and has registered through the SSO and has no previous
+    password set in the database. In the latter case the email
+    will be fetched from the session.
+    """
+    session = request.environ['beaker.session']
+    if 'email' in session:
+        email = session['email']
+    else:
+        params = params_from_request(request)
+        email = params.get('email')
+
     user = user_from_email(email)
     if user.status != 'confirmed':
         raise MethodNotAllowedError()
@@ -1005,7 +1016,10 @@ def forgot_password(request):
 
 @view_config(route_name='reset_password')
 def reset_password(request):
-    """User visits reset password form and posts his email address."""
+    """
+    User visits reset password form and posts his email address
+
+    """
     params = params_from_request(request)
     key = params.get('key')
     (token, email) = decrypt(key, config.SECRET).split(':')
