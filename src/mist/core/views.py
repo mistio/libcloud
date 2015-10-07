@@ -1018,10 +1018,18 @@ def forgot_password(request):
 def reset_password(request):
     """
     User visits reset password form and posts his email address
-
+    If he is logged in when he presses the link then he will be logged out
+    and then redirected to the landing page with the reset password token.
     """
     params = params_from_request(request)
     key = params.get('key')
+    session = request.environ['beaker.session']
+    if 'email' in session:
+        # User is still logged in. First logout and then redirect here
+        logout_redirect_url = "/{0}?{1}={2}".format('logout',
+                                                    "reset_password_key",
+                                                    key)
+        raise RedirectError(logout_redirect_url)
     (token, email) = decrypt(key, config.SECRET).split(':')
     user = user_from_email(email)
     if user.status != 'confirmed':
