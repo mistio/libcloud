@@ -10,5 +10,5 @@ Feature: Actions for Images
     When I visit the Images page after the counter has loaded
     Then there should be starred Images
     When I search for a "django" Image
-    And I click the button "Continue search on server"
+    And I click the button "Load More"
     Then Images list should be loaded within 60 seconds
