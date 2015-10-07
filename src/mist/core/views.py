@@ -870,6 +870,8 @@ def logout(request):
     User logs out.
     If user is an admin under su, he returns to his regular user.
     """
+    params = params_from_request(request)
+    reset_password_key = params.get('reset_password_key', '')
     user = user_from_request(request)
     session = request.environ['beaker.session']
     ibm_marketplace_redirect = 'from_ibm' in session and session['from_ibm']
@@ -880,6 +882,8 @@ def logout(request):
     elif 'email' in session:
         log_event(session['email'], 'request', action='logout')
         session.delete()
+    if reset_password_key:
+        raise RedirectError('/{0}?{1}={2}'.format('reset_password', 'key', reset_password_key))
     if user.is_ibm_user and ibm_marketplace_redirect:
         raise RedirectError(config.IBM_MARKETPLACE_URL)
     return HTTPFound('/')
