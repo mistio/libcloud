@@ -596,7 +596,7 @@ class Script(OODictMongo):
 
 class Tag(OODictMongo):
     tag_id = StrField()
-    value = ListField()
+    value = StrField()
 
     resource_type = StrField()
     backend_id = StrField()

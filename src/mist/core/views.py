@@ -1591,6 +1591,7 @@ def set_machine_tags(request):
     if type(tags) != list:
         raise BadRequestError('tags should be list of tags')
 
+    # TODO: remove tags
     kwargs = {}
     kwargs['backend_id'] = backend_id
     kwargs['machine_id'] = machine_id
@@ -1623,8 +1624,8 @@ def set_machine_tag(request):
     except:
         raise BadRequestError('no value provided')
 
-    if type(tag_value) not in [str, unicode, list]:
-        raise BadRequestError('value should be a string or list of strings')
+    if type(tag_value) not in [str, unicode]:
+        raise BadRequestError('value should be a string')
 
 
     kwargs = {}

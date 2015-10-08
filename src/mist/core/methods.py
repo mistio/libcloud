@@ -1218,7 +1218,6 @@ def remove_enterprise_plan(user):
 
 def list_tags(user, resource_type, **kwargs):
     "List tags for specified resource_type"
-    # TODO
     backend_id = kwargs.get('backend_id')
     machine_id = kwargs.get('machine_id')
     tags = user.get_tags_for_resource_type(resource_type=resource_type, **kwargs)
@@ -1243,24 +1242,15 @@ def set_tag(user, tag_key, tag_value, resource_type, **kwargs):
         raise RequiredParameterMissingError('resource_type')
     tag_obj = get_tag(user, tag_key, resource_type, **kwargs)
     if tag_obj:
-        # append tag_value
-        if type(tag_value) in [unicode, str]:
-            tag_obj.value.append(tag_value)
-        elif type(tag_value) is list:
-            tag_obj.value.extend(tag_value)
+        tag_obj.value = tag_value
         tag_obj.save()
     else:
         tag_obj = Tag()
         tag_obj.tag_id = tag_key
-        if type(tag_value) in [unicode, str]:
-            tag_obj.value.append(tag_value)
-        elif type(tag_value) is list:
-            tag_obj.value.extend(tag_value)
+        tag_obj.value = tag_value
         tag_obj.resource_type = resource_type
-
         tag_obj.machine_id = kwargs.get('machine_id')
         tag_obj.backend_id = kwargs.get('backend_id')
-
         tag_obj.create()
     return {tag_obj.tag_id: tag_obj.value}
 
