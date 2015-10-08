@@ -870,6 +870,8 @@ def logout(request):
     User logs out.
     If user is an admin under su, he returns to his regular user.
     """
+    params = params_from_request(request)
+    reset_password_key = params.get('reset_password_key', '')
     user = user_from_request(request)
     session = request.environ['beaker.session']
     ibm_marketplace_redirect = 'from_ibm' in session and session['from_ibm']
@@ -880,6 +882,8 @@ def logout(request):
     elif 'email' in session:
         log_event(session['email'], 'request', action='logout')
         session.delete()
+    if reset_password_key:
+        raise RedirectError('/{0}?{1}={2}'.format('reset_password', 'key', reset_password_key))
     if user.is_ibm_user and ibm_marketplace_redirect:
         raise RedirectError(config.IBM_MARKETPLACE_URL)
     return HTTPFound('/')
@@ -976,9 +980,20 @@ def confirm(request):
 
 @view_config(route_name='forgot_password', request_method='POST')
 def forgot_password(request):
-    """User visits password forgot form and submits his email."""
-    params = params_from_request(request)
-    email = params.get('email')
+    """
+    User visits password forgot form and submits his email
+    or user presses the set password button in the account page
+    and has registered through the SSO and has no previous
+    password set in the database. In the latter case the email
+    will be fetched from the session.
+    """
+    session = request.environ['beaker.session']
+    if 'email' in session:
+        email = session['email']
+    else:
+        params = params_from_request(request)
+        email = params.get('email')
+
     user = user_from_email(email)
     if user.status != 'confirmed':
         raise MethodNotAllowedError()
@@ -1005,9 +1020,20 @@ def forgot_password(request):
 
 @view_config(route_name='reset_password')
 def reset_password(request):
-    """User visits reset password form and posts his email address."""
+    """
+    User visits reset password form and posts his email address
+    If he is logged in when he presses the link then he will be logged out
+    and then redirected to the landing page with the reset password token.
+    """
     params = params_from_request(request)
     key = params.get('key')
+    session = request.environ['beaker.session']
+    if 'email' in session:
+        # User is still logged in. First logout and then redirect here
+        logout_redirect_url = "/{0}?{1}={2}".format('logout',
+                                                    "reset_password_key",
+                                                    key)
+        raise RedirectError(logout_redirect_url)
     (token, email) = decrypt(key, config.SECRET).split(':')
     user = user_from_email(email)
     if user.status != 'confirmed':
