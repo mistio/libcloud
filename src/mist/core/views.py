@@ -1591,21 +1591,12 @@ def set_machine_tags(request):
     if type(tags) != list:
         raise BadRequestError('tags should be list of tags')
 
-    # TODO: remove tags
     kwargs = {}
     kwargs['backend_id'] = backend_id
     kwargs['machine_id'] = machine_id
 
-    for tag in tags:
-        try:
-            for tag_key, tag_value in tag.items():
-                mist.core.methods.set_tag(user, tag_key, tag_value, resource_type='machine', **kwargs)
-        except:
-            continue
+    mist.core.methods.set_tags(user, tags, resource_type='machine', **kwargs)
 
-    kwargs = {}
-    kwargs['backend_id'] = backend_id
-    kwargs['machine_id'] = machine_id
     tags = mist.core.methods.list_tags(user, resource_type='machine', **kwargs)
 
     return tags

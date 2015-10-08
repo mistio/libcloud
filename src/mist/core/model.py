@@ -434,6 +434,18 @@ class User(mist.io.model.User):
 
         return None
 
+    def remove_tags(self, resource_type, **kwargs):
+        conn = MongoClient(config.MONGO_URI)
+        db = conn['mist']
+        query_dict = {}
+        query_dict['resource_type'] = resource_type
+        for key in kwargs:
+            if key in ('backend_id', 'machine_id'):
+                query_dict[key] = kwargs[key]
+        tags_cursor = db.tags.remove(query_dict)
+
+        return True
+
     def __eq__(self, other):
         return isinstance(other, self.__class__) and \
                self._dict['_id'] == other._dict['_id']

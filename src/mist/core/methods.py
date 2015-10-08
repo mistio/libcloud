@@ -1232,6 +1232,21 @@ def get_tag(user, tag_key, resource_type, **kwargs):
     return tag
 
 
+def set_tags(user, tags, resource_type, **kwargs):
+    "Set tags in the db"
+    # remove existing tags
+    user.remove_tags(resource_type=resource_type, **kwargs)
+    # set tags
+    for tag in tags:
+        try:
+            for tag_key, tag_value in tag.items():
+                set_tag(user, tag_key, tag_value, resource_type='machine', **kwargs)
+        except:
+            continue
+
+    return tag
+
+
 def set_tag(user, tag_key, tag_value, resource_type, **kwargs):
     "Saves tag in the db for specified resource_type"
     if not tag_key:
