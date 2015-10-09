@@ -1251,8 +1251,6 @@ def set_tag(user, tag_key, tag_value, resource_type, **kwargs):
     "Saves tag in the db for specified resource_type"
     if not tag_key:
         raise RequiredParameterMissingError('tag_key')
-    if not tag_value:
-        raise RequiredParameterMissingError('tag_value')
     if not resource_type:
         raise RequiredParameterMissingError('resource_type')
     tag_obj = get_tag(user, tag_key, resource_type, **kwargs)
