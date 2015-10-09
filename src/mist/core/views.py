@@ -1595,9 +1595,8 @@ def set_machine_tags(request):
     kwargs['backend_id'] = backend_id
     kwargs['machine_id'] = machine_id
 
-    mist.core.methods.set_tags(user, tags, resource_type='machine', **kwargs)
+    tags = mist.core.methods.set_tags(user, tags, resource_type='machine', **kwargs)
 
-    tags = mist.core.methods.list_tags(user, resource_type='machine', **kwargs)
 
     return tags
 

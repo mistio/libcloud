@@ -1243,8 +1243,9 @@ def set_tags(user, tags, resource_type, **kwargs):
                 set_tag(user, tag_key, tag_value, resource_type='machine', **kwargs)
         except:
             continue
+    tags = list_tags(user, resource_type='machine', **kwargs)
 
-    return tag
+    return tags
 
 
 def set_tag(user, tag_key, tag_value, resource_type, **kwargs):
