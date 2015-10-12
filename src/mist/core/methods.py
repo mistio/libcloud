@@ -1238,11 +1238,21 @@ def set_tags(user, tags, resource_type, **kwargs):
     user.remove_tags(resource_type=resource_type, **kwargs)
     # set tags
     for tag in tags:
-        try:
-            for tag_key, tag_value in tag.items():
+        # set in the db
+        for tag_key, tag_value in tag.items():
+            if type(tag_key) ==  unicode:
+                tag_key = tag_key.encode('utf-8')
+            if type(tag_value) ==  unicode:
+                tag_value = tag_value.encode('utf-8')
+            try:
                 set_tag(user, tag_key, tag_value, resource_type='machine', **kwargs)
-        except:
-            continue
+            except:
+                continue
+            try:
+            # set in the provider
+                mist.io.methods.set_machine_tag(user, kwargs.get('backend_id'), kwargs.get('machine_id'), tag_key, tag_value)
+            except:
+                continue
     tags = list_tags(user, resource_type='machine', **kwargs)
 
     return tags
@@ -1255,11 +1265,6 @@ def set_tag(user, tag_key, tag_value, resource_type, **kwargs):
     if not resource_type:
         raise RequiredParameterMissingError('resource_type')
     tag_obj = get_tag(user, tag_key, resource_type, **kwargs)
-
-    if type(tag_key) ==  unicode:
-        tag_key = tag_key.encode('utf-8')
-    if type(tag_value) ==  unicode:
-        tag_value = tag_value.encode('utf-8')
 
     if tag_obj:
         tag_obj.value = tag_value
