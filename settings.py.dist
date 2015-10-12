@@ -15,6 +15,7 @@
 #
 # EMAIL_FROM = "mist.io <we@mist.io>"
 # EMAIL_ALERTS_BCC = ""
+# EMAIL_ALERTS = ""
 #
 # SECRET = "alatopipero"
 ## Set the SIGN_KEY to a large random string. This option is required!

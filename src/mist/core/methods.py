@@ -840,7 +840,7 @@ def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
     machine_link = "%s/#/machines/%s" % (config.CORE_URI, machine_id)
 
     # construct email
-    sender = 'alert@mist.io'
+    sender = config.EMAIL_ALERTS
     subject = "[mist.io] *** %s *** from %s: %s" % (info['state'],
                                                     machine.name,
                                                     info['metric_name'])

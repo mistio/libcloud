@@ -22,6 +22,8 @@ except Exception as exc:
     log.error("Error parsing settings py: %r", exc)
 
 CORE_URI = settings.get("CORE_URI", "http://localhost:8000")
+AMQP_URI = settings.get("AMQP_URI", "localhost:5672")
+BROKER_URL = settings.get("BROKER_URL", "amqp://guest:guest@127.0.0.1/")
 # SSL_VERIFY mainly affects the io app. The only time (currently) that also
 # affects core is to pass the --no-check-certificate to the wget command
 # to deploy collectd (in io code but used from core)
@@ -57,6 +59,7 @@ SOCIAL_AUTH_KEYS = {
 }
 
 EMAIL_FROM = settings.get("EMAIL_FROM", "mist.io <we@mist.io>")
+EMAIL_ALERTS = settings.get("EMAIL_ALERTS", "alert@mist.io")
 EMAIL_ALERTS_BCC = settings.get("EMAIL_ALERTS_BCC", "")
 
 SECRET = settings.get("SECRET", "alatopipero")
@@ -97,7 +100,7 @@ PY_LOG_FORMAT_DATE = settings.get("PY_LOG_FORMAT_DATE", "%Y-%m-%d %H:%M:%S")
 GITHUB_BOT_TOKEN = settings.get("GITHUB_BOT_TOKEN", "")
 
 CELERY_SETTINGS = {
-    'BROKER_URL': 'amqp://guest:guest@127.0.0.1/',
+    'BROKER_URL': BROKER_URL,
     'CELERY_TASK_SERIALIZER': 'json',
     'CELERYD_LOG_FORMAT': PY_LOG_FORMAT,
     'CELERYD_TASK_LOG_FORMAT': PY_LOG_FORMAT,
@@ -234,7 +237,7 @@ IBM_MARKETPLACE_URL = "https://marketplace.ibmcloud.com/account/apps"
 
 SESSION_OPTS = {
     'session.type': 'ext:memcached',
-    'session.url': '127.0.0.1:11211',
+    'session.url': MEMCACHED_HOST[0],
     'session.cookie_expires': True,
     'session.lock_dir': 'var/lock',
     'session.autosave': False,
@@ -254,7 +257,8 @@ SOCIAL_AUTH_SETTINGS = {
     'SOCIAL_AUTH_USER_MODEL': 'mist.core.model.User',
     'SOCIAL_AUTH_STRATEGY': 'mist.core.social_auth.BeakerStrategy',
     'SOCIAL_AUTH_USER_FIELDS': ['username', 'verified_emails', 'request',
-                                'backend', 'first_name', 'last_name', 'company'],
+                                'backend', 'first_name', 'last_name', 'company'
+                                , 'g_plus_url', 'github_url'],
     # the LOGGEDIN_FUNCTION is only used when the user is trying to disconnect
     # to make sure that he is logged in. currently it is not used
     'SOCIAL_AUTH_LOGGEDIN_FUNCTION': 'mist.core.social_auth.login_required',

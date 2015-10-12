@@ -1,0 +1,25 @@
+kind: ReplicationController
+apiVersion: v1
+metadata:
+  name: celery-scripts
+spec:
+  replicas: 1
+  selector:
+    app: celery-scripts
+    component: core
+  template:
+    metadata:
+      labels:
+        app: celery-scripts
+        component: core
+    spec:
+      volumes:
+        - name: src
+          hostPath:
+            path: /mist.core/
+      containers:
+        - name: celery-scripts
+          image: mist/celery_scripts
+          volumeMounts:
+            - name: src
+              mountPath: /mist.core

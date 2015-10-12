@@ -26,7 +26,7 @@ def dbinit():
                 'backends': backends,
                 'keypairs': keypairs,
                 'role': 'Admin'}
-        users.save(user, safe=True)
+        users.save(user)
 
     ## monitors = conn.mist.monitors
     ## monitors.remove({'uri' : uri})
