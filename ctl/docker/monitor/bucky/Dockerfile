@@ -5,6 +5,6 @@ ADD bucky_conf.py /bucky_conf.py
 
 ADD start_bucky.sh /start_bucky.sh
 
-WORKDIR /mist.monitor/src/bucky
+WORKDIR /mist.monitor
 
 ENTRYPOINT ["bash", "/start_bucky.sh"]
