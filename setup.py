@@ -6,29 +6,7 @@ here = os.path.abspath(os.path.dirname(__file__))
 README = open(os.path.join(here, 'README.txt')).read()
 CHANGES = open(os.path.join(here, 'CHANGES.txt')).read()
 
-requires = [
-    'mist.io',
-    'beaker',
-    'python-memcached',
-    'gevent',
-    'pymongo',
-    'cython',
-    'requests',
-    'behaving',
-    'customerio',
-    'pyjwt',
-    'nose',
-    'passlib',
-    'pygithub',
-    'watchdog',
-    'mixpanel-py',
-    'httpagentparser',
-    'stripe',
-    'websocket-client',
-    'python-openid',
-    'python-social-auth',
-    'oauth2'
-]
+requires = []
 
 setup(name='mist.core',
       version='0.9.13',
