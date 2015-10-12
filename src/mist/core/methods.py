@@ -1248,11 +1248,11 @@ def set_tags(user, tags, resource_type, **kwargs):
                 set_tag(user, tag_key, tag_value, resource_type='machine', **kwargs)
             except:
                 continue
-            try:
-            # set in the provider
-                mist.io.methods.set_machine_tag(user, kwargs.get('backend_id'), kwargs.get('machine_id'), tag_key, tag_value)
-            except:
-                continue
+    try:
+    # set in the provider
+        mist.io.methods.set_machine_tags(user, kwargs.get('backend_id'), kwargs.get('machine_id'), tags)
+    except:
+        pass
     tags = list_tags(user, resource_type='machine', **kwargs)
 
     return tags
