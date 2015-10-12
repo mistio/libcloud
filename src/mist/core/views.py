@@ -1659,12 +1659,15 @@ def delete_machine_tag(request):
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
     tag = request.matchdict['tag']
-
     kwargs = {}
     kwargs['backend_id'] = backend_id
     kwargs['machine_id'] = machine_id
 
-    response = mist.core.methods.delete_tag(user, tag, resource_type='machine', **kwargs)
+    try:
+        response = mist.core.methods.delete_tag(user, tag, resource_type='machine', **kwargs)
+    except:
+        response = True
+        pass
 
     # delete from provider
     try:
