@@ -3,4 +3,4 @@
 pip install -e /mist.monitor/src/bucky
 pip install -e /mist.monitor
 
-python bucky.py /bucky_conf.py
+python /mist.monitor/src/bucky /bucky_conf.py
