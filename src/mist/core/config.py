@@ -1,4 +1,5 @@
 import logging
+import urlparse
 
 
 # import constants from io
@@ -30,6 +31,8 @@ BROKER_URL = settings.get("BROKER_URL", "amqp://guest:guest@127.0.0.1/")
 SSL_VERIFY = settings.get("SSL_VERIFY", True)
 MONGO_URI = settings.get("MONGO_URI", "localhost:27017")
 MONITOR_URI = settings.get("MONITOR_URI", "http://monitor.mist.io:6545")
+COLLECTD_HOST = settings.get("COLLECTD_HOST",
+                             urlparse.urlparse(MONITOR_URI).hostname)
 MEMCACHED_HOST = settings.get("MEMCACHED_HOST", ["127.0.0.1:11211"])
 DOCKERHOST_URL = settings.get("DOCKERHOST_URL", "")
 DOCKERHOST_AUTH_TOKEN = settings.get("DOCKERHOST_AUTH_TOKEN", "")
