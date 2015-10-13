@@ -17,8 +17,6 @@ bower_components
 *.pyo
 *.egg-info
 docs/build
-src/libcloud
-src/mist.io
 .DS_Store
 .Python
 local
@@ -39,3 +37,5 @@ lib64
 erl_crash.dump
 # cloudpy script appearing in the top directory
 cloudpy
+kubectl
+.*.sw[op]

@@ -1,0 +1,81 @@
+"""User defined settings"""
+
+# URL of web app
+CORE_URI = "http://172.17.42.102:30080/"
+
+AMQP_URI = "rabbitmq:5672"
+BROKER_URL = "amqp://guest:guest@rabbitmq/"
+
+# SSL_VERIFY mainly affects the io app. The only time (currently) that also
+# affects core is to pass the --no-check-certificate to the wget command
+# to deploy collectd (in io code but used from core)
+SSL_VERIFY = False
+
+MONGO_URI = "mongodb:27017"
+
+MONITOR_URI = "http://monitor"
+MEMCACHED_HOST = ["memcached:11211"]
+
+# Logs formatting
+PY_LOG_FORMAT = '%(asctime)s %(levelname)s %(threadName)s %(module)s - %(funcName)s: %(message)s'
+
+# celery settings
+CELERY_SETTINGS = {
+    'BROKER_URL': 'amqp://guest:guest@rabbitmq/',
+    'CELERY_TASK_SERIALIZER': 'json',
+    'CELERYD_LOG_FORMAT': PY_LOG_FORMAT,
+    'CELERYD_TASK_LOG_FORMAT': PY_LOG_FORMAT,
+    'CELERYD_CONCURRENCY': 32,
+    'CELERYD_MAX_TASKS_PER_CHILD': 32,
+}
+
+MAILER_SETTINGS = {
+   'mail.host': 'smtp.gmail.com',
+   'mail.tls': True,
+   'mail.port': '25',
+   'mail.username': 'alert@mist.io',
+   'mail.password': 'a527cbd16fd1600',
+}
+
+# EMAIL_FROM = "mist.io <we@mist.io>"
+# EMAIL_ALERTS_BCC = ""
+#
+# SECRET = "alatopipero"
+## Set the SIGN_KEY to a large random string. This option is required!
+# SIGN_KEY = ""
+
+# API_CACHE = True
+# LOG_EXCEPTIONS = True
+# INVITE_ONLY = False
+# COMMAND_TIMEOUT = 20
+# JOBQUEUE_LIMIT = 200
+# DEFAULT_POLL_INTERVAL = 10000
+# NOTIFICATION_LEVEL = 0
+# NOTIFICATION_EMAIL = "team@mist.io"
+
+# CUSTOMERIO_SITEID = "cfbfb51ae14ccdaaa06d"
+# CUSTOMERIO_APIKEY = "7272c8f71c2652a09eb1"
+
+# STRIPE_SECRET_APIKEY = "sk_test_ALSdWEVU2WBVh4pdj1EtbouK"
+# STRIPE_PUBLIC_APIKEY = "pk_test_u7s8dKkyzAPL1Ne5VD6Vljfz"
+
+# GOOGLE_ANALYTICS_ID = ""
+
+CSS_BUILD = False
+JS_BUILD = False
+# JS_LOG_LEVEL = 3
+
+# API token for gh_exc bot that parses exception logs and posts
+# them as issues to github (mist.core.scripts.gh_exc)
+# GITHUB_BOT_TOKEN = ""
+
+# FAILED_LOGIN_RATE_LIMIT = {
+#     'max_logins': 5,            # allow that many failed login attempts
+#     'max_logins_period': 60,    # in that many seconds
+#     'block_period': 60          # after that block for that many seconds
+# }
+
+
+## Permit connections to localhost/private ip's
+ALLOW_CONNECT_LOCALHOST = True
+ALLOW_CONNECT_PRIVATE = True

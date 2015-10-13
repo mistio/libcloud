@@ -15,6 +15,8 @@ define('app/controllers/promos', ['app/models/promo'],
             //
 
             model: [],
+            filteredPromos: [],
+            searchTerm: null,
             loading: null,
             promoRequest: null,
             selectedPromos: [],
@@ -140,7 +142,7 @@ define('app/controllers/promos', ['app/models/promo'],
             _updateSelectedPromos: function () {
                 Ember.run(this, function () {
                     var newSelectedPromos = [];
-                    this.model.forEach(function (promo) {
+                    this.filteredPromos.forEach(function (promo) {
                         if (promo.selected) newSelectedPromos.push(promo);
                     });
                     this.set('selectedPromos', newSelectedPromos);
@@ -161,6 +163,35 @@ define('app/controllers/promos', ['app/models/promo'],
                 });
             },
 
+            _updateFilteredPromos: function() {
+                Ember.run(this, function() {
+                    var promos = [];
+
+                    if (this.searchTerm) {
+                        var that = this;
+                        this.model.forEach(function(promo) {
+                            var regex = new RegExp(that.searchTerm, 'i');
+
+                            if (regex.test(promo.title)) {
+                                promos.push(promo);
+                            } else {
+                                if (promo.selected) {
+                                    promo.set('selected', false);
+                                }
+                            }
+                        });
+                    } else {
+                        promos = this.model;
+                    }
+
+                    this.set('filteredPromos', promos);
+                });
+            },
+
+            _clearSearch: function() {
+                this.set('searchTerm', null);
+            },
+
 
             //
             //  Observers
@@ -172,7 +203,11 @@ define('app/controllers/promos', ['app/models/promo'],
 
             activePromoObserver: function () {
                 Ember.run.once(this, '_updateActivePromos');
-            }.observes('model.[]', 'Mist.usersController.model')
+            }.observes('model.[]', 'Mist.usersController.model'),
+
+            filteredPromosObserver: function() {
+                Ember.run.once(this, '_updateFilteredPromos');
+            }.observes('searchTerm', 'model.[]')
         });
     }
 );

@@ -53,7 +53,7 @@ define('app/views/plan', ['app/views/templated'],
                 var elementId = this.elementId;
                 $('#' + elementId + ' .plan').fadeOut(10);
                 Ember.run.later(function() {
-                    $('.purchase-btn').parent().parent().trigger('create');
+                    $('.purchase-btn').parent().parent().enhanceWithin();
                     $('#' + elementId + ' .plan').fadeIn();
                 }, 300);
             }.on('didInsertElement'),

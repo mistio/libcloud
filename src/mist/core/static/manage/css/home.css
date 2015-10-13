@@ -1,5 +1,34 @@
 /* Home Page CSS
 -----------------------------------------------------------------------------------------------------------*/
+
+.ui-header .ui-block-b .ui-title {
+    text-align: center !important;
+}
+#dashboard-options:after,
+#dashboard-options .ui-grid-a:after {
+    display: table;
+    content: '';
+    clear: both;
+}
+#dashboard-options .ui-block-a,
+#dashboard-options .ui-block-b {
+    margin-bottom: 30px;
+}
+#home-page .ui-content {
+    padding-top: 30px;
+}
+#home-page .ui-grid-a {
+    margin: 0;
+}
+#home-page .options-list .ui-btn {
+    color: #444;
+}
+#home-page .options-list .ui-btn:hover {
+    color: #7f7f7f !important;
+}
+#home-page .options-list .ui-btn:active {
+    background-color: #edece8;
+}
 #home-page #add-backend-btn {
     float: right;
     margin-right: 0px;
@@ -25,19 +54,53 @@
     -webkit-transition: width .5s;
 }
 
-#home-page .ui-grid-a {
-   margin-top: -20px;
-   clear: both;
+#home-page .incidents h4,
+#home-page .sessions h4,
+#home-page .shells h4 {
+    margin: 0;
+    padding: 11.2px 16px;
+    background-color: #d4d4d4;
+    border: 1px solid #d4d4d4;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 18px;
+    margin: 0;
+}
+#home-page .incidents li,
+#home-page .sessions li,
+#home-page .shells li {
+    border: none;
+}
+#home-page .incidents a,
+#home-page .sessions a,
+#home-page .shells a {
+    color: #7f7f7f;
+    font-size: 15px;
+    text-shadow: none;
+    border: none;
+    border-top: 1px solid #eeedeb;
+}
+#home-page .incidents li:first-child a,
+#home-page .sessions li:first-child a,
+#home-page .shells li:first-child a {
+    border-top-color: transparent;
+}
+#home-page .sessions a.icon-user:after {
+    font-size: 14px !important;
 }
 
-#home-page ul.incidents {
-    margin-top: 0;
-    max-height: 300px;
+#home-page .incidents a:hover,
+#home-page .sessions a:hover,
+#home-page .shells a:hover {
+    color: #7f7f7f !important;
+    background-color: #f2f2f2;
+}
+
+#home-page .incidents .ui-listview {
     overflow-y: auto;
 }
 
 #home-page ul.incidents.header {
-    margin-top: 1em;
+    margin-top: 0;
     margin-bottom: 0;
 }
 
@@ -80,15 +143,34 @@ ul.incidents li a.ui-btn:after {
     right: 8px !important;
 }
 
-
-ul.incidents li a .machine {
-    font-weight: bold;
-}
-
 #home-page .ui-body {
     padding: 0;
 }
 
 #home-page .logs {
     clear: both;
+}
+.icon-user:after {
+    left: initial !important;
+    top: 1.6em !important;
+}
+#log-list .log-search-container [class*='icon-'] {
+    color: #7f7f7f;
+    display: inline-block;
+    background-color: #e8e8e8;
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    padding: 0 8px 0 10px;
+    box-sizing: border-box;
+    height: 30.8px;
+    line-height: 30.8px;
+}
+#log-list .log-search-container [class*='icon-']:after {
+    font-size: 14px;
+    color: #444;
+}
+
+#log-list .log-search-container .icon-xx:hover {
+    cursor: pointer;
 }

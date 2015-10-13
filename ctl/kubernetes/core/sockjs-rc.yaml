@@ -1,0 +1,27 @@
+kind: ReplicationController
+apiVersion: v1
+metadata:
+  name: sockjs
+spec:
+  replicas: 1
+  selector:
+    app: sockjs
+    component: core
+  template:
+    metadata:
+      labels:
+        app: sockjs
+        component: core
+    spec:
+      volumes:
+        - name: src
+          hostPath:
+            path: /mist.core/
+      containers:
+        - name: sockjs
+          image: mist/sockjs
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: src
+              mountPath: /mist.core

@@ -4,3 +4,64 @@
 #promo-page .ui-footer {
     display: block;
 }
+
+/* Collapsible
+-----------------------------------------------------------------------------------------------------------*/
+#promo-page .ui-collapsible {
+    margin: 10px 0 20px;
+}
+#promo-page .ui-collapsible .ajax-loader {
+    display: inline;
+    float: right;
+}
+#promo-page .ui-collapsible .ui-collapsible-heading a {
+    background-color: #d4d4d4;
+    border: none;
+    padding: 20px 70px 16px !important;
+}
+#promo-page .ui-collapsible .ui-collapsible-heading a:hover {
+    color: #474747 !important;
+}
+#promo-page .ui-collapsible .ui-collapsible-content {
+    background-color: #faf9f4;
+    padding: 0;
+}
+
+/* Info Tables
+-----------------------------------------------------------------------------------------------------------*/
+#promo-page .info-table td {
+    margin: 0;
+    width: 50%;
+    font-size: 14px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #eeedeb;
+}
+#promo-page .info-table tr:last-child td {
+    border-bottom: none;
+}
+#promo-page .info-table tr td:nth-child(1) {
+    padding-left: 70px;
+}
+#promo-page .info-table tr td:nth-child(2) {
+    color: #7f7f7f;
+}
+#promo-page .info-table tr {
+    background-color: #faf9f4;
+    border: none;
+}
+#promo-page .info-table tr.total {
+    background-color: #EDECE8;
+}
+#promo-page .info-table tr:hover {
+    background-color: #f2f2f2;
+}
+#promo-page .info-table tr.total:hover {
+    background-color: #EDECE8;
+}
+
+/* Conditional for < 500px */
+@media only screen and  (max-width: 500px) {
+    #promo-page .info-table tr td:nth-child(1) {
+        padding-left: 30px;
+    }
+}

@@ -30,7 +30,6 @@
           tal:condition="not:css_build"/>
     <link rel="stylesheet" href="resources/dist/mist${last_build}.css"
           tal:condition="css_build" />
-
     <link rel="stylesheet" type='text/css' href="core/account/account.css" />
 
     <script tal:content="string: var JS_BUILD=${js_build}" />
@@ -47,6 +46,7 @@
     <script tal:content="string: var CARD=${card}" />
     <script tal:content="string: var STRIPE_PUBLIC_KEY=${stripe_public_api_key}" />
     <script tal:content="string: var EMAIL=${email}" />
+    <script tal:content="string: var HAS_PASS=${has_pass}" />
     <script tal:content="string: var LOGLEVEL=${js_log_level}" />
     <script tal:content="string: var MON_COUNT=${mon_machines}" />
     <script tal:content="string: var CSRF_TOKEN=${csrf_token}" />

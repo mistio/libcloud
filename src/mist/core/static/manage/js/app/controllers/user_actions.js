@@ -22,6 +22,9 @@ define('app/controllers/user_actions', [],
             enterpriseMachinesLimit: null,
             hasEnterprise: null,
 
+            enterprisePlanFormReady: null,
+            extendPlanFormReady: null,
+
 
             //
             //  Methods
@@ -71,18 +74,22 @@ define('app/controllers/user_actions', [],
             },
 
             extendPlan: function () {
-                var days = this.additionalDays;
-                this.users.forEach(function (user) {
-                    Mist.usersController.extendPlan(user, days);
-                });
+                if (this.extendPlanFormReady) {
+                    var days = this.additionalDays;
+                    this.users.forEach(function (user) {
+                        Mist.usersController.extendPlan(user, days);
+                    });
+                }
             },
 
             assignEnterprise: function () {
-                this.users.forEach(function (user) {
-                    Mist.usersController.assignEnterprise(user,
-                        this.enterprisePrice,
-                        this.enterpriseMachinesLimit);
-                }, this);
+                if (this.enterprisePlanFormReady) {
+                    this.users.forEach(function (user) {
+                        Mist.usersController.assignEnterprise(user,
+                            this.enterprisePrice,
+                            this.enterpriseMachinesLimit);
+                    }, this);
+                }
             },
 
             removeEnterprise: function () {
@@ -106,7 +113,16 @@ define('app/controllers/user_actions', [],
 
             hasEnterpriseObserver: function () {
                 this.set('hasEnterprise', this.users ? !this.users.findBy('hasEnterprise', false) : false);
-            }.observes('users.@each.hasEnterprise')
+            }.observes('users.@each.hasEnterprise'),
+
+            enterprisePlanFormObserver: function () {
+                this.set('enterprisePlanFormReady', this.enterprisePrice && this.enterpriseMachinesLimit);
+            }.observes('enterprisePrice', 'enterpriseMachinesLimit'),
+
+            extendPlanFormObserver: function () {
+                console.log(!!this.additionalDays);
+                this.set('extendPlanFormReady', !!this.additionalDays);
+            }.observes('additionalDays')
         });
     }
 );
