@@ -25,7 +25,7 @@ Feature: Machines
     Then I expect for "key-add-popup" popup to appear within max 2 seconds
     When I fill "randomly_created" as key name
     And I click the "Generate" button inside the "Add key" popup
-    Then I expect for "key-generate-loader" loader to finish within max 5 seconds
+    Then I expect for "key-generate-loader" loader to finish within max 10 seconds
     When I click the "Add" button inside the "Add key" popup
     Then I expect for "key-add-popup" popup to disappear within max 2 seconds
     When I click the "Launch" button inside the "Create Machine" panel
