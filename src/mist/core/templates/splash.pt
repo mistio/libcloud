@@ -197,11 +197,7 @@
             <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
         </div>
         <div class="modal-content">
-            <div class="center">
-                <p>Dear <span class="name">friend</span>, you will soon receive an activation email. If it doesn't appear in
-                    your Inbox within a few minutes,
-                    please check your spam folder.</p>
-            </div>
+            <p>Dear <span class="name">friend</span>, you will soon receive an activation email. If it doesn't appear in your Inbox within a few minutes, please check your spam folder.</p>
         </div>
     </div>
 
@@ -282,7 +278,7 @@
             <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
         </div>
         <div class="modal-content">
-            <p class="center">You will soon receive an email with further instructions.</p>
+            <p>You will soon receive an email with further instructions.</p>
         </div>
     </div>
 
