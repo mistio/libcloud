@@ -64,7 +64,9 @@ h5 {
 #top i {
 	color: #fff;
 }
-
+.wow {
+   visibility: hidden;
+}
 /* Header */
 
 header {
@@ -91,8 +93,9 @@ header {
 }
 
 nav {
-	height: 64px;
-	line-height: 64px;
+    height: 74px;
+    line-height: 64px;
+    padding: 5px 0;
 }
 
 nav ul li.active {
@@ -129,6 +132,10 @@ nav ul a.btn.waves-effect {
 	display: inline-block;
 }
 
+nav ul li:last-child {
+	margin-left: 10px;
+}
+
 nav ul li a:hover {
 	background-color: rgba(0,0,0,.1);
 }
@@ -158,6 +165,7 @@ nav .button-collapse i {
 .section {
 	padding-top: 4rem;
 	padding-bottom: 4rem;
+	overflow: hidden;
 }
 
 /* Banner */
@@ -172,7 +180,7 @@ nav .button-collapse i {
 }
 
 #banner h2 {
-	margin-top: 60px;
+	margin-top: 74px;
 }
 
 #banner .btn-large {

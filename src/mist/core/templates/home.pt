@@ -6,7 +6,7 @@
     </head>
     <body>
         <main metal:fill-slot="content">
-            <section id="banner" class="section no-pad-bot">
+            <section id="banner" class="section no-pad-bot hero_fullscreen">
                 <div class="container">
                     <div class="row center">
                         <h2 class="light">LIBERATE YOUR CLOUDS</h2>
@@ -20,6 +20,7 @@
                         <div class="col s12">
                             <div class="home_mockups center">
                                 <img src="core/images/all.png" class="responsive-img" alt=""/>
+
                                 <!--<img src="core/images/ipad.png" class="left-mockup responsive-img">-->
                                 <!--<img src="core/images/iphone6s-rotate.png" class="right-mockup responsive-img">-->
                                 <!--<img src="core/images/macbook.png" class="center-mockup responsive-img">-->
@@ -37,7 +38,7 @@
                         </h3>
                     </div>
                     <div class="row">
-                        <div class="col s12">
+                        <!-- <div class="col s12">
                             <a href="#modalPasswordSet" class="btn waves-effect waves-light modal-trigger black">Password
                                 Set</a>
                             <a href="#modalPasswordReset" class="btn waves-effect waves-light modal-trigger black">Password
@@ -47,10 +48,10 @@
                                 Request Reset</a>
                             <a href="#modalPasswordRequestSuccess" class="btn waves-effect waves-light modal-trigger black">Password
                                 Request Success</a>
-                        </div>
+                        </div> -->
                     </div>
                     <div class="row">
-                        <div class="col l4 m6 s12">
+                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s">
                             <div>
                                 <i class="mdi-hardware-laptop-mac medium"></i>
                                 <h5 class="light">Unified Control Panel</h5>
@@ -58,7 +59,7 @@
                                 <p class="light">For public &amp; private clouds, containers, bare metal servers.</p>
                             </div>
                         </div>
-                        <div class="col l4 m6 s12">
+                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="200ms" data-wow-offset="100">
                             <div>
                                 <i class="mdi-hardware-tablet medium"></i>
                                 <h5 class="light">Monitor Everything</h5>
@@ -66,25 +67,25 @@
                                 <p class="light">Actionable, real time analytics of system & app metrics.</p>
                             </div>
                         </div>
-                        <div class="col l4 m6 s12">
+                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="400ms" data-wow-offset="100">
                             <i class="mdi-device-storage medium"></i>
                             <h5 class="light">Simplified Workflows</h5>
 
                             <p class="light">Orchestrate your deployments, automate your responses.</p>
                         </div>
-                        <div class="col l4 m6 s12">
+                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="600ms" data-wow-offset="100">
                             <i class="mdi-file-cloud-queue medium"></i>
                             <h5 class="light">Fourth Feature</h5>
 
                             <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
                         </div>
-                        <div class="col l4 m6 s12">
+                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="800ms" data-wow-offset="100">
                             <i class="mdi-toggle-star medium"></i>
                             <h5 class="light">Fifth Feature</h5>
 
                             <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
                         </div>
-                        <div class="col l4 m6 s12">
+                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="1s" data-wow-offset="100">
                             <i class="mdi-hardware-security medium"></i>
                             <h5 class="light">Sixth Feature</h5>
 
@@ -101,7 +102,7 @@
                             <a href="#providers" class="scroller">Supported Providers</a>
                         </h3>
                     </div>
-                    <div class="row">
+                    <div class="row wow fadeIn"> 
                         <div class="col s6 m4 l4 center provider-icon">
                             <img src="core/images/providers/amazon.png">
                         </div>
@@ -160,7 +161,7 @@
                     </div>
                     <div class="row valign-wrapper">
                         <div class="col l6 m6 s12 valign">
-                            <div class="icon-block center">
+                            <div class="icon-block center wow fadeInUp" data-wow-duration="1s" data-wow-delay="600ms">
                                 <h4 class="light">An amazing feature</h4>
 
                                 <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ea id eveniet
@@ -178,7 +179,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row valign-wrapper">
+                    <div class="row valign-wrapper wow fadeInUp" data-wow-duration="1s" data-wow-delay="600ms" data-wow-offset="100">
                         <div class="col l6 m6 hide-on-small-only">
                             <div class="icon-block center">
                                 <img src="core/images/feature_mockup_2.png" alt="" class="card responsive-img"/>
@@ -198,7 +199,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row valign-wrapper">
+                    <div class="row valign-wrapper wow fadeInUp" data-wow-duration="1s" data-wow-delay="600ms" data-wow-offset="100">
                         <div class="col l6 m6 s12">
                             <div class="icon-block center">
                                 <h4 class="light">An amazing feature</h4>
@@ -218,7 +219,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row valign-wrapper">
+                    <div class="row valign-wrapper wow fadeInUp" data-wow-duration="1s" data-wow-delay="600ms" data-wow-offset="100">
                         <div class="col l6 m6 hide-on-small-only">
                             <div class="icon-block center">
                                 <img src="core/images/feature_mockup_4.png" alt="" class="card responsive-img"/>
