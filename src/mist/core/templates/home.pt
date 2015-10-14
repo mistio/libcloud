@@ -51,7 +51,7 @@
                         </div> -->
                     </div>
                     <div class="row">
-                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s">
+                        <div class="col l4 m6 s12 wow fadeIn" data-wow-duration="1s">
                             <div>
                                 <i class="mdi-hardware-laptop-mac medium"></i>
                                 <h5 class="light">Unified Control Panel</h5>
@@ -161,7 +161,7 @@
                     </div>
                     <div class="row valign-wrapper">
                         <div class="col l6 m6 s12 valign">
-                            <div class="icon-block center wow fadeInUp" data-wow-duration="1s" data-wow-delay="600ms">
+                            <div class="icon-block center wow fadeInUp" data-wow-duration="1s">
                                 <h4 class="light">An amazing feature</h4>
 
                                 <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ea id eveniet
@@ -179,14 +179,14 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row valign-wrapper wow fadeInUp" data-wow-duration="1s" data-wow-delay="600ms" data-wow-offset="100">
+                    <div class="row valign-wrapper" data-wow-duration="1s">
                         <div class="col l6 m6 hide-on-small-only">
                             <div class="icon-block center">
                                 <img src="core/images/feature_mockup_2.png" alt="" class="card responsive-img"/>
                             </div>
                         </div>
                         <div class="col l6 m6 s12">
-                            <div class="icon-block center">
+                            <div class="icon-block center wow fadeInUp">
                                 <h4 class="light">An amazing feature</h4>
 
                                 <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ea id eveniet
@@ -199,9 +199,9 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row valign-wrapper wow fadeInUp" data-wow-duration="1s" data-wow-delay="600ms" data-wow-offset="100">
+                    <div class="row valign-wrapper" data-wow-duration="1s">
                         <div class="col l6 m6 s12">
-                            <div class="icon-block center">
+                            <div class="icon-block center wow fadeInUp">
                                 <h4 class="light">An amazing feature</h4>
 
                                 <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ea id eveniet
@@ -219,14 +219,14 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row valign-wrapper wow fadeInUp" data-wow-duration="1s" data-wow-delay="600ms" data-wow-offset="100">
+                    <div class="row valign-wrapper" data-wow-duration="1s">
                         <div class="col l6 m6 hide-on-small-only">
                             <div class="icon-block center">
                                 <img src="core/images/feature_mockup_4.png" alt="" class="card responsive-img"/>
                             </div>
                         </div>
                         <div class="col l6 m6 s12">
-                            <div class="icon-block center">
+                            <div class="icon-block center wow fadeInUp">
                                 <h4 class="light">An amazing feature</h4>
 
                                 <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ea id eveniet
@@ -246,21 +246,33 @@
                 <div class="container">
                     <div class="row center">
                         <h3 class="light decorated">
-                            <a href="#testimonials" class="scroller">See what some of our users say</a>
+                            <a href="#testimonials" class="scroller">See what some of our clients say</a>
                         </h3>
                     </div>
-                    <div class="row">
+                    <div class="row">  
+
                         <div class="col s12 m12 l4">
                             <div class="testimonial card center">
                                 <div class="card-title">
-                                    <img src="core/images/avatar.jpg" class="avatar">
-                                    <h5>John Doe</h5>
-                                    <h6>Some Company</h6>
+                                    <img src="core/images/varga.png" class="avatar">
+                                    <h5>Gergely Varga</h5>
+                                    <h6>Technical Director at 42droids Ltd</h6>
                                 </div>
                                 <div class="card-content">
-                                    <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Distinctio quae
-                                        architecto dolorem maxime minima. Ut iusto et sapiente odio commodi nam accusamus,
-                                        deleniti, id est fugit sequi exercitationem natus perspiciatis!</p>
+                                    <p class="light">"It's very cool because this is a problem that I now have and will have every week for the next few years at least. You guys are building a toothbrush that will be a real help for a lot of people everyday!"</p>
+                                </div>
+                            </div>
+                        </div>
+						
+						<div class="col s12 m12 l4">
+                            <div class="testimonial card center">
+                                <div class="card-title">
+                                    <img src="core/images/eric_1.png" class="avatar">
+                                    <h5>Eric Gonzales</h5>
+                                    <h6>Network and Systems Support Specialist at Enspire Learning</h6>
+                                </div>
+                                <div class="card-content">
+                                    <p class="light">"Since I began using mist.io, I have been able to respond to alerts and begin isolating issues and implementing changes before any customer impact is experienced. The ability to launch, control, and manage our Amazon instances from any device is a leap above any other cloud management or monitoring services."</p>
                                 </div>
                             </div>
                         </div>
@@ -268,29 +280,12 @@
                         <div class="col s12 m12 l4">
                             <div class="testimonial card center">
                                 <div class="card-title">
-                                    <img src="core/images/avatar.jpg" class="avatar">
-                                    <h5>John Doe</h5>
-                                    <h6>Some Company</h6>
+                                    <img src="core/images/breck.png" class="avatar">
+                                    <h5>Breck Yunits</h5>
+                                    <h6>Co-founder and CEO at Nudge</h6>
                                 </div>
                                 <div class="card-content">
-                                    <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Distinctio quae
-                                        architecto dolorem maxime minima. Ut iusto et sapiente odio commodi nam accusamus,
-                                        deleniti, id est fugit sequi exercitationem natus perspiciatis!</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col s12 m12 l4">
-                            <div class="testimonial card center">
-                                <div class="card-title">
-                                    <img src="core/images/avatar.jpg" class="avatar">
-                                    <h5>John Doe</h5>
-                                    <h6>Some Company</h6>
-                                </div>
-                                <div class="card-content">
-                                    <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Distinctio quae
-                                        architecto dolorem maxime minima. Ut iusto et sapiente odio commodi nam accusamus,
-                                        deleniti, id est fugit sequi exercitationem natus perspiciatis!</p>
+                                    <p class="light">"It's very cool because this is a problem that I now have and will have every week for the next few years at least. You guys are building a toothbrush that will be a real help for a lot of people everyday!"</p>
                                 </div>
                             </div>
                         </div>
