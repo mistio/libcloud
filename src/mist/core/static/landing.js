@@ -741,6 +741,12 @@ var Mist = {
 
 	// Template's Functions
 	animations: function () {
+		var scroll = $(window).scrollTop();
+		if (scroll > 0) {
+			$('.wow').css('visibility', 'visible');
+			return;
+		}
+
 		var wow = new WOW({
 			mobile: false
 		});
