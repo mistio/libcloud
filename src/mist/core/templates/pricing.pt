@@ -15,7 +15,7 @@
                             <h3 class="light">Choose a plan that suits your very needs!</h3>
                         </div>
                         <div class="col s12 m6 center hide-on-small-only">
-                            <img src="images/servers.png" class="responsive-img" alt=""/>
+                            <img src="core/images/servers.png" class="responsive-img" alt=""/>
                         </div>
                     </div>
                     <div class="row">

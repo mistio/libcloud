@@ -185,6 +185,15 @@ module.exports = function(grunt) {
                     force: true
                 }
             },
+            font_awesome: {
+                target: '../bower_components/font-awesome/',
+                link: 'dist/font-awesome',
+                type: 'dir',
+                options: {
+                    overwrite: true,
+                    force: true
+                }
+            },
             images: {
                 target: '../src/mist.io/src/mist/io/static/images',
                 link: 'dist/images',
@@ -284,6 +293,7 @@ module.exports = function(grunt) {
         'symlink:materialize',
         'symlink:animate',
         'symlink:wow',
+        'symlink:font_awesome',
         'symlink:images',
         'symlink:fonts',
         'symlink:states',

@@ -34,7 +34,7 @@
                         <div class="col l4 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="images/avatar.jpg">
+                                    <img src="core/images/avatar.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>John Doe</h5>
@@ -49,7 +49,7 @@
                         <div class="col l4 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="images/avatar.jpg">
+                                    <img src="core/images/avatar.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>John Doe</h5>
@@ -64,7 +64,7 @@
                         <div class="col l4 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="images/avatar.jpg">
+                                    <img src="core/images/avatar.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>John Doe</h5>
@@ -91,7 +91,7 @@
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="images/avatar.jpg">
+                                    <img src="core/images/avatar.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>John Doe</h5>
@@ -106,7 +106,7 @@
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="images/avatar.jpg">
+                                    <img src="core/images/avatar.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>John Doe</h5>
@@ -121,7 +121,7 @@
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="images/avatar.jpg">
+                                    <img src="core/images/avatar.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>John Doe</h5>
@@ -136,7 +136,7 @@
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="images/avatar.jpg">
+                                    <img src="core/images/avatar.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>John Doe</h5>

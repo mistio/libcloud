@@ -18,7 +18,8 @@
     <metal:block define-slot="head" />
 
     <link rel="stylesheet" type="text/css" href="resources/dist/animate.css/animate.min.css">
-	<link rel="stylesheet" type="text/css" href="resources/dist/Materialize/dist/css/materialize.min.css">
+    <link rel="stylesheet" type="text/css" href="resources/dist/Materialize/dist/css/materialize.min.css">
+	<link rel="stylesheet" type="text/css" href="resources/dist/font-awesome/css/font-awesome.min.css">
 	<link rel="stylesheet" type="text/css" href="core/landing.css">
 
 	<link rel="apple-touch-icon" sizes="57x57" href="core/images/favicons/apple-touch-icon-57x57.png">
@@ -123,7 +124,7 @@
                     <ul>
                         <li><a class="white-text modal-trigger" href="#modalTermsofService">Terms of Service</a></li>
                         <li><a class="white-text modal-trigger" href="#modalPrivacyPolicy">Privacy Policy</a></li>
-                        <li><a class="white-text" href="pledge.html">Pledge</a></li>
+                        <li><a class="white-text" href="/pledge">Pledge</a></li>
                         <li><a class="white-text" href="#!">Link 4</a></li>
                     </ul>
                 </div>
@@ -140,7 +141,7 @@
         </div>
         <div class="footer-copyright">
             <div class="container center">
-                Mist.io &copy;, all rights reserved
+                Mist.io &copy; 2015, all rights reserved
             </div>
         </div>
     </footer>
