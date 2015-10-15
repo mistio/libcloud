@@ -134,12 +134,11 @@ nav ul a.btn.waves-effect {
 
 nav ul li:last-child {
 	margin-left: 10px;
-	display: table;
 }
 
 nav ul li:last-child span {
-	display: table-cell;
-	vertical-align: middle;
+	display: inline-block;
+	height: 2em;
 }
 
 
