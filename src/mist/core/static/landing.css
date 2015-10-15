@@ -221,6 +221,7 @@ nav .button-collapse i {
 
 .imac {
 	bottom: 0;
+
 }
 
 .iphone {
@@ -280,6 +281,18 @@ nav .button-collapse i {
 
 #testimonials {
 	background-color: #f2f2f2;
+}
+.testimonial {
+	margin: 30px 5px 0;
+}
+.slider .slides {
+	background-color: transparent;
+}
+
+/* FAQ */
+
+#faq {
+	background-color: #fff;
 }
 .testimonial {
 	margin: 30px 5px 0;

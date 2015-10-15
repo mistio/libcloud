@@ -31,6 +31,7 @@ var Mist = {
 		this.sideNav();
 		this.scrollTop();
 		this.scrollTo();
+		$('.slider').slider();
 	},
 	// Pass data from backend
 	setUserData  : function (name, email) {
