@@ -354,9 +354,14 @@ footer.page-footer {
     font-size: .9rem;
 }
 footer.page-footer .footer-copyright {
-	background-color: rgba(51, 51, 51, 1);
+	/*background-color: rgba(51, 51, 51, 1);
     height: 80px;
-    line-height: 2rem;
+    line-height: 2rem;*/
+
+    background-color: rgba(51, 51, 51, 1);
+    border-bottom: 30px solid #222;
+    height: 80px;
+    line-height: 50px;
 }
 footer.page-footer .contact-info {
     font-size: 0.9em;
