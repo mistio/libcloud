@@ -32,12 +32,6 @@ h5 {
 }
 .black {
     background-color: #444 !important;
-<<<<<<< HEAD
-}
-.blue {
-	background-color: #0099cc !important;
-=======
->>>>>>> cb9a34aac16085f25619d14f5b15e9a79bd65836
 }
 .black-text {
     color: #444 !important;
@@ -300,21 +294,10 @@ nav .button-collapse i {
 
 #faq {
     background-color: #fff;
-=======
->>>>>>> cb9a34aac16085f25619d14f5b15e9a79bd65836
 }
 .testimonial {
     margin: 30px 5px 0;
 }
-<<<<<<< HEAD
-
-/* Small Divider */
-#smallDivider {
-	padding: 2rem 0;
-}
-#bottom-signup-button {
-	margin-top: 20px;
-=======
 .slider .slides {
     background-color: transparent;
 }
@@ -326,7 +309,6 @@ nav .button-collapse i {
 }
 .testimonial {
     margin: 30px 5px 0;
->>>>>>> cb9a34aac16085f25619d14f5b15e9a79bd65836
 }
 
 /* Footer */

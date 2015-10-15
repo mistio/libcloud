@@ -241,8 +241,6 @@
                 </div>
             </section>
 
-<<<<<<< HEAD
-
             <section class="section" id="faq">
             <div class="container">
                 <div class="row">
@@ -299,6 +297,7 @@
                 </div>                
             </div>  
         </section>
+
         <section class="section">
             <div class="s12 m12 l12 center">
                 <h5>Sign up with us to gain access to all our features</h5>
@@ -306,23 +305,13 @@
             </div>
         </section>
 
-            <section id="smallDivider" class="section">
-                <div class="container">
-                    <div class="row center">
-                        <div class="col s12">
-                            <h4 class="light">Sth clever must be put here</h4>
-                            <a href="#modalRegister" id="bottom-signup-button"
-                           class="btn-large waves-effect waves-light white-text blue modal-trigger">Get Started</a>
-=======
-
-            <section class="section" id="faq">
+        <section class="section" id="faq">
             <div class="container">
                 <div class="row">
                     <div class="col s12 m12 l12 center wow fadeInUp">
                         <div class="intro">
                             <h3>Frequently Asked Questions</h3>
                             <p>Got questions? We have answers.</p>
->>>>>>> cb9a34aac16085f25619d14f5b15e9a79bd65836
                         </div>
                     </div>
                 </div>
@@ -372,6 +361,7 @@
                 </div>                
             </div>  
         </section>
+
         <section class="section">
             <div class="s12 m12 l12 center">
                 <h5>Sign up with us to gain access to all our features</h5>
