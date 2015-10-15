@@ -20,6 +20,7 @@ var Mist = {
 		this.setDefault();
 		this.handleDefault();
 		this.setPromos();
+		this.handlePricing();
 		this.modalFormsToggle();
 		this.register();
 		this.signin();
@@ -101,6 +102,15 @@ var Mist = {
 			var newText = 'Get Started with ' + promo.discount + '% Off';
 			$('#top-signup-button').text(newText);
 		}
+	},
+	handlePricing: function() {
+		$('.plan-get').on('click', function() {
+			var plan = $(this).data('plan');
+
+            sessionStorage.setItem('selectedPlan', plan);  // Store it to session
+            ga('send','event', 'Signup', plan);
+            $('#modalRegister').openModal();         // Click the top signup button
+		})
 	},
 
 	// Forms Handlers

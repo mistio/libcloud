@@ -61,7 +61,7 @@
                                 </div>
                             </div>
 
-                            <a href="" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get It</a>
+                            <a href="javascript:void(0)" data-plan="lite" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get It</a>
                         </div>
                         <div class="col s12 m6 l3">
                             <div class="card plan">
@@ -90,7 +90,7 @@
                                 </div>
                             </div>
 
-                            <a href="" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get It</a>
+                            <a href="javascript:void(0)" data-plan="basic" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get It</a>
                         </div>
                         <div class="col s12 m6 l3">
                             <div class="card plan">
@@ -119,7 +119,7 @@
                                 </div>
                             </div>
 
-                            <a href="" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get It</a>
+                            <a href="javascript:void(0)" data-plan="startup" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get It</a>
                         </div>
                         <div class="col s12 m6 l3">
                             <div class="card plan">
