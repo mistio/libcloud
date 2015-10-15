@@ -20,13 +20,13 @@
                         <div class="col s12">
                             <div class="home_mockups center">
                                 <img src="core/images/mockup-ipad.png" class="left-mockup responsive-img ipad wow fadeInUp" data-wow-duration="1s" data-wow-delay="200ms">
-                                <img src="core/images/mockup-iphone-6.png" class="right-mockup iphone wow fadeInUp" data-wow-duration="1.1s" data-wow-delay="400ms">
+                                <img src="core/images/mockup-iphone-6-n.png" class="right-mockup iphone wow fadeInUp" data-wow-duration="1.1s" data-wow-delay="400ms">
                                 <img src="core/images/mockup-imac-n.png" class="center-mockup imac wow fadeInUp" data-wow-duration="700ms" data-wow-delay="0">
                             </div>
                         </div>
                     </div>
                 </div>
-            </section<name />
+            </section>
 
             <section id="features" class="section center">
                 <div class="container">
@@ -298,74 +298,10 @@
             </div>
         </section>
 
-        <section class="section">
+        <section id="bottom-signup" class="section">
             <div class="s12 m12 l12 center">
                 <h5>Sign up with us to gain access to all our features</h5>
-                <a href="#modalRegister" id="bottom-signup-button" class="btn-large waves-effect waves-light white-text black modal-trigger">Get Started</a>
-            </div>
-        </section>
-
-        <section class="section" id="faq">
-            <div class="container">
-                <div class="row">
-                    <div class="col s12 m12 l12 center wow fadeInUp">
-                        <div class="intro">
-                            <h3>Frequently Asked Questions</h3>
-                            <p>Got questions? We have answers.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row left wow fadeInUp">
-
-                    <!-- Q1 -->
-                    <div class="col s12 m6 l6">
-                        <div class="iconbox content_anim1 animated fadeInUp">
-                            <h5>How does the free trial work?</h5>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris</p>
-                        </div>
-                    </div>
-                    <!-- //Q1 -->
-
-                    <!-- Q2 -->
-                    <div class="col s12 m6 l6">
-                        <div class="iconbox content_anim1 animated fadeInUp">
-                            <h5>Do I need to choose plan now?</h5>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do.</p>
-                        </div>
-                    </div>
-                    <!-- //Q2 -->
-
-                </div>
-
-                <div class="row align-left content_anim29 animated fadeInUp">
-
-                    <!-- Q3 -->
-                    <div class="col s12 m6 l6">
-                        <div class="iconbox content_anim1 animated fadeInUp">
-                            <h5>Can I switch plans later?</h5>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-                        </div>
-                    </div>
-                    <!-- //Q3 -->
-
-                    <!-- Q4 -->
-                    <div class="col s12 m6 l6">
-                        <div class="iconbox content_anim1 animated fadeInUp">
-                            <h5>What payment types do you accept?</h5>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-                        </div>
-                    </div>
-                    <!-- //Q4 -->
-
-                </div>
-            </div>
-        </section>
-
-        <section class="section">
-            <div class="s12 m12 l12 center">
-                <h5>Sign up with us to gain access to all our features</h5>
-                <a href="#modalRegister" id="bottom-signup-button" class="btn-large waves-effect waves-light white-text black modal-trigger">Get Started</a>
+                <a href="#modalRegister" id="bottom-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Get Started</a>
             </div>
         </section>
 

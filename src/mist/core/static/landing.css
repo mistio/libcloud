@@ -59,7 +59,8 @@ h5 {
     position: fixed;
     bottom: 40px;
     right: 20px;
-    background-color: #7f7f7f;
+    background-color: #0099cc;
+    z-index: 3;
 }
 #top i {
     color: #fff;
@@ -206,6 +207,7 @@ nav .button-collapse i {
 
 #banner .home_mockups img {
     margin: 0 auto;
+    max-width: 100%;
 }
 
 .left-mockup,
@@ -221,15 +223,17 @@ nav .button-collapse i {
 
 .imac {
     bottom: 0;
-
+    width: 81.45%
 }
 
 .iphone {
     right: 0;
+    width: 16.27%;
 }
 
 .ipad {
     left: -6.8%;
+    width: 47.45%;
 }
 
 /* Features */
@@ -237,6 +241,15 @@ nav .button-collapse i {
 #features {
     position: relative;
     background-color: #fff;
+    margin-bottom: 0;
+}
+
+#features .col {
+	/*margin-bottom: 4rem;*/
+	min-height: 300px;
+}
+@media only screen and (min-width: 900px) {
+
 }
 
 /* Providers */
@@ -281,7 +294,6 @@ nav .button-collapse i {
 
 #testimonials {
     background-color: #f2f2f2;
-<<<<<<< HEAD
 }
 .testimonial {
     margin: 30px 5px 0;
@@ -309,6 +321,11 @@ nav .button-collapse i {
 }
 .testimonial {
     margin: 30px 5px 0;
+}
+
+/* Bottom sign up */
+#bottom-signup {
+	background-color: #f2f2f2;
 }
 
 /* Footer */
