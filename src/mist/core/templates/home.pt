@@ -9,7 +9,7 @@
             <section id="banner" class="section no-pad-bot hero_fullscreen">
                 <div class="container">
                     <div class="row center">
-                        <h2 class="light">LIBERATE YOUR CLOUDS</h2>
+                        <h2 class="light">GOVERN YOUR CLOUDS</h2>
                         <h5 class="light">Mist.io is an open platform for managing
                             heterogeneous infrastructures</h5>
                         <a href="#modalRegister" id="top-signup-button"
@@ -33,64 +33,46 @@
 
             <section id="features" class="section center">
                 <div class="container">
-                    <div class="row center">
-                        <h3 class="light decorated">
-                            <a href="#features" class="scroller">Our Features</a>
-                        </h3>
-                    </div>
-                    <div class="row">
-                        <!-- <div class="col s12">
-                            <a href="#modalPasswordSet" class="btn waves-effect waves-light modal-trigger black">Password
-                                Set</a>
-                            <a href="#modalPasswordReset" class="btn waves-effect waves-light modal-trigger black">Password
-                                Reset</a>
-                            <a href="#modalSuccess" class="btn waves-effect waves-light modal-trigger black">Success</a>
-                            <a href="#modalPasswordRequest" class="btn waves-effect waves-light modal-trigger black">Password
-                                Request Reset</a>
-                            <a href="#modalPasswordRequestSuccess" class="btn waves-effect waves-light modal-trigger black">Password
-                                Request Success</a>
-                        </div> -->
-                    </div>
                     <div class="row">
                         <div class="col l4 m6 s12 wow fadeIn" data-wow-duration="1s">
                             <div>
                                 <i class="mdi-hardware-laptop-mac medium"></i>
-                                <h5 class="light">Unified Control Panel</h5>
+                                <h5 class="light">Control from a single panel</h5>
 
-                                <p class="light">For public &amp; private clouds, containers, bare metal servers.</p>
+                                <p class="light">Public &amp; private clouds,<br /> containers, bare metal servers.</p>
                             </div>
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="200ms" data-wow-offset="100">
                             <div>
                                 <i class="mdi-hardware-tablet medium"></i>
-                                <h5 class="light">Monitor Everything</h5>
+                                <h5 class="light">Monitor everything</h5>
 
-                                <p class="light">Actionable, real time analytics of system & app metrics.</p>
+                                <p class="light">Actionable, real time analytics<br /> of system &amp; app metrics.</p>
                             </div>
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="400ms" data-wow-offset="100">
                             <i class="mdi-device-storage medium"></i>
-                            <h5 class="light">Simplified Workflows</h5>
+                            <h5 class="light">Simplify your workflows</h5>
 
-                            <p class="light">Orchestrate your deployments, automate your responses.</p>
+                            <p class="light">Orchestrate repeatable deployments,<br /> automate common responses.</p>
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="600ms" data-wow-offset="100">
                             <i class="mdi-file-cloud-queue medium"></i>
-                            <h5 class="light">Fourth Feature</h5>
+                            <h5 class="light">Break free from lock-in</h5>
 
-                            <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
+                            <p class="light">Get the best out of each vendor,<br /> keep your options open.</p>
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="800ms" data-wow-offset="100">
                             <i class="mdi-toggle-star medium"></i>
-                            <h5 class="light">Fifth Feature</h5>
+                            <h5 class="light">Come as you are</h5>
 
-                            <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
+                            <p class="light">No need to migrate your machines.<br /> Maintain your legacy &amp; the state of the art.</p>
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="1s" data-wow-offset="100">
                             <i class="mdi-hardware-security medium"></i>
-                            <h5 class="light">Sixth Feature</h5>
+                            <h5 class="light">Stay secure</h5>
 
-                            <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
+                            <p class="light">Enforce your policies consistently,<br /> across any computing platform.</p>
                         </div>
                     </div>
                 </div>
@@ -103,30 +85,9 @@
                             <a href="#providers" class="scroller">Supported Providers</a>
                         </h3>
                     </div>
-                    <div class="row wow fadeIn"> 
+                    <div class="row wow fadeIn">
                         <div class="col s6 m4 l4 center provider-icon">
                             <img src="core/images/providers/amazon.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/rackspace.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/digitalocean.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/softlayer.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/nephoscale.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/linode.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/hp.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/openstack.png">
                         </div>
                         <div class="col s6 m4 l4 center provider-icon">
                             <img src="core/images/providers/gce.png">
@@ -135,16 +96,37 @@
                             <img src="core/images/providers/azure.png">
                         </div>
                         <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/vcloud.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/indonesian.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
                             <img src="core/images/providers/docker.png">
                         </div>
                         <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/openstack.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
                             <img src="core/images/providers/kvm.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/vcloud.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/softlayer.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/rackspace.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/digitalocean.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/linode.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/nephoscale.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/hp.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/indonesian.png">
                         </div>
                         <div class="col s6 m4 l4 center provider-icon">
                             <img src="core/images/providers/hostvirtual.png">
@@ -250,7 +232,7 @@
                             <a href="#testimonials" class="scroller">See what some of our clients say</a>
                         </h3>
                     </div>
-                    <div class="row">  
+                    <div class="row">
 
                         <div class="col s12 m12 l4">
                             <div class="testimonial card center">
@@ -264,7 +246,7 @@
                                 </div>
                             </div>
                         </div>
-						
+
 						<div class="col s12 m12 l4">
                             <div class="testimonial card center">
                                 <div class="card-title">

@@ -97,8 +97,7 @@
                         <li><a href="/pricing" class="waves-effect waves-light">Pricing</a></li>
                         <li><a href="http://docs.mist.io/" class="waves-effect waves-light" target="_blank">Docs</a></li>
                         <li><a href="http://blog.mist.io/" class="waves-effect waves-light" target="_blank">Blog</a></li>
-                        <li><a href="#modalLogin" class="btn white text-black waves-effect waves-light modal-trigger">Sign
-                            In</a></li>
+                        <li><a href="#modalLogin" class="btn white text-black waves-effect waves-light modal-trigger">Sign In</a></li>
                     </ul>
 
                     <ul id="nav-mobile" class="side-nav">
