@@ -137,15 +137,13 @@
                     <div class="row valign-wrapper">
                         <div class="col l6 m6 s12 valign">
                             <div class="icon-block center wow fadeInUp" data-wow-duration="1s">
-                                <h4 class="light">An amazing feature</h4>
+                                <h4 class="light">How it works</h4>
 
-                                <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ea id eveniet
-                                    exercitationem, suscipit aliquid mollitia hic sed magni facere sint nam eum dicta quos,
-                                    praesentium numquam excepturi eligendi.</p>
+                                <p class="light">Add the API keys of the clouds you want to manage &amp; monitor. All your machines will be available under a unified interface.</p>
 
-                                <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ea id eveniet
-                                    exercitationem, suscipit aliquid mollitia hic sed magni facere sint nam eum dicta quos,
-                                    praesentium numquam excepturi eligendi.</p>
+                                <p class="light">Create, reboot or destroy virtual machines. View their metadata, tag and search them. Assign keys, run and schedule scripts through the web.</p>
+
+                                <p class="light">Enable monitoring, alerting &amp; automation. You'll know right away if anything goes wrong. You can address issues from anywhere, using your phone or tablet.</p>
                             </div>
                         </div>
                         <div class="col l6 m6 s12 hide-on-small-only">
