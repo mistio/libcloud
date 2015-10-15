@@ -33,7 +33,6 @@ Feature: Machines
     And I search for the "randomly_created" Machine
     Then I should see the "randomly_created" machine added within 20 seconds
     And "randomly_created" machine state should be "running" within 400 seconds
-    Then I wait for 1 seconds
 
     When I choose the "randomly_created" machine
     And I click the button "Actions"
