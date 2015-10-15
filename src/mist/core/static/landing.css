@@ -739,6 +739,9 @@ textarea.materialize-textarea:focus:not([readonly]) {
     margin-top: 0;
     margin-bottom: 0;
 }
+#tumblr-badge div#tumblr-header h1 a:hover{
+    text-decoration: underline;
+}
 #tumblr-badge ul {
     list-style-type: none;
     padding: 8px;
