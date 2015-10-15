@@ -682,11 +682,12 @@ textarea.materialize-textarea:focus:not([readonly]) {
 #tumblr-badge {
     float: right;
     position: relative;
-    margin-top: 10px;
-    margin-right: 10px;
-    width: 300px;
+    width: 100%;
     background: #fff;
     line-height: 1.34em;
+    border-radius: 5px;
+    font-size: 12px;
+    color: #707070;
 }
 #tumblr-badge div#tumblr-header {
     border-bottom: 1px solid #E8E8E8;
@@ -697,6 +698,8 @@ textarea.materialize-textarea:focus:not([readonly]) {
     font-weight: bold;
     line-height: 18px;
     letter-spacing: 0;
+    margin-top: 0;
+    margin-bottom: 0;
 }
 #tumblr-badge ul {
     list-style-type: none;
@@ -709,6 +712,9 @@ textarea.materialize-textarea:focus:not([readonly]) {
     color: #333;
     font-weight: bold;
     text-decoration: none;
+}
+#tumblr-badge .tumblr-post-title:hover {
+    text-decoration: underline;
 }
 .footer-social {
     float: right;

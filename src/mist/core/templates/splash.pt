@@ -124,8 +124,7 @@
                         <img src="core/logo_alt_dark.png" />
                     </div>
 
-                    <div class="footer-social"></div>
-                    <p><strong>+1-650-605-3299 <br /> info<img src="/core/at.png" />mist.io</strong></p>
+                    <p><i class="mdi-communication-phone tiny"></i> +1-650-605-3299 <br /><i class="mdi-communication-email tiny"></i> info<img src="/core/at.png" />mist.io</p>
                     <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>
                 </div>
                 <div class="col l3 s12">
@@ -153,6 +152,9 @@
                         <li><a class="white-text" href="#!">Link 3</a></li>
                         <li><a class="white-text" href="#!">Link 4</a></li>
                     </ul> -->
+                </div>
+                <div class="col l12 s12">
+                    <div class="footer-social"></div>
                 </div>
             </div>
         </div>
