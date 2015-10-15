@@ -19,14 +19,14 @@
                     <div class="row">
                         <div class="col s12">
                             <div class="home_mockups center">
-                                <img src="core/images/mockup-ipad.png" class="left-mockup ipad wow fadeInUp" data-wow-duration="1s" data-wow-delay="200ms">
+                                <img src="core/images/mockup-ipad.png" class="left-mockup responsive-img ipad wow fadeInUp" data-wow-duration="1s" data-wow-delay="200ms">
                                 <img src="core/images/mockup-iphone-6.png" class="right-mockup iphone wow fadeInUp" data-wow-duration="1.1s" data-wow-delay="400ms">
-                                <img src="core/images/mockup-imac.png" class="center-mockup imac wow fadeInUp" data-wow-duration="700ms" data-wow-delay="0">
+                                <img src="core/images/mockup-imac-n.png" class="center-mockup imac wow fadeInUp" data-wow-duration="700ms" data-wow-delay="0">
                             </div>
                         </div>
                     </div>
                 </div>
-            </section>
+            </section<name />
 
             <section id="features" class="section center">
                 <div class="container">
@@ -179,46 +179,6 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row valign-wrapper" data-wow-duration="1s">
-                        <div class="col l6 m6 s12">
-                            <div class="icon-block center wow fadeInUp">
-                                <h4 class="light">An amazing feature</h4>
-
-                                <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ea id eveniet
-                                    exercitationem, suscipit aliquid mollitia hic sed magni facere sint nam eum dicta quos,
-                                    praesentium numquam excepturi eligendi.</p>
-
-                                <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ea id eveniet
-                                    exercitationem, suscipit aliquid mollitia hic sed magni facere sint nam eum dicta quos,
-                                    praesentium numquam excepturi eligendi.</p>
-                            </div>
-                        </div>
-                        <div class="col l6 m6 hide-on-small-only">
-                            <div class="icon-block center">
-                                <img src="core/images/feature_mockup_3.png" alt="" class="card responsive-img"/>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row valign-wrapper" data-wow-duration="1s">
-                        <div class="col l6 m6 hide-on-small-only">
-                            <div class="icon-block center">
-                                <img src="core/images/feature_mockup_4.png" alt="" class="card responsive-img"/>
-                            </div>
-                        </div>
-                        <div class="col l6 m6 s12">
-                            <div class="icon-block center wow fadeInUp">
-                                <h4 class="light">An amazing feature</h4>
-
-                                <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ea id eveniet
-                                    exercitationem, suscipit aliquid mollitia hic sed magni facere sint nam eum dicta quos,
-                                    praesentium numquam excepturi eligendi.</p>
-
-                                <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ea id eveniet
-                                    exercitationem, suscipit aliquid mollitia hic sed magni facere sint nam eum dicta quos,
-                                    praesentium numquam excepturi eligendi.</p>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </section>
 
@@ -230,48 +190,120 @@
                         </h3>
                     </div>
                     <div class="row">
-
-                        <div class="col s12 m12 l4">
-                            <div class="testimonial card center">
-                                <div class="card-title">
-                                    <img src="core/images/varga.png" class="avatar">
-                                    <h5>Gergely Varga</h5>
-                                    <h6>Technical Director at 42droids Ltd</h6>
-                                </div>
-                                <div class="card-content">
-                                    <p class="light">"It's very cool because this is a problem that I now have and will have every week for the next few years at least. You guys are building a toothbrush that will be a real help for a lot of people everyday!"</p>
-                                </div>
-                            </div>
-                        </div>
-
-						<div class="col s12 m12 l4">
-                            <div class="testimonial card center">
-                                <div class="card-title">
-                                    <img src="core/images/eric_1.png" class="avatar">
-                                    <h5>Eric Gonzales</h5>
-                                    <h6>Network and Systems Support Specialist at Enspire Learning</h6>
-                                </div>
-                                <div class="card-content">
-                                    <p class="light">"Since I began using mist.io, I have been able to respond to alerts and begin isolating issues and implementing changes before any customer impact is experienced. The ability to launch, control, and manage our Amazon instances from any device is a leap above any other cloud management or monitoring services."</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col s12 m12 l4">
-                            <div class="testimonial card center">
-                                <div class="card-title">
-                                    <img src="core/images/breck.png" class="avatar">
-                                    <h5>Breck Yunits</h5>
-                                    <h6>Co-founder and CEO at Nudge</h6>
-                                </div>
-                                <div class="card-content">
-                                    <p class="light">"It's very cool because this is a problem that I now have and will have every week for the next few years at least. You guys are building a toothbrush that will be a real help for a lot of people everyday!"</p>
-                                </div>
+                        <div class="col s8 offset-s2">
+                            <div class="slider">
+                                <ul class="slides">
+                                    <li><div class="col s12 m12 l12">
+                                            <div class="testimonial center">
+                                                <div class="card-title">
+                                                    <img src="core/images/varga.png" class="avatar">
+                                                    <h5>Gergely Varga</h5>
+                                                    <h6>Technical Director at 42droids Ltd</h6>
+                                                </div>
+                                                <div class="card-content">
+                                                    <p class="light">"It's very cool because this is a problem that I now have and will have every week for the next few years at least. You guys are building a toothbrush that will be a real help for a lot of people everyday!"</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li>
+                						<div class="col s12 m12 l12">
+                                            <div class="testimonial center">
+                                                <div class="card-title">
+                                                    <img src="core/images/eric_1.png" class="avatar">
+                                                    <h5>Eric Gonzales</h5>
+                                                    <h6>Network and Systems Support Specialist at Enspire Learning</h6>
+                                                </div>
+                                                <div class="card-content">
+                                                    <p class="light">"Since I began using mist.io, I have been able to respond to alerts and begin isolating issues and implementing changes before any customer impact is experienced. The ability to launch, control, and manage our Amazon instances from any device is a leap above any other cloud management or monitoring services."</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="col s12 m12 l12">
+                                            <div class="testimonial center">
+                                                <div class="card-title">
+                                                    <img src="core/images/breck.png" class="avatar">
+                                                    <h5>Breck Yunits</h5>
+                                                    <h6>Co-founder and CEO at Nudge</h6>
+                                                </div>
+                                                <div class="card-content">
+                                                    <p class="light">"It's very cool because this is a problem that I now have and will have every week for the next few years at least. You guys are building a toothbrush that will be a real help for a lot of people everyday!"</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </ul>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
+
+
+            <section class="section" id="faq">
+            <div class="container">
+                <div class="row">
+                    <div class="col s12 m12 l12 center wow fadeInUp">
+                        <div class="intro">
+                            <h3>Frequently Asked Questions</h3>
+                            <p>Got questions? We have answers.</p>
+                        </div>
+                    </div>
+                </div>
+                    
+                <div class="row left wow fadeInUp">
+                
+                    <!-- Q1 --> 
+                    <div class="col s12 m6 l6">                  
+                        <div class="iconbox content_anim1 animated fadeInUp">
+                            <h5>How does the free trial work?</h5>
+                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris</p>
+                        </div>
+                    </div>
+                    <!-- //Q1 -->
+                        
+                    <!-- Q2 --> 
+                    <div class="col s12 m6 l6">                 
+                        <div class="iconbox content_anim1 animated fadeInUp">
+                            <h5>Do I need to choose plan now?</h5>
+                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do.</p>
+                        </div>
+                    </div>
+                    <!-- //Q2 -->
+                        
+                </div>
+                
+                <div class="row align-left content_anim29 animated fadeInUp">
+                
+                    <!-- Q3 -->     
+                    <div class="col s12 m6 l6">                  
+                        <div class="iconbox content_anim1 animated fadeInUp">
+                            <h5>Can I switch plans later?</h5>
+                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                        </div>
+                    </div>
+                    <!-- //Q3 -->   
+                    
+                    <!-- Q4 --> 
+                    <div class="col s12 m6 l6">                   
+                        <div class="iconbox content_anim1 animated fadeInUp">
+                            <h5>What payment types do you accept?</h5>
+                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                        </div>
+                    </div>
+                    <!-- //Q4 -->   
+                    
+                </div>                
+            </div>  
+        </section>
+        <section class="section">
+            <div class="s12 m12 l12 center">
+                <h5>Sign up with us to gain access to all our features</h5>
+                <a href="#modalRegister" id="bottom-signup-button" class="btn-large waves-effect waves-light white-text black modal-trigger">Get Started</a>
+            </div>
+        </section>
 
             <section id="smallDivider" class="section">
                 <div class="container">
