@@ -89,43 +89,43 @@
                             <img src="core/images/providers/amazon.png">
                         </div>
                         <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/rackspace.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/digitalocean.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/softlayer.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/nephoscale.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/linode.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/hp.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/openstack.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
                             <img src="core/images/providers/gce.png">
                         </div>
                         <div class="col s6 m4 l4 center provider-icon">
                             <img src="core/images/providers/azure.png">
                         </div>
                         <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/vcloud.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/indonesian.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
                             <img src="core/images/providers/docker.png">
                         </div>
                         <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/openstack.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
                             <img src="core/images/providers/kvm.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/vcloud.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/softlayer.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/rackspace.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/digitalocean.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/linode.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/nephoscale.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/hp.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/indonesian.png">
                         </div>
                         <div class="col s6 m4 l4 center provider-icon">
                             <img src="core/images/providers/hostvirtual.png">
