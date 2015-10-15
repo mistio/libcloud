@@ -301,7 +301,7 @@
         <section class="section">
             <div class="s12 m12 l12 center">
                 <h5>Sign up with us to gain access to all our features</h5>
-                <a href="#modalRegister" id="top-signup-button" class="btn-large waves-effect waves-light white-text black modal-trigger">Get Started</a>
+                <a href="#modalRegister" id="bottom-signup-button" class="btn-large waves-effect waves-light white-text black modal-trigger">Get Started</a>
             </div>
         </section>
 
