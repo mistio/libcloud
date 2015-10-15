@@ -1,6 +1,7 @@
 <!doctype html>
 <html metal:define-macro="splash">
 <head>
+    <base href="/" />
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
 	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0"/>
     <meta content="open source cloud management monitoring &amp; automation from your mobile phone, tablet or laptop" name="DC.description" />

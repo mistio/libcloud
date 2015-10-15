@@ -200,8 +200,8 @@ var Mist = {
 			},
 			submitHandler : function (form) {
 				var myform        = $(form),
-				    name          = myform.find('input[name="name"]'),
-				    email         = myform.find('input[name="email"]'),
+				    name          = myform.find('input[name="name"]').val(),
+				    email         = myform.find('input[name="email"]').val(),
 				    inputs        = myform.find('input'),
 				    submit        = myform.find('button'),
 				    token         = Mist.promoUrlToken,
@@ -346,15 +346,15 @@ var Mist = {
 			},
 			submitHandler : function (form) {
 				var myform   = $(form),
-				    email    = myform.find('input[name="email"]'),
-				    password = myform.find('input[name="password"]'),
+				    email    = myform.find('input[name="email"]').val(),
+				    password = myform.find('input[name="password"]').val(),
 				    inputs   = myform.find('input'),
 				    submit   = myform.find('button'),
 				    service  = Mist.service,
 				    returnTo = Mist.returnTo;
 
 				myform.find('.help-block').remove();
-
+				console.log(email, password);
 				$.ajax({
 					url       : '/login',
 					type      : 'POST',
@@ -469,7 +469,7 @@ var Mist = {
 			},
 			submitHandler : function (form) {
 				var myform   = $(form),
-				    password = myform.find('input[name="password"]'),
+				    password = myform.find('input[name="password"]').val(),
 				    key      = Mist.key,
 				    inputs   = myform.find('input'),
 				    submit   = myform.find('button');
@@ -600,7 +600,7 @@ var Mist = {
 			},
 			submitHandler : function (form) {
 				var myform   = $(form),
-				    password = myform.find('input[name="password"]'),
+				    password = myform.find('input[name="password"]').val(),
 				    key      = Mist.key,
 				    inputs   = myform.find('input'),
 				    submit   = myform.find('button');
@@ -696,7 +696,7 @@ var Mist = {
 			},
 			submitHandler : function (form) {
 				var myform = $(form),
-				    email  = myform.find('input[name="email"]'),
+				    email  = myform.find('input[name="email"]').val(),
 				    inputs = myform.find('input'),
 				    submit = myform.find('button');
 
