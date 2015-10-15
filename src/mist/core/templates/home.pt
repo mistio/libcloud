@@ -242,7 +242,7 @@
             </section>
 
 
-            <section class="subsection" id="faq">
+            <section class="section" id="faq">
             <div class="container">
                 <div class="row">
                     <div class="col s12 m12 l12 center wow fadeInUp">
@@ -295,8 +295,14 @@
                     </div>
                     <!-- //Q4 -->   
                     
-                </div>
+                </div>                
             </div>  
+        </section>
+        <section class="section">
+            <div class="s12 m12 l12 center">
+                <h5>Sign up with us to gain access to all our features</h5>
+                <a href="#modalRegister" id="top-signup-button" class="btn-large waves-effect waves-light white-text black modal-trigger">Get Started</a>
+            </div>
         </section>
 
             <a href="#" class="btn-floating btn-large waves-effect waves-light" id="top"><i
