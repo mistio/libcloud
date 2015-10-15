@@ -700,7 +700,7 @@ def home(request):
             'tos': config.TOS,
             'token': token,
             'csrf_token': json.dumps(get_csrf_token(request)),
-            # 'signup': bool(token)
+            'signup': token ? 1 : 0
         }
 
     return render_to_response(
@@ -854,7 +854,7 @@ def login_get(request):
         raise BadRequestError("Invalid service '%s'." % service)
     except UserUnauthorizedError:
         return {
-            'login': True,
+            'login': 1,
             'service': service,
             'return_to': return_to,
             'layout': splash_layout(),
