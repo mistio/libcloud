@@ -137,9 +137,9 @@ nav ul li:last-child {
     margin-left: 10px;
 }
 
-nav ul li:last-child span {
+nav ul li:last-child span.sign-in {
     display: inline-block;
-    height: 2em;
+    padding-top: 1rem;
 }
 
 
@@ -245,11 +245,7 @@ nav .button-collapse i {
 }
 
 #features .col {
-	/*margin-bottom: 4rem;*/
 	min-height: 300px;
-}
-@media only screen and (min-width: 900px) {
-
 }
 
 /* Providers */
