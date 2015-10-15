@@ -142,6 +142,9 @@ nav ul li:last-child span.sign-in {
     padding-top: 1rem;
 }
 
+nav ul li:last-child:hover {
+    background-color: transparent;
+}
 
 nav ul li a:hover {
     background-color: rgba(0,0,0,.1);
@@ -155,6 +158,11 @@ nav ul a.btn {
     padding: 0 15px;
     background-color: #444 !important;
     color: #fff !important;
+}
+
+#nav-mobile.side-nav a.btn {
+    line-height: 3rem;
+    height: 3rem
 }
 
 nav .button-collapse {
@@ -328,7 +336,7 @@ nav .button-collapse i {
 #bottom-signup-button {
     background-color: #0099cc !important;
     margin-top: 1em;
-    margin-bottom: -.5em;
+    margin-bottom: .5em;
 }
 
 .no-credit-card {
@@ -348,7 +356,34 @@ footer.page-footer {
 footer.page-footer .footer-copyright {
 	background-color: rgba(51, 51, 51, 1);
 }
-
+footer.page-footer .contact-info {
+    font-size: 0.9em;
+    opacity: 0.84;
+}
+footer.page-footer .footer-logo {
+    margin-left: -15px;
+}
+.footer-links ul {
+    margin-top: 0;
+}
+.footer-links ul li {
+    display: inline;
+}
+.footer-links .left ul {
+    margin-left: -10px;
+}
+.footer-links .left ul {
+    margin-right: -10px;
+}
+.footer-links ul li a {
+    font-weight: 400;
+    opacity: 0.54;
+    padding: 0 10px;
+    transition: opacity .2s ease;
+}
+.footer-links ul li a:hover {
+    opacity: 1;
+}
 /* Toasts */
 
 #toast-container {
@@ -682,7 +717,8 @@ textarea.materialize-textarea:focus:not([readonly]) {
 #tumblr-badge {
     float: right;
     position: relative;
-    width: 100%;
+    width: 300px;
+    max-width: 100%;
     background: #fff;
     line-height: 1.34em;
     border-radius: 5px;
@@ -717,7 +753,12 @@ textarea.materialize-textarea:focus:not([readonly]) {
     text-decoration: underline;
 }
 .footer-social {
-    float: right;
-    width: 500px;
     clear: both;
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+}
+.footer-social > div ,
+.footer-social-element {
+    display: inline;
+    margin-right: 10px;
 }

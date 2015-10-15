@@ -53,19 +53,19 @@
 
                             <p class="light">Orchestrate repeatable deployments,<br /> automate common responses.</p>
                         </div>
-                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="600ms" data-wow-offset="100">
+                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="600ms" data-wow-offset="0">
                             <i class="mdi-file-cloud-done medium"></i>
                             <h5 class="light">Break free from lock-in</h5>
 
                             <p class="light">Get the best out of each vendor,<br /> keep your options open.</p>
                         </div>
-                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="800ms" data-wow-offset="100">
+                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="800ms" data-wow-offset="0">
                             <i class="mdi-action-accessibility medium"></i>
                             <h5 class="light">Come as you are</h5>
 
                             <p class="light">No need to migrate your machines.<br /> Maintain your legacy &amp; the state of the art.</p>
                         </div>
-                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="1s" data-wow-offset="100">
+                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="1s" data-wow-offset="0">
                             <i class="mdi-hardware-security medium"></i>
                             <h5 class="light">Stay secure</h5>
 

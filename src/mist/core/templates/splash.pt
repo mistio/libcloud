@@ -97,6 +97,7 @@
                         <li><a href="/pricing" class="waves-effect waves-light">Pricing</a></li>
                         <li><a href="http://docs.mist.io/" class="waves-effect waves-light" target="_blank">Docs</a></li>
                         <li><a href="http://blog.mist.io/" class="waves-effect waves-light" target="_blank">Blog</a></li>
+                        <li><a class="waves-effect waves-light" target="_blank" href="http://mistio.workable.com/">Jobs</a></li>
                         <li><span class="sign-in"><a href="#modalLogin" class="btn white text-black waves-effect waves-light modal-trigger">Sign In</a></span></li>
                     </ul>
 
@@ -106,7 +107,8 @@
                         <li><a href="/pricing" class="waves-effect waves-light">Pricing</a></li>
                         <li><a href="http://docs.mist.io/" class="waves-effect waves-light" target="_blank">Docs</a></li>
                         <li><a href="http://blog.mist.io/" class="waves-effect waves-light" target="_blank">Blog</a></li>
-                        <li><a href="#modalLogin" class="waves-effect waves-light modal-trigger">Sign In</a></li>
+                        <li><a class="waves-effect waves-light" target="_blank" href="http://mistio.workable.com/">Jobs</a></li>
+                        <li><a href="#modalLogin" class="btn white text-black waves-effect waves-light modal-trigger">Sign In</a></li>
                     </ul>
                     <a href="#" data-activates="nav-mobile" class="button-collapse"><i class="mdi-navigation-menu"></i></a>
                 </div>
@@ -123,45 +125,52 @@
                     <div class="footer-logo">
                         <img src="core/logo_alt_dark.png" />
                     </div>
-
-                    <p><i class="mdi-communication-phone tiny"></i> +1-650-605-3299 <br /><i class="mdi-communication-email tiny"></i> info<img src="/core/at.png" />mist.io</p>
-                    <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>
+                    <div class="contact-info">
+                        <p><i class="mdi-communication-phone tiny"></i> +1-650-605-3299 <br /><i class="mdi-communication-email tiny"></i> info<img src="/core/at.png" />mist.io</p>
+                        <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>                        
+                    </div>
+                    
                 </div>
-                <div class="col l3 s12">
+                <div class="col l3 s6">
                     <div class="footer-tweet"></div>
-<!--                     <h5 class="white-text">Links</h5>
-                    <ul>
-                        <li><a class="white-text modal-trigger" href="#modalTermsofService">Terms of Service</a></li>
-                        <li><a class="white-text modal-trigger" href="#modalPrivacyPolicy">Privacy Policy</a></li>
-                        <li><a class="white-text" href="/pledge">Pledge</a></li>
-                        <li><a class="white-text" href="#!">Link 4</a></li>
-                    </ul> -->
+                    <div class="footer-social"></div>
                 </div>
-                <div class="col l3 s12">
+                <div class="col l3 s6">
                     <div id="tumblr-badge" class="box-round">
                         <div id="tumblr-header">
                             <h1><a title="mist.io blog" href="http://blog.mist.io" target="_blank">Blog</a></h1>
                         </div>
                         <div id="tumblr-content"></div>
                     </div>
-                    
-<!--                     <h5 class="white-text">Links</h5>
-                    <ul>
-                        <li><a class="white-text" href="#!">Link 1</a></li>
-                        <li><a class="white-text" href="#!">Link 2</a></li>
-                        <li><a class="white-text" href="#!">Link 3</a></li>
-                        <li><a class="white-text" href="#!">Link 4</a></li>
-                    </ul> -->
                 </div>
-                <div class="col l12 s12">
-                    <div class="footer-social"></div>
-                </div>
+                
             </div>
         </div>
-        <div class="footer-copyright">
-            <div class="container center">
+        <div class="footer-copyright footer-links">
+           <!--  <div class="container center">
                 Mist.io &copy; 2015, all rights reserved
-            </div>
+            </div> -->
+     
+                <div class="container">
+                    <div class="col s12 l6 left">
+                        <ul>
+                            <li><a class="white-text" href="/">Home</a></li>
+                            <li><a class="white-text" href="/about">About</a></li>
+                            <li><a class="white-text" href="/pricing">Pricing</a></li>
+                            <li><a class="white-text" href="http://docs.mist.io/">Docs</a></li>
+                            <li><a class="white-text" href="http://blog.mist.io/">Blog</a></li>
+                            <li><a class="white-text" href="http://mistio.workable.com/">Jobs</a></li>
+                        </ul>
+                    </div>
+                    <div class="col s12 l6 right">
+                        <ul>
+                            <li><a class="white-text modal-trigger" href="#modalTermsofService">Terms of Service</a></li>
+                            <li><a class="white-text modal-trigger" href="#modalPrivacyPolicy">Privacy Policy</a></li>
+                            <li><a class="white-text" href="/pledge">Pledge</a></li>
+                        </ul>
+                    </div>                
+                </div>
+
         </div>
     </footer>
 
