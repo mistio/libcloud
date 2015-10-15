@@ -428,7 +428,16 @@ footer.page-footer {
 	display: none;
 }
 
-.social-statement a {
+.modal .social-statement a {
+	text-decoration: underline;
+}
+
+.modal .terms {
+	font-size: 1rem;
+	margin-bottom: 0;
+}
+
+.modal .terms a {
 	text-decoration: underline;
 }
 

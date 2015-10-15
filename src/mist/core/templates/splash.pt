@@ -193,6 +193,8 @@
                     <button type="submit" class="btn-large black white-text">Sign Up</button>
                 </div>
             </form>
+
+            <p class="center terms">By signing up, you agree to our <a href="#modalTermsofService" class="modal-trigger">terms of service.</a></p>
         </div>
     </div>
 
