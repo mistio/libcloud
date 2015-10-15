@@ -41,26 +41,26 @@
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="200ms" data-wow-offset="100">
                             <div>
-                                <i class="mdi-action-trending-up medium"></i>
+                                <i class="mdi-action-visibility medium"></i>
                                 <h5 class="light">Monitor everything</h5>
 
                                 <p class="light">Actionable, real time analytics<br /> of system &amp; app metrics.</p>
                             </div>
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="400ms" data-wow-offset="100">
-                            <i class="mdi-action-assignment-turned-in medium"></i>
+                            <i class="mdi-action-cached medium"></i>
                             <h5 class="light">Simplify your workflows</h5>
 
                             <p class="light">Orchestrate repeatable deployments,<br /> automate common responses.</p>
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="600ms" data-wow-offset="100">
-                            <i class="mdi-file-cloud-queue medium"></i>
+                            <i class="mdi-file-cloud-done medium"></i>
                             <h5 class="light">Break free from lock-in</h5>
 
                             <p class="light">Get the best out of each vendor,<br /> keep your options open.</p>
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="800ms" data-wow-offset="100">
-                            <i class="mdi-device-devices medium"></i>
+                            <i class="mdi-action-accessibility medium"></i>
                             <h5 class="light">Come as you are</h5>
 
                             <p class="light">No need to migrate your machines.<br /> Maintain your legacy &amp; the state of the art.</p>
@@ -251,51 +251,51 @@
                         </div>
                     </div>
                 </div>
-                    
+
                 <div class="row left wow fadeInUp">
-                
-                    <!-- Q1 --> 
-                    <div class="col s12 m6 l6">                  
+
+                    <!-- Q1 -->
+                    <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
                             <h5>How does the free trial work?</h5>
                             <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris</p>
                         </div>
                     </div>
                     <!-- //Q1 -->
-                        
-                    <!-- Q2 --> 
-                    <div class="col s12 m6 l6">                 
+
+                    <!-- Q2 -->
+                    <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
                             <h5>Do I need to choose plan now?</h5>
                             <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do.</p>
                         </div>
                     </div>
                     <!-- //Q2 -->
-                        
+
                 </div>
-                
+
                 <div class="row align-left content_anim29 animated fadeInUp">
-                
-                    <!-- Q3 -->     
-                    <div class="col s12 m6 l6">                  
+
+                    <!-- Q3 -->
+                    <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
                             <h5>Can I switch plans later?</h5>
                             <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
                         </div>
                     </div>
-                    <!-- //Q3 -->   
-                    
-                    <!-- Q4 --> 
-                    <div class="col s12 m6 l6">                   
+                    <!-- //Q3 -->
+
+                    <!-- Q4 -->
+                    <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
                             <h5>What payment types do you accept?</h5>
                             <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
                         </div>
                     </div>
-                    <!-- //Q4 -->   
-                    
-                </div>                
-            </div>  
+                    <!-- //Q4 -->
+
+                </div>
+            </div>
         </section>
 
         <section class="section">
@@ -315,51 +315,51 @@
                         </div>
                     </div>
                 </div>
-                    
+
                 <div class="row left wow fadeInUp">
-                
-                    <!-- Q1 --> 
-                    <div class="col s12 m6 l6">                  
+
+                    <!-- Q1 -->
+                    <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
                             <h5>How does the free trial work?</h5>
                             <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris</p>
                         </div>
                     </div>
                     <!-- //Q1 -->
-                        
-                    <!-- Q2 --> 
-                    <div class="col s12 m6 l6">                 
+
+                    <!-- Q2 -->
+                    <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
                             <h5>Do I need to choose plan now?</h5>
                             <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do.</p>
                         </div>
                     </div>
                     <!-- //Q2 -->
-                        
+
                 </div>
-                
+
                 <div class="row align-left content_anim29 animated fadeInUp">
-                
-                    <!-- Q3 -->     
-                    <div class="col s12 m6 l6">                  
+
+                    <!-- Q3 -->
+                    <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
                             <h5>Can I switch plans later?</h5>
                             <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
                         </div>
                     </div>
-                    <!-- //Q3 -->   
-                    
-                    <!-- Q4 --> 
-                    <div class="col s12 m6 l6">                   
+                    <!-- //Q3 -->
+
+                    <!-- Q4 -->
+                    <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
                             <h5>What payment types do you accept?</h5>
                             <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
                         </div>
                     </div>
-                    <!-- //Q4 -->   
-                    
-                </div>                
-            </div>  
+                    <!-- //Q4 -->
+
+                </div>
+            </div>
         </section>
 
         <section class="section">
