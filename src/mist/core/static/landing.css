@@ -190,36 +190,56 @@ nav .button-collapse i {
 
 #banner .home_mockups {
 	position: relative;
-	margin-top: 1rem;
-	margin-bottom: 1rem;
+	margin-top: 2rem;
+	margin-bottom: 0;
 	z-index: 3;
+}
+#banner .row {
+	margin-bottom: 0;
 }
 
 #banner .home_mockups img {
 	margin: 0 auto;
-	width: 700px;
+	/*width: auto;*/
+	/*transform: scale(.7);*/
 }
+
+/*.imac {
+	width: 1179px;
+	height: 938px;
+}
+.ipad {
+	width: 664px;
+	height: 489px;
+}
+.iphone {
+	width: 235px;
+	height: 407px;
+}*/
+
 
 .left-mockup,
 .right-mockup {
 	position: absolute;
-	bottom: 0;
+	bottom: -2px;
 	z-index: 2;
 }
 
 .center-mockup {
 	position: relative;
-	width: 600px;
+	/*width: 600px;*/
 }
-.left-mockup {
-	width: 400px;
-	left: 100px;
-	bottom: -30px;
+
+.imac {
+	bottom: 0;
 }
-.right-mockup {
-	width: 100px;
-	right: 250px;
-	bottom: -30px;
+
+.iphone {
+	right: 0;
+}
+
+.ipad {
+	left: -6.8%;
 }
 
 /* Features */
