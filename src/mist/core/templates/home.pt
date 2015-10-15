@@ -198,24 +198,10 @@
                                                 <div class="card-title">
                                                     <img src="core/images/iben.jpg" class="avatar">
                                                     <h5>Iben Rodriguez</h5>
-                                                    <h6>Technical Director at 42droids Ltd</h6>
+                                                    <h6>Principal Architect, Cloud and Virtualization - Spirent Communications</h6>
                                                 </div>
                                                 <div class="card-content">
-                                                    <p class="light">"It's very cool because this is a problem that I now have and will have every week for the next few years at least. You guys are building a toothbrush that will be a real help for a lot of people everyday!"</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </li>
-                                    <li>
-                						<div class="col s12 m12 l12">
-                                            <div class="testimonial center">
-                                                <div class="card-title">
-                                                    <img src="core/images/eric_1.png" class="avatar">
-                                                    <h5>Eric Gonzales</h5>
-                                                    <h6>Network and Systems Support Specialist at Enspire Learning</h6>
-                                                </div>
-                                                <div class="card-content">
-                                                    <p class="light">"Since I began using mist.io, I have been able to respond to alerts and begin isolating issues and implementing changes before any customer impact is experienced. The ability to launch, control, and manage our Amazon instances from any device is a leap above any other cloud management or monitoring services."</p>
+                                                    <p class="light">"Mist.io in an integral part of our development, test, and production operational programs in the Spirent VCT lab."</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -224,12 +210,26 @@
                                         <div class="col s12 m12 l12">
                                             <div class="testimonial center">
                                                 <div class="card-title">
-                                                    <img src="core/images/breck.png" class="avatar">
-                                                    <h5>Breck Yunits</h5>
-                                                    <h6>Co-founder and CEO at Nudge</h6>
+                                                    <img src="core/images/ethan.jpg" class="avatar">
+                                                    <h5>Ethan Jucovy</h5>
+                                                    <h6>Lead Technical Architect - Progressive Change Campaign Committee</h6>
                                                 </div>
                                                 <div class="card-content">
-                                                    <p class="light">"It's very cool because this is a problem that I now have and will have every week for the next few years at least. You guys are building a toothbrush that will be a real help for a lot of people everyday!"</p>
+                                                    <p class="light">"Mist.io saved me headaches and probably hours of work at least three times in the last week, with totally different use cases each time"</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="col s12 m12 l12">
+                                            <div class="testimonial center">
+                                                <div class="card-title">
+                                                    <img src="core/images/eric_1.png" class="avatar">
+                                                    <h5>Eric Gonzales</h5>
+                                                    <h6>Network and Systems Support Specialist - Enspire Learning</h6>
+                                                </div>
+                                                <div class="card-content">
+                                                    <p class="light">"Since I began using mist.io, I have been able to respond to alerts and begin isolating issues and implementing changes before any customer impact is experienced. The ability to launch, control, and manage our Amazon instances from any device is a leap above any other cloud management or monitoring services."</p>
                                                 </div>
                                             </div>
                                         </div>
