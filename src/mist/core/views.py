@@ -1586,28 +1586,95 @@ def star_image(request):
     return response
 
 
-@view_config(route_name='machine_metadata', request_method='DELETE',
-             renderer='json')
-def delete_machine_metadata(request):
+@view_config(route_name='machine_tags', request_method='GET', renderer='json')
+def list_machine_tags(request):
+    "List tags for machine"
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    kwargs = {}
+    kwargs['backend_id'] = backend_id
+    kwargs['machine_id'] = machine_id
+    tags = mist.core.methods.list_tags(user, resource_type='machine', **kwargs)
+    return tags
 
-    response = mist.io.views.delete_machine_metadata(request)
+
+@view_config(route_name='machine_tags', request_method='POST',
+             renderer='json')
+def set_machine_tags(request):
+    "Sets tags for machine"
 
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
-    key = "%s/backends/%s/machines" % (user.email, backend_id)
-    clear_cache(key)
+    machine_id = request.matchdict['machine']
+    try:
+        tags = request.json_body['tags']
+    except:
+        raise BadRequestError('tags should be list of tags')
+    if type(tags) != list:
+        raise BadRequestError('tags should be list of tags')
+
+    kwargs = {}
+    kwargs['backend_id'] = backend_id
+    kwargs['machine_id'] = machine_id
+
+    tags = mist.core.methods.set_tags(user, tags, resource_type='machine', **kwargs)
+
+
+    return tags
+
+
+@view_config(route_name='machine_tag', request_method='PUT',
+             renderer='json')
+def set_machine_tag(request):
+    "Set a tag on the db"
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    tag = request.matchdict['tag']
+    try:
+        tag_value = request.json_body['value']
+    except:
+        raise BadRequestError('no value provided')
+
+    if type(tag_value) not in [str, unicode]:
+        raise BadRequestError('value should be a string')
+
+
+    kwargs = {}
+    kwargs['backend_id'] = backend_id
+    kwargs['machine_id'] = machine_id
+
+    response = mist.core.methods.set_tag(user, tag, tag_value, resource_type='machine', **kwargs)
 
     return response
 
 
-@view_config(route_name='machine_metadata', request_method='POST',
+@view_config(route_name='machine_tag', request_method='DELETE',
              renderer='json')
-def set_machine_metadata(request):
-
-    response = mist.io.views.set_machine_metadata(request)
+def delete_machine_tag(request):
+    " Deletes a tag from the provider and from the db"
 
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    tag = request.matchdict['tag']
+    kwargs = {}
+    kwargs['backend_id'] = backend_id
+    kwargs['machine_id'] = machine_id
+
+    try:
+        response = mist.core.methods.delete_tag(user, tag, resource_type='machine', **kwargs)
+    except:
+        response = True
+        pass
+
+    if config.SAVE_TAGS_ON_PROVIDER:
+        # delete from provider
+        try:
+            mist.io.views.delete_machine_tag(request)
+        except:
+            pass
     key = "%s/backends/%s/machines" % (user.email, backend_id)
     clear_cache(key)
 
@@ -1628,6 +1695,16 @@ def list_machines(request):
         except Exception as e:
             log.error('Cannot update machine count for user %s: %r' %
                       (user.email, e))
+
+    for machine in machines:
+        kwargs = {}
+        kwargs['backend_id'] = backend_id
+        kwargs['machine_id'] = machine.get('id')
+        mistio_tags = mist.core.methods.list_tags(user, resource_type='machine', **kwargs)
+        mistio_tags = [json.dumps(tag) for tag in mistio_tags]
+        for tag in mistio_tags:
+            machine['tags'].append(tag)
+        # FIXME: improve
 
     return machines
 
