@@ -31,7 +31,8 @@
     "jquery-validation": "jquery-validate#~1.14.0",
     "wow": "~1.1.2",
     "font-awesome": "~4.4.0",
-    "masonry": "~3.3.2"
+    "masonry": "~3.3.2",
+    "imagesloaded": "~3.1.8"
   },
   "resolutions": {
     "jquery": "~2.1.4",

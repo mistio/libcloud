@@ -28,17 +28,12 @@ var Mist = {
 		this.passwordSet();
 		this.passwordReset();
 		this.passwordRequestReset();
+        this.testimonials();
+        this.teamGrid();
 		this.animations();
 		this.sideNav();
 		this.scrollTop();
 		this.scrollTo();
-		$('.slider').slider();
-		$('.slider').slider('pause');
-        $('.team-grid').masonry({
-            // options
-            columnWidth: '.col',
-            itemSelector: '.col'
-        });
 	},
 	// Pass data from backend
 	setUserData  : function (name, email) {
@@ -130,13 +125,8 @@ var Mist = {
         ', social_shown = false;
 
         $(document).scroll(function() {
-            if (!$('#providers').length) {
-                // Prevents the following code from running in pricing page
-                return;
-            }
-
-            var target = $('#providers').offset().top - $(window).height();
-            if ($(window).scrollTop() >= target && !social_shown) {
+            // var target = $('#providers').offset().top - $(window).height();
+            if ($(window).scrollTop() >= 500 && !social_shown) {
                 $('.footer-social').html(social);
                 $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
 
@@ -783,6 +773,24 @@ var Mist = {
 	},
 
 	// Template's Functions
+    testimonials: function () {
+        $('.slider').slider();
+        $('.slider').slider('pause');
+    },
+    teamGrid: function () {
+        $('.team-grid').masonry({
+            columnWidth: '.col',
+            itemSelector: '.col'
+        });
+
+        var $grid = $('.team-grid').imagesLoaded( function() {
+          // init Masonry after all images have loaded
+            $grid.masonry({
+                columnWidth: '.col',
+                itemSelector: '.col'
+            });
+        });
+    },
 	animations: function () {
 		var scroll = $(window).scrollTop();
 		if (scroll > 0) {
