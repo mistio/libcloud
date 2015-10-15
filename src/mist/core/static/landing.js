@@ -202,8 +202,7 @@ var Mist = {
 				var myform        = $(form),
 				    name          = myform.find('input[name="name"]').val(),
 				    email         = myform.find('input[name="email"]').val(),
-				    inputs        = myform.find('input'),
-				    submit        = myform.find('button'),
+				    inputs        = myform.find('input, button'),
 				    token         = Mist.promoUrlToken,
 				    selected_plan = sessionStorage.getItem('selectedPlan');
 
@@ -348,8 +347,7 @@ var Mist = {
 				var myform   = $(form),
 				    email    = myform.find('input[name="email"]').val(),
 				    password = myform.find('input[name="password"]').val(),
-				    inputs   = myform.find('input'),
-				    submit   = myform.find('button'),
+				    inputs   = myform.find('input, button'),
 				    service  = Mist.service,
 				    returnTo = Mist.returnTo;
 
@@ -371,7 +369,7 @@ var Mist = {
 						sessionStorage.setItem('promo', null);
 
 						// Redirect user
-						if (redirectTo) {
+						if (returnTo) {
 							window.location.reload();
 						}
 						else if (data.redirect) {
@@ -471,8 +469,7 @@ var Mist = {
 				var myform   = $(form),
 				    password = myform.find('input[name="password"]').val(),
 				    key      = Mist.key,
-				    inputs   = myform.find('input'),
-				    submit   = myform.find('button');
+				    inputs   = myform.find('input, button');
 
 				myform.find('.help-block').remove();
 
@@ -527,12 +524,10 @@ var Mist = {
 					beforeSend: function () {
 						myform.prepend('<p class="text-center text-blue spinner"><i class="fa fa-refresh fa-spin fa-2x"></i></p>');
 						inputs.prop("disabled", true);
-						submit.button('loading');
 					},
 					complete  : function () {
 						myform.find('.spinner').remove();
 						inputs.prop("disabled", false);
-						submit.button('reset');
 					}
 				});
 			}
@@ -602,8 +597,7 @@ var Mist = {
 				var myform   = $(form),
 				    password = myform.find('input[name="password"]').val(),
 				    key      = Mist.key,
-				    inputs   = myform.find('input'),
-				    submit   = myform.find('button');
+				    inputs   = myform.find('input, button');
 
 				myform.find('.help-block').remove();
 
@@ -697,8 +691,7 @@ var Mist = {
 			submitHandler : function (form) {
 				var myform = $(form),
 				    email  = myform.find('input[name="email"]').val(),
-				    inputs = myform.find('input'),
-				    submit = myform.find('button');
+				    inputs = myform.find('input, button');
 
 				myform.find('.help-block').remove();
 
