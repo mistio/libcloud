@@ -220,7 +220,6 @@
                     <div class="col s12 m12 l12 center wow fadeInUp">
                         <div class="intro">
                             <h3>Frequently Asked Questions</h3>
-                            <p>Got questions? We have answers.</p>
                         </div>
                     </div>
                 </div>
@@ -230,8 +229,8 @@
                     <!-- Q1 -->
                     <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
-                            <h5>How does the free trial work?</h5>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris</p>
+                            <h5>How do I use it?</h5>
+                            <p class="light">The easiest way to get started with Mist.io is to <a href="#modalRegister" class="modal-trigger">sign up</a> to the freemium SaaS version. </p>
                         </div>
                     </div>
                     <!-- //Q1 -->
@@ -239,21 +238,19 @@
                     <!-- Q2 -->
                     <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
-                            <h5>Do I need to choose plan now?</h5>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do.</p>
+                            <h5>Can I install it on-premise?</h5>
+                            <p class="light">Yes! There is an Enterprise edition a <a href="https://github.com/mistio/mist.io">Community Supported Open Source</a> one. </p>
                         </div>
                     </div>
                     <!-- //Q2 -->
-
                 </div>
 
                 <div class="row left wow fadeInUp">
-
                     <!-- Q3 -->
                     <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
-                            <h5>Can I switch plans later?</h5>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                            <h5>How much does it cost?</h5>
+                            <p class="light">You can get started for free for up to 1 machine and 1 week data retention and grow depending on your needs. See the <a href="pricing">pricing</a> page for more information on plans.</p>
                         </div>
                     </div>
                     <!-- //Q3 -->
@@ -261,8 +258,8 @@
                     <!-- Q4 -->
                     <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
-                            <h5>What payment types do you accept?</h5>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                            <h5>What about security?</h5>
+                            <p class="light">Security has been a top priority for Mist.io since before the first line of code. We perform continuous auditing of code &amp; infrastructure and follow internal processes designed to maximize security.</p>
                         </div>
                     </div>
                     <!-- //Q4 -->
@@ -273,7 +270,7 @@
 
         <section id="bottom-signup" class="section">
             <div class="s12 m12 l12 center">
-                <h5>Run DevOps like a boss</h5>
+                <h5>Run DevOps like a boss. Start today.</h5>
                 <a href="#modalRegister" id="bottom-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Sign up to mist.io</a>
                 <p class="no-credit-card">No credit card required</p>
             </div>

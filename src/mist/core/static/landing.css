@@ -27,6 +27,10 @@ a {
     color: #444;
 }
 
+p a {
+    color: #0099cc;
+}
+
 h5 {
     line-height: 140%;
 }
