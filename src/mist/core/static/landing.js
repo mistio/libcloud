@@ -127,7 +127,6 @@ var Mist = {
 
 		$('.modal-trigger').leanModal({
 			complete: function () {
-				console.log('complete');
 				$('.modal-content')
 					.find('#loginForm, #registerForm, .social-statement, form .progress').hide(0).end()
 					.find('.email-btn, .social-buttons').show(0).end()
@@ -136,6 +135,10 @@ var Mist = {
 					.find('label').removeClass('active').end()
 					.find('.help-block').remove();
 			}
+		});
+
+		$('.terms a').leanModal({
+			opacity: 0
 		});
 	},
 	register            : function () {
