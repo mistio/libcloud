@@ -157,9 +157,9 @@
                             <li><a class="white-text" href="/">Home</a></li>
                             <li><a class="white-text" href="/about">About</a></li>
                             <li><a class="white-text" href="/pricing">Pricing</a></li>
-                            <li><a class="white-text" href="http://docs.mist.io/">Docs</a></li>
-                            <li><a class="white-text" href="http://blog.mist.io/">Blog</a></li>
-                            <li><a class="white-text" href="http://mistio.workable.com/">Jobs</a></li>
+                            <li><a class="white-text" href="http://docs.mist.io/" target="_blank">Docs</a></li>
+                            <li><a class="white-text" href="http://blog.mist.io/" target="_blank">Blog</a></li>
+                            <li><a class="white-text" href="http://mistio.workable.com/" target="_blank">Jobs</a></li>
                         </ul>
                     </div>
                     <div class="col s12 m12 l6 right">
