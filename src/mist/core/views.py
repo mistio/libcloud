@@ -1052,7 +1052,7 @@ def reset_password(request):
                 'layout': splash_layout(),
                 'privacy_policy': config.PRIVACY_POLICY,
                 'tos': config.TOS,
-                'pw_reset': True
+                'pw_reset': 1
             },
             request=request
         )
@@ -1096,7 +1096,7 @@ def set_password(request):
                 'layout': splash_layout(),
                 'privacy_policy': config.PRIVACY_POLICY,
                 'tos': config.TOS,
-                'pw_set': True
+                'pw_set': 1
             },
             request=request
         )
