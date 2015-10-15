@@ -360,7 +360,7 @@ footer.page-footer .footer-copyright {
 
     background-color: rgba(51, 51, 51, 1);
     border-bottom: 30px solid #222;
-    height: 80px;
+    height: auto;
     line-height: 50px;
 }
 footer.page-footer .contact-info {
@@ -372,6 +372,7 @@ footer.page-footer .footer-logo {
 }
 .footer-links ul {
     margin-top: 0;
+    margin-bottom: 0;
 }
 .footer-links ul li {
     display: inline;
@@ -379,8 +380,30 @@ footer.page-footer .footer-logo {
 .footer-links .left ul {
     margin-left: -10px;
 }
-.footer-links .left ul {
+.footer-links .right ul {
     margin-right: -10px;
+}
+@media only screen and (max-width: 799px) {
+    .footer-links .footer-copyright ul {
+        line-height: 35px;
+    }
+    .footer-links .left,
+    .footer-links .right {
+        width: 100%;
+        text-align: center;
+    }
+    .footer-links .left {
+        margin-top: 10px;
+    }
+   .footer-links .right {
+        margin-bottom: 10px;
+    }
+    .footer-links .left ul {
+        margin-left: 0;
+    }
+    .footer-links .right ul {
+        margin-right: 0;
+    }
 }
 .footer-links ul li a {
     font-weight: 400;
