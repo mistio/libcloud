@@ -194,6 +194,14 @@ module.exports = function(grunt) {
                     force: true
                 }
             },
+            masonry: {
+                target: '../bower_components/masonry/',
+                link: 'dist/masonry',
+                options: {
+                    overwrite: true,
+                    force: true
+                }
+            },
             images: {
                 target: '../src/mist.io/src/mist/io/static/images',
                 link: 'dist/images',
@@ -294,6 +302,7 @@ module.exports = function(grunt) {
         'symlink:animate',
         'symlink:wow',
         'symlink:font_awesome',
+        'symlink:masonry',
         'symlink:images',
         'symlink:fonts',
         'symlink:states',

@@ -34,6 +34,11 @@ var Mist = {
 		this.scrollTo();
 		$('.slider').slider();
 		$('.slider').slider('pause');
+        $('.team-grid').masonry({
+            // options
+            columnWidth: '.col',
+            itemSelector: '.col'
+        });
 	},
 	// Pass data from backend
 	setUserData  : function (name, email) {

@@ -30,7 +30,8 @@
     "animate.css": "~3.4.0",
     "jquery-validation": "jquery-validate#~1.14.0",
     "wow": "~1.1.2",
-    "font-awesome": "~4.4.0"
+    "font-awesome": "~4.4.0",
+    "masonry": "~3.3.2"
   },
   "resolutions": {
     "jquery": "~2.1.4",
