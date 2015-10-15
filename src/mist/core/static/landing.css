@@ -134,7 +134,14 @@ nav ul a.btn.waves-effect {
 
 nav ul li:last-child {
 	margin-left: 10px;
+	display: table;
 }
+
+nav ul li:last-child span {
+	display: table-cell;
+	vertical-align: middle;
+}
+
 
 nav ul li a:hover {
 	background-color: rgba(0,0,0,.1);
@@ -200,23 +207,7 @@ nav .button-collapse i {
 
 #banner .home_mockups img {
 	margin: 0 auto;
-	/*width: auto;*/
-	/*transform: scale(.7);*/
 }
-
-/*.imac {
-	width: 1179px;
-	height: 938px;
-}
-.ipad {
-	width: 664px;
-	height: 489px;
-}
-.iphone {
-	width: 235px;
-	height: 407px;
-}*/
-
 
 .left-mockup,
 .right-mockup {
@@ -227,7 +218,6 @@ nav .button-collapse i {
 
 .center-mockup {
 	position: relative;
-	/*width: 600px;*/
 }
 
 .imac {
