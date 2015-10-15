@@ -41,13 +41,13 @@ var Mist = {
 	setDefault   : function () {
 		// Default variables passed by the backend
 		Mist.promoUrlToken = (window.PROMO_TOKEN === undefined) ? null : window.PROMO_TOKEN;
-		Mist.service       = (window.service === undefined) ? null : window.service;
-		Mist.returnTo      = (window.return_to === undefined) ? null : window.return_to;
+		Mist.service       = (window.SERVICE === undefined) ? null : window.SERVICE;
+		Mist.returnTo      = (window.RETURN_TO === undefined) ? null : window.RETURN_TO;
 		Mist.key           = window.location.search.split('?key=')[1];
-		Mist.pw_reset      = (window.pw_reset === undefined) ? null : window.pw_reset;
-		Mist.pw_set        = (window.pw_set === undefined) ? null : window.pw_set;
-		Mist.login         = (window.login === undefined) ? null : window.login;
-		Mist.signup        = (window.signup === undefined) ? null : window.signup;
+		Mist.pw_reset      = (window.PW_RESET === undefined) ? null : window.PW_RESET;
+		Mist.pw_set        = (window.PW_SET === undefined) ? null : window.PW_SET;
+		Mist.login         = (window.LOGIN === undefined) ? null : window.LOGIN;
+		Mist.signup        = (window.SIGNUP === undefined) ? null : window.SIGNUP;
 	},
 	handleDefault: function () {
 		// Handle variables passed by backend accordingly
