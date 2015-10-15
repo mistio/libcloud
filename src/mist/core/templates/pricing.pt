@@ -1,7 +1,7 @@
 <html metal:use-macro="layout">
 
     <head metal:fill-slot="head">
-        <title>mist.io :: cloud management in your pocket ::</title>
+        <title>mist.io :: govern your clouds ::</title>
         <script src="https://code.jquery.com/jquery-2.0.3.min.js"></script>
         <script src="/core/pricing.js"></script>
     </head>

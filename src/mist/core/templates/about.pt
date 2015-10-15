@@ -1,7 +1,7 @@
 <html metal:use-macro="layout">
     <head metal:fill-slot="head">
         <title>
-            mist.io :: cloud management in your pocket ::
+            mist.io :: govern your clouds ::
         </title>
     </head>
     <body>
