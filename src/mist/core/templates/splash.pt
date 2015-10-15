@@ -999,6 +999,7 @@
     <script type="text/javascript" src="resources/dist/wow/wow.min.js"></script>
     <script type="text/javascript" src="resources/dist/Materialize/dist/js/materialize.min.js"></script>
     <script type="text/javascript" src="resources/dist/masonry/dist/masonry.pkgd.min.js"></script>
+    <script type="text/javascript" src="resources/dist/imagesloaded/imagesloaded.pkgd.min.js"></script>
     <script type="text/javascript" src="core/landing.js"></script>
 
     <!-- begin olark code -->
