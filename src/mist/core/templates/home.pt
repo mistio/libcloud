@@ -241,6 +241,7 @@
                 </div>
             </section>
 
+<<<<<<< HEAD
 
             <section class="section" id="faq">
             <div class="container">
@@ -312,10 +313,71 @@
                             <h4 class="light">Sth clever must be put here</h4>
                             <a href="#modalRegister" id="bottom-signup-button"
                            class="btn-large waves-effect waves-light white-text blue modal-trigger">Get Started</a>
+=======
+
+            <section class="section" id="faq">
+            <div class="container">
+                <div class="row">
+                    <div class="col s12 m12 l12 center wow fadeInUp">
+                        <div class="intro">
+                            <h3>Frequently Asked Questions</h3>
+                            <p>Got questions? We have answers.</p>
+>>>>>>> cb9a34aac16085f25619d14f5b15e9a79bd65836
                         </div>
                     </div>
                 </div>
-            </section>
+                    
+                <div class="row left wow fadeInUp">
+                
+                    <!-- Q1 --> 
+                    <div class="col s12 m6 l6">                  
+                        <div class="iconbox content_anim1 animated fadeInUp">
+                            <h5>How does the free trial work?</h5>
+                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris</p>
+                        </div>
+                    </div>
+                    <!-- //Q1 -->
+                        
+                    <!-- Q2 --> 
+                    <div class="col s12 m6 l6">                 
+                        <div class="iconbox content_anim1 animated fadeInUp">
+                            <h5>Do I need to choose plan now?</h5>
+                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do.</p>
+                        </div>
+                    </div>
+                    <!-- //Q2 -->
+                        
+                </div>
+                
+                <div class="row align-left content_anim29 animated fadeInUp">
+                
+                    <!-- Q3 -->     
+                    <div class="col s12 m6 l6">                  
+                        <div class="iconbox content_anim1 animated fadeInUp">
+                            <h5>Can I switch plans later?</h5>
+                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                        </div>
+                    </div>
+                    <!-- //Q3 -->   
+                    
+                    <!-- Q4 --> 
+                    <div class="col s12 m6 l6">                   
+                        <div class="iconbox content_anim1 animated fadeInUp">
+                            <h5>What payment types do you accept?</h5>
+                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                        </div>
+                    </div>
+                    <!-- //Q4 -->   
+                    
+                </div>                
+            </div>  
+        </section>
+        <section class="section">
+            <div class="s12 m12 l12 center">
+                <h5>Sign up with us to gain access to all our features</h5>
+                <a href="#modalRegister" id="bottom-signup-button" class="btn-large waves-effect waves-light white-text black modal-trigger">Get Started</a>
+            </div>
+        </section>
 
             <a href="#" class="btn-floating btn-large waves-effect waves-light" id="top"><i
                     class="mdi-navigation-expand-less"></i></a>
