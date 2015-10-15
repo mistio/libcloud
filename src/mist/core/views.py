@@ -1669,11 +1669,12 @@ def delete_machine_tag(request):
         response = True
         pass
 
-    # delete from provider
-    try:
-        mist.io.views.delete_machine_tag(request)
-    except:
-        pass
+    if config.SAVE_TAGS_ON_PROVIDER:
+        # delete from provider
+        try:
+            mist.io.views.delete_machine_tag(request)
+        except:
+            pass
     key = "%s/backends/%s/machines" % (user.email, backend_id)
     clear_cache(key)
 

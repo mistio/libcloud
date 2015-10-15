@@ -78,3 +78,5 @@
 ## Permit connections to localhost/private ip's
 # ALLOW_CONNECT_LOCALHOST = True
 # ALLOW_CONNECT_PRIVATE = True
+# Save/Delete tags on provider that support tags
+# SAVE_TAGS_ON_PROVIDER = True
