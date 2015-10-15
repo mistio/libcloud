@@ -76,6 +76,111 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/avatar.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Markos Gogoulos</h5>
+                                    <p>Customer Success Engineer &amp; co-founder</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/avatar.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Mike Muzurakis</h5>
+                                    <p>Community Manager &amp; co-founder</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/avatar.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Dimitris Rozakis</h5>
+                                    <p>Backend Engineer</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/avatar.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Christos Loukas</h5>
+                                    <p>DevOps Engineer</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/avatar.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Marios Fakiolas</h5>
+                                    <p>Frontend Engineer</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/avatar.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Vasilis Kefallinos</h5>
+                                    <p>Full Stack Engineer</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/avatar.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Pavlos Tzianos</h5>
+                                    <p>QA Engineer</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
