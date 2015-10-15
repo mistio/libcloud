@@ -211,14 +211,13 @@ var Mist = {
 				$.ajax({
 					url       : '/register',
 					type      : 'POST',
-					dataType  : 'json',
 					cache     : false,
-					data      : {
+					data      : JSON.stringify({
 						name         : name,
 						email        : email,
 						token        : token,
 						selected_plan: selected_plan
-					},
+					}),
 					success   : function () {
 						// Close signup popup
 						$('#modalRegister').closeModal();
@@ -356,15 +355,14 @@ var Mist = {
 				$.ajax({
 					url       : '/login',
 					type      : 'POST',
-					dataType  : 'json',
 					headers   : {'Csrf-Token': CSRF_TOKEN},
 					cache     : false,
-					data      : {
+					data      : JSON.stringify({
 						email    : email,
 						password : password,
 						service  : service,
 						return_to: returnTo
-					},
+					}),
 					success   : function (data) {
 						sessionStorage.setItem('promo', null);
 
@@ -476,12 +474,11 @@ var Mist = {
 				$.ajax({
 					url       : '/set_password',
 					type      : 'POST',
-					dataType  : 'json',
 					cache     : false,
-					data      : {
+					data      : JSON.stringify({
 						password: password,
 						key : key
-					},
+					}),
 					success   : function (data) {
 						sessionStorage.clear();
 						sessionStorage.setItem('data', JSON.stringify(data));
@@ -604,12 +601,11 @@ var Mist = {
 				$.ajax({
 					url       : '/reset_password',
 					type      : 'POST',
-					dataType  : 'json',
 					cache     : false,
-					data      : {
+					data      : JSON.stringify({
 						password: password,
 						key     : key
-					},
+					}),
 					success   : function () {
 						// Close popup
 						$('#modalPasswordReset').closeModal();
@@ -698,11 +694,10 @@ var Mist = {
 				$.ajax({
 					url       : '/forgot',
 					type      : 'POST',
-					dataType  : 'json',
 					cache     : false,
-					data      : {
+					data      : JSON.stringify({
 						email: email
-					},
+					}),
 					success   : function () {
 						// Close signup popup
 						$('#modalPasswordRequest').closeModal();

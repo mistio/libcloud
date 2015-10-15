@@ -33,6 +33,9 @@ h5 {
 .black {
 	background-color: #444 !important;
 }
+.blue {
+	background-color: #0099cc !important;
+}
 .black-text {
 	color: #444 !important;
 }
@@ -283,6 +286,14 @@ nav .button-collapse i {
 }
 .testimonial {
 	margin: 30px 5px 0;
+}
+
+/* Small Divider */
+#smallDivider {
+	padding: 2rem 0;
+}
+#bottom-signup-button {
+	margin-top: 20px;
 }
 
 /* Footer */

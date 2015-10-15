@@ -13,7 +13,7 @@
                         <h5 class="light">Mist.io is an open platform for managing
                             heterogeneous infrastructures</h5>
                         <a href="#modalRegister" id="top-signup-button"
-                           class="btn-large waves-effect waves-light white-text black modal-trigger">Get Started</a>
+                           class="btn-large waves-effect waves-light white-text blue modal-trigger">Get Started</a>
                     </div>
 
                     <div class="row">
@@ -41,14 +41,14 @@
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="200ms" data-wow-offset="100">
                             <div>
-                                <i class="mdi-hardware-tablet medium"></i>
+                                <i class="mdi-action-trending-up medium"></i>
                                 <h5 class="light">Monitor everything</h5>
 
                                 <p class="light">Actionable, real time analytics<br /> of system &amp; app metrics.</p>
                             </div>
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="400ms" data-wow-offset="100">
-                            <i class="mdi-device-storage medium"></i>
+                            <i class="mdi-action-assignment-turned-in medium"></i>
                             <h5 class="light">Simplify your workflows</h5>
 
                             <p class="light">Orchestrate repeatable deployments,<br /> automate common responses.</p>
@@ -60,7 +60,7 @@
                             <p class="light">Get the best out of each vendor,<br /> keep your options open.</p>
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="800ms" data-wow-offset="100">
-                            <i class="mdi-toggle-star medium"></i>
+                            <i class="mdi-device-devices medium"></i>
                             <h5 class="light">Come as you are</h5>
 
                             <p class="light">No need to migrate your machines.<br /> Maintain your legacy &amp; the state of the art.</p>
@@ -268,6 +268,18 @@
                                     <p class="light">"It's very cool because this is a problem that I now have and will have every week for the next few years at least. You guys are building a toothbrush that will be a real help for a lot of people everyday!"</p>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="smallDivider" class="section">
+                <div class="container">
+                    <div class="row center">
+                        <div class="col s12">
+                            <h4 class="light">Sth clever must be put here</h4>
+                            <a href="#modalRegister" id="bottom-signup-button"
+                           class="btn-large waves-effect waves-light white-text blue modal-trigger">Get Started</a>
                         </div>
                     </div>
                 </div>
