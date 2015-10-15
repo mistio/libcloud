@@ -308,6 +308,9 @@ footer.page-footer {
 .footer-copyright {
     font-size: .9rem;
 }
+footer.page-footer .footer-copyright {
+	background-color: rgba(51, 51, 51, 1);
+}
 
 /* Toasts */
 
