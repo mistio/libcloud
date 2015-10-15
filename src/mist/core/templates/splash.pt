@@ -97,7 +97,8 @@
                         <li><a href="/pricing" class="waves-effect waves-light">Pricing</a></li>
                         <li><a href="http://docs.mist.io/" class="waves-effect waves-light" target="_blank">Docs</a></li>
                         <li><a href="http://blog.mist.io/" class="waves-effect waves-light" target="_blank">Blog</a></li>
-                        <li><span class="sign-in"><a href="#modalLogin" class="btn white text-black waves-effect waves-light modal-trigger">Sign In</a><span></li>
+                        <li><a href="#modalLogin" class="btn white text-black waves-effect waves-light modal-trigger">Sign
+                            In</a></li>
                     </ul>
 
                     <ul id="nav-mobile" class="side-nav">
@@ -120,12 +121,16 @@
         <div class="container">
             <div class="row">
                 <div class="col l6 s12">
-                    <h5 class="white-text">Some Links</h5>
+                    <div class="footer-logo">
+                        <img src="core/logo_alt_dark.png" />
+                    </div>
 
-                    <p class="grey-text text-lighten-4">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Maxime eum
-                        voluptas deleniti, dolorem modi libero minima accusamus vel, molestias odio.</p>
+                    <div class="footer-social"></div>
+                    <p><strong>+1-650-666-9298 <br /> info<img src="/core/at.png" />mist.io</strong></p>
+                    <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>
                 </div>
                 <div class="col l3 s12">
+                    <div class="footer-tweet"></div>
                     <h5 class="white-text">Links</h5>
                     <ul>
                         <li><a class="white-text modal-trigger" href="#modalTermsofService">Terms of Service</a></li>
@@ -135,6 +140,12 @@
                     </ul>
                 </div>
                 <div class="col l3 s12">
+                    <div id="tumblr-badge" class="box-round">
+                        <div id="tumblr-header">
+                            <h1><a title="mist.io blog" href="http://blog.mist.io" target="_blank">Blog</a></h1>
+                        </div>
+                    </div>
+                    <div id="tumblr-content"></div>
                     <h5 class="white-text">Links</h5>
                     <ul>
                         <li><a class="white-text" href="#!">Link 1</a></li>

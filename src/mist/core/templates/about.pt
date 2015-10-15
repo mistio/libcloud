@@ -15,9 +15,9 @@
                     </div>
                     <div class="row">
                         <div class="col s12">
-                            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusamus alias atque eius eum, exercitationem, explicabo facere fugit ipsum maxime officiis omnis quam quidem, rem sequi tempora. Accusamus aperiam, asperiores aut, beatae culpa delectus facere facilis incidunt nesciunt non possimus quas quis quod repellendus sed sit ut voluptatem voluptatum. Culpa, dolore.</p>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusamus alias atque eius eum, exercitationem, explicabo facere fugit ipsum maxime officiis omnis quam quidem, rem sequi tempora. Accusamus aperiam, asperiores aut, beatae culpa delectus facere facilis incidunt nesciunt non possimus quas quis quod repellendus sed sit ut voluptatem voluptatum. Culpa, dolore.</p>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusamus alias atque eius eum, exercitationem, explicabo facere fugit ipsum maxime officiis omnis quam quidem, rem sequi tempora. Accusamus aperiam, asperiores aut, beatae culpa delectus facere facilis incidunt nesciunt non possimus quas quis quod repellendus sed sit ut voluptatem voluptatum. Culpa, dolore.</p>
+                            <p>Mist.io makes cloud management simple and sets you free from vendor and complexity lock-­in.</p>
+                            <p>It supports all popular computing platforms including public clouds, private clouds, Docker containers and bare metal servers. It offers a unified interface for performing common management tasks like provisioning, orchestration, monitoring and automation. It works from any web device, including laptops, tablets and phones, to help you take action from anywhere you are. Thanks to it's RESTful API and our command line tools it's easy to integrate it in your existing workflow. Because Mist.io abstracts the infrastructure level you can replicate your entire setup across providers in a matter of seconds.</p>
+                            <p>It's a freemium service with an open source component that aims to become the de-facto standard for multi­-cloud management and a broker of cloud computing services. It's targeted to developers, system administrators and any organisation that performs on-premise, remote, or hybrid computing.</p>
                         </div>
                     </div>
                 </div>
@@ -31,14 +31,14 @@
                         </h3>
                     </div>
                     <div class="row">
-                        <div class="col l4 m6 s12">
+                        <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
                                     <img src="core/images/avatar.jpg">
                                 </div>
                                 <div class="card-content">
-                                    <h5>John Doe</h5>
-                                    <p>UI / UX Engineer</p>
+                                    <h5>Chris Psaltis</h5>
+                                    <p>CEO &amp; co-founder</p>
                                 </div>
                                 <div class="card-action center">
                                     <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
@@ -46,14 +46,14 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col l4 m6 s12">
+                        <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
                                     <img src="core/images/avatar.jpg">
                                 </div>
                                 <div class="card-content">
-                                    <h5>John Doe</h5>
-                                    <p>UI / UX Engineer</p>
+                                    <h5>Dimitris Moraitis</h5>
+                                    <p>CTO &amp; co-founder</p>
                                 </div>
                                 <div class="card-action center">
                                     <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
@@ -61,14 +61,14 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col l4 m6 s12">
+                        <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
                                     <img src="core/images/avatar.jpg">
                                 </div>
                                 <div class="card-content">
-                                    <h5>John Doe</h5>
-                                    <p>UI / UX Engineer</p>
+                                    <h5>Christos Stamelos</h5>
+                                    <p>VP of Sales</p>
                                 </div>
                                 <div class="card-action center">
                                     <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
