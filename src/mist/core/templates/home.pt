@@ -134,11 +134,6 @@
 
             <section id="details" class="section">
                 <div class="container">
-                    <div class="row center">
-                        <h3 class="light decorated">
-                            <a href="#details" class="scroller">Some Details</a>
-                        </h3>
-                    </div>
                     <div class="row valign-wrapper">
                         <div class="col l6 m6 s12 valign">
                             <div class="icon-block center wow fadeInUp" data-wow-duration="1s">
@@ -156,26 +151,6 @@
                         <div class="col l6 m6 s12 hide-on-small-only">
                             <div class="icon-block center">
                                 <img src="core/images/feature_mockup_1.png" alt="" class="card responsive-img"/>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row valign-wrapper" data-wow-duration="1s">
-                        <div class="col l6 m6 hide-on-small-only">
-                            <div class="icon-block center">
-                                <img src="core/images/feature_mockup_2.png" alt="" class="card responsive-img"/>
-                            </div>
-                        </div>
-                        <div class="col l6 m6 s12">
-                            <div class="icon-block center wow fadeInUp">
-                                <h4 class="light">An amazing feature</h4>
-
-                                <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ea id eveniet
-                                    exercitationem, suscipit aliquid mollitia hic sed magni facere sint nam eum dicta quos,
-                                    praesentium numquam excepturi eligendi.</p>
-
-                                <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ea id eveniet
-                                    exercitationem, suscipit aliquid mollitia hic sed magni facere sint nam eum dicta quos,
-                                    praesentium numquam excepturi eligendi.</p>
                             </div>
                         </div>
                     </div>
@@ -300,8 +275,9 @@
 
         <section id="bottom-signup" class="section">
             <div class="s12 m12 l12 center">
-                <h5>Sign up with us to gain access to all our features</h5>
-                <a href="#modalRegister" id="bottom-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Get Started</a>
+                <h5>Run DevOps like a boss</h5>
+                <a href="#modalRegister" id="bottom-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Sign up to mist.io</a>
+                <p class="no-credit-card">No credit card required</p>
             </div>
         </section>
 

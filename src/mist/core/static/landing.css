@@ -322,8 +322,19 @@ nav .button-collapse i {
 /* Bottom sign up */
 #bottom-signup {
 	background-color: #f2f2f2;
+    padding: 2em;
 }
 
+#bottom-signup-button {
+    background-color: #0099cc !important;
+    margin-top: 1em;
+    margin-bottom: -.5em;
+}
+
+.no-credit-card {
+    opacity: 0.54;
+    font-size: 0.9em;
+}
 /* Footer */
 
 footer.page-footer {
