@@ -20,6 +20,7 @@ var Mist = {
 		this.setDefault();
 		this.handleDefault();
 		this.setPromos();
+		this.handleSocial();
 		this.handlePricing();
 		this.modalFormsToggle();
 		this.register();
@@ -104,6 +105,40 @@ var Mist = {
 			var newText = 'Get Started with ' + promo.discount + '% Off';
 			$('#top-signup-button').text(newText);
 		}
+	},
+	handleSocial: function() {
+		var social = '  <div class="social-element facebook">\
+            <iframe src="//www.facebook.com/plugins/like.php?href=https%3A%2F%2Fmist.io&amp;send=false&amp;locale=en_US&amp;layout=button_count&amp;width=80&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21&amp;appId=244389465619852" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:80px; height:21px;" allowTransparency="true"></iframe>\
+        </div>\
+        <div class="social-element gplus">\
+            <!-- Place this tag where you want the +1 button to render -->\
+            <g:plusone size="medium" href="http://mist.io"></g:plusone>\
+            <!-- Place this render call where appropriate -->\
+            <script type="text/javascript">\
+              (function() {\
+                var po = document.createElement("script"); po.type = "text/javascript"; po.async = true;\
+                po.src = "https://apis.google.com/js/plusone.js";\
+                var s = document.getElementsByTagName("script")[0]; s.parentNode.insertBefore(po, s);\
+              })();\
+            </script>\
+        </div>\
+        ', social_shown = false;
+
+        $(document).scroll(function() {
+            if (!$('#providers').length) {
+                // Prevents the following code from running in pricing page
+                return;
+            }
+
+            var target = $('#providers').offset().top - $(window).height();
+            if ($(window).scrollTop() >= target && !social_shown) {
+                $('.footer-social').html(social);
+                $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
+
+                $('.footer-tweet').html('<a class="twitter-timeline" data-chrome="nofooter" width="300" height="300" data-dnt="true" href="https://twitter.com/mist_io"  data-widget-id="318318483739918336">Tweets by @mist_io</a><script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script><div id="tweet-icon"></div>');
+                social_shown = true;
+            }
+        });
 	},
 	handlePricing: function() {
 		$('.plan-get').on('click', function() {
