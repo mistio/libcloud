@@ -189,51 +189,54 @@
                             <a href="#testimonials" class="scroller">See what some of our clients say</a>
                         </h3>
                     </div>
-                    <div class="row slider">
-
-                        <ul class="slides">
-                            <li>
-                        <div class="col s12 m12 l12">
-                            <div class="testimonial center">
-                                <div class="card-title">
-                                    <img src="core/images/varga.png" class="avatar">
-                                    <h5>Gergely Varga</h5>
-                                    <h6>Technical Director at 42droids Ltd</h6>
-                                </div>
-                                <div class="card-content">
-                                    <p class="light">"It's very cool because this is a problem that I now have and will have every week for the next few years at least. You guys are building a toothbrush that will be a real help for a lot of people everyday!"</p>
-                                </div>
+                    <div class="row">
+                        <div class="col s8 offset-s2">
+                            <div class="slider">
+                                <ul class="slides">
+                                    <li><div class="col s12 m12 l12">
+                                            <div class="testimonial center">
+                                                <div class="card-title">
+                                                    <img src="core/images/varga.png" class="avatar">
+                                                    <h5>Gergely Varga</h5>
+                                                    <h6>Technical Director at 42droids Ltd</h6>
+                                                </div>
+                                                <div class="card-content">
+                                                    <p class="light">"It's very cool because this is a problem that I now have and will have every week for the next few years at least. You guys are building a toothbrush that will be a real help for a lot of people everyday!"</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li>
+                						<div class="col s12 m12 l12">
+                                            <div class="testimonial center">
+                                                <div class="card-title">
+                                                    <img src="core/images/eric_1.png" class="avatar">
+                                                    <h5>Eric Gonzales</h5>
+                                                    <h6>Network and Systems Support Specialist at Enspire Learning</h6>
+                                                </div>
+                                                <div class="card-content">
+                                                    <p class="light">"Since I began using mist.io, I have been able to respond to alerts and begin isolating issues and implementing changes before any customer impact is experienced. The ability to launch, control, and manage our Amazon instances from any device is a leap above any other cloud management or monitoring services."</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="col s12 m12 l12">
+                                            <div class="testimonial center">
+                                                <div class="card-title">
+                                                    <img src="core/images/breck.png" class="avatar">
+                                                    <h5>Breck Yunits</h5>
+                                                    <h6>Co-founder and CEO at Nudge</h6>
+                                                </div>
+                                                <div class="card-content">
+                                                    <p class="light">"It's very cool because this is a problem that I now have and will have every week for the next few years at least. You guys are building a toothbrush that will be a real help for a lot of people everyday!"</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </ul>
                             </div>
                         </div>
-                    </li>
-                    <li>
-						<div class="col s12 m12 l12">
-                            <div class="testimonial center">
-                                <div class="card-title">
-                                    <img src="core/images/eric_1.png" class="avatar">
-                                    <h5>Eric Gonzales</h5>
-                                    <h6>Network and Systems Support Specialist at Enspire Learning</h6>
-                                </div>
-                                <div class="card-content">
-                                    <p class="light">"Since I began using mist.io, I have been able to respond to alerts and begin isolating issues and implementing changes before any customer impact is experienced. The ability to launch, control, and manage our Amazon instances from any device is a leap above any other cloud management or monitoring services."</p>
-                                </div>
-                            </div>
-                        </div>
-                    </li>
-                    <li>
-                        <div class="col s12 m12 l12">
-                            <div class="testimonial center">
-                                <div class="card-title">
-                                    <img src="core/images/breck.png" class="avatar">
-                                    <h5>Breck Yunits</h5>
-                                    <h6>Co-founder and CEO at Nudge</h6>
-                                </div>
-                                <div class="card-content">
-                                    <p class="light">"It's very cool because this is a problem that I now have and will have every week for the next few years at least. You guys are building a toothbrush that will be a real help for a lot of people everyday!"</p>
-                                </div>
-                            </div>
-                        </div>
-                    </li>
                     </div>
                 </div>
             </section>
