@@ -152,7 +152,7 @@
             </div> -->
      
                 <div class="container">
-                    <div class="col s12 l6 left">
+                    <div class="col s12 m12 l6 left">
                         <ul>
                             <li><a class="white-text" href="/">Home</a></li>
                             <li><a class="white-text" href="/about">About</a></li>
@@ -162,7 +162,7 @@
                             <li><a class="white-text" href="http://mistio.workable.com/">Jobs</a></li>
                         </ul>
                     </div>
-                    <div class="col s12 l6 right">
+                    <div class="col s12 m12 l6 right">
                         <ul>
                             <li><a class="white-text modal-trigger" href="#modalTermsofService">Terms of Service</a></li>
                             <li><a class="white-text modal-trigger" href="#modalPrivacyPolicy">Privacy Policy</a></li>
