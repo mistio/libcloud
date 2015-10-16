@@ -68,7 +68,8 @@ def open_login_popup(context, kind):
 @then("I click the {text} button in the landing page popup")
 def click_button_in_landing_page(context, text):
     if text.lower() not in ['email', 'google', 'github', 'sign in', 'sign up'
-                            , 'submit']:
+                            , 'submit', 'forgot password',
+                            'reset_password_email_submit', 'reset_pass_submit']:
         raise ValueError('This button does not exist in the landing page popup')
     try:
         reg_popup = context.browser.find_element_by_id("modalRegister")
@@ -81,7 +82,12 @@ def click_button_in_landing_page(context, text):
     try:
         login_popup = context.browser.find_element_by_id('modalLogin')
         if login_popup.is_displayed():
-            click_button_from_collection(context, text, login_popup.find_elements_by_class_name('btn-large'))
+            if text.lower() == 'forgot password':
+                click_button_from_collection(context, text,
+                                             login_popup.find_elements_by_class_name('modal-trigger'))
+            else:
+                click_button_from_collection(context, text,
+                                             login_popup.find_elements_by_class_name('btn-large'))
             sleep(1)
             return
     except NoSuchElementException:
@@ -89,7 +95,30 @@ def click_button_in_landing_page(context, text):
     try:
         password_set_popup = context.browser.find_element_by_id('modalPasswordSet')
         if password_set_popup.is_displayed():
-            click_button_from_collection(context, text, password_set_popup.find_elements_by_class_name('btn-large'))
+            click_button_from_collection(context, text,
+                                         password_set_popup.find_elements_by_class_name('btn-large'))
+            sleep(1)
+            return
+    except NoSuchElementException:
+        pass
+    try:
+        if text == 'reset_password_email_submit':
+            text = 'submit'
+        password_reset_email_popup = context.browser.find_element_by_id('modalPasswordRequest')
+        if password_reset_email_popup.is_displayed():
+            click_button_from_collection(context, text,
+                                         password_reset_email_popup.find_elements_by_class_name('btn-large'))
+            sleep(1)
+            return
+    except NoSuchElementException:
+        pass
+    try:
+        if text == 'reset_pass_submit':
+            text = 'submit'
+        password_reset_email_popup = context.browser.find_element_by_id('modalPasswordReset')
+        if password_reset_email_popup.is_displayed():
+            click_button_from_collection(context, text,
+                                         password_reset_email_popup.find_elements_by_class_name('btn-large'))
             sleep(1)
             return
     except NoSuchElementException:
@@ -99,7 +128,8 @@ def click_button_in_landing_page(context, text):
 
 @then(u'I enter my {kind} credentials')
 def enter_login_creds(context, kind):
-    if kind.lower() not in ['login', 'signup', 'password_setting']:
+    if kind.lower() not in ['login', 'signup', 'password_setting',
+                            'pass_reset_email', 'pass_reset']:
         raise ValueError("Cannot input %s credentials" % kind)
 
     if kind.lower() == 'login':
@@ -125,6 +155,25 @@ def enter_login_creds(context, kind):
         clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
         name_input = context.browser.find_element_by_id("signup-name")
         clear_input_and_send_keys(name_input, context.mist_config['NAME'])
+    elif kind == 'pass_reset_email':
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.visibility_of_element_located((By.CSS_SELECTOR, "#passwordRequestForm input")))
+        except TimeoutException:
+            raise TimeoutException("Email input did not appear after 4 seconds")
+        email_input = context.browser.find_element_by_css_selector('#passwordRequestForm input')
+        clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
+    elif kind == 'pass_reset':
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.visibility_of_element_located((By.ID, "reset_password")))
+        except TimeoutException:
+            raise TimeoutException("Password input did not appear after 4 "
+                                   "seconds")
+        pass_input = context.browser.find_element_by_id('reset_password')
+        clear_input_and_send_keys(pass_input, context.mist_config['PASSWORD2'])
+        pass_confirm_input = context.browser.find_element_by_id('reset_confirm_password')
+        clear_input_and_send_keys(pass_confirm_input, context.mist_config['PASSWORD2'])
     else:
         try:
             WebDriverWait(context.browser, 4).until(
@@ -240,31 +289,12 @@ def follow_link_inside_email(context, address, subject):
     assert len(mail) == 1, "User has either more than one or no confirmation " \
                            "email"
     message = email.message_from_string(mail[0]).get_payload()
-    link_to_follow = message[(message.find('link:\n\n') + len('link:\n\n')):message.find('\n\nIn the meantime')]
+    str_end = message.find('\n\nIn the meantime')
+    if str_end == -1:
+        str_end = message.find('\n\nThis request originated')
+    link_to_follow = message[(message.find('link:\n\n') + len('link:\n\n')):str_end]
     context.browser.get(link_to_follow)
     sleep(2)
-
-
-@when(u'I reset the password')
-def set_password(context):
-    first_textfield = context.browser.find_element_by_id("pwreset-password")
-    second_textfield = context.browser.find_element_by_id("pwreset-confirm")
-    first_textfield.send_keys(context.mist_config['PASSWORD2'])
-    sleep(1)
-    second_textfield.send_keys(context.mist_config['PASSWORD2'])
-    sleep(1)
-
-
-@when(u'I click that I forgot my password')
-def click_forgot_password(context):
-    link = context.browser.find_element_by_id("signin-forgot")
-    link.click()
-
-
-@when(u'I fill in my email for password reset')
-def fill_email_for_reset(context):
-    textfield = context.browser.find_element_by_id("pwreset-request-email")
-    textfield.send_keys(context.mist_config['EMAIL'])
 
 
 @when(u'I click the Gravatar')
