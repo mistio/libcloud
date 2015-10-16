@@ -19,7 +19,7 @@
                     <div class="row">
                         <div class="col s12">
                             <div class="home_mockups center">
-                                <img src="core/images/mockup-ipad.png" class="left-mockup responsive-img ipad wow fadeInUp" data-wow-duration="1s" data-wow-delay="200ms">
+                                <img src="core/images/mockup-ipad-n.png" class="left-mockup responsive-img ipad wow fadeInUp" data-wow-duration="1s" data-wow-delay="200ms">
                                 <img src="core/images/mockup-iphone-6-p.png" class="right-mockup iphone wow fadeInUp" data-wow-duration="1.1s" data-wow-delay="400ms">
                                 <img src="core/images/mockup-imac-n.png" class="center-mockup imac wow fadeInUp" data-wow-duration="700ms" data-wow-delay="0">
                             </div>
@@ -137,15 +137,13 @@
                     <div class="row valign-wrapper">
                         <div class="col l6 m6 s12 valign">
                             <div class="icon-block center wow fadeInUp" data-wow-duration="1s">
-                                <h4 class="light">An amazing feature</h4>
+                                <h4 class="light">How it works</h4>
 
-                                <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ea id eveniet
-                                    exercitationem, suscipit aliquid mollitia hic sed magni facere sint nam eum dicta quos,
-                                    praesentium numquam excepturi eligendi.</p>
+                                <p class="light">Add the API keys of the clouds you want to manage &amp; monitor. All your machines will be available under a unified interface.</p>
 
-                                <p class="light">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ea id eveniet
-                                    exercitationem, suscipit aliquid mollitia hic sed magni facere sint nam eum dicta quos,
-                                    praesentium numquam excepturi eligendi.</p>
+                                <p class="light">Create, reboot or destroy virtual machines. View their metadata, tag and search them. Assign keys, run and schedule scripts through the web.</p>
+
+                                <p class="light">Enable monitoring, alerting &amp; automation. You'll know right away if anything goes wrong. You can address issues from anywhere, using your phone or tablet.</p>
                             </div>
                         </div>
                         <div class="col l6 m6 s12 hide-on-small-only">
@@ -222,7 +220,6 @@
                     <div class="col s12 m12 l12 center wow fadeInUp">
                         <div class="intro">
                             <h3>Frequently Asked Questions</h3>
-                            <p>Got questions? We have answers.</p>
                         </div>
                     </div>
                 </div>
@@ -232,8 +229,8 @@
                     <!-- Q1 -->
                     <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
-                            <h5>How does the free trial work?</h5>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris</p>
+                            <h5>How do I use it?</h5>
+                            <p class="light">The easiest way to get started with Mist.io is to <a href="#modalRegister" class="modal-trigger">sign up</a> to the freemium SaaS version. </p>
                         </div>
                     </div>
                     <!-- //Q1 -->
@@ -241,21 +238,19 @@
                     <!-- Q2 -->
                     <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
-                            <h5>Do I need to choose plan now?</h5>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do.</p>
+                            <h5>Can I install it on-premise?</h5>
+                            <p class="light">Yes! There is an Enterprise edition as well as a <a href="https://github.com/mistio/mist.io">Community Supported Open Source</a> one. </p>
                         </div>
                     </div>
                     <!-- //Q2 -->
-
                 </div>
 
-                <div class="row align-left content_anim29 animated fadeInUp">
-
+                <div class="row left wow fadeInUp">
                     <!-- Q3 -->
                     <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
-                            <h5>Can I switch plans later?</h5>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                            <h5>How much does it cost?</h5>
+                            <p class="light">You can get started for free for a single machine and 1 week data retention and grow depending on your needs. See the <a href="pricing">pricing</a> page for more information on plans.</p>
                         </div>
                     </div>
                     <!-- //Q3 -->
@@ -263,8 +258,8 @@
                     <!-- Q4 -->
                     <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
-                            <h5>What payment types do you accept?</h5>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                            <h5>What about security?</h5>
+                            <p class="light">Security has been a top priority for Mist.io since before the first line of code. We perform continuous auditing of code &amp; infrastructure and follow internal processes designed to maximize security.</p>
                         </div>
                     </div>
                     <!-- //Q4 -->
@@ -275,7 +270,7 @@
 
         <section id="bottom-signup" class="section">
             <div class="s12 m12 l12 center">
-                <h5>Run DevOps like a boss</h5>
+                <h5>Run DevOps like a boss. Start today.</h5>
                 <a href="#modalRegister" id="bottom-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Sign up to mist.io</a>
                 <p class="no-credit-card">No credit card required</p>
             </div>

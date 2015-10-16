@@ -127,9 +127,9 @@
                     </div>
                     <div class="contact-info">
                         <p><i class="mdi-communication-phone tiny"></i> +1-650-605-3299 <br /><i class="mdi-communication-email tiny"></i> info<img src="/core/at.png" />mist.io</p>
-                        <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>                        
+                        <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>
                     </div>
-                    
+
                 </div>
                 <div class="col l3 s6">
                     <div class="footer-tweet"></div>
@@ -143,32 +143,32 @@
                         <div id="tumblr-content"></div>
                     </div>
                 </div>
-                
+
             </div>
         </div>
         <div class="footer-copyright footer-links">
            <!--  <div class="container center">
                 Mist.io &copy; 2015, all rights reserved
             </div> -->
-     
+
                 <div class="container">
-                    <div class="col s12 l6 left">
+                    <div class="col s12 m12 l6 left">
                         <ul>
                             <li><a class="white-text" href="/">Home</a></li>
                             <li><a class="white-text" href="/about">About</a></li>
                             <li><a class="white-text" href="/pricing">Pricing</a></li>
-                            <li><a class="white-text" href="http://docs.mist.io/">Docs</a></li>
-                            <li><a class="white-text" href="http://blog.mist.io/">Blog</a></li>
-                            <li><a class="white-text" href="http://mistio.workable.com/">Jobs</a></li>
+                            <li><a class="white-text" href="http://docs.mist.io/" target="_blank">Docs</a></li>
+                            <li><a class="white-text" href="http://blog.mist.io/" target="_blank">Blog</a></li>
+                            <li><a class="white-text" href="http://mistio.workable.com/" target="_blank">Jobs</a></li>
                         </ul>
                     </div>
-                    <div class="col s12 l6 right">
+                    <div class="col s12 m12 l6 right">
                         <ul>
                             <li><a class="white-text modal-trigger" href="#modalTermsofService">Terms of Service</a></li>
                             <li><a class="white-text modal-trigger" href="#modalPrivacyPolicy">Privacy Policy</a></li>
                             <li><a class="white-text" href="/pledge">Pledge</a></li>
                         </ul>
-                    </div>                
+                    </div>
                 </div>
 
         </div>
@@ -999,6 +999,7 @@
     <script type="text/javascript" src="resources/dist/wow/wow.min.js"></script>
     <script type="text/javascript" src="resources/dist/Materialize/dist/js/materialize.min.js"></script>
     <script type="text/javascript" src="resources/dist/masonry/dist/masonry.pkgd.min.js"></script>
+    <script type="text/javascript" src="resources/dist/imagesloaded/imagesloaded.pkgd.min.js"></script>
     <script type="text/javascript" src="core/landing.js"></script>
 
     <!-- begin olark code -->

@@ -27,6 +27,10 @@ a {
     color: #444;
 }
 
+p a {
+    color: #0099cc;
+}
+
 h5 {
     line-height: 140%;
 }
@@ -57,7 +61,7 @@ h5 {
 #top {
     display: none;
     position: fixed;
-    bottom: 40px;
+    bottom: 50px;
     right: 20px;
     background-color: #0099cc;
     z-index: 3;
@@ -354,7 +358,14 @@ footer.page-footer {
     font-size: .9rem;
 }
 footer.page-footer .footer-copyright {
-	background-color: rgba(51, 51, 51, 1);
+	/*background-color: rgba(51, 51, 51, 1);
+    height: 80px;
+    line-height: 2rem;*/
+
+    background-color: rgba(51, 51, 51, 1);
+    border-bottom: 30px solid #222;
+    height: auto;
+    line-height: 50px;
 }
 footer.page-footer .contact-info {
     font-size: 0.9em;
@@ -365,6 +376,7 @@ footer.page-footer .footer-logo {
 }
 .footer-links ul {
     margin-top: 0;
+    margin-bottom: 0;
 }
 .footer-links ul li {
     display: inline;
@@ -372,8 +384,30 @@ footer.page-footer .footer-logo {
 .footer-links .left ul {
     margin-left: -10px;
 }
-.footer-links .left ul {
+.footer-links .right ul {
     margin-right: -10px;
+}
+@media only screen and (max-width: 799px) {
+    .footer-links .footer-copyright ul {
+        line-height: 35px;
+    }
+    .footer-links .left,
+    .footer-links .right {
+        width: 100%;
+        text-align: center;
+    }
+    .footer-links .left {
+        margin-top: 10px;
+    }
+   .footer-links .right {
+        margin-bottom: 10px;
+    }
+    .footer-links .left ul {
+        margin-left: 0;
+    }
+    .footer-links .right ul {
+        margin-right: 0;
+    }
 }
 .footer-links ul li a {
     font-weight: 400;
@@ -736,6 +770,9 @@ textarea.materialize-textarea:focus:not([readonly]) {
     letter-spacing: 0;
     margin-top: 0;
     margin-bottom: 0;
+}
+#tumblr-badge div#tumblr-header h1 a:hover{
+    text-decoration: underline;
 }
 #tumblr-badge ul {
     list-style-type: none;

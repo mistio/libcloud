@@ -34,104 +34,105 @@
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="core/images/avatar.jpg">
+                                    <img src="core/images/profiles/cpsaltis.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>Chris Psaltis</h5>
                                     <p>CEO &amp; co-founder</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
-                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://github.com/cpsaltis" class="btn-flat"><i class="fa fa-github"></i></a>
+                                    <a href="https://twitter.com/cpsaltis" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="https://gr.linkedin.com/in/chpsaltis" class="btn-flat"><i class="fa fa-linkedin"></i></a>
                                 </div>
                             </div>
                         </div>
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="core/images/avatar.jpg">
+                                    <img src="core/images/profiles/dimo.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>Dimitris Moraitis</h5>
                                     <p>CTO &amp; co-founder</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
-                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://github.com/d-mo" class="btn-flat"><i class="fa fa-github"></i></a>
+                                    <a href="https://twitter.com/d1_mo" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="https://gr.linkedin.com/in/dimmo" class="btn-flat"><i class="fa fa-linkedin"></i></a>
                                 </div>
                             </div>
                         </div>
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="core/images/avatar.jpg">
+                                    <img src="core/images/profiles/cstamelos.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>Christos Stamelos</h5>
                                     <p>VP of Sales</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
-                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://www.linkedin.com/in/christosstamelos" class="btn-flat"><i class="fa fa-linkedin"></i></a>
                                 </div>
                             </div>
                         </div>
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="core/images/avatar.jpg">
+                                    <img src="core/images/profiles/mgogoulos.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>Markos Gogoulos</h5>
                                     <p>Customer Success Engineer &amp; co-founder</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
-                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://github.com/mgogoulos" class="btn-flat"><i class="fa fa-github"></i></a>
+                                    <a href="https://gr.linkedin.com/in/mgogoulos" class="btn-flat"><i class="fa fa-linkedin"></i></a>
                                 </div>
                             </div>
                         </div>
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="core/images/avatar.jpg">
+                                    <img src="core/images/profiles/clopy.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>Mike Muzurakis</h5>
                                     <p>Community Manager &amp; co-founder</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
-                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://github.com/Clopy" class="btn-flat"><i class="fa fa-github"></i></a>
+                                    <a href="https://gr.linkedin.com/in/muzurakis" class="btn-flat"><i class="fa fa-linkedin"></i></a>
                                 </div>
                             </div>
                         </div>
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="core/images/avatar.jpg">
+                                    <img src="core/images/profiles/dr.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>Dimitris Rozakis</h5>
                                     <p>Backend Engineer</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
-                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://github.com/dimrozakis" class="btn-flat"><i class="fa fa-github"></i></a>
+                                    <a href="https://gr.linkedin.com/pub/dimitris-rozakis/bb/35a/b50" class="btn-flat"><i class="fa fa-linkedin"></i></a>
                                 </div>
                             </div>
                         </div>
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="core/images/avatar.jpg">
+                                    <img src="core/images/profiles/louk.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>Christos Loukas</h5>
                                     <p>DevOps Engineer</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="https://github.com/commixon" class="btn-flat"><i class="fa fa-github"></i></a>
                                     <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
                                 </div>
                             </div>
@@ -146,38 +147,37 @@
                                     <p>Frontend Engineer</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
-                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://github.com/fakiolinho" class="btn-flat"><i class="fa fa-github"></i></a>
+                                    <a href="https://twitter.com/fakiolinho" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="https://gr.linkedin.com/pub/marios-fakiolas/47/257/5a" class="btn-flat"><i class="fa fa-linkedin"></i></a>
                                 </div>
                             </div>
                         </div>
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="core/images/avatar.jpg">
+                                    <img src="core/images/profiles/vaskef.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>Vasilis Kefallinos</h5>
                                     <p>Full Stack Engineer</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
-                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://github.com/vkefallinos" class="btn-flat"><i class="fa fa-github"></i></a>
                                 </div>
                             </div>
                         </div>
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="core/images/avatar.jpg">
+                                    <img src="core/images/profiles/pavlos.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>Pavlos Tzianos</h5>
                                     <p>QA Engineer</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
-                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://github.com/ptzianos" class="btn-flat"><i class="fa fa-github"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -189,67 +189,60 @@
                 <div class="container">
                     <div class="row center">
                         <h3 class="light decorated">
-                            <a href="#mentors" class="scroller">Our Mentors</a>
+                            <a href="#mentors" class="scroller">Our Advisors</a>
                         </h3>
                     </div>
                     <div class="row">
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="core/images/avatar.jpg">
+                                    <img src="core/images/profiles/allen.jpg">
                                 </div>
                                 <div class="card-content">
-                                    <h5>John Doe</h5>
-                                    <p>JS Specialist</p>
+                                    <h5>Allen Wirfs-Brock</h5>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
-                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://www.linkedin.com/in/allenwb" class="btn-flat"><i class="fa fa-linkedin"></i></a>
                                 </div>
                             </div>
                         </div>
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="core/images/avatar.jpg">
+                                    <img src="core/images/profiles/david.jpg">
                                 </div>
                                 <div class="card-content">
-                                    <h5>John Doe</h5>
-                                    <p>JS Specialist</p>
+                                    <h5>David Hecht</h5>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
-                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://www.linkedin.com/in/davidhecht" class="btn-flat"><i class="fa fa-linkedin"></i></a>
                                 </div>
                             </div>
                         </div>
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="core/images/avatar.jpg">
+                                    <img src="core/images/profiles/geva.jpg">
                                 </div>
                                 <div class="card-content">
-                                    <h5>John Doe</h5>
-                                    <p>JS Specialist</p>
+                                    <h5>Geva Perry</h5>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
-                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://twitter.com/gevaperry" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="https://www.linkedin.com/in/gevaperry" class="btn-flat"><i class="fa fa-linkedin"></i></a>
                                 </div>
                             </div>
                         </div>
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="core/images/avatar.jpg">
+                                    <img src="core/images/profiles/andreas.jpg">
                                 </div>
                                 <div class="card-content">
-                                    <h5>John Doe</h5>
-                                    <p>JS Specialist</p>
+                                    <h5>Andreas Kallis</h5>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="#" class="btn-flat"><i class="fa fa-twitter"></i></a>
-                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://uk.linkedin.com/pub/andreas-kallis/3/a4a/140" class="btn-flat"><i class="fa fa-linkedin"></i></a>
                                 </div>
                             </div>
                         </div>

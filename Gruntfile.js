@@ -202,6 +202,14 @@ module.exports = function(grunt) {
                     force: true
                 }
             },
+            imagesloaded: {
+                target: '../bower_components/imagesloaded/',
+                link: 'dist/imagesloaded',
+                options: {
+                    overwrite: true,
+                    force: true
+                }
+            },
             images: {
                 target: '../src/mist.io/src/mist/io/static/images',
                 link: 'dist/images',
@@ -303,6 +311,7 @@ module.exports = function(grunt) {
         'symlink:wow',
         'symlink:font_awesome',
         'symlink:masonry',
+        'symlink:imagesloaded',
         'symlink:images',
         'symlink:fonts',
         'symlink:states',
