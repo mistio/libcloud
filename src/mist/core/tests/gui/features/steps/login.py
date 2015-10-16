@@ -105,84 +105,26 @@ def enter_login_creds(context):
         sleep(1)
 
 
-@when(u'I log in to mist.core')
-def log_in(context):
-    """
-    First wait for the popup to appear and then
-    input the creds of the test user in the sign in popup
-    and click the Sign in button
-    """
-    context.execute_steps(u'When I click the "SIGN IN" button in the splash '
-                          u'page')
-
-    try:
-        WebDriverWait(context.browser, 10).until(
-            EC.visibility_of_element_located((By.ID, "modalLogin")))
-    except TimeoutException:
-        raise TimeoutException("Sign in popup did not appear after 10 seconds")
-
-    try:
-        WebDriverWait(context.browser, 4).until(
-            EC.visibility_of_element_located((By.CSS_SELECTOR, "#modalLogin .email-btn")))
-    except TimeoutException:
-        raise TimeoutException("Email button did not appear after 4 seconds")
-
-    try:
-        WebDriverWait(context.browser, 4).until(
-            EC.element_to_be_clickable((By.CSS_SELECTOR, "#modalLogin .email-btn")))
-    except TimeoutException:
-        raise TimeoutException("Email button did not become clickable after 4 seconds")
-
-    email_button = context.browser.find_element_by_css_selector('#modalLogin .email-btn')
-    email_button.click()
-
-    email_input = context.browser.find_element_by_id("signin-email")
-    password_input = context.browser.find_element_by_id("signin-password")
-    end_time = time() + 5
-    while time() < end_time:
-        while email_input.get_attribute('value') != '':
-            email_input.send_keys(u'\ue003')
-        while password_input.get_attribute('value') != '':
-            password_input.send_keys(u'\ue003')
-        email_input.send_keys(context.mist_config['EMAIL'])
-        password_input.send_keys(context.mist_config['PASSWORD1'])
-        if email_input.get_attribute('value') == context.mist_config['EMAIL']\
-                and password_input.get_attribute('value') == context.mist_config['PASSWORD1']:
-            sleep(1)
-            break
-        assert time() + 1 > end_time, "Could not set correctly the "
-        sleep(1)
-
-    buttons = context.browser.find_elements_by_tag_name('button')
-    for button in buttons:
-        if "sign in" in button.text.lower():
-            button.click()
-
-
 @given(u'I am logged in to mist.core')
 def given_logged_in(context):
     if not i_am_in_homepage(context):
         context.execute_steps(u'When I visit mist.core')
 
-
-    # current_url = str(context.browser.current_url)
-    # mist_url = context.mist_config['MIST_URL']
-    # if not current_url.startswith(mist_url):
-    #     context.execute_steps(u'When I visit mist.core')
-    # elif current_url.startswith(mist_url) and not (current_url.endswith("#") or
-    #                                                current_url.endswith(mist_url)):
-    #     context.execute_steps(u'When I visit mist.core')
-    # try:
-    #     context.browser.find_element_by_id("splash")
-    #     context.execute_steps(
-    #         u'Then I wait for the mist.io splash page to load')
-    #     return
-    # except:
-    #     wait_for_log_in_page_to_load(context)
-    #     context.execute_steps(u"""
-    #         When I log in to mist.core
-    #         Then I wait for the mist.io splash page to load
-    #     """)
+    try:
+        context.browser.find_element_by_id("top-signup-button")
+        context.execute_steps(u"""
+            When I open the login popup
+            Then I click the email button in the landing page popup
+            And I enter my login credentials
+            And I click the sign in button in the landing page popup
+        """)
+    except NoSuchElementException:
+        try:
+            context.browser.find_element_by_id("splash")
+        except NoSuchElementException:
+            raise NoSuchElementException("I am not in the landing page or the"
+                                         " home page")
+    wait_for_splash_to_load(context)
 
 
 @given(u'I am not logged in to mist.core')
