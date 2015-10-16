@@ -184,13 +184,13 @@ def enter_login_creds(context, kind):
         clear_input_and_send_keys(second_textfield, context.mist_config['PASSWORD1'])
 
 
-def clear_input_and_send_keys(input, text):
+def clear_input_and_send_keys(input_field, text):
     end_time = time() + 5
     while time() < end_time:
-        while input.get_attribute('value') != '':
-            input.send_keys(u'\ue003')
-        input.send_keys(text)
-        if input.get_attribute('value') != text:
+        while input_field.get_attribute('value') != '':
+            input_field.send_keys(u'\ue003')
+        input_field.send_keys(text)
+        if input_field.get_attribute('value') != text:
             assert time() + 1 > end_time, "Could value %s in input" % text
             sleep(1)
         else:
@@ -221,19 +221,15 @@ def given_logged_in(context):
 
 @given(u'I am not logged in to mist.core')
 def given_not_logged_in(context):
-    if context.browser.current_url == context.mist_config['MIST_URL']:
-        return
-    if not str(context.browser.current_url).startswith(
-            context.mist_config['MIST_URL']):
+    if not i_am_in_homepage(context):
         context.execute_steps(u'When I visit mist.core')
+
     try:
         context.browser.find_element_by_id("splash")
-        context.execute_steps(u"Then I wait for the mist.io splash page to load")
-    except NoSuchElementException:
-        pass
-    try:
-        gravatar = context.browser.find_element_by_id("me-btn")
-        context.execute_steps(u"Then I logout")
+        context.execute_steps(u"""
+              Then I wait for the mist.io splash page to load
+              And I logout
+        """)
     except NoSuchElementException:
         pass
 
