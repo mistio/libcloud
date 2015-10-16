@@ -4,6 +4,10 @@ from mist.core.exceptions import UserNotFoundError
 
 from time import time, sleep
 from selenium.common.exceptions import NoSuchElementException, WebDriverException
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import TimeoutException
 
 try:
     from mist.io.tests.settings import LOCAL
@@ -34,27 +38,21 @@ def visit(context):
 
 
 def wait_for_log_in_page_to_load(context):
+    time_left = time()
     timeout = 120 if LOCAL else 160
-    end_time = time() + timeout
-    while time() < end_time:
-        try:
-            login_page = context.browser.find_element_by_id("signup-popup")
-            display = login_page.value_of_css_property("display")
-            width = login_page.value_of_css_property("width")
+    try:
+        WebDriverWait(context.browser, timeout).until(
+            EC.visibility_of_element_located((By.ID, "top-signup-button")))
+    except TimeoutException:
+        raise TimeoutException("Signup button did not appear %s "
+                               "seconds" % timeout)
 
-            if 'block' in display:
-                if width == '1px':
-                    return
-                else:
-                    raise NoSuchElementException
-
-            if not display or 'none' in display:
-                return
-
-        except NoSuchElementException as e:
-            sleep(5)
-
-    assert False, u'Page took longer than %s seconds to load' % str(timeout)
+    time_left -= time()
+    try:
+        WebDriverWait(context.browser, time_left).until(EC.element_to_be_clickable((By.ID, "top-signup-button")))
+    except TimeoutException:
+        raise TimeoutException("Signup button did not become clickable after "
+                               "%s seconds" % time_left)
 
 
 @when(u'I click the "{text}" button in the splash page')
