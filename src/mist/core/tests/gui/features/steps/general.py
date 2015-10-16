@@ -74,20 +74,6 @@ def see_header_with_title(context, text):
     assert False, u'Could not find title with text %s in the page' % text
 
 
-@then(u'I should see a button that contains "{text}"')
-def click_button(context, text):
-    buttons = context.browser.find_elements_by_class_name("ui-btn")
-    for button in buttons:
-        if text in button.text:
-            return
-    buttons = context.browser.find_elements_by_class_name("button")
-    for button in buttons:
-        if text in button.text:
-            return
-
-    assert False, u'Could not find button that contains %s' % text
-
-
 @given(u'There is no user in the db with email "{email}"')
 def check_if_user_exists(context, email):
     if context.mist_config['DUMMY_USER_DB_CHECK']:
