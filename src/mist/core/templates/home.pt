@@ -239,7 +239,7 @@
                     <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
                             <h5>Can I install it on-premise?</h5>
-                            <p class="light">Yes! There is an Enterprise edition a <a href="https://github.com/mistio/mist.io">Community Supported Open Source</a> one. </p>
+                            <p class="light">Yes! There is an Enterprise edition as well as a <a href="https://github.com/mistio/mist.io">Community Supported Open Source</a> one. </p>
                         </div>
                     </div>
                     <!-- //Q2 -->
@@ -250,7 +250,7 @@
                     <div class="col s12 m6 l6">
                         <div class="iconbox content_anim1 animated fadeInUp">
                             <h5>How much does it cost?</h5>
-                            <p class="light">You can get started for free for up to 1 machine and 1 week data retention and grow depending on your needs. See the <a href="pricing">pricing</a> page for more information on plans.</p>
+                            <p class="light">You can get started for free for a single machine and 1 week data retention and grow depending on your needs. See the <a href="pricing">pricing</a> page for more information on plans.</p>
                         </div>
                     </div>
                     <!-- //Q3 -->
