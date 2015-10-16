@@ -4,13 +4,105 @@ from time import sleep, time
 
 from behave import *
 from behaving.mail.steps import *
-from mist.core.tests.gui.features.steps.general import wait_for_log_in_page_to_load
 from mist.core.model import User, Plan
 from selenium.common.exceptions import NoSuchElementException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException
+from mist.io.tests.gui.features.steps.general import *
+
+
+@when(u'I open the login popup')
+def open_login_popup(context):
+    button_collapse = context.browser.find_element_by_class_name('button-collapse')
+    if button_collapse.is_displayed():
+        button_collapse.click()
+        timeout = time() + 3
+        nav = context.browser.find_element_by_id("nav-mobile")
+        while time() < timeout:
+            if nav.value_of_css_property('right') == '0px':
+                break
+            assert time() + 1 < timeout, "Right side nav menu hasn't appeared" \
+                                         " after 3 seconds"
+            sleep(1)
+
+    button_collection = context.browser.find_elements_by_class_name("btn")
+    click_button_from_collection(context, "sign in", button_collection,
+                                 error_message="Could not find sign in button"
+                                               " in the landing page")
+
+    try:
+        WebDriverWait(context.browser, 10).until(
+            EC.visibility_of_element_located((By.ID, "modalLogin")))
+    except TimeoutException:
+        raise TimeoutException("Sign in popup did not appear after 10 seconds")
+
+    try:
+        WebDriverWait(context.browser, 4).until(
+            EC.visibility_of_element_located((By.CSS_SELECTOR, "#modalLogin"
+                                                               " .email-btn")))
+    except TimeoutException:
+        raise TimeoutException("Email button did not appear after 4 seconds")
+
+    try:
+        WebDriverWait(context.browser, 4).until(
+            EC.element_to_be_clickable((By.CSS_SELECTOR, "#modalLogin"
+                                                         " .email-btn")))
+    except TimeoutException:
+        raise TimeoutException("Email button did not become clickable after "
+                               "4 seconds")
+    sleep(1)
+
+
+@when(u'I open the signup popup')
+def open_sign_up_popup(context):
+    pass
+
+
+@then("I click the {text} button in the landing page popup")
+def click_button_in_landing_page(context, text):
+    if text.lower() not in ['email', 'google', 'github', 'sign in']:
+        raise ValueError('This button does not exist in the landing page popup')
+    reg_popup = None
+    login_popup = None
+    try:
+        reg_popup = context.browser.find_element_by_id("modalRegister")
+        if reg_popup.is_displayed():
+            click_button_from_collection(context, text, reg_popup.find_elements_by_class_name('btn-large'))
+            sleep(1)
+            return
+    except NoSuchElementException:
+        pass
+    try:
+        login_popup = context.browser.find_element_by_id('modalLogin')
+        if login_popup.is_displayed():
+            click_button_from_collection(context, text, login_popup.find_elements_by_class_name('btn-large'))
+            sleep(1)
+            return
+    except NoSuchElementException:
+        pass
+    assert False, "Could not find any popups in the landing page"
+
+
+@then(u'I enter my login credentials')
+def enter_login_creds(context):
+    email_input = context.browser.find_element_by_id("signin-email")
+    password_input = context.browser.find_element_by_id("signin-password")
+    end_time = time() + 5
+    while time() < end_time:
+        while email_input.get_attribute('value') != '':
+            email_input.send_keys(u'\ue003')
+        while password_input.get_attribute('value') != '':
+            password_input.send_keys(u'\ue003')
+        email_input.send_keys(context.mist_config['EMAIL'])
+        password_input.send_keys(context.mist_config['PASSWORD1'])
+        if email_input.get_attribute('value') == context.mist_config['EMAIL']\
+                and password_input.get_attribute('value') == context.mist_config['PASSWORD1']:
+            sleep(1)
+            break
+        assert time() + 1 > end_time, "Could not set correctly the "
+        sleep(1)
 
 
 @when(u'I log in to mist.core')
@@ -69,25 +161,28 @@ def log_in(context):
 
 @given(u'I am logged in to mist.core')
 def given_logged_in(context):
-    current_url = str(context.browser.current_url)
-    mist_url = context.mist_config['MIST_URL']
-    if not current_url.startswith(mist_url):
-        context.execute_steps(u'When I visit mist.core')
-    elif current_url.startswith(mist_url) and not (current_url.endswith("#") or
-                                                   current_url.endswith(mist_url)):
+    if not i_am_in_homepage(context):
         context.execute_steps(u'When I visit mist.core')
 
-    try:
-        context.browser.find_element_by_id("splash")
-        context.execute_steps(
-            u'Then I wait for the mist.io splash page to load')
-        return
-    except:
-        wait_for_log_in_page_to_load(context)
-        context.execute_steps(u"""
-            When I log in to mist.core
-            Then I wait for the mist.io splash page to load
-        """)
+
+    # current_url = str(context.browser.current_url)
+    # mist_url = context.mist_config['MIST_URL']
+    # if not current_url.startswith(mist_url):
+    #     context.execute_steps(u'When I visit mist.core')
+    # elif current_url.startswith(mist_url) and not (current_url.endswith("#") or
+    #                                                current_url.endswith(mist_url)):
+    #     context.execute_steps(u'When I visit mist.core')
+    # try:
+    #     context.browser.find_element_by_id("splash")
+    #     context.execute_steps(
+    #         u'Then I wait for the mist.io splash page to load')
+    #     return
+    # except:
+    #     wait_for_log_in_page_to_load(context)
+    #     context.execute_steps(u"""
+    #         When I log in to mist.core
+    #         Then I wait for the mist.io splash page to load
+    #     """)
 
 
 @given(u'I am not logged in to mist.core')
