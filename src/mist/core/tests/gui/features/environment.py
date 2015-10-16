@@ -3,7 +3,7 @@ import os
 from pymongo import MongoClient
 from hashlib import sha256
 
-from behaving import environment as benv
+from behaving.mail import environment as behaving_mail
 from behaving.web.steps import *
 
 from mist.core import config
@@ -47,7 +47,6 @@ def before_all(context):
     except:
         pass
 
-    benv.before_all(context)
     context.browser = choose_driver()
 
     context.mist_config = dict()
@@ -70,6 +69,12 @@ def before_all(context):
         context.remote_info = docker_info
 
     context.mist_config['MIST_URL'] = MIST_URL if LOCAL else docker_info['URL']
+
+    # this is for behaving to get the correct mail path
+    context.mail_path = os.getcwd() + MAIL_PATH
+
+    # calling behaving to setup it's context variables.
+    behaving_mail.before_all(context)
 
 
 def after_step(context, step):
