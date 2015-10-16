@@ -90,24 +90,34 @@ def click_button_in_landing_page(context, text):
     assert False, "Could not find any popups in the landing page"
 
 
-@then(u'I enter my login credentials')
-def enter_login_creds(context):
-    email_input = context.browser.find_element_by_id("signin-email")
-    password_input = context.browser.find_element_by_id("signin-password")
+@then(u'I enter my {kind} credentials')
+def enter_login_creds(context, kind):
+    if kind.lower() not in ['login', 'signup']:
+        raise ValueError("Cannot input %s credentials" % kind)
+
+    if kind.lower() == 'login':
+        email_input = context.browser.find_element_by_id("signin-email")
+        clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
+        password_input = context.browser.find_element_by_id("signin-password")
+        clear_input_and_send_keys(password_input, context.mist_config['PASSWORD1'])
+    else:
+        email_input = context.browser.find_element_by_id("signup-email")
+        clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
+        name_input = context.browser.find_element_by_id("signup-name")
+        clear_input_and_send_keys(name_input, context.mist_config['NAME'])
+
+
+def clear_input_and_send_keys(input, text):
     end_time = time() + 5
     while time() < end_time:
-        while email_input.get_attribute('value') != '':
-            email_input.send_keys(u'\ue003')
-        while password_input.get_attribute('value') != '':
-            password_input.send_keys(u'\ue003')
-        email_input.send_keys(context.mist_config['EMAIL'])
-        password_input.send_keys(context.mist_config['PASSWORD1'])
-        if email_input.get_attribute('value') == context.mist_config['EMAIL']\
-                and password_input.get_attribute('value') == context.mist_config['PASSWORD1']:
+        while input.get_attribute('value') != '':
+            input.send_keys(u'\ue003')
+        input.send_keys(text)
+        if input.get_attribute('value') != text:
+            assert time() + 1 > end_time, "Could value %s in input" % text
             sleep(1)
+        else:
             break
-        assert time() + 1 > end_time, "Could not set correctly the "
-        sleep(1)
 
 
 @given(u'I am logged in to mist.core')
