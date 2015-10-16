@@ -4,8 +4,9 @@ Feature: Login Scenarios
   Background:
     When I visit mist.core
 
+  @signup
   Scenario: Sign Up success
-    When I click the "TRY NOW FOR FREE" button in the splash page
+    When I click the "Get Started" button in the splash page
     And I wait for 2 seconds
     And I fill in my sign up info
     And I click the "Sign Up" button inside the "Welcome to mist.io!" popup
@@ -19,6 +20,7 @@ Feature: Login Scenarios
     And I click the Gravatar
     And I click the button "Logout"
 
+  @forgot-password
   Scenario: Forgot password
     When I click the "SIGN IN" button in the splash page
     And I click that I forgot my password
