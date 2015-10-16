@@ -114,11 +114,6 @@ def check_user_name(context, my_name):
                                                       "than %s" % my_name
 
 
-@then(u'I visit the Account page')
-def visit_account_page(context):
-    context.browser.get(context.mist_config['MIST_URL'] + '/account')
-
-
 @then(u'I should read "{something}" in input with id "{input_id}"')
 def check_input_for_text(context, something, input_id):
     input = None
