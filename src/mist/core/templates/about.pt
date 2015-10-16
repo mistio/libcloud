@@ -40,10 +40,10 @@
                                     <h5>Chris Psaltis</h5>
                                     <p>CEO &amp; co-founder</p>
                                 </div>
-                                <div class="card-action center">
-                                    <a href="https://github.com/cpsaltis" class="btn-flat"><i class="fa fa-github"></i></a>
-                                    <a href="https://twitter.com/cpsaltis" class="btn-flat"><i class="fa fa-twitter"></i></a>
-                                    <a href="https://gr.linkedin.com/in/chpsaltis" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                <div class="card-action center">                                    
+                                    <a href="https://gr.linkedin.com/in/chpsaltis" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://twitter.com/cpsaltis" target="_blank" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="https://github.com/cpsaltis" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -56,10 +56,10 @@
                                     <h5>Dimitris Moraitis</h5>
                                     <p>CTO &amp; co-founder</p>
                                 </div>
-                                <div class="card-action center">
-                                    <a href="https://github.com/d-mo" class="btn-flat"><i class="fa fa-github"></i></a>
-                                    <a href="https://twitter.com/d1_mo" class="btn-flat"><i class="fa fa-twitter"></i></a>
-                                    <a href="https://gr.linkedin.com/in/dimmo" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                <div class="card-action center">                                    
+                                    <a href="https://gr.linkedin.com/in/dimmo" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://twitter.com/d1_mo" target="_blank" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="https://github.com/d-mo" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -73,7 +73,7 @@
                                     <p>VP of Sales</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="https://www.linkedin.com/in/christosstamelos" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://www.linkedin.com/in/christosstamelos" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -87,8 +87,8 @@
                                     <p>Customer Success Engineer &amp; co-founder</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="https://github.com/mgogoulos" class="btn-flat"><i class="fa fa-github"></i></a>
-                                    <a href="https://gr.linkedin.com/in/mgogoulos" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://gr.linkedin.com/in/mgogoulos" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://github.com/mgogoulos" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -102,8 +102,8 @@
                                     <p>Community Manager &amp; co-founder</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="https://github.com/Clopy" class="btn-flat"><i class="fa fa-github"></i></a>
-                                    <a href="https://gr.linkedin.com/in/muzurakis" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://gr.linkedin.com/in/muzurakis" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://github.com/Clopy" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -117,8 +117,8 @@
                                     <p>Backend Engineer</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="https://github.com/dimrozakis" class="btn-flat"><i class="fa fa-github"></i></a>
-                                    <a href="https://gr.linkedin.com/pub/dimitris-rozakis/bb/35a/b50" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://gr.linkedin.com/pub/dimitris-rozakis/bb/35a/b50" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://github.com/dimrozakis" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -132,8 +132,8 @@
                                     <p>DevOps Engineer</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="https://github.com/commixon" class="btn-flat"><i class="fa fa-github"></i></a>
-                                    <a href="#" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://gr.linkedin.com/pub/chris-loukas/90/988/38b" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://github.com/commixon" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -147,9 +147,9 @@
                                     <p>Frontend Engineer</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="https://github.com/fakiolinho" class="btn-flat"><i class="fa fa-github"></i></a>
-                                    <a href="https://twitter.com/fakiolinho" class="btn-flat"><i class="fa fa-twitter"></i></a>
-                                    <a href="https://gr.linkedin.com/pub/marios-fakiolas/47/257/5a" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://gr.linkedin.com/pub/marios-fakiolas/47/257/5a" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://twitter.com/fakiolinho" target="_blank" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="https://github.com/fakiolinho" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -163,7 +163,7 @@
                                     <p>Full Stack Engineer</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="https://github.com/vkefallinos" class="btn-flat"><i class="fa fa-github"></i></a>
+                                    <a href="https://github.com/vkefallinos" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -177,7 +177,7 @@
                                     <p>QA Engineer</p>
                                 </div>
                                 <div class="card-action center">
-                                    <a href="https://github.com/ptzianos" class="btn-flat"><i class="fa fa-github"></i></a>
+                                    <a href="https://github.com/ptzianos" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
                                 </div>
                             </div>
                         </div>
