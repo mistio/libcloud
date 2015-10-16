@@ -1,120 +1,158 @@
 <html metal:use-macro="layout">
 
     <head metal:fill-slot="head">
-        <title>mist.io :: cloud management in your pocket ::</title>
-        <script src="https://code.jquery.com/jquery-2.0.3.min.js"></script>
-        <script src="/core/pricing.js"></script>
+        <title>mist.io :: govern your clouds ::</title>
     </head>
 
     <body>
-        <div metal:fill-slot="content">
-            <div id="pricing" class="wrap-section">
-                <div class="section">
-
-                    <h2 id="pricing-title" class="section-title">Pricing</h2>
-
-                    <!-- 
-                         Lite Plan
-                     -->
-
-                    <div class="feature price-grid">
-                        <div class="price-box">
-                            <h2 class="s_service"></h2>
-                            <div class="price_background">
-                                <p class="s_price"></p>
-                                <p class="s_new_price"></p>
-                                <p class="s_month"></p>
-                            </div>
-                            <ul>
-                              <li class="description-field-1"></li>
-                              <li class="description-field-2"></li>
-                              <li class="description-field-3"></li>
-                              <li class="description-field-4"></li>
-                            </ul>
+        <main metal:fill-slot="content">
+            <section id="pricing-banner" class="section">
+                <div class="container">
+                    <div class="row valign-wrapper">
+                        <div class="col s12 m6">
+                            <h3 class="light">Choose a plan that suits your very needs!</h3>
                         </div>
-                        <a class="button signup-button">Get it</a>
-                    </div>
-
-                    <!--
-                         Basic Plan
-                     -->
-
-                    <div class="feature price-grid">
-                        <div class="price-box">
-                            <h2 class="s_service"></h2>
-                            <div class="price_background">
-                                <p class="s_price"></p>
-                                <p class="s_new_price"></p>
-                                <p class="s_month"></p>
-                            </div>
-                            <ul>
-                              <li class="description-field-1 box-paid"><div></div></li>
-                              <li class="description-field-2"></li>
-                              <li class="description-field-3"></li>
-                              <li class="description-field-4"></li>
-                            </ul>
-                        </div>
-                        <a class="button signup-button">Get it</a>
-                    </div>
-
-                    <!-- 
-                         Startup Plan
-                     -->
-
-                    <div class="feature price-grid">
-                        <div class="price-box">
-                            <h2 class="s_service"></h2>
-                            <div class="price_background">
-                                <p class="s_price"></p>
-                                <p class="s_new_price"></p>
-                                <p class="s_month"></p>
-                            </div>
-                            <ul>
-                              <li class="description-field-1 box-paid"><div></div></li>
-                              <li class="description-field-2"></li>
-                              <li class="description-field-3"></li>
-                              <li class="description-field-4"></li>
-                            </ul>
-                        </div>
-                        <a class="button signup-button">Get it</a>
-                    </div>
-
-                    <!-- 
-                         Enterprise Plan
-                     -->
-
-                    <div class="feature price-grid">
-                        <div class="price-box">
-                            <h2 class="s_service"></h2>
-                            <div class="price_background">
-                                <p class="s_price"></p>
-                                <p class="s_new_price"></p>
-                                <p class="s_month"></p>
-                            </div>
-                            <ul>
-                              <li class="description-field-1 box-paid"><div></div></li>
-                              <li class="description-field-2"></li>
-                              <li class="description-field-3"></li>
-                              <li class="description-field-4"></li>
-                            </ul>
+                        <div class="col s12 m6 center hide-on-small-only">
+                            <img src="core/images/servers.png" class="responsive-img" alt=""/>
                         </div>
                     </div>
-<!--
-                    <h2 class="section-title">Not sure yet ?</h2>
-
-                    <div id="trial-bundle">
-                        <p class="pricing-top">15 day free trial. No credit card required, no commitment.</p>
-                        <a class="button signup-button"
-                           data-rel="dialog" 
-                           data-transition="none" 
-                           data-overlay-theme="C"
-                           data-plan="Trial">Get Free Trial</a>
+                    <div class="row">
+                        <div class="col s12 center">
+                            <a href="#plans" class="btn-large waves-effect waves-light white-text scroller">Learn More</a>
+                        </div>
                     </div>
--->
-                    <div id="bottom-padding"></div>
-
                 </div>
-            </div>
-        </div>
+            </section>
+
+            <section id="plans" class="section">
+                <div class="container">
+                    <div class="row center">
+                        <h3 class="light decorated">
+                            <a href="#plans" class="scroller">Plans</a>
+                        </h3>
+                    </div>
+                    <div class="row">
+                        <div class="col s12 m6 l3">
+                            <div class="card plan">
+                                <div class="plan-title light center">
+                                    Lite
+                                </div>
+                                <div class="plan-body center light">
+                                    <div class="plan-body-item valign-wrapper">
+                                        <div class="valign">
+                                            <h2 class="price">free</h2>
+                                            <h6 class="price-desc light">forever</h6>
+                                        </div>
+                                    </div>
+                                    <div class="plan-body-item valign-wrapper">
+                                        <p class="valign">Unlimited managed servers</p>
+                                    </div>
+                                    <div class="plan-body-item valign-wrapper">
+                                        <p class="valign">Create, reboot, destroy servers</p>
+                                    </div>
+                                    <div class="plan-body-item valign-wrapper">
+                                        <p class="valign">Filter &amp; tag into groups</p>
+                                    </div>
+                                    <div class="plan-body-item valign-wrapper">
+                                        <p class="valign">Send commands from anywhere</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <a href="javascript:void(0)" data-plan="Lite" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get It</a>
+                        </div>
+                        <div class="col s12 m6 l3">
+                            <div class="card plan">
+                                <div class="plan-title light center">
+                                    Basic
+                                </div>
+                                <div class="plan-body center light">
+                                    <div class="plan-body-item valign-wrapper">
+                                        <div class="valign">
+                                            <h2 class="price">$39</h2>
+                                            <h6 class="price-desc light">per month</h6>
+                                        </div>
+                                    </div>
+                                    <div class="plan-body-item valign-wrapper highlight">
+                                        <p class="valign">Lite +</p>
+                                    </div>
+                                    <div class="plan-body-item valign-wrapper">
+                                        <p class="valign">Monitoring &amp; automation for 5 servers</p>
+                                    </div>
+                                    <div class="plan-body-item valign-wrapper">
+                                        <p class="valign">5 monitoring rules per server</p>
+                                    </div>
+                                    <div class="plan-body-item valign-wrapper">
+                                        <p class="valign">1 week data retention</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <a href="javascript:void(0)" data-plan="Basic" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get It</a>
+                        </div>
+                        <div class="col s12 m6 l3">
+                            <div class="card plan">
+                                <div class="plan-title light center">
+                                    Startup
+                                </div>
+                                <div class="plan-body center light">
+                                    <div class="plan-body-item valign-wrapper">
+                                        <div class="valign">
+                                            <h2 class="price">$149</h2>
+                                            <h6 class="price-desc light">per month</h6>
+                                        </div>
+                                    </div>
+                                    <div class="plan-body-item valign-wrapper highlight">
+                                        <p class="valign">Lite +</p>
+                                    </div>
+                                    <div class="plan-body-item valign-wrapper">
+                                        <p class="valign">Monitoring & automation for 20 servers</p>
+                                    </div>
+                                    <div class="plan-body-item valign-wrapper">
+                                        <p class="valign">10 monitoring rules per server</p>
+                                    </div>
+                                    <div class="plan-body-item valign-wrapper">
+                                        <p class="valign">1 month data retention</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <a href="javascript:void(0)" data-plan="Startup" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get It</a>
+                        </div>
+                        <div class="col s12 m6 l3">
+                            <div class="card plan">
+                                <div class="plan-title light center">
+                                    Enterprise
+                                </div>
+                                <div class="plan-body center light">
+                                    <div class="plan-body-item valign-wrapper">
+                                        <div class="valign">
+                                            <h2 class="price">call</h2>
+                                            <h6 class="price-desc light">for a quote +1-650-605-3299</h6>
+                                        </div>
+                                    </div>
+                                    <div class="plan-body-item valign-wrapper highlight">
+                                        <p class="valign">Lite +</p>
+                                    </div>
+                                    <div class="plan-body-item valign-wrapper">
+                                        <p class="valign">Monitoring &amp; automation for all of your servers</p>
+                                    </div>
+                                    <div class="plan-body-item valign-wrapper">
+                                        <p class="valign">Unlimited monitoring rules per server</p>
+                                    </div>
+                                    <div class="plan-body-item valign-wrapper">
+                                        <p class="valign">Unrestricted data retention</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <a href="#" class="btn-floating btn-large waves-effect waves-light" id="top"><i
+                    class="mdi-navigation-expand-less"></i></a>
+
+        </main>
     </body>
 </html>

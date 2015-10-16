@@ -700,7 +700,7 @@ def home(request):
             'tos': config.TOS,
             'token': token,
             'csrf_token': json.dumps(get_csrf_token(request)),
-            # 'signup': bool(token)
+            'signup': (token and 1 or 0)
         }
 
     return render_to_response(
@@ -745,7 +745,11 @@ def login(request):
     email = params.get('email')
     password = params.get('password', '')
     service = request.matchdict.get('service') or params.get('service') or ''
-    return_to = urllib.unquote(params.get('return_to', '/'))
+    return_to = params.get('return_to')
+    if return_to:
+        return_to = urllib.unquote(return_to)
+    else:
+        return_to = '/'
     mist_api_token = params.get('token')
 
     if not email:
@@ -854,7 +858,7 @@ def login_get(request):
         raise BadRequestError("Invalid service '%s'." % service)
     except UserUnauthorizedError:
         return {
-            'login': True,
+            'login': 1,
             'service': service,
             'return_to': return_to,
             'layout': splash_layout(),
@@ -1052,7 +1056,7 @@ def reset_password(request):
                 'layout': splash_layout(),
                 'privacy_policy': config.PRIVACY_POLICY,
                 'tos': config.TOS,
-                'pw_reset': True
+                'pw_reset': 1
             },
             request=request
         )
@@ -1096,7 +1100,7 @@ def set_password(request):
                 'layout': splash_layout(),
                 'privacy_policy': config.PRIVACY_POLICY,
                 'tos': config.TOS,
-                'pw_set': True
+                'pw_set': 1
             },
             request=request
         )

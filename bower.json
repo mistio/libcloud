@@ -25,7 +25,14 @@
     "sockjs": "~0.3.4",
     "term.js": "https://github.com/chjj/term.js.git#0.0.x",
     "requirejs": "~2.1.19",
-    "requirejs-text": "~2.0.14"
+    "requirejs-text": "~2.0.14",
+    "Materialize": "materialize#~0.97.1",
+    "animate.css": "~3.4.0",
+    "jquery-validation": "jquery-validate#~1.14.0",
+    "wow": "~1.1.2",
+    "font-awesome": "~4.4.0",
+    "masonry": "~3.3.2",
+    "imagesloaded": "~3.1.8"
   },
   "resolutions": {
     "jquery": "~2.1.4",
