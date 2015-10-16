@@ -133,7 +133,6 @@ def enter_login_creds(context, kind):
         raise ValueError("Cannot input %s credentials" % kind)
 
     if kind.lower() == 'login':
-        # signin-email-error
         try:
             WebDriverWait(context.browser, 4).until(
                 EC.visibility_of_element_located((By.ID, "signin-email")))
@@ -144,8 +143,6 @@ def enter_login_creds(context, kind):
         password_input = context.browser.find_element_by_id("signin-password")
         clear_input_and_send_keys(password_input, context.mist_config['PASSWORD1'])
     elif kind.lower() == 'signup':
-        # signup-email-error
-        # signup-name-error
         try:
             WebDriverWait(context.browser, 4).until(
                 EC.visibility_of_element_located((By.ID, "signup-email")))
