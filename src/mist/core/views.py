@@ -700,7 +700,7 @@ def home(request):
             'tos': config.TOS,
             'token': token,
             'csrf_token': json.dumps(get_csrf_token(request)),
-            'signup': token ? 1 : 0
+            'signup': token : 1 ? 0
         }
 
     return render_to_response(
