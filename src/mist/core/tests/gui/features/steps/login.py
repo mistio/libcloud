@@ -13,51 +13,56 @@ from selenium.common.exceptions import TimeoutException
 from mist.io.tests.gui.features.steps.general import *
 
 
-@when(u'I open the login popup')
-def open_login_popup(context):
-    button_collapse = context.browser.find_element_by_class_name('button-collapse')
-    if button_collapse.is_displayed():
-        button_collapse.click()
-        timeout = time() + 3
-        nav = context.browser.find_element_by_id("nav-mobile")
-        while time() < timeout:
-            if nav.value_of_css_property('right') == '0px':
-                break
-            assert time() + 1 < timeout, "Right side nav menu hasn't appeared" \
-                                         " after 3 seconds"
-            sleep(1)
+@when(u'I open the {kind} popup')
+def open_login_popup(context, kind):
+    if kind.lower() not in ['login', 'signup']:
+        raise ValueError('No such popup in the landing page')
+    if kind.lower() == 'login':
+        popup_id = 'modalLogin'
+    else:
+        popup_id = 'modalRegister'
+    if kind == 'login':
+        button_collapse = context.browser.find_element_by_class_name('button-collapse')
+        if button_collapse.is_displayed():
+            button_collapse.click()
+            timeout = time() + 3
+            nav = context.browser.find_element_by_id("nav-mobile")
+            while time() < timeout:
+                if nav.value_of_css_property('right') == '0px':
+                    break
+                assert time() + 1 < timeout, "Right side nav menu hasn't " \
+                                             "appeared after 3 seconds"
+                sleep(1)
 
-    button_collection = context.browser.find_elements_by_class_name("btn")
-    click_button_from_collection(context, "sign in", button_collection,
-                                 error_message="Could not find sign in button"
-                                               " in the landing page")
+        button_collection = context.browser.find_elements_by_class_name("btn")
+        click_button_from_collection(context, "sign in", button_collection,
+                                     error_message="Could not find sign in "
+                                                   "button in the landing page")
+    else:
+        button_collection = context.browser.find_elements_by_class_name("btn-large")
+        click_button_from_collection(context, "get started", button_collection,
+                                     error_message="Could not find get started "
+                                                   "button in the landing page")
 
     try:
         WebDriverWait(context.browser, 10).until(
-            EC.visibility_of_element_located((By.ID, "modalLogin")))
+            EC.visibility_of_element_located((By.ID, popup_id)))
     except TimeoutException:
         raise TimeoutException("Sign in popup did not appear after 10 seconds")
 
     try:
         WebDriverWait(context.browser, 4).until(
-            EC.visibility_of_element_located((By.CSS_SELECTOR, "#modalLogin"
-                                                               " .email-btn")))
+            EC.visibility_of_element_located((By.CSS_SELECTOR, "#%s .email-btn" % popup_id)))
     except TimeoutException:
         raise TimeoutException("Email button did not appear after 4 seconds")
 
     try:
         WebDriverWait(context.browser, 4).until(
-            EC.element_to_be_clickable((By.CSS_SELECTOR, "#modalLogin"
-                                                         " .email-btn")))
+            EC.element_to_be_clickable((By.CSS_SELECTOR, "#%s .email-btn" % popup_id)))
     except TimeoutException:
         raise TimeoutException("Email button did not become clickable after "
                                "4 seconds")
     sleep(1)
-
-
-@when(u'I open the signup popup')
-def open_sign_up_popup(context):
-    pass
 
 
 @then("I click the {text} button in the landing page popup")
