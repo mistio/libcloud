@@ -49,7 +49,8 @@ def wait_for_log_in_page_to_load(context):
 
     time_left -= time()
     try:
-        WebDriverWait(context.browser, time_left).until(EC.element_to_be_clickable((By.ID, "top-signup-button")))
+        WebDriverWait(context.browser, time_left).until(
+            EC.element_to_be_clickable((By.ID, "top-signup-button")))
     except TimeoutException:
         raise TimeoutException("Signup button did not become clickable after "
                                "%s seconds" % time_left)
@@ -57,9 +58,9 @@ def wait_for_log_in_page_to_load(context):
 
 @when(u'I click the "{text}" button in the splash page')
 def click_splash_button(context, text):
-    buttons = context.browser.find_elements_by_class_name("button")
+    buttons = context.browser.find_elements_by_class_name("btn")
     for button in buttons:
-        if text in button.text:
+        if text.lower() in button.text.lower():
             button.click()
             return
 
