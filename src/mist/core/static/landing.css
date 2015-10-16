@@ -746,6 +746,24 @@ textarea.materialize-textarea:focus:not([readonly]) {
 .card .card-action .fa {
     color: #444;
 }
+/* Twitter Placeholder */
+
+.footer-tweet, .tumblr-badge-placeholder {
+    background-color: #555;
+    border-radius: 3px;
+    width: 100%;
+}
+
+.footer-tweet {
+    height: 300px;
+    color: rgba(255,255,255,0.54);
+}
+
+.tumblr-badge-placeholder {
+    height: auto;
+    min-height: 300px;
+    overflow: hidden;
+}
 
 /* Tublr */
 #tumblr-badge {
