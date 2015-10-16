@@ -43,6 +43,7 @@ def visit(context):
             except NoSuchElementException:
                 pass
         sleep(1)
+    assert False, "Do not know if I am at the landing page or the home page"
 
 
 def wait_for_log_in_page_to_load(context):
