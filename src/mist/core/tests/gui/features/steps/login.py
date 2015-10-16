@@ -208,10 +208,13 @@ def given_not_logged_in(context):
 def logout(context):
     context.execute_steps(u"""
         When I click the Gravatar
-        When I click the button "Logout"
-        And I wait for 5 seconds
-        Then I should see a button that contains "TRY NOW FOR FREE"
+        And I click the button "Logout"
     """)
+    try:
+        WebDriverWait(context.browser, 4).until(
+            EC.element_to_be_clickable((By.ID, "top-signup-button")))
+    except TimeoutException:
+        raise TimeoutException("Landing page has not appeared after 5 seconds")
 
 
 @given(u'Test user is added')
