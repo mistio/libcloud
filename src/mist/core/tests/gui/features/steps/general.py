@@ -19,22 +19,30 @@ except ImportError:
 @when(u'I visit mist.core')
 def visit(context):
     """
-    This method will visit the mist.io instance specified by MIST_URL in the
+    This method will visit the mist.core instance specified by MIST_URL in the
     settings file and if it lands on the sign in page then it will wait for
     the page to load, otherwise if it lands in the splash page then it will
     sleep for one second and then proceed. If you wish to wait for the splash
     page to load then you should use the "Then I wait for the mist.io splash
     page to load" rule.
     """
-    context.browser.get(context.mist_config['MIST_URL'])
-    try:
+    if not i_am_in_homepage(context):
+        context.browser.get(context.mist_config['MIST_URL'])
+
+    timeout = time() + 4
+    while time() < timeout:
+        try:
+            context.browser.find_element_by_id("top-signup-button")
+            wait_for_log_in_page_to_load(context)
+            return
+        except NoSuchElementException:
+            try:
+                context.browser.find_element_by_id("splash")
+                wait_for_splash_to_load(context)
+                return
+            except NoSuchElementException:
+                pass
         sleep(1)
-        context.browser.find_element_by_id("splash")
-        sleep(1)
-        return
-    except NoSuchElementException:
-        pass
-    wait_for_log_in_page_to_load(context)
 
 
 def wait_for_log_in_page_to_load(context):
@@ -54,17 +62,6 @@ def wait_for_log_in_page_to_load(context):
     except TimeoutException:
         raise TimeoutException("Signup button did not become clickable after "
                                "%s seconds" % time_left)
-
-
-@when(u'I click the "{text}" button in the splash page')
-def click_splash_button(context, text):
-    buttons = context.browser.find_elements_by_class_name("btn")
-    for button in buttons:
-        if text.lower() in button.text.lower():
-            button.click()
-            return
-
-    assert False, u'Could not find %s button in the splash page' % text
 
 
 @then(u'I should see a header with title "{text}"')
