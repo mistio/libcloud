@@ -745,7 +745,11 @@ def login(request):
     email = params.get('email')
     password = params.get('password', '')
     service = request.matchdict.get('service') or params.get('service') or ''
-    return_to = urllib.unquote(params.get('return_to', '/'))
+    return_to = params.get('return_to')
+    if return_to:
+        return_to = urllib.unquote(return_to)
+    else:
+        return_to = '/'
     mist_api_token = params.get('token')
 
     if not email:
