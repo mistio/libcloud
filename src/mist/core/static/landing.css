@@ -778,6 +778,7 @@ textarea.materialize-textarea:focus:not([readonly]) {
 #tumblr-badge ul {
     list-style-type: none;
     padding: 8px;
+    margin: 0;
 }
 #tumblr-badge li {
     margin-bottom: 10px;
