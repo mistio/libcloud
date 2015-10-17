@@ -939,7 +939,7 @@ def register(request):
         raise ConflictError("User already registered and confirmed email.")
 
     subject = config.CONFIRMATION_EMAIL_SUBJECT
-    body = config.CONFIRMATION_EMAIL_BODY % (user.email,
+    body = config.CONFIRMATION_EMAIL_BODY % (name[0] + " " + (name[1] or ""),
                                              config.CORE_URI,
                                              user.activation_key,
                                              ip_from_request(request),
@@ -1012,7 +1012,7 @@ def forgot_password(request):
 
     subject = config.RESET_PASSWORD_EMAIL_SUBJECT
     body = config.RESET_PASSWORD_EMAIL_BODY
-    body = body % (user.email,
+    body = body % (user.first_name + " " + (user.last_name or ""),
                    config.CORE_URI,
                    encrypt("%s:%s" % (token, email), config.SECRET),
                    user.password_reset_token_ip_addr,

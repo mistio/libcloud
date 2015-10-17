@@ -344,7 +344,7 @@ SOCIAL_AUTH_SETTINGS = {
 }
 
 ###############################################################
-# SOCIAL AUTH LIBRARY CONSTANTS
+# END OF SOCIAL AUTH LIBRARY CONSTANTS
 ###############################################################
 
 BETA_ACCESS_USERS = settings.get('BETA_ACCESS_USERS', [])
