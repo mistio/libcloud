@@ -28,6 +28,7 @@ var Mist = {
 		this.passwordSet();
 		this.passwordReset();
 		this.passwordRequestReset();
+        this.activeMenuLinks();
         this.testimonials();
         this.teamGrid();
 		this.animations();
@@ -124,16 +125,15 @@ var Mist = {
         </div>\
         ', social_shown = false;
 
-        $(document).scroll(function() {
-            // var target = $('#providers').offset().top - $(window).height();
-            if ($(window).scrollTop() >= 500 && !social_shown) {
+        if (!social_shown) {
+            setTimeout(function () {
                 $('.footer-social').html(social);
                 $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
 
                 $('.footer-tweet').html('<a class="twitter-timeline" data-chrome="nofooter" width="300" height="300" data-dnt="true" href="https://twitter.com/mist_io"  data-widget-id="318318483739918336">Tweets by @mist_io</a><script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script><div id="tweet-icon"></div>');
                 social_shown = true;
-            }
-        });
+            }, 4000);
+        }
 	},
 	handlePricing: function() {
 		$('.plan-get').on('click', function() {
@@ -383,7 +383,7 @@ var Mist = {
 				    returnTo = Mist.returnTo;
 
 				myform.find('.help-block').remove();
-				console.log(email, password);
+
 				$.ajax({
 					url       : '/login',
 					type      : 'POST',
@@ -773,6 +773,20 @@ var Mist = {
 	},
 
 	// Template's Functions
+    activeMenuLinks: function () {
+        var $links = $('.nav-wrapper').find('ul.right').find('a'),
+        url = window.location.href,
+        len = url.length;
+
+        $links.closest('li').removeClass('active');
+
+        $links.each(function() {
+            var len = $(this).attr('href').length;
+            if($(this).attr('href') == url.substr(-len)) {
+                $(this).closest('li').addClass('active');
+            }
+        });
+    },
     testimonials: function () {
         $('.slider').slider();
         $('.slider').slider('pause');
