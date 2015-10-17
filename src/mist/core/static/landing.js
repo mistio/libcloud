@@ -383,7 +383,7 @@ var Mist = {
 				    returnTo = Mist.returnTo;
 
 				myform.find('.help-block').remove();
-				console.log(email, password);
+
 				$.ajax({
 					url       : '/login',
 					type      : 'POST',
