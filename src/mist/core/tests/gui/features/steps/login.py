@@ -216,7 +216,8 @@ def given_logged_in(context):
         except NoSuchElementException:
             raise NoSuchElementException("I am not in the landing page or the"
                                          " home page")
-    wait_for_splash_to_load(context)
+        
+    context.execute_steps(u'Then I wait for the mist.io splash page to load')
 
 
 @given(u'I am not logged in to mist.core')
