@@ -89,6 +89,7 @@ EXCLUDED = {
     'gtsop@mist.io',
     'd@tsiou.gr',
     'info@peroulaki.gr',
+    'pr.tester.mist.io@gmail',
 }
 
 USERS = []
