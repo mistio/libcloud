@@ -897,16 +897,19 @@ def logout(request):
 def register(request):
     """New user signs up."""
     params = params_from_request(request)
-    email = params.get('email').lower()
+    email = params.get('email')
     promo_code = params.get('promo_code')
     name = params.get('name')
     token = params.get('token')
     selected_plan = params.get('selected_plan')
 
-    if not email:
+    if not email or not email.strip():
         raise RequiredParameterMissingError('email')
-    if not name:
+    if not name or not name.strip():
         raise RequiredParameterMissingError('name')
+
+    name = name.strip().split(" ", 1)
+    email = email.strip().lower()
 
     try:
         user = user_from_email(email)
@@ -914,8 +917,6 @@ def register(request):
         user = None
     if user and user.status != 'pending':
         raise ConflictError("User already registered.")
-
-    name = name.split(" ", 1)
 
     if not user:
         # if not user, create him (if user, just resend conf email)
