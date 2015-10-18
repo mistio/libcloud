@@ -407,6 +407,7 @@ class User(mist.io.model.User):
         db = conn['mist']
         query_dict = {}
         query_dict['resource_type'] = resource_type
+        query_dict['email'] = self.email
 
         for key in kwargs:
             if key in ('backend_id', 'machine_id'):
@@ -423,6 +424,7 @@ class User(mist.io.model.User):
         query_dict = {}
         query_dict['resource_type'] = resource_type
         query_dict['tag_id'] = tag_key
+        query_dict['email'] = self.email
 
         for key in kwargs:
             if key in ('backend_id', 'machine_id'):
@@ -441,6 +443,7 @@ class User(mist.io.model.User):
         db = conn['mist']
         query_dict = {}
         query_dict['resource_type'] = resource_type
+        query_dict['email'] = self.email
         for key in kwargs:
             if key in ('backend_id', 'machine_id'):
                 query_dict[key] = kwargs[key]
@@ -615,8 +618,7 @@ class Tag(OODictMongo):
     resource_type = StrField()
     backend_id = StrField()
     machine_id = StrField()
-
-    user = StrField()
+    email = StrField()
 
     def __init__(self, _dict=None, mongo_client=None):
         return super(Tag, self).__init__(
