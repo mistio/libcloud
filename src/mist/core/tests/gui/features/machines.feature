@@ -31,7 +31,7 @@ Feature: Machines
     When I click the "Launch" button inside the "Create Machine" panel
     Then I expect for "create-machine" panel to disappear within max 2 seconds
     And I search for the "randomly_created" Machine
-    Then I should see the "randomly_created" machine added within 20 seconds
+    Then I should see the "randomly_created" machine added within 30 seconds
     And "randomly_created" machine state should be "running" within 400 seconds
 
     When I choose the "randomly_created" machine
