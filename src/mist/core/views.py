@@ -915,6 +915,8 @@ def register(request):
     if user and user.status != 'pending':
         raise ConflictError("User already registered.")
 
+    name = name.split(" ", 1)
+
     if not user:
         # if not user, create him (if user, just resend conf email)
         if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
@@ -922,7 +924,6 @@ def register(request):
 
         user = User()
         user.email = email
-        name = name.split()
         user.first_name = name[0]
         user.last_name = name[1] if len(name) > 1 else ''
         user.registration_date = time()
@@ -939,7 +940,7 @@ def register(request):
         raise ConflictError("User already registered and confirmed email.")
 
     subject = config.CONFIRMATION_EMAIL_SUBJECT
-    body = config.CONFIRMATION_EMAIL_BODY % (name[0] + " " + (name[1] or ""),
+    body = config.CONFIRMATION_EMAIL_BODY % (name[0] + " " + (name[1] if len(name) > 1 else ""),
                                              config.CORE_URI,
                                              user.activation_key,
                                              ip_from_request(request),
