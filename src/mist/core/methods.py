@@ -1275,6 +1275,7 @@ def set_tag(user, tag_key, tag_value, resource_type, **kwargs):
         tag_obj = Tag()
         tag_obj.tag_id = tag_key
         tag_obj.value = tag_value
+        tag_obj.email = user.email
         tag_obj.resource_type = resource_type
         tag_obj.machine_id = kwargs.get('machine_id')
         tag_obj.backend_id = kwargs.get('backend_id')
