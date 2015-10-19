@@ -282,6 +282,57 @@ module.exports = function(grunt) {
                     }]
                 }
             }
+        },
+
+        // Landing Page Tasks
+        cssmin: {
+            options: {
+                shorthandCompacting: false,
+                roundingPrecision: -1
+            },
+            target: {
+                files: {
+                    'src/mist/core/static/tmp/landing.min.css': ['src/mist/core/static/landing.css']
+                }
+            }
+        },
+        uglify: {
+            dist: {
+                files: {
+                    'src/mist/core/static/tmp/landing.min.js': ['src/mist/core/static/landing.js']
+                }
+            }
+        },
+        concat: {
+            css: {
+                files: {
+                    'src/mist/core/static/landing.min.css': [
+                    'src/mist/core/static/dist/animate.css/animate.min.css',
+                    'src/mist/core/static/dist/Materialize/dist/css/materialize.min.css',
+                    'src/mist/core/static/dist/font-awesome/css/font-awesome.min.css',
+                    'src/mist/core/static/dist/font-awesome/css/font-awesome.min.css',
+                    'src/mist/core/static/tmp/landing.min.css'
+                    ]
+                }
+            },
+            js: {
+                files: {
+                    'src/mist/core/static/landing.min.js': [
+                    'src/mist/core/static/dist/jquery/jquery.min.js',
+                    'src/mist/core/static/dist/jquery-validation/jquery.validate.min.js',
+                    'src/mist/core/static/dist/wow/wow.min.js',
+                    'src/mist/core/static/dist/Materialize/dist/js/materialize.min.js',
+                    'src/mist/core/static/dist/masonry/dist/masonry.pkgd.min.js',
+                    'src/mist/core/static/dist/masonry/dist/imagesloaded/imagesloaded.pkgd.min.js',
+                    'src/mist/core/static/tmp/landing.min.js'
+                    ]
+                }
+            }
+        },
+        clean: {
+            tmp: {
+                src: ['src/mist/core/static/tmp/']
+            }
         }
     });
 
@@ -290,6 +341,10 @@ module.exports = function(grunt) {
     grunt.loadNpmTasks('grunt-contrib-requirejs');
     grunt.loadNpmTasks('grunt-symbolic-link');
     grunt.loadNpmTasks('grunt-string-replace');
+    grunt.loadNpmTasks('grunt-contrib-concat');
+    grunt.loadNpmTasks('grunt-contrib-uglify');
+    grunt.loadNpmTasks('grunt-contrib-cssmin');
+    grunt.loadNpmTasks('grunt-contrib-clean');
 
     grunt.registerTask('default', [
         'emberTemplates',
@@ -324,4 +379,5 @@ module.exports = function(grunt) {
         'symlink:accountjs',
         'string-replace'
     ]);
+    grunt.registerTask('dev', ['cssmin', 'uglify:dist', 'concat:css', 'concat:js', 'clean:tmp']);
 };

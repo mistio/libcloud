@@ -27,6 +27,7 @@ src/fabric
 src/deploy_collectd
 src/run_script
 src/mist/core/static/node_modules
+src/mist/core/static/tmp
 node_modules
 pip-selfcheck.json
 *~
