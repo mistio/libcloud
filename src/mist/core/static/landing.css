@@ -522,9 +522,6 @@ footer.page-footer .footer-logo {
     font-weight: 300;
     margin: 0;
 }
-.modal .modal-content .btn-large {
-    padding-left: 60px;
-}
 @media only screen and (max-width: 993px) {
     .modal .modal-title h5 {
         font-size: 1.3rem;
@@ -859,18 +856,21 @@ textarea.materialize-textarea:focus:not([readonly]) {
         width: 165px;
     }
 }
+.modal .modal-content .btn-large.social-btn,
+.modal .modal-content .email-btn {
+        padding-left: 60px;
+    }
 /* modal fixes on mobile*/
 @media only screen and (max-width: 450px) {
-    #modalRegister .modal .modal-content .btn-large,
-    #modalLogin .modal .modal-content .btn-large {
+    .modal .btn-large.social-btn,
+    .modal .email-btn {
         background-position: 5rem 1rem;
         height: auto;
         line-height: 1.5rem;
         padding: 1rem 1rem 1rem 60px;
         text-align: left;
     }
-    #modalRegister .modal .modal-content .email-btn::before,
-    #modalLogin .modal .modal-content .email-btn::before {
+    .modal .email-btn::before {
         top: 1rem;
     }
 }
