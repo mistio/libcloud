@@ -19,8 +19,8 @@
                     <div class="row">
                         <div class="col s12">
                             <div class="home_mockups center">
-                                <img src="core/images/mockup-ipad-n.png" class="left-mockup responsive-img ipad wow fadeInUp" data-wow-duration="1s" data-wow-delay="200ms">
-                                <img src="core/images/mockup-iphone-6-p.png" class="right-mockup iphone wow fadeInUp" data-wow-duration="1.1s" data-wow-delay="400ms">
+                                <img src="core/images/mockup-ipad-k.png" class="left-mockup responsive-img ipad wow fadeInUp" data-wow-duration="1s" data-wow-delay="200ms">
+                                <img src="core/images/mockup-iphone-6-k.png" class="right-mockup iphone wow fadeInUp" data-wow-duration="1.1s" data-wow-delay="400ms">
                                 <img src="core/images/mockup-imac-n.png" class="center-mockup imac wow fadeInUp" data-wow-duration="700ms" data-wow-delay="0">
                             </div>
                         </div>
