@@ -74,9 +74,6 @@ h5 {
 }
 /* Header */
 
-header {
-    background-color: #0099cc;
-}
 .brand-logo {
     width: 120px;
     height: 64px;
@@ -835,7 +832,6 @@ textarea.materialize-textarea:focus:not([readonly]) {
         min-height: auto;
         margin-bottom: 2rem;
     }
-
 }
 
 
