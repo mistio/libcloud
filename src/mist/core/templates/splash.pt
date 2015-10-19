@@ -136,11 +136,13 @@
                     <div class="footer-social"></div>
                 </div>
                 <div class="col l3 s6">
-                    <div id="tumblr-badge" class="box-round">
-                        <div id="tumblr-header">
-                            <h1><a title="mist.io blog" href="http://blog.mist.io" target="_blank">Blog</a></h1>
+                    <div class="tumblr-badge-placeholder">
+                        <div id="tumblr-badge" class="box-round">
+                            <div id="tumblr-header">
+                                <h1><a title="mist.io blog" href="http://blog.mist.io" target="_blank">Blog</a></h1>
+                            </div>
+                            <div id="tumblr-content"></div>
                         </div>
-                        <div id="tumblr-content"></div>
                     </div>
                 </div>
 
