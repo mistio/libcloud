@@ -387,28 +387,6 @@ footer.page-footer .footer-logo {
 .footer-links .right ul {
     margin-right: -10px;
 }
-@media only screen and (max-width: 799px) {
-    .footer-links .footer-copyright ul {
-        line-height: 35px;
-    }
-    .footer-links .left,
-    .footer-links .right {
-        width: 100%;
-        text-align: center;
-    }
-    .footer-links .left {
-        margin-top: 10px;
-    }
-   .footer-links .right {
-        margin-bottom: 10px;
-    }
-    .footer-links .left ul {
-        margin-left: 0;
-    }
-    .footer-links .right ul {
-        margin-right: 0;
-    }
-}
 .footer-links ul li a {
     font-weight: 400;
     opacity: 0.54;
@@ -817,3 +795,47 @@ textarea.materialize-textarea:focus:not([readonly]) {
     display: inline;
     margin-right: 10px;
 }
+
+/* Responsive improvements */
+/* Mobile Devices  <= 600px */
+/* Tablet Devices <= 992px */
+/* Desktop Devices > 992px */
+
+@media only screen and (max-width: 799px) {
+    .footer-links .footer-copyright ul {
+        line-height: 35px;
+    }
+    .footer-links .left,
+    .footer-links .right {
+        width: 100%;
+        text-align: center;
+    }
+    .footer-links .left {
+        margin-top: 10px;
+    }
+   .footer-links .right {
+        margin-bottom: 10px;
+    }
+    .footer-links .left ul {
+        margin-left: 0;
+    }
+    .footer-links .right ul {
+        margin-right: 0;
+    }
+}
+
+
+/* very small mobile screens */
+@media only screen and (max-width: 600px) {
+    #banner h2 {
+        font-size: 2.56rem;
+        margin-top: 5rem;
+    }   
+    #features .col {
+        min-height: auto;
+        margin-bottom: 2rem;
+    }
+
+}
+
+
