@@ -516,6 +516,9 @@ footer.page-footer .footer-logo {
     font-weight: 300;
     margin: 0;
 }
+.modal .modal-content .btn-large {
+    padding-left: 60px;
+}
 @media only screen and (max-width: 993px) {
     .modal .modal-title h5 {
         font-size: 1.3rem;
@@ -836,5 +839,21 @@ textarea.materialize-textarea:focus:not([readonly]) {
         margin-bottom: 0;
     }
 }
-
-
+@media only screen and (max-width: 400px) {
+    .side-nav {
+        width: 165px;
+    }
+}
+/* modal fixes on mobile*/
+@media only screen and (max-width: 450px) {
+    .modal .modal-content .btn-large {
+        background-position: 5rem 1rem;
+        height: auto;
+        line-height: 1.5rem;
+        padding: 1rem 1rem 1rem 60px;
+        text-align: left;
+    }
+    .modal .modal-content .email-btn::before {
+        top: 1rem;
+    }
+}
