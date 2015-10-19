@@ -1009,7 +1009,7 @@
     <script tal:condition="not:js_build|nothing" type="text/javascript" src="resources/dist/imagesloaded/imagesloaded.pkgd.min.js"></script>
     <script tal:condition="not:js_build|nothing" type="text/javascript" src="core/landing.js"></script>
     
-    <script tal:condition="js_build|nothing" type="text/javascript" src="core/landing.js"></script>
+    <script tal:condition="js_build|nothing" type="text/javascript" src="core/landing.min.js"></script>
     <!-- End JS Files -->
 
     <!-- begin olark code -->
