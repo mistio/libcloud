@@ -187,12 +187,16 @@ var Mist = {
 			$(location).attr('href', url);
 		});
 
+		$.validator.addMethod("customRequired", function (value, element, params) {
+			return value.trim().length > 0;
+		}, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Please enter your name'));
+
 		$('#registerForm').validate({
 			errorElement  : "p",
 			errorClass    : "help-block invalid",
 			rules         : {
 				name : {
-					required: true
+					customRequired: true
 				},
 				email: {
 					required: true,
@@ -200,9 +204,6 @@ var Mist = {
 				}
 			},
 			messages      : {
-				name : {
-					required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your firstname'
-				},
 				email: {
 					required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your email',
 					email   : '<i class="mdi-navigation-close"></i>&nbsp;Please enter a valid email address'
@@ -232,8 +233,8 @@ var Mist = {
 			},
 			submitHandler : function (form) {
 				var myform        = $(form),
-				    name          = myform.find('input[name="name"]').val(),
-				    email         = myform.find('input[name="email"]').val(),
+				    name          = myform.find('input[name="name"]').val().trim(),
+				    email         = myform.find('input[name="email"]').val().trim(),
 				    inputs        = myform.find('input, button'),
 				    token         = Mist.promoUrlToken,
 				    selected_plan = sessionStorage.getItem('selectedPlan');
@@ -376,8 +377,8 @@ var Mist = {
 			},
 			submitHandler : function (form) {
 				var myform   = $(form),
-				    email    = myform.find('input[name="email"]').val(),
-				    password = myform.find('input[name="password"]').val(),
+				    email    = myform.find('input[name="email"]').val().trim(),
+				    password = myform.find('input[name="password"]').val().trim(),
 				    inputs   = myform.find('input, button'),
 				    service  = Mist.service,
 				    returnTo = Mist.returnTo;
@@ -497,7 +498,7 @@ var Mist = {
 			},
 			submitHandler : function (form) {
 				var myform   = $(form),
-				    password = myform.find('input[name="password"]').val(),
+				    password = myform.find('input[name="password"]').val().trim(),
 				    key      = Mist.key,
 				    inputs   = myform.find('input, button');
 
@@ -624,7 +625,7 @@ var Mist = {
 			},
 			submitHandler : function (form) {
 				var myform   = $(form),
-				    password = myform.find('input[name="password"]').val(),
+				    password = myform.find('input[name="password"]').val().trim(),
 				    key      = Mist.key,
 				    inputs   = myform.find('input, button');
 
@@ -718,7 +719,7 @@ var Mist = {
 			},
 			submitHandler : function (form) {
 				var myform = $(form),
-				    email  = myform.find('input[name="email"]').val(),
+				    email  = myform.find('input[name="email"]').val().trim(),
 				    inputs = myform.find('input, button');
 
 				myform.find('.help-block').remove();
