@@ -28,6 +28,7 @@ var Mist = {
 		this.passwordSet();
 		this.passwordReset();
 		this.passwordRequestReset();
+        this.activeMenuLinks();
         this.testimonials();
         this.teamGrid();
 		this.animations();
@@ -124,16 +125,15 @@ var Mist = {
         </div>\
         ', social_shown = false;
 
-        $(document).scroll(function() {
-            // var target = $('#providers').offset().top - $(window).height();
-            if ($(window).scrollTop() >= 500 && !social_shown) {
+        if (!social_shown) {
+            setTimeout(function () {
                 $('.footer-social').html(social);
                 $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
 
                 $('.footer-tweet').html('<a class="twitter-timeline" data-chrome="nofooter" width="300" height="300" data-dnt="true" href="https://twitter.com/mist_io"  data-widget-id="318318483739918336">Tweets by @mist_io</a><script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script><div id="tweet-icon"></div>');
                 social_shown = true;
-            }
-        });
+            }, 4000);
+        }
 	},
 	handlePricing: function() {
 		$('.plan-get').on('click', function() {
@@ -187,12 +187,16 @@ var Mist = {
 			$(location).attr('href', url);
 		});
 
+		$.validator.addMethod("customRequired", function (value, element, params) {
+			return value.trim().length > 0;
+		}, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Please enter your name'));
+
 		$('#registerForm').validate({
 			errorElement  : "p",
 			errorClass    : "help-block invalid",
 			rules         : {
 				name : {
-					required: true
+					customRequired: true
 				},
 				email: {
 					required: true,
@@ -200,9 +204,6 @@ var Mist = {
 				}
 			},
 			messages      : {
-				name : {
-					required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your firstname'
-				},
 				email: {
 					required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your email',
 					email   : '<i class="mdi-navigation-close"></i>&nbsp;Please enter a valid email address'
@@ -232,8 +233,8 @@ var Mist = {
 			},
 			submitHandler : function (form) {
 				var myform        = $(form),
-				    name          = myform.find('input[name="name"]').val(),
-				    email         = myform.find('input[name="email"]').val(),
+				    name          = myform.find('input[name="name"]').val().trim(),
+				    email         = myform.find('input[name="email"]').val().trim(),
 				    inputs        = myform.find('input, button'),
 				    token         = Mist.promoUrlToken,
 				    selected_plan = sessionStorage.getItem('selectedPlan');
@@ -376,14 +377,14 @@ var Mist = {
 			},
 			submitHandler : function (form) {
 				var myform   = $(form),
-				    email    = myform.find('input[name="email"]').val(),
-				    password = myform.find('input[name="password"]').val(),
+				    email    = myform.find('input[name="email"]').val().trim(),
+				    password = myform.find('input[name="password"]').val().trim(),
 				    inputs   = myform.find('input, button'),
 				    service  = Mist.service,
 				    returnTo = Mist.returnTo;
 
 				myform.find('.help-block').remove();
-				console.log(email, password);
+
 				$.ajax({
 					url       : '/login',
 					type      : 'POST',
@@ -497,7 +498,7 @@ var Mist = {
 			},
 			submitHandler : function (form) {
 				var myform   = $(form),
-				    password = myform.find('input[name="password"]').val(),
+				    password = myform.find('input[name="password"]').val().trim(),
 				    key      = Mist.key,
 				    inputs   = myform.find('input, button');
 
@@ -624,7 +625,7 @@ var Mist = {
 			},
 			submitHandler : function (form) {
 				var myform   = $(form),
-				    password = myform.find('input[name="password"]').val(),
+				    password = myform.find('input[name="password"]').val().trim(),
 				    key      = Mist.key,
 				    inputs   = myform.find('input, button');
 
@@ -718,7 +719,7 @@ var Mist = {
 			},
 			submitHandler : function (form) {
 				var myform = $(form),
-				    email  = myform.find('input[name="email"]').val(),
+				    email  = myform.find('input[name="email"]').val().trim(),
 				    inputs = myform.find('input, button');
 
 				myform.find('.help-block').remove();
@@ -773,6 +774,20 @@ var Mist = {
 	},
 
 	// Template's Functions
+    activeMenuLinks: function () {
+        var $links = $('.nav-wrapper').find('ul.right').find('a'),
+        url = window.location.href,
+        len = url.length;
+
+        $links.closest('li').removeClass('active');
+
+        $links.each(function() {
+            var len = $(this).attr('href').length;
+            if($(this).attr('href') == url.substr(-len)) {
+                $(this).closest('li').addClass('active');
+            }
+        });
+    },
     testimonials: function () {
         $('.slider').slider();
         $('.slider').slider('pause');

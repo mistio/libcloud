@@ -44,7 +44,7 @@ def do_google_login(context):
     google authentication page or to the mist plash page and act
     accordingly
     """
-    if not str(context.browser.current_url).startswith(context.mist_config['MIST_URL']):
+    if not i_am_in_homepage(context):
         context.execute_steps(u'''
             Then I input my "GOOGLE_TEST_EMAIL" in the field with id "Email"
             And I press the button with id "next"
@@ -68,7 +68,7 @@ def do_github_login(context):
     github authentication page or to the mist plash page and act
     accordingly
     """
-    if not str(context.browser.current_url).startswith(context.mist_config['MIST_URL']):
+    if not i_am_in_homepage(context):
         context.execute_steps(u'''
             Then I input my "GITHUB_TEST_EMAIL" in the field with id "login_field"
             Then I input my "GITHUB_TEST_PASSWORD" in the field with id "password"

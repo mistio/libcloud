@@ -897,16 +897,19 @@ def logout(request):
 def register(request):
     """New user signs up."""
     params = params_from_request(request)
-    email = params.get('email').lower()
+    email = params.get('email')
     promo_code = params.get('promo_code')
     name = params.get('name')
     token = params.get('token')
     selected_plan = params.get('selected_plan')
 
-    if not email:
+    if not email or not email.strip():
         raise RequiredParameterMissingError('email')
-    if not name:
+    if not name or not name.strip():
         raise RequiredParameterMissingError('name')
+
+    name = name.strip().split(" ", 1)
+    email = email.strip().lower()
 
     try:
         user = user_from_email(email)
@@ -922,7 +925,6 @@ def register(request):
 
         user = User()
         user.email = email
-        name = name.split()
         user.first_name = name[0]
         user.last_name = name[1] if len(name) > 1 else ''
         user.registration_date = time()
@@ -939,7 +941,7 @@ def register(request):
         raise ConflictError("User already registered and confirmed email.")
 
     subject = config.CONFIRMATION_EMAIL_SUBJECT
-    body = config.CONFIRMATION_EMAIL_BODY % (user.email,
+    body = config.CONFIRMATION_EMAIL_BODY % (name[0] + " " + (name[1] if len(name) > 1 else ""),
                                              config.CORE_URI,
                                              user.activation_key,
                                              ip_from_request(request),
@@ -1012,7 +1014,7 @@ def forgot_password(request):
 
     subject = config.RESET_PASSWORD_EMAIL_SUBJECT
     body = config.RESET_PASSWORD_EMAIL_BODY
-    body = body % (user.email,
+    body = body % (user.first_name + " " + (user.last_name or ""),
                    config.CORE_URI,
                    encrypt("%s:%s" % (token, email), config.SECRET),
                    user.password_reset_token_ip_addr,

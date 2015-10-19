@@ -44,9 +44,8 @@ Feature: Production
   @google_sso_signin
   Scenario: Test google authentication sign in
     Given I am not logged in to mist.core
-    When I click the "SIGN IN" button in the splash page
-    And I wait for 1 seconds
-    When I click the button "Sign in with Google"
+    When I open the login popup
+    Then I click the google button in the landing page popup
     And I wait for 3 seconds
     Then I do the Google login
     Then I logout
@@ -54,9 +53,8 @@ Feature: Production
   @github_sso_signin
   Scenario: Test google authentication sign in
     Given I am not logged in to mist.core
-    When I click the "SIGN IN" button in the splash page
-    And I wait for 1 seconds
-    When I click the button "Sign in with Github"
+    When I open the login popup
+    Then I click the github button in the landing page popup
     And I wait for 3 seconds
     Then I do the Github login
     Then I logout
@@ -66,12 +64,12 @@ Feature: Production
     Given I am not logged in to mist.core
     Given That the account with email "register.mist.io@gmail.com" is deleted
     Given special Google account for registration testing
-    When I click the "SIGN IN" button in the splash page
-    When I click the button "Sign in with Google"
+    When I open the signup popup
+    Then I click the google button in the landing page popup
     And I wait for 3 seconds
     Then I do the Google login
     Then my name should be "Register Bot"
-    Then I visit the Account page
+    When I visit the Account page
     Then I wait for the mist.io splash page to load
     When I click the button "Account Details"
     And I wait for 3 seconds
@@ -84,12 +82,12 @@ Feature: Production
     Given I am not logged in to mist.core
     Given That the account with email "register.mist.io@gmail.com" is deleted
     Given special Github account for registration testing
-    When I click the "SIGN IN" button in the splash page
-    When I click the button "Sign in with Github"
+    When I open the signup popup
+    Then I click the github button in the landing page popup
     And I wait for 3 seconds
     Then I do the Github login
     Then my name should be "Register Bot"
-    Then I visit the Account page
+    When I visit the Account page
     Then I wait for the mist.io splash page to load
     And I should read "Register" in input with id "details-first-name"
     And I should read "Bot" in input with id "details-last-name"

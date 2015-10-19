@@ -76,7 +76,7 @@ h5 {
 
 .brand-logo {
     width: 120px;
-    height: 64px;
+    height: 74px;
     background: url(images/logo.png) no-repeat left center;
 }
 @media (min-device-pixel-ratio: 2), (-webkit-min-resolution: 192dpi), (min-resolution: 192dpi) {
@@ -96,8 +96,7 @@ h5 {
 
 nav {
     height: 74px;
-    line-height: 64px;
-    padding: 5px 0;
+    line-height: 74px;
 }
 
 nav ul li.active {
@@ -140,7 +139,7 @@ nav ul li:last-child {
 
 nav ul li:last-child span.sign-in {
     display: inline-block;
-    padding-top: 1rem;
+    padding-top: 19px;
 }
 
 nav ul li:last-child:hover {
@@ -166,22 +165,27 @@ nav ul a.btn {
     height: 3rem
 }
 
-nav .button-collapse {
+nav a.button-collapse {
     float: right;
-    height: 64px;
-    line-height: 64px;
+    height: 74px;
+    line-height: 74px;
     color: #444;
 }
 
-nav .button-collapse i {
-    height: 64px;
-    line-height: 64px;
+nav a.button-collapse i {
+    height: 74px;
+    line-height: 74px;
 }
 
 .section {
     padding-top: 4rem;
     padding-bottom: 4rem;
     overflow: hidden;
+}
+
+.side-nav li {
+    height: 64px;
+    line-height: 64px;
 }
 
 /* Banner */
@@ -251,6 +255,7 @@ nav .button-collapse i {
     position: relative;
     background-color: #fff;
     margin-bottom: 0;
+    padding: 4rem 0 0;
 }
 
 #features .col {
@@ -355,12 +360,8 @@ footer.page-footer {
     font-size: .9rem;
 }
 footer.page-footer .footer-copyright {
-	/*background-color: rgba(51, 51, 51, 1);
-    height: 80px;
-    line-height: 2rem;*/
-
     background-color: rgba(51, 51, 51, 1);
-    border-bottom: 30px solid #222;
+    border-bottom: 32px solid #222;
     height: auto;
     line-height: 50px;
 }
@@ -773,6 +774,7 @@ textarea.materialize-textarea:focus:not([readonly]) {
 #tumblr-badge ul {
     list-style-type: none;
     padding: 8px;
+    margin: 0;
 }
 #tumblr-badge li {
     margin-bottom: 10px;
