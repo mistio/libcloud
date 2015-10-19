@@ -861,14 +861,16 @@ textarea.materialize-textarea:focus:not([readonly]) {
 }
 /* modal fixes on mobile*/
 @media only screen and (max-width: 450px) {
-    .modal .modal-content .btn-large {
+    #modalRegister .modal .modal-content .btn-large,
+    #modalLogin .modal .modal-content .btn-large {
         background-position: 5rem 1rem;
         height: auto;
         line-height: 1.5rem;
         padding: 1rem 1rem 1rem 60px;
         text-align: left;
     }
-    .modal .modal-content .email-btn::before {
+    #modalRegister .modal .modal-content .email-btn::before,
+    #modalLogin .modal .modal-content .email-btn::before {
         top: 1rem;
     }
 }
