@@ -97,6 +97,7 @@ h5 {
 nav {
     height: 74px;
     line-height: 74px;
+    /*padding: 5px 0;*/
 }
 
 nav ul li.active {
@@ -148,6 +149,10 @@ nav ul li:last-child:hover {
 
 nav ul li a:hover {
     background-color: rgba(0,0,0,.1);
+}
+
+.navbar-fixed {
+
 }
 
 .side-nav li a:hover {
@@ -311,17 +316,8 @@ nav a.button-collapse i {
 .slider .slides {
     background-color: transparent;
 }
-
-/* FAQ */
-
-#faq {
-    background-color: #fff;
-}
-.testimonial {
-    margin: 30px 5px 0;
-}
-.slider .slides {
-    background-color: transparent;
+.slider .slides ul, .slider .slides ul li {
+    height: 500px !important;
 }
 
 /* FAQ */
@@ -331,6 +327,14 @@ nav a.button-collapse i {
 }
 .testimonial {
     margin: 30px 5px 0;
+}
+
+
+/* About page */
+/* Team */
+#team .card .card-content p {
+    opacity: 0.54;
+    font-size: .9em;
 }
 
 /* Bottom sign up */
