@@ -1,5 +1,6 @@
 from time import sleep, time
 from mist.io.tests.gui.features.steps.machines import *
+from mist.io.tests.gui.features.steps.general import click_button_from_collection
 
 
 @when(u'I remove previous tags')
@@ -59,9 +60,35 @@ def rule_value(context, value):
     value_input.send_keys(value)
 
 
-@when(u'I focus on the "Add Rule" button')
-def focus_on_add_rule(context):
-    button = context.browser.find_element_by_id("add-metric-btn")
-    position = button.location
-    context.browser.execute_script("window.scrollTo(0, %s)" % position['y'])
+@when(u'I focus on the "{name}" button')
+def focus_on_add_rule(context, name):
+    if "Add Rule" in name:
+        button = context.browser.find_element_by_id("add-rule-button")
+        position = button.location
+        context.browser.execute_script("window.scrollTo(0, %s)" % position['y'])
+    elif "Add Graph" in name:
+        button = context.browser.find_element_by_id("add-metric-btn")
+        position = button.location
+        context.browser.execute_script("window.scrollTo(0, %s)" % position['y'])
     return
+
+
+@when(u'I click the "{text}" button inside the "{popup_title}" specific popup')
+def click_button_within_graph_popup(context, text, popup_title):
+    buttons_holder = context.browser.find_element_by_id("metric-add-popup")
+    sleep(1)
+    graphs_buttons = buttons_holder.find_elements_by_class_name("ember-view")
+
+
+    for graph in graphs_buttons:
+        if text in graph.text:
+            found_graph = graph
+            break
+    #assert False, u' Popup with title %s cannot be found' % popup_title
+
+
+    buttons = found_graph.find_elements_by_class_name("ui-btn")
+    click_button_from_collection(context, text, buttons,
+                                 error_message='Could not find %s button'
+                                               ' inside %s popup' %
+                                               (text, popup_title))

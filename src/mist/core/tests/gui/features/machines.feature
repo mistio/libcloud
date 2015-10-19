@@ -61,6 +61,7 @@ Feature: Machines
     And I wait for probing to finish for 100 seconds max
     And probing was successful
 
+
   @machine-ssh
   Scenario: Connect with ssh
     When I visit the Machines page after the counter has loaded
@@ -71,7 +72,55 @@ Feature: Machines
     And I test the ssh connection
     And I wait for 1 seconds
 
-#  @machine-monitoring
-#  Scenario: Machine graph monitoring
-#    When I visit the Machines page after loading
 
+   @machine-monitoring
+   Scenario: Setting up monitoring
+    When I visit the Machines page after the counter has loaded
+    And I click the button "mytestmonitor1"
+    Then I expect for "single-machine-page" page to appear within max 5 seconds
+    When I click the button "ENABLE MONITORING"
+    Then I expect for "dialog-popup" popup to appear within max 20 seconds
+    And I click the button "YES"
+    Then I expect for "dialog-popup" popup to appear within max 200 seconds
+    And I click the button "OK"
+    Then I expect for "dialog-popup" popup to appear within max 20 seconds
+    And I click the button "OK"
+
+
+
+   @machine-rule
+   Scenario: Add rule
+    When I visit the Machines page after the counter has loaded
+    And I click the button "mytestmonitor1"
+    Then I expect for "single-machine-page" page to appear within max 5 seconds
+    And I wait for 5 seconds
+    When I focus on the "Add Rule" button
+    And I wait for 2 seconds
+    And I click the button "Add Rule"
+    And I wait for 5 seconds
+    And I click the button "Load"
+    And I click the button "CPU"
+    And I fill "4" as rule value
+    And I click the button ">"
+    And I click the button "<"
+    And I click the button "alert"
+    And I click the button "REBOOT"
+    And I wait for 10 seconds
+
+
+  @machine-graph
+  Scenario:Add graph
+    When I visit the Machines page after the counter has loaded
+    And I click the button "mytestmonitor1"
+    Then I expect for "single-machine-page" page to appear within max 5 seconds
+    And I wait for 10 seconds
+    When I focus on the "Add Graph" button
+    And I click the button "Add Graph"
+    And I wait for 10 seconds
+    Then I expect for "metric-add-popup" popup to appear within max 30 seconds
+    When I click the "entropy" button inside the "metric-add-popup" specific popup
+    And I wait for 5 seconds
+    Then "entropy" graph should be added
+    Then default cpu graph should have value greater than zero
+    And I wait for 10 seconds
+ 
