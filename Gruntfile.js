@@ -288,11 +288,18 @@ module.exports = function(grunt) {
         cssmin: {
             options: {
                 shorthandCompacting: false,
-                roundingPrecision: -1
+                roundingPrecision: -1,
+                rebase: true,
+                relativeTo: 'src/mist/core/static/dist/'
             },
             target: {
                 files: {
-                    'src/mist/core/static/tmp/landing.min.css': ['src/mist/core/static/landing.css']
+                    'src/mist/core/static/landing.min.css': [
+                    'src/mist/core/static/dist/animate.css/animate.min.css',
+                    'src/mist/core/static/dist/Materialize/dist/css/materialize.min.css',
+                    'src/mist/core/static/dist/font-awesome/css/font-awesome.min.css',
+                    'src/mist/core/static/landing.css'
+                    ]
                 }
             }
         },
@@ -304,17 +311,6 @@ module.exports = function(grunt) {
             }
         },
         concat: {
-            css: {
-                files: {
-                    'src/mist/core/static/landing.min.css': [
-                    'src/mist/core/static/dist/animate.css/animate.min.css',
-                    'src/mist/core/static/dist/Materialize/dist/css/materialize.min.css',
-                    'src/mist/core/static/dist/font-awesome/css/font-awesome.min.css',
-                    'src/mist/core/static/dist/font-awesome/css/font-awesome.min.css',
-                    'src/mist/core/static/tmp/landing.min.css'
-                    ]
-                }
-            },
             js: {
                 files: {
                     'src/mist/core/static/landing.min.js': [
@@ -323,7 +319,7 @@ module.exports = function(grunt) {
                     'src/mist/core/static/dist/wow/wow.min.js',
                     'src/mist/core/static/dist/Materialize/dist/js/materialize.min.js',
                     'src/mist/core/static/dist/masonry/dist/masonry.pkgd.min.js',
-                    'src/mist/core/static/dist/masonry/dist/imagesloaded/imagesloaded.pkgd.min.js',
+                    'src/mist/core/static/dist/imagesloaded/imagesloaded.pkgd.min.js',
                     'src/mist/core/static/tmp/landing.min.js'
                     ]
                 }
@@ -372,6 +368,7 @@ module.exports = function(grunt) {
         'symlink:states',
         'symlink:common',
         'symlink:multiplex',
+        'cssmin', 'uglify:dist', 'concat:js', 'clean:tmp',
         'requirejs',
         'symlink:mistjs',
         'symlink:mistcss',
@@ -379,5 +376,5 @@ module.exports = function(grunt) {
         'symlink:accountjs',
         'string-replace'
     ]);
-    grunt.registerTask('dev', ['cssmin', 'uglify:dist', 'concat:css', 'concat:js', 'clean:tmp']);
+    grunt.registerTask('dev', ['cssmin', 'uglify:dist', 'concat:js', 'clean:tmp']);
 };
