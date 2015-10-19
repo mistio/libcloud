@@ -394,6 +394,7 @@ footer.page-footer .footer-logo {
     opacity: 0.54;
     padding: 0 10px;
     transition: opacity .2s ease;
+    font-size: 1rem;
 }
 .footer-links ul li a:hover {
     opacity: 1;
@@ -735,6 +736,7 @@ textarea.materialize-textarea:focus:not([readonly]) {
     background-color: #555;
     border-radius: 3px;
     width: 100%;
+    max-width: 300px;
 }
 
 .footer-tweet {
@@ -746,6 +748,7 @@ textarea.materialize-textarea:focus:not([readonly]) {
     height: auto;
     min-height: 300px;
     overflow: hidden;
+    /*float: right;*/
 }
 
 /* Tublr */
@@ -843,6 +846,12 @@ textarea.materialize-textarea:focus:not([readonly]) {
     }
     #faq .row.left {
         margin-bottom: 0;
+    }
+    .footer-links .left, .footer-links .right {
+        text-align: left;
+    }
+   .contact-info {
+        margin-bottom: 2rem;
     }
 }
 @media only screen and (max-width: 400px) {
