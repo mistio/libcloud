@@ -294,6 +294,33 @@ nav a.button-collapse i {
     opacity: 1;
 }
 
+
+/* Partners */
+
+#partners {
+    padding-bottom: 1rem;
+}
+
+.partner-icon {
+    height: 100px;
+    margin: 20px auto;
+}
+
+.partner-icon img {
+    opacity: .4;
+    -webkit-filter: grayscale(100%);
+    filter: grayscale(100%);
+    max-width: 80%;
+    -webkit-transition: all .2s ease-in-out;
+    transition: all .2s ease-in-out;
+}
+
+.partner-icon:hover img {
+    -webkit-filter: grayscale(0%);
+    filter: grayscale(0%);
+    opacity: 1;
+}
+
 /* Details */
 
 #details {

@@ -250,6 +250,33 @@
                 </div>
             </section>
 
+            <section id="partners" class="section">
+                <div class="container">
+                    <div class="row center">
+                        <h3 class="light decorated">
+                            <a href="#partners" class="scroller">Our trusted partners</a>
+                        </h3>
+                    </div>
+                    <div class="row wow fadeIn">
+                        <div class="col s6 m4 l4 center partner-icon">
+                            <img src="core/images/partners/gigaspaces.png">
+                        </div>
+                        <div class="col s6 m4 l4 center partner-icon">
+                            <img src="core/images/partners/redhat.png">
+                        </div>
+                        <div class="col s6 m4 l4 center partner-icon">
+                            <img src="core/images/partners/nephoscale.png">
+                        </div>
+                        <div class="col s6 m4 l4 offset-l2 offset-m2 center partner-icon">
+                            <img src="core/images/partners/unisystems.png">
+                        </div>
+                        <div class="col s6 m4 l4 center partner-icon">
+                            <img src="core/images/partners/indocloud.png">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <a href="#" class="btn-floating btn-large waves-effect waves-light" id="top"><i
                     class="mdi-navigation-expand-less"></i></a>
 
