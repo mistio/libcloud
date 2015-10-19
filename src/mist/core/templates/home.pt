@@ -219,7 +219,7 @@
                 <div class="row">
                     <div class="col s12 m12 l12 center wow fadeInUp">
                         <div class="intro">
-                            <h3>Frequently Asked Questions</h3>
+                            <h2 class="light decorated">Frequently Asked Questions</h2>
                         </div>
                     </div>
                 </div>

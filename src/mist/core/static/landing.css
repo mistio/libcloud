@@ -832,6 +832,9 @@ textarea.materialize-textarea:focus:not([readonly]) {
         min-height: auto;
         margin-bottom: 2rem;
     }
+    #faq .row.left {
+        margin-bottom: 0;
+    }
 }
 
 
