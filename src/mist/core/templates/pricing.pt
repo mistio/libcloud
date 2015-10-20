@@ -92,7 +92,7 @@
                                         <p class="valign">SaaS</p>
                                     </div>
                                 </div>
-                                <a href="javascript:void(0)" data-plan="Basic" class="btn-large plan-get btn-block waves-effect waves-light white-text">Go for the basic</a>
+                                <a href="javascript:void(0)" data-plan="Basic" class="btn-large plan-get btn-block waves-effect waves-light white-text">Go basic</a>
                             </div>
 
                         </div>
