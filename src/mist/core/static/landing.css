@@ -74,9 +74,6 @@ h5 {
 }
 /* Header */
 
-header {
-    background-color: #0099cc;
-}
 .brand-logo {
     width: 120px;
     height: 74px;
@@ -100,6 +97,7 @@ header {
 nav {
     height: 74px;
     line-height: 74px;
+    /*padding: 5px 0;*/
 }
 
 nav ul li.active {
@@ -151,6 +149,10 @@ nav ul li:last-child:hover {
 
 nav ul li a:hover {
     background-color: rgba(0,0,0,.1);
+}
+
+.navbar-fixed {
+
 }
 
 .side-nav li a:hover {
@@ -292,6 +294,33 @@ nav a.button-collapse i {
     opacity: 1;
 }
 
+
+/* Partners */
+
+#partners {
+    padding-bottom: 1rem;
+}
+
+.partner-icon {
+    height: 100px;
+    margin: 20px auto;
+}
+
+.partner-icon img {
+    opacity: .4;
+    -webkit-filter: grayscale(100%);
+    filter: grayscale(100%);
+    max-width: 80%;
+    -webkit-transition: all .2s ease-in-out;
+    transition: all .2s ease-in-out;
+}
+
+.partner-icon:hover img {
+    -webkit-filter: grayscale(0%);
+    filter: grayscale(0%);
+    opacity: 1;
+}
+
 /* Details */
 
 #details {
@@ -314,17 +343,8 @@ nav a.button-collapse i {
 .slider .slides {
     background-color: transparent;
 }
-
-/* FAQ */
-
-#faq {
-    background-color: #fff;
-}
-.testimonial {
-    margin: 30px 5px 0;
-}
-.slider .slides {
-    background-color: transparent;
+.slider .slides ul, .slider .slides ul li {
+    height: 500px !important;
 }
 
 /* FAQ */
@@ -334,6 +354,14 @@ nav a.button-collapse i {
 }
 .testimonial {
     margin: 30px 5px 0;
+}
+
+
+/* About page */
+/* Team */
+#team .card .card-content p {
+    opacity: 0.54;
+    font-size: .9em;
 }
 
 /* Bottom sign up */
@@ -388,33 +416,12 @@ footer.page-footer .footer-logo {
 .footer-links .right ul {
     margin-right: -10px;
 }
-@media only screen and (max-width: 799px) {
-    .footer-links .footer-copyright ul {
-        line-height: 35px;
-    }
-    .footer-links .left,
-    .footer-links .right {
-        width: 100%;
-        text-align: center;
-    }
-    .footer-links .left {
-        margin-top: 10px;
-    }
-   .footer-links .right {
-        margin-bottom: 10px;
-    }
-    .footer-links .left ul {
-        margin-left: 0;
-    }
-    .footer-links .right ul {
-        margin-right: 0;
-    }
-}
 .footer-links ul li a {
     font-weight: 400;
     opacity: 0.54;
     padding: 0 10px;
     transition: opacity .2s ease;
+    font-size: 1rem;
 }
 .footer-links ul li a:hover {
     opacity: 1;
@@ -747,6 +754,26 @@ textarea.materialize-textarea:focus:not([readonly]) {
 .card .card-action .fa {
     color: #444;
 }
+/* Twitter Placeholder */
+
+.footer-tweet, .tumblr-badge-placeholder {
+    background-color: #555;
+    border-radius: 3px;
+    width: 100%;
+    max-width: 300px;
+}
+
+.footer-tweet {
+    height: 300px;
+    color: rgba(255,255,255,0.54);
+}
+
+.tumblr-badge-placeholder {
+    height: auto;
+    min-height: 300px;
+    overflow: hidden;
+    /*float: right;*/
+}
 
 /* Tublr */
 #tumblr-badge {
@@ -800,4 +827,77 @@ textarea.materialize-textarea:focus:not([readonly]) {
 .footer-social-element {
     display: inline;
     margin-right: 10px;
+}
+
+/* Responsive improvements */
+/* Mobile Devices  <= 600px */
+/* Tablet Devices <= 992px */
+/* Desktop Devices > 992px */
+
+@media only screen and (max-width: 799px) {
+    .footer-links .footer-copyright ul {
+        line-height: 35px;
+    }
+    .footer-links .left,
+    .footer-links .right {
+        width: 100%;
+        text-align: center;
+    }
+    .footer-links .left {
+        margin-top: 10px;
+    }
+   .footer-links .right {
+        margin-bottom: 10px;
+    }
+    .footer-links .left ul {
+        margin-left: 0;
+    }
+    .footer-links .right ul {
+        margin-right: 0;
+    }
+}
+
+
+/* very small mobile screens */
+@media only screen and (max-width: 600px) {
+    #banner h2 {
+        font-size: 2.56rem;
+        margin-top: 5rem;
+    }   
+    #features .col {
+        min-height: auto;
+        margin-bottom: 2rem;
+    }
+    #faq .row.left {
+        margin-bottom: 0;
+    }
+    .footer-links .left, .footer-links .right {
+        text-align: left;
+    }
+   .contact-info {
+        margin-bottom: 2rem;
+    }
+}
+@media only screen and (max-width: 400px) {
+    .side-nav {
+        width: 165px;
+    }
+}
+.modal .modal-content .btn-large.social-btn,
+.modal .modal-content .email-btn {
+        padding-left: 60px;
+    }
+/* modal fixes on mobile*/
+@media only screen and (max-width: 450px) {
+    .modal .btn-large.social-btn,
+    .modal .email-btn {
+        background-position: 5rem 1rem;
+        height: auto;
+        line-height: 1.5rem;
+        padding: 1rem 1rem 1rem 60px;
+        text-align: left;
+    }
+    .modal .email-btn::before {
+        top: 1rem;
+    }
 }

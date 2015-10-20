@@ -131,16 +131,18 @@
                     </div>
 
                 </div>
-                <div class="col l3 s6">
+                <div class="col l3 m6 s12">
                     <div class="footer-tweet"></div>
                     <div class="footer-social"></div>
                 </div>
-                <div class="col l3 s6">
-                    <div id="tumblr-badge" class="box-round">
-                        <div id="tumblr-header">
-                            <h1><a title="mist.io blog" href="http://blog.mist.io" target="_blank">Blog</a></h1>
+                <div class="col l3 m6 s12">
+                    <div class="tumblr-badge-placeholder">
+                        <div id="tumblr-badge" class="box-round">
+                            <div id="tumblr-header">
+                                <h1><a title="mist.io blog" href="http://blog.mist.io" target="_blank">Blog</a></h1>
+                            </div>
+                            <div id="tumblr-content"></div>
                         </div>
-                        <div id="tumblr-content"></div>
                     </div>
                 </div>
 
@@ -170,6 +172,8 @@
                         </ul>
                     </div>
                 </div>
+
+                <a id="top" class="btn-floating btn-large waves-effect waves-light center" href="#" style="display: inline;"><i class="mdi-navigation-expand-less"></i></a>
 
         </div>
     </footer>

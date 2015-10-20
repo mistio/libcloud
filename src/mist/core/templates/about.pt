@@ -15,9 +15,9 @@
                     </div>
                     <div class="row">
                         <div class="col s12">
-                            <p>Mist.io makes cloud management simple and sets you free from vendor and complexity lock-­in.</p>
-                            <p>It supports all popular computing platforms including public clouds, private clouds, Docker containers and bare metal servers. It offers a unified interface for performing common management tasks like provisioning, orchestration, monitoring and automation. It works from any web device, including laptops, tablets and phones, to help you take action from anywhere you are. Thanks to it's RESTful API and our command line tools it's easy to integrate it in your existing workflow. Because Mist.io abstracts the infrastructure level you can replicate your entire setup across providers in a matter of seconds.</p>
-                            <p>It's a freemium service with an open source component that aims to become the de-facto standard for multi­-cloud management and a broker of cloud computing services. It's targeted to developers, system administrators and any organisation that performs on-premise, remote, or hybrid computing.</p>
+                            <p class="light"><strong>Mist.io makes cloud management simple</strong>, setting you free from vendor lock-­in. It abstracts the infrastructure level, to help you easily replicate your entire setup across providers. It works from any web device, including laptops, tablets and phones, to help you take action from anywhere you are.</p>
+                            <p class="light"><strong>It supports all popular computing platforms</strong> including public clouds, private clouds, Docker containers and bare metal machines. It provides a unified interface for performing common management tasks like provisioning, orchestration, monitoring and automation. It comes with a RESTful API and command line tools, so you can easily integrate it in your existing workflow.</p>
+                            <p class="light"><strong>You can choose the edition that works best for you</strong>. Freemium SaaS, Enteprise on-premise or Community Supported Open Source. It aims to become the de-facto standard for multi­-cloud management and a broker of cloud computing services. It's targeted to developers, system administrators and any organisation that performs on-premise, remote, or hybrid computing.</p>
                         </div>
                     </div>
                 </div>
@@ -40,7 +40,7 @@
                                     <h5>Chris Psaltis</h5>
                                     <p>CEO &amp; co-founder</p>
                                 </div>
-                                <div class="card-action center">                                    
+                                <div class="card-action center">
                                     <a href="https://gr.linkedin.com/in/chpsaltis" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
                                     <a href="https://twitter.com/cpsaltis" target="_blank" class="btn-flat"><i class="fa fa-twitter"></i></a>
                                     <a href="https://github.com/cpsaltis" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
@@ -56,7 +56,7 @@
                                     <h5>Dimitris Moraitis</h5>
                                     <p>CTO &amp; co-founder</p>
                                 </div>
-                                <div class="card-action center">                                    
+                                <div class="card-action center">
                                     <a href="https://gr.linkedin.com/in/dimmo" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
                                     <a href="https://twitter.com/d1_mo" target="_blank" class="btn-flat"><i class="fa fa-twitter"></i></a>
                                     <a href="https://github.com/d-mo" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
@@ -192,7 +192,7 @@
                             <a href="#mentors" class="scroller">Our Advisors</a>
                         </h3>
                     </div>
-                    <div class="row">
+                    <div class="mentors-grid row">
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
@@ -245,6 +245,33 @@
                                     <a href="https://uk.linkedin.com/pub/andreas-kallis/3/a4a/140" class="btn-flat"><i class="fa fa-linkedin"></i></a>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="partners" class="section">
+                <div class="container">
+                    <div class="row center">
+                        <h3 class="light decorated">
+                            <a href="#partners" class="scroller">Our trusted partners</a>
+                        </h3>
+                    </div>
+                    <div class="row wow fadeIn">
+                        <div class="col s6 m4 l4 center partner-icon">
+                            <img src="core/images/partners/gigaspaces.png">
+                        </div>
+                        <div class="col s6 m4 l4 center partner-icon">
+                            <img src="core/images/partners/redhat.png">
+                        </div>
+                        <div class="col s6 m4 l4 center partner-icon">
+                            <img src="core/images/partners/nephoscale.png">
+                        </div>
+                        <div class="col s6 m4 l4 offset-l2 offset-m2 center partner-icon">
+                            <img src="core/images/partners/unisystems.png">
+                        </div>
+                        <div class="col s6 m4 l4 center partner-icon">
+                            <img src="core/images/partners/indocloud.png">
                         </div>
                     </div>
                 </div>
