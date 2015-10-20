@@ -1,6 +1,10 @@
 from time import sleep, time
 from mist.io.tests.gui.features.steps.machines import *
-from mist.io.tests.gui.features.steps.general import click_button_from_collection
+from mist.io.tests.gui.features.steps.general import *
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import TimeoutException
 
 
 @when(u'I remove previous tags')
@@ -85,10 +89,26 @@ def click_button_within_graph_popup(context, text, popup_title):
             found_graph = graph
             break
     #assert False, u' Popup with title %s cannot be found' % popup_title
-
-
     buttons = found_graph.find_elements_by_class_name("ui-btn")
     click_button_from_collection(context, text, buttons,
                                  error_message='Could not find %s button'
                                                ' inside %s popup' %
                                                (text, popup_title))
+
+
+@step(u"I enable monitoring if it's not enabled")
+def enable_monitoring(context):
+    try:
+        button = context.browser.find_element_by_id("enable-monitoring-btn")
+        clicketi_click(context, button)
+        try:
+            dialog = WebDriverWait(context.browser, 4).until(EC.visibility_of_element_located((By.ID, "dialog")))
+            button_collection = dialog.find_elements_by_class_name('ui-btn')
+            click_button_from_collection(context, "yes", button_collection)
+        except TimeoutException:
+            raise TimeoutException("Dialog for enabling deployment did not "
+                                   "appear after 4 seconds")
+    except NoSuchElementException:
+        pass
+
+

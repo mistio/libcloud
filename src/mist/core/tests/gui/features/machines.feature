@@ -109,18 +109,19 @@ Feature: Machines
 
 
   @machine-graph
-  Scenario:Add graph
+  Scenario: Add graph
     When I visit the Machines page after the counter has loaded
     And I click the button "mytestmonitor1"
     Then I expect for "single-machine-page" page to appear within max 5 seconds
-    And I wait for 10 seconds
-    When I focus on the "Add Graph" button
-    And I click the button "Add Graph"
-    And I wait for 10 seconds
-    Then I expect for "metric-add-popup" popup to appear within max 30 seconds
-    When I click the "entropy" button inside the "metric-add-popup" specific popup
-    And I wait for 5 seconds
-    Then "entropy" graph should be added
-    Then default cpu graph should have value greater than zero
-    And I wait for 10 seconds
- 
+    Given ssh key with name "MYTESTMONITOR" is added
+    Then I enable monitoring if it's not enabled
+#    When I focus on the "Add Graph" button
+#    And I click the button "Add Graph"
+#    And I wait for 10 seconds
+#    Then I expect for "metric-add-popup" popup to appear within max 30 seconds
+#    When I click the "entropy" button inside the "metric-add-popup" specific popup
+#    And I wait for 60 seconds
+#    Then "entropy" graph should be added
+#    Then default cpu graph should have value greater than zero
+#    And I wait for 500 seconds
+
