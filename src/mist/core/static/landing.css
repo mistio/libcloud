@@ -617,6 +617,9 @@ footer.page-footer .footer-logo {
     .forgot-password {
         margin-top: 2rem;
     }
+    .modal .modal-content .btn-large.social-btn, .modal .modal-content .email-btn {
+        font-size: .95em;
+    }
 }
 /* Forms */
 
