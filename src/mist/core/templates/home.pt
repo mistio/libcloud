@@ -13,16 +13,6 @@
                         <h5 class="light">Mist.io is an open platform for managing
                             heterogeneous infrastructures</h5>
                         <a href="#modalRegister" id="top-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Get Started</a>
-                        <br/>
-                                    <!-- DELETE AFTERWARDS -->
-                                    <a href="#modalLogin" class="btn black text-black waves-effect waves-light modal-trigger">Sign In</a>
-                                    <a href="#modalPasswordRequest" class="btn black text-black waves-effect waves-light modal-trigger">password</a>
-                                    <a href="#modalPasswordRequestSuccess" class="btn black text-black waves-effect waves-light modal-trigger">modalPasswordRequestSuccess</a>
-                                    <a href="#modalSuccess" class="btn black text-black waves-effect waves-light modal-trigger">modalSuccess</a>
-                                    <a href="#modalPasswordReset" class="btn black text-black waves-effect waves-light modal-trigger">modalPasswordReset</a>
-                                    <a href="#modalTermsofService" class="btn black text-black waves-effect waves-light modal-trigger">modalTermsofService</a>
-                                    <a href="#modalPrivacyPolicy" class="btn black text-black waves-effect waves-light modal-trigger">modalPrivacyPolicy</a>
-                                    <!-- DELETE AFTERWARDS -->
                     </div>
 
                     <div class="row">
