@@ -611,7 +611,12 @@ footer.page-footer .footer-logo {
     .modal .social-statement {
         font-size: 1rem;
     }
-
+    .input-field {
+        margin-top: 10px;
+    }
+    .forgot-password {
+        margin-top: 2rem;
+    }
 }
 /* Forms */
 

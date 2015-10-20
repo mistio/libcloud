@@ -264,12 +264,12 @@
 
             <div class="social-buttons">
                 <a href="javascript:void(0)" class="btn-large btn-block social-btn signin-google google">
-                    <span class="modal-txt wide">Sign up with Google</span>
-                    <span class="modal-txt small">Google sign up</span>
+                    <span class="modal-txt wide">Sign in with Google</span>
+                    <span class="modal-txt small">Google sign in</span>
                 </a>
                 <a href="javascript:void(0)" class="btn-large btn-block social-btn signin-github github">
-                    <span class="modal-txt wide">Sign up with Github</span>
-                    <span class="modal-txt small">Github sign up</span>
+                    <span class="modal-txt wide">Sign in with Github</span>
+                    <span class="modal-txt small">Github sign in</span>
                 </a>
             </div>
 
@@ -289,7 +289,7 @@
                 <div class="input-field right-align">
                     <button type="submit" class="btn-large black white-text">Sign In</button>
                 </div>
-                <div class="input-field center">
+                <div class="input-field center terms forgot-password ">
                     <a href="#modalPasswordRequest" class="modal-action modal-close modal-trigger">Forgot Password</a>
                 </div>
             </form>
