@@ -798,9 +798,22 @@ var Mist = {
             itemSelector: '.col'
         });
 
-        var $grid = $('.team-grid').imagesLoaded( function() {
+        var $teamGrid = $('.team-grid').imagesLoaded( function() {
           // init Masonry after all images have loaded
-            $grid.masonry({
+            $teamGrid.masonry({
+                columnWidth: '.col',
+                itemSelector: '.col'
+            });
+        });
+
+        $('.mentors-grid').masonry({
+            columnWidth: '.col',
+            itemSelector: '.col'
+        });
+
+        var $mentorsGrid = $('.mentors-grid').imagesLoaded( function() {
+          // init Masonry after all images have loaded
+            $mentorsGrid.masonry({
                 columnWidth: '.col',
                 itemSelector: '.col'
             });
