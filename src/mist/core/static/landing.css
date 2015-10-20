@@ -729,12 +729,18 @@ textarea.materialize-textarea:focus:not([readonly]) {
     }
 }
 
-#pricing-banner .btn-large {
+/*#pricing-banner .btn-large {
     background-color: #444;
+}*/
+
+.btn-large.mist-blue {
+    background-color: #0099cc;
 }
 
 /* Pricing Plans */
-
+.plan {
+    margin-bottom: 50px;
+} 
 .plan .plan-title {
     background-color: #444;
     color: #fff;
@@ -742,7 +748,18 @@ textarea.materialize-textarea:focus:not([readonly]) {
     padding: 20px 0;
     font-size: 24px;
 }
-
+.plan .plan-title.bg-1 {
+    background-color: #999;
+}
+.plan .plan-title.bg-2 {
+    background-color: #777;
+}
+.plan .plan-title.bg-3 {
+    background-color: #555;
+}
+.plan .plan-title.bg-4 {
+    background-color: #222;
+}
 .plan .plan-body-item {
     padding: 20px 10px;
     min-height: 100px;
@@ -758,6 +775,10 @@ textarea.materialize-textarea:focus:not([readonly]) {
     border-top: 1px solid #d4d4d4;
 }
 
+.plan .plan-body-item:last-child {
+    border-bottom: 1px solid #d4d4d4;   
+}
+
 .plan .plan-body-item.highlight {
     background-color: #f2f2f2;
 }
@@ -766,16 +787,30 @@ textarea.materialize-textarea:focus:not([readonly]) {
     width: 100%;
     margin: 0;
 }
-
+.plan .plan-body-item:first-child .valign {
+    background-color: #f2f2f2;
+    border-radius: 400px;
+    display: block;
+    font-family: "Georgia",serif;
+    font-style: italic;
+    height: 200px;
+    margin: 0 auto;
+    width: 200px;
+}
 .plan .plan-body-item .price {
     font-weight: 700;
-    margin-bottom: 30px;
+    margin: calc(100px - 2.85rem) auto 0 auto;
+    color: #0099cc;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+    color: #2196f3;
+    opacity: .84;
 }
 
 .btn-large.plan-get {
-    background-color: #444;
+    background-color: #4caf50; /*green*/
     display: block;
-    margin-bottom: 50px;
+    margin-top: 1px;
+    border-radius: 0;
 }
 
 /* About */
