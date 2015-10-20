@@ -911,6 +911,9 @@ def register(request):
     name = name.strip().split(" ", 1)
     email = email.strip().lower()
 
+    if type(name) == unicode:
+        name = name.encode('utf-8')
+
     try:
         user = user_from_email(email)
     except UserNotFoundError:
