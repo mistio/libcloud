@@ -576,11 +576,43 @@ footer.page-footer .footer-logo {
     font-size: 1rem;
     margin-bottom: 0;
 }
-
+.modal .modal-title h5 {
+    padding-right: 30px;
+}
 .modal .terms a {
     text-decoration: underline;
 }
+.forgot-password a {
+    color: #0099cc;
+    text-decoration: underline; 
+}
+.modal-txt.small {
+    display: none;
+}
+@media only screen and (max-width: 400px)  {
+    .modal-txt.small {
+        display: inline-block;
+    }
+    .modal-txt.wide {
+        display: none;
+    }
+    .modal .or {
+        margin: 15px auto 15px
+    }
+    .modal .social-btn + .social-btn {
+        margin-top: 10px;
+    }
+    .modal .terms {
+        font-size: .95rem;
+    }
+    .modal .social-btn:before, .modal .email-btn:before {
+        top: 5px;
+    }
+    .modal .social-statement {
+        font-size: 1rem;
+    }
 
+}
 /* Forms */
 
 .input-field label {

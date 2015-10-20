@@ -181,7 +181,10 @@
     <!-- Register Modal -->
     <div id="modalRegister" class="modal modal-mini">
         <div class="modal-title">
-            <h5 class="light">Welcome to mist.io!</h5>
+            <h5 class="light">
+                <span class="modal-txt wide">Welcome to mist.io!</span>
+                <span class="modal-txt small">Welcome!</span>
+            </h5>
             <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
 
             <div class="progress">
@@ -196,15 +199,22 @@
             </div>
 
             <div class="social-buttons">
-                <a href="javascript:void(0)" class="btn-large btn-block social-btn google signup-google">Sign up with
-                    Google</a>
-                <a href="javascript:void(0)" class="btn-large btn-block social-btn github signup-github">Sign up with
-                    Github</a>
+                <a href="javascript:void(0)" class="btn-large btn-block social-btn google signup-google">
+                    <span class="modal-txt wide">Sign up with Google</span>
+                    <span class="modal-txt small">Google sign up</span>
+                </a>
+                <a href="javascript:void(0)" class="btn-large btn-block social-btn github signup-github">
+                    <span class="modal-txt wide">Sign up with Github</span>
+                    <span class="modal-txt small">Github sign up</span>
+                </a>
             </div>
 
             <p class="or center">OR</p>
 
-            <a href="javascript:void(0)" class="btn-large btn-block email-btn">Sign up with your Email</a>
+            <a href="javascript:void(0)" class="btn-large btn-block email-btn">
+                <span class="modal-txt wide">Sign up with your Email</span>
+                <span class="modal-txt small">Use your Email</span>
+            </a>
 
             <form id="registerForm" novalidate>
                 <div class="input-field">
@@ -253,10 +263,14 @@
             </div>
 
             <div class="social-buttons">
-                <a href="javascript:void(0)" class="btn-large btn-block social-btn signin-google google">Sign in with
-                    Google</a>
-                <a href="javascript:void(0)" class="btn-large btn-block social-btn signin-github github">Sign in with
-                    Github</a>
+                <a href="javascript:void(0)" class="btn-large btn-block social-btn signin-google google">
+                    <span class="modal-txt wide">Sign up with Google</span>
+                    <span class="modal-txt small">Google sign up</span>
+                </a>
+                <a href="javascript:void(0)" class="btn-large btn-block social-btn signin-github github">
+                    <span class="modal-txt wide">Sign up with Github</span>
+                    <span class="modal-txt small">Github sign up</span>
+                </a>
             </div>
 
             <p class="or center">OR</p>
