@@ -19,7 +19,6 @@ import logging
 import requests
 import json
 import datetime
-import urlparse
 from time import time
 
 import stripe
@@ -235,7 +234,7 @@ def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
     return {
         'uuid': machine.uuid,
         'password': machine.collectd_password,
-        'monitor': urlparse.urlparse(machine.monitor_server.uri).hostname,
+        'monitor': config.COLLECTD_HOST,
     }
 
 

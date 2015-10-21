@@ -95,3 +95,58 @@ To completely shutdown everything do:
     ./bin/supervisorctl shutdown
 
 
+Kubernetes Development Installation
+===================================
+Make sure you have VirtualBox and Vagrant installed.
+
+To work with the submodules:
+
+    cd mist.core
+    git submodule init
+    git submodule update
+
+
+To initialize the environment for dev:
+
+    cd mist.core
+    ./mistctl init
+
+IMPORTANT: This process is still not fully automated and takes a lot of time. What is done actually is that we download
+the coreos-image, we download the kubernetes docker images etc etc. We also download the mist/core_base image which gets
+imported from the other images.
+
+We have a serious conflict now, when trying to download and initialize all the mist pods for the first time. The solution
+for now is to wait for the mist/core_base image to be downloaded. To see that we can ssh into the machine and see that
+the image is downloaded:
+
+    ./mistctl vagrant ssh
+    docker images
+    <we should se the mist/core_base image, otherwise we wait :) )
+
+When the mist/core_base image is downloaded, we can then proceed with deploying our kubernetes pods. This can be done in 2 steps.
+For the core application we do:
+
+    ./kubectl create -f ctl/kubernetes/core/
+
+And once again we wait. We can see the state of the pods with:
+
+    ./kubectl get pods
+
+To restart a service we can do (as we did with supervisor):
+
+    ./mistctl restart uwsgi
+    ./mistctl restart celery
+    ...
+    ...
+    ..
+    ./mistctl restart all
+
+Furthermore, to see the logs of a container:
+
+    ./kubectl get pods
+    ./kubectl logs -f <pod-id>
+
+For mist.monitor:
+    ./kubectl create -f ctl/kubernetes/monitor/
+
+(mist.monitor still needs some love however, as it is not supported by mistctl etc.)

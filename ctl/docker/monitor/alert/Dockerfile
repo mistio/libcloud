@@ -5,4 +5,4 @@ ADD start-alert.sh /start-alert.sh
 
 WORKDIR /mist.monitor
 
-ENTRYPOINT ["bash", "/start_uwsgi.sh"]
+ENTRYPOINT ["bash", "/start-alert.sh"]
