@@ -343,10 +343,12 @@ nav a.button-collapse i {
 .slider .slides {
     background-color: transparent;
 }
-.slider .slides ul, .slider .slides ul li {
-    height: 500px !important;
+.slider, .slider .slides ul, .slider .slides ul li {
+    /*height: 500px !important;*/
 }
-
+.slider ul.indicators {
+    z-index: 3;
+}
 /* FAQ */
 
 #faq {
@@ -702,6 +704,7 @@ textarea.materialize-textarea:focus:not([readonly]) {
 }
 .testimonial .card-title h6 {
     color: #7f7f7f;
+    line-height: 130%;
 }
 .testimonial .card-title .avatar {
     width: 100px;

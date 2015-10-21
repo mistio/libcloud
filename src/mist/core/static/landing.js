@@ -791,7 +791,21 @@ var Mist = {
     testimonials: function () {
         $('.slider').slider();
         $('.slider').slider('pause');
+
+        var maxheight = 0 ;
+
+        $('.testimonial').each(function(){
+        	if ($(this).height() > maxheight ){
+        		maxheight = $(this).height();
+        	}
+        });
+        maxheight += 30;
+        $('.slider ul.slides').css('height',maxheight+'px');
+        maxheight += 40;
+        $('.slider').css('height',maxheight+'px');
+        //alert('right '+rightheight+' max'+maxheight);
     },
+
     teamGrid: function () {
         $('.team-grid').masonry({
             columnWidth: '.col',
