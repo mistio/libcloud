@@ -60,7 +60,7 @@
                                         <p class="valign">SaaS</p>
                                     </div>
                                 </div>
-                                <a href="javascript:void(0)" data-plan="Lite" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get the free plan</a>
+                                <a href="javascript:void(0)" data-plan="Lite" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get it</a>
                             </div>
 
                         </div>
@@ -92,7 +92,7 @@
                                         <p class="valign">SaaS</p>
                                     </div>
                                 </div>
-                                <a href="javascript:void(0)" data-plan="Basic" class="btn-large plan-get btn-block waves-effect waves-light white-text">Go basic</a>
+                                <a href="javascript:void(0)" data-plan="Basic" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get it</a>
                             </div>
 
                         </div>
@@ -124,7 +124,7 @@
                                         <p class="valign">SaaS</p>
                                     </div>
                                 </div>
-                                <a href="javascript:void(0)" data-plan="Startup" class="btn-large plan-get btn-block waves-effect waves-light white-text">Think big</a>
+                                <a href="javascript:void(0)" data-plan="Startup" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get it</a>
                             </div>
 
                         </div>
@@ -137,7 +137,7 @@
                                     <div class="plan-body-item valign-wrapper">
                                         <div class="valign">
                                             <h2 class="price">call</h2>
-                                            <h6 class="price-desc light">for a quote <br/>+1-650-605-3299</h6>
+                                            <h6 class="price-desc light">for a quote +1-650-605-3299</h6>
                                         </div>
                                     </div>
                                     <div class="plan-body-item valign-wrapper highlight">

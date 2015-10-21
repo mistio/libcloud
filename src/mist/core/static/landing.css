@@ -796,29 +796,18 @@ textarea.materialize-textarea:focus:not([readonly]) {
     width: 100%;
     margin: 0;
 }
-.plan .plan-body-item:first-child .valign {
-    background-color: #f2f2f2;
-    border-radius: 400px;
+.plan .plan-body-item .valign {
     display: block;
-    font-family: "Georgia",serif;
-    font-style: italic;
-    height: 200px;
-    margin: 0 auto;
-    width: 200px;
 }
 .plan .plan-body-item .price {
     font-weight: 700;
-    margin: calc(100px - 2.85rem) auto 0 auto;
-    color: #0099cc;
-    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
-    color: #2196f3;
-    opacity: .84;
+    margin-bottom: 30px;
 }
 
 .btn-large.plan-get {
     background-color: #4caf50; /*green*/
     display: block;
-    margin-top: 1px;
+    margin: 10px;
     border-radius: 0;
 }
 
