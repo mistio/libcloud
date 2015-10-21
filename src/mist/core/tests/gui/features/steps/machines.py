@@ -112,3 +112,9 @@ def enable_monitoring(context):
         pass
 
 
+@step(u'I wait for the graphs to appear')
+def wait_graphs_to_appear(context):
+    try:
+        WebDriverWait(context.browser, 200).until(EC.presence_of_element_located((By.CLASS_NAME, "graph")))
+    except TimeoutException:
+        raise TimeoutException("No graphs have appeared after 200 seconds")

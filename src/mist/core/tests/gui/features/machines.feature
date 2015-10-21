@@ -111,10 +111,11 @@ Feature: Machines
   @machine-graph
   Scenario: Add graph
     When I visit the Machines page after the counter has loaded
-    And I click the button "mytestmonitor1"
+    And I click the button "mytestmonitor2"
     Then I expect for "single-machine-page" page to appear within max 5 seconds
     Given ssh key with name "MYTESTMONITOR" is added
     Then I enable monitoring if it's not enabled
+    And I wait for the graphs to appear
 #    When I focus on the "Add Graph" button
 #    And I click the button "Add Graph"
 #    And I wait for 10 seconds
