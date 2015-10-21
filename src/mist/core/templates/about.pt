@@ -192,7 +192,7 @@
                             <a href="#mentors" class="scroller">Our Advisors</a>
                         </h3>
                     </div>
-                    <div class="row">
+                    <div class="mentors-grid row">
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
@@ -209,7 +209,7 @@
                         <div class="col l3 m6 s12">
                             <div class="card">
                                 <div class="card-image">
-                                    <img src="core/images/profiles/david-2.jpg">
+                                    <img src="core/images/profiles/david.jpg">
                                 </div>
                                 <div class="card-content">
                                     <h5>David Hecht</h5>

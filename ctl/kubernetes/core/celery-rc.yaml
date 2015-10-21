@@ -17,9 +17,13 @@ spec:
         - name: src
           hostPath:
             path: /mist.core/
+        - name: ansible
+          emptyDir: {}
       containers:
         - name: celery
           image: mist/celery
           volumeMounts:
             - name: src
               mountPath: /mist.core
+            - name: ansible
+              mountPath: /.ansible
