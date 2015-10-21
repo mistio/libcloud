@@ -94,7 +94,6 @@
                     <a id="logo-container" href="/" class="brand-logo"></a>
                     <ul class="right hide-on-med-and-down">
                         <li><a href="/about" class="waves-effect waves-light">About</a></li>
-                        <li><a href="/security" class="waves-effect waves-light">Security</a></li>
                         <li><a href="/pricing" class="waves-effect waves-light">Pricing</a></li>
                         <li><a href="http://docs.mist.io/" class="waves-effect waves-light" target="_blank">Docs</a></li>
                         <li><a href="http://blog.mist.io/" class="waves-effect waves-light" target="_blank">Blog</a></li>
@@ -105,7 +104,6 @@
                     <ul id="nav-mobile" class="side-nav">
                         <li><a href="/" class="waves-effect waves-light">Home</a></li>
                         <li><a href="/about" class="waves-effect waves-light">About</a></li>
-                        <li><a href="/security" class="waves-effect waves-light">Security</a></li>
                         <li><a href="/pricing" class="waves-effect waves-light">Pricing</a></li>
                         <li><a href="http://docs.mist.io/" class="waves-effect waves-light" target="_blank">Docs</a></li>
                         <li><a href="http://blog.mist.io/" class="waves-effect waves-light" target="_blank">Blog</a></li>
