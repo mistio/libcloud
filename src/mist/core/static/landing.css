@@ -202,6 +202,8 @@ nav a.button-collapse i {
     color: #444;
     overflow: hidden;
     padding: 0;
+    min-height: 600px;
+    transition: height 0.5s ease;
 }
 
 #banner h2 {
@@ -343,10 +345,12 @@ nav a.button-collapse i {
 .slider .slides {
     background-color: transparent;
 }
-.slider .slides ul, .slider .slides ul li {
-    height: 500px !important;
+.slider, .slider .slides ul, .slider .slides ul li {
+    /*height: 500px !important;*/
 }
-
+.slider ul.indicators {
+    z-index: 3;
+}
 /* FAQ */
 
 #faq {
@@ -380,6 +384,12 @@ nav a.button-collapse i {
     opacity: 0.54;
     font-size: 0.9em;
 }
+
+/* Pledge */
+.indent-40 {
+    padding-left: 40px;
+}
+
 /* Footer */
 
 footer.page-footer {
@@ -460,7 +470,7 @@ footer.page-footer .footer-logo {
     position: absolute;
     width: 100%;
     max-height: 100%;
-    height: calc(100% - 81px);
+    height: calc(100% - 82px);
     overflow-y: auto;
 }
 .modal .or {
@@ -576,11 +586,51 @@ footer.page-footer .footer-logo {
     font-size: 1rem;
     margin-bottom: 0;
 }
-
+.modal .modal-title h5 {
+    padding-right: 30px;
+}
 .modal .terms a {
     text-decoration: underline;
 }
-
+.forgot-password a {
+    color: #0099cc;
+    text-decoration: underline; 
+}
+.modal-txt.small {
+    display: none;
+}
+@media only screen and (max-width: 400px)  {
+    .modal-txt.small {
+        display: inline-block;
+    }
+    .modal-txt.wide {
+        display: none;
+    }
+    .modal .or {
+        margin: 15px auto 15px
+    }
+    .modal .social-btn + .social-btn {
+        margin-top: 10px;
+    }
+    .modal .terms {
+        font-size: .95rem;
+    }
+    .modal .social-btn:before, .modal .email-btn:before {
+        top: 5px;
+    }
+    .modal .social-statement {
+        font-size: 1rem;
+    }
+    .input-field {
+        margin-top: 10px;
+    }
+    .forgot-password {
+        margin-top: 2rem;
+    }
+    .modal .modal-content .btn-large.social-btn, .modal .modal-content .email-btn {
+        font-size: .95em;
+    }
+}
 /* Forms */
 
 .input-field label {
@@ -656,6 +706,7 @@ textarea.materialize-textarea:focus:not([readonly]) {
 }
 .testimonial .card-title h6 {
     color: #7f7f7f;
+    line-height: 130%;
 }
 .testimonial .card-title .avatar {
     width: 100px;
@@ -689,12 +740,18 @@ textarea.materialize-textarea:focus:not([readonly]) {
     }
 }
 
-#pricing-banner .btn-large {
+/*#pricing-banner .btn-large {
     background-color: #444;
+}*/
+
+.btn-large.mist-blue {
+    background-color: #0099cc;
 }
 
 /* Pricing Plans */
-
+.plan {
+    margin-bottom: 50px;
+} 
 .plan .plan-title {
     background-color: #444;
     color: #fff;
@@ -702,7 +759,18 @@ textarea.materialize-textarea:focus:not([readonly]) {
     padding: 20px 0;
     font-size: 24px;
 }
-
+.plan .plan-title.bg-1 {
+    background-color: #999;
+}
+.plan .plan-title.bg-2 {
+    background-color: #777;
+}
+.plan .plan-title.bg-3 {
+    background-color: #555;
+}
+.plan .plan-title.bg-4 {
+    background-color: #222;
+}
 .plan .plan-body-item {
     padding: 20px 10px;
     min-height: 100px;
@@ -718,6 +786,10 @@ textarea.materialize-textarea:focus:not([readonly]) {
     border-top: 1px solid #d4d4d4;
 }
 
+.plan .plan-body-item:last-child {
+    border-bottom: 1px solid #d4d4d4;   
+}
+
 .plan .plan-body-item.highlight {
     background-color: #f2f2f2;
 }
@@ -726,16 +798,19 @@ textarea.materialize-textarea:focus:not([readonly]) {
     width: 100%;
     margin: 0;
 }
-
+.plan .plan-body-item .valign {
+    display: block;
+}
 .plan .plan-body-item .price {
     font-weight: 700;
     margin-bottom: 30px;
 }
 
 .btn-large.plan-get {
-    background-color: #444;
+    background-color: #4caf50; /*green*/
     display: block;
-    margin-bottom: 50px;
+    margin: 10px;
+    border-radius: 0;
 }
 
 /* About */
