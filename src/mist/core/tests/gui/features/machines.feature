@@ -117,13 +117,12 @@ Feature: Machines
     Then I enable monitoring if it's not enabled
     And I wait for the graphs to appear
     When I focus on the "CPU" graph
-#    When I focus on the "Add Graph" button
-#    And I click the button "Add Graph"
-#    And I wait for 10 seconds
-#    Then I expect for "metric-add-popup" popup to appear within max 30 seconds
-#    When I click the "entropy" button inside the "metric-add-popup" specific popup
-#    And I wait for 60 seconds
-#    Then "entropy" graph should be added
+    When I focus on the "Add Graph" button
+    And I click the button "Add Graph"
+    Then I expect for "metric-add-popup" popup to appear within max 30 seconds
+    And I expect the metric buttons to appear within 10 seconds
+    When I click the "entropy" button inside the "Select Metric" popup
+    Then "entropy" graph should be added within 20 seconds
 #    Then default cpu graph should have value greater than zero
 #    And I wait for 500 seconds
 
