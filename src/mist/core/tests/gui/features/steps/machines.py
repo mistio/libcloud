@@ -143,3 +143,17 @@ def wait_metric_buttons(context, seconds):
             sleep(1)
     assert False, "Metric buttons inside popup did not appear after %s " \
                   "seconds" % seconds
+
+
+@step(u'Then "{graph_title}" graph should be added within {seconds} seconds')
+def wait_for_graph_to_appear(context, graph_title, seconds):
+    timeout = time() + int(seconds)
+    graph_title = graph_title.lower()
+    while time() < timeout:
+        graphs = context.browser.find_elements_by_class_name('graph')
+        for graph in graphs:
+            if graph_title in graph.find_element_by_class_name('title').text.lower():
+                return
+        sleep(1)
+    assert False, "Graph with title %s has not appeared after %s seconds"\
+                  % (graph_title, seconds)
