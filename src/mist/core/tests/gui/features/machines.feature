@@ -71,7 +71,41 @@ Feature: Machines
     And I test the ssh connection
     And I wait for 1 seconds
 
-#  @machine-monitoring
-#  Scenario: Machine graph monitoring
-#    When I visit the Machines page after loading
 
+  @machine-creation-from-image
+  Scenario: Create machine from single image page
+    When I visit the Images page after the counter has loaded
+    Then there should be starred Images
+    When I search for a "ubuntu" Image
+    Then Images list should be loaded within 10 seconds
+    When I click the button "Ubuntu Server 14.04 LTS (PV)"
+    Then I expect for "single-image-page" page to appear within max 2 seconds
+    And I click the button "Create Machine"
+    When I fill in a random machine name
+    #And I click the "Select Provider" button inside the "Create Machine" panel
+    #And I click the "EC2" button inside the "Create Machine" panel
+    #And I click the "Select Image" button inside the "Create Machine" panel
+    #And I click the "Ubuntu Server" button inside the "Create Machine" panel
+    And I click the "Select Size" button inside the "Create Machine" panel
+    And I click the "Micro Instance" button inside the "Create Machine" panel
+    And I click the "Select Location" button inside the "Create Machine" panel
+    And I click the "ap-northeast-1a" button inside the "Create Machine" panel
+    And I click the "Select Key" button inside the "Create Machine" panel
+    And I click the "Add Key" button inside the "Create Machine" panel
+    Then I expect for "key-add-popup" popup to appear within max 2 seconds
+    When I fill "randomly_created" as key name
+    And I click the "Generate" button inside the "Add key" popup
+    Then I expect for "key-generate-loader" loader to finish within max 10 seconds
+    When I click the "Add" button inside the "Add key" popup
+    Then I expect for "key-add-popup" popup to disappear within max 2 seconds
+    When I click the "Launch" button inside the "Create Machine" panel
+    Then I expect for "create-machine" panel to disappear within max 2 seconds
+    When I click the button "IMAGES"
+    Then I expect for "image-list-page" page to appear within max 2 seconds
+    When I click the button "HOME"
+    Then I expect for "home-page" page to appear within max 2 seconds
+    When I click the button "MACHINES"
+    Then I expect for "machine-list-page" page to appear within max 2 seconds
+    And I search for the "randomly_created" Machine
+    Then I should see the "randomly_created" machine added within 30 seconds
+    And "randomly_created" machine state should be "running" within 400 seconds
