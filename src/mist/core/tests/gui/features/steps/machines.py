@@ -83,7 +83,6 @@ def click_button_within_graph_popup(context, text, popup_title):
     sleep(1)
     graphs_buttons = buttons_holder.find_elements_by_class_name("ember-view")
 
-
     for graph in graphs_buttons:
         if text in graph.text:
             found_graph = graph
@@ -118,3 +117,15 @@ def wait_graphs_to_appear(context):
         WebDriverWait(context.browser, 200).until(EC.presence_of_element_located((By.CLASS_NAME, "graph")))
     except TimeoutException:
         raise TimeoutException("No graphs have appeared after 200 seconds")
+
+
+@when(u'I focus on the "{graph_title}" graph')
+def focus_on_a_graph(context, graph_title):
+    graphs = context.browser.find_elements_by_class_name('graph')
+    graph_title = graph_title.lower()
+    for graph in graphs:
+        if graph_title in graph.find_element_by_class_name('title').text.lower():
+            position = graph.location['y']
+            context.browser.execute_script("window.scrollTo(0, %s)" % position)
+            return
+    assert False, "Could not find graph with title %s" % graph_title

@@ -116,6 +116,7 @@ Feature: Machines
     Given ssh key with name "MYTESTMONITOR" is added
     Then I enable monitoring if it's not enabled
     And I wait for the graphs to appear
+    When I focus on the "CPU" graph
 #    When I focus on the "Add Graph" button
 #    And I click the button "Add Graph"
 #    And I wait for 10 seconds
