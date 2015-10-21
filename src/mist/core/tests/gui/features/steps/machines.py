@@ -7,6 +7,15 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException
 
 
+comparisons = {"==": lambda x,y: x == y,
+               ">": lambda x,y: x > y,
+               "<": lambda x,y: x < y,
+               ">=": lambda x,y: x >= y,
+               "<=": lambda x,y: x <= y,
+               "!=": lambda x,y: x != y,
+               }
+
+
 @when(u'I remove previous tags')
 def remove_previous_tags(context):
     tags_popup = context.browser.find_element_by_id("machine-tags-popup")
@@ -141,13 +150,15 @@ def wait_for_graph_to_appear(context, graph_title, seconds):
                   % (graph_title, seconds)
 
 
-@then(u'"{graph_title}" graph should have value greater than zero within '
-      u'{seconds} seconds')
-def watch_graph_value(context, graph_title, seconds):
+@then(u'"{graph_title}" graph should have value {operator} {target_value} '
+      u'within {seconds} seconds')
+def watch_graph_value(context, graph_title, operator, target_value, seconds):
     """
      Clicks the last point of a cpu graph and takes the value of the tooltip container
      and compare it with zero
     """
+    if operator not in comparisons.keys():
+        raise ValueError("Operator must be one of these: %s" % comparisons.keys())
     graph_title = graph_title.lower()
     graph_to_watch = None
     graphs = context.browser.find_elements_by_class_name('graph')
@@ -157,18 +168,22 @@ def watch_graph_value(context, graph_title, seconds):
             break
     assert graph_to_watch, "Graph with title %s has not appeared after %s " \
                            "seconds" % (graph_title, seconds)
-    check_point = graph_to_watch.find_element_by_css_selector(".c3-event-rects .c3-event-rect:nth-last-child(2)")
-    #click on the checkpoint to see the tooltip
-    check_point.click()
-    tooltip = graph_to_watch.find_element_by_css_selector(".c3-tooltip-container td.value")
+
     timeout = time() + int(seconds)
+    target_value = float(target_value)
     while time() < timeout:
-        tooltip_value = tooltip.text.strip()
-        if tooltip_value:
-            if '%' == tooltip_value[-1]:
-                tooltip_value = tooltip_value[:-1]
-            if float(tooltip_value) > 0:
-                return
+        try:
+            check_point = graph_to_watch.find_element_by_css_selector(".c3-event-rects .c3-event-rect:nth-last-child(2)")
+            check_point.click()
+            tooltip = graph_to_watch.find_element_by_css_selector(".c3-tooltip-container td.value")
+            tooltip_value = tooltip.text.strip()
+            if tooltip_value:
+                if '%' == tooltip_value[-1]:
+                    tooltip_value = tooltip_value[:-1]
+                if comparisons[operator](tooltip_value, target_value):
+                    return
+        except NoSuchElementException:
+            pass
         sleep(1)
     assert False, 'Graph did not get a valid value after %s seconds' % seconds
 

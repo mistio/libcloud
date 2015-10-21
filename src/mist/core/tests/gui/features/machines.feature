@@ -137,17 +137,18 @@ Feature: Machines
     And I click the button "mytestmonitor2"
     Then I expect for "single-machine-page" page to appear within max 5 seconds
     Given ssh key with name "MYTESTMONITOR" is added
+    When I focus on the "Machines" button
     Then I enable monitoring if it's not enabled
     And I wait for the graphs to appear
     When I focus on the "CPU" graph
     When I focus on the "Add Graph" button
     And I click the button "Add Graph"
     Then I expect for "metric-add-popup" popup to appear within max 30 seconds
-    And I expect the metric buttons to appear within 10 seconds
+    And I expect the metric buttons to appear within 30 seconds
     When I click the "entropy" button inside the "Select Metric" popup
-    Then "entropy" graph should be added within 20 seconds
+    Then "entropy" graph should be added within 30 seconds
     When I focus on the "entropy" graph
-    Then "entropy" graph should have value greater than zero within 30 seconds
+    Then "entropy" graph should have value > 0 within 30 seconds
     And I wait for 5 seconds
 
 
