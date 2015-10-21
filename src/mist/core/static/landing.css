@@ -524,13 +524,13 @@ footer.page-footer .footer-logo {
     font-size: 40px;
     top: 0;
 }
-.modal .social-btn.google:before {
-    background: url(images/social.png) no-repeat center;
+.modal .social-btn.gl:before {
+    background: url(images/btns.png) no-repeat center;
     background-size: 40px 80px;
     background-position: 0 0;
 }
-.modal .social-btn.github:before {
-    background: url(images/social.png) no-repeat center;
+.modal .social-btn.gt:before {
+    background: url(images/btns.png) no-repeat center;
     background-size: 40px 80px;
     background-position: 0 -40px;
 }
@@ -938,7 +938,7 @@ textarea.materialize-textarea:focus:not([readonly]) {
     #banner h2 {
         font-size: 2.56rem;
         margin-top: 5rem;
-    }   
+    }
     #features .col {
         min-height: auto;
         margin-bottom: 2rem;

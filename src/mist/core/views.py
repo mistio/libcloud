@@ -641,14 +641,19 @@ def about(request):
     return {'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS,
-            'csrf_token': json.dumps(get_csrf_token(request))}
+            'csrf_token': json.dumps(get_csrf_token(request)),
+            'css_build': config.CSS_BUILD,
+            'js_build': config.JS_BUILD}
 
 
 @view_config(route_name='pledge', renderer='templates/pledge.pt')
 def pledge(request):
     return {'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
-            'tos': config.TOS}
+            'tos': config.TOS,
+            'csrf_token': json.dumps(get_csrf_token(request)),
+            'css_build': config.CSS_BUILD,
+            'js_build': config.JS_BUILD}
 
 
 @view_config(route_name='pricing', renderer='templates/pricing.pt')
@@ -657,7 +662,9 @@ def pricing(request):
     return {'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS,
-            'csrf_token': json.dumps(get_csrf_token(request))}
+            'csrf_token': json.dumps(get_csrf_token(request)),
+            'css_build': config.CSS_BUILD,
+            'js_build': config.JS_BUILD}
 
 
 @view_config(route_name='plans', renderer='json')
@@ -700,7 +707,9 @@ def home(request):
             'tos': config.TOS,
             'token': token,
             'csrf_token': json.dumps(get_csrf_token(request)),
-            'signup': (token and 1 or 0)
+            'signup': (token and 1 or 0),
+            'css_build': config.CSS_BUILD,
+            'js_build': config.JS_BUILD
         }
 
     return render_to_response(
@@ -865,6 +874,8 @@ def login_get(request):
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS,
             'csrf_token': json.dumps(get_csrf_token(request)),
+            'css_build': config.CSS_BUILD,
+            'js_build': config.JS_BUILD
         }
 
 
@@ -910,6 +921,9 @@ def register(request):
 
     name = name.strip().split(" ", 1)
     email = email.strip().lower()
+
+    if type(name) == unicode:
+        name = name.encode('utf-8')
 
     try:
         user = user_from_email(email)
@@ -1058,7 +1072,9 @@ def reset_password(request):
                 'layout': splash_layout(),
                 'privacy_policy': config.PRIVACY_POLICY,
                 'tos': config.TOS,
-                'pw_reset': 1
+                'pw_reset': 1,
+                'css_build': config.CSS_BUILD,
+                'js_build': config.JS_BUILD
             },
             request=request
         )
@@ -1102,7 +1118,9 @@ def set_password(request):
                 'layout': splash_layout(),
                 'privacy_policy': config.PRIVACY_POLICY,
                 'tos': config.TOS,
-                'pw_set': 1
+                'pw_set': 1,
+                'css_build': config.CSS_BUILD,
+                'js_build': config.JS_BUILD
             },
             request=request
         )
