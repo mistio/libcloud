@@ -146,7 +146,8 @@ Feature: Machines
     And I expect the metric buttons to appear within 10 seconds
     When I click the "entropy" button inside the "Select Metric" popup
     Then "entropy" graph should be added within 20 seconds
-    Then graph with title "entropy" should have value greater than zero
+    When I focus on the "entropy" graph
+    Then "entropy" graph should have value greater than zero within 30 seconds
     And I wait for 5 seconds
 
 
