@@ -129,3 +129,17 @@ def focus_on_a_graph(context, graph_title):
             context.browser.execute_script("window.scrollTo(0, %s)" % position)
             return
     assert False, "Could not find graph with title %s" % graph_title
+
+
+@step(u'I expect the metric buttons to appear within {seconds} seconds')
+def wait_metric_buttons(context, seconds):
+    metrics_popup = context.browser.find_element_by_id('metric-add-popup')
+    timeout = time() + int(seconds)
+    while time() < timeout:
+        try:
+            metrics_popup.find_element_by_class_name('nest')
+            return
+        except NoSuchElementException:
+            sleep(1)
+    assert False, "Metric buttons inside popup did not appear after %s " \
+                  "seconds" % seconds
