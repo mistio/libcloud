@@ -123,6 +123,6 @@ Feature: Machines
     And I expect the metric buttons to appear within 10 seconds
     When I click the "entropy" button inside the "Select Metric" popup
     Then "entropy" graph should be added within 20 seconds
-#    Then default cpu graph should have value greater than zero
-#    And I wait for 500 seconds
+    Then graph with title "entropy" should have value greater than zero
+    And I wait for 5 seconds
 
