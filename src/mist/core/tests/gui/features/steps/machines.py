@@ -77,6 +77,7 @@ def focus_on_add_rule(context, name):
     return
 
 
+<<<<<<< HEAD
 @when(u'I click the "{text}" button inside the "{popup_title}" specific popup')
 def click_button_within_graph_popup(context, text, popup_title):
     buttons_holder = context.browser.find_element_by_id("metric-add-popup")
@@ -174,7 +175,6 @@ def graph_has_value(context, text, value):
         assert False, u'%s graph has not %s value' % (text, value)
 
 
-
 @then(u'default cpu graph should have value greater than zero')
 def graph_cpu_greater_than_zero(context):
     """
@@ -197,3 +197,30 @@ def graph_cpu_greater_than_zero(context):
         return
 
     assert False, u'Graph metrics did not appear'
+
+
+@when(u'I give a "{name}" name for my custom metric')
+def fill_metric_mame(context,name):
+    textfield = context.browser.find_element_by_id("custom-plugin-name")
+    my_metric_name = name
+    for letter in my_metric_name:
+        textfield.send_keys(letter)
+
+
+@when(u'I give a default script for python script')
+def fill_default_script(context):
+    textfield = context.browser.find_element_by_id("custom-plugin-script")
+    textfield.clear()
+    my_script ="import time\n\ntry:\n    from urllib2 import urlopen \n\n" \
+               "except ImportError:\n    from urllib import urlopen\n" \
+               "URL = 'https://mist.io'\n\n" \
+               "TEXT = 'GOVERN YOUR CLOUDS'\nCHECK_TIMES = 10\nRESULT = -1\n\n" \
+               "def read():\n    global CHECK_TIMES\n    global RESULT\n" \
+               "    if CHECK_TIMES < 10:\n        CHECK_TIMES += 1\n        return RESULT\n" \
+               "    CHECK_TIMES = 0\n\n    start=time.time()\n    try:\n" \
+               "        nf=urlopen(URL)\n    except:\n        RESULT = -1\n" \
+               "        return RESULT\n    page=nf.read()\n    end=time.time()\n" \
+               "    nf.close()\n    if TEXT in page:\n        RESULT = end - start\n" \
+               "    else:\n        RESULT =  -1\n    return RESULT"
+    for letter in my_script:
+        textfield.send_keys(letter)

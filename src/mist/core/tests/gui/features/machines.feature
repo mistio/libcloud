@@ -6,6 +6,7 @@ Feature: Machines
     Given I am logged in to mist.core
     Given "EC2" backend has been added
 
+
   @machine-creation
   Scenario: Machine Actions EC2
     When I visit the Machines page after the counter has loaded
@@ -51,6 +52,42 @@ Feature: Machines
     Then I expect for "dialog-popup" popup to disappear within max 2 seconds
     Then "randomly_created" machine state should be "terminated" within 200 seconds
 
+
+  @machine-creation-from-image
+  Scenario: Create machine from single image page
+    When I visit the Images page after the counter has loaded
+    Then there should be starred Images
+    When I search for a "ubuntu" Image
+    Then Images list should be loaded within 10 seconds
+    When I click the button "Ubuntu Server 14.04 LTS (PV)"
+    Then I expect for "single-image-page" page to appear within max 2 seconds
+    And I click the button "Create Machine"
+    When I fill in a random machine name
+    And I click the "Select Size" button inside the "Create Machine" panel
+    And I click the "Micro Instance" button inside the "Create Machine" panel
+    And I click the "Select Location" button inside the "Create Machine" panel
+    And I click the "ap-northeast-1a" button inside the "Create Machine" panel
+    And I click the "Select Key" button inside the "Create Machine" panel
+    And I click the "Add Key" button inside the "Create Machine" panel
+    Then I expect for "key-add-popup" popup to appear within max 2 seconds
+    When I fill "randomly_created" as key name
+    And I click the "Generate" button inside the "Add key" popup
+    Then I expect for "key-generate-loader" loader to finish within max 10 seconds
+    When I click the "Add" button inside the "Add key" popup
+    Then I expect for "key-add-popup" popup to disappear within max 2 seconds
+    When I click the "Launch" button inside the "Create Machine" panel
+    Then I expect for "create-machine" panel to disappear within max 2 seconds
+    When I click the button "IMAGES"
+    Then I expect for "image-list-page" page to appear within max 2 seconds
+    When I click the button "HOME"
+    Then I expect for "home-page" page to appear within max 2 seconds
+    When I click the button "MACHINES"
+    Then I expect for "machine-list-page" page to appear within max 2 seconds
+    And I search for the "randomly_created" Machine
+    Then I should see the "randomly_created" machine added within 30 seconds
+    And "randomly_created" machine state should be "running" within 400 seconds
+
+
   @machine-probing
   Scenario: Machine probing
     When I visit the Machines page after the counter has loaded
@@ -73,32 +110,18 @@ Feature: Machines
     And I wait for 1 seconds
 
 
-   @machine-monitoring
-   Scenario: Setting up monitoring
-    When I visit the Machines page after the counter has loaded
-    And I click the button "mytestmonitor1"
-    Then I expect for "single-machine-page" page to appear within max 5 seconds
-    When I click the button "ENABLE MONITORING"
-    Then I expect for "dialog-popup" popup to appear within max 20 seconds
-    And I click the button "YES"
-    Then I expect for "dialog-popup" popup to appear within max 200 seconds
-    And I click the button "OK"
-    Then I expect for "dialog-popup" popup to appear within max 20 seconds
-    And I click the button "OK"
-
-
-
    @machine-rule
    Scenario: Add rule
     When I visit the Machines page after the counter has loaded
     And I click the button "mytestmonitor1"
     Then I expect for "single-machine-page" page to appear within max 5 seconds
-    And I wait for 5 seconds
+    And I expect for "monitoring-collapsible" panel to appear within max 5 seconds
+    And I expect for "monitoring-bottom-btns" to be visible within max 10 seconds
+    And I expect for "add-rule-button" to be visible within max 10 seconds
     When I focus on the "Add Rule" button
-    And I wait for 2 seconds
     And I click the button "Add Rule"
-    And I wait for 5 seconds
-    And I click the button "Load"
+    Then I expect for "basic-condition" to be visible within max 10 seconds
+    When I click the button "Load"
     And I click the button "CPU"
     And I fill "4" as rule value
     And I click the button ">"
@@ -126,3 +149,20 @@ Feature: Machines
     Then graph with title "entropy" should have value greater than zero
     And I wait for 5 seconds
 
+
+  @machine-custom-graph
+  Scenario: Add graph
+    When I visit the Machines page after the counter has loaded
+    And I click the button "mytestmonitor1"
+    Then I expect for "single-machine-page" page to appear within max 5 seconds
+    And I expect for "monitoring-collapsible" panel to appear within max 5 seconds
+    And I expect for "add-metric-btn" to be visible within max 10 seconds
+    When I focus on the "Add Graph" button
+    And I click the button "Add Graph"
+    Then I expect for "metric-add-popup" popup to appear within max 30 seconds
+    When I click the button "CUSTOM"
+    Then I expect for "metric-add-custom-popup" popup to appear within max 5 seconds
+    When I give a "my_metric" name for my custom metric
+    And I give a default script for python script
+    And I click the button "Deploy"
+    And I wait for 10 seconds
