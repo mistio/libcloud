@@ -49,23 +49,6 @@ def assert_tag_added(context, machine_name, tag_name):
         assert False, u'%s machine has no %s tag' % (machine_name, tag_name)
 
 
-@when(u'I remove previous rules')
-def remove_previous_rules(context):
-    while True:
-        rules = context.browser.find_elements_by_class_name("delete-rule-button")
-
-        if rules:
-            rule = rules[0]
-            position = rule.location
-            context.browser.execute_script("window.scrollTo(0, %s)" % position['y'])
-            rule.click()
-            sleep(5)
-        else:
-            break
-
-    return
-
-
 @when(u'I fill "{value}" as rule value')
 def rule_value(context, value):
     value_input = context.browser.find_element_by_class_name("rule-value")
@@ -213,3 +196,24 @@ def fill_default_script(context):
                "    else:\n        RESULT =  -1\n    return RESULT"
     for letter in my_script:
         textfield.send_keys(letter)
+
+
+@when(u'I remove previous rules')
+def remove_previous_rules(context):
+    previous_rules = context.browser.find_elements_by_class_name('rule-box')
+    rule_length = len(previous_rules)
+    while rule_length > 0:
+        rule = previous_rules.pop()
+        delete_rule_button = rule.find_element_by_class_name('delete-rule-button')
+        delete_rule_button.click()
+        previous_rules = context.browser.find_elements_by_class_name('rule-box')
+        sleeps = 0
+        while len(previous_rules) == rule_length:
+            assert sleeps != 10, "Rule hasn't been deleted after 10 seconds"
+            sleep(1)
+            sleeps += 1
+            previous_rules = context.browser.find_elements_by_class_name('rule-box')
+        rule_length = len(previous_rules)
+
+
+
