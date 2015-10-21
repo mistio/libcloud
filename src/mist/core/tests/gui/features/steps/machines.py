@@ -244,3 +244,30 @@ def check_for_data_gaps(context, graph_title, seconds):
         sleep(10)
     assert gap_found, "No gap in data after %s seconds" % seconds
 
+
+@then(u'I delete the "{graph_title}" graph')
+def delete_a_graph(context, graph_title):
+    graph_title = graph_title.lower()
+    graph_to_watch = None
+    graphs = context.browser.find_elements_by_class_name('graph')
+    for graph in graphs:
+        if graph_title in graph.find_element_by_class_name('title').text.lower():
+            graph_to_watch = graph
+            break
+    assert graph_to_watch, "Could not find graph with title %s" % graph_title
+    try:
+        x_button = graph_to_watch.find_element_by_class_name('icon-xx')
+    except NoSuchElementException:
+        assert False, "Could not find X button in the graph with title %s" % graph_title
+    x_button.click()
+    context.execute_steps(u'''
+        Then I expect for "dialog-popup" popup to appear within max 4 seconds
+        When I click the "Yes" button inside the "Remove Graph" popup
+    ''')
+    timeout = time() + 4
+    while time() < timeout:
+        try:
+            graph_to_watch.is_displayed()
+        except Exception:
+            return
+    assert False, "Graph %s has not disappeared after 4 seconds" % graph_title
