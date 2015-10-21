@@ -380,6 +380,12 @@ nav a.button-collapse i {
     opacity: 0.54;
     font-size: 0.9em;
 }
+
+/* Pledge */
+.indent-40 {
+    padding-left: 40px;
+}
+
 /* Footer */
 
 footer.page-footer {
