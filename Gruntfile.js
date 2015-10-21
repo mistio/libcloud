@@ -80,6 +80,15 @@ module.exports = function(grunt) {
                     force: true
                 }
             },
+            jquery_validation: {
+                target: '../bower_components/jquery-validation/dist/',
+                link: 'dist/jquery-validation',
+                type: 'dir',
+                options: {
+                    overwrite: true,
+                    force: true
+                }
+            },
             jqm: {
                 target: '../bower_components/jquery-mobile-bower/',
                 link: 'dist/jqm',
@@ -147,6 +156,55 @@ module.exports = function(grunt) {
             term: {
                 target: '../bower_components/term.js/',
                 link: 'dist/term.js',
+                options: {
+                    overwrite: true,
+                    force: true
+                }
+            },
+            animate: {
+                target: '../bower_components/animate.css/',
+                link: 'dist/animate.css',
+                options: {
+                    overwrite: true,
+                    force: true
+                }
+            },
+            materialize: {
+                target: '../bower_components/Materialize/',
+                link: 'dist/Materialize',
+                options: {
+                    overwrite: true,
+                    force: true
+                }
+            },
+            wow: {
+                target: '../bower_components/wow/dist',
+                link: 'dist/wow',
+                options: {
+                    overwrite: true,
+                    force: true
+                }
+            },
+            font_awesome: {
+                target: '../bower_components/font-awesome/',
+                link: 'dist/font-awesome',
+                type: 'dir',
+                options: {
+                    overwrite: true,
+                    force: true
+                }
+            },
+            masonry: {
+                target: '../bower_components/masonry/',
+                link: 'dist/masonry',
+                options: {
+                    overwrite: true,
+                    force: true
+                }
+            },
+            imagesloaded: {
+                target: '../bower_components/imagesloaded/',
+                link: 'dist/imagesloaded',
                 options: {
                     overwrite: true,
                     force: true
@@ -224,6 +282,53 @@ module.exports = function(grunt) {
                     }]
                 }
             }
+        },
+
+        // Landing Page Tasks
+        cssmin: {
+            options: {
+                shorthandCompacting: false,
+                roundingPrecision: -1,
+                rebase: true,
+                relativeTo: 'src/mist/core/static/dist/'
+            },
+            target: {
+                files: {
+                    'src/mist/core/static/landing.min.css': [
+                    'src/mist/core/static/dist/animate.css/animate.min.css',
+                    'src/mist/core/static/dist/Materialize/dist/css/materialize.min.css',
+                    'src/mist/core/static/dist/font-awesome/css/font-awesome.min.css',
+                    'src/mist/core/static/landing.css'
+                    ]
+                }
+            }
+        },
+        uglify: {
+            dist: {
+                files: {
+                    'src/mist/core/static/tmp/landing.min.js': ['src/mist/core/static/landing.js']
+                }
+            }
+        },
+        concat: {
+            js: {
+                files: {
+                    'src/mist/core/static/landing.min.js': [
+                    'src/mist/core/static/dist/jquery/jquery.min.js',
+                    'src/mist/core/static/dist/jquery-validation/jquery.validate.min.js',
+                    'src/mist/core/static/dist/wow/wow.min.js',
+                    'src/mist/core/static/dist/Materialize/dist/js/materialize.min.js',
+                    'src/mist/core/static/dist/masonry/dist/masonry.pkgd.min.js',
+                    'src/mist/core/static/dist/imagesloaded/imagesloaded.pkgd.min.js',
+                    'src/mist/core/static/tmp/landing.min.js'
+                    ]
+                }
+            }
+        },
+        clean: {
+            tmp: {
+                src: ['src/mist/core/static/tmp/']
+            }
         }
     });
 
@@ -232,31 +337,44 @@ module.exports = function(grunt) {
     grunt.loadNpmTasks('grunt-contrib-requirejs');
     grunt.loadNpmTasks('grunt-symbolic-link');
     grunt.loadNpmTasks('grunt-string-replace');
+    grunt.loadNpmTasks('grunt-contrib-concat');
+    grunt.loadNpmTasks('grunt-contrib-uglify');
+    grunt.loadNpmTasks('grunt-contrib-cssmin');
+    grunt.loadNpmTasks('grunt-contrib-clean');
 
     grunt.registerTask('default', [
-		'emberTemplates',
-		'symlink:dist',
-		'symlink:dist_core',
-		'symlink:jquery',
-		'symlink:jqm',
-		'symlink:ember',
-		'symlink:requirejs',
-		'symlink:requirejs_text',
-		'symlink:sockjs',
-		'symlink:md5',
-		'symlink:d3',
-		'symlink:c3',
-		'symlink:term',
-		'symlink:images',
-		'symlink:fonts',
-		'symlink:states',
-		'symlink:common',
-		'symlink:multiplex',
-		'requirejs',
-		'symlink:mistjs',
-		'symlink:mistcss',
-		'symlink:managejs',
-		'symlink:accountjs',
-		'string-replace'
-	]);
+        'emberTemplates',
+        'symlink:dist',
+        'symlink:dist_core',
+        'symlink:jquery',
+        'symlink:jquery_validation',
+        'symlink:jqm',
+        'symlink:ember',
+        'symlink:requirejs',
+        'symlink:requirejs_text',
+        'symlink:sockjs',
+        'symlink:md5',
+        'symlink:d3',
+        'symlink:c3',
+        'symlink:term',
+        'symlink:materialize',
+        'symlink:animate',
+        'symlink:wow',
+        'symlink:font_awesome',
+        'symlink:masonry',
+        'symlink:imagesloaded',
+        'symlink:images',
+        'symlink:fonts',
+        'symlink:states',
+        'symlink:common',
+        'symlink:multiplex',
+        'cssmin', 'uglify:dist', 'concat:js', 'clean:tmp',
+        'requirejs',
+        'symlink:mistjs',
+        'symlink:mistcss',
+        'symlink:managejs',
+        'symlink:accountjs',
+        'string-replace'
+    ]);
+    grunt.registerTask('dev', ['cssmin', 'uglify:dist', 'concat:js', 'clean:tmp']);
 };

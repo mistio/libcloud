@@ -1,47 +1,285 @@
 <html metal:use-macro="layout">
     <head metal:fill-slot="head">
         <title>
-            mist.io :: cloud management in your pocket ::
+            mist.io :: govern your clouds ::
         </title>
-        <script src="https://code.jquery.com/jquery-2.0.3.min.js"></script>
-        <script src="/core/pledge.js"></script>
     </head>
-    <body>    
-        <div metal:fill-slot="content">
-          <div id="about" class="wrap-section">            
-            <div class="section">
-                <h1>
-                  ABOUT MIST.IO
-                </h1>
-                <h2>How we came to be...</h2>
-                <div id="team">
-                    <a title="Chris" target="_blank" href="http://gr.linkedin.com/in/chpsaltis"><img src="core/images/team/cpsaltis.jpg" /></a>
-                    <a title="Dimitris" target="_blank" href="http://www.linkedin.com/in/dimmo/"><img src="core/images/team/dimo.jpg" /></a>
-                    <a title="Markos" target="_blank" href="http://gr.linkedin.com/in/mgogoulos"><img src="core/images/team/markos.png" /></a>
-                    <a title="Mike" target="_blank" href="http://gr.linkedin.com/in/muzurakis"><img src="core/images/team/mike.jpg" /></a>
-                    <a title="Yiannis" target="_blank" href="http://tr.linkedin.com/in/yconst"><img src="core/images/team/yconst.jpg" /></a>
-                    <a title="Stephane" target="_blank" href="http://be.linkedin.com/in/stephanekonstantaropoulos"><img src="core/images/team/stephane.jpg" /></a>
-                    <a title="Allen" target="_blank" href="http://www.linkedin.com/pub/allen-wirfs-brock/1/a29/373"><img src="core/images/team/allen.jpg" /></a>
-                    <a title="David" target="_blank" href="http://www.linkedin.com/in/davidhecht"><img src="core/images/team/david.jpg" /></a>
-                    <a title="George" target="_blank" href="http://gr.linkedin.com/in/georgetsopanoglou"><img src="core/images/team/gtsop.png" /></a>
-                    <a title="Commixon" target="_blank" href="https://github.com/commixon"><img src="core/images/team/commixon.jpg" /></a>
-                    <a title="Dr Chaos" target="_blank" href="https://github.com/dimrozakis"><img src="core/images/team/drchaos.jpg" /></a>
-                    <a title="Geocool" target="_blank" href="https://github.com/geocool"><img src="core/images/team/geocool.jpg" /></a>
-                    <a title="Geva" target="_blank" href="http://www.linkedin.com/in/gevaperry"><img src="core/images/team/geva.jpg" /></a>                      
+    <body>
+        <main metal:fill-slot="content">
+            <section id="about" class="section">
+                <div class="container">
+                    <div class="row center">
+                        <h3 class="light decorated">
+                            <a href="#about" class="scroller">About Mist.io</a>
+                        </h3>
+                    </div>
+                    <div class="row">
+                        <div class="col s12">
+                            <p class="light"><strong>Mist.io makes cloud management simple</strong>, setting you free from vendor lock-­in. It abstracts the infrastructure level, to help you easily replicate your entire setup across providers. It works from any web device, including laptops, tablets and phones, to help you take action from anywhere you are.</p>
+                            <p class="light"><strong>It supports all popular computing platforms</strong> including public clouds, private clouds, Docker containers and bare metal machines. It provides a unified interface for performing common management tasks like provisioning, orchestration, monitoring and automation. It comes with a RESTful API and command line tools, so you can easily integrate it in your existing workflow.</p>
+                            <p class="light"><strong>You can choose the edition that works best for you</strong>. Freemium SaaS, Enteprise on-premise or Community Supported Open Source. It aims to become the de-facto standard for multi­-cloud management and a broker of cloud computing services. It's targeted to developers, system administrators and any organisation that performs on-premise, remote, or hybrid computing.</p>
+                        </div>
+                    </div>
                 </div>
-                <table>
-                    <tr><td class="date">10/2009</td><td><a target="_blank" href="http://gr.linkedin.com/in/chpsaltis">Chris</a>, <a target="_blank" href="http://www.linkedin.com/in/dimmo/">Dimitris</a>, <a target="_blank" href="http://gr.linkedin.com/in/mgogoulos">Markos</a> &amp; <a target="_blank" href="http://gr.linkedin.com/in/muzurakis">Mike</a> co-founded <a href="https://unweb.me">unweb.me</a></td></tr>
-                    <tr><td class="date">11/2011</td><td>We started developing mist.io as a side project to scratch our own itch, along with <a target="_blank" href="http://tr.linkedin.com/in/yconst">Yiannis</a> &amp; <a target="_blank" href="http://be.linkedin.com/in/stephanekonstantaropoulos">Stephane</a></td></tr>
-                    <tr><td class="date">02/2013</td><td>We joined the 3rd cohort of the <a href="https://webfwd.org/portfolio/">Mozilla WebFWD</a> startup accelerator program</td></tr>
-                    <tr><td class="date">04/2013</td><td><a target="_blank" href="http://www.linkedin.com/pub/allen-wirfs-brock/1/a29/373">Allen</a> &amp; <a target="_blank" href="http://www.linkedin.com/in/davidhecht">David</a> became our first advisors</td></tr> 
-                    <tr><td class="date">06/2013</td><td>Got selected as <a target="_blank" href="http://thenextweb.com/insider/2013/05/28/here-are-the-12-startups-in-line-to-win-the-european-commissions-tech-all-stars-competition/">one of the 12 finalists</a> of the European Commision's Tech All Stars!</td></tr>
-                    <tr><td class="date">07/2013</td><td><a target="_blank" href="http://gr.linkedin.com/in/georgetsopanoglou">George</a> became our first intern</td></tr>
-                    <tr><td class="date">08/2013</td><td>Raised pre-seed investment by <a target="_blank" href="http://www.startupmonthly.org/">StartupMonthly</a></td></tr>
-                    <tr><td class="date">09/2013</td><td><a target="_blank" href="https://github.com/commixon">Commixon</a>, <a target="_blank" href="https://github.com/dimrozakis">Dr Chaos</a> &amp; <a target="_blank" href="https://github.com/geocool">Geocool</a> joined the team!</td></tr>                                       
-                    <tr><td class="date">12/2013</td><td><a target="_blank" href="http://www.linkedin.com/in/gevaperry">Geva</a> became our third advisor</td></tr>
-                </table>                    
-            </div>
-          </div>
-        </div>
+            </section>
+
+            <section id="team" class="section">
+                <div class="container">
+                    <div class="row center">
+                        <h3 class="light decorated">
+                            <a href="#team" class="scroller">Who we are</a>
+                        </h3>
+                    </div>
+                    <div class="team-grid row">
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/profiles/cpsaltis.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Chris Psaltis</h5>
+                                    <p>CEO &amp; co-founder</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="https://gr.linkedin.com/in/chpsaltis" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://twitter.com/cpsaltis" target="_blank" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="https://github.com/cpsaltis" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/profiles/dimo.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Dimitris Moraitis</h5>
+                                    <p>CTO &amp; co-founder</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="https://gr.linkedin.com/in/dimmo" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://twitter.com/d1_mo" target="_blank" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="https://github.com/d-mo" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/profiles/cstamelos.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Christos Stamelos</h5>
+                                    <p>VP of Sales</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="https://www.linkedin.com/in/christosstamelos" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/profiles/mgogoulos.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Markos Gogoulos</h5>
+                                    <p>Customer Success Engineer &amp; co-founder</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="https://gr.linkedin.com/in/mgogoulos" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://github.com/mgogoulos" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/profiles/clopy.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Mike Muzurakis</h5>
+                                    <p>Community Manager &amp; co-founder</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="https://gr.linkedin.com/in/muzurakis" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://github.com/Clopy" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/profiles/dr.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Dimitris Rozakis</h5>
+                                    <p>Backend Engineer</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="https://gr.linkedin.com/pub/dimitris-rozakis/bb/35a/b50" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://github.com/dimrozakis" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/profiles/louk.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Christos Loukas</h5>
+                                    <p>DevOps Engineer</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="https://gr.linkedin.com/pub/chris-loukas/90/988/38b" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://github.com/commixon" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/avatar.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Marios Fakiolas</h5>
+                                    <p>Frontend Engineer</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="https://gr.linkedin.com/pub/marios-fakiolas/47/257/5a" target="_blank" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                    <a href="https://twitter.com/fakiolinho" target="_blank" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="https://github.com/fakiolinho" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/profiles/vaskef.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Vasilis Kefallinos</h5>
+                                    <p>Full Stack Engineer</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="https://github.com/vkefallinos" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/profiles/pavlos.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Pavlos Tzianos</h5>
+                                    <p>QA Engineer</p>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="https://github.com/ptzianos" target="_blank" class="btn-flat"><i class="fa fa-github"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="mentors" class="section">
+                <div class="container">
+                    <div class="row center">
+                        <h3 class="light decorated">
+                            <a href="#mentors" class="scroller">Our Advisors</a>
+                        </h3>
+                    </div>
+                    <div class="mentors-grid row">
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/profiles/allen.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Allen Wirfs-Brock</h5>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="https://www.linkedin.com/in/allenwb" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/profiles/david.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>David Hecht</h5>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="https://www.linkedin.com/in/davidhecht" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/profiles/geva.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Geva Perry</h5>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="https://twitter.com/gevaperry" class="btn-flat"><i class="fa fa-twitter"></i></a>
+                                    <a href="https://www.linkedin.com/in/gevaperry" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col l3 m6 s12">
+                            <div class="card">
+                                <div class="card-image">
+                                    <img src="core/images/profiles/andreas.jpg">
+                                </div>
+                                <div class="card-content">
+                                    <h5>Andreas Kallis</h5>
+                                </div>
+                                <div class="card-action center">
+                                    <a href="https://uk.linkedin.com/pub/andreas-kallis/3/a4a/140" class="btn-flat"><i class="fa fa-linkedin"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="partners" class="section">
+                <div class="container">
+                    <div class="row center">
+                        <h3 class="light decorated">
+                            <a href="#partners" class="scroller">Our trusted partners</a>
+                        </h3>
+                    </div>
+                    <div class="row wow fadeIn">
+                        <div class="col s6 m4 l4 center partner-icon">
+                            <img src="core/images/partners/gigaspaces.png">
+                        </div>
+                        <div class="col s6 m4 l4 center partner-icon">
+                            <img src="core/images/partners/redhat.png">
+                        </div>
+                        <div class="col s6 m4 l4 center partner-icon">
+                            <img src="core/images/partners/nephoscale.png">
+                        </div>
+                        <div class="col s6 m4 l4 offset-l2 offset-m2 center partner-icon">
+                            <img src="core/images/partners/unisystems.png">
+                        </div>
+                        <div class="col s6 m4 l4 center partner-icon">
+                            <img src="core/images/partners/indocloud.png">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <a href="#" class="btn-floating btn-large waves-effect waves-light" id="top"><i
+                    class="mdi-navigation-expand-less"></i></a>
+
+        </main>
     </body>
-</html>    
+</html>

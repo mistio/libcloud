@@ -1,0 +1,903 @@
+body {
+    position: relative;
+    font-size: 18px;
+    color: #444;
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+@media only screen and (min-width: 993px) {
+    .container {
+        width: 85%;
+        max-width: 1100px;
+    }
+}
+@media only screen and (max-width: 993px) {
+    body {
+        font-size: 16px;
+    }
+}
+
+a {
+    color: #444;
+}
+
+p a {
+    color: #0099cc;
+}
+
+h5 {
+    line-height: 140%;
+}
+.black {
+    background-color: #444 !important;
+}
+.black-text {
+    color: #444 !important;
+}
+.decorated {
+    position: relative;
+}
+.decorated:after {
+    content: "";
+    position: absolute;
+    display: inline-block;
+    width: 80px;
+    border-bottom: 2px solid #7f7f7f;
+    bottom: -20px;
+    margin: 0 auto;
+    left: 0;
+    right: 0;
+    transition: all 0.3s ease-in-out;
+}
+.decorated:hover:after {
+    width: 160px;
+}
+#top {
+    display: none;
+    position: fixed;
+    bottom: 50px;
+    right: 20px;
+    background-color: #0099cc;
+    z-index: 3;
+}
+#top i {
+    color: #fff;
+}
+.wow {
+   visibility: hidden;
+}
+/* Header */
+
+.brand-logo {
+    width: 120px;
+    height: 74px;
+    background: url(images/logo.png) no-repeat left center;
+}
+@media (min-device-pixel-ratio: 2), (-webkit-min-resolution: 192dpi), (min-resolution: 192dpi) {
+    .brand-logo {
+        background: url(images/logo@2x.png) no-repeat left center;
+        background-size: 120px;
+    }
+}
+
+@media only screen and (max-width: 992px) {
+    nav .brand-logo {
+        left: inherit;
+        -webkit-transform: translate(0);
+        transform: translate(0);
+    }
+}
+
+nav {
+    height: 74px;
+    line-height: 74px;
+    /*padding: 5px 0;*/
+}
+
+nav ul li.active {
+    position: relative;
+}
+
+nav ul li.active:after {
+    position: absolute;
+    content: '';
+    height: 2px;
+    width: 100%;
+    background-color: #444;
+    bottom: 0;
+    left: 0;
+    right: 0;
+}
+
+nav ul li:hover,
+nav ul li.active {
+    background-color: transparent;
+}
+
+nav ul a {
+    text-transform: uppercase;
+    padding: 0 25px;
+    color: #444;
+}
+
+nav ul a.waves-effect {
+    display: block;
+}
+
+nav ul a.btn.waves-effect {
+    display: inline-block;
+}
+
+nav ul li:last-child {
+    margin-left: 10px;
+}
+
+nav ul li:last-child span.sign-in {
+    display: inline-block;
+    padding-top: 19px;
+}
+
+nav ul li:last-child:hover {
+    background-color: transparent;
+}
+
+nav ul li a:hover {
+    background-color: rgba(0,0,0,.1);
+}
+
+.navbar-fixed {
+
+}
+
+.side-nav li a:hover {
+    background-color: transparent;
+}
+
+nav ul a.btn {
+    padding: 0 15px;
+    background-color: #444 !important;
+    color: #fff !important;
+}
+
+#nav-mobile.side-nav a.btn {
+    line-height: 3rem;
+    height: 3rem
+}
+
+nav a.button-collapse {
+    float: right;
+    height: 74px;
+    line-height: 74px;
+    color: #444;
+}
+
+nav a.button-collapse i {
+    height: 74px;
+    line-height: 74px;
+}
+
+.section {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+    overflow: hidden;
+}
+
+.side-nav li {
+    height: 64px;
+    line-height: 64px;
+}
+
+/* Banner */
+
+#banner {
+    /*background-color: #899;*/
+    background-color: #f2f2f2;
+    /*color: #fff;*/
+    color: #444;
+    overflow: hidden;
+    padding: 0;
+}
+
+#banner h2 {
+    margin-top: 90;
+}
+
+#banner .btn-large {
+    margin: 40px;
+    background-color: #0099cc !important;
+}
+
+#banner .home_mockups {
+    position: relative;
+    margin-top: 2rem;
+    margin-bottom: 0;
+    z-index: 3;
+}
+#banner .row {
+    margin-bottom: 0;
+}
+
+#banner .home_mockups img {
+    margin: 0 auto;
+    max-width: 100%;
+}
+
+.left-mockup,
+.right-mockup {
+    position: absolute;
+    bottom: -2px;
+    z-index: 2;
+}
+
+.center-mockup {
+    position: relative;
+}
+
+.imac {
+    bottom: 0;
+    width: 81.45%
+}
+
+.iphone {
+    right: 0;
+    width: 16.27%;
+}
+
+.ipad {
+    left: -6.8%;
+    width: 47.45%;
+}
+
+/* Features */
+
+#features {
+    position: relative;
+    background-color: #fff;
+    margin-bottom: 0;
+    padding: 4rem 0 0;
+}
+
+#features .col {
+	min-height: 300px;
+}
+
+/* Providers */
+
+#providers {
+    padding-bottom: 1rem;
+    background-color: #f2f2f2;
+}
+
+.provider-icon {
+    height: 100px;
+    margin: 20px auto;
+}
+
+.provider-icon img {
+    opacity: .4;
+    -webkit-filter: grayscale(100%);
+    filter: grayscale(100%);
+    max-width: 100%;
+    -webkit-transition: all .2s ease-in-out;
+    transition: all .2s ease-in-out;
+}
+
+.provider-icon:hover img {
+    -webkit-filter: grayscale(0%);
+    filter: grayscale(0%);
+    opacity: 1;
+}
+
+
+/* Partners */
+
+#partners {
+    padding-bottom: 1rem;
+}
+
+.partner-icon {
+    height: 100px;
+    margin: 20px auto;
+}
+
+.partner-icon img {
+    opacity: .4;
+    -webkit-filter: grayscale(100%);
+    filter: grayscale(100%);
+    max-width: 80%;
+    -webkit-transition: all .2s ease-in-out;
+    transition: all .2s ease-in-out;
+}
+
+.partner-icon:hover img {
+    -webkit-filter: grayscale(0%);
+    filter: grayscale(0%);
+    opacity: 1;
+}
+
+/* Details */
+
+#details {
+    background-color: #fff;
+}
+
+.icon-block {
+    padding: 0 15px;
+    margin: 20px 0;
+}
+
+/* Testimonials */
+
+#testimonials {
+    background-color: #f2f2f2;
+}
+.testimonial {
+    margin: 30px 5px 0;
+}
+.slider .slides {
+    background-color: transparent;
+}
+.slider .slides ul, .slider .slides ul li {
+    height: 500px !important;
+}
+
+/* FAQ */
+
+#faq {
+    background-color: #fff;
+}
+.testimonial {
+    margin: 30px 5px 0;
+}
+
+
+/* About page */
+/* Team */
+#team .card .card-content p {
+    opacity: 0.54;
+    font-size: .9em;
+}
+
+/* Bottom sign up */
+#bottom-signup {
+	background-color: #f2f2f2;
+    padding: 2em;
+}
+
+#bottom-signup-button {
+    background-color: #0099cc !important;
+    margin-top: 1em;
+    margin-bottom: .5em;
+}
+
+.no-credit-card {
+    opacity: 0.54;
+    font-size: 0.9em;
+}
+/* Footer */
+
+footer.page-footer {
+    margin: 0;
+    background-color: #444;
+    color: #fff;
+}
+.footer-copyright {
+    font-size: .9rem;
+}
+footer.page-footer .footer-copyright {
+    background-color: rgba(51, 51, 51, 1);
+    border-bottom: 32px solid #222;
+    height: auto;
+    line-height: 50px;
+}
+footer.page-footer .contact-info {
+    font-size: 0.9em;
+    opacity: 0.84;
+}
+footer.page-footer .footer-logo {
+    margin-left: -15px;
+}
+.footer-links ul {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+.footer-links ul li {
+    display: inline;
+}
+.footer-links .left ul {
+    margin-left: -10px;
+}
+.footer-links .right ul {
+    margin-right: -10px;
+}
+.footer-links ul li a {
+    font-weight: 400;
+    opacity: 0.54;
+    padding: 0 10px;
+    transition: opacity .2s ease;
+    font-size: 1rem;
+}
+.footer-links ul li a:hover {
+    opacity: 1;
+}
+/* Toasts */
+
+#toast-container {
+    /*left: 0;*/
+    /*right: 0;*/
+    /*top: initial;*/
+    /*bottom: 7%;*/
+    /*text-align: center;*/
+}
+.toast {
+    background-color: #dd0000;
+    /*float: none;*/
+    /*margin: 0;*/
+    /*display: inline-block;*/
+}
+
+/* Modals */
+
+.modal {
+    max-height: 80%;
+}
+.modal.modal-mini {
+    max-width: 500px;
+}
+.modal.modal-large {
+    width: 80%;
+}
+.modal.modal-fixed-header {
+    height: 70%;
+}
+.modal.modal-fixed-header .modal-content {
+    position: absolute;
+    width: 100%;
+    max-height: 100%;
+    height: calc(100% - 81px);
+    overflow-y: auto;
+}
+.modal .or {
+    font-size: .9rem;
+    position: relative;
+    margin: 30px auto 20px;
+}
+.modal .or:before,
+.modal .or:after {
+    content: '';
+    position: absolute;
+    height: 1px;
+    display: inline-block;
+    background-color: #d4d4d4;
+    bottom: 10px;
+    width: 45%;
+}
+.modal .or:before {
+    left: 0;
+}
+.modal .or:after {
+    right: 0;
+}
+.modal .social-btn {
+    position: relative;
+}
+.modal .social-btn + .social-btn {
+    margin-top: 20px;
+}
+.modal .social-btn,
+.modal .email-btn {
+    background-color: #fff;
+    color: rgba(0,0,0,.54);
+    position: relative;
+}
+.modal .social-btn:before,
+.modal .email-btn:before {
+    content: '';
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    position: absolute;
+    left: 10px;
+    top: 7px;
+}
+.modal .email-btn:before {
+    content: "\e6e6";
+    color: #444;
+      display: inline-block;
+      font-family: "Material-Design-Icons";
+    font-size: 40px;
+    top: 0;
+}
+.modal .social-btn.google:before {
+    background: url(images/social.png) no-repeat center;
+    background-size: 40px 80px;
+    background-position: 0 0;
+}
+.modal .social-btn.github:before {
+    background: url(images/social.png) no-repeat center;
+    background-size: 40px 80px;
+    background-position: 0 -40px;
+}
+.modal .modal-title {
+    position: relative;
+    padding: 24px;
+    background-color: #d4d4d4;
+    text-transform: uppercase;
+}
+.modal .modal-title .progress {
+    display: none;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    background-color: #d4d4d4;
+}
+.modal .modal-title .indeterminate {
+    background-color: #7f7f7f;
+}
+.modal .modal-title a {
+    position: absolute;
+    right: 24px;
+    top: 24px;
+}
+.modal .modal-title h5 {
+    font-weight: 300;
+    margin: 0;
+}
+@media only screen and (max-width: 993px) {
+    .modal .modal-title h5 {
+        font-size: 1.3rem;
+    }
+    .modal .modal-title a {
+        top: 21px;
+    }
+}
+
+.modal .modal-title a i {
+    font-size: 1.5rem;
+}
+
+.modal #loginForm,
+.modal #registerForm,
+.modal .social-statement {
+    display: none;
+}
+
+.modal .social-statement a {
+    text-decoration: underline;
+}
+
+.modal .terms {
+    font-size: 1rem;
+    margin-bottom: 0;
+}
+
+.modal .terms a {
+    text-decoration: underline;
+}
+
+/* Forms */
+
+.input-field label {
+    left: 0;
+}
+
+form .help-block {
+    color: #dd0000;
+    font-size: .8em;
+    margin: 0;
+}
+.has-error input {
+    border-color: #dd0000;
+    box-shadow: 0 1px 0 #dd0000;
+}
+.has-success input {
+    border-color: #4CAF50;
+    box-shadow: 0 1px 0 #4CAF50;
+}
+input[type=text]:focus:not([readonly]),
+input[type=password]:focus:not([readonly]),
+input[type=email]:focus:not([readonly]),
+input[type=url]:focus:not([readonly]),
+input[type=time]:focus:not([readonly]),
+input[type=date]:focus:not([readonly]),
+input[type=datetime-local]:focus:not([readonly]),
+input[type=tel]:focus:not([readonly]),
+input[type=number]:focus:not([readonly]),
+input[type=search]:focus:not([readonly]),
+textarea.materialize-textarea:focus:not([readonly]) {
+    border-bottom: 1px solid #444;
+    box-shadow: 0 1px 0 0 #444;
+}
+.has-success input,
+.has-success input[type=text]:focus:not([readonly]),
+.has-success input[type=password]:focus:not([readonly]),
+.has-success input[type=email]:focus:not([readonly]),
+.has-success input[type=url]:focus:not([readonly]),
+.has-success input[type=time]:focus:not([readonly]),
+.has-success input[type=date]:focus:not([readonly]),
+.has-success input[type=datetime-local]:focus:not([readonly]),
+.has-success input[type=tel]:focus:not([readonly]),
+.has-success input[type=number]:focus:not([readonly]),
+.has-success input[type=search]:focus:not([readonly]),
+textarea.materialize-textarea:focus:not([readonly]) {
+    border-bottom: 1px solid #4CAF50;
+    box-shadow: 0 1px 0 0 #4CAF50;
+}
+.has-error input,
+.has-error input[type=text]:focus:not([readonly]),
+.has-error input[type=password]:focus:not([readonly]),
+.has-error input[type=email]:focus:not([readonly]),
+.has-error input[type=url]:focus:not([readonly]),
+.has-error input[type=time]:focus:not([readonly]),
+.has-error input[type=date]:focus:not([readonly]),
+.has-error input[type=datetime-local]:focus:not([readonly]),
+.has-error input[type=tel]:focus:not([readonly]),
+.has-error input[type=number]:focus:not([readonly]),
+.has-error input[type=search]:focus:not([readonly]),
+textarea.materialize-textarea:focus:not([readonly]) {
+    border-bottom: 1px solid #dd0000;
+    box-shadow: 0 1px 0 0 #dd0000;
+}
+
+/* Cards */
+
+.testimonial .card-title {
+    padding: 20px;
+    border-bottom: 1px solid #d4d4d4;
+}
+.testimonial .card-title h5 {
+    color: #444;
+}
+.testimonial .card-title h6 {
+    color: #7f7f7f;
+}
+.testimonial .card-title .avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 2px solid #444;
+}
+.testimonial .card-content p {
+    font-size: 16px;
+}
+
+/* Progress */
+
+.progress {
+    margin: 0;
+    background-color: #7f7f7f;
+}
+.progress .intermediate {
+    background-color: #444;
+}
+
+/* Pricing */
+#pricing-banner {
+    background-color: #f2f2f2;
+    padding-bottom: 1rem;
+}
+
+@media only screen and (max-width: 600px) {
+    #pricing-banner h3 {
+        text-align: center;
+    }
+}
+
+#pricing-banner .btn-large {
+    background-color: #444;
+}
+
+/* Pricing Plans */
+
+.plan .plan-title {
+    background-color: #444;
+    color: #fff;
+    text-transform: uppercase;
+    padding: 20px 0;
+    font-size: 24px;
+}
+
+.plan .plan-body-item {
+    padding: 20px 10px;
+    min-height: 100px;
+}
+
+@media only screen and (max-width: 600px) {
+    .plan .plan-body-item {
+        min-height: 50px;
+    }
+}
+
+.plan .plan-body-item + .plan-body-item {
+    border-top: 1px solid #d4d4d4;
+}
+
+.plan .plan-body-item.highlight {
+    background-color: #f2f2f2;
+}
+
+.plan .plan-body-item * {
+    width: 100%;
+    margin: 0;
+}
+
+.plan .plan-body-item .price {
+    font-weight: 700;
+    margin-bottom: 30px;
+}
+
+.btn-large.plan-get {
+    background-color: #444;
+    display: block;
+    margin-bottom: 50px;
+}
+
+/* About */
+
+#about,
+#mentors {
+    background-color: #f2f2f2;
+}
+.card .card-action {
+    padding: 10px;
+}
+.card .card-action .btn-flat {
+    margin: 0 5px;
+    padding: 0 15px;
+}
+.card .card-action .fa {
+    color: #444;
+}
+/* Twitter Placeholder */
+
+.footer-tweet, .tumblr-badge-placeholder {
+    background-color: #555;
+    border-radius: 3px;
+    width: 100%;
+    max-width: 300px;
+}
+
+.footer-tweet {
+    height: 300px;
+    color: rgba(255,255,255,0.54);
+}
+
+.tumblr-badge-placeholder {
+    height: auto;
+    min-height: 300px;
+    overflow: hidden;
+    /*float: right;*/
+}
+
+/* Tublr */
+#tumblr-badge {
+    float: right;
+    position: relative;
+    width: 300px;
+    max-width: 100%;
+    background: #fff;
+    line-height: 1.34em;
+    border-radius: 5px;
+    font-size: 12px;
+    color: #707070;
+}
+#tumblr-badge div#tumblr-header {
+    border-bottom: 1px solid #E8E8E8;
+    padding: 8px;
+}
+#tumblr-badge div#tumblr-header h1 {
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 18px;
+    letter-spacing: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+#tumblr-badge div#tumblr-header h1 a:hover{
+    text-decoration: underline;
+}
+#tumblr-badge ul {
+    list-style-type: none;
+    padding: 8px;
+    margin: 0;
+}
+#tumblr-badge li {
+    margin-bottom: 10px;
+}
+#tumblr-badge .tumblr-post-title {
+    color: #333;
+    font-weight: bold;
+    text-decoration: none;
+}
+#tumblr-badge .tumblr-post-title:hover {
+    text-decoration: underline;
+}
+.footer-social {
+    clear: both;
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+}
+.footer-social > div ,
+.footer-social-element {
+    display: inline;
+    margin-right: 10px;
+}
+
+/* Responsive improvements */
+/* Mobile Devices  <= 600px */
+/* Tablet Devices <= 992px */
+/* Desktop Devices > 992px */
+
+@media only screen and (max-width: 799px) {
+    .footer-links .footer-copyright ul {
+        line-height: 35px;
+    }
+    .footer-links .left,
+    .footer-links .right {
+        width: 100%;
+        text-align: center;
+    }
+    .footer-links .left {
+        margin-top: 10px;
+    }
+   .footer-links .right {
+        margin-bottom: 10px;
+    }
+    .footer-links .left ul {
+        margin-left: 0;
+    }
+    .footer-links .right ul {
+        margin-right: 0;
+    }
+}
+
+
+/* very small mobile screens */
+@media only screen and (max-width: 600px) {
+    #banner h2 {
+        font-size: 2.56rem;
+        margin-top: 5rem;
+    }   
+    #features .col {
+        min-height: auto;
+        margin-bottom: 2rem;
+    }
+    #faq .row.left {
+        margin-bottom: 0;
+    }
+    .footer-links .left, .footer-links .right {
+        text-align: left;
+    }
+   .contact-info {
+        margin-bottom: 2rem;
+    }
+}
+@media only screen and (max-width: 400px) {
+    .side-nav {
+        width: 165px;
+    }
+}
+.modal .modal-content .btn-large.social-btn,
+.modal .modal-content .email-btn {
+        padding-left: 60px;
+    }
+/* modal fixes on mobile*/
+@media only screen and (max-width: 450px) {
+    .modal .btn-large.social-btn,
+    .modal .email-btn {
+        background-position: 5rem 1rem;
+        height: auto;
+        line-height: 1.5rem;
+        padding: 1rem 1rem 1rem 60px;
+        text-align: left;
+    }
+    .modal .email-btn::before {
+        top: 1rem;
+    }
+}

@@ -1,253 +1,285 @@
 <html metal:use-macro="layout">
-    <tal:head metal:fill-slot="head">
-    <title>
-        mist.io :: cloud management in your pocket ::
-    </title>
-    </tal:head>
+    <head metal:fill-slot="head">
+        <title>
+            mist.io :: govern your clouds ::
+        </title>
+    </head>
     <body>
-        <div metal:fill-slot="content">
-            <div id="wrap-upper">
-              <div id="upper">
-                  <div id="description" class="medium">
-                    <h1>CLOUD MANAGEMENT IN YOUR POCKET</h1>
-                    <h2>Stay on top of your servers while doing what makes you happy!</h2>
-                    <a class="button signup-button" data-rel="popup" href="#signup" id="top-signup-button">Try Now for Free</a>
-                    <p>No credit card required</p>
-                    <div class="laptop">
+        <main metal:fill-slot="content">
+            <section id="banner" class="section no-pad-bot hero_fullscreen">
+                <div class="container">
+                    <div class="row center">
+                        <h2 class="light">GOVERN YOUR CLOUDS</h2>
+                        <h5 class="light">Mist.io is an open platform for managing
+                            heterogeneous infrastructures</h5>
+                        <a href="#modalRegister" id="top-signup-button"
+                           class="btn-large waves-effect waves-light white-text blue modal-trigger">Get Started</a>
                     </div>
-                    <div class="tablet">
-                    </div>
-                    <div class="phone">
-                    </div>
-                  </div>
-              </div>
-            </div>
-            
-            <div id="providers" class="wrap-section">
-              <div class="section">
-                <h2 class="section-title">COMBINE CLOUDS &amp; BARE METAL SERVERS</h2>
-                <h2 class="lighter">To optimize spending, security, availability and performance</h2>
-                <div class="provider-list">
-                  <span id="prov-amazon" class="provider-icon"></span>
-                  <span id="prov-rackspace" class="provider-icon"></span>
-                  <span id="prov-digitalocean" class="provider-icon"></span>
-                  <span id="prov-softlayer" class="provider-icon"></span>
-                  <span id="prov-nephoscale" class="provider-icon"></span>
-                  <span id="prov-linode" class="provider-icon"></span>
-                  <span id="prov-hp" class="provider-icon"></span>
-                  <span id="prov-openstack" class="provider-icon"></span>
-                  <span id="prov-gce" class="provider-icon"></span>
-                  <span id="prov-azure" class="provider-icon"></span>
-                  <span id="prov-vcloud" class="provider-icon"></span>
-                  <span id="prov-indonesian" class="provider-icon"></span>
-                  <span id="prov-docker" class="provider-icon"></span>
-                  <span id="prov-kvm" class="provider-icon"></span>
-                  <span id="prov-hostvirtual" class="provider-icon"></span>
-                </div> 
-              </div>
-            </div>
-            
-            <div id="control" class="wrap-section">
-              <div class="section">
 
-                <h2 class="section-title">Control from everywhere</h2>
+                    <div class="row">
+                        <div class="col s12">
+                            <div class="home_mockups center">
+                                <img src="core/images/mockup-ipad-k.png" class="left-mockup responsive-img ipad wow fadeInUp" data-wow-duration="1s" data-wow-delay="200ms">
+                                <img src="core/images/mockup-iphone-6-k.png" class="right-mockup iphone wow fadeInUp" data-wow-duration="1.1s" data-wow-delay="400ms">
+                                <img src="core/images/mockup-imac-n.png" class="center-mockup imac wow fadeInUp" data-wow-duration="700ms" data-wow-delay="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-                <ul>
-                  <li>Send commands securely from your phone or tablet.</li>
-                  <li>Spin up and bootstrap new servers.</li>
-                  <li>Tag server groups and manage ssh keys.</li>
-                </ul>  
-                <a class="button signup-button" data-rel="popup" href="#signup" id="control-signup-button">Get Started Now</a>
-                          
-              </div>
-            </div>
-            
-            <div id="monitor" class="wrap-section">
-              <div class="section">
+            <section id="features" class="section center">
+                <div class="container">
+                    <div class="row">
+                        <div class="col l4 m6 s12 wow fadeIn" data-wow-duration="1s">
+                            <div>
+                                <i class="mdi-hardware-laptop-mac medium"></i>
+                                <h5 class="light">Control from a single panel</h5>
 
-                <h2 class="section-title">Monitor everything</h2>
-                    
-                <ul>
-                  <li>System and application metrics.</li>
-                  <li>Real time analytics.</li>
-                  <li>Get actionable alerts.</li>
-                  <li>Set automated responses.</li>
-                </ul>  
-                <a class="button signup-button" data-rel="popup" href="#signup" id="monitor-signup-button">Start Free Trial</a>
-              </div>
-            </div>
-            
-            <div id="extend" class="wrap-section">
-              <div class="section">
-                <h2 class="section-title">Integrate &amp; extend</h2>
-                    
-                <ul>
-                  <li>Use <a target="_new" href="http://docs.mist.io/category/35-restful-api">the API</a>.</li>
-                  <li>Get <a target="_new" href="https://github.com/mistio/mist.io">the source</a>.</li>
-                  <li>Write custom plugins.</li>
-                </ul>
-                <a class="button signup-button" data-rel="popup" href="#signup" id="extend-signup-button">Start Hacking Now</a>                
-              </div>
-            </div>
-            
-            <div id="testimonials" class="wrap-section">
-              <div class="section">
-                <h2 class="section-title">DON'T JUST TAKE OUR WORD FOR IT</h2>
-                <h3>See what some of our users say</h3>
-                <div class="nuggets-parent">
-                    <ol class="nuggets">
-                        <li class="active">
-                            <img src="core/images/eric_1.png" />
-                        </li>
-                        <!--li>
-                            <img src="core/images/aj.png" />
-                        </li-->
-                        <li>
-                            <img src="core/images/ethan.png" />
-                        </li>
-                        <li>
-                            <img src="core/images/breck.png" />
-                        </li>
-                        <li>
-                            <img src="core/images/adam.png">
-                        </li>
-                        <li>
-                            <img src="core/images/varga.png">
-                        </li>
-                    </ol>
+                                <p class="light">Public &amp; private clouds,<br /> containers, bare metal servers.</p>
+                            </div>
+                        </div>
+                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="200ms" data-wow-offset="100">
+                            <div>
+                                <i class="mdi-action-visibility medium"></i>
+                                <h5 class="light">Monitor everything</h5>
+
+                                <p class="light">Actionable, real time analytics<br /> of system &amp; app metrics.</p>
+                            </div>
+                        </div>
+                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="400ms" data-wow-offset="100">
+                            <i class="mdi-action-cached medium"></i>
+                            <h5 class="light">Simplify your workflows</h5>
+
+                            <p class="light">Orchestrate repeatable deployments,<br /> automate common responses.</p>
+                        </div>
+                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="600ms" data-wow-offset="0">
+                            <i class="mdi-file-cloud-done medium"></i>
+                            <h5 class="light">Break free from lock-in</h5>
+
+                            <p class="light">Get the best out of each vendor,<br /> keep your options open.</p>
+                        </div>
+                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="800ms" data-wow-offset="0">
+                            <i class="mdi-action-accessibility medium"></i>
+                            <h5 class="light">Come as you are</h5>
+
+                            <p class="light">No need to migrate your machines.<br /> Maintain your legacy &amp; the state of the art.</p>
+                        </div>
+                        <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="1s" data-wow-offset="0">
+                            <i class="mdi-hardware-security medium"></i>
+                            <h5 class="light">Stay secure</h5>
+
+                            <p class="light">Enforce your policies consistently,<br /> across any computing platform.</p>
+                        </div>
+                    </div>
                 </div>
-                <div id="quote"><img src="core/images/quote.png"></div>
-                <div class="testimonials">
-                    <div class="testimonial active" id="enspire">
-                        <div class="quote">
-                            <blockquote>
-                                "Since I began using mist.io, I have been able to respond to alerts and begin isolating issues and implementing changes before any customer impact is experienced. The ability to launch, control, and manage our Amazon instances from any device is a leap above any other cloud management or monitoring services."
-                            </blockquote>
-                            <div class="quote-line"></div>
-                            <div class="client">
-                                <div><strong>Eric Gonzales</strong></div>
-                                <span>Network and Systems Support Specialist at Enspire Learning</span>
-                            </div>
+            </section>
+
+            <section id="providers" class="section">
+                <div class="container">
+                    <div class="row center">
+                        <h3 class="light decorated">
+                            <a href="#providers" class="scroller">Supported Providers</a>
+                        </h3>
+                    </div>
+                    <div class="row wow fadeIn">
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/amazon.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/gce.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/azure.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/docker.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/openstack.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/kvm.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/vcloud.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/softlayer.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/rackspace.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/digitalocean.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/linode.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/nephoscale.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/hp.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/indonesian.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/hostvirtual.png">
                         </div>
                     </div>
-                    
-                    <!--div class="testimonial" id="syndicatepro">
-                        <div class="quote">
-                            <blockquote>
-                                "I'm extremely excited for Mist.io. Finally a piece of software that is going to allow me to easily control and watch over my production environment, at any hour, in any location. I've needed this for awhile, am I am glad to see it going from a group dedicated to openness and usability."
-                            </blockquote>
-                            <div class="quote-line"></div>
-                            <div class="client">
-                                <div><strong>AJ Bahnken</strong></div>
-                                <span>Co-founder and Chief Architect at SyndicatePro</span>
-                            </div>
-                        </div>
-                    </div-->
-                  
-                    <div class="testimonial" id="pccc">
-                        <div class="quote">
-                            <blockquote>
-                                "This really looks like EXACTLY what I need. I showed the screencast to my boss and he's also pretty excited. It could basically save us the equivalent of 1-1.5 full time salaries (and management overhead)"
-                            </blockquote>
-                            <div class="quote-line"></div>
-                            <div class="client">
-                                <div><strong>Ethan Jucovy</strong></div>
-                                <span>Lead Technical Architect at Progressive Change Campaign Committee</span>
-                            </div>
-                        </div>
-                    </div>                
-                  
-                    <div class="testimonial" id="nudge">
-                        <div class="quote">
-                            <blockquote>
-                                "It's very cool because this is a problem that I now have and will have every week for the next few years at least. You guys are building a toothbrush that will be a real help for a lot of people everyday!"
-                            </blockquote>
-                            <div class="quote-line"></div>
-                            <div class="client">
-                                <div><strong>Breck Yunits</strong></div>
-                                <span>Co-founder and CEO at Nudge</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="testimonial" id="nudge">
-                        <div class="quote">
-                            <blockquote>
-                                "I love mist.io because their service does what I am expecting in a simple way.
-                                 I love the service from mist.io because their support (If needed) is simple and useful!"
-                            </blockquote>
-                            <div class="quote-line"></div>
-                            <div class="client">
-                                <div><strong>Adam Jensen</strong></div>
-                                <span>Owner of a42.dk</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="testimonial" id="nudge">
-                        <div class="quote">
-                            <blockquote>
-                                "We are managing several of our client's servers and it is vital for us to
-                                be able to monitor and control them from a single app. With the help of mist.io
-                                we reduced the time spent on such management and by using their simple and clean
-                                interface we can quickly respond to any server issues. mist.io created a tool
-                                which provides great help for managing cloud servers on a daily basis."
-                            </blockquote>
-                            <div class="quote-line"></div>
-                            <div class="client">
-                                <div><strong>Gergely Varga</strong></div>
-                                <span>Technical Director at 42droids Ltd</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>             
-              </div>              
-            </div>
-    
-            <div class="wrap-section" id="howitworks">
-                <div class="section">
-                      <h2 id="howitworks-title" class="section-title">HOW MIST.IO WORKS FOR YOU</h2>
-                      <div class="feature">
-        
-                        <h3>Configure</h3>
-                        <div id="howitworks-step1" class="howitworks-step"></div>
-                        <p>Add the API keys of the cloud providers you want to manage &amp; monitor. All your virtual machines will be available under a <b>unified interface</b>.</p>
-                      </div>
-                      <div class="feature">
-        
-                        <h3>Manage</h3>
-                        <div id="howitworks-step2" class="howitworks-step"></div>
-                        <p>Create, reboot or destroy virtual machines. View their metadata, tag and search them. Assign keys and <b>send shell commands</b> through the web.
-                        </p>
-                      </div>
-                      <div class="feature">
-        
-                        <h3>Stay on top</h3>
-                        <div id="howitworks-step3" class="howitworks-step"></div>
-                        <p>Enable <b>monitoring</b>, <b>alerting</b> &amp; <b>automation</b>. You'll know right away if anything goes wrong. You can <b>address issues from anywhere</b>, using your phone or tablet.
-                        </p>
-                      </div>
                 </div>
-            </div>
-            <div class="wrap-section" id="security">
-                <div class="section">
-                    <h2 class="section-title">Security is everything</h2>
-                    <ul>
-                      <li>HTTPS everywhere.</li>
-                      <li>Continuous auditing of code &amp; infrastructure.</li>
-                      <li>Secure password policies.</li>
-                      <li>CSRF protection &amp; rate limiting.</li>
-                      <li>Secure internal processses.</li>
-                      <li>Two factor authentication coming soon.</li>
-                    </ul>    
+            </section>
+
+            <section id="details" class="section">
+                <div class="container">
+                    <div class="row valign-wrapper">
+                        <div class="col l6 m6 s12 valign">
+                            <div class="icon-block center wow fadeInUp" data-wow-duration="1s">
+                                <h4 class="light">How it works</h4>
+
+                                <p class="light">Add the API keys of the clouds you want to manage &amp; monitor. All your machines will be available under a unified interface.</p>
+
+                                <p class="light">Create, reboot or destroy virtual machines. View their metadata, tag and search them. Assign keys, run and schedule scripts through the web.</p>
+
+                                <p class="light">Enable monitoring, alerting &amp; automation. You'll know right away if anything goes wrong. You can address issues from anywhere, using your phone or tablet.</p>
+                            </div>
+                        </div>
+                        <div class="col l6 m6 s12 hide-on-small-only">
+                            <div class="icon-block center">
+                                <img src="core/images/feature_mockup_1.png" alt="" class="card responsive-img"/>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-           </div>
-           <div class="wrap-section" id="likeaboss">
-               <div class="section">
-                   <h3>Run server ops like a boss</h3>
-                   <h2>SIGN UP TODAY &nbsp;&nbsp;&gt;&gt;</h2>
-                   <a class="button signup-button" data-rel="popup" data-overlay-theme="C" href="#signup" id="boss-signup-button">GET STARTED RIGHT NOW</a>
-                   <p>No credit card required</p>
-                </div>   
-            </div>          
-        </div>
+            </section>
+
+            <section id="testimonials" class="section">
+                <div class="container">
+                    <div class="row center">
+                        <h3 class="light decorated">
+                            <a href="#testimonials" class="scroller">See what some of our clients say</a>
+                        </h3>
+                    </div>
+                    <div class="row">
+                        <div class="col s12 m12 l8 offset-l2">
+                            <div class="slider">
+                                <ul class="slides">
+                                    <li><div class="col s12 m12 l12">
+                                            <div class="testimonial center">
+                                                <div class="card-title">
+                                                    <img src="core/images/iben.jpg" class="avatar">
+                                                    <h5>Iben Rodriguez</h5>
+                                                    <h6>Principal Architect, Cloud and Virtualization - Spirent Communications</h6>
+                                                </div>
+                                                <div class="card-content">
+                                                    <p class="light">"Mist.io in an integral part of our development, test, and production operational programs in the Spirent VCT lab."</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="col s12 m12 l12">
+                                            <div class="testimonial center">
+                                                <div class="card-title">
+                                                    <img src="core/images/ethan.jpg" class="avatar">
+                                                    <h5>Ethan Jucovy</h5>
+                                                    <h6>Lead Technical Architect - Progressive Change Campaign Committee</h6>
+                                                </div>
+                                                <div class="card-content">
+                                                    <p class="light">"Mist.io saved me headaches and probably hours of work at least three times in the last week, with totally different use cases each time"</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="col s12 m12 l12">
+                                            <div class="testimonial center">
+                                                <div class="card-title">
+                                                    <img src="core/images/eric_1.png" class="avatar">
+                                                    <h5>Eric Gonzales</h5>
+                                                    <h6>Network and Systems Support Specialist - Enspire Learning</h6>
+                                                </div>
+                                                <div class="card-content">
+                                                    <p class="light">"Since I began using mist.io, I have been able to respond to alerts and begin isolating issues and implementing changes before any customer impact is experienced. The ability to launch, control, and manage our Amazon instances from any device is a leap above any other cloud management or monitoring services."</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section" id="faq">
+
+                <div class="container">
+                    <div class="row">
+                        <div class="col s12 m12 l12 center wow fadeInUp">
+                            <h3 class="light intro decorated">
+                                <a href="#faq" class="scroller">Frequently Asked Questions</a>
+                            </h3>
+
+                        </div>
+                    </div>
+
+                    <div class="row left wow fadeInUp">
+
+                        <!-- Q1 -->
+                        <div class="col s12 m6 l6">
+                            <div class="iconbox content_anim1 animated fadeInUp">
+                                <h5>How do I use it?</h5>
+                                <p class="light">The easiest way to get started with Mist.io is to <a href="#modalRegister" class="modal-trigger">sign up</a> to the freemium SaaS version. </p>
+                            </div>
+                        </div>
+                        <!-- //Q1 -->
+
+                        <!-- Q2 -->
+                        <div class="col s12 m6 l6">
+                            <div class="iconbox content_anim1 animated fadeInUp">
+                                <h5>Can I install it on-premise?</h5>
+                                <p class="light">Yes! There is an Enterprise edition as well as a <a href="https://github.com/mistio/mist.io">Community Supported Open Source</a> one. </p>
+                            </div>
+                        </div>
+                        <!-- //Q2 -->
+                    </div>
+
+                    <div class="row left wow fadeInUp">
+                        <!-- Q3 -->
+                        <div class="col s12 m6 l6">
+                            <div class="iconbox content_anim1 animated fadeInUp">
+                                <h5>How much does it cost?</h5>
+                                <p class="light">You can manage unlimited machines and you can enable monitoring and automation for a single machine with 1 week data retention for free. For more machines, check our <a href="pricing">pricing</a> page.</p>
+                            </div>
+                        </div>
+                        <!-- //Q3 -->
+
+                        <!-- Q4 -->
+                        <div class="col s12 m6 l6">
+                            <div class="iconbox content_anim1 animated fadeInUp">
+                                <h5>What about security?</h5>
+                                <p class="light">Security has been a top priority for Mist.io since before the first line of code. We perform continuous auditing of code &amp; infrastructure and follow internal processes designed to maximize security.</p>
+                            </div>
+                        </div>
+                        <!-- //Q4 -->
+
+                    </div>
+                </div>
+            </section>
+
+            <section id="bottom-signup" class="section">
+                <div class="s12 m12 l12 center">
+                    <h5>Run DevOps like a boss. Start today.</h5>
+                    <a href="#modalRegister" id="bottom-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Sign up to mist.io</a>
+                    <p class="no-credit-card">No credit card required</p>
+                </div>
+            </section>
+
+            <a href="#" class="btn-floating btn-large waves-effect waves-light" id="top"><i
+                    class="mdi-navigation-expand-less"></i></a>
+        </main>
     </body>
 </html>

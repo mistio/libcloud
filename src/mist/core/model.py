@@ -402,6 +402,55 @@ class User(mist.io.model.User):
                 pass
         return scripts
 
+    def get_tags_for_resource_type(self, resource_type, **kwargs):
+        conn = MongoClient(config.MONGO_URI)
+        db = conn['mist']
+        query_dict = {}
+        query_dict['resource_type'] = resource_type
+        query_dict['email'] = self.email
+
+        for key in kwargs:
+            if key in ('backend_id', 'machine_id'):
+                query_dict[key] = kwargs[key]
+        tags_cursor = db.tags.find(query_dict)
+
+        tags = [tag for tag in tags_cursor]
+
+        return tags
+
+    def get_tag(self, tag_key, resource_type, **kwargs):
+        conn = MongoClient(config.MONGO_URI)
+        db = conn['mist']
+        query_dict = {}
+        query_dict['resource_type'] = resource_type
+        query_dict['tag_id'] = tag_key
+        query_dict['email'] = self.email
+
+        for key in kwargs:
+            if key in ('backend_id', 'machine_id'):
+                query_dict[key] = kwargs[key]
+        tags_cursor = db.tags.find(query_dict)
+        if tags_cursor.count() > 0:
+            tag = Tag(mongo_client=self._mongo_client)
+            tag.get_from_field('_id', tags_cursor[0].get('_id'))
+            return tag
+            #return Tag(tags_cursor[0], mongo_client=self._mongo_client)
+
+        return None
+
+    def remove_tags(self, resource_type, **kwargs):
+        conn = MongoClient(config.MONGO_URI)
+        db = conn['mist']
+        query_dict = {}
+        query_dict['resource_type'] = resource_type
+        query_dict['email'] = self.email
+        for key in kwargs:
+            if key in ('backend_id', 'machine_id'):
+                query_dict[key] = kwargs[key]
+        tags_cursor = db.tags.remove(query_dict)
+
+        return True
+
     def __eq__(self, other):
         return isinstance(other, self.__class__) and \
                self._dict['_id'] == other._dict['_id']
@@ -428,6 +477,7 @@ def get_users_count(mongo_uri=None, confirmed=False):
     else:
         users_count = db.users.find()
     return users_count.count()
+
 
 
 ##############
@@ -559,6 +609,26 @@ class Script(OODictMongo):
         db = self._mongo_client['mist']
         cursor = db.ansible_jobs.find({'script_id': self.script_id})
         # FIXME
+
+
+class Tag(OODictMongo):
+    tag_id = StrField()
+    value = StrField()
+
+    resource_type = StrField()
+    backend_id = StrField()
+    machine_id = StrField()
+    email = StrField()
+
+    def __init__(self, _dict=None, mongo_client=None):
+        return super(Tag, self).__init__(
+            mongo_uri=config.MONGO_URI,
+            mongo_db='mist',
+            mongo_coll='tags',
+            mongo_id='_id',
+            mongo_client=mongo_client,
+            _dict=_dict
+        )
 
 
 class ShellCapture(OODictMongo):

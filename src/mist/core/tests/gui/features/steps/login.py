@@ -1,99 +1,251 @@
-import email
-
 from time import sleep, time
 
 from behave import *
 from behaving.mail.steps import *
-from mist.core.tests.gui.features.steps.general import wait_for_log_in_page_to_load
 from mist.core.model import User, Plan
 from selenium.common.exceptions import NoSuchElementException
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import TimeoutException
+from mist.io.tests.gui.features.steps.general import *
+import email
+from email.header import decode_header
 
 
-@when(u'I log in to mist.core')
-def log_in(context):
-    """
-    First wait for the popup to appear and then
-    input the creds of the test user in the sign in popup
-    and click the Sign in button
-    """
-    signin_popup = context.browser.find_element_by_id('signin-popup')
-    end_time = time() + 5
-    while time() < end_time and \
-            signin_popup.value_of_css_property("width") == '1px':
-        sleep(1)
+@when(u'I open the {kind} popup')
+def open_login_popup(context, kind):
+    if kind.lower() not in ['login', 'signup']:
+        raise ValueError('No such popup in the landing page')
+    if kind.lower() == 'login':
+        popup_id = 'modalLogin'
+    else:
+        popup_id = 'modalRegister'
+    if kind == 'login':
+        button_collapse = context.browser.find_element_by_class_name('button-collapse')
+        if button_collapse.is_displayed():
+            button_collapse.click()
+            timeout = time() + 3
+            nav = context.browser.find_element_by_id("nav-mobile")
+            while time() < timeout:
+                if nav.value_of_css_property('right') == '0px':
+                    break
+                assert time() + 1 < timeout, "Right side nav menu hasn't " \
+                                             "appeared after 3 seconds"
+                sleep(1)
 
-    assert signin_popup.value_of_css_property("width") != '1px', \
-        u'Sign in popup has not appeared yet'
+        button_collection = context.browser.find_elements_by_class_name("btn")
+        click_button_from_collection(context, "sign in", button_collection,
+                                     error_message="Could not find sign in "
+                                                   "button in the landing page")
+    else:
+        button_collection = context.browser.find_elements_by_class_name("btn-large")
+        click_button_from_collection(context, "get started", button_collection,
+                                     error_message="Could not find get started "
+                                                   "button in the landing page")
 
-    email_input = context.browser.find_element_by_id("signin-email")
-    password_input = context.browser.find_element_by_id("signin-password")
+    try:
+        WebDriverWait(context.browser, 10).until(
+            EC.visibility_of_element_located((By.ID, popup_id)))
+    except TimeoutException:
+        raise TimeoutException("Sign in popup did not appear after 10 seconds")
+
+    try:
+        WebDriverWait(context.browser, 4).until(
+            EC.visibility_of_element_located((By.CSS_SELECTOR, "#%s .email-btn" % popup_id)))
+    except TimeoutException:
+        raise TimeoutException("Email button did not appear after 4 seconds")
+
+    try:
+        WebDriverWait(context.browser, 4).until(
+            EC.element_to_be_clickable((By.CSS_SELECTOR, "#%s .email-btn" % popup_id)))
+    except TimeoutException:
+        raise TimeoutException("Email button did not become clickable after "
+                               "4 seconds")
+    sleep(1)
+
+
+@then("I click the {text} button in the landing page popup")
+def click_button_in_landing_page(context, text):
+    if text.lower() not in ['email', 'google', 'github', 'sign in', 'sign up'
+                            , 'submit', 'forgot password',
+                            'reset_password_email_submit', 'reset_pass_submit']:
+        raise ValueError('This button does not exist in the landing page popup')
+    try:
+        reg_popup = context.browser.find_element_by_id("modalRegister")
+        if reg_popup.is_displayed():
+            click_button_from_collection(context, text, reg_popup.find_elements_by_class_name('btn-large'))
+            sleep(1)
+            return
+    except NoSuchElementException:
+        pass
+    try:
+        login_popup = context.browser.find_element_by_id('modalLogin')
+        if login_popup.is_displayed():
+            if text.lower() == 'forgot password':
+                click_button_from_collection(context, text,
+                                             login_popup.find_elements_by_class_name('modal-trigger'))
+            else:
+                click_button_from_collection(context, text,
+                                             login_popup.find_elements_by_class_name('btn-large'))
+            sleep(1)
+            return
+    except NoSuchElementException:
+        pass
+    try:
+        password_set_popup = context.browser.find_element_by_id('modalPasswordSet')
+        if password_set_popup.is_displayed():
+            click_button_from_collection(context, text,
+                                         password_set_popup.find_elements_by_class_name('btn-large'))
+            sleep(1)
+            return
+    except NoSuchElementException:
+        pass
+    try:
+        if text == 'reset_password_email_submit':
+            text = 'submit'
+        password_reset_email_popup = context.browser.find_element_by_id('modalPasswordRequest')
+        if password_reset_email_popup.is_displayed():
+            click_button_from_collection(context, text,
+                                         password_reset_email_popup.find_elements_by_class_name('btn-large'))
+            sleep(1)
+            return
+    except NoSuchElementException:
+        pass
+    try:
+        if text == 'reset_pass_submit':
+            text = 'submit'
+        password_reset_email_popup = context.browser.find_element_by_id('modalPasswordReset')
+        if password_reset_email_popup.is_displayed():
+            click_button_from_collection(context, text,
+                                         password_reset_email_popup.find_elements_by_class_name('btn-large'))
+            sleep(1)
+            return
+    except NoSuchElementException:
+        pass
+    assert False, "Could not find any popups in the landing page"
+
+
+@then(u'I enter my {kind} credentials')
+def enter_login_creds(context, kind):
+    if kind.lower() not in ['login', 'signup', 'password_setting',
+                            'pass_reset_email', 'pass_reset']:
+        raise ValueError("Cannot input %s credentials" % kind)
+
+    if kind.lower() == 'login':
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.visibility_of_element_located((By.ID, "signin-email")))
+        except TimeoutException:
+            raise TimeoutException("Email input did not appear after 4 seconds")
+        email_input = context.browser.find_element_by_id("signin-email")
+        clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
+        password_input = context.browser.find_element_by_id("signin-password")
+        clear_input_and_send_keys(password_input, context.mist_config['PASSWORD1'])
+    elif kind.lower() == 'signup':
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.visibility_of_element_located((By.ID, "signup-email")))
+        except TimeoutException:
+            raise TimeoutException("Email input did not appear after 4 seconds")
+        email_input = context.browser.find_element_by_id("signup-email")
+        clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
+        name_input = context.browser.find_element_by_id("signup-name")
+        clear_input_and_send_keys(name_input, context.mist_config['NAME'])
+    elif kind == 'pass_reset_email':
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.visibility_of_element_located((By.CSS_SELECTOR, "#passwordRequestForm input")))
+        except TimeoutException:
+            raise TimeoutException("Email input did not appear after 4 seconds")
+        email_input = context.browser.find_element_by_css_selector('#passwordRequestForm input')
+        clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
+    elif kind == 'pass_reset':
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.visibility_of_element_located((By.ID, "reset_password")))
+        except TimeoutException:
+            raise TimeoutException("Password input did not appear after 4 "
+                                   "seconds")
+        pass_input = context.browser.find_element_by_id('reset_password')
+        clear_input_and_send_keys(pass_input, context.mist_config['PASSWORD2'])
+        pass_confirm_input = context.browser.find_element_by_id('reset_confirm_password')
+        clear_input_and_send_keys(pass_confirm_input, context.mist_config['PASSWORD2'])
+    else:
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.visibility_of_element_located((By.ID, "password")))
+        except TimeoutException:
+            raise TimeoutException("Password input did not appear after 4 "
+                                   "seconds")
+        first_textfield = context.browser.find_element_by_id("password")
+        second_textfield = context.browser.find_element_by_id("confirm_password")
+        clear_input_and_send_keys(first_textfield, context.mist_config['PASSWORD1'])
+        clear_input_and_send_keys(second_textfield, context.mist_config['PASSWORD1'])
+
+
+def clear_input_and_send_keys(input_field, text):
     end_time = time() + 5
     while time() < end_time:
-        while email_input.get_attribute('value') != '':
-            email_input.send_keys(u'\ue003')
-        while password_input.get_attribute('value') != '':
-            password_input.send_keys(u'\ue003')
-        email_input.send_keys(context.mist_config['EMAIL'])
-        password_input.send_keys(context.mist_config['PASSWORD1'])
-        if email_input.get_attribute('value') == context.mist_config['EMAIL']\
-                and password_input.get_attribute('value') == context.mist_config['PASSWORD1']:
+        while input_field.get_attribute('value') != '':
+            input_field.send_keys(u'\ue003')
+        input_field.send_keys(text)
+        if input_field.get_attribute('value') != text:
+            assert time() + 1 > end_time, "Could value %s in input" % text
             sleep(1)
+        else:
             break
-        assert time() + 1 > end_time, "Could not set correctly the "
-        sleep(1)
-
-    context.execute_steps(u'When I click the button "Sign in"')
 
 
 @given(u'I am logged in to mist.core')
 def given_logged_in(context):
-    current_url = str(context.browser.current_url)
-    mist_url = context.mist_config['MIST_URL']
-    if not current_url.startswith(mist_url):
+    if not i_am_in_homepage(context):
         context.execute_steps(u'When I visit mist.core')
-    elif current_url.startswith(mist_url) and not (current_url.endswith("#") or
-                                                   current_url.endswith(mist_url)):
-        context.execute_steps(u'When I visit mist.core')
+
     try:
-        context.browser.find_element_by_id("splash")
-        context.execute_steps(
-            u'Then I wait for the mist.io splash page to load')
-        return
-    except:
-        wait_for_log_in_page_to_load(context)
+        context.browser.find_element_by_id("top-signup-button")
         context.execute_steps(u"""
-            When I click the "SIGN IN" button in the splash page
-            And I log in to mist.core
-            Then I wait for the mist.io splash page to load
+            When I open the login popup
+            Then I click the email button in the landing page popup
+            And I enter my login credentials
+            And I click the sign in button in the landing page popup
         """)
+    except NoSuchElementException:
+        try:
+            context.browser.find_element_by_id("splash")
+        except NoSuchElementException:
+            raise NoSuchElementException("I am not in the landing page or the"
+                                         " home page")
+        
+    context.execute_steps(u'Then I wait for the mist.io splash page to load')
 
 
 @given(u'I am not logged in to mist.core')
 def given_not_logged_in(context):
-    if context.browser.current_url == context.mist_config['MIST_URL']:
-        return
-    if not str(context.browser.current_url).startswith(
-            context.mist_config['MIST_URL']):
+    if not i_am_in_homepage(context):
         context.execute_steps(u'When I visit mist.core')
+
     try:
         context.browser.find_element_by_id("splash")
-        context.execute_steps(u"Then I wait for the mist.io splash page to load")
+        context.execute_steps(u"""
+              Then I wait for the mist.io splash page to load
+              And I logout
+        """)
     except NoSuchElementException:
         pass
-    try:
-        gravatar = context.browser.find_element_by_id("me-btn")
-        context.execute_steps(u"Then I logout")
-    except NoSuchElementException:
-        pass
+
 
 @then(u'I logout')
 def logout(context):
     context.execute_steps(u"""
         When I click the Gravatar
-        When I click the button "Logout"
-        And I wait for 5 seconds
-        Then I should see a button that contains "TRY NOW FOR FREE"
+        And I click the button "Logout"
     """)
+    try:
+        WebDriverWait(context.browser, 4).until(
+            EC.element_to_be_clickable((By.ID, "top-signup-button")))
+    except TimeoutException:
+        raise TimeoutException("Landing page has not appeared after 5 seconds")
 
 
 @given(u'Test user is added')
@@ -116,59 +268,27 @@ def given_user(context):
     user.set_password(context.mist_config['PASSWORD1'])
 
 
-@when(u'I fill in my sign up info')
-def sign_up(context):
-    name_textfield = context.browser.find_element_by_id("signup-name")
-    email_textfield = context.browser.find_element_by_id("signup-email")
+@step(u'I follow the link contained in the email sent at "{address}" with '
+      u'subject "{subject}"')
+def follow_link_inside_email(context, address, subject):
+    def get_subject_from_mail(mail):
+        text, encoding = decode_header(mail.get('Subject'))[0]
+        return text.decode(encoding) if encoding else text
 
-    sleep(1)
-    name_textfield.send_keys(context.mist_config['NAME'])
-    sleep(1)
-    email_textfield.send_keys(context.mist_config['EMAIL'])
-    sleep(1)
+    def filter_contents(mail):
+        mail = email.message_from_string(mail)
+        return subject == get_subject_from_mail(mail)
 
-
-@when(u'I click the link in the email I received')
-def login_click_link_in_email(context):
-    mails = context.mail.user_messages(context.mist_config['EMAIL'])
-    assert mails, u'message not found'
-    mail = email.message_from_string(mails[0])
-    links = URL_RE.findall(mail.get_payload().replace('=\n', ''))
-    assert links, u'link not found'
-    url = links[0]
-    context.browser.get(url)
-
-
-@when(u'I set the password')
-def set_password(context):
-    first_textfield = context.browser.find_element_by_id("pwset-password")
-    second_textfield = context.browser.find_element_by_id("pwset-confirm")
-    first_textfield.send_keys(context.mist_config['PASSWORD1'])
-    sleep(1)
-    second_textfield.send_keys(context.mist_config['PASSWORD1'])
-    sleep(1)
-
-
-@when(u'I reset the password')
-def set_password(context):
-    first_textfield = context.browser.find_element_by_id("pwreset-password")
-    second_textfield = context.browser.find_element_by_id("pwreset-confirm")
-    first_textfield.send_keys(context.mist_config['PASSWORD2'])
-    sleep(1)
-    second_textfield.send_keys(context.mist_config['PASSWORD2'])
-    sleep(1)
-
-
-@when(u'I click that I forgot my password')
-def click_forgot_password(context):
-    link = context.browser.find_element_by_id("signin-forgot")
-    link.click()
-
-
-@when(u'I fill in my email for password reset')
-def fill_email_for_reset(context):
-    textfield = context.browser.find_element_by_id("pwreset-request-email")
-    textfield.send_keys(context.mist_config['EMAIL'])
+    mail = context.mail.user_messages(address, filter_contents)
+    assert len(mail) == 1, "User has either more than one or no confirmation " \
+                           "email"
+    message = email.message_from_string(mail[0]).get_payload()
+    str_end = message.find('\n\nIn the meantime')
+    if str_end == -1:
+        str_end = message.find('\n\nThis request originated')
+    link_to_follow = message[(message.find('link:\n\n') + len('link:\n\n')):str_end]
+    context.browser.get(link_to_follow)
+    sleep(2)
 
 
 @when(u'I click the Gravatar')

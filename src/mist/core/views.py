@@ -641,14 +641,19 @@ def about(request):
     return {'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS,
-            'csrf_token': json.dumps(get_csrf_token(request))}
+            'csrf_token': json.dumps(get_csrf_token(request)),
+            'css_build': config.CSS_BUILD,
+            'js_build': config.JS_BUILD}
 
 
 @view_config(route_name='pledge', renderer='templates/pledge.pt')
 def pledge(request):
     return {'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
-            'tos': config.TOS}
+            'tos': config.TOS,
+            'csrf_token': json.dumps(get_csrf_token(request)),
+            'css_build': config.CSS_BUILD,
+            'js_build': config.JS_BUILD}
 
 
 @view_config(route_name='pricing', renderer='templates/pricing.pt')
@@ -657,7 +662,9 @@ def pricing(request):
     return {'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS,
-            'csrf_token': json.dumps(get_csrf_token(request))}
+            'csrf_token': json.dumps(get_csrf_token(request)),
+            'css_build': config.CSS_BUILD,
+            'js_build': config.JS_BUILD}
 
 
 @view_config(route_name='plans', renderer='json')
@@ -700,7 +707,9 @@ def home(request):
             'tos': config.TOS,
             'token': token,
             'csrf_token': json.dumps(get_csrf_token(request)),
-            # 'signup': bool(token)
+            'signup': (token and 1 or 0),
+            'css_build': config.CSS_BUILD,
+            'js_build': config.JS_BUILD
         }
 
     return render_to_response(
@@ -745,7 +754,11 @@ def login(request):
     email = params.get('email')
     password = params.get('password', '')
     service = request.matchdict.get('service') or params.get('service') or ''
-    return_to = urllib.unquote(params.get('return_to', '/'))
+    return_to = params.get('return_to')
+    if return_to:
+        return_to = urllib.unquote(return_to)
+    else:
+        return_to = '/'
     mist_api_token = params.get('token')
 
     if not email:
@@ -854,13 +867,15 @@ def login_get(request):
         raise BadRequestError("Invalid service '%s'." % service)
     except UserUnauthorizedError:
         return {
-            'login': True,
+            'login': 1,
             'service': service,
             'return_to': return_to,
             'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
             'tos': config.TOS,
             'csrf_token': json.dumps(get_csrf_token(request)),
+            'css_build': config.CSS_BUILD,
+            'js_build': config.JS_BUILD
         }
 
 
@@ -870,6 +885,8 @@ def logout(request):
     User logs out.
     If user is an admin under su, he returns to his regular user.
     """
+    params = params_from_request(request)
+    reset_password_key = params.get('reset_password_key', '')
     user = user_from_request(request)
     session = request.environ['beaker.session']
     ibm_marketplace_redirect = 'from_ibm' in session and session['from_ibm']
@@ -880,6 +897,8 @@ def logout(request):
     elif 'email' in session:
         log_event(session['email'], 'request', action='logout')
         session.delete()
+    if reset_password_key:
+        raise RedirectError('/{0}?{1}={2}'.format('reset_password', 'key', reset_password_key))
     if user.is_ibm_user and ibm_marketplace_redirect:
         raise RedirectError(config.IBM_MARKETPLACE_URL)
     return HTTPFound('/')
@@ -889,16 +908,22 @@ def logout(request):
 def register(request):
     """New user signs up."""
     params = params_from_request(request)
-    email = params.get('email').lower()
+    email = params.get('email')
     promo_code = params.get('promo_code')
     name = params.get('name')
     token = params.get('token')
     selected_plan = params.get('selected_plan')
 
-    if not email:
+    if not email or not email.strip():
         raise RequiredParameterMissingError('email')
-    if not name:
+    if not name or not name.strip():
         raise RequiredParameterMissingError('name')
+
+    name = name.strip().split(" ", 1)
+    email = email.strip().lower()
+
+    if type(name) == unicode:
+        name = name.encode('utf-8')
 
     try:
         user = user_from_email(email)
@@ -914,7 +939,6 @@ def register(request):
 
         user = User()
         user.email = email
-        name = name.split()
         user.first_name = name[0]
         user.last_name = name[1] if len(name) > 1 else ''
         user.registration_date = time()
@@ -931,7 +955,7 @@ def register(request):
         raise ConflictError("User already registered and confirmed email.")
 
     subject = config.CONFIRMATION_EMAIL_SUBJECT
-    body = config.CONFIRMATION_EMAIL_BODY % (user.email,
+    body = config.CONFIRMATION_EMAIL_BODY % (name[0] + " " + (name[1] if len(name) > 1 else ""),
                                              config.CORE_URI,
                                              user.activation_key,
                                              ip_from_request(request),
@@ -976,9 +1000,20 @@ def confirm(request):
 
 @view_config(route_name='forgot_password', request_method='POST')
 def forgot_password(request):
-    """User visits password forgot form and submits his email."""
-    params = params_from_request(request)
-    email = params.get('email')
+    """
+    User visits password forgot form and submits his email
+    or user presses the set password button in the account page
+    and has registered through the SSO and has no previous
+    password set in the database. In the latter case the email
+    will be fetched from the session.
+    """
+    session = request.environ['beaker.session']
+    if 'email' in session:
+        email = session['email']
+    else:
+        params = params_from_request(request)
+        email = params.get('email')
+
     user = user_from_email(email)
     if user.status != 'confirmed':
         raise MethodNotAllowedError()
@@ -993,7 +1028,7 @@ def forgot_password(request):
 
     subject = config.RESET_PASSWORD_EMAIL_SUBJECT
     body = config.RESET_PASSWORD_EMAIL_BODY
-    body = body % (user.email,
+    body = body % (user.first_name + " " + (user.last_name or ""),
                    config.CORE_URI,
                    encrypt("%s:%s" % (token, email), config.SECRET),
                    user.password_reset_token_ip_addr,
@@ -1005,9 +1040,20 @@ def forgot_password(request):
 
 @view_config(route_name='reset_password')
 def reset_password(request):
-    """User visits reset password form and posts his email address."""
+    """
+    User visits reset password form and posts his email address
+    If he is logged in when he presses the link then he will be logged out
+    and then redirected to the landing page with the reset password token.
+    """
     params = params_from_request(request)
     key = params.get('key')
+    session = request.environ['beaker.session']
+    if 'email' in session:
+        # User is still logged in. First logout and then redirect here
+        logout_redirect_url = "/{0}?{1}={2}".format('logout',
+                                                    "reset_password_key",
+                                                    key)
+        raise RedirectError(logout_redirect_url)
     (token, email) = decrypt(key, config.SECRET).split(':')
     user = user_from_email(email)
     if user.status != 'confirmed':
@@ -1026,7 +1072,9 @@ def reset_password(request):
                 'layout': splash_layout(),
                 'privacy_policy': config.PRIVACY_POLICY,
                 'tos': config.TOS,
-                'pw_reset': True
+                'pw_reset': 1,
+                'css_build': config.CSS_BUILD,
+                'js_build': config.JS_BUILD
             },
             request=request
         )
@@ -1070,7 +1118,9 @@ def set_password(request):
                 'layout': splash_layout(),
                 'privacy_policy': config.PRIVACY_POLICY,
                 'tos': config.TOS,
-                'pw_set': True
+                'pw_set': 1,
+                'css_build': config.CSS_BUILD,
+                'js_build': config.JS_BUILD
             },
             request=request
         )
@@ -1560,28 +1610,95 @@ def star_image(request):
     return response
 
 
-@view_config(route_name='machine_metadata', request_method='DELETE',
-             renderer='json')
-def delete_machine_metadata(request):
+@view_config(route_name='machine_tags', request_method='GET', renderer='json')
+def list_machine_tags(request):
+    "List tags for machine"
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    kwargs = {}
+    kwargs['backend_id'] = backend_id
+    kwargs['machine_id'] = machine_id
+    tags = mist.core.methods.list_tags(user, resource_type='machine', **kwargs)
+    return tags
 
-    response = mist.io.views.delete_machine_metadata(request)
+
+@view_config(route_name='machine_tags', request_method='POST',
+             renderer='json')
+def set_machine_tags(request):
+    "Sets tags for machine"
 
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
-    key = "%s/backends/%s/machines" % (user.email, backend_id)
-    clear_cache(key)
+    machine_id = request.matchdict['machine']
+    try:
+        tags = request.json_body['tags']
+    except:
+        raise BadRequestError('tags should be list of tags')
+    if type(tags) != list:
+        raise BadRequestError('tags should be list of tags')
+
+    kwargs = {}
+    kwargs['backend_id'] = backend_id
+    kwargs['machine_id'] = machine_id
+
+    tags = mist.core.methods.set_tags(user, tags, resource_type='machine', **kwargs)
+
+
+    return tags
+
+
+@view_config(route_name='machine_tag', request_method='PUT',
+             renderer='json')
+def set_machine_tag(request):
+    "Set a tag on the db"
+    user = user_from_request(request)
+    backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    tag = request.matchdict['tag']
+    try:
+        tag_value = request.json_body['value']
+    except:
+        raise BadRequestError('no value provided')
+
+    if type(tag_value) not in [str, unicode]:
+        raise BadRequestError('value should be a string')
+
+
+    kwargs = {}
+    kwargs['backend_id'] = backend_id
+    kwargs['machine_id'] = machine_id
+
+    response = mist.core.methods.set_tag(user, tag, tag_value, resource_type='machine', **kwargs)
 
     return response
 
 
-@view_config(route_name='machine_metadata', request_method='POST',
+@view_config(route_name='machine_tag', request_method='DELETE',
              renderer='json')
-def set_machine_metadata(request):
-
-    response = mist.io.views.set_machine_metadata(request)
+def delete_machine_tag(request):
+    " Deletes a tag from the provider and from the db"
 
     user = user_from_request(request)
     backend_id = request.matchdict['backend']
+    machine_id = request.matchdict['machine']
+    tag = request.matchdict['tag']
+    kwargs = {}
+    kwargs['backend_id'] = backend_id
+    kwargs['machine_id'] = machine_id
+
+    try:
+        response = mist.core.methods.delete_tag(user, tag, resource_type='machine', **kwargs)
+    except:
+        response = True
+        pass
+
+    if config.SAVE_TAGS_ON_PROVIDER:
+        # delete from provider
+        try:
+            mist.io.views.delete_machine_tag(request)
+        except:
+            pass
     key = "%s/backends/%s/machines" % (user.email, backend_id)
     clear_cache(key)
 
@@ -1602,6 +1719,16 @@ def list_machines(request):
         except Exception as e:
             log.error('Cannot update machine count for user %s: %r' %
                       (user.email, e))
+
+    for machine in machines:
+        kwargs = {}
+        kwargs['backend_id'] = backend_id
+        kwargs['machine_id'] = machine.get('id')
+        mistio_tags = mist.core.methods.list_tags(user, resource_type='machine', **kwargs)
+        mistio_tags = [json.dumps(tag) for tag in mistio_tags]
+        for tag in mistio_tags:
+            machine['tags'].append(tag)
+        # FIXME: improve
 
     return machines
 

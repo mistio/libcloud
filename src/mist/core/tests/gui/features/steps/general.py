@@ -4,6 +4,10 @@ from mist.core.exceptions import UserNotFoundError
 
 from time import time, sleep
 from selenium.common.exceptions import NoSuchElementException, WebDriverException
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import TimeoutException
 
 try:
     from mist.io.tests.settings import LOCAL
@@ -15,57 +19,50 @@ except ImportError:
 @when(u'I visit mist.core')
 def visit(context):
     """
-    This method will visit the mist.io instance specified by MIST_URL in the
+    This method will visit the mist.core instance specified by MIST_URL in the
     settings file and if it lands on the sign in page then it will wait for
     the page to load, otherwise if it lands in the splash page then it will
     sleep for one second and then proceed. If you wish to wait for the splash
     page to load then you should use the "Then I wait for the mist.io splash
     page to load" rule.
     """
-    context.browser.get(context.mist_config['MIST_URL'])
-    try:
+    if not i_am_in_homepage(context):
+        context.browser.get(context.mist_config['MIST_URL'])
+
+    timeout = time() + 4
+    while time() < timeout:
+        try:
+            context.browser.find_element_by_id("top-signup-button")
+            wait_for_log_in_page_to_load(context)
+            return
+        except NoSuchElementException:
+            try:
+                context.browser.find_element_by_id("splash")
+                wait_for_splash_to_load(context)
+                return
+            except NoSuchElementException:
+                pass
         sleep(1)
-        context.browser.find_element_by_id("splash")
-        sleep(1)
-        return
-    except NoSuchElementException:
-        pass
-    wait_for_log_in_page_to_load(context)
+    assert False, "Do not know if I am at the landing page or the home page"
 
 
 def wait_for_log_in_page_to_load(context):
+    time_left = time()
     timeout = 120 if LOCAL else 160
-    end_time = time() + timeout
-    while time() < end_time:
-        try:
-            login_page = context.browser.find_element_by_id("signup-popup")
-            display = login_page.value_of_css_property("display")
-            width = login_page.value_of_css_property("width")
+    try:
+        WebDriverWait(context.browser, timeout).until(
+            EC.visibility_of_element_located((By.ID, "top-signup-button")))
+    except TimeoutException:
+        raise TimeoutException("Signup button did not appear %s "
+                               "seconds" % timeout)
 
-            if 'block' in display:
-                if width == '1px':
-                    return
-                else:
-                    raise NoSuchElementException
-
-            if not display or 'none' in display:
-                return
-
-        except NoSuchElementException as e:
-            sleep(5)
-
-    assert False, u'Page took longer than %s seconds to load' % str(timeout)
-
-
-@when(u'I click the "{text}" button in the splash page')
-def click_splash_button(context, text):
-    buttons = context.browser.find_elements_by_class_name("button")
-    for button in buttons:
-        if text in button.text:
-            button.click()
-            return
-
-    assert False, u'Could not find %s button in the splash page' % text
+    time_left -= time()
+    try:
+        WebDriverWait(context.browser, time_left).until(
+            EC.element_to_be_clickable((By.ID, "top-signup-button")))
+    except TimeoutException:
+        raise TimeoutException("Signup button did not become clickable after "
+                               "%s seconds" % time_left)
 
 
 @then(u'I should see a header with title "{text}"')
@@ -76,20 +73,6 @@ def see_header_with_title(context, text):
             return
 
     assert False, u'Could not find title with text %s in the page' % text
-
-
-@then(u'I should see a button that contains "{text}"')
-def click_button(context, text):
-    buttons = context.browser.find_elements_by_class_name("ui-btn")
-    for button in buttons:
-        if text in button.text:
-            return
-    buttons = context.browser.find_elements_by_class_name("button")
-    for button in buttons:
-        if text in button.text:
-            return
-
-    assert False, u'Could not find button that contains %s' % text
 
 
 @given(u'There is no user in the db with email "{email}"')

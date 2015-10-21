@@ -29,7 +29,7 @@ from mist.core.helpers import get_rand_token, curr_plan_as_dict
 from mist.core.helpers import mac_sign, mac_verify
 from mist.core.helpers import tarball_from_files
 from mist.core.model import Machine, Rule, Plan, Promo, Metric
-from mist.core.model import Script
+from mist.core.model import Script, Tag
 from mist.core.model import InstallationStatus
 
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
@@ -1213,6 +1213,87 @@ def remove_enterprise_plan(user):
     with user.lock_n_load():
         user.enterprise_plan.clear()
         user.save()
+
+
+def list_tags(user, resource_type, **kwargs):
+    "List tags for specified resource_type"
+    backend_id = kwargs.get('backend_id')
+    machine_id = kwargs.get('machine_id')
+    tags = user.get_tags_for_resource_type(resource_type=resource_type, **kwargs)
+    tags = [{tag.get('tag_id'):tag.get('value')} for tag in tags]
+
+    return tags
+
+
+def get_tag(user, tag_key, resource_type, **kwargs):
+    "Return tag from the db"
+    tag = user.get_tag(tag_key=tag_key, resource_type=resource_type, **kwargs)
+    return tag
+
+
+def set_tags(user, tags, resource_type, **kwargs):
+    "Set tags in the db"
+    # remove existing tags
+    user.remove_tags(resource_type=resource_type, **kwargs)
+    # set tags
+    for tag in tags:
+        # set in the db
+        for tag_key, tag_value in tag.items():
+            if type(tag_key) ==  unicode:
+                tag_key = tag_key.encode('utf-8')
+            if type(tag_value) ==  unicode:
+                tag_value = tag_value.encode('utf-8')
+            try:
+                set_tag(user, tag_key, tag_value, resource_type='machine', **kwargs)
+            except:
+                continue
+
+    if config.SAVE_TAGS_ON_PROVIDER:
+        try:
+        # set in the provider
+            mist.io.methods.set_machine_tags(user, kwargs.get('backend_id'), kwargs.get('machine_id'), tags)
+        except:
+            pass
+    tags = list_tags(user, resource_type='machine', **kwargs)
+
+    return tags
+
+
+def set_tag(user, tag_key, tag_value, resource_type, **kwargs):
+    "Saves tag in the db for specified resource_type"
+    if not tag_key:
+        raise RequiredParameterMissingError('tag_key')
+    if not resource_type:
+        raise RequiredParameterMissingError('resource_type')
+    tag_obj = get_tag(user, tag_key, resource_type, **kwargs)
+
+    if tag_obj:
+        tag_obj.value = tag_value
+        tag_obj.save()
+    else:
+        tag_obj = Tag()
+        tag_obj.tag_id = tag_key
+        tag_obj.value = tag_value
+        tag_obj.email = user.email
+        tag_obj.resource_type = resource_type
+        tag_obj.machine_id = kwargs.get('machine_id')
+        tag_obj.backend_id = kwargs.get('backend_id')
+        tag_obj.create()
+    return {tag_obj.tag_id: tag_obj.value}
+
+
+def delete_tag(user, tag, resource_type, **kwargs):
+    "Delete tag in the db for specified resource_type"
+    tag_obj = get_tag(user, tag, resource_type, **kwargs)
+
+    if tag_obj:
+        tag_obj.delete()
+    else:
+        raise BadRequestError("tag not found")
+
+    tags = user.get_tags_for_resource_type(resource_type=resource_type, **kwargs)
+    tags = [{tag.get('tag_id'):tag.get('value')} for tag in tags]
+    return tags
 
 
 def add_script(user, name, script, location_type,
