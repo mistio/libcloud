@@ -109,3 +109,42 @@ Feature: Machines
     And I search for the "randomly_created" Machine
     Then I should see the "randomly_created" machine added within 30 seconds
     And "randomly_created" machine state should be "running" within 400 seconds
+
+
+   @machine-rule
+   Scenario: Add rule
+    When I visit the Machines page after the counter has loaded
+    And I click the button "mytestmonitor1"
+    Then I expect for "single-machine-page" page to appear within max 5 seconds
+    And I expect for "monitoring-collapsible" panel to appear within max 5 seconds
+    And I expect for "monitoring-bottom-btns" to be visible within max 10 seconds
+    And I expect for "add-rule-button" to be visible within max 10 seconds
+    When I focus on the "Add Rule" button
+    And I click the button "Add Rule"
+    Then I expect for "basic-condition" to be visible within max 10 seconds
+    When I click the button "Load"
+    And I click the button "CPU"
+    And I fill "4" as rule value
+    And I click the button ">"
+    And I click the button "<"
+    And I click the button "alert"
+    And I click the button "REBOOT"
+    And I wait for 10 seconds
+
+
+  @machine-custom-graph
+  Scenario:Add graph
+    When I visit the Machines page after the counter has loaded
+    And I click the button "mytestmonitor1"
+    Then I expect for "single-machine-page" page to appear within max 5 seconds
+    And I expect for "monitoring-collapsible" panel to appear within max 5 seconds
+    And I expect for "add-metric-btn" to be visible within max 10 seconds
+    When I focus on the "Add Graph" button
+    And I click the button "Add Graph"
+    Then I expect for "metric-add-popup" popup to appear within max 30 seconds
+    When I click the button "CUSTOM"
+    Then I expect for "metric-add-custom-popup" popup to appear within max 5 seconds
+    When I give a "my_metric" name for my custom metric
+    And I give a default script for python script
+    And I click the button "Deploy"
+    And I wait for 10 seconds
