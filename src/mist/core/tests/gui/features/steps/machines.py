@@ -77,7 +77,6 @@ def focus_on_add_rule(context, name):
     return
 
 
-<<<<<<< HEAD
 @when(u'I click the "{text}" button inside the "{popup_title}" specific popup')
 def click_button_within_graph_popup(context, text, popup_title):
     buttons_holder = context.browser.find_element_by_id("metric-add-popup")
