@@ -176,13 +176,13 @@ var Mist = {
 	register            : function () {
 
 		/* Signup with Google */
-		$('.signup-google').click(function () {
+		$('.signup-gl').click(function () {
 			var url = "./social_auth/login/google-oauth2";
 			$(location).attr('href', url);
 		});
 
 		/* Signup with GitHub */
-		$('.signup-github').click(function () {
+		$('.signup-gt').click(function () {
 			var url = "./social_auth/login/github";
 			$(location).attr('href', url);
 		});
@@ -321,13 +321,13 @@ var Mist = {
 	signin              : function () {
 
 		/* Signup with Google */
-		$('.signin-google').click(function () {
+		$('.signin-gl').click(function () {
 			var url = "./social_auth/login/google-oauth2";
 			$(location).attr('href', url);
 		});
 
 		/* Signup with GitHub */
-		$('.signin-github').click(function () {
+		$('.signin-gt').click(function () {
 			var url = "./social_auth/login/github";
 			$(location).attr('href', url);
 		});
@@ -864,6 +864,3 @@ var Mist = {
 		});
 	}
 };
-
-
-
