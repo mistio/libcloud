@@ -515,12 +515,12 @@ footer.page-footer .footer-logo {
     top: 0;
 }
 .modal .social-btn.gl:before {
-    background: url(images/social.png) no-repeat center;
+    background: url(images/btns.png) no-repeat center;
     background-size: 40px 80px;
     background-position: 0 0;
 }
 .modal .social-btn.gt:before {
-    background: url(images/social.png) no-repeat center;
+    background: url(images/btns.png) no-repeat center;
     background-size: 40px 80px;
     background-position: 0 -40px;
 }
