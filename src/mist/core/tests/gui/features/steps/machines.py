@@ -261,13 +261,13 @@ def delete_a_graph(context, graph_title):
         assert False, "Could not find X button in the graph with title %s" % graph_title
     x_button.click()
     context.execute_steps(u'''
-        Then I expect for "dialog-popup" popup to appear within max 4 seconds
+        Then I expect for "dialog-popup" popup to appear within max 10 seconds
         When I click the "Yes" button inside the "Remove Graph" popup
     ''')
-    timeout = time() + 4
+    timeout = time() + 20
     while time() < timeout:
         try:
             graph_to_watch.is_displayed()
         except Exception:
             return
-    assert False, "Graph %s has not disappeared after 4 seconds" % graph_title
+    assert False, "Graph %s has not disappeared after 20 seconds" % graph_title

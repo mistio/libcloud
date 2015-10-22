@@ -139,9 +139,9 @@ Feature: Machines
     When I visit the Machines page after the counter has loaded
     And I click the button "mytestmonitor2"
     Then I expect for "single-machine-page" page to appear within max 5 seconds
-    Given ssh key with name "MYTESTMONITOR" is added
-    When I focus on the "Machines" button
-    Then I enable monitoring if it's not enabled
+#    Given ssh key with name "MYTESTMONITOR" is added
+#    When I focus on the "Machines" button
+#    Then I enable monitoring if it's not enabled
     And I wait for the graphs to appear
     When I focus on the "cpu" graph
     When I focus on the "Add Graph" button
@@ -157,18 +157,22 @@ Feature: Machines
 
 
   @machine-custom-graph
-  Scenario: Add graph
+  Scenario: Add custom graph
     When I visit the Machines page after the counter has loaded
-    And I click the button "mytestmonitor1"
+    And I click the button "mytestmonitor2"
     Then I expect for "single-machine-page" page to appear within max 5 seconds
-    And I expect for "monitoring-collapsible" panel to appear within max 5 seconds
-    And I expect for "add-metric-btn" to be visible within max 10 seconds
+    And I wait for the graphs to appear
     When I focus on the "Add Graph" button
     And I click the button "Add Graph"
     Then I expect for "metric-add-popup" popup to appear within max 30 seconds
+    And I expect the metric buttons to appear within 30 seconds
     When I click the button "CUSTOM"
     Then I expect for "metric-add-custom-popup" popup to appear within max 5 seconds
     When I give a "my_metric" name for my custom metric
     And I give a default script for python script
     And I click the button "Deploy"
-    And I wait for 10 seconds
+    Then "my_metric" graph should be added within 60 seconds
+    When I focus on the "my_metric" graph
+    Then "my_metric" graph should have value > 0 within 100 seconds
+    And I delete the "my_metric" graph
+    And I wait for 3 seconds
