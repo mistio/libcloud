@@ -8,24 +8,34 @@ Feature: Production
     When I ensure "NephoScale" backend is enabled
     When I visit the Machines page after the counter has loaded
     And I click the button "jenkinsmaster"
-    And I wait for 12 seconds
-
-#    Then "Pi" graph should be added
-#    And "Pi" graph should have value 3.14
+    Then I expect for "single-machine-page" page to appear within max 10 seconds
 
     When I remove previous rules
-    And I wait for 1 seconds
-
+    Then I wait for the graphs to appear
     When I delete old emails
+
+    When I focus on the "Add Graph" button
+    And I click the button "Add Graph"
+    Then I expect for "metric-add-popup" popup to appear within max 30 seconds
+    And I expect the metric buttons to appear within 30 seconds
+    When I click the "entropy" button inside the "Select Metric" popup
+    Then "entropy" graph should be added within 30 seconds
+    When I focus on the "entropy" graph
+    Then "entropy" graph should have value > 0 within 30 seconds
+    And I delete the "entropy" graph
+
     When I focus on the "Add Rule" button
     When I click the button "Add Rule"
-    And I wait for 3 seconds
+    Then I expect for "basic-condition" to be visible within max 20 seconds
     And I click the button "Load"
     And I click the button "pi"
-    And I fill "0" as rule value
-    And I wait for 2 seconds
+    When I fill "0" as rule value
     Then I should receive an email within 160 seconds
+
     When I remove previous rules
+
+    Then I click the button "Shell"
+    And I test the ssh connection
 
   @celery
   Scenario: Celery test with rebooting machine
