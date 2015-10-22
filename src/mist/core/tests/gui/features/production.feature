@@ -42,13 +42,15 @@ Feature: Production
     Given I am logged in to mist.core
     Then I wait for the links in homepage to appear
     When I visit the Machines page after the counter has loaded
-    And I choose the "testingmachine" machine
+    Then I search for the "testingmachine" Machine
+    When I choose the "testingmachine" machine
     And I click the button "Actions"
-    And I wait for 4 seconds
-    And I click the "Reboot" button inside the "Actions" popup
-    And I wait for 2 seconds
+    Then I expect for "machine-power-popup-popup" popup to appear within max 4 seconds
+    When I click the "Reboot" button inside the "Actions" popup
+    Then I expect for "dialog-popup" popup to appear within max 4 seconds
     And I click the button "Yes"
-    And I wait for 2 seconds
+    Then I expect for "dialog-popup" popup to disappear within max 4 seconds
+    And I wait for 4 seconds
     Then "testingmachine" machine state should be "running" within 200 seconds
 
   @google_sso_signin
