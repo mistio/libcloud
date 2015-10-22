@@ -169,7 +169,7 @@ var Mist = {
 			}
 		});
 
-		$('.terms a').leanModal({
+		$('.trigger-terms').leanModal({
 			opacity: 0
 		});
 	},
