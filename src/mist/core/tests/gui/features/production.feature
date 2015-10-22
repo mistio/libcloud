@@ -34,8 +34,8 @@ Feature: Production
 
     When I remove previous rules
 
-    Then I click the button "Shell"
-    And I test the ssh connection
+#    Then I click the button "Shell"
+#    And I test the ssh connection
 
   @celery
   Scenario: Celery test with rebooting machine
