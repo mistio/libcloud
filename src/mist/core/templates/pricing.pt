@@ -18,7 +18,7 @@
                     </div>
                     <div class="row">
                         <div class="col s12 center">
-                            <a href="#plans" class="btn-large waves-effect waves-light white-text scroller">Learn More</a>
+                            <a href="#plans" class="btn-large mist-blue waves-effect waves-light white-text scroller">Learn More</a>
                         </div>
                     </div>
                 </div>
@@ -34,7 +34,7 @@
                     <div class="row">
                         <div class="col s12 m6 l3">
                             <div class="card plan">
-                                <div class="plan-title light center">
+                                <div class="plan-title light center bg-1">
                                     Lite
                                 </div>
                                 <div class="plan-body center light">
@@ -60,13 +60,13 @@
                                         <p class="valign">SaaS</p>
                                     </div>
                                 </div>
+                                <a href="javascript:void(0)" data-plan="Lite" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get it</a>
                             </div>
 
-                            <a href="javascript:void(0)" data-plan="Lite" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get It</a>
                         </div>
                         <div class="col s12 m6 l3">
                             <div class="card plan">
-                                <div class="plan-title light center">
+                                <div class="plan-title light center bg-2">
                                     Basic
                                 </div>
                                 <div class="plan-body center light">
@@ -92,13 +92,13 @@
                                         <p class="valign">SaaS</p>
                                     </div>
                                 </div>
+                                <a href="javascript:void(0)" data-plan="Basic" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get it</a>
                             </div>
 
-                            <a href="javascript:void(0)" data-plan="Basic" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get It</a>
                         </div>
                         <div class="col s12 m6 l3">
                             <div class="card plan">
-                                <div class="plan-title light center">
+                                <div class="plan-title light center bg-3">
                                     Startup
                                 </div>
                                 <div class="plan-body center light">
@@ -124,13 +124,13 @@
                                         <p class="valign">SaaS</p>
                                     </div>
                                 </div>
+                                <a href="javascript:void(0)" data-plan="Startup" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get it</a>
                             </div>
 
-                            <a href="javascript:void(0)" data-plan="Startup" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get It</a>
                         </div>
                         <div class="col s12 m6 l3">
                             <div class="card plan">
-                                <div class="plan-title light center">
+                                <div class="plan-title light center bg-4">
                                     Enterprise
                                 </div>
                                 <div class="plan-body center light">

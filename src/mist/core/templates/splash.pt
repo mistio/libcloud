@@ -29,7 +29,7 @@
     <link tal:condition="not:css_build|nothing" rel="stylesheet" type="text/css" href="resources/dist/Materialize/dist/css/materialize.min.css">
 	<link tal:condition="not:css_build|nothing" rel="stylesheet" type="text/css" href="resources/dist/font-awesome/css/font-awesome.min.css">
     <link tal:condition="not:css_build|nothing" rel="stylesheet" type="text/css" href="core/landing.css">
-	
+
     <link tal:condition="css_build|nothing" rel="stylesheet" type="text/css" href="core/landing.min.css">
     <!-- End CSS Files -->
 
@@ -153,39 +153,35 @@
             </div>
         </div>
         <div class="footer-copyright footer-links">
-           <!--  <div class="container center">
-                Mist.io &copy; 2015, all rights reserved
-            </div> -->
-
-                <div class="container">
-                    <div class="col s12 m12 l6 left">
-                        <ul>
-                            <li><a class="white-text" href="/">Home</a></li>
-                            <li><a class="white-text" href="/about">About</a></li>
-                            <li><a class="white-text" href="/pricing">Pricing</a></li>
-                            <li><a class="white-text" href="http://docs.mist.io/" target="_blank">Docs</a></li>
-                            <li><a class="white-text" href="http://blog.mist.io/" target="_blank">Blog</a></li>
-                            <li><a class="white-text" href="http://mistio.workable.com/" target="_blank">Jobs</a></li>
-                        </ul>
-                    </div>
-                    <div class="col s12 m12 l6 right">
-                        <ul>
-                            <li><a class="white-text modal-trigger" href="#modalTermsofService">Terms of Service</a></li>
-                            <li><a class="white-text modal-trigger" href="#modalPrivacyPolicy">Privacy Policy</a></li>
-                            <li><a class="white-text" href="/pledge">Pledge</a></li>
-                        </ul>
-                    </div>
+            <div class="container">
+                <div class="col s12 m12 l6 left">
+                    <ul>
+                        <li><a class="white-text" href="/">Home</a></li>
+                        <li><a class="white-text" href="/about">About</a></li>
+                        <li><a class="white-text" href="/pricing">Pricing</a></li>
+                        <li><a class="white-text" href="http://docs.mist.io/" target="_blank">Docs</a></li>
+                        <li><a class="white-text" href="http://blog.mist.io/" target="_blank">Blog</a></li>
+                        <li><a class="white-text" href="http://mistio.workable.com/" target="_blank">Jobs</a></li>
+                    </ul>
                 </div>
-
-                <a id="top" class="btn-floating btn-large waves-effect waves-light center" href="#" style="display: inline;"><i class="mdi-navigation-expand-less"></i></a>
-
+                <div class="col s12 m12 l6 right">
+                    <ul>
+                        <li><a class="white-text modal-trigger" href="#modalTermsofService">Terms of Service</a></li>
+                        <li><a class="white-text modal-trigger" href="#modalPrivacyPolicy">Privacy Policy</a></li>
+                        <li><a class="white-text" href="/pledge">Pledge</a></li>
+                    </ul>
+                </div>
+            </div>
         </div>
     </footer>
 
     <!-- Register Modal -->
     <div id="modalRegister" class="modal modal-mini">
         <div class="modal-title">
-            <h5 class="light">Welcome to mist.io!</h5>
+            <h5 class="light">
+                <span class="modal-txt wide">Welcome to mist.io!</span>
+                <span class="modal-txt small">Welcome!</span>
+            </h5>
             <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
 
             <div class="progress">
@@ -195,20 +191,27 @@
 
         <div class="modal-content">
             <div class="social-statement center">
-                <p>Sign up with <a href="javascript:void(0)" class="signup-google">Google</a> or <a
-                        href="javascript:void(0)" class="signup-github">Github</a></p>
+                <p>Sign up with <a href="javascript:void(0)" class="signup-gl">Google</a> or <a
+                        href="javascript:void(0)" class="signup-gt">Github</a></p>
             </div>
 
             <div class="social-buttons">
-                <a href="javascript:void(0)" class="btn-large btn-block social-btn google signup-google">Sign up with
-                    Google</a>
-                <a href="javascript:void(0)" class="btn-large btn-block social-btn github signup-github">Sign up with
-                    Github</a>
+                <a href="javascript:void(0)" class="btn-large btn-block social-btn gl signup-gl">
+                    <span class="modal-txt wide">Sign up with Google</span>
+                    <span class="modal-txt small">Google sign up</span>
+                </a>
+                <a href="javascript:void(0)" class="btn-large btn-block social-btn gt signup-gt">
+                    <span class="modal-txt wide">Sign up with Github</span>
+                    <span class="modal-txt small">Github sign up</span>
+                </a>
             </div>
 
             <p class="or center">OR</p>
 
-            <a href="javascript:void(0)" class="btn-large btn-block email-btn">Sign up with your Email</a>
+            <a href="javascript:void(0)" class="btn-large btn-block email-btn">
+                <span class="modal-txt wide">Sign up with your Email</span>
+                <span class="modal-txt small">Use your Email</span>
+            </a>
 
             <form id="registerForm" novalidate>
                 <div class="input-field">
@@ -224,7 +227,7 @@
                 </div>
             </form>
 
-            <p class="center terms">By signing up, you agree to our <a href="#modalTermsofService">terms of service.</a></p>
+            <p class="center terms">By signing up, you agree to our <a href="#modalTermsofService" class="trigger-terms">terms of service.</a></p>
         </div>
     </div>
 
@@ -252,15 +255,19 @@
         </div>
         <div class="modal-content">
             <div class="social-statement center">
-                <p>Sign in with <a href="javascript:void(0)" class="signin-google">Google</a> or <a
-                        href="javascript:void(0)" class="signin-github">Github</a></p>
+                <p>Sign in with <a href="javascript:void(0)" class="signin-gl">Google</a> or <a
+                        href="javascript:void(0)" class="signin-gt">Github</a></p>
             </div>
 
             <div class="social-buttons">
-                <a href="javascript:void(0)" class="btn-large btn-block social-btn signin-google google">Sign in with
-                    Google</a>
-                <a href="javascript:void(0)" class="btn-large btn-block social-btn signin-github github">Sign in with
-                    Github</a>
+                <a href="javascript:void(0)" class="btn-large btn-block social-btn signin-gl gl">
+                    <span class="modal-txt wide">Sign in with Google</span>
+                    <span class="modal-txt small">Google sign in</span>
+                </a>
+                <a href="javascript:void(0)" class="btn-large btn-block social-btn signin-gt gt">
+                    <span class="modal-txt wide">Sign in with Github</span>
+                    <span class="modal-txt small">Github sign in</span>
+                </a>
             </div>
 
             <p class="or center">OR</p>
@@ -279,7 +286,7 @@
                 <div class="input-field right-align">
                     <button type="submit" class="btn-large black white-text">Sign In</button>
                 </div>
-                <div class="input-field center">
+                <div class="input-field center terms forgot-password ">
                     <a href="#modalPasswordRequest" class="modal-action modal-close modal-trigger">Forgot Password</a>
                 </div>
             </form>
@@ -1010,7 +1017,7 @@
     <script tal:condition="not:js_build|nothing" type="text/javascript" src="resources/dist/masonry/dist/masonry.pkgd.min.js"></script>
     <script tal:condition="not:js_build|nothing" type="text/javascript" src="resources/dist/imagesloaded/imagesloaded.pkgd.min.js"></script>
     <script tal:condition="not:js_build|nothing" type="text/javascript" src="core/landing.js"></script>
-    
+
     <script tal:condition="js_build|nothing" type="text/javascript" src="core/landing.min.js"></script>
     <!-- End JS Files -->
 

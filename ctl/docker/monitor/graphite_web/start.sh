@@ -1,7 +1,7 @@
 #!/bin/bash
 
 
-uwsgi --uid graphite \
+uwsgi --uid root \
       --master \
       --master-as-root \
       --processes 4 \

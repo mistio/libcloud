@@ -169,20 +169,20 @@ var Mist = {
 			}
 		});
 
-		$('.terms a').leanModal({
+		$('.trigger-terms').leanModal({
 			opacity: 0
 		});
 	},
 	register            : function () {
 
 		/* Signup with Google */
-		$('.signup-google').click(function () {
+		$('.signup-gl').click(function () {
 			var url = "./social_auth/login/google-oauth2";
 			$(location).attr('href', url);
 		});
 
 		/* Signup with GitHub */
-		$('.signup-github').click(function () {
+		$('.signup-gt').click(function () {
 			var url = "./social_auth/login/github";
 			$(location).attr('href', url);
 		});
@@ -321,13 +321,13 @@ var Mist = {
 	signin              : function () {
 
 		/* Signup with Google */
-		$('.signin-google').click(function () {
+		$('.signin-gl').click(function () {
 			var url = "./social_auth/login/google-oauth2";
 			$(location).attr('href', url);
 		});
 
 		/* Signup with GitHub */
-		$('.signin-github').click(function () {
+		$('.signin-gt').click(function () {
 			var url = "./social_auth/login/github";
 			$(location).attr('href', url);
 		});
@@ -791,7 +791,21 @@ var Mist = {
     testimonials: function () {
         $('.slider').slider();
         $('.slider').slider('pause');
+
+        var maxheight = 0 ;
+
+        $('.testimonial').each(function(){
+        	if ($(this).height() > maxheight ){
+        		maxheight = $(this).height();
+        	}
+        });
+        maxheight += 30;
+        $('.slider ul.slides').css('height',maxheight+'px');
+        maxheight += 40;
+        $('.slider').css('height',maxheight+'px');
+        //alert('right '+rightheight+' max'+maxheight);
     },
+
     teamGrid: function () {
         $('.team-grid').masonry({
             columnWidth: '.col',
@@ -864,6 +878,3 @@ var Mist = {
 		});
 	}
 };
-
-
-
