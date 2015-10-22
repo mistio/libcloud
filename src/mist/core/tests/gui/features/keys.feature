@@ -31,9 +31,9 @@ Feature: Actions for Keys
     And I click the "Save" button inside the "Rename key" popup
     Then I expect for "rename-key-popup-popup" popup to disappear within max 4 seconds
     And I click the button "Keys"
-    And I expect for "key-list-page" page to appear within max 2 seconds
+    And I expect for "key-list-page" page to appear within max 4 seconds
     And I click the button "Home"
-    And I expect for "home-page" page to appear within max 2 seconds
+    And I expect for "home-page" page to appear within max 4 seconds
     When I visit the Keys page after the counter has loaded
     Then "RenamedFirstKey" key should be added within 5 seconds
 

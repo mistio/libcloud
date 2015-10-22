@@ -261,11 +261,16 @@ def given_user(context):
     plan = Plan()
     plan.title = 'Startup'
     plan.machine_limit = 20
-    plan.isTrial = True
-    user.plans.append(plan)
+    plan.isTrial = False
+    plan.started = time()
+    plan.expiration = time() + 60 * 60 * 24 * 15
 
     user.create()
-    user.set_password(context.mist_config['PASSWORD1'])
+    with user.lock_n_load():
+        user.plans = []
+        user.plans.append(plan)
+        user.set_password(context.mist_config['PASSWORD1'])
+        user.save()
 
 
 @step(u'I follow the link contained in the email sent at "{address}" with '
