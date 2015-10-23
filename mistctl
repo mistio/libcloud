@@ -14,6 +14,20 @@ except ImportError:
     argcomplete_present = False
 
 
+def yes_no_input(question):
+    while True:
+        sys.stdout.write(question + ' [y/n]:')
+        choice = raw_input().lower()
+        if choice.lower() not in ['y', 'yes', 'n', 'no']:
+            sys.stdout.write("Please respond with 'yes' or 'no' "
+                             "(or 'y' or 'n').\n")
+        else:
+            if choice in ['y', 'yes']:
+                return True
+            else:
+                return False
+
+
 def start_mist():
     subprocess.call("./kubectl create -f ctl/kubernetes/core", shell=True)
 
@@ -55,14 +69,27 @@ def init_environment():
 
     installed_plugins = os.popen("vagrant plugin list").read()
 
+    # Check vagrant-triggers
     if "vagrant-triggers" in installed_plugins:
         print "==> vagrant-triggers plugin found"
     else:
         subprocess.call("vagrant plugin install vagrant-triggers", shell=True)
 
     print "==> Configuring settings.py"
-    subprocess.call("cp settings.kubernetes settings.py", shell=True)
 
+    if os.path.exists('settings.py'):
+        override = yes_no_input("==> Override existing settings.py with kubernetes settings")
+        if override:
+            subprocess.call("cp settings.kubernetes settings.py", shell=True)
+    else:
+        subprocess.call("cp settings.kubernetes settings.py", shell=True)
+
+    # Build js
+    if yes_no_input("Build js packages (if it is your first it is recommended) "):
+        build_js()
+
+    print "==> Vagrant up!"
+    # vagrant('up', 'single-node')
     print "==> You are ready to go!"
     sys.exit(0)
 
