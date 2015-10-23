@@ -24,7 +24,7 @@ Feature: Production
     And I delete the "entropy" graph
 
     When I delete old emails
-    When I focus on the "Add Rule" button
+    When I focus on the "Add Graph" button
     When I click the button "Add Rule"
     Then I expect for "basic-condition" to be visible within max 20 seconds
     Then I expect for buttons inside "basic-condition" to be clickable within max 20 seconds
