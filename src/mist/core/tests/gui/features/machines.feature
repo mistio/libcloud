@@ -60,7 +60,7 @@ Feature: Machines
     When I search for a "ubuntu" Image
     Then Images list should be loaded within 10 seconds
     When I click the button "Ubuntu Server 14.04 LTS (PV)"
-    Then I expect for "single-image-page" page to appear within max 2 seconds
+    Then I expect for "single-image-page" page to appear within max 4 seconds
     And I click the button "Create Machine"
     When I fill in a random machine name
     And I click the "Select Size" button inside the "Create Machine" panel
@@ -69,20 +69,20 @@ Feature: Machines
     And I click the "ap-northeast-1a" button inside the "Create Machine" panel
     And I click the "Select Key" button inside the "Create Machine" panel
     And I click the "Add Key" button inside the "Create Machine" panel
-    Then I expect for "key-add-popup" popup to appear within max 2 seconds
+    Then I expect for "key-add-popup" popup to appear within max 4 seconds
     When I fill "randomly_created" as key name
     And I click the "Generate" button inside the "Add key" popup
     Then I expect for "key-generate-loader" loader to finish within max 10 seconds
     When I click the "Add" button inside the "Add key" popup
-    Then I expect for "key-add-popup" popup to disappear within max 2 seconds
+    Then I expect for "key-add-popup" popup to disappear within max 4 seconds
     When I click the "Launch" button inside the "Create Machine" panel
-    Then I expect for "create-machine" panel to disappear within max 2 seconds
+    Then I expect for "create-machine" panel to disappear within max 4 seconds
     When I click the button "IMAGES"
-    Then I expect for "image-list-page" page to appear within max 2 seconds
+    Then I expect for "image-list-page" page to appear within max 4 seconds
     When I click the button "HOME"
-    Then I expect for "home-page" page to appear within max 2 seconds
+    Then I expect for "home-page" page to appear within max 4 seconds
     When I click the button "MACHINES"
-    Then I expect for "machine-list-page" page to appear within max 2 seconds
+    Then I expect for "machine-list-page" page to appear within max 4 seconds
     And I search for the "randomly_created" Machine
     Then I should see the "randomly_created" machine added within 30 seconds
     And "randomly_created" machine state should be "running" within 400 seconds
@@ -92,7 +92,7 @@ Feature: Machines
   Scenario: Machine probing
     When I visit the Machines page after the counter has loaded
     And I click the button "sshtesting"
-    Then I expect for "single-machine-page" page to appear within max 2 seconds
+    Then I expect for "single-machine-page" page to appear within max 4 seconds
     Given ssh key with name "TESTING_MACHINE" is added
     Then I click the button "Probe"
     And I wait for probing to finish for 100 seconds max
@@ -103,7 +103,7 @@ Feature: Machines
   Scenario: Connect with ssh
     When I visit the Machines page after the counter has loaded
     And I click the button "sshtesting"
-    Then I expect for "single-machine-page" page to appear within max 2 seconds
+    Then I expect for "single-machine-page" page to appear within max 4 seconds
     Given ssh key with name "TESTING_MACHINE" is added
     Then I click the button "Shell"
     And I test the ssh connection
