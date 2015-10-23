@@ -237,10 +237,10 @@ def given_not_logged_in(context):
 
 @then(u'I logout')
 def logout(context):
-    context.execute_steps(u"""
-        When I click the Gravatar
-        And I click the button "Logout"
-    """)
+    context.execute_steps(u'When I click the Gravatar')
+    context.execute_steps(u'Then I expect for "user-menu-popup-popup" popup '
+                          u'to appear within max 4 seconds')
+    context.execute_steps(u'And I click the button "Logout"')
     try:
         WebDriverWait(context.browser, 4).until(
             EC.element_to_be_clickable((By.ID, "top-signup-button")))
