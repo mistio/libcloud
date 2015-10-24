@@ -237,15 +237,16 @@ def given_not_logged_in(context):
 
 @then(u'I logout')
 def logout(context):
-    context.execute_steps(u'When I click the Gravatar')
-    context.execute_steps(u'Then I expect for "user-menu-popup-popup" popup '
-                          u'to appear within max 4 seconds')
+    # I wait for the links in the homepage to appear
+    wait_for_buttons_to_appear(context)
+    # When I click the Gravatar
+    click_the_gravatar(context)
     context.execute_steps(u'Then I click the button "Logout"')
     try:
-        WebDriverWait(context.browser, 4).until(
+        WebDriverWait(context.browser, 10).until(
             EC.element_to_be_clickable((By.ID, "top-signup-button")))
     except TimeoutException:
-        raise TimeoutException("Landing page has not appeared after 5 seconds")
+        raise TimeoutException("Landing page has not appeared after 10 seconds")
 
 
 @given(u'Test user is added')
@@ -297,14 +298,20 @@ def follow_link_inside_email(context, address, subject):
 
 
 @when(u'I click the Gravatar')
-def click_gravatar(context):
-    user_popup = context.browser.find_element_by_id('user-menu-popup-popup')
-    gravatar = context.browser.find_element_by_id("me-btn")
+def click_the_gravatar(context):
+    try:
+        WebDriverWait(context.browser, int(5)).until(
+            EC.element_to_be_clickable((By.CLASS_NAME, "gravatar-image")))
+    except TimeoutException:
+        raise TimeoutException("Gravatar image wasn't clickable after 5 seconds")
+    gravatar = context.browser.find_element_by_class_name("gravatar-image")
     for i in range(0, 2):
-        gravatar.click()
-        while 'ui-popup-hidden' in user_popup.get_attribute('class'):
-            sleep(1)
-        if 'ui-popup-hidden' not in user_popup.get_attribute('class'):
+        try:
+            clicketi_click(context, gravatar)
+            context.execute_steps(u'Then I expect for "user-menu-popup-popup" '
+                                  u'popup to appear within max 4 seconds')
             return
-        assert i != 1, "I clicked the gravatar button twice but the user menu" \
-                       "did not appear :("
+        except Exception:
+            pass
+    assert False, "I clicked the gravatar button twice but the user menu did " \
+                  "not appear :("

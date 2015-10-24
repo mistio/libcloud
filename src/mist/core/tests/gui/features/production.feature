@@ -31,7 +31,7 @@ Feature: Production
     And I click the button "Load"
     And I click the button "pi"
     When I fill "0" as rule value
-    Then I should receive an email within 160 seconds
+    Then I should receive an email within 200 seconds
     When I remove previous rules
 
 
