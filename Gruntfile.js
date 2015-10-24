@@ -295,10 +295,10 @@ module.exports = function(grunt) {
             target: {
                 files: {
                     'src/mist/core/static/landing.min.css': [
-                    'src/mist/core/static/dist/animate.css/animate.min.css',
-                    'src/mist/core/static/dist/Materialize/dist/css/materialize.min.css',
-                    'src/mist/core/static/dist/font-awesome/css/font-awesome.min.css',
-                    'src/mist/core/static/landing.css'
+                        'src/mist/core/static/dist/animate.css/animate.min.css',
+                        'src/mist/core/static/dist/Materialize/dist/css/materialize.min.css',
+                        'src/mist/core/static/dist/font-awesome/css/font-awesome.min.css',
+                        'src/mist/core/static/landing.css'
                     ]
                 }
             }
@@ -314,15 +314,26 @@ module.exports = function(grunt) {
             js: {
                 files: {
                     'src/mist/core/static/landing.min.js': [
-                    'src/mist/core/static/dist/jquery/jquery.min.js',
-                    'src/mist/core/static/dist/jquery-validation/jquery.validate.min.js',
-                    'src/mist/core/static/dist/wow/wow.min.js',
-                    'src/mist/core/static/dist/Materialize/dist/js/materialize.min.js',
-                    'src/mist/core/static/dist/masonry/dist/masonry.pkgd.min.js',
-                    'src/mist/core/static/dist/imagesloaded/imagesloaded.pkgd.min.js',
-                    'src/mist/core/static/tmp/landing.min.js'
+                        'src/mist/core/static/dist/jquery/jquery.min.js',
+                        'src/mist/core/static/dist/jquery-validation/jquery.validate.min.js',
+                        'src/mist/core/static/dist/wow/wow.min.js',
+                        'src/mist/core/static/dist/Materialize/dist/js/materialize.min.js',
+                        'src/mist/core/static/dist/masonry/dist/masonry.pkgd.min.js',
+                        'src/mist/core/static/dist/imagesloaded/imagesloaded.pkgd.min.js',
+                        'src/mist/core/static/tmp/landing.min.js'
                     ]
                 }
+            }
+        },
+        rename: {
+            main: {
+                files: [{
+                    src: 'src/mist/core/static/landing.min.js',
+                    dest: 'src/mist/core/static/landing' + timestamp + '.min.js'
+                }, {
+                    src: 'src/mist/core/static/landing.min.css',
+                    dest: 'src/mist/core/static/landing' + timestamp + '.min.css'
+                }]
             }
         },
         clean: {
@@ -341,6 +352,7 @@ module.exports = function(grunt) {
     grunt.loadNpmTasks('grunt-contrib-uglify');
     grunt.loadNpmTasks('grunt-contrib-cssmin');
     grunt.loadNpmTasks('grunt-contrib-clean');
+    grunt.loadNpmTasks('grunt-contrib-rename');
 
     grunt.registerTask('default', [
         'emberTemplates',
@@ -368,7 +380,11 @@ module.exports = function(grunt) {
         'symlink:states',
         'symlink:common',
         'symlink:multiplex',
-        'cssmin', 'uglify:dist', 'concat:js', 'clean:tmp',
+        'cssmin',
+        'uglify:dist',
+        'concat:js',
+        'clean:tmp',
+        'rename',
         'requirejs',
         'symlink:mistjs',
         'symlink:mistcss',
@@ -376,5 +392,5 @@ module.exports = function(grunt) {
         'symlink:accountjs',
         'string-replace'
     ]);
-    grunt.registerTask('dev', ['cssmin', 'uglify:dist', 'concat:js', 'clean:tmp']);
+    grunt.registerTask('landing', ['cssmin', 'uglify:dist', 'concat:js', 'clean:tmp', 'rename']);
 };

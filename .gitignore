@@ -28,6 +28,8 @@ src/deploy_collectd
 src/run_script
 src/mist/core/static/node_modules
 src/mist/core/static/tmp
+src/mist/core/static/landing*.min.js
+src/mist/core/static/landing*.min.css
 node_modules
 pip-selfcheck.json
 *~
