@@ -237,8 +237,6 @@ def given_not_logged_in(context):
 
 @then(u'I logout')
 def logout(context):
-    # I wait for the links in the homepage to appear
-    wait_for_buttons_to_appear(context)
     # When I click the Gravatar
     click_the_gravatar(context)
     context.execute_steps(u'Then I click the button "Logout"')
