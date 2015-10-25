@@ -1,4 +1,7 @@
 from mist.core.tests.gui.features.steps.login import *
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 
 @then(u'I input my "{email}" in the field with id "{element_id}"')
@@ -6,6 +9,12 @@ def give_input_to_a_field(context, email, element_id):
     email = context.mist_config.get(email, None)
     if not email:
         raise ValueError("No such email has been configured(%s)", email)
+    try:
+        WebDriverWait(context.browser, 10).until(
+            EC.visibility_of_element_located((By.ID, element_id)))
+    except TimeoutException:
+        raise TimeoutException("Element with id %s did not appear "
+                               "after 10 seconds" % element_id)
     field = context.browser.find_element_by_id(element_id)
     if not field:
         raise ValueError("Field with id %s has not been found", element_id)
@@ -48,7 +57,6 @@ def do_google_login(context):
         context.execute_steps(u'''
             Then I input my "GOOGLE_TEST_EMAIL" in the field with id "Email"
             And I press the button with id "next"
-            And I wait for 1 seconds
             Then I input my "GOOGLE_TEST_PASSWORD" in the field with id "Passwd"
             And I press the button with id "signIn"
             And I wait for 5 seconds
@@ -57,7 +65,7 @@ def do_google_login(context):
     else:
         context.execute_steps(u'''
             Then I wait for 5 seconds
-            Then I wait for the mist.io splash page to load
+            And I wait for the mist.io splash page to load
         ''')
 
 
@@ -79,5 +87,5 @@ def do_github_login(context):
     else:
         context.execute_steps(u'''
             Then I wait for 5 seconds
-            Then I wait for the mist.io splash page to load
+            And I wait for the mist.io splash page to load
         ''')

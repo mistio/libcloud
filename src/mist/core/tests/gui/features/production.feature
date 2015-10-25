@@ -56,7 +56,6 @@ Feature: Production
     Given I am not logged in to mist.core
     When I open the login popup
     Then I click the google button in the landing page popup
-    And I wait for 3 seconds
     Then I do the Google login
     Then I logout
 
@@ -65,7 +64,6 @@ Feature: Production
     Given I am not logged in to mist.core
     When I open the login popup
     Then I click the github button in the landing page popup
-    And I wait for 3 seconds
     Then I do the Github login
     Then I logout
 
