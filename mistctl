@@ -52,7 +52,6 @@ def build_js():
 
     print "==> Grunt build"
     subprocess.call("./node_modules/grunt-cli/bin/grunt --force && ln -fs `pwd`/dist `pwd`/src/mist.io/src/mist/io/static/dist", shell=True)
-    sys.exit(0)
 
 
 def check_initiliazed_pods():
