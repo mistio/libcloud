@@ -85,11 +85,15 @@ def init_environment():
         subprocess.call("cp settings.kubernetes settings.py", shell=True)
 
     # Build js
-    if yes_no_input("Build js packages (if it is your first it is recommended) "):
+    if yes_no_input("==> Build js packages (if it is your first it is recommended) "):
         build_js()
 
     print "==> Vagrant up!"
-    # vagrant('up', 'single-node')
+    vagrant('up', 'single-node')
+
+    print "==> Pulling mist/core_base docker image..."
+    vagrant('ssh -c "docker pull mist/core_base"', 'single-node')
+
     print "==> You are ready to go!"
     sys.exit(0)
 
@@ -138,6 +142,8 @@ def status():
         sys.exit(1)
 
     subprocess.call("./kubectl get pods", shell=True)
+
+
 def main():
     main_parser = argparse.ArgumentParser(description="Command and Conquer our cluster")
     subparsers = main_parser.add_subparsers(help='action to perform', dest='action')
