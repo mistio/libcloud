@@ -6,6 +6,7 @@ import subprocess
 import argparse
 import sys
 import random
+import time
 
 try:
     import argcomplete
@@ -54,6 +55,17 @@ def build_js():
     sys.exit(0)
 
 
+def check_initiliazed_pods():
+    pods = os.popen("./kubectl get pods").read()
+    print pods
+
+    while "0/" in pods:
+        time.sleep(5)
+        subprocess.call("clear")
+        pods = os.popen("./kubectl get pods").read()
+        print pods
+
+
 def init_environment():
     """
     Initialize environment (install vagrant, vagrant plugins, kubectl etc)
@@ -94,6 +106,20 @@ def init_environment():
     print "==> Pulling mist/core_base docker image..."
     vagrant('ssh -c "docker pull mist/core_base"', 'single-node')
 
+    print "==> Pulling mongo docker image..."
+    vagrant('ssh -c "docker pull mongo"', 'single-node')
+
+    print "==> Pulling mist/nginx docker image..."
+    vagrant('ssh -c "docker pull mist/nginx"', 'single-node')
+
+    print "==> Creating Kubernetes pods and services..."
+    subprocess.call("./kubectl create -f ctl/kubernetes/core/", shell=True)
+
+    print "==> Waiting for kubernetes services and pods to come up"
+    check_initiliazed_pods()
+
+    print
+    print "==> HOORAY"
     print "==> You are ready to go!"
     sys.exit(0)
 
