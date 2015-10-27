@@ -33,7 +33,6 @@ var Mist = {
         this.teamGrid();
 		this.animations();
 		this.sideNav();
-		this.scrollTop();
 		this.scrollTo();
 	},
 	// Pass data from backend
@@ -850,19 +849,6 @@ var Mist = {
 		$('.button-collapse').sideNav({
 			closeOnClick: true,
 			edge        : 'right'
-		});
-	},
-	scrollTop : function () {
-		$(window).scroll(function () {
-			var el = $('#top');
-			$(window).scrollTop() > 300 ? $(el).fadeIn('slow') : $(el).fadeOut('slow');
-		});
-
-		$('#top').on('click', function (e) {
-			e.preventDefault();
-			$('html, body').animate({
-				scrollTop: 0
-			}, 400);
 		});
 	},
 	scrollTo  : function () {

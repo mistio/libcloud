@@ -28,10 +28,6 @@
                     </div>
                 </div>
             </section>
-
-            <a href="#" class="btn-floating btn-large waves-effect waves-light" id="top"><i
-                    class="mdi-navigation-expand-less"></i></a>
-
         </main>
     </body>
 </html>
