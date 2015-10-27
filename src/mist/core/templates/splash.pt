@@ -30,7 +30,7 @@
 	<link tal:condition="not:css_build|nothing" rel="stylesheet" type="text/css" href="resources/dist/font-awesome/css/font-awesome.min.css">
     <link tal:condition="not:css_build|nothing" rel="stylesheet" type="text/css" href="core/landing.css">
 
-    <link tal:condition="css_build|nothing" rel="stylesheet" type="text/css" href="core/landing.min.css">
+    <link tal:condition="css_build|nothing" rel="stylesheet" type="text/css" href="core/landing${last_build}.min.css">
     <!-- End CSS Files -->
 
 	<link rel="apple-touch-icon" sizes="57x57" href="core/images/favicons/apple-touch-icon-57x57.png">
@@ -1018,7 +1018,7 @@
     <script tal:condition="not:js_build|nothing" type="text/javascript" src="resources/dist/imagesloaded/imagesloaded.pkgd.min.js"></script>
     <script tal:condition="not:js_build|nothing" type="text/javascript" src="core/landing.js"></script>
 
-    <script tal:condition="js_build|nothing" type="text/javascript" src="core/landing.min.js"></script>
+    <script tal:condition="js_build|nothing" type="text/javascript" src="core/landing${last_build}.min.js"></script>
     <!-- End JS Files -->
 
     <!-- begin olark code -->
