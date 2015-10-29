@@ -69,7 +69,8 @@ def wait_for_log_in_page_to_load(context):
 def see_header_with_title(context, text):
     titles = context.browser.find_elements_by_class_name("ui-title")
     for title in titles:
-        if text in title.text:
+        title_text = safe_get_element_text(title)
+        if text in title_text:
             return
 
     assert False, u'Could not find title with text %s in the page' % text

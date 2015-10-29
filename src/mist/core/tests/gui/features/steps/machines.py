@@ -126,7 +126,9 @@ def wait_for_graph_to_appear(context, graph_title, seconds):
     while time() < timeout:
         graphs = context.browser.find_elements_by_class_name('graph')
         for graph in graphs:
-            if graph_title in graph.find_element_by_class_name('title').text.lower():
+            graph = graph.find_element_by_class_name('title')
+            graph_text = safe_get_element_text(graph)
+            if graph_title in graph_text.lower():
                 return
         sleep(1)
     assert False, "Graph with title %s has not appeared after %s seconds"\
@@ -146,7 +148,9 @@ def watch_graph_value(context, graph_title, operator, target_value, seconds):
     graph_to_watch = None
     graphs = context.browser.find_elements_by_class_name('graph')
     for graph in graphs:
-        if graph_title in graph.find_element_by_class_name('title').text.lower():
+        graph = graph.find_element_by_class_name('title')
+        graph_text = safe_get_element_text(graph)
+        if graph_title in graph_text.lower():
             graph_to_watch = graph
             break
     assert graph_to_watch, "Graph with title %s has not appeared after %s " \
@@ -159,7 +163,8 @@ def watch_graph_value(context, graph_title, operator, target_value, seconds):
             check_point = graph_to_watch.find_element_by_css_selector(".c3-event-rects .c3-event-rect:nth-last-child(2)")
             check_point.click()
             tooltip = graph_to_watch.find_element_by_css_selector(".c3-tooltip-container td.value")
-            tooltip_value = tooltip.text.strip()
+            tooltip_text = safe_get_element_text(tooltip)
+            tooltip_value = tooltip_text.strip()
             if tooltip_value:
                 if '%' == tooltip_value[-1]:
                     tooltip_value = tooltip_value[:-1]
