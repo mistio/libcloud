@@ -921,7 +921,7 @@ def register(request):
     params = params_from_request(request)
     email = params.get('email')
     promo_code = params.get('promo_code')
-    name = params.get('name')
+    name = params.get('name').encode('utf-8')
     token = params.get('token')
     selected_plan = params.get('selected_plan')
 
