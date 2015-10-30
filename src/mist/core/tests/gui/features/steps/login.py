@@ -237,15 +237,14 @@ def given_not_logged_in(context):
 
 @then(u'I logout')
 def logout(context):
-    context.execute_steps(u"""
-        When I click the Gravatar
-        And I click the button "Logout"
-    """)
+    # When I click the Gravatar
+    click_the_gravatar(context)
+    context.execute_steps(u'Then I click the button "Logout"')
     try:
-        WebDriverWait(context.browser, 4).until(
+        WebDriverWait(context.browser, 10).until(
             EC.element_to_be_clickable((By.ID, "top-signup-button")))
     except TimeoutException:
-        raise TimeoutException("Landing page has not appeared after 5 seconds")
+        raise TimeoutException("Landing page has not appeared after 10 seconds")
 
 
 @given(u'Test user is added')
@@ -261,11 +260,16 @@ def given_user(context):
     plan = Plan()
     plan.title = 'Startup'
     plan.machine_limit = 20
-    plan.isTrial = True
-    user.plans.append(plan)
+    plan.isTrial = False
+    plan.started = time()
+    plan.expiration = time() + 60 * 60 * 24 * 15
 
     user.create()
-    user.set_password(context.mist_config['PASSWORD1'])
+    with user.lock_n_load():
+        user.plans = []
+        user.plans.append(plan)
+        user.set_password(context.mist_config['PASSWORD1'])
+        user.save()
 
 
 @step(u'I follow the link contained in the email sent at "{address}" with '
@@ -292,14 +296,20 @@ def follow_link_inside_email(context, address, subject):
 
 
 @when(u'I click the Gravatar')
-def click_gravatar(context):
-    user_popup = context.browser.find_element_by_id('user-menu-popup-popup')
-    gravatar = context.browser.find_element_by_id("me-btn")
+def click_the_gravatar(context):
+    try:
+        WebDriverWait(context.browser, int(5)).until(
+            EC.element_to_be_clickable((By.CLASS_NAME, "gravatar-image")))
+    except TimeoutException:
+        raise TimeoutException("Gravatar image wasn't clickable after 5 seconds")
+    gravatar = context.browser.find_element_by_class_name("gravatar-image")
     for i in range(0, 2):
-        gravatar.click()
-        while 'ui-popup-hidden' in user_popup.get_attribute('class'):
-            sleep(1)
-        if 'ui-popup-hidden' not in user_popup.get_attribute('class'):
+        try:
+            clicketi_click(context, gravatar)
+            context.execute_steps(u'Then I expect for "user-menu-popup-popup" '
+                                  u'popup to appear within max 4 seconds')
             return
-        assert i != 1, "I clicked the gravatar button twice but the user menu" \
-                       "did not appear :("
+        except Exception:
+            pass
+    assert False, "I clicked the gravatar button twice but the user menu did " \
+                  "not appear :("

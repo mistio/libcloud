@@ -30,7 +30,7 @@
 	<link tal:condition="not:css_build|nothing" rel="stylesheet" type="text/css" href="resources/dist/font-awesome/css/font-awesome.min.css">
     <link tal:condition="not:css_build|nothing" rel="stylesheet" type="text/css" href="core/landing.css">
 
-    <link tal:condition="css_build|nothing" rel="stylesheet" type="text/css" href="core/landing.min.css">
+    <link tal:condition="css_build|nothing" rel="stylesheet" type="text/css" href="core/landing${last_build}.min.css">
     <!-- End CSS Files -->
 
 	<link rel="apple-touch-icon" sizes="57x57" href="core/images/favicons/apple-touch-icon-57x57.png">
@@ -153,32 +153,25 @@
             </div>
         </div>
         <div class="footer-copyright footer-links">
-           <!--  <div class="container center">
-                Mist.io &copy; 2015, all rights reserved
-            </div> -->
-
-                <div class="container">
-                    <div class="col s12 m12 l6 left">
-                        <ul>
-                            <li><a class="white-text" href="/">Home</a></li>
-                            <li><a class="white-text" href="/about">About</a></li>
-                            <li><a class="white-text" href="/pricing">Pricing</a></li>
-                            <li><a class="white-text" href="http://docs.mist.io/" target="_blank">Docs</a></li>
-                            <li><a class="white-text" href="http://blog.mist.io/" target="_blank">Blog</a></li>
-                            <li><a class="white-text" href="http://mistio.workable.com/" target="_blank">Jobs</a></li>
-                        </ul>
-                    </div>
-                    <div class="col s12 m12 l6 right">
-                        <ul>
-                            <li><a class="white-text modal-trigger" href="#modalTermsofService">Terms of Service</a></li>
-                            <li><a class="white-text modal-trigger" href="#modalPrivacyPolicy">Privacy Policy</a></li>
-                            <li><a class="white-text" href="/pledge">Pledge</a></li>
-                        </ul>
-                    </div>
+            <div class="container">
+                <div class="col s12 m12 l6 left">
+                    <ul>
+                        <li><a class="white-text" href="/">Home</a></li>
+                        <li><a class="white-text" href="/about">About</a></li>
+                        <li><a class="white-text" href="/pricing">Pricing</a></li>
+                        <li><a class="white-text" href="http://docs.mist.io/" target="_blank">Docs</a></li>
+                        <li><a class="white-text" href="http://blog.mist.io/" target="_blank">Blog</a></li>
+                        <li><a class="white-text" href="http://mistio.workable.com/" target="_blank">Jobs</a></li>
+                    </ul>
                 </div>
-
-                <a id="top" class="btn-floating btn-large waves-effect waves-light center" href="#" style="display: inline;"><i class="mdi-navigation-expand-less"></i></a>
-
+                <div class="col s12 m12 l6 right">
+                    <ul>
+                        <li><a class="white-text modal-trigger" href="#modalTermsofService">Terms of Service</a></li>
+                        <li><a class="white-text modal-trigger" href="#modalPrivacyPolicy">Privacy Policy</a></li>
+                        <li><a class="white-text" href="/pledge">Pledge</a></li>
+                    </ul>
+                </div>
+            </div>
         </div>
     </footer>
 
@@ -234,7 +227,7 @@
                 </div>
             </form>
 
-            <p class="center terms">By signing up, you agree to our <a href="#modalTermsofService">terms of service.</a></p>
+            <p class="center terms">By signing up, you agree to our <a href="#modalTermsofService" class="trigger-terms">terms of service.</a></p>
         </div>
     </div>
 
@@ -1025,7 +1018,7 @@
     <script tal:condition="not:js_build|nothing" type="text/javascript" src="resources/dist/imagesloaded/imagesloaded.pkgd.min.js"></script>
     <script tal:condition="not:js_build|nothing" type="text/javascript" src="core/landing.js"></script>
 
-    <script tal:condition="js_build|nothing" type="text/javascript" src="core/landing.min.js"></script>
+    <script tal:condition="js_build|nothing" type="text/javascript" src="core/landing${last_build}.min.js"></script>
     <!-- End JS Files -->
 
     <!-- begin olark code -->
