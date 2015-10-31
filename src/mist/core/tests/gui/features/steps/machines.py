@@ -207,10 +207,16 @@ def fill_default_script(context):
 def remove_previous_rules(context):
     previous_rules = context.browser.find_elements_by_class_name('rule-box')
     rule_length = len(previous_rules)
+    if rule_length > 0:
+        context.execute_steps(u'Then I expect for buttons inside '
+                              u'"basic-condition" to be clickable within max '
+                              u'20 seconds')
+        position = previous_rules[0].location['y']
+        context.browser.execute_script("window.scrollTo(0, %s)" % position)
     while rule_length > 0:
         rule = previous_rules.pop()
         delete_rule_button = rule.find_element_by_class_name('delete-rule-button')
-        delete_rule_button.click()
+        clicketi_click(context, delete_rule_button)
         previous_rules = context.browser.find_elements_by_class_name('rule-box')
         sleeps = 0
         while len(previous_rules) == rule_length:

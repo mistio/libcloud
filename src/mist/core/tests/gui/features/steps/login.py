@@ -237,15 +237,14 @@ def given_not_logged_in(context):
 
 @then(u'I logout')
 def logout(context):
-    context.execute_steps(u"""
-        When I click the Gravatar
-        And I click the button "Logout"
-    """)
+    # When I click the Gravatar
+    click_the_gravatar(context)
+    context.execute_steps(u'Then I click the button "Logout"')
     try:
-        WebDriverWait(context.browser, 4).until(
+        WebDriverWait(context.browser, 10).until(
             EC.element_to_be_clickable((By.ID, "top-signup-button")))
     except TimeoutException:
-        raise TimeoutException("Landing page has not appeared after 5 seconds")
+        raise TimeoutException("Landing page has not appeared after 10 seconds")
 
 
 @given(u'Test user is added')
@@ -297,14 +296,65 @@ def follow_link_inside_email(context, address, subject):
 
 
 @when(u'I click the Gravatar')
-def click_gravatar(context):
-    user_popup = context.browser.find_element_by_id('user-menu-popup-popup')
-    gravatar = context.browser.find_element_by_id("me-btn")
-    for i in range(0, 2):
-        gravatar.click()
-        while 'ui-popup-hidden' in user_popup.get_attribute('class'):
-            sleep(1)
-        if 'ui-popup-hidden' not in user_popup.get_attribute('class'):
-            return
-        assert i != 1, "I clicked the gravatar button twice but the user menu" \
-                       "did not appear :("
+def click_the_gravatar(context):
+    """
+    This function tries to click the gravatar button. It has a ridiculous amount
+    of code because there is a ridiculous amount of errors happening during
+    this simple task. It tries to print the reasons why it didn't work
+    """
+    msg = ""
+    try:
+        WebDriverWait(context.browser, int(5)).until(
+            EC.element_to_be_clickable((By.CLASS_NAME, "gravatar-image")))
+    except TimeoutException:
+        raise TimeoutException("Gravatar image wasn't clickable after 5 seconds")
+    gravatar = context.browser.find_element_by_class_name("gravatar-image")
+    me_button = context.browser.find_element_by_id('me-btn')
+    try:
+        clicketi_click(context, me_button)
+        WebDriverWait(context.browser, int(2)).until(EC.visibility_of_element_located((By.ID, 'user-menu-popup-screen')))
+        popup_waiting_with_timeout(context, 'user-menu-popup-popup', 'appear', 4)
+        return
+    except:
+        pass
+    try:
+        clicketi_click(context, gravatar)
+        WebDriverWait(context.browser, int(2)).until(EC.visibility_of_element_located((By.ID, 'user-menu-popup-screen')))
+        popup_waiting_with_timeout(context, 'user-menu-popup-popup', 'appear', 4)
+        return
+    except:
+        pass
+
+    try:
+        clicketi_click(context, gravatar)
+        try:
+            WebDriverWait(context.browser, int(2)).until(EC.visibility_of_element_located((By.ID, 'user-menu-popup-screen')))
+            try:
+                popup_waiting_with_timeout(context, 'user-menu-popup-popup',
+                                           'appear', 4)
+                return
+            except:
+                msg = "After clicking the gravatar the grey background " \
+                      "appeared but not the popup"
+        except:
+            msg = "Grey background did not appear after 2 seconds"
+    except:
+        msg = "There was an exception when trying to click the Gravatar image"
+
+    try:
+        clicketi_click(context, me_button)
+        try:
+            WebDriverWait(context.browser, int(2)).until(EC.visibility_of_element_located((By.ID, 'user-menu-popup-screen')))
+            try:
+                popup_waiting_with_timeout(context, 'user-menu-popup-popup',
+                                           'appear', 4)
+                return
+            except:
+                msg += "\nAfter clicking the me-btn the grey background " \
+                       "appeared but not the popup"
+        except:
+            msg += "\nGrey background did not appear after 2 seconds"
+    except:
+        msg += "\nThere was an exception when trying to click the me-btn"
+
+    assert False, "I tried clicking the Gravatar but it did not work :(.\n%s" % msg

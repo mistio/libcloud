@@ -58,17 +58,6 @@ h5 {
 .decorated:hover:after {
     width: 160px;
 }
-#top {
-    display: none;
-    position: fixed;
-    bottom: 50px;
-    right: 20px;
-    background-color: #0099cc;
-    z-index: 3;
-}
-#top i {
-    color: #fff;
-}
 .wow {
    visibility: hidden;
 }
@@ -594,7 +583,7 @@ footer.page-footer .footer-logo {
 }
 .forgot-password a {
     color: #0099cc;
-    text-decoration: underline; 
+    text-decoration: underline;
 }
 .modal-txt.small {
     display: none;
@@ -751,7 +740,7 @@ textarea.materialize-textarea:focus:not([readonly]) {
 /* Pricing Plans */
 .plan {
     margin-bottom: 50px;
-} 
+}
 .plan .plan-title {
     background-color: #444;
     color: #fff;
@@ -787,7 +776,7 @@ textarea.materialize-textarea:focus:not([readonly]) {
 }
 
 .plan .plan-body-item:last-child {
-    border-bottom: 1px solid #d4d4d4;   
+    border-bottom: 1px solid #d4d4d4;
 }
 
 .plan .plan-body-item.highlight {

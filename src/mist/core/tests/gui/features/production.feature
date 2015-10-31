@@ -10,9 +10,8 @@ Feature: Production
     And I click the button "jenkinsmaster"
     Then I expect for "single-machine-page" page to appear within max 10 seconds
 
-    When I remove previous rules
     Then I wait for the graphs to appear
-    When I delete old emails
+    When I remove previous rules
 
     When I focus on the "Add Graph" button
     And I click the button "Add Graph"
@@ -24,18 +23,17 @@ Feature: Production
     Then "entropy" graph should have value > 0 within 30 seconds
     And I delete the "entropy" graph
 
-    When I focus on the "Add Rule" button
+    When I delete old emails
+    When I focus on the "Add Graph" button
     When I click the button "Add Rule"
     Then I expect for "basic-condition" to be visible within max 20 seconds
+    Then I expect for buttons inside "basic-condition" to be clickable within max 20 seconds
     And I click the button "Load"
     And I click the button "pi"
     When I fill "0" as rule value
-    Then I should receive an email within 160 seconds
-
+    Then I should receive an email within 200 seconds
     When I remove previous rules
 
-#    Then I click the button "Shell"
-#    And I test the ssh connection
 
   @celery
   Scenario: Celery test with rebooting machine
@@ -58,7 +56,6 @@ Feature: Production
     Given I am not logged in to mist.core
     When I open the login popup
     Then I click the google button in the landing page popup
-    And I wait for 3 seconds
     Then I do the Google login
     Then I logout
 
@@ -67,7 +64,6 @@ Feature: Production
     Given I am not logged in to mist.core
     When I open the login popup
     Then I click the github button in the landing page popup
-    And I wait for 3 seconds
     Then I do the Github login
     Then I logout
 

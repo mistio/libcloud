@@ -638,33 +638,42 @@ def splash_layout():
 
 @view_config(route_name='about', renderer='templates/about.pt')
 def about(request):
-    return {'layout': splash_layout(),
-            'privacy_policy': config.PRIVACY_POLICY,
-            'tos': config.TOS,
-            'csrf_token': json.dumps(get_csrf_token(request)),
-            'css_build': config.CSS_BUILD,
-            'js_build': config.JS_BUILD}
+    return {
+        'layout': splash_layout(),
+        'privacy_policy': config.PRIVACY_POLICY,
+        'tos': config.TOS,
+        'csrf_token': json.dumps(get_csrf_token(request)),
+        'css_build': config.CSS_BUILD,
+        'js_build': config.JS_BUILD,
+        'last_build': config.LAST_BUILD
+    }
 
 
 @view_config(route_name='pledge', renderer='templates/pledge.pt')
 def pledge(request):
-    return {'layout': splash_layout(),
-            'privacy_policy': config.PRIVACY_POLICY,
-            'tos': config.TOS,
-            'csrf_token': json.dumps(get_csrf_token(request)),
-            'css_build': config.CSS_BUILD,
-            'js_build': config.JS_BUILD}
+    return {
+        'layout': splash_layout(),
+        'privacy_policy': config.PRIVACY_POLICY,
+        'tos': config.TOS,
+        'csrf_token': json.dumps(get_csrf_token(request)),
+        'css_build': config.CSS_BUILD,
+        'js_build': config.JS_BUILD,
+        'last_build': config.LAST_BUILD
+    }
 
 
 @view_config(route_name='pricing', renderer='templates/pricing.pt')
 def pricing(request):
     """User visits pricing page."""
-    return {'layout': splash_layout(),
-            'privacy_policy': config.PRIVACY_POLICY,
-            'tos': config.TOS,
-            'csrf_token': json.dumps(get_csrf_token(request)),
-            'css_build': config.CSS_BUILD,
-            'js_build': config.JS_BUILD}
+    return {
+        'layout': splash_layout(),
+        'privacy_policy': config.PRIVACY_POLICY,
+        'tos': config.TOS,
+        'csrf_token': json.dumps(get_csrf_token(request)),
+        'css_build': config.CSS_BUILD,
+        'js_build': config.JS_BUILD,
+        'last_build': config.LAST_BUILD
+    }
 
 
 @view_config(route_name='plans', renderer='json')
@@ -709,7 +718,8 @@ def home(request):
             'csrf_token': json.dumps(get_csrf_token(request)),
             'signup': (token and 1 or 0),
             'css_build': config.CSS_BUILD,
-            'js_build': config.JS_BUILD
+            'js_build': config.JS_BUILD,
+            'last_build': config.LAST_BUILD
         }
 
     return render_to_response(
@@ -875,7 +885,8 @@ def login_get(request):
             'tos': config.TOS,
             'csrf_token': json.dumps(get_csrf_token(request)),
             'css_build': config.CSS_BUILD,
-            'js_build': config.JS_BUILD
+            'js_build': config.JS_BUILD,
+            'last_build': config.LAST_BUILD
         }
 
 
@@ -910,7 +921,7 @@ def register(request):
     params = params_from_request(request)
     email = params.get('email')
     promo_code = params.get('promo_code')
-    name = params.get('name')
+    name = params.get('name').encode('utf-8')
     token = params.get('token')
     selected_plan = params.get('selected_plan')
 
@@ -1074,7 +1085,8 @@ def reset_password(request):
                 'tos': config.TOS,
                 'pw_reset': 1,
                 'css_build': config.CSS_BUILD,
-                'js_build': config.JS_BUILD
+                'js_build': config.JS_BUILD,
+                'last_build': config.LAST_BUILD
             },
             request=request
         )
@@ -1120,7 +1132,8 @@ def set_password(request):
                 'tos': config.TOS,
                 'pw_set': 1,
                 'css_build': config.CSS_BUILD,
-                'js_build': config.JS_BUILD
+                'js_build': config.JS_BUILD,
+                'last_build': config.LAST_BUILD
             },
             request=request
         )
