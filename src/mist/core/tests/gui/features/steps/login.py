@@ -297,19 +297,64 @@ def follow_link_inside_email(context, address, subject):
 
 @when(u'I click the Gravatar')
 def click_the_gravatar(context):
+    """
+    This function tries to click the gravatar button. It has a ridiculous amount
+    of code because there is a ridiculous amount of errors happening during
+    this simple task. It tries to print the reasons why it didn't work
+    """
+    msg = ""
     try:
         WebDriverWait(context.browser, int(5)).until(
             EC.element_to_be_clickable((By.CLASS_NAME, "gravatar-image")))
     except TimeoutException:
         raise TimeoutException("Gravatar image wasn't clickable after 5 seconds")
     gravatar = context.browser.find_element_by_class_name("gravatar-image")
-    for i in range(0, 2):
+    me_button = context.browser.find_element_by_id('me-btn')
+    try:
+        clicketi_click(context, me_button)
+        WebDriverWait(context.browser, int(2)).until(EC.visibility_of_element_located((By.ID, 'user-menu-popup-screen')))
+        popup_waiting_with_timeout(context, 'user-menu-popup-popup', 'appear', 4)
+        return
+    except:
+        pass
+    try:
+        clicketi_click(context, gravatar)
+        WebDriverWait(context.browser, int(2)).until(EC.visibility_of_element_located((By.ID, 'user-menu-popup-screen')))
+        popup_waiting_with_timeout(context, 'user-menu-popup-popup', 'appear', 4)
+        return
+    except:
+        pass
+
+    try:
+        clicketi_click(context, gravatar)
         try:
-            clicketi_click(context, gravatar)
-            context.execute_steps(u'Then I expect for "user-menu-popup-popup" '
-                                  u'popup to appear within max 4 seconds')
-            return
-        except Exception:
-            pass
-    assert False, "I clicked the gravatar button twice but the user menu did " \
-                  "not appear :("
+            WebDriverWait(context.browser, int(2)).until(EC.visibility_of_element_located((By.ID, 'user-menu-popup-screen')))
+            try:
+                popup_waiting_with_timeout(context, 'user-menu-popup-popup',
+                                           'appear', 4)
+                return
+            except:
+                msg = "After clicking the gravatar the grey background " \
+                      "appeared but not the popup"
+        except:
+            msg = "Grey background did not appear after 2 seconds"
+    except:
+        msg = "There was an exception when trying to click the Gravatar image"
+
+    try:
+        clicketi_click(context, me_button)
+        try:
+            WebDriverWait(context.browser, int(2)).until(EC.visibility_of_element_located((By.ID, 'user-menu-popup-screen')))
+            try:
+                popup_waiting_with_timeout(context, 'user-menu-popup-popup',
+                                           'appear', 4)
+                return
+            except:
+                msg += "\nAfter clicking the me-btn the grey background " \
+                       "appeared but not the popup"
+        except:
+            msg += "\nGrey background did not appear after 2 seconds"
+    except:
+        msg += "\nThere was an exception when trying to click the me-btn"
+
+    assert False, "I tried clicking the Gravatar but it did not work :(.\n%s" % msg
