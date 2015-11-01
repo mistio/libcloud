@@ -43,7 +43,7 @@ def fill_tag_name(context, text):
 def assert_tag_added(context, machine_name, tag_name):
     machine = get_machine(context, machine_name)
 
-    if tag_name in machine.text:
+    if tag_name in safe_get_element_text(machine):
         return
     else:
         assert False, u'%s machine has no %s tag' % (machine_name, tag_name)
@@ -98,7 +98,7 @@ def focus_on_a_graph(context, graph_title):
     graphs = context.browser.find_elements_by_class_name('graph')
     graph_title = graph_title.lower()
     for graph in graphs:
-        if graph_title in graph.find_element_by_class_name('title').text.lower():
+        if graph_title in safe_get_element_text(graph.find_element_by_class_name('title')).lower():
             position = graph.location['y']
             context.browser.execute_script("window.scrollTo(0, %s)" % position)
             return
@@ -233,7 +233,7 @@ def check_for_data_gaps(context, graph_title, seconds):
     graph_to_watch = None
     graphs = context.browser.find_elements_by_class_name('graph')
     for graph in graphs:
-        if graph_title in graph.find_element_by_class_name('title').text.lower():
+        if graph_title in safe_get_element_text(graph.find_element_by_class_name('title')).lower():
             graph_to_watch = graph
             break
     assert graph_to_watch, "Could not find graph with title %s" % graph_title
@@ -261,7 +261,7 @@ def delete_a_graph(context, graph_title):
     graph_to_watch = None
     graphs = context.browser.find_elements_by_class_name('graph')
     for graph in graphs:
-        if graph_title in graph.find_element_by_class_name('title').text.lower():
+        if graph_title in safe_get_element_text(graph.find_element_by_class_name('title')).lower():
             graph_to_watch = graph
             break
     assert graph_to_watch, "Could not find graph with title %s" % graph_title
