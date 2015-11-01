@@ -148,9 +148,8 @@ def watch_graph_value(context, graph_title, operator, target_value, seconds):
     graph_to_watch = None
     graphs = context.browser.find_elements_by_class_name('graph')
     for graph in graphs:
-        graph = graph.find_element_by_class_name('title')
-        graph_text = safe_get_element_text(graph)
-        if graph_title in graph_text.lower():
+        graph_title_text = safe_get_element_text(graph.find_element_by_class_name('title'))
+        if graph_title in graph_title_text.lower():
             graph_to_watch = graph
             break
     assert graph_to_watch, "Graph with title %s has not appeared after %s " \
