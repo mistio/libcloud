@@ -333,13 +333,13 @@ def click_the_gravatar(context):
                 popup_waiting_with_timeout(context, 'user-menu-popup-popup',
                                            'appear', 4)
                 return
-            except:
+            except Exception as e:
                 msg = "After clicking the gravatar the grey background " \
-                      "appeared but not the popup"
-        except:
-            msg = "Grey background did not appear after 2 seconds"
-    except:
-        msg = "There was an exception when trying to click the Gravatar image"
+                      "appeared but not the popup.(%s)" % str(type(e))
+        except Exception as e:
+            msg = "Grey background did not appear after 2 seconds.(%s)" % str(type(e))
+    except Exception as e:
+        msg = "There was an exception(%s) when trying to click the Gravatar image" % str(type(e))
 
     try:
         clicketi_click(context, me_button)
@@ -349,12 +349,12 @@ def click_the_gravatar(context):
                 popup_waiting_with_timeout(context, 'user-menu-popup-popup',
                                            'appear', 4)
                 return
-            except:
+            except Exception as e:
                 msg += "\nAfter clicking the me-btn the grey background " \
-                       "appeared but not the popup"
-        except:
-            msg += "\nGrey background did not appear after 2 seconds"
-    except:
-        msg += "\nThere was an exception when trying to click the me-btn"
+                       "appeared but not the popup.(%s)" % str(type(e))
+        except Exception as e:
+            msg += "\nGrey background did not appear after 2 seconds.(%s)" % str(type(e))
+    except Exception as e:
+        msg += "\nThere was an exception(%s) when trying to click the me-btn" % str(type(e))
 
     assert False, "I tried clicking the Gravatar but it did not work :(.\n%s" % msg

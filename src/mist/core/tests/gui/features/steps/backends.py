@@ -1,5 +1,6 @@
 from time import sleep
 from mist.io.tests.gui.features.steps.backends import *
+from mist.io.tests.gui.features.steps.general import *
 
 
 @when(u'I ensure "{title}" backend is enabled')
@@ -9,7 +10,8 @@ def ensure_backend_enabled(context, title):
     backend_buttons = backends.find_elements_by_class_name("ui-btn")
 
     for button in backend_buttons:
-        if title.lower() == button.text.lower():
+        button_text = safe_get_element_text(button)
+        if title.lower() == button_text.lower():
             flag = True
             break
 
