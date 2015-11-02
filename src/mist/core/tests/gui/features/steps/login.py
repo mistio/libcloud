@@ -239,7 +239,16 @@ def given_not_logged_in(context):
 @then(u'I logout')
 def logout(context):
     click_the_gravatar(context)
-    context.execute_steps(u'Then I click the button "Logout"')
+    context.execute_steps(u'''
+        Then I wait for 2 seconds
+    ''')
+    logout_button = search_for_button(context, 'logout')
+    account_button = search_for_button(context, 'account')
+    ActionChains(context.browser)\
+        .move_to_element(account_button)\
+        .move_by_offset(10, 3 * account_button.size['height']/2)\
+        .click()\
+        .perform()
     try:
         WebDriverWait(context.browser, 10).until(
             EC.element_to_be_clickable((By.ID, "top-signup-button")))
