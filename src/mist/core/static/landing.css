@@ -357,8 +357,8 @@ nav a.button-collapse i {
     font-size: .9em;
 }
 
-#team .card .card-action .fa-li:before,
-#mentors .card .card-action .fa-li:before {
+#team .card .card-action .fa-lin:before,
+#mentors .card .card-action .fa-lin:before {
     content: "\f0e1";
 }
 
