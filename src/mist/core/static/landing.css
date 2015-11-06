@@ -357,6 +357,21 @@ nav a.button-collapse i {
     font-size: .9em;
 }
 
+#team .card .card-action .fa-lin:before,
+#mentors .card .card-action .fa-lin:before {
+    content: "\f0e1";
+}
+
+#team .card .card-action .fa-tw:before,
+#mentors .card .card-action .fa-tw:before {
+    content: "\f099";
+}
+
+#team .card .card-action .fa-gt:before,
+#mentors .card .card-action .fa-gt:before {
+    content: "\f09b";
+}
+
 /* Bottom sign up */
 #bottom-signup {
 	background-color: #f2f2f2;
