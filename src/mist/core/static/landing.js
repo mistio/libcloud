@@ -551,11 +551,11 @@ var Mist = {
 						}
 					},
 					beforeSend: function () {
-						myform.prepend('<p class="text-center text-blue spinner"><i class="fa fa-refresh fa-spin fa-2x"></i></p>');
+						myform.closest('.modal').find('.progress').show();
 						inputs.prop("disabled", true);
 					},
 					complete  : function () {
-						myform.find('.spinner').remove();
+						myform.closest('.modal').find('.progress').hide();
 						inputs.prop("disabled", false);
 					}
 				});
