@@ -485,7 +485,7 @@ def decrypt2(ciphertext, key=config.SECRET, key_salt='', no_iv=False):
     if padlen < 1 or padlen > AES.block_size:
         raise Exception()
     if plaintext[-padlen:] != chr(padlen) * padlen:
-        raise Exception
+        raise Exception()
     plaintext = plaintext[:-padlen]
 
     return plaintext
