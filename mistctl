@@ -56,9 +56,6 @@ def init_environment(env):
     print "==> Vagrant up"
     vagrant(env, 'up')
 
-    print "==> Waiting for kubernetes services to be up and running"
-    kubernetes_check_status()
-
     if os.path.exists('kubectl'):
         override = yes_no_input("==> Override existing kubectl")
         if override:
@@ -73,6 +70,9 @@ def init_environment(env):
     else:
         subprocess.call("wget https://storage.googleapis.com/kubernetes-release/release/%s/bin"
                         "/%s/amd64/kubectl -O kubectl" % (K8S_VERSION, OS_SYSTEM), shell=True)
+
+    print "==> Waiting for kubernetes services to be up and running"
+    kubernetes_check_status()
 
     if yes_no_input("==> Pull base docker images (%shighly recommended%s)" % (ATTENTION, END)):
 
