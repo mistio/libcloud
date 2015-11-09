@@ -40,3 +40,4 @@ erl_crash.dump
 cloudpy
 kubectl
 .*.sw[op]
+.vagrant/
