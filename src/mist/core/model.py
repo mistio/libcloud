@@ -466,6 +466,13 @@ class User(mist.io.model.User):
             oid = ObjectId(oid)
         return self.get_from_field('_id', oid)
 
+    def get_external_id(self, service):
+        return mist.core.helpers.encrypt2(self.get_id(), key_salt=service)
+
+    def get_from_external_id(self, oid, service):
+        return self.get_from_id(mist.core.helpers.decrypt2(oid,
+                                                           key_salt=service))
+
 
 def get_all_users(mongo_uri=None):
     conn = MongoClient(mongo_uri or config.MONGO_URI)
