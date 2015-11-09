@@ -1,0 +1,89 @@
+import os
+import sys
+import subprocess
+
+OKGREEN = '\033[92mOK\033[0m'
+WARNING = '\033[91mFailed\033[0m'
+ATTENTION = '\033[93m'
+END = '\033[0m'
+
+HEADER = """
+        .__          __     .__
+  _____ |__| _______/  |_   |__| ____
+ /     \|  |/  ___/\   __\  |  |/  _ \\
+|  Y Y  \  |\___ \  |  |    |  (  <_> )
+|__|_|  /__/____  > |__| /\ |__|\____/
+      \/        \/       \/
+ __        ___.                               __
+|  | ____ _\_ |__   ___________  ____   _____/  |_  ____   ______
+|  |/ /  |  \ __ \_/ __ \_  __ \/    \_/ __ \   __\/ __ \ /  ___/
+|    <|  |  / \_\ \  ___/|  | \/   |  \  ___/|  | \  ___/ \___ \\
+|__|_ \____/|___  /\___  >__|  |___|  /\___  >__|  \___  >____  >
+     \/         \/     \/           \/     \/          \/     \/
+"""
+
+FOOTER = """
+ __     ________          _    _  __                   __
+ \ \   / /  ____|   /\   | |  | | \ \                 / /
+  \ \_/ /| |__     /  \  | |__| |  \ \   _ __ ___    / /
+   \   / |  __|   / /\ \ |  __  |   \ \ | '_ ` _ \  / /
+    | |  | |____ / ____ \| |  | |    \ \| | | | | |/ /
+    |_|  |______/_/    \_\_|  |_|     \_\_| |_| |_/_/
+
+"""
+OS_SYSTEM = 'linux' if 'linux' in sys.platform else sys.platform
+K8S_VERSION = 'v1.1.1-beta.1'
+
+
+def check_vagrant():
+    vag_exists = os.popen("which vagrant").read()
+    if vag_exists:
+        print "==> Vagrant found", OKGREEN
+    else:
+        print "==> You have to install vagrant first", WARNING
+        sys.exit(666)
+
+    installed_plugins = os.popen("vagrant plugin list").read()
+
+    # Check vagrant-triggers
+    if "vagrant-triggers" in installed_plugins:
+        print "==> vagrant-triggers plugin found", OKGREEN
+    else:
+        subprocess.call("vagrant plugin install vagrant-triggers", shell=True)
+
+    return
+
+
+def yes_no_input(question):
+    while True:
+        sys.stdout.write(question + ' [y/n]:')
+        choice = raw_input().lower()
+        if choice.lower() not in ['y', 'yes', 'n', 'no']:
+            sys.stdout.write("Please respond with 'yes' or 'no' "
+                             "(or 'y' or 'n').\n")
+        else:
+            if choice in ['y', 'yes']:
+                return True
+            else:
+                return False
+
+
+def build_js():
+    """
+    Check Nodejs, bower, grunt and build js files
+    """
+    npm_exists = os.popen("which npm").read()
+    if npm_exists:
+        print "==> npm found", OKGREEN
+    else:
+        print "==> You have to install nodejs and npm", WARNING
+        sys.exit(666)
+
+    print "==> Installing npm packages"
+    subprocess.call("npm install .", shell=True)
+
+    print "==> Bower installing"
+    subprocess.call("./node_modules/bower/bin/bower install --config.interactive=false", shell=True)
+
+    print "==> Grunt build"
+    subprocess.call("./node_modules/grunt-cli/bin/grunt --force && ln -fs `pwd`/dist `pwd`/src/mist.io/src/mist/io/static/dist", shell=True)
