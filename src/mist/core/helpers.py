@@ -428,7 +428,7 @@ def decrypt(ciphertext, secret, lazy=True, checksum=True):
     return plaintext
 
 
-def encrypt2(plaintext, key=config.SECRET, key_salt=''):
+def encrypt2(plaintext, key=config.SECRET, key_salt='', no_iv=False):
     """Encrypt shit the right way"""
 
     # sanitize inputs
@@ -443,16 +443,20 @@ def encrypt2(plaintext, key=config.SECRET, key_salt=''):
     plaintext += chr(padlen) * padlen
 
     # generate random initialization vector using CSPRNG
-    iv = get_random_bytes(AES.block_size)
+    iv = '\0' * AES.block_size if no_iv else get_random_bytes(AES.block_size)
 
-    # encrypt using AES in CFB mode, prepend iv to ciphertext
-    ciphertext = iv + AES.new(key, AES.MODE_CFB, iv).encrypt(plaintext)
+    # encrypt using AES in CFB mode
+    ciphertext = AES.new(key, AES.MODE_CFB, iv).encrypt(plaintext)
+
+    # prepend iv to ciphertext
+    if not no_iv:
+        ciphertext = iv + ciphertext
 
     # return ciphertext in hex encoding
     return ciphertext.encode('hex')
 
 
-def decrypt2(ciphertext, key=config.SECRET, key_salt=''):
+def decrypt2(ciphertext, key=config.SECRET, key_salt='', no_iv=False):
     """Decrypt shit the right way"""
 
     # sanitize inputs
@@ -467,7 +471,11 @@ def decrypt2(ciphertext, key=config.SECRET, key_salt=''):
         log.warning("Ciphertext wasn't given as a hexadecimal string.")
 
     # split initialization vector and ciphertext
-    iv, ciphertext = ciphertext[:AES.block_size], ciphertext[AES.block_size:]
+    if no_iv:
+        iv = '\0' * AES.block_size
+    else:
+        iv = ciphertext[:AES.block_size]
+        ciphertext = ciphertext[AES.block_size:]
 
     # decrypt ciphertext using AES in CFB mode
     plaintext = AES.new(key, AES.MODE_CFB, iv).decrypt(ciphertext)
