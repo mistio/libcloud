@@ -59,17 +59,6 @@ def init_environment(env):
     print "==> Waiting for kubernetes services to be up and running"
     kubernetes_check_status()
 
-    if yes_no_input("==> Pull base docker images (%shighly recommended%s)" % (ATTENTION, END)):
-
-        print "==> Pulling mist/core_base docker image..."
-        vagrant(env, 'ssh -c "docker pull mist/core_base"')
-
-        print "==> Pulling mongo docker image..."
-        vagrant(env, 'ssh -c "docker pull mongo"')
-
-        print "==> Pulling mist/nginx docker image..."
-        vagrant(env, 'ssh -c "docker pull mist/nginx"')
-
     if os.path.exists('kubectl'):
         override = yes_no_input("==> Override existing kubectl")
         if override:
@@ -81,6 +70,20 @@ def init_environment(env):
                 print "==>", WARNING
         else:
             pass
+    else:
+        subprocess.call("wget https://storage.googleapis.com/kubernetes-release/release/%s/bin"
+                        "/%s/amd64/kubectl -O kubectl" % (K8S_VERSION, OS_SYSTEM), shell=True)
+
+    if yes_no_input("==> Pull base docker images (%shighly recommended%s)" % (ATTENTION, END)):
+
+        print "==> Pulling mist/core_base docker image..."
+        vagrant(env, 'ssh -c "docker pull mist/core_base"')
+
+        print "==> Pulling mongo docker image..."
+        vagrant(env, 'ssh -c "docker pull mongo"')
+
+        print "==> Pulling mist/nginx docker image..."
+        vagrant(env, 'ssh -c "docker pull mist/nginx"')
 
     kubectl_context(env)
 
