@@ -915,7 +915,7 @@ def logout(request):
     return HTTPFound('/')
 
 
-@view_config(route_name='register', request_method='POST')
+@view_config(route_name='register', request_method='POST', renderer='json')
 def register(request):
     """New user signs up."""
     params = params_from_request(request)
@@ -972,7 +972,7 @@ def register(request):
                                              ip_from_request(request),
                                              config.CORE_URI)
     if send_email(subject, body, user.email):
-        return OK
+        return {'ga_id': user.get_external_id('ga')}
     raise ServiceUnavailableError("Could not send confirmation email.")
 
 
