@@ -63,6 +63,8 @@ log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
 OK = Response("OK", 200)
 
+from celerybeatmongo.models import PeriodicTask
+from mongoengine import connect
 
 @view_config(context=Exception)
 def exception_handler_mist(exc, request):
@@ -1837,6 +1839,55 @@ def run_script(request):
     return {'job_id': job_id}
 
 
+#my scheduler
+@view_config(route_name='schedulers', request_method='POST', renderer='json')
+def add_scheduler_entry(request):
+    """Add an entry to the scheduler"""
+    connect()
+    user = user_from_request(request)
+    params = params_from_request(request)
+    print(params)
+
+    Sched_cls = PeriodicTask.Interval if params.get('scheduler_type')=='interval' else PeriodicTask.Crontab
+    pt_args = {
+        'name' : params.get('name'),
+        'script_id' : params.get('script_id'),
+        'machine_id' : params.get('machine_id'),
+        'backend_id' : params.get('backend_id'),
+        'task':'mist.core.tasks.run_script',
+        'args':[user.email, params.get('script_id'), params.get('backend_id'), params.get('machine_id')],
+        'kwargs' : {'params': []},
+        'enabled' : True,
+        params.get('scheduler_type') :Sched_cls(**json.loads(params.get('scheduler_entry'))),
+    }
+
+    print(pt_args)
+    ptask = PeriodicTask(**pt_args)
+    print('ptask', ptask)
+
+    ptask.save()
+
+    return ptask.to_json()
+
+
+@view_config(route_name='schedulers', request_method='GET', renderer='json')
+def show_scheduler(request):
+    """Show all schedulers entries"""
+    connect()
+    valid_keys = ['name', "_id", 'enabled',
+                  'total_run_count','interval','crontab']
+    res=[]
+    for ptask in PeriodicTask.objects:
+        #p = ptask.to_json()
+        item={}
+        for key in valid_keys:
+            if key in ptask:
+                item[key] = ptask[key]
+        res.append(item)
+    return res
+
+
+
 @view_config(route_name='job', request_method='GET', renderer='json')
 def show_job(request):
     """Show job status"""
@@ -2047,3 +2098,5 @@ def complete(request, *args, **kwargs):
                   "%s", e, e.message, e.args)
 
     raise RedirectError('/')
+
+

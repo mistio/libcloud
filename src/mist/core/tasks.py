@@ -110,6 +110,12 @@ def undeploy_collectd(email, backend_id, machine_id):
                                 **log_dict)
 
 
+#my try
+@app.task
+def print_task(var):
+    return var+'aoua'
+
+
 @app.task(soft_time_limit=3600, time_limit=3630)
 def run_script(email, script_id, backend_id, machine_id, params='', host='',
                key_id='', username='', password='', port=22, job_id='',
