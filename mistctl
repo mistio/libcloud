@@ -9,11 +9,12 @@ import random
 import time
 
 from ctl.general import OKGREEN, WARNING, HEADER, ATTENTION, END, FOOTER
-from ctl.general import OS_SYSTEM, K8S_VERSION
-from ctl.general import yes_no_input, build_js, check_vagrant
+from ctl.general import OS_SYSTEM, K8S_VERSION, dbinit
+from ctl.general import yes_no_input, build_js, check_vagrant, handle_settings
 from ctl.vagrant import vagrant
 
 from ctl.kubectl import kubectl_context, kubernetes_check_status, check_initialized_pods
+from ctl.kubectl import check_kubectl_command, initialize_mist_services, find_pod_id
 
 try:
     import argcomplete
@@ -26,7 +27,7 @@ def start_mist():
     subprocess.call("./kubectl create -f ctl/kubernetes/core", shell=True)
 
 
-def init_environment(env):
+def init_environment(env, interactive=False, pull=False):
     """
     Initialize environment
     """
@@ -41,43 +42,23 @@ def init_environment(env):
         check_vagrant()
 
     print "==> Configuring settings.py"
+    handle_settings(interactive)
 
-    if os.path.exists('settings.py'):
-        override = yes_no_input("==> Override existing settings.py with kubernetes settings")
-        if override:
-            subprocess.call("cp settings.kubernetes settings.py", shell=True)
-    else:
-        subprocess.call("cp settings.kubernetes settings.py", shell=True)
-
-    # Build js
-    if yes_no_input("==> Build js packages (%sif it is your first it is recommended%s)" % (ATTENTION, END)):
-        build_js()
+    build_js(interactive)
 
     print "==> Vagrant up"
-    vagrant(env, 'up')
+    vagrant(env, 'up', interactive)
 
-    if os.path.exists('kubectl'):
-        override = yes_no_input("==> Override existing kubectl")
-        if override:
-            result = subprocess.call("wget https://storage.googleapis.com/kubernetes-release/release/%s/bin"
-                                     "/%s/amd64/kubectl -O kubectl" % (K8S_VERSION, OS_SYSTEM), shell=True)
-            if not result:
-                print "==>", OKGREEN
-            else:
-                print "==>", WARNING
-        else:
-            pass
-    else:
-        subprocess.call("wget https://storage.googleapis.com/kubernetes-release/release/%s/bin"
-                        "/%s/amd64/kubectl -O kubectl" % (K8S_VERSION, OS_SYSTEM), shell=True)
-
-    subprocess.call("chmod +x kubectl", shell=True)
+    check_kubectl_command(interactive)
     kubectl_context(env)
 
     print "==> Waiting for kubernetes services to be up and running"
     kubernetes_check_status()
 
-    if yes_no_input("==> Pull base docker images (%shighly recommended%s)" % (ATTENTION, END)):
+    pull_docker_images = pull
+    if interactive:
+        pull_docker_images = yes_no_input("==> Pull base docker images (%shighly recommended%s)" % (ATTENTION, END))
+    if pull_docker_images:
 
         print "==> Pulling mist/core_base docker image..."
         vagrant(env, 'ssh -c "docker pull mist/core_base"')
@@ -88,10 +69,14 @@ def init_environment(env):
         print "==> Pulling mist/nginx docker image..."
         vagrant(env, 'ssh -c "docker pull mist/nginx"')
 
-    answer = yes_no_input("==> Start mist.core services (%sno if already initialized%s)" % (ATTENTION, END))
-    if answer:
-        print "==> Creating Kubernetes pods and services..."
-        subprocess.call("./kubectl create -f kubernetes/dev/k8s/core/", shell=True)
+        print "==> Pulling mist/uwsgi docker image..."
+        vagrant(env, 'ssh -c "docker pull mist/uwsgi"')
+
+        print "==> Pulling mist/sockjs docker image..."
+        vagrant(env, 'ssh -c "docker pull mist/sockjs"')
+
+
+    initialize_mist_services(interactive)
 
     print "==> Waiting for kubernetes services and pods to come up"
     check_initialized_pods()
@@ -99,6 +84,10 @@ def init_environment(env):
     print
     print "==> HOORAY"
     print "==> You are ready to go!"
+    print "==> Visit Mist.io at:"
+    print "==> %shttp://localhost:8008%s" % (ATTENTION, END)
+    print "==> %shttp://172.17.4.99:30080%s" % (ATTENTION, END)
+    print "==> To initialize admin user: %s./mistctl dbinit%s" % (ATTENTION, END)
     print FOOTER
 
     sys.exit(0)
@@ -120,7 +109,7 @@ def restart_rc(rc):
 def status():
     import telnetlib
     host = "172.17.4.99"
-    port = 443
+    port = 8080
     t = telnetlib.Telnet()
     try:
         t.open(host, port, 5)
@@ -150,6 +139,10 @@ def main():
     group = p_init_env.add_mutually_exclusive_group()
     group.add_argument('--env', choices=available_environments, default='vagrant/single-node',
                        help='Which environment to initialize')
+    p_init_env.add_argument('--interactive', help="For advanced usage fallback to interactive mode",
+                            action='store_true')
+    p_init_env.add_argument('--pull', help="Force docker pull of latest images",
+                            action='store_true')
 
     # VAGRANT WRAPPER
     p_vagrant = subparsers.add_parser('vagrant', description="Vagrant actions")
@@ -157,6 +150,8 @@ def main():
     group.add_argument('--env', choices=available_environments, default='vagrant/single-node',
                        help='Which environment to initialize')
     p_vagrant.add_argument('vagrant_params', help="Vagrant action to perform", nargs='*')
+
+    p_dbinit = subparsers.add_parser('dbinit', description="Initialize admin user")
 
     # BUILD JS OPTION
     p_buildjs_env = subparsers.add_parser('buildjs', description="Build Js")
@@ -181,7 +176,10 @@ def main():
         argcomplete.autocomplete(main_parser)
 
     if args.action == 'init':
-        init_environment(args.env)
+        init_environment(args.env, args.interactive, args.pull)
+    elif args.action == 'dbinit':
+        uwsgi_pod = find_pod_id('uwsgi')
+        dbinit(uwsgi_pod)
     elif args.action == 'buildjs':
         build_js()
     elif args.action == 'initmist':

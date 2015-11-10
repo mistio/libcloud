@@ -1,4 +1,5 @@
 """User defined settings"""
+#KUBERNETES_SETTINGS
 
 # URL of web app
 CORE_URI = "http://172.17.4.99:30080"

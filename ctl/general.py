@@ -32,7 +32,7 @@ FOOTER = """
 
 """
 OS_SYSTEM = 'linux' if 'linux' in sys.platform else sys.platform
-K8S_VERSION = 'v1.1.1-beta.1'
+K8S_VERSION = 'v1.1.1'
 
 
 def check_vagrant():
@@ -68,7 +68,7 @@ def yes_no_input(question):
                 return False
 
 
-def build_js():
+def build_js(interactive=False):
     """
     Check Nodejs, bower, grunt and build js files
     """
@@ -79,11 +79,50 @@ def build_js():
         print "==> You have to install nodejs and npm", WARNING
         sys.exit(666)
 
-    print "==> Installing npm packages"
-    subprocess.call("npm install .", shell=True)
+    dist_exists = os.path.isdir('dist')
 
-    print "==> Bower installing"
-    subprocess.call("./node_modules/bower/bin/bower install --config.interactive=false", shell=True)
+    if interactive:
+        if yes_no_input("==> Build js packages (%sif it is your first it is recommended%s)" % (ATTENTION, END)):
+            print "==> Installing npm packages"
+            subprocess.call("npm install .", shell=True)
 
-    print "==> Grunt build"
-    subprocess.call("./node_modules/grunt-cli/bin/grunt --force && ln -fs `pwd`/dist `pwd`/src/mist.io/src/mist/io/static/dist", shell=True)
+            print "==> Bower installing"
+            subprocess.call("./node_modules/bower/bin/bower install --config.interactive=false", shell=True)
+
+            print "==> Grunt build"
+            subprocess.call("./node_modules/grunt-cli/bin/grunt --force && ln -fs `pwd`/dist `pwd`/src/mist.io/src/mist/io/static/dist", shell=True)
+    else:
+        if not dist_exists:
+            print "==> Installing npm packages"
+            subprocess.call("npm install .", shell=True)
+
+            print "==> Bower installing"
+            subprocess.call("./node_modules/bower/bin/bower install --config.interactive=false", shell=True)
+
+            print "==> Grunt build"
+            subprocess.call("./node_modules/grunt-cli/bin/grunt --force && ln -fs `pwd`/dist `pwd`/src/mist.io/src/mist/io/static/dist", shell=True)
+        else:
+            print "==> Js build found", OKGREEN
+
+
+def handle_settings(interactive=False):
+    if os.path.exists('settings.py'):
+        if interactive:
+            override = yes_no_input("==> Override existing settings.py with kubernetes settings")
+            if override:
+                subprocess.call("cp settings.kubernetes settings.py", shell=True)
+        else:
+            with open('settings.py') as f:
+                settings = f.read()
+                if 'KUBERNETES_SETTINGS' not in settings:
+                    subprocess.call("cp settings.kubernetes settings.py", shell=True)
+                    print "==> Settings.py successfully updated", OKGREEN
+                else:
+                    print "==> Settings.py checked and ok", OKGREEN
+    else:
+        subprocess.call("cp settings.kubernetes settings.py", shell=True)
+        print "==> Settings.py successfully updated", OKGREEN
+
+
+def dbinit(uwsgi_id):
+    subprocess.call('./kubectl exec -it %s dbinit' % uwsgi_id, shell=True)

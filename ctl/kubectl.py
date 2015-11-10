@@ -1,10 +1,12 @@
 import os
+import re
 import sys
 import subprocess
 
 from time import sleep
 
-from general import WARNING, OKGREEN
+from general import yes_no_input
+from general import WARNING, OKGREEN, K8S_VERSION, OS_SYSTEM, ATTENTION, END
 
 
 def kubectl_context(env):
@@ -66,3 +68,55 @@ def check_initialized_pods():
         subprocess.call("clear")
         pods = os.popen("./kubectl get pods").read()
         print pods
+
+
+def check_kubectl_command(interactive=False):
+    if os.path.exists('kubectl'):
+        version = os.popen("./kubectl version -c").read()
+        if 'GitVersion:"%s"' % K8S_VERSION in version:
+            print "==> Already downloaded version %s" % K8S_VERSION, OKGREEN
+        else:
+            if interactive:
+                override = yes_no_input("==> Override existing kubectl")
+                if override:
+                    result = subprocess.call("wget https://storage.googleapis.com/kubernetes-release/release/%s/bin"
+                                             "/%s/amd64/kubectl -O kubectl" % (K8S_VERSION, OS_SYSTEM), shell=True)
+                    if not result:
+                        print "==>", OKGREEN
+                    else:
+                        print "==>", WARNING
+                else:
+                    pass
+    else:
+        subprocess.call("wget https://storage.googleapis.com/kubernetes-release/release/%s/bin"
+                        "/%s/amd64/kubectl -O kubectl" % (K8S_VERSION, OS_SYSTEM), shell=True)
+        print "==> Successfully downloaded kubectl version: %s" % K8S_VERSION, OKGREEN
+
+    subprocess.call("chmod +x kubectl", shell=True)
+
+
+def initialize_mist_services(interactive=False):
+    initialize = False
+
+    initialized_pods = os.popen('./kubectl get pods').read()
+    if 'uwsgi' not in initialized_pods:
+        initialize = True
+    if interactive:
+        initialize = yes_no_input("==> Start mist.core services (%sno if already initialized%s)" % (ATTENTION, END))
+
+    if initialize:
+        print "==> Creating Kubernetes pods and services..."
+        subprocess.call("./kubectl create -f kubernetes/dev/k8s/core/", shell=True, stderr=subprocess.PIPE,
+                        stdout=subprocess.PIPE)
+        print "==> Mist pods and services initialized", OKGREEN
+    else:
+        print "==> Mist pods and services initialized", OKGREEN
+
+
+def find_pod_id(pod):
+    pods = os.popen('./kubectl get pods').read()
+    found = re.search('%s-(?<=-)\w+' % pod, pods)
+    if found:
+        return found.group(0)
+    else:
+        return None
