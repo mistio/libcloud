@@ -16,7 +16,7 @@ spec:
       volumes:
         - name: src
           hostPath:
-            path: /mist.core/
+            path: /home/core/mist.core/
         - name: ansible
           emptyDir: {}
       containers:
