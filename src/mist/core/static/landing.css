@@ -185,14 +185,11 @@ nav a.button-collapse i {
 /* Banner */
 
 #banner {
-    /*background-color: #899;*/
     background-color: #f2f2f2;
-    /*color: #fff;*/
     color: #444;
     overflow: hidden;
     padding: 0;
     min-height: 600px;
-    transition: height 0.5s ease;
 }
 
 #banner h2 {
