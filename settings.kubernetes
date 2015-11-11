@@ -1,7 +1,8 @@
 """User defined settings"""
+#KUBERNETES_SETTINGS
 
 # URL of web app
-CORE_URI = "http://172.17.42.102:30080/"
+CORE_URI = "http://172.17.4.99:30080"
 
 AMQP_URI = "rabbitmq:5672"
 BROKER_URL = "amqp://guest:guest@rabbitmq/"

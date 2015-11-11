@@ -7,7 +7,7 @@ spec:
   volumes:
   - name: src
     hostPath:
-      path: /mist.core/
+      path: /home/core/mist.core/
   containers:
   - image: mist/core_base
     command:

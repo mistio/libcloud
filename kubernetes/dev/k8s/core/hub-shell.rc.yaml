@@ -1,27 +1,25 @@
 kind: ReplicationController
 apiVersion: v1
 metadata:
-  name: sockjs
+  name: hub-shell
 spec:
   replicas: 1
   selector:
-    app: sockjs
+    app: hub-shell
     component: core
   template:
     metadata:
       labels:
-        app: sockjs
+        app: hub-shell
         component: core
     spec:
       volumes:
         - name: src
           hostPath:
-            path: /mist.core/
+            path: /home/core/mist.core/
       containers:
-        - name: sockjs
-          image: mist/sockjs
-          ports:
-            - containerPort: 80
+        - name: hub-shell
+          image: mist/hub_shell
           volumeMounts:
             - name: src
               mountPath: /mist.core
