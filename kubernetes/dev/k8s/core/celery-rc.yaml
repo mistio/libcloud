@@ -1,27 +1,29 @@
 kind: ReplicationController
 apiVersion: v1
 metadata:
-  name: uwsgi
+  name: celery
 spec:
   replicas: 1
   selector:
-    app: uwsgi
+    app: celery
     component: core
   template:
     metadata:
       labels:
-        app: uwsgi
+        app: celery
         component: core
     spec:
       volumes:
         - name: src
           hostPath:
-            path: /mist.core/
+            path: /home/core/mist.core/
+        - name: ansible
+          emptyDir: {}
       containers:
-        - name: uwsgi
-          image: mist/uwsgi
-          ports:
-            - containerPort: 80
+        - name: celery
+          image: mist/celery
           volumeMounts:
             - name: src
               mountPath: /mist.core
+            - name: ansible
+              mountPath: /.ansible

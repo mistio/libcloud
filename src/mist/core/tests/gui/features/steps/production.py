@@ -6,6 +6,7 @@ from behave import *
 from time import sleep, time
 
 from selenium.common.exceptions import NoSuchElementException
+from mist.io.tests.gui.features.steps.general import *
 
 try:
     from mist.io.tests.settings import GOOGLE_REGISTRATION_TEST_EMAIL, \
@@ -109,7 +110,8 @@ def override_sso_creds(context, service):
 @then(u'my name should be "{my_name}"')
 def check_user_name(context, my_name):
     user_span = context.browser.find_element_by_class_name('owner')
-    assert user_span.text.lower() == my_name.lower(), "Name appearing on the" \
+    user_span_text = safe_get_element_text(user_span)
+    assert user_span_text.lower() == my_name.lower(), "Name appearing on the" \
                                                       " screen is not " \
                                                       "than %s" % my_name
 

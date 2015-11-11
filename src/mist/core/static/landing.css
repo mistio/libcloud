@@ -185,14 +185,11 @@ nav a.button-collapse i {
 /* Banner */
 
 #banner {
-    /*background-color: #899;*/
     background-color: #f2f2f2;
-    /*color: #fff;*/
     color: #444;
     overflow: hidden;
     padding: 0;
     min-height: 600px;
-    transition: height 0.5s ease;
 }
 
 #banner h2 {
@@ -355,6 +352,21 @@ nav a.button-collapse i {
 #team .card .card-content p {
     opacity: 0.54;
     font-size: .9em;
+}
+
+#team .card .card-action .fa-lin:before,
+#mentors .card .card-action .fa-lin:before {
+    content: "\f0e1";
+}
+
+#team .card .card-action .fa-tw:before,
+#mentors .card .card-action .fa-tw:before {
+    content: "\f099";
+}
+
+#team .card .card-action .fa-gt:before,
+#mentors .card .card-action .fa-gt:before {
+    content: "\f09b";
 }
 
 /* Bottom sign up */

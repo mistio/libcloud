@@ -229,6 +229,7 @@ def given_not_logged_in(context):
         context.browser.find_element_by_id("splash")
         context.execute_steps(u"""
               Then I wait for the mist.io splash page to load
+              And I wait for the links in homepage to appear
               And I logout
         """)
     except NoSuchElementException:
@@ -237,9 +238,17 @@ def given_not_logged_in(context):
 
 @then(u'I logout')
 def logout(context):
-    # When I click the Gravatar
     click_the_gravatar(context)
-    context.execute_steps(u'Then I click the button "Logout"')
+    context.execute_steps(u'''
+        Then I wait for 2 seconds
+    ''')
+    logout_button = search_for_button(context, 'logout')
+    account_button = search_for_button(context, 'account')
+    ActionChains(context.browser)\
+        .move_to_element(account_button)\
+        .move_by_offset(10, 3 * account_button.size['height']/2)\
+        .click()\
+        .perform()
     try:
         WebDriverWait(context.browser, 10).until(
             EC.element_to_be_clickable((By.ID, "top-signup-button")))
@@ -297,19 +306,68 @@ def follow_link_inside_email(context, address, subject):
 
 @when(u'I click the Gravatar')
 def click_the_gravatar(context):
-    try:
-        WebDriverWait(context.browser, int(5)).until(
-            EC.element_to_be_clickable((By.CLASS_NAME, "gravatar-image")))
-    except TimeoutException:
-        raise TimeoutException("Gravatar image wasn't clickable after 5 seconds")
+    """
+    This function tries to click the gravatar button. It has a ridiculous amount
+    of code because there is a ridiculous amount of errors happening during
+    this simple task. It tries to print the reasons why it didn't work
+    """
+    msg = ""
     gravatar = context.browser.find_element_by_class_name("gravatar-image")
-    for i in range(0, 2):
+    me_button = context.browser.find_element_by_id('me-btn')
+    try:
+        clicketi_click(context, me_button)
+        WebDriverWait(context.browser, int(2)).until(
+            EC.visibility_of_element_located((By.ID, 'user-menu-popup-screen')))
+        popup_waiting_with_timeout(context, 'user-menu-popup-popup', 'appear', 4)
+        return
+    except:
+        pass
+    try:
+        clicketi_click(context, gravatar)
+        WebDriverWait(context.browser, int(2)).until(
+            EC.visibility_of_element_located((By.ID, 'user-menu-popup-screen')))
+        popup_waiting_with_timeout(context, 'user-menu-popup-popup', 'appear', 4)
+        return
+    except:
+        pass
+
+    try:
+        clicketi_click(context, gravatar)
         try:
-            clicketi_click(context, gravatar)
-            context.execute_steps(u'Then I expect for "user-menu-popup-popup" '
-                                  u'popup to appear within max 4 seconds')
-            return
-        except Exception:
-            pass
-    assert False, "I clicked the gravatar button twice but the user menu did " \
-                  "not appear :("
+            WebDriverWait(context.browser, int(2)).until(
+                EC.visibility_of_element_located((By.ID, 'user-menu-popup-screen')))
+            try:
+                popup_waiting_with_timeout(context, 'user-menu-popup-popup',
+                                           'appear', 4)
+                return
+            except Exception as e:
+                msg = "After clicking the gravatar the grey background " \
+                      "appeared but not the popup.(%s)" % type(e)
+        except Exception as e:
+            msg = "Grey background did not appear after 2 seconds." \
+                  "(%s)" % type(e)
+    except Exception as e:
+        msg = "There was an exception(%s) when trying to click the Gravatar" \
+              " image" % type(e)
+
+    try:
+        clicketi_click(context, me_button)
+        try:
+            WebDriverWait(context.browser, int(2)).until(
+                EC.visibility_of_element_located((By.ID, 'user-menu-popup-screen')))
+            try:
+                popup_waiting_with_timeout(context, 'user-menu-popup-popup',
+                                           'appear', 4)
+                return
+            except Exception as e:
+                msg += "\nAfter clicking the me-btn the grey background " \
+                       "appeared but not the popup.(%s)" % type(e)
+        except Exception as e:
+            msg += "\nGrey background did not appear after 2 seconds." \
+                   "(%s)" % type(e)
+    except Exception as e:
+        msg += "\nThere was an exception(%s) when trying to click the " \
+               "me-btn" % type(e)
+
+    assert False, "I tried clicking the Gravatar but it did not work :(." \
+                  "\n%s" % msg
