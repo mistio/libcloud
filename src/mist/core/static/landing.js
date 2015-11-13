@@ -34,6 +34,7 @@ var Mist = {
 		this.animations();
 		this.sideNav();
 		this.scrollTo();
+		this.controlGif();
 	},
 	// Pass data from backend
 	setUserData  : function (name, email) {
@@ -862,5 +863,19 @@ var Mist = {
 				scrollTop: $top
 			}, 400);
 		});
+	},
+	controlGif 	: function () {
+		$('#restartgif').on('click', function (e) {
+			e.preventDefault();
+			$(this).css('display','none');
+			
+			d = new Date();
+			$('#addcloudgif').attr("src",'core/images/1-2.add-two-clouds.gif?'+d.getTime());
+
+			setTimeout(function(){
+			  $('#restartgif').css('display','block');
+			}, 2000);
+		});
+
 	}
 };
