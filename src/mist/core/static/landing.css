@@ -282,6 +282,30 @@ nav a.button-collapse i {
     opacity: 1;
 }
 
+/* gif - How it works */
+.gif-area {
+    position: relative;
+}
+
+a.play-btn {
+    height: 6rem;
+    background-color: rgba(0, 0, 0, 0.54); 
+    border-radius: 100px;
+    text-align: center;
+    opacity: 0;
+    position: absolute;
+    width: 6rem;
+    left: calc(50% - 3rem);
+    top: calc(50% - 3rem);    
+    z-index: 2;
+    -webkit-transition: opacity 1s;
+    transition: opacity 1s;
+    color: #fff;
+}
+
+.gif-area:hover a.play-btn {
+    opacity: 1;
+}
 
 /* Partners */
 
