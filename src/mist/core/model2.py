@@ -17,15 +17,42 @@ def datetime_to_str(dt):
 
 
 class AuthToken(Document):
+    # def __init__(self, *args, **kwargs):
+    #     Document.__init__(self, *args, **kwargs)
+    #     # Ensure token is unique
+    #     if not self.token:
+    #         while 1:
+    #             token = get_rand_token()
+    #             try:
+    #                 self.objects.get(token=token)
+    #                 print "new token"
+    #             except:
+    #                 self.token = token
+    #                 break
+    #         self.created_at = datetime.now()
+    #         self.last_accessed = datetime.now()
+    #     else:
+    #         print "accessed"
+    #         self.last_accessed = datetime.now()
+    #     if self.timeout:
+    #         print "will timeout"
+    #         print self.created_at
+    #         # self.meta = {
+    #         #         'allow_inheritance': True,
+    #         #         'indexes': [
+    #         #             {'fields': ['created_at'], 'expireAfterSeconds': 10}
+    #         #         ]
+    #         #     }
+    #     self.save()
     token = StringField(required=True, min_length=64, max_length=64,
                         default=get_rand_token)
 
     user_id = StringField()
 
-    created_at = DateTimeField(default=datetime.now)
+    created = DateTimeField(default= int(datetime.now().strftime("%s")) * 1000)
     ttl = IntField(min_value=0, default=0)
 
-    accessed_at = DateTimeField(default=datetime.now)
+    last_accessed = DateTimeField()
     timeout = IntField(min_value=0, default=0)
 
     revoked = BooleanField(default=False)
@@ -34,6 +61,8 @@ class AuthToken(Document):
     user_agent = StringField()
 
     meta = {'allow_inheritance': True}
+    def changed(self):
+        self.session.Session.save()
 
     def expires(self):
         if self.ttl:
@@ -52,11 +81,17 @@ class AuthToken(Document):
     def is_valid(self):
         return not (self.revoked or self.is_expired() or self.is_timedout())
 
-    def revoke(self):
+    def invalidate(self):
         self.revoked = True
 
     def touch(self):
-        self.accessed_at = datetime.now()
+        self.last_accessed = datetime.now()
+    def accessed(self):
+        if self.last_accessed:
+            return True
+        else:
+            return False
+
 
     def get_user(self):
         if self.user_id:
@@ -79,8 +114,10 @@ class AuthToken(Document):
 
 
 class ApiToken(AuthToken):
+
     name = StringField(required=True)
 
 
 class SessionToken(AuthToken):
+
     context = DictField()

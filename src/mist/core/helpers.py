@@ -101,8 +101,8 @@ def logging_view_decorator(func):
         # log user
         try:
             log_dict['email'] = user_from_request(request).email
-            if request.environ['beaker.session'].get('su'):
-                log_dict['sudoer'] = request.environ['beaker.session']['email']
+            if request.environ['beaker.session'].su:
+                log_dict['sudoer'] = request.environ['beaker.session'].email
         except UserUnauthorizedError:
             log_dict['email'] = None
 
@@ -306,7 +306,7 @@ def user_from_request(request, ext_auth=True, admin=False, redirect=False):
     # check if user has cookie session
     session = request.environ['beaker.session']
     if 'email' in session:
-        email = session.get('su') or session['email']
+        email = session.su or session.email
     # else check if user externally authenticating (api)
     elif ext_auth and 'Authorization' in request.headers:
         auth_header = request.headers['Authorization'].lower()
@@ -362,9 +362,9 @@ def user_from_session_id(session_id):
     opts = {key.split('.', 1)[1]: val
             for key, val in config.SESSION_OPTS.iteritems()
             if key.startswith('session.')}
-    session = beaker.session.Session({}, session_id, **opts)
+    session = SessionToken(token= session_id, **opts)
     if 'email' in session:
-        email = session.get('su') or session['email']
+        email = session.su or session.email
         try:
             return user_from_email(email)
         except UserNotFoundError:

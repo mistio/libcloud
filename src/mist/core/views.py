@@ -107,7 +107,7 @@ def not_found(self, request):
 
 def get_csrf_token(request):
     """Returns the CSRF token registered to this request's user session."""
-    csrf_token = request.environ['beaker.session'].get('csrf_token', '')
+    csrf_token = request.environ['beaker.session'].csrf_token
     if not csrf_token:
         log.error("Csrf token empty")
     return csrf_token
@@ -827,7 +827,7 @@ def login(request):
         raise RequiredParameterMissingError("'password' or 'token'")
 
     session.invalidate()
-    session['email'] = user.email
+    session.email = user.email
     session.save()
     with user.lock_n_load():
         user.last_login = time()
@@ -900,13 +900,13 @@ def logout(request):
     reset_password_key = params.get('reset_password_key', '')
     user = user_from_request(request)
     session = request.environ['beaker.session']
-    ibm_marketplace_redirect = 'from_ibm' in session and session['from_ibm']
-    if 'su' in session:
+    ibm_marketplace_redirect = session.from_ibm
+    if session.su:
         log.warn("Su logout")
-        del session['su']
+        del session.su
         session.save()
-    elif 'email' in session:
-        log_event(session['email'], 'request', action='logout')
+    elif session.email:
+        log_event(session.email, 'request', action='logout')
         session.delete()
     if reset_password_key:
         raise RedirectError('/{0}?{1}={2}'.format('reset_password', 'key', reset_password_key))
@@ -1019,8 +1019,8 @@ def forgot_password(request):
     will be fetched from the session.
     """
     session = request.environ['beaker.session']
-    if 'email' in session:
-        email = session['email']
+    if session.email:
+        email = session.email
     else:
         params = params_from_request(request)
         email = params.get('email')
@@ -1059,7 +1059,7 @@ def reset_password(request):
     params = params_from_request(request)
     key = params.get('key')
     session = request.environ['beaker.session']
-    if 'email' in session:
+    if session.email:
         # User is still logged in. First logout and then redirect here
         logout_redirect_url = "/{0}?{1}={2}".format('logout',
                                                     "reset_password_key",
@@ -1100,7 +1100,7 @@ def reset_password(request):
             user.password_reset_token_created = 0
             user.save()
         session = request.environ['beaker.session']
-        session['email'] = email
+        session.email = email
         session.save()
         return OK
     raise BadRequestError("Bad method %s" % request.method)
@@ -1170,7 +1170,7 @@ def set_password(request):
 
         # log in user
         session = request.environ['beaker.session']
-        session['email'] = email
+        session.email = email
         session.save()
         ret = {'selectedPlan': selected_plan}
         if user.promo_codes:
@@ -1597,13 +1597,13 @@ def su(request):
         raise RequiredParameterMissingError('email')
     user = user_from_email(email)
     session = request.environ['beaker.session']
-    session['su'] = email
+    session.su = email
     session.save()
 
     # alert admins
     subject = "Some admin used su"
-    body = "Admin: %s\nUser: %s\nServer: %s" % (session['email'],
-                                                session['su'],
+    body = "Admin: %s\nUser: %s\nServer: %s" % (session.email,
+                                                session.su,
                                                 config.CORE_URI)
     send_email(subject, body, config.NOTIFICATION_EMAIL)
     return HTTPFound('/')
@@ -1937,12 +1937,12 @@ def open_id_login(request):
         try:
             user = user_from_field('open_id_url', open_id_url)
             session = request.environ['beaker.session']
-            if 'email' in session and session['email'] == user.email:
+            if session.email == user.email:
                 log.warning('User is already logged in:)')
                 raise RedirectError('/')
-            elif 'email' not in session:
+            elif  not session.email:
                 log.info('User has not logged in yet')
-            elif session['email'] != user.email:
+            elif session.email != user.email:
                 log.error("User's db email is different than the one in his session. Aborting!")
                 raise BadRequestError('Session error')
         except UserNotFoundError:
