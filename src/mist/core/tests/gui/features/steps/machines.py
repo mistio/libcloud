@@ -88,7 +88,7 @@ def enable_monitoring(context):
 @step(u'I wait for the graphs to appear')
 def wait_graphs_to_appear(context):
     try:
-        WebDriverWait(context.browser, 200).until(EC.presence_of_element_located((By.CLASS_NAME, "graph")))
+        WebDriverWait(context.browser, 400).until(EC.presence_of_element_located((By.CLASS_NAME, "graph")))
     except TimeoutException:
         raise TimeoutException("No graphs have appeared after 200 seconds")
 
@@ -281,3 +281,18 @@ def delete_a_graph(context, graph_title):
         except Exception:
             return
     assert False, "Graph %s has not disappeared after 20 seconds" % graph_title
+
+
+@then(u'I wait until {name} machine from {provider} provider to disappeared within {seconds} seconds')
+def check_machine_deletion(context, name, provider, seconds):
+    if provider == "EC2":
+        context.execute_steps(u'Then %s machine state should be "terminated" within %s seconds' %(name,seconds) )
+
+    else:
+        machines_elements = context.browser.find_elements_by_css_selector('#machine-list-container li .machine-name')
+        #list with machine's names
+        machines_names_list = [safe_get_element_text(machine_element) for machine_element in machines_elements]
+        end_time = time() + int(seconds)
+        while time() < end_time:
+            if name not in machines_names_list:
+                break
