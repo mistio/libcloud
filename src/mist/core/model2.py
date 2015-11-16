@@ -5,6 +5,7 @@ from mongoengine import *
 from mist.core import config
 from mist.core.helpers import get_rand_token
 from mist.core.model import User
+from mist.core.exceptions import UserNotFoundError
 
 
 connect(db='mist2', host=config.MONGO_URI)
@@ -62,8 +63,11 @@ class AuthToken(Document):
     def get_user(self, effective=True):
         if self.user_id:
             user = User()
-            user.get_from_id(effective and self.su or self.user_id)
-            return user
+            try:
+                user.get_from_id(effective and self.su or self.user_id)
+                return user
+            except UserNotFoundError:
+                pass
 
     def __str__(self):
         msg = "Valid" if self.is_valid() else "Invalid"
@@ -87,4 +91,6 @@ class ApiToken(AuthToken):
 
 
 class SessionToken(AuthToken):
+    csrf_token = StringField(default=get_rand_token,
+                             min_length=64, max_length=64)
     context = DictField()

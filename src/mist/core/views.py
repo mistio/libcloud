@@ -107,10 +107,7 @@ def not_found(self, request):
 
 def get_csrf_token(request):
     """Returns the CSRF token registered to this request's user session."""
-    csrf_token = request.environ['beaker.session'].csrf_token
-    if not csrf_token:
-        log.error("Csrf token empty")
-    return csrf_token
+    return request.environ['session'].csrf_token
 
 
 @view_config(route_name="check_auth", request_method='POST', renderer="json")
@@ -759,7 +756,7 @@ def login(request):
     SSO.
 
     """
-    session = request.environ['beaker.session']
+    session = request.environ['session']
     params = params_from_request(request)
     email = params.get('email')
     password = params.get('password', '')

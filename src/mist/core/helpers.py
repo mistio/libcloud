@@ -27,15 +27,16 @@ from Crypto.Hash.SHA256 import SHA256Hash
 
 from pyramid.response import Response
 from pyramid.view import view_config as pyramid_view_config
-import beaker.session
+
+from mongoengine import DoesNotExist
 
 from mist.io.helpers import amqp_subscribe, amqp_publish
 from mist.core.exceptions import *
 from mist.core import config
 import mist.core.model
-import logging
+from mist.core.model2 import SessionToken
 
-from mist.core.tokena import SessionToken
+import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
@@ -270,23 +271,11 @@ def user_from_uuid(uuid):
     return user
 
 
-def user_from_request(request, ext_auth=True, admin=False, redirect=False):
+def user_from_request(request, admin=False, redirect=False):
     """Given request, initiate User instance (mist.core.model.User)
 
-    This will retrieve storage settings from request object and will create
-    a User instance.
-
-    First thing, it will search if user is logged in via session (cookies).
-    In that case it will fetch the corresponding user's user object.
-
-    If user isn't logged in via session and ext_auth is True, it will also
-    search if the request contains params required for external authentication
-    (standalone io to core) and try to get the corresponding user.
-
-    If user isn't found, an UserUnauthorizedError will be raised. If user was
-    obtained from external authentication and the credentials don't validate,
-    an UserUnauthorizedError will be raised (in case user has a session, he
-    has already authenticated).
+    First try to check if there is a valid api token header, else check if
+    there is a valid cookie session, else raise UserUnauthorizedError.
 
     If admin is True, it will check if user obtained is an admin and will raise
     an AdminUnauthorizedError otherwise.
@@ -299,6 +288,13 @@ def user_from_request(request, ext_auth=True, admin=False, redirect=False):
     object.
 
     """
+
+    try:
+        api_token = ApiToken.objects.get(
+            token=request.headers.get('Authorization')
+        )
+    except DoesNotExist:
+        pass
 
     email = None
     check_api_token = False
@@ -360,24 +356,13 @@ def user_from_request(request, ext_auth=True, admin=False, redirect=False):
 
 def user_from_session_id(session_id):
     """Returns beaker session given id"""
-   
-
-
-    opts = {key.split('.', 1)[1]: val
-            for key, val in config.SESSION_OPTS.iteritems()
-            if key.startswith('session.')}
-
-   
-
-
-    from mist.core.tokena import SessionToken
-    session = SessionToken.objects.get(token= session_id)
-    if session.email:
-        email = session.su or session.email
-        try:
-            return user_from_email(email)
-        except UserNotFoundError:
-            pass
+    try:
+        session = SessionToken.objects.get(token=session_id)
+        user = session.get_user()
+        if user is not None:
+            return user
+    except DoesNotExist:
+        pass
     raise UserUnauthorizedError()
 
 

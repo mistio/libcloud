@@ -5,8 +5,8 @@ from pyramid.config import Configurator
 from pyramid.request import Request
 from pyramid.response import Response
 from pyramid.renderers import JSON
+from pyramid.events import subscriber, NewResponse
 
-from beaker.middleware import SessionMiddleware
 
 from mist.io import main as iomain
 from mist.core.cache import CacheMiddleware
@@ -16,13 +16,11 @@ from mist.core.config import SOCIAL_AUTH_KEYS
 from mist.core.helpers import log_event, ip_from_request, params_from_request
 from mist.core.helpers import user_from_email
 
-
 from mist.core.exceptions import UserUnauthorizedError
 from mist.core.exceptions import UserNotFoundError
 
-
-
-from mist.core.tokena import SessionToken
+from mongoengine import DoesNotExist
+from mist.core.model2 import SessionToken, ApiToken
 
 
 log = logging.getLogger(__name__)
@@ -40,12 +38,8 @@ def main(global_config, **settings):
     # libcloud.security.VERIFY_SSL_CERT = False
 
     config = Configurator(settings=settings)
-    # print "asdkjasdlkjaflksjdf#######################################"
-    # session_factory = session_factory_from_settings({"mongo.sessions.secret":"asdas"})
-    # print dir(session_factory)
-    # # raise session_factory
-    # config.set_session_factory(session_factory)
-      # Add custom adapter to the JSON renderer to avoid serialization errors
+
+    # Add custom adapter to the JSON renderer to avoid serialization errors
     json_renderer = JSON()
 
     def string_adapter(obj, request):
@@ -132,8 +126,6 @@ def main(global_config, **settings):
 
     config.add_route('open_id_login_success', '/open_id_login/success')
 
-
-
     config.scan()
 
     # Set logging level
@@ -148,15 +140,11 @@ def main(global_config, **settings):
     # mist middleware bridges the core and io apps
     app = MistMiddleware(app_core, app_io)
 
-    app = AuthMiddleware(app)
-    
-    # app = CsrfMiddleware(app)
+    app = CsrfMiddleware(app)
 
-    # session middleware wraps everything
-    # app = SessionMiddleware(app, SESSION_OPTS)
+    app = AuthMiddleware(app)
 
     return app
-
 
 
 class MistMiddleware(object):
@@ -174,105 +162,48 @@ class MistMiddleware(object):
         return target(environ, start_response)
 
 
-from pyramid.events import NewResponse
-from pyramid.events import subscriber
-
-@subscriber(NewResponse)
-def mysubscriber(event):
-   # here we add the response headers 
-    session = event.request.environ["beaker.session"]
-    if session.new:
-        session.new = False
-        session.save()
-        event.response.set_cookie("beaker.session.id",session.token)
-        event.response.headers.add("Cache","max-age:"+str(session.timeout))
-        event.response.headers.add("Csrf-Token", session.csrf_token)
-
-    print "##################################"
-    if session.email:
-        print "Authenticated Request"
-    else:
-        print "Not authenticated request"
-
 class AuthMiddleware(object):
-    def __init__(self,app):
+    def __init__(self, app):
         self.app = app
+
     def __call__(self, environ, start_response):
         request = Request(environ)
-        cookie = request.headers.get("Cookie")
-        agent = request.headers.get("User-Agent")
-        host= request.headers.get("Host")
-        max_age = request.headers.get("Cache-Control")
-        session_token = request.cookies.get("beaker.session.id")
-        api_token = request.cookies.get("token")
-        csrf_token = request.headers.get('Csrf-Token', '').lower()
+        session = None
         try:
-            body = request.json_body 
-            password = body.get("password","")
-            print "Got password"
-            if password and request.path == '/login':
-                email = body.get("email","")
-                try:
-                    user = user_from_email(email)
-                except UserNotFoundError:
-                    raise UserUnauthorizedError(email)
-                if user.status != 'confirmed':
-                    raise UserUnauthorizedError(email)
-                if not user.check_password(password):
-                    raise UserUnauthorizedError(email)
-                # successfully authenticated
-                print "Found User"
-                session = SessionToken(email=email)
-                print "session: ", session._data
-                if body.get("remember",""):
-                    session.timeout = 7*24*3600
-                    session.ttl = 30*24*3600
-                    session.remember = True
-                else:
-                    session.timeout = 3600
-                    session.ttl = 30*24*3600
-            if session_token:
-                SessionToken.objects.get(token=session_token).invalidate()
-
-        except:
+            api_token = ApiToken.objects.get(
+                token=request.headers.get('Authorization')
+            )
+            if api_token.is_valid():
+                session = api_token
+        except DoesNotExist:
+            pass
+        if session is None:
+            session_token = request.cookies.get('session.id')
             try:
-                print "trying for token: ", session_token
-                session= SessionToken.objects.get(token=session_token
-                                                )
-                print "session",session
-                if session.is_valid():
-                    print "Valid session"
-                    session.touch()
-                    if session.remember:
-                        session.timeout = 7*24*3600
-                    else:
-                        session.timeout = 20
-                else:
-                    print "Not valid session"
-                    raise UserUnauthorizedError()
-            except:
-                print "Anonymous session"
-                session = SessionToken()
+                session_token = SessionToken.objects.get(
+                    token=request.cookies.get('session.id')
+                )
+                if session_token.is_valid():
+                    session = session_token
+            except DoesNotExist:
+                pass
+        if session is None:
+            session = SessionToken(user_agent=request.user_agent,
+                                   ip_address=ip_from_request(request))
+            session.save()
+        if isinstance(session, SessionToken):
+            request.add_
+        environ['session'] = session
 
-        if  request.method != 'GET' and (session.email or
-                                        request.path == '/login'):
-            try:
-                SessionToken.objects.get(token=session_token,
-                                        csrf_token=csrf_token)
-            except:
-                log.error("Bad CSRF token '%s'", csrf_token)
-                start_response('403 Forbidden',
-                               [('Content-Type', 'text/plain')])
-                return ["Invalid csrf token\n"]                
+        def session_start_response(status, headers, exc_info=None):
+            if isinstance(session, SessionToken) and not session.last_accessed_at:
+                cookie = 'session.id=%s' % session.token
+                headers.append(('Set-cookie', cookie))
+            session.touch()
+            session.save()
+            return start_response(status, headers, exc_info)
 
-        session.user_agent = agent 
-        session.ip_address = host
-        session.touch()
-        session.save()
-
-        environ["beaker.session"] = session
-        
-        return self.app(environ, start_response)
+        return self.app(environ, session_start_response)
 
 
 class CsrfMiddleware(object):
@@ -282,72 +213,26 @@ class CsrfMiddleware(object):
 
     def __call__(self, environ, start_response):
         request = Request(environ)
-        session = environ['beaker.session']
-        # if 'csrf_token' not in session:
-        #     session.csrf_token = hex(random.getrandbits(256))[2:-1]
-        #     session.save()
-        session_token = request.cookies.get("beaker.session.id")
-        if  session_token and request.method != 'GET' and ('email' in session or
-                                        request.path == '/login'):
+        session = environ['session']
+        if isinstance(session, SessionToken) and request.method != 'GET':
             csrf_token = request.headers.get('Csrf-Token', '').lower()
-            print "tokens:",session_token,csrf_token
-            try:
-                SessionToken.objects.get(token=session_token,
-                                        csrf_token=csrf_token)
-            except:
+            if csrf_token != session.csrf_token:
                 log.error("Bad CSRF token '%s'", csrf_token)
-                if 'email' in session:
-                    email = session['email']
+                if session.get_user() is not None:
+                    email = session.email
                 else:
-                    params = params_from_request(request)
-                    if 'email' in request:
-                        email = requests['email']
-                    else:
-                        email = ''
+                    email = params_from_request(request).get('email', '')
                 log_event(email=email,
                           request_method=request.method,
                           request_path=request.path,
                           request_ip=ip_from_request(request),
                           user_agent=request.user_agent,
                           csrf_token=csrf_token,
-                          session_csrf=session['csrf_token'],
+                          session_csrf=session.csrf_token,
                           event_type='request',
                           action='csrf_validation',
                           error=True)
                 start_response('403 Forbidden',
                                [('Content-Type', 'text/plain')])
                 return ["Invalid csrf token\n"]
-
         return self.app(environ, start_response)
-
-
-
-
-
-from pyramid.session import (
-    signed_deserialize,
-    signed_serialize,
-    )
-
-def _set_cookie(
-    request,
-    response,
-    cookie_name,
-    cookie_max_age,
-    cookie_path,
-    cookie_domain,
-    cookie_secure,
-    cookie_httponly,
-    secret,
-    ):
-    cookieval = signed_serialize(request.session.session_id, secret)
-    response.set_cookie(
-        cookie_name,
-        value=cookieval,
-        max_age=cookie_max_age,
-        path=cookie_path,
-        domain=cookie_domain,
-        secure=cookie_secure,
-        httponly=cookie_httponly,
-        )
-
