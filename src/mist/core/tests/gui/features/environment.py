@@ -90,9 +90,7 @@ def after_step(context, step):
             context.browser.get_screenshot_as_file(BASE_DIR + "/test.png")
 
     try:
-        #async_popup = context.browser.find_element_by_id("dialog-popup")
         async_popup_header = context.browser.find_element_by_css_selector("#dialog-popup h1.ui-title.ui-caps")
-        print(async_popup_header.text)
         if "deployment" in async_popup_header.text.lower():
             ok_button = context.browser.find_element_by_css_selector("#dialog-popup a.ui-btn-d.ui-caps")
             ok_button.click()
