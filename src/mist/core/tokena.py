@@ -54,7 +54,7 @@ import mongoengine as ma
 from random import getrandbits
 
 from mist.core import config
-from mist.core.helpers import get_rand_token
+# from mist.core.helpers import get_rand_token
 from mist.core.model import User
 
 
@@ -119,20 +119,20 @@ class AuthToken(ma.Document):
 
     ip_address = ma.StringField()
     user_agent = ma.StringField()
-
+    new = ma.BooleanField(default=True)
     meta = {'allow_inheritance': True}
 
 
     def expires(self):
         if self.ttl:
-            return self.created_at + timedelta(seconds=self.ttl)
+            return self.created + timedelta(seconds=self.ttl)
 
     def is_expired(self):
         return self.ttl and self.expires() < datetime.now()
 
     def timesout(self):
         if self.timeout:
-            return self.accessed_at + timedelta(seconds=self.timeout)
+            return self.last_accessed + timedelta(seconds=self.timeout)
 
     def is_timedout(self):
         return self.timeout and self.timesout() < datetime.now()
@@ -141,6 +141,7 @@ class AuthToken(ma.Document):
         return not (self.revoked or self.is_expired() or self.is_timedout())
 
     def invalidate(self):
+        print "revoking ",self.token
         self.revoked = True
 
     def touch(self):
@@ -156,6 +157,10 @@ class AuthToken(ma.Document):
         if self.user_id:
             user = User()
             user.get_from_id(self.user_id)
+            return user
+        elif self.email:
+            user = User()
+            user.get_from_email(self.email)
             return user
     # def get(self,attr,default=None):
     #     attr = getattr(self,attr)

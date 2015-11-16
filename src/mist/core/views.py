@@ -826,7 +826,7 @@ def login(request):
     else:
         raise RequiredParameterMissingError("'password' or 'token'")
 
-    session.invalidate()
+    # session.invalidate()
     session.email = user.email
     session.save()
     with user.lock_n_load():

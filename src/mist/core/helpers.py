@@ -33,8 +33,9 @@ from mist.io.helpers import amqp_subscribe, amqp_publish
 from mist.core.exceptions import *
 from mist.core import config
 import mist.core.model
-
 import logging
+
+from mist.core.tokena import SessionToken
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
@@ -305,7 +306,7 @@ def user_from_request(request, ext_auth=True, admin=False, redirect=False):
 
     # check if user has cookie session
     session = request.environ['beaker.session']
-    if 'email' in session:
+    if session.email:
         email = session.su or session.email
     # else check if user externally authenticating (api)
     elif ext_auth and 'Authorization' in request.headers:
@@ -359,11 +360,19 @@ def user_from_request(request, ext_auth=True, admin=False, redirect=False):
 
 def user_from_session_id(session_id):
     """Returns beaker session given id"""
+   
+
+
     opts = {key.split('.', 1)[1]: val
             for key, val in config.SESSION_OPTS.iteritems()
             if key.startswith('session.')}
-    session = SessionToken(token= session_id, **opts)
-    if 'email' in session:
+
+   
+
+
+    from mist.core.tokena import SessionToken
+    session = SessionToken.objects.get(token= session_id)
+    if session.email:
         email = session.su or session.email
         try:
             return user_from_email(email)

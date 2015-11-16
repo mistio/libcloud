@@ -16,9 +16,15 @@ from mist.core.config import SOCIAL_AUTH_KEYS
 from mist.core.helpers import log_event, ip_from_request, params_from_request
 from mist.core.helpers import user_from_email
 
-from mist.core.tokena import SessionToken
+
 from mist.core.exceptions import UserUnauthorizedError
 from mist.core.exceptions import UserNotFoundError
+
+
+
+from mist.core.tokena import SessionToken
+
+
 log = logging.getLogger(__name__)
 
 
@@ -144,24 +150,14 @@ def main(global_config, **settings):
 
     app = AuthMiddleware(app)
     
+    # app = CsrfMiddleware(app)
 
     # session middleware wraps everything
     # app = SessionMiddleware(app, SESSION_OPTS)
 
     return app
 
-from pyramid.events import NewResponse
-from pyramid.events import subscriber
 
-@subscriber(NewResponse)
-def mysubscriber(event):
-        session = event.request.environ["beaker.session"]
-        # print event.response
-        event.response.set_cookie("beaker.session.id",session.token)
-
-        print "#################################3"
-        print event.response
-        log.error(event.response)
 
 class MistMiddleware(object):
     """Mist middleware that selects where to route requests"""
@@ -178,6 +174,107 @@ class MistMiddleware(object):
         return target(environ, start_response)
 
 
+from pyramid.events import NewResponse
+from pyramid.events import subscriber
+
+@subscriber(NewResponse)
+def mysubscriber(event):
+   # here we add the response headers 
+    session = event.request.environ["beaker.session"]
+    if session.new:
+        session.new = False
+        session.save()
+        event.response.set_cookie("beaker.session.id",session.token)
+        event.response.headers.add("Cache","max-age:"+str(session.timeout))
+        event.response.headers.add("Csrf-Token", session.csrf_token)
+
+    print "##################################"
+    if session.email:
+        print "Authenticated Request"
+    else:
+        print "Not authenticated request"
+
+class AuthMiddleware(object):
+    def __init__(self,app):
+        self.app = app
+    def __call__(self, environ, start_response):
+        request = Request(environ)
+        cookie = request.headers.get("Cookie")
+        agent = request.headers.get("User-Agent")
+        host= request.headers.get("Host")
+        max_age = request.headers.get("Cache-Control")
+        session_token = request.cookies.get("beaker.session.id")
+        api_token = request.cookies.get("token")
+        csrf_token = request.headers.get('Csrf-Token', '').lower()
+        try:
+            body = request.json_body 
+            password = body.get("password","")
+            print "Got password"
+            if password and request.path == '/login':
+                email = body.get("email","")
+                try:
+                    user = user_from_email(email)
+                except UserNotFoundError:
+                    raise UserUnauthorizedError(email)
+                if user.status != 'confirmed':
+                    raise UserUnauthorizedError(email)
+                if not user.check_password(password):
+                    raise UserUnauthorizedError(email)
+                # successfully authenticated
+                print "Found User"
+                session = SessionToken(email=email)
+                print "session: ", session._data
+                if body.get("remember",""):
+                    session.timeout = 7*24*3600
+                    session.ttl = 30*24*3600
+                    session.remember = True
+                else:
+                    session.timeout = 3600
+                    session.ttl = 30*24*3600
+            if session_token:
+                SessionToken.objects.get(token=session_token).invalidate()
+
+        except:
+            try:
+                print "trying for token: ", session_token
+                session= SessionToken.objects.get(token=session_token
+                                                )
+                print "session",session
+                if session.is_valid():
+                    print "Valid session"
+                    session.touch()
+                    if session.remember:
+                        session.timeout = 7*24*3600
+                    else:
+                        session.timeout = 20
+                else:
+                    print "Not valid session"
+                    raise UserUnauthorizedError()
+            except:
+                print "Anonymous session"
+                session = SessionToken()
+
+        if  request.method != 'GET' and (session.email or
+                                        request.path == '/login'):
+            try:
+                SessionToken.objects.get(token=session_token,
+                                        csrf_token=csrf_token)
+            except:
+                log.error("Bad CSRF token '%s'", csrf_token)
+                start_response('403 Forbidden',
+                               [('Content-Type', 'text/plain')])
+                return ["Invalid csrf token\n"]                
+
+        session.user_agent = agent 
+        session.ip_address = host
+        session.touch()
+        session.save()
+
+        environ["beaker.session"] = session
+        
+        return self.app(environ, start_response)
+
+
 class CsrfMiddleware(object):
     """Middleware that performs CSRF token validation."""
     def __init__(self, app):
@@ -189,7 +286,7 @@ class CsrfMiddleware(object):
         # if 'csrf_token' not in session:
         #     session.csrf_token = hex(random.getrandbits(256))[2:-1]
         #     session.save()
-        session_token = request.cookies.get("beaker.session")
+        session_token = request.cookies.get("beaker.session.id")
         if  session_token and request.method != 'GET' and ('email' in session or
                                         request.path == '/login'):
             csrf_token = request.headers.get('Csrf-Token', '').lower()
@@ -223,84 +320,8 @@ class CsrfMiddleware(object):
 
         return self.app(environ, start_response)
 
-class AuthMiddleware(object):
-    def __init__(self,app):
-        self.app = app
-    def __call__(self, environ, start_response):
-        request = Request(environ)
-        cookie = request.headers.get("Cookie")
-        agent = request.headers.get("User-Agent")
-        host= request.headers.get("Host")
-        max_age = request.headers.get("Cache-Control")
-        session_token = request.cookies.get("session")
-        api_token = request.cookies.get("token")
-        csrf_token = request.headers.get('Csrf-Token', '').lower()
-        try:
-            body = request.json_body 
-            password = body.get("password","")
-            if password:
-                email = body.get("email","")
-                try:
-                    user = user_from_email(email)
-                except UserNotFoundError:
-                    raise UserUnauthorizedError(email)
-                if user.status != 'confirmed':
-                    raise UserUnauthorizedError(email)
-                if not user.check_password(password):
-                    raise UserUnauthorizedError(email)
-                # successfully authenticated
-                if not user.user_id:
-                    # @dr fix the length of user_id
-                    user.user_id = hex(random.getrandbits(128))[2:-1]
-                    user.save()
-                session = SessionToken()
-                if body.get("remember",""):
-                    session.timeout = 7*24*3600
-                    session.ttl = 30*24*3600
-                    session.remember = True
-                else:
-                    session.timeout = 3600
-                    session.ttl = 30*24*3600
-        except:
-            try:
-                session= SessionToken.objects.get(token=session_token)
-                if session.is_valid():
-                    session.touch() 
-                    if session.remember:
-                        session.timeout = 7*24*3600
-                    else:
-                        session.timeout = 3600
-                else:
-                    raise UserUnauthorizedError(email)
-            except:
-                session = SessionToken()
-                # csrf protection
-                session.save()
 
-        session.user_agent = agent 
-        session.ip_address = host
-        session.touch()
-        session.save()
-        environ["beaker.session"] = session
-        self.app = CsrfMiddleware(self.app)
-        # print environ.keys()
-        # environ.response.set_cookie([('Csrf-Token', session.csrf_token),
-        #                 ("Cache","max-age:"+str(session.timeout)),
-        #                 ("Set-Cookie","session="+session.token)])
 
-        # print start_response, dir(start_response)
-        # start_response('200',)
-        # start_response(
-        #                 "session",
-        #                 value=signed_serialize(session.token, secret),
-        #                 max_age=session.timeout,
-        #                 expires=session.expires(),
-        #                 path="/",
-        #                 secure=True,
-        #                 )
-        
-        
-        return self.app(environ, start_response)
 
 
 from pyramid.session import (
