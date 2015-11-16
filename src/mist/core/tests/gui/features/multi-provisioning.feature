@@ -121,7 +121,7 @@ Feature: Machines Multi Provisioning
 
 
     #| SoftLayer             | SOFTLAYER    | tmSoftLayer  |Ubuntu Linux 14.04 LTS      | ram:1024        | Select Location   | Amsterdam     | true |
-     | EC2                   | EC2         | tmEC2        | Ubuntu Server 14.04         | Micro Instance | Select Location   | ap-northeast-1a| true |
+    #| EC2                   | EC2         | tmEC2        | Ubuntu Server 14.04         | Micro Instance | Select Location   | ap-northeast-1a| true |
     #| GCE                   | GCE          | tmGCE        |Ubuntu-1404                 | f1-micro        | Select Location  | europe-west1-b | true |
 
 
