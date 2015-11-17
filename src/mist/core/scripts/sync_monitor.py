@@ -26,8 +26,8 @@ def reset(key):
     # create data payload
     data = {}
     for user in get_all_users():
-        for backend in user.backends.values():
-            for machine in backend.machines.values():
+        for cloud in user.clouds.values():
+            for machine in cloud.machines.values():
                 if machine.hasMonitoring:
                     if machine.uuid:
                         data[machine.uuid] = {
@@ -38,10 +38,10 @@ def reset(key):
                         log.error("Found machine without uuid")
         for rule_id, rule in user.rules.items():
             uuid = ""
-            if rule.backend in user.backends:
-                backend = user.backends[rule.backend]
-                if rule.machine in backend.machines:
-                    uuid = backend.machines[rule.machine].uuid
+            if rule.cloud in user.clouds:
+                cloud = user.clouds[rule.cloud]
+                if rule.machine in cloud.machines:
+                    uuid = cloud.machines[rule.machine].uuid
             if uuid not in data:
                 log.error("We found a rule for a non existing machine...")
                 continue

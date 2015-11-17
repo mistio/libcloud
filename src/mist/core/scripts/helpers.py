@@ -12,7 +12,7 @@ from mist.core.model import get_all_users
 def dbinit():
     """Set up an admin account in mongo."""
     # TODO update so that it uses User objects
-    backends = config.BACKENDS
+    clouds = config.CLOUDS
     keypairs = config.KEYPAIRS
     uri = config.MONITOR_URI
     with MongoClient(config.MONGO_URI) as conn:
@@ -23,7 +23,7 @@ def dbinit():
         user = {'email': username,
                 'password': password,
                 'status': 'confirmed',
-                'backends': backends,
+                'clouds': clouds,
                 'keypairs': keypairs,
                 'role': 'Admin'}
         users.save(user)
@@ -61,7 +61,7 @@ def update_metrics():
     all_users = 0
     confirmed_users = 0
     active_users = 0  # logged in during last week
-    backends = 0
+    clouds = 0
     keypairs = 0
     machines = 0
     monitored_machines = 0
@@ -79,11 +79,11 @@ def update_metrics():
         confirmed_users += 1
         if time() - user.last_login < 60 * 60 * 24 * 7:
             active_users += 1
-        backends += len(user.backends)
+        clouds += len(user.clouds)
         keypairs += len(user.keypairs)
         machines += user.total_machine_count
-        for backend in user.backends.values():
-            for machine in backend.machines.values():
+        for cloud in user.clouds.values():
+            for machine in cloud.machines.values():
                 if machine.hasMonitoring:
                     monitored_machines += 1
         rules += len(user.rules)
@@ -108,16 +108,16 @@ def update_metrics():
     logouts = db.logging.find({'action': 'logout'}).count()
     machines_created = db.logging.find({'action': {'$in': ['create', 'create_machine']}}).count()
     machines_destroyed = db.logging.find({'action': {'$in': ['destroy', 'destroy_machine']}}).count()
-    backends_added = db.logging.find({'action': {'$in': ['addBackend', 'add_backend']}}).count()
-    backends_deleted = db.logging.find({'action': {'$in': ['delBackend', 'delete_backend']}}).count()
+    clouds_added = db.logging.find({'action': {'$in': ['addCloud', 'add_cloud']}}).count()
+    clouds_deleted = db.logging.find({'action': {'$in': ['delCloud', 'delete_cloud']}}).count()
 
     metric = {
         'users': all_users,
         'confirmed_users': confirmed_users,
         'active_users': active_users,
-        'backends': backends,
-        'backends_added': backends_added,
-        'backends_deleted': backends_deleted,
+        'clouds': clouds,
+        'clouds_added': clouds_added,
+        'clouds_deleted': clouds_deleted,
         'machines': machines,
         'monitored_machines': monitored_machines,
         'machines_created': machines_created,

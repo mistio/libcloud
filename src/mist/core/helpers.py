@@ -107,8 +107,8 @@ def logging_view_decorator(func):
             log_dict['email'] = None
 
         # log matchdict
-        if 'backend' in request.matchdict:
-            log_dict['backend_id'] = request.matchdict['backend']
+        if 'cloud' in request.matchdict:
+            log_dict['cloud_id'] = request.matchdict['cloud']
         if 'machine' in request.matchdict:
             log_dict['machine_id'] = request.matchdict['machine']
         if 'script_id' in request.matchdict:
@@ -120,11 +120,11 @@ def logging_view_decorator(func):
         params = dict(params_from_request(request))
         if 'email' in params and not log_dict['email']:
             log_dict['email'] = params.pop('email')
-        if 'backend_id' not in log_dict:
-            if 'backend_id' in params:
-                log_dict['backend_id'] = params.pop('backend_id')
-            elif 'backendId' in params:
-                log_dict['backend_id'] = params.pop('backendId')
+        if 'cloud_id' not in log_dict:
+            if 'cloud_id' in params:
+                log_dict['cloud_id'] = params.pop('cloud_id')
+            elif 'cloudId' in params:
+                log_dict['cloud_id'] = params.pop('cloudId')
         if 'machine_id' not in log_dict:
             if 'machine_id' in params:
                 log_dict['machine_id'] = params.pop('machine_id')
@@ -136,7 +136,7 @@ def logging_view_decorator(func):
                     'cert_file', 'key_file'):
             if params.get(key):
                 params[key] = '***CENSORED***'
-        if log_dict['action'] == 'add_backend':
+        if log_dict['action'] == 'add_cloud':
             provider = params.get('provider')
             censor = {'vcloud': 'password',
                       'indonesian_vcloud': 'password',
@@ -161,8 +161,8 @@ def logging_view_decorator(func):
             for key in ('job_id', ):
                 if key in bdict and key not in log_dict:
                     log_dict[key] = bdict[key]
-            if 'backend' in bdict and 'backend_id' not in log_dict:
-                log_dict['backend_id'] = bdict['backend']
+            if 'cloud' in bdict and 'cloud_id' not in log_dict:
+                log_dict['cloud_id'] = bdict['cloud']
             if 'machine' in bdict and 'machine_id' not in log_dict:
                 log_dict['machine_id'] = bdict['machine']
             if log_dict['action'] == 'update_rule':
@@ -180,12 +180,12 @@ def logging_view_decorator(func):
             action = log_dict['request_params'].pop('action', None)
             if action:
                 log_dict['action'] = '%s_machine' % action
-        elif log_dict['action'] == 'toggle_backend':
+        elif log_dict['action'] == 'toggle_cloud':
             state = log_dict['request_params'].pop('new_state', None)
             if state == '1':
-                log_dict['action'] = 'enable_backend'
+                log_dict['action'] = 'enable_cloud'
             elif state == '0':
-                log_dict['action'] = 'disable_backend'
+                log_dict['action'] = 'disable_cloud'
         elif log_dict['action'] == 'update_monitoring':
             if log_dict['request_params'].pop('action', None) == 'enable':
                 log_dict['action'] = 'enable_monitoring'
@@ -453,7 +453,7 @@ def log_event(email, event_type, action, error=None, story_id='',
             'error': error if error is not None else False,
             'extra': json.dumps(kwargs, default=_default),
         }
-        for key in ('backend_id', 'machine_id', 'script_id', 'rule_id',
+        for key in ('cloud_id', 'machine_id', 'script_id', 'rule_id',
                     'job_id', 'shell_id', 'session_id', 'incident_id'):
             if key in kwargs:
                 event[key] = kwargs.pop(key)
@@ -487,7 +487,7 @@ def log_event(email, event_type, action, error=None, story_id='',
 
 
 def log_story(event, _mongo_conn=None):
-    fields = ('email', 'backend_id', 'machine_id', 'script_id', 'rule_id',
+    fields = ('email', 'cloud_id', 'machine_id', 'script_id', 'rule_id',
               'job_id', 'incident_id', 'shell_id', 'session_id')
     story = {'log_ids': [event['_id']], 'error': event['error'],
              'started_at': event['time'], 'finished_at': 0}
@@ -523,7 +523,7 @@ def log_story(event, _mongo_conn=None):
         incident_stories = []
         # find all open incidents matching this event
         query = {'email': event['email'], 'type': 'incident', 'finished_at': 0}
-        for key in ('backend_id', 'machine_id', 'rule_id'):
+        for key in ('cloud_id', 'machine_id', 'rule_id'):
             if key in event:
                 query[key] = event[key]
         # append them to prev_stories so that the event will be logged there
@@ -687,7 +687,7 @@ def close_story(story_id):
     conn.close()
 
 
-def get_stories(story_type='', email='', backend_id='', machine_id='',
+def get_stories(story_type='', email='', cloud_id='', machine_id='',
                 script_id='', rule_id='',
                 error=False, pending=None, sort='started_at', sort_order=-1,
                 limit=0, **kwargs):
@@ -696,8 +696,8 @@ def get_stories(story_type='', email='', backend_id='', machine_id='',
         query['type'] = story_type
     if email:
         query['email'] = email
-    if backend_id:
-        query['backend_id'] = backend_id
+    if cloud_id:
+        query['cloud_id'] = cloud_id
     if machine_id:
         query['machine_id'] = machine_id
     if script_id:

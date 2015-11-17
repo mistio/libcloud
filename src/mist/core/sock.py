@@ -99,7 +99,7 @@ class LogsConnection(mist.io.sock.MistConnection):
                 log.error("Invalid event type: %s", event_type)
             else:
                 kwargs['event_type'] = event_type
-        for key in ('error', 'newest', 'backend_id',
+        for key in ('error', 'newest', 'cloud_id',
                     'machine_id', 'script_id'):
             if key in params:
                 kwargs[key] = params[key]
