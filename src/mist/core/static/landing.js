@@ -68,7 +68,8 @@ var Mist = {
             }, 500);
         }
 
-        if (Mist.login) {
+        // This toggles login modal for platform's forced logout
+        if (Mist.login || Mist.returnTo) {
             setTimeout(function () {
                 $('#modalLogin').openModal();
             }, 500);
