@@ -23,11 +23,18 @@ from mist.io.dal import ListField, DictField
 from mist.io.dal import OODict, FieldsList, make_field
 from mist.core.dal import FieldsDict  # escapes mongo dots
 from mist.core.dal import OODictMongo, OODictMongoMemcacheLock
+
+from mongoengine import ObjectIdField, StringField
+from celerybeatmongo.models import PeriodicTask
+
+
 from mist.core.exceptions import RuleNotFoundError, UserNotFoundError
 from mist.io.exceptions import MachineNotFoundError
 from mist.io.exceptions import NotFoundError
 from mist.core.exceptions import SocialAuthUserNotFound
 from mist.io.model import Keypair
+
+
 
 import mist.io.model
 import mist.core.helpers
@@ -667,3 +674,13 @@ def get_shell_capture(capture_id):
     if not cap:
         raise NotFoundError("ShellCapture: '%s'" % capture_id)
     return cap
+
+
+class OwnerPeriodicTask(PeriodicTask):
+    "mongo database model that .."
+    user = StringField()
+    script_id = StringField()
+    machine_id = StringField()
+    backend_id = StringField()
+
+
