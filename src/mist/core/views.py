@@ -107,7 +107,8 @@ def not_found(self, request):
 
 def get_csrf_token(request):
     """Returns the CSRF token registered to this request's user session."""
-    return request.environ['session'].csrf_token
+    session = session_from_request(request)
+    return session.csrf_token if isinstance(session, SessionToken) else ''
 
 
 @view_config(route_name="check_auth", request_method='POST', renderer="json")
@@ -757,7 +758,6 @@ def login(request):
     SSO.
 
     """
-    session = request.environ['session']
     params = params_from_request(request)
     email = params.get('email')
     password = params.get('password', '')
@@ -824,9 +824,7 @@ def login(request):
     else:
         raise RequiredParameterMissingError("'password' or 'token'")
 
-    # session.invalidate()
-    session.email = user.email
-    session.save()
+    reissue_cookie_session(request, user)
     with user.lock_n_load():
         user.last_login = time()
         user.user_agent = request.user_agent
@@ -894,20 +892,16 @@ def logout(request):
     User logs out.
     If user is an admin under su, he returns to his regular user.
     """
-    params = params_from_request(request)
-    reset_password_key = params.get('reset_password_key', '')
     user = user_from_request(request)
-    session = request.environ['beaker.session']
-    ibm_marketplace_redirect = session.from_ibm
-    if session.su:
+    session = session_from_request(request)
+    real_user = session.get_user(effective=False)
+    if user != real_user:
         log.warn("Su logout")
-        del session.su
-        session.save()
-    elif session.email:
+        reissue_cookie_session(request, real_user)
+    else:
+        reissue_cookie_session(request)
         log_event(session.email, 'request', action='logout')
-        session.delete()
-    if reset_password_key:
-        raise RedirectError('/{0}?{1}={2}'.format('reset_password', 'key', reset_password_key))
+    ibm_marketplace_redirect = session.context('from_ibm')
     if user.is_ibm_user and ibm_marketplace_redirect:
         raise RedirectError(config.IBM_MARKETPLACE_URL)
     return HTTPFound('/')
@@ -1016,12 +1010,10 @@ def forgot_password(request):
     password set in the database. In the latter case the email
     will be fetched from the session.
     """
-    session = request.environ['beaker.session']
-    if session.email:
-        email = session.email
-    else:
-        params = params_from_request(request)
-        email = params.get('email')
+    try:
+        email = user_from_request(request).email
+    except UserUnauthorizedError:
+        email = params_from_request(request).get('email', '')
 
     user = user_from_email(email)
     if user.status != 'confirmed':
@@ -1056,13 +1048,7 @@ def reset_password(request):
     """
     params = params_from_request(request)
     key = params.get('key')
-    session = request.environ['beaker.session']
-    if session.email:
-        # User is still logged in. First logout and then redirect here
-        logout_redirect_url = "/{0}?{1}={2}".format('logout',
-                                                    "reset_password_key",
-                                                    key)
-        raise RedirectError(logout_redirect_url)
+    reissue_cookie_session(request)  # logout
     (token, email) = decrypt(key, config.SECRET).split(':')
     user = user_from_email(email)
     if user.status != 'confirmed':
@@ -1097,9 +1083,7 @@ def reset_password(request):
         with user.lock_n_load():
             user.password_reset_token_created = 0
             user.save()
-        session = request.environ['beaker.session']
-        session.email = email
-        session.save()
+        reissue_cookie_session(request, email)
         return OK
     raise BadRequestError("Bad method %s" % request.method)
 
@@ -1167,9 +1151,7 @@ def set_password(request):
         send_email(subject, body, 'we@mist.io')
 
         # log in user
-        session = request.environ['beaker.session']
-        session.email = email
-        session.save()
+        reissue_cookie_session(request, email)
         ret = {'selectedPlan': selected_plan}
         if user.promo_codes:
             promo_code = user.promo_codes[-1]
@@ -1589,19 +1571,17 @@ def su(request):
 
     """
     user = user_from_request(request, admin=True)
+    real_email = user.email
     params = params_from_request(request)
     email = params.get('email')
     if not email:
         raise RequiredParameterMissingError('email')
     user = user_from_email(email)
-    session = request.environ['beaker.session']
-    session.su = email
-    session.save()
+    reissue_cookie_session(request, real_email, effective=user.get_id())
 
     # alert admins
     subject = "Some admin used su"
-    body = "Admin: %s\nUser: %s\nServer: %s" % (session.email,
-                                                session.su,
+    body = "Admin: %s\nUser: %s\nServer: %s" % (real_email, user.email,
                                                 config.CORE_URI)
     send_email(subject, body, config.NOTIFICATION_EMAIL)
     return HTTPFound('/')

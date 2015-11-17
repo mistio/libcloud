@@ -36,7 +36,6 @@ from mist.io.helpers import amqp_subscribe, amqp_publish
 from mist.core.exceptions import *
 from mist.core import config
 import mist.core.model
-from mist.core.model2 import SessionToken
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -271,101 +270,6 @@ def user_from_uuid(uuid):
     user2uuid.get_from_uuid(uuid)
     user = user_from_email(user2uuid.email)
     return user
-
-
-def user_from_request(request, admin=False, redirect=False):
-    """Given request, initiate User instance (mist.core.model.User)
-
-    First try to check if there is a valid api token header, else check if
-    there is a valid cookie session, else raise UserUnauthorizedError.
-
-    If admin is True, it will check if user obtained is an admin and will raise
-    an AdminUnauthorizedError otherwise.
-
-    If redirect is True and user wasn't in either session or ext_auth,
-    redirect user to login. Once logged in, he will be redirected back to the
-    page he was trying to visit the first time.
-
-    If no exceptions were raised and no redirects made, it returns the user
-    object.
-
-    """
-
-    try:
-        api_token = ApiToken.objects.get(
-            token=request.headers.get('Authorization')
-        )
-    except DoesNotExist:
-        pass
-
-    email = None
-    check_api_token = False
-    mist_api_token = ""
-
-    # check if user has cookie session
-    session = request.environ['beaker.session']
-    if session.email:
-        email = session.su or session.email
-    # else check if user externally authenticating (api)
-    elif ext_auth and 'Authorization' in request.headers:
-        auth_header = request.headers['Authorization'].lower()
-        if not auth_header:
-            raise UserUnauthorizedError()
-        parts = auth_header.split(" ", 1)
-        mist_label = parts[0]
-        if not mist_label.startswith('mist_'):
-            raise UserUnauthorizedError()
-        if len(parts) == 1:
-            raise BadRequestError()
-        api_version = mist_label[5:]
-        header_content = parts[1]
-        if api_version == "1":
-            parts = header_content.split(":")
-            if len(parts) != 2:
-                raise BadRequestError()
-            email, mist_api_token = parts
-        else:
-            raise BadRequestError("Wrong API version.")
-        check_api_token = True
-
-    # if couldn't determine user identity
-    if not email:
-        # Redirect to login
-        if redirect and not check_api_token and request.method == 'GET':
-            query = "?" + request.query_string if request.query_string else ''
-            return_to = urllib.quote(request.path + query)
-            url = "/login?return_to=" + return_to
-            raise RedirectError(url)
-        raise UserUnauthorizedError()
-
-    # instantiate user
-    try:
-        user = user_from_email(email)
-    except UserNotFoundError:
-        raise UserUnauthorizedError(email)
-
-    # if external authentication used, please do authenticate!
-    if check_api_token:
-        if not user.mist_api_token or user.mist_api_token != mist_api_token:
-            raise UserUnauthorizedError(user.email)
-
-    # check if admin
-    if admin and user.role != 'Admin':
-        raise AdminUnauthorizedError(user.email)
-
-    return user
-
-
-def user_from_session_id(session_id):
-    """Returns beaker session given id"""
-    try:
-        session = SessionToken.objects.get(token=session_id)
-        user = session.get_user()
-        if user is not None:
-            return user
-    except DoesNotExist:
-        pass
-    raise UserUnauthorizedError()
 
 
 class CheckSumError(Exception):

@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 
-from mongoengine import *
+import mongoengine as me
 
 from mist.core import config
 from mist.core.helpers import get_rand_token
@@ -8,7 +8,7 @@ from mist.core.model import User
 from mist.core.exceptions import UserNotFoundError
 
 
-connect(db='mist2', host=config.MONGO_URI)
+me.connect(db='mist2', host=config.MONGO_URI)
 
 
 def datetime_to_str(dt):
@@ -17,23 +17,25 @@ def datetime_to_str(dt):
     return 'Never'
 
 
-class AuthToken(Document):
-    token = StringField(required=True, unique=True, default=get_rand_token,
-                        min_length=64, max_length=64)
+class AuthToken(me.Document):
+    token = me.StringField(required=True, unique=True, default=get_rand_token,
+                           min_length=64, max_length=64)
 
-    user_id = StringField()
-    su = StringField()
+    user_id = me.StringField()
+    su = me.StringField()
 
-    created_at = DateTimeField(default=datetime.now)
-    ttl = IntField(min_value=0, default=0)
+    created_at = me.DateTimeField(default=datetime.now)
+    ttl = me.IntField(min_value=0, default=0)
 
-    last_accessed_at = DateTimeField()
-    timeout = IntField(min_value=0, default=0)
+    last_accessed_at = me.DateTimeField()
+    timeout = me.IntField(min_value=0, default=0)
 
-    revoked = BooleanField(default=False)
+    revoked = me.BooleanField(default=False)
 
-    ip_address = StringField()
-    user_agent = StringField()
+    ip_address = me.StringField()
+    user_agent = me.StringField()
+
+    context = me.DictField()
 
     meta = {'allow_inheritance': True}
 
@@ -61,6 +63,7 @@ class AuthToken(Document):
         self.last_accessed_at = datetime.now()
 
     def get_user(self, effective=True):
+        """Return `su` user, if `effective` else `user`"""
         if self.user_id:
             user = User()
             try:
@@ -68,6 +71,29 @@ class AuthToken(Document):
                 return user
             except UserNotFoundError:
                 pass
+
+    def set_user(self, user, effective=False):
+        """Set user, if `effective` then set `su` user_id
+
+        Param `user` can be an instance of `User`, an email or a `user_id`.
+
+        """
+        if isinstance(user, User):
+            _user = user
+        elif isinstance(user, basestring):
+            if '@' in user:
+                _user = user_from_email(user)
+            else:
+                _user = User()
+                _user.get_from_id(user)
+        else:
+            raise UserNotFoundError()
+        user_id = _user.get_id()
+        if effective:
+            self.su = user_id
+        else:
+            self.user_id = user_id
+        return _user
 
     def __str__(self):
         msg = "Valid" if self.is_valid() else "Invalid"
@@ -87,10 +113,9 @@ class AuthToken(Document):
 
 
 class ApiToken(AuthToken):
-    name = StringField(required=True)
+    name = me.StringField(required=True)
 
 
 class SessionToken(AuthToken):
-    csrf_token = StringField(default=get_rand_token,
-                             min_length=64, max_length=64)
-    context = DictField()
+    csrf_token = me.StringField(default=get_rand_token,
+                                min_length=64, max_length=64)

@@ -19,8 +19,7 @@ from mist.core.helpers import user_from_email
 from mist.core.exceptions import UserUnauthorizedError
 from mist.core.exceptions import UserNotFoundError
 
-from mongoengine import DoesNotExist
-from mist.core.model2 import SessionToken, ApiToken
+from mist.core.auth.middleware import AuthMiddleware
 
 
 log = logging.getLogger(__name__)
@@ -160,50 +159,6 @@ class MistMiddleware(object):
             if self.app_core.routes_mapper(req)['match'] is None:
                 target = self.app_io
         return target(environ, start_response)
-
-
-class AuthMiddleware(object):
-    def __init__(self, app):
-        self.app = app
-
-    def __call__(self, environ, start_response):
-        request = Request(environ)
-        session = None
-        try:
-            api_token = ApiToken.objects.get(
-                token=request.headers.get('Authorization')
-            )
-            if api_token.is_valid():
-                session = api_token
-        except DoesNotExist:
-            pass
-        if session is None:
-            session_token = request.cookies.get('session.id')
-            try:
-                session_token = SessionToken.objects.get(
-                    token=request.cookies.get('session.id')
-                )
-                if session_token.is_valid():
-                    session = session_token
-            except DoesNotExist:
-                pass
-        if session is None:
-            session = SessionToken(user_agent=request.user_agent,
-                                   ip_address=ip_from_request(request))
-            session.save()
-        if isinstance(session, SessionToken):
-            request.add_
-        environ['session'] = session
-
-        def session_start_response(status, headers, exc_info=None):
-            if isinstance(session, SessionToken) and not session.last_accessed_at:
-                cookie = 'session.id=%s' % session.token
-                headers.append(('Set-cookie', cookie))
-            session.touch()
-            session.save()
-            return start_response(status, headers, exc_info)
-
-        return self.app(environ, session_start_response)
 
 
 class CsrfMiddleware(object):
