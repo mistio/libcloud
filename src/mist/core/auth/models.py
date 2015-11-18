@@ -115,7 +115,26 @@ class AuthToken(me.Document):
 class ApiToken(AuthToken):
     name = me.StringField(required=True)
 
+    def get_public_view(self):
+        return {
+            'id': str(self.id),
+            'name': self.name,
+            'created_at': self.created_at.isoformat(),
+            'last_accessed_at': self.last_accessed_at.isoformat(),
+            'ip_address': self.ip_address,
+            'user_agent': self.user_agent,
+            'ttl': self.ttl,
+            'token': self.token[:4]+"..."
+        }
 
 class SessionToken(AuthToken):
     csrf_token = me.StringField(default=get_rand_token,
                                 min_length=64, max_length=64)
+    def get_public_view(self):
+        return {
+            'created_at': self.created_at.isoformat(),
+            'last_accessed_at': self.last_accessed_at.isoformat(),
+            'ip_address': self.ip_address,
+            'user_agent': self.user_agent,
+            "id": str(self.id)
+        }

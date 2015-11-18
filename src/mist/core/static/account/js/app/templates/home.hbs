@@ -220,6 +220,32 @@
             </div>
         </div>
         {{/if}}
+        <!--
+
+            SUBSCRIPTION HISTORY
+
+        -->
+
+        {{# if Mist.api_tokens}}
+        <div id="subscription-history" class="ui-shadow" data-role="collapsible" data-collapsed="true">
+            <h3>Subscription History</h3>
+            <div class="plan-records">
+                <div class="plan-record plan-end head">
+                    <span class="plan-date">Name</span>
+                    <span class="plan-title">Token</span>
+                    <span class="plan-head-action plan-title">Action</span>
+                </div>
+                {{#each Mist.tokenController.model as |token|}}
+                    <div class="plan-record {{if plan.isStart '' 'plan-end'}}">
+                        <span class="plan-date">{{token.name}}</span>
+                        <span class="plan-title">{{token.created_at}}
+                        </span>
+                        <span class="plan-action">Revoke</span>
+                    </div>
+                {{/each}}
+            </div>
+        </div>
+        {{/if}}
 
     </div>
 

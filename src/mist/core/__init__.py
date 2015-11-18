@@ -62,6 +62,8 @@ def main(global_config, **settings):
     config.add_route('login_service', 'login/{service}')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
+    config.add_route('tokens','/tokens')
+    config.add_route('sessions','/sessions')
     config.add_route('confirm', '/confirm')
     config.add_route('update_monitoring',
                      '/backends/{backend}/machines/{machine}/monitoring')
@@ -174,8 +176,9 @@ class CsrfMiddleware(object):
             csrf_token = request.headers.get('Csrf-Token', '').lower()
             if csrf_token != session.csrf_token:
                 log.error("Bad CSRF token '%s'", csrf_token)
-                if session.get_user() is not None:
-                    email = session.email
+                user = session.get_user()
+                if user is not None:
+                    email = user.email
                 else:
                     email = params_from_request(request).get('email', '')
                 log_event(email=email,

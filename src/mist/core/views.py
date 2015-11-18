@@ -56,7 +56,8 @@ from mist.core import exceptions
 from mist.core.social_auth import monadic_login_user, deferred_do_auth_call
 from mist.core.auth.methods import user_from_request, session_from_request
 from mist.core.auth.methods import reissue_cookie_session
-from mist.core.auth.models import SessionToken
+from mist.core.auth.models import SessionToken, ApiToken
+from mongoengine import DoesNotExist
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -737,7 +738,7 @@ def home(request):
             'js_build': json.dumps(config.JS_BUILD),
             'js_log_level': json.dumps(config.JS_LOG_LEVEL),
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
-            'user_ga_id': user.get_external_id('ga'),
+            'user_ga_id': json.dumps(user.get_external_id('ga')),
             'is_core': json.dumps(True),
             'csrf_token': json.dumps(get_csrf_token(request)),
             'builtin_metrics': json.dumps(config.BUILTIN_METRICS),
@@ -2028,3 +2029,84 @@ def complete(request, *args, **kwargs):
                   "%s", e, e.message, e.args)
 
     raise RedirectError('/')
+
+
+@view_config(route_name='tokens', request_method='POST',
+             renderer='json')
+def create_token(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    api_token_name = params.get("name")
+    ttl = params.get("ttl")
+    if not api_token_name:
+        raise RequiredParameterMissingError('Token name')
+    api_tokens=ApiToken.objects(user_id=user.get_id(),
+                                name=api_token_name,
+                                revoked=False)
+    for token in api_tokens:
+        if token.is_valid():
+            raise ConflictError('Token name exists')
+    api_token = ApiToken(user_id=user.get_id(),
+                         name=api_token_name,
+                         ttl=ttl)
+    api_token.save()
+    return {
+        "name": api_token.name,
+        "token": api_token.token
+    }
+@view_config(route_name='tokens', request_method='GET', renderer='json')
+def list_tokens(request):
+    user = user_from_request(request)
+    api_tokens = ApiToken.objects(user_id=user.get_id(),revoked=False)
+    tokens_list = []
+    for token in api_tokens:
+        if token.is_valid():
+            tokens_list.append(token.get_public_view())
+    return tokens_list
+
+@view_config(route_name='tokens', request_method='DELETE',
+             renderer='json')
+def revoke_token(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    api_token_name = params.get("name")
+
+    api_tokens = ApiToken.objects(user_id=user.get_id(),
+                                  name=api_token_name,
+                                  revoked=False)
+    found_token = False
+    for token in api_tokens:
+        if token.is_valid():
+            token.invalidate()
+            token.save()
+            found_token = True
+    if found_token:
+        return OK
+    else:
+        raise NotFoundError()
+
+
+@view_config(route_name='sessions', request_method='GET', renderer='json')
+def list_sessions(request):
+    user = user_from_request(request)
+    session_tokens = SessionToken.objects(user_id=user.get_id(),revoked=False)
+    sessions_list = []
+    for token in session_tokens:
+        if token.is_valid():
+            sessions_list.append(token.get_public_view())
+    return sessions_list
+
+@view_config(route_name='sessions', request_method='DELETE')
+def revoke_session(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    session_token_id = params.get("id")
+    try:
+        session_token = SessionToken.objects.get(user_id=user.get_id(),
+                                                 id=session_token_id)
+        if session_token.is_valid():
+            session_token.invalidate()
+            session_token.save()
+        return OK
+    except DoesNotExist:
+        raise NotFoundError()
