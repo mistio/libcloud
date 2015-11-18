@@ -15,10 +15,11 @@ from social.strategies.pyramid_strategy import PyramidStrategy
 from mist.core.exceptions import UserUnauthorizedError, RedirectError
 from mist.core.model import User, UserNotFoundError, SocialAuthUser, Plan, \
     get_users_count
-from mist.core.helpers import user_from_field, user_from_request, \
+from mist.core.helpers import user_from_field, \
     user_from_email, log_event, ip_from_request, send_email
 from social.exceptions import AuthAlreadyAssociated, AuthException, \
     AuthForbidden, NotAllowedToDisconnect
+from mist.core.auth.methods import user_from_request
 
 log = logging.getLogger(__name__)
 

@@ -34,7 +34,7 @@ from mist.core.helpers import encrypt, decrypt, clear_cache
 from mist.core.helpers import log_event, get_log_events
 
 from mist.core.helpers import view_config
-from mist.core.helpers import user_from_request, user_from_email
+from mist.core.helpers import user_from_email
 from mist.core.helpers import user_from_field, user_from_uuid
 from mist.core.helpers import params_from_request, ip_from_request
 from mist.core.helpers import send_email, curr_plan_as_dict
@@ -54,6 +54,7 @@ from tempfile import mkdtemp
 
 from mist.core import exceptions
 from mist.core.social_auth import monadic_login_user, deferred_do_auth_call
+from mist.core.auth.methods import user_from_request
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,

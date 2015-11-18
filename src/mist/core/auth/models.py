@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 import mongoengine as me
 
 from mist.core import config
-from mist.core.helpers import get_rand_token
+from mist.core.helpers import user_from_email, get_rand_token
 from mist.core.model import User
 from mist.core.exceptions import UserNotFoundError
 
