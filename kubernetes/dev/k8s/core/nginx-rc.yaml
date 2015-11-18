@@ -15,6 +15,6 @@ spec:
     spec:
       containers:
         - name: nginx
-          image: mist/nginx
+          image: quay.io/mistops/nginx
           ports:
             - containerPort: 80

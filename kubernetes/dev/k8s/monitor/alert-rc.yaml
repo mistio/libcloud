@@ -16,10 +16,10 @@ spec:
       volumes:
         - name: src
           hostPath:
-            path: /mist.core/src/mist.monitor
+            path: /home/core/mist.core/src/mist.monitor
       containers:
         - name: alert
-          image: mist/alert
+          image: quay.io/mistops/alert
           volumeMounts:
             - name: src
               mountPath: /mist.monitor

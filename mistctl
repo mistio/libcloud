@@ -65,20 +65,20 @@ def init_environment(env, interactive=False, pull=False):
         pull_docker_images = yes_no_input("==> Pull base docker images (%shighly recommended%s)" % (ATTENTION, END))
     if pull_docker_images:
 
-        print "==> Pulling mist/core_base docker image..."
-        vagrant(env, 'ssh -c "docker pull mist/core_base"')
+        print "==> Pulling core_base docker image..."
+        vagrant(env, 'ssh -c "docker pull quay.io/mistops/core_base"')
 
         print "==> Pulling mongo docker image..."
         vagrant(env, 'ssh -c "docker pull mongo"')
 
-        print "==> Pulling mist/nginx docker image..."
-        vagrant(env, 'ssh -c "docker pull mist/nginx"')
+        print "==> Pulling nginx docker image..."
+        vagrant(env, 'ssh -c "docker pull quay.io/mistops/nginx"')
 
-        print "==> Pulling mist/uwsgi docker image..."
-        vagrant(env, 'ssh -c "docker pull mist/uwsgi"')
+        print "==> Pulling uwsgi docker image..."
+        vagrant(env, 'ssh -c "docker pull quay.io/mistops/uwsgi"')
 
-        print "==> Pulling mist/sockjs docker image..."
-        vagrant(env, 'ssh -c "docker pull mist/sockjs"')
+        print "==> Pulling sockjs docker image..."
+        vagrant(env, 'ssh -c "docker pull quay.io/mistops/sockjs"')
 
 
     initialize_mist_services(interactive)
@@ -90,7 +90,7 @@ def init_environment(env, interactive=False, pull=False):
     print "==> HOORAY"
     print "==> You are ready to go!"
     print "==> Visit Mist.io at:"
-    print "==> %shttp://localhost:8008%s" % (ATTENTION, END)
+    print "==> %shttp://localhost:8000%s" % (ATTENTION, END)
     print "==> %shttp://172.17.4.99:30080%s" % (ATTENTION, END)
     print "==> To initialize admin user: %s./mistctl dbinit%s" % (ATTENTION, END)
     print FOOTER

@@ -1,9 +1,7 @@
-FROM mist/graphite_base
+FROM quay.io/mistops/graphite_base
 MAINTAINER mist.io <support@mist.io>
 
-RUN apt-key adv --keyserver keyserver.ubuntu.com --recv-keys F7B8CEA6056E8E56 && \
-    apt-get update && apt-get install -y python-cairo && \
-    rm -rf /var/lib/apt/lists
+RUN apk add py-cairo git tzdata
 
 ADD requirements.txt /requirements.txt
 
@@ -17,4 +15,4 @@ RUN python /opt/graphite/webapp/graphite/manage.py syncdb --noinput
 
 ADD start.sh /start.sh
 
-ENTRYPOINT ["bash", "/start.sh"]
+ENTRYPOINT ["sh", "/start.sh"]

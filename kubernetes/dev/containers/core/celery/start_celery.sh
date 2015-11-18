@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 
 pip install -e /mist.core/src/libcloud && \
 pip install -e /mist.core/src/mist.io && \
