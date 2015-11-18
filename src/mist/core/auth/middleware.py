@@ -14,10 +14,11 @@ class AuthMiddleware(object):
         environ['session'] = session  # TODO: check if this is required
 
         def session_start_response(status, headers, exc_info=None):
+            session = environ['session']  # reload in case it was reissued
             if isinstance(session, SessionToken):
                 if not session.last_accessed_at:
                     cookie = 'session.id=%s' % session.token
-                    headers.append(('Set-cookie', cookie))
+                    headers.append(('Set-Cookie', cookie))
             session.touch()
             session.save()
             return start_response(status, headers, exc_info)

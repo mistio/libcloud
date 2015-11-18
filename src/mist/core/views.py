@@ -55,6 +55,7 @@ from tempfile import mkdtemp
 from mist.core import exceptions
 from mist.core.social_auth import monadic_login_user, deferred_do_auth_call
 from mist.core.auth.methods import user_from_request, session_from_request
+from mist.core.auth.methods import reissue_cookie_session
 from mist.core.auth.models import SessionToken
 
 import logging

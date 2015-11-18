@@ -140,8 +140,10 @@ def reissue_cookie_session(request, user_id='', su='', **kwargs):
     session.invalidate()
     session.save()
     session = SessionToken(**kwargs)
-    session.set_user(user_id)
-    session.set_user(su, effective=True)
+    if user_id:
+        session.set_user(user_id)
+    if su:
+        session.set_user(su, effective=True)
     session.save()
     request.environ['session'] = session
     return session
