@@ -93,7 +93,7 @@ define('app/controllers/users', ['app/models/user'],
                 this.set('assigningPromo', true);
                 Mist.ajax.POST('/users/' + user.email, {
                     'action': 'assign_promo_code',
-                    'promo_code': promo
+                    'promo_code': promo.id
                 }).success(function () {
                     user.set('status', status);
                 }).error(function (message) {

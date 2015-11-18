@@ -33,7 +33,6 @@ var Mist = {
         this.teamGrid();
 		this.animations();
 		this.sideNav();
-		this.scrollTop();
 		this.scrollTo();
 	},
 	// Pass data from backend
@@ -169,20 +168,20 @@ var Mist = {
 			}
 		});
 
-		$('.terms a').leanModal({
+		$('.trigger-terms').leanModal({
 			opacity: 0
 		});
 	},
 	register            : function () {
 
 		/* Signup with Google */
-		$('.signup-google').click(function () {
+		$('.signup-gl').click(function () {
 			var url = "./social_auth/login/google-oauth2";
 			$(location).attr('href', url);
 		});
 
 		/* Signup with GitHub */
-		$('.signup-github').click(function () {
+		$('.signup-gt').click(function () {
 			var url = "./social_auth/login/github";
 			$(location).attr('href', url);
 		});
@@ -321,13 +320,13 @@ var Mist = {
 	signin              : function () {
 
 		/* Signup with Google */
-		$('.signin-google').click(function () {
+		$('.signin-gl').click(function () {
 			var url = "./social_auth/login/google-oauth2";
 			$(location).attr('href', url);
 		});
 
 		/* Signup with GitHub */
-		$('.signin-github').click(function () {
+		$('.signin-gt').click(function () {
 			var url = "./social_auth/login/github";
 			$(location).attr('href', url);
 		});
@@ -552,11 +551,11 @@ var Mist = {
 						}
 					},
 					beforeSend: function () {
-						myform.prepend('<p class="text-center text-blue spinner"><i class="fa fa-refresh fa-spin fa-2x"></i></p>');
+						myform.closest('.modal').find('.progress').show();
 						inputs.prop("disabled", true);
 					},
 					complete  : function () {
-						myform.find('.spinner').remove();
+						myform.closest('.modal').find('.progress').hide();
 						inputs.prop("disabled", false);
 					}
 				});
@@ -791,7 +790,21 @@ var Mist = {
     testimonials: function () {
         $('.slider').slider();
         $('.slider').slider('pause');
+
+        var maxheight = 0 ;
+
+        $('.testimonial').each(function(){
+        	if ($(this).height() > maxheight ){
+        		maxheight = $(this).height();
+        	}
+        });
+        maxheight += 30;
+        $('.slider ul.slides').css('height',maxheight+'px');
+        maxheight += 40;
+        $('.slider').css('height',maxheight+'px');
+        //alert('right '+rightheight+' max'+maxheight);
     },
+
     teamGrid: function () {
         $('.team-grid').masonry({
             columnWidth: '.col',
@@ -838,19 +851,6 @@ var Mist = {
 			edge        : 'right'
 		});
 	},
-	scrollTop : function () {
-		$(window).scroll(function () {
-			var el = $('#top');
-			$(window).scrollTop() > 300 ? $(el).fadeIn('slow') : $(el).fadeOut('slow');
-		});
-
-		$('#top').on('click', function (e) {
-			e.preventDefault();
-			$('html, body').animate({
-				scrollTop: 0
-			}, 400);
-		});
-	},
 	scrollTo  : function () {
 		$('.scroller').on('click', function (e) {
 			e.preventDefault();
@@ -864,6 +864,3 @@ var Mist = {
 		});
 	}
 };
-
-
-
