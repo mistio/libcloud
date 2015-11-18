@@ -20,6 +20,7 @@ from mist.core.exceptions import UserUnauthorizedError
 from mist.core.exceptions import UserNotFoundError
 
 from mist.core.auth.middleware import AuthMiddleware
+from mist.core.auth.models import SessionToken
 
 
 log = logging.getLogger(__name__)

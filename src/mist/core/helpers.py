@@ -102,11 +102,14 @@ def logging_view_decorator(func):
             log_dict['_traceback'] = traceback.format_exc()
 
         # log user
-        try:
-            log_dict['email'] = user_from_request(request).email
-            if request.environ['beaker.session'].su:
-                log_dict['sudoer'] = request.environ['beaker.session'].email
-        except UserUnauthorizedError:
+        session = request.environ['session']
+        user = session.get_user()
+        if user is not None:
+            log_dict['email'] = user.email
+            sudoer = session.get_user(effective=False)
+            if sudoer != user:
+                log_dict['sudoer'] = sudoer.email
+        else:
             log_dict['email'] = None
 
         # log matchdict

@@ -17,7 +17,7 @@ def migrate_old_api_token(request):
     """Migrate old API tokens (aka mist_1: email:token) to new ApiTokens"""
 
     # check if auth header with old api token format and migrate if needed
-    auth_header = request.headers['Authorization'].lower()
+    auth_header = request.headers.get('Authorization', '').lower()
     if not auth_header:
         return
     parts = auth_header.split(" ", 1)
@@ -58,7 +58,7 @@ def session_from_request(request):
     if session is None:
         try:
             api_token = ApiToken.objects.get(
-                token=request.headers['Authorization'].lower()
+                token=request.headers.get('Authorization', '').lower()
             )
             if api_token.is_valid():
                 session = api_token
