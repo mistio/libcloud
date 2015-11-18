@@ -1879,15 +1879,18 @@ def show_scheduler(request):
     user = user_from_request(request)
     valid_keys = ['name', "_id", 'enabled',
                   'total_run_count','interval','crontab']
-    res=[]
-    for ptask in OwnerPeriodicTask.objects(user = user.email):
-        p = ptask.to_json()
-        # item={}
-        # for key in valid_keys:
-        #     if key in ptask:
-        #         item[key] = ptask[key]
-        res.append(p)
-    return res
+    excluded_fields = ['task','args','kwargs','_cls','queue','exchange','routing_key']
+    #res=[]
+    return [ptask.to_json() for ptask in OwnerPeriodicTask.objects(user = user.email).exclude(*excluded_fields)]
+    # for ptask in OwnerPeriodicTask.objects(user = user.email):
+    #     p = ptask.to_json()
+    #
+    #     # item={}
+    #     # for key in valid_keys:
+    #     #     if key in ptask:
+    #     #         item[key] = ptask[key]
+    #     res.append(p)
+    # return res
 
 
 
