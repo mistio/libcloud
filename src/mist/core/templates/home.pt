@@ -155,7 +155,7 @@
                         <div class="col l6 m6 s12 hide-on-small-only">
                             <div class="icon-block center gif-area">
                                 <a id="restartgif" class="play-btn" href="/" alt=""><i class="mdi-av-replay medium"></i></a>
-                                <img id="addcloudgif" src="core/images/1-2.add-two-clouds.gif" alt="welcome screen" class="card wow fadeIn responsive-img"/>
+                                <img id="addcloudgif" src="core/images/1-2-3.add-three-clouds.gif" alt="welcome screen" class="card wow fadeIn responsive-img"/>
                             </div>
                         </div>
                     </div>
