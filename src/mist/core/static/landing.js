@@ -139,7 +139,7 @@ var Mist = {
 			var plan = $(this).data('plan');
 
             sessionStorage.setItem('selectedPlan', plan);  // Store it to session
-            ga('send','event', 'Signup', plan);
+            ga('send','event', 'ClickedPlanJS', plan);
             $('#modalRegister').openModal();         // Click the top signup button
 		})
 	},
@@ -263,7 +263,7 @@ var Mist = {
 						}, 500);
 
 						// google analytics, fire tracking event
-						ga('send', 'event', 'Register', 'Success');
+						ga('send', 'event', 'RegisterJS', 'Success');
 
 						//mixpanel tracking event
 						mixpanel.track('Clicked Register button');
@@ -287,22 +287,22 @@ var Mist = {
 						if (jqXHR.status == 409) {
 							Materialize.toast('Already registered!', 4000);
 							// google analytics, fire tracking event
-							ga('send', 'event', 'Register', 'Already Registered');
+							ga('send', 'event', 'RegisterJS', 'Already Registered');
 						}
 						else if (jqXHR.status == 400) {
 							Materialize.toast(jqXHR.responseText, 4000);
 							// google analytics, fire tracking event
-							ga('send', 'event', 'Register', 'Invalid email');
+							ga('send', 'event', 'RegisterJS', 'Invalid email');
 						}
 						else if (jqXHR.status == 405) {
 							Materialize.toast('Email provider is banned!', 4000);
 							// google analytics, fire tracking event
-							ga('send', 'event', 'Register', 'Invalid email');
+							ga('send', 'event', 'RegisterJS', 'Invalid email');
 						}
 						else {
 							Materialize.toast('Error while sending request!', 4000);
 							// google analytics, fire tracking event
-							ga('send', 'event', 'Register', 'Error');
+							ga('send', 'event', 'RegisterJS', 'Error');
 						}
 					},
 					beforeSend: function () {
@@ -408,9 +408,6 @@ var Mist = {
 						else {
 							window.location = '/';
 						}
-
-						// google analytics, fire tracking event
-						ga('send', 'event', 'Login', 'Success');
 					},
 					error     : function (jqXHR) {
 						if (jqXHR.status == 401) {
@@ -421,7 +418,7 @@ var Mist = {
 						}
 
 						// google analytics, fire tracking event
-						ga('send', 'event', 'Login', 'Failure');
+						ga('send', 'event', 'LoginJS', 'Failure');
 					},
 					beforeSend: function () {
 						myform.closest('.modal').find('.progress').show();
@@ -529,25 +526,16 @@ var Mist = {
 							window.location = '/';
 						}
 
-						// google analytics, fire tracking event
-						ga('send','event', 'Set password', 'Success');
-						mixpanel.track('Succesfully set password');
 					},
 					error     : function (jqXHR) {
 
 						// Show errors
 						if (jqXHR.status == 400){
 							Materialize.toast('Bad request!', 4000);
-							// google analytics, fire tracking event
-							ga('send','event', 'Set password', 'Bad request');
 						} else if (jqXHR.status == 405) {
 							Materialize.toast('User not activated!', 4000);
-							// google analytics, fire tracking event
-							ga('send','event', 'Set password', 'Not activated');
 						} else {
 							Materialize.toast('Error while sending request!', 4000);
-							// google analytics, fire tracking event
-							ga('send','event', 'Set password', 'Error');
 						}
 					},
 					beforeSend: function () {
@@ -641,29 +629,18 @@ var Mist = {
 					success   : function () {
 						// Close popup
 						$('#modalPasswordReset').closeModal();
-
-						// google analytics, fire tracking event
-						ga('send', 'event', 'Reset password', 'Success');
-						mixpanel.track('Succesfully reset password');
-
 						window.location.href = '/';
 					},
 					error     : function (jqXHR) {
 						// Show errors
 						if (jqXHR.status == 400) {
 							Materialize.toast('Bad request!', 4000);
-							// google analytics, fire tracking event
-							ga('send', 'event', 'Reset password', 'Bad request');
 						}
 						else if (jqXHR.status == 405) {
 							Materialize.toast('User not activated!', 4000);
-							// google analytics, fire tracking event
-							ga('send', 'event', 'Reset password', 'Not activated');
 						}
 						else {
 							Materialize.toast('Error while sending request!', 4000);
-							// google analytics, fire tracking event
-							ga('send', 'event', 'Reset password', 'Error');
 						}
 					},
 					beforeSend: function () {
@@ -738,25 +715,16 @@ var Mist = {
 						setTimeout(function () {
 							$('#modalPasswordRequestSuccess').openModal();
 						}, 500);
-
-						// google analytics, fire tracking event
-						ga('send', 'event', 'Reset password request', 'Success');
 					},
 					error     : function (jqXHR, textStatus, errorThrown) {
 						if (jqXHR.status == 400) {
 							Materialize.toast('Bad request!', 4000);
-							// google analytics, fire tracking event
-							ga('send', 'event', 'Reset password request', 'Bad request');
 						}
 						else if (jqXHR.status == 405) {
 							Materialize.toast('User not activated!', 4000);
-							// google analytics, fire tracking event
-							ga('send', 'event', 'Reset password request', 'Not activated');
 						}
 						else {
 							Materialize.toast('Error while sending request!', 4000);
-							// google analytics, fire tracking event
-							ga('send', 'event', 'Reset password request', 'Error');
 						}
 					},
 					beforeSend: function () {
