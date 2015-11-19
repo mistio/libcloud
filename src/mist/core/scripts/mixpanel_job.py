@@ -7,11 +7,12 @@ import datetime
 import pymongo
 import mixpanel
 
+import httplib, urllib
 
 from mist.core import config
 from mist.core.model import get_all_users
 from mist.core.helpers import get_log_events
-
+from mist.core.helpers import user_from_email
 
 # Events to be pushed.
 EVENTS = {
@@ -54,9 +55,7 @@ EVENTS = {
 
 #Users to be exluded
 EXCLUDED = {
-    'clopy@mist.io',
     'tester.mist.io@gmail.com',
-    'muzurakis@gmail.com',
     'clopy@unweb.me',
     'mgogoulos@gmail.com',
     'mgogoulos@mist.io',
@@ -181,11 +180,27 @@ def push_events(start=0, mp=None):
         try:
             if email not in USERS:
                 USERS.append(email)
+
+            #Mixpanel
             mp.track(email, ename, event)
             if action == 'connect':
                 mp.people_set(email, {
                     'Last Connected': nice_date(event['time']),
                 })
+
+            #Google Analytics
+            user = user_from_email(email)
+            params = urllib.urlencode({
+                'v': 1,
+                'tid': config.GOOGLE_ANALYTICS_ID,
+                'cid': user.get_external_id('ga'),
+                't': 'event',
+                'ec': ename,
+                'ea': ename
+            })
+            connection = httplib.HTTPConnection('www.google-analytics.com')
+            connection.request('POST', '/collect', params)
+
         except Exception as exc:
             log.error("Error pushing log entry %s, %s, %s: %r",
                       email, ename, event, exc)
