@@ -367,8 +367,8 @@ coreos:
         [Unit]
         Description=Kubernetes API Server
         Documentation=https://github.com/GoogleCloudPlatform/kubernetes
-        Requires=setup-network-environment.service etcd2.service generate-serviceaccount-key.service
-        After=setup-network-environment.service etcd2.service generate-serviceaccount-key.service
+        Requires=setup-network-environment.service etcd2.service generate-serviceaccount-key.service docker.service
+        After=setup-network-environment.service etcd2.service generate-serviceaccount-key.service docker.service
         [Service]
         EnvironmentFile=/etc/network-environment
         ExecStartPre=-/usr/bin/mkdir -p /opt/bin
@@ -495,5 +495,5 @@ coreos:
         RemainAfterExit=yes
         Type=oneshot
   update:
-    group: alpha
+    group: stable
     reboot-strategy: off
