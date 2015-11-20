@@ -416,6 +416,183 @@
 
 /* EOF Subscription history */
 
+/* active sessions
+-----------------------------------------------------------------------------------------------------------*/
+
+#account-page #active-sessions .ui-collapsible-content {
+    padding: 0 !important;
+}
+
+#active-sessions .plan-record {
+    padding-bottom: 10px;
+    padding-left: 10px;
+    padding-top: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 14px;
+    border-bottom: 1px solid #E4E4E4;
+    color: #7f7f7f;
+}
+
+#active-sessions .plan-record:last-of-type {
+    border-bottom: none;
+}
+
+#active-sessions .plan-record:hover {
+    background-color: #f2f2f2;
+}
+
+#active-sessions .plan-record.head {
+    background-color: #E4E4E4;
+    color: #444;
+}
+
+#active-sessions .plan-record.head:hover {
+    background-color: #E4E4E4;
+}
+
+#active-sessions .plan-record span {
+    display: inline-block;
+    vertical-align: top;
+    text-align: left;
+}
+
+#active-sessions .plan-record .plan-date {
+    width: 45%;
+    padding-left: 60px;
+    box-sizing: border-box;
+}
+
+@media only screen and  (max-width: 500px) {
+    #active-sessions .plan-record .plan-date {
+        padding-left: 20px;
+    }
+
+    #active-sessions .plan-record span {
+        vertical-align: middle;
+    }
+}
+
+#active-sessions .plan-record .plan-title,
+#active-sessions .plan-record .plan-action {
+    width: 24%;
+}
+
+#active-sessions .plan-head-action {
+    text-align: right !important;
+}
+
+#active-sessions .plan-action {
+    text-align: right !important;
+    color: #444;
+}
+
+#active-sessions .plan-action {
+    color: #64b247;
+}
+
+#active-sessions .plan-end .plan-action {
+    color: #d96557;
+}
+
+@media only screen and  (max-width: 340px) {
+
+    #active-sessions .plan-record {
+        padding-left: 0;
+        text-align: center;
+    }
+}
+
+/* EOF Active sessions  */
+
+/* Active tokens
+-----------------------------------------------------------------------------------------------------------*/
+
+#account-page #active-tokens .ui-collapsible-content {
+    padding: 0 !important;
+}
+
+#active-tokens .plan-record {
+    padding-bottom: 10px;
+    padding-left: 10px;
+    padding-top: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 14px;
+    border-bottom: 1px solid #E4E4E4;
+    color: #7f7f7f;
+}
+
+#active-tokens .plan-record:last-of-type {
+    border-bottom: none;
+}
+
+#active-tokens .plan-record:hover {
+    background-color: #f2f2f2;
+}
+
+#active-tokens .plan-record.head {
+    background-color: #E4E4E4;
+    color: #444;
+}
+
+#active-tokens .plan-record.head:hover {
+    background-color: #E4E4E4;
+}
+
+#active-tokens .plan-record span {
+    display: inline-block;
+    vertical-align: top;
+    text-align: left;
+}
+
+#active-tokens .plan-record .plan-date {
+    width: 45%;
+    padding-left: 60px;
+    box-sizing: border-box;
+}
+
+@media only screen and  (max-width: 500px) {
+    #active-tokens .plan-record .plan-date {
+        padding-left: 20px;
+    }
+
+    #active-tokens .plan-record span {
+        vertical-align: middle;
+    }
+}
+
+#active-tokens .plan-record .plan-title,
+#active-tokens .plan-record .plan-action {
+    width: 24%;
+}
+
+#active-tokens .plan-head-action {
+    text-align: right !important;
+}
+
+#active-tokens .plan-action {
+    text-align: right !important;
+    color: #444;
+}
+
+#active-tokens .plan-action {
+    color: #64b247;
+}
+
+#active-tokens .plan-end .plan-action {
+    color: #d96557;
+}
+
+@media only screen and  (max-width: 340px) {
+
+    #active-tokens .plan-record {
+        padding-left: 0;
+        text-align: center;
+    }
+}
+
+/* EOF Active tokens  */
 #account-details, #subscription-plans, #credit-card, #invoice {
     clear: both;
 }

@@ -11,7 +11,9 @@ var loadApp = function(
                     PlansController,
                     NotificationController,
                     DetailsController,
-                    SubscriptionController
+                    SubscriptionController,
+                    SessionsController,
+                    TokensController
                     ) {
 
     // Hide error boxes on page unload
@@ -35,6 +37,8 @@ var loadApp = function(
     App.set('company_name', COMPANY_NAME);
     App.set('current_plan', CURRENT_PLAN);
     App.set('plan_records', USER_PLANS ? USER_PLANS : []);
+    App.set('sessions', SESSIONS ? SESSIONS : []);
+    App.set('tokens', TOKENS ? TOKENS : []);
     App.set('mon_count', MON_COUNT);
     App.set('promo_codes', PROMO_CODES);
     App.set('isClientMobile',
@@ -54,6 +58,8 @@ var loadApp = function(
     App.set('detailsController', DetailsController.create());
     App.set('notificationController', NotificationController.create());
     App.set('subscriptionController', SubscriptionController.create());
+    App.set('sessionsController', SessionsController.create());
+    App.set('tokensController', TokensController.create());
 
     App.Router.map(function() {
         this.route('account');

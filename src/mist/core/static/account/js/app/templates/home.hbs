@@ -222,30 +222,59 @@
         {{/if}}
         <!--
 
-            SUBSCRIPTION HISTORY
+            ACTIVE SESSIONS
 
         -->
 
-        {{# if Mist.api_tokens}}
-        <div id="subscription-history" class="ui-shadow" data-role="collapsible" data-collapsed="true">
-            <h3>Subscription History</h3>
+        {{# if Mist.sessions}}
+        <div id="active-sessions" class="ui-shadow" data-role="collapsible" data-collapsed="true">
+            <h3>Active Sessions</h3>
             <div class="plan-records">
                 <div class="plan-record plan-end head">
-                    <span class="plan-date">Name</span>
-                    <span class="plan-title">Token</span>
-                    <span class="plan-head-action plan-title">Action</span>
+                    <span class="plan-date">Created at</span>
+                    <span class="plan-title">Last accessed</span>
                 </div>
-                {{#each Mist.tokenController.model as |token|}}
-                    <div class="plan-record {{if plan.isStart '' 'plan-end'}}">
-                        <span class="plan-date">{{token.name}}</span>
-                        <span class="plan-title">{{token.created_at}}
+                {{#each Mist.sessionsController.model as |session|}}
+                    <div class="plan-record">
+                        <span class="plan-date">{{session.created_at}}</span>
+                        <span class="plan-title">{{session.last_accessed_at}}
                         </span>
-                        <span class="plan-action">Revoke</span>
+                        <span class="plan-action">  
+                            <button {{action "revokeSession" session.id on="click" target=view}}>Revoke</button>
+                        </span>
                     </div>
                 {{/each}}
             </div>
         </div>
         {{/if}}
+
+        
+        <div id="active-tokens" class="ui-shadow" data-role="collapsible" data-collapsed="true">
+
+
+            <h3>Api Tokens </h3>
+
+       
+            
+            <div class="plan-records">
+                <div class="plan-record plan-end head">
+                    <span class="plan-date">Name</span>
+                    <span class="plan-title">Last accessed</span>
+                </div>
+                {{#each Mist.tokensController.model as |token|}}
+                    <div class="plan-record ">
+                        <span class="plan-date">{{token.name}}</span>
+                        <span class="plan-title">{{token.last_accessed_at}}
+                        </span>
+                        <span class="plan-action">  
+                            <button {{action "revokeToken" token.id on="click" target=view}}>Revoke</button>
+                        </span>
+                    </div>
+                {{/each}}
+                <button {{action "createTokenClicked" target="view"}}>Create Token</button>
+            </div>
+        </div>
+        
 
     </div>
 
@@ -301,6 +330,34 @@
             <p><strong>Phone: </strong>+1-650-666-9298</p>
             <p><strong>Email: </strong>info@mist.io</p>
             <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>
+        </div>
+    </div>
+    <div id="create-token" data-role="popup" data-overlay-theme="a" >
+        <div class="ui-header ui-caps">
+            <h1 class="ui-title">Create Token</h1>
+
+            <a class="close" data-rel="back">&#10005;</a>
+        </div>
+        <div data-role="content" data-theme="c">
+             <form {{action "createToken" on="submit" target=view}}>
+                    <div data-role="fieldcontain">
+                        <label for="token-name">Unique token name</label>
+                        {{input value=Mist.tokensController.newToken.name id="new-token-name" required=true}}
+                    </div>
+                    <div data-role="fieldcontain">
+                        <label for="token-value">Copy token</label>
+                        {{input value=Mist.tokensController.newToken.value id="new-token-value" }}
+                    </div> 
+                
+
+                    
+
+                    <div data-role="fieldcontain">
+                        <div id="create-token">
+                            <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps">Create Token</button>
+                        </div>
+                    </div>
+                </form>
         </div>
     </div>
 

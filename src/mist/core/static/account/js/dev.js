@@ -94,6 +94,9 @@ var loadFiles = function (callback) {
         'app/controllers/notification',
         'app/controllers/details',
         'app/controllers/subscription',
+        'app/controllers/sessions',
+        'app/controllers/tokens',
+
 
         'app/helpers/isEqual'
     ], callback);

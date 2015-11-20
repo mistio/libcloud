@@ -266,6 +266,53 @@ define('app/views/home', ['app/views/templated'],
 
                 closeInfo: function(){
                     $('#info-popup').popup('close');
+                },
+
+                revokeSession: function(id) {
+                    Mist.ajax.DELETE('/sessions', {
+                         'id': id
+                     })
+                    .success(function() {
+                        Mist.notificationController.notify('Session revoked');
+                        Mist.sessionsController.removeSession(id)
+                    })
+                    .error(function(message) {
+                        Mist.notificationController.notify('An error occured: ' + message);
+                    });
+
+                },
+                revokeToken: function(id) {
+                    Mist.ajax.DELETE('/tokens', {
+                         'id': id
+                     })
+                    .success(function() {
+                        Mist.notificationController.notify('Api token revoked');
+                        Mist.tokensController.removeToken(id)
+                    })
+                    .error(function(message) {
+                        Mist.notificationController.notify('An error occured: ' + message);
+                    });
+
+                },
+                createToken: function() {
+                    name = Mist.tokensController.newToken.name
+
+                    Mist.ajax.POST('/tokens', {
+                         'name': name
+                     })
+                    .success(function(result) {
+                        Mist.notificationController.notify('Api token created');
+                        console.log(result)
+                        Mist.tokensController.newToken.set("value" , result.token);
+                    })
+                    .error(function(message) {
+                        Mist.notificationController.notify('An error occured: ' + message);
+                    });
+
+                },
+
+                createTokenClicked: function() {
+                    $('#create-token').popup('open');
                 }
             }
         });
