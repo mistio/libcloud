@@ -390,7 +390,7 @@ coreos:
         --public-address-override=$private_ipv4 \
         --logtostderr=true
         Restart=always
-        RestartSec=10
+        RestartSec=20
     - name: kube-controller-manager.service
       command: start
       content: |
@@ -407,7 +407,7 @@ coreos:
         --master=127.0.0.1:8080 \
         --logtostderr=true
         Restart=always
-        RestartSec=10
+        RestartSec=20
     - name: kube-scheduler.service
       command: start
       content: |
@@ -421,7 +421,7 @@ coreos:
         ExecStartPre=/usr/bin/chmod +x /opt/bin/kube-scheduler
         ExecStart=/opt/bin/kube-scheduler --master=127.0.0.1:8080
         Restart=always
-        RestartSec=10
+        RestartSec=20
     - name: kube-proxy.service
       command: start
       content: |
@@ -439,7 +439,7 @@ coreos:
         --master=127.0.0.1:8080 \
         --logtostderr=true
         Restart=always
-        RestartSec=10
+        RestartSec=20
     - name: kube-kubelet.service
       command: start
       content: |
@@ -467,7 +467,7 @@ coreos:
         --healthz-bind-address=0.0.0.0 \
         --healthz-port=10248
         Restart=always
-        RestartSec=10
+        RestartSec=20
     - name: create-dns.service
       command: start
       content: |
@@ -495,5 +495,5 @@ coreos:
         RemainAfterExit=yes
         Type=oneshot
   update:
-    group: stable
+    group: alpha
     reboot-strategy: off

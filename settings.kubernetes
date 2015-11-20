@@ -22,7 +22,7 @@ PY_LOG_FORMAT = '%(asctime)s %(levelname)s %(threadName)s %(module)s - %(funcNam
 
 # celery settings
 CELERY_SETTINGS = {
-    'BROKER_URL': 'amqp://guest:guest@rabbitmq/',
+    'BROKER_URL': 'amqp://guest:guest@rabbitmq.default.svc.cluster.local/',
     'CELERY_TASK_SERIALIZER': 'json',
     'CELERYD_LOG_FORMAT': PY_LOG_FORMAT,
     'CELERYD_TASK_LOG_FORMAT': PY_LOG_FORMAT,
