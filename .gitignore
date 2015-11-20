@@ -42,3 +42,6 @@ erl_crash.dump
 cloudpy
 kubectl
 .*.sw[op]
+mp_db.json
+test.png
+screenshots

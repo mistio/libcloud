@@ -58,6 +58,8 @@ def rule_value(context, value):
 
 @when(u'I focus on the "{name}" button')
 def focus_on_add_rule(context, name):
+    if context.mist_config.get(name):
+        name = context.mist_config[name]
     if "Add Rule" in name:
         button = context.browser.find_element_by_id("add-rule-button")
         position = button.location
