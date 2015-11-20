@@ -129,7 +129,7 @@ def check_auth(request):
 
     try:
         # check if user is authenticating with token and just return info
-        user = user_from_request(request, ext_auth=True)
+        user = user_from_request(request)
     except UserUnauthorizedError:
         # maybe user is using email/password to obtain token
         if not email or not password:
@@ -234,6 +234,8 @@ def account(request):
 
     if user.is_ibm_user:
         plans = filter(lambda x: x['is_ibm_compatible'], plans)
+    sessions = list_sessions(request)
+    tokens = list_tokens(request)
 
     return {
         'email': json.dumps(user.email),
@@ -245,6 +247,8 @@ def account(request):
         'number_of_people': json.dumps(user.feedback.number_of_people),
         'current_plan': json.dumps(curr_plan),
         'user_plans': json.dumps(get_subscription_history(user)),
+        'sessions': json.dumps(sessions),
+        'tokens': json.dumps(tokens),
         'plans': json.dumps(plans),
         'promo_codes': json.dumps(promos),
         'card': json.dumps(user.card),
@@ -904,8 +908,8 @@ def logout(request):
         reissue_cookie_session(request, real_user)
     else:
         reissue_cookie_session(request)
-        log_event(session.email, 'request', action='logout')
-    ibm_marketplace_redirect = session.context('from_ibm')
+        log_event(user.email, 'request', action='logout')
+    ibm_marketplace_redirect = session.context.get('from_ibm')
     if user.is_ibm_user and ibm_marketplace_redirect:
         raise RedirectError(config.IBM_MARKETPLACE_URL)
     return HTTPFound('/')
@@ -1173,7 +1177,7 @@ def set_password(request):
 def check_monitoring(request):
     """Check which machines have monitoring enabled."""
 
-    user = user_from_request(request, ext_auth=True)
+    user = user_from_request(request)
     return mist.core.methods.check_monitoring(user)
 
 
@@ -1187,7 +1191,7 @@ def update_monitoring(request):
 
     """
 
-    user = user_from_request(request, ext_auth=True)
+    user = user_from_request(request)
     params = params_from_request(request)
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
@@ -1272,7 +1276,7 @@ def get_stats(request):
     # expression = params.get('expression')
     backend_id = request.matchdict['backend']
     machine_id = request.matchdict['machine']
-    user = user_from_request(request, ext_auth=True)
+    user = user_from_request(request)
     data = mist.core.methods.get_stats(user, backend_id, machine_id,
                                        start, stop, step, metrics)
     data['request_id'] = request_id
@@ -1434,7 +1438,7 @@ def undeploy_plugin(request):
 @view_config(route_name='rules', request_method='POST', renderer='json')
 def update_rule(request):
     """Create or update a rule."""
-    user = user_from_request(request, ext_auth=True)
+    user = user_from_request(request)
     params = params_from_request(request)
     operator = params.get('operator')
     value = params.get('value')
@@ -1508,7 +1512,7 @@ def update_rule(request):
 def delete_rule(request):
     """Delete a rule."""
     rule_id = request.matchdict['rule']
-    user = user_from_request(request, ext_auth=True)
+    user = user_from_request(request)
     mist.core.methods.delete_rule(user, rule_id)
     return OK
 
@@ -1581,7 +1585,7 @@ def su(request):
     if not email:
         raise RequiredParameterMissingError('email')
     user = user_from_email(email)
-    reissue_cookie_session(request, real_email, effective=user.get_id())
+    reissue_cookie_session(request, real_email, su=user.get_id())
 
     # alert admins
     subject = "Some admin used su"
@@ -2052,7 +2056,8 @@ def create_token(request):
     api_token.save()
     return {
         "name": api_token.name,
-        "token": api_token.token
+        "token": api_token.token,
+        "id": str(api_token.id)
     }
 @view_config(route_name='tokens', request_method='GET', renderer='json')
 def list_tokens(request):
@@ -2069,10 +2074,10 @@ def list_tokens(request):
 def revoke_token(request):
     user = user_from_request(request)
     params = params_from_request(request)
-    api_token_name = params.get("name")
+    api_token_id = params.get("id")
 
     api_tokens = ApiToken.objects(user_id=user.get_id(),
-                                  name=api_token_name,
+                                  id=api_token_id,
                                   revoked=False)
     found_token = False
     for token in api_tokens:

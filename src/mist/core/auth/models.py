@@ -119,8 +119,8 @@ class ApiToken(AuthToken):
         return {
             'id': str(self.id),
             'name': self.name,
-            'created_at': self.created_at.isoformat(),
-            'last_accessed_at': self.last_accessed_at.isoformat(),
+            'created_at': str(self.created_at),
+            'last_accessed_at': str(self.last_accessed_at),
             'ip_address': self.ip_address,
             'user_agent': self.user_agent,
             'ttl': self.ttl,
@@ -132,8 +132,8 @@ class SessionToken(AuthToken):
                                 min_length=64, max_length=64)
     def get_public_view(self):
         return {
-            'created_at': self.created_at.isoformat(),
-            'last_accessed_at': self.last_accessed_at.isoformat(),
+            'created_at': str(self.created_at),
+            'last_accessed_at': str(self.last_accessed_at),
             'ip_address': self.ip_address,
             'user_agent': self.user_agent,
             "id": str(self.id)
