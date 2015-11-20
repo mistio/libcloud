@@ -153,8 +153,9 @@
                             </div>
                         </div>
                         <div class="col l6 m6 s12 hide-on-small-only">
-                            <div class="icon-block center">
-                                <img src="core/images/1.add-your-first-cloud.gif" alt="welcome screen" class="card wow fadeIn responsive-img"/>
+                            <div class="icon-block center gif-area">
+                                <a id="restartgif" class="play-btn" href="/" alt=""><i class="mdi-av-replay medium"></i></a>
+                                <img id="addcloudgif" src="core/images/1-2-3.add-three-clouds.gif" alt="welcome screen" class="card wow fadeIn responsive-img"/>
                             </div>
                         </div>
                     </div>
@@ -164,7 +165,7 @@
             <section id="testimonials" class="section">
                 <div class="container">
                     <div class="row center">
-                        <h3 class="light decorated">
+                        <h3 class="light decorated">                            
                             <a href="#testimonials" class="scroller">See what some of our clients say</a>
                         </h3>
                     </div>
