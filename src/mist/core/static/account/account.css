@@ -1,12 +1,14 @@
 /* Header
 -----------------------------------------------------------------------------------------------------------*/
-#account-page .ui-block-b .ui-title {
+#account-page .ui-block-b .ui-title,
+#feedback-page .ui-block-b .ui-title {
     text-align: center;
 }
 
 /* Content
 -----------------------------------------------------------------------------------------------------------*/
-#home {
+#home,
+#feedback {
     background-color: transparent;
     border: none;
 }
@@ -463,7 +465,6 @@
     float: left;
     clear: left;
     margin-top: 15px;
-    font-weight: bold;
 }
 
 

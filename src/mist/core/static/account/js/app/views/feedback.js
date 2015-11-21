@@ -8,13 +8,11 @@ define('app/views/feedback', ['app/views/templated'],
     function(TemplatedView) {
         return App.FeedbackView = TemplatedView.extend({
             templateName: 'feedback',
-            email: EMAIL,
-            country: COUNTRY,
-            number_of_people: NUMBER_OF_PEOPLE,
-            number_of_servers: NUMBER_OF_SERVERS,
-            firstName: FIRST_NAME,
-            lastName: LAST_NAME,
-            company_name: COMPANY_NAME,
+            countries: Ember.computed(function() {
+                return Mist.countries;
+            }),
+            number_of_people: ["1-5", "6-20", "21-100", "100+"],
+            number_of_servers: ["1-5", "6-20", "21-100", "100+"],
             logout: true,
 
             didInsertElement: function() {
