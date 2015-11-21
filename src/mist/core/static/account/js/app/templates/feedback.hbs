@@ -1,7 +1,28 @@
-    <div data-role="header">
-        <h1>Feedback <span id="page-no">(Page 1 of 2)</span></h1>
+<div id="feedback-page" data-role="page" class="ui-page-active">
+    <!-- Page header -->
+    <div data-role="header" data-theme="a">
+        <div class="header-grid">
+            <div class="ui-grid-b">
+                <div class="ui-block-a">
+                    <a href="/" class="responsive-button ui-btn icon-prev ui-alt-icon ui-caps
+                    ui-btn-icon-left ui-corner-all nav-back"><span>Home</span></a>
+                </div>
+
+                <div class="ui-block-b">
+                    <h1 class="ui-title">Feedback <span id="page-no">(Page 1 of 2)</span></h1>
+                </div>
+
+                <div class="ui-block-c">
+                    <div class="user-menu">
+                        {{component "user-menu"}}
+                    </div>
+                </div>
+            </div>
+            <!-- /grid-b -->
+        </div>
     </div>
-    <div data-role="content" data-theme="c">
+
+    <div data-role="content" data-theme="a">
         <div class="details-container">
             <div id="page-one">
                 <div class="field-legend">What's your first name? </div>
@@ -23,7 +44,7 @@
                 <div class="field-legend">Where is your business located: </div>
                 <div class="field-input">
                     <select id="details-country" name="countries">
-                        {{view "countries"}}
+
                     </select>
                 </div>
                 <div class="details-required" id="details-country-required">*required</div>
@@ -129,3 +150,4 @@
             </div>
         </div>
     </div>
+</div>

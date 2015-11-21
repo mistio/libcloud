@@ -93,6 +93,7 @@ var loadFiles = function (callback) {
         'app/controllers/plans',
         'app/controllers/notification',
         'app/controllers/details',
+        'app/controllers/feedback',
         'app/controllers/subscription',
 
         'app/helpers/isEqual'

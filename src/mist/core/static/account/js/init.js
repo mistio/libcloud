@@ -11,6 +11,7 @@ var loadApp = function(
                     PlansController,
                     NotificationController,
                     DetailsController,
+                    FeedbackController,
                     SubscriptionController
                     ) {
 
@@ -52,6 +53,7 @@ var loadApp = function(
     // Ember controllers
     App.set('plansController', PlansController.create());
     App.set('detailsController', DetailsController.create());
+    App.set('feedbackController', FeedbackController.create());
     App.set('notificationController', NotificationController.create());
     App.set('subscriptionController', SubscriptionController.create());
 
