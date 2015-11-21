@@ -11,7 +11,9 @@ define('app/controllers/feedback', [
 
             detailsSatisfaction: null,
             detailsDiscover: null,
-            alternativeDiscover: null,
+            extraDiscover: null,
+            detailsAlternative: null,
+            extraAlternative: null,
 
             changeSatisfaction: function(detailsSatisfaction) {
                 this.set('detailsSatisfaction', detailsSatisfaction);
@@ -21,9 +23,17 @@ define('app/controllers/feedback', [
                 this.set('detailsDiscover', detailsDiscover);
             },
 
+            changeAlternative: function(detailsAlternative) {
+                this.set('detailsAlternative', detailsAlternative);
+            },
+
             discoverObserver: function() {
-                this.set('alternativeDiscover', null);
-            }.observes('detailsDiscover')
+                this.set('extraDiscover', null);
+            }.observes('detailsDiscover'),
+
+            alternativeObserver: function() {
+                this.set('extraAlternative', null);
+            }.observes('detailsAlternative')
         });
     }
 );
