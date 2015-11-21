@@ -13,6 +13,46 @@ define('app/views/feedback', ['app/views/templated'],
             }),
             number_of_people: ["1-5", "6-20", "21-100", "100+"],
             number_of_servers: ["1-5", "6-20", "21-100", "100+"],
+            options_satisfaction: [{
+                title: "Excited!",
+                val: "excited"
+            }, {
+                title: "It works",
+                val: "itworks"
+            }, {
+                title: "Not sure yet",
+                val: "notsureyet"
+            }, {
+                title: "Disappointed",
+                val: "disappointed"
+            }, {
+                title: "Very disappointed - I no longer use mist.io",
+                val: "verydissapointed"
+            }],
+            options_discover: [{
+                title: "Blog",
+                val: "blog"
+            }, {
+                title: "Friend or colleague",
+                val: "friend"
+            }, {
+                title: "Search engine (e.g. Google, Yahoo!)",
+                val: "search"
+            }, {
+                title: "Facebook",
+                val: "facebook"
+            }, {
+                title: "Twitter",
+                val: "twitter"
+            }, {
+                title: "Other",
+                val: "other"
+            }],
+            firstPage: true,
+            canChangePage: Ember.computed('Mist.detailsController.detailsLastName', 'Mist.detailsController.detailsFirstName', 'Mist.detailsController.detailsCompanyName', 'Mist.detailsController.detailsNumOfPeople', 'Mist.detailsController.detailsNumOfServers', 'Mist.detailsController.detailsBusinessLocation', function () {
+                return Mist.detailsController.detailsLastName && Mist.detailsController.detailsFirstName && Mist.detailsController.detailsCompanyName && Mist.detailsController.detailsNumOfPeople && Mist.detailsController.detailsNumOfServers && Mist.detailsController.detailsBusinessLocation;
+            }),
+            hasAlternativeDiscover: false,
             logout: true,
 
             didInsertElement: function() {
@@ -20,15 +60,6 @@ define('app/views/feedback', ['app/views/templated'],
                     $('#feedback-dialog').popup();
                     $('#feedback-dialog').popup('open');
                 }, '1000');
-                if (COUNTRY) {
-                    $('#details-country').val(COUNTRY);
-                }
-                if (NUMBER_OF_PEOPLE) {
-                    $('#details-number_of_people').val(NUMBER_OF_PEOPLE);
-                }
-                if (NUMBER_OF_SERVERS) {
-                    $('#details-number_of_servers').val(NUMBER_OF_SERVERS);
-                }
             },
 
             hostedOther: function() {
@@ -53,18 +84,6 @@ define('app/views/feedback', ['app/views/templated'],
 
             alternativeOther: function() {
                 $('#alternatives-other').textinput('enable');
-            },
-
-            nextPage: function() {
-                $('#page-one').hide();
-                $('#page-two').show();
-                $('#page-no').text('(Page 2 of 2)');
-            },
-
-            prevPage: function() {
-                $('#page-one').show();
-                $('#page-two').hide();
-                $('#page-no').text('(Page 1 of 2)');
             },
 
             sendFeedback: function(){
@@ -158,6 +177,38 @@ define('app/views/feedback', ['app/views/templated'],
                 }
             },
 
+            _selectedValue: function(el, values) {
+                var selectedIndex = el.selectedIndex - 1;
+                return selectedIndex > -1 ? values[selectedIndex] : null;
+            },
+
+            _renderFields: function() {
+                Ember.run.schedule('afterRender', this, function() {
+                    $('body').enhanceWithin();
+                });
+            },
+
+            actions: {
+                changePage: function() {
+                    this.toggleProperty('firstPage');
+                    this._renderFields();
+                },
+
+                changeSatisfaction: function() {
+                    var satisfaction = this._selectedValue(this.$('select#details-satisfied')[0], this.get('options_satisfaction'));
+                    Mist.feedbackController.changeSatisfaction(satisfaction.val);
+                },
+
+                changeDiscover: function() {
+                    var discover = this._selectedValue(this.$('select#details-discover')[0], this.get('options_discover'));
+                    Mist.feedbackController.changeDiscover(discover.val);
+                },
+            },
+
+            alternativeDiscoverObserver: function() {
+                this.set('hasAlternativeDiscover', Mist.feedbackController.detailsDiscover == 'other');
+                this._renderFields();
+            }.observes('Mist.feedbackController.detailsDiscover')
         });
     }
 );
