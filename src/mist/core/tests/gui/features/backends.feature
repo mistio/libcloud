@@ -5,7 +5,7 @@ Feature: Add second-tier backends
     Given Test user is added
     Given I am logged in to mist.core
 
-  @all-backends
+  @backend-add
   Scenario Outline:
     When I click the button "Add cloud"
     Then I expect for "new-backend-provider" panel to appear within max 2 seconds

@@ -1,15 +1,12 @@
 import random
 import os
 from pymongo import MongoClient
-from hashlib import sha256
 
 from behaving.mail import environment as behaving_mail
 from behaving.web.steps import *
 from selenium.common.exceptions import NoSuchElementException
-from selenium.webdriver.common.by import By
 
 from mist.core import config
-from mist.core.helpers import user_from_email
 
 try:
     from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR, TEST_DIR, \
@@ -27,25 +24,10 @@ def before_all(context):
     """
     Load the configuration settings and setup the context
     """
-    try:
-        user = user_from_email(EMAIL)
-        user.delete()
-    except:
-        pass
-    try:
+    if LOCAL:
         with MongoClient(config.MONGO_URI) as conn:
-            username = EMAIL
-            password = sha256(PASSWORD1).hexdigest()
             users = conn.mist.users
             users.remove({'email': EMAIL})
-            user = {'email': username,
-                    'password': password,
-                    'status': 'confirmed',
-                    'role': 'Admin'
-                    }
-            users.save(user, safe=True)
-    except:
-        pass
 
     context.browser = choose_driver()
 
@@ -81,8 +63,6 @@ def before_all(context):
 
 
 def after_step(context, step):
-    #import ipdb
-    #ipdb.set_trace()
     if step.status == 'failed':
         if DEBUG:
             import pdb

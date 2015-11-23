@@ -98,9 +98,6 @@ def step_impl(context, email):
     user_from_email(email)
 
 
-
-
-
 @then(u'I refresh the page for specific providers')
 def refresh_page(context):
     my_provider = context.browser.find_element_by_css_selector("#machine-list div.ui-block-c span.tag:first-child")
