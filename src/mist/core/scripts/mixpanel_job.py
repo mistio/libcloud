@@ -55,6 +55,8 @@ EVENTS = {
 
 #Users to be exluded
 EXCLUDED = {
+    'muzurakis@gmail.com',
+    'clopy@mist.io',
     'tester.mist.io@gmail.com',
     'clopy@unweb.me',
     'mgogoulos@gmail.com',
@@ -189,6 +191,14 @@ def push_events(start=0, mp=None):
                 })
 
             #Google Analytics
+            if etype == "session":
+                continue
+
+            if event['error']:
+                result = 'Failed'
+            else:
+                result = 'Success'
+
             user = user_from_email(email)
             params = urllib.urlencode({
                 'v': 1,
@@ -196,7 +206,7 @@ def push_events(start=0, mp=None):
                 'cid': user.get_external_id('ga'),
                 't': 'event',
                 'ec': ename,
-                'ea': ename
+                'ea': result
             })
             connection = httplib.HTTPConnection('www.google-analytics.com')
             connection.request('POST', '/collect', params)
