@@ -6,6 +6,16 @@ import subprocess
 import argparse
 import sys
 import random
+import time
+
+from ctl.general import OKGREEN, WARNING, HEADER, ATTENTION, END, FOOTER
+from ctl.general import OS_SYSTEM, K8S_VERSION, dbinit
+from ctl.general import yes_no_input, build_js, check_vagrant, handle_settings
+from ctl.vagrant import vagrant
+from ctl.kubectl import kubectl_context, kubernetes_check_status, check_initialized_pods
+from ctl.kubectl import check_kubectl_command, initialize_mist_services, find_pod_id
+from ctl.azure import azure_check
+
 
 try:
     import argcomplete
@@ -18,66 +28,74 @@ def start_mist():
     subprocess.call("./kubectl create -f ctl/kubernetes/core", shell=True)
 
 
-def build_js():
+def init_azure_environmet(env):
+    azure_check(env)
+    return 0
+
+
+def init_environment(env, interactive=False, pull=False):
     """
-    Check Nodejs, bower, grunt and build js files
-    """
-    npm_exists = os.popen("which npm").read()
-    if npm_exists:
-        print "==> npm found"
-    else:
-        print "==> You have to install nodejs and npm"
-        sys.exit(666)
-
-    print "==> Installing npm packages"
-    subprocess.call("npm install .", shell=True)
-
-    print "==> Bower installing"
-    subprocess.call("./node_modules/bower/bin/bower install --config.interactive=false", shell=True)
-
-    print "==> Grunt build"
-    subprocess.call("./node_modules/grunt-cli/bin/grunt --force && ln -fs `pwd`/dist `pwd`/src/mist.io/src/mist/io/static/dist", shell=True)
-    sys.exit(0)
-
-
-def init_environment():
-    """
-    Initialize environment (install vagrant, vagrant plugins, kubectl etc)
+    Initialize environment
     """
 
-    # Check Vagrant
-    vag_exists = os.popen("which vagrant").read()
-    if vag_exists:
-        print "==> Vagrant found"
-    else:
-        print "==> You have to install vagrant first"
-        sys.exit(666)
+    print HEADER
+    print
 
-    installed_plugins = os.popen("vagrant plugin list").read()
+    if 'azure' in env:
+        return init_azure_environmet(env)
 
-    if "vagrant-triggers" in installed_plugins:
-        print "==> vagrant-triggers plugin found"
-    else:
-        subprocess.call("vagrant plugin install vagrant-triggers", shell=True)
+    check_vagrant()
 
     print "==> Configuring settings.py"
-    subprocess.call("cp settings.kubernetes settings.py", shell=True)
+    handle_settings(interactive)
 
+    build_js(interactive)
+
+    print "==> Vagrant up"
+    vagrant(env, 'up', interactive)
+
+    check_kubectl_command(interactive)
+    kubectl_context(env)
+
+    print "==> Waiting for kubernetes services to be up and running"
+    kubernetes_check_status()
+
+    pull_docker_images = pull
+    if interactive:
+        pull_docker_images = yes_no_input("==> Pull base docker images (%shighly recommended%s)" % (ATTENTION, END))
+    if pull_docker_images:
+
+        print "==> Pulling mist/core_base docker image..."
+        vagrant(env, 'ssh -c "docker pull mist/core_base"')
+
+        print "==> Pulling mongo docker image..."
+        vagrant(env, 'ssh -c "docker pull mongo"')
+
+        print "==> Pulling mist/nginx docker image..."
+        vagrant(env, 'ssh -c "docker pull mist/nginx"')
+
+        print "==> Pulling mist/uwsgi docker image..."
+        vagrant(env, 'ssh -c "docker pull mist/uwsgi"')
+
+        print "==> Pulling mist/sockjs docker image..."
+        vagrant(env, 'ssh -c "docker pull mist/sockjs"')
+
+
+    initialize_mist_services(interactive)
+
+    print "==> Waiting for kubernetes services and pods to come up"
+    check_initialized_pods()
+
+    print
+    print "==> HOORAY"
     print "==> You are ready to go!"
+    print "==> Visit Mist.io at:"
+    print "==> %shttp://localhost:8008%s" % (ATTENTION, END)
+    print "==> %shttp://172.17.4.99:30080%s" % (ATTENTION, END)
+    print "==> To initialize admin user: %s./mistctl dbinit%s" % (ATTENTION, END)
+    print FOOTER
+
     sys.exit(0)
-
-
-def vagrant(action, environment):
-    """
-    Vagrant actions
-    """
-    path = "src/coreos-kubernetes/%s/" % environment
-    subprocess.call("cd %s && vagrant %s && cd -" % (path, action), shell=True)
-
-
-def attach(environment):
-    path = "src/coreos-kubernetes/%s/" % environment
-    print "==>Not implemented yet :("
 
 
 def update(rc, image_tag):
@@ -96,7 +114,7 @@ def restart_rc(rc):
 def status():
     import telnetlib
     host = "172.17.4.99"
-    port = 443
+    port = 8080
     t = telnetlib.Telnet()
     try:
         t.open(host, port, 5)
@@ -111,24 +129,42 @@ def status():
         sys.exit(1)
 
     subprocess.call("./kubectl get pods", shell=True)
+
+
 def main():
     main_parser = argparse.ArgumentParser(description="Command and Conquer our cluster")
     subparsers = main_parser.add_subparsers(help='action to perform', dest='action')
 
+    # INITIALIZATION OF ENVIRONMENTS
+    available_environments = [
+        'vagrant/single-node',
+        'vagrant/multi-node',
+        'azure/single-node'
+    ]
     p_init_env = subparsers.add_parser('init', description="Initialize environment")
+    group = p_init_env.add_mutually_exclusive_group()
+    group.add_argument('--env', choices=available_environments, default='vagrant/single-node',
+                       help='Which environment to initialize')
+    p_init_env.add_argument('--interactive', help="For advanced usage fallback to interactive mode",
+                            action='store_true')
+    p_init_env.add_argument('--pull', help="Force docker pull of latest images",
+                            action='store_true')
+
+    # VAGRANT WRAPPER
+    p_vagrant = subparsers.add_parser('vagrant', description="Vagrant actions")
+    group = p_vagrant.add_mutually_exclusive_group()
+    group.add_argument('--env', choices=available_environments, default='vagrant/single-node',
+                       help='Which environment to initialize')
+    p_vagrant.add_argument('vagrant_params', help="Vagrant action to perform", nargs='*')
+
+    p_dbinit = subparsers.add_parser('dbinit', description="Initialize admin user")
+
+    # BUILD JS OPTION
     p_buildjs_env = subparsers.add_parser('buildjs', description="Build Js")
+
+
     p_status_env = subparsers.add_parser('status', description='Status of the Kubernetes master and pods')
     p_start_mist_env = subparsers.add_parser('initmist', description="Start mist kubernetes services")
-
-    p_attach = subparsers.add_parser('attach', description="Attach to a running container")
-    p_vagrant = subparsers.add_parser('vagrant', description="Vagrant actions")
-    group = p_vagrant.add_argument_group('vagrant')
-    group.add_argument('vagrant_action', help="Vagrant action to perform")
-
-    vagrant_environments = ['single-node', 'multi-node']
-    for parser in [p_vagrant, p_attach]:
-        parser.add_argument('--environment', choices=vagrant_environments, default='single-node',
-                            help="Which environment to use")
 
     p_update = subparsers.add_parser('update', description="Update images of a running rc")
     group = p_update.add_argument_group('rc_update')
@@ -146,15 +182,17 @@ def main():
         argcomplete.autocomplete(main_parser)
 
     if args.action == 'init':
-        init_environment()
+        init_environment(args.env, args.interactive, args.pull)
+    elif args.action == 'dbinit':
+        uwsgi_pod = find_pod_id('uwsgi')
+        dbinit(uwsgi_pod)
     elif args.action == 'buildjs':
         build_js()
     elif args.action == 'initmist':
         start_mist()
-    elif args.action == 'attach':
-        attach(args.environment)
     elif args.action == 'vagrant':
-        vagrant(args.vagrant_action, args.environment)
+        vagrant_params = " ".join(args.vagrant_params)
+        vagrant(args.env, vagrant_params)
     elif args.action == 'update':
         update(args.rc, args.image_tag)
     elif args.action == 'restart':
