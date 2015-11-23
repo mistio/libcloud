@@ -1,30 +1,10 @@
-FROM ubuntu:14.04
+FROM quay.io/coreos/alpine-sh
 MAINTAINER mist.io <support@mist.io>
 
-RUN apt-key adv --keyserver keyserver.ubuntu.com --recv-keys F7B8CEA6056E8E56 && \
-    apt-get update && \
-    apt-get install -y htop \
-                       vim \
-                       git \
-                       python-dev \
-                       build-essential \
-                       python-virtualenv \
-                       flex \
-                       automake \
-                       bison \
-                       autoconf \
-                       libtool \
-                       pkg-config \
-                       libgcrypt11-dev \
-                       libperl-dev \
-                       librrd-dev && \
-    apt-get remove -y python-pip \
-                      python-requests \
-                      python-six && \
-    rm -rf /var/lib/apt/lists && \
-    easy_install pip
+RUN apk update && apk add gcc python python-dev py-pip py-crypto pcre pcre-dev build-base flex automake bison \
+    pkgconfig cryptsetup-libs rrdtool perl-dev ca-certificates
 
-RUN pip install setuptools==3.3
+RUN apk add uwsgi uwsgi-python
 
 ADD requirements.txt /requirements.txt
 
