@@ -86,27 +86,6 @@ provider_data = {
 # Rackspace   | RACKSPACE   | 512MB         | Default        | Default
 
 
-def scroll_down_and_wait(context, wait=3):
-    """
-    Wait for a few seconds until new images are loaded
-    :return: True if new images have been loaded, False otherwise
-    """
-    previous_scroll_height = context.browser.find_elements_by_class_name('checkbox-link')[-1].location['y']
-    context.browser.execute_script("window.scrollTo(0, %s)"
-                                   % previous_scroll_height)
-    end_time = time() + wait
-    while time() < end_time:
-        sleep(1)
-        last_image = context.browser.find_elements_by_class_name('checkbox-link')[-1]
-        scroll_height = last_image.location['y']
-        if previous_scroll_height != scroll_height:
-            if 'staroff' in last_image.get_attribute('class'):
-                return False
-            return True
-
-    return False
-
-
 @when(u"I decide which provider and image I'm going to test")
 def make_a_decision_on_provider_and_image(context, json_object=None):
     if not json_object:
@@ -116,9 +95,6 @@ def make_a_decision_on_provider_and_image(context, json_object=None):
             fp = open(context.mist_config['MP_DB_DIR'])
             json_object = json.load(fp)
             fp.close()
-
-    while scroll_down_and_wait(context):
-        pass
 
     images = context.browser.find_elements_by_class_name('staron')
     images = sorted(images, key=lambda image: image.find_element_by_tag_name('h3').text)
@@ -143,7 +119,7 @@ def make_a_decision_on_provider_and_image(context, json_object=None):
                                 image not in images_already_checked]
         while len(images_left_to_check) > 0:
             image = images_left_to_check.pop()
-            if 'coreos' in image.lower() or 'True' in image.lower():
+            if 'coreos' in image.lower() or 'true' in image.lower() or 'eee' in image.lower():
                 json_object[provider]['images_already_checked'].append(image)
             else:
                 json_object['next_image_to_check'] = image

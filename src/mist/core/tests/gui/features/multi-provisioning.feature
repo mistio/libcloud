@@ -6,9 +6,10 @@ Feature: Test all possible Images and backends
     Given I am logged in to mist.core
     Then I wait for the links in homepage to appear
     When I visit the Images page
-    And I decide which provider and image I'm going to test
-    When I focus on the "MP_MACHINE_TO_TEST" button
-    And I click the button "MP_MACHINE_TO_TEST"
+    Then I scroll down until all starred images appear
+    When I decide which provider and image I'm going to test
+    And I focus on the "MP_MACHINE_TO_TEST" button
+    Then I click the image "MP_MACHINE_TO_TEST" of provider "MP_PROVIDER_TO_TEST"
     Then I expect for "single-image-page" page to appear within max 4 seconds
     And I click the button "Create Machine"
     When I type "MP_NEW_MACHINE_NAME" in input with id "create-machine-name"
