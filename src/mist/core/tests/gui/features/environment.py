@@ -49,11 +49,12 @@ def before_all(context):
     context.mist_config['GITHUB_TEST_EMAIL'] = GITHUB_TEST_EMAIL
     context.mist_config['GITHUB_TEST_PASSWORD'] = GITHUB_TEST_PASSWORD
 
-    if not LOCAL:
-        docker_info = docker_all_in_one(flavor="io")
-        context.remote_info = docker_info
+    # if not LOCAL:
+    #     docker_info = docker_all_in_one(flavor="io")
+    #     context.remote_info = docker_info
 
-    context.mist_config['MIST_URL'] = MIST_URL if LOCAL else docker_info['URL']
+    context.mist_config['MIST_URL'] = MIST_URL
+    # if LOCAL else docker_info['URL']
 
     # this is for behaving to get the correct mail path
     context.mail_path = os.getcwd() + MAIL_PATH
@@ -80,14 +81,13 @@ def after_step(context, step):
         pass
 
 
-
 def after_all(context):
     context.browser.quit()
-    if not LOCAL:
-        node = context.remote_info['node']
-        container = context.remote_info['container']
-        node.kill(container)
-        node.remove_container(container)
+    # if not LOCAL:
+    #     node = context.remote_info['node']
+    #     container = context.remote_info['container']
+    #     node.kill(container)
+    #     node.remove_container(container)
 
 
 def get_mongo_connection():

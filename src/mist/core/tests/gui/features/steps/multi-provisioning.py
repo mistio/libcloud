@@ -3,7 +3,6 @@ import json
 import random
 
 from behave import *
-from time import time, sleep
 from mist.io.tests.gui.features.steps.general import safe_get_element_text
 
 providers_to_check = ["Azure",
@@ -126,7 +125,7 @@ def make_a_decision_on_provider_and_image(context, json_object=None):
                 json_object['next_provider_to_check'] = next_provider_to_check
                 context.mist_config['MP_MACHINE_TO_TEST'] = image
                 context.mist_config['MP_PROVIDER_TO_TEST'] = next_provider_to_check
-                context.mist_config['MP_NEW_MACHINE_NAME'] = provider_data[next_provider_to_check]["name_prefix"] + "_testmachine_" + str(random.randint(1, 10000))
+                context.mist_config['MP_NEW_MACHINE_NAME'] = provider_data[next_provider_to_check]["name_prefix"] + "TestMachine" + str(random.randint(1, 10000))
                 context.mist_config['MP_MACHINE_LOCATION'] = provider_data[next_provider_to_check]["location"]
                 context.mist_config['MP_MACHINE_LOCATION_BUTTON'] = provider_data[next_provider_to_check]["location_button_text"]
                 context.mist_config['MP_MACHINE_SIZE'] = provider_data[next_provider_to_check]["size"]
