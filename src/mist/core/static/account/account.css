@@ -659,11 +659,29 @@
     margin-top: 20px;
 }
 
-/* Rules that seem invalid
+/* Feedback Checkboxes
 -----------------------------------------------------------------------------------------------------------*/
-/*
-#user-details {
-    display: none;
+#feedback .ui-checkbox label:hover {
+    background-color: #FAF9F4;
+    color: #000000 !important;
 }
 
-*/
+#feedback .ui-checkbox label:after {
+    background-image: none !important;
+    background-color: transparent !important;
+    opacity: 1;
+    -webkit-transition: color .2s linear;
+    transition: color .2s linear;
+}
+
+#feedback .ui-checkbox label.ui-checkbox-on:after {
+    color: #000;
+}
+
+#feedback .ui-checkbox label.ui-checkbox-off:after {
+    color: #d1d1d1;
+}
+
+#feedback .ui-checkbox label.ui-checkbox-off:hover:after {
+    color: #444444 !important;
+}

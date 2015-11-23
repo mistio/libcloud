@@ -13,31 +13,7 @@ define('app/views/feedback', ['app/views/templated'],
             }),
             number_of_people: ["1-5", "6-20", "21-100", "100+"],
             number_of_servers: ["1-5", "6-20", "21-100", "100+"],
-            options_hosted: [{
-                title: 'AWS',
-                val: 'AWS'
-            }, {
-                title: 'Rackspace',
-                val: 'Rackspace'
-            }, {
-                title: 'Linode',
-                val: 'Linode'
-            }, {
-                title: 'Softlayer',
-                val: 'Softlayer'
-            }, {
-                title: 'Google Compute Engine',
-                val: 'Compute'
-            }, {
-                title: 'Digital Ocean',
-                val: 'Ocean'
-            }, {
-                title: 'Private Data Center',
-                val: 'Private'
-            }, {
-                title: 'Other',
-                val: 'other'
-            }],
+            hasExtraHosted: null,
             options_satisfaction: [{
                 title: "Excited!",
                 val: "excited"
@@ -83,8 +59,8 @@ define('app/views/feedback', ['app/views/templated'],
             }],
             hasExtraAlternative: false,
             firstPage: true,
-            canChangePage: Ember.computed('Mist.detailsController.detailsLastName', 'Mist.detailsController.detailsFirstName', 'Mist.detailsController.detailsCompanyName', 'Mist.detailsController.detailsNumOfPeople', 'Mist.detailsController.detailsNumOfServers', 'Mist.detailsController.detailsBusinessLocation', function() {
-                return Mist.detailsController.detailsLastName && Mist.detailsController.detailsFirstName && Mist.detailsController.detailsCompanyName && Mist.detailsController.detailsNumOfPeople && Mist.detailsController.detailsNumOfServers && Mist.detailsController.detailsBusinessLocation;
+            canChangePage: Ember.computed('Mist.detailsController.detailsLastName', 'Mist.detailsController.detailsFirstName', 'Mist.detailsController.detailsCompanyName', 'Mist.detailsController.detailsNumOfPeople', 'Mist.detailsController.detailsNumOfServers', 'Mist.detailsController.detailsBusinessLocation', 'Mist.feedbackController.detailsHosted.[]', function() {
+                return Mist.detailsController.detailsLastName && Mist.detailsController.detailsFirstName && Mist.detailsController.detailsCompanyName && Mist.detailsController.detailsNumOfPeople && Mist.detailsController.detailsNumOfServers && Mist.detailsController.detailsBusinessLocation && Mist.feedbackController.detailsHosted.length;
             }),
             pageTitle: Ember.computed('firstPage', function() {
                 return this.get('firstPage') ? 'Feedback (Page 1 of 2)' : 'Feedback (Page 2 of 2)';
@@ -237,7 +213,14 @@ define('app/views/feedback', ['app/views/templated'],
                 },
 
                 toggleHostedSelection: function(hosted) {
-                    console.log(hosted);
+                    var checked = $('#' + hosted).prop('checked'), val = $('#' + hosted).val();
+
+                    if (val == 'other') {
+                        this.set('hasExtraHosted', checked);
+                        this._renderFields();
+                    }
+
+                    Mist.feedbackController.changeHosted(checked, val);
                 },
 
                 changeSatisfaction: function() {
