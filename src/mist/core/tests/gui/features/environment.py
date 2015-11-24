@@ -16,7 +16,6 @@ try:
 except ImportError:
     pass
 
-from mist.io.tests.helpers.docker_utils import docker_all_in_one
 from mist.io.tests.helpers.selenium_utils import choose_driver
 
 
