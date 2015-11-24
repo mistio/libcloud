@@ -49,9 +49,9 @@ def customer_id(user):
 
 
 @Metric
-def backends(user):
-    """Get number of backends for user."""
-    return len(user.backends)
+def clouds(user):
+    """Get number of clouds for user."""
+    return len(user.clouds)
 
 
 @Metric
@@ -76,8 +76,8 @@ def machines(user):
 def mon_machines(user):
     """Get the number of monitored machines for user."""
     counter = 0
-    for backend in user.backends.values():
-        for machine in backend.machines.values():
+    for cloud in user.clouds.values():
+        for machine in cloud.machines.values():
             if machine.hasMonitoring:
                 counter += 1
     return counter

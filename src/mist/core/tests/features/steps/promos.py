@@ -25,7 +25,7 @@ promos = {}
 
 
 @given(u'promos')
-def backends_credentials(context):
+def clouds_credentials(context):
     import os
 
     global promos

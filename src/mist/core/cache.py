@@ -94,9 +94,9 @@ class CacheMiddleware(object):
                 task = MistGreenlet(self.app, job)
                 task.start()
                 result = task.get()  # self.app(environ, start_response)
-                if result == ['Backend unavailable'] or not self.cache.set(key, result):
+                if result == ['Cloud unavailable'] or not self.cache.set(key, result):
                     log.warn('Failed to update the cache for key %s' % key)
-                    start_response('503 Backend unavailable', [])
+                    start_response('503 Cloud unavailable', [])
                 else:
                     start_response('200 OK',
                                    [('Content-type', 'application/json'),])
@@ -138,18 +138,18 @@ class CacheMiddleware(object):
             if job[0] == 'update_machine_count':
                 pass
                 ## email = job[1]
-                ## backend_id = job[2]
+                ## cloud_id = job[2]
                 ## machine_count = job[3]
                 ## user = user_from_email(email)
                 ## if not user:
                     ## return False
                 ## with user.lock_n_load():
-                    ## backend = user.backends[backend_id]
-                    ## if backend.machine_count != machine_count:
-                        ## backend.machine_count = machine_count
+                    ## cloud = user.clouds[cloud_id]
+                    ## if cloud.machine_count != machine_count:
+                        ## cloud.machine_count = machine_count
                         ## total_machine_count = 0
-                        ## for b in user.backends:
-                            ## total_machine_count += user.backends[b].machine_count
+                        ## for b in user.clouds:
+                            ## total_machine_count += user.clouds[b].machine_count
                         ## user.total_machine_count = total_machine_count
                         ## log.info('updated machine count for user %s' % email)
                         ## user.save()
@@ -189,7 +189,7 @@ class MistGreenlet(Greenlet):
                 return
             result = self.app(self.environ, no_response)
             #if result.__class__ != list:
-            if result == ['Backend unavailable'] or\
+            if result == ['Cloud unavailable'] or\
               not self.cache.set(self.key, result):
                 log.warn('Failed to update the cache for key %s' % self.key)
                 log.info(result)

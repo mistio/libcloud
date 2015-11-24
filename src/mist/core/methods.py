@@ -65,25 +65,25 @@ log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
 
 
-def enable_monitoring(user, backend_id, machine_id,
+def enable_monitoring(user, cloud_id, machine_id,
                       name='', dns_name='', public_ips=None,
                       no_ssh=False, dry=False, job_id='', plugins=None,
                       deploy_async=True):
     """Enable monitoring for a machine.
 
     * Notifies monitor server to enable monitoring for machine.
-    * Adds the machine on the monitored machines dict of the backend and adds
+    * Adds the machine on the monitored machines dict of the cloud and adds
       a uuid entry in user2uuid.
     * If not no_ssh, connect to machine via SSH and deploy collectd.
 
     """
 
-    log.info("%s: Enabling monitoring for machine '%s' in backend '%s'.",
-             user.email, machine_id, backend_id)
+    log.info("%s: Enabling monitoring for machine '%s' in cloud '%s'.",
+             user.email, machine_id, cloud_id)
 
     extra_vars = _enable_monitoring_prepare(
         user,
-        backend_id=backend_id,
+        cloud_id=cloud_id,
         machine_id=machine_id,
         name=name,
         dns_name=dns_name,
@@ -111,7 +111,7 @@ def enable_monitoring(user, backend_id, machine_id,
         return ret_dict
 
     with user.lock_n_load():
-        machine = user.backends[backend_id].machines[machine_id]
+        machine = user.clouds[cloud_id].machines[machine_id]
         # reset installation status field
         machine.installation_status = InstallationStatus()
         machine.installation_status.started_at = time()
@@ -123,10 +123,10 @@ def enable_monitoring(user, backend_id, machine_id,
 
     # attempt to contact monitor server and enable monitoring for the machine
     try:
-        _enable_monitoring_monitor(user, backend_id, machine_id)
+        _enable_monitoring_monitor(user, cloud_id, machine_id)
     except Exception as exc:
         with user.lock_n_load():
-            machine = user.backends[backend_id].machines[machine_id]
+            machine = user.clouds[cloud_id].machines[machine_id]
             machine.installation_status.state = 'failed'
             machine.installation_status.error_msg = repr(exc)
             machine.installation_status.finished_at = time()
@@ -136,7 +136,7 @@ def enable_monitoring(user, backend_id, machine_id,
         raise
 
     with user.lock_n_load():
-        machine = user.backends[backend_id].machines[machine_id]
+        machine = user.clouds[cloud_id].machines[machine_id]
         if no_ssh:
             machine.installation_status.state = 'installing'
         else:
@@ -150,14 +150,14 @@ def enable_monitoring(user, backend_id, machine_id,
         if deploy_async:
             deploy = deploy.delay
         deploy(
-            user.email, backend_id, machine_id, extra_vars, job_id=job_id,
+            user.email, cloud_id, machine_id, extra_vars, job_id=job_id,
             plugins=plugins,
         )
 
     return ret_dict
 
 
-def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
+def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
                                dns_name='', public_ips=None):
     """Make all necessary checks and populate all fields in order to proceed
     to enabling monitoring for a machine. Saves the machine in the user object
@@ -166,11 +166,11 @@ def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
     """
 
     log.info("%s: Preparing machine '%s'/'%s' for monitoring.",
-             user.email, machine_id, backend_id)
+             user.email, machine_id, cloud_id)
 
     # check if monitoring already enabled
-    if machine_id in user.backends[backend_id].machines:
-        machine = user.backends[backend_id].machines[machine_id]
+    if machine_id in user.clouds[cloud_id].machines:
+        machine = user.clouds[cloud_id].machines[machine_id]
         if machine.hasMonitoring:
             raise BadRequestError("Machine already has monitoring enabled.")
 
@@ -193,8 +193,8 @@ def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
         # TODO: redirect to plans page?
 
     # if machine has an entry, just update it
-    if machine_id in user.backends[backend_id].machines:
-        machine = user.backends[backend_id].machines[machine_id]
+    if machine_id in user.clouds[cloud_id].machines:
+        machine = user.clouds[cloud_id].machines[machine_id]
     else:  # else create the machine object
         machine = Machine()
 
@@ -224,7 +224,7 @@ def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
 
     # save to db and create an entry in user2uuid
     with user.lock_n_load():
-        user.backends[backend_id].machines[machine_id] = machine
+        user.clouds[cloud_id].machines[machine_id] = machine
         uuid_entry = user.get_uuid_entry()
         if machine.uuid not in uuid_entry.machine_list:
             uuid_entry.machine_list.append(machine.uuid)
@@ -238,13 +238,13 @@ def _enable_monitoring_prepare(user, backend_id, machine_id, name='',
     }
 
 
-def _enable_monitoring_monitor(user, backend_id, machine_id):
+def _enable_monitoring_monitor(user, cloud_id, machine_id):
     """Contact monitor server to enable monitoring for machine.
     It assumes that _enable_monitoring_prepare and deployment of collectd agent
     have already taken place.
 
     """
-    machine = user.backends[backend_id].machines[machine_id]
+    machine = user.clouds[cloud_id].machines[machine_id]
     # attempt to contact monitor server and enable monitoring for the machine
     payload = {'passwd': machine.collectd_password}
     try:
@@ -278,12 +278,12 @@ def check_monitoring(user):
         custom_metrics[metric_id] = metric_dict
     monitored_machines = []
     monitored_machines_2 = {}
-    for backend_id, backend in user.backends.iteritems():
-        for machine_id, machine in backend.machines.iteritems():
+    for cloud_id, cloud in user.clouds.iteritems():
+        for machine_id, machine in cloud.machines.iteritems():
             if machine.hasMonitoring:
-                monitored_machines.append([backend_id, machine_id])
+                monitored_machines.append([cloud_id, machine_id])
                 monitored_machines_2[machine.uuid] = {
-                    'backend_id': backend_id,
+                    'cloud_id': cloud_id,
                     'machine_id': machine_id,
                     'installation_status':
                         machine.installation_status.as_dict(),
@@ -291,7 +291,7 @@ def check_monitoring(user):
                 for metric_id in machine.metrics:
                     if metric_id in custom_metrics:
                         machines = custom_metrics[metric_id]['machines']
-                        machines.append((backend_id, machine_id))
+                        machines.append((cloud_id, machine_id))
     rules = {rule_id: user.rules[rule_id].as_dict() for rule_id in user.rules}
     ret = {
         'current_plan': curr_plan_as_dict(user),
@@ -314,7 +314,7 @@ def check_monitoring(user):
     return ret
 
 
-def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
+def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
     """Disable monitoring for a machine.
 
     * Notifies monitor server to disable monitoring for machine.
@@ -326,18 +326,18 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
 
     """
 
-    log.info("%s: Disabling monitoring for machine '%s' in backend '%s'.",
-             user.email, machine_id, backend_id)
+    log.info("%s: Disabling monitoring for machine '%s' in cloud '%s'.",
+             user.email, machine_id, cloud_id)
 
     # check if machine has monitoring enabled
-    machine = user.backends[backend_id].machines[machine_id]
+    machine = user.clouds[cloud_id].machines[machine_id]
     if not machine.hasMonitoring:
         raise BadRequestError("Machine doesn't appear to have "
                               "monitoring enabled.")
 
     if not no_ssh:
         mist.core.tasks.undeploy_collectd.delay(user.email,
-                                                backend_id, machine_id)
+                                                cloud_id, machine_id)
 
     # tell monitor server to no longer monitor this uuid
     try:
@@ -359,22 +359,22 @@ def disable_monitoring(user, backend_id, machine_id, no_ssh=False):
     with user.lock_n_load():
         # delete rules
         for rule_id, rule in user.rules.items():
-            if rule.backend == backend_id and rule.machine == machine_id:
+            if rule.cloud == cloud_id and rule.machine == machine_id:
                 del user.rules[rule_id]
         # update monitoring information
-        user.backends[backend_id].machines[machine_id].hasMonitoring = False
+        user.clouds[cloud_id].machines[machine_id].hasMonitoring = False
         user.save()
 
     trigger_session_update(user.email, ['monitoring'])
 
 
-def disable_monitoring_backend(user, backend_id, no_ssh=False):
-    """Disable monitoring for all machines of specified backend."""
-    backend = user.backends[backend_id]
-    for machine_id, machine in backend.machines.items():
+def disable_monitoring_cloud(user, cloud_id, no_ssh=False):
+    """Disable monitoring for all machines of specified cloud."""
+    cloud = user.clouds[cloud_id]
+    for machine_id, machine in cloud.machines.items():
         if machine.hasMonitoring:
             try:
-                disable_monitoring(user, backend_id, machine_id,
+                disable_monitoring(user, cloud_id, machine_id,
                                    no_ssh=no_ssh)
             except Exception as exc:
                 log.error("While disabling all monitoring for %s, we got "
@@ -382,9 +382,9 @@ def disable_monitoring_backend(user, backend_id, no_ssh=False):
 
 
 def disable_monitoring_all(user, no_ssh=False):
-    """Disable monitoring for all machines of all backends."""
-    for backend_id in user.backends:
-        disable_monitoring_backend(user, backend_id, no_ssh=no_ssh)
+    """Disable monitoring for all machines of all clouds."""
+    for cloud_id in user.clouds:
+        disable_monitoring_cloud(user, cloud_id, no_ssh=no_ssh)
 
 
 def cancel_plan(user):
@@ -418,8 +418,8 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
 
     limit = plan['machine_limit']
     mon_count = 0
-    for backend in user.backends.values():
-        for machine in backend.machines.values():
+    for cloud in user.clouds.values():
+        for machine in cloud.machines.values():
             if machine.hasMonitoring:
                 mon_count += 1
     if mon_count > limit:
@@ -537,7 +537,7 @@ def _clean_monitor_metrics(user, data):
     return dict([_clean_monitor_metric(user, item) for item in data])
 
 
-def get_stats(user, backend_id, machine_id, start='', stop='', step='',
+def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
               metrics=''):
     """Get all monitor data for this machine
 
@@ -545,7 +545,7 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step='',
     machine. We send tha data to the client to draw them (js).
 
     """
-    machine = user.backends[backend_id].machines[machine_id]
+    machine = user.clouds[cloud_id].machines[machine_id]
     if not machine.hasMonitoring:
         raise MethodNotAllowedError("Machine doesn't have monitoring enabled.")
     if not machine.monitor_server:
@@ -577,7 +577,7 @@ def get_stats(user, backend_id, machine_id, start='', stop='', step='',
                     if point[1] >= machine.installation_status.started_at):
             if val is not None:
                 with user.lock_n_load():
-                    machine = user.backends[backend_id].machines[machine_id]
+                    machine = user.clouds[cloud_id].machines[machine_id]
                     if not machine.installation_status.finished_at:
                         machine.installation_status.finished_at = time()
                     machine.installation_status.activated_at = time()
@@ -612,8 +612,8 @@ def update_metric(user, metric_id, name="", unit=""):
     trigger_session_update(user.email, ['monitoring'])
 
 
-def find_metrics(user, backend_id, machine_id):
-    machine = user.backends[backend_id].machines[machine_id]
+def find_metrics(user, cloud_id, machine_id):
+    machine = user.clouds[cloud_id].machines[machine_id]
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled.")
     if not machine.monitor_server:
@@ -650,8 +650,8 @@ def find_metrics(user, backend_id, machine_id):
     return metrics
 
 
-def assoc_metric(user, backend_id, machine_id, metric_id):
-    machine = user.backends[backend_id].machines[machine_id]
+def assoc_metric(user, cloud_id, machine_id, metric_id):
+    machine = user.clouds[cloud_id].machines[machine_id]
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled")
     if metric_id in machine.metrics:
@@ -659,15 +659,15 @@ def assoc_metric(user, backend_id, machine_id, metric_id):
     if metric_id not in user.metrics:
         update_metric(user, metric_id)
     with user.lock_n_load():
-        machine = user.backends[backend_id].machines[machine_id]
+        machine = user.clouds[cloud_id].machines[machine_id]
         machine.metrics.append(metric_id)
         user.save()
     trigger_session_update(user.email, ['monitoring'])
 
 
-def disassoc_metric(user, backend_id, machine_id, metric_id):
+def disassoc_metric(user, cloud_id, machine_id, metric_id):
     with user.lock_n_load():
-        machine = user.backends[backend_id].machines[machine_id]
+        machine = user.clouds[cloud_id].machines[machine_id]
         if not machine.hasMonitoring:
             raise ForbiddenError("Machine doesn't have monitoring enabled")
         if metric_id not in user.metrics:
@@ -676,7 +676,7 @@ def disassoc_metric(user, backend_id, machine_id, metric_id):
             raise NotFoundError("Metric isn't associated with this machine")
         metric = user.metrics[metric_id]
         for rule_id, rule in user.rules.items():
-            if rule.backend == backend_id and rule.machine == machine_id:
+            if rule.cloud == cloud_id and rule.machine == machine_id:
                 if rule.metric == metric_id:
                     delete_rule(user, rule_id)
         machine.metrics.remove(metric_id)
@@ -692,8 +692,8 @@ def disassoc_metric(user, backend_id, machine_id, metric_id):
 #         for rule_id, rule in user.rules.items():
 #             if rule.metric == metric_id:
 #                 delete_rule(user, rule_id)
-#         for backend_id, backend in user.backends.items():
-#             for machine_id, machine in backend.machines.items():
+#         for cloud_id, cloud in user.clouds.items():
+#             for machine_id, machine in cloud.machines.items():
 #                 if metric_id in machine.metrics:
 #                     machine.metrics.remove(metric_id)
 #         del user.metrics[metric_id]
@@ -701,13 +701,13 @@ def disassoc_metric(user, backend_id, machine_id, metric_id):
 
 
 def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
-                          backend_id='', machine_id='', action=''):
+                          cloud_id='', machine_id='', action=''):
     if rule_id:
         # not a nodata rule
         rule = user.rules[rule_id]
-        backend_id = rule.backend
+        cloud_id = rule.cloud
         machine_id = rule.machine
-    machine = user.backends[backend_id].machines[machine_id]
+    machine = user.clouds[cloud_id].machines[machine_id]
 
     if value is None:
         # no data alert
@@ -774,7 +774,7 @@ def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
     else:
         time_ago = "just now"
     return {
-        'backend_id': backend_id,
+        'cloud_id': cloud_id,
         'machine_id': machine_id,
         'name': machine.name,
         'host': host,  # dns name or ip
@@ -789,16 +789,16 @@ def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
 
 
 def _log_alert(user, rule_id, value, triggered, timestamp, incident_id,
-               backend_id='', machine_id='', action='', **kwargs):
+               cloud_id='', machine_id='', action='', **kwargs):
     info = _alert_pretty_details(
         user, rule_id, value, triggered, timestamp,
-        backend_id, machine_id, action
+        cloud_id, machine_id, action
     )
     event_kwargs = {
         'email': user.email,
         'event_type': 'incident',
         'action': 'rule_triggered' if triggered else 'rule_untriggered',
-        'backend_id': info['backend_id'],
+        'cloud_id': info['cloud_id'],
         'machine_id': info['machine_id'],
         'condition': info['condition'],
         'state': info['state'],
@@ -814,27 +814,27 @@ def _log_alert(user, rule_id, value, triggered, timestamp, incident_id,
 
 
 def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
-                  backend_id='', machine_id='', action=''):
+                  cloud_id='', machine_id='', action=''):
     """Notify user that alert was triggered.
 
     params:
         user: The user object of the user whose alert is being triggered.
         rule_id: The id of the rule triggered. None if it's a dummy rule.
         value: The current value of the rules metric. None if no data alert.
-        backend_id, machine_id: Required iff rule_id is None.
+        cloud_id, machine_id: Required iff rule_id is None.
         action: Optional, will override the action string sent by email
         trigger: Not sure what this is, but it sure is required.
     """
 
     info = _alert_pretty_details(user, rule_id, value, triggered, timestamp,
-                                 backend_id, machine_id, action)
+                                 cloud_id, machine_id, action)
 
     if rule_id:
         # not a nodata rule
         rule = user.rules[rule_id]
-        backend_id = rule.backend
+        cloud_id = rule.cloud
         machine_id = rule.machine
-    machine = user.backends[backend_id].machines[machine_id]
+    machine = user.clouds[cloud_id].machines[machine_id]
 
     machine_link = "%s/#/machines/%s" % (config.CORE_URI, machine_id)
 
@@ -859,7 +859,7 @@ def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
                                             bcc=config.EMAIL_ALERTS_BCC)
 
 
-def _nodata_action(user, backend_id, machine_id, triggered,
+def _nodata_action(user, cloud_id, machine_id, triggered,
                    notification_level, timestamp, incident_id):
     """This is called when a nodata rule is triggered or when there is no data
     for a user defined rule."""
@@ -870,12 +870,12 @@ def _nodata_action(user, backend_id, machine_id, triggered,
         action = "Alert"
     if notification_level in (0, NOTIFICATION_THRESHOLD):
         _log_alert(user, None, None, triggered, timestamp, incident_id,
-                   backend_id, machine_id, action)
+                   cloud_id, machine_id, action)
     if triggered and notification_level == NOTIFICATION_THRESHOLD:
-        disable_monitoring(user, backend_id, machine_id, no_ssh=True)
+        disable_monitoring(user, cloud_id, machine_id, no_ssh=True)
         # extra log for disable_monitoring call to close all incidents
         log_event(user.email, 'incident', 'disable_monitoring',
-                  backend_id=backend_id, machine_id=machine_id,
+                  cloud_id=cloud_id, machine_id=machine_id,
                   incident_id=incident_id)
 
     _alert_action(
@@ -885,16 +885,16 @@ def _nodata_action(user, backend_id, machine_id, triggered,
         triggered=triggered,
         timestamp=timestamp,
         incident_id=incident_id,
-        backend_id=backend_id,
+        cloud_id=cloud_id,
         machine_id=machine_id,
         action=action
     )
 
 
-def rule_triggered(user, backend_id, machine_id, rule_id,
+def rule_triggered(user, cloud_id, machine_id, rule_id,
                    value, triggered, timestamp, notification_level,
                    incident_id):
-    machine = user.backends[backend_id].machines[machine_id]
+    machine = user.clouds[cloud_id].machines[machine_id]
     if not machine.hasMonitoring:
         raise NotFoundError("Machine doesn't have monitoring enabled.")
     # Check for nodata alerts
@@ -903,7 +903,7 @@ def rule_triggered(user, backend_id, machine_id, rule_id,
             log.info("NoData rule triggered for user %s.", user.email)
         else:
             log.info("NoData rule: back to normal")
-        return _nodata_action(user, backend_id, machine_id, triggered,
+        return _nodata_action(user, cloud_id, machine_id, triggered,
                               notification_level, timestamp, incident_id)
     if rule_id not in user.rules:
         raise NotFoundError("Rule '%s'." % rule_id)
@@ -921,7 +921,7 @@ def rule_triggered(user, backend_id, machine_id, rule_id,
         if triggered:
             if notification_level == 0:
                 try:
-                    output = ssh_command(user, backend_id, machine_id,
+                    output = ssh_command(user, cloud_id, machine_id,
                                          machine.public_ips[0], rule.command)
                 except:
                     _log_alert(user, rule_id, value, triggered, timestamp,
@@ -943,7 +943,7 @@ def rule_triggered(user, backend_id, machine_id, rule_id,
                 log.info("Rebooting machine with uuid '%s' for user '%s'.",
                          machine.uuid, user.email)
                 try:
-                    reboot_machine(user, rule.backend, rule.machine)
+                    reboot_machine(user, rule.cloud, rule.machine)
                 except Exception as exc:
                     _log_alert(user, rule_id, value, triggered, timestamp,
                                incident_id, error="Couldn't reboot machine.")
@@ -964,7 +964,7 @@ def rule_triggered(user, backend_id, machine_id, rule_id,
                 log.info("Destroying machine with uuid '%s' for user '%s'.",
                          machine.uuid, user.email)
                 try:
-                    destroy_machine(user, rule.backend, rule.machine)
+                    destroy_machine(user, rule.cloud, rule.machine)
                 except Exception as exc:
                     _log_alert(user, rule_id, value, triggered, timestamp,
                                incident_id, error="Couldn't destroy machine.")
@@ -986,7 +986,7 @@ def rule_triggered(user, backend_id, machine_id, rule_id,
 def delete_rule(user, rule_id):
     """Delete a rule."""
     rule = user.rules[rule_id]
-    machine = user.backends[rule.backend].machines[rule.machine]
+    machine = user.clouds[rule.cloud].machines[rule.machine]
 
     # Remove from monitor server.
     uri = "%s/machines/%s/rules/%s" % \
@@ -1001,13 +1001,13 @@ def delete_rule(user, rule_id):
     trigger_session_update(user.email, ['monitoring'])
 
 
-def add_rule(user, backend_id, machine_id, metric_id, operator, value, action,
+def add_rule(user, cloud_id, machine_id, metric_id, operator, value, action,
              command='', aggregate='all', reminder_offset=0):
     """Create a new rule."""
-    machine = user.backends[backend_id].machines[machine_id]
+    machine = user.clouds[cloud_id].machines[machine_id]
     # update rule locally
     rule = Rule()
-    rule.backend = backend_id
+    rule.cloud = cloud_id
     rule.machine = machine_id
     rule.metric = metric_id
     rule.operator = operator
@@ -1065,7 +1065,7 @@ def _push_rule(user, rule_id):
     This is called whenever updating or adding a new rule.
     """
     rule = user.rules[rule_id]
-    machine = user.backends[rule.backend].machines[rule.machine]
+    machine = user.clouds[rule.cloud].machines[rule.machine]
     payload = {
         'metric': rule.metric,  # aka metric_id
         'operator': rule.operator,
@@ -1217,7 +1217,7 @@ def remove_enterprise_plan(user):
 
 def list_tags(user, resource_type, **kwargs):
     "List tags for specified resource_type"
-    backend_id = kwargs.get('backend_id')
+    cloud_id = kwargs.get('cloud_id')
     machine_id = kwargs.get('machine_id')
     tags = user.get_tags_for_resource_type(resource_type=resource_type, **kwargs)
     tags = [{tag.get('tag_id'):tag.get('value')} for tag in tags]
@@ -1251,7 +1251,7 @@ def set_tags(user, tags, resource_type, **kwargs):
     if config.SAVE_TAGS_ON_PROVIDER:
         try:
         # set in the provider
-            mist.io.methods.set_machine_tags(user, kwargs.get('backend_id'), kwargs.get('machine_id'), tags)
+            mist.io.methods.set_machine_tags(user, kwargs.get('cloud_id'), kwargs.get('machine_id'), tags)
         except:
             pass
     tags = list_tags(user, resource_type='machine', **kwargs)
@@ -1277,7 +1277,7 @@ def set_tag(user, tag_key, tag_value, resource_type, **kwargs):
         tag_obj.email = user.email
         tag_obj.resource_type = resource_type
         tag_obj.machine_id = kwargs.get('machine_id')
-        tag_obj.backend_id = kwargs.get('backend_id')
+        tag_obj.cloud_id = kwargs.get('cloud_id')
         tag_obj.create()
     return {tag_obj.tag_id: tag_obj.value}
 
@@ -1394,16 +1394,16 @@ def edit_script(user, script_id, new_name, new_description):
     # trigger_session_update(user.email, ['scripts'])
 
 
-def run_script(user, script_id, backend_id, machine_id, params=None):
+def run_script(user, script_id, cloud_id, machine_id, params=None):
     script = user.get_script(script_id)
     job_id = uuid.uuid4().hex
     mist.core.tasks.run_script.delay(user.email, script_id,
-                                     backend_id, machine_id, params=params,
+                                     cloud_id, machine_id, params=params,
                                      job_id=job_id)
     return job_id
 
 
-def deploy_and_assoc_python_plugin_from_script(user, backend_id, machine_id,
+def deploy_and_assoc_python_plugin_from_script(user, cloud_id, machine_id,
                                                script_id, host):
     script = user.get_script(script_id)
     if script.exec_type != 'collectd_python_plugin':
@@ -1416,13 +1416,13 @@ def deploy_and_assoc_python_plugin_from_script(user, backend_id, machine_id,
     plugin_id = re.sub('^_', '', plugin_id)
     plugin_id = re.sub('_$', '', plugin_id)
     ret = mist.io.methods.deploy_python_plugin(
-        user, backend_id, machine_id, plugin_id,
+        user, cloud_id, machine_id, plugin_id,
         script.extra.get('value_type', 'gauge'), script.script, host
     )
     metric_id = ret['metric_id']
     update_metric(user, metric_id=metric_id,
                   name=script.name, unit=script.extra.get('value_unit', ''))
-    assoc_metric(user, backend_id, machine_id, metric_id)
+    assoc_metric(user, cloud_id, machine_id, metric_id)
     return ret
 
 
