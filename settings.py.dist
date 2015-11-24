@@ -46,9 +46,9 @@
 ## them as issues to github (mist.core.scripts.gh_exc)
 # GITHUB_BOT_TOKEN = ""
 
-# BACKENDS = {}
+# CLOUDS = {}
 # KEYPAIRS = {}
-# BACKEND_KEYS = {
+# CLOUD_KEYS = {
     # 'EC2': {
         # 'api_key' : '',
         # 'api_secret' : ''

@@ -16,10 +16,10 @@ spec:
       volumes:
         - name: src
           hostPath:
-            path: /mist.core/src/mist.monitor
+            path: /home/core/mist.core/src/mist.monitor
       containers:
         - name: uwsgi
-          image: mist/monitor
+          image: quay.io/mistops/monitor
           ports:
             - containerPort: 80
           volumeMounts:

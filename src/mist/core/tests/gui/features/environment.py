@@ -1,13 +1,11 @@
 import random
 import os
 from pymongo import MongoClient
-from hashlib import sha256
 
 from behaving.mail import environment as behaving_mail
 from behaving.web.steps import *
 
 from mist.core import config
-from mist.core.helpers import user_from_email
 
 try:
     from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR, \
@@ -27,25 +25,10 @@ def before_all(context):
     :param context:
     :return:
     """
-    try:
-        user = user_from_email(EMAIL)
-        user.delete()
-    except:
-        pass
-    try:
+    if LOCAL:
         with MongoClient(config.MONGO_URI) as conn:
-            username = EMAIL
-            password = sha256(PASSWORD1).hexdigest()
             users = conn.mist.users
             users.remove({'email': EMAIL})
-            user = {'email': username,
-                    'password': password,
-                    'status': 'confirmed',
-                    'role': 'Admin'
-                    }
-            users.save(user, safe=True)
-    except:
-        pass
 
     context.browser = choose_driver()
 
@@ -64,11 +47,7 @@ def before_all(context):
     context.mist_config['GITHUB_TEST_EMAIL'] = GITHUB_TEST_EMAIL
     context.mist_config['GITHUB_TEST_PASSWORD'] = GITHUB_TEST_PASSWORD
 
-    if not LOCAL:
-        docker_info = docker_all_in_one(flavor="io")
-        context.remote_info = docker_info
-
-    context.mist_config['MIST_URL'] = MIST_URL if LOCAL else docker_info['URL']
+    context.mist_config['MIST_URL'] = MIST_URL
 
     # this is for behaving to get the correct mail path
     context.mail_path = os.getcwd() + MAIL_PATH
@@ -88,11 +67,6 @@ def after_step(context, step):
 
 def after_all(context):
     context.browser.quit()
-    if not LOCAL:
-        node = context.remote_info['node']
-        container = context.remote_info['container']
-        node.kill(container)
-        node.remove_container(container)
 
 
 def get_mongo_connection():

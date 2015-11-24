@@ -17,7 +17,7 @@ ADMIN_EMAIL = 'mockadmin@mist.io'
 ADMIN_PASS = 'mockadminpass'
 TEST_EMAIL = 'tester@mist.io'
 TEST_PASS = 'test_pass'
-scenarios = ["login", "backends", "keys", "machines", "images", "sso"]
+scenarios = ["login", "clouds", "keys", "machines", "images", "sso"]
 
 
 def get_mongo_connection():
@@ -60,7 +60,7 @@ def create_feature_user(feature):
     user = {'email'   : feature + ADMIN_EMAIL,
             'password': sha256(feature + ADMIN_PASS).hexdigest(),
             'status'  : 'confirmed',
-            'backends': {},
+            'clouds': {},
             'keypairs': {},
             'role'    : 'Admin'
             }

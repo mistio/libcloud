@@ -126,3 +126,11 @@ def handle_settings(interactive=False):
 
 def dbinit(uwsgi_id):
     subprocess.call('./kubectl exec -it %s dbinit' % uwsgi_id, shell=True)
+
+
+def open_ui():
+    url = "http://172.17.4.99:8080/api/v1/proxy/namespaces/kube-system/services/kube-ui"
+    if sys.platform == 'darwin':
+        subprocess.call("open %s" % url, shell=True)
+    else:
+        subprocess.call("xdg-open %s" % url, shell=True)

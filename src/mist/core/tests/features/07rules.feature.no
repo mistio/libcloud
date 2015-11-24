@@ -11,7 +11,7 @@ Feature: Rules
     Scenario: Feature prerequisites
 
         Given credentials
-        Given a EC2 backend
+        Given a EC2 cloud
         Given a key named "Testing Key"
         Given a EC2 machine named "Monitored-machine" using key "Testing Key"
         
