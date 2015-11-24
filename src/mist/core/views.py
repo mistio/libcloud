@@ -1058,6 +1058,9 @@ def reset_password(request):
     """
     params = params_from_request(request)
     key = params.get('key')
+    if not key:
+        raise BadRequestError("Reset password token is missing")
+
     session = request.environ['beaker.session']
     if 'email' in session:
         # User is still logged in. First logout and then redirect here
@@ -1065,7 +1068,10 @@ def reset_password(request):
                                                     "reset_password_key",
                                                     key)
         raise RedirectError(logout_redirect_url)
-    (token, email) = decrypt(key, config.SECRET).split(':')
+    try:
+        (token, email) = decrypt(key, config.SECRET).split(':')
+    except:
+        raise BadRequestError("Invalid reset password token.")
     user = user_from_email(email)
     if user.status != 'confirmed':
         # this shouldn't ever happen, but still...

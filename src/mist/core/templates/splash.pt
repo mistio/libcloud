@@ -17,7 +17,7 @@
     <script tal:condition="token|nothing" tal:content="string: var PROMO_TOKEN='${token}'" />
     <script tal:condition="csrf_token|nothing" tal:content="string: var CSRF_TOKEN=${csrf_token}" />
     <script tal:condition="service|nothing" tal:content="string: var SERVICE=${service}" />
-    <script tal:condition="return_to|nothing" tal:content="string: var RETURN_TO=${return_to}" />
+    <script tal:condition="return_to|nothing" tal:content="string: var RETURN_TO='${return_to}'" />
     <script tal:condition="pw_reset|nothing" tal:content="string: var PW_RESET=${pw_reset}" />
     <script tal:condition="pw_set|nothing" tal:content="string: var PW_SET=${pw_set}" />
     <script tal:condition="login|nothing" tal:content="string: var LOGIN=${login}" />
