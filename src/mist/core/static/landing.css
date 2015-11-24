@@ -185,14 +185,11 @@ nav a.button-collapse i {
 /* Banner */
 
 #banner {
-    /*background-color: #899;*/
     background-color: #f2f2f2;
-    /*color: #fff;*/
     color: #444;
     overflow: hidden;
     padding: 0;
     min-height: 600px;
-    transition: height 0.5s ease;
 }
 
 #banner h2 {
@@ -285,6 +282,30 @@ nav a.button-collapse i {
     opacity: 1;
 }
 
+/* gif - How it works */
+.gif-area {
+    position: relative;
+}
+
+a.play-btn {
+    height: 6rem;
+    background-color: rgba(0, 0, 0, 0.54); 
+    border-radius: 100px;
+    text-align: center;
+    opacity: 0;
+    position: absolute;
+    width: 6rem;
+    left: calc(50% - 3rem);
+    top: calc(50% - 3rem);    
+    z-index: 2;
+    -webkit-transition: opacity 1s;
+    transition: opacity 1s;
+    color: #fff;
+}
+
+.gif-area:hover a.play-btn {
+    opacity: 1;
+}
 
 /* Partners */
 
@@ -355,6 +376,21 @@ nav a.button-collapse i {
 #team .card .card-content p {
     opacity: 0.54;
     font-size: .9em;
+}
+
+#team .card .card-action .fa-lin:before,
+#mentors .card .card-action .fa-lin:before {
+    content: "\f0e1";
+}
+
+#team .card .card-action .fa-tw:before,
+#mentors .card .card-action .fa-tw:before {
+    content: "\f099";
+}
+
+#team .card .card-action .fa-gt:before,
+#mentors .card .card-action .fa-gt:before {
+    content: "\f09b";
 }
 
 /* Bottom sign up */

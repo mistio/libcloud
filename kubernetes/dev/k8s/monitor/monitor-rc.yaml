@@ -1,0 +1,27 @@
+kind: ReplicationController
+apiVersion: v1
+metadata:
+  name: monitor
+spec:
+  replicas: 1
+  selector:
+    app: uwsgi
+    component: monitor
+  template:
+    metadata:
+      labels:
+        app: uwsgi
+        component: monitor
+    spec:
+      volumes:
+        - name: src
+          hostPath:
+            path: /home/core/mist.core/src/mist.monitor
+      containers:
+        - name: uwsgi
+          image: quay.io/mistops/monitor
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: src
+              mountPath: /mist.monitor
