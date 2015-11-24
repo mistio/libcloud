@@ -11,7 +11,7 @@ existing_email = 'mgogoulos@gmail.com'
 existing_password = 'markos'
 new_email = 'mgogoulos2@gmail.com'
 new_password = 'sasa'
-testing_provider = 'Linode' #can also be any value from the backends list
+testing_provider = 'Linode' #can also be any value from the clouds list
 testing_provider_api = '123'
 testing_provider_secret = '456'
 
@@ -31,7 +31,7 @@ def main():
     generic_checks(browser)
     user_checks(browser)
     key_checks(browser)
-    backend_checks(browser)
+    cloud_checks(browser)
     logout_check(browser)
     show_results(browser)
 
@@ -123,38 +123,38 @@ def key_checks(browser):
         show_error('key does not appear on listing!')
 
 
-def backend_checks(browser):
+def cloud_checks(browser):
     global tests
-    #TEST: check add backend
+    #TEST: check add cloud
     tests+=1
     browser.visit(MIST_URL)
-    backends = len(browser.find_by_css('#backend-buttons a'))
-    browser.find_by_css('#add-backend-button').click()
-    browser.find_by_css('.select-backend-collapsible').click()
+    clouds = len(browser.find_by_css('#cloud-buttons a'))
+    browser.find_by_css('#add-cloud-button').click()
+    browser.find_by_css('.select-cloud-collapsible').click()
     time.sleep(2)
     browser.find_link_by_text(testing_provider).click()
-    browser.find_by_css('#create-backend-key')[0].fill(testing_provider_api)
-    browser.find_by_css('#create-backend-secret')[0].fill(testing_provider_secret)
-    browser.find_by_css('#create-backend-ok')[0].click()
-    if len(browser.find_by_css('#backend-buttons a')) != backends+1:
-        show_error('backend not added')
+    browser.find_by_css('#create-cloud-key')[0].fill(testing_provider_api)
+    browser.find_by_css('#create-cloud-secret')[0].fill(testing_provider_secret)
+    browser.find_by_css('#create-cloud-ok')[0].click()
+    if len(browser.find_by_css('#cloud-buttons a')) != clouds+1:
+        show_error('cloud not added')
 
-    backend = ''
-    for a in browser.find_by_css('#backend-buttons a'):
+    cloud = ''
+    for a in browser.find_by_css('#cloud-buttons a'):
         if a.find_by_tag('span')[1].value == testing_provider:
-            backend = a
+            cloud = a
             break
-    if backend:
-        #TEST: check delete backend
+    if cloud:
+        #TEST: check delete cloud
         tests+=1
-        backend.click()
-        browser.find_by_css('#backend-delete').click()
+        cloud.click()
+        browser.find_by_css('#cloud-delete').click()
         time.sleep(2)
-        browser.find_by_css('#backend-delete-confirm button')[0].click()
-        if len(browser.find_by_css('#backend-buttons a')) !=backends:
-            show_error('backend not deleted')
+        browser.find_by_css('#cloud-delete-confirm button')[0].click()
+        if len(browser.find_by_css('#cloud-buttons a')) !=clouds:
+            show_error('cloud not deleted')
     else:
-        show_error('backend does not appear on listing!')
+        show_error('cloud does not appear on listing!')
 
 
 def logout_check(browser):
@@ -185,7 +185,7 @@ if __name__ == "__main__":
 #TESTS TO ADD:
 #signup: check email, ensure invitation is receive
 #password reset (forgot password)
-#add backend /delete
+#add cloud /delete
 #machines/images received
 #create machine
 #ssh command with key worked

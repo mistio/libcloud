@@ -37,7 +37,7 @@ class ShellHubWorker(mist.io.hub.shell.ShellHubWorker):
                 capture = mist.core.model.ShellCapture()
                 capture.email = self.user.email
                 capture.capture_id = self.uuid
-                capture.backend_id = self.params['backend_id']
+                capture.cloud_id = self.params['cloud_id']
                 capture.machine_id = self.params['machine_id']
                 capture.key_id = self.params.get('key_id')
                 capture.host = self.params['host']

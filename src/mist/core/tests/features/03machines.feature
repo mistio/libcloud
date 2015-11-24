@@ -11,7 +11,7 @@ Feature: Machines
     @machine-actions
     @machine-key-association
     Scenario: Create Machine
-        When I click the "Add backend" button
+        When I click the "Add cloud" button
         And I wait for 1 seconds
         And I click the "Select provider" button
         And I wait for 1 seconds
@@ -20,7 +20,7 @@ Feature: Machines
         And I use my "EC2" credentials
         And I click the "Add" button
         And I wait for 1 seconds
-            Then I should see the "EC2 AP NORTHEAST" Backend added within 30 seconds
+            Then I should see the "EC2 AP NORTHEAST" Cloud added within 30 seconds
 
         When I wait for 3 seconds
         And I click the "Keys" button
@@ -76,7 +76,7 @@ Feature: Machines
         When I visit mist.io
             Then I should see "mist.io"
         And I wait for 3 seconds
-        When I click the "Add backend" button
+        When I click the "Add cloud" button
         And I click the "Select provider" button
         And I click the link with text that contains "Bare Metal"
         And I wait for 1 seconds
@@ -86,7 +86,7 @@ Feature: Machines
         And I click the link with text that contains "$key_name"
         And I click the "Add" button
         And I wait for 4 seconds
-            Then I should see the Bare Metal Backend added within 30 seconds
+            Then I should see the Bare Metal Cloud added within 30 seconds
 
 
     @web

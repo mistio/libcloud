@@ -16,10 +16,10 @@ from mist.core.helpers import get_log_events
 # Events to be pushed.
 EVENTS = {
     'request': (
-        'add_backend',
-        'delete_backend',
-        'enable_backend',
-        'disable_backend',
+        'add_cloud',
+        'delete_cloud',
+        'enable_cloud',
+        'disable_cloud',
         'generate_keypair',
         'add_key',
         'delete_key',
@@ -135,12 +135,12 @@ def push_user(user,mp=None):
         '$first_name': user.first_name,
         '$last_name': user.last_name,
         'Status': user.status,
-        'Backends': len(user.backends),
+        'Clouds': len(user.clouds),
         'Keypairs': len(user.keypairs),
         'Machines': user.total_machine_count,
         'Monitored': sum([machine.hasMonitoring
-                          for backend in user.backends.values()
-                          for machine in backend.machines.values()]),
+                          for cloud in user.clouds.values()
+                          for machine in cloud.machines.values()]),
         'Rules': len(user.rules),
         'Registration date': nice_date(user.registration_date),
         'Activation date': nice_date(user.activation_date),

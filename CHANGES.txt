@@ -41,8 +41,8 @@
 
 - fix mongo and memcache deployment issues
 - add alert functionality
-- add support for backend autocompletion
-- sanitizing delete backend (del vs. pop)
+- add support for cloud autocompletion
+- sanitizing delete cloud (del vs. pop)
 - disable monitoring and delete rules when destroying a machine
 - add dummy auth for mist-alert triggers
 - add placeholders for actionable monitoring ;-)
@@ -51,7 +51,7 @@
 0.9.7 [2013-05-13]
 ------------------
 
-- get provider title safely in add_backend
+- get provider title safely in add_cloud
 - css fix in manage ui
 - get real ip in exception log
 - fix forgot password retval when user is none
@@ -74,7 +74,7 @@
 - Persistent rules
 - Fix run time library path for gevent
 - Added a 2nd metrics server for backup
-- Limit monitoring to 3 machines per backend
+- Limit monitoring to 3 machines per cloud
 
 
 0.9.4
