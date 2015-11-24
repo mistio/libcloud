@@ -243,6 +243,10 @@ def params_from_request(request):
         params = request.json_body
     except:
         params = request.params
+    if "backend_id" in params:
+        params['cloud_id'] = params.pop('backend_id')
+    if "backend" in params:
+        params['cloud'] = params.pop('backend')
     return params
 
 
