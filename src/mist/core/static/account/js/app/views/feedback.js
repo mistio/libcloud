@@ -223,6 +223,21 @@ define('app/views/feedback', ['app/views/templated'],
                     Mist.feedbackController.changeHosted(checked, val);
                 },
 
+                changeCountry: function() {
+                    var country = this._selectedValue(this.$('select#details-country')[0], this.get('countries'));
+                    Mist.detailsController.changeCountry(country);
+                },
+
+                changeNumOfPeople: function() {
+                    var numOfPeople = this._selectedValue(this.$('select#details-num-of-people')[0], this.get('number_of_people'));
+                    Mist.detailsController.changeNumOfPeople(numOfPeople);
+                },
+
+                changeNumOfServers: function() {
+                    var numOfServers = this._selectedValue(this.$('select#details-num-of-servers')[0], this.get('number_of_servers'));
+                    Mist.detailsController.changeNumOfServers(numOfServers);
+                },
+
                 changeSatisfaction: function() {
                     var satisfaction = this._selectedValue(this.$('select#details-satisfied')[0], this.get('options_satisfaction'));
                     Mist.feedbackController.changeSatisfaction(satisfaction.val);

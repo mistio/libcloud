@@ -2,7 +2,7 @@ define('app/controllers/feedback', [
     'ember',
     ],
     /**
-     * Details Controller
+     * Feedback Controller
      *
      * @returns Class
      */
@@ -18,6 +18,7 @@ define('app/controllers/feedback', [
             extraAlternative: null,
             detailsImprove: null,
             formReady: null,
+            savingDetails: false,
 
             changeHosted: function(checked, val) {
                 if (checked) {
@@ -53,6 +54,18 @@ define('app/controllers/feedback', [
                     formReady = true;
                 }
 
+                if (this.get('detailsDiscover') == 'other' && !this.get('extraDiscover')) {
+                    formReady = false;
+                }
+
+                if (this.get('detailsAlternative') == 'other' && !this.get('extraAlternative')) {
+                    formReady = false;
+                }
+
+                if (this.get('savingDetails')) {
+                    formReady = false;
+                }
+
                 this.set('formReady', formReady);
             },
 
@@ -66,7 +79,7 @@ define('app/controllers/feedback', [
 
             formObserver: function () {
                 Ember.run.once(this, 'updateFormReady');
-            }.observes('detailsSatisfaction', 'detailsDiscover', 'detailsAlternative', 'detailsImprove')
+            }.observes('detailsSatisfaction', 'detailsDiscover', 'extraDiscover', 'detailsAlternative', 'extraAlternative', 'detailsImprove')
         });
     }
 );

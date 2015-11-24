@@ -36,22 +36,26 @@
 
 /* Collapsible
 -----------------------------------------------------------------------------------------------------------*/
-#account-page .ui-collapsible {
+#account-page .ui-collapsible,
+#feedback-page .ui-collapsible {
     margin: 10px 0 20px;
 }
 #account-page .ui-collapsible .ajax-loader {
     display: inline;
     float: right;
 }
-#account-page .ui-collapsible .ui-collapsible-heading a {
+#account-page .ui-collapsible .ui-collapsible-heading a,
+#feedback-page .ui-collapsible .ui-collapsible-heading a {
     background-color: #d4d4d4;
     border: none;
     padding: 20px 70px 16px !important;
 }
-#account-page .ui-collapsible .ui-collapsible-heading a:hover {
+#account-page .ui-collapsible .ui-collapsible-heading a:hover,
+#feedback-page .ui-collapsible .ui-collapsible-heading a:hover {
     color: #474747 !important;
 }
-#account-page .ui-collapsible .ui-collapsible-content {
+#account-page .ui-collapsible .ui-collapsible-content,
+#feedback-page .ui-collapsible .ui-collapsible-content {
     background-color: #faf9f4;
     padding: 10px 20px !important;
 }
@@ -454,6 +458,13 @@
     width: 100%;
 }
 
+#page-one:after,
+#page-two:after {
+    content: '';
+    display: table;
+    clear: both;
+}
+
 #label-no-longer {
     padding-left: 10px;
     padding-top: 10px;
@@ -664,6 +675,7 @@
 #feedback .ui-checkbox label:hover {
     background-color: #FAF9F4;
     color: #000000 !important;
+    border-color: #FAF9F4;
 }
 
 #feedback .ui-checkbox label:after {
