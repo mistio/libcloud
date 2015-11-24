@@ -89,14 +89,14 @@
                                     AWS
                                 </label>
 
-                                <input id="hostedRackspace" name="hostedRackspace" type="checkbox" value="Rackspace" checked={{is-contained 'Rackspace' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedRackspace" on="change" target=view}}>
-                                <label for="hostedRackspace" data-corners="false">
-                                    Rackspace
+                                <input id="hostedCompute" name="hostedCompute" type="checkbox" value="Compute" checked={{is-contained 'Compute' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedCompute" on="change" target=view}}>
+                                <label for="hostedCompute" data-corners="false">
+                                    Google Compute Engine
                                 </label>
 
-                                <input id="hostedLinode" name="hostedLinode" type="checkbox" value="Linode" checked={{is-contained 'Linode' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedLinode" on="change" target=view}}>
-                                <label for="hostedLinode" data-corners="false">
-                                    Linode
+                                <input id="hostedAzure" name="hostedAzure" type="checkbox" value="Azure" checked={{is-contained 'Azure' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedAzure" on="change" target=view}}>
+                                <label for="hostedAzure" data-corners="false">
+                                    Azure
                                 </label>
 
                                 <input id="hostedSoftlayer" name="hostedSoftlayer" type="checkbox" value="SoftLayer" checked={{is-contained 'SoftLayer' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedSoftlayer" on="change" target=view}}>
@@ -104,14 +104,19 @@
                                     Softlayer
                                 </label>
 
-                                <input id="hostedCompute" name="hostedCompute" type="checkbox" value="Compute" checked={{is-contained 'Compute' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedCompute" on="change" target=view}}>
-                                <label for="hostedCompute" data-corners="false">
-                                    Google Compute Engine
+                                <input id="hostedRackspace" name="hostedRackspace" type="checkbox" value="Rackspace" checked={{is-contained 'Rackspace' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedRackspace" on="change" target=view}}>
+                                <label for="hostedRackspace" data-corners="false">
+                                    Rackspace
                                 </label>
 
                                 <input id="hostedOcean" name="hostedOcean" type="checkbox" value="Ocean" checked={{is-contained 'Ocean' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedOcean" on="change" target=view}}>
                                 <label for="hostedOcean" data-corners="false">
                                     Digital Ocean
+                                </label>
+
+                                <input id="hostedLinode" name="hostedLinode" type="checkbox" value="Linode" checked={{is-contained 'Linode' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedLinode" on="change" target=view}}>
+                                <label for="hostedLinode" data-corners="false">
+                                    Linode
                                 </label>
 
                                 <input id="hostedPrivate" name="hostedPrivate" type="checkbox" value="Private" checked={{is-contained 'Private' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedPrivate" on="change" target=view}}>
