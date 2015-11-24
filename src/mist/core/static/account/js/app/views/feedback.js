@@ -7,7 +7,7 @@ define('app/views/feedback', ['app/views/templated'],
      */
     function(TemplatedView) {
         return App.FeedbackView = TemplatedView.extend({
-            templateName: 'feedback',
+            layoutName: 'feedback',
             countries: Ember.computed(function() {
                 return Mist.countries;
             }),

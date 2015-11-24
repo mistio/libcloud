@@ -10,11 +10,11 @@ define('app/views/user_menu', ['ember', 'md5'],
 
         return App.UserMenuComponent = Ember.Component.extend({
 
-            // 
+            //
             // Properties
-            // 
-             
-            templateName: 'user_menu',
+            //
+
+            layoutName: 'user_menu',
             isNotCore: !IS_CORE,
             accountUrl: '/account',
             gravatarURL: EMAIL && ('https://www.gravatar.com/avatar/' + md5(EMAIL) + '?d=' +
@@ -27,7 +27,7 @@ define('app/views/user_menu', ['ember', 'md5'],
             }),
 
 
-            // 
+            //
             // Actions
             //
 

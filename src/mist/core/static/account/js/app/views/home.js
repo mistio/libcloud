@@ -10,7 +10,7 @@ define('app/views/home', ['app/views/templated'],
             //
             //  Properties
             //
-            templateName: 'home',
+            layoutName: 'home',
             countries: Ember.computed(function() {
                 return Mist.countries;
             }),

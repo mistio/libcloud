@@ -539,6 +539,14 @@
     clear: left;
 }
 
+@media only screen and  (max-width: 500px) {
+    #next-page,
+    #prev-page,
+    #send-feedback {
+        width: 100px;
+    }
+}
+
 #details-improve {
     min-height: 165.188px !important;
 }
