@@ -458,6 +458,23 @@ class User(mist.io.model.User):
     def __ne__(self, other):
         return not self.__eq__(other)
 
+    def get_id(self):
+        return str(self._dict['_id'])
+
+    def get_from_id(self, oid):
+        if isinstance(oid, basestring):
+            oid = ObjectId(oid)
+        return self.get_from_field('_id', oid)
+
+    def get_external_id(self, service):
+        return mist.core.helpers.encrypt2(self.get_id(), key_salt=service,
+                                          no_iv=True)
+
+    def get_from_external_id(self, oid, service):
+        return self.get_from_id(mist.core.helpers.decrypt2(
+            oid, key_salt=service, no_iv=True
+        ))
+
 
 def get_all_users(mongo_uri=None):
     conn = MongoClient(mongo_uri or config.MONGO_URI)

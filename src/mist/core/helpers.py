@@ -6,6 +6,8 @@ import tarfile
 import StringIO
 import memcache
 from Crypto.Cipher import AES
+from Crypto.Hash import SHA256
+from Crypto.Random import get_random_bytes
 from time import time, sleep, strftime
 import datetime
 from pymongo import MongoClient
@@ -426,6 +428,69 @@ def decrypt(ciphertext, secret, lazy=True, checksum=True):
         crc, plaintext = (plaintext[-4:], plaintext[:-4])
         if not crc == struct.pack("i", zlib.crc32(plaintext)):
             raise CheckSumError("checksum mismatch")
+
+    return plaintext
+
+
+def encrypt2(plaintext, key=config.SECRET, key_salt='', no_iv=False):
+    """Encrypt shit the right way"""
+
+    # sanitize inputs
+    key = SHA256.new(key + key_salt).digest()
+    if len(key) not in AES.key_size:
+        raise Exception()
+    if isinstance(plaintext, unicode):
+        plaintext = plaintext.encode('utf-8')
+
+    # pad plaintext using PKCS7 padding scheme
+    padlen = AES.block_size - len(plaintext) % AES.block_size
+    plaintext += chr(padlen) * padlen
+
+    # generate random initialization vector using CSPRNG
+    iv = '\0' * AES.block_size if no_iv else get_random_bytes(AES.block_size)
+
+    # encrypt using AES in CFB mode
+    ciphertext = AES.new(key, AES.MODE_CFB, iv).encrypt(plaintext)
+
+    # prepend iv to ciphertext
+    if not no_iv:
+        ciphertext = iv + ciphertext
+
+    # return ciphertext in hex encoding
+    return ciphertext.encode('hex')
+
+
+def decrypt2(ciphertext, key=config.SECRET, key_salt='', no_iv=False):
+    """Decrypt shit the right way"""
+
+    # sanitize inputs
+    key = SHA256.new(key + key_salt).digest()
+    if len(key) not in AES.key_size:
+        raise Exception()
+    if len(ciphertext) % AES.block_size:
+        raise Exception()
+    try:
+        ciphertext = ciphertext.decode('hex')
+    except TypeError:
+        log.warning("Ciphertext wasn't given as a hexadecimal string.")
+
+    # split initialization vector and ciphertext
+    if no_iv:
+        iv = '\0' * AES.block_size
+    else:
+        iv = ciphertext[:AES.block_size]
+        ciphertext = ciphertext[AES.block_size:]
+
+    # decrypt ciphertext using AES in CFB mode
+    plaintext = AES.new(key, AES.MODE_CFB, iv).decrypt(ciphertext)
+
+    # validate padding using PKCS7 padding scheme
+    padlen = ord(plaintext[-1])
+    if padlen < 1 or padlen > AES.block_size:
+        raise Exception()
+    if plaintext[-padlen:] != chr(padlen) * padlen:
+        raise Exception()
+    plaintext = plaintext[:-padlen]
 
     return plaintext
 
