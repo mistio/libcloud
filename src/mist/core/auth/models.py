@@ -127,9 +127,11 @@ class ApiToken(AuthToken):
             'token': self.token[:4]+"..."
         }
 
+
 class SessionToken(AuthToken):
     csrf_token = me.StringField(default=get_rand_token,
                                 min_length=64, max_length=64)
+
     def get_public_view(self):
         return {
             'created_at': str(self.created_at),

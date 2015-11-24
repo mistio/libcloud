@@ -760,7 +760,7 @@ def login(request):
     """User posts authentication credentials (email, password).
 
     If there is a 'return_to' parameter the user will be redirected to this
-    local url upon successfull authentication.
+    local url upon successful authentication.
 
     There is also an optional 'service' parameter, mainly meant to be used for
     SSO.
