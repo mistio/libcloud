@@ -1,5 +1,5 @@
 @multi-provisioning
-Feature: Test all possible Images and backends
+Feature: Test all possible Images and clouds
 
   Scenario: Test one provider and one image each time
     Given I am logged in to mist.core
