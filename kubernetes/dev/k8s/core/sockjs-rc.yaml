@@ -19,7 +19,7 @@ spec:
             path: /home/core/mist.core/
       containers:
         - name: sockjs
-          image: mist/sockjs
+          image: quay.io/mistops/sockjs
           ports:
             - containerPort: 80
           volumeMounts:

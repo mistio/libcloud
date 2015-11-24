@@ -21,7 +21,7 @@ spec:
           emptyDir: {}
       containers:
         - name: celery
-          image: mist/celery
+          image: quay.io/mistops/celery
           volumeMounts:
             - name: src
               mountPath: /mist.core
