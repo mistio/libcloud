@@ -1,131 +1,225 @@
-    <div data-role="header">
-        <h1>Feedback <span id="page-no">(Page 1 of 2)</span></h1>
-    </div>
-    <div data-role="content" data-theme="c">
-        <div class="details-container">
-            <div id="page-one">
-                <div class="field-legend">What's your first name? </div>
-                <div class="field-input">
-                    <input type="text" id="details-user-first-name" value={{view.firstName}}  />
+<div id="feedback-page" data-role="page" class="ui-page-active">
+    <!-- Page header -->
+    <div data-role="header" data-theme="a">
+        <div class="header-grid">
+            <div class="ui-grid-b">
+                <div class="ui-block-a">
+                    <a href="/" class="responsive-button ui-btn icon-prev ui-alt-icon ui-caps
+                    ui-btn-icon-left ui-corner-all nav-back">
+                        <span>Home</span>
+                    </a>
                 </div>
-                <div class="details-required" id="details-first-name-required">*required</div>
 
-                <div class="field-legend">What's your last name? </div>
-                <div class="field-input">
-                    <input type="text" id="details-user-last-name" value={{view.lastName}}  />
+                <div class="ui-block-b">
+                    <h1 class="ui-title">{{view.pageTitle}}</h1>
                 </div>
-                <div class="details-required" id="details-last-name-required">*required</div>
-                <div class="field-legend">What's your company name? </div>
-                <div class="field-input">
-                    <input type="text" id="details-company-name" value={{view.company_name}} />
-                </div>
-                <div class="details-required" id="details-company-required">*required</div>
-                <div class="field-legend">Where is your business located: </div>
-                <div class="field-input">
-                    <select id="details-country" name="countries">
-                        {{view "countries"}}
-                    </select>
-                </div>
-                <div class="details-required" id="details-country-required">*required</div>
-                <div class="field-legend">How many people work there? </div>
-                <div class="field-input">
-                    <select id="details-number_of_people">
-                        <option value="">-- Select --</option>
-                        <option vale="1-5">1-5</option>
-                        <option vale="6-20">6-20</option>
-                        <option vale="21-100">21-100</option>
-                        <option vale="100+">100+</option>
-                    </select>
-                </div>
-                <div class="details-required" id="details-number_of_people-required">*required</div>
-                <div class="field-legend">How many servers do you have? </div>
-                <div class="field-input">
-                    <select id="details-number_of_servers">
-                        <option value="">-- Select --</option>
-                        <option vale="1-5">1-5</option>
-                        <option vale="6-20">6-20</option>
-                        <option vale="21-100">21-100</option>
-                        <option vale="100+">100+</option>
-                    </select>
-                </div>
-                <div class="details-required" id="details-number_of_servers-required">*required</div>
-                <div class="field-legend">Where do you host your servers? </div>
-                <div class="field-input" id="details-hosted">
-                    <fieldset data-role="controlgroup">
-                     	<input type="checkbox" name="radio-choice" id="AWS" value="AWS" />
-                     	<label for="AWS">AWS</label>
-                     	<input type="checkbox" name="radio-choice" id="Rackspace" value="Rackspace" />
-                     	<label for="Rackspace">Rackspace</label>
-                     	<input type="checkbox" name="radio-choice" id="Linode" value="Linode" />
-                     	<label for="Linode">Linode</label>
-                     	<input type="checkbox" name="radio-choice" id="Softlayer" value="Softlayer" />
-                     	<label for="Softlayer">Softlayer</label>
-                     	<input type="checkbox" name="radio-choice" id="Compute" value="Compute" />
-                     	<label for="Compute">Google Compute Engine</label>
-                     	<input type="checkbox" name="radio-choice" id="Ocean" value="Ocean" />
-                     	<label for="Ocean">Digital Ocean</label>
-                     	<input type="checkbox" name="radio-choice" id="Private" value="Private" />
-                     	<label for="Private">Private Data Center</label>
-                     	<input type="checkbox" name="radio-choice" id="other" value="other" {{action "hostedOther" target=view on="change"}} />
-                     	<label for="other">Other(please specify)</label>
-                        <input type="text" id="hosted-other" disabled="disabled" />
-                    </fieldset>
-                </div>
-                <div class="details-required" id="details-host-required">*required</div>
 
-                <a id="next-page" class="ui-btn ui-btn-b" {{action "nextPage" target=view}}>Next</a>
+                <div class="ui-block-c">
+                    <div class="user-menu">
+                        {{component "user-menu"}}
+                    </div>
+                </div>
             </div>
-            <div id="page-two" style="display:none;">
-                <div class="field-legend">How did you discover mist.io? </div>
-                <div class="field-input" id="details-discover">
-                    <fieldset data-role="controlgroup">
-                     	<input type="radio" name="radio-discover" id="blog" value="blog" {{action discoverDisableOther target=view on="change"}} />
-                     	<label for="blog">Blog</label>
-                     	<input type="radio" name="radio-discover" id="friend" value="friend" {{action discoverDisableOther target=view on="change"}} />
-                     	<label for="friend">Friend or colleague</label>
-                     	<input type="radio" name="radio-discover" id="search" value="search" {{action discoverDisableOther target=view on="change"}} />
-                     	<label for="search">Search engine (e.g. Google, Yahoo!)</label>
-                     	<input type="radio" name="radio-discover" id="facebook" value="facebook" {{action discoverDisableOther target=view on="change"}} />
-                     	<label for="facebook">Facebook</label>
-                     	<input type="radio" name="radio-discover" id="twitter" value="twitter" {{action discoverDisableOther target=view on="change"}} />
-                     	<label for="twitter">Twitter</label>
-                     	<input type="radio" name="radio-discover" id="other" value="other" {{action discoverOther target=view on="change"}} />
-                     	<label for="other">Other(please specify)</label>
-                        <input type="text" id="discover-other" disabled="disabled" />
-                    </fieldset>
-                </div>
+            <!-- /grid-b -->
+        </div>
+    </div>
 
-                <div class="field-legend">how satisfied are you with mist.io?</div>
-                <div class="field-input">
-                    <select id="details-satisfied">
-                        <option value="">-- Select --</option>
-                        <option vale="excited">Excited!</option>
-                        <option vale="itworks">It works</option>
-                        <option vale="notsureyet">Not sure yet</option>
-                        <option vale="disappointed">Disappointed</option>
-                        <option vale="verydissapointed">Very disappointed - I no longer use mist.io</option>
-                    </select>
-                </div>
+    <div id="feedback" data-role="content" data-theme="a">
+        <div id="feedback-details" class="ui-shadow" data-role="collapsible" data-theme="a" data-collapsed="false">
+            <h3>{{view.pageTitle}}</h3>
+            <div class="details-container">
+                {{#if view.firstPage}}
+                    <div id="page-one">
+                        <div class="field-legend">What's your first name? </div>
+                        <div class="field-input">
+                            {{input value=Mist.detailsController.detailsFirstName}}
+                        </div>
 
-                <div class="field-legend">Have you considered using similar services?</div>
-                <div class="field-input" id="details-alternatives">
-                    <fieldset data-role="controlgroup">
-                     	<input type="radio" name="radio-alternatives" id="none" value="none" {{action alternativeNone target=view on="change"}} />
-                     	<label for="none">No</label>
-                     	<input type="radio" name="radio-alternatives" id="other" value="other" {{action alternativeOther target=view on="change"}} />
-                     	<label for="other">Yes, I would use:</label>
-                        <input type="text" id="alternatives-other" disabled="disabled" />
-                    </fieldset>
-                </div>
+                        <div class="field-legend">What's your last name? </div>
+                        <div class="field-input">
+                            {{input value=Mist.detailsController.detailsLastName}}
+                        </div>
 
-                <div class="field-legend">How can we improve mist.io to better meet your needs?</div>
-                <div class="field-input">
-                    <textarea cols="40" rows="8" name="textarea" id="details-improve"></textarea>
-                </div>
+                        <div class="field-legend">What's your company name? </div>
+                        <div class="field-input">
+                            {{input value=Mist.detailsController.detailsCompanyName}}
+                        </div>
 
-                <a id="prev-page" class="ui-btn ui-btn-b" {{action "prevPage" target=view}}>Previous</a>
-                <a id="send-feedback" class="ui-btn ui-btn-b" {{action "sendFeedback" target=view}}>Send</a>
-                <div class="ajax-loader"></div>
+                        <div class="field-legend">Where is your business located?</div>
+                        <div class="field-input">
+                            <select id="details-country" {{action 'changeCountry' on='change' target=view}}>
+                                <option selected= {{is-equal '' Mist.detailsController.detailsBusinessLocation}}>-- Select --</option>
+                                {{#each view.countries key="@index" as |item|}}
+                                    <option value="{{item}}" selected= {{is-equal item Mist.detailsController.detailsBusinessLocation}}>
+                                        {{item}}
+                                    </option>
+                                {{/each}}
+                            </select>
+                        </div>
+
+                        <div class="field-legend">How many people work there?</div>
+                        <div class="field-input">
+                            <select id="details-num-of-people" {{action 'changeNumOfPeople' on='change' target=view}}>
+                                <option selected= {{is-equal '' Mist.detailsController.detailsNumOfPeople}}>-- Select --</option>
+                                {{#each view.number_of_people key="@index" as |item|}}
+                                    <option value="{{item}}" selected= {{is-equal item Mist.detailsController.detailsNumOfPeople}}>
+                                        {{item}}
+                                    </option>
+                                {{/each}}
+                            </select>
+                        </div>
+
+                        <div class="field-legend">How many servers do you have?</div>
+                        <div class="field-input">
+                            <select id="details-num-of-servers" {{action 'changeNumOfServers' on='change' target=view}}>
+                                <option selected= {{is-equal '' Mist.detailsController.detailsNumOfServers}}>-- Select --</option>
+                                {{#each view.number_of_servers key="@index" as |item|}}
+                                    <option value="{{item}}" selected= {{is-equal item Mist.detailsController.detailsNumOfServers}}>
+                                        {{item}}
+                                    </option>
+                                {{/each}}
+                            </select>
+                        </div>
+
+                        <div class="field-legend">Where do you host your servers?</div>
+                        <div class="field-input" id="details-hosted">
+                            <fieldset data-role="controlgroup">
+                                <input id="hostedAWS" name="hostedAWS" type="checkbox" value="AWS" checked={{is-contained 'AWS' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedAWS" on="change" target=view}}>
+                                <label for="hostedAWS" data-corners="false">
+                                    AWS
+                                </label>
+
+                                <input id="hostedCompute" name="hostedCompute" type="checkbox" value="Compute" checked={{is-contained 'Compute' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedCompute" on="change" target=view}}>
+                                <label for="hostedCompute" data-corners="false">
+                                    Google Compute Engine
+                                </label>
+
+                                <input id="hostedAzure" name="hostedAzure" type="checkbox" value="Azure" checked={{is-contained 'Azure' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedAzure" on="change" target=view}}>
+                                <label for="hostedAzure" data-corners="false">
+                                    Azure
+                                </label>
+
+                                <input id="hostedSoftlayer" name="hostedSoftlayer" type="checkbox" value="SoftLayer" checked={{is-contained 'SoftLayer' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedSoftlayer" on="change" target=view}}>
+                                <label for="hostedSoftlayer" data-corners="false">
+                                    Softlayer
+                                </label>
+
+                                <input id="hostedRackspace" name="hostedRackspace" type="checkbox" value="Rackspace" checked={{is-contained 'Rackspace' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedRackspace" on="change" target=view}}>
+                                <label for="hostedRackspace" data-corners="false">
+                                    Rackspace
+                                </label>
+
+                                <input id="hostedOcean" name="hostedOcean" type="checkbox" value="Ocean" checked={{is-contained 'Ocean' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedOcean" on="change" target=view}}>
+                                <label for="hostedOcean" data-corners="false">
+                                    Digital Ocean
+                                </label>
+
+                                <input id="hostedLinode" name="hostedLinode" type="checkbox" value="Linode" checked={{is-contained 'Linode' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedLinode" on="change" target=view}}>
+                                <label for="hostedLinode" data-corners="false">
+                                    Linode
+                                </label>
+
+                                <input id="hostedPrivate" name="hostedPrivate" type="checkbox" value="Private" checked={{is-contained 'Private' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedPrivate" on="change" target=view}}>
+                                <label for="hostedPrivate" data-corners="false">
+                                    Private Data Center
+                                </label>
+
+                                <input id="hostedOther" name="hostedOther" type="checkbox" value="other" checked={{is-contained 'other' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedOther" on="change" target=view}}>
+                                <label for="hostedOther" data-corners="false">
+                                    Other
+                                </label>
+                            </fieldset>
+                        </div>
+
+                        {{#if view.hasExtraHosted}}
+                            <div class="field-legend">Please specify where do you host your servers?</div>
+                            <div class="field-input">
+                                {{input value=Mist.feedbackController.extraHosted}}
+                            </div>
+                        {{/if}}
+
+                        <a id="next-page" class="ui-btn ui-btn-d ui-caps ui-shadow {{if view.canChangePage '' 'ui-state-disabled'}}" {{action "changePage" target=view}}>Next</a>
+
+                        <div class="field-input">
+                            <p class="text-center">
+                                * All fields are considered to be mandatory
+                            </p>
+                        </div>
+                    </div>
+                {{else}}
+                    <div id="page-two">
+                        <div class="field-legend">How did you discover mist.io? </div>
+                        <div class="field-input">
+                            <select id="details-discover" {{action 'changeDiscover' on='change' target=view}}>
+                                <option selected= {{is-equal '' Mist.feedbackController.detailsDiscover}}>-- Select --</option>
+                                {{#each view.options_discover key="@index" as |item|}}
+                                    <option value="{{item.key}}" selected= {{is-equal item.val Mist.feedbackController.detailsDiscover}}>
+                                        {{item.title}}
+                                    </option>
+                                {{/each}}
+                            </select>
+                        </div>
+
+                        {{#if view.hasExtraDiscover}}
+                            <div class="field-legend">Please specify how you discover mist.io?</div>
+                            <div class="field-input">
+                                {{input value=Mist.feedbackController.extraDiscover}}
+                            </div>
+                        {{/if}}
+
+                        <div class="field-legend">How satisfied are you with mist.io?</div>
+                        <div class="field-input">
+                            <select id="details-satisfied" {{action 'changeSatisfaction' on='change' target=view}}>
+                                <option selected= {{is-equal '' Mist.feedbackController.detailsSatisfaction}}>-- Select --</option>
+                                {{#each view.options_satisfaction key="@index" as |item|}}
+                                    <option value="{{item.val}}" selected= {{is-equal item.val Mist.feedbackController.detailsSatisfaction}}>
+                                        {{item.title}}
+                                    </option>
+                                {{/each}}
+                            </select>
+                        </div>
+
+                        <div class="field-legend">Have you considered using similar services?</div>
+                        <div class="field-input">
+                            <select id="details-alternative" {{action 'changeAlternative' on='change' target=view}}>
+                                <option selected= {{is-equal '' Mist.feedbackController.detailsAlternative}}>-- Select --</option>
+                                {{#each view.options_alternative key="@index" as |item|}}
+                                    <option value="{{item.val}}" selected= {{is-equal item.val Mist.feedbackController.detailsAlternative}}>
+                                        {{item.title}}
+                                    </option>
+                                {{/each}}
+                            </select>
+                        </div>
+
+                        {{#if view.hasExtraAlternative}}
+                            <div class="field-legend">Please specify which service would you use?</div>
+                            <div class="field-input">
+                                {{input value=Mist.feedbackController.extraAlternative}}
+                            </div>
+                        {{/if}}
+
+                        <div class="field-legend">How can we improve mist.io to better meet your needs?</div>
+                        <div class="field-input">
+                            {{textarea cols="40" rows="8" name="textarea" id="details-improve" value=Mist.feedbackController.detailsImprove}}
+                        </div>
+
+                        {{#if Mist.feedbackController.savingDetails}}
+                            <div class="field-input">
+                                <div class="ajax-loader"></div>
+                            </div>
+                        {{/if}}
+
+                        <a id="prev-page" class="ui-btn ui-btn-a ui-caps ui-shadow" {{action "changePage" target=view}}>Previous</a>
+                        <a id="send-feedback" class="ui-btn ui-btn-d ui-caps ui-shadow {{if Mist.feedbackController.formReady '' 'ui-state-disabled'}}" {{action "sendFeedback" target=view}}>Send</a>
+
+                        <div class="field-input">
+                            <p class="text-center">
+                                * All fields are considered to be mandatory
+                            </p>
+                        </div>
+                    </div>
+                {{/if}}
             </div>
         </div>
     </div>
+</div>

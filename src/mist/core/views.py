@@ -213,7 +213,7 @@ def account(request):
     """Account view."""
     user = user_from_request(request, redirect=True)
     if request.path.split('/')[-1] == 'feedback':
-        return HTTPFound('/account#feedback')
+        return HTTPFound('/account#/feedback')
 
     monitored_machines = []
     for cloud_id, cloud in user.clouds.iteritems():

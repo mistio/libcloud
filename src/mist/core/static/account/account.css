@@ -1,12 +1,14 @@
 /* Header
 -----------------------------------------------------------------------------------------------------------*/
-#account-page .ui-block-b .ui-title {
+#account-page .ui-block-b .ui-title,
+#feedback-page .ui-block-b .ui-title {
     text-align: center;
 }
 
 /* Content
 -----------------------------------------------------------------------------------------------------------*/
-#home {
+#home,
+#feedback {
     background-color: transparent;
     border: none;
 }
@@ -34,22 +36,26 @@
 
 /* Collapsible
 -----------------------------------------------------------------------------------------------------------*/
-#account-page .ui-collapsible {
+#account-page .ui-collapsible,
+#feedback-page .ui-collapsible {
     margin: 10px 0 20px;
 }
 #account-page .ui-collapsible .ajax-loader {
     display: inline;
     float: right;
 }
-#account-page .ui-collapsible .ui-collapsible-heading a {
+#account-page .ui-collapsible .ui-collapsible-heading a,
+#feedback-page .ui-collapsible .ui-collapsible-heading a {
     background-color: #d4d4d4;
     border: none;
     padding: 20px 70px 16px !important;
 }
-#account-page .ui-collapsible .ui-collapsible-heading a:hover {
+#account-page .ui-collapsible .ui-collapsible-heading a:hover,
+#feedback-page .ui-collapsible .ui-collapsible-heading a:hover {
     color: #474747 !important;
 }
-#account-page .ui-collapsible .ui-collapsible-content {
+#account-page .ui-collapsible .ui-collapsible-content,
+#feedback-page .ui-collapsible .ui-collapsible-content {
     background-color: #faf9f4;
     padding: 10px 20px !important;
 }
@@ -70,7 +76,10 @@
 
 #details-country-button,
 #details-num-of-people-button,
-#details-num-of-servers-button {
+#details-num-of-servers-button,
+#details-satisfied-button,
+#details-discover-button,
+#details-alternative-button {
     padding: 5.6px 10.5px !important;
     line-height: 19.6px;
     font-size: 14px;
@@ -81,17 +90,26 @@
 }
 #details-country-button:hover,
 #details-num-of-people-button:hover,
-#details-num-of-servers-button:hover {
+#details-num-of-servers-button:hover,
+#details-satisfied-button:hover,
+#details-discover-button:hover,
+#details-alternative-button:hover {
     border-color: #a3a3a3;
 }
 #details-country-button:hover span,
 #details-num-of-people-button:hover span,
-#details-num-of-servers-button:hover span {
+#details-num-of-servers-button:hover span,
+#details-satisfied-button:hover span,
+#details-discover-button:hover span,
+#details-alternative-button:hover span {
     color: #444;
 }
 #details-country-button:after,
 #details-num-of-people-button:after,
-#details-num-of-servers-button:after {
+#details-num-of-servers-button:after,
+#details-satisfied-button:after,
+#details-discover-button:after,
+#details-alternative-button:after {
     content: '\0072';
     color: #444;
     font-size: 14px;
@@ -440,6 +458,13 @@
     width: 100%;
 }
 
+#page-one:after,
+#page-two:after {
+    content: '';
+    display: table;
+    clear: both;
+}
+
 #label-no-longer {
     padding-left: 10px;
     padding-top: 10px;
@@ -463,7 +488,6 @@
     float: left;
     clear: left;
     margin-top: 15px;
-    font-weight: bold;
 }
 
 
@@ -513,6 +537,18 @@
     width: 150px;
     float: left;
     clear: left;
+}
+
+@media only screen and  (max-width: 500px) {
+    #next-page,
+    #prev-page,
+    #send-feedback {
+        width: 100px;
+    }
+}
+
+#details-improve {
+    min-height: 165.188px !important;
 }
 
 #feedback-dialog #page-two .field-input {
@@ -646,11 +682,30 @@
     margin-top: 20px;
 }
 
-/* Rules that seem invalid
+/* Feedback Checkboxes
 -----------------------------------------------------------------------------------------------------------*/
-/*
-#user-details {
-    display: none;
+#feedback .ui-checkbox label:hover {
+    background-color: #FAF9F4;
+    color: #000000 !important;
+    border-color: #FAF9F4;
 }
 
-*/
+#feedback .ui-checkbox label:after {
+    background-image: none !important;
+    background-color: transparent !important;
+    opacity: 1;
+    -webkit-transition: color .2s linear;
+    transition: color .2s linear;
+}
+
+#feedback .ui-checkbox label.ui-checkbox-on:after {
+    color: #000;
+}
+
+#feedback .ui-checkbox label.ui-checkbox-off:after {
+    color: #d1d1d1;
+}
+
+#feedback .ui-checkbox label.ui-checkbox-off:hover:after {
+    color: #444444 !important;
+}
