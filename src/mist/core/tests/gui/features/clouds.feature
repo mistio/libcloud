@@ -22,7 +22,6 @@ Feature: Add second-tier clouds
     | Azure                 | AZURE        |
     | DigitalOcean          | DIGITALOCEAN |
     | GCE                   | GCE          |
-    | HP Helion Cloud       | HP           |
     | Linode                | LINODE       |
     | NephoScale            | NEPHOSCALE   |
     | Rackspace             | RACKSPACE    |
