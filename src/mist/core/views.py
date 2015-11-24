@@ -736,6 +736,7 @@ def home(request):
             'js_build': json.dumps(config.JS_BUILD),
             'js_log_level': json.dumps(config.JS_LOG_LEVEL),
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
+            'user_ga_id': user.get_external_id('ga'),
             'is_core': json.dumps(True),
             'csrf_token': json.dumps(get_csrf_token(request)),
             'builtin_metrics': json.dumps(config.BUILTIN_METRICS),
@@ -915,7 +916,7 @@ def logout(request):
     return HTTPFound('/')
 
 
-@view_config(route_name='register', request_method='POST')
+@view_config(route_name='register', request_method='POST', renderer='json')
 def register(request):
     """New user signs up."""
     params = params_from_request(request)
@@ -972,7 +973,7 @@ def register(request):
                                              ip_from_request(request),
                                              config.CORE_URI)
     if send_email(subject, body, user.email):
-        return OK
+        return {'user_ga_id': user.get_external_id('ga')}
     raise ServiceUnavailableError("Could not send confirmation email.")
 
 

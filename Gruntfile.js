@@ -284,6 +284,15 @@ module.exports = function(grunt) {
             }
         },
 
+        shell: {
+            options: {
+                stderr: false
+            },
+            target: {
+                command: 'grep ^SECRET settings.py > /dev/null && echo "SECRET already configured" || echo "SECRET = \\"`xxd -p -l 16 /dev/urandom`\\"" >> settings.py'
+            }
+        },
+
         // Landing Page Tasks
         cssmin: {
             options: {
@@ -353,6 +362,7 @@ module.exports = function(grunt) {
     grunt.loadNpmTasks('grunt-contrib-cssmin');
     grunt.loadNpmTasks('grunt-contrib-clean');
     grunt.loadNpmTasks('grunt-contrib-rename');
+    grunt.loadNpmTasks('grunt-shell');
 
     grunt.registerTask('default', [
         'emberTemplates',
@@ -390,7 +400,8 @@ module.exports = function(grunt) {
         'symlink:mistcss',
         'symlink:managejs',
         'symlink:accountjs',
-        'string-replace'
+        'string-replace',
+        'shell'
     ]);
     grunt.registerTask('landing', ['cssmin', 'uglify:dist', 'concat:js', 'clean:tmp', 'rename']);
 };
