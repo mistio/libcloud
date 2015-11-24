@@ -20,6 +20,40 @@ define('app/controllers/feedback', [
             formReady: null,
             savingDetails: false,
 
+            sendFeedback: function() {
+                var hosted = this.get('detailsHosted');
+                if (hosted.contains('other')) {
+                    hosted.removeObject('other').pushObject(this.get('extraHosted'));
+                }
+
+                var discover = this.get('detailsDiscover') == 'other' ? this.get('extraDiscover') : this.get('detailsDiscover');
+
+                var alternatives = this.get('detailsAlternative') == 'other' ? this.get('extraAlternative') : this.get('detailsAlternative');
+
+                this.set('savingDetails', true);
+                Mist.ajax.POST('/account', {
+                    "action": 'update_details',
+                    "first_name": Mist.detailsController.detailsFirstName,
+                    "last_name": Mist.detailsController.detailsLastName,
+                    "company_name": Mist.detailsController.detailsCompanyName,
+                    "country": Mist.detailsController.detailsBusinessLocation,
+                    "number_of_servers": Mist.detailsController.detailsNumOfServers,
+                    "number_of_people": Mist.detailsController.detailsNumOfPeople,
+                    "hosted": hosted,
+                    "discover": discover,
+                    "satisfied": this.get('detailsSatisfaction'),
+                    "alternatives": alternatives,
+                    "improve": this.get('detailsImprove'),
+                    "feedback": true,
+                }).success(function() {
+                    window.location.replace("/");
+                }).error(function(message) {
+                    Mist.notificationController.notify('Error: ' + message);
+                }).complete(function() {
+                    this.set('savingDetails', false);
+                });
+            },
+
             changeHosted: function(checked, val) {
                 if (checked) {
                     this.get('detailsHosted').pushObject(val);

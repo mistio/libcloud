@@ -96,6 +96,7 @@ var loadFiles = function (callback) {
         'app/controllers/feedback',
         'app/controllers/subscription',
 
-        'app/helpers/isEqual'
+        'app/helpers/isEqual',
+        'app/helpers/isContained'
     ], callback);
 };

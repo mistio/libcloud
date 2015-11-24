@@ -84,42 +84,42 @@
                         <div class="field-legend">Where do you host your servers?</div>
                         <div class="field-input" id="details-hosted">
                             <fieldset data-role="controlgroup">
-                                <input id="hostedAWS" name="hostedAWS" type="checkbox" value="AWS" {{action "toggleHostedSelection" "hostedAWS" on="change" target=view}}>
+                                <input id="hostedAWS" name="hostedAWS" type="checkbox" value="AWS" checked={{is-contained 'AWS' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedAWS" on="change" target=view}}>
                                 <label for="hostedAWS" data-corners="false">
                                     AWS
                                 </label>
 
-                                <input id="hostedRackspace" name="hostedRackspace" type="checkbox" value="Rackspace" {{action "toggleHostedSelection" "hostedRackspace" on="change" target=view}}>
+                                <input id="hostedRackspace" name="hostedRackspace" type="checkbox" value="Rackspace" checked={{is-contained 'Rackspace' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedRackspace" on="change" target=view}}>
                                 <label for="hostedRackspace" data-corners="false">
                                     Rackspace
                                 </label>
 
-                                <input id="hostedLinode" name="hostedLinode" type="checkbox" value="Linode" {{action "toggleHostedSelection" "hostedLinode" on="change" target=view}}>
+                                <input id="hostedLinode" name="hostedLinode" type="checkbox" value="Linode" checked={{is-contained 'Linode' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedLinode" on="change" target=view}}>
                                 <label for="hostedLinode" data-corners="false">
                                     Linode
                                 </label>
 
-                                <input id="hostedSoftlayer" name="hostedSoftlayer" type="checkbox" value="SoftLayer" {{action "toggleHostedSelection" "hostedSoftlayer" on="change" target=view}}>
+                                <input id="hostedSoftlayer" name="hostedSoftlayer" type="checkbox" value="SoftLayer" checked={{is-contained 'SoftLayer' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedSoftlayer" on="change" target=view}}>
                                 <label for="hostedSoftlayer" data-corners="false">
                                     Softlayer
                                 </label>
 
-                                <input id="hostedCompute" name="hostedCompute" type="checkbox" value="Compute" {{action "toggleHostedSelection" "hostedCompute" on="change" target=view}}>
+                                <input id="hostedCompute" name="hostedCompute" type="checkbox" value="Compute" checked={{is-contained 'Compute' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedCompute" on="change" target=view}}>
                                 <label for="hostedCompute" data-corners="false">
                                     Google Compute Engine
                                 </label>
 
-                                <input id="hostedOcean" name="hostedOcean" type="checkbox" value="Ocean" {{action "toggleHostedSelection" "hostedOcean" on="change" target=view}}>
+                                <input id="hostedOcean" name="hostedOcean" type="checkbox" value="Ocean" checked={{is-contained 'Ocean' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedOcean" on="change" target=view}}>
                                 <label for="hostedOcean" data-corners="false">
                                     Digital Ocean
                                 </label>
 
-                                <input id="hostedPrivate" name="hostedPrivate" type="checkbox" value="Private" {{action "toggleHostedSelection" "hostedPrivate" on="change" target=view}}>
+                                <input id="hostedPrivate" name="hostedPrivate" type="checkbox" value="Private" checked={{is-contained 'Private' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedPrivate" on="change" target=view}}>
                                 <label for="hostedPrivate" data-corners="false">
                                     Private Data Center
                                 </label>
 
-                                <input id="hostedOther" name="hostedOther" type="checkbox" value="other" {{action "toggleHostedSelection" "hostedOther" on="change" target=view}}>
+                                <input id="hostedOther" name="hostedOther" type="checkbox" value="other" checked={{is-contained 'other' Mist.feedbackController.detailsHosted}} {{action "toggleHostedSelection" "hostedOther" on="change" target=view}}>
                                 <label for="hostedOther" data-corners="false">
                                     Other
                                 </label>
@@ -146,9 +146,9 @@
                         <div class="field-legend">How did you discover mist.io? </div>
                         <div class="field-input">
                             <select id="details-discover" {{action 'changeDiscover' on='change' target=view}}>
-                                <option selected= {{is-equal '' Mist.feedbackController.changeDiscover}}>-- Select --</option>
+                                <option selected= {{is-equal '' Mist.feedbackController.detailsDiscover}}>-- Select --</option>
                                 {{#each view.options_discover key="@index" as |item|}}
-                                    <option value="{{item.key}}" selected= {{is-equal item.val Mist.feedbackController.changeDiscover}}>
+                                    <option value="{{item.key}}" selected= {{is-equal item.val Mist.feedbackController.detailsDiscover}}>
                                         {{item.title}}
                                     </option>
                                 {{/each}}

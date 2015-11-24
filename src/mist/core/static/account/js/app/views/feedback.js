@@ -59,8 +59,18 @@ define('app/views/feedback', ['app/views/templated'],
             }],
             hasExtraAlternative: false,
             firstPage: true,
-            canChangePage: Ember.computed('Mist.detailsController.detailsLastName', 'Mist.detailsController.detailsFirstName', 'Mist.detailsController.detailsCompanyName', 'Mist.detailsController.detailsNumOfPeople', 'Mist.detailsController.detailsNumOfServers', 'Mist.detailsController.detailsBusinessLocation', 'Mist.feedbackController.detailsHosted.[]', function() {
-                return Mist.detailsController.detailsLastName && Mist.detailsController.detailsFirstName && Mist.detailsController.detailsCompanyName && Mist.detailsController.detailsNumOfPeople && Mist.detailsController.detailsNumOfServers && Mist.detailsController.detailsBusinessLocation && Mist.feedbackController.detailsHosted.length;
+            canChangePage: Ember.computed('Mist.detailsController.detailsLastName', 'Mist.detailsController.detailsFirstName', 'Mist.detailsController.detailsCompanyName', 'Mist.detailsController.detailsNumOfPeople', 'Mist.detailsController.detailsNumOfServers', 'Mist.detailsController.detailsBusinessLocation', 'Mist.feedbackController.detailsHosted.[]', 'Mist.feedbackController.extraHosted', function() {
+                var valid = false;
+
+                if (Mist.detailsController.detailsLastName && Mist.detailsController.detailsFirstName && Mist.detailsController.detailsCompanyName && Mist.detailsController.detailsNumOfPeople && Mist.detailsController.detailsNumOfServers && Mist.detailsController.detailsBusinessLocation && Mist.feedbackController.detailsHosted.length) {
+                    valid = true;
+                }
+
+                if (Mist.feedbackController.detailsHosted.indexOf('other') > -1 && !Mist.feedbackController.extraHosted) {
+                    valid = false;
+                }
+
+                return valid;
             }),
             pageTitle: Ember.computed('firstPage', function() {
                 return this.get('firstPage') ? 'Feedback (Page 1 of 2)' : 'Feedback (Page 2 of 2)';
@@ -72,128 +82,6 @@ define('app/views/feedback', ['app/views/templated'],
                     $('.ember-checkbox').checkboxradio().checkboxradio('refresh');
                 }
             }.on('didInsertElement'),
-
-            didInsertElement: function() {
-                setTimeout(function() {
-                    $('#feedback-dialog').popup();
-                    $('#feedback-dialog').popup('open');
-                }, '1000');
-            },
-
-            hostedOther: function() {
-                if ($('#hosted-other').prop('disabled')) {
-                    $('#hosted-other').textinput('enable');
-                } else {
-                    $('#hosted-other').textinput('disable');
-                }
-            },
-
-            discoverOther: function() {
-                $('#discover-other').textinput('enable');
-            },
-
-            discoverDisableOther: function() {
-                $('#discover-other').textinput('disable');
-            },
-
-            alternativeNone: function() {
-                $('#alternatives-other').textinput('disable');
-            },
-
-            alternativeOther: function() {
-                $('#alternatives-other').textinput('enable');
-            },
-
-            sendFeedback: function() {
-                $('#details-first-name-required').hide();
-                $('#details-last-name-required').hide();
-                $('#details-company-required').hide();
-                $('#details-country-required').hide();
-                $('#details-number_of_people-required').hide();
-                $('#details-number_of_servers-required').hide();
-
-                if ($('#details-user-first-name').val() && $('#details-user-last-name').val() && $('#details-company-name').val() && $('#details-country').val() && $('#details-number_of_people').val() && $('#details-number_of_servers').val()) {
-                    $('#feedback-dialog .ajax-loader').show();
-                    $('#send-feedback').addClass('ui-disabled');
-
-                    var hosted = []
-                    for (var i = 0; i < $('#details-hosted input:checked').length; i++) {
-                        if ($($('#details-hosted input:checked')[i]).val() != 'other') {
-                            hosted.push($($('#details-hosted input:checked')[i]).val());
-                        } else {
-                            hosted.push($('#details-hosted #hosted-other').val());
-                        }
-                    }
-
-                    if ($('#details-discover input:checked').val() == 'other') {
-                        var discover = $('#discover-other').val();
-                    } else {
-                        var discover = $('#details-discover input:checked').val();
-                    }
-
-                    if ($('#details-alternatives input:checked').val() == 'other') {
-                        var alternatives = $('#alternatives-other').val();
-                    } else {
-                        var alternatives = $('#details-alternatives input:checked').val();
-                    }
-
-                    Mist.ajax.POST('/account', {
-                        "action": 'update_details',
-                        "first_name": $('#details-user-first-name').val(),
-                        "last_name": $('#details-user-last-name').val(),
-                        "company_name": $('#details-company-name').val(),
-                        "country": $('#details-country').val(),
-                        "number_of_servers": $('#details-number_of_servers').val(),
-                        "number_of_people": $('#details-number_of_people').val(),
-                        "hosted": hosted,
-                        "discover": discover,
-                        "satisfied": $('#details-satisfied').val(),
-                        "alternatives": alternatives,
-                        "improve": $('#details-improve').val(),
-                        "feedback": true,
-                    }).success(function() {
-                        $('#feedback-dialog').popup('close');
-                        window.location.replace("/");
-                    }).error(function(message) {
-                        Mist.notificationController.notify('Error: ' + message);
-                    }).complete(function() {
-                        $('#feedback-dialog .ajax-loader').hide();
-                        $('#send-feedback').removeClass('ui-disabled');
-                    })
-                } else {
-                    if (!($('#details-user-first-name').val())) {
-                        $('#page-one').show();
-                        $('#page-two').hide();
-                        $('#details-user-first-name').focus();
-                        $('#details-first-name-required').show();
-                    } else if (!($('#details-user-last-name').val())) {
-                        $('#page-one').show();
-                        $('#page-two').hide();
-                        $('#details-user-last-name').focus();
-                        $('#details-last-name-required').show();
-                    } else if (!($('#details-company-name').val())) {
-                        $('#page-one').show();
-                        $('#page-two').hide();
-                        $('#details-company-name').focus();
-                        $('#details-company-required').show();
-                    } else if (!($('#details-country').val())) {
-                        $('#page-one').show();
-                        $('#page-two').hide();
-                        $('#details-country').focus();
-                        $('#details-country-required').show();
-                    } else if (!($('#details-number_of_servers').val())) {
-                        $('#page-one').show();
-                        $('#page-two').hide();
-                        $('#details-number_of_servers').focus();
-                        $('#details-number_of_servers-required').show();
-                    } else if (!($('#details-number_of_people').val())) {
-                        $('#page-one').show();
-                        $('#page-two').hide();
-                        $('#details-number_of_people').focus();
-                        $('#details-number_of_people-required').show();
-                    }
-                }
-            },
 
             _selectedValue: function(el, values) {
                 var selectedIndex = el.selectedIndex - 1;
@@ -210,6 +98,10 @@ define('app/views/feedback', ['app/views/templated'],
                 changePage: function() {
                     this.toggleProperty('firstPage');
                     this._renderFields();
+                },
+
+                sendFeedback: function() {
+                    Mist.feedbackController.sendFeedback();
                 },
 
                 toggleHostedSelection: function(hosted) {

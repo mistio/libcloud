@@ -539,6 +539,10 @@
     clear: left;
 }
 
+#details-improve {
+    min-height: 165.188px !important;
+}
+
 #feedback-dialog #page-two .field-input {
     clear: left;
 }
