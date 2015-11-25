@@ -2059,6 +2059,8 @@ def create_token(request):
         "token": api_token.token,
         "id": str(api_token.id)
     }
+
+
 @view_config(route_name='tokens', request_method='GET', renderer='json')
 def list_tokens(request):
     user = user_from_request(request)
@@ -2068,6 +2070,7 @@ def list_tokens(request):
         if token.is_valid():
             tokens_list.append(token.get_public_view())
     return tokens_list
+
 
 @view_config(route_name='tokens', request_method='DELETE',
              renderer='json')
@@ -2100,6 +2103,7 @@ def list_sessions(request):
         if token.is_valid():
             sessions_list.append(token.get_public_view())
     return sessions_list
+
 
 @view_config(route_name='sessions', request_method='DELETE')
 def revoke_session(request):
