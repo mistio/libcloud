@@ -10,7 +10,7 @@ as class methods.
 """
 
 from time import time
-from datetime import date
+from datetime import date, datetime
 from bson.objectid import ObjectId
 
 from pymongo import MongoClient
@@ -24,7 +24,7 @@ from mist.io.dal import OODict, FieldsList, make_field
 from mist.core.dal import FieldsDict  # escapes mongo dots
 from mist.core.dal import OODictMongo, OODictMongoMemcacheLock
 
-from mongoengine import ObjectIdField, StringField
+from mongoengine import ObjectIdField, StringField, ValidationError
 from celerybeatmongo.models import PeriodicTask
 
 
@@ -68,7 +68,7 @@ class Rule(OODict):
     metric = StrField()  # metric_id for builtin or custom metric
     value = StrField()
     machine = StrField()  # should be machine_id
-    backend = StrField()  # sould be backend_id
+    backend = StrField()  # should be backend_id
     ## machine_password = StrField()
     operator = StrField()
     command = StrField()
@@ -676,11 +676,36 @@ def get_shell_capture(capture_id):
     return cap
 
 
-class OwnerPeriodicTask(PeriodicTask):
-    "mongo database model that .."
-    user = StringField()
-    script_id = StringField()
-    machine_id = StringField()
-    backend_id = StringField()
+class UserPeriodicTask(PeriodicTask):
+    """mongo database model that base on periodic task
+       and create new fields for our scheduler
+
+    Attributes:
+        attr1 (StringField): user email
+        attr2(StringField): script id
+        attr3(StringField): machine id
+        attr4(StringField): backend id
+        attr5(StringField): scheduler name
+    """
+    user = StringField(required=True)
+    script_id = StringField(required=True)
+    machine_id = StringField(required=True)
+    backend_id = StringField(required=True)
+    name = StringField(required=True, unique_with='user')
+
+    excluded_fields = ['task', 'args', 'kwargs', '_cls', 'queue', 'exchange', 'routing_key']
+    api_fields = ['name', 'script_id', 'machine_id', 'backend_id', 'enabled', 'expires']
+
+    def __json__(self, request):
+        """this is a search for pyramid
+           Returns only the fields that refer to our api"""
+        return dict((k, getattr(self,k)) for k, v in self._fields.iteritems() if k not in self.excluded_fields)
 
 
+    def clean(self):
+        """Validation to ensure that user gives future date"""
+        super(UserPeriodicTask, self).clean()
+        now = datetime.now()
+        if self.expires and datetime.strptime(self.expires, '%Y-%m-%d %H:%M:%S') < now:
+            msg = 'Cannot define expiration date previous than now.'
+            raise ValidationError(msg)
