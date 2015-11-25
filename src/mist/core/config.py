@@ -109,6 +109,7 @@ CELERY_SETTINGS = {
     'CELERYD_TASK_LOG_FORMAT': PY_LOG_FORMAT,
     'CELERYD_CONCURRENCY': 64,
     'CELERYD_MAX_TASKS_PER_CHILD': 32,
+
     'CELERY_ROUTES': {'mist.core.tasks.run_script': {'queue': 'scripts'}},
     'CELERY_MONGODB_SCHEDULER_DB' : "mist",
     'CELERY_MONGODB_SCHEDULER_COLLECTION' : "schedules",
