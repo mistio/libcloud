@@ -5,6 +5,8 @@ import requests
 import StringIO
 
 from celery.exceptions import SoftTimeLimitExceeded
+from celery import group
+
 from mist.io.tasks import app
 
 from mist.core import config
@@ -112,8 +114,28 @@ def undeploy_collectd(email, backend_id, machine_id):
 
 #my try
 @app.task
-def print_task(var):
-    return var+'aoua'
+def print_task(var, var2, test='as'):
+    return var+'aoua'+var2+test
+
+
+
+@app.task
+def mul_print_tasks():
+    return group(print_task.si(i,'__') for i in ['ab','cd','ef','gh'])()
+
+
+@app.task
+def add(x, y):
+    return x + y
+
+
+@app.task
+def group_run_script(user_email, script_id, machines_per_backend):
+    glist=[]
+    for backend_id, machines in machines_per_backend.iteritems():
+        for machine_id in machines:
+            glist.append( run_script.s(user_email, script_id, backend_id, machine_id ))
+    return group(glist)()
 
 
 @app.task(soft_time_limit=3600, time_limit=3630)
