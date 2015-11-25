@@ -6,6 +6,7 @@ from time import time
 from datetime import date
 
 import stripe
+from mongoengine import ValidationError, NotUniqueError
 
 
 # from pyramid.view import view_config as pyramid_view_config
@@ -13,6 +14,7 @@ from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.renderers import render_to_response
 from pyramid.renderers import get_renderer
+from pyramid.view import view_defaults
 
 from stripe.error import StripeError
 
@@ -63,7 +65,8 @@ log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
 OK = Response("OK", 200)
 
-from mist.core.model import OwnerPeriodicTask
+
+from mist.core.model import UserPeriodicTask
 from mongoengine import connect
 
 @view_config(context=Exception)
@@ -1839,59 +1842,139 @@ def run_script(request):
     return {'job_id': job_id}
 
 
-#my scheduler
-@view_config(route_name='schedulers', request_method='POST', renderer='json')
-def add_scheduler_entry(request):
-    """Add an entry to the scheduler"""
-    connect()
-    user = user_from_request(request)
-    print(user.email)
-    params = params_from_request(request)
-    print(params)
+@view_defaults(route_name='scheduler', renderer='json')
+class APISchedulerView(object):
+    """An Api Class that its methods represent the api actions"""
+    def __init__(self, request):
+        self.request = request
+        self.params = params_from_request(request)
+        self.matchdict = request.matchdict
+        self.user = user_from_request(request)
+        # TODO: must be relocated in module level block
+        connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
+				host=config.MONGO_URI)
 
-    Sched_cls = OwnerPeriodicTask.Interval if params.get('scheduler_type')=='interval' else OwnerPeriodicTask.Crontab
-    pt_args = {
-        'user' : user.email,
-        'name' : params.get('name'),
-        'script_id' : params.get('script_id'),
-        'machine_id' : params.get('machine_id'),
-        'backend_id' : params.get('backend_id'),
-        'task':'mist.core.tasks.run_script',
-        'args':[user.email, params.get('script_id'), params.get('backend_id'), params.get('machine_id')],
-        'kwargs' : {'params': []},
-        'enabled' : True,
-        params.get('scheduler_type') :Sched_cls(**json.loads(params.get('scheduler_entry'))),
-    }
-
-    print(pt_args)
-    ptask = OwnerPeriodicTask(**pt_args)
-    print('ptask', ptask)
-
-    ptask.save()
-
-    return ptask.to_json()
+    #Check if the user is authorized
+    def authorize_user(self, ptask):
+        user_ptasks = UserPeriodicTask.objects(user = self.user.email)
+        if ptask not in user_ptasks:
+            self.request.response.status = 401 #unauthorised
+            raise PeriodicTaskAuthorizationFailure
 
 
-@view_config(route_name='schedulers', request_method='GET', renderer='json')
-def show_scheduler(request):
-    """Show all schedulers entries"""
-    connect()
-    user = user_from_request(request)
-    valid_keys = ['name', "_id", 'enabled',
-                  'total_run_count','interval','crontab']
-    excluded_fields = ['task','args','kwargs','_cls','queue','exchange','routing_key']
-    #res=[]
-    return [ptask.to_json() for ptask in OwnerPeriodicTask.objects(user = user.email).exclude(*excluded_fields)]
-    # for ptask in OwnerPeriodicTask.objects(user = user.email):
-    #     p = ptask.to_json()
-    #
-    #     # item={}
-    #     # for key in valid_keys:
-    #     #     if key in ptask:
-    #     #         item[key] = ptask[key]
-    #     res.append(p)
-    # return res
 
+    @view_config(route_name='schedulers', request_method='POST')
+    def add_scheduler_entry(self):
+        """Add an entry to the scheduler"""
+
+        #Prepare data
+        SchedulerType = UserPeriodicTask.Crontab if self.params.get('scheduler_type','')=='crontab' else UserPeriodicTask.Interval
+
+        pt_args = {k:v for k,v in self.params.items() if k in UserPeriodicTask.api_fields}
+        pt_args.update({
+            'user': self.user.email,
+            'task':'mist.core.tasks.run_script',
+            'args':[ self.user.email, self.params.get('script_id'), self.params.get('backend_id'), self.params.get('machine_id') ],
+            'kwargs' : {'params': []},
+            'enabled' : self.params.get('enabled'),
+            'expires' : self.params.get('expires'),
+            self.params.get('scheduler_type','') :SchedulerType(**json.loads(self.params.get('scheduler_entry','[]'))),
+            })
+
+        ptask = UserPeriodicTask(**pt_args)
+
+        #Check if the action succeeded
+        try:
+            ptask.save()
+        except ValidationError as e:
+            self.request.response.status = 400 #Bad Request
+            return {"msg": e.message, "errors": e.to_dict()}
+        except NotUniqueError:
+            pass
+        return ptask
+
+
+    @view_config(route_name='schedulers', request_method='GET')
+    def list_scheduler_entries(self):
+        """Show all schedulers entries of one user, order by last_run_at attribute"""
+
+        users_ptasks_sorted = UserPeriodicTask.objects(user = self.user.email).order_by('-_id')
+
+        return [ptask for ptask in users_ptasks_sorted]
+
+
+    @view_config(request_method='GET')
+    def show_scheduler_entry(self):
+        """Show a scheduler entry of a user"""
+
+        scheduler_id = self.request.matchdict['scheduler_id']
+
+        #Check if entry exists
+        try:
+            ptask = UserPeriodicTask.objects.get(id = scheduler_id)
+        except UserPeriodicTask.DoesNotExist:
+            self.request.response.status = 404 #not found
+            raise PeriodicTaskNotFound
+        return ptask
+
+        self.authorize_user(ptask)
+
+
+    @view_config(request_method='DELETE')
+    def delete_scheduler(self):
+        """Delete a scheduler entry """
+
+        scheduler_id = self.request.matchdict['scheduler_id']
+
+        #Check if entry exists
+        try:
+            ptask = UserPeriodicTask.objects.get(id = scheduler_id)
+        except UserPeriodicTask.DoesNotExist:
+            self.request.response.status = 404 #not found
+            raise PeriodicTaskNotFound
+
+        self.authorize_user(ptask)
+
+        try:
+            ptask.delete()
+        except Exception as e:
+            return e
+
+
+    @view_config(request_method='PUT')
+    def edit_scheduler_entry(self):
+        """Edit a scheduler entry"""
+
+        scheduler_id = self.request.matchdict['scheduler_id']
+
+        #Check if entry exists
+        try:
+            ptask = UserPeriodicTask.objects.get(id = scheduler_id)
+        except UserPeriodicTask.DoesNotExist:
+            self.request.response.status = 404 #not found
+            raise PeriodicTaskNotFound
+
+        self.authorize_user(ptask)
+
+        #Prepare data
+        SchedulerType = UserPeriodicTask.Crontab if self.params.get('scheduler_type','')=='crontab' else UserPeriodicTask.Interval
+
+        pt_args = {k:v for k,v in self.params.items() if k in UserPeriodicTask.api_fields}
+        pt_args.update({
+            'task':'mist.core.tasks.run_script',
+            'args':[ self.user.email, self.params.get('script_id'), self.params.get('backend_id'), self.params.get('machine_id') ],
+            'kwargs' : {'params': []},
+            'enabled' : self.params.get('enabled'),
+            'expires' : self.params.get('expires'),
+            self.params.get('scheduler_type','') :SchedulerType(**json.loads(self.params.get('scheduler_entry','[]'))),
+            })
+
+        #Check if succeeded and update the scheduler
+        try:
+            ptask.modify(**pt_args)
+        except Exception as e:
+            return e
+        return ptask
 
 
 @view_config(route_name='job', request_method='GET', renderer='json')
