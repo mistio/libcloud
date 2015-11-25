@@ -112,23 +112,6 @@ def undeploy_collectd(email, backend_id, machine_id):
                                 **log_dict)
 
 
-#my try
-@app.task
-def print_task(var, var2, test='as'):
-    return var+'aoua'+var2+test
-
-
-
-@app.task
-def mul_print_tasks():
-    return group(print_task.si(i,'__') for i in ['ab','cd','ef','gh'])()
-
-
-@app.task
-def add(x, y):
-    return x + y
-
-
 @app.task
 def group_run_script(user_email, script_id, machines_per_backend):
     glist=[]
