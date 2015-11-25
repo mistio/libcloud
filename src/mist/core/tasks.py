@@ -35,11 +35,11 @@ def send_email(self, subject, body, recipients, sender=None, bcc=None):
 
 
 @app.task
-def deploy_collectd(email, backend_id, machine_id, extra_vars, job_id='',
+def deploy_collectd(email, cloud_id, machine_id, extra_vars, job_id='',
                     plugins=None):
     user = mist.core.helpers.user_from_email(email)
     with user.lock_n_load():
-        machine = user.backends[backend_id].machines[machine_id]
+        machine = user.clouds[cloud_id].machines[machine_id]
         machine.installation_status.state = 'installing'
         user.save()
     mist.io.helpers.trigger_session_update(user.email, ['monitoring'])
@@ -47,19 +47,19 @@ def deploy_collectd(email, backend_id, machine_id, extra_vars, job_id='',
     log_dict = {
         'email': email,
         'event_type': 'job',
-        'backend_id': backend_id,
+        'cloud_id': cloud_id,
         'machine_id': machine_id,
         'job_id': job_id or uuid.uuid4().hex,
     }
     mist.core.helpers.log_event(action='deploy_collectd_started', **log_dict)
-    ret_dict = mist.io.methods.deploy_collectd(user, backend_id, machine_id,
+    ret_dict = mist.io.methods.deploy_collectd(user, cloud_id, machine_id,
                                                extra_vars)
     error = False if ret_dict['success'] else (ret_dict['error_msg'] or True)
     if plugins and not error:
         for script_id in plugins:
             try:
                 ret = mist.core.methods.deploy_and_assoc_python_plugin_from_script(
-                    user, backend_id, machine_id, script_id, ret_dict['host']
+                    user, cloud_id, machine_id, script_id, ret_dict['host']
                 )
             except Exception as exc:
                 mist.core.helpers.log_event(
@@ -81,7 +81,7 @@ def deploy_collectd(email, backend_id, machine_id, extra_vars, job_id='',
                                 **log_dict)
 
     with user.lock_n_load():
-        machine = user.backends[backend_id].machines[machine_id]
+        machine = user.clouds[cloud_id].machines[machine_id]
         if ret_dict['success']:
             machine.installation_status.state = 'succeeded'
         else:
@@ -94,17 +94,17 @@ def deploy_collectd(email, backend_id, machine_id, extra_vars, job_id='',
 
 
 @app.task
-def undeploy_collectd(email, backend_id, machine_id):
+def undeploy_collectd(email, cloud_id, machine_id):
     user = mist.core.helpers.user_from_email(email)
     log_dict = {
         'email': email,
         'event_type': 'job',
-        'backend_id': backend_id,
+        'cloud_id': cloud_id,
         'machine_id': machine_id,
         'job_id': uuid.uuid4().hex,
     }
     mist.core.helpers.log_event(action='undeploy_collectd_started', **log_dict)
-    ret_dict = mist.io.methods.undeploy_collectd(user, backend_id, machine_id)
+    ret_dict = mist.io.methods.undeploy_collectd(user, cloud_id, machine_id)
     error = False if ret_dict['success'] else (ret_dict['error_msg'] or True)
     mist.core.helpers.log_event(action='undeploy_collectd_finished',
                                 error=error,
@@ -122,14 +122,14 @@ def group_run_script(user_email, script_id, machines_per_backend):
 
 
 @app.task(soft_time_limit=3600, time_limit=3630)
-def run_script(email, script_id, backend_id, machine_id, params='', host='',
+def run_script(email, script_id, cloud_id, machine_id, params='', host='',
                key_id='', username='', password='', port=22, job_id='',
                action_prefix=''):
     ret = {
         'job_id': job_id or uuid.uuid4().hex,
         'email': email,
         'script_id': script_id,
-        'backend_id': backend_id,
+        'cloud_id': cloud_id,
         'machine_id': machine_id,
         'params': params,
         'host': host,
@@ -148,9 +148,9 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
     try:
         user = mist.core.helpers.user_from_email(email)
         script = user.get_script(script_id)
-        backend = user.backends[backend_id]
+        cloud = user.clouds[cloud_id]
         if not host:
-            for machine in mist.io.methods.list_machines(user, backend_id):
+            for machine in mist.io.methods.list_machines(user, cloud_id):
                 if machine['id'] == machine_id:
                     ips = [ip for ip in machine['public_ips']
                            if ':' not in ip]
@@ -163,7 +163,7 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
             raise MistError("No host provided and none could be discovered.")
         shell = mist.io.shell.Shell(host)
         ret['key_id'], ret['ssh_user'] = shell.autoconfigure(
-            user, backend_id, machine_id, username, password, port
+            user, cloud_id, machine_id, username, password, port
         )
         if script.location_type == 'inline':
             path = "/tmp/mist_script_%s" % ret['job_id']
@@ -250,7 +250,7 @@ def run_script(email, script_id, backend_id, machine_id, params='', host='',
     title += "failed" if ret['error'] else "succeeded"
     mist.io.methods.notify_user(
         user, title,
-        backend_id=backend_id,
+        cloud_id=cloud_id,
         machine_id=machine_id,
         machine_name=machine_name,
         command=ret['command'],

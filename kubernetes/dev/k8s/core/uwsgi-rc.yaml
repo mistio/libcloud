@@ -1,0 +1,27 @@
+kind: ReplicationController
+apiVersion: v1
+metadata:
+  name: uwsgi
+spec:
+  replicas: 1
+  selector:
+    app: uwsgi
+    component: core
+  template:
+    metadata:
+      labels:
+        app: uwsgi
+        component: core
+    spec:
+      volumes:
+        - name: src
+          hostPath:
+            path: /home/core/mist.core/
+      containers:
+        - name: uwsgi
+          image: quay.io/mistops/uwsgi
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: src
+              mountPath: /mist.core

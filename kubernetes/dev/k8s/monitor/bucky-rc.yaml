@@ -1,0 +1,27 @@
+kind: ReplicationController
+apiVersion: v1
+metadata:
+  name: bucky
+spec:
+  replicas: 1
+  selector:
+    app: bucky
+    component: monitor
+  template:
+    metadata:
+      labels:
+        app: bucky
+        component: monitor
+    spec:
+      volumes:
+        - name: src
+          hostPath:
+            path: /home/core/mist.core/src/mist.monitor
+      containers:
+        - name: bucky
+          image: quay.io/mistops/bucky
+          ports:
+            - containerPort: 25826
+          volumeMounts:
+            - name: src
+              mountPath: /mist.monitor

@@ -1,0 +1,455 @@
+#cloud-config
+
+---
+ssh_authorized_keys:
+  - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCq0pKoww50uAqSkPp97Npo53kklA3ME/w6gpqDijTPXJ1E96KHzWH+hUuo/YSDnzBb+4RNhhPyyqVQGFJIG1q/T1XNIt5iKH5ULXXcx2dVO3jEMd0d+lbfsnJXUcV3G5e6WXiKcwTrTSdsGCk4nS0j/1P1DurIk25cR8wnjU/yqrBGZtGM72PJ2h/RuPiSN7No4Id9bTzRSqgBCF42PR3HiDLOAWlB6LaJq6aCG77uPyl122gUb4kqdDtE+y6vhza7DxuGUT01tT9xkwRoeVqfTctZr+vi+OYERAcNRkFoWYnCygk2PrC+pF1aq7y8MPedTR3seMmcvV6Ey1Q1dXXbFjZ0wSJbpH4aWm511iZUVyOnagrAQF07VMh/HJXF5ATi2Dbad+bwjlrPizFkNNeBe6tL35+xRRreeEOCh3oBiV7nz/1m1CwYWuEtZ1cU6QThjPqrLfuHMXaEc3L9EQamGKtfMlYXVyigSkemPO3ZzbNWz/KXD5iPHfo4SZz/bfB4LeIx25FpaI/Wla9NNRdD8V40AjZA+cCgyFYGcMG42gXpokxb05y3buMu0nWS6LITaNfKJyPXXZRd6rw+BsjjM3OF2eIK6WfMSzosVIsIJ0TrVEVWipZb1bk147tyWdIVjiZXfcaINRX6fP33oKWOuIqv3IS/gkHWuMp2OYLP9w== commixon@linux-4dgv.site
+  - ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEAwDG3SJ2/9h3OnBgivuU9prFODW6rZMlkmEZQRY7039qWeKGNGxUzY6AspxOpsqRrkL9wDPeh+iq1Kh+0sZEWantrpq/AyVDRPAw7QaLq9HXerunMR+0Rg7MCzJAg30arSqZ2DNbGXNSgGFIRXyuLWY1yGJZmhMw9DnmiXZQh3VYv6B7OV61Iy1B9feZ+t1Xc8gQtONoSEinR+seCreVQGphaow+SokYlMtcRXIpCz5Iticd51ONsxAeFrJ02ynS+ED8AX3U3XkzH80ooWENX4VHkW51Y3Y5OCiL3m2mno5Ux58PM9QN24xulz5+KylH2yWGkVEYmTgnaMG2zSru5vw== muz@muz-gidi
+  - ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEAxcP0BS4ZMiWyB5q4fLMqPwrbWbOVssER9FHHPIf5mOkbvf2kp6WCSoNt8usSlfnCVizO8nynez1S2NvgBa/r2zNDLoy36krMirT4TSMprigQUZVC5Khnt3lvhGCEHkcklQ5kKb002ijHBJnUVKpj6C4KjmUKOalECplwznMNyW5zFiHhLSswM/aLr9GihILbEBzoPSGmMXD3HpvpIbWTnmsN9Hn/gFGku3H+3jULz9IbJL38+HehmlTn0rCkBiB1vNTYA4UR6CMuTwGct7OswfNTSC/al46llR4AyugueFT041kJTGNj8Iq48q3kJuWInRrdCwufnfr3jPFnjPiAxw== dimo@acid
+  - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCdC7DfdBZmsEAO5AhOPFPEF5CCH9GeIKMAxAdd+jTdK8qeG20b/mJ7i+74jSJ2YRDGV4M6EffAfqfONlljhWFH5/6ALLjZ3n1T8n2AxoXUH5C7wmHUKaGSjRUjzPW5ITLWuTWCO8lXSb7I+wV/f1yPlKtdpMTGWqT0bn4//9QuQtFdKH9yZx1fZH5OHuMcgEmHPGUza85hpZIaqvHHZXW79z7PpMJy1TmqMcSFgUWY5CRz2P7vxiWNFsci5eoljQxTY760+8Zi3WzGN0KVBNYyUoTgwxq3jy74VIVGmSe+7/YFzIGOpFKC9VmL3FBpg/a6NKuiEio7bc46lgPNfotDdfWKTDKGUIhSjKFH1OI6ZYsvt5s6yB7OFKV8hLbDOJOZKLQJl4MUEGMbHsVJLlx/tXGp4A+19P43NslACH1xbnFE6FbxjNtOiLxHHGGJKT+I1Z/MDdDoG09Zbx2+B4hDGMQ2NZnvMPHkPBDgDF91j1r83XZxuiELo9VlrshZFMKHRN3oC/HZKpn190hsBeWu6s6D5h4eqQhlDpUVHOupYN9p3qACxhwGcoyK3CpSDkGU5X+Gn+tLnrwqzAUyltQ8yWKmz5L2Sksl5ZVHFb7i34R7NLa3anWYD8K0fZ2mZNPiIXmH9xsU69j0Ar4mHXXFMt1U10aF/u1M4ASYad1d4w== Dimitris Rozakis
+  - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDwAZ0Vqa9EZYfslPZcU+aRF2cuyc7XzBjkY/EeJ875iewSCzhwPRLBfjo61cnYDgiOLAjKJQLjHi/ZHECdpH5WhG9MP6G2PS8uoIJPKCr6xDXi83VwKERMiGepBh43MzKlEPTdJH9+ozren+6d3XRjKyTBHRGzfmMbNW4WmGUlYduX/5pADy1/C0HskFhCVhSeKMVoO4Yz2v5vcmKWtS0SldstPTdaQHjvzdD7fs5klqJtpZSKgFlv6ghjCckNLqz4j7TMU2bhMK4k0fYnLuJn90KQwPqLuITLArq18a0pAyqNG3pz8GB7y3l8KDadhD4M7U2ldwuHG8ZHElzwWRmN user@user
+  - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDZu4Q4wiD3oOzcAq7mjq1ZSp2g/bfwy6VuVzQJmZDOB/E4LRhwXo3yp8P5pRGi9BYRCnbGmElJ4EbcTFypm12mXGFN20k/nZEsLJQSgKwiFqCj8fr2uPjR2hO7pSEI4jYtbaaRGGxAZgGltQnPTUW2HzpzWf4U3dQn9N6M8wMhe25rMji9i49KTHi+ob4pykvTfRe0CmYSWqA7zH8GlIf717IntH//DVvmr2C1Jj4Sq41pCF4L/XMq2B6o2qzUF7/YxhKkr0n/mYADYzY1dUzCAApWyxCzuslUr/KYmHF8mszBrcGaCt19k6Go33Sm/gyojx4CDnqhFK5Gf3Oa3Brf paul@paul-N550JV
+  - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDa8pgU9QH7zC3JuVMJaiN1CcBMtLDF3vORUopg7yrtMt06Vm+YyCgmkM6RVZ7E/FbHPif4cCEib797EQY6XlXuNiA+H7fyarSi8F+/spHdzkZDZkf/PqdUqH+lzSQGAeHzUEGOcK+xvtaqDvhflutso185zmteiSZoMnxrtewmoq5f+V8uXwKNAeKNXXiceJ9S72aJQ/29XKr4OyQE+RLPkdQYvzlr7F4jAZ0C7LFIlqXf1hKKUBiLFl/3EAS/RalsOKj/o08efOkWo8KNlKtdAjYdZYIsbC1/eZSEL4diQOC0pCHBO2o8ssg0nGRG8Sc5gWIfEFeZm8Dli6fDwyhP vasilis@vasilis-lap
+write-files:
+  - path: /etc/conf.d/nfs
+    permissions: '0644'
+    content: |
+      OPTS_RPC_MOUNTD=""
+  - path: /opt/bin/clone
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      git clone https://abca1746f0116dbe2b1b5a78dc8dd3093fc9cfba:x-oauth-basic@github.com/mistio/mist.core /home/core/mist.core
+      git clone https://abca1746f0116dbe2b1b5a78dc8dd3093fc9cfba:x-oauth-basic@github.com/mistio/mist.io /home/core/mist.core/src/mist.io
+      git clone https://abca1746f0116dbe2b1b5a78dc8dd3093fc9cfba:x-oauth-basic@github.com/mistio/libcloud /home/core/mist.core/src/libcloud
+      git clone https://abca1746f0116dbe2b1b5a78dc8dd3093fc9cfba:x-oauth-basic@github.com/mistio/coreos-kubernetes /home/core/mist.core/src/coreos-kubernetes
+      git clone https://abca1746f0116dbe2b1b5a78dc8dd3093fc9cfba:x-oauth-basic@github.com/mistio/deploy_collectd /home/core/mist.core/src/deploy_collectd
+      git clone https://abca1746f0116dbe2b1b5a78dc8dd3093fc9cfba:x-oauth-basic@github.com/mistio/run_script /home/core/mist.core/src/run_script
+      git clone https://abca1746f0116dbe2b1b5a78dc8dd3093fc9cfba:x-oauth-basic@github.com/mistio/mist.monitor /home/core/mist.core/src/mist.monitor
+      cd /home/core/mist.core/src/libcloud && git checkout mistio && cd -
+      sed -i 's/abca1746f0116dbe2b1b5a78dc8dd3093fc9cfba:x-oauth-basic@//' /home/core/mist.core/.git/config
+      sed -i 's/abca1746f0116dbe2b1b5a78dc8dd3093fc9cfba:x-oauth-basic@//' /home/core/mist.core/src/mist.io/.git/config
+      sed -i 's/abca1746f0116dbe2b1b5a78dc8dd3093fc9cfba:x-oauth-basic@//' /home/core/mist.core/src/libcloud/.git/config
+      sed -i 's/abca1746f0116dbe2b1b5a78dc8dd3093fc9cfba:x-oauth-basic@//' /home/core/mist.core/src/coreos-kubernetes/.git/config
+      sed -i 's/abca1746f0116dbe2b1b5a78dc8dd3093fc9cfba:x-oauth-basic@//' /home/core/mist.core/src/deploy_collectd/.git/config
+      sed -i 's/abca1746f0116dbe2b1b5a78dc8dd3093fc9cfba:x-oauth-basic@//' /home/core/mist.core/src/run_script/.git/config
+      sed -i 's/abca1746f0116dbe2b1b5a78dc8dd3093fc9cfba:x-oauth-basic@//' /home/core/mist.core/src/mist.monitor/.git/config
+      chown -R core /home/core/mist.core
+  - path: /opt/bin/mistpull
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      docker pull mist/core_base
+      docker pull mist/uwsgi
+      docker pull mist/sockjs
+      docker pull mist/celery
+      docker pull mist/celery_scripts
+      docker pull mist/hub_shell
+      docker pull mongo
+      docker pull rabbitmq
+      docker pull memcached
+  - path: /opt/bin/wupiao
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      # [w]ait [u]ntil [p]ort [i]s [a]ctually [o]pen
+      [ -n "$1" ] && \
+        until curl -o /dev/null -sIf http://${1}; do \
+          sleep 1 && echo .;
+        done;
+      exit $?
+  - path: /opt/bin/startdns
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      curl --silent -XPOST -d"$(cat /home/core/kube-system-namespace.json)" "http://127.0.0.1:8080/api/v1/namespaces" > /dev/null
+      curl --silent -XPOST -d"$(cat /home/core/dns-addon-rc.json)" "http://127.0.0.1:8080/api/v1/namespaces/kube-system/replicationcontrollers" > /dev/null
+      curl --silent -XPOST -d"$(cat /home/core/dns-addon-svc.json)" "http://127.0.0.1:8080/api/v1/namespaces/kube-system/services" > /dev/null
+  - path: /home/core/kube-system-namespace.json
+    permissions: '0755'
+    content: |
+      {
+        "kind": "Namespace",
+        "apiVersion": "v1",
+        "metadata": {
+          "name": "kube-system"
+        }
+      }
+  - path: /home/core/dns-addon-svc.json
+    permissions: '0755'
+    content: |
+      {
+        "kind": "Service",
+        "spec": {
+          "clusterIP": "10.100.0.10",
+          "ports": [
+            {
+              "protocol": "UDP",
+              "name": "dns",
+              "port": 53
+            },
+            {
+              "protocol": "TCP",
+              "name": "dns-tcp",
+              "port": 53
+            }
+          ],
+          "selector": {
+            "k8s-app": "kube-dns"
+          }
+        },
+        "apiVersion": "v1",
+        "metadata": {
+          "labels": {
+            "k8s-app": "kube-dns",
+            "kubernetes.io/name": "KubeDNS",
+            "kubernetes.io/cluster-service": "true"
+          },
+          "namespace": "kube-system",
+          "name": "kube-dns"
+        }
+      }
+  - path: /home/core/dns-addon-rc.json
+    permissions: '0755'
+    content: |
+      {
+        "kind": "ReplicationController",
+        "spec": {
+          "replicas": 1,
+          "template": {
+            "spec": {
+              "dnsPolicy": "Default",
+              "containers": [
+                {
+                  "command": [
+                    "/usr/local/bin/etcd",
+                    "-data-dir",
+                    "/var/etcd/data",
+                    "-listen-client-urls",
+                    "http://127.0.0.1:2379,http://127.0.0.1:4001",
+                    "-advertise-client-urls",
+                    "http://127.0.0.1:2379,http://127.0.0.1:4001",
+                    "-initial-cluster-token",
+                    "skydns-etcd"
+                  ],
+                  "image": "gcr.io/google_containers/etcd:2.0.9",
+                  "volumeMounts": [
+                    {
+                      "mountPath": "/var/etcd/data",
+                      "name": "etcd-storage"
+                    }
+                  ],
+                  "name": "etcd",
+                  "resources": {
+                    "limits": {
+                      "cpu": "100m",
+                      "memory": "50Mi"
+                    }
+                  }
+                },
+                {
+                  "image": "gcr.io/google_containers/kube2sky:1.11",
+                  "args": [
+                    "--kube_master_url=http://$private_ipv4:8080",
+                    "-domain=cluster.local"
+                  ],
+                  "name": "kube2sky",
+                  "resources": {
+                    "limits": {
+                      "cpu": "100m",
+                      "memory": "50Mi"
+                    }
+                  }
+                },
+                {
+                  "livenessProbe": {
+                    "initialDelaySeconds": 30,
+                    "httpGet": {
+                      "path": "/healthz",
+                      "scheme": "HTTP",
+                      "port": 8080
+                    },
+                    "timeoutSeconds": 5
+                  },
+                  "name": "skydns",
+                  "readinessProbe": {
+                    "initialDelaySeconds": 1,
+                    "httpGet": {
+                      "path": "/healthz",
+                      "scheme": "HTTP",
+                      "port": 8080
+                    },
+                    "timeoutSeconds": 5
+                  },
+                  "image": "gcr.io/google_containers/skydns:2015-03-11-001",
+                  "args": [
+                    "-machines=http://localhost:4001",
+                    "-addr=0.0.0.0:53",
+                    "-domain=cluster.local."
+                  ],
+                  "ports": [
+                    {
+                      "protocol": "UDP",
+                      "containerPort": 53,
+                      "name": "dns"
+                    },
+                    {
+                      "protocol": "TCP",
+                      "containerPort": 53,
+                      "name": "dns-tcp"
+                    }
+                  ],
+                  "resources": {
+                    "limits": {
+                      "cpu": "100m",
+                      "memory": "50Mi"
+                    }
+                  }
+                },
+                {
+                  "image": "gcr.io/google_containers/exechealthz:1.0",
+                  "args": [
+                    "-cmd=nslookup kubernetes.default.svc.cluster.local localhost >/dev/null",
+                    "-port=8080"
+                  ],
+                  "name": "healthz",
+                  "resources": {
+                    "limits": {
+                      "cpu": "10m",
+                      "memory": "20Mi"
+                    }
+                  },
+                  "ports": [
+                    {
+                      "protocol": "TCP",
+                      "containerPort": 8080
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "emptyDir": {},
+                  "name": "etcd-storage"
+                }
+              ]
+            },
+            "metadata": {
+              "labels": {
+                "k8s-app": "kube-dns",
+                "version": "v9",
+                "kubernetes.io/cluster-service": "true"
+              }
+            }
+          },
+          "selector": {
+            "k8s-app": "kube-dns",
+            "version": "v9"
+          }
+        },
+        "apiVersion": "v1",
+        "metadata": {
+          "labels": {
+            "k8s-app": "kube-dns",
+            "version": "v9",
+            "kubernetes.io/cluster-service": "true"
+          },
+          "namespace": "kube-system",
+          "name": "kube-dns-v9"
+        }
+      }
+coreos:
+  etcd2:
+    name: master
+    listen-client-urls: http://0.0.0.0:2379,http://0.0.0.0:4001
+    advertise-client-urls: http://127.0.0.1:2379,http://127.0.0.1:4001
+    initial-cluster-token: k8s_etcd
+    listen-peer-urls: http://127.0.0.1:2380,http://127.0.0.1:7001
+    initial-advertise-peer-urls: http://127.0.0.1:2380
+    initial-cluster: master=http://127.0.0.1:2380
+    initial-cluster-state: new
+  units:
+    - name: fleet.service
+      command: start
+  units:
+    - name: clone-mist.service
+      command: start
+      content: |
+        [Unit]
+        Description=Git clone mist/service
+        [Service]
+        ExecStart=/opt/bin/clone
+        RemainAfterExit=yes
+        Type=oneshot
+    - name: generate-serviceaccount-key.service
+      command: start
+      content: |
+        [Unit]
+        Description=Generate service-account key file
+        [Service]
+        ExecStartPre=-/usr/bin/mkdir -p /opt/bin
+        ExecStart=/bin/openssl genrsa -out /opt/bin/kube-serviceaccount.key 2048 2>/dev/null
+        RemainAfterExit=yes
+        Type=oneshot
+    - name: setup-network-environment.service
+      command: start
+      content: |
+        [Unit]
+        Description=Setup Network Environment
+        Documentation=https://github.com/kelseyhightower/setup-network-environment
+        Requires=network-online.target
+        After=network-online.target
+        [Service]
+        ExecStartPre=-/usr/bin/mkdir -p /opt/bin
+        ExecStartPre=/usr/bin/curl -L -o /opt/bin/setup-network-environment -z /opt/bin/setup-network-environment https://github.com/kelseyhightower/setup-network-environment/releases/download/v1.0.0/setup-network-environment
+        ExecStartPre=/usr/bin/chmod +x /opt/bin/setup-network-environment
+        ExecStart=/opt/bin/setup-network-environment
+        RemainAfterExit=yes
+        Type=oneshot
+    - name: fleet.service
+      command: start
+    - name: flanneld.service
+      command: start
+      drop-ins:
+        - name: 50-network-config.conf
+          content: |
+            [Unit]
+            Requires=etcd2.service
+            [Service]
+            ExecStartPre=/usr/bin/etcdctl set /coreos.com/network/config '{"Network":"10.244.0.0/16", "Backend": {"Type": "vxlan"}}'
+    - name: docker.service
+      command: start
+    - name: build-js.service
+      command: start
+      content: |
+        [Unit]
+        Description=Initial build js files
+        Requires=docker.service clone-mist.service
+        After=docker.service clone-mist.service
+        [Service]
+        ExecStart=/usr/bin/docker run -d -v /home/core/mist.core:/mist.core mist/js_build bash /build_js.sh
+        ExecStartPost=/usr/bin/chown -R core /home/core/mist.core
+        RemainAfterExit=yes
+        Type=oneshot
+    - name: kube-apiserver.service
+      command: start
+      content: |
+        [Unit]
+        Description=Kubernetes API Server
+        Documentation=https://github.com/GoogleCloudPlatform/kubernetes
+        Requires=setup-network-environment.service etcd2.service generate-serviceaccount-key.service
+        After=setup-network-environment.service etcd2.service generate-serviceaccount-key.service
+        [Service]
+        EnvironmentFile=/etc/network-environment
+        ExecStartPre=-/usr/bin/mkdir -p /opt/bin
+        ExecStartPre=/usr/bin/curl -L -o /opt/bin/kube-apiserver -z /opt/bin/kube-apiserver https://storage.googleapis.com/kubernetes-release/release/v1.1.1/bin/linux/amd64/kube-apiserver
+        ExecStartPre=/usr/bin/chmod +x /opt/bin/kube-apiserver
+        ExecStartPre=/opt/bin/wupiao 127.0.0.1:2379/v2/machines
+        ExecStart=/opt/bin/kube-apiserver \
+        --service-account-key-file=/opt/bin/kube-serviceaccount.key \
+        --service-account-lookup=false \
+        --admission-control=NamespaceLifecycle,NamespaceAutoProvision,LimitRanger,SecurityContextDeny,ServiceAccount,ResourceQuota \
+        --runtime-config=api/v1 \
+        --allow-privileged=true \
+        --insecure-bind-address=0.0.0.0 \
+        --insecure-port=8080 \
+        --kubelet-https=true \
+        --secure-port=6443 \
+        --service-cluster-ip-range=10.100.0.0/16 \
+        --etcd-servers=http://127.0.0.1:2379 \
+        --public-address-override=$private_ipv4 \
+        --logtostderr=true
+        Restart=always
+        RestartSec=10
+    - name: kube-controller-manager.service
+      command: start
+      content: |
+        [Unit]
+        Description=Kubernetes Controller Manager
+        Documentation=https://github.com/GoogleCloudPlatform/kubernetes
+        Requires=kube-apiserver.service
+        After=kube-apiserver.service
+        [Service]
+        ExecStartPre=/usr/bin/curl -L -o /opt/bin/kube-controller-manager -z /opt/bin/kube-controller-manager https://storage.googleapis.com/kubernetes-release/release/v1.1.1/bin/linux/amd64/kube-controller-manager
+        ExecStartPre=/usr/bin/chmod +x /opt/bin/kube-controller-manager
+        ExecStart=/opt/bin/kube-controller-manager \
+        --service-account-private-key-file=/opt/bin/kube-serviceaccount.key \
+        --master=127.0.0.1:8080 \
+        --logtostderr=true
+        Restart=always
+        RestartSec=10
+    - name: kube-scheduler.service
+      command: start
+      content: |
+        [Unit]
+        Description=Kubernetes Scheduler
+        Documentation=https://github.com/GoogleCloudPlatform/kubernetes
+        Requires=kube-apiserver.service
+        After=kube-apiserver.service
+        [Service]
+        ExecStartPre=/usr/bin/curl -L -o /opt/bin/kube-scheduler -z /opt/bin/kube-scheduler https://storage.googleapis.com/kubernetes-release/release/v1.1.1/bin/linux/amd64/kube-scheduler
+        ExecStartPre=/usr/bin/chmod +x /opt/bin/kube-scheduler
+        ExecStart=/opt/bin/kube-scheduler --master=127.0.0.1:8080
+        Restart=always
+        RestartSec=10
+    - name: kube-proxy.service
+      command: start
+      content: |
+        [Unit]
+        Description=Kubernetes Proxy
+        Documentation=https://github.com/GoogleCloudPlatform/kubernetes
+        Requires=setup-network-environment.service
+        After=setup-network-environment.service
+        [Service]
+        ExecStartPre=/usr/bin/curl -L -o /opt/bin/kube-proxy -z /opt/bin/kube-proxy https://storage.googleapis.com/kubernetes-release/release/v1.1.1/bin/linux/amd64/kube-proxy
+        ExecStartPre=/usr/bin/chmod +x /opt/bin/kube-proxy
+        # wait for kubernetes master to be up and ready
+        ExecStartPre=/opt/bin/wupiao 127.0.0.1:8080
+        ExecStart=/opt/bin/kube-proxy \
+        --master=127.0.0.1:8080 \
+        --logtostderr=true
+        Restart=always
+        RestartSec=10
+    - name: kube-kubelet.service
+      command: start
+      content: |
+        [Unit]
+        Description=Kubernetes Kubelet
+        Documentation=https://github.com/GoogleCloudPlatform/kubernetes
+        Requires=setup-network-environment.service
+        After=setup-network-environment.service
+        [Service]
+        EnvironmentFile=/etc/network-environment
+        ExecStartPre=/usr/bin/curl -L -o /opt/bin/kubelet -z /opt/bin/kubelet https://storage.googleapis.com/kubernetes-release/release/v1.1.1/bin/linux/amd64/kubelet
+        ExecStartPre=/usr/bin/chmod +x /opt/bin/kubelet
+        # wait for kubernetes master to be up and ready
+        ExecStartPre=/opt/bin/wupiao 127.0.0.1:8080
+        ExecStart=/opt/bin/kubelet \
+        --address=0.0.0.0 \
+        --port=10250 \
+        --hostname-override=$private_ipv4 \
+        --cluster-dns=10.100.0.10 \
+        --cluster-domain=cluster.local \
+        --api-servers=127.0.0.1:8080 \
+        --allow-privileged=true \
+        --logtostderr=true \
+        --cadvisor-port=4194 \
+        --healthz-bind-address=0.0.0.0 \
+        --healthz-port=10248
+        Restart=always
+        RestartSec=10
+    - name: create-dns.service
+      command: start
+      content: |
+        [Unit]
+        Description=POST to create dns-addon ReplicationController and Service
+        Requires=kube-kubelet.service kube-proxy.service kube-apiserver.service
+        After=kube-kubelet.service kube-proxy.service kube-apiserver.service
+        [Service]
+        ExecStartPre=/opt/bin/wupiao 127.0.0.1:10250
+        ExecStartPre=/usr/bin/sleep 5
+        ExecStart=/opt/bin/startdns
+        RemainAfterExit=yes
+        Type=oneshot
+  update:
+    group: stable
+    reboot-strategy: off

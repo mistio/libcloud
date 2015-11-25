@@ -1,1 +1,1 @@
-ctl/docker/core/core_base/requirements.txt
+kubernetes/dev/containers/core/core_base/requirements.txt

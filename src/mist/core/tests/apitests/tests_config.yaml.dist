@@ -1,5 +1,5 @@
-BACKENDS: {}
-BACKEND_KEYS:
+CLOUDS: {}
+CLOUD_KEYS:
   DigitalOcean:
     api_key:
     client_id:

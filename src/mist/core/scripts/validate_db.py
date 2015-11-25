@@ -194,18 +194,18 @@ class MistApi(object):
         if self.printer:
             self.printer.add_foot("List machines.")
         machines = {}
-        backends = user.get('backends', {})
+        clouds = user.get('clouds', {})
         i = 0
-        for backend_id in backends:
+        for cloud_id in clouds:
             i += 1
             if self.printer:
-                self.printer.add_foot("%d/%d - backend '%s'"
-                                       % (i, len(backends), backend_id))
-            backend = backends[backend_id]
-            resp = self.session.get('/backends/%s/machines' % backend_id,
+                self.printer.add_foot("%d/%d - cloud '%s'"
+                                       % (i, len(clouds), cloud_id))
+            cloud = clouds[cloud_id]
+            resp = self.session.get('/clouds/%s/machines' % cloud_id,
                                     {}, email)
             if resp:
-                machines[backend_id] = resp.json()
+                machines[cloud_id] = resp.json()
                 #~ import pdb;pdb.set_trace()
             if self.printer:
                 self.printer.pop_foot()
@@ -213,9 +213,9 @@ class MistApi(object):
             self.printer.pop_foot()
         return machines
 
-    def get_machine(self, user, backend_id, machine_id):
+    def get_machine(self, user, cloud_id, machine_id):
         list_machines = self.get(user, 'machines')
-        machines = list_machines.get(backend_id, [])
+        machines = list_machines.get(cloud_id, [])
         for machine in machines:
             if machine['id'] == machine_id:
                 return machine
@@ -252,11 +252,11 @@ def check_monitored_machines(user, mist, db, printer=None,
     printer.add_foot("Check monitored machines.")
     email = user['email']
     user2uuid = None
-    backends = user.get('backends', {})
-    for backend_id in backends:
-        printer.add_header("backend with id '%s'" % backend_id)
-        backend = backends[backend_id]
-        machines = backend.get('machines', {})
+    clouds = user.get('clouds', {})
+    for cloud_id in clouds:
+        printer.add_header("cloud with id '%s'" % cloud_id)
+        cloud = clouds[cloud_id]
+        machines = cloud.get('machines', {})
         for machine_id in machines:
             printer.add_header("machine with id '%s'" % machine_id)
             machine = machines[machine_id]
@@ -299,7 +299,7 @@ def check_monitored_machines(user, mist, db, printer=None,
                         prefix = ''
                         if mist is not None:
                             api_mach = mist.get_machine(user,
-                                                        backend_id,
+                                                        cloud_id,
                                                         machine_id)
                             if api_mach:
                                 prefix = (" Its state is '%s'."
@@ -308,9 +308,9 @@ def check_monitored_machines(user, mist, db, printer=None,
                                       "acks but null data recieved "
                                       "for last hour." + prefix)
             if mist is not None:
-                if not mist.get_machine(user, backend_id, machine_id):
+                if not mist.get_machine(user, cloud_id, machine_id):
                     printer.write("machine missing from "
-                                  "backend's list_machines.")
+                                  "cloud's list_machines.")
                     printer.write("perhaps the machine "
                                   "has been destroyed.")
             printer.pop_header()
@@ -320,7 +320,7 @@ def check_monitored_machines(user, mist, db, printer=None,
 
 def check_rules(user, mist, printer=None):
     """Check rules consistency
-    - checks if backend and machine exist in mongo
+    - checks if cloud and machine exist in mongo
     - checks if machine seems to have enabled monitoring (hasMonitoring)
     - checks if machine exists by listing machines via http api
     - #TODO: Cross-check rules with monitor server
@@ -332,30 +332,30 @@ def check_rules(user, mist, printer=None):
     rules = user.get('rules', {})
     for rule_id in rules:
         rule = rules[rule_id]
-        backend_id = rule.get('backend')
+        cloud_id = rule.get('cloud')
         machine_id = rule.get('machine')
         printer.add_header("rule with id '%s' for machine "
-                           "'%s' in backend '%s'"
-                           % (rule_id, machine_id, backend_id))
-        if not backend_id:
-            printer.write("missing backend_id. that's weird.")
+                           "'%s' in cloud '%s'"
+                           % (rule_id, machine_id, cloud_id))
+        if not cloud_id:
+            printer.write("missing cloud_id. that's weird.")
             printer.pop_header()
             continue
         if not machine_id:
             printer.write("missing machine_id. that's weird.")
             printer.pop_header()
             continue
-        backends = user.get('backends', {})
-        if backend_id not in backends:
-            printer.write("backend missing from user's backends.")
-            printer.write("perhaps the user removed the backend, "
+        clouds = user.get('clouds', {})
+        if cloud_id not in clouds:
+            printer.write("cloud missing from user's clouds.")
+            printer.write("perhaps the user removed the cloud, "
                           "can't tell if machine still exists.")
             printer.pop_header()
             continue
-        backend = backends[backend_id]
-        machines = backend.get('machines', {})
+        cloud = clouds[cloud_id]
+        machines = cloud.get('machines', {})
         if machine_id not in machines:
-            printer.write("machine missing from backend's "
+            printer.write("machine missing from cloud's "
                           "monitored machines list.")
             printer.write("perhaps monitoring was "
                           "disabled at some point.")
@@ -367,9 +367,9 @@ def check_rules(user, mist, printer=None):
                 printer.write("perhaps monitoring was "
                               "disabled at some point.")
         if mist is not None:
-            if not mist.get_machine(user, backend_id, machine_id):
+            if not mist.get_machine(user, cloud_id, machine_id):
                 printer.write("machine missing from "
-                              "backend's list_machines.")
+                              "cloud's list_machines.")
                 printer.write("perhaps the machine has been destroyed.")
         printer.pop_header()
     printer.pop_foot()
@@ -377,7 +377,7 @@ def check_rules(user, mist, printer=None):
 
 def check_keypairs(user, mist, printer=None):
     """Check ssh keypairs consistency
-    - checks if backends of associated machines actually exist
+    - checks if clouds of associated machines actually exist
     - checks if machines exist by listing machines via http api
     """
 
@@ -385,25 +385,25 @@ def check_keypairs(user, mist, printer=None):
         printer = Printer()
     printer.add_foot("Check keys.")
     keypairs = user.get('keypairs', {})
-    backends = user.get('backends', {})
+    clouds = user.get('clouds', {})
     for key_id in keypairs:
         printer.add_header("ssh keypair with id '%s'" % key_id)
         keypair = keypairs[key_id]
         machines = keypair.get('machines', [])
         for machine in machines:
-            backend_id, machine_id = machine[:2]
+            cloud_id, machine_id = machine[:2]
             printer.add_header("machine with id '%s' in "
-                               "backend with id '%s'"
-                               % (machine_id, backend_id))
-            if backend_id not in backends:
-                printer.write("backend missing from user's backends.")
-                printer.write("perhaps the user removed the backend, "
+                               "cloud with id '%s'"
+                               % (machine_id, cloud_id))
+            if cloud_id not in clouds:
+                printer.write("cloud missing from user's clouds.")
+                printer.write("perhaps the user removed the cloud, "
                               "can't tell if machine still exists.")
             else:
                 if mist is not None:
-                    if not mist.get_machine(user, backend_id, machine_id):
+                    if not mist.get_machine(user, cloud_id, machine_id):
                         printer.write("machine missing from "
-                                      "backend's list_machines.")
+                                      "cloud's list_machines.")
                         printer.write("perhaps the machine has "
                                       "been destroyed. ")
             printer.pop_header()

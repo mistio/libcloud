@@ -11,8 +11,8 @@ def update_customer_data():
         counter +=1
         print counter
         mon_count = 0
-        for backend in user.backends.values():
-            for machine in backend.machines.values():
+        for cloud in user.clouds.values():
+            for machine in cloud.machines.values():
                 if machine.hasMonitoring:
                     mon_count += 1
         if user.plans:
@@ -32,7 +32,7 @@ def update_customer_data():
             invitation_date = user.invitation_date,
             invitation_accepted = user.invitation_accepted,
             activation_key = user.activation_key,
-            backends = len(user.backends),
+            clouds = len(user.clouds),
             keypairs = len(user.keypairs),
             feedback = user.feedback.submitted,
             number_of_servers = user.feedback.number_of_servers,

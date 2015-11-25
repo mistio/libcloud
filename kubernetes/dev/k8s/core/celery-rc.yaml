@@ -1,0 +1,29 @@
+kind: ReplicationController
+apiVersion: v1
+metadata:
+  name: celery
+spec:
+  replicas: 1
+  selector:
+    app: celery
+    component: core
+  template:
+    metadata:
+      labels:
+        app: celery
+        component: core
+    spec:
+      volumes:
+        - name: src
+          hostPath:
+            path: /home/core/mist.core/
+        - name: ansible
+          emptyDir: {}
+      containers:
+        - name: celery
+          image: quay.io/mistops/celery
+          volumeMounts:
+            - name: src
+              mountPath: /mist.core
+            - name: ansible
+              mountPath: /.ansible

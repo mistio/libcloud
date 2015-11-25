@@ -1,0 +1,11 @@
+Twisted==11.1.0
+django==1.5.7
+whisper==0.9.12
+PasteScript==2.0.2
+requests==2.7.0
+pymongo==2.5
+pyramid==1.4
+python-memcached==1.57
+PyYAML==3.11
+https://github.com/commixon/bucky/archive/master.zip
+django-tagging==0.3.2

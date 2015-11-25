@@ -96,3 +96,15 @@ def step_impl(context, email):
     if context.mist_config['DUMMY_USER_DB_CHECK']:
         return
     user_from_email(email)
+
+
+@then(u'I refresh the page for specific providers')
+def refresh_page(context):
+    my_provider = context.browser.find_element_by_css_selector("#machine-list div.ui-block-c span.tag:first-child")
+    # my_provider_text = safe_get_element_text(my_provider)
+    if my_provider.text == "SoftLayer":
+        context.browser.refresh()
+    elif my_provider.text == "NephoScale":
+        context.browser.refresh()
+    else:
+        return

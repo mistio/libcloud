@@ -44,7 +44,7 @@ from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_rand_token
 from mist.core.helpers import has_beta_access
 
-from mist.core.model import User, Promo, Plan, Backend
+from mist.core.model import User, Promo, Plan, Cloud
 from mist.core.model import get_all_users, get_users_count, get_all_promos
 
 from mist.core.ibm_subscription import SubscriptionManager
@@ -218,13 +218,13 @@ def account(request):
     """Account view."""
     user = user_from_request(request, redirect=True)
     if request.path.split('/')[-1] == 'feedback':
-        return HTTPFound('/account#feedback')
+        return HTTPFound('/account#/feedback')
 
     monitored_machines = []
-    for backend_id, backend in user.backends.iteritems():
-        for machine_id, machine in backend.machines.iteritems():
+    for cloud_id, cloud in user.clouds.iteritems():
+        for machine_id, machine in cloud.machines.iteritems():
             if machine.hasMonitoring:
-                monitored_machines.append([backend_id, machine_id])
+                monitored_machines.append([cloud_id, machine_id])
 
     curr_plan, promos = get_all_user_plan_info(user)
 
@@ -452,20 +452,20 @@ def users(request):
     user = user_from_request(request, admin=True)
     ret = []
     for user in get_all_users():
-        backends_ret = []
-        for backend_id in user.backends:
-            backend = user.backends[backend_id]
-            backends_ret.append({
-                'id': backend_id,
-                'title': backend.title,
-                'provider': backend.provider,
+        clouds_ret = []
+        for cloud_id in user.clouds:
+            cloud = user.clouds[cloud_id]
+            clouds_ret.append({
+                'id': cloud_id,
+                'title': cloud.title,
+                'provider': cloud.provider,
                 'state': 'wait',  # FIXME
-                'poll_interval': backend.poll_interval,
+                'poll_interval': cloud.poll_interval,
                 # for Provider.RACKSPACE_FIRST_GEN
-                'region': backend.region,
+                'region': cloud.region,
                 # for Provider.RACKSPACE (the new Nova provider)
-                'enabled': backend.enabled,
-                'machine_count': backend.machine_count,
+                'enabled': cloud.enabled,
+                'machine_count': cloud.machine_count,
             })
         ret.append({
             '_id': str(user._dict['_id']),  # FIXME
@@ -486,7 +486,7 @@ def users(request):
             'plans': get_subscription_history(user),
             'status': user.status,
             'role': user.role,
-            'backends': backends_ret,
+            'clouds': clouds_ret,
             'keypairs': len(user.keypairs)
         })
     return ret
@@ -741,6 +741,7 @@ def home(request):
             'js_build': json.dumps(config.JS_BUILD),
             'js_log_level': json.dumps(config.JS_LOG_LEVEL),
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
+            'user_ga_id': user.get_external_id('ga'),
             'is_core': json.dumps(True),
             'csrf_token': json.dumps(get_csrf_token(request)),
             'builtin_metrics': json.dumps(config.BUILTIN_METRICS),
@@ -920,7 +921,7 @@ def logout(request):
     return HTTPFound('/')
 
 
-@view_config(route_name='register', request_method='POST')
+@view_config(route_name='register', request_method='POST', renderer='json')
 def register(request):
     """New user signs up."""
     params = params_from_request(request)
@@ -977,7 +978,7 @@ def register(request):
                                              ip_from_request(request),
                                              config.CORE_URI)
     if send_email(subject, body, user.email):
-        return OK
+        return {'user_ga_id': user.get_external_id('ga')}
     raise ServiceUnavailableError("Could not send confirmation email.")
 
 
@@ -1063,6 +1064,9 @@ def reset_password(request):
     """
     params = params_from_request(request)
     key = params.get('key')
+    if not key:
+        raise BadRequestError("Reset password token is missing")
+
     session = request.environ['beaker.session']
     if 'email' in session:
         # User is still logged in. First logout and then redirect here
@@ -1070,7 +1074,10 @@ def reset_password(request):
                                                     "reset_password_key",
                                                     key)
         raise RedirectError(logout_redirect_url)
-    (token, email) = decrypt(key, config.SECRET).split(':')
+    try:
+        (token, email) = decrypt(key, config.SECRET).split(':')
+    except:
+        raise BadRequestError("Invalid reset password token.")
     user = user_from_email(email)
     if user.status != 'confirmed':
         # this shouldn't ever happen, but still...
@@ -1210,7 +1217,7 @@ def update_monitoring(request):
 
     user = user_from_request(request, ext_auth=True)
     params = params_from_request(request)
-    backend_id = request.matchdict['backend']
+    cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     action = params.get('action')
     no_ssh = bool(params.get('no_ssh'))
@@ -1218,35 +1225,35 @@ def update_monitoring(request):
     if not action:
         raise RequiredParameterMissingError('action')
 
-    # backend not found, perhaps standalone io is trying to enable monitoring
+    # cloud not found, perhaps standalone io is trying to enable monitoring
     # for a machine using the hosted service. in that case, we should have
-    # backend's info in params.
-    if backend_id not in user.backends:
-        backend = Backend()
-        for key in ('backend_title', 'backend_provider', 'backend_apikey',
-                    'backend_apisecret'):
+    # cloud's info in params.
+    if cloud_id not in user.clouds:
+        cloud = Cloud()
+        for key in ('cloud_title', 'cloud_provider', 'cloud_apikey',
+                    'cloud_apisecret'):
             if key not in params:
                 raise RequiredParameterMissingError(key)
-        b_id = mist.io.methods.add_backend(
+        b_id = mist.io.methods.add_cloud(
             user,
-            title=params['backend_title'],
-            provider=params['backend_provider'],
-            apikey=params['backend_apikey'],
-            apisecret=params['backend_apisecret'],
-            apiurl=params.get('backend_apiurl', ''),
-            tenant_name=params.get('backend_tenant_name', ''),
+            title=params['cloud_title'],
+            provider=params['cloud_provider'],
+            apikey=params['cloud_apikey'],
+            apisecret=params['cloud_apisecret'],
+            apiurl=params.get('cloud_apiurl', ''),
+            tenant_name=params.get('cloud_tenant_name', ''),
             machine_hostname=params.get('name', ''),
-            region=params.get('backend_region', ''),
+            region=params.get('cloud_region', ''),
             remove_on_error=False,
         )
-        log.info("Recieved backend's information from standalone io.")
-        if b_id != backend_id:
-            mist.io.methods.delete_backend(user, b_id)
-            raise BadRequestError("backend id %s is invalid." % backend_id)
+        log.info("Recieved cloud's information from standalone io.")
+        if b_id != cloud_id:
+            mist.io.methods.delete_cloud(user, b_id)
+            raise BadRequestError("cloud id %s is invalid." % cloud_id)
 
     if action == 'enable':
-        log.info("Enabling monitoring for %s, backend %s, machine %s",
-                 user.email, backend_id, machine_id)
+        log.info("Enabling monitoring for %s, cloud %s, machine %s",
+                 user.email, cloud_id, machine_id)
         name = params.get('name')
         dns_name = params.get('dns_name')
         if dns_name == 'n/a':
@@ -1256,7 +1263,7 @@ def update_monitoring(request):
             public_ips = str(public_ips).split(',')
         ret_dict = mist.core.methods.enable_monitoring(
             user=user,
-            backend_id=backend_id,
+            cloud_id=cloud_id,
             machine_id=machine_id,
             name=name,
             dns_name=dns_name,
@@ -1264,13 +1271,13 @@ def update_monitoring(request):
             no_ssh=no_ssh,
             dry=dry,
         )
-        machine = user.backends[backend_id].machines[machine_id]
+        machine = user.clouds[cloud_id].machines[machine_id]
         return ret_dict  # extra_vars, command
     else:
-        log.debug("Disabling monitoring for %s, backend %s, machine %s",
-                  user.email, backend_id, machine_id)
+        log.debug("Disabling monitoring for %s, cloud %s, machine %s",
+                  user.email, cloud_id, machine_id)
         mist.core.methods.disable_monitoring(
-            user, backend_id, machine_id, no_ssh=no_ssh
+            user, cloud_id, machine_id, no_ssh=no_ssh
         )
         return {}
 
@@ -1291,10 +1298,10 @@ def get_stats(request):
     request_id = params.get('request_id')
 
     # expression = params.get('expression')
-    backend_id = request.matchdict['backend']
+    cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     user = user_from_request(request, ext_auth=True)
-    data = mist.core.methods.get_stats(user, backend_id, machine_id,
+    data = mist.core.methods.get_stats(user, cloud_id, machine_id,
                                        start, stop, step, metrics)
     data['request_id'] = request_id
     return data
@@ -1304,21 +1311,21 @@ def get_stats(request):
              renderer='json')
 def find_metrics(request):
     user = user_from_request(request)
-    backend_id = request.matchdict['backend']
+    cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
-    return mist.core.methods.find_metrics(user, backend_id, machine_id)
+    return mist.core.methods.find_metrics(user, cloud_id, machine_id)
 
 
 @view_config(route_name='metrics', request_method='PUT', renderer='json')
 def assoc_metric(request):
     user = user_from_request(request)
     params = params_from_request(request)
-    backend_id = request.matchdict['backend']
+    cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     if 'metric_id' not in params:
         raise RequiredParameterMissingError('metric_id')
     metric_id = params['metric_id']
-    mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
+    mist.core.methods.assoc_metric(user, cloud_id, machine_id, metric_id)
     return {}
 
 
@@ -1326,12 +1333,12 @@ def assoc_metric(request):
 def disassoc_metric(request):
     user = user_from_request(request)
     params = params_from_request(request)
-    backend_id = request.matchdict['backend']
+    cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     if 'metric_id' not in params:
         raise RequiredParameterMissingError('metric_id')
     metric_id = params['metric_id']
-    mist.core.methods.disassoc_metric(user, backend_id, machine_id, metric_id)
+    mist.core.methods.disassoc_metric(user, cloud_id, machine_id, metric_id)
     return {}
 
 
@@ -1343,11 +1350,11 @@ def update_metric(request):
     name = params.get('name')
     unit = params.get('unit')
     mist.core.methods.update_metric(user, metric_id, name=name, unit=unit)
-    backend_id = params.get('backend_id')
+    cloud_id = params.get('cloud_id')
     machine_id = params.get('machine_id')
-    if backend_id and machine_id:
+    if cloud_id and machine_id:
         # optionally also associate metric with some machine
-        mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
+        mist.core.methods.assoc_metric(user, cloud_id, machine_id, metric_id)
     return {}
 
 
@@ -1368,8 +1375,8 @@ def new_metrics(request):
     metrics = payload['metrics']
 
     user = user_from_uuid(uuid)
-    backend_id, machine_id = user.resolve_uuid(uuid)
-    machine = user.backends[backend_id].machines[machine_id]
+    cloud_id, machine_id = user.resolve_uuid(uuid)
+    machine = user.clouds[cloud_id].machines[machine_id]
     if not machine.hasMonitoring:
         raise BadRequestError("machine doesn't have monitoring enabled")
     # Making sure we get triggered by mist.monitor.
@@ -1379,7 +1386,7 @@ def new_metrics(request):
 
     for item in metrics:
         metric_id, name, unit = item['alias'], item['name'], item['unit']
-        mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
+        mist.core.methods.assoc_metric(user, cloud_id, machine_id, metric_id)
         # save metric metadata if not already there (from other machine)
         metric = user.metrics[metric_id]
         if not metric.name and name and not metric.unit and unit:
@@ -1397,20 +1404,20 @@ def new_metrics(request):
              renderer='json')
 def deploy_plugin(request):
     user = user_from_request(request)
-    backend_id = request.matchdict['backend']
+    cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     plugin_id = request.matchdict['plugin']
     params = params_from_request(request)
     plugin_type = params.get('plugin_type')
     host = params.get('host')
-    machine = user.backends[backend_id].machines[machine_id]
+    machine = user.clouds[cloud_id].machines[machine_id]
     if not host:
         host = machine.dns_name
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't seem to have monitoring enabled")
     if plugin_type == 'python':
         ret = mist.io.methods.deploy_python_plugin(
-            user, backend_id, machine_id, plugin_id,
+            user, cloud_id, machine_id, plugin_id,
             value_type=params.get('value_type', 'gauge'),
             read_function=params.get('read_function'),
             host=host,
@@ -1422,7 +1429,7 @@ def deploy_plugin(request):
             name=params.get('name'),
             unit=params.get('unit'),
         )
-        mist.core.methods.assoc_metric(user, backend_id, machine_id, metric_id)
+        mist.core.methods.assoc_metric(user, cloud_id, machine_id, metric_id)
         return ret
     else:
         raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
@@ -1432,19 +1439,19 @@ def deploy_plugin(request):
              renderer='json')
 def undeploy_plugin(request):
     user = user_from_request(request)
-    backend_id = request.matchdict['backend']
+    cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     plugin_id = request.matchdict['plugin']
     params = params_from_request(request)
     plugin_type = params.get('plugin_type')
     host = params.get('host')
-    machine = user.backends[backend_id].machines[machine_id]
+    machine = user.clouds[cloud_id].machines[machine_id]
     if not host:
         host = machine.dns_name
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't seem to have monitoring enabled")
     if plugin_type == 'python':
-        ret = mist.io.methods.undeploy_python_plugin(user, backend_id,
+        ret = mist.io.methods.undeploy_python_plugin(user, cloud_id,
                                                      machine_id, plugin_id,
                                                      host)
         return ret
@@ -1474,8 +1481,8 @@ def update_rule(request):
         except (ValueError, TypeError):
             raise BadRequestError("Invalid value for reminder_offset: %r" %
                                   reminder_offset)
-    # backend/machine id's are only sent when creating rule for the first time
-    backend_id = params.get('backendId')  # why CamelCase?
+    # cloud/machine id's are only sent when creating rule for the first time
+    cloud_id = params.get('cloudId')  # why CamelCase?
     machine_id = params.get('machineId')
     # rule_id is only sent when updating existing rule
     rule_id = params.get('id')
@@ -1498,7 +1505,7 @@ def update_rule(request):
         if not action:
             action = 'alert'
         rule_id = mist.core.methods.add_rule(user,
-                                             backend_id=backend_id,
+                                             cloud_id=cloud_id,
                                              machine_id=machine_id,
                                              metric_id=metric,
                                              operator=operator,
@@ -1566,8 +1573,8 @@ def rule_triggered(request):
     incident_id = str(params['incident_id'])
 
     user = user_from_uuid(machine_uuid)
-    backend_id, machine_id = user.resolve_uuid(machine_uuid)
-    machine = user.backends[backend_id].machines[machine_id]
+    cloud_id, machine_id = user.resolve_uuid(machine_uuid)
+    machine = user.clouds[cloud_id].machines[machine_id]
     if not machine.hasMonitoring:
         raise BadRequestError("machine doesn't have monitoring enabled")
 
@@ -1577,7 +1584,7 @@ def rule_triggered(request):
     if machine_password != machine.collectd_password:
         raise UnauthorizedError()
 
-    mist.core.methods.rule_triggered(user, backend_id, machine_id, rule_id,
+    mist.core.methods.rule_triggered(user, cloud_id, machine_id, rule_id,
                                      value, triggered, timestamp,
                                      notification_level,
                                      incident_id=incident_id)
@@ -1621,8 +1628,8 @@ def star_image(request):
     response = mist.io.views.star_image(request)
 
     user = user_from_request(request)
-    backend_id = request.matchdict['backend']
-    key = "%s/backends/%s/images" % (user.email, backend_id)
+    cloud_id = request.matchdict['cloud']
+    key = "%s/clouds/%s/images" % (user.email, cloud_id)
     clear_cache(key)
 
     return response
@@ -1632,10 +1639,10 @@ def star_image(request):
 def list_machine_tags(request):
     "List tags for machine"
     user = user_from_request(request)
-    backend_id = request.matchdict['backend']
+    cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     kwargs = {}
-    kwargs['backend_id'] = backend_id
+    kwargs['cloud_id'] = cloud_id
     kwargs['machine_id'] = machine_id
     tags = mist.core.methods.list_tags(user, resource_type='machine', **kwargs)
     return tags
@@ -1647,7 +1654,7 @@ def set_machine_tags(request):
     "Sets tags for machine"
 
     user = user_from_request(request)
-    backend_id = request.matchdict['backend']
+    cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     try:
         tags = request.json_body['tags']
@@ -1657,7 +1664,7 @@ def set_machine_tags(request):
         raise BadRequestError('tags should be list of tags')
 
     kwargs = {}
-    kwargs['backend_id'] = backend_id
+    kwargs['cloud_id'] = cloud_id
     kwargs['machine_id'] = machine_id
 
     tags = mist.core.methods.set_tags(user, tags, resource_type='machine', **kwargs)
@@ -1671,7 +1678,7 @@ def set_machine_tags(request):
 def set_machine_tag(request):
     "Set a tag on the db"
     user = user_from_request(request)
-    backend_id = request.matchdict['backend']
+    cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     tag = request.matchdict['tag']
     try:
@@ -1684,7 +1691,7 @@ def set_machine_tag(request):
 
 
     kwargs = {}
-    kwargs['backend_id'] = backend_id
+    kwargs['cloud_id'] = cloud_id
     kwargs['machine_id'] = machine_id
 
     response = mist.core.methods.set_tag(user, tag, tag_value, resource_type='machine', **kwargs)
@@ -1698,11 +1705,11 @@ def delete_machine_tag(request):
     " Deletes a tag from the provider and from the db"
 
     user = user_from_request(request)
-    backend_id = request.matchdict['backend']
+    cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     tag = request.matchdict['tag']
     kwargs = {}
-    kwargs['backend_id'] = backend_id
+    kwargs['cloud_id'] = cloud_id
     kwargs['machine_id'] = machine_id
 
     try:
@@ -1717,7 +1724,7 @@ def delete_machine_tag(request):
             mist.io.views.delete_machine_tag(request)
         except:
             pass
-    key = "%s/backends/%s/machines" % (user.email, backend_id)
+    key = "%s/clouds/%s/machines" % (user.email, cloud_id)
     clear_cache(key)
 
     return response
@@ -1725,22 +1732,22 @@ def delete_machine_tag(request):
 
 @view_config(route_name='machines', request_method='GET', renderer='json')
 def list_machines(request):
-    """Gets machines and their metadata from a backend."""
+    """Gets machines and their metadata from a cloud."""
 
     user = user_from_request(request)
-    backend_id = request.matchdict['backend']
-    machines = mist.io.methods.list_machines(user, backend_id)
-    if user.backends[backend_id].machine_count != len(machines):
+    cloud_id = request.matchdict['cloud']
+    machines = mist.io.methods.list_machines(user, cloud_id)
+    if user.clouds[cloud_id].machine_count != len(machines):
         try:
             from mist.io.tasks import update_machine_count
-            update_machine_count.delay(user.email, backend_id, len(machines))
+            update_machine_count.delay(user.email, cloud_id, len(machines))
         except Exception as e:
             log.error('Cannot update machine count for user %s: %r' %
                       (user.email, e))
 
     for machine in machines:
         kwargs = {}
-        kwargs['backend_id'] = backend_id
+        kwargs['cloud_id'] = cloud_id
         kwargs['machine_id'] = machine.get('id')
         mistio_tags = mist.core.methods.list_tags(user, resource_type='machine', **kwargs)
         mistio_tags = [json.dumps(tag) for tag in mistio_tags]
@@ -1832,12 +1839,12 @@ def run_script(request):
     user = user_from_request(request)
     script_id = request.matchdict['script_id']
     params = params_from_request(request)
-    for key in ('backend_id', 'machine_id'):
+    for key in ('cloud_id', 'machine_id'):
         if key not in params:
             raise RequiredParameterMissingError(key)
     job_id = mist.core.methods.run_script(
         user, request.matchdict['script_id'],
-        params['backend_id'], params['machine_id'], params.get('params', '')
+        params['cloud_id'], params['machine_id'], params.get('params', '')
     )
     return {'job_id': job_id}
 
