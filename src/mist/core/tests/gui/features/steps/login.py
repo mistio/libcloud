@@ -12,7 +12,10 @@ from mist.io.tests.gui.features.steps.general import *
 import email
 from email.header import decode_header
 
-from mist.io.tests.settings import LOCAL
+try:
+    from mist.io.tests.settings import LOCAL
+except ImportError:
+    LOCAL = True
 
 @when(u'I open the {kind} popup')
 def open_login_popup(context, kind):
