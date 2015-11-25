@@ -2046,7 +2046,7 @@ def psa_login(request):
 def complete(request, *args, **kwargs):
     do_login = monadic_login_user(request)
     try:
-        do_complete(cloud=request.cloud, login=do_login, user=None,
+        do_complete(backend=request.backend, login=do_login, user=None,
                     redirect_name=None, request=request)
     except (AuthException, AuthForbidden, AuthCanceled, AuthFailed,
             AuthAlreadyAssociated, ValueError) as e:
