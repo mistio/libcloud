@@ -455,7 +455,7 @@ class BeakerStrategy(PyramidStrategy):
     def session_pop(self, name):
         """Pop session value for given key"""
         session = self.request.environ['session']
-        if name and name in session.social_auth_extra_data:
+        if name and name in session.context:
             del session.context[name]
             session.save()
 
