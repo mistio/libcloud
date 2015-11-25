@@ -701,17 +701,17 @@ class UserPeriodicTask(PeriodicTask):
         attr1 (StringField): user email
         attr2(StringField): script id
         attr3(StringField): machine id
-        attr4(StringField): backend id
+        attr4(StringField): cloud id
         attr5(StringField): scheduler name
     """
     user = StringField(required=True)
     script_id = StringField(required=True)
     machine_id = StringField(required=True)
-    backend_id = StringField(required=True)
+    cloud_id = StringField(required=True)
     name = StringField(required=True, unique_with='user')
 
     excluded_fields = ['task', 'args', 'kwargs', '_cls', 'queue', 'exchange', 'routing_key']
-    api_fields = ['name', 'script_id', 'machine_id', 'backend_id', 'enabled', 'expires']
+    api_fields = ['name', 'script_id', 'machine_id', 'cloud_id', 'enabled', 'expires']
 
     def __json__(self, request):
         """this is a search for pyramid
