@@ -1,4 +1,4 @@
-Feature: Add Backends
+Feature: Add Clouds
 
     Background:
     
@@ -9,10 +9,10 @@ Feature: Add Backends
 
 
     @web
-    Scenario: Create backend EC2 AP NORTHEAST
+    Scenario: Create cloud EC2 AP NORTHEAST
         
-        When I click the "Add backend" button
-            Then "Add backend" panel should be open
+        When I click the "Add cloud" button
+            Then "Add cloud" panel should be open
         When I click the "Select provider" collapsible
         And I click item no.0 from "Select provider" collapsible list
         And I use my EC2_CREDENTIALS
@@ -21,10 +21,10 @@ Feature: Add Backends
 
 
     @web
-    Scenario: Create backend EC2 AP SOUTHEAST
+    Scenario: Create cloud EC2 AP SOUTHEAST
         
-        When I click the "Add backend" button
-            Then "Add backend" panel should be open
+        When I click the "Add cloud" button
+            Then "Add cloud" panel should be open
         When I click the "Select provider" collapsible
         And I click item no.1 from "Select provider" collapsible list
         And I use my EC2_CREDENTIALS
@@ -33,10 +33,10 @@ Feature: Add Backends
 
 
     @web
-    Scenario: Create backend EC2 AP Sydney
+    Scenario: Create cloud EC2 AP Sydney
         
-        When I click the "Add backend" button
-            Then "Add backend" panel should be open
+        When I click the "Add cloud" button
+            Then "Add cloud" panel should be open
         When I click the "Select provider" collapsible
         And I click item no.2 from "Select provider" collapsible list
         And I use my EC2_CREDENTIALS
@@ -45,10 +45,10 @@ Feature: Add Backends
             
             
     @web
-    Scenario: Create backend EC2 EU Ireland
+    Scenario: Create cloud EC2 EU Ireland
         
-        When I click the "Add backend" button
-            Then "Add backend" panel should be open
+        When I click the "Add cloud" button
+            Then "Add cloud" panel should be open
         When I click the "Select provider" collapsible
         And I click item no.3 from "Select provider" collapsible list
         And I use my EC2_CREDENTIALS
@@ -57,10 +57,10 @@ Feature: Add Backends
 
 
     @web
-    Scenario: Create backend EC2 SA EAST
+    Scenario: Create cloud EC2 SA EAST
         
-        When I click the "Add backend" button
-            Then "Add backend" panel should be open
+        When I click the "Add cloud" button
+            Then "Add cloud" panel should be open
         When I click the "Select provider" collapsible
         And I click item no.4 from "Select provider" collapsible list
         And I use my EC2_CREDENTIALS
@@ -69,10 +69,10 @@ Feature: Add Backends
 
 
     @web
-    Scenario: Create backend EC2 US EAST
+    Scenario: Create cloud EC2 US EAST
         
-        When I click the "Add backend" button
-            Then "Add backend" panel should be open
+        When I click the "Add cloud" button
+            Then "Add cloud" panel should be open
         When I click the "Select provider" collapsible
         And I click item no.5 from "Select provider" collapsible list
         And I use my EC2_CREDENTIALS
@@ -81,10 +81,10 @@ Feature: Add Backends
 
 
     @web
-    Scenario: Create backend EC2 US WEST
+    Scenario: Create cloud EC2 US WEST
         
-        When I click the "Add backend" button
-            Then "Add backend" panel should be open
+        When I click the "Add cloud" button
+            Then "Add cloud" panel should be open
         When I click the "Select provider" collapsible
         And I click item no.6 from "Select provider" collapsible list
         And I use my EC2_CREDENTIALS
@@ -93,10 +93,10 @@ Feature: Add Backends
 
 
     @web
-    Scenario: Create backend EC2 US WEST OREGON
+    Scenario: Create cloud EC2 US WEST OREGON
         
-        When I click the "Add backend" button
-            Then "Add backend" panel should be open
+        When I click the "Add cloud" button
+            Then "Add cloud" panel should be open
         When I click the "Select provider" collapsible
         And I click item no.7 from "Select provider" collapsible list
         And I use my EC2_CREDENTIALS
@@ -105,10 +105,10 @@ Feature: Add Backends
 
 
     @web
-    Scenario: Create backend Rackspace DFW
+    Scenario: Create cloud Rackspace DFW
         
-        When I click the "Add backend" button
-            Then "Add backend" panel should be open
+        When I click the "Add cloud" button
+            Then "Add cloud" panel should be open
         When I click the "Select provider" collapsible
         And I click item no.11 from "Select provider" collapsible list
         And I use my RACKSPACE_CREDENTIALS
@@ -117,10 +117,10 @@ Feature: Add Backends
 
 
     @web
-    Scenario: Create backend Rackspace ORD
+    Scenario: Create cloud Rackspace ORD
         
-        When I click the "Add backend" button
-            Then "Add backend" panel should be open
+        When I click the "Add cloud" button
+            Then "Add cloud" panel should be open
         When I click the "Select provider" collapsible
         And I click item no.12 from "Select provider" collapsible list
         And I use my RACKSPACE_CREDENTIALS
@@ -129,10 +129,10 @@ Feature: Add Backends
 
 
     @web
-    Scenario: Create backend Rackspace LON
+    Scenario: Create cloud Rackspace LON
         
-        When I click the "Add backend" button
-            Then "Add backend" panel should be open
+        When I click the "Add cloud" button
+            Then "Add cloud" panel should be open
         When I click the "Select provider" collapsible
         And I click item no.13 from "Select provider" collapsible list
         And I use my RACKSPACE_CREDENTIALS
@@ -141,10 +141,10 @@ Feature: Add Backends
 
 
     @web
-    Scenario: Create backend Rackspace US (OLD)
+    Scenario: Create cloud Rackspace US (OLD)
         
-        When I click the "Add backend" button
-            Then "Add backend" panel should be open
+        When I click the "Add cloud" button
+            Then "Add cloud" panel should be open
         When I click the "Select provider" collapsible
         And I click item no.14 from "Select provider" collapsible list
         And I use my RACKSPACE_CREDENTIALS
@@ -153,10 +153,10 @@ Feature: Add Backends
 
 
     @web
-    Scenario: Create backend Rackspace UK (OLD)
+    Scenario: Create cloud Rackspace UK (OLD)
         
-        When I click the "Add backend" button
-            Then "Add backend" panel should be open
+        When I click the "Add cloud" button
+            Then "Add cloud" panel should be open
         When I click the "Select provider" collapsible
         And I click item no.15 from "Select provider" collapsible list
         And I use my RACKSPACE_CREDENTIALS
@@ -165,10 +165,10 @@ Feature: Add Backends
 
 
     @web
-    Scenario: Create backend Rackspace AU
+    Scenario: Create cloud Rackspace AU
         
-        When I click the "Add backend" button
-            Then "Add backend" panel should be open
+        When I click the "Add cloud" button
+            Then "Add cloud" panel should be open
         When I click the "Select provider" collapsible
         And I click item no.16 from "Select provider" collapsible list
         And I use my RACKSPACE_CREDENTIALS

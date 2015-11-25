@@ -1,7 +1,8 @@
-#!/bin/bash
+#!/bin/sh
 
 
-uwsgi --uid root \
+uwsgi --plugin /usr/lib/uwsgi/python_plugin.so \
+      --uid root \
       --master \
       --master-as-root \
       --processes 4 \

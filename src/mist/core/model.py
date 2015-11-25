@@ -61,7 +61,7 @@ class Rule(OODict):
     metric = StrField()  # metric_id for builtin or custom metric
     value = StrField()
     machine = StrField()  # should be machine_id
-    backend = StrField()  # sould be backend_id
+    cloud = StrField()  # sould be cloud_id
     ## machine_password = StrField()
     operator = StrField()
     command = StrField()
@@ -133,7 +133,7 @@ class Feedback(OODict):
 
 
 class MonitorServer(OODict):
-    """A monitor server's details in a machine in a backend."""
+    """A monitor server's details in a machine in a cloud."""
 
     status = StrField()
     uri = StrField()
@@ -197,7 +197,7 @@ class InstallationStatus(OODict):
 
 
 class Machine(mist.io.model.Machine):
-    """A monitored machine in the machines list of some backend"""
+    """A monitored machine in the machines list of some cloud"""
 
     hasMonitoring = BoolField()
     monitor_server = make_field(MonitorServer)()
@@ -207,19 +207,19 @@ class Machine(mist.io.model.Machine):
 
 
 class Machines(FieldsDict):
-    """Collection of monitored machines of a certain backend."""
+    """Collection of monitored machines of a certain cloud."""
 
     _item_type = make_field(Machine)
     _key_error = MachineNotFoundError
 
 
-class Backend(mist.io.model.Backend):
-    """A cloud vm provider backend"""
+class Cloud(mist.io.model.Cloud):
+    """A cloud vm provider cloud"""
     machines = make_field(Machines)()
 
 
-class Backends(mist.io.model.Backends):
-    _item_type = make_field(Backend)
+class Clouds(mist.io.model.Clouds):
+    _item_type = make_field(Cloud)
 
 
 class SocialAuthUser(OODict):
@@ -280,7 +280,7 @@ class User(mist.io.model.User):
 
     activation_date = FloatField()
     activation_key = StrField()
-    backends = make_field(Backends)()
+    clouds = make_field(Clouds)()
     customerId = StrField()
     email = HtmlSafeStrField()
     feedback = make_field(Feedback)()
@@ -333,10 +333,10 @@ class User(mist.io.model.User):
 
     def count_mon_machines(self):
         count = 0
-        for backend_id in self.backends:
-            backend = self.backends[backend_id]
-            for machine_id in backend.machines:
-                if backend.machines[machine_id].hasMonitoring:
+        for cloud_id in self.clouds:
+            cloud = self.clouds[cloud_id]
+            for machine_id in cloud.machines:
+                if cloud.machines[machine_id].hasMonitoring:
                     count += 1
         return count
 
@@ -377,10 +377,10 @@ class User(mist.io.model.User):
         return True
 
     def resolve_uuid(self, uuid):
-        for backend_id, backend in self.backends.items():
-            for machine_id, machine in backend.machines.items():
+        for cloud_id, cloud in self.clouds.items():
+            for machine_id, machine in cloud.machines.items():
                 if machine.uuid == uuid:
-                    return backend_id, machine_id
+                    return cloud_id, machine_id
         raise MachineNotFoundError("uuid:%s" % uuid)
 
     def get_script(self, script_id):
@@ -410,7 +410,7 @@ class User(mist.io.model.User):
         query_dict['email'] = self.email
 
         for key in kwargs:
-            if key in ('backend_id', 'machine_id'):
+            if key in ('cloud_id', 'machine_id'):
                 query_dict[key] = kwargs[key]
         tags_cursor = db.tags.find(query_dict)
 
@@ -427,7 +427,7 @@ class User(mist.io.model.User):
         query_dict['email'] = self.email
 
         for key in kwargs:
-            if key in ('backend_id', 'machine_id'):
+            if key in ('cloud_id', 'machine_id'):
                 query_dict[key] = kwargs[key]
         tags_cursor = db.tags.find(query_dict)
         if tags_cursor.count() > 0:
@@ -445,7 +445,7 @@ class User(mist.io.model.User):
         query_dict['resource_type'] = resource_type
         query_dict['email'] = self.email
         for key in kwargs:
-            if key in ('backend_id', 'machine_id'):
+            if key in ('cloud_id', 'machine_id'):
                 query_dict[key] = kwargs[key]
         tags_cursor = db.tags.remove(query_dict)
 
@@ -457,6 +457,23 @@ class User(mist.io.model.User):
 
     def __ne__(self, other):
         return not self.__eq__(other)
+
+    def get_id(self):
+        return str(self._dict['_id'])
+
+    def get_from_id(self, oid):
+        if isinstance(oid, basestring):
+            oid = ObjectId(oid)
+        return self.get_from_field('_id', oid)
+
+    def get_external_id(self, service):
+        return mist.core.helpers.encrypt2(self.get_id(), key_salt=service,
+                                          no_iv=True)
+
+    def get_from_external_id(self, oid, service):
+        return self.get_from_id(mist.core.helpers.decrypt2(
+            oid, key_salt=service, no_iv=True
+        ))
 
 
 def get_all_users(mongo_uri=None):
@@ -616,7 +633,7 @@ class Tag(OODictMongo):
     value = StrField()
 
     resource_type = StrField()
-    backend_id = StrField()
+    cloud_id = StrField()
     machine_id = StrField()
     email = StrField()
 
@@ -634,7 +651,7 @@ class Tag(OODictMongo):
 class ShellCapture(OODictMongo):
     email = StrField()
     capture_id = StrField()
-    backend_id = StrField()
+    cloud_id = StrField()
     machine_id = StrField()
     key_id = StrField()
     host = StrField()

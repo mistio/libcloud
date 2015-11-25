@@ -18,7 +18,7 @@ spec:
           emptyDir: {}
       containers:
         - name: carbon-cache
-          image: mist/carbon_cache
+          image: quay.io/mistops/carbon_cache
           ports:
             - containerPort: 2003
             - containerPort: 2004
@@ -27,7 +27,7 @@ spec:
             - name: storage
               mountPath: /opt/graphite/storage/whisper
         - name: graphite-web
-          image: mist/graphite_web
+          image: quay.io/mistops/graphite_web
           ports:
             - containerPort: 80
           volumeMounts:

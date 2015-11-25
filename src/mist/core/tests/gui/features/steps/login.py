@@ -12,6 +12,10 @@ from mist.io.tests.gui.features.steps.general import *
 import email
 from email.header import decode_header
 
+try:
+    from mist.io.tests.settings import LOCAL
+except ImportError:
+    LOCAL = True
 
 @when(u'I open the {kind} popup')
 def open_login_popup(context, kind):
@@ -258,27 +262,28 @@ def logout(context):
 
 @given(u'Test user is added')
 def given_user(context):
-    user = User()
-    user.email = context.mist_config['EMAIL']
-    user.first_name = "Atheofovos"
-    user.last_name = "Gkikas"
-    user.status = 'confirmed'
-    user.feedback.company_name = "mist.io"
-    user.role = 'Admin'
+    if LOCAL:
+        user = User()
+        user.email = context.mist_config['EMAIL']
+        user.first_name = "Atheofovos"
+        user.last_name = "Gkikas"
+        user.status = 'confirmed'
+        user.feedback.company_name = "mist.io"
+        user.role = 'Admin'
 
-    plan = Plan()
-    plan.title = 'Startup'
-    plan.machine_limit = 20
-    plan.isTrial = False
-    plan.started = time()
-    plan.expiration = time() + 60 * 60 * 24 * 15
+        plan = Plan()
+        plan.title = 'Startup'
+        plan.machine_limit = 20
+        plan.isTrial = False
+        plan.started = time()
+        plan.expiration = time() + 60 * 60 * 24 * 15
 
-    user.create()
-    with user.lock_n_load():
-        user.plans = []
-        user.plans.append(plan)
-        user.set_password(context.mist_config['PASSWORD1'])
-        user.save()
+        user.create()
+        with user.lock_n_load():
+            user.plans = []
+            user.plans.append(plan)
+            user.set_password(context.mist_config['PASSWORD1'])
+            user.save()
 
 
 @step(u'I follow the link contained in the email sent at "{address}" with '

@@ -17,7 +17,6 @@
 # EMAIL_ALERTS_BCC = ""
 # EMAIL_ALERTS = ""
 #
-# SECRET = "alatopipero"
 ## Set the SIGN_KEY to a large random string. This option is required!
 # SIGN_KEY = ""
 
@@ -47,9 +46,9 @@
 ## them as issues to github (mist.core.scripts.gh_exc)
 # GITHUB_BOT_TOKEN = ""
 
-# BACKENDS = {}
+# CLOUDS = {}
 # KEYPAIRS = {}
-# BACKEND_KEYS = {
+# CLOUD_KEYS = {
     # 'EC2': {
         # 'api_key' : '',
         # 'api_secret' : ''

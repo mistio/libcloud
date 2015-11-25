@@ -9,11 +9,11 @@ import random
 import time
 
 from ctl.general import OKGREEN, WARNING, HEADER, ATTENTION, END, FOOTER
-from ctl.general import OS_SYSTEM, K8S_VERSION, dbinit
+from ctl.general import OS_SYSTEM, K8S_VERSION, dbinit, open_ui
 from ctl.general import yes_no_input, build_js, check_vagrant, handle_settings
 from ctl.vagrant import vagrant
 from ctl.kubectl import kubectl_context, kubernetes_check_status, check_initialized_pods
-from ctl.kubectl import check_kubectl_command, initialize_mist_services, find_pod_id
+from ctl.kubectl import check_kubectl_command, initialize_mist_services, find_pod_id, logs, pdb
 from ctl.azure import azure_check
 
 
@@ -22,10 +22,6 @@ try:
     argcomplete_present = True
 except ImportError:
     argcomplete_present = False
-
-
-def start_mist():
-    subprocess.call("./kubectl create -f ctl/kubernetes/core", shell=True)
 
 
 def init_azure_environmet(env):
@@ -65,20 +61,23 @@ def init_environment(env, interactive=False, pull=False):
         pull_docker_images = yes_no_input("==> Pull base docker images (%shighly recommended%s)" % (ATTENTION, END))
     if pull_docker_images:
 
-        print "==> Pulling mist/core_base docker image..."
-        vagrant(env, 'ssh -c "docker pull mist/core_base"')
+        print "==> Pulling core_base docker image..."
+        vagrant(env, 'ssh -c "docker pull quay.io/mistops/core_base"')
 
         print "==> Pulling mongo docker image..."
         vagrant(env, 'ssh -c "docker pull mongo"')
 
-        print "==> Pulling mist/nginx docker image..."
-        vagrant(env, 'ssh -c "docker pull mist/nginx"')
+        print "==> Pulling nginx docker image..."
+        vagrant(env, 'ssh -c "docker pull quay.io/mistops/nginx"')
 
-        print "==> Pulling mist/uwsgi docker image..."
-        vagrant(env, 'ssh -c "docker pull mist/uwsgi"')
+        print "==> Pulling uwsgi docker image..."
+        vagrant(env, 'ssh -c "docker pull quay.io/mistops/uwsgi"')
 
-        print "==> Pulling mist/sockjs docker image..."
-        vagrant(env, 'ssh -c "docker pull mist/sockjs"')
+        print "==> Pulling sockjs docker image..."
+        vagrant(env, 'ssh -c "docker pull quay.io/mistops/sockjs"')
+
+        print "==> Pulling rabbitmq docker image..."
+        vagrant(env, 'ssh -c "docker pull rabbitmq"')
 
 
     initialize_mist_services(interactive)
@@ -90,7 +89,7 @@ def init_environment(env, interactive=False, pull=False):
     print "==> HOORAY"
     print "==> You are ready to go!"
     print "==> Visit Mist.io at:"
-    print "==> %shttp://localhost:8008%s" % (ATTENTION, END)
+    print "==> %shttp://localhost:8000%s" % (ATTENTION, END)
     print "==> %shttp://172.17.4.99:30080%s" % (ATTENTION, END)
     print "==> To initialize admin user: %s./mistctl dbinit%s" % (ATTENTION, END)
     print FOOTER
@@ -150,7 +149,6 @@ def main():
     p_init_env.add_argument('--pull', help="Force docker pull of latest images",
                             action='store_true')
 
-    # VAGRANT WRAPPER
     p_vagrant = subparsers.add_parser('vagrant', description="Vagrant actions")
     group = p_vagrant.add_mutually_exclusive_group()
     group.add_argument('--env', choices=available_environments, default='vagrant/single-node',
@@ -159,12 +157,22 @@ def main():
 
     p_dbinit = subparsers.add_parser('dbinit', description="Initialize admin user")
 
+    available_pods = ['uwsgi', 'sockjs', 'rabbitmq', 'mongodb', 'celery', 'celery-scripts', 'memcached', 'nginx',
+                      'hub-shell']
+    p_logs = subparsers.add_parser('logs', description="Kubectl logs")
+    p_logs.add_argument('-p', help="Get logs of terminated containers as well", action='store_true')
+    p_logs.add_argument('pod', help="Which pod to follow", choices=available_pods, default='uwsgi')
+
+    p_pdb = subparsers.add_parser('pdb', description="Open pdb shell into container")
+    p_pdb.add_argument('pod', help="Which pod to follow", choices=available_pods, default='uwsgi')
+
+    p_ui = subparsers.add_parser('ui', description="Open ui")
+
     # BUILD JS OPTION
     p_buildjs_env = subparsers.add_parser('buildjs', description="Build Js")
 
 
     p_status_env = subparsers.add_parser('status', description='Status of the Kubernetes master and pods')
-    p_start_mist_env = subparsers.add_parser('initmist', description="Start mist kubernetes services")
 
     p_update = subparsers.add_parser('update', description="Update images of a running rc")
     group = p_update.add_argument_group('rc_update')
@@ -174,7 +182,8 @@ def main():
     p_restart = subparsers.add_parser('restart', description="Restart rcs")
     group = p_restart.add_argument_group('rc_restart')
 
-    choices = ['all', 'uwsgi', 'sockjs', 'rabbitmq', 'mongodb', 'celery', 'celery-scripts', 'memcached', 'nginx']
+    choices = ['all', 'uwsgi', 'sockjs', 'rabbitmq', 'mongodb', 'celery', 'celery-scripts', 'memcached', 'nginx',
+               'hub-shell']
     group.add_argument('rc', help="Which ReplicationController to restart", choices=choices)
     args = main_parser.parse_args()
 
@@ -186,10 +195,10 @@ def main():
     elif args.action == 'dbinit':
         uwsgi_pod = find_pod_id('uwsgi')
         dbinit(uwsgi_pod)
+    elif args.action == 'ui':
+        open_ui()
     elif args.action == 'buildjs':
         build_js()
-    elif args.action == 'initmist':
-        start_mist()
     elif args.action == 'vagrant':
         vagrant_params = " ".join(args.vagrant_params)
         vagrant(args.env, vagrant_params)
@@ -204,6 +213,10 @@ def main():
             restart_rc(args.rc)
     elif args.action == 'status':
         status()
+    elif args.action == 'logs':
+        logs(args.pod, args.p)
+    elif args.action == 'pdb':
+        pdb(args.pod)
 
 if __name__ == "__main__":
     main()

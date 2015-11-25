@@ -367,8 +367,8 @@ coreos:
         [Unit]
         Description=Kubernetes API Server
         Documentation=https://github.com/GoogleCloudPlatform/kubernetes
-        Requires=setup-network-environment.service etcd2.service generate-serviceaccount-key.service
-        After=setup-network-environment.service etcd2.service generate-serviceaccount-key.service
+        Requires=setup-network-environment.service etcd2.service generate-serviceaccount-key.service docker.service setup-network-environment.service
+        After=setup-network-environment.service etcd2.service generate-serviceaccount-key.service docker.service setup-network-environment.service
         [Service]
         EnvironmentFile=/etc/network-environment
         ExecStartPre=-/usr/bin/mkdir -p /opt/bin
@@ -387,10 +387,10 @@ coreos:
         --secure-port=6443 \
         --service-cluster-ip-range=10.100.0.0/16 \
         --etcd-servers=http://127.0.0.1:2379 \
-        --public-address-override=$public_ipv4 \
+        --public-address-override=$private_ipv4 \
         --logtostderr=true
         Restart=always
-        RestartSec=10
+        RestartSec=20
     - name: kube-controller-manager.service
       command: start
       content: |
@@ -407,7 +407,7 @@ coreos:
         --master=127.0.0.1:8080 \
         --logtostderr=true
         Restart=always
-        RestartSec=10
+        RestartSec=20
     - name: kube-scheduler.service
       command: start
       content: |
@@ -421,7 +421,7 @@ coreos:
         ExecStartPre=/usr/bin/chmod +x /opt/bin/kube-scheduler
         ExecStart=/opt/bin/kube-scheduler --master=127.0.0.1:8080
         Restart=always
-        RestartSec=10
+        RestartSec=20
     - name: kube-proxy.service
       command: start
       content: |
@@ -439,7 +439,7 @@ coreos:
         --master=127.0.0.1:8080 \
         --logtostderr=true
         Restart=always
-        RestartSec=10
+        RestartSec=20
     - name: kube-kubelet.service
       command: start
       content: |
@@ -457,7 +457,7 @@ coreos:
         ExecStart=/opt/bin/kubelet \
         --address=0.0.0.0 \
         --port=10250 \
-        --hostname-override=$public_ipv4 \
+        --hostname-override=$private_ipv4 \
         --cluster-dns=10.100.0.10 \
         --cluster-domain=cluster.local \
         --api-servers=127.0.0.1:8080 \
@@ -467,7 +467,7 @@ coreos:
         --healthz-bind-address=0.0.0.0 \
         --healthz-port=10248
         Restart=always
-        RestartSec=10
+        RestartSec=20
     - name: create-dns.service
       command: start
       content: |

@@ -19,7 +19,7 @@ spec:
             path: /home/core/mist.core/
       containers:
         - name: hub-shell
-          image: mist/hub_shell
+          image: quay.io/mistops/hub_shell
           volumeMounts:
             - name: src
               mountPath: /mist.core

@@ -258,11 +258,11 @@ def check_monitoring(users):
     else:
         always_confirm = True
 
-    def disable_monitoring(user, backend_id, machine_id):
+    def disable_monitoring(user, cloud_id, machine_id):
         """Wrapper of core's disable_monitoring"""
         print "Disabling monitoring!"
         try:
-            _disable_monitoring(user, backend_id, machine_id, no_ssh=True)
+            _disable_monitoring(user, cloud_id, machine_id, no_ssh=True)
             return True
         except Exception as exc:
             print "Error disabling monitoring: %r" % exc
@@ -282,9 +282,9 @@ def check_monitoring(users):
             data_found |= has_data(val)
         return data_found
 
-    def check_monitored_machine(user, backend_id, machine_id):
+    def check_monitored_machine(user, cloud_id, machine_id):
 
-        machine = user.backends[backend_id].machines[machine_id]
+        machine = user.clouds[cloud_id].machines[machine_id]
 
         if not machine.hasMonitoring:
             print "Machine doesn't appear to have monitoring enabled."
@@ -295,29 +295,29 @@ def check_monitoring(users):
         start = stop - 60 * 60 * 24 * 10  # since 10 days ago
         step = 1000 * 60 * 5  # with 5 minutes step (step is in ms)
         try:
-            stats = get_stats(user, backend_id, machine_id,
+            stats = get_stats(user, cloud_id, machine_id,
                               start=start, stop=stop, step=step)
         except Exception as exc:
             print "Error fetching stats for %s/%s/%s: %r" % (user.email,
-                                                             backend_id,
+                                                             cloud_id,
                                                              machine_id, exc)
             if not dry_run:
                 if prompt("Disable monitoring for machine?", False):
-                    disable_monitoring(user, backend_id, machine_id)
+                    disable_monitoring(user, cloud_id, machine_id)
             return
         else:
             if not has_data(stats):
-                print "No data for %s/%s/%s" % (user.email, backend_id,
+                print "No data for %s/%s/%s" % (user.email, cloud_id,
                                                 machine_id)
                 if not dry_run:
                     if not always_confirm or prompt("Disable monitoring for machine?", False):
-                        disable_monitoring(user, backend_id, machine_id)
+                        disable_monitoring(user, cloud_id, machine_id)
                 return
 
         # if all went well, check also that machine's uuid exists in user2uuid
         uuid_entry = user.get_uuid_entry()
         if machine.uuid not in uuid_entry.machine_list:
-            print "No uuid entry for %s/%s/%s" % (user.email, backend_id,
+            print "No uuid entry for %s/%s/%s" % (user.email, cloud_id,
                                                   machine_id)
             if not dry_run:
                 print "Adding uuid entry"
@@ -326,13 +326,13 @@ def check_monitoring(users):
                     uuid_entry.save()
             return
 
-        print "All seems good for %s/%s/%s" % (user.email, backend_id, machine_id)
+        print "All seems good for %s/%s/%s" % (user.email, cloud_id, machine_id)
 
     for user in users:
-        for backend_id, backend in user.backends.items():
-            for machine_id, machine in backend.machines.items():
+        for cloud_id, cloud in user.clouds.items():
+            for machine_id, machine in cloud.machines.items():
                 if machine.hasMonitoring:
-                    check_monitored_machine(user, backend_id, machine_id)
+                    check_monitored_machine(user, cloud_id, machine_id)
 
 
 @action

@@ -1,30 +1,10 @@
-FROM ubuntu:14.04
+FROM quay.io/coreos/alpine-sh
 MAINTAINER mist.io <support@mist.io>
 
-RUN apt-key adv --keyserver keyserver.ubuntu.com --recv-keys F7B8CEA6056E8E56 && \
-    apt-get update && \
-    apt-get install -y htop \
-                       vim \
-                       git \
-                       python-dev \
-                       build-essential \
-                       erlang \
-                       libpcre3-dev \
-                       python-virtualenv \
-                       libvirt-bin \
-                       libvirt-dev \
-                       libffi-dev \
-                       libssl-dev && \
-    apt-get remove -y python-pip \
-                      python-requests \
-                      python-six && \
-    rm -rf /var/lib/apt/lists && \
-    easy_install pip
+RUN apk update && apk add gcc python python-dev py-pip py-crypto pcre pcre-dev libvirt libvirt-dev build-base
 
-RUN pip install setuptools==3.3
+RUN pip install libvirt-python==1.2.20
 
 ADD requirements.txt /requirements.txt
 
 RUN pip install -r /requirements.txt
-
-RUN pip install libvirt-python==1.2.20

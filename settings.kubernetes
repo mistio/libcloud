@@ -4,25 +4,25 @@
 # URL of web app
 CORE_URI = "http://172.17.4.99:30080"
 
-AMQP_URI = "rabbitmq:5672"
-BROKER_URL = "amqp://guest:guest@rabbitmq/"
+AMQP_URI = "rabbitmq.default.svc.cluster.local:5672"
+BROKER_URL = "amqp://guest:guest@rabbitmq.default.svc.cluster.local/"
 
 # SSL_VERIFY mainly affects the io app. The only time (currently) that also
 # affects core is to pass the --no-check-certificate to the wget command
 # to deploy collectd (in io code but used from core)
 SSL_VERIFY = False
 
-MONGO_URI = "mongodb:27017"
+MONGO_URI = "mongodb.default.svc.cluster.local:27017"
 
-MONITOR_URI = "http://monitor"
-MEMCACHED_HOST = ["memcached:11211"]
+MONITOR_URI = "http://monitor.default.svc.cluster.local"
+MEMCACHED_HOST = ["memcached.default.svc.cluster.local:11211"]
 
 # Logs formatting
 PY_LOG_FORMAT = '%(asctime)s %(levelname)s %(threadName)s %(module)s - %(funcName)s: %(message)s'
 
 # celery settings
 CELERY_SETTINGS = {
-    'BROKER_URL': 'amqp://guest:guest@rabbitmq/',
+    'BROKER_URL': 'amqp://guest:guest@rabbitmq.default.svc.cluster.local/',
     'CELERY_TASK_SERIALIZER': 'json',
     'CELERYD_LOG_FORMAT': PY_LOG_FORMAT,
     'CELERYD_TASK_LOG_FORMAT': PY_LOG_FORMAT,

@@ -16,10 +16,10 @@ spec:
       volumes:
         - name: src
           hostPath:
-            path: /mist.core/src/mist.monitor
+            path: /home/core/mist.core/src/mist.monitor
       containers:
         - name: bucky
-          image: mist/bucky
+          image: quay.io/mistops/bucky
           ports:
             - containerPort: 25826
           volumeMounts:

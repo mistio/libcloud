@@ -82,18 +82,18 @@
         </div>
 
         <!--
-            Backends Collapsible
+            Clouds Collapsible
         -->
 
         <div data-role="collapsible" class="ui-shadow">
 
-            <h4>Backends ({{view.user.backends.length}})</h4>
+            <h4>Clouds ({{view.user.clouds.length}})</h4>
 
             <table class="info-table">
-                {{#each view.user.backends as |backend|}}
+                {{#each view.user.clouds as |cloud|}}
                 <tr>
-                    <td>Title: {{backend.title}}</td>
-                    <td>Machine count: {{backend.machine_count}}</td>
+                    <td>Title: {{cloud.title}}</td>
+                    <td>Machine count: {{cloud.machine_count}}</td>
                 </tr>
                 {{/each}}
                 <tr class="total">
@@ -138,7 +138,7 @@
                     <td>{{view.user.feedback.number_of_people}}</td>
                 </tr>
                 <tr>
-                    <td>Hosted Backends</td>
+                    <td>Hosted Clouds</td>
                     <td>{{view.user.feedback.hosted}}</td>
                 </tr>
                 <tr>
