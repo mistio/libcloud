@@ -19,7 +19,7 @@ def ensure_cloud_enabled(context, title):
     icon = button.find_element_by_class_name("ui-btn-icon-left")
     classes = icon.get_attribute("class")
 
-    if "ui-icon-offline" in classes:
+    if "offline" in classes:
         button.click()
         sleep(1)
         popup = context.browser.find_element_by_id("cloud-edit")
@@ -28,6 +28,6 @@ def ensure_cloud_enabled(context, title):
         sleep(1)
         slider.click()
         sleep(1)
-        back_button = popup.find_element_by_class_name("button-back")
+        back_button = popup.find_element_by_class_name("close")
         back_button.click()
         sleep(5)

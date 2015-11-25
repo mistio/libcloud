@@ -5,7 +5,7 @@ Feature: Add second-tier clouds
     Given Test user is added
     Given I am logged in to mist.core
 
-  @all-clouds
+  @cloud-add
   Scenario Outline:
     When I click the button "Add cloud"
     Then I expect for "new-cloud-provider" panel to appear within max 2 seconds
