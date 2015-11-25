@@ -13,6 +13,7 @@ from mist.core.cache import CacheMiddleware
 from mist.core.config import SESSION_OPTS, SOCIAL_AUTH_SETTINGS
 from mist.core.config import SOCIAL_AUTH_KEYS
 from mist.core.helpers import log_event, ip_from_request, params_from_request
+from mist.core.views import APISchedulerView
 
 log = logging.getLogger(__name__)
 
@@ -103,7 +104,10 @@ def main(global_config, **settings):
     config.add_route('scripts', '/scripts')
     config.add_route('script', '/scripts/{script_id}')
 
+
+    config.add_route('scheduler', '/schedulers/{scheduler_id}')
     config.add_route('schedulers', '/schedulers')
+
 
     config.add_route('job', '/jobs/{job_id}')
     config.add_route('story', '/stories/{story_id}')
