@@ -1881,7 +1881,7 @@ class APISchedulerView(object):
         pt_args.update({
             'user': self.user.email,
             'task':'mist.core.tasks.run_script',
-            'args':[ self.user.email, self.params.get('script_id'), self.params.get('backend_id'), self.params.get('machine_id') ],
+            'args':[ self.user.email, self.params.get('script_id'), self.params.get('cloud_id'), self.params.get('machine_id') ],
             'kwargs' : {'params': []},
             'enabled' : self.params.get('enabled'),
             'expires' : self.params.get('expires'),
@@ -1969,7 +1969,7 @@ class APISchedulerView(object):
         pt_args = {k:v for k,v in self.params.items() if k in UserPeriodicTask.api_fields}
         pt_args.update({
             'task':'mist.core.tasks.run_script',
-            'args':[ self.user.email, self.params.get('script_id'), self.params.get('backend_id'), self.params.get('machine_id') ],
+            'args':[ self.user.email, self.params.get('script_id'), self.params.get('cloud_id'), self.params.get('machine_id') ],
             'kwargs' : {'params': []},
             'enabled' : self.params.get('enabled'),
             'expires' : self.params.get('expires'),
