@@ -164,11 +164,16 @@ def monadic_login_user(request):
                                                                       user.email))
         if user is None or social_user is None:
             raise ValueError
-        reissue_cookie_session(request, user)
+        log.info("Session token before is %s" % str(request.environ['session']))
+        session = request.environ['session']
+        session.touch()
+        session.set_user(user)
+        session.save()
         with user.lock_n_load():
             user.last_login = time.time()
             user.user_agent = request.user_agent
             user.save()
+        log.info("Session token now is %s" % str(request.environ['session']))
         if backend.name != "google-oauth2":
             authentication_provider = backend.name
         else:
