@@ -5,6 +5,7 @@ import openid
 from time import time
 from pyramid.response import Response
 from mist.core.helpers import params_from_request, log_event, ip_from_request
+from mist.core.auth.methods import update_current_session_with_authenticated_user
 
 from openid.consumer.consumer import Consumer
 from openid.store.filestore import FileOpenIDStore
@@ -67,13 +68,13 @@ class OpenIdAuthentication(object):
         else:
             # Then, ask the library to begin the authorization. Here we find out
             # the identity server that will verify the user's identity, and get
-            # a token that allows us to communicate securely with the identity server.
-            # The request object returned will be used to add extension arguments
-            # to the request like sreg, ax or pape.
+            # a token that allows us to communicate securely with the identity
+            # server. The request object returned will be used to add extension
+            # arguments to the request like sreg, ax or pape.
 
             if request is None:
-                log.info("Response from OpenId identity server is None for url %s",
-                         self.open_id_provider_url)
+                log.info("Response from OpenId identity server is None for "
+                         "url %s", self.open_id_provider_url)
                 raise TypeError("Request received from open id provider is None")
             else:
                 log.info("Retrieved response from OpenID identity server: \n%s",
@@ -104,6 +105,7 @@ class OpenIdAuthentication(object):
                                                    self.immediate,
                                                    form_tag_attrs={'id': 'openid_message'}
                                                    )
+
                     # this is for testing reasons and will load the post page
                     # but without the autoload function
                     # so that the POST form generated can be inspected
@@ -144,24 +146,14 @@ class OpenIdAuthentication(object):
             raise OpenIdFaillure
         elif response.status == openid.consumer.consumer.SUCCESS:
             # Success means that the transaction completed without error.
-            # If info is None, it means that the user cancelled the verification.
-            log.info("Person with OpenId %s and email %s has been identified successfully",
-                     display_identifier, user.email)
+            # If info is None, it means that the user cancelled the
+            # verification.
+            log.info("Person with OpenId %s and email %s has been identified "
+                     "successfully", display_identifier, user.email)
 
-            session = request.environ['beaker.session']
-            session.invalidate()
-            session['email'] = user.email
-            session['from_ibm'] = True
-            session.save()
-            with user.lock_n_load():
-                user.last_login = time()
-                user.user_agent = request.user_agent
-                user.save()
+            update_current_session_with_authenticated_user(request, user)
 
-            log.info('Session of identified user is: %s', str(session))
-            log.info('Cookies after identifying user are: %s', str(request.cookies))
-
-            log_event(email=session['email'],
+            log_event(email=user.email,
                       request_method=request.method,
                       request_path=request.path,
                       request_ip=ip_from_request(request),
@@ -174,8 +166,8 @@ class OpenIdAuthentication(object):
             # pape_resp = pape.Response.fromSuccessResponse(info)
 
             if response.endpoint.canonicalID:
-                # If user has a canonical id it is better to use that to authenticate him
-                # for now ibm users don't seem to have that
+                # If user has a canonical id it is better to use that to
+                # authenticate him for now ibm users don't seem to have that
                 log.info("Success with canonical Id %s"
                          % response.endpoint.canonicalID)
 
