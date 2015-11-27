@@ -24,7 +24,7 @@ from mist.io.dal import OODict, FieldsList, make_field
 from mist.core.dal import FieldsDict  # escapes mongo dots
 from mist.core.dal import OODictMongo, OODictMongoMemcacheLock
 
-from mongoengine import ObjectIdField, StringField, ValidationError
+from mongoengine import ObjectIdField, StringField, BooleanField, DateTimeField, ValidationError
 from celerybeatmongo.models import PeriodicTask
 
 
@@ -709,6 +709,8 @@ class UserPeriodicTask(PeriodicTask):
     machine_id = StringField(required=True)
     cloud_id = StringField(required=True)
     name = StringField(required=True, unique_with='user')
+    expires = DateTimeField()
+    enabled = BooleanField()
 
     excluded_fields = ['task', 'args', 'kwargs', '_cls', 'queue', 'exchange', 'routing_key']
     api_fields = ['name', 'script_id', 'machine_id', 'cloud_id', 'enabled', 'expires']
@@ -717,7 +719,6 @@ class UserPeriodicTask(PeriodicTask):
         """this is a search for pyramid
            Returns only the fields that refer to our api"""
         return dict((k, getattr(self,k)) for k, v in self._fields.iteritems() if k not in self.excluded_fields)
-
 
     def clean(self):
         """Validation to ensure that user gives future date"""
