@@ -14,7 +14,6 @@ from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.renderers import render_to_response
 from pyramid.renderers import get_renderer
-from pyramid.view import view_defaults
 
 from stripe.error import StripeError
 
@@ -1849,139 +1848,162 @@ def run_script(request):
     return {'job_id': job_id}
 
 
-@view_defaults(route_name='scheduler', renderer='json')
-class APISchedulerView(object):
-    """An Api Class that its methods represent the api actions"""
-    def __init__(self, request):
-        self.request = request
-        self.params = params_from_request(request)
-        self.matchdict = request.matchdict
-        self.user = user_from_request(request)
-        # TODO: must be relocated in module level block
-        connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
-				host=config.MONGO_URI)
+@view_config(route_name='schedulers', request_method='POST', renderer='json')
+def add_scheduler_entry(request):
+    """Add an entry to the scheduler"""
 
-    #Check if the user is authorized
-    def authorize_user(self, ptask):
-        user_ptasks = UserPeriodicTask.objects(user = self.user.email)
-        if ptask not in user_ptasks:
-            self.request.response.status = 401 #unauthorised
-            raise PeriodicTaskAuthorizationFailure
+    user = user_from_request(request)
+    params = params_from_request(request)
 
+    # TODO: must be relocated in module level block
+    connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
+            host=config.MONGO_URI)
 
+    # Prepare data
+    SchedulerType = UserPeriodicTask.Crontab if params.get('scheduler_type','')=='crontab' else UserPeriodicTask.Interval
 
-    @view_config(route_name='schedulers', request_method='POST')
-    def add_scheduler_entry(self):
-        """Add an entry to the scheduler"""
+    pt_args = {k: v for k,v in params.items() if k in UserPeriodicTask.api_fields}
+    pt_args.update({
+        'user': user.email,
+        'task': 'mist.core.tasks.run_script',
+        'args': [user.email, params.get('script_id'), params.get('cloud_id'), params.get('machine_id')],
+        'kwargs': {'params': []},
+        'enabled': params.get('enabled'),
+        'expires': params.get('expires'),
+        params.get('scheduler_type',''): SchedulerType(**json.loads(params.get('scheduler_entry','[]'))),
+        })
 
-        #Prepare data
-        SchedulerType = UserPeriodicTask.Crontab if self.params.get('scheduler_type','')=='crontab' else UserPeriodicTask.Interval
+    ptask = UserPeriodicTask(**pt_args)
 
-        pt_args = {k:v for k,v in self.params.items() if k in UserPeriodicTask.api_fields}
-        pt_args.update({
-            'user': self.user.email,
-            'task':'mist.core.tasks.run_script',
-            'args':[ self.user.email, self.params.get('script_id'), self.params.get('cloud_id'), self.params.get('machine_id') ],
-            'kwargs' : {'params': []},
-            'enabled' : self.params.get('enabled'),
-            'expires' : self.params.get('expires'),
-            self.params.get('scheduler_type','') :SchedulerType(**json.loads(self.params.get('scheduler_entry','[]'))),
-            })
-
-        ptask = UserPeriodicTask(**pt_args)
-
-        #Check if the action succeeded
-        try:
-            ptask.save()
-        except ValidationError as e:
-            self.request.response.status = 400 #Bad Request
-            return {"msg": e.message, "errors": e.to_dict()}
-        except NotUniqueError:
-            pass
-        return ptask
+    # Check if the action succeeded
+    try:
+        ptask.save()
+    except ValidationError as e:
+        request.response.status = 400  # Bad Request
+        return {"msg": e.message, "errors": e.to_dict()}
+    except NotUniqueError:
+        pass
+    return ptask
 
 
-    @view_config(route_name='schedulers', request_method='GET')
-    def list_scheduler_entries(self):
-        """Show all schedulers entries of one user, order by last_run_at attribute"""
+@view_config(route_name='schedulers', request_method='GET', renderer='json')
+def list_scheduler_entries(request):
+    """Show all schedulers entries of one user, order by last_run_at attribute"""
 
-        users_ptasks_sorted = UserPeriodicTask.objects(user = self.user.email).order_by('-_id')
+    user = user_from_request(request)
+    # TODO: must be relocated in module level block
+    connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
+             host=config.MONGO_URI)
 
-        return [ptask for ptask in users_ptasks_sorted]
+    users_ptasks_sorted = UserPeriodicTask.objects(user=user.email).order_by('-_id')
 
-
-    @view_config(request_method='GET')
-    def show_scheduler_entry(self):
-        """Show a scheduler entry of a user"""
-
-        scheduler_id = self.request.matchdict['scheduler_id']
-
-        #Check if entry exists
-        try:
-            ptask = UserPeriodicTask.objects.get(id = scheduler_id)
-        except UserPeriodicTask.DoesNotExist:
-            self.request.response.status = 404 #not found
-            raise PeriodicTaskNotFound
-        return ptask
-
-        self.authorize_user(ptask)
+    return [ptask for ptask in users_ptasks_sorted]
 
 
-    @view_config(request_method='DELETE')
-    def delete_scheduler(self):
-        """Delete a scheduler entry """
+@view_config(route_name='scheduler', request_method='GET', renderer='json')
+def show_scheduler_entry(request):
+    """Show a scheduler entry of a user"""
 
-        scheduler_id = self.request.matchdict['scheduler_id']
+    user = user_from_request(request)
+    # TODO: must be relocated in module level block
+    connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
+                host=config.MONGO_URI)
 
-        #Check if entry exists
-        try:
-            ptask = UserPeriodicTask.objects.get(id = scheduler_id)
-        except UserPeriodicTask.DoesNotExist:
-            self.request.response.status = 404 #not found
-            raise PeriodicTaskNotFound
+    scheduler_id = request.matchdict['scheduler_id']
 
-        self.authorize_user(ptask)
+    # Check if entry exists
+    try:
+        ptask = UserPeriodicTask.objects.get(id=scheduler_id)
+    except UserPeriodicTask.DoesNotExist:
+        request.response.status = 404  # not found
+        raise PeriodicTaskNotFound
+    return ptask
 
-        try:
-            ptask.delete()
-        except Exception as e:
-            return e
+    # Check if the user is authorized
+    user_ptasks = UserPeriodicTask.objects(user=user.email)
+    if ptask not in user_ptasks:
+        self.request.response.status = 401  # unauthorised
+        raise PeriodicTaskAuthorizationFailure
 
 
-    @view_config(request_method='PUT')
-    def edit_scheduler_entry(self):
-        """Edit a scheduler entry"""
+@view_config(route_name='scheduler',request_method='DELETE', renderer='json')
+def delete_scheduler(request):
+    """Delete a scheduler entry """
 
-        scheduler_id = self.request.matchdict['scheduler_id']
+    user = user_from_request(request)
+    # TODO: must be relocated in module level block
+    connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
+            host=config.MONGO_URI)
 
-        #Check if entry exists
-        try:
-            ptask = UserPeriodicTask.objects.get(id = scheduler_id)
-        except UserPeriodicTask.DoesNotExist:
-            self.request.response.status = 404 #not found
-            raise PeriodicTaskNotFound
+    scheduler_id = request.matchdict['scheduler_id']
 
-        self.authorize_user(ptask)
+    # Check if entry exists
+    try:
+        ptask = UserPeriodicTask.objects.get(id=scheduler_id)
+    except UserPeriodicTask.DoesNotExist:
+        request.response.status = 404  # not found
+        raise PeriodicTaskNotFound
 
-        #Prepare data
-        SchedulerType = UserPeriodicTask.Crontab if self.params.get('scheduler_type','')=='crontab' else UserPeriodicTask.Interval
+    # Check if the user is authorized
+    user_ptasks = UserPeriodicTask.objects(user=user.email)
+    if ptask not in user_ptasks:
+        request.response.status = 401  # unauthorised
+        raise PeriodicTaskAuthorizationFailure
 
-        pt_args = {k:v for k,v in self.params.items() if k in UserPeriodicTask.api_fields}
-        pt_args.update({
-            'task':'mist.core.tasks.run_script',
-            'args':[ self.user.email, self.params.get('script_id'), self.params.get('cloud_id'), self.params.get('machine_id') ],
-            'kwargs' : {'params': []},
-            'enabled' : self.params.get('enabled'),
-            'expires' : self.params.get('expires'),
-            self.params.get('scheduler_type','') :SchedulerType(**json.loads(self.params.get('scheduler_entry','[]'))),
-            })
+    try:
+        ptask.delete()
+    except Exception as e:
+        return e
 
-        #Check if succeeded and update the scheduler
-        try:
-            ptask.modify(**pt_args)
-        except Exception as e:
-            return e
-        return ptask
+
+@view_config(route_name='scheduler', request_method='PUT', renderer='json')
+def edit_scheduler_entry(request):
+    """Edit a scheduler entry"""
+
+    user = user_from_request(request)
+    params = params_from_request(request)
+    # TODO: must be relocated in module level block
+    connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
+            host=config.MONGO_URI)
+
+    scheduler_id = request.matchdict['scheduler_id']
+
+    # Check if entry exists
+    try:
+        ptask = UserPeriodicTask.objects.get(id=scheduler_id)
+    except UserPeriodicTask.DoesNotExist:
+        request.response.status = 404  # not found
+        raise PeriodicTaskNotFound
+
+    # Check if the user is authorized
+    user_ptasks = UserPeriodicTask.objects(user=user.email)
+    if ptask not in user_ptasks:
+        request.response.status = 401  # unauthorised
+        raise PeriodicTaskAuthorizationFailure
+
+    # Prepare data
+    SchedulerType = UserPeriodicTask.Crontab if params.get('scheduler_type','') == 'crontab' else UserPeriodicTask.Interval
+
+    pt_args = {k:v for k,v in params.items() if k in UserPeriodicTask.api_fields}
+
+    if params.get('script_id') or params.get('cloud_id') or params.get('machine_id'):
+        pt_args.update({'args': [user.email, params.get('script_id', ptask.script_id),
+                                params.get('cloud_id', ptask.cloud_id),
+                                params.get('machine_id', ptask.machine_id)]})
+
+    if params.get('enabled'):
+        pt_args.update({'enabled': params.get('enabled')})
+    if params.get('expires'):
+        pt_args.update({'expires': params.get('expires')})
+    if params.get('scheduler_type'):
+        pt_args.update({params.get('scheduler_type'): SchedulerType(**json.loads(params.get('scheduler_entry')))})
+
+    # Check if succeeded and update the schedulers
+    try:
+        ptask.modify(**pt_args)
+    except Exception as e:
+        return e
+    return ptask
 
 
 @view_config(route_name='job', request_method='GET', renderer='json')
