@@ -103,7 +103,7 @@ class OpenIdFaillure(UnauthorizedError):
 class SocialAuthUserNotFound(NotFoundError):
     msg = 'Social Auth User not found'
 
-git # UNAUTHORIZED (translated as 401 in views)
+# UNAUTHORIZED (translated as 401 in views)
 class PeriodicTaskAuthorizationFailure(UnauthorizedError):
     msg = "You are not authorised to view the scheduling entry"
 
