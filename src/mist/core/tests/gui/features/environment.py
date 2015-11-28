@@ -9,10 +9,22 @@ from selenium.common.exceptions import NoSuchElementException
 from mist.core import config
 
 try:
-    from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR, TEST_DIR, \
-        MIST_URL, NAME, EMAIL, PASSWORD1, PASSWORD2, MAIL_PATH, DUMMY_USER_DB_CHECK, \
-        GOOGLE_TEST_EMAIL, GOOGLE_TEST_PASSWORD, \
-        GITHUB_TEST_EMAIL, GITHUB_TEST_PASSWORD
+    from mist.io.tests.settings import CREDENTIALS
+    from mist.io.tests.settings import LOCAL
+    from mist.io.tests.settings import DEBUG
+    from mist.io.tests.settings import BASE_DIR
+    from mist.io.tests.settings import TEST_DIR
+    from mist.io.tests.settings import MIST_URL
+    from mist.io.tests.settings import NAME
+    from mist.io.tests.settings import EMAIL
+    from mist.io.tests.settings import PASSWORD1
+    from mist.io.tests.settings import PASSWORD2
+    from mist.io.tests.settings import MAIL_PATH
+    from mist.io.tests.settings import DUMMY_USER_DB_CHECK
+    from mist.io.tests.settings import GOOGLE_TEST_EMAIL
+    from mist.io.tests.settings import GOOGLE_TEST_PASSWORD
+    from mist.io.tests.settings import GITHUB_TEST_EMAIL
+    from mist.io.tests.settings import GITHUB_TEST_PASSWORD
 except ImportError:
     pass
 
@@ -30,6 +42,8 @@ def before_all(context):
 
     context.browser = choose_driver()
 
+    #import ipdb
+    #ipdb.set_trace()
     context.mist_config = dict()
     context.mist_config['BASE_DIR'] = BASE_DIR
     context.mist_config['TEST_DIR'] = TEST_DIR
