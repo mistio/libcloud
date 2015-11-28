@@ -108,3 +108,11 @@ def refresh_page(context):
         context.browser.refresh()
     else:
         return
+
+
+@when(u'I rename my script with "{name}" name')
+def rename_script(context, name):
+    script_name_holder = context.browser.find_element_by_id("script-edit")
+    script_name_field = script_name_holder.find_element_by_id("script-edit-new-name")
+    script_name_field.clear()
+    script_name_field.send_keys(name)
