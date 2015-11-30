@@ -13,7 +13,8 @@ try:
     from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR, \
         MIST_URL, NAME, EMAIL, PASSWORD1, PASSWORD2, MAIL_PATH, DUMMY_USER_DB_CHECK, \
         GOOGLE_TEST_EMAIL, GOOGLE_TEST_PASSWORD, \
-        GITHUB_TEST_EMAIL, GITHUB_TEST_PASSWORD
+        GITHUB_TEST_EMAIL, GITHUB_TEST_PASSWORD, \
+        BROWSER_FLAVOR
 except ImportError:
     pass
 
@@ -87,6 +88,12 @@ def after_step(context, step):
 
 
 def after_all(context):
+    if BROWSER_FLAVOR == 'chrome':
+        js_console_logs = context.browser.get_log('browser')
+        formatted_js_console_logs = json.dumps(js_console_logs, indent=5)
+        fp = open(context.mist_config['JS_CONSOLE_LOGS'], 'w')
+        fp.write(formatted_js_console_logs)
+        fp.close()
     context.browser.quit()
     if not LOCAL:
         node = context.remote_info['node']
