@@ -1121,7 +1121,10 @@ def set_password(request):
     key = params.get('key', '')
     if not key:
         raise RequiredParameterMissingError('key')
-    (token, email) = decrypt(key, config.SECRET).split(':')
+    try:
+        (token, email) = decrypt(key, config.SECRET).split(':')
+    except:
+        raise BadRequestError("invalid password token.")
     user = user_from_email(email)
     if user.status != 'pending':
         raise ForbiddenError("Already confirmed and password set.")
