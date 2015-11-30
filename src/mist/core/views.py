@@ -716,6 +716,7 @@ def home(request):
             'tos': config.TOS,
             'token': token,
             'csrf_token': json.dumps(get_csrf_token(request)),
+            'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
             'signup': (token and 1 or 0),
             'css_build': config.CSS_BUILD,
             'js_build': config.JS_BUILD,
