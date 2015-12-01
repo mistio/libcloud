@@ -131,6 +131,7 @@ def check_auth(request):
     try:
         # check if user is authenticating with token and just return info
         user = user_from_request(request)
+        session = session_from_request(request)
     except UserUnauthorizedError:
         # maybe user is using email/password to obtain token
         if not email or not password:
@@ -144,8 +145,7 @@ def check_auth(request):
         if not user.check_password(password):
             raise UserUnauthorizedError(email)
 
-        if 'session' in request.environ:
-            session = request.environ['session']
+        session = session_from_request(request)
 
         # if session if SessionToken invalidate it
         if session and isinstance(session, SessionToken):
@@ -175,6 +175,7 @@ def check_auth(request):
                     except ConflictError:
                         pass
             session.name = api_token_name
+            log.info("Created new api token %s" % session)
             session.save()
             request.environ['session'] = session
 
