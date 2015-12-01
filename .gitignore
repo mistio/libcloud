@@ -42,3 +42,5 @@ erl_crash.dump
 cloudpy
 kubectl
 .*.sw[op]
+src/mist/core/tests/apitests/tests_config.yaml
+test.png
