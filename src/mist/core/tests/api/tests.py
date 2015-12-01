@@ -1,7 +1,7 @@
 import yaml
 import requests
 
-from mist.core.tests.apitests.api import MistCoreApi
+from mist.core.tests.api.api import MistCoreApi
 from unittest import TestCase, main as unittest_main, skip
 
 
