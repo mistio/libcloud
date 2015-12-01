@@ -172,8 +172,6 @@ class CsrfMiddleware(object):
     def __call__(self, environ, start_response):
         request = Request(environ)
         session = environ['session']
-        # import ipdb
-        # ipdb.set_trace()
         # when someone is POSTing to /auth (check_auth) then he is trying
         # to authenticate and does not have a csrf token in the SessionToken
         # which has been produced by default

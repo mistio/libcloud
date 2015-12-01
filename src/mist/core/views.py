@@ -4,11 +4,11 @@ import traceback
 import copy
 from time import time
 from datetime import date
+import random
+import string
 
 import stripe
 
-
-# from pyramid.view import view_config as pyramid_view_config
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.renderers import render_to_response
@@ -126,7 +126,7 @@ def check_auth(request):
     params = params_from_request(request)
     email = params.get('email', '').lower()
     password = params.get('password', '')
-    name = params.get('name', '')
+    api_token_name = params.get('name', '')
 
     try:
         # check if user is authenticating with token and just return info
@@ -154,29 +154,31 @@ def check_auth(request):
             session = None
 
         # if session is an ApiToken check if it's valid
-        if session is not None:
-            if session.is_valid():
-                session.touch()
-                session.save()
-            elif not session.is_valid():
-                session.invalidate()
-                session.save()
-                session = None
+        if session is not None and not session.is_valid():
+            session.invalidate()
+            session.save()
+            session = None
 
         if not session:
             session = ApiToken()
             session.set_user(user)
-            session.name = "blabla_token"
+            if api_token_name:
+                token_with_name_not_exists(user, api_token_name)
+                session.name = api_token_name
+            else:
+                while True:
+                    xyz = ''.join(random.choice(string.digits) for _ in range(3))
+                    api_token_name = "api_token_" + xyz
+                    try:
+                        token_with_name_not_exists(user, api_token_name)
+                        break
+                    except ConflictError:
+                        pass
+            session.name = api_token_name
             session.save()
-
-    # if user doesn't have an api token to talk to the service, autogenerate it
-    # if not user.mist_api_token:
-    #     with user.lock_n_load():
-    #         user.mist_api_token = get_rand_token()
-    #         user.save()
+            request.environ['session'] = session
 
     return {
-        # 'mist_api_token': user.mist_api_token,
         'mist_api_token': session.token,
         'mist_api_token_name': session.name,
         'current_plan': curr_plan_as_dict(user),
