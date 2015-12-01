@@ -122,7 +122,6 @@ def check_auth(request):
     that will be used to authenticate any further communications.
 
     """
-
     params = params_from_request(request)
     email = params.get('email', '').lower()
     password = params.get('password', '')
@@ -143,14 +142,40 @@ def check_auth(request):
         if not user.check_password(password):
             raise UserUnauthorizedError(email)
 
+        if 'session' in request.environ:
+            session = request.environ['session']
+
+        # if session if SessionToken invalidate it
+        if session and isinstance(session, SessionToken):
+            session.invalidate()
+            session.save()
+            session = None
+
+        # if session is an ApiToken check if it's valid
+        if session is not None:
+            if session.is_valid():
+                session.touch()
+                session.save()
+            elif not session.is_valid():
+                session.invalidate()
+                session.save()
+                session = None
+
+        if not session:
+            session = ApiToken()
+            session.set_user(user)
+            session.name = "blabla_token"
+            session.save()
+
     # if user doesn't have an api token to talk to the service, autogenerate it
-    if not user.mist_api_token:
-        with user.lock_n_load():
-            user.mist_api_token = get_rand_token()
-            user.save()
+    # if not user.mist_api_token:
+    #     with user.lock_n_load():
+    #         user.mist_api_token = get_rand_token()
+    #         user.save()
 
     return {
-        'mist_api_token': user.mist_api_token,
+        # 'mist_api_token': user.mist_api_token,
+        'mist_api_token': session.token,
         'current_plan': curr_plan_as_dict(user),
         'user_details': {
             'name': "%s %s" % (user.first_name, user.last_name),
