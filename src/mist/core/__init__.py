@@ -172,7 +172,13 @@ class CsrfMiddleware(object):
     def __call__(self, environ, start_response):
         request = Request(environ)
         session = environ['session']
-        if isinstance(session, SessionToken) and request.method != 'GET':
+        # import ipdb
+        # ipdb.set_trace()
+        # when someone is POSTing to /auth (check_auth) then he is trying
+        # to authenticate and does not have a csrf token in the SessionToken
+        # which has been produced by default
+        if isinstance(session, SessionToken) and request.method != 'GET' \
+            and (request.path != '/auth' or session.user_id is not None):
             csrf_token = request.headers.get('Csrf-Token', '').lower()
             if csrf_token != session.csrf_token:
                 log.error("Bad CSRF token '%s'", csrf_token)
