@@ -643,6 +643,7 @@ def about(request):
         'privacy_policy': config.PRIVACY_POLICY,
         'tos': config.TOS,
         'csrf_token': json.dumps(get_csrf_token(request)),
+        'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
         'css_build': config.CSS_BUILD,
         'js_build': config.JS_BUILD,
         'last_build': config.LAST_BUILD
@@ -656,6 +657,7 @@ def pledge(request):
         'privacy_policy': config.PRIVACY_POLICY,
         'tos': config.TOS,
         'csrf_token': json.dumps(get_csrf_token(request)),
+        'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
         'css_build': config.CSS_BUILD,
         'js_build': config.JS_BUILD,
         'last_build': config.LAST_BUILD
@@ -670,6 +672,7 @@ def pricing(request):
         'privacy_policy': config.PRIVACY_POLICY,
         'tos': config.TOS,
         'csrf_token': json.dumps(get_csrf_token(request)),
+        'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
         'css_build': config.CSS_BUILD,
         'js_build': config.JS_BUILD,
         'last_build': config.LAST_BUILD
