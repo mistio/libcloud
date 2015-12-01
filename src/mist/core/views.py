@@ -2092,7 +2092,7 @@ def create_token(request):
 @view_config(route_name='tokens', request_method='GET', renderer='json')
 def list_tokens(request):
     user = user_from_request(request)
-    api_tokens = ApiToken.objects(user_id=user.get_id(),revoked=False)
+    api_tokens = ApiToken.objects(user_id=user.get_id(), revoked=False)
     tokens_list = []
     for token in api_tokens:
         if token.is_valid():
