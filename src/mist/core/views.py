@@ -56,6 +56,7 @@ from mist.core import exceptions
 from mist.core.social_auth import monadic_login_user, deferred_do_auth_call
 from mist.core.auth.methods import user_from_request, session_from_request
 from mist.core.auth.methods import reissue_cookie_session
+from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.models import SessionToken, ApiToken
 from mongoengine import DoesNotExist
 
@@ -125,6 +126,7 @@ def check_auth(request):
     params = params_from_request(request)
     email = params.get('email', '').lower()
     password = params.get('password', '')
+    name = params.get('name', '')
 
     try:
         # check if user is authenticating with token and just return info
@@ -176,6 +178,7 @@ def check_auth(request):
     return {
         # 'mist_api_token': user.mist_api_token,
         'mist_api_token': session.token,
+        'mist_api_token_name': session.name,
         'current_plan': curr_plan_as_dict(user),
         'user_details': {
             'name': "%s %s" % (user.first_name, user.last_name),
@@ -2069,12 +2072,9 @@ def create_token(request):
     ttl = params.get("ttl")
     if not api_token_name:
         raise RequiredParameterMissingError('Token name')
-    api_tokens=ApiToken.objects(user_id=user.get_id(),
-                                name=api_token_name,
-                                revoked=False)
-    for token in api_tokens:
-        if token.is_valid():
-            raise ConflictError('Token name exists')
+
+    token_with_name_not_exists(user, api_token_name)
+
     api_token = ApiToken(user_id=user.get_id(),
                          name=api_token_name,
                          ttl=ttl)

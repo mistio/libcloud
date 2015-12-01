@@ -165,3 +165,12 @@ def update_current_session_with_authenticated_user(request, user):
         user.user_agent = request.user_agent
         user.save()
     log.info("Session token now is %s" % str(request.environ['session']))
+
+
+def token_with_name_not_exists(user, name):
+    api_tokens = ApiToken.objects(user_id=user.get_id(),
+                                  name=name,
+                                  revoked=False)
+    for token in api_tokens:
+        if token.is_valid():
+            raise ConflictError('Token with same name already exists')
