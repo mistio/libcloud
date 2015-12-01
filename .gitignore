@@ -44,3 +44,4 @@ kubectl
 .*.sw[op]
 src/mist/core/tests/api/tests_config.yaml
 test.png
+api_tests_temp.json

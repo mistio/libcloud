@@ -1,7 +1,9 @@
-import yaml
+import os
+import json
+import ipdb
 import requests
 
-from mist.core.tests.api.api import MistCoreApi
+from mist.core.tests.api.core import MistCoreApi
 from unittest import TestCase, main as unittest_main, skip
 
 
@@ -19,79 +21,107 @@ class MistCoreApiTests(TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.context = {}
-        cls.core = MistCoreApi(MIST_URL)
+        fp = open('api_tests_temp.json', 'w')
+        json.dump({
+            'api_token': '',
+            'api_token_name': ''
+        }, fp)
+        fp.close()
+
+    def setUp(self):
+        fp = open('api_tests_temp.json', 'r')
+        self.context = json.load(fp)
+        fp.close()
+        self.core = MistCoreApi(MIST_URL)
+
+    def tearDown(self):
+        fp = open('api_tests_temp.json', 'w')
+        json.dump(self.context, fp)
+        fp.close()
 
     def test_001_getApiToken(self):
-        context = MistCoreApiTests.context
         print "\n>>>  POSTing /auth to get a token:"
         response = self.core.check_auth(email=EMAIL, password=PASSWORD1).post()
 
         self.assertEqual(response.status_code, requests.codes.ok,
                          msg=response.content)
 
-        context['api_token'] = response.json().get('mist_api_token', None)
-        context['api_token_name'] = response.json().get('mist_api_token_name',
-                                                        None)
+        self.context['api_token'] = response.json().get('mist_api_token', None)
+        self.context['api_token_name'] = response.json().get(
+            'mist_api_token_name',
+            None)
 
-        self.assertIsNotNone(context['api_token'], "Did not get an api token "
-                                                   "back in the response")
-        self.assertIsNotNone(context['api_token_name'], "Did not get the api "
-                                                        "token name in the "
-                                                        "response")
+        self.assertIsNotNone(self.context['api_token'],
+                             "Did not get an api token "
+                             "back in the response")
+        self.assertIsNotNone(self.context['api_token_name'],
+                             "Did not get the api "
+                             "token name in the "
+                             "response")
 
-        print "Got api token: %s" % context['api_token']
-        print "Got api token name: %s" % context['api_token_name']
+        print "Got api token: %s" % self.context['api_token']
+        print "Got api token name: %s" % self.context['api_token_name']
+        print "Success!!!!"
 
     def test_002_confirmApiToken(self):
-        context = MistCoreApiTests.context
         print "\n>>>  POSTing /auth again to see if my token is recognized:"
 
         response = self.core.check_auth(email='', password='',
-                                        api_token=context['api_token']).post()
+                                        api_token=self.context[
+                                            'api_token']).post()
 
         self.assertEqual(response.status_code, requests.codes.ok,
                          msg=response.content)
 
         response_api_token = response.json().get('mist_api_token', None)
-        response_api_token_name = response.json().get('mist_api_token_name', None)
+        response_api_token_name = response.json().get('mist_api_token_name',
+                                                      None)
 
         error_msg = "Api token returned is not equal to the original"
-        self.assertEqual(response_api_token, context['api_token'], msg=error_msg)
+        self.assertEqual(response_api_token, self.context['api_token'],
+                         msg=error_msg)
+        print "Success!!!!"
 
     def test_003_confirmSameNameTokenException(self):
-        context = MistCoreApiTests.context
-        print "\n>>>  POSTing /auth to see that there cannot be a second token " \
-              "with same name as the one i got:"
+        print "\n>>>  POSTing /auth to see that there cannot be a second " \
+              "token with same name as the one i got:"
 
         response = self.core.check_auth(EMAIL, PASSWORD1,
-                                        api_token_name=context['api_token_name']).post()
+                                        api_token_name=self.context[
+                                            'api_token_name']).post()
 
         self.assertEqual(response.status_code,
                          requests.codes.internal_server_error,
                          msg=response.content)
+        print "Success!!!!"
 
-    # def test_004_listApiTokens(self):
-    #     context = MistCoreApiTests.context
-    #     print ">>>  POSTing /auth to see that there cannot be a second token "
+    def test_004_listApiTokens(self):
+        print ">>>  POSTing /auth to see that there cannot be a second token "
+
+        response = self.core.list_tokens(self.context['api_token'])
+
+        self.assertEqual(response.status_code, requests.codes.ok)
+
+        print "Got a list of tokens: " + response.json()
+        print "Success!!!!"
 
 
-@skip
-class TestClass(TestCase):
-    """
-    A basic TestClass for nose to find. The way that it works is like this:
-    Test scenarios are methods of the class beginning with 'test'. They are run
-    in alphabetical order, that's why we have to name them accordingly if we
-    want them to run in a particular order.
-
-    Special methods are the setUp(self) and tearDown(self).
-    setUp() initializes a state for the class test and is run before every test.
-    tearDown() is run every time a test is finished.
-
-    Comment: The reason we have ---> in the first line of every docstring is because
-    nosetests show the first line of the docstring for every test that has failed.
-    This makes it easier to understand where something has gone wrong.
-    """
+# @skip
+# class TestClass(TestCase):
+#     """
+#     A basic TestClass for nose to find. The way that it works is like this:
+#     Test scenarios are methods of the class beginning with 'test'. They are run
+#     in alphabetical order, that's why we have to name them accordingly if we
+#     want them to run in a particular order.
+#
+#     Special methods are the setUp(self) and tearDown(self).
+#     setUp() initializes a state for the class test and is run before every test.
+#     tearDown() is run every time a test is finished.
+#
+#     Comment: The reason we have ---> in the first line of every docstring is because
+#     nosetests show the first line of the docstring for every test that has failed.
+#     This makes it easier to understand where something has gone wrong.
+#     """
     #
     # def setUp(self):
     #     """
