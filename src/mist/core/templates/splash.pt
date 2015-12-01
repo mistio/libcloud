@@ -96,7 +96,7 @@
         <div id="nav-container" class="navbar-fixed">
             <nav class="white" role="navigation">
                 <div class="nav-wrapper container">
-                    <a id="logo-container" href="/" class="brand-logo"><img src="core/images/logo.svg" style="width:100%; height: 100%;"/></a>
+                    <a id="logo-container" href="/" class="brand-logo"><img src="core/images/logo.svg"/></a>
                     <ul class="right hide-on-med-and-down">
                         <li><a href="/about" class="waves-effect waves-light">About</a></li>
                         <li><a href="/pricing" class="waves-effect waves-light">Pricing</a></li>
