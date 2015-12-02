@@ -24,11 +24,7 @@ class MistCoreApiTests(TestCase):
     @classmethod
     def setUpClass(cls):
         fp = open('api_tests_temp.json', 'w')
-        json.dump({
-            'api_token': '',
-            'api_token_name': '',
-            'api_token_id': ''
-        }, fp)
+        json.dump({}, fp)
         fp.close()
 
     def setUp(self):
@@ -79,12 +75,16 @@ class MistCoreApiTests(TestCase):
         self.assertEqual(response.status_code, requests.codes.ok,
                          msg=response.content)
 
-        response_api_token = response.json().get('mist_api_token', None)
-        response_api_token_name = response.json().get('mist_api_token_name',
-                                                      None)
+        response_api_token = response.json().get('token', None)
+        response_api_token_id = response.json().get('id', None)
+        response_api_token_name = response.json().get('name', None)
 
         error_msg = "Api token returned is not equal to the original"
         self.assertEqual(response_api_token, self.context['api_token'],
+                         msg=error_msg)
+        self.assertEqual(response_api_token_id, self.context['api_token_id'],
+                         msg=error_msg)
+        self.assertEqual(response_api_token_name, self.context['api_token_name'],
                          msg=error_msg)
         print "Success!!!!"
         print "============================================================"
@@ -97,9 +97,8 @@ class MistCoreApiTests(TestCase):
         response = self.core.check_auth(EMAIL, PASSWORD1,
                                         api_token_name=self.context[
                                             'api_token_name']).post()
-
         self.assertEqual(response.status_code,
-                         requests.codes.internal_server_error,
+                         requests.codes.conflict,
                          msg=response.content)
         print "Success!!!!"
         print "============================================================"
@@ -123,7 +122,7 @@ class MistCoreApiTests(TestCase):
 
         self.assertIsNotNone(my_token, "Token was not present in the list "
                                        "of tokens returned")
-        print "And my token is inside that list"
+        print "And my token is in that list"
         print "Success!!!!"
         print "============================================================"
 
@@ -152,12 +151,71 @@ class MistCoreApiTests(TestCase):
         print "\n>>>  Sleeping for 10 secs"
         for _ in range(10):
             sleep(1)
-            print "."
+            sys.stdout.write('.')
         print "\n>>>  POSTing /auth to see that new token is invalid"
         response = self.core.check_auth('', '', api_token=new_token['api_token']).post()
-        ipdb.set_trace()
         self.assertEqual(response.status_code,
-                         requests.codes.ok)
+                         requests.codes.unauthorized)
+
+        self.context['second_api_token_id'] = new_token['api_token_id']
+        print "Success!!!!"
+        print "============================================================"
+
+    def test_006_failRevokeShortLivedApiToken(self):
+        print "\n============================================================"
+        print "\n>>>  DELETEing /tokens for second ApiToken i got"
+        response = self.core.revoke_token(api_token=self.context['api_token'],
+                                          api_token_id=self.context['second_api_token_id']).delete()
+        ipdb.set_trace()
+        self.assertEqual(response.status_code, requests.codes.not_found)
+
+    def test_007_revokeApiToken(self):
+        print "\n>>>  DELETEing /tokens for original ApiToken i got"
+        response = self.core.revoke_token(api_token=self.context['api_token'],
+                                          api_token_id=self.context['api_token_id']).delete()
+
+        self.assertEqual(response.status_code, requests.codes.ok)
+        print "Success!!!!"
+        print "============================================================"
+
+    def test_008_failCreateTokenWithRevokedApiToken(self):
+        print "\n============================================================"
+        print "\n>>>  POSTing /auth to make sure that token has been revoked"
+        response = self.core.create_token(api_token=self.context['api_token'],
+                                          new_api_token_name='bla', ttl=0).post()
+
+        self.assertEqual(response.status_code, requests.codes.unauthorized)
+        print "Success!!!!"
+        print "============================================================"
+
+    def test_009_failListTokensWithRevokedApiToken(self):
+        print "\n============================================================"
+        print "\n>>>  POSTing /auth to make sure"
+        response = self.core.list_tokens(api_token=self.context['api_token']).get()
+
+        self.assertEqual(response.status_code, requests.codes.unauthorized)
+        print "Success!!!!"
+        print "============================================================"
+
+    def test_010_failRevokeTokenWithRevokedApiToken(self):
+        print "\n============================================================"
+        print "\n>>>  DELETEing /auth for revoked token"
+        response = self.core.revoke_token(api_token=self.context['api_token'],
+                                          api_token_id=self.context['api_token_id']).delete()
+
+        self.assertEqual(response.status_code, requests.codes.unauthorized)
+        print "Success!!!!"
+        print "============================================================"
+
+    def test_011_failRevokeTokenWithNoApiToken(self):
+        print "\n============================================================"
+        print "\n>>>  DELETEing /auth for revoked token"
+        response = self.core.revoke_token(api_token=self.context['api_token'],
+                                          api_token_id=self.context['api_token_id']).delete()
+
+        self.assertEqual(response.status_code, requests.codes.unauthorized)
+        print "Success!!!!"
+        print "============================================================"
 
 
 # @skip
