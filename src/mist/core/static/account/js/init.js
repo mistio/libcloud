@@ -37,8 +37,8 @@ var loadApp = function(
     App.set('company_name', COMPANY_NAME);
     App.set('current_plan', CURRENT_PLAN);
     App.set('plan_records', USER_PLANS ? USER_PLANS : []);
-    App.set('sessions', SESSIONS ? SESSIONS : []);
-    App.set('tokens', TOKENS ? TOKENS : []);
+    App.set('sessions', window.SESSIONS || []);
+    App.set('tokens', window.TOKENS || []);
     App.set('mon_count', MON_COUNT);
     App.set('promo_codes', PROMO_CODES);
     App.set('isClientMobile',
