@@ -2113,6 +2113,9 @@ def revoke_token(request):
     params = params_from_request(request)
     api_token_id = params.get("id")
 
+    if not api_token_id:
+        raise RequiredParameterMissingError("No token id parameter provided")
+
     api_tokens = ApiToken.objects(user_id=user.get_id(),
                                   id=api_token_id,
                                   revoked=False)
