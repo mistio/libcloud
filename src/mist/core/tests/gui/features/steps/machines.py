@@ -298,3 +298,85 @@ def check_machine_deletion(context, name, provider, seconds):
         while time() < end_time:
             if name not in machines_names_list:
                 break
+
+
+@then(u'I test the ssh connection and I check if my script succeeded')
+def check_my_script(context):
+    """
+    This step will press the shell button and wait for the connection to be
+    established and then will try to execute a command in the server and
+    check if the script touch ~/kati succeeded by compare the file modification time.
+    """
+    end_time = time() + 10
+    terminal = None
+    while time() < end_time:
+        try:
+            terminal = context.browser.find_elements_by_class_name('terminal')
+            if len(terminal) > 0:
+                terminal = terminal[0]
+                break
+            sleep(1)
+        except NoSuchElementException:
+            sleep(1)
+    assert terminal, "Terminal has not opened 10 seconds after pressing the " \
+                     "button. Aborting!"
+
+    connection_max_time = time() + 200
+    lines = []
+
+    # waiting for "Connecting bla bla bla" to be written
+    while time() < connection_max_time:
+        update_lines(terminal, lines)
+        print(lines)
+        if len(lines) > 0:
+            assert re.match("Connecting\sto\s([0-9]{1,3}\.){4}\.\.", lines[0]),\
+                "Shell is not connecting to server"
+            break
+        assert time() + 1 < connection_max_time, "Shell hasn't connected after"\
+                                                 "60 seconds. Aborting!"
+        sleep(1)
+
+    # waiting for command input to become available
+    while time() < connection_max_time:
+        update_lines(terminal, lines)
+        print(lines)
+        if re.search(":~\$", lines[-1]):
+            break
+        assert time() + 1 < connection_max_time, "Error while connecting"
+        sleep(1)
+
+    expected_command_output = len(lines)
+    terminal.send_keys("stat kati\n")
+    command_end_time = time() + 20
+
+    # check the modify time
+    while time() < command_end_time:
+        update_lines(terminal, lines)
+        if len(lines) > expected_command_output and re.search(":~\$", lines[-1]):
+            my_list=[]
+            #search for modify time
+            for i in range(0,len(lines)):
+                if re.search("Modify", lines[i]):
+                    modify_text =lines[i]
+                    modify_text_t = modify_text.rstrip().lstrip()
+                    my_list = modify_text_t.split()
+                    break
+            break
+
+    expected_command_output_second = len(lines)
+    terminal.send_keys('date +"%T"\n')
+
+    # check the time now
+    while time() < command_end_time:
+        update_lines(terminal, lines)
+        if len(lines) > expected_command_output_second and re.search(":~\$", lines[-1]):
+            #search for time now
+            for i in range(0,len(lines)):
+                if re.search("^(([0-1]?[0-9])|([2][0-3])):([0-5]?[0-9])(:([0-5]?[0-9]))?$",lines[i]):
+                    time_text = lines[i]
+                    time_text_t = time_text.rstrip().lstrip()
+                    #compare modify time and time now
+                    if my_list[2] < time_text_t:
+                        context.browser.find_element_by_id('shell-back').click()
+                        return
+    assert False, "Command output took too long"
