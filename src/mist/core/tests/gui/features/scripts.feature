@@ -15,6 +15,7 @@ Feature: Scripts
   And I type "mytestscript" in input with id "script-name"
   When I click the "Select Source" button inside the "Add Script" panel
   And I click the "Inline" button inside the "Add Script" panel
+  And I fill a specific script with "touch ~/kati" in the script textfield
   And I click the button "Add"
   Then I expect for "add-script" panel to disappear within max 4 seconds
   And I click the button "HOME"
@@ -36,6 +37,8 @@ Feature: Scripts
   Then I expect for buttons inside "dialog-popup" to be clickable within max 4 seconds
   And  I click the button "OK"
   Then I expect for "dialog-popup" popup to disappear within max 4 seconds
+  And I click the button "Shell"
+  And I test the ssh connection and I check if my script succeeded
   And I wait for 3 seconds
 
 
