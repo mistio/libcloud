@@ -161,9 +161,9 @@ define('app/views/home', ['app/views/templated'],
             }.on('didInsertElement'),
 
 
-            // 
+            //
             // Methods
-            // 
+            //
 
             _selectedValue: function(el, values) {
                 var selectedIndex = el.selectedIndex - 1;
@@ -312,7 +312,7 @@ define('app/views/home', ['app/views/templated'],
                 },
 
                 createTokenClicked: function() {
-                    $('#create-token').popup('open');
+                    $('#token-popup').popup('open');
                 }
             }
         });
