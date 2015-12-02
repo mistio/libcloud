@@ -1,6 +1,8 @@
 import os
+import sys
 import json
 import ipdb
+import pprint
 import requests
 
 from mist.core.tests.api.core import MistCoreApi
@@ -24,7 +26,8 @@ class MistCoreApiTests(TestCase):
         fp = open('api_tests_temp.json', 'w')
         json.dump({
             'api_token': '',
-            'api_token_name': ''
+            'api_token_name': '',
+            'api_token_id': ''
         }, fp)
         fp.close()
 
@@ -40,16 +43,16 @@ class MistCoreApiTests(TestCase):
         fp.close()
 
     def test_001_getApiToken(self):
+        print "\n============================================================"
         print "\n>>>  POSTing /auth to get a token:"
         response = self.core.check_auth(email=EMAIL, password=PASSWORD1).post()
 
         self.assertEqual(response.status_code, requests.codes.ok,
                          msg=response.content)
 
-        self.context['api_token'] = response.json().get('mist_api_token', None)
-        self.context['api_token_name'] = response.json().get(
-            'mist_api_token_name',
-            None)
+        self.context['api_token'] = response.json().get('token', None)
+        self.context['api_token_name'] = response.json().get('name', None)
+        self.context['api_token_id'] = response.json().get('id', None)
 
         self.assertIsNotNone(self.context['api_token'],
                              "Did not get an api token "
@@ -61,9 +64,12 @@ class MistCoreApiTests(TestCase):
 
         print "Got api token: %s" % self.context['api_token']
         print "Got api token name: %s" % self.context['api_token_name']
+        print "Got api token id: %s" % self.context['api_token_id']
         print "Success!!!!"
+        print "============================================================"
 
     def test_002_confirmApiToken(self):
+        print "\n============================================================"
         print "\n>>>  POSTing /auth again to see if my token is recognized:"
 
         response = self.core.check_auth(email='', password='',
@@ -81,9 +87,11 @@ class MistCoreApiTests(TestCase):
         self.assertEqual(response_api_token, self.context['api_token'],
                          msg=error_msg)
         print "Success!!!!"
+        print "============================================================"
 
     def test_003_confirmSameNameTokenException(self):
-        print "\n>>>  POSTing /auth to see that there cannot be a second " \
+        print "\n============================================================"
+        print "\n>>>  POSTing /tokens to see that there cannot be a second " \
               "token with same name as the one i got:"
 
         response = self.core.check_auth(EMAIL, PASSWORD1,
@@ -94,16 +102,36 @@ class MistCoreApiTests(TestCase):
                          requests.codes.internal_server_error,
                          msg=response.content)
         print "Success!!!!"
+        print "============================================================"
 
     def test_004_listApiTokens(self):
-        print ">>>  POSTing /auth to see that there cannot be a second token "
+        print "\n============================================================"
+        print "\n>>>  GETing /tokens to get a list of all ApiTokens"
 
-        response = self.core.list_tokens(self.context['api_token'])
+        response = self.core.list_tokens(self.context['api_token']).get()
 
         self.assertEqual(response.status_code, requests.codes.ok)
 
-        print "Got a list of tokens: " + response.json()
+        print "Got a list of tokens: \n"
+        pprint.pprint(response.json(), indent=3, stream=sys.stdout)
+
+        tokens = json.loads(response.content)
+        for token in tokens:
+            if token['name'] == self.context['api_token_name']:
+                my_token = token
+                break
+
+        self.assertIsNotNone(my_token, "Token was not present in the list "
+                                       "of tokens returned")
+        print "And my token is inside that list"
         print "Success!!!!"
+        print "============================================================"
+
+    def test_005_createAnotherApiToken(self):
+        print "\n============================================================"
+        print "\n>>>  POSTing /tokens to create another ApiToken"
+        response = self.core.create_token(self.context['api_token'],
+                                          'second_test_api_token', ttl=10)
 
 
 # @skip
