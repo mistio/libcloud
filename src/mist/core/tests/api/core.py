@@ -32,14 +32,14 @@ class MistCoreApi(object):
         return req
 
     def list_tokens(self, api_token):
-        req = MyRequests(uri=self.uri + '/auth', api_token=api_token)
+        req = MyRequests(uri=self.uri + '/tokens', api_token=api_token)
         req.post = req.unavailable_api_call
         req.delete = req.unavailable_api_call
         req.put = req.unavailable_api_call
         return req
 
     def create_token(self, api_token, new_api_token_name, ttl):
-        req = MyRequests(uri=self.uri + '/auth', data={
+        req = MyRequests(uri=self.uri + '/tokens', data={
             'name': new_api_token_name,
             'ttl': ttl
         }, api_token=api_token)
@@ -49,9 +49,14 @@ class MistCoreApi(object):
         return req
 
     def revoke_token(self, api_token, api_token_id):
-        req = MyRequests(uri=self.uri + '/auth', data={ 'id': api_token_id },
+        req = MyRequests(uri=self.uri + '/tokens', data={'id': api_token_id},
                          api_token=api_token)
         req.get = req.unavailable_api_call
         req.post = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def tokens(self, api_token, **kwargs):
+        req = MyRequests(uri=self.uri + '/tokens', data=kwargs, api_token=api_token)
         req.put = req.unavailable_api_call
         return req
