@@ -240,7 +240,7 @@
                             <span class="plan-title">{{session.last_accessed_at}}
                             </span>
                             <span class="plan-action">
-                                <button {{action "revokeSession" session.id on="click" target=view}}>Revoke</button>
+                                <button {{action "revokeSession" session.id target=view}}>Revoke</button>
                             </span>
                         </div>
                     {{/each}}
@@ -250,7 +250,7 @@
 
 
         <div id="active-tokens" class="ui-shadow" data-role="collapsible" data-collapsed="true">
-            <h3>Api Tokens </h3>
+            <h3>Api Tokens</h3>
             <div class="plan-records">
                 {{#if Mist.tokensController.model.length}}
                     <div class="plan-record plan-end head">
@@ -263,16 +263,13 @@
                             <span class="plan-title">{{token.last_accessed_at}}
                             </span>
                             <span class="plan-action">
-                                <button {{action "revokeToken" token.id on="click" target=view}}>Revoke</button>
+                                <button {{action "revokeToken" token.id target=view}}>Revoke</button>
                             </span>
                         </div>
                     {{/each}}
                 {{/if}}
 
                 <div class="text-center">
-                    {{#unless Mist.tokensController.model.length}}
-                        <p>* Enter your first security token here</p>
-                    {{/unless}}
                     <a id="create-token" class="ui-btn ui-btn-d ui-shadow ui-caps" {{action "createTokenClicked" target="view"}}>Create Token</a>
                 </div>
             </div>
@@ -332,7 +329,7 @@
         </div>
     </div>
 
-    <div id="token-popup" class="small-popup" data-role="popup" data-overlay-theme="b">
+    <div id="token-popup" class="mid-popup" data-role="popup" data-overlay-theme="b">
         <div class="ui-header ui-caps">
             <h1 class="ui-title">Create Token</h1>
 
@@ -340,17 +337,17 @@
         </div>
         <div data-role="content" data-theme="a">
             <form {{action "createToken" on="submit" target=view}}>
-                <div class="field-wrapper">
+                <div class="form-field required {{if Mist.tokensController.newToken.name 'filled' 'empty'}}">
                     <label for="token-name">Unique token name</label>
-                    {{input value=Mist.tokensController.newToken.name id="new-token-name" required=true}}
+                    {{input value=Mist.tokensController.newToken.name id="new-token-name"}}
                 </div>
-                <div class="field-wrapper">
+                <div class="form-field">
                     <label for="token-value">Copy token</label>
                     {{input value=Mist.tokensController.newToken.value id="new-token-value" }}
                 </div>
-                <div class="field-wrapper">
+                <div class="form-field">
                     <div id="create-token">
-                        <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps">Create Token</button>
+                        <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.newToken.name '' 'ui-state-disabled'}}">Create Token</button>
                     </div>
                 </div>
             </form>

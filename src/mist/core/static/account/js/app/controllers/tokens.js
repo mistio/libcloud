@@ -34,6 +34,37 @@ define('app/controllers/tokens', ['ember'],
             removeToken: function(id) {
                 Mist.tokens = Mist.tokens.rejectBy("id",id)
                 this.reload()
+            },
+
+            revokeToken: function(id) {
+                Mist.ajax.DELETE('/tokens', {
+                     'id': id
+                 })
+                .success(function() {
+                    Mist.notificationController.notify('Api token revoked');
+                    Mist.tokensController.removeToken(id)
+                })
+                .error(function(message) {
+                    Mist.notificationController.notify('An error occured: ' + message);
+                });
+
+            },
+
+            createToken: function() {
+                name = Mist.tokensController.newToken.name
+
+                Mist.ajax.POST('/tokens', {
+                     'name': name
+                 })
+                .success(function(result) {
+                    Mist.notificationController.notify('Api token created');
+                    console.log(result)
+                    Mist.tokensController.newToken.set("value" , result.token);
+                })
+                .error(function(message) {
+                    Mist.notificationController.notify('An error occured: ' + message);
+                });
+
             }
         });
     }
