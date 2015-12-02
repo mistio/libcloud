@@ -180,8 +180,9 @@ def check_auth(request):
             request.environ['session'] = session
 
     return {
-        'mist_api_token': session.token,
-        'mist_api_token_name': session.name,
+        'id': str(session.id),
+        'name': session.name,
+        'token': session.token,
         'current_plan': curr_plan_as_dict(user),
         'user_details': {
             'name': "%s %s" % (user.first_name, user.last_name),
@@ -1995,28 +1996,33 @@ def open_id_login(request):
                 return {
                     'error': 'No response from OpenID provider'
                 }
-            # if execution reaches this point then the provider wants a POST redirect
-            # which has been returned successfully from the OpenIDAuthentication class
+            # if execution reaches this point then the provider wants a POST
+            # redirect which has been returned successfully from the
+            # OpenIDAuthentication class
             return post_response_for_redirection
     else:
         raise BadRequestError("No url value given")
 
 
-@view_config(route_name='open_id_login_success', request_method='GET', renderer='json')
+@view_config(route_name='open_id_login_success', request_method='GET',
+             renderer='json')
 def open_id_login_success(request):
-    log.info('Request received after login attempt to OpenId provider %s' % str(request))
+    log.info('Request received after login attempt to OpenId provider %s' %
+             str(request))
 
     params = params_from_request(request)
 
     if 'accountIdentifier' not in params:
         raise RequiredParameterMissingError("No account identifier value passed")
     account_identifier = params['accountIdentifier']
-    log.info('Account identifier of redirect from open id provider is %s' % account_identifier)
+    log.info('Account identifier of redirect from open id provider is %s' %
+             account_identifier)
 
     try:
         user = user_from_field('_id', ObjectId(account_identifier))
     except UserNotFoundError:
-        raise BadRequestError('User could not be found with that account identifier')
+        raise BadRequestError('User could not be found with that account '
+                              'identifier')
     else:
         if user.open_id_url is None:
             raise UnknownOpenIdError
