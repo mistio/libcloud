@@ -1,10 +1,10 @@
-define('app/controllers/tokens', ['app/models/token', 'ember'],
+define('app/controllers/tokens', ['ember'],
     /**
      *  Plans Controller
      *
      *  @returns Class
      */
-    function(Token) {
+    function() {
         return Ember.Object.extend({
 
             model: [],
