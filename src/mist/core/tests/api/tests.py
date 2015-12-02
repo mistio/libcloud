@@ -1,10 +1,10 @@
-import os
 import sys
 import json
 import ipdb
 import pprint
 import requests
 
+from time import sleep
 from mist.core.tests.api.core import MistCoreApi
 from unittest import TestCase, main as unittest_main, skip
 
@@ -127,11 +127,37 @@ class MistCoreApiTests(TestCase):
         print "Success!!!!"
         print "============================================================"
 
-    def test_005_createAnotherApiToken(self):
+    def test_005_createAShortLivedApiToken(self):
         print "\n============================================================"
         print "\n>>>  POSTing /tokens to create another ApiToken"
         response = self.core.create_token(self.context['api_token'],
-                                          'second_test_api_token', ttl=10)
+                                          'second_test_api_token', ttl=10).post()
+        self.assertEqual(response.status_code, requests.codes.ok)
+
+        new_token = dict()
+        new_token['api_token'] = response.json().get('token', None)
+        new_token['api_token_name'] = response.json().get('name', None)
+        new_token['api_token_id'] = response.json().get('id', None)
+
+        self.assertIsNotNone(new_token['api_token'])
+        self.assertIsNotNone(new_token['api_token_id'])
+        self.assertIsNotNone(new_token['api_token_name'])
+
+        print "\n>>>  POSTing /auth to see that new token works fine"
+        response = self.core.check_auth('', '', api_token=new_token['api_token']).post()
+
+        self.assertEqual(response.status_code, requests.codes.ok)
+        self.assertEqual(new_token['api_token'], response.json().get('token'))
+
+        print "\n>>>  Sleeping for 10 secs"
+        for _ in range(10):
+            sleep(1)
+            print "."
+        print "\n>>>  POSTing /auth to see that new token is invalid"
+        response = self.core.check_auth('', '', api_token=new_token['api_token']).post()
+        ipdb.set_trace()
+        self.assertEqual(response.status_code,
+                         requests.codes.ok)
 
 
 # @skip
@@ -798,4 +824,4 @@ class MistCoreApiTests(TestCase):
     # context['cookie'] = response.headers.get('set-cookie')
 
 if __name__ == '__main__':
-    unittest_main()
+    unittest_main(failfast=True)
