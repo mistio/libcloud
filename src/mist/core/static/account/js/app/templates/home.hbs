@@ -333,7 +333,7 @@
         <div class="ui-header ui-caps">
             <h1 class="ui-title">Create Token</h1>
 
-            <a class="close" data-rel="back">&#10005;</a>
+            <a class="close" {{action "closeTokenPopup" target=view}} data-rel="back">&#10005;</a>
         </div>
         <div data-role="content" data-theme="a">
             <form {{action "createToken" on="submit" target=view}}>

@@ -282,6 +282,10 @@ define('app/views/home', ['app/views/templated'],
 
                 createTokenClicked: function() {
                     $('#token-popup').popup('open');
+                },
+
+                closeTokenPopup: function() {
+                    Mist.tokensController.close();
                 }
             }
         });

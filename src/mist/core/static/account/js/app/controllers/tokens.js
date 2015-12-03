@@ -8,7 +8,16 @@ define('app/controllers/tokens', ['ember'],
         return Ember.Object.extend({
 
             model: [],
-            newToken:Ember.Object.create({name:null,value:null}),
+            newToken: Ember.Object.create({
+                name: null,
+                value: null,
+                clear: function () {
+                    this.setProperties({
+                        name: null,
+                        value: null
+                    });
+                }
+            }),
 
             load: function() {
 
@@ -26,19 +35,23 @@ define('app/controllers/tokens', ['ember'],
 
             }.on('init'),
 
+            clear: function() {
+                this.newToken.clear();
+            },
+
             reload: function() {
                 this.set('model', []);
                 this.load();
             },
 
             removeToken: function(id) {
-                Mist.tokens = Mist.tokens.rejectBy("id",id)
+                Mist.tokens = Mist.tokens.rejectBy("id", id)
                 this.reload()
             },
 
             revokeToken: function(id) {
                 Mist.ajax.DELETE('/tokens', {
-                     'id': id
+                    'id': id
                  })
                 .success(function() {
                     Mist.notificationController.notify('Api token revoked');
@@ -54,7 +67,7 @@ define('app/controllers/tokens', ['ember'],
                 name = Mist.tokensController.newToken.name
 
                 Mist.ajax.POST('/tokens', {
-                     'name': name
+                    'name': name
                  })
                 .success(function(result) {
                     Mist.notificationController.notify('Api token created');
@@ -65,6 +78,10 @@ define('app/controllers/tokens', ['ember'],
                     Mist.notificationController.notify('An error occured: ' + message);
                 });
 
+            },
+
+            close: function() {
+                this.clear();
             }
         });
     }
