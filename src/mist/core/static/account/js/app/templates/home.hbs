@@ -5,7 +5,9 @@
             <div class="ui-grid-b">
                 <div class="ui-block-a">
                     <a href="/" class="responsive-button ui-btn icon-prev ui-alt-icon ui-caps
-                    ui-btn-icon-left ui-corner-all nav-back"><span>Home</span></a>
+                    ui-btn-icon-left ui-corner-all nav-back">
+                        <span>Home</span>
+                    </a>
                 </div>
 
                 <div class="ui-block-b">
@@ -52,10 +54,10 @@
                     <div data-role="fieldcontain">
                         <label for="details-country">Where is your business located?</label>
                         <select id="details-country" {{action 'changeCountry' on='change' target=view}}>
-                            <option selected={{is-equal '' Mist.detailsController.detailsBusinessLocation}}>-- Select --</option>
+                            <option selected= {{is-equal '' Mist.detailsController.detailsBusinessLocation}}>-- Select --</option>
                             {{#each view.countries key="@index" as |item|}}
-                                <option value="{{item}}" selected={{is-equal item Mist.detailsController.detailsBusinessLocation}}>
-                                {{item}}
+                                <option value="{{item}}" selected= {{is-equal item Mist.detailsController.detailsBusinessLocation}}>
+                                    {{item}}
                                 </option>
                             {{/each}}
                         </select>
@@ -64,10 +66,10 @@
                     <div data-role="fieldcontain">
                         <label for="details-num-of-people">How many people work there?</label>
                         <select id="details-num-of-people" {{action 'changeNumOfPeople' on='change' target=view}}>
-                            <option selected={{is-equal '' Mist.detailsController.detailsNumOfPeople}}>-- Select --</option>
+                            <option selected= {{is-equal '' Mist.detailsController.detailsNumOfPeople}}>-- Select --</option>
                             {{#each view.number_of_people key="@index" as |item|}}
-                                <option value="{{item}}" selected={{is-equal item Mist.detailsController.detailsNumOfPeople}}>
-                                {{item}}
+                                <option value="{{item}}" selected= {{is-equal item Mist.detailsController.detailsNumOfPeople}}>
+                                    {{item}}
                                 </option>
                             {{/each}}
                         </select>
@@ -76,10 +78,10 @@
                     <div data-role="fieldcontain">
                         <label for="details-num-of-servers">How many servers do you have?</label>
                         <select id="details-num-of-servers" {{action 'changeNumOfServers' on='change' target=view}}>
-                            <option selected={{is-equal '' Mist.detailsController.detailsNumOfServers}}>-- Select --</option>
+                            <option selected= {{is-equal '' Mist.detailsController.detailsNumOfServers}}>-- Select --</option>
                             {{#each view.number_of_servers key="@index" as |item|}}
-                                <option value="{{item}}" selected={{is-equal item Mist.detailsController.detailsNumOfServers}}>
-                                {{item}}
+                                <option value="{{item}}" selected= {{is-equal item Mist.detailsController.detailsNumOfServers}}>
+                                    {{item}}
                                 </option>
                             {{/each}}
                         </select>
@@ -110,35 +112,35 @@
             <h3>Security</h3>
             <div class="security-container">
                 {{#if view.hasPass}}
-                <form {{action "submitPassword" on="submit" target=view}}>
+                    <form {{action "submitPassword" on="submit" target=view}}>
 
-                    <div data-role="fieldcontain">
-                        <label for="current-password">Current Password</label>
-                        {{input value=Mist.detailsController.passwordCurrent type="password" id="current-password"}}
-                    </div>
-
-                    <div data-role="fieldcontain">
-                        <label for="new-password">New Password</label>
-                        {{input value=Mist.detailsController.passwordNew type="password" id="new-password"}}
-                    </div>
-
-                    <div data-role="fieldcontain">
-                        <label for="repeat-password">Confirm New Password</label>
-                        {{input value=Mist.detailsController.passwordRepeat type="password" id="repeat-password"}}
-                    </div>
-
-                    <div data-role="fieldcontain">
-                        <label for="save-password"></label>
-                        
-                        <div id="save-password">
-                            {{#if Mist.detailsController.savingPassword}}
-                                <div class="ajax-loader"></div>
-                            {{/if}}
-
-                            <button type="submit" class="ui-btn ui-shadow ui-btn-d ui-caps {{if Mist.detailsController.passwordReady '' 'ui-state-disabled'}}" id="button-change-password">Change Password</button>
+                        <div data-role="fieldcontain">
+                            <label for="current-password">Current Password</label>
+                            {{input value=Mist.detailsController.passwordCurrent type="password" id="current-password"}}
                         </div>
-                    </div>
-                </form>
+
+                        <div data-role="fieldcontain">
+                            <label for="new-password">New Password</label>
+                            {{input value=Mist.detailsController.passwordNew type="password" id="new-password"}}
+                        </div>
+
+                        <div data-role="fieldcontain">
+                            <label for="repeat-password">Confirm New Password</label>
+                            {{input value=Mist.detailsController.passwordRepeat type="password" id="repeat-password"}}
+                        </div>
+
+                        <div data-role="fieldcontain">
+                            <label for="save-password"></label>
+
+                            <div id="save-password">
+                                {{#if Mist.detailsController.savingPassword}}
+                                    <div class="ajax-loader"></div>
+                                {{/if}}
+
+                                <button type="submit" class="ui-btn ui-shadow ui-btn-d ui-caps {{if Mist.detailsController.passwordReady '' 'ui-state-disabled'}}" id="button-change-password">Change Password</button>
+                            </div>
+                        </div>
+                    </form>
                 {{else}}
                     <a id="set-password" class="ui-btn ui-btn-d ui-shadow ui-caps" {{action "setPassword" target="view"}}>Set Password</a>
                     <p class="text-center">* For security reasons, since you haven't specified a password before, an email will be sent to your email: "{{Mist.detailsController.detailsEmail}}" to guide you through the process</p>
@@ -168,25 +170,21 @@
         -->
 
         {{#if Mist.detailsController.detailsCreditCard}}
-        <div id="invoice" class="ui-shadow" data-role="collapsible" data-collapsed="true">
-            <h3>Invoice and Payments</h3>
-            <div class="details-container">
-                <div data-role="fieldcontain">
-                    <label for="current-card">Your credit card:</label>
-                    {{view Mist.TextField
-                           id="current-card"
-                           class="ui-disabled"
-                           value=Mist.detailsController.creditCardDummy}}
-                </div>
-                <div data-role="fieldcontain">
-                    <label for="change-card"></label>
-                    <div id="change-card">
-                        <a class="ui-btn ui-shadow ui-btn-d"
-                           {{action "submitNewCard" target=view}}>Change credit card</a>
+            <div id="invoice" class="ui-shadow" data-role="collapsible" data-collapsed="true">
+                <h3>Invoice and Payments</h3>
+                <div class="details-container">
+                    <div data-role="fieldcontain">
+                        <label for="current-card">Your credit card:</label>
+                        {{view Mist.TextField id="current-card" class="ui-disabled" value=Mist.detailsController.creditCardDummy}}
+                    </div>
+                    <div data-role="fieldcontain">
+                        <label for="change-card"></label>
+                        <div id="change-card">
+                            <a class="ui-btn ui-shadow ui-btn-d" {{action "submitNewCard" target=view}}>Change credit card</a>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
         {{/if}}
 
         <!--
@@ -196,29 +194,31 @@
         -->
 
         {{# if Mist.plan_records}}
-        <div id="subscription-history" class="ui-shadow" data-role="collapsible" data-collapsed="true">
-            <h3>Subscription History</h3>
-            <div class="plan-records">
-                <div class="plan-record plan-end head">
-                    <span class="plan-date">Date</span>
-                    <span class="plan-title">Plan</span>
-                    <span class="plan-head-action plan-title">Action</span>
-                </div>
-                {{#each Mist.subscriptionController.model as |plan|}}
-                    <div class="plan-record {{if plan.isStart '' 'plan-end'}}">
-                        <span class="plan-date">{{plan.date}}</span>
-                        <span class="plan-title">{{plan.title}}
-                        {{#if plan.isTrial}}
-                            (trial)
-                        {{else}} {{#if plan.promo_code}}
-                            (promo)
-                        {{/if}} {{/if}}
-                        </span>
-                        <span class="plan-action">{{plan.planAction}}</span>
+            <div id="subscription-history" class="ui-shadow" data-role="collapsible" data-collapsed="true">
+                <h3>Subscription History</h3>
+                <div class="plan-records">
+                    <div class="plan-record plan-end head">
+                        <span class="plan-date">Date</span>
+                        <span class="plan-title">Plan</span>
+                        <span class="plan-head-action plan-title">Action</span>
                     </div>
-                {{/each}}
+                    {{#each Mist.subscriptionController.model as |plan|}}
+                        <div class="plan-record {{if plan.isStart '' 'plan-end'}}">
+                            <span class="plan-date">{{plan.date}}</span>
+                            <span class="plan-title">{{plan.title}}
+                                {{#if plan.isTrial}}
+                                    (trial)
+                                {{else}}
+                                    {{#if plan.promo_code}}
+                                        (promo)
+                                    {{/if}}
+                                {{/if}}
+                            </span>
+                            <span class="plan-action">{{plan.planAction}}</span>
+                        </div>
+                    {{/each}}
+                </div>
             </div>
-        </div>
         {{/if}}
         <!--
 
@@ -227,57 +227,54 @@
         -->
 
         {{# if Mist.sessions}}
-        <div id="active-sessions" class="ui-shadow" data-role="collapsible" data-collapsed="true">
-            <h3>Active Sessions</h3>
-            <div class="plan-records">
-                <div class="plan-record plan-end head">
-                    <span class="plan-date">Created at</span>
-                    <span class="plan-title">Last accessed</span>
-                </div>
-                {{#each Mist.sessionsController.model as |session|}}
-                    <div class="plan-record">
-                        <span class="plan-date">{{session.created_at}}</span>
-                        <span class="plan-title">{{session.last_accessed_at}}
-                        </span>
-                        <span class="plan-action">  
-                            <button {{action "revokeSession" session.id on="click" target=view}}>Revoke</button>
-                        </span>
+            <div id="active-sessions" class="ui-shadow" data-role="collapsible" data-collapsed="true">
+                <h3>Active Sessions</h3>
+                <div class="plan-records">
+                    <div class="plan-record plan-end head">
+                        <span class="plan-date">Created at</span>
+                        <span class="plan-title">Last accessed</span>
                     </div>
-                {{/each}}
+                    {{#each Mist.sessionsController.model as |session|}}
+                        <div class="plan-record">
+                            <span class="plan-date">{{session.created_at}}</span>
+                            <span class="plan-title">{{session.last_accessed_at}}
+                            </span>
+                            <span class="plan-action">
+                                <button {{action "revokeSession" session.id target=view}}>Revoke</button>
+                            </span>
+                        </div>
+                    {{/each}}
+                </div>
             </div>
-        </div>
         {{/if}}
 
-        
+
         <div id="active-tokens" class="ui-shadow" data-role="collapsible" data-collapsed="true">
-
-
-            <h3>Api Tokens </h3>
-
-       
-            
+            <h3>Api Tokens</h3>
             <div class="plan-records">
-                <div class="plan-record plan-end head">
-                    <span class="plan-date">Name</span>
-                    <span class="plan-title">Last accessed</span>
-                </div>
-                {{#each Mist.tokensController.model as |token|}}
-                    <div class="plan-record ">
-                        <span class="plan-date">{{token.name}}</span>
-                        <span class="plan-title">{{token.last_accessed_at}}
-                        </span>
-                        <span class="plan-action">  
-                            <button {{action "revokeToken" token.id on="click" target=view}}>Revoke</button>
-                        </span>
+                {{#if Mist.tokensController.model.length}}
+                    <div class="plan-record plan-end head">
+                        <span class="plan-date">Name</span>
+                        <span class="plan-title">Last accessed</span>
                     </div>
-                {{/each}}
-                <button {{action "createTokenClicked" target="view"}}>Create Token</button>
+                    {{#each Mist.tokensController.model as |token|}}
+                        <div class="plan-record ">
+                            <span class="plan-date">{{token.name}}</span>
+                            <span class="plan-title">{{token.last_accessed_at}}
+                            </span>
+                            <span class="plan-action">
+                                <button {{action "revokeToken" token.id target=view}}>Revoke</button>
+                            </span>
+                        </div>
+                    {{/each}}
+                {{/if}}
+
+                <div class="text-center">
+                    <a id="create-token" class="ui-btn ui-btn-d ui-shadow ui-caps" {{action "createTokenClicked" target="view"}}>Create Token</a>
+                </div>
             </div>
         </div>
-        
-
     </div>
-
 
     <div id="cancel-plan-popup" class="text-align large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
         <div class="ui-header ui-caps">
@@ -294,20 +291,18 @@
         </div>
     </div>
 
-
     <div id="change-plan-dialog" class="text-align large-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
         <div class="ui-header ui-caps">
             <h1 class="ui-title">Change Subscription</h1>
         </div>
 
         <div data-role="content" data-theme="a">
-            <p>You are about to <span id="change-plan-action"></span>. Click yes to continue.</p>
+            <p>You are about to
+                <span id="change-plan-action"></span>. Click yes to continue.</p>
             <a id="have-promo-link" {{action "havePromoClicked" target=view}}>Do you have a promo code?</a>
             <div id="purchase-promo-bundle">
                 <label for="promo-code">Promo code (optional)</label>
-                {{view Mist.TextField
-                   id="promo-code"
-                   value=Mist.subscriptionController.promoCode}}
+                {{view Mist.TextField id="promo-code" value=Mist.subscriptionController.promoCode}}
             </div>
             <div data-role="controlgroup" class="btn-full ok-cancel" data-type="horizontal">
                 <button class="back ui-caps" {{action "cancelChangePlan" target=view}}>No</button>
@@ -316,53 +311,50 @@
         </div>
     </div>
 
-
     <div id="info-popup" data-role="popup" data-overlay-theme="b" data-transition="flip">
         <div class="ui-header ui-caps">
             <h1 class="ui-title">Contact info</h1>
 
-            <a class="close" {{action "closeInfo" target=view}}  data-rel="back">&#10005;</a>
+            <a class="close" {{action "closeInfo" target=view}} data-rel="back">&#10005;</a>
         </div>
 
         <div data-role="content" data-theme="a">
             <p>Your Enterprise plan is just around the corner!</p>
             <p>Contact us in the most conventient way for you</p>
-            <p><strong>Phone: </strong>+1-650-666-9298</p>
-            <p><strong>Email: </strong>info@mist.io</p>
+            <p>
+                <strong>Phone: </strong>+1-650-666-9298</p>
+            <p>
+                <strong>Email: </strong>info@mist.io</p>
             <p>Mist.io Inc, 620 Folsom St, San Francisco, CA 94107</p>
         </div>
     </div>
-    <div id="create-token" data-role="popup" data-overlay-theme="a" >
+
+    <div id="token-popup" class="mid-popup" data-role="popup" data-overlay-theme="b">
         <div class="ui-header ui-caps">
             <h1 class="ui-title">Create Token</h1>
 
-            <a class="close" data-rel="back">&#10005;</a>
+            <a class="close" {{action "closeTokenPopup" target=view}} data-rel="back">&#10005;</a>
         </div>
-        <div data-role="content" data-theme="c">
-             <form {{action "createToken" on="submit" target=view}}>
-                    <div data-role="fieldcontain">
-                        <label for="token-name">Unique token name</label>
-                        {{input value=Mist.tokensController.newToken.name id="new-token-name" required=true}}
+        <div data-role="content" data-theme="a">
+            <form {{action "createToken" on="submit" target=view}}>
+                <div class="form-field required {{if Mist.tokensController.newToken.name 'filled' 'empty'}}">
+                    <label for="token-name">Unique token name</label>
+                    {{input value=Mist.tokensController.newToken.name id="new-token-name"}}
+                </div>
+                <div class="form-field">
+                    <label for="token-value">Copy token</label>
+                    {{input value=Mist.tokensController.newToken.value id="new-token-value" }}
+                </div>
+                <div class="form-field">
+                    <div id="create-token">
+                        <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.newToken.name '' 'ui-state-disabled'}}">Create Token</button>
                     </div>
-                    <div data-role="fieldcontain">
-                        <label for="token-value">Copy token</label>
-                        {{input value=Mist.tokensController.newToken.value id="new-token-value" }}
-                    </div> 
-                
-
-                    
-
-                    <div data-role="fieldcontain">
-                        <div id="create-token">
-                            <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps">Create Token</button>
-                        </div>
-                    </div>
-                </form>
+                </div>
+            </form>
         </div>
     </div>
 
     {{view "messageBox"}}
-
 
     <div id="please-wait" class="text-align" data-role="popup" data-overlay-theme="a" data-dismissible="false">
         <div data-role="header" data-theme="b">

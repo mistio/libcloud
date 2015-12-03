@@ -584,6 +584,11 @@
     color: #d96557;
 }
 
+#active-tokens #create-token {
+    display: inline-block;
+    margin: 20px auto;
+}
+
 @media only screen and  (max-width: 340px) {
 
     #active-tokens .plan-record {

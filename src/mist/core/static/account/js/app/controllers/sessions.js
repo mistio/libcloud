@@ -19,6 +19,9 @@ define('app/controllers/sessions', ['ember'],
                 Ember.run.next(function() {
                     Mist.sessions.forEach(function(session, index) {
                         session.weightIndex = index;
+                        // fix firefox date handling
+                        session.created_at = new Date(session.created_at).getTimeFromNow()
+                        session.last_accessed_at = new Date(session.last_accessed_at).getTimeFromNow()
                         that.model.pushObject(session);
                     });
                 });
@@ -33,6 +36,20 @@ define('app/controllers/sessions', ['ember'],
             removeSession: function(id) {
                 Mist.sessions = Mist.sessions.rejectBy("id",id)
                 this.reload()
+            },
+
+            revokeSession: function(id) {
+                Mist.ajax.DELETE('/sessions', {
+                     'id': id
+                 })
+                .success(function() {
+                    Mist.notificationController.notify('Session revoked');
+                    Mist.sessionsController.removeSession(id)
+                })
+                .error(function(message) {
+                    Mist.notificationController.notify('An error occured: ' + message);
+                });
+
             }
         });
     }
