@@ -58,14 +58,18 @@ def session_from_request(request):
         return request.environ['session']
     session = migrate_old_api_token(request)
     if session is None:
-        try:
-            api_token = ApiToken.objects.get(
-                token=request.headers.get('Authorization', '').lower()
-            )
-            if api_token.is_valid():
-                session = api_token
-        except DoesNotExist:
-            pass
+        token_from_request = request.headers.get('Authorization', '').lower()
+        if token_from_request:
+            try:
+                api_token = ApiToken.objects.get(
+                    token=token_from_request
+                )
+                if api_token.is_valid():
+                    session = api_token
+                else:
+                    raise UserUnauthorizedError("Invalid token")
+            except DoesNotExist:
+                raise UserUnauthorizedError("Unrecognized token")
     if session is None:
         try:
             session_token = SessionToken.objects.get(

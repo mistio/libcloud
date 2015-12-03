@@ -1,7 +1,8 @@
-from pyramid.request import Request
+from pyramid.request import Request, Response
 
-from .methods import session_from_request
-from .models import SessionToken
+from mist.core.auth.models import SessionToken
+from mist.core.exceptions import UserUnauthorizedError
+from mist.core.auth.methods import session_from_request
 
 
 class AuthMiddleware(object):
@@ -10,7 +11,11 @@ class AuthMiddleware(object):
 
     def __call__(self, environ, start_response):
         request = Request(environ)
-        session = session_from_request(request)
+        try:
+            session = session_from_request(request)
+        except UserUnauthorizedError as e:
+            start_response('401 Unauthorized', [('Content-Type', 'text/html')])
+            return str(e)
         environ['session'] = session  # TODO: check if this is required
 
         def session_start_response(status, headers, exc_info=None):

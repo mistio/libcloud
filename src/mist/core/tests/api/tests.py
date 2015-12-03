@@ -153,6 +153,7 @@ class MistCoreApiTests(TestCase):
         for _ in range(10):
             sleep(1)
             sys.stdout.write('.')
+            sys.stdout.flush()
         print "\n>>>  POSTing /auth to see that new token is invalid"
         response = self.core.check_auth('', '', api_token=new_token['api_token']).post()
         self.assertEqual(response.status_code,
@@ -169,8 +170,22 @@ class MistCoreApiTests(TestCase):
                                           api_token_id=self.context['second_api_token_id']).delete()
 
         self.assertEqual(response.status_code, requests.codes.not_found)
+        print "Response was %s" % response.content
+        print "Success!!!!"
+        print "============================================================"
 
-    def test_007_revokeApiToken(self):
+    def test_007_failCheckAuthWithWrongToken(self):
+        print "\n============================================================"
+        print "\n>>>  POSTing /auth with wrong token"
+        response = self.core.check_auth(email='', password='',
+                                        api_token=self.context['api_token'][:-2]).post()
+
+        self.assertEqual(response.status_code, requests.codes.unauthorized)
+        print "Response was %s" % response.content
+        print "Success!!!!"
+        print "============================================================"
+
+    def test_008_revokeApiToken(self):
         print "\n>>>  DELETEing /tokens for original ApiToken i got"
 
         response = self.core.revoke_token(api_token=self.context['api_token'],
@@ -180,47 +195,47 @@ class MistCoreApiTests(TestCase):
         print "Success!!!!"
         print "============================================================"
 
-    def test_008_failCreateTokenWithRevokedApiToken(self):
+    def test_009_failCreateTokenWithRevokedApiToken(self):
         print "\n============================================================"
         print "\n>>>  POSTing /auth to make sure that token has been revoked"
 
-        # response = MyRequests(uri=MIST_URL + '/backends', api_token=self.context['api_token']).get()
         response = self.core.create_token(api_token=self.context['api_token'],
                                           new_api_token_name='bla', ttl=0).post()
 
-        self.assertEqual(response.status_code, requests.codes.forbidden)
-        # self.assertEqual(response.status_code, requests.codes.unauthorized)
+        self.assertEqual(response.status_code, requests.codes.unauthorized)
+        print "Response was %s" % response.content
         print "Success!!!!"
         print "============================================================"
 
-    def test_009_failListTokensWithRevokedApiToken(self):
+    def test_010_failListTokensWithRevokedApiToken(self):
         print "\n============================================================"
         print "\n>>>  POSTing /auth to make sure"
         response = self.core.list_tokens(api_token=self.context['api_token']).get()
 
         self.assertEqual(response.status_code, requests.codes.unauthorized)
+        print "Response was %s" % response.content
         print "Success!!!!"
         print "============================================================"
 
-    def test_010_failRevokeTokenWithRevokedApiToken(self):
+    def test_011_failRevokeTokenWithRevokedApiToken(self):
         print "\n============================================================"
         print "\n>>>  DELETEing /auth for revoked token"
         response = self.core.revoke_token(api_token=self.context['api_token'],
                                           api_token_id=self.context['api_token_id']).delete()
 
-        self.assertEqual(response.status_code, requests.codes.forbidden)
-        # self.assertEqual(response.status_code, requests.codes.unauthorized)
+        self.assertEqual(response.status_code, requests.codes.unauthorized)
+        print "Response was %s" % response.content
         print "Success!!!!"
         print "============================================================"
 
-    def test_011_failRevokeTokenWithNoApiToken(self):
+    def test_012_failRevokeTokenWithNoApiToken(self):
         print "\n============================================================"
         print "\n>>>  DELETEing /auth for revoked token"
         response = self.core.revoke_token(api_token=self.context['api_token'],
                                           api_token_id=self.context['api_token_id']).delete()
 
-        self.assertEqual(response.status_code, requests.codes.forbidden)
-        # self.assertEqual(response.status_code, requests.codes.unauthorized)
+        self.assertEqual(response.status_code, requests.codes.unauthorized)
+        print "Response was %s" % response.content
         print "Success!!!!"
         print "============================================================"
 
