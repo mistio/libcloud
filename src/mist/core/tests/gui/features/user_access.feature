@@ -41,6 +41,8 @@ Feature: Login Scenarios
     And I wait for the mist.io splash page to load
     And I logout
 
+  @check-error-messages
+  Scenario: Make sure that the error messages appear
     When I open the login popup
     Then I click the email button in the landing page popup
     And I enter my login credentials

@@ -17,6 +17,7 @@ try:
 except ImportError:
     LOCAL = True
 
+
 @when(u'I open the {kind} popup')
 def open_login_popup(context, kind):
     if kind.lower() not in ['login', 'signup']:
