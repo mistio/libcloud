@@ -9,7 +9,7 @@ Feature: Shell
 
     @web
     Scenario: Create Machine For Shell tests
-        When I click the "Add backend" button
+        When I click the "Add cloud" button
         And I wait for 1 seconds
         And I click the "Select provider" button
         And I wait for 1 seconds
@@ -19,7 +19,7 @@ Feature: Shell
         And I wait for 1 seconds
         And I click the "Add" button
         And I wait for 1 seconds
-            Then I should see the "EC2 AP NORTHEAST" Backend added within 30 seconds
+            Then I should see the "EC2 AP NORTHEAST" Cloud added within 30 seconds
 
         When I visit mist.io
         And I click the "Machines" button

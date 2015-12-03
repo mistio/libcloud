@@ -4,22 +4,22 @@ from mist.io.exceptions import RequiredParameterMissingError
 from mist.io.exceptions import KeypairParameterMissingError
 from mist.io.exceptions import KeyValidationError
 from mist.io.exceptions import UnauthorizedError
-from mist.io.exceptions import BackendUnauthorizedError
+from mist.io.exceptions import CloudUnauthorizedError
 from mist.io.exceptions import MachineUnauthorizedError
 from mist.io.exceptions import ForbiddenError
 from mist.io.exceptions import NotFoundError
-from mist.io.exceptions import BackendNotFoundError
+from mist.io.exceptions import CloudNotFoundError
 from mist.io.exceptions import KeypairNotFoundError
 from mist.io.exceptions import MachineNotFoundError
 from mist.io.exceptions import MethodNotAllowedError
 from mist.io.exceptions import ConflictError
-from mist.io.exceptions import BackendExistsError
+from mist.io.exceptions import CloudExistsError
 from mist.io.exceptions import KeypairExistsError
 from mist.io.exceptions import InternalServerError
 from mist.io.exceptions import MachineCreationError
 from mist.io.exceptions import SSLError
 from mist.io.exceptions import ServiceUnavailableError
-from mist.io.exceptions import BackendUnavailableError
+from mist.io.exceptions import CloudUnavailableError
 from mist.io.exceptions import PaymentRequiredError
 
 

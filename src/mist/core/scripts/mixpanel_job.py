@@ -7,19 +7,20 @@ import datetime
 import pymongo
 import mixpanel
 
+import httplib, urllib
 
 from mist.core import config
 from mist.core.model import get_all_users
 from mist.core.helpers import get_log_events
-
+from mist.core.helpers import user_from_email
 
 # Events to be pushed.
 EVENTS = {
     'request': (
-        'add_backend',
-        'delete_backend',
-        'enable_backend',
-        'disable_backend',
+        'add_cloud',
+        'delete_cloud',
+        'enable_cloud',
+        'disable_cloud',
         'generate_keypair',
         'add_key',
         'delete_key',
@@ -54,9 +55,9 @@ EVENTS = {
 
 #Users to be exluded
 EXCLUDED = {
+    'muzurakis@gmail.com',
     'clopy@mist.io',
     'tester.mist.io@gmail.com',
-    'muzurakis@gmail.com',
     'clopy@unweb.me',
     'mgogoulos@gmail.com',
     'mgogoulos@mist.io',
@@ -135,12 +136,12 @@ def push_user(user,mp=None):
         '$first_name': user.first_name,
         '$last_name': user.last_name,
         'Status': user.status,
-        'Backends': len(user.backends),
+        'Clouds': len(user.clouds),
         'Keypairs': len(user.keypairs),
         'Machines': user.total_machine_count,
         'Monitored': sum([machine.hasMonitoring
-                          for backend in user.backends.values()
-                          for machine in backend.machines.values()]),
+                          for cloud in user.clouds.values()
+                          for machine in cloud.machines.values()]),
         'Rules': len(user.rules),
         'Registration date': nice_date(user.registration_date),
         'Activation date': nice_date(user.activation_date),
@@ -181,11 +182,35 @@ def push_events(start=0, mp=None):
         try:
             if email not in USERS:
                 USERS.append(email)
+
+            #Mixpanel
             mp.track(email, ename, event)
             if action == 'connect':
                 mp.people_set(email, {
                     'Last Connected': nice_date(event['time']),
                 })
+
+            #Google Analytics
+            if etype == "session":
+                continue
+
+            if event['error']:
+                result = 'Failed'
+            else:
+                result = 'Success'
+
+            user = user_from_email(email)
+            params = urllib.urlencode({
+                'v': 1,
+                'tid': config.GOOGLE_ANALYTICS_ID,
+                'cid': user.get_external_id('ga'),
+                't': 'event',
+                'ec': ename,
+                'ea': result
+            })
+            connection = httplib.HTTPConnection('www.google-analytics.com')
+            connection.request('POST', '/collect', params)
+
         except Exception as exc:
             log.error("Error pushing log entry %s, %s, %s: %r",
                       email, ename, event, exc)

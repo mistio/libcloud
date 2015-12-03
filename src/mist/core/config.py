@@ -118,10 +118,10 @@ CELERY_SETTINGS = {
 CELERY_SETTINGS.update(settings.get('CELERY_SETTINGS', {}))
 #SCRIPTS_CELERY_SETTINGS.update(settings.get('SCRIPTS_CELERY_SETTINGS', {})
 
-BACKENDS = settings.get("BACKENDS", {})
+CLOUDS = settings.get("CLOUDS", {})
 KEYPAIRS = settings.get("KEYPAIRS", {})
-BACKEND_KEYS = settings.get(
-    "BACKEND_KEYS",
+CLOUD_KEYS = settings.get(
+    "CLOUD_KEYS",
     {
         'EC2': {
             'api_key': '',
@@ -221,7 +221,7 @@ PLANS = [
     }
 ]
 
-NO_CACHE_URLS = ['/', '/backends', '/login', '/keys']
+NO_CACHE_URLS = ['/', '/clouds', '/login', '/keys']
 
 """
 ================= IBM Subscription API Constants ================

@@ -88,12 +88,14 @@ var loadFiles = function(callback) {
         'app/views/feedback',
         'app/views/user_menu',
         'app/views/messagebox',
-        
+
         'app/controllers/plans',
         'app/controllers/notification',
         'app/controllers/details',
+        'app/controllers/feedback',
         'app/controllers/subscription',
 
-        'app/helpers/isEqual'
+        'app/helpers/isEqual',
+        'app/helpers/isContained'
     ], callback);
 };
