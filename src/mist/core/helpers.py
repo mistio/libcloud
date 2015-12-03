@@ -934,8 +934,8 @@ def get_rand_token(bits=256):
     token to be generated (since a byte needs 2 hex chars).
 
     """
-    # this was the old prolematic algorithm
-    # temp = hex(getrandbits(bits))[2:-1]
+    # this was the old problematic algorithm
+    # token = hex(getrandbits(bits))[2:-1]
 
     # this will round down the number of chars that will pe produced
     token = get_secure_rand_token(bits/4)
