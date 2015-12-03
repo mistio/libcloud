@@ -5,37 +5,29 @@ import struct
 import tarfile
 import StringIO
 import memcache
+import random
+import string
+import datetime
 from Crypto.Cipher import AES
 from Crypto.Hash import SHA256
 from Crypto.Random import get_random_bytes
 from time import time, sleep, strftime
-import datetime
 from pymongo import MongoClient
 from bson.objectid import ObjectId
-import jwt
-import uuid
-from contextlib import contextmanager
-from copy import deepcopy
-from random import randrange
-from base64 import urlsafe_b64encode, urlsafe_b64decode
+from base64 import urlsafe_b64encode
 import smtplib
 from random import getrandbits
 from email.utils import formatdate, make_msgid
-import urllib
 import traceback
-from functools import wraps
 from Crypto.Hash.HMAC import HMAC
 from Crypto.Hash.SHA256 import SHA256Hash
 
-from pyramid.response import Response
 from pyramid.view import view_config as pyramid_view_config
 
-from mongoengine import DoesNotExist
-
-from mist.io.helpers import amqp_subscribe, amqp_publish
-from mist.core.exceptions import *
-from mist.core import config
 import mist.core.model
+from mist.core import config
+from mist.core.exceptions import *
+from mist.io.helpers import amqp_subscribe, amqp_publish
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -942,7 +934,18 @@ def get_rand_token(bits=256):
     token to be generated (since a byte needs 2 hex chars).
 
     """
-    return hex(getrandbits(bits))[2:-1]
+    # this was the old prolematic algorithm
+    # temp = hex(getrandbits(bits))[2:-1]
+
+    # this will round down the number of chars that will pe produced
+    token = get_secure_rand_token(bits/4)
+    return token
+
+
+def get_secure_rand_token(num_of_chars=64):
+    token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
+                    for _ in range(num_of_chars))
+    return token
 
 
 def has_beta_access(user):

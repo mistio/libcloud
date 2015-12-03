@@ -6,6 +6,7 @@ import requests
 
 from time import sleep
 from mist.core.tests.api.core import MistCoreApi
+from mist.core.helpers import get_secure_rand_token
 from unittest import TestCase, main as unittest_main, skip
 
 
@@ -166,11 +167,12 @@ class MistCoreApiTests(TestCase):
         print "\n>>>  DELETEing /tokens for second ApiToken i got"
         response = self.core.revoke_token(api_token=self.context['api_token'],
                                           api_token_id=self.context['second_api_token_id']).delete()
-        ipdb.set_trace()
+
         self.assertEqual(response.status_code, requests.codes.not_found)
 
     def test_007_revokeApiToken(self):
         print "\n>>>  DELETEing /tokens for original ApiToken i got"
+
         response = self.core.revoke_token(api_token=self.context['api_token'],
                                           api_token_id=self.context['api_token_id']).delete()
 
@@ -181,10 +183,13 @@ class MistCoreApiTests(TestCase):
     def test_008_failCreateTokenWithRevokedApiToken(self):
         print "\n============================================================"
         print "\n>>>  POSTing /auth to make sure that token has been revoked"
+
+        # response = MyRequests(uri=MIST_URL + '/backends', api_token=self.context['api_token']).get()
         response = self.core.create_token(api_token=self.context['api_token'],
                                           new_api_token_name='bla', ttl=0).post()
 
-        self.assertEqual(response.status_code, requests.codes.unauthorized)
+        self.assertEqual(response.status_code, requests.codes.forbidden)
+        # self.assertEqual(response.status_code, requests.codes.unauthorized)
         print "Success!!!!"
         print "============================================================"
 
@@ -203,7 +208,8 @@ class MistCoreApiTests(TestCase):
         response = self.core.revoke_token(api_token=self.context['api_token'],
                                           api_token_id=self.context['api_token_id']).delete()
 
-        self.assertEqual(response.status_code, requests.codes.unauthorized)
+        self.assertEqual(response.status_code, requests.codes.forbidden)
+        # self.assertEqual(response.status_code, requests.codes.unauthorized)
         print "Success!!!!"
         print "============================================================"
 
@@ -213,9 +219,44 @@ class MistCoreApiTests(TestCase):
         response = self.core.revoke_token(api_token=self.context['api_token'],
                                           api_token_id=self.context['api_token_id']).delete()
 
-        self.assertEqual(response.status_code, requests.codes.unauthorized)
+        self.assertEqual(response.status_code, requests.codes.forbidden)
+        # self.assertEqual(response.status_code, requests.codes.unauthorized)
         print "Success!!!!"
         print "============================================================"
+
+
+@skip
+class RandomTokenGeneratorTest(TestCase):
+
+    @staticmethod
+    def hammingDistance(str1, str2):
+        distance = 0
+        for i in range(len(str1)):
+            distance += 1 if str1[i] != str2[i] else 0
+        return distance
+
+    def testGenerator(self):
+        print "\n============================================================"
+        print "\n>>>  Starting test for token generator"
+        num_of_tokens = 100000
+        print "\n>>>  Producing %s tokens" % num_of_tokens
+        tokens = [get_secure_rand_token() for _ in range(num_of_tokens)]
+        min_hamming_distance = 48
+        print "\n>>>  Making sure that Hamming distance between consecutive " \
+              "tokens is at least %s" % min_hamming_distance
+        for i in range(1, len(tokens)):
+            if self.hammingDistance(tokens[i-1], tokens[i]) < min_hamming_distance:
+                raise ValueError
+
+        print "\n>>>  Sorting tokens"
+        tokens = sorted(tokens)
+        min_hamming_distance = 45
+        print "\n>>>  Making sure that Hamming distance between sorted " \
+              "tokens is at least %s" % min_hamming_distance
+        for i in range(1, len(tokens)):
+            if self.hammingDistance(tokens[i-1], tokens[i]) < min_hamming_distance:
+                ipdb.set_trace()
+                raise ValueError
 
 
 # @skip
