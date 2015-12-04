@@ -1938,70 +1938,61 @@ def get_ibm_subscr(request):
 
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
-    log.info('Request received to validate user is %s' % str(request))
-
     params = params_from_request(request)
-    memcache_client = MemcacheClient(config.MEMCACHED_HOST)
 
+    memcache_client = MemcacheClient(config.MEMCACHED_HOST)
     # checking if temporary directory has been created or initializing it
     oid_temp_dir = memcache_client.get(key='oid_temp_dir')
     if not oid_temp_dir:
         oid_temp_dir = mkdtemp()
         memcache_client.set(key='oid_temp_dir', val=oid_temp_dir)
-        log.info("Created temporary directory for open id with path %s" % oid_temp_dir)
-
-    if 'openIdUrl' in params:
-        open_id_url = params['openIdUrl']
+        log.info("Created temporary directory for open id with path %s"
+                 % oid_temp_dir)
+    log.info('Request received to validate user is %s' % str(request))
+    open_id_url = params.get('openIdUrl', '')
+    if open_id_url:
         try:
+            session = session_from_request(request)
             user = user_from_field('open_id_url', open_id_url)
-            session = request.environ['beaker.session']
-            if session.email == user.email:
-                log.warning('User is already logged in:)')
+
+            if session.get_user() and user.get_id() != session.get_user().get_id():
+                log.error("Logged in user %s is different than the user with "
+                          "open id url %s(%s). Aborting!"
+                          % (session.get_user().email, user.open_id_url, user.email))
+                raise BadRequestError('You are logged in with email %s but '
+                                      'the open id belongs to another account.'
+                                      'Please logout and retry!'
+                                      % session.get_user().email)
+
+            if session.get_user():
+                log.warning('User %s is already logged in:)' % user.email)
                 raise RedirectError('/')
-            elif  not session.email:
-                log.info('User has not logged in yet')
-            elif session.email != user.email:
-                log.error("User's db email is different than the one in his session. Aborting!")
-                raise BadRequestError('Session error')
+
         except UserNotFoundError:
-            raise BadRequestError('Can not find user with open id url %s' % open_id_url)
-        account_identifier = str(user._dict['_id'])
-        try:
-            # initializing object and adding it to the cache
-            oid_config = {
-                'account_identifier': account_identifier,
-                'trust_root': '%s/open_id_login' % config.CORE_URI,
-                'host_url': config.CORE_URI,
-                'context_path': '/open_id_login/success',
-                'open_id_url': open_id_url,
-                'immediate': False,
-                'use_sreg': False,
-                'use_ax': False,
-                'use_pape': False,
-                'temporary_directory': oid_temp_dir
-            }
-            open_id_handler = OpenIdAuthentication(**oid_config)
-        except IOError:
-            return {
-                'error': 'Could not create temporary directory for OpenID filestore'
-            }
+            raise BadRequestError('Can not find user with open id url %s'
+                                  % open_id_url)
+
+        open_id_handler = OpenIdAuthentication(
+            user=user,
+            trust_root='%s/open_id_login' % config.CORE_URI,
+            host_url=config.CORE_URI,
+            context_path='/open_id_login/success',
+            filestore=oid_temp_dir,
+            session=session,
+            immediate=False
+        )
         try:
             post_response_for_redirection = open_id_handler.normalize_and_discover()
-        except DiscoveryFailure:
-            return {
-                'error': 'Could not discover open id identity server'
-            }
-        else:
             if post_response_for_redirection is None:
-                return {
-                    'error': 'No response from OpenID provider'
-                }
+                raise InternalServerError('Open id provider did not respond')
             # if execution reaches this point then the provider wants a POST
             # redirect which has been returned successfully from the
             # OpenIDAuthentication class
             return post_response_for_redirection
+        except DiscoveryFailure:
+            raise InternalServerError('Could not discover open id identity server')
     else:
-        raise BadRequestError("No url value given")
+        raise ValueError("No open id url value given")
 
 
 @view_config(route_name='open_id_login_success', request_method='GET',
@@ -2011,10 +2002,13 @@ def open_id_login_success(request):
              str(request))
 
     params = params_from_request(request)
+    session = session_from_request(request)
+    account_identifier = params.get('accountIdentifier')
 
-    if 'accountIdentifier' not in params:
-        raise RequiredParameterMissingError("No account identifier value passed")
-    account_identifier = params['accountIdentifier']
+    if not account_identifier:
+        raise RequiredParameterMissingError("No account identifier value passed"
+                                            "in params")
+
     log.info('Account identifier of redirect from open id provider is %s' %
              account_identifier)
 
@@ -2028,19 +2022,18 @@ def open_id_login_success(request):
             raise UnknownOpenIdError
     memcache_client = MemcacheClient(config.MEMCACHED_HOST)
     oid_temp_dir = memcache_client.get(key='oid_temp_dir')
-    oid_config = {
-                'account_identifier': account_identifier,
-                'trust_root': '%s/open_id_login' % config.CORE_URI,
-                'host_url': config.CORE_URI,
-                'context_path': '/open_id_login/success',
-                'open_id_url': user.open_id_url,
-                'immediate': False,
-                'use_sreg': False,
-                'use_ax': False,
-                'use_pape': False,
-                'temporary_directory': oid_temp_dir
-            }
-    open_id_handler = OpenIdAuthentication(**oid_config)
+    if not oid_temp_dir:
+        InternalServerError('No temporary directory present for OpenId to'
+                            'function properly')
+    open_id_handler = OpenIdAuthentication(
+        user=user,
+        trust_root='%s/open_id_login' % config.CORE_URI,
+        host_url=config.CORE_URI,
+        context_path='/open_id_login/success',
+        filestore=oid_temp_dir,
+        session=session,
+        immediate=False
+    )
     open_id_handler.process_redirect(user, request)
     return OK
 

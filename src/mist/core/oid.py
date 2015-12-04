@@ -13,37 +13,35 @@ from mist.core.exceptions import RedirectError, OpenIdServiceNotFoundError, Open
 
 log = logging.getLogger(__name__)
 
+
 class OpenIdAuthentication(object):
-    def __init__(self, account_identifier, trust_root, host_url,
-                 context_path, open_id_url, temporary_directory,
-                 immediate, sessions={},
-                 use_sreg=False, use_ax=False, use_pape=False):
-        if account_identifier is None:
-            raise ValueError("Account Identifier is None")
-        if sessions is None or type(sessions) is not dict:
-            raise TypeError("Sessions is None or not a dict")
+    def __init__(self, user, trust_root, host_url, context_path, filestore,
+                 session, immediate, use_sreg=False, use_ax=False,
+                 use_pape=False):
+        if not user:
+            raise ValueError("No user provided")
+        if not session:
+            raise ValueError('No session provided')
         if trust_root is None:
-            raise ValueError("Trust root is None")
+            raise ValueError("No trust root provided")
         if host_url is None:
-            raise ValueError("Host url is None")
-        self.open_id_provider_url = open_id_url
+            raise ValueError("No host url provided")
+
         self.dir = file.name
-        self.account_identifier = account_identifier
+        self.user = user
         self.use_sreg = use_sreg
         self.use_ax = use_ax
         self.use_pape = use_pape
-        self.sessions = sessions
+        self.filestore = filestore
+        self.session = session
         self.trust_root = trust_root
         self.host_url = host_url
         self.creation_time = time()
         self.return_url = self.host_url + context_path + '?' + urllib.urlencode(
-            {'accountIdentifier': self.account_identifier})
+            {'accountIdentifier': self.user.get_id()})
         self.immediate = immediate
-        self.open_id_store = FileOpenIDStore(temporary_directory)
-
-        if account_identifier not in sessions:
-            sessions[account_identifier] = {}
-        self.open_id_consumer = Consumer(self.sessions[self.account_identifier],
+        self.open_id_store = FileOpenIDStore(filestore)
+        self.open_id_consumer = Consumer(self.session.context,
                                          self.open_id_store)
 
     def normalize_and_discover(self):
@@ -52,16 +50,11 @@ class OpenIdAuthentication(object):
             OpenID process
             throws consumer.DiscoveryFailure.
         """
-        log.info("Visiting OpenId identity server for url %s",
-                 self.open_id_provider_url)
+        log.info("Visiting OpenId identity server for url %s", self.user.open_id_url)
 
         # Visiting the url of the OpenId identity server and if it exists
         # retrieving the XRDS document
-        if type(self.open_id_provider_url) is unicode:
-            request = self.open_id_consumer.begin(self.open_id_provider_url)
-        else:
-            request = self.open_id_consumer.begin(unicode(self.open_id_provider_url,
-                                                          errors='ignore'))
+        request = self.open_id_consumer.begin(self.user.open_id_url)
 
         if request is None:
             raise OpenIdServiceNotFoundError
@@ -74,7 +67,7 @@ class OpenIdAuthentication(object):
 
             if request is None:
                 log.info("Response from OpenId identity server is None for "
-                         "url %s", self.open_id_provider_url)
+                         "url %s", self.user.open_id_url)
                 raise TypeError("Request received from open id provider is None")
             else:
                 log.info("Retrieved response from OpenID identity server: \n%s",
@@ -98,7 +91,8 @@ class OpenIdAuthentication(object):
                     log.info("OpenID Provider requested a POST")
 
                     if self.immediate and self.return_url is None:
-                        raise ValueError("Immediate is True however self.return_url is None")
+                        raise ValueError("Immediate is True however "
+                                         "self.return_url is None")
 
                     form_html = request.htmlMarkup(self.trust_root,
                                                    self.return_url,
@@ -120,7 +114,7 @@ class OpenIdAuthentication(object):
         """
             Handle the redirect from the OpenID server.
         """
-        log.info('Handling redirect for account identifier %s' % self.account_identifier)
+        log.info('Handling redirect for user %s' % self.user.email)
         oidconsumer = self.open_id_consumer
 
         params = params_from_request(request)
