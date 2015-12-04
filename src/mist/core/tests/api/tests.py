@@ -260,6 +260,8 @@ class RandomTokenGeneratorTest(TestCase):
         print "\n>>>  Making sure that Hamming distance between consecutive " \
               "tokens is at least %s" % min_hamming_distance
         for i in range(1, len(tokens)):
+            if len(tokens[i]) != 64:
+                raise ValueError('Length of token %s is not 64 but %s' % (tokens[i], len(tokens[i])))
             if self.hammingDistance(tokens[i-1], tokens[i]) < min_hamming_distance:
                 raise ValueError
 
