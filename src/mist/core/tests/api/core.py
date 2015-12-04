@@ -36,8 +36,10 @@ class MistCoreApi(MistIoApi):
         req.put = req.unavailable_api_call
         return req
 
-    def create_token(self, api_token, new_api_token_name, ttl):
+    def create_token(self, email, password, api_token, new_api_token_name, ttl):
         req = MistRequests(uri=self.uri + '/tokens', data={
+            'email': email,
+            'password': password,
             'name': new_api_token_name,
             'ttl': ttl
         }, api_token=api_token)
@@ -48,7 +50,7 @@ class MistCoreApi(MistIoApi):
 
     def revoke_token(self, api_token, api_token_id):
         req = MistRequests(uri=self.uri + '/tokens', data={'id': api_token_id},
-                         api_token=api_token)
+                           api_token=api_token)
         req.get = req.unavailable_api_call
         req.post = req.unavailable_api_call
         req.put = req.unavailable_api_call
@@ -57,4 +59,10 @@ class MistCoreApi(MistIoApi):
     def tokens(self, api_token, **kwargs):
         req = MistRequests(uri=self.uri + '/tokens', data=kwargs, api_token=api_token)
         req.put = req.unavailable_api_call
+        return req
+
+    def ping(self, api_token):
+        req = MistRequests(uri=self.uri + '/ping', api_token=api_token)
+        req.put = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
         return req

@@ -1,11 +1,8 @@
-import random
 import logging
 
 from pyramid.config import Configurator
 from pyramid.request import Request
-from pyramid.response import Response
 from pyramid.renderers import JSON
-from pyramid.events import subscriber, NewResponse
 
 
 from mist.io import main as iomain
@@ -62,6 +59,7 @@ def main(global_config, **settings):
     config.add_route('login_service', 'login/{service}')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
+    config.add_route('ping', '/ping')
     config.add_route('tokens', '/tokens')
     config.add_route('sessions', '/sessions')
     config.add_route('confirm', '/confirm')

@@ -116,84 +116,6 @@ def get_csrf_token(request):
     return session.csrf_token if isinstance(session, SessionToken) else ''
 
 
-@view_config(route_name="check_auth", request_method='POST', renderer="json")
-def check_auth(request):
-    """Used by io to authenticate to core (when running separately.
-    Io sends user's email and password. We return an access token
-    that will be used to authenticate any further communications.
-
-    """
-    params = params_from_request(request)
-    email = params.get('email', '').lower()
-    password = params.get('password', '')
-    api_token_name = params.get('name', '')
-
-    try:
-        # check if user is authenticating with token and just return info
-        user = user_from_request(request)
-        session = session_from_request(request)
-    except UserUnauthorizedError:
-        # maybe user is using email/password to obtain token
-        if not email or not password:
-            raise UserUnauthorizedError(email)
-        try:
-            user = user_from_email(email)
-        except UserNotFoundError:
-            raise UserUnauthorizedError(email)
-        if user.status != 'confirmed':
-            raise UserUnauthorizedError(email)
-        if not user.check_password(password):
-            raise UserUnauthorizedError(email)
-
-        session = session_from_request(request)
-
-        # if session if SessionToken invalidate it
-        if session and isinstance(session, SessionToken):
-            session.invalidate()
-            session.save()
-            session = None
-
-        # if session is an ApiToken check if it's valid
-        if session is not None and not session.is_valid():
-            session.invalidate()
-            session.save()
-            session = None
-
-        if not session:
-            session = ApiToken()
-            session.set_user(user)
-            if api_token_name:
-                token_with_name_not_exists(user, api_token_name)
-                session.name = api_token_name
-            else:
-                while True:
-                    xyz = ''.join(random.choice(string.digits) for _ in range(3))
-                    api_token_name = "api_token_" + xyz
-                    try:
-                        token_with_name_not_exists(user, api_token_name)
-                        break
-                    except ConflictError:
-                        pass
-            session.name = api_token_name
-            log.info("Created new api token %s" % session)
-            session.save()
-            request.environ['session'] = session
-
-    return {
-        'id': str(session.id),
-        'name': session.name,
-        'token': session.token,
-        'current_plan': curr_plan_as_dict(user),
-        'user_details': {
-            'name': "%s %s" % (user.first_name, user.last_name),
-            'company_name': user.feedback.company_name,
-            'country': user.feedback.country,
-            'number_of_servers': user.feedback.number_of_servers,
-            'number_of_people': user.feedback.number_of_people
-        }
-    }
-
-
 @view_config(route_name='manage', renderer='templates/manage.pt')
 def manage(request):
     """Manage app main view."""
@@ -537,7 +459,7 @@ def delete_user(request, renderer='json'):
 
 
 @view_config(route_name='user_actions', request_method='POST', renderer='json')
-def update_user(request, renderer='json'):
+def update_user(request):
     """Perform user related actions, only for admins.
        Currently supports change status, from pending to confirmed and vice
        versa, grant/prohibit admin role
@@ -2065,29 +1987,6 @@ def complete(request, *args, **kwargs):
     raise RedirectError('/')
 
 
-@view_config(route_name='tokens', request_method='POST',
-             renderer='json')
-def create_token(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    api_token_name = params.get("name")
-    ttl = params.get("ttl")
-    if not api_token_name:
-        raise RequiredParameterMissingError('Token name')
-
-    token_with_name_not_exists(user, api_token_name)
-
-    api_token = ApiToken(user_id=user.get_id(),
-                         name=api_token_name,
-                         ttl=ttl)
-    api_token.save()
-    return {
-        "name": api_token.name,
-        "token": api_token.token,
-        "id": str(api_token.id)
-    }
-
-
 @view_config(route_name='tokens', request_method='GET', renderer='json')
 def list_tokens(request):
     user = user_from_request(request)
@@ -2097,6 +1996,114 @@ def list_tokens(request):
         if token.is_valid():
             tokens_list.append(token.get_public_view())
     return tokens_list
+
+
+@view_config(route_name='tokens', request_method='POST', renderer='json')
+@view_config(route_name="check_auth", request_method='POST', renderer='json')
+def create_token(request):
+    """
+    Used so that a user can send his credentials and produce a new api token.
+    They api token itself will be returned in a json document along with it's
+    id and it's name.
+
+    If user has used su then he should provide his own credentials however the
+    api token will authenticate the user that he is impersonating.
+
+    User can also send as parameters the name and the ttl.
+
+    If name is not sent then a random one with the format api_token_xyz where
+    xyz is a number will be produced.
+
+    If the user provides a name then there must be no other token for that user
+    with the same name.
+
+    If the user has a cookie or sends an api token in the request headers then
+    the username and password must belong to him.
+
+    Used by io to authenticate to core (when running separately. Io sends
+    user's email and password. We return an access token that will be used to
+    authenticate any further communications.
+
+    If the user uses the /auth path then he does not need to provide any api
+    or CSRF token. If he uses the /tokens path then he needs to authenticate
+    successfuly first.
+    """
+    params = params_from_request(request)
+    email = params.get('email', '').lower()
+    password = params.get('password', '')
+    api_token_name = params.get('name', '')
+    ttl = params.get('ttl', 0)
+    if not email or not password:
+        raise UserUnauthorizedError()
+    if ttl < 0:
+        raise ValueError('Ttl must be greater or equal to zero')
+
+    # check if user is authenticating with token and just return info.
+    session = request.environ['session']
+
+    # requesting user is the user that POSTed the function and he is the one
+    # that must provide his credentials. If the user has used
+    # su then requesting_user is the effective user.
+    requesting_user = session.get_user(effective=True)
+
+    # concerned user is the user by whom the api token will be used.
+    if requesting_user is not None:
+        concerned_user = session.get_user(effective=False)
+    else:
+        try:
+            requesting_user = concerned_user = user_from_email(email)
+        except UserNotFoundError:
+            raise UserUnauthorizedError(email)
+
+    if requesting_user.status != 'confirmed' or concerned_user.status != 'confirmed':
+        raise UserUnauthorizedError()
+
+    if not requesting_user.check_password(password):
+        raise UserUnauthorizedError(email)
+
+    # first check if the api token name is unique if it has been provided
+    # otherwise produce a new one.
+    if api_token_name:
+        token_with_name_not_exists(concerned_user, api_token_name)
+        session.name = api_token_name
+    else:
+        while True:
+            xyz = ''.join(random.choice(string.digits) for _ in range(5))
+            api_token_name = "api_token_" + xyz
+            try:
+                token_with_name_not_exists(concerned_user, api_token_name)
+                break
+            except ConflictError:
+                pass
+
+    new_api_token = ApiToken(name=api_token_name, ttl=ttl)
+    new_api_token.set_user(concerned_user)
+    new_api_token.save()
+
+    return {
+        'id': str(new_api_token.id),
+        'name': new_api_token.name,
+        'token': new_api_token.token,
+        'current_plan': curr_plan_as_dict(concerned_user),
+        'user_details': {
+            'name': "%s %s" % (concerned_user.first_name, concerned_user.last_name),
+            'company_name': concerned_user.feedback.company_name,
+            'country': concerned_user.feedback.country,
+            'number_of_servers': concerned_user.feedback.number_of_servers,
+            'number_of_people': concerned_user.feedback.number_of_people
+        }
+    }
+
+
+@view_config(route_name='ping', request_method=('GET', 'POST'), renderer='json')
+def ping(request):
+    session = session_from_request(request)
+    if not session.get_user():
+        raise UnauthorizedError()
+
+    return {
+        'hello': session.get_user().email
+    }
 
 
 @view_config(route_name='tokens', request_method='DELETE',
