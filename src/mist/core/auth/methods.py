@@ -40,9 +40,23 @@ def migrate_old_api_token(request):
         return
     email, mist_api_token = parts
 
+    if not mist_api_token:
+        return
+
+    if len(mist_api_token) > 64:
+        raise ValueError('Token is larger than 64 characters')
+
     # migrate old api token to new ApiToken if needed
     try:
-        token = ApiToken.objects.get(token=mist_api_token)
+        if len(mist_api_token) < 64:
+            # if token is less than 64 characters then add 0's at the beginning
+            # and search for that token
+            padded_mist_api_token = '0' * (64 - len(mist_api_token)) + mist_api_token
+            token = ApiToken.objects.get(token=padded_mist_api_token,
+                                         migrated_short_token=True)
+        else:
+            token = ApiToken.objects.get(token=mist_api_token,
+                                         migrated_short_token=False)
     except DoesNotExist:
         try:
             user = user_from_email(email)
@@ -50,8 +64,15 @@ def migrate_old_api_token(request):
             return
         if not user.mist_api_token or user.mist_api_token != mist_api_token:
             return
+
+        # if token is shorter than 64 chars then add padding with 0's
+        # and save it that way
+        migrated_short_token = len(mist_api_token) < 64
+        mist_api_token = '0' * (64 - len(mist_api_token)) + mist_api_token
+
         token = ApiToken(token=mist_api_token, user_id=user.get_id(),
-                         name=get_random_name_for_token(user))
+                         name=get_random_name_for_token(user),
+                         migrated_short_token=migrated_short_token)
         token.save()
     return token
 

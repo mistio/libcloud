@@ -278,35 +278,40 @@ class MistCoreApiTokenMigrationTests(TestCase):
         if token.get_user().get_id() != user.get_id():
             raise ValueError('ApiToken user is different than the actual user')
 
+        response = core.ping(mist_api_token_string).post()
+
+        self.assertEqual(response.status_code, requests.codes.ok)
+
         print "Success!!!!"
         print "============================================================"
 
-    # def test_002_shortApiTokenTest(self):
-    #     print "\n============================================================"
-    #     print "\n>>> Fixing user in the database first"
-    #
-    #     core = MistCoreApi(MIST_URL)
-    #     mist_api_token = get_secure_rand_token()
-    #
-    #     user = user_from_email(EMAIL)
-    #     with user.lock_n_load():
-    #         user.mist_api_token = mist_api_token
-    #         user.save()
-    #
-    #     print "\n>>>  Pinging core with old api token"
-    #     response = core.ping(mist_api_token).post()
-    #
-    #     self.assertEqual(response.status_code, requests.codes.unauthorized)
-    #
-    #     token = ApiToken.objects.get(token=mist_api_token)
-    #
-    #     if token.get_user().get_id() != user.get_id():
-    #         raise ValueError('ApiToken user is different than the actual user')
-    #
-    #     print "Success!!!!"
-    #     print "============================================================"
+    def test_002_shortApiTokenTest(self):
+        print "\n============================================================"
+        print "\n>>> Fixing user in the database first with short token"
 
+        core = MistCoreApi(MIST_URL)
+        mist_api_token = get_secure_rand_token()[:-1]
 
+        user = user_from_email(EMAIL)
+        with user.lock_n_load():
+            user.mist_api_token = mist_api_token
+            user.save()
+
+        mist_api_token_string = "mist_1 " + EMAIL + ":" + mist_api_token
+
+        print "\n>>>  Pinging core with old api token"
+        response = core.ping(mist_api_token_string).post()
+
+        self.assertEqual(response.status_code, requests.codes.ok)
+
+        token = ApiToken.objects.get(token='0' + mist_api_token,
+                                     migrated_short_token=True)
+
+        if token.get_user().get_id() != user.get_id():
+            raise ValueError('ApiToken user is different than the actual user')
+
+        print "Success!!!!"
+        print "============================================================"
 
 
 @skip
