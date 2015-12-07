@@ -3,7 +3,7 @@ import urllib
 import traceback
 import copy
 from time import time
-from datetime import date
+from datetime import date, timedelta, datetime
 
 import stripe
 from mongoengine import ValidationError, NotUniqueError
@@ -22,6 +22,8 @@ from social.actions import do_complete
 from social.exceptions import AuthException, AuthForbidden, AuthCanceled
 from social.exceptions import AuthFailed
 from social.exceptions import AuthAlreadyAssociated
+
+
 
 import mist.io.methods
 import mist.io.views
@@ -64,7 +66,7 @@ log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
 OK = Response("OK", 200)
 
-
+from mist.io.exceptions import BadRequestError
 from mist.core.model import UserPeriodicTask
 from mongoengine import connect
 
@@ -1863,6 +1865,7 @@ def add_scheduler_entry(request):
     SchedulerType = UserPeriodicTask.Crontab if params.get('scheduler_type','')=='crontab' else UserPeriodicTask.Interval
 
     pt_args = {k: v for k,v in params.items() if k in UserPeriodicTask.api_fields}
+
     pt_args.update({
         'user': user.email,
         'task': 'mist.core.tasks.run_script',
@@ -1870,18 +1873,29 @@ def add_scheduler_entry(request):
         'kwargs': {'params': []},
         'enabled': params.get('enabled'),
         'expires': params.get('expires'),
-        params.get('scheduler_type',''): SchedulerType(**json.loads(params.get('scheduler_entry','[]'))),
         })
+    if params.get('scheduler_type') == 'crontab' or params.get('scheduler_type') == 'interval':
+        pt_args.update({params.get('scheduler_type',''): SchedulerType(**json.loads(params.get('scheduler_entry','[]')))})
+    elif params.get('scheduler_type') == 'one_off':
+        future_date = params.get('scheduler_entry')
+        future_d = datetime.strptime(future_date, '%Y-%m-%d %H:%M:%S')
+        delta = future_d - datetime.now()
+        expires_datetime = datetime.now()+delta+timedelta(minutes=1)
+        pt_args.update({'interval': SchedulerType(**{'period':'seconds','every':delta.seconds}),
+                        'expires': expires_datetime.strftime('%Y-%m-%d %H:%M:%S')
+                        })
 
     ptask = UserPeriodicTask(**pt_args)
 
     # Check if the action succeeded
+
     try:
         ptask.save()
     except ValidationError as e:
         request.response.status = 400  # Bad Request
+        #raise BadRequestError('Bad Request')
         return {"msg": e.message, "errors": e.to_dict()}
-    except NotUniqueError:
+    except NotUniqueError: #Operation Error
         pass
     return ptask
 
@@ -1894,7 +1908,6 @@ def list_scheduler_entries(request):
     # TODO: must be relocated in module level block
     connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
              host=config.MONGO_URI)
-
     users_ptasks_sorted = UserPeriodicTask.objects(user=user.email).order_by('-_id')
 
     return [ptask for ptask in users_ptasks_sorted]
@@ -1915,14 +1928,12 @@ def show_scheduler_entry(request):
     try:
         ptask = UserPeriodicTask.objects.get(id=scheduler_id)
     except UserPeriodicTask.DoesNotExist:
-        request.response.status = 404  # not found
         raise PeriodicTaskNotFound
     return ptask
 
     # Check if the user is authorized
     user_ptasks = UserPeriodicTask.objects(user=user.email)
     if ptask not in user_ptasks:
-        self.request.response.status = 401  # unauthorised
         raise PeriodicTaskAuthorizationFailure
 
 
@@ -1941,13 +1952,11 @@ def delete_scheduler(request):
     try:
         ptask = UserPeriodicTask.objects.get(id=scheduler_id)
     except UserPeriodicTask.DoesNotExist:
-        request.response.status = 404  # not found
         raise PeriodicTaskNotFound
 
     # Check if the user is authorized
     user_ptasks = UserPeriodicTask.objects(user=user.email)
     if ptask not in user_ptasks:
-        request.response.status = 401  # unauthorised
         raise PeriodicTaskAuthorizationFailure
 
     try:
@@ -1972,13 +1981,11 @@ def edit_scheduler_entry(request):
     try:
         ptask = UserPeriodicTask.objects.get(id=scheduler_id)
     except UserPeriodicTask.DoesNotExist:
-        request.response.status = 404  # not found
         raise PeriodicTaskNotFound
 
     # Check if the user is authorized
     user_ptasks = UserPeriodicTask.objects(user=user.email)
     if ptask not in user_ptasks:
-        request.response.status = 401  # unauthorised
         raise PeriodicTaskAuthorizationFailure
 
     # Prepare data
@@ -1993,10 +2000,25 @@ def edit_scheduler_entry(request):
 
     if params.get('enabled'):
         pt_args.update({'enabled': params.get('enabled')})
-    if params.get('expires'):
+    # TODO check validation expires
+    now = datetime.now()
+    if params.get('expires') and datetime.strptime(params.get('expires'),'%Y-%m-%d %H:%M:%S') < now:
+        msg = 'Cannot define expiration date previous than now.'
+        # raise ValidationError(msg)
+        raise BadRequestError(msg)
+    elif params.get('expires') and datetime.strptime(params.get('expires'),'%Y-%m-%d %H:%M:%S') > now:
         pt_args.update({'expires': params.get('expires')})
-    if params.get('scheduler_type'):
-        pt_args.update({params.get('scheduler_type'): SchedulerType(**json.loads(params.get('scheduler_entry')))})
+    if params.get('scheduler_type') == 'crontab' or params.get('scheduler_type') == 'interval':
+        pt_args.update({params.get('scheduler_type',''): SchedulerType(**json.loads(params.get('scheduler_entry','[]')))})
+    elif params.get('scheduler_type') == 'one_off':
+        # TODO check validation future date not previous than now
+        future_date = params.get('scheduler_entry')
+        future_d = datetime.strptime(future_date, '%Y-%m-%d %H:%M:%S')
+        delta = future_d - datetime.now()
+        expires_datetime = datetime.now()+delta+timedelta(minutes=1)
+        pt_args.update({'interval': SchedulerType(**{'period':'seconds', 'every':delta.seconds}),
+                        'expires': expires_datetime.strftime('%Y-%m-%d %H:%M:%S')
+                        })
 
     # Check if succeeded and update the schedulers
     try:
