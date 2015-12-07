@@ -440,7 +440,7 @@ coreos:
         ExecStart=/opt/bin/kube-proxy \
         --master=127.0.0.1:8080 \
         --logtostderr=true \
-        --proxy-mode=userspace
+        --proxy-mode=iptables
         Restart=always
         RestartSec=20
     - name: kube-kubelet.service
