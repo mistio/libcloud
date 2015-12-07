@@ -43,5 +43,11 @@ cloudpy
 kubectl
 .*.sw[op]
 src/mist/core/tests/api/tests_config.yaml
-test.png
 api_tests_temp.json
+mp_db.json
+test.png
+screenshots
+.vagrant/
+kubernetes/dev/environments/azure/multi-node/node.yaml
+kubernetes/dev/environments/azure/multi-node/node1.yaml
+kubernetes/dev/environments/azure/multi-node/nodeX.yaml

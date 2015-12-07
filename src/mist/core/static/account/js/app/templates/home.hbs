@@ -128,15 +128,12 @@
                             <label for="repeat-password">Confirm New Password</label>
                             {{input value=Mist.detailsController.passwordRepeat type="password" id="repeat-password"}}
                         </div>
-
                         <div data-role="fieldcontain">
                             <label for="save-password"></label>
-
                             <div id="save-password">
                                 {{#if Mist.detailsController.savingPassword}}
                                     <div class="ajax-loader"></div>
                                 {{/if}}
-
                                 <button type="submit" class="ui-btn ui-shadow ui-btn-d ui-caps {{if Mist.detailsController.passwordReady '' 'ui-state-disabled'}}" id="button-change-password">Change Password</button>
                             </div>
                         </div>

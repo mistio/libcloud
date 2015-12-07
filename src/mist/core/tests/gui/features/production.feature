@@ -5,7 +5,7 @@ Feature: Production
   Scenario: Production monitor/alert testing
     Given I am logged in to mist.core
     Then I wait for the links in homepage to appear
-    When I ensure "NephoScale" backend is enabled
+    When I ensure "NephoScale" cloud is enabled
     When I visit the Machines page after the counter has loaded
     And I click the button "jenkinsmaster"
     Then I expect for "single-machine-page" page to appear within max 10 seconds
@@ -57,6 +57,7 @@ Feature: Production
     When I open the login popup
     Then I click the google button in the landing page popup
     Then I do the Google login
+    And I wait for the links in homepage to appear
     Then I logout
 
   @github_sso_signin
@@ -65,6 +66,7 @@ Feature: Production
     When I open the login popup
     Then I click the github button in the landing page popup
     Then I do the Github login
+    And I wait for the links in homepage to appear
     Then I logout
 
   @google_sso_registration

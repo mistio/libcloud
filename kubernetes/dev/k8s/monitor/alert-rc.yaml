@@ -1,0 +1,25 @@
+kind: ReplicationController
+apiVersion: v1
+metadata:
+  name: alert
+spec:
+  replicas: 1
+  selector:
+    app: alert
+    component: monitor
+  template:
+    metadata:
+      labels:
+        app: alert
+        component: monitor
+    spec:
+      volumes:
+        - name: src
+          hostPath:
+            path: /home/core/mist.core/src/mist.monitor
+      containers:
+        - name: alert
+          image: quay.io/mistops/alert
+          volumeMounts:
+            - name: src
+              mountPath: /mist.monitor

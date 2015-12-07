@@ -25,7 +25,7 @@ def main():
         user = {'email': username,
                 'password': hashlib.sha256(password).hexdigest(),
                 'status': 'confirmed',
-                'backends': {},
+                'clouds': {},
                 'keypairs': {},
                 'role': 'Admin'}
 

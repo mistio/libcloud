@@ -34,7 +34,7 @@ def stress_test(uri, username, password, notimes):
     basic_routes = [
         "/",
         "/keys",
-        "/backends",
+        "/clouds",
         "/monitoring",
         "/logout"
         ]
@@ -46,20 +46,20 @@ def stress_test(uri, username, password, notimes):
         "/locations",
         ]
     
-    backends = []
+    clouds = []
     for tid in basic_routes[:-1]:
         req = issue_request_get(uri, tid, param, header)
         if req.status_code != 200:
             print "code not 200 %s" % tid
         #print "code %d %s" % (req.status_code, tid)
-        if tid == "/backends":
+        if tid == "/clouds":
             for ident in req.json:
-                backends.append(ident['id'])
+                clouds.append(ident['id'])
 
     for no in range(0, notimes):
         for tid in routes:
-            for backend_id in backends:
-                full_route = "/backends/" + backend_id + tid
+            for cloud_id in clouds:
+                full_route = "/clouds/" + cloud_id + tid
                 req = issue_request_get(uri, full_route, param, header)
                 if req.status_code != 200:
                     print "code not 200 %s" % full_route 

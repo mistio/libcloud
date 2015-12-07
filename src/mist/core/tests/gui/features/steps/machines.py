@@ -43,7 +43,7 @@ def fill_tag_name(context, text):
 def assert_tag_added(context, machine_name, tag_name):
     machine = get_machine(context, machine_name)
 
-    if tag_name in machine.text:
+    if tag_name in safe_get_element_text(machine):
         return
     else:
         assert False, u'%s machine has no %s tag' % (machine_name, tag_name)
@@ -58,6 +58,8 @@ def rule_value(context, value):
 
 @when(u'I focus on the "{name}" button')
 def focus_on_add_rule(context, name):
+    if context.mist_config.get(name):
+        name = context.mist_config[name]
     if "Add Rule" in name:
         button = context.browser.find_element_by_id("add-rule-button")
         position = button.location
@@ -88,7 +90,7 @@ def enable_monitoring(context):
 @step(u'I wait for the graphs to appear')
 def wait_graphs_to_appear(context):
     try:
-        WebDriverWait(context.browser, 200).until(EC.presence_of_element_located((By.CLASS_NAME, "graph")))
+        WebDriverWait(context.browser, 400).until(EC.presence_of_element_located((By.CLASS_NAME, "graph")))
     except TimeoutException:
         raise TimeoutException("No graphs have appeared after 200 seconds")
 
@@ -98,7 +100,7 @@ def focus_on_a_graph(context, graph_title):
     graphs = context.browser.find_elements_by_class_name('graph')
     graph_title = graph_title.lower()
     for graph in graphs:
-        if graph_title in graph.find_element_by_class_name('title').text.lower():
+        if graph_title in safe_get_element_text(graph.find_element_by_class_name('title')).lower():
             position = graph.location['y']
             context.browser.execute_script("window.scrollTo(0, %s)" % position)
             return
@@ -126,7 +128,9 @@ def wait_for_graph_to_appear(context, graph_title, seconds):
     while time() < timeout:
         graphs = context.browser.find_elements_by_class_name('graph')
         for graph in graphs:
-            if graph_title in graph.find_element_by_class_name('title').text.lower():
+            graph = graph.find_element_by_class_name('title')
+            graph_text = safe_get_element_text(graph)
+            if graph_title in graph_text.lower():
                 return
         sleep(1)
     assert False, "Graph with title %s has not appeared after %s seconds"\
@@ -146,7 +150,8 @@ def watch_graph_value(context, graph_title, operator, target_value, seconds):
     graph_to_watch = None
     graphs = context.browser.find_elements_by_class_name('graph')
     for graph in graphs:
-        if graph_title in graph.find_element_by_class_name('title').text.lower():
+        graph_title_text = safe_get_element_text(graph.find_element_by_class_name('title'))
+        if graph_title in graph_title_text.lower():
             graph_to_watch = graph
             break
     assert graph_to_watch, "Graph with title %s has not appeared after %s " \
@@ -159,7 +164,8 @@ def watch_graph_value(context, graph_title, operator, target_value, seconds):
             check_point = graph_to_watch.find_element_by_css_selector(".c3-event-rects .c3-event-rect:nth-last-child(2)")
             check_point.click()
             tooltip = graph_to_watch.find_element_by_css_selector(".c3-tooltip-container td.value")
-            tooltip_value = tooltip.text.strip()
+            tooltip_text = safe_get_element_text(tooltip)
+            tooltip_value = tooltip_text.strip()
             if tooltip_value:
                 if '%' == tooltip_value[-1]:
                     tooltip_value = tooltip_value[:-1]
@@ -229,7 +235,7 @@ def check_for_data_gaps(context, graph_title, seconds):
     graph_to_watch = None
     graphs = context.browser.find_elements_by_class_name('graph')
     for graph in graphs:
-        if graph_title in graph.find_element_by_class_name('title').text.lower():
+        if graph_title in safe_get_element_text(graph.find_element_by_class_name('title')).lower():
             graph_to_watch = graph
             break
     assert graph_to_watch, "Could not find graph with title %s" % graph_title
@@ -257,7 +263,7 @@ def delete_a_graph(context, graph_title):
     graph_to_watch = None
     graphs = context.browser.find_elements_by_class_name('graph')
     for graph in graphs:
-        if graph_title in graph.find_element_by_class_name('title').text.lower():
+        if graph_title in safe_get_element_text(graph.find_element_by_class_name('title')).lower():
             graph_to_watch = graph
             break
     assert graph_to_watch, "Could not find graph with title %s" % graph_title
@@ -277,3 +283,18 @@ def delete_a_graph(context, graph_title):
         except Exception:
             return
     assert False, "Graph %s has not disappeared after 20 seconds" % graph_title
+
+
+@then(u'I wait until {name} machine from {provider} provider to disappeared within {seconds} seconds')
+def check_machine_deletion(context, name, provider, seconds):
+    if provider == "EC2":
+        context.execute_steps(u'Then %s machine state should be "terminated" within %s seconds' %(name,seconds) )
+
+    else:
+        machines_elements = context.browser.find_elements_by_css_selector('#machine-list-container li .machine-name')
+        #list with machine's names
+        machines_names_list = [safe_get_element_text(machine_element) for machine_element in machines_elements]
+        end_time = time() + int(seconds)
+        while time() < end_time:
+            if name not in machines_names_list:
+                break

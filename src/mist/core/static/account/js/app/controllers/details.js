@@ -123,9 +123,9 @@ define('app/controllers/details', [
                 this.set('detailsNumOfServers', detailsNumOfServers);
             },
 
-            // 
+            //
             // Observers
-            // 
+            //
 
             detailsReadyObserver: function() {
                 var ready = false;

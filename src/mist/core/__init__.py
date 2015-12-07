@@ -64,27 +64,27 @@ def main(global_config, **settings):
     config.add_route('sessions', '/sessions')
     config.add_route('confirm', '/confirm')
     config.add_route('update_monitoring',
-                     '/backends/{backend}/machines/{machine}/monitoring')
-    config.add_route('stats', '/backends/{backend}/machines/{machine}/stats')
+                     '/clouds/{cloud}/machines/{machine}/monitoring')
+    config.add_route('stats', '/clouds/{cloud}/machines/{machine}/stats')
     config.add_route('metrics',
-                     '/backends/{backend}/machines/{machine}/metrics')
+                     '/clouds/{cloud}/machines/{machine}/metrics')
     config.add_route('metric', '/metrics/{metric}')
     # only monitor sends here autodiscovered new metrics
     config.add_route('new_metrics', '/new_metrics')
     config.add_route('monitoring', '/monitoring')
     config.add_route('deploy_plugin',
-                     '/backends/{backend}/machines/{machine}/plugins/{plugin}')
+                     '/clouds/{cloud}/machines/{machine}/plugins/{plugin}')
 
-    config.add_route('machines', '/backends/{backend}/machines')
-    config.add_route('image', '/backends/{backend}/images/{image}')
+    config.add_route('machines', '/clouds/{cloud}/machines')
+    config.add_route('image', '/clouds/{cloud}/images/{image}')
     config.add_route('machine_rdp',
-                     '/backends/{backend}/machines/{machine}/rdp')
+                     '/clouds/{cloud}/machines/{machine}/rdp')
 
     config.add_route('machine_tags',
-                     '/backends/{backend}/machines/{machine}/tags')
+                     '/clouds/{cloud}/machines/{machine}/tags')
 
     config.add_route('machine_tag',
-                     '/backends/{backend}/machines/{machine}/tags/{tag}')
+                     '/clouds/{cloud}/machines/{machine}/tags/{tag}')
 
     config.add_route('rules', '/rules')
     config.add_route('rule', '/rules/{rule}')
