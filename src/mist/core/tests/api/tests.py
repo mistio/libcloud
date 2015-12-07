@@ -5,8 +5,10 @@ import pprint
 import requests
 
 from time import sleep
+from mist.core.helpers import user_from_email
 from mist.core.tests.api.core import MistCoreApi
 from mist.core.helpers import get_secure_rand_token
+from mist.core.auth.models import ApiToken
 from unittest import TestCase, main as unittest_main, skip
 
 
@@ -20,7 +22,7 @@ except ImportError:
     pass
 
 
-class MistCoreApiTests(TestCase):
+class MistCoreApiTokenTests(TestCase):
 
     @classmethod
     def setUpClass(cls):
@@ -175,11 +177,21 @@ class MistCoreApiTests(TestCase):
 
     def test_007_failCheckAuthWithWrongToken(self):
         print "\n============================================================"
-        print "\n>>>  POSTing /auth with wrong token"
-        response = self.core.check_auth(email='', password='',
+        print "\n>>>  POSTing /ping with wrong token"
+        response = self.core.check_auth(email=EMAIL, password=PASSWORD1,
                                         api_token=self.context['api_token'][:-2]).post()
 
         self.assertEqual(response.status_code, requests.codes.unauthorized)
+        print "Response was %s" % response.content
+        print "Success!!!!"
+        print "============================================================"
+
+    def test_007_testSu(self):
+        print "\n============================================================"
+        print "\n>>>  POSTing /su with api token. Should get forbidden error"
+        response = self.core.su(api_token=self.context['api_token']).get()
+
+        self.assertEqual(response.status_code, requests.codes.forbidden)
         print "Response was %s" % response.content
         print "Success!!!!"
         print "============================================================"
@@ -238,6 +250,63 @@ class MistCoreApiTests(TestCase):
         print "Response was %s" % response.content
         print "Success!!!!"
         print "============================================================"
+
+
+class MistCoreApiTokenMigrationTests(TestCase):
+
+    def test_001_simpleApiTokenTest(self):
+        print "\n============================================================"
+        print "\n>>> Fixing user in the database first"
+
+        core = MistCoreApi(MIST_URL)
+        mist_api_token = get_secure_rand_token()
+
+        user = user_from_email(EMAIL)
+        with user.lock_n_load():
+            user.mist_api_token = mist_api_token
+            user.save()
+
+        mist_api_token_string = "mist_1 " + EMAIL + ":" + mist_api_token
+
+        print "\n>>>  Pinging core with old api token"
+        response = core.ping(mist_api_token_string).post()
+
+        self.assertEqual(response.status_code, requests.codes.ok)
+
+        token = ApiToken.objects.get(token=mist_api_token)
+
+        if token.get_user().get_id() != user.get_id():
+            raise ValueError('ApiToken user is different than the actual user')
+
+        print "Success!!!!"
+        print "============================================================"
+
+    # def test_002_shortApiTokenTest(self):
+    #     print "\n============================================================"
+    #     print "\n>>> Fixing user in the database first"
+    #
+    #     core = MistCoreApi(MIST_URL)
+    #     mist_api_token = get_secure_rand_token()
+    #
+    #     user = user_from_email(EMAIL)
+    #     with user.lock_n_load():
+    #         user.mist_api_token = mist_api_token
+    #         user.save()
+    #
+    #     print "\n>>>  Pinging core with old api token"
+    #     response = core.ping(mist_api_token).post()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.unauthorized)
+    #
+    #     token = ApiToken.objects.get(token=mist_api_token)
+    #
+    #     if token.get_user().get_id() != user.get_id():
+    #         raise ValueError('ApiToken user is different than the actual user')
+    #
+    #     print "Success!!!!"
+    #     print "============================================================"
+
+
 
 
 @skip

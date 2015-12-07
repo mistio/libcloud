@@ -1,5 +1,7 @@
 import urllib
 import logging
+import random
+import string
 from time import time
 
 from mongoengine import DoesNotExist
@@ -7,7 +9,8 @@ from mongoengine import DoesNotExist
 from mist.io.exceptions import ConflictError
 from mist.core.helpers import user_from_email, ip_from_request
 from mist.core.exceptions import RedirectError, UserNotFoundError
-from mist.core.exceptions import UserUnauthorizedError, AdminUnauthorizedError
+from mist.core.exceptions import UserUnauthorizedError, AdminUnauthorizedError, \
+    InternalServerError
 
 from .models import SessionToken, ApiToken
 
@@ -47,7 +50,8 @@ def migrate_old_api_token(request):
             return
         if not user.mist_api_token or user.mist_api_token != mist_api_token:
             return
-        token = ApiToken(token=mist_api_token, user_id=user.get_id())
+        token = ApiToken(token=mist_api_token, user_id=user.get_id(),
+                         name=get_random_name_for_token(user))
         token.save()
     return token
 
@@ -173,9 +177,22 @@ def update_current_session_with_authenticated_user(request, user):
 
 
 def token_with_name_not_exists(user, name):
-    api_tokens = ApiToken.objects(user_id=user.get_id(),
-                                  name=name,
-                                  revoked=False)
+    api_tokens = ApiToken.objects(user_id=user.get_id(), name=name)
     for token in api_tokens:
         if token.is_valid():
             raise ConflictError('Token with same name already exists')
+
+
+def get_random_name_for_token(user):
+    # produce a random name and make sure that this will not fall in an
+    # infinite loop. if it can't get a valid new name then throw an exception
+    for _ in range(10000):
+        xyz = ''.join(random.choice(string.digits) for _ in range(5))
+        api_token_name = "api_token_" + xyz
+        try:
+            token_with_name_not_exists(user, api_token_name)
+            return api_token_name
+        except ConflictError:
+            pass
+    raise InternalServerError('Could not produce random api token name for '
+                              'user %s' % user.email)

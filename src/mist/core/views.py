@@ -56,7 +56,7 @@ from mist.core import exceptions
 from mist.core.social_auth import monadic_login_user, deferred_do_auth_call
 from mist.core.auth.methods import user_from_request, session_from_request
 from mist.core.auth.methods import reissue_cookie_session
-from mist.core.auth.methods import token_with_name_not_exists
+from mist.core.auth.methods import token_with_name_not_exists, get_random_name_for_token
 from mist.core.auth.models import SessionToken, ApiToken
 from mongoengine import DoesNotExist
 
@@ -2080,16 +2080,11 @@ def create_token(request):
         token_with_name_not_exists(concerned_user, api_token_name)
         session.name = api_token_name
     else:
-        while True:
-            xyz = ''.join(random.choice(string.digits) for _ in range(5))
-            api_token_name = "api_token_" + xyz
-            try:
-                token_with_name_not_exists(concerned_user, api_token_name)
-                break
-            except ConflictError:
-                pass
+        api_token_name = get_random_name_for_token(concerned_user)
 
-    new_api_token = ApiToken(name=api_token_name, ttl=ttl)
+    new_api_token = ApiToken()
+    new_api_token.name = api_token_name
+    new_api_token.ttl = ttl
     new_api_token.set_user(concerned_user)
     new_api_token.save()
 

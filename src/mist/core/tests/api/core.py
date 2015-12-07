@@ -66,3 +66,10 @@ class MistCoreApi(MistIoApi):
         req.put = req.unavailable_api_call
         req.delete = req.unavailable_api_call
         return req
+
+    def su(self, api_token):
+        req = MistRequests(uri=self.uri + '/su', api_token=api_token)
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
