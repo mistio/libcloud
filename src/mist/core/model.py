@@ -24,9 +24,9 @@ from mist.io.dal import OODict, FieldsList, make_field
 from mist.core.dal import FieldsDict  # escapes mongo dots
 from mist.core.dal import OODictMongo, OODictMongoMemcacheLock
 
-from mongoengine import ObjectIdField, StringField, BooleanField, DateTimeField, ValidationError
+from mongoengine import ObjectIdField, StringField, BooleanField, DateTimeField, EmbeddedDocumentField, ValidationError
 from celerybeatmongo.models import PeriodicTask
-
+import json
 
 from mist.core.exceptions import RuleNotFoundError, UserNotFoundError
 from mist.io.exceptions import MachineNotFoundError
@@ -704,13 +704,28 @@ class UserPeriodicTask(PeriodicTask):
         attr4(StringField): cloud id
         attr5(StringField): scheduler name
     """
+
+    # TODO change the __unicode__ return what user give for data input
+
+    # class UserInterval(PeriodicTask.Interval):
+    #     def __unicode__(self):
+    #         return json.dumps(dict((k, getattr(self,k)) for k, v in self._fields.iteritems()))
+
+
+    # class UserCrontab(PeriodicTask.Crontab):
+    #     def __unicode__(self):
+    #         return json.dumps(dict((k, getattr(self,k)) for k, v in self._fields.iteritems()))
+
+    # interval = EmbeddedDocumentField(UserInterval)
+    # crontab = EmbeddedDocumentField(UserCrontab)
+
     user = StringField(required=True)
     script_id = StringField(required=True)
     machine_id = StringField(required=True)
     cloud_id = StringField(required=True)
     name = StringField(required=True, unique_with='user')
     expires = DateTimeField()
-    enabled = BooleanField()
+    enabled = BooleanField()   #default value false
 
     excluded_fields = ['task', 'args', 'kwargs', '_cls', 'queue', 'exchange', 'routing_key']
     api_fields = ['name', 'script_id', 'machine_id', 'cloud_id', 'enabled', 'expires']
@@ -724,6 +739,10 @@ class UserPeriodicTask(PeriodicTask):
         """Validation to ensure that user gives future date"""
         super(UserPeriodicTask, self).clean()
         now = datetime.now()
-        if self.expires and datetime.strptime(self.expires, '%Y-%m-%d %H:%M:%S') < now:
+        if self.expires and  datetime.strptime(self.expires, '%Y-%m-%d %H:%M:%S') < now:
+            #datetime.strptime(self.expires, '%Y-%m-%d %H:%M:%S')
             msg = 'Cannot define expiration date previous than now.'
             raise ValidationError(msg)
+
+
+
