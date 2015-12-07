@@ -1240,8 +1240,9 @@ def get_stats(request):
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     user = user_from_request(request)
-    data = mist.core.methods.get_stats(user, backend_id, machine_id,
-                                       start, stop, step, metrics)
+    data = mist.core.methods.get_stats(user=user, cloud_id=cloud_id,
+                                       machine_id=machine_id, start=start,
+                                       stop=stop, step=step, metrics=metrics)
     data['request_id'] = request_id
     return data
 
