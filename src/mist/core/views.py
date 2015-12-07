@@ -1542,6 +1542,9 @@ def su(request):
 
     """
     user = user_from_request(request, admin=True)
+    session = request.environ['session']
+    if isinstance(session, ApiToken):
+        raise ForbiddenError('Cannot do su when authenticated with api token')
     real_email = user.email
     params = params_from_request(request)
     email = params.get('email')
