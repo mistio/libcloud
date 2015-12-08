@@ -1,5 +1,3 @@
-[![Docker Repository on Quay](https://quay.io/repository/mistops/core_base/status "Docker Repository on Quay")](https://quay.io/repository/mistops/core_base/status)
-
 About
 =====
 
