@@ -67,7 +67,7 @@ class CacheMiddleware(object):
             env['wsgi.input'] = ''
             env['wsgi.file_wrapper'] = ''
             env['gunicorn.socket'] = ''
-            env['session'] = dict(env['session'])
+            # env['session'] = env['session']
 
             job = ['update_cache', env, time.time() + 60]
             try:
