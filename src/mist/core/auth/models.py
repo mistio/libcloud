@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 import mongoengine as me
 
 from mist.core import config
-from mist.core.helpers import user_from_email, get_rand_token, get_secure_rand_token
+from mist.core.helpers import user_from_email, get_secure_rand_token
 from mist.core.model import User
 from mist.core.exceptions import UserNotFoundError
 
@@ -18,8 +18,8 @@ def datetime_to_str(dt):
 
 
 class AuthToken(me.Document):
-    token = me.StringField(required=True, unique=True, default=get_secure_rand_token,
-                           min_length=64, max_length=64)
+    token = me.StringField(required=True, unique=True, min_length=64,
+                           max_length=64, default=get_secure_rand_token)
 
     user_id = me.StringField()
     su = me.StringField()
@@ -131,7 +131,7 @@ class ApiToken(AuthToken):
 
 
 class SessionToken(AuthToken):
-    csrf_token = me.StringField(default=get_rand_token,
+    csrf_token = me.StringField(default=get_secure_rand_token,
                                 min_length=64, max_length=64)
 
     def get_public_view(self):

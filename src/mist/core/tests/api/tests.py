@@ -1040,6 +1040,3 @@ if __name__ == '__main__':
         sys.exit(0)
     else:
         sys.exit(1)
-
-# if __name__ == '__main__':
-#     unittest_main(failfast=True)

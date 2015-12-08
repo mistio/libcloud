@@ -943,8 +943,8 @@ def confirm(request):
     to confirm his email address.
 
     """
-    params = params_from_request(request)
-    key = request.params.get('key')
+
+    key = params_from_request(request).get('key')
     if not key:
         raise RequiredParameterMissingError('key')
 
