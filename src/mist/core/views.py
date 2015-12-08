@@ -4,23 +4,19 @@ import traceback
 import copy
 from time import time
 from datetime import date
-import random
-import string
 
 import stripe
 
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
-from pyramid.renderers import render_to_response
-from pyramid.renderers import get_renderer
+from pyramid.renderers import render_to_response, get_renderer
 
 from stripe.error import StripeError
 
-from social.apps.pyramid_app.utils import psa
 from social.actions import do_complete
+from social.apps.pyramid_app.utils import psa
 from social.exceptions import AuthException, AuthForbidden, AuthCanceled
-from social.exceptions import AuthFailed
-from social.exceptions import AuthAlreadyAssociated
+from social.exceptions import AuthFailed, AuthAlreadyAssociated
 
 import mist.io.methods
 import mist.io.views
@@ -49,16 +45,15 @@ from mist.core.ibm_subscription import SubscriptionManager
 from mist.core.oid import OpenIdAuthentication
 from openid.consumer.discover import DiscoveryFailure
 from bson.objectid import ObjectId
-from memcache import Client as MemcacheClient
-from tempfile import mkdtemp
 
-from mist.core import exceptions
+from mongoengine import DoesNotExist
+
 from mist.core.social_auth import monadic_login_user, deferred_do_auth_call
 from mist.core.auth.methods import user_from_request, session_from_request
 from mist.core.auth.methods import reissue_cookie_session
-from mist.core.auth.methods import token_with_name_not_exists, get_random_name_for_token
+from mist.core.auth.methods import token_with_name_not_exists
+from mist.core.auth.methods import get_random_name_for_token
 from mist.core.auth.models import SessionToken, ApiToken
-from mongoengine import DoesNotExist
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -87,7 +82,7 @@ def exception_handler_mist(exc, request):
         return Response(str(exc), 400)
 
     # non-mist exceptions. that shouldn't happen! never!
-    if not isinstance(exc, exceptions.MistError):
+    if not isinstance(exc, MistError):
         trace = traceback.format_exc()
         log.critical("Uncaught non-mist exception? WTF!\n%s", trace)
         return Response("Internal Server Error", 500)
@@ -96,7 +91,7 @@ def exception_handler_mist(exc, request):
     log.info("MistError: %r", exc)
 
     # if it is a RedirectError, then send an HTTP Redirect
-    if isinstance(exc, exceptions.RedirectError):
+    if isinstance(exc, RedirectError):
         return HTTPFound(exc.url or '')
 
     # else translate it to HTTP response based on http_code attribute
