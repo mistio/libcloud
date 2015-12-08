@@ -1874,16 +1874,6 @@ def get_ibm_subscr(request):
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
     params = params_from_request(request)
-
-    memcache_client = MemcacheClient(config.MEMCACHED_HOST)
-    # checking if temporary directory has been created or initializing it
-    oid_temp_dir = memcache_client.get(key='oid_temp_dir')
-    if not oid_temp_dir:
-        oid_temp_dir = mkdtemp()
-        memcache_client.set(key='oid_temp_dir', val=oid_temp_dir)
-        log.info("Created temporary directory for open id with path %s"
-                 % oid_temp_dir)
-    log.info('Request received to validate user is %s' % str(request))
     open_id_url = params.get('openIdUrl', '')
     if open_id_url:
         try:
@@ -1912,7 +1902,6 @@ def open_id_login(request):
             trust_root='%s/open_id_login' % config.CORE_URI,
             host_url=config.CORE_URI,
             context_path='/open_id_login/success',
-            filestore=oid_temp_dir,
             session=session,
             immediate=False
         )
@@ -1933,9 +1922,6 @@ def open_id_login(request):
 @view_config(route_name='open_id_login_success', request_method='GET',
              renderer='json')
 def open_id_login_success(request):
-    log.info('Request received after login attempt to OpenId provider %s' %
-             str(request))
-
     params = params_from_request(request)
     session = session_from_request(request)
     account_identifier = params.get('accountIdentifier')
@@ -1955,17 +1941,11 @@ def open_id_login_success(request):
     else:
         if user.open_id_url is None:
             raise UnknownOpenIdError
-    memcache_client = MemcacheClient(config.MEMCACHED_HOST)
-    oid_temp_dir = memcache_client.get(key='oid_temp_dir')
-    if not oid_temp_dir:
-        InternalServerError('No temporary directory present for OpenId to'
-                            'function properly')
     open_id_handler = OpenIdAuthentication(
         user=user,
         trust_root='%s/open_id_login' % config.CORE_URI,
         host_url=config.CORE_URI,
         context_path='/open_id_login/success',
-        filestore=oid_temp_dir,
         session=session,
         immediate=False
     )
