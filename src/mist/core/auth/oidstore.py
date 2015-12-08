@@ -9,6 +9,8 @@ from openid.store import nonce
 from openid.association import Association
 from openid.store.interface import OpenIDStore
 
+from mist.core.tests.api.openidstoretest import testStore
+
 
 me.connect(db='mist2', host=config.MONGO_URI)
 
@@ -41,8 +43,14 @@ class MistNonce(me.Document):
 
     salt = me.StringField()
 
-    def is_old(self, lifespan=nonce.SKEW):
-        return abs(self.timestamp - time.time()) > lifespan
+    def is_old(self, lifespan=None):
+        return is_nonce_old(self.timestamp, lifespan)
+
+
+def is_nonce_old(timestamp, lifespan=None):
+    if not lifespan:
+        lifespan = nonce.SKEW
+    return abs(time.time() - timestamp) > lifespan
 
 
 class OpenIdMistStore(OpenIDStore):
@@ -52,13 +60,14 @@ class OpenIdMistStore(OpenIDStore):
         This method will store a MistAssociation object into mongodb after
         creating a MistAssociation with the same values as the Association
         provided.
+        Secret will be encoded because it constantly produced errors with
+        encoding.
         """
 
-        server_url = urllib.urlencode(server_url)
         mist_association = MistAssociation()
         mist_association.assoc_type = association.assoc_type
-        mist_association.handle = association.handle
-        mist_association.secret = association.secret
+        mist_association.handle = association.handle.encode('hex')
+        mist_association.secret = association.secret.encode('hex')
         mist_association.lifetime = association.lifetime
         mist_association.issued = association.issued
         mist_association.server_url = server_url
@@ -70,37 +79,35 @@ class OpenIdMistStore(OpenIDStore):
         Gets a server url and the handle and finds a matching association that
         has not expired. Expired associations are deleted. The association
         returned is the one with the most recent issuing timestamp.
-        :param server_url:
-        :param handle:
-        :return:
         """
-        server_url = urllib.urlencode(server_url)
+
         query = {'server_url': server_url}
         if handle:
-            query.update({'handle': handle})
+            query.update({'handle': handle.encode('hex')})
         try:
-            mist_associations = MistAssociation.objects.objects(**query)
+            mist_associations = MistAssociation.objects(**query)
         except DoesNotExist:
             mist_associations = []
 
-        expired_associations = filter(lambda assoc: assoc.is_expired(),
-                                      mist_associations)
+        filtered_mist_assocs = []
 
-        mist_associations = sorted(filter(lambda assoc: not assoc.is_expired(),
-                                   mist_associations),
-                                   key=lambda assoc: assoc.issued, reverse=True)
+        for assoc in mist_associations:
+            if assoc.is_expired():
+                assoc.delete()
+            else:
+                filtered_mist_assocs.append(assoc)
 
-        for i in range(len(expired_associations)):
-            expired_associations[i].delete()
+        filtered_mist_assocs = sorted(filtered_mist_assocs,
+                                      key=lambda assoc: assoc.issued,
+                                      reverse=True)
 
-        if len(mist_associations) > 0:
-            mist_association = mist_associations[0]
-            association = Association()
-            association.handle = mist_associations.handle
-            association.lifetime = mist_associations.lifetime
-            association.assoc_type = mist_associations.assoc_type
-            association.issued = mist_associations.issued
-            association.secret = mist_associations.secret
+        if len(filtered_mist_assocs) > 0:
+            mist_assoc = filtered_mist_assocs[0]
+            association = Association(handle=mist_assoc.handle.decode('hex'),
+                                      secret=mist_assoc.secret.decode('hex'),
+                                      issued=mist_assoc.issued,
+                                      lifetime=mist_assoc.lifetime,
+                                      assoc_type=mist_assoc.assoc_type)
             return association
 
         return None
@@ -110,17 +117,17 @@ class OpenIdMistStore(OpenIDStore):
         This method removes the matching association if it's found,
         and returns whether the association was removed or not.
         """
-        server_url = urllib.urlencode(server_url)
+
         try:
-            mist_associations = MistAssociation.objects.objects(server_url=server_url,
-                                                                handle=handle)
+            mist_associations = MistAssociation.objects(server_url=server_url,
+                                                        handle=handle.encode('hex'))
         except DoesNotExist:
             return False
 
-        for i in range(len(mist_associations)):
-            mist_associations[i].delete()
+        for assoc in mist_associations:
+            assoc.delete()
 
-        return True
+        return len(mist_associations) > 0
 
     def useNonce(self, server_url, timestamp, salt):
         """Called when using a nonce.
@@ -130,15 +137,18 @@ class OpenIdMistStore(OpenIDStore):
         been used or the timestamp is not current, return C{False}.
         You may use L{openid.store.nonce.SKEW} for your timestamp window.
         """
-        if abs(timestamp - time.time()) > nonce.SKEW:
+
+        if is_nonce_old(timestamp):
             return False
 
-        server_url = urllib.urlencode(server_url)
         try:
-            mist_nonces = MistNonce.objects.objects(server_url=server_url,
-                                                    salt=salt,
-                                                    timestamp=timestamp)
+            mist_nonces = MistNonce.objects(server_url=server_url, salt=salt,
+                                            timestamp=timestamp)
         except DoesNotExist:
+            mist_nonces = []
+
+        if len(mist_nonces) == 0:
+            print "Timestamp = %s" % timestamp
             MistNonce(server_url=server_url, salt=salt, timestamp=timestamp).save()
             return True
 
@@ -155,15 +165,17 @@ class OpenIdMistStore(OpenIDStore):
         @returntype: int
         """
         try:
-            mist_nonces = MistNonce.objects.objects()
+            mist_nonces = MistNonce.objects()
         except DoesNotExist:
-            return 0
+            mist_nonces = []
 
-        mist_nonces_to_delete = filter(lambda nonce: nonce.is_old(), mist_nonces)
-        for i in range(len(mist_nonces_to_delete)):
-            mist_nonces_to_delete[i].delete()
+        counter = 0
+        for nonce in mist_nonces:
+            if nonce.is_old():
+                nonce.delete()
+                counter += 1
 
-        return len(filter(lambda nonce: not nonce.is_old(), mist_nonces))
+        return counter
 
     def cleanupAssociations(self):
         """Remove expired associations from the store.
@@ -174,15 +186,17 @@ class OpenIdMistStore(OpenIDStore):
         @returntype: int
         """
         try:
-            mist_associations = MistAssociation.objects.objects()
+            mist_associations = MistAssociation.objects()
         except DoesNotExist:
             mist_associations = []
 
-        expired_associations = filter(lambda assoc: assoc.is_expired(),
-                                      mist_associations)
+        counter = 0
+        for assoc in mist_associations:
+            if assoc.is_expired():
+                assoc.delete()
+                counter += 1
 
-        for i in range(len(expired_associations)):
-            expired_associations[i].delete()
+        return counter
 
     def cleanup(self):
         """Shortcut for C{L{cleanupNonces}()}, C{L{cleanupAssociations}()}.
