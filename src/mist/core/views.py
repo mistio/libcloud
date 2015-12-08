@@ -1038,7 +1038,8 @@ def reset_password(request):
                 'pw_reset': 1,
                 'css_build': config.CSS_BUILD,
                 'js_build': config.JS_BUILD,
-                'last_build': config.LAST_BUILD
+                'last_build': config.LAST_BUILD,
+                'csrf_token': json.dumps(get_csrf_token(request))
             },
             request=request
         )
@@ -1086,7 +1087,8 @@ def set_password(request):
                 'pw_set': 1,
                 'css_build': config.CSS_BUILD,
                 'js_build': config.JS_BUILD,
-                'last_build': config.LAST_BUILD
+                'last_build': config.LAST_BUILD,
+                'csrf_token': json.dumps(get_csrf_token(request))
             },
             request=request
         )
