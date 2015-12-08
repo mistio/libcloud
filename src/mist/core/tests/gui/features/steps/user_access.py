@@ -12,6 +12,8 @@ from mist.io.tests.gui.features.steps.general import *
 import email
 from email.header import decode_header
 
+from mist.io.tests.helpers.selenium_utils import choose_driver
+
 try:
     from mist.io.tests.settings import LOCAL
 except ImportError:
@@ -490,3 +492,18 @@ def follow_link_in_email(context, email_address, subject):
     context.execute_steps(u'Then I follow the link contained in the email sent'
                           u' at "%s" with subject "%s"'
                           % (email_address, subject))
+
+
+@step(u'I launch a second browser')
+def launch_second_browser(context):
+    if not context.mist_config.get('browser2'):
+        context.mist_config['browser2'] = choose_driver()
+
+
+@step(u'I switch browser')
+def switch_active_browser(context):
+    assert context.mist_config.get('browser2'), 'There is no second instance of a browser'
+    browser2 = context.mist_config['browser2']
+    context.mist_config['browser2'] = context.mist_config['browser']
+    context.mist_config['browser'] = browser2
+    context.browser = context.mist_config['browser']

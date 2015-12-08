@@ -18,6 +18,19 @@ Feature: Login Scenarios
     And I wait for the mist.io splash page to load
     Then I logout
 
+  @multiple-login
+  Scenario: Launch two browsers and try to login from both
+    Given Test user is added
+    When I visit mist.core
+    Given I am logged in to mist.core
+    When I launch a second browser
+    And I switch browser
+    And I visit mist.core
+    Given I am logged in to mist.core
+    Then I logout
+    And I switch browser
+    Then I logout
+
   @login-logout
   Scenario: Try to login and logout
     When I open the login popup
