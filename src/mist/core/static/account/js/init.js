@@ -1,3 +1,5 @@
+IS_CORE = true;
+
 var loadApp = function(
                     callback,
                     TemplatesBuild,
