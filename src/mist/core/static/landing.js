@@ -148,6 +148,16 @@ var Mist = {
     },
 
     // Forms Handlers
+    showErrors: function(form, message) {
+        form
+            .find('.error-msg p').html(message).end()
+            .find('.error-msg').show(0);
+    },
+    hideErrors: function(form) {
+        form
+            .find('.help-block').remove().end()
+            .find('.error-msg').hide(0);
+    },
     modalFormsToggle    : function () {
         $('.email-btn').on('click', function (e) {
             e.preventDefault();
@@ -167,12 +177,17 @@ var Mist = {
                     .find('input').val('').removeClass('valid').end()
                     .find('.input-field').removeClass('has-error has-success').end()
                     .find('label').removeClass('active').end()
-                    .find('.help-block').remove();
+                    .find('.help-block').remove().end()
+                    .find('.error-msg').hide(0);
             }
         });
 
         $('.trigger-terms').leanModal({
             opacity: 0
+        });
+
+        $('.error-msg').on('click', 'a', function() {
+            $(this).closest('.error-msg').hide(0);
         });
     },
     register            : function () {
@@ -230,7 +245,7 @@ var Mist = {
             invalidHandler: function (event, validator) {
                 var errors = validator.numberOfInvalids();
                 if (errors > 0) {
-                    Materialize.toast('Please enter valid data!', 4000);
+                    Mist.showErrors($('#registerForm'), 'Please enter valid data!');
                 }
             },
             submitHandler : function (form) {
@@ -241,7 +256,7 @@ var Mist = {
                     token         = Mist.promoUrlToken,
                     selected_plan = sessionStorage.getItem('selectedPlan');
 
-                myform.find('.help-block').remove();
+                Mist.hideErrors(myform);
 
                 $.ajax({
                     url       : '/register',
@@ -288,16 +303,13 @@ var Mist = {
                     error     : function (jqXHR) {
                         // Show errors
                         if (jqXHR.status == 409) {
-                            Materialize.toast('Already registered!', 4000);
-                        }
-                        else if (jqXHR.status == 400) {
-                            Materialize.toast(jqXHR.responseText, 4000);
-                        }
-                        else if (jqXHR.status == 405) {
-                            Materialize.toast('Email provider is banned!', 4000);
-                        }
-                        else {
-                            Materialize.toast('Error while sending request!', 4000);
+                            Mist.showErrors(myform, 'Already registered!');
+                        } else if (jqXHR.status == 400) {
+                            Mist.showErrors(myform, jqXHR.responseText);
+                        } else if (jqXHR.status == 405) {
+                            Mist.showErrors(myform, 'Email provider is banned!');
+                        } else {
+                            Mist.showErrors(myform, 'Error while sending request!');
                         }
                     },
                     beforeSend: function () {
