@@ -50,9 +50,10 @@ class CacheMiddleware(object):
         else:
             # calculate cache key
             session = environ['session']
-            email = session.get_user().email
-            # email = session.get('su') or session.get('email')
-            if not email:
+            user = session.get_user()
+            if user:
+                email = user.email
+            else:
                 # user is authenticating with mist_api_token, don't cache
                 return self.app(environ, start_response)
             key = email + environ['PATH_INFO']
