@@ -261,6 +261,7 @@ var Mist = {
                 $.ajax({
                     url       : '/register',
                     type      : 'POST',
+                    headers   : {'Csrf-Token': CSRF_TOKEN},
                     cache     : false,
                     data      : JSON.stringify({
                         name         : name,
@@ -509,6 +510,7 @@ var Mist = {
                 $.ajax({
                     url       : '/set_password',
                     type      : 'POST',
+                    headers   : {'Csrf-Token': CSRF_TOKEN},
                     cache     : false,
                     data      : JSON.stringify({
                         password: password,
@@ -628,6 +630,7 @@ var Mist = {
                 $.ajax({
                     url       : '/reset_password',
                     type      : 'POST',
+                    headers   : {'Csrf-Token': CSRF_TOKEN},
                     cache     : false,
                     data      : JSON.stringify({
                         password: password,
@@ -709,6 +712,7 @@ var Mist = {
                 $.ajax({
                     url       : '/forgot',
                     type      : 'POST',
+                    headers   : {'Csrf-Token': CSRF_TOKEN},
                     cache     : false,
                     data      : JSON.stringify({
                         email: email

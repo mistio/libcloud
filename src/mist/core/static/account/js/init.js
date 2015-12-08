@@ -1,5 +1,3 @@
-IS_CORE = true;
-
 var loadApp = function(
                     callback,
                     TemplatesBuild,
@@ -13,9 +11,8 @@ var loadApp = function(
                     DetailsController,
                     SubscriptionController,
                     SessionsController,
-                    TokensController
-                    FeedbackController,
-                    ) {
+                    TokensController,
+                    FeedbackController) {
 
     // Hide error boxes on page unload
     window.onbeforeunload = function() {
