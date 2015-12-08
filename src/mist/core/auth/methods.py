@@ -1,5 +1,7 @@
 import urllib
 import logging
+import random
+import string
 from time import time
 
 from mongoengine import DoesNotExist
@@ -8,6 +10,7 @@ from mist.io.exceptions import ConflictError
 from mist.core.helpers import user_from_email, ip_from_request
 from mist.core.exceptions import RedirectError, UserNotFoundError
 from mist.core.exceptions import UserUnauthorizedError, AdminUnauthorizedError
+from mist.core.exceptions import InternalServerError
 
 from .models import SessionToken, ApiToken
 
@@ -37,9 +40,23 @@ def migrate_old_api_token(request):
         return
     email, mist_api_token = parts
 
+    if not mist_api_token:
+        return
+
+    if len(mist_api_token) > 64:
+        raise ValueError('Token is larger than 64 characters')
+
     # migrate old api token to new ApiToken if needed
     try:
-        token = ApiToken.objects.get(token=mist_api_token)
+        if len(mist_api_token) < 64:
+            # if token is less than 64 characters then add 0's at the beginning
+            # and search for that token
+            padded_mist_api_token = '0' * (64 - len(mist_api_token)) + mist_api_token
+            token = ApiToken.objects.get(token=padded_mist_api_token,
+                                         migrated_short_token=True)
+        else:
+            token = ApiToken.objects.get(token=mist_api_token,
+                                         migrated_short_token=False)
     except DoesNotExist:
         try:
             user = user_from_email(email)
@@ -47,7 +64,15 @@ def migrate_old_api_token(request):
             return
         if not user.mist_api_token or user.mist_api_token != mist_api_token:
             return
-        token = ApiToken(token=mist_api_token, user_id=user.get_id())
+
+        # if token is shorter than 64 chars then add padding with 0's
+        # and save it that way
+        migrated_short_token = len(mist_api_token) < 64
+        mist_api_token = '0' * (64 - len(mist_api_token)) + mist_api_token
+
+        token = ApiToken(token=mist_api_token, user_id=user.get_id(),
+                         name=get_random_name_for_token(user),
+                         migrated_short_token=migrated_short_token)
         token.save()
     return token
 
@@ -173,9 +198,22 @@ def update_current_session_with_authenticated_user(request, user):
 
 
 def token_with_name_not_exists(user, name):
-    api_tokens = ApiToken.objects(user_id=user.get_id(),
-                                  name=name,
-                                  revoked=False)
+    api_tokens = ApiToken.objects(user_id=user.get_id(), name=name)
     for token in api_tokens:
         if token.is_valid():
             raise ConflictError('Token with same name already exists')
+
+
+def get_random_name_for_token(user):
+    # produce a random name and make sure that this will not fall in an
+    # infinite loop. if it can't get a valid new name then throw an exception
+    for _ in range(10000):
+        xyz = ''.join(random.choice(string.digits) for _ in range(5))
+        api_token_name = "api_token_" + xyz
+        try:
+            token_with_name_not_exists(user, api_token_name)
+            return api_token_name
+        except ConflictError:
+            pass
+    raise InternalServerError('Could not produce random api token name for '
+                              'user %s' % user.email)

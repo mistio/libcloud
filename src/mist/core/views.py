@@ -56,7 +56,7 @@ from mist.core import exceptions
 from mist.core.social_auth import monadic_login_user, deferred_do_auth_call
 from mist.core.auth.methods import user_from_request, session_from_request
 from mist.core.auth.methods import reissue_cookie_session
-from mist.core.auth.methods import token_with_name_not_exists
+from mist.core.auth.methods import token_with_name_not_exists, get_random_name_for_token
 from mist.core.auth.models import SessionToken, ApiToken
 from mongoengine import DoesNotExist
 
@@ -1240,8 +1240,9 @@ def get_stats(request):
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     user = user_from_request(request)
-    data = mist.core.methods.get_stats(user, backend_id, machine_id,
-                                       start, stop, step, metrics)
+    data = mist.core.methods.get_stats(user=user, cloud_id=cloud_id,
+                                       machine_id=machine_id, start=start,
+                                       stop=stop, step=step, metrics=metrics)
     data['request_id'] = request_id
     return data
 
@@ -1542,6 +1543,9 @@ def su(request):
 
     """
     user = user_from_request(request, admin=True)
+    session = request.environ['session']
+    if isinstance(session, ApiToken):
+        raise ForbiddenError('Cannot do su when authenticated with api token')
     real_email = user.email
     params = params_from_request(request)
     email = params.get('email')
@@ -1870,16 +1874,6 @@ def get_ibm_subscr(request):
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
     params = params_from_request(request)
-
-    memcache_client = MemcacheClient(config.MEMCACHED_HOST)
-    # checking if temporary directory has been created or initializing it
-    oid_temp_dir = memcache_client.get(key='oid_temp_dir')
-    if not oid_temp_dir:
-        oid_temp_dir = mkdtemp()
-        memcache_client.set(key='oid_temp_dir', val=oid_temp_dir)
-        log.info("Created temporary directory for open id with path %s"
-                 % oid_temp_dir)
-    log.info('Request received to validate user is %s' % str(request))
     open_id_url = params.get('openIdUrl', '')
     if open_id_url:
         try:
@@ -1908,7 +1902,6 @@ def open_id_login(request):
             trust_root='%s/open_id_login' % config.CORE_URI,
             host_url=config.CORE_URI,
             context_path='/open_id_login/success',
-            filestore=oid_temp_dir,
             session=session,
             immediate=False
         )
@@ -1929,9 +1922,6 @@ def open_id_login(request):
 @view_config(route_name='open_id_login_success', request_method='GET',
              renderer='json')
 def open_id_login_success(request):
-    log.info('Request received after login attempt to OpenId provider %s' %
-             str(request))
-
     params = params_from_request(request)
     session = session_from_request(request)
     account_identifier = params.get('accountIdentifier')
@@ -1951,17 +1941,11 @@ def open_id_login_success(request):
     else:
         if user.open_id_url is None:
             raise UnknownOpenIdError
-    memcache_client = MemcacheClient(config.MEMCACHED_HOST)
-    oid_temp_dir = memcache_client.get(key='oid_temp_dir')
-    if not oid_temp_dir:
-        InternalServerError('No temporary directory present for OpenId to'
-                            'function properly')
     open_id_handler = OpenIdAuthentication(
         user=user,
         trust_root='%s/open_id_login' % config.CORE_URI,
         host_url=config.CORE_URI,
         context_path='/open_id_login/success',
-        filestore=oid_temp_dir,
         session=session,
         immediate=False
     )
@@ -2076,16 +2060,11 @@ def create_token(request):
         token_with_name_not_exists(concerned_user, api_token_name)
         session.name = api_token_name
     else:
-        while True:
-            xyz = ''.join(random.choice(string.digits) for _ in range(5))
-            api_token_name = "api_token_" + xyz
-            try:
-                token_with_name_not_exists(concerned_user, api_token_name)
-                break
-            except ConflictError:
-                pass
+        api_token_name = get_random_name_for_token(concerned_user)
 
-    new_api_token = ApiToken(name=api_token_name, ttl=ttl)
+    new_api_token = ApiToken()
+    new_api_token.name = api_token_name
+    new_api_token.ttl = ttl
     new_api_token.set_user(concerned_user)
     new_api_token.save()
 

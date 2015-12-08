@@ -115,6 +115,8 @@ class AuthToken(me.Document):
 class ApiToken(AuthToken):
     name = me.StringField(required=True)
 
+    migrated_short_token = me.BooleanField(default=False)
+
     def get_public_view(self):
         return {
             'id': str(self.id),

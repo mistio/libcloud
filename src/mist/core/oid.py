@@ -1,21 +1,24 @@
 import urllib
 import logging
-import openid
 
 from time import time
+
 from pyramid.response import Response
+
+from mist.core.auth.oidstore import OpenIdMistStore
+from mist.core.exceptions import OpenIdFaillure
+from mist.core.exceptions import RedirectError, OpenIdServiceNotFoundError
 from mist.core.helpers import params_from_request, log_event, ip_from_request
 from mist.core.auth.methods import update_current_session_with_authenticated_user
 
-from openid.consumer.consumer import Consumer
-from openid.store.filestore import FileOpenIDStore
-from mist.core.exceptions import RedirectError, OpenIdServiceNotFoundError, OpenIdFaillure
+from openid.consumer import consumer as oidconsumer
+
 
 log = logging.getLogger(__name__)
 
 
 class OpenIdAuthentication(object):
-    def __init__(self, user, trust_root, host_url, context_path, filestore,
+    def __init__(self, user, trust_root, host_url, context_path,
                  session, immediate, use_sreg=False, use_ax=False,
                  use_pape=False):
         if not user:
@@ -32,7 +35,6 @@ class OpenIdAuthentication(object):
         self.use_sreg = use_sreg
         self.use_ax = use_ax
         self.use_pape = use_pape
-        self.filestore = filestore
         self.session = session
         self.trust_root = trust_root
         self.host_url = host_url
@@ -40,9 +42,8 @@ class OpenIdAuthentication(object):
         self.return_url = self.host_url + context_path + '?' + urllib.urlencode(
             {'accountIdentifier': self.user.get_id()})
         self.immediate = immediate
-        self.open_id_store = FileOpenIDStore(filestore)
-        self.open_id_consumer = Consumer(self.session.context,
-                                         self.open_id_store)
+        self.open_id_consumer = oidconsumer.Consumer(self.session.context,
+                                                     OpenIdMistStore())
 
     def normalize_and_discover(self):
         """
@@ -50,7 +51,8 @@ class OpenIdAuthentication(object):
             OpenID process
             throws consumer.DiscoveryFailure.
         """
-        log.info("Visiting OpenId identity server for url %s", self.user.open_id_url)
+        log.info("Visiting OpenId identity server for url %s",
+                 self.user.open_id_url)
 
         # Visiting the url of the OpenId identity server and if it exists
         # retrieving the XRDS document
@@ -136,9 +138,9 @@ class OpenIdAuthentication(object):
 
         display_identifier = response.getDisplayIdentifier()
 
-        if response.status == openid.consumer.consumer.FAILURE and display_identifier:
+        if response.status == oidconsumer.FAILURE and display_identifier:
             raise OpenIdFaillure
-        elif response.status == openid.consumer.consumer.SUCCESS:
+        elif response.status == oidconsumer.SUCCESS:
             # Success means that the transaction completed without error.
             # If info is None, it means that the user cancelled the
             # verification.
@@ -166,7 +168,7 @@ class OpenIdAuthentication(object):
                          % response.endpoint.canonicalID)
 
             raise RedirectError('/')
-        elif response.status == openid.consumer.consumer.CANCEL:
+        elif response.status == oidconsumer.CANCEL:
             # Open id procedure cancelled
             log.info('Verification cancelled')
             raise RedirectError('/')
