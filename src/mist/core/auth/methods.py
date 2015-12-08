@@ -9,8 +9,8 @@ from mongoengine import DoesNotExist
 from mist.io.exceptions import ConflictError
 from mist.core.helpers import user_from_email, ip_from_request
 from mist.core.exceptions import RedirectError, UserNotFoundError
-from mist.core.exceptions import UserUnauthorizedError, AdminUnauthorizedError, \
-    InternalServerError
+from mist.core.exceptions import UserUnauthorizedError, AdminUnauthorizedError
+from mist.core.exceptions import InternalServerError
 
 from .models import SessionToken, ApiToken
 

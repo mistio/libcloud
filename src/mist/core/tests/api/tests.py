@@ -9,8 +9,11 @@ from mist.core.helpers import user_from_email
 from mist.core.tests.api.core import MistCoreApi
 from mist.core.helpers import get_secure_rand_token
 from mist.core.auth.models import ApiToken
-from unittest import TestCase, main as unittest_main, skip
+from unittest import FunctionTestCase, TestCase, main as unittest_main, skip, \
+    TextTestRunner, TestSuite, defaultTestLoader, makeSuite
 
+from mist.core.auth import oidstore
+from mist.core.tests.api.openidstoretest import testStore
 
 try:
     from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR, \
@@ -1013,5 +1016,32 @@ class RandomTokenGeneratorTest(TestCase):
     # csrf_token = response.json()['csrf_token']
     # context['cookie'] = response.headers.get('set-cookie')
 
+def test_mist_openid_store():
+    testStore(oidstore.OpenIdMistStore())
+
+
+test_functions = [test_mist_openid_store]
+
+test_classes = [MistCoreApiTokenTests,
+                MistCoreApiTokenMigrationTests]
+
+
+def mist_core_tests():
+    test_suite = TestSuite()
+    mapped_test_functions = map(FunctionTestCase, test_functions)
+    test_suite.addTests(mapped_test_functions)
+    mapped_test_classes = map(makeSuite, test_classes)
+    test_suite.addTests(mapped_test_classes)
+    return test_suite
+
 if __name__ == '__main__':
-    unittest_main(failfast=True)
+    suite = mist_core_tests()
+    runner = TextTestRunner()
+    result = runner.run(suite)
+    if result.wasSuccessful():
+        sys.exit(0)
+    else:
+        sys.exit(1)
+
+# if __name__ == '__main__':
+#     unittest_main(failfast=True)
