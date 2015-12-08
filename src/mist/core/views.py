@@ -39,7 +39,7 @@ from mist.core.helpers import user_from_field, user_from_uuid
 from mist.core.helpers import params_from_request, ip_from_request
 from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
-from mist.core.helpers import get_rand_token
+from mist.core.helpers import get_secure_rand_token
 from mist.core.helpers import has_beta_access
 
 from mist.core.model import User, Promo, Plan, Cloud
@@ -912,7 +912,7 @@ def register(request):
         user.last_name = name[1] if len(name) > 1 else ''
         user.registration_date = time()
         user.status = 'pending'
-        user.activation_key = get_rand_token()
+        user.activation_key = get_secure_rand_token()
         user.selected_plan = selected_plan
         user.create()
 
@@ -955,7 +955,7 @@ def confirm(request):
     if not user.status == 'pending' or user.password:
         return HTTPFound('/#alreadyconfirmed')
 
-    token = get_rand_token()
+    token = get_secure_rand_token()
     key = encrypt("%s:%s" % (token, user.email), config.SECRET)
     with user.lock_n_load():
         user.password_set_token = token
@@ -985,7 +985,7 @@ def forgot_password(request):
     if user.status != 'confirmed':
         raise MethodNotAllowedError()
 
-    token = get_rand_token()
+    token = get_secure_rand_token()
     with user.lock_n_load():
         user.password_reset_token = token
         user.password_reset_token_created = time()
