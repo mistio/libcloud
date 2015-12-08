@@ -9,7 +9,7 @@ Feature: Scripts
 
   @create-script
   Scenario: Add script
-  When I visit the Scripts page after the counter has loaded
+  When I visit the Scripts page after the Images counter has loaded
   And I click the button "Add Script"
   Then I expect for "add-script" panel to appear within max 4 seconds
   And I type "mytestscript" in input with id "script-name"
