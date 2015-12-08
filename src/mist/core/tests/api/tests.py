@@ -1,6 +1,5 @@
 import sys
 import json
-import ipdb
 import pprint
 import requests
 
@@ -349,7 +348,6 @@ class RandomTokenGeneratorTest(TestCase):
               "tokens is at least %s" % min_hamming_distance
         for i in range(1, len(tokens)):
             if self.hammingDistance(tokens[i-1], tokens[i]) < min_hamming_distance:
-                ipdb.set_trace()
                 raise ValueError
 
 
