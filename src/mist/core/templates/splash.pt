@@ -52,13 +52,14 @@
 	<meta name="msapplication-TileImage" content="core/images/favicons/mstile-144x144.png">
 	<meta name="theme-color" content="#ffffff">
 
-    <script>
+    <script tal:condition="google_analytics_id|nothing" tal:define="ANALYTICS_ID string:${google_analytics_id|nothing}">
       (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
       (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
       m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
       })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
 
-      ga('create', 'UA-30476788-6', 'mist.io');
+      ga('create', '${ANALYTICS_ID}', 'mist.io');
+
       ga('require', 'linkid', 'linkid.js');
       ga('require', 'displayfeatures');
       ga('send', 'pageview');
@@ -95,7 +96,7 @@
         <div id="nav-container" class="navbar-fixed">
             <nav class="white" role="navigation">
                 <div class="nav-wrapper container">
-                    <a id="logo-container" href="/" class="brand-logo"></a>
+                    <a id="logo-container" href="/" class="brand-logo"><img src="core/images/logo.svg"/></a>
                     <ul class="right hide-on-med-and-down">
                         <li><a href="/about" class="waves-effect waves-light">About</a></li>
                         <li><a href="/pricing" class="waves-effect waves-light">Pricing</a></li>

@@ -643,6 +643,7 @@ def about(request):
         'privacy_policy': config.PRIVACY_POLICY,
         'tos': config.TOS,
         'csrf_token': json.dumps(get_csrf_token(request)),
+        'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
         'css_build': config.CSS_BUILD,
         'js_build': config.JS_BUILD,
         'last_build': config.LAST_BUILD
@@ -656,6 +657,7 @@ def pledge(request):
         'privacy_policy': config.PRIVACY_POLICY,
         'tos': config.TOS,
         'csrf_token': json.dumps(get_csrf_token(request)),
+        'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
         'css_build': config.CSS_BUILD,
         'js_build': config.JS_BUILD,
         'last_build': config.LAST_BUILD
@@ -670,6 +672,7 @@ def pricing(request):
         'privacy_policy': config.PRIVACY_POLICY,
         'tos': config.TOS,
         'csrf_token': json.dumps(get_csrf_token(request)),
+        'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
         'css_build': config.CSS_BUILD,
         'js_build': config.JS_BUILD,
         'last_build': config.LAST_BUILD
@@ -716,6 +719,7 @@ def home(request):
             'tos': config.TOS,
             'token': token,
             'csrf_token': json.dumps(get_csrf_token(request)),
+            'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
             'signup': (token and 1 or 0),
             'css_build': config.CSS_BUILD,
             'js_build': config.JS_BUILD,
@@ -1120,7 +1124,10 @@ def set_password(request):
     key = params.get('key', '')
     if not key:
         raise RequiredParameterMissingError('key')
-    (token, email) = decrypt(key, config.SECRET).split(':')
+    try:
+        (token, email) = decrypt(key, config.SECRET).split(':')
+    except:
+        raise BadRequestError("invalid password token.")
     user = user_from_email(email)
     if user.status != 'pending':
         raise ForbiddenError("Already confirmed and password set.")
