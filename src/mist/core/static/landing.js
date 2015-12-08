@@ -378,7 +378,7 @@ var Mist = {
             invalidHandler: function (event, validator) {
                 var errors = validator.numberOfInvalids();
                 if (errors > 0) {
-                    Materialize.toast('Please enter valid data!', 4000);
+                    Mist.showErrors($('#loginForm'), 'Please enter valid data!');
                 }
             },
             submitHandler : function (form) {
@@ -389,7 +389,7 @@ var Mist = {
                     service  = Mist.service,
                     returnTo = Mist.returnTo;
 
-                myform.find('.help-block').remove();
+                Mist.hideErrors(myform);
 
                 $.ajax({
                     url       : '/login',
@@ -421,10 +421,9 @@ var Mist = {
                     },
                     error     : function (jqXHR) {
                         if (jqXHR.status == 401) {
-                            Materialize.toast('Authentication failed!', 4000);
-                        }
-                        else {
-                            Materialize.toast(jqXHR.responseText, 4000);
+                            Mist.showErrors(myform, 'Authentication failed!');
+                        } else {
+                            Mist.showErrors(myform, jqXHR.responseText);
                         }
                     },
                     beforeSend: function () {
@@ -496,7 +495,7 @@ var Mist = {
             invalidHandler: function (event, validator) {
                 var errors = validator.numberOfInvalids();
                 if (errors > 0) {
-                    Materialize.toast('Please enter valid data!', 4000);
+                    Mist.showErrors($('#passwordSetForm'), 'Please enter valid data!');
                 }
             },
             submitHandler : function (form) {
@@ -505,7 +504,7 @@ var Mist = {
                     key      = Mist.key,
                     inputs   = myform.find('input, button');
 
-                myform.find('.help-block').remove();
+                Mist.hideErrors(myform);
 
                 $.ajax({
                     url       : '/set_password',
@@ -538,12 +537,12 @@ var Mist = {
                     error     : function (jqXHR) {
 
                         // Show errors
-                        if (jqXHR.status == 400){
-                            Materialize.toast('Bad request!', 4000);
+                        if (jqXHR.status == 400) {
+                            Mist.showErrors(myform, 'Bad request!');
                         } else if (jqXHR.status == 405) {
-                            Materialize.toast('User not activated!', 4000);
+                            Mist.showErrors(myform, 'User not activated!');
                         } else {
-                            Materialize.toast('Error while sending request!', 4000);
+                            Mist.showErrors(myform, 'Error while sending request!');
                         }
                     },
                     beforeSend: function () {
@@ -615,7 +614,7 @@ var Mist = {
             invalidHandler: function (event, validator) {
                 var errors = validator.numberOfInvalids();
                 if (errors > 0) {
-                    Materialize.toast('Please enter valid data!', 4000);
+                    Mist.showErrors($('#passwordResetForm'), 'Please enter valid data!');
                 }
             },
             submitHandler : function (form) {
@@ -624,7 +623,7 @@ var Mist = {
                     key      = Mist.key,
                     inputs   = myform.find('input, button');
 
-                myform.find('.help-block').remove();
+                Mist.hideErrors(myform);
 
                 $.ajax({
                     url       : '/reset_password',
@@ -643,13 +642,11 @@ var Mist = {
                     error     : function (jqXHR) {
                         // Show errors
                         if (jqXHR.status == 400) {
-                            Materialize.toast('Bad request!', 4000);
-                        }
-                        else if (jqXHR.status == 405) {
-                            Materialize.toast('User not activated!', 4000);
-                        }
-                        else {
-                            Materialize.toast('Error while sending request!', 4000);
+                            Mist.showErrors(myform, 'Bad request!');
+                        } else if (jqXHR.status == 405) {
+                            Mist.showErrors(myform, 'User not activated!');
+                        } else {
+                            Mist.showErrors(myform, 'Error while sending request!');
                         }
                     },
                     beforeSend: function () {
@@ -699,7 +696,7 @@ var Mist = {
             invalidHandler: function (event, validator) {
                 var errors = validator.numberOfInvalids();
                 if (errors > 0) {
-                    Materialize.toast('Please enter valid data!', 4000);
+                    Mist.showErrors($('#passwordRequestForm'), 'Please enter valid data!');
                 }
             },
             submitHandler : function (form) {
@@ -707,7 +704,7 @@ var Mist = {
                     email  = myform.find('input[name="email"]').val().trim(),
                     inputs = myform.find('input, button');
 
-                myform.find('.help-block').remove();
+                Mist.hideErrors(myform);
 
                 $.ajax({
                     url       : '/forgot',
@@ -727,13 +724,11 @@ var Mist = {
                     },
                     error     : function (jqXHR, textStatus, errorThrown) {
                         if (jqXHR.status == 400) {
-                            Materialize.toast('Bad request!', 4000);
-                        }
-                        else if (jqXHR.status == 405) {
-                            Materialize.toast('User not activated!', 4000);
-                        }
-                        else {
-                            Materialize.toast('Error while sending request!', 4000);
+                            Mist.showErrors(myform, 'Bad request!');
+                        } else if (jqXHR.status == 405) {
+                            Mist.showErrors(myform, 'User not activated!');
+                        } else {
+                            Mist.showErrors(myform, 'Error while sending request!');
                         }
                     },
                     beforeSend: function () {
