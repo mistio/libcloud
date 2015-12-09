@@ -47,14 +47,8 @@ define('app/controllers/tokens', ['ember'],
                 this.newToken.clear();
             },
 
-            reload: function() {
-                this.set('model', []);
-                this.load();
-            },
-
             removeToken: function(id) {
-                Mist.tokens = Mist.tokens.rejectBy("id", id)
-                this.reload()
+                this.set('model',this.model.rejectBy("id",id))
             },
 
             revokeToken: function(id) {

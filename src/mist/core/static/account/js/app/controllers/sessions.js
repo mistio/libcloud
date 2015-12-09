@@ -33,14 +33,9 @@ define('app/controllers/sessions', ['ember'],
 
             }.on('init'),
 
-            reload: function() {
-                this.set('model', []);
-                this.load();
-            },
 
             removeSession: function(id) {
-                Mist.sessions = Mist.sessions.rejectBy("id",id)
-                this.reload()
+                this.set('model',this.model.rejectBy("id",id))
             },
 
             revokeSession: function(id) {
