@@ -1018,10 +1018,14 @@ def test_mist_openid_store():
     testStore(oidstore.OpenIdMistStore())
 
 
-test_functions = [test_mist_openid_store]
+test_functions = [
+    # test_mist_openid_store
+]
 
-test_classes = [MistCoreApiTokenTests,
-                MistCoreApiTokenMigrationTests]
+test_classes = [
+    MistCoreApiTokenTests,
+    MistCoreApiTokenMigrationTests
+]
 
 
 def mist_core_tests():
