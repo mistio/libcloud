@@ -12,8 +12,8 @@ var loadApp = function(
                     NotificationController,
                     DetailsController,
                     SubscriptionController,
-                    TokensController,
                     SessionsController,
+                    TokensController,
                     FeedbackController) {
 
     // Hide error boxes on page unload
