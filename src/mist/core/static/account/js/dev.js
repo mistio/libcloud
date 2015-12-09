@@ -98,7 +98,6 @@ var loadFiles = function (callback) {
         'app/controllers/sessions',
         'app/controllers/tokens',
 
-
         'app/helpers/isEqual',
         'app/helpers/isContained'
     ], callback);

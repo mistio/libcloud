@@ -27,7 +27,7 @@ var loadApp = function(
     window.Mist  = App;
 
     // Globals
-    App.set('plans', PLANS ? PLANS : []);
+    App.set('plans', PLANS || []);
     App.set('email', EMAIL);
     App.set('firstName', FIRST_NAME);
     App.set('lastName', LAST_NAME);
@@ -36,9 +36,9 @@ var loadApp = function(
     App.set('number_of_people', NUMBER_OF_PEOPLE);
     App.set('company_name', COMPANY_NAME);
     App.set('current_plan', CURRENT_PLAN);
-    App.set('plan_records', USER_PLANS ? USER_PLANS : []);
-    App.set('sessions', window.SESSIONS || []);
-    App.set('tokens', window.TOKENS || []);
+    App.set('plan_records', USER_PLANS || []);
+    App.set('sessions', SESSIONS || []);
+    App.set('tokens', TOKENS || []);
     App.set('mon_count', MON_COUNT);
     App.set('promo_codes', PROMO_CODES);
     App.set('isClientMobile',
