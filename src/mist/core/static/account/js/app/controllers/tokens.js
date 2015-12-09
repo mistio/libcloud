@@ -9,19 +9,24 @@ define('app/controllers/tokens', ['ember'],
 
             model: [],
             newToken: Ember.Object.create({
+                id: null,
                 name: null,
                 value: null,
-                clear: function () {
+                clear: function() {
                     this.setProperties({
+                        id: null,
                         name: null,
                         value: null
                     });
                 }
             }),
+            passwordCurrent: null,
+            formReady: null,
+            savingToken: null,
 
             load: function() {
-
                 var that = this;
+                that.tokensReadyObserver();
 
                 // Creating the plans into an ember.run.next loop
                 // because the models' init function needs to access
@@ -30,8 +35,8 @@ define('app/controllers/tokens', ['ember'],
                     Mist.tokens.forEach(function(token, index) {
                         token.weightIndex = index;
 
-                        created_at = token.created_at.split(" ").join("T")+"Z"
-                        last_accessed_at = token.last_accessed_at.split(" ").join("T")+"Z"
+                        created_at = token.created_at.split(" ").join("T") + "Z"
+                        last_accessed_at = token.last_accessed_at.split(" ").join("T") + "Z"
                         token.created_at = new Date(created_at).toString()
                         token.last_accessed_at = new Date(last_accessed_at).toString()
                         token.created_at = new Date(token.created_at).getTimeFromNow()
@@ -45,46 +50,90 @@ define('app/controllers/tokens', ['ember'],
 
             clear: function() {
                 this.newToken.clear();
-            },
-
-            removeToken: function(id) {
-                this.set('model',this.model.rejectBy("id",id))
-            },
-
-            revokeToken: function(id) {
-                Mist.ajax.DELETE('/tokens', {
-                    'id': id
-                 })
-                .success(function() {
-                    Mist.notificationController.notify('Api token revoked');
-                    Mist.tokensController.removeToken(id)
-                })
-                .error(function(message) {
-                    Mist.notificationController.notify('An error occured: ' + message);
+                this.setProperties({
+                    'passwordCurrent': null,
+                    'formReady': false
                 });
-
-            },
-
-            createToken: function() {
-                name = Mist.tokensController.newToken.name
-
-                Mist.ajax.POST('/tokens', {
-                    'name': name
-                 })
-                .success(function(result) {
-                    Mist.notificationController.notify('Api token created');
-                    console.log(result)
-                    Mist.tokensController.newToken.set("value" , result.token);
-                })
-                .error(function(message) {
-                    Mist.notificationController.notify('An error occured: ' + message);
-                });
-
             },
 
             close: function() {
                 this.clear();
-            }
+            },
+
+            removeToken: function(id) {
+                this.set('model', this.model.rejectBy("id", id))
+            },
+
+            revokeToken: function(id) {
+                Mist.ajax.DELETE('/tokens', {
+                        'id': id
+                    })
+                    .success(function() {
+                        Mist.notificationController.notify('Api token revoked');
+                        Mist.tokensController.removeToken(id)
+                    })
+                    .error(function(message) {
+                        Mist.notificationController.notify('An error occured: ' + message);
+                    });
+
+            },
+
+            createToken: function() {
+                var that = this;
+                this.set('savingToken', true);
+                Mist.ajax.POST('/tokens', {
+                        'name': this.newToken.name,
+                        'password': this.get('passwordCurrent'),
+                        'email': EMAIL,
+                        'session.id': this._getCookie('session.id')
+                    })
+                    .success(function(result) {
+                        that.set('savingToken', true);
+                        Mist.notificationController.notify('Api token created');
+                        that._updateToken(result);
+                    })
+                    .error(function(message) {
+                        that.set('savingToken', true);
+                        Mist.notificationController.notify('An error occured: ' + message);
+                    });
+
+            },
+
+            _updateToken: function(data) {
+                Ember.run.scheduleOnce('afterRender', this, function() {
+                    this.newToken.setProperties({
+                        'id': data.id,
+                        'value': data.token
+                    });
+                });
+            },
+
+            _getCookie: function(cname) {
+                var name = cname + "=";
+                var ca = document.cookie.split(';');
+                for (var i = 0; i < ca.length; i++) {
+                    var c = ca[i];
+                    while (c.charAt(0) == ' ') c = c.substring(1);
+                    if (c.indexOf(name) == 0) return c.substring(name.length, c.length);
+                }
+                return "";
+            },
+
+            //
+            // Observers
+            //
+
+            tokensReadyObserver: function() {
+                var formReady = false;
+                if (this.newToken.name && this.passwordCurrent && this._getCookie('session.id')) {
+                    formReady = true;
+
+                    if (formReady && this.savingToken) {
+                        formReady = false;
+                    }
+                }
+                this.set('formReady', formReady);
+            }.observes('passwordCurrent', 'newToken.name'),
         });
     }
 );

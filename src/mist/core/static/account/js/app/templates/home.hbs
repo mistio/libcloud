@@ -326,7 +326,7 @@
         </div>
     </div>
 
-    <div id="token-popup" class="mid-popup" data-role="popup" data-overlay-theme="b">
+    <div id="token-popup" class="large-popup" data-role="popup" data-overlay-theme="b">
         <div class="ui-header ui-caps">
             <h1 class="ui-title">Create Token</h1>
 
@@ -338,13 +338,26 @@
                     <label for="token-name">Unique token name</label>
                     {{input value=Mist.tokensController.newToken.name id="new-token-name"}}
                 </div>
-                <div class="form-field">
-                    <label for="token-value">Copy token</label>
-                    {{input value=Mist.tokensController.newToken.value id="new-token-value" }}
+                <div class="form-field required {{if Mist.tokensController.passwordCurrent 'filled' 'empty'}}">
+                    <label for="token-password">Password</label>
+                    {{input type="password" value=Mist.tokensController.passwordCurrent id="token-password"}}
                 </div>
+
+                {{#if Mist.tokensController.newToken.value}}
+                    <div class="form-field">
+                        <label for="new-token-id">Token ID</label>
+                        {{input value=Mist.tokensController.newToken.id id="new-token-id" }}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="new-token-value">Token Value</label>
+                        {{input value=Mist.tokensController.newToken.value id="new-token-value" }}
+                    </div>
+                {{/if}}
+
                 <div class="form-field">
                     <div id="create-token">
-                        <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.newToken.name '' 'ui-state-disabled'}}">Create Token</button>
+                        <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.formReady '' 'ui-state-disabled'}}">Create Token</button>
                     </div>
                 </div>
             </form>
