@@ -53,7 +53,7 @@ from mist.core.auth.methods import user_from_request, session_from_request
 from mist.core.auth.methods import reissue_cookie_session
 from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
-from mist.core.auth.models import SessionToken, ApiToken
+from mist.core.auth.models import SessionToken, ApiToken, datetime_to_str
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -2073,6 +2073,15 @@ def create_token(request):
     new_api_token.ttl = ttl
     new_api_token.set_user(concerned_user)
     new_api_token.save()
+
+    log_event(concerned_user.email, event_type='request',
+              action='Generate new api token',
+              token_info='Id: %s, Name: %s, Token: %s...., Times out: %s' %
+                         (str(new_api_token.id),
+                          new_api_token.name,
+                          new_api_token.token[:4],
+                          datetime_to_str(new_api_token.timesout()))
+              )
 
     return {
         'id': str(new_api_token.id),
