@@ -2072,6 +2072,8 @@ def create_token(request):
     new_api_token.name = api_token_name
     new_api_token.ttl = ttl
     new_api_token.set_user(concerned_user)
+    new_api_token.ip_address = ip_from_request(request)
+    new_api_token.user_agent = request.user_agent
     new_api_token.save()
 
     log_event(concerned_user.email, event_type='request',

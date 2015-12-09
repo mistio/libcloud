@@ -72,7 +72,9 @@ def migrate_old_api_token(request):
 
         token = ApiToken(token=mist_api_token, user_id=user.get_id(),
                          name=get_random_name_for_token(user),
-                         migrated_short_token=migrated_short_token)
+                         migrated_short_token=migrated_short_token,
+                         ip_address=ip_from_request(request),
+                         user_agent=request.user_agent)
         token.save()
     return token
 
@@ -170,11 +172,18 @@ def reissue_cookie_session(request, user_id='', su='', **kwargs):
         raise Exception("Can not reissue an API token authenticated session.")
     session.invalidate()
     session.save()
-    session = SessionToken(**kwargs)
+    session = SessionToken()
     if user_id:
         session.set_user(user_id)
     if su:
         session.set_user(su, effective=True)
+    if kwargs.get('ttl') and kwargs.get('ttl') >= 0:
+        session.ttl = kwargs['ttl']
+    if kwargs.get('timeout') and kwargs.get('timeout') >= 0:
+        session.timeout = kwargs['timeout']
+    session.ip_address = ip_from_request(request)
+    session.user_agent = request.user_agent
+    session.last_accessed_at = time()
     session.save()
     request.environ['session'] = session
     return session
