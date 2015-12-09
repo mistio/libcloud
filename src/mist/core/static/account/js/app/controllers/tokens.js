@@ -1,6 +1,6 @@
 define('app/controllers/tokens', ['ember'],
     /**
-     *  Plans Controller
+     *  Tokens Controller
      *
      *  @returns Class
      */

@@ -1,6 +1,6 @@
 define('app/controllers/sessions', ['ember'],
     /**
-     *  Plans Controller
+     *  Sessions Controller
      *
      *  @returns Class
      */
@@ -8,7 +8,6 @@ define('app/controllers/sessions', ['ember'],
         return Ember.Object.extend({
 
             model: [],
-
             load: function() {
 
                 var that = this;
@@ -16,6 +15,7 @@ define('app/controllers/sessions', ['ember'],
                 // Creating the plans into an ember.run.next loop
                 // because the models' init function needs to access
                 // the plansController
+                console.log(that)
                 Ember.run.next(function() {
                     Mist.sessions.forEach(function(session, index) {
                         session.weightIndex = index;
