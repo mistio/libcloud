@@ -67,7 +67,10 @@ class AuthToken(me.Document):
         if self.user_id:
             user = User()
             try:
-                user.get_from_id(effective and self.su or self.user_id)
+                if effective and self.su:
+                    user.get_from_id(self.su)
+                else:
+                    user.get_from_id(self.user_id)
                 return user
             except UserNotFoundError:
                 pass
