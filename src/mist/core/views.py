@@ -847,7 +847,7 @@ def login_get(request):
         }
 
 
-@view_config(route_name='logout')
+@view_config(route_name='logout', request_method=('GET', 'POST'))
 def logout(request):
     """
     User logs out.
@@ -855,13 +855,16 @@ def logout(request):
     """
     user = user_from_request(request)
     session = session_from_request(request)
+    if isinstance(session, ApiToken):
+        raise ForbiddenError('If you wish to revoke a token use the /tokens'
+                             ' path')
     real_user = session.get_user(effective=False)
     if user != real_user:
         log.warn("Su logout")
         reissue_cookie_session(request, real_user)
     else:
         reissue_cookie_session(request)
-        log_event(user.email, 'request', action='logout')
+    log_event(email=user.email, event_type='request', action='logout')
     ibm_marketplace_redirect = session.context.get('from_ibm')
     if user.is_ibm_user and ibm_marketplace_redirect:
         raise RedirectError(config.IBM_MARKETPLACE_URL)
@@ -996,11 +999,17 @@ def forgot_password(request):
                    user.password_reset_token_ip_addr,
                    config.CORE_URI)
     if not send_email(subject, body, email):
+        log.info("Failed to send email to user %s for forgot password link" %
+                 user.email)
+        log_event(email=email, event_type='request', action='forgot password',
+                  error='Failure to send email')
         raise ServiceUnavailableError()
+    log.info("Sent email to user %s\n%s" % (email, body))
+    log_event(email=email, event_type='request', action='forgot password')
     return OK
 
 
-@view_config(route_name='reset_password')
+@view_config(route_name='reset_password', request_method=('GET', 'POST'))
 def reset_password(request):
     """
     User visits reset password form and posts his email address
@@ -1052,7 +1061,7 @@ def reset_password(request):
     raise BadRequestError("Bad method %s" % request.method)
 
 
-@view_config(route_name='set_password')
+@view_config(route_name='set_password', request_method=('GET', 'POST'))
 def set_password(request):
     """User visits confirm link and sets password."""
     params = params_from_request(request)
