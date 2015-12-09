@@ -2090,6 +2090,9 @@ def create_token(request):
         'name': new_api_token.name,
         'token': new_api_token.token,
         'current_plan': curr_plan_as_dict(concerned_user),
+        'created_at': new_api_token.created_at,
+        'last_accessed_at': new_api_token.last_accessed_at,
+        'ttl': new_api_token.ttl,
         'user_details': {
             'name': "%s %s" % (concerned_user.first_name, concerned_user.last_name),
             'company_name': concerned_user.feedback.company_name,
