@@ -167,14 +167,28 @@ def reissue_cookie_session(request, user_id='', su='', **kwargs):
     Params `user_id` and `su` can be instances of `User`, `user_id`s or emails.
 
     """
+    # First invalidate the current empty session
     session = session_from_request(request)
     if not isinstance(session, SessionToken):
-        raise Exception("Can not reissue an API token authenticated session.")
+        raise Exception("Can not reissue an API token session.")
     session.invalidate()
     session.save()
+
+    # Then search if there are previous sessions from the same ip and user agent
+    # and invalidate them too.
+    # this could potentially cause problems so it's commented out for now
+    # other_sessions = SessionToken.objects(ip_address=ip_from_request(request),
+    #                                       user_agent=request.user_agent)
+    #
+    # for session in other_sessions:
+    #     if session.is_valid():
+    #         session.invalidate()
+    #         session.save()
+
+    # And then issue the new session
     session = SessionToken()
     if user_id:
-        session.set_user(user_id)
+        session.set_user(user_id, effective=False)
     if su:
         session.set_user(su, effective=True)
     if kwargs.get('ttl') and kwargs.get('ttl') >= 0:
@@ -183,7 +197,6 @@ def reissue_cookie_session(request, user_id='', su='', **kwargs):
         session.timeout = kwargs['timeout']
     session.ip_address = ip_from_request(request)
     session.user_agent = request.user_agent
-    session.last_accessed_at = time()
     session.save()
     request.environ['session'] = session
     return session
