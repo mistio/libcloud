@@ -24,7 +24,7 @@ class AuthToken(me.Document):
     user_id = me.StringField()
     su = me.StringField()
 
-    created_at = me.DateTimeField(default=datetime.now)
+    created_at = me.DateTimeField(default=datetime.utcnow)
     ttl = me.IntField(min_value=0, default=0)
 
     last_accessed_at = me.DateTimeField()
@@ -44,14 +44,14 @@ class AuthToken(me.Document):
             return self.created_at + timedelta(seconds=self.ttl)
 
     def is_expired(self):
-        return self.ttl and self.expires() < datetime.now()
+        return self.ttl and self.expires() < datetime.utcnow()
 
     def timesout(self):
         if self.timeout:
             return self.last_accessed_at + timedelta(seconds=self.timeout)
 
     def is_timedout(self):
-        return self.timeout and self.timesout() < datetime.now()
+        return self.timeout and self.timesout() < datetime.utcnow()
 
     def is_valid(self):
         return not (self.revoked or self.is_expired() or self.is_timedout())
@@ -60,7 +60,7 @@ class AuthToken(me.Document):
         self.revoked = True
 
     def touch(self):
-        self.last_accessed_at = datetime.now()
+        self.last_accessed_at = datetime.utcnow()
 
     def get_user(self, effective=True):
         """Return `su` user, if `effective` else `user`"""
@@ -129,7 +129,7 @@ class ApiToken(AuthToken):
             'ip_address': self.ip_address,
             'user_agent': self.user_agent,
             'ttl': self.ttl,
-            'token': self.token[:4]+"..."
+            'token': self.token[:4] + "..."
         }
 
 

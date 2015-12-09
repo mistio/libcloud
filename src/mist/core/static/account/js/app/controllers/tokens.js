@@ -29,6 +29,14 @@ define('app/controllers/tokens', ['ember'],
                 Ember.run.next(function() {
                     Mist.tokens.forEach(function(token, index) {
                         token.weightIndex = index;
+
+                        created_at = token.created_at.split(" ").join("T")+"Z"
+                        last_accessed_at = token.last_accessed_at.split(" ").join("T")+"Z"
+                        token.created_at = new Date(created_at).toString()
+                        token.last_accessed_at = new Date(last_accessed_at).toString()
+                        token.created_at = new Date(token.created_at).getTimeFromNow()
+                        token.last_accessed_at = new Date(token.last_accessed_at).getTimeFromNow()
+
                         that.model.pushObject(token);
                     });
                 });
