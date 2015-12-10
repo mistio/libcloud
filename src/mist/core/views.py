@@ -1993,7 +1993,10 @@ def list_tokens(request):
     tokens_list = []
     for token in api_tokens:
         if token.is_valid():
-            tokens_list.append(token.get_public_view())
+            token_view = token.get_public_view()
+            if token_view['last_accessed_at'] == 'None':
+                token_view['last_accessed_at'] = 'Never'
+            tokens_list.append(token_view)
     return tokens_list
 
 
