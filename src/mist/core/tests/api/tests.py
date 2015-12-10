@@ -192,7 +192,7 @@ class MistCoreApiTokenTests(TestCase):
         print "\n>>>  POSTing /su with api token. Should get forbidden error"
         response = self.core.su(api_token=self.context['api_token']).get()
 
-        self.assertEqual(response.status_code, requests.codes.unauthorized)
+        self.assertEqual(response.status_code, requests.codes.forbidden)
         print "Response was %s" % response.content
         print "Success!!!!"
         print "============================================================"
