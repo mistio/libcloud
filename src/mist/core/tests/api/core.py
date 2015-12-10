@@ -17,13 +17,16 @@ class MistCoreApi(MistIoApi):
         req = MistRequests(uri=self.uri + '/logout', cookie=cookie, csrf=csrf)
         return req
 
-    def check_auth(self, email='', password='', api_token_name='',
+    def check_auth(self, email, password='', api_token_name='', ttl='',
                    api_token=None):
-        req = MistRequests(uri=self.uri + '/auth', data={
-            'email': email,
-            'password': password,
-            'name': api_token_name
-        }, api_token=api_token)
+        data = {'email': email}
+        if password:
+            data.update({'password': password})
+        if api_token_name:
+            data.update({'name': api_token_name})
+        if ttl:
+            data.update({'ttl': ttl})
+        req = MistRequests(uri=self.uri + '/auth', data=data, api_token=api_token)
         req.get = req.unavailable_api_call
         req.delete = req.unavailable_api_call
         req.put = req.unavailable_api_call

@@ -2,6 +2,7 @@ import sys
 import json
 import pprint
 import requests
+import collections
 
 from time import sleep
 from mist.core.helpers import user_from_email
@@ -13,6 +14,8 @@ from unittest import FunctionTestCase, TestCase, main as unittest_main, skip, \
 
 from mist.core.auth import oidstore
 from mist.core.tests.api.openidstoretest import testStore
+
+from mist.core.tests.gui.features.steps.user_access import given_user
 
 try:
     from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR, \
@@ -47,6 +50,14 @@ class MistCoreApiTokenTests(TestCase):
         print "\n============================================================"
         print "\n>>>  POSTing /auth to get a token with empty creds:"
         response = self.core.check_auth(email='', password='').post()
+
+        self.assertEqual(response.status_code,
+                         requests.codes.bad_request,
+                         msg=response.content)
+
+        print "\n============================================================"
+        print "\n>>>  POSTing /auth to get a token with no pswd:"
+        response = self.core.check_auth(email=EMAIL, password='').post()
 
         self.assertEqual(response.status_code,
                          requests.codes.bad_request,
@@ -199,7 +210,57 @@ class MistCoreApiTokenTests(TestCase):
         print "Success!!!!"
         print "============================================================"
 
-    def test_008_revokeApiToken(self):
+    def test_008_testApiTokenCreationForOauthUser(self):
+        print "\n============================================================"
+        print "\n>>>  Removing password from user %s" % EMAIL
+        user = user_from_email(EMAIL)
+        with user.lock_n_load():
+            user.password = ''
+            user.save()
+
+        print "\n>>>  POSTing /auth with password. Should fail"
+        response = self.core.check_auth(email=EMAIL, password=PASSWORD1,
+                                        ttl=10).post()
+
+        self.assertEqual(response.status_code, requests.codes.unauthorized)
+
+        print "Success!!!!"
+        print "============================================================"
+
+
+        print "\n>>>  POSTing /auth with no password. Should be fail because " \
+              "there is no token"
+        response = self.core.check_auth(email=EMAIL, password='',
+                                        ttl=10).post()
+
+        self.assertEqual(response.status_code, requests.codes.bad_request)
+
+        print "\n>>>  POSTing /auth with no password. Should be fine"
+        response = self.core.check_auth(email=EMAIL, password='',
+                                        api_token=self.context['api_token'],
+                                        ttl=10).post()
+
+        self.assertEqual(response.status_code, requests.codes.ok)
+
+        new_token = dict()
+        new_token['api_token'] = response.json().get('token', None)
+        new_token['api_token_name'] = response.json().get('name', None)
+        new_token['api_token_id'] = response.json().get('id', None)
+
+        self.assertIsNotNone(new_token['api_token'])
+        self.assertIsNotNone(new_token['api_token_id'])
+        self.assertIsNotNone(new_token['api_token_name'])
+
+        print "\n>>>  POSTing /ping to see that new token works fine"
+        response = self.core.ping(api_token=new_token['api_token']).post()
+
+        self.assertEqual(response.status_code, requests.codes.ok)
+        self.assertEqual(EMAIL, response.json().get('hello'))
+
+        print "Success!!!!"
+        print "============================================================"
+
+    def test_009_revokeApiToken(self):
         print "\n>>>  DELETEing /tokens for original ApiToken i got"
 
         response = self.core.revoke_token(api_token=self.context['api_token'],
@@ -209,7 +270,7 @@ class MistCoreApiTokenTests(TestCase):
         print "Success!!!!"
         print "============================================================"
 
-    def test_009_failCreateTokenWithRevokedApiToken(self):
+    def test_010_failCreateTokenWithRevokedApiToken(self):
         print "\n============================================================"
         print "\n>>>  POSTing /auth to make sure that token has been revoked"
 
@@ -222,7 +283,7 @@ class MistCoreApiTokenTests(TestCase):
         print "Success!!!!"
         print "============================================================"
 
-    def test_010_failListTokensWithRevokedApiToken(self):
+    def test_011_failListTokensWithRevokedApiToken(self):
         print "\n============================================================"
         print "\n>>>  POSTing /auth to make sure"
         response = self.core.list_tokens(api_token=self.context['api_token']).get()
@@ -232,7 +293,7 @@ class MistCoreApiTokenTests(TestCase):
         print "Success!!!!"
         print "============================================================"
 
-    def test_011_failRevokeTokenWithRevokedApiToken(self):
+    def test_012_failRevokeTokenWithRevokedApiToken(self):
         print "\n============================================================"
         print "\n>>>  DELETEing /auth for revoked token"
         response = self.core.revoke_token(api_token=self.context['api_token'],
@@ -243,7 +304,7 @@ class MistCoreApiTokenTests(TestCase):
         print "Success!!!!"
         print "============================================================"
 
-    def test_012_failRevokeTokenWithNoApiToken(self):
+    def test_013_failRevokeTokenWithNoApiToken(self):
         print "\n============================================================"
         print "\n>>>  DELETEing /auth for revoked token"
         response = self.core.revoke_token(api_token=self.context['api_token'],
@@ -1038,6 +1099,9 @@ def mist_core_tests():
     return test_suite
 
 if __name__ == '__main__':
+    MockContext = collections.namedtuple('MockContext', ['mist_config'])
+    context = MockContext({'EMAIL': EMAIL, 'PASSWORD1': PASSWORD1})
+    given_user(context)
     suite = mist_core_tests()
     runner = TextTestRunner(failfast=True)
     result = runner.run(suite)
