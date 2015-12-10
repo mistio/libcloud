@@ -234,7 +234,7 @@
                         <span class="session-action">Action</span>
                     </div>
                     {{#each Mist.sessionsController.model as |session|}}
-                        {{component "session-item" session=session}}
+                        {{component "session-item" session=session class="session-record"}}
                     {{/each}}
                 </div>
             </div>
@@ -257,7 +257,7 @@
                         <span class="token-action">Action</span>
                     </div>
                     {{#each Mist.tokensController.model as |token|}}
-                        {{component "token-item" token=token}}
+                        {{component "token-item" token=token class="token-record"}}
                     {{/each}}
                 {{/if}}
 
