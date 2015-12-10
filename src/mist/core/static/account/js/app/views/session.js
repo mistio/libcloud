@@ -16,6 +16,14 @@ define('app/views/session', ['ember'],
             layoutName: 'session',
             session: null,
 
+            //
+            // Actions
+            //
+            actions: {
+                revokeSession: function(id) {
+                    Mist.sessionsController.revokeSession(id);
+                }
+            }
         });
     }
 )
