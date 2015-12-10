@@ -10,13 +10,15 @@ var loadApp = function(
                     MessageBox,
                     Session,
                     Token,
+                    Dialog,
                     PlansController,
                     NotificationController,
                     DetailsController,
                     SubscriptionController,
                     SessionsController,
                     TokensController,
-                    FeedbackController) {
+                    FeedbackController,
+                    DialogController) {
 
     // Hide error boxes on page unload
     window.onbeforeunload = function() {
@@ -63,6 +65,7 @@ var loadApp = function(
     App.set('subscriptionController', SubscriptionController.create());
     App.set('sessionsController', SessionsController.create());
     App.set('tokensController', TokensController.create());
+    App.set('dialogController', DialogController.create());
 
     App.Router.map(function() {
         this.route('account');

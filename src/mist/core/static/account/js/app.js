@@ -90,6 +90,7 @@ var loadFiles = function(callback) {
         'app/views/messagebox',
         'app/views/session',
         'app/views/token',
+        'app/views/dialog',
 
         'app/controllers/plans',
         'app/controllers/notification',
@@ -98,6 +99,7 @@ var loadFiles = function(callback) {
         'app/controllers/sessions',
         'app/controllers/tokens',
         'app/controllers/feedback',
+        'app/controllers/dialog',
 
         'app/helpers/isEqual',
         'app/helpers/isContained'

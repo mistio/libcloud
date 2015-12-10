@@ -29,7 +29,20 @@ define('app/views/session', ['ember'],
             //
             actions: {
                 revokeSession: function(id) {
-                    Mist.sessionsController.revokeSession(id);
+                    Mist.dialogController.open({
+                        type: DIALOG_TYPES.YES_NO,
+                        head: 'Revoke session',
+                        body: [
+                            {
+                                paragraph: 'Are you sure you want to revoke this session?'
+                            }
+                        ],
+                        callback: function (didConfirm) {
+                            if (didConfirm) {
+                                Mist.sessionsController.revokeSession(id);
+                            }
+                        }
+                    });
                 }
             }
         });

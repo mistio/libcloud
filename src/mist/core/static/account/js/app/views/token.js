@@ -34,7 +34,22 @@ define('app/views/token', ['ember'],
             //
             actions: {
                 revokeToken: function(id) {
-                    Mist.tokensController.revokeToken(id);
+                    var token = Mist.tokensController.getToken(id);
+
+                    Mist.dialogController.open({
+                        type: DIALOG_TYPES.YES_NO,
+                        head: 'Revoke token',
+                        body: [
+                            {
+                                paragraph: 'Are you sure you want to revoke this token: "' + token.name + '" ?'
+                            }
+                        ],
+                        callback: function (didConfirm) {
+                            if (didConfirm) {
+                                Mist.tokensController.revokeToken(id);
+                            }
+                        }
+                    });
                 }
             }
         });

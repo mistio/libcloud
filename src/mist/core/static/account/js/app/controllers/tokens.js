@@ -48,6 +48,12 @@ define('app/controllers/tokens', ['ember'],
                 this.clear();
             },
 
+            getToken: function(id) {
+                var token = this.get('model').findBy('id', id);
+
+                return token;
+            },
+
             removeToken: function(id) {
                 this.set('model', this.model.rejectBy("id", id))
             },
@@ -67,24 +73,25 @@ define('app/controllers/tokens', ['ember'],
             },
 
             createToken: function() {
-                var that = this;
-                this.set('savingToken', true);
-                Mist.ajax.POST('/tokens', {
-                        'name': this.newToken.name,
-                        'password': this.get('passwordCurrent'),
-                        'email': EMAIL,
-                        'session.id': this._getCookie('session.id')
-                    })
-                    .success(function(result) {
-                        that.set('savingToken', false);
-                        Mist.notificationController.notify('Api token created');
-                        that._updateToken(result);
-                    })
-                    .error(function(message) {
-                        that.set('savingToken', false);
-                        Mist.notificationController.notify('An error occured: ' + message);
-                    });
-
+                if (this.formReady) {
+                    var that = this;
+                    this.set('savingToken', true);
+                    Mist.ajax.POST('/tokens', {
+                            'name': this.newToken.name,
+                            'password': this.get('passwordCurrent'),
+                            'email': EMAIL,
+                            'session.id': this._getCookie('session.id')
+                        })
+                        .success(function(result) {
+                            that.set('savingToken', false);
+                            Mist.notificationController.notify('Api token created');
+                            that._updateToken(result);
+                        })
+                        .error(function(message) {
+                            that.set('savingToken', false);
+                            Mist.notificationController.notify('An error occured: ' + message);
+                        });
+                }
             },
 
             _renderFields: function() {
