@@ -133,7 +133,6 @@ class MistCoreApiTokenTests(TestCase):
         print "\n>>>  POSTing /tokens to create another short lived ApiToken"
         response = self.core.create_token(email=EMAIL, password=PASSWORD1,
                                           api_token=self.context['api_token'],
-                                          new_api_token_name='second_test_api_token',
                                           ttl=10).post()
         self.assertEqual(response.status_code, requests.codes.ok)
 

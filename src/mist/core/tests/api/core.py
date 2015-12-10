@@ -36,13 +36,15 @@ class MistCoreApi(MistIoApi):
         req.put = req.unavailable_api_call
         return req
 
-    def create_token(self, email, password, api_token, new_api_token_name, ttl):
-        req = MistRequests(uri=self.uri + '/tokens', data={
+    def create_token(self, email, password, api_token, ttl, new_api_token_name=None):
+        data = {
             'email': email,
             'password': password,
-            'name': new_api_token_name,
             'ttl': ttl
-        }, api_token=api_token)
+        }
+        if new_api_token_name:
+            data.update({'name': new_api_token_name})
+        req = MistRequests(uri=self.uri + '/tokens', data=data, api_token=api_token)
         req.get = req.unavailable_api_call
         req.delete = req.unavailable_api_call
         req.put = req.unavailable_api_call
