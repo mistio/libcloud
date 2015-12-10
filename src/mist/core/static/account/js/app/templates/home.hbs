@@ -347,7 +347,7 @@
 
                 <div class="form-field">
                     <label for="new-token-value">Token Value</label>
-                    {{input value=Mist.tokensController.newToken.value id="new-token-value" }}
+                    {{textarea value=Mist.tokensController.newToken.value id="new-token-value" }}
                 </div>
             {{else}}
                 <form {{action "createToken" on="submit" target=view}}>

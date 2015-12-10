@@ -535,6 +535,10 @@
     padding: 0 !important;
 }
 
+#new-token-value {
+    min-height: 70px;
+}
+
 #active-tokens .token-record {
     padding-bottom: 10px;
     padding-left: 10px;
