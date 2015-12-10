@@ -15,6 +15,14 @@ define('app/views/session', ['ember'],
             //
             layoutName: 'session',
             session: null,
+            createdTime: Ember.computed('session.created_at', function() {
+                var created_at = this.get('session.created_at').split(" ").join("T") + "Z";
+                return  new Date(new Date(created_at).toString()).getTimeFromNow();
+            }),
+            accessedTime: Ember.computed('session.last_accessed_at', function() {
+                var accessed_at = this.get('session.last_accessed_at').split(" ").join("T") + "Z";
+                return  new Date(new Date(accessed_at).toString()).getTimeFromNow();
+            }),
 
             //
             // Actions
