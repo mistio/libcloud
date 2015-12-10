@@ -74,6 +74,7 @@ class AuthToken(me.Document):
                 return user
             except UserNotFoundError:
                 pass
+        return None
 
     def set_user(self, user, effective=False):
         """Set user, if `effective` then set `su` user_id
