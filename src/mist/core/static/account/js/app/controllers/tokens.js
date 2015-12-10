@@ -76,12 +76,12 @@ define('app/controllers/tokens', ['ember'],
                         'session.id': this._getCookie('session.id')
                     })
                     .success(function(result) {
-                        that.set('savingToken', true);
+                        that.set('savingToken', false);
                         Mist.notificationController.notify('Api token created');
                         that._updateToken(result);
                     })
                     .error(function(message) {
-                        that.set('savingToken', true);
+                        that.set('savingToken', false);
                         Mist.notificationController.notify('An error occured: ' + message);
                     });
 
