@@ -86,16 +86,21 @@ define('app/controllers/tokens', ['ember'],
 
             },
 
-            _updateToken: function(data) {
-                Ember.run.scheduleOnce('afterRender', this, function() {
-                    this.newToken.setProperties({
-                        'id': data.id,
-                        'value': data.token,
-                        'created_at': data.created_at,
-                        'last_accessed_at': data.last_accessed_at
-                    });
-                    this.model.pushObject(this.newToken);
+            _renderFields: function() {
+                Ember.run.schedule('afterRender', this, function() {
+                    $('body').enhanceWithin();
                 });
+            },
+
+            _updateToken: function(data) {
+                this.newToken.setProperties({
+                    'id': data.id,
+                    'value': data.token,
+                    'created_at': data.created_at,
+                    'last_accessed_at': data.last_accessed_at
+                });
+                this.model.pushObject(this.newToken);
+                this._renderFields();
             },
 
             _getCookie: function(cname) {
@@ -115,6 +120,7 @@ define('app/controllers/tokens', ['ember'],
 
             tokensReadyObserver: function() {
                 var formReady = false;
+
                 if (this.newToken.name && this.passwordCurrent && this._getCookie('session.id')) {
                     formReady = true;
 
@@ -122,6 +128,17 @@ define('app/controllers/tokens', ['ember'],
                         formReady = false;
                     }
                 }
+
+                if (this.newToken.name) {
+                    this.get('model').forEach(function(token) {
+                        var name = token.name;
+                        if (name == this.newToken.name) {
+                            formReady = false;
+                            Mist.notificationController.notify('Please use a unique token name');
+                        }
+                    }, this);
+                }
+
                 this.set('formReady', formReady);
             }.observes('passwordCurrent', 'newToken.name'),
         });

@@ -569,11 +569,9 @@
     text-align: left;
 }
 
-#active-tokens .token-record .token-id {
-    width: 30%;
+#active-tokens .token-record .token-name {
     padding-left: 60px;
     box-sizing: border-box;
-    line-height: 43px;
 }
 
 @media only screen and  (max-width: 500px) {
@@ -587,19 +585,22 @@
 }
 
 #active-tokens .token-record .token-name,
+#active-tokens .token-record .token-preview,
 #active-tokens .token-record .token-access,
 #active-tokens .token-record .token-action {
     width: 22%;
 }
 
 #active-tokens .token-record .token-name,
+#active-tokens .token-record .token-preview,
 #active-tokens .token-record .token-access {
     line-height: 43px;
 }
 
-#active-tokens .token-record.head .token-id,
 #active-tokens .token-record.head .token-name,
-#active-tokens .token-record.head .token-access {
+#active-tokens .token-record.head .token-preview,
+#active-tokens .token-record.head .token-access,
+#active-tokens .token-record.head .token-action {
     line-height: inherit;
 }
 

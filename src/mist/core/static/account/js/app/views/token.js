@@ -21,8 +21,7 @@ define('app/views/token', ['ember'],
             }),
             accessedTime: Ember.computed('last_accessed_at', function() {
                 var last_accessed_at = this.get('token.last_accessed_at');
-                console.log(last_accessed_at);
-                if (last_accessed_at) {
+                if (last_accessed_at && last_accessed_at != 'Never') {
                     var accessed_at = last_accessed_at.split(" ").join("T") + "Z";
                     return  new Date(new Date(accessed_at).toString()).getTimeFromNow();
                 } else {
