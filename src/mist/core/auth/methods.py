@@ -223,7 +223,7 @@ def token_with_name_not_exists(user, name):
     api_tokens = ApiToken.objects(user_id=user.get_id(), name=name)
     for token in api_tokens:
         if token.is_valid():
-            raise ConflictError('Token with same name already exists')
+            raise ConflictError('Token with name %s already exists' % name)
 
 
 def get_random_name_for_token(user):

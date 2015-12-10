@@ -2122,21 +2122,25 @@ def revoke_token(request):
     api_token_id = params.get("id")
 
     if not api_token_id:
-        raise RequiredParameterMissingError("No token id parameter provided")
+        raise RequiredParameterMissingError("No api token id parameter provided")
 
-    api_tokens = ApiToken.objects(user_id=user.get_id(),
-                                  id=api_token_id,
-                                  revoked=False)
-    found_token = False
-    for token in api_tokens:
-        if token.is_valid():
-            token.invalidate()
-            token.save()
-            found_token = True
-    if found_token:
+    try:
+        api_token = ApiToken.objects.get(user_id=user.get_id(),
+                                          id=api_token_id,
+                                          revoked=False)
+    except DoesNotExist:
+        raise NotFoundError('Could not find valid api token with id'
+                            % api_token_id)
+
+    if api_token and api_token.is_valid():
+        api_token.invalidate()
+        api_token.save()
+        log_event(email=user.email, event_type='request',
+                  action='revoke_token', token_id=str(api_token.id))
         return OK
-    else:
-        raise NotFoundError()
+
+    raise NotFoundError('Api token with id %s has already been invalidated'
+                        % api_token_id)
 
 
 @view_config(route_name='sessions', request_method='GET', renderer='json')

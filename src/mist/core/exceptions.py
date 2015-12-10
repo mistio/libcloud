@@ -111,3 +111,7 @@ class OpenIdFaillure(UnauthorizedError):
 
 class SocialAuthUserNotFound(NotFoundError):
     msg = 'Social Auth User not found'
+
+
+class InvalidApiToken(MistError):
+    msg = 'Api Token is not valid'
