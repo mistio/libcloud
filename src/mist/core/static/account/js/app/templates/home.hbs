@@ -355,10 +355,14 @@
                         <label for="token-name">Unique token name</label>
                         {{input value=Mist.tokensController.newToken.name id="new-token-name"}}
                     </div>
+
+                    {{#if view.hasPass}}
                     <div class="form-field required {{if Mist.tokensController.passwordCurrent 'filled' 'empty'}}">
                         <label for="token-password">Password</label>
                         {{input type="password" value=Mist.tokensController.passwordCurrent id="token-password"}}
                     </div>
+                    {{/if}}
+
                     <div id="create-token">
                         <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.formReady '' 'ui-state-disabled'}}">Create Token</button>
                     </div>
@@ -368,6 +372,8 @@
     </div>
 
     {{view "messageBox"}}
+
+    {{component "dialog-popup"}}
 
     <div id="please-wait" class="text-align" data-role="popup" data-overlay-theme="a" data-dismissible="false">
         <div data-role="header" data-theme="b">

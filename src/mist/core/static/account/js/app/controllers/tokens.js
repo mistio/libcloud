@@ -67,24 +67,25 @@ define('app/controllers/tokens', ['ember'],
             },
 
             createToken: function() {
-                var that = this;
-                this.set('savingToken', true);
-                Mist.ajax.POST('/tokens', {
-                        'name': this.newToken.name,
-                        'password': this.get('passwordCurrent'),
-                        'email': EMAIL,
-                        'session.id': this._getCookie('session.id')
-                    })
-                    .success(function(result) {
-                        that.set('savingToken', false);
-                        Mist.notificationController.notify('Api token created');
-                        that._updateToken(result);
-                    })
-                    .error(function(message) {
-                        that.set('savingToken', false);
-                        Mist.notificationController.notify('An error occured: ' + message);
-                    });
-
+                if (this.formReady) {
+                    var that = this;
+                    this.set('savingToken', true);
+                    Mist.ajax.POST('/tokens', {
+                            'name': this.newToken.name,
+                            'password': this.get('passwordCurrent'),
+                            'email': EMAIL,
+                            'session.id': this._getCookie('session.id')
+                        })
+                        .success(function(result) {
+                            that.set('savingToken', false);
+                            Mist.notificationController.notify('Api token created');
+                            that._updateToken(result);
+                        })
+                        .error(function(message) {
+                            that.set('savingToken', false);
+                            Mist.notificationController.notify('An error occured: ' + message);
+                        });
+                }
             },
 
             _renderFields: function() {
