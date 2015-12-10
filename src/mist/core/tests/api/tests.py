@@ -193,7 +193,7 @@ class MistCoreApiTokenTests(TestCase):
         print "\n>>>  POSTing /su with api token. Should get forbidden error"
         response = self.core.su(api_token=self.context['api_token']).get()
 
-        self.assertEqual(response.status_code, requests.codes.forbidden)
+        self.assertEqual(response.status_code, requests.codes.unauthorized)
         print "Response was %s" % response.content
         print "Success!!!!"
         print "============================================================"
@@ -1038,7 +1038,7 @@ def mist_core_tests():
 
 if __name__ == '__main__':
     suite = mist_core_tests()
-    runner = TextTestRunner()
+    runner = TextTestRunner(failfast=True)
     result = runner.run(suite)
     if result.wasSuccessful():
         sys.exit(0)
