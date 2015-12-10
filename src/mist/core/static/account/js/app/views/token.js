@@ -16,6 +16,14 @@ define('app/views/token', ['ember'],
             layoutName: 'token',
             token: null,
 
+            //
+            // Actions
+            //
+            actions: {
+                revokeToken: function(id) {
+                    Mist.tokensController.revokeToken(id);
+                }
+            }
         });
     }
 )

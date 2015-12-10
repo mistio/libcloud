@@ -193,14 +193,6 @@ define('app/views/home', ['app/views/templated'],
                     $('#info-popup').popup('close');
                 },
 
-                revokeSession: function(id) {
-                    Mist.sessionsController.revokeSession(id);
-                },
-
-                revokeToken: function(id) {
-                    Mist.tokensController.revokeToken(id);
-                },
-
                 createToken: function() {
                     Mist.tokensController.createToken();
                 },

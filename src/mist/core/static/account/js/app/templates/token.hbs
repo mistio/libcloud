@@ -1,9 +1,7 @@
-<div class="token-record ">
-    <span class="token-id">{{token.id}}</span>
-    <span class="token-name">{{token.name}}</span>
-    <span class="token-access">{{token.last_accessed_at}}
-    </span>
-    <span class="token-action">
-        <a class="no ui-btn ui-caps ui-shadow" {{action "revokeToken" token.id target=view}}>Revoke</a>
-    </span>
-</div>
+<span class="token-id">{{token.id}}</span>
+<span class="token-name">{{token.name}}</span>
+<span class="token-access">{{token.last_accessed_at}}
+</span>
+<span class="token-action">
+    <a class="no ui-btn ui-caps ui-shadow" {{action "revokeToken" token.id target=view}}>Revoke</a>
+</span>

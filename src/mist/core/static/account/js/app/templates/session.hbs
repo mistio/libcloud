@@ -1,8 +1,6 @@
-<div class="session-record">
-    <span class="session-date">{{session.created_at}}</span>
-    <span class="session-date">{{session.last_accessed_at}}
-    </span>
-    <span class="session-action">
-        <a class="ui-btn ui-shadow ui-caps no" {{action "revokeSession" session.id target=view}}>Revoke</a>
-    </span>
-</div>
+<span class="session-date">{{session.created_at}}</span>
+<span class="session-date">{{session.last_accessed_at}}
+</span>
+<span class="session-action">
+    <a class="ui-btn ui-shadow ui-caps no" {{action "revokeSession" session.id target=view}}>Revoke</a>
+</span>
