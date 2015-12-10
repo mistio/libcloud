@@ -226,18 +226,18 @@
         {{# if Mist.sessions}}
             <div id="active-sessions" class="ui-shadow" data-role="collapsible" data-collapsed="true">
                 <h3>Active Sessions</h3>
-                <div class="plan-records">
-                    <div class="plan-record plan-end head">
-                        <span class="plan-date">Created at</span>
-                        <span class="plan-title">Last accessed</span>
+                <div class="session-records">
+                    <div class="session-record session-end head">
+                        <span class="session-date">Created at</span>
+                        <span class="session-title">Last accessed</span>
                     </div>
                     {{#each Mist.sessionsController.model as |session|}}
-                        <div class="plan-record">
-                            <span class="plan-date">{{session.created_at}}</span>
-                            <span class="plan-title">{{session.last_accessed_at}}
+                        <div class="session-record">
+                            <span class="session-date">{{session.created_at}}</span>
+                            <span class="session-title">{{session.last_accessed_at}}
                             </span>
-                            <span class="plan-action">
-                                <button {{action "revokeSession" session.id target=view}}>Revoke</button>
+                            <span class="session-action">
+                                <a class="ui-btn ui-shadow ui-caps no" {{action "revokeSession" session.id target=view}}>Revoke</a>
                             </span>
                         </div>
                     {{/each}}
@@ -248,19 +248,22 @@
 
         <div id="active-tokens" class="ui-shadow" data-role="collapsible" data-collapsed="true">
             <h3>Api Tokens</h3>
-            <div class="plan-records">
+            <div class="token-records">
                 {{#if Mist.tokensController.model.length}}
-                    <div class="plan-record plan-end head">
-                        <span class="plan-date">Name</span>
-                        <span class="plan-title">Last accessed</span>
+                    <div class="token-record token-end head">
+                        <span class="token-id">ID</span>
+                        <span class="token-name">Name</span>
+                        <span class="token-access">Last accessed</span>
+                        <span class="token-action">Action</span>
                     </div>
                     {{#each Mist.tokensController.model as |token|}}
-                        <div class="plan-record ">
-                            <span class="plan-date">{{token.name}}</span>
-                            <span class="plan-title">{{token.last_accessed_at}}
+                        <div class="token-record ">
+                            <span class="token-id">{{token.id}}</span>
+                            <span class="token-name">{{token.name}}</span>
+                            <span class="token-access">{{token.last_accessed_at}}
                             </span>
-                            <span class="plan-action">
-                                <button {{action "revokeToken" token.id target=view}}>Revoke</button>
+                            <span class="token-action">
+                                <a class="no ui-btn ui-caps ui-shadow" {{action "revokeToken" token.id target=view}}>Revoke</a>
                             </span>
                         </div>
                     {{/each}}

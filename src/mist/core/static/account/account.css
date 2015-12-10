@@ -441,7 +441,7 @@
     padding: 0 !important;
 }
 
-#active-sessions .plan-record {
+#active-sessions .session-record {
     padding-bottom: 10px;
     padding-left: 10px;
     padding-top: 10px;
@@ -452,70 +452,70 @@
     color: #7f7f7f;
 }
 
-#active-sessions .plan-record:last-of-type {
+#active-sessions .session-record:last-of-type {
     border-bottom: none;
 }
 
-#active-sessions .plan-record:hover {
+#active-sessions .session-record:hover {
     background-color: #f2f2f2;
 }
 
-#active-sessions .plan-record.head {
+#active-sessions .session-record.head {
     background-color: #E4E4E4;
     color: #444;
 }
 
-#active-sessions .plan-record.head:hover {
+#active-sessions .session-record.head:hover {
     background-color: #E4E4E4;
 }
 
-#active-sessions .plan-record span {
+#active-sessions .session-record span {
     display: inline-block;
     vertical-align: top;
     text-align: left;
 }
 
-#active-sessions .plan-record .plan-date {
+#active-sessions .session-record .session-date {
     width: 45%;
     padding-left: 60px;
     box-sizing: border-box;
 }
 
 @media only screen and  (max-width: 500px) {
-    #active-sessions .plan-record .plan-date {
+    #active-sessions .session-record .session-date {
         padding-left: 20px;
     }
 
-    #active-sessions .plan-record span {
+    #active-sessions .session-record span {
         vertical-align: middle;
     }
 }
 
-#active-sessions .plan-record .plan-title,
-#active-sessions .plan-record .plan-action {
+#active-sessions .session-record .session-title,
+#active-sessions .session-record .session-action {
     width: 24%;
 }
 
-#active-sessions .plan-head-action {
+#active-sessions .session-head-action {
     text-align: right !important;
 }
 
-#active-sessions .plan-action {
+#active-sessions .session-action {
     text-align: right !important;
     color: #444;
 }
 
-#active-sessions .plan-action {
+#active-sessions .session-action {
     color: #64b247;
 }
 
-#active-sessions .plan-end .plan-action {
+#active-sessions .session-end .session-action {
     color: #d96557;
 }
 
 @media only screen and  (max-width: 340px) {
 
-    #active-sessions .plan-record {
+    #active-sessions .session-record {
         padding-left: 0;
         text-align: center;
     }
@@ -530,7 +530,7 @@
     padding: 0 !important;
 }
 
-#active-tokens .plan-record {
+#active-tokens .token-record {
     padding-bottom: 10px;
     padding-left: 10px;
     padding-top: 10px;
@@ -541,65 +541,75 @@
     color: #7f7f7f;
 }
 
-#active-tokens .plan-record:last-of-type {
+#active-tokens .token-record:last-of-type {
     border-bottom: none;
 }
 
-#active-tokens .plan-record:hover {
+#active-tokens .token-record:hover {
     background-color: #f2f2f2;
 }
 
-#active-tokens .plan-record.head {
+#active-tokens .token-record.head {
     background-color: #E4E4E4;
     color: #444;
 }
 
-#active-tokens .plan-record.head:hover {
+#active-tokens .token-record.head:hover {
     background-color: #E4E4E4;
 }
 
-#active-tokens .plan-record span {
+#active-tokens .token-record span {
     display: inline-block;
     vertical-align: top;
     text-align: left;
 }
 
-#active-tokens .plan-record .plan-date {
-    width: 45%;
+#active-tokens .token-record .token-id {
+    width: 30%;
     padding-left: 60px;
     box-sizing: border-box;
+    line-height: 43px;
 }
 
 @media only screen and  (max-width: 500px) {
-    #active-tokens .plan-record .plan-date {
+    #active-tokens .token-record .token-date {
         padding-left: 20px;
     }
 
-    #active-tokens .plan-record span {
+    #active-tokens .token-record span {
         vertical-align: middle;
     }
 }
 
-#active-tokens .plan-record .plan-title,
-#active-tokens .plan-record .plan-action {
-    width: 24%;
+#active-tokens .token-record .token-name,
+#active-tokens .token-record .token-access,
+#active-tokens .token-record .token-action {
+    width: 22%;
 }
 
-#active-tokens .plan-head-action {
+#active-tokens .token-record .token-name,
+#active-tokens .token-record .token-access {
+    line-height: 43px;
+}
+
+#active-tokens .token-record.head .token-id,
+#active-tokens .token-record.head .token-name,
+#active-tokens .token-record.head .token-access {
+    line-height: inherit;
+}
+
+#active-tokens .token-head-action {
     text-align: right !important;
 }
 
-#active-tokens .plan-action {
+#active-tokens .token-action {
     text-align: right !important;
     color: #444;
 }
 
-#active-tokens .plan-action {
-    color: #64b247;
-}
-
-#active-tokens .plan-end .plan-action {
-    color: #d96557;
+#active-tokens .token-action .ui-btn {
+    display: inline-block;
+    margin: 0;
 }
 
 #active-tokens #create-token {
@@ -609,7 +619,7 @@
 
 @media only screen and  (max-width: 340px) {
 
-    #active-tokens .plan-record {
+    #active-tokens .token-record {
         padding-left: 0;
         text-align: center;
     }

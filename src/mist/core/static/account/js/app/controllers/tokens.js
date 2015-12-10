@@ -31,19 +31,10 @@ define('app/controllers/tokens', ['ember'],
                 // Creating the plans into an ember.run.next loop
                 // because the models' init function needs to access
                 // the plansController
-                Ember.run.next(function() {
-                    Mist.tokens.forEach(function(token, index) {
-                        token.weightIndex = index;
-
-                        created_at = token.created_at.split(" ").join("T") + "Z"
-                        last_accessed_at = token.last_accessed_at.split(" ").join("T") + "Z"
-                        token.created_at = new Date(created_at).toString()
-                        token.last_accessed_at = new Date(last_accessed_at).toString()
-                        token.created_at = new Date(token.created_at).getTimeFromNow()
-                        token.last_accessed_at = new Date(token.last_accessed_at).getTimeFromNow()
-
-                        that.model.pushObject(token);
-                    });
+                Ember.run.next(this, function() {
+                    Mist.tokens.forEach(function(token) {
+                        this.model.pushObject(this._processToken(token));
+                    }, this);
                 });
 
             }.on('init'),
@@ -103,8 +94,11 @@ define('app/controllers/tokens', ['ember'],
                 Ember.run.scheduleOnce('afterRender', this, function() {
                     this.newToken.setProperties({
                         'id': data.id,
-                        'value': data.token
+                        'value': data.token,
+                        'created_at': data.created_at,
+                        'last_accessed_at': data.last_accessed_at
                     });
+                    this.model.pushObject(this.newToken);
                 });
             },
 
@@ -117,6 +111,17 @@ define('app/controllers/tokens', ['ember'],
                     if (c.indexOf(name) == 0) return c.substring(name.length, c.length);
                 }
                 return "";
+            },
+
+            _processToken: function(token) {
+                created_at = token.created_at.split(" ").join("T") + "Z";
+                last_accessed_at = token.last_accessed_at.split(" ").join("T") + "Z";
+                token.created_at = new Date(created_at).toString();
+                token.last_accessed_at = new Date(last_accessed_at).toString();
+                token.created_at = new Date(token.created_at).getTimeFromNow();
+                token.last_accessed_at = new Date(token.last_accessed_at).getTimeFromNow();
+
+                return token;
             },
 
             //
