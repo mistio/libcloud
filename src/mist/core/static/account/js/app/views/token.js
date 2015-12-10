@@ -34,12 +34,14 @@ define('app/views/token', ['ember'],
             //
             actions: {
                 revokeToken: function(id) {
+                    var token = Mist.tokensController.getToken(id);
+
                     Mist.dialogController.open({
                         type: DIALOG_TYPES.YES_NO,
                         head: 'Revoke token',
                         body: [
                             {
-                                paragraph: 'Are you sure you want to revoke this token: "' + id + '" ?'
+                                paragraph: 'Are you sure you want to revoke this token: "' + token.name + '" ?'
                             }
                         ],
                         callback: function (didConfirm) {

@@ -48,6 +48,12 @@ define('app/controllers/tokens', ['ember'],
                 this.clear();
             },
 
+            getToken: function(id) {
+                var token = this.get('model').findBy('id', id);
+
+                return token;
+            },
+
             removeToken: function(id) {
                 this.set('model', this.model.rejectBy("id", id))
             },
