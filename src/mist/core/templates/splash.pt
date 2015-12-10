@@ -215,6 +215,10 @@
             </a>
 
             <form id="registerForm" novalidate>
+                <div class="error-msg">
+                    <p class="center"></p>
+                    <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                </div>
                 <div class="input-field">
                     <label for="signup-name">Name</label>
                     <input type="text" id="signup-name" name="name">
@@ -276,6 +280,10 @@
             <a href="javascript:void(0)" class="btn-large btn-block email-btn">Sign in with your Email</a>
 
             <form id="loginForm" novalidate>
+                <div class="error-msg">
+                    <p class="center"></p>
+                    <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                </div>
                 <div class="input-field">
                     <label for="signin-email">Email</label>
                     <input type="email" id="signin-email" name="email">
@@ -306,6 +314,10 @@
         </div>
         <div class="modal-content">
             <form id="passwordRequestForm" novalidate>
+                <div class="error-msg">
+                    <p class="center"></p>
+                    <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                </div>
                 <div class="input-field">
                     <label>Email</label>
                     <input type="email" name="email">
@@ -340,6 +352,10 @@
         </div>
         <div class="modal-content">
             <form id="passwordSetForm" novalidate>
+                <div class="error-msg">
+                    <p class="center"></p>
+                    <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                </div>
                 <div class="input-field">
                     <label for="password">Enter Password</label>
                     <input type="password" id="password" name="password">
@@ -367,6 +383,10 @@
         </div>
         <div class="modal-content">
             <form id="passwordResetForm" novalidate>
+                <div class="error-msg">
+                    <p class="center"></p>
+                    <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                </div>
                 <div class="input-field">
                     <label for="password">Enter Password</label>
                     <input type="password" id="reset_password" name="password">

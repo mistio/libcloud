@@ -133,6 +133,15 @@
                         </div>
                         <div class="col s6 m4 l4 center provider-icon">
                             <img src="core/images/providers/hostvirtual.png">
+                        </div>                        
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/vultr.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/vmware-vsphere.png">
+                        </div>
+                        <div class="col s6 m4 l4 center provider-icon">
+                            <img src="core/images/providers/packet.png">
                         </div>
                     </div>
                 </div>

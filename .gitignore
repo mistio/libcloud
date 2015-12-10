@@ -49,3 +49,4 @@ screenshots
 kubernetes/dev/environments/azure/multi-node/node.yaml
 kubernetes/dev/environments/azure/multi-node/node1.yaml
 kubernetes/dev/environments/azure/multi-node/nodeX.yaml
+.c9/
