@@ -8,6 +8,8 @@ var loadApp = function(
                     Feedback,
                     UserMenu,
                     MessageBox,
+                    Session,
+                    Token,
                     PlansController,
                     NotificationController,
                     DetailsController,

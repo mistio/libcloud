@@ -217,6 +217,7 @@
                 </div>
             </div>
         {{/if}}
+
         <!--
 
             ACTIVE SESSIONS
@@ -233,19 +234,17 @@
                         <span class="session-action">Action</span>
                     </div>
                     {{#each Mist.sessionsController.model as |session|}}
-                        <div class="session-record">
-                            <span class="session-date">{{session.created_at}}</span>
-                            <span class="session-date">{{session.last_accessed_at}}
-                            </span>
-                            <span class="session-action">
-                                <a class="ui-btn ui-shadow ui-caps no" {{action "revokeSession" session.id target=view}}>Revoke</a>
-                            </span>
-                        </div>
+                        {{component "session-item" session=session}}
                     {{/each}}
                 </div>
             </div>
         {{/if}}
 
+        <!--
+
+            ACTIVE TOKENS
+
+        -->
 
         <div id="active-tokens" class="ui-shadow" data-role="collapsible" data-collapsed="true">
             <h3>Api Tokens</h3>
@@ -258,15 +257,7 @@
                         <span class="token-action">Action</span>
                     </div>
                     {{#each Mist.tokensController.model as |token|}}
-                        <div class="token-record ">
-                            <span class="token-id">{{token.id}}</span>
-                            <span class="token-name">{{token.name}}</span>
-                            <span class="token-access">{{token.last_accessed_at}}
-                            </span>
-                            <span class="token-action">
-                                <a class="no ui-btn ui-caps ui-shadow" {{action "revokeToken" token.id target=view}}>Revoke</a>
-                            </span>
-                        </div>
+                        {{component "token-item" token=token}}
                     {{/each}}
                 {{/if}}
 

@@ -9,7 +9,9 @@ define('app/templates/templates', ['ember'], function() {
 			'text!app/templates/messagebox.hbs',
 			'text!app/templates/plan.hbs',
 			'text!app/templates/user_menu.hbs',
-			'text!app/templates/feedback.hbs'
+			'text!app/templates/feedback.hbs',
+			'text!app/templates/session.hbs',
+			'text!app/templates/token.hbs'
 		], function () {
 			Ember.TEMPLATES['application'] = Ember.HTMLBars.compile(arguments[0]);
 			Ember.TEMPLATES['index'] = Ember.HTMLBars.compile(arguments[1]);
@@ -18,6 +20,8 @@ define('app/templates/templates', ['ember'], function() {
 			Ember.TEMPLATES['plan'] = Ember.HTMLBars.compile(arguments[4]);
 			Ember.TEMPLATES['user_menu'] = Ember.HTMLBars.compile(arguments[5]);
 			Ember.TEMPLATES['feedback'] = Ember.HTMLBars.compile(arguments[6]);
+			Ember.TEMPLATES['session'] = Ember.HTMLBars.compile(arguments[7]);
+			Ember.TEMPLATES['token'] = Ember.HTMLBars.compile(arguments[8]);
 			callback();
 		});
 		return;

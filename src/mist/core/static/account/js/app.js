@@ -88,6 +88,8 @@ var loadFiles = function(callback) {
         'app/views/feedback',
         'app/views/user_menu',
         'app/views/messagebox',
+        'app/views/session',
+        'app/views/token',
 
         'app/controllers/plans',
         'app/controllers/notification',
