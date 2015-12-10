@@ -475,7 +475,25 @@
     text-align: left;
 }
 
+#active-sessions .session-record .session-date,
+#active-sessions .session-record .session-action {
+    width: 24%;
+}
+
 #active-sessions .session-record .session-date {
+    line-height: 43px;
+}
+
+#active-sessions .session-record.head .session-date {
+    line-height: inherit;
+}
+
+#active-sessions .session-record .session-action .ui-btn {
+    display: inline-block;
+    margin: 0;
+}
+
+#active-sessions .session-record .session-date:first-of-type {
     width: 45%;
     padding-left: 60px;
     box-sizing: border-box;
@@ -491,11 +509,6 @@
     }
 }
 
-#active-sessions .session-record .session-title,
-#active-sessions .session-record .session-action {
-    width: 24%;
-}
-
 #active-sessions .session-head-action {
     text-align: right !important;
 }
@@ -503,14 +516,6 @@
 #active-sessions .session-action {
     text-align: right !important;
     color: #444;
-}
-
-#active-sessions .session-action {
-    color: #64b247;
-}
-
-#active-sessions .session-end .session-action {
-    color: #d96557;
 }
 
 @media only screen and  (max-width: 340px) {

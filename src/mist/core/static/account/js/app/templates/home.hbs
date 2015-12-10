@@ -229,12 +229,13 @@
                 <div class="session-records">
                     <div class="session-record session-end head">
                         <span class="session-date">Created at</span>
-                        <span class="session-title">Last accessed</span>
+                        <span class="session-date">Last accessed</span>
+                        <span class="session-action">Action</span>
                     </div>
                     {{#each Mist.sessionsController.model as |session|}}
                         <div class="session-record">
                             <span class="session-date">{{session.created_at}}</span>
-                            <span class="session-title">{{session.last_accessed_at}}
+                            <span class="session-date">{{session.last_accessed_at}}
                             </span>
                             <span class="session-action">
                                 <a class="ui-btn ui-shadow ui-caps no" {{action "revokeSession" session.id target=view}}>Revoke</a>
