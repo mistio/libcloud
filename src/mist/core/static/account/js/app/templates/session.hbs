@@ -1,5 +1,5 @@
-<span class="session-date">{{session.created_at}}</span>
-<span class="session-date">{{session.last_accessed_at}}
+<span class="session-date">{{view.createdTime}}</span>
+<span class="session-date">{{view.accessedTime}}
 </span>
 <span class="session-action">
     <a class="ui-btn ui-shadow ui-caps no" {{action "revokeSession" session.id target=view}}>Revoke</a>

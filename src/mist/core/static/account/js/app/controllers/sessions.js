@@ -20,13 +20,6 @@ define('app/controllers/sessions', ['ember'],
                     Mist.sessions.forEach(function(session, index) {
                         session.weightIndex = index;
 
-                        created_at = session.created_at.split(" ").join("T")+"Z"
-                        last_accessed_at = session.last_accessed_at.split(" ").join("T")+"Z"
-                        session.created_at = new Date(created_at).toString()
-                        session.last_accessed_at = new Date(last_accessed_at).toString()
-                        session.created_at = new Date(session.created_at).getTimeFromNow()
-                        session.last_accessed_at = new Date(session.last_accessed_at).getTimeFromNow()
-
                         that.model.pushObject(session);
                     });
                 });

@@ -25,15 +25,11 @@ define('app/controllers/tokens', ['ember'],
             savingToken: null,
 
             load: function() {
-                var that = this;
-                that.tokensReadyObserver();
+                this.tokensReadyObserver();
 
-                // Creating the plans into an ember.run.next loop
-                // because the models' init function needs to access
-                // the plansController
                 Ember.run.next(this, function() {
                     Mist.tokens.forEach(function(token) {
-                        this.model.pushObject(this._processToken(token));
+                        this.model.pushObject(token);
                     }, this);
                 });
 
@@ -111,17 +107,6 @@ define('app/controllers/tokens', ['ember'],
                     if (c.indexOf(name) == 0) return c.substring(name.length, c.length);
                 }
                 return "";
-            },
-
-            _processToken: function(token) {
-                created_at = token.created_at.split(" ").join("T") + "Z";
-                last_accessed_at = token.last_accessed_at.split(" ").join("T") + "Z";
-                token.created_at = new Date(created_at).toString();
-                token.last_accessed_at = new Date(last_accessed_at).toString();
-                token.created_at = new Date(token.created_at).getTimeFromNow();
-                token.last_accessed_at = new Date(token.last_accessed_at).getTimeFromNow();
-
-                return token;
             },
 
             //
