@@ -2029,14 +2029,16 @@ def create_token(request):
     If the user uses the /auth path then he does not need to provide any api
     or CSRF token. If he uses the /tokens path then he needs to authenticate
     successfuly first.
+    If user is coming from oauth then he will be able to create a new token
+    without a password provided he is authenticated somehow.
     """
     params = params_from_request(request)
     email = params.get('email', '').lower()
     password = params.get('password', '')
     api_token_name = params.get('name', '')
     ttl = params.get('ttl', 0)
-    if not email or not password:
-        raise UserUnauthorizedError()
+    if not email:
+        raise RequiredParameterMissingError("No email provided")
     if ttl < 0:
         raise ValueError('Ttl must be greater or equal to zero')
 
@@ -2060,8 +2062,15 @@ def create_token(request):
     if requesting_user.status != 'confirmed' or concerned_user.status != 'confirmed':
         raise UserUnauthorizedError()
 
-    if not requesting_user.check_password(password):
-        raise UserUnauthorizedError(email)
+    if password:
+        if not requesting_user.check_password(password):
+            raise UserUnauthorizedError(email)
+    elif not password:
+        if not session.get_user():
+            raise RequiredParameterMissingError("No password provided")
+        user_password = session.get_user().password
+        if user_password is not None and user_password != '':
+            raise RequiredParameterMissingError("No password provided")
 
     # first check if the api token name is unique if it has been provided
     # otherwise produce a new one.

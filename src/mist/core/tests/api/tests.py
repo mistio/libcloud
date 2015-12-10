@@ -48,10 +48,12 @@ class MistCoreApiTokenTests(TestCase):
         print "\n>>>  POSTing /auth to get a token with empty creds:"
         response = self.core.check_auth(email='', password='').post()
 
-        self.assertEqual(response.status_code, requests.codes.unauthorized,
+        self.assertEqual(response.status_code,
+                         requests.codes.bad_request,
                          msg=response.content)
 
         print "Success!!!"
+        print "\n>>>  POSTing /auth to get a token with correct creds:"
 
         response = self.core.check_auth(email=EMAIL, password=PASSWORD1).post()
 
