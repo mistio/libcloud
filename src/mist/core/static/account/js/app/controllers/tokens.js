@@ -41,6 +41,7 @@ define('app/controllers/tokens', ['ember'],
                     'passwordCurrent': null,
                     'formReady': false
                 });
+                this._renderFields();
             },
 
             close: function() {
@@ -95,12 +96,21 @@ define('app/controllers/tokens', ['ember'],
             _updateToken: function(data) {
                 this.newToken.setProperties({
                     'id': data.id,
-                    'value': data.token,
+                    'value': data.token
+                });
+                var token = Ember.Object.create({
+                    'id': data.id,
+                    'name': data.name,
+                    'token': this._formatValue(data.token),
                     'created_at': data.created_at,
                     'last_accessed_at': data.last_accessed_at
                 });
-                this.model.pushObject(this.newToken);
+                this.model.pushObject(token);
                 this._renderFields();
+            },
+
+            _formatValue: function(val) {
+                return val.substring(0, 4) + '...';
             },
 
             _getCookie: function(cname) {
