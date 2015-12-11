@@ -525,6 +525,9 @@
 #active-sessions .session-record .session-action .ui-btn {
     display: inline-block;
     margin: 0;
+    padding: 3px 5px;
+    position: relative;
+    top: 7px;
 }
 
 #active-sessions .session-record .session-created {
@@ -658,6 +661,9 @@
 #active-tokens .token-record .token-action .ui-btn {
     display: inline-block;
     margin: 0;
+    padding: 3px 5px;
+    position: relative;
+    top: 7px;
 }
 
 #active-tokens .token-record .token-name {
