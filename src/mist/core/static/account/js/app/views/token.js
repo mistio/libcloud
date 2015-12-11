@@ -14,6 +14,7 @@ define('app/views/token', ['ember'],
             //  Properties
             //
             layoutName: 'token',
+            tagName: 'li',
             token: null,
             createdTime: Ember.computed('token.created_at', function() {
                 var created_at = this.get('token.created_at').split(" ").join("T") + "Z";

@@ -14,6 +14,7 @@ define('app/views/session', ['ember'],
             //  Properties
             //
             layoutName: 'session',
+            tagName: 'li',
             session: null,
             createdTime: Ember.computed('session.created_at', function() {
                 var created_at = this.get('session.created_at').split(" ").join("T") + "Z";

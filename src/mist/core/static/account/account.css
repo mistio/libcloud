@@ -452,14 +452,26 @@
     padding-left: 70px;
 }
 
+#active-sessions .ui-listview {
+    margin: 0;
+}
+
+#active-sessions .ui-listview li {
+    border-bottom: 1px solid #E4E4E4;
+}
+
+#active-sessions .ui-listview li:last-of-type {
+    border-bottom: none;
+}
+
 #active-sessions .session-record {
     padding: 0;
     width: 100%;
     box-sizing: border-box;
     font-size: 14px;
-    border-bottom: 1px solid #E4E4E4;
     color: #7f7f7f;
     margin: 0;
+    border: none;
 }
 
 #active-sessions .session-record:after {
@@ -480,25 +492,20 @@
     content: '\0073';
 }
 
+#active-sessions .session-record.open {
+    background-color: #EDECE8;
+}
+
+#active-sessions .session-record.open:hover {
+    background-color: #EDECE8;
+}
+
 #active-sessions .session-record .ui-grid-b>div {
     text-align: left;
 }
 
-#active-sessions .session-record:last-of-type {
-    border-bottom: none;
-}
-
 #active-sessions .session-record:hover {
     background-color: #f2f2f2;
-}
-
-#active-sessions .session-record.head {
-    background-color: #E4E4E4;
-    color: #444;
-}
-
-#active-sessions .session-record.head:hover {
-    background-color: #E4E4E4;
 }
 
 #active-sessions .session-record span {
@@ -524,8 +531,24 @@
     padding-left: 70px;
 }
 
+#active-sessions .details tr {
+    border: none;
+}
+
+#active-sessions .details tr:nth-child(2n+1) {
+    background-color: #faf9f4;
+}
+
+#active-sessions .details tr:nth-child(2n) {
+    background-color: #f7f5ed;
+}
+
 #active-sessions .details tr td:first-child {
     padding-left: 70px;
+}
+
+#active-sessions .details tr:last-child td {
+    border-bottom: none;
 }
 
 /* EOF Active sessions  */
@@ -539,6 +562,11 @@
 
 #new-token-value {
     min-height: 70px;
+}
+
+#account-page #active-tokens .ui-listview {
+    margin: 0;
+    border-bottom: 1px solid #E4E4E4;
 }
 
 #active-tokens .token-header {
@@ -557,9 +585,21 @@
     width: 100%;
     box-sizing: border-box;
     font-size: 14px;
-    border-bottom: 1px solid #E4E4E4;
     color: #7f7f7f;
     margin: 0;
+    border: none;
+}
+
+#active-tokens .ui-listview {
+    margin: 0;
+}
+
+#active-tokens .ui-listview li {
+    border-bottom: 1px solid #E4E4E4;
+}
+
+#active-tokens .ui-listview li:last-of-type {
+    border-bottom: none;
 }
 
 #active-tokens .token-record:after {
@@ -578,6 +618,14 @@
 
 #active-tokens .token-record.open:after {
     content: '\0073';
+}
+
+#active-tokens .token-record.open {
+    background-color: #EDECE8;
+}
+
+#active-tokens .token-record.open:hover {
+    background-color: #EDECE8;
 }
 
 #active-tokens .token-record .ui-grid-b>div {
@@ -607,10 +655,6 @@
     line-height: 43px;
 }
 
-#active-tokens .token-record.head .token-date {
-    line-height: inherit;
-}
-
 #active-tokens .token-record .token-action .ui-btn {
     display: inline-block;
     margin: 0;
@@ -620,8 +664,24 @@
     padding-left: 70px;
 }
 
+#active-tokens .details tr {
+    border: none;
+}
+
 #active-tokens .details tr td:first-child {
     padding-left: 70px;
+}
+
+#active-tokens .details tr:nth-child(2n+1) {
+    background-color: #faf9f4;
+}
+
+#active-tokens .details tr:nth-child(2n) {
+    background-color: #f7f5ed;
+}
+
+#active-tokens .details tr:last-child td {
+    border-bottom: none;
 }
 
 #active-tokens #create-token {
