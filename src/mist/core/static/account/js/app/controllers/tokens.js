@@ -123,6 +123,8 @@ define('app/controllers/tokens', ['ember'],
                     'name': data.name,
                     'token': this._formatValue(data.token),
                     'ttl': data.ttl,
+                    'ip_address': data.ip_address,
+                    'user_agent': data.user_agent,
                     'created_at': data.created_at,
                     'last_accessed_at': data.last_accessed_at
                 });
