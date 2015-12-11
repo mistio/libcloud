@@ -197,6 +197,10 @@ define('app/views/home', ['app/views/templated'],
                     Mist.tokensController.createToken();
                 },
 
+                createTokenName: function() {
+                    Mist.tokensController.createTokenName();
+                },
+
                 createTokenClicked: function() {
                     $('#token-popup').popup('open');
                 },

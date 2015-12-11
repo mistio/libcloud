@@ -358,32 +358,33 @@
                 </div>
 
                 <div class="form-field">
-                    <label for="new-token-id">Token ID</label>
-                    {{input value=Mist.tokensController.newToken.id id="new-token-id" }}
-                </div>
-
-                <div class="form-field">
                     <label for="new-token-value">Token Value</label>
                     {{textarea value=Mist.tokensController.newToken.value id="new-token-value" }}
                 </div>
             {{else}}
-                <form {{action "createToken" on="submit" target=view}}>
-                    <div class="form-field required {{if Mist.tokensController.newToken.name 'filled' 'empty'}}">
-                        <label for="token-name">Unique token name</label>
-                        {{input value=Mist.tokensController.newToken.name id="new-token-name"}}
-                    </div>
+                {{#if Mist.tokensController.newToken.name}}
+                    <form {{action "createToken" on="submit" target=view}}>
+                        <div class="form-field required {{if Mist.tokensController.passwordCurrent 'filled' 'empty'}}">
+                            <label for="token-password">Password</label>
+                            {{input type="password" value=Mist.tokensController.passwordCurrent id="token-password"}}
+                        </div>
 
-                    {{#if view.hasPass}}
-                    <div class="form-field required {{if Mist.tokensController.passwordCurrent 'filled' 'empty'}}">
-                        <label for="token-password">Password</label>
-                        {{input type="password" value=Mist.tokensController.passwordCurrent id="token-password"}}
-                    </div>
-                    {{/if}}
+                        <div id="create-token">
+                            <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.formReady '' 'ui-state-disabled'}}">Submit Password</button>
+                        </div>
+                    </form>
+                {{else}}
+                    <form {{action "createTokenName" on="submit" target=view}}>
+                        <div class="form-field required {{if Mist.tokensController.tempName 'filled' 'empty'}}">
+                            <label for="token-name">Unique token name</label>
+                            {{input value=Mist.tokensController.tempName id="new-token-name"}}
+                        </div>
 
-                    <div id="create-token">
-                        <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.formReady '' 'ui-state-disabled'}}">Create Token</button>
-                    </div>
-                </form>
+                        <div id="create-token">
+                            <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.formNameReady '' 'ui-state-disabled'}}">Create Token</button>
+                        </div>
+                    </form>
+                {{/if}}
             {{/if}}
         </div>
     </div>

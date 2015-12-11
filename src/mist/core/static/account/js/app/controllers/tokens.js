@@ -20,8 +20,10 @@ define('app/controllers/tokens', ['ember'],
                     });
                 }
             }),
+            tempName: null,
             passwordCurrent: null,
             formReady: null,
+            formNameReady: null,
             savingToken: null,
 
             load: function() {
@@ -39,7 +41,9 @@ define('app/controllers/tokens', ['ember'],
                 this.newToken.clear();
                 this.setProperties({
                     'passwordCurrent': null,
-                    'formReady': false
+                    'tempName': null,
+                    'formReady': false,
+                    'formNameReady': false
                 });
                 this._renderFields();
             },
@@ -94,6 +98,13 @@ define('app/controllers/tokens', ['ember'],
                 }
             },
 
+            createTokenName: function() {
+                if (this.get('formNameReady')) {
+                    this.set('newToken.name', this.get('tempName'));
+                    this._renderFields();
+                }
+            },
+
             _renderFields: function() {
                 Ember.run.schedule('afterRender', this, function() {
                     $('body').enhanceWithin();
@@ -109,6 +120,7 @@ define('app/controllers/tokens', ['ember'],
                     'id': data.id,
                     'name': data.name,
                     'token': this._formatValue(data.token),
+                    'ttl': data.ttl,
                     'created_at': data.created_at,
                     'last_accessed_at': data.last_accessed_at
                 });
@@ -135,25 +147,33 @@ define('app/controllers/tokens', ['ember'],
             // Observers
             //
 
+            tokenNameReadyObserver: function() {
+                var formNameReady = false;
+
+                if (this.tempName) {
+                    formNameReady = true;
+
+                    this.get('model').forEach(function(token) {
+                        var name = token.name;
+                        if (name == this.tempName) {
+                            formNameReady = false;
+                            Mist.notificationController.notify('Please use a unique token name');
+                        }
+                    }, this);
+                }
+
+                this.set('formNameReady', formNameReady);
+            }.observes('tempName'),
+
             tokensReadyObserver: function() {
                 var formReady = false;
 
-                if (this.newToken.name && this.passwordCurrent && this._getCookie('session.id')) {
+                if (this.formNameReady && this.passwordCurrent && this._getCookie('session.id')) {
                     formReady = true;
 
                     if (formReady && this.savingToken) {
                         formReady = false;
                     }
-                }
-
-                if (this.newToken.name) {
-                    this.get('model').forEach(function(token) {
-                        var name = token.name;
-                        if (name == this.newToken.name) {
-                            formReady = false;
-                            Mist.notificationController.notify('Please use a unique token name');
-                        }
-                    }, this);
                 }
 
                 this.set('formReady', formReady);
