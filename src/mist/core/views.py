@@ -2064,15 +2064,17 @@ def create_token(request):
     if requesting_user.status != 'confirmed' or concerned_user.status != 'confirmed':
         raise UserUnauthorizedError()
 
-    if password:
+    if requesting_user.password is None or requesting_user.password == '':
+        if password:
+            raise BadRequestError('Wrong password')
+        else:
+            raise BadRequestError('Please use the GUI to set a password and '
+                                  'then retry')
+    else:
+        if not password:
+            raise BadRequestError('No password provided')
         if not requesting_user.check_password(password):
-            raise UserUnauthorizedError(email)
-    elif not password:
-        if not session.get_user():
-            raise RequiredParameterMissingError("No password provided")
-        user_password = session.get_user().password
-        if user_password is not None and user_password != '':
-            raise RequiredParameterMissingError("No password provided")
+            raise BadRequestError('Wrong password')
 
     # first check if the api token name is unique if it has been provided
     # otherwise produce a new one.
