@@ -554,6 +554,13 @@
     border-bottom: none;
 }
 
+@media only screen and  (max-width: 500px) {
+    #active-sessions .session-header .session-created,
+    #active-sessions .session-record .session-created {
+        padding-left: 30px;
+    }
+}
+
 /* EOF Active sessions  */
 
 /* Active tokens
@@ -695,11 +702,10 @@
     margin: 20px auto;
 }
 
-@media only screen and  (max-width: 340px) {
-
-    #active-tokens .token-record {
-        padding-left: 0;
-        text-align: center;
+@media only screen and  (max-width: 500px) {
+    #active-tokens .token-header .token-name,
+    #active-tokens .token-record .token-name {
+        padding-left: 30px;
     }
 }
 
