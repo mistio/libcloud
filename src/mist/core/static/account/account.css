@@ -441,15 +441,47 @@
     padding: 0 !important;
 }
 
+#active-sessions .session-header {
+    padding: 10px 0;
+    background-color: #E4E4E4;
+    color: #444;
+    font-size: 14px;
+}
+
+#active-sessions .session-header .session-created {
+    padding-left: 70px;
+}
+
 #active-sessions .session-record {
-    padding-bottom: 10px;
-    padding-left: 10px;
-    padding-top: 10px;
+    padding: 0;
     width: 100%;
     box-sizing: border-box;
     font-size: 14px;
     border-bottom: 1px solid #E4E4E4;
     color: #7f7f7f;
+    margin: 0;
+}
+
+#active-sessions .session-record:after {
+    font-family: 'MistIcons';
+    font-size: 16px;
+    content: '\0072';
+    background-color: transparent;
+    background-image: none;
+    opacity: 1;
+    color: #7F7F7F;
+    position: absolute;
+    top: 11px;
+    right: 10px;
+    right: 19px !important;
+}
+
+#active-sessions .session-record.open:after {
+    content: '\0073';
+}
+
+#active-sessions .session-record .ui-grid-b>div {
+    text-align: left;
 }
 
 #active-sessions .session-record:last-of-type {
@@ -471,16 +503,11 @@
 
 #active-sessions .session-record span {
     display: inline-block;
-    vertical-align: top;
     text-align: left;
 }
 
-#active-sessions .session-record .session-date,
-#active-sessions .session-record .session-action {
-    width: 24%;
-}
-
-#active-sessions .session-record .session-date {
+#active-sessions .session-record .session-created,
+#active-sessions .session-record .session-accessed {
     line-height: 43px;
 }
 
@@ -493,14 +520,16 @@
     margin: 0;
 }
 
-#active-sessions .session-record .session-date:first-of-type {
-    width: 45%;
-    padding-left: 60px;
-    box-sizing: border-box;
+#active-sessions .session-record .session-created {
+    padding-left: 70px;
+}
+
+#active-sessions .details tr td:first-child {
+    padding-left: 70px;
 }
 
 @media only screen and  (max-width: 500px) {
-    #active-sessions .session-record .session-date {
+    #active-sessions .session-record .session-created {
         padding-left: 20px;
     }
 
@@ -588,21 +617,21 @@
     }
 }
 
-#active-tokens .token-record .token-name,
-#active-tokens .token-record .token-preview,
+#active-tokens .token-record .token-name {
+    width: 45%;
+}
+
 #active-tokens .token-record .token-access,
 #active-tokens .token-record .token-action {
-    width: 22%;
+    width: 24%;
 }
 
 #active-tokens .token-record .token-name,
-#active-tokens .token-record .token-preview,
 #active-tokens .token-record .token-access {
     line-height: 43px;
 }
 
 #active-tokens .token-record.head .token-name,
-#active-tokens .token-record.head .token-preview,
 #active-tokens .token-record.head .token-access,
 #active-tokens .token-record.head .token-action {
     line-height: inherit;

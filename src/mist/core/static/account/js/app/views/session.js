@@ -23,11 +23,28 @@ define('app/views/session', ['ember'],
                 var accessed_at = this.get('session.last_accessed_at').split(" ").join("T") + "Z";
                 return  new Date(new Date(accessed_at).toString()).getTimeFromNow();
             }),
+            isCollapsed: true,
 
             //
             // Actions
             //
             actions: {
+                toggleCollapse: function () {
+                    if (this.get('isCollapsed')) {
+                        this.set('isCollapsed', false);
+                        Ember.run.next(this, function () {
+                            this.$('.details').slideDown();
+                        });
+                    } else {
+                        var that = this;
+                        Ember.run.next(this, function(){
+                            this.$('.details').slideUp(function () {
+                               that.set('isCollapsed', true);
+                            });
+                        });
+                    }
+                },
+
                 revokeSession: function(id) {
                     Mist.dialogController.open({
                         type: DIALOG_TYPES.YES_NO,

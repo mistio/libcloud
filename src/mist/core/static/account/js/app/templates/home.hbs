@@ -228,11 +228,18 @@
             <div id="active-sessions" class="ui-shadow" data-role="collapsible" data-collapsed="false">
                 <h3>Active Sessions</h3>
                 <div class="session-records">
-                    <div class="session-record session-end head">
-                        <span class="session-date">Created at</span>
-                        <span class="session-date">Last accessed</span>
-                        <span class="session-action">Action</span>
+                    <div class="ui-grid-b session-header">
+                        <div class="ui-block-a">
+                            <span class="session-created">Created at</span>
+                        </div>
+                        <div class="ui-block-b">
+                            <span class="session-accessed">Last accessed</span>
+                        </div>
+                        <div class="ui-block-c">
+                            <span class="session-action">Action</span>
+                        </div>
                     </div>
+
                     {{#each Mist.sessionsController.model as |session|}}
                         {{component "session-item" session=session class="session-record"}}
                     {{/each}}
@@ -252,7 +259,6 @@
                 {{#if Mist.tokensController.model.length}}
                     <div class="token-record token-end head">
                         <span class="token-name">Name</span>
-                        <span class="token-preview">Token</span>
                         <span class="token-access">Last accessed</span>
                         <span class="token-action">Action</span>
                     </div>
