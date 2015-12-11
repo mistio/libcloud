@@ -28,11 +28,28 @@ define('app/views/token', ['ember'],
                     return 'Never';
                 }
             }),
+            isCollapsed: true,
 
             //
             // Actions
             //
             actions: {
+                toggleCollapse: function () {
+                    if (this.get('isCollapsed')) {
+                        this.set('isCollapsed', false);
+                        Ember.run.next(this, function () {
+                            this.$('.details').slideDown();
+                        });
+                    } else {
+                        var that = this;
+                        Ember.run.next(this, function(){
+                            this.$('.details').slideUp(function () {
+                               that.set('isCollapsed', true);
+                            });
+                        });
+                    }
+                },
+
                 revokeToken: function(id) {
                     var token = Mist.tokensController.getToken(id);
 
