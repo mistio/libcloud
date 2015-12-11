@@ -2101,22 +2101,11 @@ def create_token(request):
                           datetime_to_str(new_api_token.timesout()))
               )
 
-    return {
-        'id': str(new_api_token.id),
-        'name': new_api_token.name,
-        'token': new_api_token.token,
-        'current_plan': curr_plan_as_dict(concerned_user),
-        'created_at': new_api_token.created_at,
-        'last_accessed_at': new_api_token.last_accessed_at,
-        'ttl': new_api_token.ttl,
-        'user_details': {
-            'name': "%s %s" % (concerned_user.first_name, concerned_user.last_name),
-            'company_name': concerned_user.feedback.company_name,
-            'country': concerned_user.feedback.country,
-            'number_of_servers': concerned_user.feedback.number_of_servers,
-            'number_of_people': concerned_user.feedback.number_of_people
-        }
-    }
+    token_view = new_api_token.get_public_view()
+    token_view['last_accessed_at'] = 'Never'
+    token_view['token'] = new_api_token.token
+
+    return token_view
 
 
 @view_config(route_name='ping', request_method=('GET', 'POST'), renderer='json')
