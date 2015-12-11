@@ -528,33 +528,6 @@
     padding-left: 70px;
 }
 
-@media only screen and  (max-width: 500px) {
-    #active-sessions .session-record .session-created {
-        padding-left: 20px;
-    }
-
-    #active-sessions .session-record span {
-        vertical-align: middle;
-    }
-}
-
-#active-sessions .session-head-action {
-    text-align: right !important;
-}
-
-#active-sessions .session-action {
-    text-align: right !important;
-    color: #444;
-}
-
-@media only screen and  (max-width: 340px) {
-
-    #active-sessions .session-record {
-        padding-left: 0;
-        text-align: center;
-    }
-}
-
 /* EOF Active sessions  */
 
 /* Active tokens
@@ -568,15 +541,47 @@
     min-height: 70px;
 }
 
+#active-tokens .token-header {
+    padding: 10px 0;
+    background-color: #E4E4E4;
+    color: #444;
+    font-size: 14px;
+}
+
+#active-tokens .token-header .token-name {
+    padding-left: 70px;
+}
+
 #active-tokens .token-record {
-    padding-bottom: 10px;
-    padding-left: 10px;
-    padding-top: 10px;
+    padding: 0;
     width: 100%;
     box-sizing: border-box;
     font-size: 14px;
     border-bottom: 1px solid #E4E4E4;
     color: #7f7f7f;
+    margin: 0;
+}
+
+#active-tokens .token-record:after {
+    font-family: 'MistIcons';
+    font-size: 16px;
+    content: '\0072';
+    background-color: transparent;
+    background-image: none;
+    opacity: 1;
+    color: #7F7F7F;
+    position: absolute;
+    top: 11px;
+    right: 10px;
+    right: 19px !important;
+}
+
+#active-tokens .token-record.open:after {
+    content: '\0073';
+}
+
+#active-tokens .token-record .ui-grid-b>div {
+    text-align: left;
 }
 
 #active-tokens .token-record:last-of-type {
@@ -587,68 +592,36 @@
     background-color: #f2f2f2;
 }
 
-#active-tokens .token-record.head {
-    background-color: #E4E4E4;
-    color: #444;
-}
-
 #active-tokens .token-record.head:hover {
     background-color: #E4E4E4;
 }
 
 #active-tokens .token-record span {
     display: inline-block;
-    vertical-align: top;
     text-align: left;
 }
 
-#active-tokens .token-record .token-name {
-    padding-left: 60px;
-    box-sizing: border-box;
-}
-
-@media only screen and  (max-width: 500px) {
-    #active-tokens .token-record .token-date {
-        padding-left: 20px;
-    }
-
-    #active-tokens .token-record span {
-        vertical-align: middle;
-    }
-}
-
-#active-tokens .token-record .token-name {
-    width: 45%;
-}
-
-#active-tokens .token-record .token-access,
-#active-tokens .token-record .token-action {
-    width: 24%;
-}
-
 #active-tokens .token-record .token-name,
-#active-tokens .token-record .token-access {
+#active-tokens .token-record .token-created,
+#active-tokens .token-record .token-accessed {
     line-height: 43px;
 }
 
-#active-tokens .token-record.head .token-name,
-#active-tokens .token-record.head .token-access,
-#active-tokens .token-record.head .token-action {
+#active-tokens .token-record.head .token-date {
     line-height: inherit;
 }
 
-#active-tokens .token-head-action {
-    text-align: right !important;
-}
-
-#active-tokens .token-action {
-    text-align: right !important;
-    color: #444;
-}
-
-#active-tokens .token-action .ui-btn {
+#active-tokens .token-record .token-action .ui-btn {
     display: inline-block;
     margin: 0;
+}
+
+#active-tokens .token-record .token-name {
+    padding-left: 70px;
+}
+
+#active-tokens .details tr td:first-child {
+    padding-left: 70px;
 }
 
 #active-tokens #create-token {

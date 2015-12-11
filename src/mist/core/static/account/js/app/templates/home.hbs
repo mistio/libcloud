@@ -257,11 +257,18 @@
             <h3>Api Tokens</h3>
             <div class="token-records">
                 {{#if Mist.tokensController.model.length}}
-                    <div class="token-record token-end head">
-                        <span class="token-name">Name</span>
-                        <span class="token-access">Last accessed</span>
-                        <span class="token-action">Action</span>
+                    <div class="ui-grid-b token-header">
+                        <div class="ui-block-a">
+                            <span class="token-name">Name</span>
+                        </div>
+                        <div class="ui-block-b">
+                            <span class="token-accessed">Last accessed</span>
+                        </div>
+                        <div class="ui-block-c">
+                            <span class="token-action">Action</span>
+                        </div>
                     </div>
+                    
                     {{#each Mist.tokensController.model as |token|}}
                         {{component "token-item" token=token class="token-record"}}
                     {{/each}}

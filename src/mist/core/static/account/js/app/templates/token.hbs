@@ -1,6 +1,64 @@
-<span class="token-name">{{token.name}}</span>
-<span class="token-access">{{view.accessedTime}}
-</span>
-<span class="token-action">
-    <a class="no ui-btn ui-caps ui-shadow" {{action "revokeToken" token.id target=view}}>Revoke</a>
-</span>
+<a class="ui-btn token-record {{if view.isCollapsed '' 'open'}}" {{action "toggleCollapse" target=view}}>
+    <div class="ui-grid-b">
+        <div class="ui-block-a">
+            <span class="token-name">{{token.name}}</span>
+        </div>
+        <div class="ui-block-b">
+            <span class="token-accessed">{{view.accessedTime}}</span>
+        </div>
+        <div class="ui-block-c">
+            <span class="token-action">
+                <a class="ui-btn ui-shadow ui-caps no" {{action "revokeToken" token.id target=view}}>Revoke</a>
+            </span>
+        </div>
+    </div>
+</a>
+
+{{#unless view.isCollapsed}}
+    <div class="info-table details">
+        <table>
+            <tbody>
+                <tr>
+                    <td>
+                        ID
+                    </td>
+                    <td>
+                        {{token.id}}
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        Value
+                    </td>
+                    <td>
+                        {{token.token}}
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        TTL
+                    </td>
+                    <td>
+                        {{token.ttl}}
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        Ip Address
+                    </td>
+                    <td>
+                        {{token.ip_address}}
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        User Agent
+                    </td>
+                    <td>
+                        {{token.user_agent}}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+{{/unless}}
