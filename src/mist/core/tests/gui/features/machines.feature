@@ -12,7 +12,7 @@ Feature: Machines
     When I visit the Machines page after the counter has loaded
     And I click the button "Create Machine"
     Then I expect for "create-machine" panel to appear within max 4 seconds
-    When I fill in a random machine name
+    When I fill in a "randomly_created" machine name
     And I click the "Select Provider" button inside the "Create Machine" panel
     And I click the "EC2" button inside the "Create Machine" panel
     And I click the "Select Image" button inside the "Create Machine" panel
@@ -24,7 +24,7 @@ Feature: Machines
     And I click the "Select Key" button inside the "Create Machine" panel
     And I click the "Add Key" button inside the "Create Machine" panel
     Then I expect for "key-add-popup" popup to appear within max 4 seconds
-    When I fill "randomly_created" as key name
+    When I fill "randomly_created_machine_key" as key name
     And I click the "Generate" button inside the "Add key" popup
     Then I expect for "key-generate-loader" loader to finish within max 10 seconds
     When I click the "Add" button inside the "Add key" popup
