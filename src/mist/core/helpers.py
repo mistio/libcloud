@@ -126,9 +126,6 @@ def logging_view_decorator(func):
                 else:
                     log_dict[key] = request.matchdic[key]
                 continue
-            if isinstance(key, dict):
-                import ipdb
-                ipdb.set_trace()
             if key != 'email':
                 key += '_id'
             if key in params:
