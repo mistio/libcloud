@@ -55,9 +55,28 @@ class MistCoreApiTokenTests(TestCase):
                          requests.codes.bad_request,
                          msg=response.content)
 
+        print "Success!!!"
         print "\n============================================================"
         print "\n>>>  POSTing /auth to get a token with no pswd:"
         response = self.core.check_auth(email=EMAIL, password='').post()
+
+        self.assertEqual(response.status_code,
+                         requests.codes.bad_request,
+                         msg=response.content)
+
+        print "Success!!!"
+        print "\n============================================================"
+        print "\n>>>  POSTing /auth to get a token with good creds but wrong ttl:"
+        response = self.core.check_auth(email=EMAIL, password=PASSWORD1, ttl='bla').post()
+
+        self.assertEqual(response.status_code,
+                         requests.codes.bad_request,
+                         msg=response.content)
+
+        print "Success!!!"
+        print "\n============================================================"
+        print "\n>>>  POSTing /auth to get a token with good creds but wrong ttl:"
+        response = self.core.check_auth(email=EMAIL, password=PASSWORD1, ttl='10a').post()
 
         self.assertEqual(response.status_code,
                          requests.codes.bad_request,
@@ -89,231 +108,231 @@ class MistCoreApiTokenTests(TestCase):
         print "Success!!!!"
         print "============================================================"
 
-    def test_002_confirmApiToken(self):
-        print "\n============================================================"
-        print "\n>>>  POSTing /ping again to see if my token is recognized:"
-
-        response = self.core.ping(api_token=self.context['api_token']).post()
-
-        self.assertEqual(response.status_code, requests.codes.ok,
-                         msg=response.content)
-
-        email = response.json().get('hello', None)
-
-        self.assertEqual(email, EMAIL, msg=response.content)
-        print "Success!!!!"
-        print "============================================================"
-
-    def test_003_confirmSameNameTokenException(self):
-        print "\n============================================================"
-        print "\n>>>  POSTing /tokens to see that there cannot be a second " \
-              "token with same name as the one i got:"
-
-        response = self.core.check_auth(EMAIL, PASSWORD1,
-                                        api_token_name=self.context[
-                                            'api_token_name']).post()
-        self.assertEqual(response.status_code,
-                         requests.codes.conflict,
-                         msg=response.content)
-        print "Success!!!!"
-        print "============================================================"
-
-    def test_004_listApiTokens(self):
-        print "\n============================================================"
-        print "\n>>>  GETing /tokens to get a list of all ApiTokens"
-
-        response = self.core.list_tokens(self.context['api_token']).get()
-
-        self.assertEqual(response.status_code, requests.codes.ok)
-
-        print "Got a list of tokens: \n"
-        pprint.pprint(response.json(), indent=3, stream=sys.stdout)
-
-        tokens = json.loads(response.content)
-        for token in tokens:
-            if token['name'] == self.context['api_token_name']:
-                my_token = token
-                break
-
-        self.assertIsNotNone(my_token, "Token was not present in the list "
-                                       "of tokens returned")
-        print "And my token is in that list"
-        print "Success!!!!"
-        print "============================================================"
-
-    def test_005_createAShortLivedApiToken(self):
-        print "\n============================================================"
-        print "\n>>>  POSTing /tokens to create another short lived ApiToken"
-        response = self.core.create_token(email=EMAIL, password=PASSWORD1,
-                                          api_token=self.context['api_token'],
-                                          ttl=10).post()
-        self.assertEqual(response.status_code, requests.codes.ok)
-
-        new_token = dict()
-        new_token['api_token'] = response.json().get('token', None)
-        new_token['api_token_name'] = response.json().get('name', None)
-        new_token['api_token_id'] = response.json().get('id', None)
-
-        self.assertIsNotNone(new_token['api_token'])
-        self.assertIsNotNone(new_token['api_token_id'])
-        self.assertIsNotNone(new_token['api_token_name'])
-
-        print "\n>>>  POSTing /ping to see that new token works fine"
-        response = self.core.ping(api_token=new_token['api_token']).post()
-
-        self.assertEqual(response.status_code, requests.codes.ok)
-        self.assertEqual(EMAIL, response.json().get('hello'))
-
-        print "\n>>>  Sleeping for 10 secs"
-        for _ in range(10):
-            sleep(1)
-            sys.stdout.write('.')
-            sys.stdout.flush()
-        print "\n>>>  POSTing /ping to see that new token is invalid"
-        response = self.core.ping(api_token=new_token['api_token']).post()
-        self.assertEqual(response.status_code,
-                         requests.codes.unauthorized)
-
-        self.context['second_api_token_id'] = new_token['api_token_id']
-        print "Success!!!!"
-        print "============================================================"
-
-    def test_006_failRevokeShortLivedApiToken(self):
-        print "\n============================================================"
-        print "\n>>>  DELETEing /tokens for second ApiToken i got"
-        response = self.core.revoke_token(api_token=self.context['api_token'],
-                                          api_token_id=self.context['second_api_token_id']).delete()
-
-        self.assertEqual(response.status_code, requests.codes.not_found)
-        print "Response was %s" % response.content
-        print "Success!!!!"
-        print "============================================================"
-
-    def test_007_failCheckAuthWithWrongToken(self):
-        print "\n============================================================"
-        print "\n>>>  POSTing /ping with wrong token"
-        response = self.core.check_auth(email=EMAIL, password=PASSWORD1,
-                                        api_token=self.context['api_token'][:-2]).post()
-
-        self.assertEqual(response.status_code, requests.codes.unauthorized)
-        print "Response was %s" % response.content
-        print "Success!!!!"
-        print "============================================================"
-
-    def test_007_testSu(self):
-        print "\n============================================================"
-        print "\n>>>  POSTing /su with api token. Should get forbidden error"
-        response = self.core.su(api_token=self.context['api_token']).get()
-
-        self.assertEqual(response.status_code, requests.codes.forbidden)
-        print "Response was %s" % response.content
-        print "Success!!!!"
-        print "============================================================"
-
-    def test_008_testApiTokenCreationForOauthUser(self):
-        print "\n============================================================"
-        print "\n>>>  Removing password from user %s" % EMAIL
-        user = user_from_email(EMAIL)
-        with user.lock_n_load():
-            user.password = ''
-            user.save()
-
-        print "\n>>>  POSTing /auth with password. Should fail"
-        response = self.core.check_auth(email=EMAIL, password=PASSWORD1,
-                                        ttl=10).post()
-
-        self.assertEqual(response.status_code, requests.codes.unauthorized)
-
-        print "Success!!!!"
-        print "============================================================"
-
-
-        print "\n>>>  POSTing /auth with no password. Should be fail because " \
-              "there is no token"
-        response = self.core.check_auth(email=EMAIL, password='',
-                                        ttl=10).post()
-
-        self.assertEqual(response.status_code, requests.codes.bad_request)
-
-        print "\n>>>  POSTing /auth with no password. Should be fine"
-        response = self.core.check_auth(email=EMAIL, password='',
-                                        api_token=self.context['api_token'],
-                                        ttl=10).post()
-
-        self.assertEqual(response.status_code, requests.codes.ok)
-
-        new_token = dict()
-        new_token['api_token'] = response.json().get('token', None)
-        new_token['api_token_name'] = response.json().get('name', None)
-        new_token['api_token_id'] = response.json().get('id', None)
-
-        self.assertIsNotNone(new_token['api_token'])
-        self.assertIsNotNone(new_token['api_token_id'])
-        self.assertIsNotNone(new_token['api_token_name'])
-
-        print "\n>>>  POSTing /ping to see that new token works fine"
-        response = self.core.ping(api_token=new_token['api_token']).post()
-
-        self.assertEqual(response.status_code, requests.codes.ok)
-        self.assertEqual(EMAIL, response.json().get('hello'))
-
-        print "Success!!!!"
-        print "============================================================"
-
-    def test_009_revokeApiToken(self):
-        print "\n>>>  DELETEing /tokens for original ApiToken i got"
-
-        response = self.core.revoke_token(api_token=self.context['api_token'],
-                                          api_token_id=self.context['api_token_id']).delete()
-
-        self.assertEqual(response.status_code, requests.codes.ok)
-        print "Success!!!!"
-        print "============================================================"
-
-    def test_010_failCreateTokenWithRevokedApiToken(self):
-        print "\n============================================================"
-        print "\n>>>  POSTing /auth to make sure that token has been revoked"
-
-        response = self.core.create_token(email=EMAIL, password=PASSWORD1,
-                                          api_token=self.context['api_token'],
-                                          new_api_token_name='bla', ttl=0).post()
-
-        self.assertEqual(response.status_code, requests.codes.unauthorized)
-        print "Response was %s" % response.content
-        print "Success!!!!"
-        print "============================================================"
-
-    def test_011_failListTokensWithRevokedApiToken(self):
-        print "\n============================================================"
-        print "\n>>>  POSTing /auth to make sure"
-        response = self.core.list_tokens(api_token=self.context['api_token']).get()
-
-        self.assertEqual(response.status_code, requests.codes.unauthorized)
-        print "Response was %s" % response.content
-        print "Success!!!!"
-        print "============================================================"
-
-    def test_012_failRevokeTokenWithRevokedApiToken(self):
-        print "\n============================================================"
-        print "\n>>>  DELETEing /auth for revoked token"
-        response = self.core.revoke_token(api_token=self.context['api_token'],
-                                          api_token_id=self.context['api_token_id']).delete()
-
-        self.assertEqual(response.status_code, requests.codes.unauthorized)
-        print "Response was %s" % response.content
-        print "Success!!!!"
-        print "============================================================"
-
-    def test_013_failRevokeTokenWithNoApiToken(self):
-        print "\n============================================================"
-        print "\n>>>  DELETEing /auth for revoked token"
-        response = self.core.revoke_token(api_token=self.context['api_token'],
-                                          api_token_id=self.context['api_token_id']).delete()
-
-        self.assertEqual(response.status_code, requests.codes.unauthorized)
-        print "Response was %s" % response.content
-        print "Success!!!!"
-        print "============================================================"
+    # def test_002_confirmApiToken(self):
+    #     print "\n============================================================"
+    #     print "\n>>>  POSTing /ping again to see if my token is recognized:"
+    #
+    #     response = self.core.ping(api_token=self.context['api_token']).post()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.ok,
+    #                      msg=response.content)
+    #
+    #     email = response.json().get('hello', None)
+    #
+    #     self.assertEqual(email, EMAIL, msg=response.content)
+    #     print "Success!!!!"
+    #     print "============================================================"
+    #
+    # def test_003_confirmSameNameTokenException(self):
+    #     print "\n============================================================"
+    #     print "\n>>>  POSTing /tokens to see that there cannot be a second " \
+    #           "token with same name as the one i got:"
+    #
+    #     response = self.core.check_auth(EMAIL, PASSWORD1,
+    #                                     api_token_name=self.context[
+    #                                         'api_token_name']).post()
+    #     self.assertEqual(response.status_code,
+    #                      requests.codes.conflict,
+    #                      msg=response.content)
+    #     print "Success!!!!"
+    #     print "============================================================"
+    #
+    # def test_004_listApiTokens(self):
+    #     print "\n============================================================"
+    #     print "\n>>>  GETing /tokens to get a list of all ApiTokens"
+    #
+    #     response = self.core.list_tokens(self.context['api_token']).get()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.ok)
+    #
+    #     print "Got a list of tokens: \n"
+    #     pprint.pprint(response.json(), indent=3, stream=sys.stdout)
+    #
+    #     tokens = json.loads(response.content)
+    #     for token in tokens:
+    #         if token['name'] == self.context['api_token_name']:
+    #             my_token = token
+    #             break
+    #
+    #     self.assertIsNotNone(my_token, "Token was not present in the list "
+    #                                    "of tokens returned")
+    #     print "And my token is in that list"
+    #     print "Success!!!!"
+    #     print "============================================================"
+    #
+    # def test_005_createAShortLivedApiToken(self):
+    #     print "\n============================================================"
+    #     print "\n>>>  POSTing /tokens to create another short lived ApiToken"
+    #     response = self.core.create_token(email=EMAIL, password=PASSWORD1,
+    #                                       api_token=self.context['api_token'],
+    #                                       ttl=10).post()
+    #     self.assertEqual(response.status_code, requests.codes.ok)
+    #
+    #     new_token = dict()
+    #     new_token['api_token'] = response.json().get('token', None)
+    #     new_token['api_token_name'] = response.json().get('name', None)
+    #     new_token['api_token_id'] = response.json().get('id', None)
+    #
+    #     self.assertIsNotNone(new_token['api_token'])
+    #     self.assertIsNotNone(new_token['api_token_id'])
+    #     self.assertIsNotNone(new_token['api_token_name'])
+    #
+    #     print "\n>>>  POSTing /ping to see that new token works fine"
+    #     response = self.core.ping(api_token=new_token['api_token']).post()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.ok)
+    #     self.assertEqual(EMAIL, response.json().get('hello'))
+    #
+    #     print "\n>>>  Sleeping for 10 secs"
+    #     for _ in range(10):
+    #         sleep(1)
+    #         sys.stdout.write('.')
+    #         sys.stdout.flush()
+    #     print "\n>>>  POSTing /ping to see that new token is invalid"
+    #     response = self.core.ping(api_token=new_token['api_token']).post()
+    #     self.assertEqual(response.status_code,
+    #                      requests.codes.unauthorized)
+    #
+    #     self.context['second_api_token_id'] = new_token['api_token_id']
+    #     print "Success!!!!"
+    #     print "============================================================"
+    #
+    # def test_006_failRevokeShortLivedApiToken(self):
+    #     print "\n============================================================"
+    #     print "\n>>>  DELETEing /tokens for second ApiToken i got"
+    #     response = self.core.revoke_token(api_token=self.context['api_token'],
+    #                                       api_token_id=self.context['second_api_token_id']).delete()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.not_found)
+    #     print "Response was %s" % response.content
+    #     print "Success!!!!"
+    #     print "============================================================"
+    #
+    # def test_007_failCheckAuthWithWrongToken(self):
+    #     print "\n============================================================"
+    #     print "\n>>>  POSTing /ping with wrong token"
+    #     response = self.core.check_auth(email=EMAIL, password=PASSWORD1,
+    #                                     api_token=self.context['api_token'][:-2]).post()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.unauthorized)
+    #     print "Response was %s" % response.content
+    #     print "Success!!!!"
+    #     print "============================================================"
+    #
+    # def test_007_testSu(self):
+    #     print "\n============================================================"
+    #     print "\n>>>  POSTing /su with api token. Should get forbidden error"
+    #     response = self.core.su(api_token=self.context['api_token']).get()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.forbidden)
+    #     print "Response was %s" % response.content
+    #     print "Success!!!!"
+    #     print "============================================================"
+    #
+    # def test_008_testApiTokenCreationForOauthUser(self):
+    #     print "\n============================================================"
+    #     print "\n>>>  Removing password from user %s" % EMAIL
+    #     user = user_from_email(EMAIL)
+    #     with user.lock_n_load():
+    #         user.password = ''
+    #         user.save()
+    #
+    #     print "\n>>>  POSTing /auth with password. Should fail"
+    #     response = self.core.check_auth(email=EMAIL, password=PASSWORD1,
+    #                                     ttl=10).post()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.unauthorized)
+    #
+    #     print "Success!!!!"
+    #     print "============================================================"
+    #
+    #
+    #     print "\n>>>  POSTing /auth with no password. Should be fail because " \
+    #           "there is no token"
+    #     response = self.core.check_auth(email=EMAIL, password='',
+    #                                     ttl=10).post()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.bad_request)
+    #
+    #     print "\n>>>  POSTing /auth with no password. Should be fine"
+    #     response = self.core.check_auth(email=EMAIL, password='',
+    #                                     api_token=self.context['api_token'],
+    #                                     ttl=10).post()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.ok)
+    #
+    #     new_token = dict()
+    #     new_token['api_token'] = response.json().get('token', None)
+    #     new_token['api_token_name'] = response.json().get('name', None)
+    #     new_token['api_token_id'] = response.json().get('id', None)
+    #
+    #     self.assertIsNotNone(new_token['api_token'])
+    #     self.assertIsNotNone(new_token['api_token_id'])
+    #     self.assertIsNotNone(new_token['api_token_name'])
+    #
+    #     print "\n>>>  POSTing /ping to see that new token works fine"
+    #     response = self.core.ping(api_token=new_token['api_token']).post()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.ok)
+    #     self.assertEqual(EMAIL, response.json().get('hello'))
+    #
+    #     print "Success!!!!"
+    #     print "============================================================"
+    #
+    # def test_009_revokeApiToken(self):
+    #     print "\n>>>  DELETEing /tokens for original ApiToken i got"
+    #
+    #     response = self.core.revoke_token(api_token=self.context['api_token'],
+    #                                       api_token_id=self.context['api_token_id']).delete()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.ok)
+    #     print "Success!!!!"
+    #     print "============================================================"
+    #
+    # def test_010_failCreateTokenWithRevokedApiToken(self):
+    #     print "\n============================================================"
+    #     print "\n>>>  POSTing /auth to make sure that token has been revoked"
+    #
+    #     response = self.core.create_token(email=EMAIL, password=PASSWORD1,
+    #                                       api_token=self.context['api_token'],
+    #                                       new_api_token_name='bla', ttl=0).post()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.unauthorized)
+    #     print "Response was %s" % response.content
+    #     print "Success!!!!"
+    #     print "============================================================"
+    #
+    # def test_011_failListTokensWithRevokedApiToken(self):
+    #     print "\n============================================================"
+    #     print "\n>>>  POSTing /auth to make sure"
+    #     response = self.core.list_tokens(api_token=self.context['api_token']).get()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.unauthorized)
+    #     print "Response was %s" % response.content
+    #     print "Success!!!!"
+    #     print "============================================================"
+    #
+    # def test_012_failRevokeTokenWithRevokedApiToken(self):
+    #     print "\n============================================================"
+    #     print "\n>>>  DELETEing /auth for revoked token"
+    #     response = self.core.revoke_token(api_token=self.context['api_token'],
+    #                                       api_token_id=self.context['api_token_id']).delete()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.unauthorized)
+    #     print "Response was %s" % response.content
+    #     print "Success!!!!"
+    #     print "============================================================"
+    #
+    # def test_013_failRevokeTokenWithNoApiToken(self):
+    #     print "\n============================================================"
+    #     print "\n>>>  DELETEing /auth for revoked token"
+    #     response = self.core.revoke_token(api_token=self.context['api_token'],
+    #                                       api_token_id=self.context['api_token_id']).delete()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.unauthorized)
+    #     print "Response was %s" % response.content
+    #     print "Success!!!!"
+    #     print "============================================================"
 
 
 class MistCoreApiTokenMigrationTests(TestCase):

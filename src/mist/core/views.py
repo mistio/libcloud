@@ -2039,8 +2039,10 @@ def create_token(request):
     ttl = params.get('ttl', 0)
     if not email:
         raise RequiredParameterMissingError("No email provided")
-    if ttl < 0:
-        raise ValueError('Ttl must be greater or equal to zero')
+    if (isinstance(ttl, str) or isinstance(ttl, unicode)) and not ttl.isdigit():
+        raise BadRequestError('Ttl must be a number greater than 0')
+    if int(ttl) < 0:
+        raise BadRequestError('Ttl must be greater or equal to zero')
 
     # check if user is authenticating with token and just return info.
     session = request.environ['session']
