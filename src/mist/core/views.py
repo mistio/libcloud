@@ -2092,14 +2092,10 @@ def create_token(request):
     new_api_token.user_agent = request.user_agent
     new_api_token.save()
 
-    log_event(concerned_user.email, event_type='request',
-              action='Generate new api token',
-              token_info='Id: %s, Name: %s, Token: %s...., Times out: %s' %
-                         (str(new_api_token.id),
-                          new_api_token.name,
-                          new_api_token.token[:4],
-                          datetime_to_str(new_api_token.timesout()))
-              )
+    # this is done to ensure that after the function is finished the event
+    # will be logged correctly
+    if not session.get_user():
+        request.environ['session'] = new_api_token
 
     token_view = new_api_token.get_public_view()
     token_view['last_accessed_at'] = 'Never'
@@ -2136,8 +2132,6 @@ def revoke_token(request):
         if api_token and api_token.is_valid():
             api_token.invalidate()
             api_token.save()
-            log_event(email=user.email, event_type='request',
-                      action='Revoke Api Token')
             return OK
 
         raise NotFoundError('Api token with id %s has already been invalidated'
@@ -2170,8 +2164,6 @@ def revoke_session(request):
         if session_token and session_token.is_valid():
             session_token.invalidate()
             session_token.save()
-            log_event(email=user.email, event_type='request',
-                      action='Manually Revoke Session')
             return OK
 
         raise NotFoundError('Session token with id %s has already been '

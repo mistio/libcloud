@@ -8,19 +8,22 @@ import memcache
 import random
 import string
 import datetime
+import logging
+import smtplib
+import traceback
+
+from time import time, sleep, strftime
+from email.utils import formatdate, make_msgid
+
 from Crypto.Cipher import AES
 from Crypto.Hash import SHA256
+from Crypto.Hash.HMAC import HMAC
+from Crypto.Hash.SHA256 import SHA256Hash
 from Crypto.Random import get_random_bytes
-from time import time, sleep, strftime
+
 from pymongo import MongoClient
 from bson.objectid import ObjectId
 from base64 import urlsafe_b64encode
-import smtplib
-from random import getrandbits
-from email.utils import formatdate, make_msgid
-import traceback
-from Crypto.Hash.HMAC import HMAC
-from Crypto.Hash.SHA256 import SHA256Hash
 
 from pyramid.view import view_config as pyramid_view_config
 
@@ -29,11 +32,15 @@ from mist.core import config
 from mist.core.exceptions import *
 from mist.io.helpers import amqp_subscribe, amqp_publish
 
-import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
+
 log = logging.getLogger(__name__)
+
+
+def snake_to_camel(s):
+    return reduce(lambda y, z: y + z.capitalize(), s.split('_'))
 
 
 def logging_view_decorator(func):
@@ -103,33 +110,32 @@ def logging_view_decorator(func):
                 log_dict['sudoer'] = sudoer.email
         else:
             log_dict['email'] = None
+        from mist.core.auth.models import ApiToken, datetime_to_str
+        if isinstance(session, ApiToken):
+            log_dict['api_token_id'] = str(session.id)
+            log_dict['api_token_name'] = session.name
+            log_dict['api_token'] = session.token[:4] + '***CENSORED***'
+            log_dict['token_expires'] = datetime_to_str(datetime_to_str(session.expires()))
 
-        # log matchdict
-        if 'cloud' in request.matchdict:
-            log_dict['cloud_id'] = request.matchdict['cloud']
-        if 'machine' in request.matchdict:
-            log_dict['machine_id'] = request.matchdict['machine']
-        if 'script_id' in request.matchdict:
-            log_dict['script_id'] = request.matchdict['script_id']
-        if 'rule' in request.matchdict:
-            log_dict['rule_id'] = request.matchdict['rule']
-
-        # log params
+        # log matchdict and params
         params = dict(params_from_request(request))
-        if 'email' in params and not log_dict['email']:
-            log_dict['email'] = params.pop('email')
-        if 'cloud_id' not in log_dict:
-            if 'cloud_id' in params:
-                log_dict['cloud_id'] = params.pop('cloud_id')
-            elif 'cloudId' in params:
-                log_dict['cloud_id'] = params.pop('cloudId')
-        if 'machine_id' not in log_dict:
-            if 'machine_id' in params:
-                log_dict['machine_id'] = params.pop('machine_id')
-            elif 'machineId' in params:
-                log_dict['machine_id'] = params.pop('machineId')
-        if 'script_id' not in log_dict and 'script_id' in params:
-            log_dict['script_id'] = params['script_id']
+        for key in ['email', 'cloud', 'machine', 'rule', 'script_id']:
+            if key != 'email' and key in request.matchdict:
+                if not key.endswith('_id'):
+                    log_dict[key + '_id'] = request.matchdict[key]
+                else:
+                    log_dict[key] = request.matchdic[key]
+                continue
+            if isinstance(key, dict):
+                import ipdb
+                ipdb.set_trace()
+            if key != 'email':
+                key += '_id'
+            if key in params:
+                log_dict[key] = params.pop(key)
+            if snake_to_camel(key) in params:
+                log_dict[key] = params.pop(snake_to_camel(key))
+
         for key in ('priv', 'password', 'new_password', 'apikey', 'apisecret',
                     'cert_file', 'key_file'):
             if params.get(key):
@@ -169,6 +175,8 @@ def logging_view_decorator(func):
             for key in ('priv', ):
                 if key in bdict:
                     bdict[key] = '***CENSORED***'
+            if 'token' in bdict:
+                bdict['token'] = bdict['token'][:4] + '***CENSORED***'
             log_dict['response_body'] = json.dumps(bdict)
         except:
             log_dict['response_body'] = response.body
