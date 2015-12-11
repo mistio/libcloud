@@ -258,29 +258,37 @@
         <div id="active-tokens" class="ui-shadow" data-role="collapsible" data-collapsed="false">
             <h3>Api Tokens</h3>
             <div class="token-records">
-                {{#if Mist.tokensController.model.length}}
-                    <div class="ui-grid-b token-header">
-                        <div class="ui-block-a">
-                            <span class="token-name">Name</span>
+                {{#if view.hasPass}}
+                    {{#if Mist.tokensController.model.length}}
+                        <div class="ui-grid-b token-header">
+                            <div class="ui-block-a">
+                                <span class="token-name">Name</span>
+                            </div>
+                            <div class="ui-block-b">
+                                <span class="token-accessed">Last accessed</span>
+                            </div>
+                            <div class="ui-block-c">
+                                <span class="token-action">Action</span>
+                            </div>
                         </div>
-                        <div class="ui-block-b">
-                            <span class="token-accessed">Last accessed</span>
-                        </div>
-                        <div class="ui-block-c">
-                            <span class="token-action">Action</span>
-                        </div>
+
+                        <ul class="ui-listview">
+                            {{#each Mist.tokensController.model as |token|}}
+                                {{component "token-item" token=token}}
+                            {{/each}}
+                        </ul>
+                    {{/if}}
+
+                    <div class="text-center">
+                        <a id="create-token" class="ui-btn ui-btn-d ui-shadow ui-caps" {{action "createTokenClicked" target="view"}}>Create Token</a>
                     </div>
-
-                    <ul class="ui-listview">
-                        {{#each Mist.tokensController.model as |token|}}
-                            {{component "token-item" token=token}}
-                        {{/each}}
-                    </ul>
+                {{else}}
+                    <div class="text-center">
+                        <p>
+                            In order to create a token you have to submit a password for your account and come back afterwards. Please visit the "Security" collapsible above and follow the procedure.
+                        </p>
+                    </div>
                 {{/if}}
-
-                <div class="text-center">
-                    <a id="create-token" class="ui-btn ui-btn-d ui-shadow ui-caps" {{action "createTokenClicked" target="view"}}>Create Token</a>
-                </div>
             </div>
         </div>
     </div>
@@ -343,7 +351,7 @@
             <h1 class="ui-title">
                 {{#if Mist.tokensController.newToken.value}}
                     Grab your token
-                    {{else}}
+                {{else}}
                     Create Token
                 {{/if}}
             </h1>
@@ -354,12 +362,12 @@
             {{#if Mist.tokensController.newToken.value}}
                 <div class="form-field">
                     <label for="new-token-name">Token Name</label>
-                    {{input value=Mist.tokensController.newToken.name id="new-token-name" }}
+                    {{input value=Mist.tokensController.newToken.name id="new-token-name"}}
                 </div>
 
                 <div class="form-field">
                     <label for="new-token-value">Token Value</label>
-                    {{textarea value=Mist.tokensController.newToken.value id="new-token-value" }}
+                    {{textarea value=Mist.tokensController.newToken.value id="new-token-value"}}
                 </div>
             {{else}}
                 {{#if Mist.tokensController.newToken.name}}
@@ -369,9 +377,7 @@
                             {{input type="password" value=Mist.tokensController.passwordCurrent id="token-password"}}
                         </div>
 
-                        <div id="create-token">
-                            <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.formReady '' 'ui-state-disabled'}}">Submit Password</button>
-                        </div>
+                        <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.formReady '' 'ui-state-disabled'}}">Submit Password</button>
                     </form>
                 {{else}}
                     <form {{action "createTokenName" on="submit" target=view}}>
@@ -380,9 +386,7 @@
                             {{input value=Mist.tokensController.tempName id="new-token-name"}}
                         </div>
 
-                        <div id="create-token">
-                            <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.formNameReady '' 'ui-state-disabled'}}">Create Token</button>
-                        </div>
+                        <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.formNameReady '' 'ui-state-disabled'}}">Create Token</button>
                     </form>
                 {{/if}}
             {{/if}}
