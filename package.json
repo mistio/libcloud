@@ -15,7 +15,8 @@
     "grunt-shell": "^1.1.2",
     "grunt-symbolic-link": "^0.3.1",
     "handlebars": "^2.0.0",
-    "requirejs": "^2.1.20"
+    "requirejs": "^2.1.20",
+    "yamljs": "^0.2.4"
   },
   "devDependencies": {
     "grunt-contrib-clean": "^0.6.0",

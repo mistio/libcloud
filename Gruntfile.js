@@ -161,6 +161,14 @@ module.exports = function(grunt) {
                     force: true
                 }
             },
+            yamljs: {
+                target: '../node_modules/yamljs/',
+                link: 'dist/yamljs',
+                options: {
+                    overwrite: true,
+                    force: true
+                }
+            },
             animate: {
                 target: '../bower_components/animate.css/',
                 link: 'dist/animate.css',
@@ -390,6 +398,7 @@ module.exports = function(grunt) {
         'symlink:states',
         'symlink:common',
         'symlink:multiplex',
+        'symlink:yamljs',
         'cssmin',
         'uglify:dist',
         'concat:js',

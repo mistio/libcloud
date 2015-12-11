@@ -655,6 +655,27 @@ footer.page-footer .footer-logo {
 }
 /* Forms */
 
+.error-msg {
+    display: none;
+    background-color: #dd0000;
+    color: #fff;
+    padding: 10px;
+    -webkit-border-radius: 2px;
+    border-radius: 2px;
+    position: relative;
+}
+
+.error-msg p {
+    margin: 0;
+}
+
+.error-msg a {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    color: #fff;
+}
+
 .input-field label {
     left: 0;
 }

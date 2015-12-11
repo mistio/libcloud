@@ -17,6 +17,7 @@ try:
 except ImportError:
     LOCAL = True
 
+
 @when(u'I open the {kind} popup')
 def open_login_popup(context, kind):
     if kind.lower() not in ['login', 'signup']:
@@ -133,7 +134,8 @@ def click_button_in_landing_page(context, text):
 @then(u'I enter my {kind} credentials')
 def enter_login_creds(context, kind):
     if kind.lower() not in ['login', 'signup', 'password_setting',
-                            'pass_reset_email', 'pass_reset']:
+                            'pass_reset_email', 'pass_reset', 'login_alt',
+                            'invalid_email', 'no_password']:
         raise ValueError("Cannot input %s credentials" % kind)
 
     if kind.lower() == 'login':
@@ -156,7 +158,7 @@ def enter_login_creds(context, kind):
         clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
         name_input = context.browser.find_element_by_id("signup-name")
         clear_input_and_send_keys(name_input, context.mist_config['NAME'])
-    elif kind == 'pass_reset_email':
+    elif kind.lower() == 'pass_reset_email':
         try:
             WebDriverWait(context.browser, 4).until(
                 EC.visibility_of_element_located((By.CSS_SELECTOR, "#passwordRequestForm input")))
@@ -164,7 +166,7 @@ def enter_login_creds(context, kind):
             raise TimeoutException("Email input did not appear after 4 seconds")
         email_input = context.browser.find_element_by_css_selector('#passwordRequestForm input')
         clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
-    elif kind == 'pass_reset':
+    elif kind.lower() == 'pass_reset':
         try:
             WebDriverWait(context.browser, 4).until(
                 EC.visibility_of_element_located((By.ID, "reset_password")))
@@ -175,7 +177,7 @@ def enter_login_creds(context, kind):
         clear_input_and_send_keys(pass_input, context.mist_config['PASSWORD2'])
         pass_confirm_input = context.browser.find_element_by_id('reset_confirm_password')
         clear_input_and_send_keys(pass_confirm_input, context.mist_config['PASSWORD2'])
-    else:
+    elif kind.lower() == 'password_setting':
         try:
             WebDriverWait(context.browser, 4).until(
                 EC.visibility_of_element_located((By.ID, "password")))
@@ -186,6 +188,32 @@ def enter_login_creds(context, kind):
         second_textfield = context.browser.find_element_by_id("confirm_password")
         clear_input_and_send_keys(first_textfield, context.mist_config['PASSWORD1'])
         clear_input_and_send_keys(second_textfield, context.mist_config['PASSWORD1'])
+    elif kind.lower() == 'login_alt':
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.visibility_of_element_located((By.ID, "signin-email")))
+        except TimeoutException:
+            raise TimeoutException("Email input did not appear after 4 seconds")
+        email_input = context.browser.find_element_by_id("signin-email")
+        clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
+        password_input = context.browser.find_element_by_id("signin-password")
+        clear_input_and_send_keys(password_input, context.mist_config['PASSWORD2'])
+    elif kind.lower() == 'invalid_email':
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.visibility_of_element_located((By.ID, "signin-email")))
+        except TimeoutException:
+            raise TimeoutException("Email input did not appear after 4 seconds")
+        email_input = context.browser.find_element_by_id("signin-email")
+        clear_input_and_send_keys(email_input, "pavlos.tzianos@gmail.")
+    elif kind.lower() == 'no_password':
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.visibility_of_element_located((By.ID, "signin-email")))
+        except TimeoutException:
+            raise TimeoutException("Email input did not appear after 4 seconds")
+        email_input = context.browser.find_element_by_id("signin-email")
+        clear_input_and_send_keys(email_input, "pavlos.tzianos@gmail.com")
 
 
 def clear_input_and_send_keys(input_field, text):
@@ -340,7 +368,8 @@ def click_the_gravatar(context):
         clicketi_click(context, gravatar)
         try:
             WebDriverWait(context.browser, int(2)).until(
-                EC.visibility_of_element_located((By.ID, 'user-menu-popup-screen')))
+                EC.visibility_of_element_located((By.ID,
+                                                  'user-menu-popup-screen')))
             try:
                 popup_waiting_with_timeout(context, 'user-menu-popup-popup',
                                            'appear', 4)
@@ -376,3 +405,88 @@ def click_the_gravatar(context):
 
     assert False, "I tried clicking the Gravatar but it did not work :(." \
                   "\n%s" % msg
+
+
+@step(u'there should be a message saying "{error_message}" for error in '
+      u'"{type_of_error}"')
+def check_error_message(context, error_message, type_of_error):
+    assert type_of_error.lower() in ['authentication', 'email', 'password'],\
+        "This type of message is not available in the login page"
+    if type_of_error == 'email':
+        text = safe_get_element_text(context.browser.find_element_by_id('signin-email-error'))
+    elif type_of_error == 'password':
+        text = safe_get_element_text(context.browser.find_element_by_id('signin-password-error'))
+    elif type_of_error == 'authentication':
+        text = safe_get_element_text(context.browser.
+                                     find_element_by_id('modalLogin').
+                                     find_element_by_class_name('error-msg'))
+    assert error_message.lower() in text.lower(), "Error message was not %s " \
+                                                  "but instead %s" % \
+                                                  (error_message, text)
+
+
+@then(u'I close the login popup')
+def close_popup(context):
+    close_button = context.browser.find_element_by_id('modalLogin').find_element_by_class_name('modal-close').click()
+
+
+@then(u'I wait for some reaction for max {seconds} seconds')
+def wait_for_some_answer(context, seconds):
+    timeout = time() + int(seconds)
+    while time() < timeout:
+        try:
+            context.browser.find_element_by_id("splash")
+            return
+        except NoSuchElementException:
+            pass
+        try:
+            context.browser.find_element_by_id("signin-email-error")
+            return
+        except NoSuchElementException:
+            pass
+        try:
+            context.browser.find_element_by_id("signin-password-error")
+            return
+        except NoSuchElementException:
+            pass
+        try:
+            context.browser.find_element_by_id("signup-email-error")
+            return
+        except NoSuchElementException:
+            pass
+        try:
+            context.browser.find_element_by_id("signup-password-error")
+            return
+        except NoSuchElementException:
+            pass
+        try:
+            context.browser.find_element_by_class_name("error-msg")
+            return
+        except NoSuchElementException:
+            pass
+        sleep(1)
+    assert False, "Nothing has happened in the landing screen after %s seconds"\
+                  % seconds
+
+
+@step(u'I should receive an email at the address "{email_address}" with subject'
+      u' "{subject}"')
+def check_if_email_arrived(context, email_address, subject):
+    if context.mist_config.get(email_address):
+        email_address = context.mist_config.get(email_address)
+    if context.mist_config.get(subject):
+        subject = context.mist_config.get(subject)
+    context.execute_steps(u'Then I should receive an email at "%s" with subject'
+                          u' "%s"' % (email_address, subject))
+
+
+@step(u'I follow the link contained in the email sent at the address '
+      u'"{email_address}" with subject "{subject}"')
+def follow_link_in_email(context, email_address, subject):
+    if context.mist_config.get(email_address):
+        email_address = context.mist_config.get(email_address)
+    if context.mist_config.get(subject):
+        subject = context.mist_config.get(subject)
+    context.execute_steps(u'Then I follow the link contained in the email sent'
+                          u' at "%s" with subject "%s"'
+                          % (email_address, subject))
