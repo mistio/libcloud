@@ -4,7 +4,7 @@ import random
 from pymongo import MongoClient
 
 from behaving.mail import environment as behaving_mail
-from behaving.web.steps import *
+# from behaving.web.steps import *
 from selenium.common.exceptions import NoSuchElementException
 
 from mist.core import config
