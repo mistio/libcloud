@@ -63,11 +63,13 @@ define('app/controllers/tokens', ['ember'],
             },
 
             revokeToken: function(id) {
+                var token = this.getToken(id);
+
                 Mist.ajax.DELETE('/tokens', {
                         'id': id
                     })
                     .success(function() {
-                        Mist.notificationController.notify('Api token revoked');
+                        Mist.notificationController.notify('Api token "' + token.name + '" revoked');
                         Mist.tokensController.removeToken(id)
                     })
                     .error(function(message) {
@@ -88,7 +90,7 @@ define('app/controllers/tokens', ['ember'],
                         })
                         .success(function(result) {
                             that.set('savingToken', false);
-                            Mist.notificationController.notify('Api token created');
+                            Mist.notificationController.notify('Api token "' + that.newToken.name + '" created');
                             that._updateToken(result);
                         })
                         .error(function(message) {
