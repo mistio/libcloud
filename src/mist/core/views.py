@@ -2145,11 +2145,15 @@ def revoke_token(request):
 @view_config(route_name='sessions', request_method='GET', renderer='json')
 def list_sessions(request):
     user = user_from_request(request)
-    session_tokens = SessionToken.objects(user_id=user.get_id(),revoked=False)
+    session = request.environ['session']
+    session_tokens = SessionToken.objects(user_id=user.get_id(), revoked=False)
     sessions_list = []
     for token in session_tokens:
         if token.is_valid():
-            sessions_list.append(token.get_public_view())
+            public_view = token.get_public_view()
+            if isinstance(session, SessionToken) and session.id == token.id:
+                public_view['active'] = True
+            sessions_list.append(public_view)
     return sessions_list
 
 
