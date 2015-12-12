@@ -12,18 +12,20 @@ define('app/controllers/tokens', ['ember'],
                 id: null,
                 name: null,
                 value: null,
+                ttl: '0',
                 clear: function() {
                     this.setProperties({
                         id: null,
                         name: null,
-                        value: null
+                        value: null,
+                        ttl: '0'
                     });
                 }
             }),
-            tempName: null,
+            tokenReady: null,
             passwordCurrent: null,
             formReady: null,
-            formNameReady: null,
+            formDataReady: null,
             savingToken: null,
 
             load: function() {
@@ -41,9 +43,9 @@ define('app/controllers/tokens', ['ember'],
                 this.newToken.clear();
                 this.setProperties({
                     'passwordCurrent': null,
-                    'tempName': null,
+                    'tokenReady': false,
                     'formReady': false,
-                    'formNameReady': false
+                    'formDataReady': false
                 });
                 this._renderFields();
             },
@@ -84,6 +86,7 @@ define('app/controllers/tokens', ['ember'],
                     this.set('savingToken', true);
                     Mist.ajax.POST('/tokens', {
                             'name': this.newToken.name,
+                            'ttl': this.newToken.ttl,
                             'password': this.get('passwordCurrent'),
                             'email': EMAIL,
                             'session.id': this._getCookie('session.id')
@@ -100,9 +103,9 @@ define('app/controllers/tokens', ['ember'],
                 }
             },
 
-            createTokenName: function() {
-                if (this.get('formNameReady')) {
-                    this.set('newToken.name', this.get('tempName'));
+            createTokenData: function() {
+                if (this.get('formDataReady')) {
+                    this.set('tokenReady', true);
                     this._renderFields();
                 }
             },
@@ -151,28 +154,39 @@ define('app/controllers/tokens', ['ember'],
             // Observers
             //
 
-            tokenNameReadyObserver: function() {
-                var formNameReady = false;
+            tokenDataReadyObserver: function() {
+                var formDataReady = false;
 
-                if (this.tempName) {
-                    formNameReady = true;
+                var tokenName = this.get('newToken.name'),
+                tokenTTL = this.get('newToken.ttl'),
+                regex = /^\d+$/;
 
+                if (tokenTTL && tokenName) {
+                    formDataReady = true;
+                }
+
+                if (tokenTTL && !regex.test(tokenTTL)) {
+                    formDataReady = false;
+                    Mist.notificationController.notify('Please enter a valid number of secs');
+                }
+
+                if (tokenName) {
                     this.get('model').forEach(function(token) {
                         var name = token.name;
-                        if (name == this.tempName) {
-                            formNameReady = false;
+                        if (name == tokenName) {
+                            formDataReady = false;
                             Mist.notificationController.notify('Please use a unique token name');
                         }
                     }, this);
                 }
 
-                this.set('formNameReady', formNameReady);
-            }.observes('tempName'),
+                this.set('formDataReady', formDataReady);
+            }.observes('newToken.name', 'newToken.ttl'),
 
             tokensReadyObserver: function() {
                 var formReady = false;
 
-                if (this.formNameReady && this.passwordCurrent && this._getCookie('session.id')) {
+                if (this.formDataReady && this.passwordCurrent && this._getCookie('session.id')) {
                     formReady = true;
 
                     if (formReady && this.savingToken) {
@@ -181,7 +195,7 @@ define('app/controllers/tokens', ['ember'],
                 }
 
                 this.set('formReady', formReady);
-            }.observes('passwordCurrent', 'newToken.name'),
+            }.observes('formDataReady', 'passwordCurrent'),
         });
     }
 );

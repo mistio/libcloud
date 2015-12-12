@@ -197,8 +197,8 @@ define('app/views/home', ['app/views/templated'],
                     Mist.tokensController.createToken();
                 },
 
-                createTokenName: function() {
-                    Mist.tokensController.createTokenName();
+                createTokenData: function() {
+                    Mist.tokensController.createTokenData();
                 },
 
                 createTokenClicked: function() {

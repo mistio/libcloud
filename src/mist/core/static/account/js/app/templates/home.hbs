@@ -370,7 +370,7 @@
                     {{textarea value=Mist.tokensController.newToken.value id="new-token-value"}}
                 </div>
             {{else}}
-                {{#if Mist.tokensController.newToken.name}}
+                {{#if Mist.tokensController.tokenReady}}
                     <form {{action "createToken" on="submit" target=view}}>
                         <div class="form-field required {{if Mist.tokensController.passwordCurrent 'filled' 'empty'}}">
                             <label for="token-password">Password</label>
@@ -380,13 +380,18 @@
                         <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.formReady '' 'ui-state-disabled'}}">Submit Password</button>
                     </form>
                 {{else}}
-                    <form {{action "createTokenName" on="submit" target=view}}>
-                        <div class="form-field required {{if Mist.tokensController.tempName 'filled' 'empty'}}">
+                    <form {{action "createTokenData" on="submit" target=view}}>
+                        <div class="form-field required {{if Mist.tokensController.newToken.name 'filled' 'empty'}}">
                             <label for="token-name">Unique token name</label>
-                            {{input value=Mist.tokensController.tempName id="new-token-name"}}
+                            {{input value=Mist.tokensController.newToken.name id="new-token-name"}}
                         </div>
 
-                        <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.formNameReady '' 'ui-state-disabled'}}">Create Token</button>
+                        <div class="form-field required {{if Mist.tokensController.newToken.ttl 'filled' 'empty'}}">
+                            <label for="new-token-ttl">TTL (secs)</label>
+                            {{input value=Mist.tokensController.newToken.ttl id="new-token-ttl"}}
+                        </div>
+
+                        <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.formDataReady '' 'ui-state-disabled'}}">Create Token</button>
                     </form>
                 {{/if}}
             {{/if}}
