@@ -514,7 +514,8 @@
 }
 
 #active-sessions .session-record .session-created,
-#active-sessions .session-record .session-accessed {
+#active-sessions .session-record .session-accessed,
+#active-sessions .session-record .session-active {
     line-height: 43px;
 }
 

@@ -24,8 +24,8 @@ define('app/views/session', ['ember'],
                 var accessed_at = this.get('session.last_accessed_at').split(" ").join("T") + "Z";
                 return  new Date(new Date(accessed_at).toString()).getTimeFromNow();
             }),
-            isActive: Ember.computed('session.id', function() {
-                return this.get('session.id') == this._getCookie('session.id');
+            isActive: Ember.computed('session.active', function() {
+                return this.get('session.active') == true;
             }),
             isCollapsed: true,
 
