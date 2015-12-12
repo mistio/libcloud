@@ -24,7 +24,21 @@ define('app/views/session', ['ember'],
                 var accessed_at = this.get('session.last_accessed_at').split(" ").join("T") + "Z";
                 return  new Date(new Date(accessed_at).toString()).getTimeFromNow();
             }),
+            isActive: Ember.computed('session.id', function() {
+                return this.get('session.id') == this._getCookie('session.id');
+            }),
             isCollapsed: true,
+
+            _getCookie: function(cname) {
+                var name = cname + "=";
+                var ca = document.cookie.split(';');
+                for (var i = 0; i < ca.length; i++) {
+                    var c = ca[i];
+                    while (c.charAt(0) == ' ') c = c.substring(1);
+                    if (c.indexOf(name) == 0) return c.substring(name.length, c.length);
+                }
+                return "";
+            },
 
             //
             // Actions
