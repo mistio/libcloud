@@ -1,23 +1,28 @@
+import email
 from time import sleep, time
+from email.header import decode_header
 
 from behave import *
 from behaving.mail.steps import *
+
 from mist.core.model import User, Plan
+
 from selenium.common.exceptions import NoSuchElementException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException
-from mist.io.tests.gui.features.steps.general import *
-import email
-from email.header import decode_header
 
+from mist.core.tests.api.core import MistCoreApi as mist_core
+from mist.io.tests.gui.features.steps.general import *
 from mist.io.tests.helpers.selenium_utils import choose_driver
+from mist.core.tests.gui.features.steps.machines import focus_on_element
 
 try:
-    from mist.io.tests.settings import LOCAL
+    from mist.io.tests.settings import LOCAL, MIST_URL
 except ImportError:
     LOCAL = True
+    MIST_URL = '127.0.0.1'
 
 
 @when(u'I open the {kind} popup')
@@ -276,16 +281,22 @@ def logout(context):
     context.execute_steps(u'''
         Then I wait for 2 seconds
     ''')
-    logout_button = search_for_button(context, 'logout')
-    account_button = search_for_button(context, 'account')
+    user_menu = context.browser.find_element_by_id('user-menu-popup')
+
+    docs_button = search_for_button(context, 'docs',
+                                    user_menu.find_elements_by_class_name('ui-btn'))
+    account_button = search_for_button(context, 'docs',
+                                        user_menu.find_elements_by_class_name('ui-btn'))
+    button_to_use = account_button if account_button else docs_button
     ActionChains(context.browser)\
-        .move_to_element(account_button)\
-        .move_by_offset(10, 3 * account_button.size['height']/2)\
+        .move_to_element(button_to_use)\
+        .move_by_offset(10, 3 * button_to_use.size['height']/2)\
         .click()\
         .perform()
     try:
         WebDriverWait(context.browser, 10).until(
             EC.element_to_be_clickable((By.ID, "top-signup-button")))
+        return
     except TimeoutException:
         raise TimeoutException("Landing page has not appeared after 10 seconds")
 
@@ -348,6 +359,7 @@ def click_the_gravatar(context):
     """
     msg = ""
     gravatar = context.browser.find_element_by_class_name("gravatar-image")
+    focus_on_element(context, gravatar)
     me_button = context.browser.find_element_by_id('me-btn')
     try:
         clicketi_click(context, me_button)
@@ -507,3 +519,82 @@ def switch_active_browser(context):
     context.mist_config['browser2'] = context.mist_config['browser']
     context.mist_config['browser'] = browser2
     context.browser = context.mist_config['browser']
+
+
+@step(u'I revoke all api tokens')
+def revoke_all_api_tokens(context):
+    token_items = context.browser.find_elements_by_class_name('token-record')
+    for token_item in token_items:
+        token_name = token_item.browser.find_element_by_class_name('token-name')
+        revoke_btn = token_item.find_element_by_class_name('ui-btn')
+        focus_on_element(context, revoke_btn)
+        clicketi_click(context, revoke_btn)
+        context.execute_steps(u'''
+            Then I expect for "dialog-popup" popup to appear within max 4 seconds
+            And I click the button "Yes"
+            And I expect for "dialog-popup" popup to disappear within max 4 seconds
+        ''')
+
+
+@step(u'I revoke the api token with name {name}')
+def revoke_all_api_tokens(context, name):
+    token_items = context.browser.find_elements_by_class_name('token-record')
+    for token_item in token_items:
+        token_name = token_item.find_element_by_class_name('token-name')
+        if name == safe_get_element_text(token_name):
+            revoke_btn = token_item.find_element_by_class_name('ui-btn')
+            focus_on_element(context, revoke_btn)
+            clicketi_click(context, revoke_btn)
+            context.execute_steps(u'''
+                Then I expect for "dialog-popup" popup to appear within max 4 seconds
+                And I click the button "Yes"
+                And I expect for "dialog-popup" popup to disappear within max 4 seconds
+                ''')
+
+
+@step(u'I revoke all sessions')
+def revoke_all_sessions(context):
+    session_items = context.browser.find_elements_by_class_name('session-record')
+    for session_item in session_items:
+        try:
+            revoke_btn = session_item.find_element_by_class_name('ui-btn')
+            focus_on_element(context, revoke_btn)
+            clicketi_click(context, revoke_btn)
+            context.execute_steps(u'''
+                Then I expect for "dialog-popup" popup to appear within max 4 seconds
+                And I click the button "Yes"
+                And I expect for "dialog-popup" popup to disappear within max 4 seconds
+                ''')
+        except NoSuchElementException:
+            pass
+
+
+@step(u'I should see the landing page within {seconds} seconds')
+def wait_for_landing_page(context, seconds):
+    try:
+        WebDriverWait(context.browser, int(seconds)).until(
+            EC.element_to_be_clickable((By.ID, "top-signup-button")))
+    except TimeoutException:
+        raise TimeoutException("Landing page has not appeared after %s seconds"
+                               % seconds)
+
+
+@step(u'I get the new api token value "{token_name}"')
+def get_new_token_value(context, token_name):
+    token_text_area = context.browser.find_element_by_id('new-token-value')
+    context.mist_config[token_name] = token_text_area.get_attribute('value')
+
+
+@step(u'I test the api token "{token_value}". It should {work_or_fail}.')
+def test_api_token(context, token_value, work_or_fail):
+    if work_or_fail not in ['work', 'fail']:
+        raise ValueError('Token can either work or fail.')
+    response = mist_core(MIST_URL).ping(api_token=context.mist_config[token_value]).post()
+    if work_or_fail == 'work':
+        assert response.status_code == 200, "Api token with value %s did not " \
+                                            "work" % context.mist_config[token_value]
+    if work_or_fail == 'fail':
+        assert response.status_code == 401, "Api token with value %s did not " \
+                                            "fail. Returned %s" \
+                                            % (context.mist_config[token_value],
+                                               response.status_code)
