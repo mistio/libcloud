@@ -285,7 +285,7 @@ def logout(context):
 
     docs_button = search_for_button(context, 'docs',
                                     user_menu.find_elements_by_class_name('ui-btn'))
-    account_button = search_for_button(context, 'docs',
+    account_button = search_for_button(context, 'account',
                                         user_menu.find_elements_by_class_name('ui-btn'))
     button_to_use = account_button if account_button else docs_button
     ActionChains(context.browser)\
@@ -510,6 +510,14 @@ def follow_link_in_email(context, email_address, subject):
 def launch_second_browser(context):
     if not context.mist_config.get('browser2'):
         context.mist_config['browser2'] = choose_driver()
+
+
+@step(u'I quit the second browser')
+def quit_second_browser(context):
+    if context.browser != context.mist_config['browser']:
+        switch_active_browser(context)
+    context.mist_config['browser2'].quit()
+    del context.mist_config['browser2']
 
 
 @step(u'I switch browser')

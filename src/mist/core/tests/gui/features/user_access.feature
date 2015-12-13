@@ -6,6 +6,7 @@ Feature: Login Scenarios
 
   @signup
   Scenario: Sign Up success
+    Given I am not logged in to mist.core
     Given There is no user in the db with email "tester.mist.io@gmail"
     When I open the signup popup
     Then I click the email button in the landing page popup
@@ -47,6 +48,7 @@ Feature: Login Scenarios
     Then I switch browser
     When I focus on the "Home" button
     Then I logout
+    And I quit the second browser
 
   @api-token-test
   Scenario: Create and delete api tokens
