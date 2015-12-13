@@ -102,10 +102,10 @@ def logging_view_decorator(func):
 
         # log user
         session = request.environ['session']
-        user = session.get_user()
+        user = session.get_user(effective=False)
         if user is not None:
             log_dict['email'] = user.email
-            sudoer = session.get_user(effective=False)
+            sudoer = session.get_user()
             if sudoer != user:
                 log_dict['sudoer'] = sudoer.email
         else:
