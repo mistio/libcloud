@@ -274,7 +274,7 @@ class MistCoreApiTokenTests(TestCase):
 
     def test_010_failCreateTokenWithRevokedApiToken(self):
         print "\n============================================================"
-        print "\n>>>  POSTing /auth to make sure that token has been revoked"
+        print "\n>>>  POSTing /tokens to make sure that token has been revoked"
 
         response = self.core.create_token(email=EMAIL, password=PASSWORD1,
                                           api_token=self.context['api_token'],
@@ -287,7 +287,7 @@ class MistCoreApiTokenTests(TestCase):
 
     def test_011_failListTokensWithRevokedApiToken(self):
         print "\n============================================================"
-        print "\n>>>  POSTing /auth to make sure"
+        print "\n>>>  GETing /tokens to make sure that i fail"
         response = self.core.list_tokens(api_token=self.context['api_token']).get()
 
         self.assertEqual(response.status_code, requests.codes.unauthorized)
@@ -297,7 +297,7 @@ class MistCoreApiTokenTests(TestCase):
 
     def test_012_failRevokeTokenWithRevokedApiToken(self):
         print "\n============================================================"
-        print "\n>>>  DELETEing /auth for revoked token"
+        print "\n>>>  DELETEing /tokens for revoked token"
         response = self.core.revoke_token(api_token=self.context['api_token'],
                                           api_token_id=self.context['api_token_id']).delete()
 
@@ -308,7 +308,7 @@ class MistCoreApiTokenTests(TestCase):
 
     def test_013_failRevokeTokenWithNoApiToken(self):
         print "\n============================================================"
-        print "\n>>>  DELETEing /auth for revoked token"
+        print "\n>>>  DELETEing /tokens for revoked token"
         response = self.core.revoke_token(api_token=self.context['api_token'],
                                           api_token_id=self.context['api_token_id']).delete()
 
