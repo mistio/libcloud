@@ -9,8 +9,8 @@ from mist.core.helpers import user_from_email
 from mist.core.tests.api.core import MistCoreApi
 from mist.core.helpers import get_secure_rand_token
 from mist.core.auth.models import ApiToken
-from unittest import FunctionTestCase, TestCase, main as unittest_main, skip, \
-    TextTestRunner, TestSuite, defaultTestLoader, makeSuite
+from unittest import FunctionTestCase, TestCase, skip, TextTestRunner, \
+    TestSuite, makeSuite
 
 from mist.core.auth import oidstore
 from mist.core.tests.api.openidstoretest import testStore
@@ -219,15 +219,15 @@ class MistCoreApiTokenTests(TestCase):
         print "Success!!!!"
         print "============================================================"
 
-    def test_007_testSu(self):
-        print "\n============================================================"
-        print "\n>>>  POSTing /su with api token. Should get forbidden error"
-        response = self.core.su(api_token=self.context['api_token']).get()
-
-        self.assertEqual(response.status_code, requests.codes.forbidden)
-        print "Response was %s" % response.content
-        print "Success!!!!"
-        print "============================================================"
+    # def test_007_testSu(self):
+    #     print "\n============================================================"
+    #     print "\n>>>  POSTing /su with api token. Should get forbidden error"
+    #     response = self.core.su(api_token=self.context['api_token']).get()
+    #
+    #     self.assertEqual(response.status_code, requests.codes.forbidden)
+    #     print "Response was %s" % response.content
+    #     print "Success!!!!"
+    #     print "============================================================"
 
     def test_008_testApiTokenCreationForOauthUser(self):
         print "\n============================================================"
@@ -370,8 +370,7 @@ class MistCoreApiTokenMigrationTests(TestCase):
 
         self.assertEqual(response.status_code, requests.codes.ok)
 
-        token = ApiToken.objects.get(token='0' + mist_api_token,
-                                     migrated_short_token=True)
+        token = ApiToken.objects.get(token='0' + mist_api_token)
 
         if token.get_user().get_id() != user.get_id():
             raise ValueError('ApiToken user is different than the actual user')
