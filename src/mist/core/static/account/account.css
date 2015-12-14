@@ -79,7 +79,8 @@
 #details-num-of-servers-button,
 #details-satisfied-button,
 #details-discover-button,
-#details-alternative-button {
+#details-alternative-button,
+#new-token-ttl-button {
     padding: 5.6px 10.5px !important;
     line-height: 19.6px;
     font-size: 14px;
@@ -93,7 +94,8 @@
 #details-num-of-servers-button:hover,
 #details-satisfied-button:hover,
 #details-discover-button:hover,
-#details-alternative-button:hover {
+#details-alternative-button:hover,
+#new-token-ttl-button:hover {
     border-color: #a3a3a3;
 }
 #details-country-button:hover span,
@@ -101,7 +103,8 @@
 #details-num-of-servers-button:hover span,
 #details-satisfied-button:hover span,
 #details-discover-button:hover span,
-#details-alternative-button:hover span {
+#details-alternative-button:hover span,
+#new-token-ttl-button:hover span {
     color: #444;
 }
 #details-country-button:after,
@@ -109,7 +112,8 @@
 #details-num-of-servers-button:after,
 #details-satisfied-button:after,
 #details-discover-button:after,
-#details-alternative-button:after {
+#details-alternative-button:after,
+#new-token-ttl-button:after {
     content: '\0072';
     color: #444;
     font-size: 14px;

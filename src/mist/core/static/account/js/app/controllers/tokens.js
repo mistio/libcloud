@@ -12,13 +12,13 @@ define('app/controllers/tokens', ['ember'],
                 id: null,
                 name: null,
                 value: null,
-                ttl: '0',
+                ttl: null,
                 clear: function() {
                     this.setProperties({
                         id: null,
                         name: null,
                         value: null,
-                        ttl: '0'
+                        ttl: null
                     });
                 }
             }),
@@ -110,6 +110,10 @@ define('app/controllers/tokens', ['ember'],
                 }
             },
 
+            changeTTL: function(ttl) {
+                this.set('newToken.ttl', ttl);
+            },
+
             _renderFields: function() {
                 Ember.run.schedule('afterRender', this, function() {
                     $('body').enhanceWithin();
@@ -158,16 +162,10 @@ define('app/controllers/tokens', ['ember'],
                 var formDataReady = false;
 
                 var tokenName = this.get('newToken.name'),
-                tokenTTL = this.get('newToken.ttl'),
-                regex = /^\d+$/;
+                tokenTTL = this.get('newToken.ttl');
 
                 if (tokenTTL && tokenName) {
                     formDataReady = true;
-                }
-
-                if (tokenTTL && !regex.test(tokenTTL)) {
-                    formDataReady = false;
-                    Mist.notificationController.notify('Please enter a valid number of secs');
                 }
 
                 if (tokenName) {

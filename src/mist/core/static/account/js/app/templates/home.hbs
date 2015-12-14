@@ -387,8 +387,15 @@
                         </div>
 
                         <div class="form-field required {{if Mist.tokensController.newToken.ttl 'filled' 'empty'}}">
-                            <label for="new-token-ttl">TTL (secs)</label>
-                            {{input value=Mist.tokensController.newToken.ttl id="new-token-ttl"}}
+                            <label for="new-token-ttl">Expires after</label>
+                            <select id="new-token-ttl" {{action 'changeTTL' on='change' target=view}}>
+                                <option selected= {{is-equal '' Mist.tokensController.newToken.ttl}}>-- Select --</option>
+                                {{#each view.options_ttl key="@index" as |item|}}
+                                    <option value="{{item.val}}" selected={{is-equal item.val Mist.tokensController.newToken.ttl}}>
+                                        {{item.title}}
+                                    </option>
+                                {{/each}}
+                            </select>
                         </div>
 
                         <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.formDataReady '' 'ui-state-disabled'}}">Create Token</button>
