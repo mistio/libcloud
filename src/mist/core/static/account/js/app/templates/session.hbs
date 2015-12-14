@@ -7,15 +7,11 @@
 			<span class="session-accessed">{{view.accessedTime}}</span>
 		</div>
 		<div class="ui-block-c">
-			{{#if view.isActive}}
-				<span class="session-active">
-					Active Session
-				</span>
-			{{else}}
+			{{#unless view.isActive}}
 				<span class="session-action">
-					<a class="ui-btn ui-shadow ui-caps no" {{action "revokeSession" session.id target=view bubbles=false}}>Revoke</a>
+					<a class="ui-btn ui-shadow ui-caps no" {{action "revokeSession" session.id target=view bubbles=false}}>Terminate</a>
 				</span>
-			{{/if}}
+			{{/unless}}
 		</div>
 	</div>
 </a>
