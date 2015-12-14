@@ -183,7 +183,9 @@ Feature: Machines
     Then there should be starred Images
     When I search for the "ubuntu" Image
     Then Images list should be loaded within 60 seconds
-    When I click the button "Ubuntu Server 14.04 LTS (PV)"
+    Then I scroll down until all starred images appear
+    When I focus on the "Ubuntu Server 14.04 LTS (PV)" button
+    And I click the button "Ubuntu Server 14.04 LTS (PV)"
     Then I expect for "single-image-page" page to appear within max 2 seconds
     And I click the button "Create Machine"
     When I fill in a "random second" machine name
