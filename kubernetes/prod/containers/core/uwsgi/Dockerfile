@@ -7,6 +7,10 @@ ADD uwsgi.ini /uwsgi.ini
 
 ADD start_uwsgi.sh /start_uwsgi.sh
 
+RUN pip install -e /mist.core/src/libcloud && \
+    pip install -e /mist.core/src/mist.io && \
+    pip install -e /mist.core
+
 WORKDIR /mist.core
 
 ENTRYPOINT ["sh", "/start_uwsgi.sh"]
