@@ -17,6 +17,7 @@ RUN chmod 700 /root/.ssh/id_rsa && \
     ssh-keyscan -H github.com > /root/.ssh/known_hosts
 
 RUN git clone git@github.com:mistio/mist.core.git --recursive /mist.core && \
+    cd /mist.core && \
     git checkout $BRANCH && \
     git pull && \
     git submodule update
