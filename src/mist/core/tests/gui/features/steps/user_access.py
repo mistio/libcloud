@@ -13,16 +13,19 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException
 
+from mist.core.helpers import user_from_email
+from mist.core.exceptions import UserNotFoundError
 from mist.core.tests.api.core import MistCoreApi as mist_core
 from mist.io.tests.gui.features.steps.general import *
 from mist.io.tests.helpers.selenium_utils import choose_driver
 from mist.core.tests.gui.features.steps.machines import focus_on_element
 
 try:
-    from mist.io.tests.settings import LOCAL, MIST_URL
+    from mist.io.tests.settings import LOCAL, MIST_URL, EMAIL
 except ImportError:
     LOCAL = True
     MIST_URL = '127.0.0.1'
+    EMAIL = ''
 
 
 @when(u'I open the {kind} popup')
@@ -304,13 +307,15 @@ def logout(context):
 @given(u'Test user is added')
 def given_user(context):
     if LOCAL:
-        user = User()
-        user.email = context.mist_config['EMAIL']
-        user.first_name = "Atheofovos"
-        user.last_name = "Gkikas"
-        user.status = 'confirmed'
-        user.feedback.company_name = "mist.io"
-        user.role = 'Admin'
+        try:
+            user = user_from_email(context.mist_config['EMAIL'])
+        except UserNotFoundError:
+            user = User()
+            user.email = context.mist_config['EMAIL']
+            user.first_name = "Atheofovos"
+            user.last_name = "Gkikas"
+            user.feedback.company_name = "mist.io"
+            user.create()
 
         plan = Plan()
         plan.title = 'Startup'
@@ -319,8 +324,9 @@ def given_user(context):
         plan.started = time()
         plan.expiration = time() + 60 * 60 * 24 * 15
 
-        user.create()
         with user.lock_n_load():
+            user.status = 'confirmed'
+            user.role = 'Admin'
             user.plans = []
             user.plans.append(plan)
             user.set_password(context.mist_config['PASSWORD1'])

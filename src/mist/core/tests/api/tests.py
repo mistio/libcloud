@@ -203,7 +203,7 @@ class MistCoreApiTokenTests(TestCase):
         response = self.core.revoke_token(api_token=self.context['api_token'],
                                           api_token_id=self.context['second_api_token_id']).delete()
 
-        self.assertEqual(response.status_code, requests.codes.not_found)
+        self.assertEqual(response.status_code, requests.codes.ok)
         print "Response was %s" % response.content
         print "Success!!!!"
         print "============================================================"
@@ -1106,6 +1106,7 @@ if __name__ == '__main__':
     suite = mist_core_tests()
     runner = TextTestRunner(failfast=True)
     result = runner.run(suite)
+    given_user(context)
     if result.wasSuccessful():
         sys.exit(0)
     else:
