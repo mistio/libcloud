@@ -350,7 +350,7 @@
         <div class="ui-header ui-caps">
             <h1 class="ui-title">
                 {{#if Mist.tokensController.newToken.value}}
-                    Grab your token
+                    Token {{Mist.tokensController.newToken.name}} created
                 {{else}}
                     Create Token
                 {{/if}}
@@ -361,8 +361,9 @@
         <div data-role="content" data-theme="a">
             {{#if Mist.tokensController.newToken.value}}
                 <div class="form-field">
-                    <label for="new-token-name">Token Name</label>
-                    {{input value=Mist.tokensController.newToken.name id="new-token-name"}}
+                    <p>
+                        Grab your token below. This is the last time that it will be visible to anybody.
+                    </p>
                 </div>
 
                 <div class="form-field">
