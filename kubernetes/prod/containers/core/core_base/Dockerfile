@@ -16,7 +16,10 @@ RUN chmod 700 /root/.ssh/id_rsa && \
     chown -R root:root /root/.ssh && \
     ssh-keyscan -H github.com > /root/.ssh/known_hosts
 
-RUN git clone git@github.com:mistio/mist.core.git -b $BRANCH --recursive /mist.core
+RUN git clone git@github.com:mistio/mist.core.git --recursive /mist.core && \
+    git checkout $BRANCH && \
+    git pull && \
+    git submodule update
 
 RUN pip install libvirt-python==1.2.20 && \
     pip install -r /mist.core/requirements.txt
