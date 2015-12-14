@@ -191,7 +191,7 @@ class MistCoreApiTokenTests(TestCase):
         print "\n>>>  POSTing /ping to see that new token is invalid"
         response = self.core.ping(api_token=new_token['api_token']).post()
         self.assertEqual(response.status_code,
-                         requests.codes.unauthorized)
+                         requests.codes.forbidden)
 
         self.context['second_api_token_id'] = new_token['api_token_id']
         print "Success!!!!"
@@ -208,28 +208,28 @@ class MistCoreApiTokenTests(TestCase):
         print "Success!!!!"
         print "============================================================"
 
-    def test_007_failCheckAuthWithWrongToken(self):
+    def test_007_checkAuthWithWrongToken(self):
         print "\n============================================================"
-        print "\n>>>  POSTing /ping with wrong token"
-        response = self.core.check_auth(email=EMAIL, password=PASSWORD1,
+        print "\n>>>  POSTing /auth with wrong token but correct creds"
+        response = self.core.check_auth(email=EMAIL, password=PASSWORD1, ttl=10,
                                         api_token=self.context['api_token'][:-2]).post()
 
-        self.assertEqual(response.status_code, requests.codes.unauthorized)
+        self.assertEqual(response.status_code, requests.codes.ok)
         print "Response was %s" % response.content
         print "Success!!!!"
         print "============================================================"
 
-    # def test_007_testSu(self):
-    #     print "\n============================================================"
-    #     print "\n>>>  POSTing /su with api token. Should get forbidden error"
-    #     response = self.core.su(api_token=self.context['api_token']).get()
-    #
-    #     self.assertEqual(response.status_code, requests.codes.forbidden)
-    #     print "Response was %s" % response.content
-    #     print "Success!!!!"
-    #     print "============================================================"
+    def test_008_testSu(self):
+        print "\n============================================================"
+        print "\n>>>  POSTing /su with api token. Should get forbidden error"
+        response = self.core.su(api_token=self.context['api_token']).get()
 
-    def test_008_testApiTokenCreationForOauthUser(self):
+        self.assertEqual(response.status_code, requests.codes.forbidden)
+        print "Response was %s" % response.content
+        print "Success!!!!"
+        print "============================================================"
+
+    def test_009_testApiTokenCreationForOauthUser(self):
         print "\n============================================================"
         print "\n>>>  Removing password from user %s" % EMAIL
         user = user_from_email(EMAIL)
@@ -262,7 +262,7 @@ class MistCoreApiTokenTests(TestCase):
         print "Success!!!!"
         print "============================================================"
 
-    def test_009_revokeApiToken(self):
+    def test_010_revokeApiToken(self):
         print "\n>>>  DELETEing /tokens for original ApiToken i got"
 
         response = self.core.revoke_token(api_token=self.context['api_token'],
@@ -272,7 +272,7 @@ class MistCoreApiTokenTests(TestCase):
         print "Success!!!!"
         print "============================================================"
 
-    def test_010_failCreateTokenWithRevokedApiToken(self):
+    def test_011_failCreateTokenWithRevokedApiToken(self):
         print "\n============================================================"
         print "\n>>>  POSTing /tokens to make sure that token has been revoked"
 
@@ -280,12 +280,12 @@ class MistCoreApiTokenTests(TestCase):
                                           api_token=self.context['api_token'],
                                           new_api_token_name='bla', ttl=0).post()
 
-        self.assertEqual(response.status_code, requests.codes.unauthorized)
+        self.assertEqual(response.status_code, requests.codes.forbidden)
         print "Response was %s" % response.content
         print "Success!!!!"
         print "============================================================"
 
-    def test_011_failListTokensWithRevokedApiToken(self):
+    def test_012_failListTokensWithRevokedApiToken(self):
         print "\n============================================================"
         print "\n>>>  GETing /tokens to make sure that i fail"
         response = self.core.list_tokens(api_token=self.context['api_token']).get()
@@ -295,24 +295,24 @@ class MistCoreApiTokenTests(TestCase):
         print "Success!!!!"
         print "============================================================"
 
-    def test_012_failRevokeTokenWithRevokedApiToken(self):
+    def test_013_failRevokeTokenWithRevokedApiToken(self):
         print "\n============================================================"
         print "\n>>>  DELETEing /tokens for revoked token"
         response = self.core.revoke_token(api_token=self.context['api_token'],
                                           api_token_id=self.context['api_token_id']).delete()
 
-        self.assertEqual(response.status_code, requests.codes.unauthorized)
+        self.assertEqual(response.status_code, requests.codes.forbidden)
         print "Response was %s" % response.content
         print "Success!!!!"
         print "============================================================"
 
-    def test_013_failRevokeTokenWithNoApiToken(self):
+    def test_014_failRevokeTokenWithNoApiToken(self):
         print "\n============================================================"
         print "\n>>>  DELETEing /tokens for revoked token"
         response = self.core.revoke_token(api_token=self.context['api_token'],
                                           api_token_id=self.context['api_token_id']).delete()
 
-        self.assertEqual(response.status_code, requests.codes.unauthorized)
+        self.assertEqual(response.status_code, requests.codes.forbidden)
         print "Response was %s" % response.content
         print "Success!!!!"
         print "============================================================"

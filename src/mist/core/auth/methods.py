@@ -88,10 +88,8 @@ def session_from_request(request):
                 )
                 if api_token.is_valid():
                     session = api_token
-                else:
-                    raise UserUnauthorizedError("Invalid token")
             except DoesNotExist:
-                raise UserUnauthorizedError("Unrecognized token")
+                pass
     if session is None:
         try:
             session_token = SessionToken.objects.get(

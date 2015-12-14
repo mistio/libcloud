@@ -1875,6 +1875,7 @@ def get_ibm_subscr(request):
 
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
+    user_from_request(request, redirect=True)
     params = params_from_request(request)
     open_id_url = params.get('openIdUrl', '')
     if open_id_url:
@@ -1924,6 +1925,7 @@ def open_id_login(request):
 @view_config(route_name='open_id_login_success', request_method='GET',
              renderer='json')
 def open_id_login_success(request):
+    user_from_request(request, redirect=True)
     params = params_from_request(request)
     session = session_from_request(request)
     account_identifier = params.get('accountIdentifier')
@@ -1958,12 +1960,7 @@ def open_id_login_success(request):
 @view_config(route_name='social.auth.login', request_method='GET')
 @psa('social.auth.complete')
 def psa_login(request):
-    try:
-        user_from_request(request)
-    except UserUnauthorizedError:
-        pass
-    else:
-        raise RedirectError('/')
+    user_from_request(request, redirect=True)
     return deferred_do_auth_call(request)
 
 
@@ -2090,8 +2087,8 @@ def create_token(request):
 
     # this is done to ensure that after the function is finished the event
     # will be logged correctly
-    if not session.get_user():
-        request.environ['session'] = new_api_token
+    # if not session.get_user():
+    #     request.environ['session'] = new_api_token
 
     token_view = new_api_token.get_public_view()
     token_view['last_accessed_at'] = 'Never'
@@ -2102,11 +2099,8 @@ def create_token(request):
 
 @view_config(route_name='ping', request_method=('GET', 'POST'), renderer='json')
 def ping(request):
-    session = session_from_request(request)
-    if not session.get_user():
-        raise UnauthorizedError()
-
-    return {'hello': session.get_user().email}
+    user = user_from_request(request)
+    return {'hello': user.email}
 
 
 @view_config(route_name='sessions', request_method='GET', renderer='json')
