@@ -174,17 +174,6 @@ def reissue_cookie_session(request, user_id='', su='', **kwargs):
     session.invalidate()
     session.save()
 
-    # Then search if there are previous sessions from the same ip and user agent
-    # and invalidate them too.
-    # this could potentially cause problems so it's commented out for now
-    # other_sessions = SessionToken.objects(ip_address=ip_from_request(request),
-    #                                       user_agent=request.user_agent)
-    #
-    # for session in other_sessions:
-    #     if session.is_valid():
-    #         session.invalidate()
-    #         session.save()
-
     # And then issue the new session
     session = SessionToken()
     if user_id:
