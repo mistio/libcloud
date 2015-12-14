@@ -864,7 +864,6 @@ def logout(request):
         reissue_cookie_session(request, real_user)
     else:
         reissue_cookie_session(request)
-    log_event(email=user.email, event_type='request', action='logout')
     ibm_marketplace_redirect = session.context.get('from_ibm')
     if user.is_ibm_user and ibm_marketplace_redirect:
         raise RedirectError(config.IBM_MARKETPLACE_URL)
@@ -1001,11 +1000,8 @@ def forgot_password(request):
     if not send_email(subject, body, email):
         log.info("Failed to send email to user %s for forgot password link" %
                  user.email)
-        log_event(email=email, event_type='request', action='forgot password',
-                  error='Failure to send email')
         raise ServiceUnavailableError()
     log.info("Sent email to user %s\n%s" % (email, body))
-    log_event(email=email, event_type='request', action='forgot password')
     return OK
 
 
