@@ -1,4 +1,4 @@
-FROM quay.io/mistops/core_base
+FROM quay.io/mistops/prod_core_base
 MAINTAINER mist.io <support@mist.io>
 
 RUN pip install uwsgi
