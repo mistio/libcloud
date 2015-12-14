@@ -6,6 +6,7 @@ develop-eggs
 downloads
 eggs
 include
+share
 /lib
 var
 bower_components
