@@ -22,3 +22,5 @@ RUN pip install libvirt-python==1.2.20 && \
     pip install -r /mist.core/requirements.txt
 
 RUN apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+
+ADD settings.py /mist.core/settings.py
