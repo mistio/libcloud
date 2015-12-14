@@ -514,15 +514,15 @@ def launch_second_browser(context):
 
 @step(u'I quit the second browser')
 def quit_second_browser(context):
-    if context.browser != context.mist_config['browser']:
-        switch_active_browser(context)
+    switch_active_browser(context)
     context.mist_config['browser2'].quit()
     del context.mist_config['browser2']
 
 
 @step(u'I switch browser')
 def switch_active_browser(context):
-    assert context.mist_config.get('browser2'), 'There is no second instance of a browser'
+    assert context.mist_config.get('browser2'), \
+        'There is no second instance of a browser'
     browser2 = context.mist_config['browser2']
     context.mist_config['browser2'] = context.mist_config['browser']
     context.mist_config['browser'] = browser2
