@@ -174,7 +174,7 @@ class CsrfMiddleware(object):
         # to authenticate and does not have a csrf token in the SessionToken
         # which has been produced by default
         if isinstance(session, SessionToken) and request.method != 'GET' \
-            and (request.path != '/auth' or session.user_id is not None):
+            and request.path != '/auth':
             csrf_token = request.headers.get('Csrf-Token', '').lower()
             if csrf_token != session.csrf_token:
                 log.error("Bad CSRF token '%s'", csrf_token)
