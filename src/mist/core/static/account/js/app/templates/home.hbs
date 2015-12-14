@@ -368,7 +368,7 @@
 
                 <div class="form-field">
                     <label for="new-token-value">Token</label>
-                    {{textarea value=Mist.tokensController.newToken.value id="new-token-value"}}
+                    {{textarea value=Mist.tokensController.newToken.value id="new-token-value" readonly="readonly" onclick="this.focus();this.select()"}}
                 </div>
             {{else}}
                 {{#if Mist.tokensController.tokenReady}}
