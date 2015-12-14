@@ -72,7 +72,7 @@ Feature: Login Scenarios
     And I wait for 1 seconds
     When I get the new api token value "BLABLA_TOKEN"
     Then I test the api token "BLABLA_TOKEN". It should work.
-    When I click the "_x_" button inside the "Grab Your Token" popup
+    When I click the "_x_" button inside the "Token blabla Created" popup
     And I revoke the api token with name blabla
     Then I test the api token "BLABLA_TOKEN". It should fail.
     And I logout
