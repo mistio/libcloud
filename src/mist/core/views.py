@@ -53,7 +53,7 @@ from mist.core.auth.methods import user_from_request, session_from_request
 from mist.core.auth.methods import reissue_cookie_session
 from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
-from mist.core.auth.models import SessionToken, ApiToken, datetime_to_str
+from mist.core.auth.models import SessionToken, ApiToken, AuthToken
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -2106,36 +2106,7 @@ def ping(request):
     if not session.get_user():
         raise UnauthorizedError()
 
-    return {
-        'hello': session.get_user().email
-    }
-
-
-@view_config(route_name='tokens', request_method='DELETE',
-             renderer='json')
-def revoke_token(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    api_token_id = params.get("id")
-
-    if not api_token_id:
-        raise RequiredParameterMissingError("No api token id parameter provided")
-
-    try:
-        api_token = ApiToken.objects.get(user_id=user.get_id(),
-                                          id=api_token_id,
-                                          revoked=False)
-        if api_token and api_token.is_valid():
-            api_token.invalidate()
-            api_token.save()
-            return OK
-
-        raise NotFoundError('Api token with id %s has already been invalidated'
-                            % api_token_id)
-
-    except DoesNotExist:
-        raise NotFoundError('Could not find valid api token with id'
-                            % api_token_id)
+    return {'hello': session.get_user().email}
 
 
 @view_config(route_name='sessions', request_method='GET', renderer='json')
@@ -2154,20 +2125,23 @@ def list_sessions(request):
 
 
 @view_config(route_name='sessions', request_method='DELETE')
+@view_config(route_name='tokens', request_method='DELETE')
 def revoke_session(request):
     user = user_from_request(request)
     params = params_from_request(request)
-    session_token_id = params.get("id")
-    try:
-        session_token = SessionToken.objects.get(user_id=user.get_id(),
-                                                 id=session_token_id)
-        if session_token and session_token.is_valid():
-            session_token.invalidate()
-            session_token.save()
-            return OK
+    auth_token_id = params.get("id")
 
-        raise NotFoundError('Session token with id %s has already been '
-                            'invalidated' % session_token_id)
+    if not auth_token_id:
+        raise RequiredParameterMissingError("No token id parameter provided")
+
+    try:
+        auth_token = AuthToken.objects.get(user_id=user.get_id(),
+                                           id=auth_token_id)
+        if auth_token and auth_token.is_valid():
+            auth_token.invalidate()
+            auth_token.save()
+
     except DoesNotExist:
-        raise NotFoundError('Could not find valid session token with id'
-                            % api_token_id)
+        pass
+
+    return OK
