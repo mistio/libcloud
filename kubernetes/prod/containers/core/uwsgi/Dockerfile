@@ -1,7 +1,7 @@
 FROM quay.io/mistops/prod_core_base
 MAINTAINER mist.io <support@mist.io>
 
-RUN pip install uwsgi
+RUN pip install uwsgi==2.0.11.2
 
 ADD uwsgi.ini /uwsgi.ini
 
