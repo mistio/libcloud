@@ -2124,8 +2124,12 @@ def list_sessions(request):
     return sessions_list
 
 
-@view_config(route_name='sessions', request_method='DELETE')
 @view_config(route_name='tokens', request_method='DELETE')
+def revoke_token(request):
+    return revoke_session(request)
+
+
+@view_config(route_name='sessions', request_method='DELETE')
 def revoke_session(request):
     user = user_from_request(request)
     params = params_from_request(request)
