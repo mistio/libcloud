@@ -9,7 +9,6 @@ from mist.core.auth.oidstore import OpenIdMistStore
 from mist.core.exceptions import OpenIdFaillure
 from mist.core.exceptions import RedirectError, OpenIdServiceNotFoundError
 from mist.core.helpers import params_from_request, log_event, ip_from_request
-from mist.core.auth.methods import update_current_session_with_authenticated_user
 
 from openid.consumer import consumer as oidconsumer
 
@@ -147,7 +146,13 @@ class OpenIdAuthentication(object):
             log.info("Person with OpenId %s and email %s has been identified "
                      "successfully", display_identifier, user.email)
 
-            update_current_session_with_authenticated_user(request, user)
+            session = request.environ['session']
+            session.set_user(user)
+            session.save()
+            with user.lock_n_load():
+                user.last_login = time()
+                user.user_agent = request.user_agent
+                user.save()
 
             log_event(email=user.email,
                       request_method=request.method,

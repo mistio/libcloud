@@ -186,23 +186,6 @@ def reissue_cookie_session(request, user_id='', su='', **kwargs):
     return session
 
 
-def update_current_session_with_authenticated_user(request, user):
-    """
-    This function is handy when using external authentication because there
-    is no way of directly responding
-    """
-    log.info("Session token before is %s" % str(request.environ['session']))
-    session = request.environ['session']
-    session.touch()
-    session.set_user(user)
-    session.save()
-    with user.lock_n_load():
-        user.last_login = time()
-        user.user_agent = request.user_agent
-        user.save()
-    log.info("Session token now is %s" % str(request.environ['session']))
-
-
 def token_with_name_not_exists(user, name):
     api_tokens = ApiToken.objects(user_id=user.get_id(), name=name)
     for token in api_tokens:

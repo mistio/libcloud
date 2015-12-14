@@ -19,8 +19,7 @@ from mist.core.helpers import user_from_field, \
     user_from_email, log_event, ip_from_request, send_email
 from social.exceptions import AuthAlreadyAssociated, AuthException, \
     AuthForbidden, NotAllowedToDisconnect
-from mist.core.auth.methods import user_from_request, \
-    update_current_session_with_authenticated_user
+from mist.core.auth.methods import user_from_request
 
 log = logging.getLogger(__name__)
 
@@ -165,7 +164,15 @@ def monadic_login_user(request):
                                                                       user.email))
         if user is None or social_user is None:
             raise ValueError
-        update_current_session_with_authenticated_user(request, user)
+
+        session = request.environ['session']
+        session.set_user(user)
+        session.save()
+        with user.lock_n_load():
+            user.last_login = time.time()
+            user.user_agent = request.user_agent
+            user.save()
+
         if backend.name != "google-oauth2":
             authentication_provider = backend.name
         else:
