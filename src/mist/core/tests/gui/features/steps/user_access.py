@@ -612,3 +612,12 @@ def test_api_token(context, token_value, work_or_fail):
                                             "fail. Returned %s" \
                                             % (context.mist_config[token_value],
                                                response.status_code)
+
+
+@step(u'I click the button "Never" from the ttl dropdown')
+def click_inside_the_ttl_dropdown(context):
+    dropbox = context.browser.find_element_by_id('new-token-ttl')
+    options = dropbox.find_elements_by_tag_name('option')
+    for option in options:
+        if 'Never' in safe_get_element_text(option):
+            option.click()

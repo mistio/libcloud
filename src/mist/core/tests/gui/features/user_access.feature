@@ -62,6 +62,9 @@ Feature: Login Scenarios
     Then I click the button "Create Token"
     And I expect for "token-popup-popup" popup to appear within max 4 seconds
     Then I type "blabla" in input with id "new-token-name"
+    When I click the button "Select"
+    And I wait for 1 seconds
+    Then I click the button "Never" from the ttl dropdown
     When I click the "Create Token" button inside the "Create Token" popup
     And I wait for 1 seconds
     Then I type "PASSWORD1" in input with id "token-password"
