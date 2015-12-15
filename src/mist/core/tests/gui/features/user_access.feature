@@ -7,7 +7,7 @@ Feature: Login Scenarios
   @signup
   Scenario: Sign Up success
     Given I am not logged in to mist.core
-    Given There is no user in the db with email "tester.mist.io@gmail"
+    Given there is no user in the db with email "EMAIL"
     When I open the signup popup
     Then I click the email button in the landing page popup
     And I enter my signup credentials
@@ -68,7 +68,8 @@ Feature: Login Scenarios
     When I click the "Create Token" button inside the "Create Token" popup
     And I wait for 1 seconds
     Then I type "PASSWORD1" in input with id "token-password"
-    When I click the "Submit Password" button inside the "Create Token" popup
+    And I wait for 1 seconds
+    When I click the "Submit Password" button inside the "Verify Your Password" popup
     And I wait for 1 seconds
     When I get the new api token value "BLABLA_TOKEN"
     Then I test the api token "BLABLA_TOKEN". It should work.
