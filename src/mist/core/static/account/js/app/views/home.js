@@ -17,9 +17,6 @@ define('app/views/home', ['app/views/templated'],
             number_of_people: ["1-5", "6-20", "21-100", "100+"],
             number_of_servers: ["1-5", "6-20", "21-100", "100+"],
             options_ttl: [{
-                title: "Never",
-                val: '0'
-            }, {
                 title: "1 Day",
                 val: 3600*24
             }, {
@@ -31,6 +28,9 @@ define('app/views/home', ['app/views/templated'],
             }, {
                 title: "1 Year",
                 val: 3600*24*7*30*12
+            }, {
+                title: "Never",
+                val: '0'
             }],
             hasPass: Ember.computed(function() {
                 return HAS_PASS;
