@@ -103,9 +103,8 @@ def main(global_config, **settings):
     config.add_route('scripts', '/scripts')
     config.add_route('script', '/scripts/{script_id}')
 
-    config.add_route('schedulers', '/schedulers')
-    config.add_route('scheduler', '/schedulers/{scheduler_id}')
-
+    config.add_route('cronjobs', '/cronjobs')
+    config.add_route('cronjob', '/cronjobs/{cronjob_id}')
 
     config.add_route('job', '/jobs/{job_id}')
     config.add_route('story', '/stories/{story_id}')
