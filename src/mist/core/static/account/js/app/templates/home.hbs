@@ -352,7 +352,11 @@
                 {{#if Mist.tokensController.newToken.value}}
                     Token {{Mist.tokensController.newToken.name}} created
                 {{else}}
-                    Create Token
+                    {{#if Mist.tokensController.tokenReady}}
+                        Verify your password
+                    {{else}}
+                        Create Token
+                    {{/if}}
                 {{/if}}
             </h1>
 
@@ -373,6 +377,12 @@
             {{else}}
                 {{#if Mist.tokensController.tokenReady}}
                     <form {{action "createToken" on="submit" target=view}}>
+                        <div class="form-field">
+                            <p>
+                                Please re-enter your password for "{{Mist.detailsController.detailsEmail}}" to confirm the creation of the auth token.
+                            </p>
+                        </div>
+
                         <div class="form-field required {{if Mist.tokensController.passwordCurrent 'filled' 'empty'}}">
                             <label for="token-password">Password</label>
                             {{input type="password" value=Mist.tokensController.passwordCurrent id="token-password"}}
