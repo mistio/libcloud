@@ -1850,38 +1850,40 @@ def run_script(request):
     return {'job_id': job_id}
 
 
-@view_config(route_name='schedulers', request_method='POST', renderer='json')
-def add_scheduler_entry(request):
-    """Add an entry to the scheduler"""
+@view_config(route_name='cronjobs', request_method='POST', renderer='json')
+def add_cronjob_entry(request):
+    """Add an entry to the cronjobs"""
 
     user = user_from_request(request)
     params = params_from_request(request)
+    pget = params.get
 
     # TODO: must be relocated in module level block
     connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
             host=config.MONGO_URI)
 
     # Prepare data
-    SchedulerType = UserPeriodicTask.Crontab if params.get('scheduler_type','')=='crontab' else UserPeriodicTask.Interval
+    CronjobType = UserPeriodicTask.UserCrontab if pget('cronjob_type','') =='crontab' else UserPeriodicTask.UserInterval
 
-    pt_args = {k: v for k,v in params.items() if k in UserPeriodicTask.api_fields}
+    pt_args = {k: v for k, v in params.items() if k in UserPeriodicTask.api_fields}
 
     pt_args.update({
         'user': user.email,
-        'task': 'mist.core.tasks.run_script',
-        'args': [user.email, params.get('script_id'), params.get('cloud_id'), params.get('machine_id')],
+        'task': 'mist.core.tasks.group_run_script',
+        'args': [user.email, pget('script_id'), pget('machines_per_backend')],
         'kwargs': {'params': []},
-        'enabled': params.get('enabled'),
-        'expires': params.get('expires'),
+        'enabled': pget('enabled'),
         })
-    if params.get('scheduler_type') == 'crontab' or params.get('scheduler_type') == 'interval':
-        pt_args.update({params.get('scheduler_type',''): SchedulerType(**json.loads(params.get('scheduler_entry','[]')))})
-    elif params.get('scheduler_type') == 'one_off':
-        future_date = params.get('scheduler_entry')
+    if pget('cronjob_type') == 'crontab' or pget('cronjob_type') == 'interval':
+        cronj_entry = json.loads(pget('cronjob_entry','[]'))
+        pt_args.update({pget('cronjob_type',''): CronjobType(**cronj_entry),
+                       'expires': pget('expires')})
+    elif pget('cronjob_type') == 'one_off':
+        future_date = pget('cronjob_entry')
         future_d = datetime.strptime(future_date, '%Y-%m-%d %H:%M:%S')
         delta = future_d - datetime.now()
         expires_datetime = datetime.now()+delta+timedelta(minutes=1)
-        pt_args.update({'interval': SchedulerType(**{'period':'seconds','every':delta.seconds}),
+        pt_args.update({'interval': CronjobType(**{'period': 'seconds','every': delta.seconds}),
                         'expires': expires_datetime.strftime('%Y-%m-%d %H:%M:%S')
                         })
 
@@ -1900,9 +1902,10 @@ def add_scheduler_entry(request):
     return ptask
 
 
-@view_config(route_name='schedulers', request_method='GET', renderer='json')
+@view_config(route_name='cronjobs', request_method='GET', renderer='json')
 def list_scheduler_entries(request):
-    """Show all schedulers entries of one user, order by last_run_at attribute"""
+    """Show all cronjobs entries of one user, order by _id"""
+    # last_run_at attribute
 
     user = user_from_request(request)
     # TODO: must be relocated in module level block
@@ -1913,20 +1916,20 @@ def list_scheduler_entries(request):
     return [ptask for ptask in users_ptasks_sorted]
 
 
-@view_config(route_name='scheduler', request_method='GET', renderer='json')
+@view_config(route_name='cronjob', request_method='GET', renderer='json')
 def show_scheduler_entry(request):
-    """Show a scheduler entry of a user"""
+    """Show a cronjob entry of a user"""
 
     user = user_from_request(request)
     # TODO: must be relocated in module level block
     connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
                 host=config.MONGO_URI)
 
-    scheduler_id = request.matchdict['scheduler_id']
+    cronjob_id = request.matchdict['cronjob_id']
 
     # Check if entry exists
     try:
-        ptask = UserPeriodicTask.objects.get(id=scheduler_id)
+        ptask = UserPeriodicTask.objects.get(id=cronjob_id)
     except UserPeriodicTask.DoesNotExist:
         raise PeriodicTaskNotFound
     return ptask
@@ -1937,20 +1940,20 @@ def show_scheduler_entry(request):
         raise PeriodicTaskAuthorizationFailure
 
 
-@view_config(route_name='scheduler',request_method='DELETE', renderer='json')
+@view_config(route_name='cronjob',request_method='DELETE', renderer='json')
 def delete_scheduler(request):
-    """Delete a scheduler entry """
+    """Delete a cronjob entry """
 
     user = user_from_request(request)
     # TODO: must be relocated in module level block
     connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
             host=config.MONGO_URI)
 
-    scheduler_id = request.matchdict['scheduler_id']
+    cronjob_id = request.matchdict['cronjob_id']
 
     # Check if entry exists
     try:
-        ptask = UserPeriodicTask.objects.get(id=scheduler_id)
+        ptask = UserPeriodicTask.objects.get(id=cronjob_id)
     except UserPeriodicTask.DoesNotExist:
         raise PeriodicTaskNotFound
 
@@ -1965,21 +1968,23 @@ def delete_scheduler(request):
         return e
 
 
-@view_config(route_name='scheduler', request_method='PUT', renderer='json')
-def edit_scheduler_entry(request):
-    """Edit a scheduler entry"""
+@view_config(route_name='cronjob', request_method='PUT', renderer='json')
+def edit_cronjob_entry(request):
+    """Edit a cronjob entry"""
 
     user = user_from_request(request)
     params = params_from_request(request)
+    pget = params.get
+
     # TODO: must be relocated in module level block
     connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
             host=config.MONGO_URI)
 
-    scheduler_id = request.matchdict['scheduler_id']
+    cronjob_id = request.matchdict['cronjob_id']
 
     # Check if entry exists
     try:
-        ptask = UserPeriodicTask.objects.get(id=scheduler_id)
+        ptask = UserPeriodicTask.objects.get(id=cronjob_id)
     except UserPeriodicTask.DoesNotExist:
         raise PeriodicTaskNotFound
 
@@ -1989,42 +1994,37 @@ def edit_scheduler_entry(request):
         raise PeriodicTaskAuthorizationFailure
 
     # Prepare data
-    SchedulerType = UserPeriodicTask.Crontab if params.get('scheduler_type','') == 'crontab' else UserPeriodicTask.Interval
+    CronjobType = UserPeriodicTask.UserCrontab if pget('cronjob_type','') == 'crontab' else UserPeriodicTask.UserInterval
 
-    pt_args = {k:v for k,v in params.items() if k in UserPeriodicTask.api_fields}
+    pt_args = {k: v for k, v in params.items() if k in UserPeriodicTask.api_fields}
 
-    if params.get('script_id') or params.get('cloud_id') or params.get('machine_id'):
-        pt_args.update({'args': [user.email, params.get('script_id', ptask.script_id),
-                                params.get('cloud_id', ptask.cloud_id),
-                                params.get('machine_id', ptask.machine_id)]})
-
-    if params.get('enabled'):
-        pt_args.update({'enabled': params.get('enabled')})
-    # TODO check validation expires
-    now = datetime.now()
-    if params.get('expires') and datetime.strptime(params.get('expires'),'%Y-%m-%d %H:%M:%S') < now:
-        msg = 'Cannot define expiration date previous than now.'
-        # raise ValidationError(msg)
-        raise BadRequestError(msg)
-    elif params.get('expires') and datetime.strptime(params.get('expires'),'%Y-%m-%d %H:%M:%S') > now:
-        pt_args.update({'expires': params.get('expires')})
-    if params.get('scheduler_type') == 'crontab' or params.get('scheduler_type') == 'interval':
-        pt_args.update({params.get('scheduler_type',''): SchedulerType(**json.loads(params.get('scheduler_entry','[]')))})
-    elif params.get('scheduler_type') == 'one_off':
-        # TODO check validation future date not previous than now
-        future_date = params.get('scheduler_entry')
+    if pget('script_id') or pget('machines_per_backend'):
+        pt_args.update({'args': [user.email, pget('script_id', ptask.script_id),
+                                pget('machines_per_backend', ptask.machines_per_backend)]})
+    if pget('enabled'):
+        pt_args.update({'enabled': pget('enabled')})
+    # if pget('expires'):
+    #     pt_args.update({'expires': pget('expires')})
+    if pget('cronjob_type') == 'crontab':
+        cronj_entry = json.loads(pget('cronjob_entry','[]'))
+        pt_args.update({'interval': None, 'crontab': CronjobType(**cronj_entry),
+                        'expires': pget('expires')})
+    elif pget('cronjob_type') == 'interval':
+        cronj_entry = json.loads(pget('cronjob_entry','[]'))
+        pt_args.update({'crontab': None, 'interval': CronjobType(**cronj_entry),
+                        'expires': pget('expires')})
+    elif pget('cronjob_type') == 'one_off':
+        future_date = pget('cronjob_entry')
         future_d = datetime.strptime(future_date, '%Y-%m-%d %H:%M:%S')
         delta = future_d - datetime.now()
         expires_datetime = datetime.now()+delta+timedelta(minutes=1)
-        pt_args.update({'interval': SchedulerType(**{'period':'seconds', 'every':delta.seconds}),
-                        'expires': expires_datetime.strftime('%Y-%m-%d %H:%M:%S')
-                        })
-
-    # Check if succeeded and update the schedulers
+        pt_args.update({'crontab': None, 'interval': CronjobType(**{'period': 'seconds', 'every': delta.seconds}),
+                        'expires': expires_datetime.strftime('%Y-%m-%d %H:%M:%S')})
     try:
-        ptask.modify(**pt_args)
-    except Exception as e:
-        return e
+        ptask.update_validate(pt_args)
+    except ValidationError as e:
+        request.response.status = 400  # Bad Request
+        return {"msg": e.message, "errors": e.to_dict()}
     return ptask
 
 
