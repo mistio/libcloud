@@ -1875,7 +1875,11 @@ def get_ibm_subscr(request):
 
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
-    user_from_request(request, redirect=True)
+    try:
+        user_from_request(request)
+        raise RedirectError('/')
+    except UserUnauthorizedError:
+        pass
     params = params_from_request(request)
     open_id_url = params.get('openIdUrl', '')
     if open_id_url:
@@ -1925,7 +1929,11 @@ def open_id_login(request):
 @view_config(route_name='open_id_login_success', request_method='GET',
              renderer='json')
 def open_id_login_success(request):
-    user_from_request(request, redirect=True)
+    try:
+        user_from_request(request)
+        raise RedirectError('/')
+    except UserUnauthorizedError:
+        pass
     params = params_from_request(request)
     session = session_from_request(request)
     account_identifier = params.get('accountIdentifier')
@@ -1960,13 +1968,22 @@ def open_id_login_success(request):
 @view_config(route_name='social.auth.login', request_method='GET')
 @psa('social.auth.complete')
 def psa_login(request):
-    user_from_request(request, redirect=True)
+    try:
+        user_from_request(request)
+        raise RedirectError('/')
+    except UserUnauthorizedError:
+        pass
     return deferred_do_auth_call(request)
 
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
 @psa('social.auth.complete')
 def complete(request, *args, **kwargs):
+    try:
+        user_from_request(request)
+        raise RedirectError('/')
+    except UserUnauthorizedError:
+        pass
     do_login = monadic_login_user(request)
     try:
         do_complete(backend=request.backend, login=do_login, user=None,
