@@ -124,10 +124,11 @@ var Mist = {
               })();\
             </script>\
         </div>\
-        ', social_shown = false;
+        ',
+            social_shown = false;
 
         if (!social_shown) {
-            setTimeout(function () {
+            setTimeout(function() {
                 $('.footer-social').html(social);
                 $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
 
@@ -147,6 +148,16 @@ var Mist = {
     },
 
     // Forms Handlers
+    showErrors: function(form, message) {
+        form
+            .find('.error-msg p').html(message).end()
+            .find('.error-msg').show(0);
+    },
+    hideErrors: function(form) {
+        form
+            .find('.help-block').remove().end()
+            .find('.error-msg').hide(0);
+    },
     modalFormsToggle    : function () {
         $('.email-btn').on('click', function (e) {
             e.preventDefault();
@@ -166,12 +177,17 @@ var Mist = {
                     .find('input').val('').removeClass('valid').end()
                     .find('.input-field').removeClass('has-error has-success').end()
                     .find('label').removeClass('active').end()
-                    .find('.help-block').remove();
+                    .find('.help-block').remove().end()
+                    .find('.error-msg').hide(0);
             }
         });
 
         $('.trigger-terms').leanModal({
             opacity: 0
+        });
+
+        $('.error-msg').on('click', 'a', function() {
+            $(this).closest('.error-msg').hide(0);
         });
     },
     register            : function () {
@@ -229,7 +245,7 @@ var Mist = {
             invalidHandler: function (event, validator) {
                 var errors = validator.numberOfInvalids();
                 if (errors > 0) {
-                    Materialize.toast('Please enter valid data!', 4000);
+                    Mist.showErrors($('#registerForm'), 'Please enter valid data!');
                 }
             },
             submitHandler : function (form) {
@@ -240,7 +256,7 @@ var Mist = {
                     token         = Mist.promoUrlToken,
                     selected_plan = sessionStorage.getItem('selectedPlan');
 
-                myform.find('.help-block').remove();
+                Mist.hideErrors(myform);
 
                 $.ajax({
                     url       : '/register',
@@ -287,16 +303,13 @@ var Mist = {
                     error     : function (jqXHR) {
                         // Show errors
                         if (jqXHR.status == 409) {
-                            Materialize.toast('Already registered!', 4000);
-                        }
-                        else if (jqXHR.status == 400) {
-                            Materialize.toast(jqXHR.responseText, 4000);
-                        }
-                        else if (jqXHR.status == 405) {
-                            Materialize.toast('Email provider is banned!', 4000);
-                        }
-                        else {
-                            Materialize.toast('Error while sending request!', 4000);
+                            Mist.showErrors(myform, 'Already registered!');
+                        } else if (jqXHR.status == 400) {
+                            Mist.showErrors(myform, jqXHR.responseText);
+                        } else if (jqXHR.status == 405) {
+                            Mist.showErrors(myform, 'Email provider is banned!');
+                        } else {
+                            Mist.showErrors(myform, 'Error while sending request!');
                         }
                     },
                     beforeSend: function () {
@@ -365,7 +378,7 @@ var Mist = {
             invalidHandler: function (event, validator) {
                 var errors = validator.numberOfInvalids();
                 if (errors > 0) {
-                    Materialize.toast('Please enter valid data!', 4000);
+                    Mist.showErrors($('#loginForm'), 'Please enter valid data!');
                 }
             },
             submitHandler : function (form) {
@@ -376,7 +389,7 @@ var Mist = {
                     service  = Mist.service,
                     returnTo = Mist.returnTo;
 
-                myform.find('.help-block').remove();
+                Mist.hideErrors(myform);
 
                 $.ajax({
                     url       : '/login',
@@ -408,10 +421,9 @@ var Mist = {
                     },
                     error     : function (jqXHR) {
                         if (jqXHR.status == 401) {
-                            Materialize.toast('Authentication failed!', 4000);
-                        }
-                        else {
-                            Materialize.toast(jqXHR.responseText, 4000);
+                            Mist.showErrors(myform, 'Authentication failed!');
+                        } else {
+                            Mist.showErrors(myform, jqXHR.responseText);
                         }
                     },
                     beforeSend: function () {
@@ -483,7 +495,7 @@ var Mist = {
             invalidHandler: function (event, validator) {
                 var errors = validator.numberOfInvalids();
                 if (errors > 0) {
-                    Materialize.toast('Please enter valid data!', 4000);
+                    Mist.showErrors($('#passwordSetForm'), 'Please enter valid data!');
                 }
             },
             submitHandler : function (form) {
@@ -492,7 +504,7 @@ var Mist = {
                     key      = Mist.key,
                     inputs   = myform.find('input, button');
 
-                myform.find('.help-block').remove();
+                Mist.hideErrors(myform);
 
                 $.ajax({
                     url       : '/set_password',
@@ -525,12 +537,12 @@ var Mist = {
                     error     : function (jqXHR) {
 
                         // Show errors
-                        if (jqXHR.status == 400){
-                            Materialize.toast('Bad request!', 4000);
+                        if (jqXHR.status == 400) {
+                            Mist.showErrors(myform, 'Bad request!');
                         } else if (jqXHR.status == 405) {
-                            Materialize.toast('User not activated!', 4000);
+                            Mist.showErrors(myform, 'User not activated!');
                         } else {
-                            Materialize.toast('Error while sending request!', 4000);
+                            Mist.showErrors(myform, 'Error while sending request!');
                         }
                     },
                     beforeSend: function () {
@@ -602,7 +614,7 @@ var Mist = {
             invalidHandler: function (event, validator) {
                 var errors = validator.numberOfInvalids();
                 if (errors > 0) {
-                    Materialize.toast('Please enter valid data!', 4000);
+                    Mist.showErrors($('#passwordResetForm'), 'Please enter valid data!');
                 }
             },
             submitHandler : function (form) {
@@ -611,7 +623,7 @@ var Mist = {
                     key      = Mist.key,
                     inputs   = myform.find('input, button');
 
-                myform.find('.help-block').remove();
+                Mist.hideErrors(myform);
 
                 $.ajax({
                     url       : '/reset_password',
@@ -630,13 +642,11 @@ var Mist = {
                     error     : function (jqXHR) {
                         // Show errors
                         if (jqXHR.status == 400) {
-                            Materialize.toast('Bad request!', 4000);
-                        }
-                        else if (jqXHR.status == 405) {
-                            Materialize.toast('User not activated!', 4000);
-                        }
-                        else {
-                            Materialize.toast('Error while sending request!', 4000);
+                            Mist.showErrors(myform, 'Bad request!');
+                        } else if (jqXHR.status == 405) {
+                            Mist.showErrors(myform, 'User not activated!');
+                        } else {
+                            Mist.showErrors(myform, 'Error while sending request!');
                         }
                     },
                     beforeSend: function () {
@@ -686,7 +696,7 @@ var Mist = {
             invalidHandler: function (event, validator) {
                 var errors = validator.numberOfInvalids();
                 if (errors > 0) {
-                    Materialize.toast('Please enter valid data!', 4000);
+                    Mist.showErrors($('#passwordRequestForm'), 'Please enter valid data!');
                 }
             },
             submitHandler : function (form) {
@@ -694,7 +704,7 @@ var Mist = {
                     email  = myform.find('input[name="email"]').val().trim(),
                     inputs = myform.find('input, button');
 
-                myform.find('.help-block').remove();
+                Mist.hideErrors(myform);
 
                 $.ajax({
                     url       : '/forgot',
@@ -714,13 +724,11 @@ var Mist = {
                     },
                     error     : function (jqXHR, textStatus, errorThrown) {
                         if (jqXHR.status == 400) {
-                            Materialize.toast('Bad request!', 4000);
-                        }
-                        else if (jqXHR.status == 405) {
-                            Materialize.toast('User not activated!', 4000);
-                        }
-                        else {
-                            Materialize.toast('Error while sending request!', 4000);
+                            Mist.showErrors(myform, 'Bad request!');
+                        } else if (jqXHR.status == 405) {
+                            Mist.showErrors(myform, 'User not activated!');
+                        } else {
+                            Mist.showErrors(myform, 'Error while sending request!');
                         }
                     },
                     beforeSend: function () {
@@ -739,23 +747,23 @@ var Mist = {
     // Template's Functions
     activeMenuLinks: function () {
         var $links = $('.nav-wrapper').find('ul.right').find('a'),
-        url = window.location.href,
-        len = url.length;
+            url = window.location.href,
+            len = url.length;
 
         $links.closest('li').removeClass('active');
 
         $links.each(function() {
             var len = $(this).attr('href').length;
-            if($(this).attr('href') == url.substr(-len)) {
+            if ($(this).attr('href') == url.substr(-len)) {
                 $(this).closest('li').addClass('active');
             }
         });
     },
-    testimonials: function () {
+    testimonials: function() {
         $('.slider').slider();
         $('.slider').slider('pause');
 
-        var maxheight = 0 ;
+        var maxheight = 0;
 
         $('.testimonial').each(function(){
             if ($(this).height() > maxheight ){
@@ -763,20 +771,20 @@ var Mist = {
             }
         });
         maxheight += 30;
-        $('.slider ul.slides').css('height',maxheight+'px');
+        $('.slider ul.slides').css('height', maxheight + 'px');
         maxheight += 40;
-        $('.slider').css('height',maxheight+'px');
+        $('.slider').css('height', maxheight + 'px');
         //alert('right '+rightheight+' max'+maxheight);
     },
 
-    teamGrid: function () {
+    teamGrid: function() {
         $('.team-grid').masonry({
             columnWidth: '.col',
             itemSelector: '.col'
         });
 
-        var $teamGrid = $('.team-grid').imagesLoaded( function() {
-          // init Masonry after all images have loaded
+        var $teamGrid = $('.team-grid').imagesLoaded(function() {
+            // init Masonry after all images have loaded
             $teamGrid.masonry({
                 columnWidth: '.col',
                 itemSelector: '.col'
@@ -788,8 +796,8 @@ var Mist = {
             itemSelector: '.col'
         });
 
-        var $mentorsGrid = $('.mentors-grid').imagesLoaded( function() {
-          // init Masonry after all images have loaded
+        var $mentorsGrid = $('.mentors-grid').imagesLoaded(function() {
+            // init Masonry after all images have loaded
             $mentorsGrid.masonry({
                 columnWidth: '.col',
                 itemSelector: '.col'

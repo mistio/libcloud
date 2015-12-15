@@ -161,6 +161,14 @@ module.exports = function(grunt) {
                     force: true
                 }
             },
+            yamljs: {
+                target: '../node_modules/yamljs/',
+                link: 'dist/yamljs',
+                options: {
+                    overwrite: true,
+                    force: true
+                }
+            },
             animate: {
                 target: '../bower_components/animate.css/',
                 link: 'dist/animate.css',
@@ -303,7 +311,7 @@ module.exports = function(grunt) {
             },
             target: {
                 files: {
-                    'src/mist/core/static/landing.min.css': [
+                    'dist/landing.min.css': [
                         'src/mist/core/static/dist/animate.css/animate.min.css',
                         'src/mist/core/static/dist/Materialize/dist/css/materialize.min.css',
                         'src/mist/core/static/dist/font-awesome/css/font-awesome.min.css',
@@ -322,7 +330,7 @@ module.exports = function(grunt) {
         concat: {
             js: {
                 files: {
-                    'src/mist/core/static/landing.min.js': [
+                    'dist/landing.min.js': [
                         'src/mist/core/static/dist/jquery/jquery.min.js',
                         'src/mist/core/static/dist/jquery-validation/jquery.validate.min.js',
                         'src/mist/core/static/dist/wow/wow.min.js',
@@ -337,11 +345,11 @@ module.exports = function(grunt) {
         rename: {
             main: {
                 files: [{
-                    src: 'src/mist/core/static/landing.min.js',
-                    dest: 'src/mist/core/static/landing' + timestamp + '.min.js'
+                    src: 'dist/landing.min.js',
+                    dest: 'dist/landing' + timestamp + '.min.js'
                 }, {
-                    src: 'src/mist/core/static/landing.min.css',
-                    dest: 'src/mist/core/static/landing' + timestamp + '.min.css'
+                    src: 'dist/landing.min.css',
+                    dest: 'dist/landing' + timestamp + '.min.css'
                 }]
             }
         },
@@ -390,6 +398,7 @@ module.exports = function(grunt) {
         'symlink:states',
         'symlink:common',
         'symlink:multiplex',
+        'symlink:yamljs',
         'cssmin',
         'uglify:dist',
         'concat:js',
