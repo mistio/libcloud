@@ -116,7 +116,7 @@ def logging_view_decorator(func):
                 log_dict['api_token_id'] = str(session.id)
                 log_dict['api_token_name'] = session.name
                 log_dict['api_token'] = session.token[:4] + '***CENSORED***'
-                log_dict['token_expires'] = datetime_to_str(datetime_to_str(session.expires()))
+                log_dict['token_expires'] = datetime_to_str(session.expires())
 
         # log matchdict and params
         params = dict(params_from_request(request))
