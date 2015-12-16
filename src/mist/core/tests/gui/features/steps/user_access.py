@@ -608,7 +608,7 @@ def test_api_token(context, token_value, work_or_fail):
         assert response.status_code == 200, "Api token with value %s did not " \
                                             "work" % context.mist_config[token_value]
     if work_or_fail == 'fail':
-        assert response.status_code == 403, "Api token with value %s did not " \
+        assert response.status_code == 401, "Api token with value %s did not " \
                                             "fail. Returned %s" \
                                             % (context.mist_config[token_value],
                                                response.status_code)
