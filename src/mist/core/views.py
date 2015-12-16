@@ -2042,6 +2042,16 @@ def create_token(request):
     If user is coming from oauth then he will be able to create a new token
     without a password provided he is authenticated somehow.
     """
+
+    # requesting user is the user that POSTed the function and he is the one
+    # that must provide his credentials. If the user has used
+    # su then requesting_user is the effective user.
+    session = request.environ['session']
+    if request.path == '/auth':
+        requesting_user = session.get_user(effective=True)
+    else:
+        requesting_user = user_from_request(request, admin=True)
+
     params = params_from_request(request)
     email = params.get('email', '').lower()
     password = params.get('password', '')
@@ -2053,14 +2063,6 @@ def create_token(request):
         raise BadRequestError('Ttl must be a number greater than 0')
     if int(ttl) < 0:
         raise BadRequestError('Ttl must be greater or equal to zero')
-
-    # check if user is authenticating with token and just return info.
-    session = request.environ['session']
-
-    # requesting user is the user that POSTed the function and he is the one
-    # that must provide his credentials. If the user has used
-    # su then requesting_user is the effective user.
-    requesting_user = session.get_user(effective=True)
 
     # concerned user is the user by whom the api token will be used.
     if requesting_user is not None:

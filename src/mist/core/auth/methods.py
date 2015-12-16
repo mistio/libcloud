@@ -86,10 +86,13 @@ def session_from_request(request):
                 api_token = ApiToken.objects.get(
                     token=token_from_request
                 )
-                if api_token.is_valid():
-                    session = api_token
             except DoesNotExist:
-                pass
+                api_token = None
+            if api_token and api_token.is_valid():
+                session = api_token
+            else:
+                session = ApiToken()
+                session.name = 'dummy_token'
     if session is None:
         try:
             session_token = SessionToken.objects.get(
