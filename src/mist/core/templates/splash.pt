@@ -30,7 +30,7 @@
 	<link tal:condition="not:css_build|nothing" rel="stylesheet" type="text/css" href="resources/dist/font-awesome/css/font-awesome.min.css">
     <link tal:condition="not:css_build|nothing" rel="stylesheet" type="text/css" href="core/landing.css">
 
-    <link tal:condition="css_build|nothing" rel="stylesheet" type="text/css" href="core/landing${last_build}.min.css">
+    <link tal:condition="css_build|nothing" rel="stylesheet" type="text/css" href="resources/dist/landing${last_build}.min.css">
     <!-- End CSS Files -->
 
 	<link rel="apple-touch-icon" sizes="57x57" href="core/images/favicons/apple-touch-icon-57x57.png">
@@ -96,7 +96,7 @@
         <div id="nav-container" class="navbar-fixed">
             <nav class="white" role="navigation">
                 <div class="nav-wrapper container">
-                    <a id="logo-container" href="/" class="brand-logo"></a>
+                    <a id="logo-container" href="/" class="brand-logo"><img src="core/images/logo.svg"/></a>
                     <ul class="right hide-on-med-and-down">
                         <li><a href="/about" class="waves-effect waves-light">About</a></li>
                         <li><a href="/pricing" class="waves-effect waves-light">Pricing</a></li>
@@ -215,6 +215,10 @@
             </a>
 
             <form id="registerForm" novalidate>
+                <div class="error-msg">
+                    <p class="center"></p>
+                    <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                </div>
                 <div class="input-field">
                     <label for="signup-name">Name</label>
                     <input type="text" id="signup-name" name="name">
@@ -276,6 +280,10 @@
             <a href="javascript:void(0)" class="btn-large btn-block email-btn">Sign in with your Email</a>
 
             <form id="loginForm" novalidate>
+                <div class="error-msg">
+                    <p class="center"></p>
+                    <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                </div>
                 <div class="input-field">
                     <label for="signin-email">Email</label>
                     <input type="email" id="signin-email" name="email">
@@ -306,6 +314,10 @@
         </div>
         <div class="modal-content">
             <form id="passwordRequestForm" novalidate>
+                <div class="error-msg">
+                    <p class="center"></p>
+                    <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                </div>
                 <div class="input-field">
                     <label>Email</label>
                     <input type="email" name="email">
@@ -340,6 +352,10 @@
         </div>
         <div class="modal-content">
             <form id="passwordSetForm" novalidate>
+                <div class="error-msg">
+                    <p class="center"></p>
+                    <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                </div>
                 <div class="input-field">
                     <label for="password">Enter Password</label>
                     <input type="password" id="password" name="password">
@@ -367,6 +383,10 @@
         </div>
         <div class="modal-content">
             <form id="passwordResetForm" novalidate>
+                <div class="error-msg">
+                    <p class="center"></p>
+                    <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                </div>
                 <div class="input-field">
                     <label for="password">Enter Password</label>
                     <input type="password" id="reset_password" name="password">
@@ -1019,7 +1039,7 @@
     <script tal:condition="not:js_build|nothing" type="text/javascript" src="resources/dist/imagesloaded/imagesloaded.pkgd.min.js"></script>
     <script tal:condition="not:js_build|nothing" type="text/javascript" src="core/landing.js"></script>
 
-    <script tal:condition="js_build|nothing" type="text/javascript" src="core/landing${last_build}.min.js"></script>
+    <script tal:condition="js_build|nothing" type="text/javascript" src="resources/dist/landing${last_build}.min.js"></script>
     <!-- End JS Files -->
 
     <!-- begin olark code -->
