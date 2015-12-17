@@ -1,49 +1,48 @@
 import urllib
 import logging
-import openid
 
 from time import time
+
 from pyramid.response import Response
+
+from mist.core.auth.oidstore import OpenIdMistStore
+from mist.core.exceptions import OpenIdFaillure
+from mist.core.exceptions import RedirectError, OpenIdServiceNotFoundError
 from mist.core.helpers import params_from_request, log_event, ip_from_request
 
-from openid.consumer.consumer import Consumer
-from openid.store.filestore import FileOpenIDStore
-from mist.core.exceptions import RedirectError, OpenIdServiceNotFoundError, OpenIdFaillure
+from openid.consumer import consumer as oidconsumer
+
 
 log = logging.getLogger(__name__)
 
+
 class OpenIdAuthentication(object):
-    def __init__(self, account_identifier, trust_root, host_url,
-                 context_path, open_id_url, temporary_directory,
-                 immediate, sessions={},
-                 use_sreg=False, use_ax=False, use_pape=False):
-        if account_identifier is None:
-            raise ValueError("Account Identifier is None")
-        if sessions is None or type(sessions) is not dict:
-            raise TypeError("Sessions is None or not a dict")
+    def __init__(self, user, trust_root, host_url, context_path,
+                 session, immediate, use_sreg=False, use_ax=False,
+                 use_pape=False):
+        if not user:
+            raise ValueError("No user provided")
+        if not session:
+            raise ValueError('No session provided')
         if trust_root is None:
-            raise ValueError("Trust root is None")
+            raise ValueError("No trust root provided")
         if host_url is None:
-            raise ValueError("Host url is None")
-        self.open_id_provider_url = open_id_url
+            raise ValueError("No host url provided")
+
         self.dir = file.name
-        self.account_identifier = account_identifier
+        self.user = user
         self.use_sreg = use_sreg
         self.use_ax = use_ax
         self.use_pape = use_pape
-        self.sessions = sessions
+        self.session = session
         self.trust_root = trust_root
         self.host_url = host_url
         self.creation_time = time()
         self.return_url = self.host_url + context_path + '?' + urllib.urlencode(
-            {'accountIdentifier': self.account_identifier})
+            {'accountIdentifier': self.user.get_id()})
         self.immediate = immediate
-        self.open_id_store = FileOpenIDStore(temporary_directory)
-
-        if account_identifier not in sessions:
-            sessions[account_identifier] = {}
-        self.open_id_consumer = Consumer(self.sessions[self.account_identifier],
-                                         self.open_id_store)
+        self.open_id_consumer = oidconsumer.Consumer(self.session.context,
+                                                     OpenIdMistStore())
 
     def normalize_and_discover(self):
         """
@@ -52,28 +51,24 @@ class OpenIdAuthentication(object):
             throws consumer.DiscoveryFailure.
         """
         log.info("Visiting OpenId identity server for url %s",
-                 self.open_id_provider_url)
+                 self.user.open_id_url)
 
         # Visiting the url of the OpenId identity server and if it exists
         # retrieving the XRDS document
-        if type(self.open_id_provider_url) is unicode:
-            request = self.open_id_consumer.begin(self.open_id_provider_url)
-        else:
-            request = self.open_id_consumer.begin(unicode(self.open_id_provider_url,
-                                                          errors='ignore'))
+        request = self.open_id_consumer.begin(self.user.open_id_url)
 
         if request is None:
             raise OpenIdServiceNotFoundError
         else:
             # Then, ask the library to begin the authorization. Here we find out
             # the identity server that will verify the user's identity, and get
-            # a token that allows us to communicate securely with the identity server.
-            # The request object returned will be used to add extension arguments
-            # to the request like sreg, ax or pape.
+            # a token that allows us to communicate securely with the identity
+            # server. The request object returned will be used to add extension
+            # arguments to the request like sreg, ax or pape.
 
             if request is None:
-                log.info("Response from OpenId identity server is None for url %s",
-                         self.open_id_provider_url)
+                log.info("Response from OpenId identity server is None for "
+                         "url %s", self.user.open_id_url)
                 raise TypeError("Request received from open id provider is None")
             else:
                 log.info("Retrieved response from OpenID identity server: \n%s",
@@ -97,13 +92,15 @@ class OpenIdAuthentication(object):
                     log.info("OpenID Provider requested a POST")
 
                     if self.immediate and self.return_url is None:
-                        raise ValueError("Immediate is True however self.return_url is None")
+                        raise ValueError("Immediate is True however "
+                                         "self.return_url is None")
 
                     form_html = request.htmlMarkup(self.trust_root,
                                                    self.return_url,
                                                    self.immediate,
                                                    form_tag_attrs={'id': 'openid_message'}
                                                    )
+
                     # this is for testing reasons and will load the post page
                     # but without the autoload function
                     # so that the POST form generated can be inspected
@@ -118,7 +115,7 @@ class OpenIdAuthentication(object):
         """
             Handle the redirect from the OpenID server.
         """
-        log.info('Handling redirect for account identifier %s' % self.account_identifier)
+        log.info('Handling redirect for user %s' % self.user.email)
         oidconsumer = self.open_id_consumer
 
         params = params_from_request(request)
@@ -140,28 +137,24 @@ class OpenIdAuthentication(object):
 
         display_identifier = response.getDisplayIdentifier()
 
-        if response.status == openid.consumer.consumer.FAILURE and display_identifier:
+        if response.status == oidconsumer.FAILURE and display_identifier:
             raise OpenIdFaillure
-        elif response.status == openid.consumer.consumer.SUCCESS:
+        elif response.status == oidconsumer.SUCCESS:
             # Success means that the transaction completed without error.
-            # If info is None, it means that the user cancelled the verification.
-            log.info("Person with OpenId %s and email %s has been identified successfully",
-                     display_identifier, user.email)
+            # If info is None, it means that the user cancelled the
+            # verification.
+            log.info("Person with OpenId %s and email %s has been identified "
+                     "successfully", display_identifier, user.email)
 
-            session = request.environ['beaker.session']
-            session.invalidate()
-            session['email'] = user.email
-            session['from_ibm'] = True
+            session = request.environ['session']
+            session.set_user(user)
             session.save()
             with user.lock_n_load():
                 user.last_login = time()
                 user.user_agent = request.user_agent
                 user.save()
 
-            log.info('Session of identified user is: %s', str(session))
-            log.info('Cookies after identifying user are: %s', str(request.cookies))
-
-            log_event(email=session['email'],
+            log_event(email=user.email,
                       request_method=request.method,
                       request_path=request.path,
                       request_ip=ip_from_request(request),
@@ -174,13 +167,13 @@ class OpenIdAuthentication(object):
             # pape_resp = pape.Response.fromSuccessResponse(info)
 
             if response.endpoint.canonicalID:
-                # If user has a canonical id it is better to use that to authenticate him
-                # for now ibm users don't seem to have that
+                # If user has a canonical id it is better to use that to
+                # authenticate him for now ibm users don't seem to have that
                 log.info("Success with canonical Id %s"
                          % response.endpoint.canonicalID)
 
             raise RedirectError('/')
-        elif response.status == openid.consumer.consumer.CANCEL:
+        elif response.status == oidconsumer.CANCEL:
             # Open id procedure cancelled
             log.info('Verification cancelled')
             raise RedirectError('/')

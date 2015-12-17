@@ -1,8 +1,7 @@
-import hashlib
 import os
-from pymongo import MongoClient
-from libcloud.compute.types import Provider
 import yaml
+import hashlib
+from pymongo import MongoClient
 from mist.core import config
 
 

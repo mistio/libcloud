@@ -7,20 +7,16 @@ from datetime import date
 
 import stripe
 
-
-# from pyramid.view import view_config as pyramid_view_config
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
-from pyramid.renderers import render_to_response
-from pyramid.renderers import get_renderer
+from pyramid.renderers import render_to_response, get_renderer
 
 from stripe.error import StripeError
 
-from social.apps.pyramid_app.utils import psa
 from social.actions import do_complete
+from social.apps.pyramid_app.utils import psa
 from social.exceptions import AuthException, AuthForbidden, AuthCanceled
-from social.exceptions import AuthFailed
-from social.exceptions import AuthAlreadyAssociated
+from social.exceptions import AuthFailed, AuthAlreadyAssociated
 
 import mist.io.methods
 import mist.io.views
@@ -34,12 +30,12 @@ from mist.core.helpers import encrypt, decrypt, clear_cache
 from mist.core.helpers import log_event, get_log_events
 
 from mist.core.helpers import view_config
-from mist.core.helpers import user_from_request, user_from_email
+from mist.core.helpers import user_from_email
 from mist.core.helpers import user_from_field, user_from_uuid
 from mist.core.helpers import params_from_request, ip_from_request
 from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
-from mist.core.helpers import get_rand_token
+from mist.core.helpers import get_secure_rand_token
 from mist.core.helpers import has_beta_access
 
 from mist.core.model import User, Promo, Plan, Cloud
@@ -49,11 +45,15 @@ from mist.core.ibm_subscription import SubscriptionManager
 from mist.core.oid import OpenIdAuthentication
 from openid.consumer.discover import DiscoveryFailure
 from bson.objectid import ObjectId
-from memcache import Client as MemcacheClient
-from tempfile import mkdtemp
 
-from mist.core import exceptions
+from mongoengine import DoesNotExist
+
 from mist.core.social_auth import monadic_login_user, deferred_do_auth_call
+from mist.core.auth.methods import user_from_request, session_from_request
+from mist.core.auth.methods import reissue_cookie_session
+from mist.core.auth.methods import token_with_name_not_exists
+from mist.core.auth.methods import get_random_name_for_token
+from mist.core.auth.models import SessionToken, ApiToken, AuthToken
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -82,7 +82,7 @@ def exception_handler_mist(exc, request):
         return Response(str(exc), 400)
 
     # non-mist exceptions. that shouldn't happen! never!
-    if not isinstance(exc, exceptions.MistError):
+    if not isinstance(exc, MistError):
         trace = traceback.format_exc()
         log.critical("Uncaught non-mist exception? WTF!\n%s", trace)
         return Response("Internal Server Error", 500)
@@ -91,7 +91,7 @@ def exception_handler_mist(exc, request):
     log.info("MistError: %r", exc)
 
     # if it is a RedirectError, then send an HTTP Redirect
-    if isinstance(exc, exceptions.RedirectError):
+    if isinstance(exc, RedirectError):
         return HTTPFound(exc.url or '')
 
     # else translate it to HTTP response based on http_code attribute
@@ -107,57 +107,8 @@ def not_found(self, request):
 
 def get_csrf_token(request):
     """Returns the CSRF token registered to this request's user session."""
-    csrf_token = request.environ['beaker.session'].get('csrf_token', '')
-    if not csrf_token:
-        log.error("Csrf token empty")
-    return csrf_token
-
-
-@view_config(route_name="check_auth", request_method='POST', renderer="json")
-def check_auth(request):
-    """Used by io to authenticate to core (when running separately.
-    Io sends user's email and password. We return an access token
-    that will be used to authenticate any further communications.
-
-    """
-
-    params = params_from_request(request)
-    email = params.get('email', '').lower()
-    password = params.get('password', '')
-
-    try:
-        # check if user is authenticating with token and just return info
-        user = user_from_request(request, ext_auth=True)
-    except UserUnauthorizedError:
-        # maybe user is using email/password to obtain token
-        if not email or not password:
-            raise UserUnauthorizedError(email)
-        try:
-            user = user_from_email(email)
-        except UserNotFoundError:
-            raise UserUnauthorizedError(email)
-        if user.status != 'confirmed':
-            raise UserUnauthorizedError(email)
-        if not user.check_password(password):
-            raise UserUnauthorizedError(email)
-
-    # if user doesn't have an api token to talk to the service, autogenerate it
-    if not user.mist_api_token:
-        with user.lock_n_load():
-            user.mist_api_token = get_rand_token()
-            user.save()
-
-    return {
-        'mist_api_token': user.mist_api_token,
-        'current_plan': curr_plan_as_dict(user),
-        'user_details': {
-            'name': "%s %s" % (user.first_name, user.last_name),
-            'company_name': user.feedback.company_name,
-            'country': user.feedback.country,
-            'number_of_servers': user.feedback.number_of_servers,
-            'number_of_people': user.feedback.number_of_people
-        }
-    }
+    session = session_from_request(request)
+    return session.csrf_token if isinstance(session, SessionToken) else ''
 
 
 @view_config(route_name='manage', renderer='templates/manage.pt')
@@ -232,6 +183,8 @@ def account(request):
 
     if user.is_ibm_user:
         plans = filter(lambda x: x['is_ibm_compatible'], plans)
+    sessions = list_sessions(request)
+    tokens = list_tokens(request)
 
     return {
         'email': json.dumps(user.email),
@@ -243,6 +196,8 @@ def account(request):
         'number_of_people': json.dumps(user.feedback.number_of_people),
         'current_plan': json.dumps(curr_plan),
         'user_plans': json.dumps(get_subscription_history(user)),
+        'sessions': json.dumps(sessions),
+        'tokens': json.dumps(tokens),
         'plans': json.dumps(plans),
         'promo_codes': json.dumps(promos),
         'card': json.dumps(user.card),
@@ -499,7 +454,7 @@ def delete_user(request, renderer='json'):
 
 
 @view_config(route_name='user_actions', request_method='POST', renderer='json')
-def update_user(request, renderer='json'):
+def update_user(request):
     """Perform user related actions, only for admins.
        Currently supports change status, from pending to confirmed and vice
        versa, grant/prohibit admin role
@@ -740,7 +695,7 @@ def home(request):
             'js_build': json.dumps(config.JS_BUILD),
             'js_log_level': json.dumps(config.JS_LOG_LEVEL),
             'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
-            'user_ga_id': user.get_external_id('ga'),
+            'user_ga_id': json.dumps(user.get_external_id('ga')),
             'is_core': json.dumps(True),
             'csrf_token': json.dumps(get_csrf_token(request)),
             'builtin_metrics': json.dumps(config.BUILTIN_METRICS),
@@ -758,13 +713,12 @@ def login(request):
     """User posts authentication credentials (email, password).
 
     If there is a 'return_to' parameter the user will be redirected to this
-    local url upon successfull authentication.
+    local url upon successful authentication.
 
     There is also an optional 'service' parameter, mainly meant to be used for
     SSO.
 
     """
-    session = request.environ['beaker.session']
     params = params_from_request(request)
     email = params.get('email')
     password = params.get('password', '')
@@ -831,9 +785,7 @@ def login(request):
     else:
         raise RequiredParameterMissingError("'password' or 'token'")
 
-    session.invalidate()
-    session['email'] = user.email
-    session.save()
+    reissue_cookie_session(request, user)
     with user.lock_n_load():
         user.last_login = time()
         user.user_agent = request.user_agent
@@ -895,26 +847,24 @@ def login_get(request):
         }
 
 
-@view_config(route_name='logout')
+@view_config(route_name='logout', request_method=('GET', 'POST'))
 def logout(request):
     """
     User logs out.
     If user is an admin under su, he returns to his regular user.
     """
-    params = params_from_request(request)
-    reset_password_key = params.get('reset_password_key', '')
     user = user_from_request(request)
-    session = request.environ['beaker.session']
-    ibm_marketplace_redirect = 'from_ibm' in session and session['from_ibm']
-    if 'su' in session:
+    session = session_from_request(request)
+    if isinstance(session, ApiToken):
+        raise ForbiddenError('If you wish to revoke a token use the /tokens'
+                             ' path')
+    real_user = session.get_user(effective=False)
+    if user != real_user:
         log.warn("Su logout")
-        del session['su']
-        session.save()
-    elif 'email' in session:
-        log_event(session['email'], 'request', action='logout')
-        session.delete()
-    if reset_password_key:
-        raise RedirectError('/{0}?{1}={2}'.format('reset_password', 'key', reset_password_key))
+        reissue_cookie_session(request, real_user)
+    else:
+        reissue_cookie_session(request)
+    ibm_marketplace_redirect = session.context.get('from_ibm')
     if user.is_ibm_user and ibm_marketplace_redirect:
         raise RedirectError(config.IBM_MARKETPLACE_URL)
     return HTTPFound('/')
@@ -959,7 +909,7 @@ def register(request):
         user.last_name = name[1] if len(name) > 1 else ''
         user.registration_date = time()
         user.status = 'pending'
-        user.activation_key = get_rand_token()
+        user.activation_key = get_secure_rand_token()
         user.selected_plan = selected_plan
         user.create()
 
@@ -990,8 +940,8 @@ def confirm(request):
     to confirm his email address.
 
     """
-    params = params_from_request(request)
-    key = request.params.get('key')
+
+    key = params_from_request(request).get('key')
     if not key:
         raise RequiredParameterMissingError('key')
 
@@ -1002,7 +952,7 @@ def confirm(request):
     if not user.status == 'pending' or user.password:
         return HTTPFound('/#alreadyconfirmed')
 
-    token = get_rand_token()
+    token = get_secure_rand_token()
     key = encrypt("%s:%s" % (token, user.email), config.SECRET)
     with user.lock_n_load():
         user.password_set_token = token
@@ -1023,18 +973,16 @@ def forgot_password(request):
     password set in the database. In the latter case the email
     will be fetched from the session.
     """
-    session = request.environ['beaker.session']
-    if 'email' in session:
-        email = session['email']
-    else:
-        params = params_from_request(request)
-        email = params.get('email')
+    try:
+        email = user_from_request(request).email
+    except UserUnauthorizedError:
+        email = params_from_request(request).get('email', '')
 
     user = user_from_email(email)
     if user.status != 'confirmed':
         raise MethodNotAllowedError()
 
-    token = get_rand_token()
+    token = get_secure_rand_token()
     with user.lock_n_load():
         user.password_reset_token = token
         user.password_reset_token_created = time()
@@ -1050,11 +998,14 @@ def forgot_password(request):
                    user.password_reset_token_ip_addr,
                    config.CORE_URI)
     if not send_email(subject, body, email):
+        log.info("Failed to send email to user %s for forgot password link" %
+                 user.email)
         raise ServiceUnavailableError()
+    log.info("Sent email to user %s\n%s" % (email, body))
     return OK
 
 
-@view_config(route_name='reset_password')
+@view_config(route_name='reset_password', request_method=('GET', 'POST'))
 def reset_password(request):
     """
     User visits reset password form and posts his email address
@@ -1065,18 +1016,8 @@ def reset_password(request):
     key = params.get('key')
     if not key:
         raise BadRequestError("Reset password token is missing")
-
-    session = request.environ['beaker.session']
-    if 'email' in session:
-        # User is still logged in. First logout and then redirect here
-        logout_redirect_url = "/{0}?{1}={2}".format('logout',
-                                                    "reset_password_key",
-                                                    key)
-        raise RedirectError(logout_redirect_url)
-    try:
-        (token, email) = decrypt(key, config.SECRET).split(':')
-    except:
-        raise BadRequestError("Invalid reset password token.")
+    reissue_cookie_session(request)  # logout
+    (token, email) = decrypt(key, config.SECRET).split(':')
     user = user_from_email(email)
     if user.status != 'confirmed':
         # this shouldn't ever happen, but still...
@@ -1097,7 +1038,8 @@ def reset_password(request):
                 'pw_reset': 1,
                 'css_build': config.CSS_BUILD,
                 'js_build': config.JS_BUILD,
-                'last_build': config.LAST_BUILD
+                'last_build': config.LAST_BUILD,
+                'csrf_token': json.dumps(get_csrf_token(request))
             },
             request=request
         )
@@ -1110,14 +1052,12 @@ def reset_password(request):
         with user.lock_n_load():
             user.password_reset_token_created = 0
             user.save()
-        session = request.environ['beaker.session']
-        session['email'] = email
-        session.save()
+        reissue_cookie_session(request, email)
         return OK
     raise BadRequestError("Bad method %s" % request.method)
 
 
-@view_config(route_name='set_password')
+@view_config(route_name='set_password', request_method=('GET', 'POST'))
 def set_password(request):
     """User visits confirm link and sets password."""
     params = params_from_request(request)
@@ -1147,7 +1087,8 @@ def set_password(request):
                 'pw_set': 1,
                 'css_build': config.CSS_BUILD,
                 'js_build': config.JS_BUILD,
-                'last_build': config.LAST_BUILD
+                'last_build': config.LAST_BUILD,
+                'csrf_token': json.dumps(get_csrf_token(request))
             },
             request=request
         )
@@ -1183,9 +1124,7 @@ def set_password(request):
         send_email(subject, body, 'we@mist.io')
 
         # log in user
-        session = request.environ['beaker.session']
-        session['email'] = email
-        session.save()
+        reissue_cookie_session(request, email)
         ret = {'selectedPlan': selected_plan}
         if user.promo_codes:
             promo_code = user.promo_codes[-1]
@@ -1203,7 +1142,7 @@ def set_password(request):
 def check_monitoring(request):
     """Check which machines have monitoring enabled."""
 
-    user = user_from_request(request, ext_auth=True)
+    user = user_from_request(request)
     return mist.core.methods.check_monitoring(user)
 
 
@@ -1217,7 +1156,7 @@ def update_monitoring(request):
 
     """
 
-    user = user_from_request(request, ext_auth=True)
+    user = user_from_request(request)
     params = params_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
@@ -1302,9 +1241,10 @@ def get_stats(request):
     # expression = params.get('expression')
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
-    user = user_from_request(request, ext_auth=True)
-    data = mist.core.methods.get_stats(user, cloud_id, machine_id,
-                                       start, stop, step, metrics)
+    user = user_from_request(request)
+    data = mist.core.methods.get_stats(user=user, cloud_id=cloud_id,
+                                       machine_id=machine_id, start=start,
+                                       stop=stop, step=step, metrics=metrics)
     data['request_id'] = request_id
     return data
 
@@ -1464,7 +1404,7 @@ def undeploy_plugin(request):
 @view_config(route_name='rules', request_method='POST', renderer='json')
 def update_rule(request):
     """Create or update a rule."""
-    user = user_from_request(request, ext_auth=True)
+    user = user_from_request(request)
     params = params_from_request(request)
     operator = params.get('operator')
     value = params.get('value')
@@ -1538,7 +1478,7 @@ def update_rule(request):
 def delete_rule(request):
     """Delete a rule."""
     rule_id = request.matchdict['rule']
-    user = user_from_request(request, ext_auth=True)
+    user = user_from_request(request)
     mist.core.methods.delete_rule(user, rule_id)
     return OK
 
@@ -1605,19 +1545,20 @@ def su(request):
 
     """
     user = user_from_request(request, admin=True)
+    session = request.environ['session']
+    if isinstance(session, ApiToken):
+        raise ForbiddenError('Cannot do su when authenticated with api token')
+    real_email = user.email
     params = params_from_request(request)
     email = params.get('email')
     if not email:
         raise RequiredParameterMissingError('email')
     user = user_from_email(email)
-    session = request.environ['beaker.session']
-    session['su'] = email
-    session.save()
+    reissue_cookie_session(request, real_email, su=user.get_id())
 
     # alert admins
     subject = "Some admin used su"
-    body = "Admin: %s\nUser: %s\nServer: %s" % (session['email'],
-                                                session['su'],
+    body = "Admin: %s\nUser: %s\nServer: %s" % (real_email, user.email,
                                                 config.CORE_URI)
     send_email(subject, body, config.NOTIFICATION_EMAIL)
     return HTTPFound('/')
@@ -1934,104 +1875,92 @@ def get_ibm_subscr(request):
 
 @view_config(route_name='open_id_login', request_method='GET', renderer='json')
 def open_id_login(request):
-    log.info('Request received to validate user is %s' % str(request))
-
+    try:
+        user_from_request(request)
+        raise RedirectError('/')
+    except UserUnauthorizedError:
+        pass
     params = params_from_request(request)
-    memcache_client = MemcacheClient(config.MEMCACHED_HOST)
-
-    # checking if temporary directory has been created or initializing it
-    oid_temp_dir = memcache_client.get(key='oid_temp_dir')
-    if not oid_temp_dir:
-        oid_temp_dir = mkdtemp()
-        memcache_client.set(key='oid_temp_dir', val=oid_temp_dir)
-        log.info("Created temporary directory for open id with path %s" % oid_temp_dir)
-
-    if 'openIdUrl' in params:
-        open_id_url = params['openIdUrl']
+    open_id_url = params.get('openIdUrl', '')
+    if open_id_url:
         try:
+            session = session_from_request(request)
             user = user_from_field('open_id_url', open_id_url)
-            session = request.environ['beaker.session']
-            if 'email' in session and session['email'] == user.email:
-                log.warning('User is already logged in:)')
+
+            if session.get_user() and user.get_id() != session.get_user().get_id():
+                log.error("Logged in user %s is different than the user with "
+                          "open id url %s(%s). Aborting!"
+                          % (session.get_user().email, user.open_id_url, user.email))
+                raise BadRequestError('You are logged in with email %s but '
+                                      'the open id belongs to another account.'
+                                      'Please logout and retry!'
+                                      % session.get_user().email)
+
+            if session.get_user():
+                log.warning('User %s is already logged in:)' % user.email)
                 raise RedirectError('/')
-            elif 'email' not in session:
-                log.info('User has not logged in yet')
-            elif session['email'] != user.email:
-                log.error("User's db email is different than the one in his session. Aborting!")
-                raise BadRequestError('Session error')
+
         except UserNotFoundError:
-            raise BadRequestError('Can not find user with open id url %s' % open_id_url)
-        account_identifier = str(user._dict['_id'])
-        try:
-            # initializing object and adding it to the cache
-            oid_config = {
-                'account_identifier': account_identifier,
-                'trust_root': '%s/open_id_login' % config.CORE_URI,
-                'host_url': config.CORE_URI,
-                'context_path': '/open_id_login/success',
-                'open_id_url': open_id_url,
-                'immediate': False,
-                'use_sreg': False,
-                'use_ax': False,
-                'use_pape': False,
-                'temporary_directory': oid_temp_dir
-            }
-            open_id_handler = OpenIdAuthentication(**oid_config)
-        except IOError:
-            return {
-                'error': 'Could not create temporary directory for OpenID filestore'
-            }
+            raise BadRequestError('Can not find user with open id url %s'
+                                  % open_id_url)
+
+        open_id_handler = OpenIdAuthentication(
+            user=user,
+            trust_root='%s/open_id_login' % config.CORE_URI,
+            host_url=config.CORE_URI,
+            context_path='/open_id_login/success',
+            session=session,
+            immediate=False
+        )
         try:
             post_response_for_redirection = open_id_handler.normalize_and_discover()
-        except DiscoveryFailure:
-            return {
-                'error': 'Could not discover open id identity server'
-            }
-        else:
             if post_response_for_redirection is None:
-                return {
-                    'error': 'No response from OpenID provider'
-                }
-            # if execution reaches this point then the provider wants a POST redirect
-            # which has been returned successfully from the OpenIDAuthentication class
+                raise InternalServerError('Open id provider did not respond')
+            # if execution reaches this point then the provider wants a POST
+            # redirect which has been returned successfully from the
+            # OpenIDAuthentication class
             return post_response_for_redirection
+        except DiscoveryFailure:
+            raise InternalServerError('Could not discover open id identity server')
     else:
-        raise BadRequestError("No url value given")
+        raise ValueError("No open id url value given")
 
 
-@view_config(route_name='open_id_login_success', request_method='GET', renderer='json')
+@view_config(route_name='open_id_login_success', request_method='GET',
+             renderer='json')
 def open_id_login_success(request):
-    log.info('Request received after login attempt to OpenId provider %s' % str(request))
-
+    try:
+        user_from_request(request)
+        raise RedirectError('/')
+    except UserUnauthorizedError:
+        pass
     params = params_from_request(request)
+    session = session_from_request(request)
+    account_identifier = params.get('accountIdentifier')
 
-    if 'accountIdentifier' not in params:
-        raise RequiredParameterMissingError("No account identifier value passed")
-    account_identifier = params['accountIdentifier']
-    log.info('Account identifier of redirect from open id provider is %s' % account_identifier)
+    if not account_identifier:
+        raise RequiredParameterMissingError("No account identifier value passed"
+                                            "in params")
+
+    log.info('Account identifier of redirect from open id provider is %s' %
+             account_identifier)
 
     try:
         user = user_from_field('_id', ObjectId(account_identifier))
     except UserNotFoundError:
-        raise BadRequestError('User could not be found with that account identifier')
+        raise BadRequestError('User could not be found with that account '
+                              'identifier')
     else:
         if user.open_id_url is None:
             raise UnknownOpenIdError
-    memcache_client = MemcacheClient(config.MEMCACHED_HOST)
-    oid_temp_dir = memcache_client.get(key='oid_temp_dir')
-    oid_config = {
-                'account_identifier': account_identifier,
-                'trust_root': '%s/open_id_login' % config.CORE_URI,
-                'host_url': config.CORE_URI,
-                'context_path': '/open_id_login/success',
-                'open_id_url': user.open_id_url,
-                'immediate': False,
-                'use_sreg': False,
-                'use_ax': False,
-                'use_pape': False,
-                'temporary_directory': oid_temp_dir
-            }
-    open_id_handler = OpenIdAuthentication(**oid_config)
+    open_id_handler = OpenIdAuthentication(
+        user=user,
+        trust_root='%s/open_id_login' % config.CORE_URI,
+        host_url=config.CORE_URI,
+        context_path='/open_id_login/success',
+        session=session,
+        immediate=False
+    )
     open_id_handler.process_redirect(user, request)
     return OK
 
@@ -2041,16 +1970,20 @@ def open_id_login_success(request):
 def psa_login(request):
     try:
         user_from_request(request)
+        raise RedirectError('/')
     except UserUnauthorizedError:
         pass
-    else:
-        raise RedirectError('/')
     return deferred_do_auth_call(request)
 
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
 @psa('social.auth.complete')
 def complete(request, *args, **kwargs):
+    try:
+        user_from_request(request)
+        raise RedirectError('/')
+    except UserUnauthorizedError:
+        pass
     do_login = monadic_login_user(request)
     try:
         do_complete(backend=request.backend, login=do_login, user=None,
@@ -2061,3 +1994,171 @@ def complete(request, *args, **kwargs):
                   "%s", e, e.message, e.args)
 
     raise RedirectError('/')
+
+
+@view_config(route_name='tokens', request_method='GET', renderer='json')
+def list_tokens(request):
+    user = user_from_request(request)
+    api_tokens = ApiToken.objects(user_id=user.get_id(), revoked=False)
+    tokens_list = []
+    for token in api_tokens:
+        if token.is_valid():
+            token_view = token.get_public_view()
+            if token_view['last_accessed_at'] == 'None':
+                token_view['last_accessed_at'] = 'Never'
+            tokens_list.append(token_view)
+    return tokens_list
+
+
+@view_config(route_name='tokens', request_method='POST', renderer='json')
+@view_config(route_name="check_auth", request_method='POST', renderer='json')
+def create_token(request):
+    """
+    Used so that a user can send his credentials and produce a new api token.
+    They api token itself will be returned in a json document along with it's
+    id and it's name.
+
+    If user has used su then he should provide his own credentials however the
+    api token will authenticate the user that he is impersonating.
+
+    User can also send as parameters the name and the ttl.
+
+    If name is not sent then a random one with the format api_token_xyz where
+    xyz is a number will be produced.
+
+    If the user provides a name then there must be no other token for that user
+    with the same name.
+
+    If the user has a cookie or sends an api token in the request headers then
+    the username and password must belong to him.
+
+    Used by io to authenticate to core (when running separately. Io sends
+    user's email and password. We return an access token that will be used to
+    authenticate any further communications.
+
+    If the user uses the /auth path then he does not need to provide any api
+    or CSRF token. If he uses the /tokens path then he needs to authenticate
+    successfuly first.
+    If user is coming from oauth then he will be able to create a new token
+    without a password provided he is authenticated somehow.
+    """
+
+    # requesting user is the user that POSTed the function and he is the one
+    # that must provide his credentials. If the user has used
+    # su then requesting_user is the effective user.
+    session = request.environ['session']
+    if request.path == '/auth':
+        requesting_user = session.get_user(effective=True)
+    else:
+        requesting_user = user_from_request(request, admin=True)
+
+    params = params_from_request(request)
+    email = params.get('email', '').lower()
+    password = params.get('password', '')
+    api_token_name = params.get('name', '')
+    ttl = params.get('ttl', 0)
+    if not email:
+        raise RequiredParameterMissingError("No email provided")
+    if (isinstance(ttl, str) or isinstance(ttl, unicode)) and not ttl.isdigit():
+        raise BadRequestError('Ttl must be a number greater than 0')
+    if int(ttl) < 0:
+        raise BadRequestError('Ttl must be greater or equal to zero')
+
+    # concerned user is the user by whom the api token will be used.
+    if requesting_user is not None:
+        concerned_user = session.get_user(effective=False)
+    else:
+        try:
+            requesting_user = concerned_user = user_from_email(email)
+        except UserNotFoundError:
+            raise UserUnauthorizedError(email)
+
+    if requesting_user.status != 'confirmed' or concerned_user.status != 'confirmed':
+        raise UserUnauthorizedError()
+
+    if requesting_user.password is None or requesting_user.password == '':
+        if password:
+            raise BadRequestError('Wrong password')
+        else:
+            raise BadRequestError('Please use the GUI to set a password and '
+                                  'then retry')
+    else:
+        if not password:
+            raise BadRequestError('No password provided')
+        if not requesting_user.check_password(password):
+            raise BadRequestError('Wrong password')
+
+    # first check if the api token name is unique if it has been provided
+    # otherwise produce a new one.
+    if api_token_name:
+        token_with_name_not_exists(concerned_user, api_token_name)
+        session.name = api_token_name
+    else:
+        api_token_name = get_random_name_for_token(concerned_user)
+
+    new_api_token = ApiToken()
+    new_api_token.name = api_token_name
+    new_api_token.ttl = ttl
+    new_api_token.set_user(concerned_user)
+    new_api_token.ip_address = ip_from_request(request)
+    new_api_token.user_agent = request.user_agent
+    new_api_token.save()
+
+    # this is done to ensure that after the function is finished the event
+    # will be logged correctly
+    # if not session.get_user():
+    #     request.environ['session'] = new_api_token
+
+    token_view = new_api_token.get_public_view()
+    token_view['last_accessed_at'] = 'Never'
+    token_view['token'] = new_api_token.token
+
+    return token_view
+
+
+@view_config(route_name='ping', request_method=('GET', 'POST'), renderer='json')
+def ping(request):
+    user = user_from_request(request)
+    return {'hello': user.email}
+
+
+@view_config(route_name='sessions', request_method='GET', renderer='json')
+def list_sessions(request):
+    user = user_from_request(request)
+    session = request.environ['session']
+    session_tokens = SessionToken.objects(user_id=user.get_id(), revoked=False)
+    sessions_list = []
+    for token in session_tokens:
+        if token.is_valid():
+            public_view = token.get_public_view()
+            if isinstance(session, SessionToken) and session.id == token.id:
+                public_view['active'] = True
+            sessions_list.append(public_view)
+    return sessions_list
+
+
+@view_config(route_name='tokens', request_method='DELETE')
+def revoke_token(request):
+    return revoke_session(request)
+
+
+@view_config(route_name='sessions', request_method='DELETE')
+def revoke_session(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    auth_token_id = params.get("id")
+
+    if not auth_token_id:
+        raise RequiredParameterMissingError("No token id parameter provided")
+
+    try:
+        auth_token = AuthToken.objects.get(user_id=user.get_id(),
+                                           id=auth_token_id)
+        if auth_token and auth_token.is_valid():
+            auth_token.invalidate()
+            auth_token.save()
+
+    except DoesNotExist:
+        pass
+
+    return OK
