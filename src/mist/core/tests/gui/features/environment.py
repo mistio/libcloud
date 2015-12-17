@@ -1,22 +1,25 @@
-import random
 import os
+import json
+import random
 from pymongo import MongoClient
 
 from behaving.mail import environment as behaving_mail
-from behaving.web.steps import *
+# from behaving.web.steps import *
 from selenium.common.exceptions import NoSuchElementException
 
 from mist.core import config
+from mist.core.helpers import user_from_email
+
+from mist.io.tests.helpers.selenium_utils import choose_driver
 
 try:
     from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR, TEST_DIR, \
         MIST_URL, NAME, EMAIL, PASSWORD1, PASSWORD2, MAIL_PATH, DUMMY_USER_DB_CHECK, \
         GOOGLE_TEST_EMAIL, GOOGLE_TEST_PASSWORD, \
-        GITHUB_TEST_EMAIL, GITHUB_TEST_PASSWORD
+        GITHUB_TEST_EMAIL, GITHUB_TEST_PASSWORD, \
+        BROWSER_FLAVOR
 except ImportError:
     pass
-
-from mist.io.tests.helpers.selenium_utils import choose_driver
 
 
 def before_all(context):
@@ -24,17 +27,19 @@ def before_all(context):
     Load the configuration settings and setup the context
     """
     if LOCAL:
-        with MongoClient(config.MONGO_URI) as conn:
-            users = conn.mist.users
-            users.remove({'email': EMAIL})
-
-    context.browser = choose_driver()
+        try:
+            user = user_from_email(EMAIL)
+            user.delete()
+        except:
+            pass
 
     context.mist_config = dict()
+    context.mist_config['browser'] = choose_driver()
     context.mist_config['BASE_DIR'] = BASE_DIR
     context.mist_config['TEST_DIR'] = TEST_DIR
     context.mist_config['MP_DB_DIR'] = os.path.join(BASE_DIR, 'mp_db.json')
-    context.mist_config['MAIL_PATH'] = os.getcwd() + MAIL_PATH
+    context.mist_config['MAIL_PATH'] = os.path.join(BASE_DIR, MAIL_PATH)
+    context.mist_config['JS_CONSOLE_LOGS'] = os.path.join(BASE_DIR, 'var/log/js_console.log')
     context.mist_config['CREDENTIALS'] = CREDENTIALS
     context.mist_config['MACHINE_NAME'] = "TESTMACHINE" + str(random.randint(1, 10000))
     context.mist_config['KEY_NAME'] = "TESTKEY" + str(random.randint(1, 10000))
@@ -61,6 +66,8 @@ def before_all(context):
     # calling behaving to setup it's context variables.
     behaving_mail.before_all(context)
 
+    context.browser = context.mist_config['browser']
+
 
 def after_step(context, step):
     if step.status == 'failed':
@@ -68,12 +75,12 @@ def after_step(context, step):
             import pdb
             pdb.set_trace()
         else:
-            context.browser.get_screenshot_as_file(BASE_DIR + "/test.png")
+            context.mist_config['browser'].get_screenshot_as_file(BASE_DIR + "/test.png")
 
     try:
-        async_popup_header = context.browser.find_element_by_css_selector("#dialog-popup h1.ui-title.ui-caps")
+        async_popup_header = context.mist_config['browser'].find_element_by_css_selector("#dialog-popup h1.ui-title.ui-caps")
         if "deployment" in async_popup_header.text.lower():
-            ok_button = context.browser.find_element_by_css_selector("#dialog-popup a.ui-btn-d.ui-caps")
+            ok_button = context.mist_config['browser'].find_element_by_css_selector("#dialog-popup a.ui-btn-d.ui-caps")
             ok_button.click()
 
     except NoSuchElementException:
@@ -81,7 +88,15 @@ def after_step(context, step):
 
 
 def after_all(context):
-    context.browser.quit()
+    if BROWSER_FLAVOR == 'chrome':
+        js_console_logs = context.mist_config['browser'].get_log('browser')
+        formatted_js_console_logs = json.dumps(js_console_logs, indent=5)
+        fp = open(context.mist_config['JS_CONSOLE_LOGS'], 'w')
+        fp.write(formatted_js_console_logs)
+        fp.close()
+    context.mist_config['browser'].quit()
+    if context.mist_config.get('browser2'):
+        context.mist_config['browser2'].quit()
     # if not LOCAL:
     #     node = context.remote_info['node']
     #     container = context.remote_info['container']

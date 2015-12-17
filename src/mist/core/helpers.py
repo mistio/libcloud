@@ -5,42 +5,42 @@ import struct
 import tarfile
 import StringIO
 import memcache
+import random
+import string
+import datetime
+import logging
+import smtplib
+import traceback
+
+from time import time, sleep, strftime
+from email.utils import formatdate, make_msgid
+
 from Crypto.Cipher import AES
 from Crypto.Hash import SHA256
-from Crypto.Random import get_random_bytes
-from time import time, sleep, strftime
-import datetime
-from pymongo import MongoClient
-from bson.objectid import ObjectId
-import jwt
-import uuid
-from contextlib import contextmanager
-from copy import deepcopy
-from random import randrange
-from base64 import urlsafe_b64encode, urlsafe_b64decode
-import smtplib
-from random import getrandbits
-from email.utils import formatdate, make_msgid
-import urllib
-import traceback
-from functools import wraps
 from Crypto.Hash.HMAC import HMAC
 from Crypto.Hash.SHA256 import SHA256Hash
+from Crypto.Random import get_random_bytes
 
-from pyramid.response import Response
+from pymongo import MongoClient
+from bson.objectid import ObjectId
+from base64 import urlsafe_b64encode
+
 from pyramid.view import view_config as pyramid_view_config
-import beaker.session
 
-from mist.io.helpers import amqp_subscribe, amqp_publish
-from mist.core.exceptions import *
-from mist.core import config
 import mist.core.model
+from mist.core import config
+from mist.core.exceptions import *
+from mist.io.helpers import amqp_subscribe, amqp_publish
 
-import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
+
 log = logging.getLogger(__name__)
+
+
+def snake_to_camel(s):
+    return reduce(lambda y, z: y + z.capitalize(), s.split('_'))
 
 
 def logging_view_decorator(func):
@@ -101,39 +101,39 @@ def logging_view_decorator(func):
             log_dict['_traceback'] = traceback.format_exc()
 
         # log user
-        try:
-            log_dict['email'] = user_from_request(request).email
-            if request.environ['beaker.session'].get('su'):
-                log_dict['sudoer'] = request.environ['beaker.session']['email']
-        except UserUnauthorizedError:
+        session = request.environ['session']
+        user = session.get_user(effective=False)
+        if user is not None:
+            log_dict['email'] = user.email
+            sudoer = session.get_user()
+            if sudoer != user:
+                log_dict['sudoer'] = sudoer.email
+        else:
             log_dict['email'] = None
+        from mist.core.auth.models import ApiToken, datetime_to_str
+        if isinstance(session, ApiToken):
+            if not 'dummy' in session.name:
+                log_dict['api_token_id'] = str(session.id)
+                log_dict['api_token_name'] = session.name
+                log_dict['api_token'] = session.token[:4] + '***CENSORED***'
+                log_dict['token_expires'] = datetime_to_str(session.expires())
 
-        # log matchdict
-        if 'cloud' in request.matchdict:
-            log_dict['cloud_id'] = request.matchdict['cloud']
-        if 'machine' in request.matchdict:
-            log_dict['machine_id'] = request.matchdict['machine']
-        if 'script_id' in request.matchdict:
-            log_dict['script_id'] = request.matchdict['script_id']
-        if 'rule' in request.matchdict:
-            log_dict['rule_id'] = request.matchdict['rule']
-
-        # log params
+        # log matchdict and params
         params = dict(params_from_request(request))
-        if 'email' in params and not log_dict['email']:
-            log_dict['email'] = params.pop('email')
-        if 'cloud_id' not in log_dict:
-            if 'cloud_id' in params:
-                log_dict['cloud_id'] = params.pop('cloud_id')
-            elif 'cloudId' in params:
-                log_dict['cloud_id'] = params.pop('cloudId')
-        if 'machine_id' not in log_dict:
-            if 'machine_id' in params:
-                log_dict['machine_id'] = params.pop('machine_id')
-            elif 'machineId' in params:
-                log_dict['machine_id'] = params.pop('machineId')
-        if 'script_id' not in log_dict and 'script_id' in params:
-            log_dict['script_id'] = params['script_id']
+        for key in ['email', 'cloud', 'machine', 'rule', 'script_id']:
+            if key != 'email' and key in request.matchdict:
+                if not key.endswith('_id'):
+                    log_dict[key + '_id'] = request.matchdict[key]
+                else:
+                    log_dict[key] = request.matchdic[key]
+                continue
+            if key != 'email':
+                key += '_id'
+            if key in params:
+                log_dict[key] = params.pop(key)
+            if snake_to_camel(key) in params:
+                log_dict[key] = params.pop(snake_to_camel(key))
+
         for key in ('priv', 'password', 'new_password', 'apikey', 'apisecret',
                     'cert_file', 'key_file'):
             if params.get(key):
@@ -173,6 +173,8 @@ def logging_view_decorator(func):
             for key in ('priv', ):
                 if key in bdict:
                     bdict[key] = '***CENSORED***'
+            if 'token' in bdict:
+                bdict['token'] = bdict['token'][:4] + '***CENSORED***'
             log_dict['response_body'] = json.dumps(bdict)
         except:
             log_dict['response_body'] = response.body
@@ -273,109 +275,6 @@ def user_from_uuid(uuid):
     user2uuid.get_from_uuid(uuid)
     user = user_from_email(user2uuid.email)
     return user
-
-
-def user_from_request(request, ext_auth=True, admin=False, redirect=False):
-    """Given request, initiate User instance (mist.core.model.User)
-
-    This will retrieve storage settings from request object and will create
-    a User instance.
-
-    First thing, it will search if user is logged in via session (cookies).
-    In that case it will fetch the corresponding user's user object.
-
-    If user isn't logged in via session and ext_auth is True, it will also
-    search if the request contains params required for external authentication
-    (standalone io to core) and try to get the corresponding user.
-
-    If user isn't found, an UserUnauthorizedError will be raised. If user was
-    obtained from external authentication and the credentials don't validate,
-    an UserUnauthorizedError will be raised (in case user has a session, he
-    has already authenticated).
-
-    If admin is True, it will check if user obtained is an admin and will raise
-    an AdminUnauthorizedError otherwise.
-
-    If redirect is True and user wasn't in either session or ext_auth,
-    redirect user to login. Once logged in, he will be redirected back to the
-    page he was trying to visit the first time.
-
-    If no exceptions were raised and no redirects made, it returns the user
-    object.
-
-    """
-
-    email = None
-    check_api_token = False
-    mist_api_token = ""
-
-    # check if user has cookie session
-    session = request.environ['beaker.session']
-    if 'email' in session:
-        email = session.get('su') or session['email']
-    # else check if user externally authenticating (api)
-    elif ext_auth and 'Authorization' in request.headers:
-        auth_header = request.headers['Authorization'].lower()
-        if not auth_header:
-            raise UserUnauthorizedError()
-        parts = auth_header.split(" ", 1)
-        mist_label = parts[0]
-        if not mist_label.startswith('mist_'):
-            raise UserUnauthorizedError()
-        if len(parts) == 1:
-            raise BadRequestError()
-        api_version = mist_label[5:]
-        header_content = parts[1]
-        if api_version == "1":
-            parts = header_content.split(":")
-            if len(parts) != 2:
-                raise BadRequestError()
-            email, mist_api_token = parts
-        else:
-            raise BadRequestError("Wrong API version.")
-        check_api_token = True
-
-    # if couldn't determine user identity
-    if not email:
-        # Redirect to login
-        if redirect and not check_api_token and request.method == 'GET':
-            query = "?" + request.query_string if request.query_string else ''
-            return_to = urllib.quote(request.path + query)
-            url = "/login?return_to=" + return_to
-            raise RedirectError(url)
-        raise UserUnauthorizedError()
-
-    # instantiate user
-    try:
-        user = user_from_email(email)
-    except UserNotFoundError:
-        raise UserUnauthorizedError(email)
-
-    # if external authentication used, please do authenticate!
-    if check_api_token:
-        if not user.mist_api_token or user.mist_api_token != mist_api_token:
-            raise UserUnauthorizedError(user.email)
-
-    # check if admin
-    if admin and user.role != 'Admin':
-        raise AdminUnauthorizedError(user.email)
-
-    return user
-
-
-def user_from_session_id(session_id):
-    """Returns beaker session given id"""
-    opts = {key.split('.', 1)[1]: val
-            for key, val in config.SESSION_OPTS.iteritems()
-            if key.startswith('session.')}
-    session = beaker.session.Session({}, session_id, **opts)
-    if 'email' in session:
-        email = session.get('su') or session['email']
-        try:
-            return user_from_email(email)
-        except UserNotFoundError:
-            pass
-    raise UserUnauthorizedError()
 
 
 class CheckSumError(Exception):
@@ -1045,7 +944,18 @@ def get_rand_token(bits=256):
     token to be generated (since a byte needs 2 hex chars).
 
     """
-    return hex(getrandbits(bits))[2:-1]
+    # this was the old problematic algorithm
+    # token = hex(getrandbits(bits))[2:-1]
+
+    # this will round down the number of chars that will pe produced
+    token = get_secure_rand_token(bits/4)
+    return token
+
+
+def get_secure_rand_token(num_of_chars=64):
+    token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
+                    for _ in range(num_of_chars))
+    return token
 
 
 def has_beta_access(user):

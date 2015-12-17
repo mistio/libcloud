@@ -1,0 +1,54 @@
+<a class="ui-btn session-record {{if view.isCollapsed '' 'open'}}" {{action "toggleCollapse" target=view}}>
+	<div class="ui-grid-b">
+		<div class="ui-block-a">
+			<span class="session-created">{{view.createdTime}}</span>
+		</div>
+		<div class="ui-block-b">
+			<span class="session-accessed">{{view.accessedTime}}</span>
+		</div>
+		<div class="ui-block-c">
+			{{#if view.isActive}}
+				<span class="session-active">
+					Current Session
+				</span>
+			{{else}}
+				<span class="session-action">
+					<a class="ui-btn ui-shadow ui-caps no" {{action "revokeSession" session.id target=view bubbles=false}}>Terminate</a>
+				</span>
+			{{/if}}
+		</div>
+	</div>
+</a>
+
+{{#unless view.isCollapsed}}
+	<div class="info-table details">
+		<table>
+			<tbody>
+				<tr>
+					<td>
+						ID
+					</td>
+					<td>
+						{{session.id}}
+					</td>
+				</tr>
+				<tr>
+					<td>
+						Ip Address
+					</td>
+					<td>
+						{{session.ip_address}}
+					</td>
+				</tr>
+				<tr>
+					<td>
+						User Agent
+					</td>
+					<td>
+						{{session.user_agent}}
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+{{/unless}}
