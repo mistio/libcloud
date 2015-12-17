@@ -113,10 +113,9 @@ def undeploy_collectd(email, cloud_id, machine_id):
 
 
 @app.task
-def group_run_script(user_email, script_id, machines_per_backend):
-    glist=[]
-    for cloud_id, machines in machines_per_backend.iteritems():
-        for machine_id in machines:
+def group_run_script(user_email, script_id, machines_per_cloud):
+    glist = []
+    for cloud_id, machine_id in machines_per_cloud:
             glist.append(run_script.s(user_email, script_id, cloud_id, machine_id))
     return group(glist)()
 
