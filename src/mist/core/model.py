@@ -721,16 +721,15 @@ class UserPeriodicTask(PeriodicTask):
     interval = EmbeddedDocumentField(UserInterval)
     crontab = EmbeddedDocumentField(UserCrontab)
 
-    machines_per_backend = MapField(LField(StringField(required=True),required=True))  # use cloud_id as key
-
+    machines_per_cloud = LField(LField(StringField(required=True),required=True),required=True)  # use cloud_id as key
     user = StringField(required=True)
     script_id = StringField(required=True)
     name = StringField(required=True, unique_with='user')
     expires = DateTimeField()
-    enabled = BooleanField(default=False)   #default value false
+    enabled = BooleanField(default=False)
 
     excluded_fields = ['task', 'args', 'kwargs', '_cls', 'queue', 'exchange', 'routing_key']
-    api_fields = ['name', 'script_id', 'machines_per_backend', 'enabled', 'expires']      #'machine_id', 'cloud_id'
+    api_fields = ['name', 'script_id','machines_per_cloud', 'enabled', 'expires']      # 'machine_id', 'cloud_id' ,
 
     def __json__(self, request):
         """this is a search for pyramid
