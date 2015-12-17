@@ -1877,8 +1877,8 @@ def add_cronjob_entry(request):
     pt_args.update({
         'user': user.email,
         'task': 'mist.core.tasks.group_run_script',
-        'args': [user.email, pget('script_id'), pget('machines_per_backend')],
-        'kwargs': {'params': []},
+        'args': [user.email, pget('script_id'), pget('machines_per_cloud')],
+        'kwargs': {},     # 'params':[]
         'enabled': pget('enabled'),
         })
     if pget('cronjob_type') == 'crontab' or pget('cronjob_type') == 'interval':
@@ -2005,7 +2005,7 @@ def edit_cronjob_entry(request):
 
     pt_args = {k: v for k, v in params.items() if k in UserPeriodicTask.api_fields}
 
-    if pget('script_id') or pget('machines_per_backend'):
+    if pget('script_id') or pget('machines_per_cloud'):
         pt_args.update({'args': [user.email, pget('script_id', ptask.script_id),
                                 pget('machines_per_backend', ptask.machines_per_backend)]})
     if pget('enabled'):
