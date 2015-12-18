@@ -89,12 +89,18 @@ var loadFiles = function (callback) {
         'app/views/feedback',
         'app/views/user_menu',
         'app/views/messagebox',
+        'app/views/session',
+        'app/views/token',
+        'app/views/dialog',
 
         'app/controllers/plans',
         'app/controllers/notification',
         'app/controllers/details',
-        'app/controllers/feedback',
         'app/controllers/subscription',
+        'app/controllers/sessions',
+        'app/controllers/tokens',
+        'app/controllers/feedback',
+        'app/controllers/dialog',
 
         'app/helpers/isEqual',
         'app/helpers/isContained'

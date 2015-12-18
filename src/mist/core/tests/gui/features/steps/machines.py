@@ -62,13 +62,16 @@ def focus_on_add_rule(context, name):
         name = context.mist_config[name]
     if "Add Rule" in name:
         button = context.browser.find_element_by_id("add-rule-button")
-        position = button.location
-        context.browser.execute_script("window.scrollTo(0, %s)" % position['y'])
+        focus_on_element(context, button)
     elif "Add Graph" in name:
         button = context.browser.find_element_by_id("add-metric-btn")
-        position = button.location
-        context.browser.execute_script("window.scrollTo(0, %s)" % position['y'])
+        focus_on_element(context, button)
     return
+
+
+def focus_on_element(context, element):
+    position = element.location
+    context.browser.execute_script("window.scrollTo(0, %s)" % position['y'])
 
 
 @step(u"I enable monitoring if it's not enabled")

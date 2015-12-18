@@ -15,10 +15,11 @@ from social.strategies.pyramid_strategy import PyramidStrategy
 from mist.core.exceptions import UserUnauthorizedError, RedirectError
 from mist.core.model import User, UserNotFoundError, SocialAuthUser, Plan, \
     get_users_count
-from mist.core.helpers import user_from_field, user_from_request, \
+from mist.core.helpers import user_from_field, \
     user_from_email, log_event, ip_from_request, send_email
 from social.exceptions import AuthAlreadyAssociated, AuthException, \
     AuthForbidden, NotAllowedToDisconnect
+from mist.core.auth.methods import user_from_request
 
 log = logging.getLogger(__name__)
 
@@ -163,9 +164,15 @@ def monadic_login_user(request):
                                                                       user.email))
         if user is None or social_user is None:
             raise ValueError
-        session = request.environ['beaker.session']
-        session['email'] = user.email
+
+        session = request.environ['session']
+        session.set_user(user)
         session.save()
+        with user.lock_n_load():
+            user.last_login = time.time()
+            user.user_agent = request.user_agent
+            user.save()
+
         if backend.name != "google-oauth2":
             authentication_provider = backend.name
         else:
@@ -194,15 +201,9 @@ def allowed_to_disconnect(user, association_id=None, *args, **kwargs):
              % str(kwargs))
     if 'request' in kwargs:
         request = kwargs['request']
-        session = request.environ['beaker.session']
-        if 'email' in session:
-            email = session['email']
-            if not email or user.email != email:
-                raise NotAllowedToDisconnect("User's email and email in "
-                                             "session do not match!")
-        else:
-            raise NotAllowedToDisconnect('User has no session associated with'
-                                         ' him')
+        session = request.environ['session']
+        if not session.is_valid():
+            raise NotAllowedToDisconnect("User session is invalid")
     else:
         raise NotAllowedToDisconnect('User has no session associated with him')
 
@@ -443,22 +444,23 @@ class BeakerStrategy(PyramidStrategy):
 
     def session_get(self, name, default=None):
         """Return session value for given key"""
-        session = self.request.environ['beaker.session']
-        value = session[name] if name is not None and name in session else default
-        return value
+        if name:
+            session = self.request.environ['session']
+            return session.context.get(name, default)
+        return default
 
     def session_set(self, name, value):
         """Set session value for given key"""
-        if name is not None:
-            session = self.request.environ['beaker.session']
-            session[name] = value
+        if name:
+            session = self.request.environ['session']
+            session.context[name] = value
             session.save()
 
     def session_pop(self, name):
         """Pop session value for given key"""
-        session = self.request.environ['beaker.session']
-        if name is not None and name in session:
-            del session[name]
+        session = self.request.environ['session']
+        if name and name in session.context:
+            del session.context[name]
             session.save()
 
     def redirect(self, url):

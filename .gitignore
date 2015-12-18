@@ -6,6 +6,7 @@ develop-eggs
 downloads
 eggs
 include
+share
 /lib
 var
 bower_components
@@ -42,6 +43,8 @@ erl_crash.dump
 cloudpy
 kubectl
 .*.sw[op]
+src/mist/core/tests/api/tests_config.yaml
+api_tests_temp.json
 mp_db.json
 test.png
 screenshots
