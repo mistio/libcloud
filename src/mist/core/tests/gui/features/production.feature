@@ -34,6 +34,8 @@ Feature: Production
     Then I should receive an email within 200 seconds
     When I remove previous rules
 
+    And I test the ssh connection 2 times for max 200 seconds each time
+
 
   @celery
   Scenario: Celery test with rebooting machine
