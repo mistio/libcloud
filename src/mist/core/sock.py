@@ -33,7 +33,11 @@ class MainConnection(mist.io.sock.MainConnection):
         log_event(action='connect', **self.log_kwargs)
 
     def on_close(self, stale=False):
-        log_event(action='disconnect', **self.log_kwargs)
+        kwargs = {}
+        if stale:
+            kwargs['stale'] = True
+        kwargs.update(self.log_kwargs)
+        log_event(action='disconnect', **kwargs)
         return super(MainConnection, self).on_close(stale=stale)
 
 
