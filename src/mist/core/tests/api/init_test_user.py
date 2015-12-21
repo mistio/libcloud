@@ -29,7 +29,7 @@ def main():
                 'keypairs': {},
                 'role': 'Admin'}
 
-        if users.save(user, safe=True):
+        if users.save(user):
             print "OK"
 
         print "#######################"
