@@ -1,10 +1,12 @@
-FROM quay.io/coreos/alpine-sh
+FROM python:2.7
 MAINTAINER mist.io <support@mist.io>
 
-RUN apk update && apk add gcc python python-dev py-pip py-crypto pcre pcre-dev build-base flex automake bison \
-    pkgconfig cryptsetup-libs rrdtool perl-dev ca-certificates
+ENV DEBIAN_FRONTEND noninteractive
 
-RUN apk add uwsgi uwsgi-python
+RUN apt-get update -y && \
+    apt-get install -y python-dev build-essential git python-pip libffi-dev libssl-dev
+
+RUN pip install uwsgi
 
 ADD requirements.txt /requirements.txt
 
