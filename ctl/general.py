@@ -32,7 +32,7 @@ FOOTER = """
 
 """
 OS_SYSTEM = 'linux' if 'linux' in sys.platform else sys.platform
-K8S_VERSION = 'v1.1.1'
+K8S_VERSION = 'v1.1.2'
 
 
 def check_vagrant():
