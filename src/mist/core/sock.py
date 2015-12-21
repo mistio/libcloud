@@ -87,6 +87,13 @@ class LogsConnection(mist.io.sock.MistConnection):
                 self.send_stories(stype)
         event = self.filter_log_entry(event)
         if event:
+            event.pop('_id', None)
+            try:
+                # bring extra key-value pairs to top level
+                for key, val in json.loads(event.pop('extra')).items():
+                    event[key] = val
+            except:
+                pass
             self.send('event', event)
 
     def on_get_logs(self, params):
