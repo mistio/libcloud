@@ -1483,7 +1483,7 @@ def delete_rule(request):
     return OK
 
 
-@view_config(route_name='rules', request_method='PUT')
+@view_config(route_name='rule_triggered', request_method='PUT')
 def rule_triggered(request):
     """Takes action based on a rule being triggered.
 
