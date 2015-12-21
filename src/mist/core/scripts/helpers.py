@@ -37,7 +37,7 @@ def dbinit():
         ## monitor['status'] = 'active'
         ## monitor['users'] = len(resp.json())
 ##
-    ## if monitors.save(monitor, safe=True):
+    ## if monitors.save(monitor):
         ## print "Added " + uri + " as a monitoring server"
 
 

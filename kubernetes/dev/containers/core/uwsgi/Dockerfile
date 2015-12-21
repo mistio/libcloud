@@ -1,7 +1,7 @@
 FROM quay.io/mistops/core_base
 MAINTAINER mist.io <support@mist.io>
 
-RUN apk add libevent libevent-dev uwsgi uwsgi-python
+RUN pip install uwsgi
 
 ADD uwsgi.ini /uwsgi.ini
 

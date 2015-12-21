@@ -76,13 +76,12 @@ def see_header_with_title(context, text):
     assert False, u'Could not find title with text %s in the page' % text
 
 
-@given(u'There is no user in the db with email "{email}"')
+@given(u'there is no user in the db with email "{email}"')
 def check_if_user_exists(context, email):
     if context.mist_config['DUMMY_USER_DB_CHECK']:
         return
-    email = context.mist_config['EMAIL']
-    if not email:
-        raise ValueError("No such email found in the configuration")
+    if context.mist_config.get(email):
+        email = context.mist_config[email]
     try:
         user = user_from_email(email)
         user.delete()

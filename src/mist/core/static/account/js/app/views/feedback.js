@@ -131,18 +131,18 @@ define('app/views/feedback', ['app/views/templated'],
                 },
 
                 changeSatisfaction: function() {
-                    var satisfaction = this._selectedValue(this.$('select#details-satisfied')[0], this.get('options_satisfaction'));
-                    Mist.feedbackController.changeSatisfaction(satisfaction.val);
+                    var satisfaction = this._selectedValue(this.$('select#details-satisfied')[0], this.get('options_satisfaction')), val = satisfaction ? satisfaction.val : satisfaction;
+                    Mist.feedbackController.changeSatisfaction(val);
                 },
 
                 changeDiscover: function() {
-                    var discover = this._selectedValue(this.$('select#details-discover')[0], this.get('options_discover'));
-                    Mist.feedbackController.changeDiscover(discover.val);
+                    var discover = this._selectedValue(this.$('select#details-discover')[0], this.get('options_discover')), val = discover ? discover.val : discover;
+                    Mist.feedbackController.changeDiscover(val);
                 },
 
                 changeAlternative: function() {
-                    var alternative = this._selectedValue(this.$('select#details-alternative')[0], this.get('options_alternative'));
-                    Mist.feedbackController.changeAlternative(alternative.val);
+                    var alternative = this._selectedValue(this.$('select#details-alternative')[0], this.get('options_alternative')), val = alternative ? alternative.val : alternative;
+                    Mist.feedbackController.changeAlternative(val);
                 },
             },
 

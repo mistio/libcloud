@@ -134,3 +134,7 @@ def open_ui():
         subprocess.call("open %s" % url, shell=True)
     else:
         subprocess.call("xdg-open %s" % url, shell=True)
+
+
+def vagrant_ssh():
+    subprocess.call("ssh -i ~/.vagrant.d/insecure_private_key core@172.17.4.99", shell=True)
