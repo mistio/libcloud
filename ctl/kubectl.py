@@ -7,10 +7,11 @@ from time import sleep
 
 from general import yes_no_input
 from general import WARNING, OKGREEN, K8S_VERSION, OS_SYSTEM, ATTENTION, END
+from general import HOME
 
 
 def kubectl_context(env):
-    if env not in ['vagrant/single-node', 'vagrant/multi-node']:
+    if env not in ['vagrant/single-node', 'vagrant/multi-node', 'xhyve/kube-solo']:
         print "==> Environment not supported yet", WARNING
         sys.exit(1)
     else:
@@ -87,6 +88,8 @@ def check_kubectl_command(interactive=False):
                         print "==>", WARNING
                 else:
                     pass
+    elif os.path.exists(HOME + '/kube-solo/bin/kubectl'):
+        os.symlink(HOME + '/kube-solo/bin/kubectl', 'kubectl')
     else:
         subprocess.call("wget https://storage.googleapis.com/kubernetes-release/release/%s/bin"
                         "/%s/amd64/kubectl -O kubectl" % (K8S_VERSION, OS_SYSTEM), shell=True)

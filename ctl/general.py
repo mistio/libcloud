@@ -2,6 +2,9 @@ import os
 import sys
 import subprocess
 
+
+IP = '192.168.64.2'
+
 OKGREEN = '\033[92mOK\033[0m'
 WARNING = '\033[91mFailed\033[0m'
 ATTENTION = '\033[93m'
@@ -34,25 +37,7 @@ FOOTER = """
 OS_SYSTEM = 'linux' if 'linux' in sys.platform else sys.platform
 K8S_VERSION = 'v1.1.2'
 
-
-def check_vagrant():
-    vag_exists = os.popen("which vagrant").read()
-    if vag_exists:
-        print "==> Vagrant found", OKGREEN
-    else:
-        print "==> You have to install vagrant first", WARNING
-        sys.exit(666)
-
-    installed_plugins = os.popen("vagrant plugin list").read()
-
-    # Check vagrant-triggers
-    if "vagrant-triggers" in installed_plugins:
-        print "==> vagrant-triggers plugin found", OKGREEN
-    else:
-        subprocess.call("vagrant plugin install vagrant-triggers", shell=True)
-
-    return
-
+HOME = os.path.expanduser("~")
 
 def yes_no_input(question):
     while True:
@@ -129,7 +114,7 @@ def dbinit(uwsgi_id):
 
 
 def open_ui():
-    url = "http://172.17.4.99:8080/api/v1/proxy/namespaces/kube-system/services/kube-ui"
+    url = "http://%s:8080/api/v1/proxy/namespaces/kube-system/services/kube-ui" % IP
     if sys.platform == 'darwin':
         subprocess.call("open %s" % url, shell=True)
     else:
@@ -137,4 +122,4 @@ def open_ui():
 
 
 def vagrant_ssh():
-    subprocess.call("ssh -i ~/.vagrant.d/insecure_private_key core@172.17.4.99", shell=True)
+    subprocess.call("ssh -i ~/.vagrant.d/insecure_private_key core@%s" % IP, shell=True)
