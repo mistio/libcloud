@@ -27,3 +27,5 @@ spec:
               mountPath: /mist.core
             - name: ansible
               mountPath: /.ansible
+      imagePullSecrets:
+        - name: quaykey

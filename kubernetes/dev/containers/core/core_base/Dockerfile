@@ -17,3 +17,7 @@ RUN git clone git@github.com:mistio/mist.core.git --recursive /mist.core && \
 
 RUN pip install libvirt-python==1.2.20 && \
     pip install -r /mist.core/requirements.txt
+
+RUN pip install -e /mist.core/src/libcloud && \
+    pip install -e /mist.core/src/mist.io && \
+    pip install -e /mist.core
