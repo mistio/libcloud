@@ -47,6 +47,7 @@ src/mist/core/tests/api/tests_config.yaml
 api_tests_temp.json
 mp_db.json
 test.png
+test*.png
 screenshots
 .vagrant/
 kubernetes/dev/environments/azure/multi-node/node.yaml

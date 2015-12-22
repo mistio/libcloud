@@ -4,11 +4,11 @@ Feature: Machines
   Background:
     Given Test user is added
     Given I am logged in to mist.core
-    Given "EC2" cloud has been added
 
 
   @machine-creation
   Scenario: Machine Actions EC2
+    Given "EC2" cloud has been added
     When I visit the Machines page after the counter has loaded
     And I click the button "Create Machine"
     Then I expect for "create-machine" panel to appear within max 4 seconds
@@ -16,7 +16,7 @@ Feature: Machines
     And I click the "Select Provider" button inside the "Create Machine" panel
     And I click the "EC2" button inside the "Create Machine" panel
     And I click the "Select Image" button inside the "Create Machine" panel
-    And I click the "Ubuntu Server" button inside the "Create Machine" panel
+    And I click the "Ubuntu Server 14.04 LTS (PV), SSD Volume Type" button inside the "Create Machine" panel
     And I click the "Select Size" button inside the "Create Machine" panel
     And I click the "Micro Instance" button inside the "Create Machine" panel
     And I click the "Select Location" button inside the "Create Machine" panel
@@ -29,6 +29,7 @@ Feature: Machines
     Then I expect for "key-generate-loader" loader to finish within max 10 seconds
     When I click the "Add" button inside the "Add key" popup
     Then I expect for "key-add-popup" popup to disappear within max 4 seconds
+    When I click the "Enable Monitoring" button inside the "Create Machine" panel
     When I click the "Launch" button inside the "Create Machine" panel
     Then I expect for "create-machine" panel to disappear within max 4 seconds
     And I search for the "randomly_created" Machine
