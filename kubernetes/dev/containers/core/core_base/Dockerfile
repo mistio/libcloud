@@ -1,13 +1,6 @@
 FROM FROM quay.io/mistops/os_base
 MAINTAINER mist.io <support@mist.io>
 
-ENV DEBIAN_FRONTEND noninteractive
-
-ENV BRANCH staging
-
-RUN apt-get update -y && \
-    apt-get install -y python-dev build-essential git erlang erlang-nox libvirt-bin libvirt-dev libpcre3 libpcre3-dev
-
 RUN mkdir /root/.ssh
 
 ADD id_rsa /root/.ssh/id_rsa
