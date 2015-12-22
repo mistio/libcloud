@@ -1,4 +1,4 @@
-FROM FROM quay.io/mistops/os_base
+FROM quay.io/mistops/os_base
 MAINTAINER mist.io <support@mist.io>
 
 RUN mkdir /root/.ssh
