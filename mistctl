@@ -8,9 +8,9 @@ import sys
 import random
 import time
 
-from ctl.general import OKGREEN, WARNING, HEADER, ATTENTION, END, FOOTER, IP
+from ctl.general import OKGREEN, WARNING, HEADER, ATTENTION, END, FOOTER, IP, HOME
 from ctl.general import OS_SYSTEM, K8S_VERSION, dbinit, open_ui
-from ctl.general import yes_no_input, build_js, handle_settings, vagrant_ssh
+from ctl.general import yes_no_input, build_js, handle_settings, ssh
 from ctl.vagrant import vagrant, check_vagrant
 from ctl.kubesolo import kubesolo, check_kubesolo
 from ctl.kubectl import kubectl_context, kubernetes_check_status, check_initialized_pods
@@ -160,10 +160,11 @@ def main():
         'vagrant/multi-node',
         'azure/single-node',
     ]
+    main_parser.add_argument('--env', choices=available_environments,
+                       help='Which environment to initialize')
+
     p_init_env = subparsers.add_parser('init', description="Initialize environment")
     group = p_init_env.add_mutually_exclusive_group()
-    group.add_argument('--env', choices=available_environments, default='xhyve/kube-solo',
-                       help='Which environment to initialize')
     p_init_env.add_argument('--interactive', help="For advanced usage fallback to interactive mode",
                             action='store_true')
     p_init_env.add_argument('--pull', help="Force docker pull of latest images",
@@ -172,8 +173,7 @@ def main():
     p_ssh = subparsers.add_parser('ssh', description="Ssh into vagrant vm")
     p_vagrant = subparsers.add_parser('vagrant', description="Vagrant actions")
     group = p_vagrant.add_mutually_exclusive_group()
-    group.add_argument('--env', choices=available_environments, default='xhyve/kube-solo',
-                       help='Which environment to initialize')
+
     p_vagrant.add_argument('vagrant_params', help="Vagrant action to perform", nargs='*')
 
     p_dbinit = subparsers.add_parser('dbinit', description="Initialize admin user")
@@ -208,10 +208,16 @@ def main():
     group.add_argument('rc', help="Which ReplicationController to restart", choices=choices)
     args = main_parser.parse_args()
 
+    if not args.env:
+        if os.path.isfile(HOME + '/kube-solo/settings/k8solo-01.toml'):
+            args.env = 'xhyve/kube-solo'
+        else:
+            args.env = 'vagrant/single-node'
+
     if argcomplete_present:
         argcomplete.autocomplete(main_parser)
-
     if args.action == 'init':
+
         init_environment(args.env, args.interactive, args.pull)
     elif args.action == 'dbinit':
         uwsgi_pod = find_pod_id('uwsgi')
@@ -241,7 +247,7 @@ def main():
     elif args.action == 'pdb':
         pdb(args.pod)
     elif args.action == 'ssh':
-        vagrant_ssh()
+        ssh(args.env)
 
 if __name__ == "__main__":
     main()

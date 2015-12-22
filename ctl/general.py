@@ -121,5 +121,8 @@ def open_ui():
         subprocess.call("xdg-open %s" % url, shell=True)
 
 
-def vagrant_ssh():
-    subprocess.call("ssh -i ~/.vagrant.d/insecure_private_key core@%s" % IP, shell=True)
+def ssh(env):
+    if 'kube-solo' in env:
+        subprocess.call("`cat ~/kube-solo/.env/resouces_path`/ssh.command", shell=True)
+    else:
+        subprocess.call("ssh -i ~/.vagrant.d/insecure_private_key core@%s" % IP, shell=True)
