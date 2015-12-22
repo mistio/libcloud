@@ -10,7 +10,7 @@ import time
 
 from ctl.general import OKGREEN, WARNING, HEADER, ATTENTION, END, FOOTER
 from ctl.general import OS_SYSTEM, K8S_VERSION, dbinit, open_ui
-from ctl.general import yes_no_input, build_js, check_vagrant, handle_settings
+from ctl.general import yes_no_input, build_js, check_vagrant, handle_settings, vagrant_ssh
 from ctl.vagrant import vagrant
 from ctl.kubectl import kubectl_context, kubernetes_check_status, check_initialized_pods
 from ctl.kubectl import check_kubectl_command, initialize_mist_services, find_pod_id, logs, pdb
@@ -79,6 +79,14 @@ def init_environment(env, interactive=False, pull=False):
         print "==> Pulling rabbitmq docker image..."
         vagrant(env, 'ssh -c "docker pull rabbitmq"')
 
+        print "==> Pulling celery docker image..."
+        vagrant(env, 'ssh -c "docker pull quay.io/mistops/celery"')
+
+        print "==> Pulling celery_scripts docker image..."
+        vagrant(env, 'ssh -c "docker pull quay.io/mistops/celery_scripts"')
+
+        print "==> Pulling hub_shell docker image..."
+        vagrant(env, 'ssh -c "docker pull quay.io/mistops/hub_shell"')
 
     initialize_mist_services(interactive)
 
@@ -89,7 +97,6 @@ def init_environment(env, interactive=False, pull=False):
     print "==> HOORAY"
     print "==> You are ready to go!"
     print "==> Visit Mist.io at:"
-    print "==> %shttp://localhost:8000%s" % (ATTENTION, END)
     print "==> %shttp://172.17.4.99:30080%s" % (ATTENTION, END)
     print "==> To initialize admin user: %s./mistctl dbinit%s" % (ATTENTION, END)
     print FOOTER
@@ -149,6 +156,7 @@ def main():
     p_init_env.add_argument('--pull', help="Force docker pull of latest images",
                             action='store_true')
 
+    p_ssh = subparsers.add_parser('ssh', description="Ssh into vagrant vm")
     p_vagrant = subparsers.add_parser('vagrant', description="Vagrant actions")
     group = p_vagrant.add_mutually_exclusive_group()
     group.add_argument('--env', choices=available_environments, default='vagrant/single-node',
@@ -217,6 +225,8 @@ def main():
         logs(args.pod, args.p)
     elif args.action == 'pdb':
         pdb(args.pod)
+    elif args.action == 'ssh':
+        vagrant_ssh()
 
 if __name__ == "__main__":
     main()
