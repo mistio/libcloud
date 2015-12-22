@@ -1,6 +1,8 @@
 FROM quay.io/mistops/os_base
 MAINTAINER mist.io <support@mist.io>
 
+ENV BRANCH staging
+
 RUN mkdir /root/.ssh
 
 ADD id_rsa /root/.ssh/id_rsa
