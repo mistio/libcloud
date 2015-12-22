@@ -221,6 +221,8 @@ def main():
     elif args.action == 'buildjs':
         build_js()
     elif args.action == 'vagrant':
+        if 'kube-solo' in args.env:
+            args.env = 'vagrant/single-node'
         vagrant_params = " ".join(args.vagrant_params)
         vagrant(args.env, vagrant_params)
     elif args.action == 'update':
