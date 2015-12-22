@@ -98,6 +98,11 @@ def check_kubectl_command(interactive=False):
 def initialize_mist_services(interactive=False):
     initialize = False
 
+    secrets = os.popen('./kubectl get secrets').read()
+    if 'quaykey' not in secrets:
+        print "==> Creating quay.io secret"
+        subprocess.call("./kubectl create -f kubernetes/dev/k8s/helpers/quay_private_key.yaml", shell=True)
+
     initialized_pods = os.popen('./kubectl get pods').read()
     if 'uwsgi' not in initialized_pods:
         initialize = True
