@@ -1,4 +1,4 @@
-FROM python:2.7
+FROM FROM quay.io/mistops/os_base
 MAINTAINER mist.io <support@mist.io>
 
 ENV DEBIAN_FRONTEND noninteractive
@@ -24,5 +24,3 @@ RUN git clone git@github.com:mistio/mist.core.git --recursive /mist.core && \
 
 RUN pip install libvirt-python==1.2.20 && \
     pip install -r /mist.core/requirements.txt
-
-RUN apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
