@@ -125,7 +125,7 @@ def logging_view_decorator(func):
                 if not key.endswith('_id'):
                     log_dict[key + '_id'] = request.matchdict[key]
                 else:
-                    log_dict[key] = request.matchdic[key]
+                    log_dict[key] = request.matchdict[key]
                 continue
             if key != 'email':
                 key += '_id'

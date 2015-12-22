@@ -166,10 +166,16 @@ var Mist = {
                 .hide(0)
                 .closest('.modal-content').find('.social-buttons').hide(0).end()
                 .closest('.modal-content').find('form').show(0).end()
-                .closest('.modal-content').find('.social-statement').show(0);
+                .closest('.modal-content').find('.social-statement').show(0).end()
+                .closest('.modal-content').find('form input').first().focus();
         });
 
         $('.modal-trigger').leanModal({
+            ready: function() {
+                $('.modal form').each(function() {
+                    $(this).find('input').first().focus();
+                });
+            },
             complete: function () {
                 $('.modal-content')
                     .find('#loginForm, #registerForm, .social-statement, form .progress').hide(0).end()
