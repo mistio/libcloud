@@ -6,7 +6,7 @@ from time import time
 from datetime import date, timedelta, datetime
 
 import stripe
-from mongoengine import ValidationError, NotUniqueError
+from mongoengine import ValidationError, NotUniqueError, OperationError
 
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
@@ -67,7 +67,7 @@ stripe.api_key = config.STRIPE_SECRET_APIKEY
 OK = Response("OK", 200)
 
 from mist.io.exceptions import BadRequestError
-from mist.core.model import UserPeriodicTask
+from mist.core.cronjobs.models import UserPeriodicTask
 from mongoengine import connect
 
 @view_config(context=Exception)
@@ -1806,10 +1806,6 @@ def add_cronjob_entry(request):
     params = params_from_request(request)
     pget = params.get
 
-    # TODO: must be relocated in module level block
-    connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
-            host=config.MONGO_URI)
-
     # Prepare data
     CronjobType = UserPeriodicTask.UserCrontab if pget('cronjob_type','') =='crontab' else UserPeriodicTask.UserInterval
 
@@ -1819,7 +1815,7 @@ def add_cronjob_entry(request):
         'user': user.email,
         'task': 'mist.core.tasks.group_run_script',
         'args': [user.email, pget('script_id'), pget('machines_per_cloud')],
-        'kwargs': {},     # 'params':[]
+        'kwargs': {},
         'enabled': pget('enabled'),
         })
     if pget('cronjob_type') == 'crontab' or pget('cronjob_type') == 'interval':
@@ -1843,36 +1839,32 @@ def add_cronjob_entry(request):
         ptask.save()
     except ValidationError as e:
         request.response.status = 400  # Bad Request
-        #raise BadRequestError('Bad Request')
         return {"msg": e.message, "errors": e.to_dict()}
-    except NotUniqueError: #Operation Error
-        pass
+    except NotUniqueError:
+        raise CronjobNameExistsError
+    except OperationError:
+        raise CronjobOperationError
     return ptask
 
 
 @view_config(route_name='cronjobs', request_method='GET', renderer='json')
-def list_scheduler_entries(request):
+def list_cronjobs_entries(request):
     """Show all cronjobs entries of one user, order by _id"""
+
     # last_run_at attribute
+    # total_run_count
 
     user = user_from_request(request)
-    # TODO: must be relocated in module level block
-    connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
-             host=config.MONGO_URI)
     users_ptasks_sorted = UserPeriodicTask.objects(user=user.email).order_by('-_id')
 
     return [ptask for ptask in users_ptasks_sorted]
 
 
 @view_config(route_name='cronjob', request_method='GET', renderer='json')
-def show_scheduler_entry(request):
+def show_cronjobs_entry(request):
     """Show a cronjob entry of a user"""
 
     user = user_from_request(request)
-    # TODO: must be relocated in module level block
-    connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
-                host=config.MONGO_URI)
-
     cronjob_id = request.matchdict['cronjob_id']
 
     # Check if entry exists
@@ -1889,14 +1881,10 @@ def show_scheduler_entry(request):
 
 
 @view_config(route_name='cronjob',request_method='DELETE', renderer='json')
-def delete_scheduler(request):
+def delete_cronjob(request):
     """Delete a cronjob entry """
 
     user = user_from_request(request)
-    # TODO: must be relocated in module level block
-    connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
-            host=config.MONGO_URI)
-
     cronjob_id = request.matchdict['cronjob_id']
 
     # Check if entry exists
@@ -1923,11 +1911,6 @@ def edit_cronjob_entry(request):
     user = user_from_request(request)
     params = params_from_request(request)
     pget = params.get
-
-    # TODO: must be relocated in module level block
-    connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
-            host=config.MONGO_URI)
-
     cronjob_id = request.matchdict['cronjob_id']
 
     # Check if entry exists
@@ -1948,7 +1931,7 @@ def edit_cronjob_entry(request):
 
     if pget('script_id') or pget('machines_per_cloud'):
         pt_args.update({'args': [user.email, pget('script_id', ptask.script_id),
-                                pget('machines_per_backend', ptask.machines_per_backend)]})
+                                pget('machines_per_cloud', ptask.machines_per_cloud)]})
     if pget('enabled'):
         pt_args.update({'enabled': pget('enabled')})
     # if pget('expires'):
