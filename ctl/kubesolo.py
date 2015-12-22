@@ -45,6 +45,6 @@ def kubesolo(env, action, interactive=False):
     if action == 'up':
         subprocess.call("cd `cat ~/kube-solo/.env/resouces_path` && ./reload.command && cd -", shell=True)
     elif action.startswith('ssh'):
-        action.replace('ssh ', 'ssh k8solo-01 ')
+        action = action.replace('ssh -c', 'ssh k8solo-01')
         subprocess.call("~/kube-solo/bin/corectl %s" % action, shell=True)
     return
