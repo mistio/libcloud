@@ -11,7 +11,8 @@ def check_kubesolo():
     try:
         kubesolo_exists = subprocess.check_output([HOME + "/kube-solo/bin/corectl", "ps"])
     except:
-        return False
+        print "==> You have to install Kube-solo first", WARNING
+        sys.exit(666)
 
     if kubesolo_exists:
         print "==> Kube-solo found", OKGREEN
@@ -34,9 +35,6 @@ def check_kubesolo():
         f = open(HOME + "/kube-solo/settings/k8solo-01.toml", "w")
         f.write(filedata)
         f.close()
-
-    if '3072 RAM' not in kubesolo_exists:
-        print ATTENTION, "==> Setting RAM to 3072", OKGREEN
 
     return True
 
