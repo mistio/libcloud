@@ -1,5 +1,6 @@
 #!/home/paul/mist/mist.core/bin/python
 
+import os
 import sys
 import argparse
 import subprocess
@@ -11,7 +12,7 @@ processes = list()
 threads = list()
 
 
-def print_output_to_log(proc, fp):
+def print_output_to_log(proc, fp, close_stream=True):
     fp.write("\n\n<<<+++++++++++++++++++++++++++++++++"
              "+++++++++++++++++++++++++++++++++>>>\n\n")
     while True:
@@ -19,7 +20,6 @@ def print_output_to_log(proc, fp):
         if output == '' and proc.poll() is not None:
             break
         if output:
-            # print output
             if len(output) > 4 and ord(output[0]) == 27 \
                     and ord(output[1]) == 91 and ord(output[2]) == 50 \
                     and ord(output[3]) == 65:
@@ -28,55 +28,99 @@ def print_output_to_log(proc, fp):
                 fp.write(output)
             fp.flush()
     proc.stdout.close()
-    fp.close()
+    if close_stream:
+        fp.close()
 
 
 def start_docker_container(docker_image_name, user_email, user_pass1,
-                           mist_url, log_dir, tags):
+                           mist_url, log_dir, tags, mount_dir):
 
-    dkr_com = 'docker run -v=/home/paul/mist/mist.core:/mnt/mist.core ' \
+    dkr_com = '/usr/bin/docker run -v=%s:/mnt/mist.core ' \
               '--net="bridge" ' \
               '-e="USER_EMAIL=%s" ' \
               '-e="USER_PASS_1=%s" ' \
               '-e="MIST_URL=%s" ' \
               '-e="MODE=--multi-run" -e="LOCAL=--no-local" ' \
               '-e="TAGS=%s"' \
-              ' -it %s' % (user_email, user_pass1,
+              ' -it %s' % (mount_dir, user_email, user_pass1,
                            mist_url, tags,
                            docker_image_name)
 
     print "\nExecuting :\n%s" % dkr_com
 
-    p = subprocess.Popen(dkr_com, shell=True, stdout=subprocess.PIPE,
-                         stderr=subprocess.STDOUT, bufsize=1)
+    p = subprocess.Popen(dkr_com, shell=True,
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
-    fp = open('%s/docker_test_%s.log' % (log_dir, user_email), 'a')
+    fp = open(os.path.join(log_dir, 'docker_test_%s.log' % user_email), 'a')
 
-    t = Thread(target=print_output_to_log, args=(p, fp))
-    t.daemon = True
-    t.start()
+    thr = Thread(target=print_output_to_log, args=(p, fp, user_email))
+    thr.daemon = True
+    thr.start()
     processes.append(p)
-    threads.append(t)
+    threads.append(thr)
 
 if __name__ == '__main__':
 
-    parser = argparse.ArgumentParser(description="Start multiple docker "
-                                                 "container tests")
+    parser = argparse.ArgumentParser(description="Start multiple containerized"
+                                                 " behave tests")
 
     parser.add_argument('--user-pass1', dest='user_pass1')
-    parser.add_argument('--mist-url', dest='mist_url')
-    parser.add_argument('--log-dir', dest='log_dir')
+    parser.add_argument('--mist-url', dest='mist_url',
+                        default="http://localhost:8000")
+    parser.add_argument('--log-dir', dest='log_dir', default='var/log')
     parser.add_argument('--tags', dest='tags')
-    parser.add_argument('--timeout')
-    parser.add_argument('--docker-img', dest='docker_img')
+    parser.add_argument('--timeout', default=0)
+    parser.add_argument('--docker-img', dest='docker_img',
+                        default='docker-behave')
     parser.add_argument('--test-users', dest='test_users')
+    parser.add_argument('--mount-dir', dest='mount_dir', default=os.getcwd())
+    parser.add_argument('--force-bld-img', dest='force_build_dkr_img',
+                        action='store_true', default=False)
+    parser.add_argument('--dkr-img-path', dest='docker_image_path',
+                        default='src/mist/core/tests/gui/stress/')
 
     args = parser.parse_known_args(sys.argv[1:])[0]
+
+    if not args.user_pass1:
+        raise ValueError('No password given')
+
+    if int(args.timeout) < 0:
+        raise ValueError('Timeout must be an integer with value greater or'
+                         ' equal to zero')
+
+    dkr_images = subprocess.Popen("docker images | grep %s" % args.docker_img,
+                                  shell=True, stdout=subprocess.PIPE).stdout.read()
+
+    if not dkr_images.strip() or args.force_build_dkr_img:
+        dkr_com = "\n\ndocker build -t %s %s" % (args.docker_img,
+                                                 args.docker_image_path)
+        print "Building Docker image with command %s" % dkr_com
+        build_process = subprocess.Popen(dkr_com,
+                                         shell=True, stdout=subprocess.PIPE,
+                                         stderr=subprocess.STDOUT)
+        thr = Thread(target=print_output_to_log,
+                     args=(build_process, sys.stdout, False))
+        thr.daemon = True
+        thr.start()
+        thr.join()
+
+        dkr_images = subprocess.Popen("docker images | grep %s" %
+                                      args.docker_img,
+                                      shell=True,
+                                      stdout=subprocess.PIPE).stdout.read()
+
+        if not dkr_images.strip():
+            print "Failed to build Docker image. Exiting"
+            sys.exit(-1)
+
+    else:
+        print "\n\nDocker image is ready!"
 
     for i in range(int(args.test_users)):
         start_docker_container(args.docker_img,
                                'pavlos-test-%d@mist.io' % i, args.user_pass1,
-                               args.mist_url, args.log_dir, args.tags)
+                               args.mist_url, args.log_dir, args.tags,
+                               args.mount_dir)
         if args.timeout:
             sleep(int(args.timeout))
 
