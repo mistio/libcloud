@@ -113,8 +113,7 @@ if __name__ == '__main__':
             print "Failed to build Docker image. Exiting"
             sys.exit(-1)
 
-    else:
-        print "\n\nDocker image is ready!"
+    print "\n\nDocker image %s is ready!" % args.docker_img
 
     for i in range(int(args.test_users)):
         start_docker_container(args.docker_img,
