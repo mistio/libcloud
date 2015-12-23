@@ -76,6 +76,9 @@ def init_environment(env, interactive=False, pull=False):
         print "==> Pulling core_base docker image..."
         run(env, 'ssh -c "docker pull quay.io/mistops/core_base"')
 
+        print "==> Pulling runner_base docker image..."
+        run(env, 'ssh -c "docker pull quay.io/mistops/runner_base"')
+
         print "==> Pulling mongo docker image..."
         run(env, 'ssh -c "docker pull mongo"')
 
@@ -85,17 +88,8 @@ def init_environment(env, interactive=False, pull=False):
         print "==> Pulling uwsgi docker image..."
         run(env, 'ssh -c "docker pull quay.io/mistops/uwsgi"')
 
-        print "==> Pulling sockjs docker image..."
-        run(env, 'ssh -c "docker pull quay.io/mistops/sockjs"')
-
         print "==> Pulling rabbitmq docker image..."
         run(env, 'ssh -c "docker pull rabbitmq"')
-
-        print "==> Pulling celery docker image..."
-        run(env, 'ssh -c "docker pull quay.io/mistops/celery"')
-
-        print "==> Pulling hub_shell docker image..."
-        run(env, 'ssh -c "docker pull quay.io/mistops/hub_shell"')
 
     initialize_mist_services(interactive)
 
