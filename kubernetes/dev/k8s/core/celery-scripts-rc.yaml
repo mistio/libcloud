@@ -19,7 +19,11 @@ spec:
             path: /home/core/mist.core/
       containers:
         - name: celery-scripts
-          image: quay.io/mistops/celery_scripts
+          image: quay.io/mistops/runner_base
+          env:
+            - name: C_FORCE_ROOT
+              value: "True"
+          command: ["celery", "worker", "-A", "mist.core.tasks", "-n", "celery@localhost", "-Q", "scripts", "-c", "100", "-P", "gevent", "-l", "INFO"]
           volumeMounts:
             - name: src
               mountPath: /mist.core

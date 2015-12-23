@@ -7,8 +7,10 @@ from mist.core.helpers import user_from_email, get_secure_rand_token
 from mist.core.model import User
 from mist.core.exceptions import UserNotFoundError
 
-
-me.connect(db='mist2', host=config.MONGO_URI)
+try:
+    me.connect(db='mist2', host=config.MONGO_URI)
+except:
+    pass
 
 
 def datetime_to_str(dt):

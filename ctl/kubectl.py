@@ -6,18 +6,19 @@ import subprocess
 from time import sleep
 
 from general import yes_no_input
-from general import WARNING, OKGREEN, K8S_VERSION, OS_SYSTEM, ATTENTION, END
+from general import WARNING, OKGREEN, K8S_VERSION, OS_SYSTEM, ATTENTION, END, IP
+from general import HOME
 
 
 def kubectl_context(env):
-    if env not in ['vagrant/single-node', 'vagrant/multi-node']:
+    if env not in ['vagrant/single-node', 'vagrant/multi-node', 'xhyve/kube-solo']:
         print "==> Environment not supported yet", WARNING
         sys.exit(1)
     else:
         print "==> Setting kubectl context for environment %s" % env, OKGREEN
 
     if env == 'vagrant/single-node':
-        subprocess.call("./kubectl config set-cluster vagrant-single --server=http://172.17.4.99:8080", shell=True)
+        subprocess.call("./kubectl config set-cluster vagrant-single --server=http://%s:8080" % IP, shell=True)
         subprocess.call("./kubectl config set-credentials vagrant-admin --username=admin --password=admin", shell=True)
         subprocess.call("./kubectl config set-context vagrant-single --cluster=vagrant-single --user=vagrant-admin",
                         shell=True)
@@ -87,6 +88,8 @@ def check_kubectl_command(interactive=False):
                         print "==>", WARNING
                 else:
                     pass
+    elif os.path.exists(HOME + '/kube-solo/bin/kubectl'):
+        os.symlink(HOME + '/kube-solo/bin/kubectl', 'kubectl')
     else:
         subprocess.call("wget https://storage.googleapis.com/kubernetes-release/release/%s/bin"
                         "/%s/amd64/kubectl -O kubectl" % (K8S_VERSION, OS_SYSTEM), shell=True)
@@ -97,6 +100,11 @@ def check_kubectl_command(interactive=False):
 
 def initialize_mist_services(interactive=False):
     initialize = False
+
+    secrets = os.popen('./kubectl get secrets').read()
+    if 'quaykey' not in secrets:
+        print "==> Creating quay.io secret"
+        subprocess.call("./kubectl create -f kubernetes/dev/k8s/helpers/quay_private_key.yaml", shell=True)
 
     initialized_pods = os.popen('./kubectl get pods').read()
     if 'uwsgi' not in initialized_pods:
