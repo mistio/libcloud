@@ -65,9 +65,8 @@ def init_environment(env, interactive=False, pull=False):
 
     if 'kube-solo' in env:
         print "==> Create symbolic link to dev code"
-        print 'rmdir mist.core; ln -s %s /home/core/mist.core' % os.getcwd()
         run(env, 'rmdir mist.core; ln -s %s /home/core/mist.core' % os.getcwd())
-        run(env, 'echo \'%s\' > /home/core/.docker/config.json' % '{"auths": {"quay.io": {"auth": "Y29tbWl4b246TGlEYSEyIzQ=","email": "ops@mist.io"}}}')
+        run(env, 'mkdir /home/core/.docker; echo \'%s\' > /home/core/.docker/config.json' % '{"auths": {"quay.io": {"auth": "Y29tbWl4b246TGlEYSEyIzQ=","email": "ops@mist.io"}}}')
 
     check_kubectl_command(interactive)
     kubectl_context(env)
