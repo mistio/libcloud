@@ -49,9 +49,11 @@ class CacheMiddleware(object):
             return self.app(environ, start_response)
         else:
             # calculate cache key
-            session = environ['beaker.session']
-            email = session.get('su') or session.get('email')
-            if not email:
+            session = environ['session']
+            user = session.get_user()
+            if user:
+                email = user.email
+            else:
                 # user is authenticating with mist_api_token, don't cache
                 return self.app(environ, start_response)
             key = email + environ['PATH_INFO']
@@ -60,13 +62,13 @@ class CacheMiddleware(object):
             # delete uncachable objects from environment
             env = environ.copy()
 
-            env['beaker.get_session'] = ''
+            env['get_session'] = ''
             env['bfg.routes.route'] = ''
             env['wsgi.errors'] = ''
             env['wsgi.input'] = ''
             env['wsgi.file_wrapper'] = ''
             env['gunicorn.socket'] = ''
-            env['beaker.session'] = dict(env['beaker.session'])
+            # env['session'] = env['session']
 
             job = ['update_cache', env, time.time() + 60]
             try:
@@ -169,8 +171,8 @@ class MistGreenlet(Greenlet):
     def __init__(self, app, job):
         Greenlet.__init__(self)
         self.action, self.environ, self.expiry = job
-        session = self.environ['beaker.session']
-        self.email = session.get('su') or session['email']
+        session = self.environ['session']
+        self.email = session.get_user().email
         key = self.email + self.environ['PATH_INFO']
         self.key = key.encode('utf-8')
         self.app = app

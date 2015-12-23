@@ -79,7 +79,8 @@
 #details-num-of-servers-button,
 #details-satisfied-button,
 #details-discover-button,
-#details-alternative-button {
+#details-alternative-button,
+#new-token-ttl-button {
     padding: 5.6px 10.5px !important;
     line-height: 19.6px;
     font-size: 14px;
@@ -93,7 +94,8 @@
 #details-num-of-servers-button:hover,
 #details-satisfied-button:hover,
 #details-discover-button:hover,
-#details-alternative-button:hover {
+#details-alternative-button:hover,
+#new-token-ttl-button:hover {
     border-color: #a3a3a3;
 }
 #details-country-button:hover span,
@@ -101,7 +103,8 @@
 #details-num-of-servers-button:hover span,
 #details-satisfied-button:hover span,
 #details-discover-button:hover span,
-#details-alternative-button:hover span {
+#details-alternative-button:hover span,
+#new-token-ttl-button:hover span {
     color: #444;
 }
 #details-country-button:after,
@@ -109,7 +112,8 @@
 #details-num-of-servers-button:after,
 #details-satisfied-button:after,
 #details-discover-button:after,
-#details-alternative-button:after {
+#details-alternative-button:after,
+#new-token-ttl-button:after {
     content: '\0072';
     color: #444;
     font-size: 14px;
@@ -434,6 +438,283 @@
 
 /* EOF Subscription history */
 
+/* active sessions
+-----------------------------------------------------------------------------------------------------------*/
+
+#account-page #active-sessions .ui-collapsible-content {
+    padding: 0 !important;
+}
+
+#active-sessions .session-header {
+    padding: 10px 0;
+    background-color: #E4E4E4;
+    color: #444;
+    font-size: 14px;
+}
+
+#active-sessions .session-header .session-created {
+    padding-left: 70px;
+}
+
+#active-sessions .ui-listview {
+    margin: 0;
+}
+
+#active-sessions .ui-listview li {
+    border-bottom: 1px solid #E4E4E4;
+}
+
+#active-sessions .ui-listview li:last-of-type {
+    border-bottom: none;
+}
+
+#active-sessions .session-record {
+    padding: 0;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 14px;
+    color: #7f7f7f;
+    margin: 0;
+    border: none;
+}
+
+#active-sessions .session-record:after {
+    font-family: 'MistIcons';
+    font-size: 16px;
+    content: '\0072';
+    background-color: transparent;
+    background-image: none;
+    opacity: 1;
+    color: #7F7F7F;
+    position: absolute;
+    top: 11px;
+    right: 10px;
+    right: 19px !important;
+}
+
+#active-sessions .session-record.open:after {
+    content: '\0073';
+}
+
+#active-sessions .session-record.open {
+    background-color: #EDECE8;
+}
+
+#active-sessions .session-record.open:hover {
+    background-color: #EDECE8;
+}
+
+#active-sessions .session-record .ui-grid-b>div {
+    text-align: left;
+}
+
+#active-sessions .session-record:hover {
+    background-color: #f2f2f2;
+}
+
+#active-sessions .session-record span {
+    display: inline-block;
+    text-align: left;
+}
+
+#active-sessions .session-record .session-created,
+#active-sessions .session-record .session-accessed,
+#active-sessions .session-record .session-active {
+    line-height: 43px;
+}
+
+#active-sessions .session-record.head .session-date {
+    line-height: inherit;
+}
+
+#active-sessions .session-record .session-action .ui-btn {
+    display: inline-block;
+    margin: 0;
+    padding: 3px 5px;
+    position: relative;
+    top: 7px;
+}
+
+#active-sessions .session-record .session-created {
+    padding-left: 70px;
+}
+
+#active-sessions .details tr {
+    border: none;
+}
+
+#active-sessions .details tr:nth-child(2n+1) {
+    background-color: #faf9f4;
+}
+
+#active-sessions .details tr:nth-child(2n) {
+    background-color: #f7f5ed;
+}
+
+#active-sessions .details tr td:first-child {
+    padding-left: 70px;
+}
+
+#active-sessions .details tr:last-child td {
+    border-bottom: none;
+}
+
+@media only screen and  (max-width: 500px) {
+    #active-sessions .session-header .session-created,
+    #active-sessions .session-record .session-created {
+        padding-left: 30px;
+    }
+}
+
+/* EOF Active sessions  */
+
+/* Active tokens
+-----------------------------------------------------------------------------------------------------------*/
+
+#account-page #active-tokens .ui-collapsible-content {
+    padding: 0 !important;
+}
+
+#new-token-value {
+    min-height: 70px;
+}
+
+#account-page #active-tokens .ui-listview {
+    margin: 0;
+    border-bottom: 1px solid #E4E4E4;
+}
+
+#active-tokens .token-header {
+    padding: 10px 0;
+    background-color: #E4E4E4;
+    color: #444;
+    font-size: 14px;
+}
+
+#active-tokens .token-header .token-name {
+    padding-left: 70px;
+}
+
+#active-tokens .token-record {
+    padding: 0;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 14px;
+    color: #7f7f7f;
+    margin: 0;
+    border: none;
+}
+
+#active-tokens .ui-listview {
+    margin: 0;
+}
+
+#active-tokens .ui-listview li {
+    border-bottom: 1px solid #E4E4E4;
+}
+
+#active-tokens .ui-listview li:last-of-type {
+    border-bottom: none;
+}
+
+#active-tokens .token-record:after {
+    font-family: 'MistIcons';
+    font-size: 16px;
+    content: '\0072';
+    background-color: transparent;
+    background-image: none;
+    opacity: 1;
+    color: #7F7F7F;
+    position: absolute;
+    top: 11px;
+    right: 10px;
+    right: 19px !important;
+}
+
+#active-tokens .token-record.open:after {
+    content: '\0073';
+}
+
+#active-tokens .token-record.open {
+    background-color: #EDECE8;
+}
+
+#active-tokens .token-record.open:hover {
+    background-color: #EDECE8;
+}
+
+#active-tokens .token-record .ui-grid-b>div {
+    text-align: left;
+}
+
+#active-tokens .token-record:last-of-type {
+    border-bottom: none;
+}
+
+#active-tokens .token-record:hover {
+    background-color: #f2f2f2;
+}
+
+#active-tokens .token-record.head:hover {
+    background-color: #E4E4E4;
+}
+
+#active-tokens .token-record span {
+    display: inline-block;
+    text-align: left;
+}
+
+#active-tokens .token-record .token-name,
+#active-tokens .token-record .token-created,
+#active-tokens .token-record .token-accessed {
+    line-height: 43px;
+}
+
+#active-tokens .token-record .token-action .ui-btn {
+    display: inline-block;
+    margin: 0;
+    padding: 3px 5px;
+    position: relative;
+    top: 7px;
+}
+
+#active-tokens .token-record .token-name {
+    padding-left: 70px;
+}
+
+#active-tokens .details tr {
+    border: none;
+}
+
+#active-tokens .details tr td:first-child {
+    padding-left: 70px;
+}
+
+#active-tokens .details tr:nth-child(2n+1) {
+    background-color: #faf9f4;
+}
+
+#active-tokens .details tr:nth-child(2n) {
+    background-color: #f7f5ed;
+}
+
+#active-tokens .details tr:last-child td {
+    border-bottom: none;
+}
+
+#active-tokens #create-token {
+    display: inline-block;
+    margin: 20px auto;
+}
+
+@media only screen and  (max-width: 500px) {
+    #active-tokens .token-header .token-name,
+    #active-tokens .token-record .token-name {
+        padding-left: 30px;
+    }
+}
+
+/* EOF Active tokens  */
 #account-details, #subscription-plans, #credit-card, #invoice {
     clear: both;
 }

@@ -1,11 +1,9 @@
-import random
 import logging
 
 from pyramid.config import Configurator
 from pyramid.request import Request
 from pyramid.renderers import JSON
 
-from beaker.middleware import SessionMiddleware
 
 from mist.io import main as iomain
 from mist.core.cache import CacheMiddleware
@@ -13,6 +11,14 @@ from mist.core.cache import CacheMiddleware
 from mist.core.config import SESSION_OPTS, SOCIAL_AUTH_SETTINGS
 from mist.core.config import SOCIAL_AUTH_KEYS
 from mist.core.helpers import log_event, ip_from_request, params_from_request
+from mist.core.helpers import user_from_email
+
+from mist.core.exceptions import UserUnauthorizedError
+from mist.core.exceptions import UserNotFoundError
+
+from mist.core.auth.middleware import AuthMiddleware
+from mist.core.auth.models import SessionToken
+
 
 log = logging.getLogger(__name__)
 
@@ -53,6 +59,9 @@ def main(global_config, **settings):
     config.add_route('login_service', 'login/{service}')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
+    config.add_route('ping', '/ping')
+    config.add_route('tokens', '/tokens')
+    config.add_route('sessions', '/sessions')
     config.add_route('confirm', '/confirm')
     config.add_route('update_monitoring',
                      '/clouds/{cloud}/machines/{machine}/monitoring')
@@ -79,6 +88,7 @@ def main(global_config, **settings):
 
     config.add_route('rules', '/rules')
     config.add_route('rule', '/rules/{rule}')
+    config.add_route('rule_triggered', '/rule_triggered')
 
     config.add_route('logs', '/logs')
 
@@ -131,11 +141,9 @@ def main(global_config, **settings):
     # mist middleware bridges the core and io apps
     app = MistMiddleware(app_core, app_io)
 
-    # csrf protection
     app = CsrfMiddleware(app)
 
-    # session middleware wraps everything
-    app = SessionMiddleware(app, SESSION_OPTS)
+    app = AuthMiddleware(app)
 
     return app
 
@@ -157,40 +165,39 @@ class MistMiddleware(object):
 
 class CsrfMiddleware(object):
     """Middleware that performs CSRF token validation."""
+
+    exempt = ('/auth', '/new_metrics', '/rule_triggered')
+
     def __init__(self, app):
         self.app = app
 
     def __call__(self, environ, start_response):
         request = Request(environ)
-        session = environ['beaker.session']
-        if 'csrf_token' not in session:
-            session['csrf_token'] = hex(random.getrandbits(256))[2:-1]
-            session.save()
-        if request.method != 'GET' and ('email' in session or
-                                        request.path == '/login'):
-            csrf_token = request.headers.get('Csrf-Token', '').lower()
-            if csrf_token != session['csrf_token']:
-                log.error("Bad CSRF token '%s'", csrf_token)
-                if 'email' in session:
-                    email = session['email']
-                else:
-                    params = params_from_request(request)
-                    if 'email' in request:
-                        email = requests['email']
+        session = environ['session']
+        # when someone is POSTing to /auth (check_auth) then he is trying
+        # to authenticate and does not have a csrf token in the SessionToken
+        # which has been produced by default
+        if request.path not in self.exempt:
+            if isinstance(session, SessionToken) and request.method != 'GET':
+                csrf_token = request.headers.get('Csrf-Token', '').lower()
+                if csrf_token != session.csrf_token:
+                    log.error("Bad CSRF token '%s'", csrf_token)
+                    user = session.get_user()
+                    if user is not None:
+                        email = user.email
                     else:
-                        email = ''
-                log_event(email=email,
-                          request_method=request.method,
-                          request_path=request.path,
-                          request_ip=ip_from_request(request),
-                          user_agent=request.user_agent,
-                          csrf_token=csrf_token,
-                          session_csrf=session['csrf_token'],
-                          event_type='request',
-                          action='csrf_validation',
-                          error=True)
-                start_response('403 Forbidden',
-                               [('Content-Type', 'text/plain')])
-                return ["Invalid csrf token\n"]
-
+                        email = params_from_request(request).get('email', '')
+                    log_event(email=email,
+                              request_method=request.method,
+                              request_path=request.path,
+                              request_ip=ip_from_request(request),
+                              user_agent=request.user_agent,
+                              csrf_token=csrf_token,
+                              session_csrf=session.csrf_token,
+                              event_type='request',
+                              action='csrf_validation',
+                              error=True)
+                    start_response('403 Forbidden',
+                                   [('Content-Type', 'text/plain')])
+                    return ["Invalid csrf token\n"]
         return self.app(environ, start_response)

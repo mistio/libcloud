@@ -15,7 +15,6 @@ require.config({
         text: '../../dist/requirejs-text/text',
         ember: '../../dist/ember/ember.debug',
         compiler: '../../dist/ember/ember-template-compiler',
-        socket: '../../dist/sockjs/sockjs.min',
         common: '../../dist/common',
         multiplex: '../../dist/multiplex',
         init: 'init'
@@ -58,14 +57,6 @@ var LOADER_STEPS = {
         exec: function () {
             loadImages(function () {
                 appLoader.complete('load images');
-            });
-        }
-    },
-    'load socket': {
-        before: [],
-        exec: function () {
-            require(['socket'], function () {
-                appLoader.complete('load socket');
             });
         }
     },

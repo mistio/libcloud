@@ -1,6 +1,4 @@
-define('app/controllers/feedback', [
-    'ember',
-    ],
+define('app/controllers/feedback', ['ember'],
     /**
      * Feedback Controller
      *
