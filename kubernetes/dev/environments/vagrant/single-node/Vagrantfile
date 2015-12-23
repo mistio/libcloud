@@ -9,7 +9,7 @@ require 'yaml'
 Vagrant.require_version ">= 1.6.0"
 
 
-NODE_IP = "172.17.4.99"
+NODE_IP = "192.168.64.2"
 USER_DATA_PATH = File.expand_path("all-in-one.yaml")
 NODE_MEMORY = ENV['NODE_MEMORY'] || 4096
 NODE_CPUS = ENV['NODE_CPUS'] || 2

@@ -109,7 +109,7 @@ def init_environment(env, interactive=False, pull=False):
     print "==> HOORAY"
     print "==> You are ready to go!"
     print "==> Visit Mist.io at:"
-    print "==> %shttp://%s:30080%s" % (IP, ATTENTION, END)
+    print "==> %shttp://%s:30080%s" % (ATTENTION, IP, END)
     print "==> To initialize admin user: %s./mistctl dbinit%s" % (ATTENTION, END)
     print FOOTER
 

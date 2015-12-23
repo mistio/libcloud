@@ -6,7 +6,7 @@ import subprocess
 from time import sleep
 
 from general import yes_no_input
-from general import WARNING, OKGREEN, K8S_VERSION, OS_SYSTEM, ATTENTION, END
+from general import WARNING, OKGREEN, K8S_VERSION, OS_SYSTEM, ATTENTION, END, IP
 from general import HOME
 
 
@@ -18,7 +18,7 @@ def kubectl_context(env):
         print "==> Setting kubectl context for environment %s" % env, OKGREEN
 
     if env == 'vagrant/single-node':
-        subprocess.call("./kubectl config set-cluster vagrant-single --server=http://172.17.4.99:8080", shell=True)
+        subprocess.call("./kubectl config set-cluster vagrant-single --server=http://%s:8080" % IP, shell=True)
         subprocess.call("./kubectl config set-credentials vagrant-admin --username=admin --password=admin", shell=True)
         subprocess.call("./kubectl config set-context vagrant-single --cluster=vagrant-single --user=vagrant-admin",
                         shell=True)
