@@ -9,4 +9,4 @@ ADD celery_scripts.sh /celery_scripts.sh
 
 ADD hub_shell.sh /hub_shell.sh
 
-ADD sockjs.sh /sockjs/sh
+ADD sockjs.sh /sockjs.sh

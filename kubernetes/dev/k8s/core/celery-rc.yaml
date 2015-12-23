@@ -24,7 +24,7 @@ spec:
           image: quay.io/mistops/runner_base
           env:
             - name: C_FORCE_ROOT
-              value: True
+              value: "True"
           command: ["sh", "/celery.sh"]
           volumeMounts:
             - name: src
