@@ -108,9 +108,15 @@ CELERY_SETTINGS = {
     'CELERY_TASK_SERIALIZER': 'json',
     'CELERYD_LOG_FORMAT': PY_LOG_FORMAT,
     'CELERYD_TASK_LOG_FORMAT': PY_LOG_FORMAT,
-    'CELERYD_CONCURRENCY': 64,
+    'CELERYD_CONCURRENCY': 16,
     'CELERYD_MAX_TASKS_PER_CHILD': 32,
-    'CELERY_ROUTES': {'mist.core.tasks.run_script': {'queue': 'scripts'}},
+    'CELERY_ROUTES': {
+        'mist.core.tasks.run_script': {'queue': 'scripts'},
+        'mist.io.tasks.ssh_command': {'queue': 'command'},
+        'mist.io.tasks.ListMachines': {'queue': 'machines'},
+        'mist.io.tasks.ProbeSSH': {'queue': 'probe'},
+        'mist.io.tasks.Ping': {'queue': 'ping'},
+    },
 }
 #SCRIPTS_CELERY_SETTINGS = CELERY_SETTINGS.copy()
 #SCRIPTS_CELERY_SETTINGS.update({
