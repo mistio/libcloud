@@ -19,7 +19,8 @@ spec:
             path: /home/core/mist.core/
       containers:
         - name: celery-scripts
-          image: quay.io/mistops/celery_scripts
+          image: quay.io/mistops/celery
+          command: ["sh", "/celery_scripts.sh"]
           volumeMounts:
             - name: src
               mountPath: /mist.core

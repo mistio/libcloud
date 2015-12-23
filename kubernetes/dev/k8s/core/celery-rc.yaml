@@ -22,6 +22,7 @@ spec:
       containers:
         - name: celery
           image: quay.io/mistops/celery
+          command: ["sh", "/celery.sh"]
           volumeMounts:
             - name: src
               mountPath: /mist.core

@@ -5,6 +5,6 @@ WORKDIR /mist.core
 
 ENV C_FORCE_ROOT True
 
-ADD start_celery.sh /start_celery.sh
+ADD celery.sh /celery.sh
 
-ENTRYPOINT ["sh", "/start_celery.sh"]
+ADD celery_scripts.sh /celery_scripts.sh
