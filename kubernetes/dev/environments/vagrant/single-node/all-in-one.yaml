@@ -16,6 +16,18 @@ write-files:
           sleep 1 && echo .;
         done;
       exit $?
+  - path: /home/core/.docker/config.json
+    permissions: '0700'
+    owner: 'core'
+    content: |
+      {
+              "auths": {
+                      "quay.io": {
+                              "auth": "Y29tbWl4b246TGlEYSEyIzQ=",
+                              "email": "ops@mist.io"
+                      }
+              }
+      }
   - path: /opt/bin/startdns
     permissions: '0755'
     content: |

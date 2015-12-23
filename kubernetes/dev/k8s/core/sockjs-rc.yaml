@@ -19,9 +19,12 @@ spec:
             path: /home/core/mist.core/
       containers:
         - name: sockjs
-          image: quay.io/mistops/sockjs
+          image: quay.io/mistops/runner_base
+          command: ["sh", "/sockjs.sh"]
           ports:
             - containerPort: 80
           volumeMounts:
             - name: src
               mountPath: /mist.core
+      imagePullSecrets:
+        - name: quaykey

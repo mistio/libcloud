@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: quaykey
+data:
+  .dockercfg: eyJxdWF5LmlvIjogeyAiYXV0aCI6ICJZMjl0YldsNGIyNDZUR2xFWVNFeUl6UT0iLCAiZW1haWwiOiAib3BzQG1pc3QuaW8iIH0gfQo=
+type: kubernetes.io/dockercfg

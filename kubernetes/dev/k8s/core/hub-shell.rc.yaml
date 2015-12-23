@@ -19,7 +19,10 @@ spec:
             path: /home/core/mist.core/
       containers:
         - name: hub-shell
-          image: quay.io/mistops/hub_shell
+          image: quay.io/mistops/runner_base
+          command: ["sh", "/hub_shell.sh"]
           volumeMounts:
             - name: src
               mountPath: /mist.core
+      imagePullSecrets:
+        - name: quaykey

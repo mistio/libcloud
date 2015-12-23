@@ -8,10 +8,11 @@ import sys
 import random
 import time
 
-from ctl.general import OKGREEN, WARNING, HEADER, ATTENTION, END, FOOTER
+from ctl.general import OKGREEN, WARNING, HEADER, ATTENTION, END, FOOTER, IP, HOME
 from ctl.general import OS_SYSTEM, K8S_VERSION, dbinit, open_ui
-from ctl.general import yes_no_input, build_js, check_vagrant, handle_settings, vagrant_ssh
-from ctl.vagrant import vagrant
+from ctl.general import yes_no_input, build_js, handle_settings, ssh
+from ctl.vagrant import vagrant, check_vagrant
+from ctl.kubesolo import kubesolo, check_kubesolo
 from ctl.kubectl import kubectl_context, kubernetes_check_status, check_initialized_pods
 from ctl.kubectl import check_kubectl_command, initialize_mist_services, find_pod_id, logs, pdb
 from ctl.azure import azure_check
@@ -24,7 +25,7 @@ except ImportError:
     argcomplete_present = False
 
 
-def init_azure_environmet(env):
+def init_azure_environment(env):
     azure_check(env)
     return 0
 
@@ -38,17 +39,36 @@ def init_environment(env, interactive=False, pull=False):
     print
 
     if 'azure' in env:
-        return init_azure_environmet(env)
+        return init_azure_environment(env)
 
-    check_vagrant()
+
+    if 'kube-solo' in env:
+        check_kubesolo()
+
+    if 'vagrant' in env:
+        check_vagrant()
 
     print "==> Configuring settings.py"
     handle_settings(interactive)
 
     build_js(interactive)
 
-    print "==> Vagrant up"
-    vagrant(env, 'up', interactive)
+    if 'kube-solo' in env:
+        print "==> Kube-solo up"
+        run = kubesolo
+
+    elif 'vagrant' in env:
+        print "==> Vagrant up"
+        run = vagrant
+
+    run(env, 'up', interactive)
+
+    if 'kube-solo' in env:
+        print "==> Create symbolic link to dev code"
+        run(env, 'ssh -c "rmdir mist.core 2> /dev/null || true" ')
+        run(env, 'ssh -c "ln -fs %s /home/core/mist.core" ' % os.getcwd())
+        run(env, 'ssh -c "mkdir -p /home/core/.docker || true" ')
+        run(env, 'ssh -c "echo \'{\\"auths\\": {\\"quay.io\\": {\\"auth\\": \\"Y29tbWl4b246TGlEYSEyIzQ=\\", \\"email\\": \\"ops@mist.io\\"}}}\' > /home/core/.docker/config.json" ')
 
     check_kubectl_command(interactive)
     kubectl_context(env)
@@ -60,33 +80,23 @@ def init_environment(env, interactive=False, pull=False):
     if interactive:
         pull_docker_images = yes_no_input("==> Pull base docker images (%shighly recommended%s)" % (ATTENTION, END))
     if pull_docker_images:
-
         print "==> Pulling core_base docker image..."
-        vagrant(env, 'ssh -c "docker pull quay.io/mistops/core_base"')
+        run(env, 'ssh -c "docker pull quay.io/mistops/core_base"')
+
+        print "==> Pulling runner_base docker image..."
+        run(env, 'ssh -c "docker pull quay.io/mistops/runner_base"')
 
         print "==> Pulling mongo docker image..."
-        vagrant(env, 'ssh -c "docker pull mongo"')
+        run(env, 'ssh -c "docker pull mongo"')
 
         print "==> Pulling nginx docker image..."
-        vagrant(env, 'ssh -c "docker pull quay.io/mistops/nginx"')
+        run(env, 'ssh -c "docker pull quay.io/mistops/nginx"')
 
         print "==> Pulling uwsgi docker image..."
-        vagrant(env, 'ssh -c "docker pull quay.io/mistops/uwsgi"')
-
-        print "==> Pulling sockjs docker image..."
-        vagrant(env, 'ssh -c "docker pull quay.io/mistops/sockjs"')
+        run(env, 'ssh -c "docker pull quay.io/mistops/uwsgi"')
 
         print "==> Pulling rabbitmq docker image..."
-        vagrant(env, 'ssh -c "docker pull rabbitmq"')
-
-        print "==> Pulling celery docker image..."
-        vagrant(env, 'ssh -c "docker pull quay.io/mistops/celery"')
-
-        print "==> Pulling celery_scripts docker image..."
-        vagrant(env, 'ssh -c "docker pull quay.io/mistops/celery_scripts"')
-
-        print "==> Pulling hub_shell docker image..."
-        vagrant(env, 'ssh -c "docker pull quay.io/mistops/hub_shell"')
+        run(env, 'ssh -c "docker pull rabbitmq"')
 
     initialize_mist_services(interactive)
 
@@ -97,7 +107,7 @@ def init_environment(env, interactive=False, pull=False):
     print "==> HOORAY"
     print "==> You are ready to go!"
     print "==> Visit Mist.io at:"
-    print "==> %shttp://172.17.4.99:30080%s" % (ATTENTION, END)
+    print "==> %shttp://%s:30080%s" % (ATTENTION, IP, END)
     print "==> To initialize admin user: %s./mistctl dbinit%s" % (ATTENTION, END)
     print FOOTER
 
@@ -119,7 +129,7 @@ def restart_rc(rc):
 
 def status():
     import telnetlib
-    host = "172.17.4.99"
+    host = IP
     port = 8080
     t = telnetlib.Telnet()
     try:
@@ -143,14 +153,16 @@ def main():
 
     # INITIALIZATION OF ENVIRONMENTS
     available_environments = [
+        'xhyve/kube-solo',
         'vagrant/single-node',
         'vagrant/multi-node',
-        'azure/single-node'
+        'azure/single-node',
     ]
+    main_parser.add_argument('--env', choices=available_environments,
+                       help='Which environment to initialize')
+
     p_init_env = subparsers.add_parser('init', description="Initialize environment")
     group = p_init_env.add_mutually_exclusive_group()
-    group.add_argument('--env', choices=available_environments, default='vagrant/single-node',
-                       help='Which environment to initialize')
     p_init_env.add_argument('--interactive', help="For advanced usage fallback to interactive mode",
                             action='store_true')
     p_init_env.add_argument('--pull', help="Force docker pull of latest images",
@@ -159,14 +171,13 @@ def main():
     p_ssh = subparsers.add_parser('ssh', description="Ssh into vagrant vm")
     p_vagrant = subparsers.add_parser('vagrant', description="Vagrant actions")
     group = p_vagrant.add_mutually_exclusive_group()
-    group.add_argument('--env', choices=available_environments, default='vagrant/single-node',
-                       help='Which environment to initialize')
+
     p_vagrant.add_argument('vagrant_params', help="Vagrant action to perform", nargs='*')
 
     p_dbinit = subparsers.add_parser('dbinit', description="Initialize admin user")
 
     available_pods = ['uwsgi', 'sockjs', 'rabbitmq', 'mongodb', 'celery', 'celery-scripts', 'memcached', 'nginx',
-                      'hub-shell']
+                      'hub-shell', 'celery-machines', 'celery-ping', 'celery-probe', 'celery-command']
     p_logs = subparsers.add_parser('logs', description="Kubectl logs")
     p_logs.add_argument('-p', help="Get logs of terminated containers as well", action='store_true')
     p_logs.add_argument('pod', help="Which pod to follow", choices=available_pods, default='uwsgi')
@@ -195,10 +206,16 @@ def main():
     group.add_argument('rc', help="Which ReplicationController to restart", choices=choices)
     args = main_parser.parse_args()
 
+    if not args.env:
+        if os.path.isfile(HOME + '/kube-solo/settings/k8solo-01.toml'):
+            args.env = 'xhyve/kube-solo'
+        else:
+            args.env = 'vagrant/single-node'
+
     if argcomplete_present:
         argcomplete.autocomplete(main_parser)
-
     if args.action == 'init':
+
         init_environment(args.env, args.interactive, args.pull)
     elif args.action == 'dbinit':
         uwsgi_pod = find_pod_id('uwsgi')
@@ -208,6 +225,8 @@ def main():
     elif args.action == 'buildjs':
         build_js()
     elif args.action == 'vagrant':
+        if 'kube-solo' in args.env:
+            args.env = 'vagrant/single-node'
         vagrant_params = " ".join(args.vagrant_params)
         vagrant(args.env, vagrant_params)
     elif args.action == 'update':
@@ -226,7 +245,7 @@ def main():
     elif args.action == 'pdb':
         pdb(args.pod)
     elif args.action == 'ssh':
-        vagrant_ssh()
+        ssh(args.env)
 
 if __name__ == "__main__":
     main()
