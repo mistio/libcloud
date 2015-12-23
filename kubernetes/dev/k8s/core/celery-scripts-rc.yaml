@@ -23,7 +23,7 @@ spec:
           env:
             - name: C_FORCE_ROOT
               value: "True"
-          command: ["sh", "/celery_scripts.sh"]
+          command: ["celery", "worker", "-A", "mist.core.tasks", "-n", "celery@localhost", "-Q", "scripts", "-c", "100", "-P", "gevent", "-l", "INFO"]
           volumeMounts:
             - name: src
               mountPath: /mist.core

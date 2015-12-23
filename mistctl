@@ -175,7 +175,7 @@ def main():
     p_dbinit = subparsers.add_parser('dbinit', description="Initialize admin user")
 
     available_pods = ['uwsgi', 'sockjs', 'rabbitmq', 'mongodb', 'celery', 'celery-scripts', 'memcached', 'nginx',
-                      'hub-shell']
+                      'hub-shell', 'celery-machines', 'celery-ping', 'celery-probe', 'celery-command']
     p_logs = subparsers.add_parser('logs', description="Kubectl logs")
     p_logs.add_argument('-p', help="Get logs of terminated containers as well", action='store_true')
     p_logs.add_argument('pod', help="Which pod to follow", choices=available_pods, default='uwsgi')

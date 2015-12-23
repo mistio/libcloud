@@ -1,0 +1,29 @@
+kind: ReplicationController
+apiVersion: v1
+metadata:
+  name: celery-ping
+spec:
+  replicas: 1
+  selector:
+    app: celery-ping
+    component: core
+  template:
+    metadata:
+      labels:
+        app: celery-ping
+        component: core
+    spec:
+      volumes:
+        - name: src
+          hostPath:
+            path: /home/core/mist.core/
+      containers:
+        - name: celery-ping
+          image: quay.io/mistops/runner_base
+          env:
+            - name: C_FORCE_ROOT
+              value: "True"
+          command: ["celery", "worker", "-A", "mist.core.tasks", "-n", "celery_ping@localhost", "-Q", "ping", "-l", "WARNING", "-Ofair"]
+          volumeMounts:
+            - name: src
+              mountPath: /mist.core
