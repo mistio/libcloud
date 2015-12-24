@@ -83,9 +83,6 @@ def init_environment(env, interactive=False, pull=False):
         print "==> Pulling core_base docker image..."
         run(env, 'ssh -c "docker pull quay.io/mistops/core_base"')
 
-        print "==> Pulling runner_base docker image..."
-        run(env, 'ssh -c "docker pull quay.io/mistops/runner_base"')
-
         print "==> Pulling mongo docker image..."
         run(env, 'ssh -c "docker pull mongo"')
 
