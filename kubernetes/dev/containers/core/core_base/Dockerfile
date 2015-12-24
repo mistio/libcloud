@@ -27,3 +27,5 @@ RUN pip install uwsgi==2.0.11.2
 RUN pip install -e /mist.core/src/libcloud && \
     pip install -e /mist.core/src/mist.io && \
     pip install -e /mist.core
+
+WORKDIR /mist.core
