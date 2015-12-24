@@ -9,3 +9,4 @@ python-memcached==1.57
 PyYAML==3.11
 https://github.com/dimrozakis/bucky/archive/master.zip
 django-tagging==0.3.2
+python-etcd==0.4.3

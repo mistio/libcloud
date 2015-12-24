@@ -24,3 +24,5 @@ ADD requirements.txt /requirements.txt
 RUN pip install -r /requirements.txt
 
 RUN pip install -e /mist.monitor
+
+WORKDIR /mist.monitor
