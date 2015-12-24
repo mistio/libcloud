@@ -14,6 +14,7 @@ from ctl.general import yes_no_input, build_js, handle_settings, ssh
 from ctl.vagrant import vagrant, check_vagrant
 from ctl.kubesolo import kubesolo, check_kubesolo
 from ctl.kubectl import kubectl_context, kubernetes_check_status, check_initialized_pods
+from ctl.kubectl import kubernetes_delete_old, kubernetes_create_new
 from ctl.kubectl import check_kubectl_command, initialize_mist_services, find_pod_id, logs, pdb
 from ctl.azure import azure_check
 
@@ -30,7 +31,7 @@ def init_azure_environment(env):
     return 0
 
 
-def init_environment(env, interactive=False, pull=False):
+def init_environment(env, interactive=False, pull=False, update_k8s=False):
     """
     Initialize environment
     """
@@ -76,7 +77,11 @@ def init_environment(env, interactive=False, pull=False):
     print "==> Waiting for kubernetes services to be up and running"
     kubernetes_check_status()
 
-    pull_docker_images = pull
+    if update_k8s:
+        kubernetes_delete_old()
+        pull_docker_images = True
+    else:
+        pull_docker_images = pull
     if interactive:
         pull_docker_images = yes_no_input("==> Pull base docker images (%shighly recommended%s)" % (ATTENTION, END))
     if pull_docker_images:
@@ -161,6 +166,8 @@ def main():
                             action='store_true')
     p_init_env.add_argument('--pull', help="Force docker pull of latest images",
                             action='store_true')
+    p_init_env.add_argument('--update-k8s', help="Update kubernetes svc, rc, pods etc",
+                            action='store_true')
 
     p_ssh = subparsers.add_parser('ssh', description="Ssh into vagrant vm")
     p_vagrant = subparsers.add_parser('vagrant', description="Vagrant actions")
@@ -209,8 +216,7 @@ def main():
     if argcomplete_present:
         argcomplete.autocomplete(main_parser)
     if args.action == 'init':
-
-        init_environment(args.env, args.interactive, args.pull)
+        init_environment(args.env, args.interactive, args.pull, args.update_k8s)
     elif args.action == 'dbinit':
         uwsgi_pod = find_pod_id('uwsgi')
         dbinit(uwsgi_pod)

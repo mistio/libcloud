@@ -60,6 +60,14 @@ def kubernetes_check_status():
     print "==> Sky-DNS is up and running", OKGREEN
 
 
+def kubernetes_delete_old():
+    print "==> Destroying old kubernetes deployment..."
+    subprocess.call("./kubectl delete -f kubernetes/dev/k8s/core", shell=True)
+
+def kubernetes_create_new():
+    print "==> Initializing new kubernetes deployment..."
+    subprocess.call("./kubectl create -f kubernetes/dev/k8s/core", shell=True)
+
 def check_initialized_pods():
     pods = os.popen("./kubectl get pods").read()
     print pods
