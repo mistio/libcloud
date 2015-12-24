@@ -190,6 +190,8 @@ def main():
 
     # BUILD JS OPTION
     p_buildjs_env = subparsers.add_parser('buildjs', description="Build Js")
+    p_buildjs_env.add_argument('--force', help="Override existing dist",
+                               action='store_true')
 
 
     p_status_env = subparsers.add_parser('status', description='Status of the Kubernetes master and pods')
@@ -223,7 +225,7 @@ def main():
     elif args.action == 'ui':
         open_ui()
     elif args.action == 'buildjs':
-        build_js()
+        build_js(force=args.force)
     elif args.action == 'vagrant':
         if 'kube-solo' in args.env:
             args.env = 'vagrant/single-node'
