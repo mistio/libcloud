@@ -769,8 +769,11 @@ input[type=text]:focus:not([readonly]), input[type=password]:focus:not([readonly
     padding: 10px;
 }
 .card .card-action .btn-flat {
-    margin: 0 5px;
     padding: 0 15px;
+    margin: 0 !important;
+}
+.card .card-action .btn-flat + .btn-flat {
+    margin-left: 15px !important;
 }
 .card .card-action .fa {
     color: #444;
