@@ -778,6 +778,15 @@ input[type=text]:focus:not([readonly]), input[type=password]:focus:not([readonly
 
 /* Twitter Placeholder */
 
+.footer-tweet.center,
+.tumblr-badge-placeholder.center {
+    text-align: center;
+}
+.footer-tweet .fa,
+.tumblr-badge-placeholder .fa {
+    line-height: 300px;
+    color: #fff;
+}
 .footer-tweet, .tumblr-badge-placeholder {
     background-color: #555;
     border-radius: 3px;
