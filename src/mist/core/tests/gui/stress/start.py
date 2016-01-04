@@ -2,6 +2,7 @@
 
 import os
 import sys
+import json
 import argparse
 import subprocess
 
@@ -59,6 +60,21 @@ def start_docker_container(docker_image_name, user_email, user_pass1,
     processes.append(p)
     threads.append(thr)
 
+
+def check_user_file(path_to_json, min_num_of_users):
+    fp = open(path_to_json, 'r')
+    user_json = json.load(fp)
+    users = 0
+    for user in user_json:
+        if not user.get('password'):
+            fp.close()
+            raise ValueError('User %s has no password' % user)
+        users += 1
+    if users < min_num_of_users:
+        raise ValueError('Too few users to run %s tests' % min_num_of_users)
+    return user_json
+
+
 if __name__ == '__main__':
 
     parser = argparse.ArgumentParser(description="Start multiple containerized"
@@ -78,6 +94,7 @@ if __name__ == '__main__':
                         action='store_true', default=False)
     parser.add_argument('--dkr-img-path', dest='docker_image_path',
                         default='src/mist/core/tests/gui/stress/')
+    parser.add_argument('--user-json-path', dest='user_json_path')
 
     args = parser.parse_known_args(sys.argv[1:])[0]
 
@@ -114,6 +131,9 @@ if __name__ == '__main__':
             sys.exit(-1)
 
     print "\n\nDocker image %s is ready!" % args.docker_img
+
+    if args.user_json_path:
+        user_json = check_user_file(args.user_json_path, args.test_users)
 
     for i in range(int(args.test_users)):
         start_docker_container(args.docker_img,
