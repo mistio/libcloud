@@ -37,7 +37,7 @@ def print_output_to_log(proc, fp, close_stream=True):
 def start_docker_container(docker_image_name, user_email, user_pass1,
                            mist_url, log_dir, tags, mount_dir):
 
-    dkr_com = '/usr/bin/docker run -v=%s:/mnt/mist.core ' \
+    dkr_com = 'docker run -v=%s:/mnt/mist.core ' \
               '--net="bridge" ' \
               '-e="USER_EMAIL=%s" ' \
               '-e="USER_PASS_1=%s" ' \
@@ -50,7 +50,7 @@ def start_docker_container(docker_image_name, user_email, user_pass1,
 
     print "\nExecuting :\n%s" % dkr_com
 
-    p = subprocess.Popen(dkr_com, shell=True,
+    p = subprocess.Popen(split(dkr_com),
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
     fp = open(os.path.join(log_dir, 'docker_test_%s.log' % user_email), 'a')
