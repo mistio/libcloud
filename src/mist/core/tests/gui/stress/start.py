@@ -6,7 +6,8 @@ import json
 import argparse
 import subprocess
 
-from time import sleep
+from time import sleep, time
+from shlex import split
 from threading import Thread
 
 processes = list()
@@ -75,6 +76,53 @@ def check_user_file(path_to_json, min_num_of_users):
     return user_json
 
 
+def subprocess_pipeline(commands, print_pipeline_steps=False):
+    output = None
+    prev_input = None
+
+    for command in commands:
+        kwargs = {
+            'stdout': subprocess.PIPE,
+            'stderr': subprocess.STDOUT
+        }
+        if prev_input:
+            kwargs.update({'stdin': subprocess.PIPE})
+        proc = subprocess.Popen(split(command), **kwargs)
+        if prev_input:
+            output, _ = proc.communicate(prev_input)
+            return_code = proc.poll()
+        else:
+            output = proc.stdout.read()
+            return_code = proc.poll()
+            timeout = time() + 10
+            while return_code is None and time() < timeout:
+                sleep(1)
+                return_code = proc.poll()
+                if time() + 1 > timeout and return_code is None:
+                    print("Waited for too long for command %s to finish. "
+                          "Exiting\n" % command)
+                    sys.exit(1)
+        if return_code != 0:
+            if prev_input:
+                print('return code of %s was %s and '
+                      'output:\n %s\nfor input:\n %s' % (command,
+                                                         return_code,
+                                                         output,
+                                                         prev_input))
+            else:
+                print('return code of %s was %s '
+                      'and output:\n %s' % (command,
+                                            return_code,
+                                            output))
+            sys.exit(return_code)
+        if print_pipeline_steps:
+            print("For command %s input is:\n%s\noutput is:\n %s" % (command,
+                                                                     prev_input,
+                                                                     output))
+        prev_input = output
+
+    return output
+
 if __name__ == '__main__':
 
     parser = argparse.ArgumentParser(description="Start multiple containerized"
@@ -96,59 +144,59 @@ if __name__ == '__main__':
                         default='src/mist/core/tests/gui/stress/')
     parser.add_argument('--user-json-path', dest='user_json_path')
 
-    args = parser.parse_known_args(sys.argv[1:])[0]
+    params = parser.parse_known_args(sys.argv[1:])[0]
 
-    if not args.user_pass1:
+    if not params.user_pass1:
         raise ValueError('No password given')
 
-    if int(args.timeout) < 0:
+    if int(params.timeout) < 0:
         raise ValueError('Timeout must be an integer with value greater or'
                          ' equal to zero')
 
-    dkr_images = subprocess.Popen("docker images | grep %s" % args.docker_img,
-                                  shell=True, stdout=subprocess.PIPE).stdout.read()
-
-    if not dkr_images.strip() or args.force_build_dkr_img:
-        dkr_com = "\n\ndocker build -t %s %s" % (args.docker_img,
-                                                 args.docker_image_path)
-        print "Building Docker image with command %s" % dkr_com
-        build_process = subprocess.Popen(dkr_com,
-                                         shell=True, stdout=subprocess.PIPE,
+    dkr_images = subprocess_pipeline(['docker images',
+                                      'grep "%s"' % params.docker_img,
+                                      "awk '{print $1}'"]).strip()
+    if not dkr_images.strip() or params.force_build_dkr_img:
+        dkr_com = "docker build -t %s %s" % (params.docker_img,
+                                                 params.docker_image_path)
+        print "Building Docker image with command:\n %s" % dkr_com
+        build_process = subprocess.Popen(split(dkr_com),
+                                         stdout=subprocess.PIPE,
                                          stderr=subprocess.STDOUT)
+
         thr = Thread(target=print_output_to_log,
                      args=(build_process, sys.stdout, False))
         thr.daemon = True
         thr.start()
         thr.join()
 
-        dkr_images = subprocess.Popen("docker images | grep %s" %
-                                      args.docker_img,
-                                      shell=True,
-                                      stdout=subprocess.PIPE).stdout.read()
+        dkr_images = subprocess_pipeline(['docker images',
+                                          'grep "%s"' % params.docker_img,
+                                          "awk '{print $1}'"]).strip()
 
         if not dkr_images.strip():
             print "Failed to build Docker image. Exiting"
             sys.exit(-1)
 
-    print "\n\nDocker image %s is ready!" % args.docker_img
+    print "\n\nDocker image %s is ready!" % params.docker_img
 
-    if args.user_json_path:
-        user_json = check_user_file(args.user_json_path, args.test_users)
-
-    for i in range(int(args.test_users)):
-        start_docker_container(args.docker_img,
-                               'pavlos-test-%d@mist.io' % i, args.user_pass1,
-                               args.mist_url, args.log_dir, args.tags,
-                               args.mount_dir)
-        if args.timeout:
-            sleep(int(args.timeout))
-
-    print "Waiting for test processes to finish"
-    for process in processes:
-        process.wait()
-
-    print "Waiting for threads to join"
-    for t in threads:
-        t.join()
+    # if params.user_json_path:
+    #     user_json = check_user_file(params.user_json_path, params.test_users)
+    #
+    # for i in range(int(params.test_users)):
+    #     start_docker_container(params.docker_img,
+    #                            'pavlos-test-%d@mist.io' % i, params.user_pass1,
+    #                            params.mist_url, params.log_dir, params.tags,
+    #                            params.mount_dir)
+    #     if params.timeout:
+    #         sleep(int(params.timeout))
+    #
+    # print "Waiting for test processes to finish"
+    # for process in processes:
+    #     process.wait()
+    #
+    # print "Waiting for threads to join"
+    # for t in threads:
+    #     t.join()
 
     sys.exit(0)
