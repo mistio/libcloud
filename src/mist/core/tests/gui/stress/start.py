@@ -76,6 +76,19 @@ def check_user_file(path_to_json, min_num_of_users):
     return user_json
 
 
+def poll_until_timeout(command, proc, timeout=10):
+    return_code = proc.poll()
+    timeout = time() + 10
+    while return_code is None and time() < timeout:
+        sleep(1)
+        return_code = proc.poll()
+        if time() + 1 > timeout and return_code is None:
+            print("Waited for too long(%s) for command %s to finish. "
+                  "Exiting\n" % (command, timeout))
+            sys.exit(1)
+    return return_code
+
+
 def subprocess_pipeline(commands, print_pipeline_steps=False):
     output = None
     prev_input = None
@@ -93,15 +106,7 @@ def subprocess_pipeline(commands, print_pipeline_steps=False):
             return_code = proc.poll()
         else:
             output = proc.stdout.read()
-            return_code = proc.poll()
-            timeout = time() + 10
-            while return_code is None and time() < timeout:
-                sleep(1)
-                return_code = proc.poll()
-                if time() + 1 > timeout and return_code is None:
-                    print("Waited for too long for command %s to finish. "
-                          "Exiting\n" % command)
-                    sys.exit(1)
+            return_code = poll_until_timeout(command, proc)
         if return_code != 0:
             if prev_input:
                 print('return code of %s was %s and '
@@ -160,15 +165,11 @@ if __name__ == '__main__':
         dkr_com = "docker build -t %s %s" % (params.docker_img,
                                                  params.docker_image_path)
         print "Building Docker image with command:\n %s" % dkr_com
-        build_process = subprocess.Popen(split(dkr_com),
-                                         stdout=subprocess.PIPE,
-                                         stderr=subprocess.STDOUT)
 
-        thr = Thread(target=print_output_to_log,
-                     args=(build_process, sys.stdout, False))
-        thr.daemon = True
-        thr.start()
-        thr.join()
+        build_process = subprocess.Popen(split(dkr_com),
+                                         stdout=sys.stdout,
+                                         stderr=subprocess.STDOUT)
+        poll_until_timeout(dkr_com, build_process)
 
         dkr_images = subprocess_pipeline(['docker images',
                                           'grep "%s"' % params.docker_img,
