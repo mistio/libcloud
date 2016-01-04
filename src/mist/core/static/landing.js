@@ -53,6 +53,14 @@ var Mist = {
         Mist.pw_set        = (window.PW_SET === undefined) ? null : window.PW_SET;
         Mist.login         = (window.LOGIN === undefined) ? null : window.LOGIN;
         Mist.signup        = (window.SIGNUP === undefined) ? null : window.SIGNUP;
+
+        if (window.location.search.indexOf('login') != -1) {
+            Mist.login = true;
+        }
+
+        if (window.location.search.indexOf('register') != -1) {
+            Mist.signup = true;
+        }
     },
     handleDefault: function () {
         // Handle variables passed by backend accordingly
