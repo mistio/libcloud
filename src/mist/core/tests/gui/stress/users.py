@@ -43,19 +43,50 @@ def delete_user(email):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
 
-    parser.add_argument('--create-users', dest='num_of_users', default=0, type=int,
+    parser.add_argument('--create-users', dest='num_of_users',
+                        default=0, type=int,
                         help='Specify how many users you want to be created')
     parser.add_argument('--print-new-users', dest='print_new_users',
                         default=False, action='store_true',
                         help='If you create new users also print them to stdout')
     parser.add_argument('--clean-users', dest='clean_users', default=False,
                         action='store_true',
-                        help='Clean users inside the json file')
+                        help='Remove all clouds from the users')
+    parser.add_argument('--delete-users', dest='delete_users', default=False,
+                        action='store_true',
+                        help='Delete users. If both you provide both delete '
+                             'and create users first the json file will be '
+                             'read and the old users deleted and then the new '
+                             'users will be created')
     parser.add_argument('--path-to-json', dest='path_to_json',
+                        default='src/mist/core/tests/gui/stress/users.json',
                         help='Specify which file will be used')
     args = parser.parse_known_args(args=sys.argv[1:])
-    fp = open(args.path_to_json, 'r')
+
+    print args
+
+    if args.create_users and args.clean_users:
+        print "Duuuude you really need to make a choice. Create or clean users?"
+        sys.exit(-1)
+
+    if args.clean_users and args.delete_users:
+        print "Duuuude you really need to make a choice. Delete or clean users?"
+        sys.exit(-1)
+
+    if args.delete_users:
+        fp = open(args.path_to_json, 'r')
+        user_json = json.load(fp)
+        for user in user_json:
+            print "Deleting user %s" % user
+            delete_user(user)
+        fp.close()
+        fp.open(args.path_to_json, 'w')
+        json.dump({}, fp)
+        fp.close()
+        print "Users deleted!"
+
     if args.create_users:
+        fp = open(args.path_to_json, 'w')
         user_json = {}
         for i in range(int(args.create_users)):
             first_name = names.get_first_name()
@@ -67,8 +98,15 @@ if __name__ == '__main__':
             user_json['email']['first_name'] = first_name
             user_json['email']['last_name'] = last_name
             user_json['email']['password'] = password
-        if args.
+        if args.print_new_users:
+            print str(user_json)
+        json.dump(user_json, user_json)
+        print "Users created!"
 
-    for i in range(20):
-        add_user('pavlos-test-%d@mist.io' % i, 'DrRocks')
-
+    if args.clean_users:
+        fp = open(args.path_to_json, 'r')
+        user_json = json.load(fp)
+        for user in user_json:
+            clean_user(user)
+        fp.close()
+        print "Users clean!"
