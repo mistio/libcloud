@@ -179,25 +179,25 @@ if __name__ == '__main__':
             print "Failed to build Docker image. Exiting"
             sys.exit(-1)
 
-    print "\n\nDocker image %s is ready!" % params.docker_img
+    print "\nDocker image %s is ready!" % params.docker_img
 
-    # if params.user_json_path:
-    #     user_json = check_user_file(params.user_json_path, params.test_users)
-    #
-    # for i in range(int(params.test_users)):
-    #     start_docker_container(params.docker_img,
-    #                            'pavlos-test-%d@mist.io' % i, params.user_pass1,
-    #                            params.mist_url, params.log_dir, params.tags,
-    #                            params.mount_dir)
-    #     if params.timeout:
-    #         sleep(int(params.timeout))
-    #
-    # print "Waiting for test processes to finish"
-    # for process in processes:
-    #     process.wait()
-    #
-    # print "Waiting for threads to join"
-    # for t in threads:
-    #     t.join()
+    if params.user_json_path:
+        user_json = check_user_file(params.user_json_path, params.test_users)
+
+    for i in range(int(params.test_users)):
+        start_docker_container(params.docker_img,
+                               'pavlos-test-%d@mist.io' % i, params.user_pass1,
+                               params.mist_url, params.log_dir, params.tags,
+                               params.mount_dir)
+        if params.timeout:
+            sleep(int(params.timeout))
+
+    print "Waiting for test processes to finish"
+    for process in processes:
+        process.wait()
+
+    print "Waiting for threads to join"
+    for t in threads:
+        t.join()
 
     sys.exit(0)
