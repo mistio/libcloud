@@ -166,7 +166,7 @@ class MistMiddleware(object):
 class CsrfMiddleware(object):
     """Middleware that performs CSRF token validation."""
 
-    exempt = ('/auth', '/new_metrics', '/rule_triggered')
+    exempt = ('/auth', '/new_metrics', '/rule_triggered', '/stripe')
 
     def __init__(self, app):
         self.app = app
