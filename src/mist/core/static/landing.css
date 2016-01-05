@@ -703,6 +703,7 @@ input[type=text]:focus:not([readonly]), input[type=password]:focus:not([readonly
 
 .plan {
     margin-bottom: 50px;
+    overflow: auto;
 }
 .plan .plan-title {
     background-color: #444;
@@ -769,8 +770,11 @@ input[type=text]:focus:not([readonly]), input[type=password]:focus:not([readonly
     padding: 10px;
 }
 .card .card-action .btn-flat {
-    margin: 0 5px;
     padding: 0 15px;
+    margin: 0 !important;
+}
+.card .card-action .btn-flat + .btn-flat {
+    margin-left: 15px !important;
 }
 .card .card-action .fa {
     color: #444;
@@ -778,6 +782,15 @@ input[type=text]:focus:not([readonly]), input[type=password]:focus:not([readonly
 
 /* Twitter Placeholder */
 
+.footer-tweet.center,
+.tumblr-badge-placeholder.center {
+    text-align: center;
+}
+.footer-tweet .fa,
+.tumblr-badge-placeholder .fa {
+    line-height: 300px;
+    color: #fff;
+}
 .footer-tweet, .tumblr-badge-placeholder {
     background-color: #555;
     border-radius: 3px;
