@@ -139,21 +139,45 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Start multiple containerized"
                                                  " behave tests")
 
-    parser.add_argument('--user-pass1', dest='user_pass1')
-    parser.add_argument('--mist-url', dest='mist_url',
-                        default="http://localhost:8000")
-    parser.add_argument('--log-dir', dest='log_dir', default='var/log')
-    parser.add_argument('--tags', dest='tags')
-    parser.add_argument('--timeout', default=0)
-    parser.add_argument('--docker-img', dest='docker_img',
-                        default='docker-behave')
-    parser.add_argument('--test-users', dest='test_users')
-    parser.add_argument('--mount-dir', dest='mount_dir', default=os.getcwd())
-    parser.add_argument('--force-bld-img', dest='force_build_dkr_img',
-                        action='store_true', default=False)
+    parser.add_argument('--user-pass1',
+                        help="The user password")
+    parser.add_argument('--mist-url',
+                        default="http://localhost:8000",
+                        help="The url to the mist instance to be tested")
+    parser.add_argument('--log-dir', default='var/log',
+                        help="Path to the directory where the "
+                             "logs will be stored")
+    parser.add_argument('--tags',
+                        help="Scenario and feature tags that will be executed. "
+                             "If it is empty then all the tests in the "
+                             "directory will be executed")
+    parser.add_argument('--timeout', default=0,
+                        help="Time between executions of tests for users")
+    parser.add_argument('--docker-img',
+                        default='docker-behave',
+                        help="Tag of the docker image to be executed")
+    parser.add_argument('--test-users', default=1,
+                        type=int, help="Number of test users. Defaults to 1.")
+    parser.add_argument('--mount-dir', dest='mount_dir', default=os.getcwd(),
+                        help="The directory with the mist.core code that will "
+                             "be mounted to the docker container. If not "
+                             "provided it defaults to the current working "
+                             "directory")
+    parser.add_argument('--force-bld-img',
+                        action='store_true', default=False, required=False,
+                        help="If set, the program will try to build the docker "
+                             "image even if it already exists")
     parser.add_argument('--dkr-img-path', dest='docker_image_path',
-                        default='src/mist/core/tests/gui/stress/')
-    parser.add_argument('--user-json-path', dest='user_json_path')
+                        default='src/mist/core/tests/gui/stress/',
+                        help="Path to the Dockerfile")
+    parser.add_argument('--user-json-path', required=False,
+                        help="Path to a json file with users that will be used "
+                             "to extract emails and credentials")
+    parser.add_argument('--emails', required=False,
+                        help="Coma separated list of emails to be used as test"
+                             " user emails. If you pass this argument then you"
+                             " don't need to pass explicitly the number of "
+                             "users")
 
     params = parser.parse_known_args(sys.argv[1:])[0]
 
@@ -167,7 +191,7 @@ if __name__ == '__main__':
     dkr_images = subprocess_pipeline(['docker images',
                                       'grep "%s"' % params.docker_img,
                                       "awk '{print $1}'"]).strip()
-    if not dkr_images.strip() or params.force_build_dkr_img:
+    if not dkr_images.strip() or params.force_bld_img:
         dkr_com = "docker build -t %s %s" % (params.docker_img,
                                                  params.docker_image_path)
         print "Building Docker image with command:\n %s" % dkr_com
@@ -190,7 +214,7 @@ if __name__ == '__main__':
     if params.user_json_path:
         user_json = check_user_file(params.user_json_path, params.test_users)
 
-    for i in range(int(params.test_users)):
+    for i in range(params.test_users):
         user_email = 'pavlos-test-%d@mist.io' % i
         start_docker_container(params.docker_img,
                                user_email,
