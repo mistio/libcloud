@@ -35,25 +35,31 @@ def print_output_to_log(proc, fp, close_stream=True):
 
 
 def start_docker_container(docker_image_name, user_email, user_pass1,
-                           mist_url, log_dir, tags, mount_dir):
+                           mist_url, tags, mount_dir, outfile=None):
 
     dkr_com = 'docker run -v=%s:/mnt/mist.core ' \
               '--net="bridge" ' \
               '-e="USER_EMAIL=%s" ' \
               '-e="USER_PASS_1=%s" ' \
               '-e="MIST_URL=%s" ' \
-              '-e="MODE=--multi-run" -e="LOCAL=--no-local" ' \
-              '-e="TAGS=%s"' \
-              ' -it %s' % (mount_dir, user_email, user_pass1,
-                           mist_url, tags,
-                           docker_image_name)
+              '-e="MODE=--multi-run" ' \
+              '-e="LOCAL=--no-local" ' \
+              '-e="TAGS=%s" ' % (mount_dir, user_email, user_pass1,
+                                 mist_url, tags)
+    if outfile:
+        dkr_com += '-e="OUTFILE=--outfile=%s" ' % outfile
+
+    dkr_com += '-it %s' % docker_image_name
 
     print "\nExecuting :\n%s" % dkr_com
 
     p = subprocess.Popen(split(dkr_com),
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
-    fp = open(os.path.join(log_dir, 'docker_test_%s.log' % user_email), 'a')
+    if outfile:
+        fp = open(outfile, 'a')
+    else:
+        fp = sys.stdout
 
     thr = Thread(target=print_output_to_log, args=(p, fp, user_email))
     thr.daemon = True
@@ -185,10 +191,14 @@ if __name__ == '__main__':
         user_json = check_user_file(params.user_json_path, params.test_users)
 
     for i in range(int(params.test_users)):
+        user_email = 'pavlos-test-%d@mist.io' % i
         start_docker_container(params.docker_img,
-                               'pavlos-test-%d@mist.io' % i, params.user_pass1,
-                               params.mist_url, params.log_dir, params.tags,
-                               params.mount_dir)
+                               user_email,
+                               params.user_pass1,
+                               params.mist_url,
+                               params.tags,
+                               params.mount_dir,
+                               outfile=os.path.join(params.log_dir, 'docker_test_%s.log' % user_email))
         if params.timeout:
             sleep(int(params.timeout))
 
