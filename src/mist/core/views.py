@@ -55,6 +55,8 @@ from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
 from mist.core.auth.models import SessionToken, ApiToken, AuthToken
 
+from mist.core.swagger.models import Swagger
+
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
@@ -2596,3 +2598,12 @@ def revoke_session(request):
         pass
 
     return OK
+
+@view_config(route_name='swagger', request_method='GET', renderer='json')
+def swagger(request):
+    try:
+        swag = Swagger.objects.get(version = "latest")
+    except:
+        swag = Swagger()
+        swag.spec = {}
+    return json.loads(swag.spec)

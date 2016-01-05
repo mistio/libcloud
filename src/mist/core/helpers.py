@@ -32,12 +32,17 @@ from mist.core import config
 from mist.core.exceptions import *
 from mist.io.helpers import amqp_subscribe, amqp_publish
 
+import re
+import inspect
+import yaml
+
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
 
 log = logging.getLogger(__name__)
 
+all_routes = {}
 
 def snake_to_camel(s):
     return reduce(lambda y, z: y + z.capitalize(), s.split('_'))
@@ -229,9 +234,9 @@ def logging_view_decorator(func):
 
     return logging_view
 
-
 def view_config(*args, **kwargs):
     """Override pyramid's view_config to log API requests and responses."""
+
     return pyramid_view_config(*args, decorator=logging_view_decorator,
                                **kwargs)
 
@@ -1033,3 +1038,162 @@ def tarball_from_files(files):
     tarball.close()
     fobj.seek(0)
     return fobj.read()
+
+
+def method_from_view_fun(fun):
+    def view_config(**kwargs):
+        return kwargs.get("request_method")
+    try:
+        view_conf_args = inspect.getsource(fun).split("def")[0]
+        if view_conf_args.startswith("@"):
+            meth = eval(view_conf_args[1:])
+            return meth
+    except:
+        pass
+    return None
+
+path_regex = re.compile(r'{(.*?)}')
+
+
+def rule_param(name):
+    return {
+        "name": name,
+        "in": "path",
+        "required": True,
+        "type": "string"
+    }
+
+def other_param(name,param_in,param_type="string",required=False):
+    return {
+        "name": name,
+        "in": param_in,
+        "required": required,
+        "type": param_type
+    }
+
+def body_param(name,  param_type="string"):
+    return {
+        "name": name,
+        "type": param_type
+    }
+
+
+def new_path(swagrule, swagmethod):
+    return {
+        swagrule: {
+            swagmethod: {
+            }
+        }
+    }
+
+def default_responses():
+    return {
+        "200":{
+            "description":"Successfull request"
+        },
+        "default":{
+            "description":"Request failed"
+        }
+    }
+
+def generate_swagger_view(view,swagrule,methods):
+    if isinstance(methods, basestring):
+        methods = [methods]
+    if methods and len(methods):
+        swagmethod = methods[0].lower()
+    else:
+        swagmethod = "get"
+    path = new_path(swagrule, swagmethod)
+    parameters = []
+
+    view_name = view.__name__
+    path[swagrule][swagmethod]["operationId"] = view_name
+    argspec = inspect.getargspec(view)
+    path_params = path_regex.findall(swagrule)
+    swag_params = []
+    required_params = []
+    notrequired_params = []
+    body_required = []
+    body_params = []
+    details = None
+    if argspec[0] and not argspec[3]:
+        required_params = argspec[0]
+        if "user" in required_params:
+            required_params.remove("user")
+    if argspec[3] and argspec[0]:
+        required_params = argspec[0][:len(argspec[3])]
+        notrequired_params = argspec[0][len(argspec[3]):]
+    if view.__doc__:
+        if view.__doc__.find("---") != -1:
+            docstring = view.__doc__.split("---")
+            info = docstring[0].splitlines()
+            path[swagrule][swagmethod]["summary"] = info[1].strip()
+            del info[1]
+            desc ="\n".join(info)
+            desc= desc.strip()
+            path[swagrule][swagmethod]["description"] = desc
+            if len(docstring) > 1:
+                details = docstring[1]
+                try:
+                    details = yaml.load(details)
+                except:
+                    details = {}
+                    print "Not a yaml string"
+        else:
+            try:
+                details = yaml.load(view.__doc__)
+            except:
+                details = {}
+                print "Not a yaml string"
+
+        if not path[swagrule][swagmethod].get("summary"):
+            summary = view.__name__.replace("_", " ")
+            path[swagrule][swagmethod]["summary"] = summary
+
+    if details:
+        for param_name in details:
+            if not details[param_name].get("in"):
+                if param_name not in path_params:
+                    swag_param = body_param(param_name)
+                    swag_param.update(details[param_name])
+                    if param_name in required_params:
+                        body_required.append(param_name)
+                        required_params.remove(param_name)
+                    elif param_name in notrequired_params:
+                        notrequired_params.remove(param_name)
+                    body_params.append(swag_param)
+            else:
+                p=other_param(param_name,details[param_name]["in"])
+                p.update(details[param_name])
+                if param_name in required_params:
+                    p["required"]=True
+                    required_params.remove(param_name)
+                elif param_name in notrequired_params:
+                    notrequired_params.remove(param_name)
+                parameters.append(p)
+
+    for param_name in required_params:
+        if param_name in path_params:
+            swag_param = rule_param(param_name)
+            parameters.append(swag_param)
+        else:
+            body_params.append(body_param(param_name))
+            body_required.append(param_name)
+    for param_name in notrequired_params:
+        body_params.append(body_param(param_name))
+    if body_params != []:
+        parameters.append({
+            "name":"body",
+            "in": "body",
+            "required":True,
+            "schema":{
+                "type":"object",
+                "properties":body_params,
+                "required": body_required
+                }
+            })
+    path[swagrule][swagmethod]["parameters"] = parameters
+    path[swagrule][swagmethod]["responses"] = default_responses()
+
+    return path
+
