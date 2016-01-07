@@ -22,7 +22,7 @@ Feature: Add second-tier clouds
     | Azure                 | AZURE        |
     | DigitalOcean          | DIGITALOCEAN |
     | GCE                   | GCE          |
-    | Linode                | LINODE       |
+#    | Linode                | LINODE       |
     | NephoScale            | NEPHOSCALE   |
     | Rackspace             | RACKSPACE    |
     | SoftLayer             | SOFTLAYER    |
