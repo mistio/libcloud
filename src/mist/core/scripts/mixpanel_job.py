@@ -190,7 +190,7 @@ def push_events(start=0, mp=None):
                     'Last Connected': nice_date(event['time']),
                 })
 
-            #Google Analytics
+            #Google Analytics events
             if etype == "session":
                 continue
 
@@ -204,9 +204,21 @@ def push_events(start=0, mp=None):
                 'v': 1,
                 'tid': config.GOOGLE_ANALYTICS_ID,
                 'cid': user.get_external_id('ga'),
+                't': 'pageview',
+                'dp': ename + '/' + result,
+            })
+            connection = httplib.HTTPConnection('www.google-analytics.com')
+            connection.request('POST', '/collect', params)
+
+            #Google Analytics pageviews
+            params = urllib.urlencode({
+                'v': 1,
+                'tid': config.GOOGLE_ANALYTICS_ID,
+                'cid': user.get_external_id('ga'),
                 't': 'event',
                 'ec': ename,
-                'ea': result
+                'ea': result,
+
             })
             connection = httplib.HTTPConnection('www.google-analytics.com')
             connection.request('POST', '/collect', params)
