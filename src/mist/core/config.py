@@ -48,7 +48,7 @@ try:
     client = etcd.Client(ETCD_URI, port=2379)
     machines = client.machines
     ETCD_EXISTS = True
-except etcd.EtcdException:
+except:
     pass
 
 if ETCD_EXISTS:
