@@ -12,7 +12,10 @@ from openid.store.interface import OpenIDStore
 from mist.core.tests.api.openidstoretest import testStore
 
 
-me.connect(db='mist2', host=config.MONGO_URI)
+try:
+    me.connect(db='mist2', host=config.MONGO_URI)
+except:
+    pass
 
 
 class MistAssociation(me.Document):
