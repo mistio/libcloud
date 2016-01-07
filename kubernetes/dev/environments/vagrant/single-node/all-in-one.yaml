@@ -28,6 +28,19 @@ write-files:
                       }
               }
       }
+  - path: /opt/bin/etcd_settings.sh
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+
+      etcdctl set /settings/core/CORE_URI http://192.168.64.2:30080
+      etcdctl set /settings/core/AMQP_URI rabbitmq.default.svc.cluster.local:5672
+      etcdctl set /settings/core/BROKER_URL amqp://guest:guest@rabbitmq.default.svc.cluster.local/
+      etcdctl set /settings/core/SSL_VERIFY False
+      etcdctl set /settings/core/MONGO_URI mongodb.default.svc.cluster.local:27017
+      etcdctl set /settings/core/MEMCACHED_HOST memcached.default.svc.cluster.local:11211
+      etcdctl set /settings/core/CSS_BUILD False
+      etcdctl set /settings/core/JS_BUILD False
   - path: /opt/bin/startdns
     permissions: '0755'
     content: |
@@ -504,6 +517,17 @@ coreos:
         ExecStartPre=/opt/bin/wupiao 127.0.0.1:10250
         ExecStartPre=/usr/bin/sleep 5
         ExecStart=/opt/bin/startui
+        RemainAfterExit=yes
+        Type=oneshot
+    - name: core-settings.service
+      command: start
+      content: |
+        [Unit]
+        Description=Create /settings/core settings in etcd
+        Requires=etcd2.service
+        After=etcd2.service
+        [Service]
+        ExecStart=/opt/bin/etcd_settings.sh
         RemainAfterExit=yes
         Type=oneshot
   update:
