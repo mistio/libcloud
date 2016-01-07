@@ -53,7 +53,7 @@ def yes_no_input(question):
                 return False
 
 
-def build_js(interactive=False):
+def build_js(interactive=False, force=False):
     """
     Check Nodejs, bower, grunt and build js files
     """
@@ -63,6 +63,18 @@ def build_js(interactive=False):
     else:
         print "==> You have to install nodejs and npm", WARNING
         sys.exit(666)
+
+    if force:
+        print "==> Installing npm packages"
+        subprocess.call("npm install .", shell=True)
+
+        print "==> Bower installing"
+        subprocess.call("./node_modules/bower/bin/bower install --config.interactive=false", shell=True)
+
+        print "==> Grunt build"
+        subprocess.call("./node_modules/grunt-cli/bin/grunt --force && ln -fs `pwd`/dist `pwd`/src/mist.io/src/mist/io/static/dist", shell=True)
+
+        return
 
     dist_exists = os.path.isdir('dist')
 

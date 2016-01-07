@@ -1,8 +1,6 @@
 FROM quay.io/mistops/graphite_base
 MAINTAINER mist.io <support@mist.io>
 
-RUN apk add py-cairo git tzdata
-
 ADD requirements.txt /requirements.txt
 
 ENV DJANGO_SETTINGS_MODULE graphite.settings
