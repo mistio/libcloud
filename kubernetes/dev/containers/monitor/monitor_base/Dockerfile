@@ -24,7 +24,7 @@ ADD requirements.txt /requirements.txt
 RUN pip install -r /requirements.txt
 
 RUN apt-get update && \
-    apt-get install python-cairo python-cairo-dev && \
+    apt-get install -y python-cairo python-cairo-dev && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 RUN pip install -e /mist.monitor
