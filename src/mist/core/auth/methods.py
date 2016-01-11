@@ -132,7 +132,7 @@ def user_from_request(request, admin=False, redirect=False):
     if user is None:
         # Redirect to login
         if redirect and request.method == 'GET':
-            if not isinstance(token, SessionToken):
+            if not isinstance(token, SessionToken) or not token.get_user():
                 query = ''
                 if request.query_string:
                     query = '?' + request.query_string
