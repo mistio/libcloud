@@ -1,1 +1,1 @@
-from mist.core.tests.gui.features.environment import *
+from mist.core.tests.gui.pr.features.environment import *
