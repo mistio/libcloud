@@ -36,7 +36,7 @@ def before_all(context):
 
     if settings.LOCAL:
         from behaving.mail import environment as behaving_mail
-        # this is for behaving to get the correct mail path
+        # with this behaving will get the path to save and retrieve mails
         context.mail_path = settings.MAIL_PATH
         # calling behaving to setup it's context variables.
         behaving_mail.before_all(context)

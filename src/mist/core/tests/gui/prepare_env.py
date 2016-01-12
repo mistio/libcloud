@@ -111,8 +111,30 @@ import argparse
 
 
 def argument_cleanup_list(parser, arg_list, arg_name, *args, **kwargs):
-    parser.add_argument('--user-email', *args, **kwargs)
+    parser.add_argument(arg_name, *args, **kwargs)
     arg_list.append(arg_name)
+
+
+def arg_index(arg_list, arg):
+    for i in range(len(arg_list)):
+        if arg_list[i].startswith(arg):
+            return i
+    raise ValueError
+
+
+def clean_args(arg_list, args_to_be_removed):
+    if len(arg_list) == 0 or len(args_to_be_removed) == 0:
+        return
+    next_arg_to_clean = args_to_be_removed.pop()
+    try:
+        while True:
+            index = arg_index(arg_list, next_arg_to_clean)
+            del arg_list[index]
+            while index < len(arg_list) and not arg_list[index].startswith('-'):
+                del arg_list[index]
+    except ValueError:
+        pass
+    clean_args(arg_list, args_to_be_removed)
 
 if __name__ == '__main__':
 
@@ -132,7 +154,7 @@ if __name__ == '__main__':
 
     args = parser.parse_known_args()[0]
 
-    print args
+    print "Args submitted: " + str(args)
 
     # if args.mist_dir:
     #     mist_dir = args.mist_dir
@@ -182,19 +204,10 @@ if __name__ == '__main__':
     #                                              test_settings.MIST_URL)
 
     # Make sure to remove my args before handing over to the behave main
-    current_args = [False, 'user-email', 'user-name', 'user-pass1', 'user-pass2',
-                    'mist-dir', 'mist-url', 'local', 'no-local', 'single-run',
-                    'multi-run']
-    cleaned_args = sys.argv[1:]
-    i = 0
-    while i < len(cleaned_args):
-        if reduce(lambda prev_result, arg: prev_result or arg in cleaned_args[i],
-                  current_args):
-            cleaned_args.__delitem__(i)
-        else:
-            i += 1
+    args_to_be_cleaned = sys.argv[1:]
+    clean_args(args_to_be_cleaned, cleanup_list)
 
-    print cleaned_args
+    print "Args to be passed on to behave:" + str(args_to_be_cleaned)
 
     # import behave.__main__
     # sys.exit(behave.__main__.main(cleaned_args))
