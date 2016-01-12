@@ -1,16 +1,15 @@
 FROM ubuntu:14.04
 
 RUN apt-get update
-RUN apt-get install -y xvfb chromium-browser python python-pip
+RUN apt-get install -y xvfb chromium-browser
 
 ENV DISPLAY=:1.0
-ENV USER_EMAIL=tester.mist.io@gmail.com
-ENV USER_PASS_1=bla USER_PASS_2=bla2
+ENV TEST_SETTINGS_OVERRIDE=""
 ENV MIST_DIR=/mnt/mist.core
-ENV MIST_URL=http://localhost:8000
-ENV MODE="--single-run"
-ENV LOCAL="--local"
 ENV OUTFILE=""
-ENV TAGS=clouds
+ENV STOP="--stop"
+ENV TAGS="--tags=clouds"
+ENV TAGS="--tags=clouds"
+ENV TEST_DIR="stress"
 WORKDIR /mnt/mist.core
-ENTRYPOINT ( Xvfb :1 -screen 0 1024x768x24 & ) && python /mnt/mist.core/bin/behave --user-email=$USER_EMAIL --mist-url=$MIST_URL --user-pass1=$USER_PASS_1 --user-pass2=$USER_PASS_2 $MODE $LOCAL -k --stop --tags=$TAGS $OUTFILE /mnt/mist.core/src/mist/core/tests/gui/stress/features/
+ENTRYPOINT ( Xvfb :1 -screen 0 1024x768x24 & ) && ./bin/cloudpy src/mist/core/tests/gui/prepare_env.py -- -k $STOP $OUTFILE $TAGS /mnt/mist.core/src/mist/core/tests/gui/$TEST_DIR/features
