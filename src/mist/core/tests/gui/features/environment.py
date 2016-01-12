@@ -18,10 +18,13 @@ def before_all(context):
     context.mist_config['PASSWORD1'] = settings.PASSWORD1
     context.mist_config['PASSWORD2'] = settings.PASSWORD2
     context.mist_config['LOCAL'] = settings.LOCAL
+    context.mist_config['DEBUG'] = settings.DEBUG
     context.mist_config['MIST_URL'] = settings.MIST_URL
     context.mist_config['MP_DB_DIR'] = settings.MP_DB_DIR
     context.mist_config['MAIL_PATH'] = settings.MAIL_PATH
-    context.mist_config['JS_CONSOLE_LOGS'] = settings.JS_CONSOLE_LOGS
+    context.mist_config['SCREENSHOT_PATH'] = settings.SCREENSHOT_PATH
+    context.mist_config['JS_CONSOLE_LOG'] = settings.JS_CONSOLE_LOG
+    context.mist_config['BROWSER_FLAVOR'] = settings.BROWSER_FLAVOR
     context.mist_config['CREDENTIALS'] = settings.CREDENTIALS
     context.mist_config['MACHINE_NAME'] = "TESTMACHINE" + str(random.randint(1, 10000))
     context.mist_config['KEY_NAME'] = "TESTKEY" + str(random.randint(1, 10000))
@@ -44,18 +47,18 @@ def before_all(context):
 
 def after_step(context, step):
     if step.status == 'failed':
-        if DEBUG:
+        if context.mist_config['DEBUG']:
             import pdb
             pdb.set_trace()
         else:
-            context.browser.get_screenshot_as_file(SCREENSHOT_PATH)
+            context.browser.get_screenshot_as_file(context.mist_config['SCREENSHOT_PATH'])
 
 
 def after_all(context):
-    if BROWSER_FLAVOR == 'chrome':
+    if context.mist_config['BROWSER_FLAVOR'] == 'chrome':
         js_console_logs = context.mist_config['browser'].get_log('browser')
         formatted_js_console_logs = json.dumps(js_console_logs, indent=5)
-        fp = open(context.mist_config['JS_CONSOLE_LOGS'], 'w')
+        fp = open(context.mist_config['JS_CONSOLE_LOG'], 'w')
         fp.write(formatted_js_console_logs)
         fp.close()
     context.mist_config['browser'].quit()
