@@ -3,17 +3,11 @@ from mist.core.helpers import user_from_email
 from mist.core.exceptions import UserNotFoundError
 
 from time import time, sleep
-from selenium.common.exceptions import NoSuchElementException, WebDriverException
+from selenium.common.exceptions import NoSuchElementException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException
-
-try:
-    from mist.io.tests.settings import LOCAL
-except ImportError:
-    LOCAL = True
-    pass
 
 
 @when(u'I visit mist.core')
@@ -48,7 +42,7 @@ def visit(context):
 
 def wait_for_log_in_page_to_load(context):
     time_left = time()
-    timeout = 120 if LOCAL else 160
+    timeout = 120 if context.mist_config['LOCAL'] else 160
     try:
         WebDriverWait(context.browser, timeout).until(
             EC.visibility_of_element_located((By.ID, "top-signup-button")))
