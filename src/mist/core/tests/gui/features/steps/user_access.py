@@ -1,6 +1,4 @@
-import email
 from time import sleep, time
-from email.header import decode_header
 
 from behave import *
 from behaving.mail.steps import *
@@ -19,13 +17,6 @@ from mist.core.tests.api.core import MistCoreApi as mist_core
 from mist.io.tests.gui.features.steps.general import *
 from mist.io.tests.helpers.selenium_utils import choose_driver
 from mist.core.tests.gui.features.steps.machines import focus_on_element
-
-try:
-    from mist.io.tests.settings import LOCAL, MIST_URL, EMAIL
-except ImportError:
-    LOCAL = True
-    MIST_URL = '127.0.0.1'
-    EMAIL = ''
 
 
 @when(u'I open the {kind} popup')
@@ -306,7 +297,7 @@ def logout(context):
 
 @given(u'Test user is added')
 def given_user(context):
-    if LOCAL:
+    if context.mist_config['LOCAL']:
         try:
             user = user_from_email(context.mist_config['EMAIL'])
         except UserNotFoundError:
@@ -603,7 +594,7 @@ def get_new_token_value(context, token_name):
 def test_api_token(context, token_value, work_or_fail):
     if work_or_fail not in ['work', 'fail']:
         raise ValueError('Token can either work or fail.')
-    response = mist_core(MIST_URL).ping(api_token=context.mist_config[token_value]).post()
+    response = mist_core(context.mist_config['MIST_URL']).ping(api_token=context.mist_config[token_value]).post()
     if work_or_fail == 'work':
         assert response.status_code == 200, "Api token with value %s did not " \
                                             "work" % context.mist_config[token_value]
