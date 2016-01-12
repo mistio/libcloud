@@ -66,11 +66,9 @@ if __name__ == '__main__':
                              'is provided then create users will be ignored')
     parser.add_argument('--path-to-json', default='users.json',
                         help='Specify which file will be used for user actions')
-    params = parser.parse_known_args(args=sys.argv[1:])
+    params = parser.parse_known_args()[0]
 
     print params
-    import ipdb
-    ipdb.set_trace()
 
     if params.create_users and params.clean_users:
         print "Duuude you really need to make a choice. Create or clean users?"

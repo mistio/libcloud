@@ -1,1 +1,1 @@
-from mist.io.tests.gui.features.steps.images import *
+from mist.core.tests.gui.steps.images import *

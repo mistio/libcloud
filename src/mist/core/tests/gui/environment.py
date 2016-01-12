@@ -1,0 +1,72 @@
+import json
+import random
+
+from mist.io.tests.helpers.selenium_utils import choose_driver
+
+
+def before_all(context):
+    """
+    Load the configuration settings and setup the context
+    """
+    import mist.io.tests.settings as settings
+    if settings.LOCAL:
+        from mist.core.helpers import user_from_email
+        try:
+            user = user_from_email(settings.EMAIL)
+            user.delete()
+        except:
+            pass
+    context.mist_config = dict()
+    context.mist_config['browser'] = choose_driver()
+    context.browser = context.mist_config['browser']
+    context.mist_config['NAME'] = settings.NAME
+    context.mist_config['EMAIL'] = settings.EMAIL
+    context.mist_config['PASSWORD1'] = settings.PASSWORD1
+    context.mist_config['PASSWORD2'] = settings.PASSWORD2
+    context.mist_config['LOCAL'] = settings.LOCAL
+    context.mist_config['DEBUG'] = settings.DEBUG
+    context.mist_config['MIST_URL'] = settings.MIST_URL
+    context.mist_config['MP_DB_DIR'] = settings.MP_DB_DIR
+    context.mist_config['MAIL_PATH'] = settings.MAIL_PATH
+    context.mist_config['SCREENSHOT_PATH'] = settings.SCREENSHOT_PATH
+    context.mist_config['JS_CONSOLE_LOG'] = settings.JS_CONSOLE_LOG
+    context.mist_config['BROWSER_FLAVOR'] = settings.BROWSER_FLAVOR
+    context.mist_config['CREDENTIALS'] = settings.CREDENTIALS
+    context.mist_config['MACHINE_NAME'] = "TESTMACHINE" + str(random.randint(1, 10000))
+    context.mist_config['KEY_NAME'] = "TESTKEY" + str(random.randint(1, 10000))
+    context.mist_config['GOOGLE_TEST_EMAIL'] = settings.GOOGLE_TEST_EMAIL
+    context.mist_config['GOOGLE_TEST_PASSWORD'] = settings.GOOGLE_TEST_PASSWORD
+    context.mist_config['GITHUB_TEST_EMAIL'] = settings.GITHUB_TEST_EMAIL
+    context.mist_config['GITHUB_TEST_PASSWORD'] = settings.GITHUB_TEST_PASSWORD
+    context.mist_config['GOOGLE_REGISTRATION_TEST_EMAIL'] = settings.GOOGLE_REGISTRATION_TEST_EMAIL
+    context.mist_config['GOOGLE_REGISTRATION_TEST_PASSWORD'] = settings.GOOGLE_REGISTRATION_TEST_PASSWORD
+    context.mist_config['GITHUB_REGISTRATION_TEST_EMAIL'] = settings.GITHUB_REGISTRATION_TEST_EMAIL
+    context.mist_config['GITHUB_REGISTRATION_TEST_PASSWORD'] = settings.GITHUB_REGISTRATION_TEST_PASSWORD
+
+    if settings.LOCAL:
+        from behaving.mail import environment as behaving_mail
+        # with this behaving will get the path to save and retrieve mails
+        context.mail_path = settings.MAIL_PATH
+        # calling behaving to setup it's context variables.
+        behaving_mail.before_all(context)
+
+
+def after_step(context, step):
+    if step.status == 'failed':
+        if context.mist_config['DEBUG']:
+            import pdb
+            pdb.set_trace()
+        else:
+            context.browser.get_screenshot_as_file(context.mist_config['SCREENSHOT_PATH'])
+
+
+def after_all(context):
+    if context.mist_config['BROWSER_FLAVOR'] == 'chrome':
+        js_console_logs = context.mist_config['browser'].get_log('browser')
+        formatted_js_console_logs = json.dumps(js_console_logs, indent=5)
+        fp = open(context.mist_config['JS_CONSOLE_LOG'], 'w')
+        fp.write(formatted_js_console_logs)
+        fp.close()
+    context.mist_config['browser'].quit()
+    if context.mist_config.get('browser2'):
+        context.mist_config['browser2'].quit()

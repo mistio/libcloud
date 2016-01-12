@@ -15,7 +15,7 @@ from unittest import FunctionTestCase, TestCase, skip, TextTestRunner, \
 from mist.core.auth import oidstore
 from mist.core.tests.api.openidstoretest import testStore
 
-from mist.core.tests.gui.features.steps.user_access import given_user
+from mist.core.tests.gui.steps.user_access import given_user
 
 try:
     from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR, \
