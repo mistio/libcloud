@@ -18,7 +18,7 @@ def before_all(context):
     context.mist_config['PASSWORD1'] = settings.PASSWORD1
     context.mist_config['PASSWORD2'] = settings.PASSWORD2
     context.mist_config['LOCAL'] = settings.LOCAL
-    context.mist_config['MIST_URL'] = MIST_URL
+    context.mist_config['MIST_URL'] = settings.MIST_URL
     context.mist_config['MP_DB_DIR'] = settings.MP_DB_DIR
     context.mist_config['MAIL_PATH'] = settings.MAIL_PATH
     context.mist_config['JS_CONSOLE_LOGS'] = settings.JS_CONSOLE_LOGS
