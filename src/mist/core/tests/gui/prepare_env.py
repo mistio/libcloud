@@ -28,8 +28,11 @@ def update_test_settings(arguments, cleanup_list):
             new_value = getattr(arguments, argument_attr_name)
             if new_value:
                 old_value = getattr(settings, snake_attr_name)
-                setattr(settings, snake_attr_name, new_value)
-                # print("%s: %s -> %s" % (snake_attr_name, old_value, new_value))
+                if type(old_value) == bool:
+                    setattr(settings, snake_attr_name, bool(new_value))
+                else:
+                    setattr(settings, snake_attr_name, new_value)
+                print("%s: %s -> %s" % (snake_attr_name, old_value, new_value))
 
 
 def clean_args(arg_list, args_to_be_removed):
@@ -54,6 +57,7 @@ if __name__ == '__main__':
     cleanup_list = []
     argument_cleanup_list(parser, cleanup_list, '--email', default=None)
     argument_cleanup_list(parser, cleanup_list, '--name', default=None)
+    argument_cleanup_list(parser, cleanup_list, '--local', default=None)
     argument_cleanup_list(parser, cleanup_list, '--password1', default=None)
     argument_cleanup_list(parser, cleanup_list, '--password2', default=None)
     argument_cleanup_list(parser, cleanup_list, '--mist-url', default=None)
