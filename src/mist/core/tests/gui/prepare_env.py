@@ -1,6 +1,8 @@
 import sys
 import argparse
 
+from mist.io.tests import settings
+
 
 def argument_cleanup_list(parser, arg_list, arg_name, *args, **kwargs):
     parser.add_argument(arg_name, *args, **kwargs)
@@ -19,8 +21,15 @@ def arg_to_snake(s):
                   filter(lambda x: x != '', s.split('-')))
 
 
+def strtobool(s):
+    if s.lower() in ['true', 'yes', 'ja']:
+        return True
+    if s.lower() in ['false', 'no', 'nein']:
+        return False
+    raise ValueError('What the hell is this supposed to be: %s?' % s)
+
+
 def update_test_settings(arguments, cleanup_list):
-    from mist.io.tests import settings
     for attr_name in cleanup_list:
         argument_attr_name = arg_to_snake(attr_name)
         snake_attr_name = argument_attr_name.swapcase()
@@ -29,9 +38,8 @@ def update_test_settings(arguments, cleanup_list):
             if new_value:
                 old_value = getattr(settings, snake_attr_name)
                 if type(old_value) == bool:
-                    setattr(settings, snake_attr_name, bool(new_value))
-                else:
-                    setattr(settings, snake_attr_name, new_value)
+                    new_value = strtobool(new_value)
+                setattr(settings, snake_attr_name, new_value)
                 print("%s: %s -> %s" % (snake_attr_name, old_value, new_value))
 
 
