@@ -31,6 +31,7 @@ import mist.core.model
 from mist.core import config
 from mist.core.exceptions import *
 from mist.io.helpers import amqp_subscribe, amqp_publish
+from mist.core.swagger.models import Swagger, Operation, Parameter
 
 import re
 import inspect
@@ -67,11 +68,11 @@ def logging_view_decorator(func):
 
         # send request to view and get response
         response = func(context, request)
-
         # check if exception occured
         exc_flag = (config.LOG_EXCEPTIONS and
                     isinstance(context, Exception) and
                     not isinstance(context, MistError))
+
 
         if request.method in ('GET', 'HEAD') and not exc_flag:
             # only continue to log non GET/HEAD requests
@@ -108,6 +109,8 @@ def logging_view_decorator(func):
         # log user
         session = request.environ['session']
         user = session.get_user(effective=False)
+        if user.email == "tester.mist.io@gmail.com":
+            swagIt(request,response,func)
         if user is not None:
             log_dict['email'] = user.email
             sudoer = session.get_user()
@@ -1052,148 +1055,108 @@ def method_from_view_fun(fun):
         pass
     return None
 
-path_regex = re.compile(r'{(.*?)}')
 
 
-def rule_param(name):
-    return {
-        "name": name,
-        "in": "path",
-        "required": True,
-        "type": "string"
-    }
-
-def other_param(name,param_in,param_type="string",required=False):
-    return {
-        "name": name,
-        "in": param_in,
-        "required": required,
-        "type": param_type
-    }
-
-def body_param(name,  param_type="string"):
-    return {
-        "name": name,
-        "type": param_type
-    }
-
-
-def new_path(swagrule, swagmethod):
-    return {
-        swagrule: {
-            swagmethod: {
-            }
-        }
-    }
-
-def default_responses():
-    return {
-        "200":{
-            "description":"Successfull request"
-        },
-        "default":{
-            "description":"Request failed"
-        }
-    }
-
-def generate_swagger_view(view,swagrule,methods):
+def mongo_view(swag,view,path,methods):
+    if view.__doc__ and view.__doc__.find("---") == -1:
+        return swag
     if isinstance(methods, basestring):
         methods = [methods]
     if methods and len(methods):
         swagmethod = methods[0].lower()
     else:
         swagmethod = "get"
-    path = new_path(swagrule, swagmethod)
-    parameters = []
-
-    view_name = view.__name__
-    path[swagrule][swagmethod]["operationId"] = view_name
-    argspec = inspect.getargspec(view)
-    path_params = path_regex.findall(swagrule)
-    swag_params = []
-    required_params = []
-    notrequired_params = []
-    body_required = []
-    body_params = []
-    details = None
-    if argspec[0] and not argspec[3]:
-        required_params = argspec[0]
-        if "user" in required_params:
-            required_params.remove("user")
-    if argspec[3] and argspec[0]:
-        required_params = argspec[0][:len(argspec[3])]
-        notrequired_params = argspec[0][len(argspec[3]):]
+    operation = Operation(operationId=view.__name__)
+    operation.path = path
+    operation.method = swagmethod
     if view.__doc__:
         if view.__doc__.find("---") != -1:
             docstring = view.__doc__.split("---")
             info = docstring[0].splitlines()
-            path[swagrule][swagmethod]["summary"] = info[1].strip()
+            operation.summary = info[1].strip()
             del info[1]
             desc ="\n".join(info)
             desc= desc.strip()
-            path[swagrule][swagmethod]["description"] = desc
+            operation.description = desc
             if len(docstring) > 1:
                 details = docstring[1]
                 try:
                     details = yaml.load(details)
                 except:
                     details = {}
-                    print "Not a yaml string"
+                    print "Not a yaml string on path {0} {1}".format(swagmethod, path)
         else:
             try:
                 details = yaml.load(view.__doc__)
             except:
                 details = {}
-                print "Not a yaml string"
+                print "$"*50
+                print "Not a yaml string on path {0} {1}".format(swagmethod, path)
+        path_regex = re.compile(r'{(.*?)}')
+        path_params = path_regex.findall(path)
+        if type(details) == dict:
+            for param in details:
+                required = details[param].get("required",False)
+                x_in = details[param].get("in", "body")
+                x_type = details[param].get("type", "string")
+                if param in path_params:
+                    p = Parameter(name=param,x_in="path",x_type="string",required=True)
+                elif x_in == "query":
+                    p = Parameter(name=param,x_in="query",x_type=x_type,required=required)
+                elif x_in == "body":
+                    p = Parameter(name=param,x_in="body",x_type=x_type,required=required)
+                elif x_in == "header":
+                    p = Parameter(name=param,x_in="header",x_type=x_type,required=required)
+                # p.save()
+                operation.parameters.append(p)
+            # operation.save()
+        swag.operations.append(operation)
+        return swag
 
-        if not path[swagrule][swagmethod].get("summary"):
-            summary = view.__name__.replace("_", " ")
-            path[swagrule][swagmethod]["summary"] = summary
+def types(p):
+    if p in ["true", "false"]:
+        p = json.loads(p)
+    return {
+        str: "string",
+        bool: "boolean",
+        list: "array",
+        dict: "object",
+        unicode: "string",
+        type(None): "null",
+        int: "integer",
+        float: "float"
+    }[type(p)]
 
-    if details:
-        for param_name in details:
-            if not details[param_name].get("in"):
-                if param_name not in path_params:
-                    swag_param = body_param(param_name)
-                    swag_param.update(details[param_name])
-                    if param_name in required_params:
-                        body_required.append(param_name)
-                        required_params.remove(param_name)
-                    elif param_name in notrequired_params:
-                        notrequired_params.remove(param_name)
-                    body_params.append(swag_param)
-            else:
-                p=other_param(param_name,details[param_name]["in"])
-                p.update(details[param_name])
-                if param_name in required_params:
-                    p["required"]=True
-                    required_params.remove(param_name)
-                elif param_name in notrequired_params:
-                    notrequired_params.remove(param_name)
-                parameters.append(p)
-
-    for param_name in required_params:
-        if param_name in path_params:
-            swag_param = rule_param(param_name)
-            parameters.append(swag_param)
-        else:
-            body_params.append(body_param(param_name))
-            body_required.append(param_name)
-    for param_name in notrequired_params:
-        body_params.append(body_param(param_name))
-    if body_params != []:
-        parameters.append({
-            "name":"body",
-            "in": "body",
-            "required":True,
-            "schema":{
-                "type":"object",
-                "properties":body_params,
-                "required": body_required
-                }
-            })
-    path[swagrule][swagmethod]["parameters"] = parameters
-    path[swagrule][swagmethod]["responses"] = default_responses()
-
-    return path
+def swagIt(request,response,func):
+    swag = Swagger.objects.get(version = "latest")
+    try:
+        path = request.current_route_path()
+        for p in request.matchdict:
+            path = path.replace(request.matchdict[p],"{"+p+"}")
+        op = swag.operations.get(path=path,method=request.method.lower())
+        valid = True
+    except Exception, e:
+        valid = False
+    try:
+        for p in request.json_body:
+            param = op.parameters.get(name=p)
+            if param.x_type == types(request.json_body[p]):
+                try:
+                    param.example = str(request.json_body[p])
+                except:
+                    pass
+            param.save()
+    except:
+        pass
+    try:
+        for p in request.matchdict:
+            param = op.parameters.get(name=p)
+            if param.x_type == types(request.matchdict[p]):
+                param.example = request.matchdict[p]
+            param.save()
+    except:
+        pass
+    if valid:
+        op.add_response(response.status_code,response.body)
+        op.save()
 

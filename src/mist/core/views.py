@@ -1,4 +1,5 @@
 import json
+import yaml
 import urllib
 import traceback
 import copy
@@ -1606,7 +1607,35 @@ def undeploy_plugin(request):
 
 @view_config(route_name='rules', request_method='POST', renderer='json')
 def update_rule(request):
-    """Create or update a rule."""
+    """
+    Create or update a rule.
+    ---
+    operator:
+      type: string
+      required: true
+    value:
+      type: string
+      required: true
+    metric:
+      type: string
+      required: true
+    action:
+      type: string
+    command:
+      type: string
+      required: true
+    aggregate:
+      type: string
+    reminder_offset:
+      type: integer
+    cloudId:
+      type: string
+    machineId:
+      type: string
+    id:
+      description: Rule id
+      type: string
+    """
     user = user_from_request(request)
     params = params_from_request(request)
     operator = params.get('operator')
@@ -1746,7 +1775,8 @@ def rule_triggered(request):
 
 @view_config(route_name='su', request_method='GET')
 def su(request):
-    """Impersonate another user.
+    """
+    Impersonate another user.
 
     This allows an admin to take the identity of any other user. It is meant to
     be used strictly for debugging. You can return to your regular user simply
@@ -1786,7 +1816,7 @@ def star_image(request):
       required: true
       type: string
     image:
-      description: ' Id of image to be used with the creation'
+      description: Id of image to be used with the creation
       in: path
       required: true
       type: string
@@ -1868,7 +1898,21 @@ def set_machine_tags(request):
 @view_config(route_name='machine_tag', request_method='PUT',
              renderer='json')
 def set_machine_tag(request):
-    "Set a tag on the db"
+    """
+    Set a tag on the db
+    ---
+    cloud:
+      in: path
+      type: string
+    machine:
+      in: path
+      type: string
+    tag:
+      in: path
+      type: string
+    value:
+      type: string
+    """
     user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
@@ -2109,7 +2153,10 @@ def machine_rdp(request):
 
 @view_config(route_name='scripts', request_method='GET', renderer='json')
 def list_scripts(request):
-    """List user scripts"""
+    """
+    List user scripts
+    ---
+    """
     user = user_from_request(request)
     scripts = []
     for script in user.get_scripts():
@@ -2121,7 +2168,25 @@ def list_scripts(request):
 
 @view_config(route_name='scripts', request_method='POST', renderer='json')
 def add_script(request):
-    """Add script to user scripts"""
+    """
+    Add script to user scripts
+    ---
+    name:
+      type: string
+    script:
+      type: string
+      required: true
+    location_type:
+      type: string
+      required: true
+    entrypoint:
+      type: string
+    exec_type:
+      type: string
+      required: true
+    description:
+      type: string
+    """
     user = user_from_request(request)
     params = params_from_request(request)
     kwargs = {}
@@ -2134,7 +2199,14 @@ def add_script(request):
 
 @view_config(route_name='script', request_method='GET', renderer='json')
 def show_script(request):
-    """Show script details and job history"""
+    """
+    Show script details and job history
+    ---
+    script_id:
+      type: string
+      required: true
+      in: path
+    """
     user = user_from_request(request)
     script_id = request.matchdict['script_id']
     script = user.get_script(script_id)
@@ -2164,7 +2236,19 @@ def delete_script(request):
 
 @view_config(route_name='script', request_method='PUT', renderer='json')
 def edit_script(request):
-    """Edit script (rename only as for now)"""
+    """
+    Edit script (rename only as for now)
+    ---
+    script_id:
+      in: path
+      required: true
+      type: string
+    new_name:
+      type: string
+      required: true
+    new_description:
+      type: string
+    """
     script_id = request.matchdict['script_id']
     new_name = params_from_request(request).get('new_name')
     new_description = params_from_request(request).get('new_description')
@@ -2181,7 +2265,22 @@ def edit_script(request):
 
 @view_config(route_name='script', request_method='POST', renderer='json')
 def run_script(request):
-    """Start a script job to run the script"""
+    """
+    Start a script job to run the script
+    ---
+    script_id:
+      in: path
+      required: true
+      type: string
+    cloud_id:
+      required: true
+      type: string
+    machine_id:
+      required: true
+      type: string
+    params:
+      type: string
+    """
     user = user_from_request(request)
     script_id = request.matchdict['script_id']
     params = params_from_request(request)
@@ -2197,7 +2296,14 @@ def run_script(request):
 
 @view_config(route_name='job', request_method='GET', renderer='json')
 def show_job(request):
-    """Show job status"""
+    """
+    Show job status
+    ---
+    job_id:
+      in: path
+      required: true
+      type: string
+    """
     user = user_from_request(request)
     job_id = request.matchdict['job_id']
     job = mist.core.helpers.get_story(job_id)
@@ -2599,11 +2705,38 @@ def revoke_session(request):
 
     return OK
 
+
 @view_config(route_name='swagger', request_method='GET', renderer='json')
 def swagger(request):
-    try:
-        swag = Swagger.objects.get(version = "latest")
-    except:
-        swag = Swagger()
-        swag.spec = {}
-    return json.loads(swag.spec)
+    swag = Swagger.objects.get(version="latest")
+    spec = {
+        "produces": ["application/json"],
+        "schemes": ["http"],
+        "swagger": "2.0",
+        "basePath": "/",
+        "host": "192.168.64.2:30080",
+        "info": {
+            "description": "Manage your clouds",
+            "title": "Mist.io",
+            "version": "1.0"
+        },
+        "security": [{
+            "api_token": []
+        }],
+        "securityDefinitions": {
+            "api_token": {
+                "type": "apiKey",
+                "name": "Authorization",
+                "in": "header"
+            }
+        },
+        "externalDocs": {
+            "description": "Find out more about Mist.io",
+            "url": "http://docs.mist.io"
+        }
+    }
+    spec["paths"] = swag.paths()
+    if request.params.get("type") == "yaml":
+        return yaml.safe_dump(spec,  allow_unicode=True,
+                              default_flow_style=False)
+    return spec
