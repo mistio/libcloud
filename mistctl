@@ -16,6 +16,7 @@ from ctl.kubesolo import kubesolo, check_kubesolo
 from ctl.kubectl import kubectl_context, kubernetes_check_status, check_initialized_pods
 from ctl.kubectl import kubernetes_delete_old, kubernetes_create_new
 from ctl.kubectl import check_kubectl_command, initialize_mist_services, find_pod_id, logs, pdb
+from ctl.kubectl import initialize_monitoring_services
 from ctl.azure import azure_check
 
 
@@ -31,7 +32,7 @@ def init_azure_environment(env):
     return 0
 
 
-def init_environment(env, interactive=False, pull=False, update_k8s=False):
+def init_environment(env, interactive=False, pull=False, update_k8s=False, monitoring=False):
     """
     Initialize environment
     """
@@ -98,6 +99,16 @@ def init_environment(env, interactive=False, pull=False, update_k8s=False):
         run(env, 'ssh -c "docker pull rabbitmq"')
 
     initialize_mist_services(interactive)
+
+    if monitoring:
+        if pull_docker_images:
+            print "==> Pulling monitor docker image..."
+            run(env, 'ssh -c "docker pull quay.io/mistops/monitor_base"')
+
+            print "==> Pulling graphite docker image..."
+            run(env, 'ssh -c "docker pull quay.io/mistops/graphite"')
+
+        initialize_monitoring_services(interactive)
 
     print "==> Waiting for kubernetes services and pods to come up"
     check_initialized_pods()
@@ -168,6 +179,8 @@ def main():
                             action='store_true')
     p_init_env.add_argument('--update-k8s', help="Update kubernetes svc, rc, pods etc",
                             action='store_true')
+    p_init_env.add_argument('--monitoring', help="Start monitoring services as well",
+                            action='store_true')
 
     p_ssh = subparsers.add_parser('ssh', description="Ssh into vagrant vm")
     p_vagrant = subparsers.add_parser('vagrant', description="Vagrant actions")
@@ -218,7 +231,7 @@ def main():
     if argcomplete_present:
         argcomplete.autocomplete(main_parser)
     if args.action == 'init':
-        init_environment(args.env, args.interactive, args.pull, args.update_k8s)
+        init_environment(args.env, args.interactive, args.pull, args.update_k8s, args.monitoring)
     elif args.action == 'dbinit':
         uwsgi_pod = find_pod_id('uwsgi')
         dbinit(uwsgi_pod)

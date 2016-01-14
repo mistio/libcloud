@@ -114,6 +114,9 @@ def handle_settings(interactive=False):
                 if 'KUBERNETES_SETTINGS' not in settings:
                     subprocess.call("cp settings.kubernetes settings.py", shell=True)
                     print "==> Settings.py successfully updated", OKGREEN
+                elif 'COLLECTD_PORT' not in settings:
+                    subprocess.call("cp settings.kubernetes settings.py", shell=True)
+                    print "==> Settings.py successfully updated", OKGREEN
                 else:
                     print "==> Settings.py checked and ok", OKGREEN
     else:

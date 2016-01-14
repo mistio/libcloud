@@ -129,6 +129,24 @@ def initialize_mist_services(interactive=False):
         print "==> Mist pods and services initialized", OKGREEN
 
 
+def initialize_monitoring_services(interactive=False):
+    initialize = False
+
+    initialized_pods = os.popen('./kubectl get pods').read()
+    if 'bucky' not in initialized_pods:
+        initialize = True
+    if interactive:
+        initialize = yes_no_input("==> Start mist.monitor services (%sno if already initialized%s)" % (ATTENTION, END))
+
+    if initialize:
+        print "==> Creating monitoring pods and services..."
+        subprocess.call("./kubectl create -f kubernetes/dev/k8s/monitor/", shell=True, stderr=subprocess.PIPE,
+                        stdout=subprocess.PIPE)
+        print "==> Mist pods and services initialized", OKGREEN
+    else:
+        print "==> Mist pods and services initialized", OKGREEN
+
+
 def find_pod_id(pod):
     pods = os.popen('./kubectl get pods').read()
     found = re.search('%s-(?<=-)\w+' % pod, pods)
