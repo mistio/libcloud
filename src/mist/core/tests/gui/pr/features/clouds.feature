@@ -20,11 +20,11 @@ Feature: Add second-tier clouds
     | Azure                 | AZURE        |
     | DigitalOcean          | DIGITALOCEAN |
     | GCE                   | GCE          |
-#    | Linode                | LINODE       |
     | NephoScale            | NEPHOSCALE   |
     | Rackspace             | RACKSPACE    |
     | SoftLayer             | SOFTLAYER    |
     | EC2                   | EC2          |
+#    | Linode                | LINODE       |
 #    | VMware vCloud         | VMWARE       |
 #    | Indonesian Cloud      | INDONESIAN   |
 #    | KVM (via libvirt)     | LIBVIRT      |
