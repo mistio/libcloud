@@ -1,6 +1,7 @@
 from time import sleep, time
 from mist.io.tests.gui.features.steps.machines import *
 from mist.io.tests.gui.features.steps.general import *
+from mist.io.tests.gui.features.steps.tags import *
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
