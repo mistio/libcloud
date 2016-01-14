@@ -32,6 +32,7 @@
           tal:condition="css_build" />
     <link rel="stylesheet" type='text/css' href="core/manage/manage.css" />
 
+    <script src="//cdn.jsdelivr.net/sockjs/1.0.3/sockjs.min.js"></script>
     <script tal:content="string: var JS_BUILD=${js_build}" />
     <script tal:content="string: var LOGLEVEL=${js_log_level}" />
     <script tal:content="string: var CSRF_TOKEN=${csrf_token}" />

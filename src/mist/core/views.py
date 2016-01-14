@@ -2050,7 +2050,7 @@ def create_token(request):
     if request.path == '/auth':
         requesting_user = session.get_user(effective=True)
     else:
-        requesting_user = user_from_request(request, admin=True)
+        requesting_user = user_from_request(request)
 
     params = params_from_request(request)
     email = params.get('email', '').lower()
