@@ -1,1 +1,1 @@
-from mist.core.tests.gui.steps.user_access import *
+from mist.core.tests.gui.steps.user_actions import *
