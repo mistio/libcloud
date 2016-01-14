@@ -59,6 +59,7 @@ if ETCD_EXISTS:
     MONGO_URI = etcd_get(client, 'MONGO_URI', "localhost:27017")
     MONITOR_URI = etcd_get(client, 'MONITOR_URI', "http://monitor.mist.io:6545")
     COLLECTD_HOST = etcd_get(client, 'COLLECTD_HOST', urlparse.urlparse(MONITOR_URI).hostname)
+    COLLECTD_PORT = etcd_get(client, 'COLLECTD_PORT', "25826")
     MEMCACHED_HOST = etcd_get(client, 'MEMCACHED_HOST', ["127.0.0.1:11211"], type='list')
     CSS_BUILD = etcd_get(client, 'CSS_BUILD', False, type='boolean')
     JS_BUILD = etcd_get(client, 'JS_BUILD', False, type='boolean')
@@ -75,6 +76,7 @@ else:
     MONITOR_URI = settings.get("MONITOR_URI", "http://monitor.mist.io:6545")
     COLLECTD_HOST = settings.get("COLLECTD_HOST",
                                  urlparse.urlparse(MONITOR_URI).hostname)
+    COLLECTD_PORT = settings.get("COLLECTD_PORT", "25826")
     MEMCACHED_HOST = settings.get("MEMCACHED_HOST", ["127.0.0.1:11211"])
     CSS_BUILD = settings.get("CSS_BUILD", False)
     JS_BUILD = settings.get("JS_BUILD", False)
