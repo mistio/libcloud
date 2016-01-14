@@ -153,8 +153,7 @@ def enter_creds(context, kind, action):
             clear_input_and_send_keys(password_input,
                                       context.mist_config['PASSWORD2'])
         elif kind == 'invalid_no_password':
-            clear_input_and_send_keys(password_input,
-                                      context.mist_config[''])
+            clear_input_and_send_keys(password_input, '')
         else:
             clear_input_and_send_keys(password_input,
                                       context.mist_config['PASSWORD1'])
@@ -221,6 +220,8 @@ def clear_input_and_send_keys(input_field, text):
     while time() < end_time:
         while input_field.get_attribute('value') != '':
             input_field.send_keys(u'\ue003')
+        if text == '':
+            break
         input_field.send_keys(text)
         if input_field.get_attribute('value') != text:
             assert time() + 1 > end_time, "Could value %s in input" % text

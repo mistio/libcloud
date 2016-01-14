@@ -68,7 +68,7 @@ Feature: Login Scenarios
   Scenario: Make sure that the error messages appear
     When I open the login popup
     Then I click the email button in the landing page popup
-    And I enter my standard credentials for login
+    And I enter my alt credentials for login
     And I click the sign in button in the landing page popup
     Then I wait for some reaction for max 3 seconds
     Then there should be a message saying "Authentication failed!" for error in "authentication"
