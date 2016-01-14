@@ -18,7 +18,7 @@ spec:
           emptyDir: {}
       containers:
         - name: carbon-cache
-          image: quay.io/mistops/graphite_test
+          image: quay.io/mistops/graphite
           env:
           - name: DJANGO_SETTINGS_MODULE
             value: graphite.settings
@@ -31,7 +31,7 @@ spec:
             - name: storage
               mountPath: /opt/graphite/storage/whisper
         - name: graphite-web
-          image: quay.io/mistops/graphite_test
+          image: quay.io/mistops/graphite
           env:
           - name: DJANGO_SETTINGS_MODULE
             value: graphite.settings
