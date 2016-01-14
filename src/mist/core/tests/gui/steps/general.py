@@ -70,27 +70,6 @@ def see_header_with_title(context, text):
     assert False, u'Could not find title with text %s in the page' % text
 
 
-@given(u'there is no user in the db with email "{email}"')
-def check_if_user_exists(context, email):
-    if context.mist_config['DUMMY_USER_DB_CHECK']:
-        return
-    if context.mist_config.get(email):
-        email = context.mist_config[email]
-    try:
-        user = user_from_email(email)
-        user.delete()
-        return
-    except UserNotFoundError:
-        return
-
-
-@given(u'There is a user in the db with email "{email}"')
-def step_impl(context, email):
-    if context.mist_config['DUMMY_USER_DB_CHECK']:
-        return
-    user_from_email(email)
-
-
 @then(u'I refresh the page for specific providers')
 def refresh_page(context):
     my_provider = context.browser.find_element_by_css_selector("#machine-list div.ui-block-c span.tag:first-child")
