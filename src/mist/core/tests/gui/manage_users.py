@@ -34,10 +34,12 @@ def add_user(email, password, first_name, last_name):
 
 def clean_user(email):
     log.info("Cleaning user %s" % email)
+    # import ipdb
+    # ipdb.set_trace()
     user = user_from_email(email)
-    for key in user.clouds.keys():
-        del user.clouds[key]
     with user.lock_n_load():
+        for key in user.clouds.keys():
+            del user.clouds[key]
         user.save()
 
 
@@ -144,6 +146,6 @@ if __name__ == '__main__':
         print "Users created!"
 
     if params.clean_users:
-        for user in user_json:
+        for user in user_json.keys():
             clean_user(user)
         print "Users clean!"
