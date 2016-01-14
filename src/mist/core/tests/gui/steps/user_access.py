@@ -127,24 +127,38 @@ def click_button_in_landing_page(context, text):
     assert False, "Could not find any popups in the landing page"
 
 
-@then(u'I enter my {kind} credentials')
-def enter_login_creds(context, kind):
-    if kind.lower() not in ['login', 'signup', 'password_setting',
-                            'pass_reset_email', 'pass_reset', 'login_alt',
-                            'invalid_email', 'no_password']:
-        raise ValueError("Cannot input %s credentials" % kind)
-
-    if kind.lower() == 'login':
+@then(u'I enter my {kind} credentials for {action}')
+def enter_creds(context, kind, action):
+    kind = kind.lower()
+    action = action.lower()
+    if action not in ['login', 'signup', 'signup_password_set',
+                      'password_reset_request', 'password_reset']:
+        raise ValueError("Cannot input %s credentials" % action)
+    if kind not in ['standard', 'alt'] and not kind.startswith('invalid'):
+        raise ValueError("No idea what %s credentials are" % kind)
+    if action == 'login':
         try:
             WebDriverWait(context.browser, 4).until(
                 EC.visibility_of_element_located((By.ID, "signin-email")))
         except TimeoutException:
             raise TimeoutException("Email input did not appear after 4 seconds")
         email_input = context.browser.find_element_by_id("signin-email")
-        clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
+        if kind == 'invalid_email':
+            clear_input_and_send_keys(email_input,
+                                      context.mist_config['EMAIL'][:-3])
+        else:
+            clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
         password_input = context.browser.find_element_by_id("signin-password")
-        clear_input_and_send_keys(password_input, context.mist_config['PASSWORD1'])
-    elif kind.lower() == 'signup':
+        if kind == 'alt':
+            clear_input_and_send_keys(password_input,
+                                      context.mist_config['PASSWORD2'])
+        elif kind == 'invalid_no_password':
+            clear_input_and_send_keys(password_input,
+                                      context.mist_config[''])
+        else:
+            clear_input_and_send_keys(password_input,
+                                      context.mist_config['PASSWORD1'])
+    elif action == 'signup':
         try:
             WebDriverWait(context.browser, 4).until(
                 EC.visibility_of_element_located((By.ID, "signup-email")))
@@ -154,7 +168,7 @@ def enter_login_creds(context, kind):
         clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
         name_input = context.browser.find_element_by_id("signup-name")
         clear_input_and_send_keys(name_input, context.mist_config['NAME'])
-    elif kind.lower() == 'pass_reset_email':
+    elif action == 'password_reset_request':
         try:
             WebDriverWait(context.browser, 4).until(
                 EC.visibility_of_element_located((By.CSS_SELECTOR, "#passwordRequestForm input")))
@@ -162,7 +176,7 @@ def enter_login_creds(context, kind):
             raise TimeoutException("Email input did not appear after 4 seconds")
         email_input = context.browser.find_element_by_css_selector('#passwordRequestForm input')
         clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
-    elif kind.lower() == 'pass_reset':
+    elif action == 'password_reset':
         try:
             WebDriverWait(context.browser, 4).until(
                 EC.visibility_of_element_located((By.ID, "reset_password")))
@@ -170,10 +184,18 @@ def enter_login_creds(context, kind):
             raise TimeoutException("Password input did not appear after 4 "
                                    "seconds")
         pass_input = context.browser.find_element_by_id('reset_password')
-        clear_input_and_send_keys(pass_input, context.mist_config['PASSWORD2'])
         pass_confirm_input = context.browser.find_element_by_id('reset_confirm_password')
-        clear_input_and_send_keys(pass_confirm_input, context.mist_config['PASSWORD2'])
-    elif kind.lower() == 'password_setting':
+        if kind == 'alt':
+            clear_input_and_send_keys(pass_input,
+                                      context.mist_config['PASSWORD2'])
+            clear_input_and_send_keys(pass_confirm_input,
+                                      context.mist_config['PASSWORD2'])
+        else:
+            clear_input_and_send_keys(pass_input,
+                                      context.mist_config['PASSWORD1'])
+            clear_input_and_send_keys(pass_confirm_input,
+                                      context.mist_config['PASSWORD1'])
+    elif action == 'signup_password_set':
         try:
             WebDriverWait(context.browser, 4).until(
                 EC.visibility_of_element_located((By.ID, "password")))
@@ -182,34 +204,16 @@ def enter_login_creds(context, kind):
                                    "seconds")
         first_textfield = context.browser.find_element_by_id("password")
         second_textfield = context.browser.find_element_by_id("confirm_password")
-        clear_input_and_send_keys(first_textfield, context.mist_config['PASSWORD1'])
-        clear_input_and_send_keys(second_textfield, context.mist_config['PASSWORD1'])
-    elif kind.lower() == 'login_alt':
-        try:
-            WebDriverWait(context.browser, 4).until(
-                EC.visibility_of_element_located((By.ID, "signin-email")))
-        except TimeoutException:
-            raise TimeoutException("Email input did not appear after 4 seconds")
-        email_input = context.browser.find_element_by_id("signin-email")
-        clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
-        password_input = context.browser.find_element_by_id("signin-password")
-        clear_input_and_send_keys(password_input, context.mist_config['PASSWORD2'])
-    elif kind.lower() == 'invalid_email':
-        try:
-            WebDriverWait(context.browser, 4).until(
-                EC.visibility_of_element_located((By.ID, "signin-email")))
-        except TimeoutException:
-            raise TimeoutException("Email input did not appear after 4 seconds")
-        email_input = context.browser.find_element_by_id("signin-email")
-        clear_input_and_send_keys(email_input, "pavlos.tzianos@gmail.")
-    elif kind.lower() == 'no_password':
-        try:
-            WebDriverWait(context.browser, 4).until(
-                EC.visibility_of_element_located((By.ID, "signin-email")))
-        except TimeoutException:
-            raise TimeoutException("Email input did not appear after 4 seconds")
-        email_input = context.browser.find_element_by_id("signin-email")
-        clear_input_and_send_keys(email_input, "pavlos.tzianos@gmail.com")
+        if kind == 'alt':
+            clear_input_and_send_keys(first_textfield,
+                                      context.mist_config['PASSWORD2'])
+            clear_input_and_send_keys(second_textfield,
+                                      context.mist_config['PASSWORD2'])
+        else:
+            clear_input_and_send_keys(first_textfield,
+                                      context.mist_config['PASSWORD1'])
+            clear_input_and_send_keys(second_textfield,
+                                      context.mist_config['PASSWORD1'])
 
 
 def clear_input_and_send_keys(input_field, text):
@@ -235,7 +239,7 @@ def given_logged_in(context):
         context.execute_steps(u"""
             When I open the login popup
             Then I click the email button in the landing page popup
-            And I enter my login credentials
+            And I enter my standard credentials for login
             And I click the sign in button in the landing page popup
         """)
     except NoSuchElementException:
