@@ -4,6 +4,9 @@
 # URL of web app
 CORE_URI = "http://192.168.64.2:30080"
 
+COLLECTD_HOST = "192.168.64.2"
+COLLECTD_PORT = 30081
+
 AMQP_URI = "rabbitmq.default.svc.cluster.local:5672"
 BROKER_URL = "amqp://guest:guest@rabbitmq.default.svc.cluster.local/"
 
