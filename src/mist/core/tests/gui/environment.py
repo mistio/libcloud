@@ -9,13 +9,6 @@ def before_all(context):
     Load the configuration settings and setup the context
     """
     import mist.io.tests.settings as settings
-    if settings.LOCAL:
-        from mist.core.helpers import user_from_email
-        try:
-            user = user_from_email(settings.EMAIL)
-            user.delete()
-        except:
-            pass
     context.mist_config = dict()
     context.mist_config['browser'] = choose_driver()
     context.browser = context.mist_config['browser']

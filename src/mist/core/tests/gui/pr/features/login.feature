@@ -30,7 +30,6 @@ Feature: Login Scenarios
 
   @multiple-login
   Scenario: Launch two browsers and try to login from both
-    Given Test user is added
     When I visit mist.core
     Given I am logged in to mist.core
     When I launch a second browser
@@ -52,7 +51,6 @@ Feature: Login Scenarios
 
   @api-token-test
   Scenario: Create and delete api tokens
-    Given Test user is added
     When I visit mist.core
     Given I am logged in to mist.core
     When I visit the Account page

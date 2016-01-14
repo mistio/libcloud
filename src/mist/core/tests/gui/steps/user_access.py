@@ -290,38 +290,6 @@ def logout(context):
         raise TimeoutException("Landing page has not appeared after 10 seconds")
 
 
-@given(u'Test user is added')
-def given_user(context):
-    if context.mist_config['LOCAL']:
-        from mist.core.model import User, Plan
-        from mist.core.helpers import user_from_email
-        from mist.core.exceptions import UserNotFoundError
-        try:
-            user = user_from_email(context.mist_config['EMAIL'])
-        except UserNotFoundError:
-            user = User()
-            user.email = context.mist_config['EMAIL']
-            user.first_name = context.mist_config['NAME'].split()[0]
-            user.last_name = context.mist_config['NAME'].split()[1]
-            user.feedback.company_name = "mist.io"
-            user.create()
-
-        plan = Plan()
-        plan.title = 'Startup'
-        plan.machine_limit = 20
-        plan.isTrial = False
-        plan.started = time()
-        plan.expiration = time() + 60 * 60 * 24 * 15
-
-        with user.lock_n_load():
-            user.status = 'confirmed'
-            user.role = 'Admin'
-            user.plans = []
-            user.plans.append(plan)
-            user.set_password(context.mist_config['PASSWORD1'])
-            user.save()
-
-
 @step(u'I follow the link contained in the email sent at "{address}" with '
       u'subject "{subject}"')
 def follow_link_inside_email(context, address, subject):

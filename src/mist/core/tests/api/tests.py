@@ -15,7 +15,7 @@ from unittest import FunctionTestCase, TestCase, skip, TextTestRunner, \
 from mist.core.auth import oidstore
 from mist.core.tests.api.openidstoretest import testStore
 
-from mist.core.tests.gui.steps.user_access import given_user
+from mist.core.tests.gui.manage_users import add_user
 
 try:
     from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR, \
@@ -1100,7 +1100,7 @@ def test_mist_openid_store():
 
 
 test_functions = [
-    # test_mist_openid_store
+    test_mist_openid_store
 ]
 
 test_classes = [
@@ -1120,11 +1120,10 @@ def mist_core_tests():
 if __name__ == '__main__':
     MockContext = collections.namedtuple('MockContext', ['mist_config'])
     context = MockContext({'EMAIL': EMAIL, 'PASSWORD1': PASSWORD1})
-    given_user(context)
+    add_user(EMAIL, PASSWORD1, "", "")
     suite = mist_core_tests()
     runner = TextTestRunner(failfast=True)
     result = runner.run(suite)
-    given_user(context)
     if result.wasSuccessful():
         sys.exit(0)
     else:

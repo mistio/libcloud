@@ -2,7 +2,6 @@
 Feature: Machines
 
   Background:
-    Given Test user is added
     Given I am logged in to mist.core
 
   @machine-creation

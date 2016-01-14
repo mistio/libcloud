@@ -1,9 +1,6 @@
 @clouds
 Feature: Add second-tier clouds
 
-  Scenario:
-    Given Test user is added
-
   Scenario Outline: Add <provider> and create/reboot/destroy a Ubuntu 15.04 instance on it
     Given I am logged in to mist.core
     And "<provider>" cloud has been added

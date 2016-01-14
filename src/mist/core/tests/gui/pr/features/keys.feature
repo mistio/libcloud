@@ -2,7 +2,6 @@
 Feature: Actions for Keys
 
   Background:
-    Given Test user is added
     Given I am logged in to mist.core
     Given "EC2" cloud has been added
 

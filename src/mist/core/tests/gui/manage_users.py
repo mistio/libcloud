@@ -47,11 +47,24 @@ def delete_user(email):
     user.delete()
 
 
+class FixCreateUsersAction(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        if not values:
+            setattr(namespace, self.dest, True)
+        else:
+            setattr(namespace, self.dest, int(values[0]))
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
 
-    parser.add_argument('--create-users', default=0, type=int,
-                        help='Specify how many users you want to be created')
+    parser.add_argument('--create-users', nargs='?',
+                        action=FixCreateUsersAction,
+                        help='If you provide just a number then that many'
+                             'random users will be created. Otherwise you '
+                             'can provide users with the data argument'
+                             'or with a json document. If all are given'
+                             'then the json document overrides the number'
+                             'of user and data override the json document')
     parser.add_argument('--print-new-users', default=False, action='store_true',
                         help='Print new users to stdout')
     parser.add_argument('--clean-users', default=False, action='store_true',
@@ -61,14 +74,16 @@ if __name__ == '__main__':
                              'and create users first the json file will be '
                              'read and the old users deleted and then the new '
                              'users will be created')
-    parser.add_argument('--user-emails', nargs='+',
-                        help='Emails of users to be created. If this argument'
-                             'is provided then create users will be ignored')
-    parser.add_argument('--path-to-json', default='users.json',
+    parser.add_argument('--data', nargs='+',
+                        help='Data of users to be created. If data or a json '
+                             'are provided then these users are the ones that'
+                             'will be initialized. Data must be in the form '
+                             'email:password:first_name:last_name. Depending on'
+                             ' the action you can omit everything but the '
+                             'email')
+    parser.add_argument('--path-to-json', default=None,
                         help='Specify which file will be used for user actions')
     params = parser.parse_known_args()[0]
-
-    print params
 
     if params.create_users and params.clean_users:
         print "Duuude you really need to make a choice. Create or clean users?"
@@ -82,40 +97,53 @@ if __name__ == '__main__':
         print "Duuude you really need to make a choice. Delete or clean users?"
         sys.exit(-1)
 
-    if params.delete_users:
+    user_json = {}
+    if params.data:
+        for user_data in params.data:
+            email, password, first_name, last_name = user_data.split(':')
+            user_json[email] = {}
+            user_json[email]['first_name'] = first_name
+            user_json[email]['last_name'] = last_name
+            user_json[email]['password'] = password
+    elif params.path_to_json:
         fp = open(params.path_to_json, 'r')
         user_json = json.load(fp)
+        fp.close()
+    else:
+        if params.create_users and type(params.create_users) == int:
+            for i in range(int(params.create_users)):
+                first_name = names.get_first_name()
+                last_name = names.get_last_name()
+                email = '%s_%s@mist.io' % (first_name, last_name)
+                password = ''.join(random.choice(string.ascii_lowercase + string.digits) for _ in range(8))
+                add_user(email, password, first_name, last_name)
+                user_json[email] = {}
+                user_json[email]['first_name'] = first_name
+                user_json[email]['last_name'] = last_name
+                user_json[email]['password'] = password
+            else:
+                raise ValueError('No idea how many new users to create!')
+
+    if params.delete_users:
         for user in user_json:
             print "Deleting user %s" % user
             delete_user(user)
-        fp.close()
-        fp.open(params.path_to_json, 'w')
-        json.dump({}, fp)
-        fp.close()
         print "Users deleted!"
 
     if params.create_users:
-        fp = open(params.path_to_json, 'w')
-        user_json = {}
-        for i in range(int(params.create_users)):
-            first_name = names.get_first_name()
-            last_name = names.get_last_name()
-            email = '%s_%s@mist.io' % (first_name, last_name)
-            password = ''.join(random.choice(string.ascii_lowercase + string.digits) for _ in range(8))
+        for email in user_json.keys():
+            first_name = user_json[email]['first_name']
+            last_name = user_json[email]['last_name']
+            password = user_json[email]['password']
             add_user(email, password, first_name, last_name)
-            user_json['email'] = dict()
-            user_json['email']['first_name'] = first_name
-            user_json['email']['last_name'] = last_name
-            user_json['email']['password'] = password
         if params.print_new_users:
             print str(user_json)
-        json.dump(user_json, user_json)
+        if params.path_to_json:
+            fp = open(params.path_to_json, 'w')
+            json.dump(user_json, fp)
         print "Users created!"
 
     if params.clean_users:
-        fp = open(params.path_to_json, 'r')
-        user_json = json.load(fp)
         for user in user_json:
             clean_user(user)
-        fp.close()
         print "Users clean!"
