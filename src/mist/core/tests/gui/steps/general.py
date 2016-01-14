@@ -1,6 +1,4 @@
 from mist.io.tests.gui.features.steps.general import *
-from mist.core.helpers import user_from_email
-from mist.core.exceptions import UserNotFoundError
 
 from time import time, sleep
 from selenium.common.exceptions import NoSuchElementException

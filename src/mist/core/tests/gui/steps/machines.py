@@ -17,47 +17,14 @@ comparisons = {"==": lambda x,y: x == y,
                }
 
 
-@when(u'I remove previous tags')
-def remove_previous_tags(context):
-    tags_popup = context.browser.find_element_by_id("machine-tags-popup")
-    tags_list = tags_popup.find_element_by_class_name("ui-listview")
-
-    tags = tags_list.find_elements_by_tag_name("button")
-
-    if tags:
-        for tag in tags:
-            tag.click()
-            sleep(10)
-    return
-
-
-@when(u'I fill in the "{text}" tag name')
-def fill_tag_name(context, text):
-    tags_popup = context.browser.find_element_by_id("machine-tags-popup")
-    tag_field = tags_popup.find_element_by_tag_name("input")
-
-    tag_field.send_keys(text)
-    return
-
-
-@then(u'"{machine_name}" should have the "{tag_name}" tag')
-def assert_tag_added(context, machine_name, tag_name):
-    machine = get_machine(context, machine_name)
-
-    if tag_name in safe_get_element_text(machine):
-        return
-    else:
-        assert False, u'%s machine has no %s tag' % (machine_name, tag_name)
-
-
-@when(u'I fill "{value}" as rule value')
+@step(u'I fill "{value}" as rule value')
 def rule_value(context, value):
     value_input = context.browser.find_element_by_class_name("rule-value")
     value_input.send_keys(u'\ue003')
     value_input.send_keys(value)
 
 
-@when(u'I focus on the "{name}" button')
+@step(u'I focus on the "{name}" button')
 def focus_on_add_rule(context, name):
     if context.mist_config.get(name):
         name = context.mist_config[name]
@@ -99,7 +66,7 @@ def wait_graphs_to_appear(context):
         raise TimeoutException("No graphs have appeared after 200 seconds")
 
 
-@when(u'I focus on the "{graph_title}" graph')
+@step(u'I focus on the "{graph_title}" graph')
 def focus_on_a_graph(context, graph_title):
     graphs = context.browser.find_elements_by_class_name('graph')
     graph_title = graph_title.lower()
@@ -141,7 +108,7 @@ def wait_for_graph_to_appear(context, graph_title, seconds):
                   % (graph_title, seconds)
 
 
-@then(u'"{graph_title}" graph should have value {operator} {target_value} '
+@step(u'"{graph_title}" graph should have value {operator} {target_value} '
       u'within {seconds} seconds')
 def watch_graph_value(context, graph_title, operator, target_value, seconds):
     """
@@ -181,7 +148,7 @@ def watch_graph_value(context, graph_title, operator, target_value, seconds):
     assert False, 'Graph did not get a valid value after %s seconds' % seconds
 
 
-@when(u'I give a "{name}" name for my custom metric')
+@step(u'I give a "{name}" name for my custom metric')
 def fill_metric_mame(context,name):
     textfield = context.browser.find_element_by_id("custom-plugin-name")
     my_metric_name = name
@@ -189,7 +156,7 @@ def fill_metric_mame(context,name):
         textfield.send_keys(letter)
 
 
-@when(u'I give a default script for python script')
+@step(u'I give a default script for python script')
 def fill_default_script(context):
     textfield = context.browser.find_element_by_id("custom-plugin-script")
     textfield.clear()
@@ -208,7 +175,7 @@ def fill_default_script(context):
         textfield.send_keys(letter)
 
 
-@when(u'I remove previous rules')
+@step(u'I remove previous rules')
 def remove_previous_rules(context):
     previous_rules = context.browser.find_elements_by_class_name('rule-box')
     rule_length = len(previous_rules)
@@ -232,7 +199,7 @@ def remove_previous_rules(context):
         rule_length = len(previous_rules)
 
 
-@then(u'there should be a gap in the "{graph_title}" graph within {seconds}'
+@step(u'there should be a gap in the "{graph_title}" graph within {seconds}'
       u' seconds')
 def check_for_data_gaps(context, graph_title, seconds):
     graph_title = graph_title.lower()
@@ -261,7 +228,7 @@ def check_for_data_gaps(context, graph_title, seconds):
     assert gap_found, "No gap in data after %s seconds" % seconds
 
 
-@then(u'I delete the "{graph_title}" graph')
+@step(u'I delete the "{graph_title}" graph')
 def delete_a_graph(context, graph_title):
     graph_title = graph_title.lower()
     graph_to_watch = None
@@ -289,14 +256,14 @@ def delete_a_graph(context, graph_title):
     assert False, "Graph %s has not disappeared after 20 seconds" % graph_title
 
 
-@then(u'I wait until {name} machine from {provider} provider to disappeared within {seconds} seconds')
+@step(u'I wait for max {seconds} seconds for "{name}" machine from "{provider}"'
+      u' to disappear')
 def check_machine_deletion(context, name, provider, seconds):
     if provider == "EC2":
-        context.execute_steps(u'Then %s machine state should be "terminated" within %s seconds' %(name,seconds) )
-
+        context.execute_steps(u'Then %s machine state should be "terminated"'
+                              u' within %s seconds' % (name, seconds))
     else:
         machines_elements = context.browser.find_elements_by_css_selector('#machine-list-container li .machine-name')
-        #list with machine's names
         machines_names_list = [safe_get_element_text(machine_element) for machine_element in machines_elements]
         end_time = time() + int(seconds)
         while time() < end_time:

@@ -51,6 +51,6 @@ Feature: Test all possible Images and clouds
     Then I expect for buttons inside "dialog-popup" to be clickable within max 8 seconds
     And  I click the button "Yes"
     Then I expect for "dialog-popup" popup to disappear within max 4 seconds
-    And I wait until "MP_NEW_MACHINE_NAME" machine from "MP_PROVIDER_TO_TEST" provider to disappeared within 90 seconds
+    And I wait for max 90 seconds for "MP_NEW_MACHINE_NAME" machine from "MP_PROVIDER_TO_TEST" to disappear
     Then I wait for 5 seconds
     And I add the machine to the db as successfuly tested
