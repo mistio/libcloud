@@ -2,6 +2,8 @@ import logging
 import urlparse
 import etcd
 import ast
+import socket
+import struct
 
 
 # import constants from io
@@ -24,9 +26,16 @@ except IOError:
 except Exception as exc:
     log.error("Error parsing settings py: %r", exc)
 
-ETCD_URI = settings.get("ETCD_URI", "")
+ETCD_BACKEND = settings.get("ETCD_BACKEND", False)
 
-ETCD_EXISTS = False
+def get_default_gateway_ip():
+    with open("/proc/net/route") as fh:
+        for line in fh:
+            fields = line.strip().split()
+            if fields[1] != '00000000' or not int(fields[3], 16) & 2:
+                continue
+
+            return socket.inet_ntoa(struct.pack("<L", int(fields[2], 16)))
 
 def etcd_get(client, key, default_value, type='string'):
     try:
@@ -44,12 +53,17 @@ def etcd_get(client, key, default_value, type='string'):
 
     return key
 
-try:
-    client = etcd.Client(ETCD_URI, port=2379)
-    machines = client.machines
-    ETCD_EXISTS = True
-except:
-    pass
+if ETCD_BACKEND:
+    ETCD_URI = get_default_gateway_ip()
+    try:
+        client = etcd.Client(ETCD_URI, port=2379)
+        machines = client.machines
+        ETCD_EXISTS = True
+    except:
+        ETCD_EXISTS = False
+        pass
+else:
+    ETCD_EXISTS = False
 
 if ETCD_EXISTS:
     CORE_URI = etcd_get(client, 'CORE_URI', "http://localhost:8000")
