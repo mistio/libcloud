@@ -1,12 +1,5 @@
-#!/bin/sh
+#!/bin/bash
 
-uwsgi --uid root \
-      --master \
-      --master-as-root \
-      --processes 4 \
-      --die-on-term \
-      --http-socket 0.0.0.0:80 \
-      --module 'django.core.handlers.wsgi:WSGIHandler()' \
-      --chdir /opt/graphite/webapp \
-      --harakiri 120 \
-      --max-requests 50
+chown _graphite:_graphite /var/lib/graphite/graphite.db
+graphite-build-search-index
+uwsgi --ini /etc/uwsgi/uwsgi.ini

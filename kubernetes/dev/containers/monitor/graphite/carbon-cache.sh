@@ -1,3 +1,3 @@
 #!/bin/bash
 
-/opt/graphite/bin/carbon-cache.py --nodaemon start
+carbon-cache --debug --config=/etc/carbon/carbon.conf start
