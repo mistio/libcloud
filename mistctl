@@ -119,6 +119,10 @@ def init_environment(env, interactive=False, pull=False, update_k8s=False, monit
     print "==> Visit Mist.io at:"
     print "==> %shttp://%s:30080%s" % (ATTENTION, IP, END)
     print "==> To initialize admin user: %s./mistctl dbinit%s" % (ATTENTION, END)
+
+    if monitoring:
+        print "==> Visit graphite-web interface:"
+        print "==> %shttp://%s:30082%s" % (ATTENTION, IP, END)
     print FOOTER
 
     sys.exit(0)

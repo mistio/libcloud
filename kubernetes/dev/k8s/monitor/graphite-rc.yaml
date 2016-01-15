@@ -19,9 +19,6 @@ spec:
       containers:
         - name: carbon-cache
           image: quay.io/mistops/graphite
-          env:
-          - name: DJANGO_SETTINGS_MODULE
-            value: graphite.settings
           command: ["sh", "/carbon-cache.sh"]
           ports:
             - containerPort: 2003
@@ -29,17 +26,14 @@ spec:
             - containerPort: 7002
           volumeMounts:
             - name: storage
-              mountPath: /opt/graphite/storage/whisper
+              mountPath: /var/lib/graphite/whisper
         - name: graphite-web
           image: quay.io/mistops/graphite
-          env:
-          - name: DJANGO_SETTINGS_MODULE
-            value: graphite.settings
           command: ["sh", "/graphite-web.sh"]
           ports:
-            - containerPort: 80
+            - containerPort: 8000
           volumeMounts:
             - name: storage
-              mountPath: /opt/graphite/storage/whisper
+              mountPath: /var/lib/graphite/whisper
       imagePullSecrets:
         - name: quaykey
