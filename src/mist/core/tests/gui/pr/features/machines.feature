@@ -56,6 +56,7 @@ Feature: Machines
     Then I expect for "key-generate-loader" loader to finish within max 10 seconds
     When I click the "Add" button inside the "Add key" popup
     Then I expect for "key-add-popup" popup to disappear within max 4 seconds
+    And I type "touch ~/kati" in input with id "create-machine-script"
     And I click the button "Enable Monitoring"
     When I click the "Launch" button inside the "Create Machine" panel
     Then I expect for "create-machine" panel to disappear within max 4 seconds
