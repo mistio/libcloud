@@ -34,12 +34,17 @@ def add_user(email, password, first_name, last_name):
 
 def clean_user(email):
     log.info("Cleaning user %s" % email)
-    # import ipdb
-    # ipdb.set_trace()
     user = user_from_email(email)
     with user.lock_n_load():
         for key in user.clouds.keys():
             del user.clouds[key]
+        for key in user.keypairs.keys():
+            del user.keypairs[key]
+        for key in user.rules.keys():
+            del user.rules[key]
+        for key in user.rules.keys():
+            del user.rules[key]
+        user.rule_counter = 0
         user.save()
 
 
