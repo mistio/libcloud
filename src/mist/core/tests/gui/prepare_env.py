@@ -1,3 +1,4 @@
+import os
 import sys
 import argparse
 
@@ -65,7 +66,6 @@ if __name__ == '__main__':
     cleanup_list = []
     argument_cleanup_list(parser, cleanup_list, '--email', default=None)
     argument_cleanup_list(parser, cleanup_list, '--name', default=None)
-    argument_cleanup_list(parser, cleanup_list, '--local', default=None)
     argument_cleanup_list(parser, cleanup_list, '--password1', default=None)
     argument_cleanup_list(parser, cleanup_list, '--password2', default=None)
     argument_cleanup_list(parser, cleanup_list, '--mist-url', default=None)
@@ -76,6 +76,7 @@ if __name__ == '__main__':
     argument_cleanup_list(parser, cleanup_list, '--browser-flavor', default=None)
     # maybe this could be used to add the eggs inside a container
     argument_cleanup_list(parser, cleanup_list, '--mist-dir', default=None)
+    argument_cleanup_list(parser, cleanup_list, '--xvfb-display', default=None)
 
     args = parser.parse_known_args()[0]
     # print "Args submitted: " + str(args)
@@ -84,6 +85,9 @@ if __name__ == '__main__':
     args_to_be_cleaned = sys.argv[1:]
     clean_args(args_to_be_cleaned, cleanup_list)
     # print "Args to be passed on to behave:" + str(args_to_be_cleaned)
+
+    if args.xvfb_display:
+        os.environ['DISPLAY'] = ':%s.0' % args.xvfb_display
 
     import behave.__main__
     sys.exit(behave.__main__.main(args_to_be_cleaned))
