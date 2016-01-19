@@ -8,13 +8,15 @@ RUN apt-get install -y python
 RUN apt-get install -y xvfb
 RUN apt-get install -y google-chrome-stable
 
-ENV DISPLAY=:1.0
-ENV TEST_SETTINGS_OVERRIDE=""
-ENV MIST_DIR=/mnt/mist.core
-ENV OUTFILE=""
-ENV STOP="--stop"
-ENV TAGS="--tags=clouds"
-ENV TAGS="--tags=clouds"
-ENV TEST_DIR="stress"
+ENV TEST_SETTINGS_OVERRIDE ""
+ENV MIST_DIR /mnt/mist.core
+ENV OUTFILE ""
+ENV STOP "--stop"
+ENV TAGS ""
+ENV TEST_TYPE "pr"
+ENV PREP_ENV ""
+ENV XVFB_NUM 1
+ENV PREP_XVFB ""
+ENV SED_REGEX "s/\s/\s/g"
 WORKDIR /mnt/mist.core
-#ENTRYPOINT ( Xvfb :1 -screen 0 1024x768x24 & ) && ./bin/cloudpy src/mist/core/tests/gui/prepare_env.py -- -k $STOP $OUTFILE $TAGS /mnt/mist.core/src/mist/core/tests/gui/$TEST_DIR/features
+ENTRYPOINT ( Xvfb :$XVFB_NUM -screen 0 1024x768x24 & ) && ( cat bin/cloudpy | sed 's/home\/paul\/mist/mnt/g' | python - src/mist/core/tests/gui/prepare_env.py -- $PREP_ENV -k $STOP $TAGS $OUTFILE src/mist/core/tests/gui/$TEST_TYPE/features/ )
