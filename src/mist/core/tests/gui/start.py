@@ -3,6 +3,7 @@
 import os
 import sys
 import json
+import select
 import argparse
 import subprocess
 
@@ -34,38 +35,80 @@ def print_output_to_log(proc, fp, close_stream=True):
         fp.close()
 
 
-def start_docker_container(docker_image_name, user_email, user_pass1,
-                           mist_url, tags, mount_dir, outfile=None):
+def prepare_docker_command(docker_image_name, mist_dir,
+                           network_type='bridge', tags=None, email=None,
+                           user_password1=None, user_password2=None,
+                           name=None, mist_url=None, js_console_log=None,
+                           webdriver_log=None, test_output_log=None,
+                           screenshot_path=None, browser_flavor=None,
+                           test_type='pr', xvfb=1):
+    command = 'docker run -v=%s:/mnt/mist.core ' \
+              '--net="%s" ' % (mist_dir, network_type)
 
-    dkr_com = 'docker run -v=%s:/mnt/mist.core ' \
-              '--net="bridge" ' \
-              '-e="USER_EMAIL=%s" ' \
-              '-e="USER_PASS_1=%s" ' \
-              '-e="MIST_URL=%s" ' \
-              '-e="MODE=--multi-run" ' \
-              '-e="LOCAL=--no-local" ' \
-              '-e="TAGS=%s" ' % (mount_dir, user_email, user_pass1,
-                                 mist_url, tags)
-    if outfile:
-        dkr_com += '-e="OUTFILE=--outfile=%s" ' % outfile
+    if tags:
+        command += '-e TAGS=\"--tags=%s\" ' % tags
 
-    dkr_com += '-it %s' % docker_image_name
+    sed_dir = mist_dir.replace('/', '\/').replace('.', '\.').replace(' ', '\ ')
+    command += "-e SED_REGEX 's/%s/\/mnt\/mist\.core/g' " % sed_dir
+    prepare_environment = ''
+    # cat bin/cloudpy | sed 's/\/home\/paul\/mist\/mist\.core/\/mnt\/mist\.core/g'
 
-    print "\nExecuting :\n%s" % dkr_com
+    if email:
+        prepare_environment += '--email %s ' % email
 
-    p = subprocess.Popen(split(dkr_com),
-                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if name:
+        prepare_environment += '--name %s ' % name
 
-    if outfile:
-        fp = open(outfile, 'a')
-    else:
-        fp = sys.stdout
+    if user_password1:
+        prepare_environment += '--user-password1 %s ' % user_password1
 
-    thr = Thread(target=print_output_to_log, args=(p, fp, user_email))
-    thr.daemon = True
-    thr.start()
-    processes.append(p)
-    threads.append(thr)
+    if user_password2:
+        prepare_environment += '--user-password2 %s ' % user_password2
+
+    if mist_url:
+        prepare_environment += '--mist-url %s ' % mist_url
+
+    if js_console_log:
+        prepare_environment += '--js-console-log %s ' % os.path.join('/mnt/mist.core', js_console_log)
+
+    if webdriver_log:
+        prepare_environment += '--webdriver-log %s ' % os.path.join('/mnt/mist.core', webdriver_log)
+
+    if screenshot_path:
+        prepare_environment += '--screenshot-path %s ' % os.path.join('/mnt/mist.core', screenshot_path)
+
+    if browser_flavor:
+        prepare_environment += '--browser-flavor %s ' % browser_flavor
+
+    if test_output_log:
+        command += '-e OUTFILE=\"--outfile=%s\" ' % test_output_log
+
+    if xvfb:
+        command += '-e XVFB_NUM %s ' % xvfb
+        command += '-e PREP_XVFB=\"--xvfb-display %s\" ' % xvfb
+
+    command += '-e TEST_TYPE=%s ' % test_type
+
+    if prepare_environment:
+        command += '-e PREP_ENV %s' % prepare_environment
+
+    command += '-it %s' % docker_image_name
+
+    return command
+
+
+def execute_command(command, get_output=False):
+
+    print "\nExecuting :\n%s" % command
+
+    # p = subprocess.Popen(split(command),
+    #                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+
+    # thr = Thread(target=print_output_to_log, args=(p, fp, user_email))
+    # thr.daemon = True
+    # thr.start()
+    # processes.append(p)
+    # threads.append(thr)
 
 
 def check_user_file(path_to_json, min_num_of_users):
@@ -93,6 +136,10 @@ def poll_until_timeout(command, proc, timeout=10):
                   "Exiting\n" % (command, timeout))
             sys.exit(1)
     return return_code
+
+
+def fix_dir(d):
+    return d.replace('.', '\.').replace(' ', '\ ')
 
 
 def subprocess_pipeline(commands, print_pipeline_steps=False):
@@ -139,26 +186,21 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Start multiple containerized"
                                                  " behave tests")
 
-    parser.add_argument('--user-pass1',
-                        help="The user password")
-    parser.add_argument('--mist-url',
-                        default="http://localhost:8000",
+    parser.add_argument('--mist-url', default=None, required=False,
                         help="The url to the mist instance to be tested")
     parser.add_argument('--log-dir', default='var/log',
-                        help="Path to the directory where the "
-                             "logs will be stored")
-    parser.add_argument('--tags',
+                        help="Path to the directory where the logs will be "
+                             "stored")
+    parser.add_argument('--tags', required=False, default=None,
                         help="Scenario and feature tags that will be executed. "
                              "If it is empty then all the tests in the "
                              "directory will be executed")
-    parser.add_argument('--timeout', default=0,
-                        help="Time between executions of tests for users")
-    parser.add_argument('--docker-img',
-                        default='docker-behave',
+    parser.add_argument('--run-tags-in-parallel', required=False,
+                        default=False, action='store_true',
+                        help="Run each tag in it's own container")
+    parser.add_argument('--docker-img', default='docker-behave', required=False,
                         help="Tag of the docker image to be executed")
-    parser.add_argument('--test-users', default=1,
-                        type=int, help="Number of test users. Defaults to 1.")
-    parser.add_argument('--mount-dir', dest='mount_dir', default=os.getcwd(),
+    parser.add_argument('--mount-dir', default=os.getcwd(), required=False,
                         help="The directory with the mist.core code that will "
                              "be mounted to the docker container. If not "
                              "provided it defaults to the current working "
@@ -168,25 +210,26 @@ if __name__ == '__main__':
                         help="If set, the program will try to build the docker "
                              "image even if it already exists")
     parser.add_argument('--dkr-img-path', dest='docker_image_path',
-                        default='src/mist/core/tests/gui/stress/',
+                        default='src/mist/core/tests/gui/',
                         help="Path to the Dockerfile")
     parser.add_argument('--user-json-path', required=False,
                         help="Path to a json file with users that will be used "
                              "to extract emails and credentials")
-    parser.add_argument('--emails', required=False,
+    parser.add_argument('--users', required=False, nargs='+',
                         help="Coma separated list of emails to be used as test"
                              " user emails. If you pass this argument then you"
                              " don't need to pass explicitly the number of "
                              "users")
+    parser.add_argument('--user', required=False,
+                        help="User that will be used for running tags in "
+                             "parallel. Only one user can be supplied and "
+                             "should be given in the form email:password1:"
+                             "password2:name. Any of the fields"
+                             "can be missing except the email")
+    parser.add_argument('--show-output', required=False, default=False,
+                        action='store_true')
 
     params = parser.parse_known_args(sys.argv[1:])[0]
-
-    if not params.user_pass1:
-        raise ValueError('No password given')
-
-    if int(params.timeout) < 0:
-        raise ValueError('Timeout must be an integer with value greater or'
-                         ' equal to zero')
 
     dkr_images = subprocess_pipeline(['docker images',
                                       'grep "%s"' % params.docker_img,
@@ -211,27 +254,82 @@ if __name__ == '__main__':
 
     print "\nDocker image %s is ready!" % params.docker_img
 
-    if params.user_json_path:
-        user_json = check_user_file(params.user_json_path, params.test_users)
+    # import ipdb
+    # ipdb.set_trace()
 
-    for i in range(params.test_users):
-        user_email = 'pavlos-test-%d@mist.io' % i
-        start_docker_container(params.docker_img,
-                               user_email,
-                               params.user_pass1,
-                               params.mist_url,
-                               params.tags,
-                               params.mount_dir,
-                               outfile=os.path.join(params.log_dir, 'docker_test_%s.log' % user_email))
-        if params.timeout:
-            sleep(int(params.timeout))
+    if params.run_tags_in_parallel:
+        if params.user:
+            email, password1, password2, name = params.user.split(':')
+        else:
+            email, password1, password2, name = [''] * 4
+        tags = params.tags.split(',')
+        xvfb = 1
+        for tag in tags:
+            kwargs = {
+                'network_type': 'host',
+                'tags': tag,
+                'email': email,
+                'user_password1': password1,
+                'user_password2': password2,
+                'name': name,
+                'mist_url': params.mist_url,
+                'js_console_log': os.path.join(params.log_dir, 'js.console.%s.log' % email if email else 'js.console.log'),
+                'webdriver_log': os.path.join(params.log_dir, 'webdriver.%s.log' % email if email else 'webdriver.log'),
+                'test_output_log': os.path.join(params.log_dir, 'docker_test_%s.log' % tag) if params.show_output else '',
+                'screenshot_path': os.path.join(params.log_dir, 'test.%s.png' % email if email else 'test.png'),
+                'browser_flavor': '',
+                'xvfb': xvfb
+            }
+            command = prepare_docker_command(params.docker_img,
+                                             params.mount_dir,
+                                             **kwargs)
 
-    print "Waiting for test processes to finish"
-    for process in processes:
-        process.wait()
+            print command
 
-    print "Waiting for threads to join"
-    for t in threads:
-        t.join()
+            xvfb += 1
+            # start_docker_container(params.docker_img,
+            #                        user_email,
+            #                        params.user_pass1,
+            #                        params.mist_url,
+            #                        params.tags,
+            #                        params.mount_dir,
+            #                        outfile=os.path.join(params.log_dir,
+            #                                             'docker_test_%s.log' % user_email))
+
+
+    # users = {}
+    #
+    # if params.users:
+    #     for user in params.users:
+    #         email, password1, password2, first_name, last_name = user.split(':')
+    #         users[email]['password1'] = password1
+    #         users[email]['password2'] = password2
+    #         users[email]['first_name'] = first_name
+    #         users[email]['last_name'] = last_name
+
+    # print users
+
+    # if params.user_json_path:
+    #     user_json = check_user_file(params.user_json_path, params.test_users)
+    #
+    # for i in range(params.test_users):
+    #     user_email = 'pavlos-test-%d@mist.io' % i
+    #     start_docker_container(params.docker_img,
+    #                            user_email,
+    #                            params.user_pass1,
+    #                            params.mist_url,
+    #                            params.tags,
+    #                            params.mount_dir,
+    #                            outfile=os.path.join(params.log_dir, 'docker_test_%s.log' % user_email))
+    #     if params.timeout:
+    #         sleep(int(params.timeout))
+
+    # print "Waiting for test processes to finish"
+    # for process in processes:
+    #     process.wait()
+    #
+    # print "Waiting for threads to join"
+    # for t in threads:
+    #     t.join()
 
     sys.exit(0)
