@@ -1,38 +1,52 @@
-#!/home/paul/mist/mist.core/bin/python
-
 import os
 import sys
 import json
-import select
 import argparse
 import subprocess
 
 from time import sleep, time
 from shlex import split
-from threading import Thread
+from threading import Thread, Lock
 
 processes = list()
 threads = list()
 
+lock = Lock()
+last_thread_print = ''
 
-def print_output_to_log(proc, fp, close_stream=True):
-    fp.write("\n\n<<<+++++++++++++++++++++++++++++++++"
-             "+++++++++++++++++++++++++++++++++>>>\n\n")
+
+def handle_proc_output(proc, fps=list(), close_stream=True,
+                       tail_output=False, identifier=None):
     while True:
         output = proc.stdout.readline()
         if output == '' and proc.poll() is not None:
             break
         if output:
+            if output.find('\r') != -1:
+                print("Output is: %s" % output)
+                print("CR is in pos %s" % output.find('\r'))
             if len(output) > 4 and ord(output[0]) == 27 \
                     and ord(output[1]) == 91 and ord(output[2]) == 50 \
                     and ord(output[3]) == 65:
-                fp.write(output[4:])
+                for fp in fps:
+                    fp.write(output[4:])
+                    fp.flush()
+                if tail_output:
+                    lock.acquire()
+                    if last_thread_print != identifier:
+                        last_thread_print = identifier
+                        sys.stdout.write('\nOutput from %s container:\n' % identifier)
+                        sys.stdout.write(output)
+                        sys.stdout.flush()
+                    lock.release()
             else:
-                fp.write(output)
-            fp.flush()
+                for fp in fps:
+                    fp.write(output)
+                    fp.flush()
     proc.stdout.close()
     if close_stream:
-        fp.close()
+        for fp in fps:
+            fp.close()
 
 
 def prepare_docker_command(docker_image_name, mist_dir,
@@ -49,9 +63,8 @@ def prepare_docker_command(docker_image_name, mist_dir,
         command += '-e TAGS=\"--tags=%s\" ' % tags
 
     sed_dir = mist_dir.replace('/', '\/').replace('.', '\.').replace(' ', '\ ')
-    command += "-e SED_REGEX 's/%s/\/mnt\/mist\.core/g' " % sed_dir
+    command += "-e SED_REGEX=\"'s/%s/\/mnt\/mist\.core/g'\" " % sed_dir
     prepare_environment = ''
-    # cat bin/cloudpy | sed 's/\/home\/paul\/mist\/mist\.core/\/mnt\/mist\.core/g'
 
     if email:
         prepare_environment += '--email %s ' % email
@@ -80,35 +93,38 @@ def prepare_docker_command(docker_image_name, mist_dir,
     if browser_flavor:
         prepare_environment += '--browser-flavor %s ' % browser_flavor
 
-    if test_output_log:
-        command += '-e OUTFILE=\"--outfile=%s\" ' % test_output_log
-
     if xvfb:
-        command += '-e XVFB_NUM %s ' % xvfb
-        command += '-e PREP_XVFB=\"--xvfb-display %s\" ' % xvfb
+        prepare_environment += '--xvfb-display %s ' % xvfb
+        command += '-e XVFB_NUM=%s ' % xvfb
 
-    command += '-e TEST_TYPE=%s ' % test_type
+    if test_output_log:
+        command += '-e OUTFILE=\"-o %s\" ' % os.path.join('/mnt/mist.core', test_output_log)
+
+    command += '-e TEST_TYPE=\"%s\" ' % test_type
 
     if prepare_environment:
-        command += '-e PREP_ENV %s' % prepare_environment
+        command += '-e PREP_ENV="%s" ' % prepare_environment
 
     command += '-it %s' % docker_image_name
 
     return command
 
 
-def execute_command(command, get_output=False):
+def execute_command(command, fps=list(), tail_output=False, identifier=None):
 
     print "\nExecuting :\n%s" % command
 
-    # p = subprocess.Popen(split(command),
-    #                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    proc = subprocess.Popen(split(command),
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
-    # thr = Thread(target=print_output_to_log, args=(p, fp, user_email))
-    # thr.daemon = True
-    # thr.start()
-    # processes.append(p)
-    # threads.append(thr)
+    thr = Thread(target=handle_proc_output,
+                 args=[proc],
+                 kwargs={'fps': fps, 'tail_output': tail_output,
+                         'identifier': identifier})
+    thr.daemon = True
+    thr.start()
+    processes.append(proc)
+    threads.append(thr)
 
 
 def check_user_file(path_to_json, min_num_of_users):
@@ -226,7 +242,7 @@ if __name__ == '__main__':
                              "should be given in the form email:password1:"
                              "password2:name. Any of the fields"
                              "can be missing except the email")
-    parser.add_argument('--show-output', required=False, default=False,
+    parser.add_argument('--tail-output', required=False, default=False,
                         action='store_true')
 
     params = parser.parse_known_args(sys.argv[1:])[0]
@@ -273,10 +289,10 @@ if __name__ == '__main__':
                 'user_password2': password2,
                 'name': name,
                 'mist_url': params.mist_url,
-                'js_console_log': os.path.join(params.log_dir, 'js.console.%s.log' % email if email else 'js.console.log'),
-                'webdriver_log': os.path.join(params.log_dir, 'webdriver.%s.log' % email if email else 'webdriver.log'),
-                'test_output_log': os.path.join(params.log_dir, 'docker_test_%s.log' % tag) if params.show_output else '',
-                'screenshot_path': os.path.join(params.log_dir, 'test.%s.png' % email if email else 'test.png'),
+                'js_console_log': os.path.join(params.log_dir, 'js.console.%s.log' % tag),
+                'webdriver_log': os.path.join(params.log_dir, 'webdriver.%s.log' % tag),
+                'test_output_log': os.path.join(params.log_dir, 'docker_test_%s.log' % tag), # if params.show_output else '',
+                'screenshot_path': os.path.join(params.log_dir, 'test.%s.png' % tag),
                 'browser_flavor': '',
                 'xvfb': xvfb
             }
@@ -284,17 +300,10 @@ if __name__ == '__main__':
                                              params.mount_dir,
                                              **kwargs)
 
-            print command
-
             xvfb += 1
-            # start_docker_container(params.docker_img,
-            #                        user_email,
-            #                        params.user_pass1,
-            #                        params.mist_url,
-            #                        params.tags,
-            #                        params.mount_dir,
-            #                        outfile=os.path.join(params.log_dir,
-            #                                             'docker_test_%s.log' % user_email))
+            execute_command(command,
+                            tail_output=params.tail_output,
+                            identifier=tag)
 
 
     # users = {}
@@ -328,8 +337,8 @@ if __name__ == '__main__':
     # for process in processes:
     #     process.wait()
     #
-    # print "Waiting for threads to join"
-    # for t in threads:
-    #     t.join()
+    print "Waiting for threads to join"
+    for t in threads:
+        t.join()
 
     sys.exit(0)
