@@ -16,7 +16,6 @@ ENV TAGS ""
 ENV TEST_TYPE "pr"
 ENV PREP_ENV ""
 ENV XVFB_NUM 1
-ENV PREP_XVFB ""
 ENV SED_REGEX "s/\s/\s/g"
 WORKDIR /mnt/mist.core
 ENTRYPOINT ( Xvfb :$XVFB_NUM -screen 0 1024x768x24 & ) && ( cat bin/cloudpy | sed 's/home\/paul\/mist/mnt/g' | python - src/mist/core/tests/gui/prepare_env.py -- $PREP_ENV -k $STOP $TAGS $OUTFILE src/mist/core/tests/gui/$TEST_TYPE/features/ )
