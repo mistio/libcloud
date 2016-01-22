@@ -3,6 +3,7 @@ Feature: Machines
 
   Scenario: Create machine from Panel and from Image
     Given I am logged in to mist.core
+    Given "EC2" cloud has been added
     When I visit the Images page after the counter has loaded
     Then there should be starred Images
     When I search for the "ubuntu" Image
@@ -133,7 +134,25 @@ Feature: Machines
     When I clear the machines search bar
     Then I search for the "second" Machine
     And "second" machine state should be "terminated" within 200 seconds
-    When I choose the "second" machine
+
+    When I clear the machines search bar
+    And I click the button by "select-machines-btn" id_name
+    Then I expect for "select-machines-popup-popup" popup to appear within max 5 seconds
+    When I click the button "Name"
+    And I click the button "None"
+    And I check the sorting by "name"
+    Then I expect for "select-machines-btn" to be clickable within max 2 seconds
+    When I click the button by "select-machines-btn" id_name
+    Then I expect for "select-machines-popup-popup" popup to appear within max 5 seconds
+    When I click the button "STATE"
+    And I click the button "NONE"
+    And I check the sorting by "state"
+    Then I expect for "select-machines-btn" to be clickable within max 10 seconds
+    When I click the button by "select-machines-btn" id_name
+    Then I expect for "select-machines-popup-popup" popup to appear within max 5 seconds
+    When I click the button "Cloud"
+    And I click the button "None"
+    And I check the sorting by "cloud"
 
     When I click the button "Home"
     Then I expect for "home-page" page to appear within max 4 seconds
@@ -152,4 +171,5 @@ Feature: Machines
     When I click the button "Yes"
     Then I expect for "dialog-popup" popup to disappear within max 4 seconds
     And "second_machine_key" key should be deleted
+
     When I wait for 4 seconds
