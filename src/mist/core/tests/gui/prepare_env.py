@@ -74,6 +74,7 @@ if __name__ == '__main__':
     argument_cleanup_list(parser, cleanup_list, '--test-output-log', default=None)
     argument_cleanup_list(parser, cleanup_list, '--screenshot-path', default=None)
     argument_cleanup_list(parser, cleanup_list, '--browser-flavor', default=None)
+    argument_cleanup_list(parser, cleanup_list, '--local', default=None)
     # maybe this could be used to add the eggs inside a container
     argument_cleanup_list(parser, cleanup_list, '--mist-dir', default=None)
     argument_cleanup_list(parser, cleanup_list, '--xvfb-display', default=None)
@@ -81,13 +82,15 @@ if __name__ == '__main__':
     args = parser.parse_known_args()[0]
     # print "Args submitted: " + str(args)
     update_test_settings(args, cleanup_list)
+
+    if args.xvfb_display:
+        print("Exporting DISPLAY variable(%s)" % args.xvfb_display)
+        os.environ['DISPLAY'] = ':%s.0' % args.xvfb_display
+
     # Make sure to remove my args before handing over to the behave main
     args_to_be_cleaned = sys.argv[1:]
     clean_args(args_to_be_cleaned, cleanup_list)
     # print "Args to be passed on to behave:" + str(args_to_be_cleaned)
-
-    if args.xvfb_display:
-        os.environ['DISPLAY'] = ':%s.0' % args.xvfb_display
 
     import behave.__main__
     sys.exit(behave.__main__.main(args_to_be_cleaned))
