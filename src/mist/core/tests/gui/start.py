@@ -17,32 +17,43 @@ last_thread_print = ''
 
 def handle_proc_output(proc, fps=list(), close_stream=True,
                        tail_output=False, identifier=None):
+    global last_thread_print
+    # output_buffer = []
     while True:
         output = proc.stdout.readline()
-        if output == '' and proc.poll() is not None:
-            break
+        # output_buffer.append(output)
         if output:
-            if output.find('\r') != -1:
-                print("Output is: %s" % output)
-                print("CR is in pos %s" % output.find('\r'))
-            if len(output) > 4 and ord(output[0]) == 27 \
-                    and ord(output[1]) == 91 and ord(output[2]) == 50 \
-                    and ord(output[3]) == 65:
-                for fp in fps:
-                    fp.write(output[4:])
-                    fp.flush()
-                if tail_output:
-                    lock.acquire()
-                    if last_thread_print != identifier:
-                        last_thread_print = identifier
-                        sys.stdout.write('\nOutput from %s container:\n' % identifier)
-                        sys.stdout.write(output)
-                        sys.stdout.flush()
-                    lock.release()
-            else:
-                for fp in fps:
-                    fp.write(output)
-                    fp.flush()
+            # if tail_output and output.find('\r') != -1:
+            #     print("Output is: %s" % output)
+            #     print("CR is in pos %s" % output.find('\r'))
+            # if len(output) > 4 and ord(output[0]) == 27 \
+            #         and ord(output[1]) == 91 and ord(output[2]) == 50 \
+            #         and ord(output[3]) == 65:
+            #     for fp in fps:
+            #         fp.write(output[4:])
+            #         fp.flush()
+            #     if tail_output:
+            #         lock.acquire()
+            #         if last_thread_print != identifier:
+            #             last_thread_print = identifier
+            #             sys.stdout.write('\nOutput from %s container:\n' % identifier)
+            #             sys.stdout.write(output)
+            #             sys.stdout.flush()
+            #         lock.release()
+            # else:
+            #     for fp in fps:
+            #         fp.write(output)
+            #         fp.flush()
+            if tail_output:
+                lock.acquire()
+                if last_thread_print != identifier:
+                    last_thread_print = identifier
+                    sys.stdout.write('\nOutput from %s container:\n' % identifier)
+                sys.stdout.write(output)
+                sys.stdout.flush()
+                lock.release()
+        if proc.poll() is not None:
+            break
     proc.stdout.close()
     if close_stream:
         for fp in fps:
@@ -115,16 +126,20 @@ def execute_command(command, fps=list(), tail_output=False, identifier=None):
     print "\nExecuting :\n%s" % command
 
     proc = subprocess.Popen(split(command),
-                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                            stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT,
+                            bufsize=0)
 
-    thr = Thread(target=handle_proc_output,
-                 args=[proc],
-                 kwargs={'fps': fps, 'tail_output': tail_output,
-                         'identifier': identifier})
-    thr.daemon = True
-    thr.start()
     processes.append(proc)
-    threads.append(thr)
+
+    if len(fps) != 0 or tail_output:
+        thr = Thread(target=handle_proc_output,
+                     args=[proc],
+                     kwargs={'fps': fps, 'tail_output': tail_output,
+                             'identifier': identifier})
+        thr.daemon = True
+        thr.start()
+        threads.append(thr)
 
 
 def check_user_file(path_to_json, min_num_of_users):
@@ -270,10 +285,9 @@ if __name__ == '__main__':
 
     print "\nDocker image %s is ready!" % params.docker_img
 
-    # import ipdb
-    # ipdb.set_trace()
-
     if params.run_tags_in_parallel:
+        # if params.tail_output:
+        #     sys.stdout = os.fdopen(sys.stdout.fileno(), 'w', 1)
         if params.user:
             email, password1, password2, name = params.user.split(':')
         else:
@@ -291,7 +305,7 @@ if __name__ == '__main__':
                 'mist_url': params.mist_url,
                 'js_console_log': os.path.join(params.log_dir, 'js.console.%s.log' % tag),
                 'webdriver_log': os.path.join(params.log_dir, 'webdriver.%s.log' % tag),
-                'test_output_log': os.path.join(params.log_dir, 'docker_test_%s.log' % tag), # if params.show_output else '',
+                'test_output_log': os.path.join(params.log_dir, 'docker_test_%s.log' % tag) if not params.tail_output else '',
                 'screenshot_path': os.path.join(params.log_dir, 'test.%s.png' % tag),
                 'browser_flavor': '',
                 'xvfb': xvfb
@@ -337,8 +351,15 @@ if __name__ == '__main__':
     # for process in processes:
     #     process.wait()
     #
+    print "Waiting for processes to exit"
+    for p in processes:
+        p.wait()
+
     print "Waiting for threads to join"
     for t in threads:
         t.join()
+
+    # if params.run_tags_in_parallel and params.tail_output:
+    #     sys.stdout.close()
 
     sys.exit(0)
