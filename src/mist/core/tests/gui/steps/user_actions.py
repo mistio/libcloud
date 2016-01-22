@@ -66,7 +66,7 @@ def open_login_popup(context, kind):
     sleep(1)
 
 
-@then("I click the {text} button in the landing page popup")
+@step("I click the {text} button in the landing page popup")
 def click_button_in_landing_page(context, text):
     if text.lower() not in ['email', 'google', 'github', 'sign in', 'sign up'
                             , 'submit', 'forgot password',
@@ -127,7 +127,7 @@ def click_button_in_landing_page(context, text):
     assert False, "Could not find any popups in the landing page"
 
 
-@then(u'I enter my {kind} credentials for {action}')
+@step(u'I enter my {kind} credentials for {action}')
 def enter_creds(context, kind, action):
     kind = kind.lower()
     action = action.lower()
@@ -584,3 +584,22 @@ def click_inside_the_ttl_dropdown(context):
     for option in options:
         if 'Never' in safe_get_element_text(option):
             option.click()
+
+
+@step(u'I visit the url of the machines page')
+def visit_machines_url(context):
+    machines_url = context.mist_config['MIST_URL']
+    if not machines_url.endswith('/'):
+        machines_url += '/'
+    machines_url += '#/machines'
+    context.browser.get(machines_url)
+    context.browser.refresh()
+
+
+@step(u'I should be in the machines page')
+def check_if_its_machines_page(context):
+    try:
+        context.browser.find_element_by_id('machine-list')
+        return True
+    except NoSuchElementException:
+        assert False, ''
