@@ -18,7 +18,7 @@ Feature: Add second-tier clouds
     | provider              | credentials  |
     | Azure                 | AZURE        |
     | DigitalOcean          | DIGITALOCEAN |
-    | GCE                   | GCE          |
+#    | GCE                   | GCE          |
     | NephoScale            | NEPHOSCALE   |
     | Rackspace             | RACKSPACE    |
     | SoftLayer             | SOFTLAYER    |
