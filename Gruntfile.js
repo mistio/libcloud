@@ -122,7 +122,7 @@ module.exports = function(grunt) {
                 }
             },
             sockjs: {
-                target: '../bower_components/sockjs/',
+                target: '../bower_components/sockjs-client/dist',
                 link: 'dist/sockjs',
                 options: {
                     overwrite: true,
@@ -235,6 +235,15 @@ module.exports = function(grunt) {
                     force: true
                 }
             },
+            core_images: {
+                target: '../src/mist/core/static/images',
+                link: 'dist/core_images',
+                type: 'dir',
+                options: {
+                    overwrite: true,
+                    force: true
+                }
+            },
             fonts: {
                 target: '../src/mist.io/src/mist/io/static/fonts',
                 link: 'dist/fonts',
@@ -315,14 +324,14 @@ module.exports = function(grunt) {
                 shorthandCompacting: false,
                 roundingPrecision: -1,
                 rebase: true,
-                relativeTo: 'src/mist/core/static/dist/'
+                relativeTo: 'dist/'
             },
             target: {
                 files: {
                     'dist/landing.min.css': [
-                        'src/mist/core/static/dist/animate.css/animate.min.css',
-                        'src/mist/core/static/dist/Materialize/dist/css/materialize.min.css',
-                        'src/mist/core/static/dist/font-awesome/css/font-awesome.min.css',
+                        'dist/animate.css/animate.min.css',
+                        'dist/Materialize/dist/css/materialize.min.css',
+                        'dist/font-awesome/css/font-awesome.min.css',
                         'src/mist/core/static/landing.css'
                     ]
                 }
@@ -339,12 +348,12 @@ module.exports = function(grunt) {
             js: {
                 files: {
                     'dist/landing.min.js': [
-                        'src/mist/core/static/dist/jquery/jquery.min.js',
-                        'src/mist/core/static/dist/jquery-validation/jquery.validate.min.js',
-                        'src/mist/core/static/dist/wow/wow.min.js',
-                        'src/mist/core/static/dist/Materialize/dist/js/materialize.min.js',
-                        'src/mist/core/static/dist/masonry/dist/masonry.pkgd.min.js',
-                        'src/mist/core/static/dist/imagesloaded/imagesloaded.pkgd.min.js',
+                        'dist/jquery/jquery.min.js',
+                        'dist/jquery-validation/jquery.validate.min.js',
+                        'dist/wow/wow.min.js',
+                        'dist/Materialize/dist/js/materialize.min.js',
+                        'dist/masonry/dist/masonry.pkgd.min.js',
+                        'dist/imagesloaded/imagesloaded.pkgd.min.js',
                         'src/mist/core/static/tmp/landing.min.js'
                     ]
                 }
@@ -402,6 +411,7 @@ module.exports = function(grunt) {
         'symlink:masonry',
         'symlink:imagesloaded',
         'symlink:images',
+        'symlink:core_images',
         'symlink:fonts',
         'symlink:states',
         'symlink:common',

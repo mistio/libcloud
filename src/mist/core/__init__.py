@@ -88,6 +88,7 @@ def main(global_config, **settings):
 
     config.add_route('rules', '/rules')
     config.add_route('rule', '/rules/{rule}')
+    config.add_route('rule_triggered', '/rule_triggered')
 
     config.add_route('logs', '/logs')
 
@@ -168,6 +169,9 @@ class MistMiddleware(object):
 
 class CsrfMiddleware(object):
     """Middleware that performs CSRF token validation."""
+
+    exempt = ('/auth', '/new_metrics', '/rule_triggered', '/stripe')
+
     def __init__(self, app):
         self.app = app
 
@@ -177,27 +181,29 @@ class CsrfMiddleware(object):
         # when someone is POSTing to /auth (check_auth) then he is trying
         # to authenticate and does not have a csrf token in the SessionToken
         # which has been produced by default
-        if isinstance(session, SessionToken) and request.method != 'GET' \
-            and request.path != '/auth':
-            csrf_token = request.headers.get('Csrf-Token', '').lower()
-            if csrf_token != session.csrf_token:
-                log.error("Bad CSRF token '%s'", csrf_token)
-                user = session.get_user()
-                if user is not None:
-                    email = user.email
-                else:
-                    email = params_from_request(request).get('email', '')
-                log_event(email=email,
-                          request_method=request.method,
-                          request_path=request.path,
-                          request_ip=ip_from_request(request),
-                          user_agent=request.user_agent,
-                          csrf_token=csrf_token,
-                          session_csrf=session.csrf_token,
-                          event_type='request',
-                          action='csrf_validation',
-                          error=True)
-                start_response('403 Forbidden',
-                               [('Content-Type', 'text/plain')])
-                return ["Invalid csrf token\n"]
+        if request.path not in self.exempt:
+            if isinstance(session, SessionToken):
+                if request.method in ('POST', 'PUT', 'PATCH', 'DELETE'):
+                    csrf_token = request.headers.get('Csrf-Token', '').lower()
+                    if csrf_token != session.csrf_token:
+                        log.error("Bad CSRF token '%s'", csrf_token)
+                        user = session.get_user()
+                        if user is not None:
+                            email = user.email
+                        else:
+                            email = params_from_request(request).get('email',
+                                                                     '')
+                        log_event(email=email,
+                                  request_method=request.method,
+                                  request_path=request.path,
+                                  request_ip=ip_from_request(request),
+                                  user_agent=request.user_agent,
+                                  csrf_token=csrf_token,
+                                  session_csrf=session.csrf_token,
+                                  event_type='request',
+                                  action='csrf_validation',
+                                  error=True)
+                        start_response('403 Forbidden',
+                                       [('Content-Type', 'text/plain')])
+                        return ["Invalid csrf token\n"]
         return self.app(environ, start_response)

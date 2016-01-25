@@ -1,5 +1,7 @@
 import logging
 import urlparse
+import etcd
+import ast
 
 
 # import constants from io
@@ -22,18 +24,62 @@ except IOError:
 except Exception as exc:
     log.error("Error parsing settings py: %r", exc)
 
-CORE_URI = settings.get("CORE_URI", "http://localhost:8000")
-AMQP_URI = settings.get("AMQP_URI", "localhost:5672")
-BROKER_URL = settings.get("BROKER_URL", "amqp://guest:guest@127.0.0.1/")
-# SSL_VERIFY mainly affects the io app. The only time (currently) that also
-# affects core is to pass the --no-check-certificate to the wget command
-# to deploy collectd (in io code but used from core)
-SSL_VERIFY = settings.get("SSL_VERIFY", True)
-MONGO_URI = settings.get("MONGO_URI", "localhost:27017")
-MONITOR_URI = settings.get("MONITOR_URI", "http://monitor.mist.io:6545")
-COLLECTD_HOST = settings.get("COLLECTD_HOST",
-                             urlparse.urlparse(MONITOR_URI).hostname)
-MEMCACHED_HOST = settings.get("MEMCACHED_HOST", ["127.0.0.1:11211"])
+ETCD_URI = settings.get("ETCD_URI", "")
+
+ETCD_EXISTS = False
+
+def etcd_get(client, key, default_value, type='string'):
+    try:
+        key = client.read('/settings/core/%s' % key).value
+        if type is 'string':
+            key = str(key)
+        elif type is 'integer':
+            key = int(key)
+        elif type is 'boolean':
+            key = ast.literal_eval(key)
+        elif type is 'list':
+            key = [key]
+    except etcd.EtcdKeyNotFound:
+        key = default_value
+
+    return key
+
+try:
+    client = etcd.Client(ETCD_URI, port=2379)
+    machines = client.machines
+    ETCD_EXISTS = True
+except:
+    pass
+
+if ETCD_EXISTS:
+    CORE_URI = etcd_get(client, 'CORE_URI', "http://localhost:8000")
+    AMQP_URI = etcd_get(client, 'AMQP_URI', "http://localhost:8000")
+    BROKER_URL = etcd_get(client, 'BROKER_URL', "amqp://guest:guest@127.0.0.1/")
+    SSL_VERIFY = etcd_get(client, 'SSL_VERIFY', True, type='boolean')
+    MONGO_URI = etcd_get(client, 'MONGO_URI', "localhost:27017")
+    MONITOR_URI = etcd_get(client, 'MONITOR_URI', "http://monitor.mist.io:6545")
+    COLLECTD_HOST = etcd_get(client, 'COLLECTD_HOST', urlparse.urlparse(MONITOR_URI).hostname)
+    MEMCACHED_HOST = etcd_get(client, 'MEMCACHED_HOST', ["127.0.0.1:11211"], type='list')
+    CSS_BUILD = etcd_get(client, 'CSS_BUILD', False, type='boolean')
+    JS_BUILD = etcd_get(client, 'JS_BUILD', False, type='boolean')
+
+else:
+    CORE_URI = settings.get("CORE_URI", "http://localhost:8000")
+    AMQP_URI = settings.get("AMQP_URI", "localhost:5672")
+    BROKER_URL = settings.get("BROKER_URL", "amqp://guest:guest@127.0.0.1/")
+    # SSL_VERIFY mainly affects the io app. The only time (currently) that also
+    # affects core is to pass the --no-check-certificate to the wget command
+    # to deploy collectd (in io code but used from core)
+    SSL_VERIFY = settings.get("SSL_VERIFY", True)
+    MONGO_URI = settings.get("MONGO_URI", "localhost:27017")
+    MONITOR_URI = settings.get("MONITOR_URI", "http://monitor.mist.io:6545")
+    COLLECTD_HOST = settings.get("COLLECTD_HOST",
+                                 urlparse.urlparse(MONITOR_URI).hostname)
+    MEMCACHED_HOST = settings.get("MEMCACHED_HOST", ["127.0.0.1:11211"])
+    CSS_BUILD = settings.get("CSS_BUILD", False)
+    JS_BUILD = settings.get("JS_BUILD", False)
+
+
 DOCKERHOST_URL = settings.get("DOCKERHOST_URL", "")
 DOCKERHOST_AUTH_TOKEN = settings.get("DOCKERHOST_AUTH_TOKEN", "")
 ALLOW_CONNECT_LOCALHOST = settings.get('ALLOW_CONNECT_LOCALHOST', True)
@@ -92,8 +138,6 @@ MIXPANEL_TOKEN = settings.get("MIXPANEL_TOKEN", "")
 
 GOOGLE_ANALYTICS_ID = settings.get("GOOGLE_ANALYTICS_ID", "")
 
-CSS_BUILD = settings.get("CSS_BUILD", False)
-JS_BUILD = settings.get("JS_BUILD", False)
 JS_LOG_LEVEL = settings.get("JS_LOG_LEVEL", 3)
 LAST_BUILD = settings.get("LAST_BUILD", '')
 
@@ -108,14 +152,21 @@ CELERY_SETTINGS = {
     'CELERY_TASK_SERIALIZER': 'json',
     'CELERYD_LOG_FORMAT': PY_LOG_FORMAT,
     'CELERYD_TASK_LOG_FORMAT': PY_LOG_FORMAT,
-    'CELERYD_CONCURRENCY': 64,
+    'CELERYD_CONCURRENCY': 16,
     'CELERYD_MAX_TASKS_PER_CHILD': 32,
 
-    'CELERY_ROUTES': {'mist.core.tasks.group_run_script': {'queue': 'scripts'}},
     'CELERY_MONGODB_SCHEDULER_DB': "mist2",
     'CELERY_MONGODB_SCHEDULER_COLLECTION': "schedules",
     'CELERY_MONGODB_SCHEDULER_URL': MONGO_URI,
     'CELERY_RESULT_BACKEND': 'rpc://',
+    'CELERY_ROUTES': {
+        'mist.core.tasks.group_run_script': {'queue': 'scripts'},
+        'mist.core.tasks.run_script': {'queue': 'scripts'},
+        'mist.io.tasks.ssh_command': {'queue': 'command'},
+        'mist.io.tasks.ListMachines': {'queue': 'machines'},
+        'mist.io.tasks.ProbeSSH': {'queue': 'probe'},
+        'mist.io.tasks.Ping': {'queue': 'ping'},
+    },
 }
 #SCRIPTS_CELERY_SETTINGS = CELERY_SETTINGS.copy()
 #SCRIPTS_CELERY_SETTINGS.update({

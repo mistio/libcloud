@@ -15,7 +15,6 @@ require.config({
         text: '../../dist/requirejs-text/text',
         ember: '../../dist/ember/ember.prod',
         templates: '../../dist/templates',
-        socket: '../../dist/sockjs/sockjs.min',
         common: '../../dist/common',
         multiplex: '../../dist/multiplex',
         init: 'init'
@@ -28,7 +27,7 @@ require.config({
     },
     shim: {
         'ember': {
-            deps: ['text', 'jquery', 'socket']
+            deps: ['text', 'jquery']
         }
     }
 });
@@ -61,16 +60,8 @@ var LOADER_STEPS = {
             //});
         }
     },
-    'load socket': {
-        before: [],
-        exec: function () {
-            require(['socket'], function () {
-                appLoader.complete('load socket');
-            });
-        }
-    },
     'load multiplex': {
-        before: ['load socket'],
+        before: [],
         exec: function () {
             require(['multiplex'], function () {
                 appLoader.complete('load multiplex');
@@ -94,7 +85,7 @@ var LOADER_STEPS = {
         }
     },
     'init connections': {
-        before: ['load socket', 'load ember', 'init app'],
+        before: ['load multiplex', 'load ember', 'init app'],
         exec: function () {
             Mist.set('logs', new Socket({
                 namespace: 'manage_logs',

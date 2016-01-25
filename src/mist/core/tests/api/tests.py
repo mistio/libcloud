@@ -1072,7 +1072,7 @@ class RandomTokenGeneratorTest(TestCase):
     #     if not conn:
     #         print "Can't connect to mongodb"
     #     users = conn.mist.users
-    #     users.remove({'email': self.username}, safe=True)
+    #     users.remove({'email': self.username})
     #
     # def test_999_clean_up(self):
     #     """--->Cleaning up"""

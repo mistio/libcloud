@@ -1489,7 +1489,7 @@ def delete_rule(request):
     return OK
 
 
-@view_config(route_name='rules', request_method='PUT')
+@view_config(route_name='rule_triggered', request_method='PUT')
 def rule_triggered(request):
     """Takes action based on a rule being triggered.
 
@@ -2217,7 +2217,7 @@ def create_token(request):
     if request.path == '/auth':
         requesting_user = session.get_user(effective=True)
     else:
-        requesting_user = user_from_request(request, admin=True)
+        requesting_user = user_from_request(request)
 
     params = params_from_request(request)
     email = params.get('email', '').lower()

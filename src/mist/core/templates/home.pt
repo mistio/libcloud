@@ -19,9 +19,9 @@
                         <div class="col s12">
                             <div class="home_mockups center">
                                 <!-- <div class="hide-on-small-and-down">                                                        -->
-                                    <img src="core/images/mockup-ipad-k.png" class="left-mockup responsive-img ipad wow slideInUp">
-                                    <img src="core/images/mockup-iphone-6-k.png" class="right-mockup iphone wow slideInUp">
-                                    <img src="core/images/mockup-imac-n.png" class="center-mockup imac wow slideInUp">
+                                    <img src="core/images/mockup-ipad-k.png" class="left-mockup responsive-img ipad animated slideInUp">
+                                    <img src="core/images/mockup-iphone-6-k.png" class="right-mockup iphone animated slideInUp">
+                                    <img src="core/images/mockup-imac-n.png" class="center-mockup imac animated slideInUp">
                                 <!-- </div>
                                 <div class="show-on-small hide-on-med-and-up">
                                     <img src="core/images/mockup-ipad-sm.png" class="left-mockup responsive-img ipad wow fadeInUp" data-wow-duration="1s" data-wow-delay="200ms">
@@ -133,7 +133,7 @@
                         </div>
                         <div class="col s6 m4 l4 center provider-icon">
                             <img src="core/images/providers/hostvirtual.png">
-                        </div>                        
+                        </div>
                         <div class="col s6 m4 l4 center provider-icon">
                             <img src="core/images/providers/vultr.png">
                         </div>
@@ -174,7 +174,7 @@
             <section id="testimonials" class="section">
                 <div class="container">
                     <div class="row center">
-                        <h3 class="light decorated">                            
+                        <h3 class="light decorated">
                             <a href="#testimonials" class="scroller">See what some of our clients say</a>
                         </h3>
                     </div>

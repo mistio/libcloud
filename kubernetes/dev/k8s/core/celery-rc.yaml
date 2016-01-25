@@ -21,9 +21,15 @@ spec:
           emptyDir: {}
       containers:
         - name: celery
-          image: quay.io/mistops/celery
+          image: quay.io/mistops/core_base
+          env:
+            - name: C_FORCE_ROOT
+              value: "True"
+          command: ["celery", "worker", "-A", "mist.core.tasks", "-n", "celery@localhost", "-l", "WARNING", "-Ofair"]
           volumeMounts:
             - name: src
               mountPath: /mist.core
             - name: ansible
               mountPath: /.ansible
+      imagePullSecrets:
+        - name: quaykey

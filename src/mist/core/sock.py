@@ -32,9 +32,14 @@ class MainConnection(mist.io.sock.MainConnection):
                            'event_type': 'session'}
         log_event(action='connect', **self.log_kwargs)
 
-    def on_close(self):
-        log_event(action='disconnect', **self.log_kwargs)
-        return super(MainConnection, self).on_close()
+    def on_close(self, stale=False):
+        if not self.closed:
+            kwargs = {}
+            if stale:
+                kwargs['stale'] = True
+            kwargs.update(self.log_kwargs)
+            log_event(action='disconnect', **kwargs)
+        return super(MainConnection, self).on_close(stale=stale)
 
 
 class LogsConsumer(Consumer):
@@ -87,6 +92,13 @@ class LogsConnection(mist.io.sock.MistConnection):
                 self.send_stories(stype)
         event = self.filter_log_entry(event)
         if event:
+            event.pop('_id', None)
+            try:
+                # bring extra key-value pairs to top level
+                for key, val in json.loads(event.pop('extra')).items():
+                    event[key] = val
+            except:
+                pass
             self.send('event', event)
 
     def on_get_logs(self, params):
@@ -141,13 +153,13 @@ class LogsConnection(mist.io.sock.MistConnection):
         log_entry.pop('_stories', None)
         return log_entry
 
-    def on_close(self):
+    def on_close(self, stale=False):
         if self.consumer is not None:
             try:
                 self.consumer.stop()
             except Exception as exc:
                 log.error("Error closing pika consumer: %r", exc)
-        super(LogsConnection, self).on_close()
+        super(LogsConnection, self).on_close(stale=stale)
 
 
 class ManageLogsConnection(LogsConnection):

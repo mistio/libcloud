@@ -1,0 +1,27 @@
+kind: ReplicationController
+apiVersion: v1
+metadata:
+  name: editor
+spec:
+  replicas: 1
+  selector:
+    app: editor
+    component: core
+  template:
+    metadata:
+      labels:
+        app: editor
+        component: core
+    spec:
+      volumes:
+        - name: src
+          hostPath:
+            path: /home/core/mist.core/
+      containers:
+        - name: editor
+          image: kdelfour/cloud9-docker
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: src
+              mountPath: /workspace

@@ -53,6 +53,14 @@ var Mist = {
         Mist.pw_set        = (window.PW_SET === undefined) ? null : window.PW_SET;
         Mist.login         = (window.LOGIN === undefined) ? null : window.LOGIN;
         Mist.signup        = (window.SIGNUP === undefined) ? null : window.SIGNUP;
+
+        if (window.location.search.indexOf('login') != -1) {
+            Mist.login = true;
+        }
+
+        if (window.location.search.indexOf('register') != -1) {
+            Mist.signup = true;
+        }
     },
     handleDefault: function () {
         // Handle variables passed by backend accordingly
@@ -129,10 +137,14 @@ var Mist = {
 
         if (!social_shown) {
             setTimeout(function() {
+                // Social Icons
                 $('.footer-social').html(social);
-                $('#tumblr-content').html('<script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script>');
 
-                $('.footer-tweet').html('<a class="twitter-timeline" data-chrome="nofooter" width="300" height="300" data-dnt="true" href="https://twitter.com/mist_io"  data-widget-id="318318483739918336">Tweets by @mist_io</a><script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script><div id="tweet-icon"></div>');
+                // Tumblr posts
+                $('.tumblr-badge-placeholder').removeClass('center').html('<div id="tumblr-badge" class="box-round"><div id="tumblr-header"><h1><a title="mist.io blog" href="http://blog.mist.io" target="_blank">Blog</a></h1></div><div id="tumblr-content"><script type="text/javascript" src="/core/tumblrBadge-1.1.js"></script></div></div>');
+
+                // Tweets
+                $('.footer-tweet').removeClass('center').html('<a class="twitter-timeline" data-chrome="nofooter" width="300" height="300" data-dnt="true" href="https://twitter.com/mist_io"  data-widget-id="318318483739918336">Tweets by @mist_io</a><script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0];if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src="//platform.twitter.com/widgets.js";fjs.parentNode.insertBefore(js,fjs);}}(document,"script","twitter-wjs");</script><div id="tweet-icon"></div>');
                 social_shown = true;
             }, 4000);
         }
@@ -166,10 +178,16 @@ var Mist = {
                 .hide(0)
                 .closest('.modal-content').find('.social-buttons').hide(0).end()
                 .closest('.modal-content').find('form').show(0).end()
-                .closest('.modal-content').find('.social-statement').show(0);
+                .closest('.modal-content').find('.social-statement').show(0).end()
+                .closest('.modal-content').find('form input').first().focus();
         });
 
         $('.modal-trigger').leanModal({
+            ready: function() {
+                $('.modal form').each(function() {
+                    $(this).find('input').first().focus();
+                });
+            },
             complete: function () {
                 $('.modal-content')
                     .find('#loginForm, #registerForm, .social-statement, form .progress').hide(0).end()

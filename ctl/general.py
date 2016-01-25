@@ -2,6 +2,9 @@ import os
 import sys
 import subprocess
 
+
+IP = '192.168.64.2'
+
 OKGREEN = '\033[92mOK\033[0m'
 WARNING = '\033[91mFailed\033[0m'
 ATTENTION = '\033[93m'
@@ -32,27 +35,9 @@ FOOTER = """
 
 """
 OS_SYSTEM = 'linux' if 'linux' in sys.platform else sys.platform
-K8S_VERSION = 'v1.1.1'
+K8S_VERSION = 'v1.1.2'
 
-
-def check_vagrant():
-    vag_exists = os.popen("which vagrant").read()
-    if vag_exists:
-        print "==> Vagrant found", OKGREEN
-    else:
-        print "==> You have to install vagrant first", WARNING
-        sys.exit(666)
-
-    installed_plugins = os.popen("vagrant plugin list").read()
-
-    # Check vagrant-triggers
-    if "vagrant-triggers" in installed_plugins:
-        print "==> vagrant-triggers plugin found", OKGREEN
-    else:
-        subprocess.call("vagrant plugin install vagrant-triggers", shell=True)
-
-    return
-
+HOME = os.path.expanduser("~")
 
 def yes_no_input(question):
     while True:
@@ -68,7 +53,7 @@ def yes_no_input(question):
                 return False
 
 
-def build_js(interactive=False):
+def build_js(interactive=False, force=False):
     """
     Check Nodejs, bower, grunt and build js files
     """
@@ -78,6 +63,18 @@ def build_js(interactive=False):
     else:
         print "==> You have to install nodejs and npm", WARNING
         sys.exit(666)
+
+    if force:
+        print "==> Installing npm packages"
+        subprocess.call("npm install .", shell=True)
+
+        print "==> Bower installing"
+        subprocess.call("./node_modules/bower/bin/bower install --config.interactive=false", shell=True)
+
+        print "==> Grunt build"
+        subprocess.call("./node_modules/grunt-cli/bin/grunt --force && ln -fs `pwd`/dist `pwd`/src/mist.io/src/mist/io/static/dist", shell=True)
+
+        return
 
     dist_exists = os.path.isdir('dist')
 
@@ -129,8 +126,15 @@ def dbinit(uwsgi_id):
 
 
 def open_ui():
-    url = "http://172.17.4.99:8080/api/v1/proxy/namespaces/kube-system/services/kube-ui"
+    url = "http://%s:8080/api/v1/proxy/namespaces/kube-system/services/kube-ui" % IP
     if sys.platform == 'darwin':
         subprocess.call("open %s" % url, shell=True)
     else:
         subprocess.call("xdg-open %s" % url, shell=True)
+
+
+def ssh(env):
+    if 'kube-solo' in env:
+        subprocess.call("`cat ~/kube-solo/.env/resouces_path`/ssh.command", shell=True)
+    else:
+        subprocess.call("ssh -i ~/.vagrant.d/insecure_private_key core@%s" % IP, shell=True)
