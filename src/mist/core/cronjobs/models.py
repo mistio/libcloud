@@ -38,14 +38,15 @@ class UserPeriodicTask(PeriodicTask):
 
     machines_per_cloud = LField(LField(StringField(required=True),required=True),required=True)  # use cloud_id as key
     user = StringField(required=True)
-    script_id = StringField(required=True)
+    script_id = StringField()  # required=True
+    action = StringField()
     name = StringField(required=True, unique_with='user')
     expires = DateTimeField()
     enabled = BooleanField(default=False)
     description = StringField()
 
     excluded_fields = ['task', 'args', 'kwargs', '_cls', 'queue', 'exchange', 'routing_key']
-    api_fields = ['name', 'script_id','machines_per_cloud', 'enabled', 'expires', 'description']      # 'machine_id', 'cloud_id' ,
+    api_fields = ['name', 'script_id', 'action', 'machines_per_cloud', 'enabled', 'expires', 'description']  # 'machine_id','cloud_id'
 
     def __json__(self, request):
         """this is a search for pyramid
