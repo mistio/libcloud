@@ -18,40 +18,23 @@ last_thread_print = ''
 def handle_proc_output(proc, fps=list(), close_stream=True,
                        tail_output=False, identifier=None):
     global last_thread_print
-    # output_buffer = []
     while True:
         output = proc.stdout.readline()
-        # output_buffer.append(output)
         if output:
-            # if tail_output and output.find('\r') != -1:
-            #     print("Output is: %s" % output)
-            #     print("CR is in pos %s" % output.find('\r'))
-            # if len(output) > 4 and ord(output[0]) == 27 \
-            #         and ord(output[1]) == 91 and ord(output[2]) == 50 \
-            #         and ord(output[3]) == 65:
-            #     for fp in fps:
-            #         fp.write(output[4:])
-            #         fp.flush()
-            #     if tail_output:
-            #         lock.acquire()
-            #         if last_thread_print != identifier:
-            #             last_thread_print = identifier
-            #             sys.stdout.write('\nOutput from %s container:\n' % identifier)
-            #             sys.stdout.write(output)
-            #             sys.stdout.flush()
-            #         lock.release()
-            # else:
-            #     for fp in fps:
-            #         fp.write(output)
-            #         fp.flush()
             if tail_output:
                 lock.acquire()
                 if last_thread_print != identifier:
                     last_thread_print = identifier
-                    sys.stdout.write('\nOutput from %s container:\n' % identifier)
-                sys.stdout.write(output)
+                    sys.stdout.write('\n\nOutput from %s container:\n' % identifier)
+                    # Strip the Cursor Up characters to fix file printing
+                    sys.stdout.write(output.replace("\x1B[2A", ''))
+                else:
+                    sys.stdout.write(output)
                 sys.stdout.flush()
                 lock.release()
+            for fp in fps:
+                fp.write(output)
+                fp.flush()
         if proc.poll() is not None:
             break
     proc.stdout.close()
@@ -286,8 +269,6 @@ if __name__ == '__main__':
     print "\nDocker image %s is ready!" % params.docker_img
 
     if params.run_tags_in_parallel:
-        # if params.tail_output:
-        #     sys.stdout = os.fdopen(sys.stdout.fileno(), 'w', 1)
         if params.user:
             email, password1, password2, name = params.user.split(':')
         else:
@@ -295,6 +276,9 @@ if __name__ == '__main__':
         tags = params.tags.split(',')
         xvfb = 1
         for tag in tags:
+            if params.tail_output:
+                test_output_log = os.path.join(params.log_dir,
+                                               'docker_test_%s.log' % tag)
             kwargs = {
                 'network_type': 'host',
                 'tags': tag,
@@ -303,19 +287,25 @@ if __name__ == '__main__':
                 'user_password2': password2,
                 'name': name,
                 'mist_url': params.mist_url,
-                'js_console_log': os.path.join(params.log_dir, 'js.console.%s.log' % tag),
-                'webdriver_log': os.path.join(params.log_dir, 'webdriver.%s.log' % tag),
-                'test_output_log': os.path.join(params.log_dir, 'docker_test_%s.log' % tag) if not params.tail_output else '',
-                'screenshot_path': os.path.join(params.log_dir, 'test.%s.png' % tag),
+                'js_console_log': os.path.join(params.log_dir,
+                                               'js.console.%s.log' % tag),
+                'webdriver_log': os.path.join(params.log_dir,
+                                              'webdriver.%s.log' % tag),
+                'test_output_log': test_output_log if not params.tail_output else '',
+                'screenshot_path': os.path.join(params.log_dir,
+                                                'test.%s.png' % tag),
                 'browser_flavor': '',
                 'xvfb': xvfb
             }
             command = prepare_docker_command(params.docker_img,
                                              params.mount_dir,
                                              **kwargs)
-
+            fps = list()
+            if params.tail_output:
+                fps.append(open(test_output_log, 'a'))
             xvfb += 1
             execute_command(command,
+                            fps,
                             tail_output=params.tail_output,
                             identifier=tag)
 
