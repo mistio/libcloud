@@ -5,25 +5,31 @@ import subprocess
 
 from time import sleep
 
-from general import yes_no_input
-from general import WARNING, OKGREEN, K8S_VERSION, OS_SYSTEM, ATTENTION, END, IP
+from general import yes_no_input, get_ipaddr
+from general import WARNING, OKGREEN, K8S_VERSION, OS_SYSTEM, ATTENTION, END
 from general import HOME
 
 
 def kubectl_context(env):
-    if env not in ['vagrant/single-node', 'vagrant/multi-node', 'xhyve/kube-solo']:
+    if env not in ['vagrant/single-node', 'vagrant/multi-node', 'corectl/single-node']:
         print "==> Environment not supported yet", WARNING
         sys.exit(1)
     else:
-        print "==> Setting kubectl context for environment %s" % env, OKGREEN
+        print "==> Setting kubectl context for environment %s, %s" % (env, get_ipaddr(env)), OKGREEN
 
     if env == 'vagrant/single-node':
-        subprocess.call("./kubectl config set-cluster vagrant-single --server=http://%s:8080" % IP, shell=True)
+        subprocess.call("./kubectl config set-cluster vagrant-single --server=http://%s:8080" % get_ipaddr(env), shell=True)
         subprocess.call("./kubectl config set-credentials vagrant-admin --username=admin --password=admin", shell=True)
         subprocess.call("./kubectl config set-context vagrant-single --cluster=vagrant-single --user=vagrant-admin",
                         shell=True)
         subprocess.call("./kubectl config use-context vagrant-single", shell=True)
 
+    if env == 'corectl/single-node':
+        subprocess.call("./kubectl config set-cluster corectl-single --server=http://%s:8080" % get_ipaddr(env), shell=True)
+        subprocess.call("./kubectl config set-credentials corectl-admin --username=admin --password=admin", shell=True)
+        subprocess.call("./kubectl config set-context corectl-single --cluster=corectl-single --user=vagrant-admin",
+                        shell=True)
+        subprocess.call("./kubectl config use-context corectl-single", shell=True)
 
 def kubernetes_check_status():
     result = 1

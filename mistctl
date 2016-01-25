@@ -8,11 +8,11 @@ import sys
 import random
 import time
 
-from ctl.general import OKGREEN, WARNING, HEADER, ATTENTION, END, FOOTER, IP, HOME
-from ctl.general import OS_SYSTEM, K8S_VERSION, dbinit, open_ui
-from ctl.general import yes_no_input, build_js, handle_settings, ssh
+from ctl.general import OKGREEN, WARNING, HEADER, ATTENTION, END, FOOTER, HOME
+from ctl.general import OS_SYSTEM, K8S_VERSION, dbinit, open_ui, which, ssh
+from ctl.general import yes_no_input, build_js, handle_settings, get_ipaddr
 from ctl.vagrant import vagrant, check_vagrant
-from ctl.kubesolo import kubesolo, check_kubesolo
+from ctl.corectl import corectl, check_corectl
 from ctl.kubectl import kubectl_context, kubernetes_check_status, check_initialized_pods
 from ctl.kubectl import kubernetes_delete_old, kubernetes_create_new
 from ctl.kubectl import check_kubectl_command, initialize_mist_services, find_pod_id, logs, pdb
@@ -43,9 +43,8 @@ def init_environment(env, interactive=False, pull=False, update_k8s=False, monit
     if 'azure' in env:
         return init_azure_environment(env)
 
-
-    if 'kube-solo' in env:
-        check_kubesolo()
+    if 'corectl' in env:
+        check_corectl()
 
     if 'vagrant' in env:
         check_vagrant()
@@ -55,9 +54,8 @@ def init_environment(env, interactive=False, pull=False, update_k8s=False, monit
 
     build_js(interactive)
 
-    if 'kube-solo' in env:
-        print "==> Kube-solo up"
-        run = kubesolo
+    if 'corectl' in env:
+        run = corectl
 
     elif 'vagrant' in env:
         print "==> Vagrant up"
@@ -65,12 +63,14 @@ def init_environment(env, interactive=False, pull=False, update_k8s=False, monit
 
     run(env, 'up', interactive)
 
-    if 'kube-solo' in env:
+    ip = get_ipaddr(env)
+    print "==> VM running with IP address %s" % ip
+
+    if 'corectl' in env:
         print "==> Create symbolic link to dev code"
         run(env, 'ssh -c "rmdir mist.core 2> /dev/null || true" ')
         run(env, 'ssh -c "ln -fs %s /home/core/mist.core" ' % os.getcwd())
         run(env, 'ssh -c "mkdir -p /home/core/.docker || true" ')
-        run(env, 'ssh -c "echo \'{\\"auths\\": {\\"quay.io\\": {\\"auth\\": \\"Y29tbWl4b246TGlEYSEyIzQ=\\", \\"email\\": \\"ops@mist.io\\"}}}\' > /home/core/.docker/config.json" ')
 
     check_kubectl_command(interactive)
     kubectl_context(env)
@@ -89,14 +89,14 @@ def init_environment(env, interactive=False, pull=False, update_k8s=False, monit
         print "==> Pulling core_base docker image..."
         run(env, 'ssh -c "docker pull quay.io/mistops/core_base"')
 
+        print "==> Pulling rabbitmq docker image..."
+        run(env, 'ssh -c "docker pull rabbitmq"')
+
         print "==> Pulling mongo docker image..."
         run(env, 'ssh -c "docker pull mongo"')
 
         print "==> Pulling nginx docker image..."
         run(env, 'ssh -c "docker pull quay.io/mistops/nginx"')
-
-        print "==> Pulling rabbitmq docker image..."
-        run(env, 'ssh -c "docker pull rabbitmq"')
 
     initialize_mist_services(interactive)
 
@@ -117,12 +117,12 @@ def init_environment(env, interactive=False, pull=False, update_k8s=False, monit
     print "==> HOORAY"
     print "==> You are ready to go!"
     print "==> Visit Mist.io at:"
-    print "==> %shttp://%s:30080%s" % (ATTENTION, IP, END)
+    print "==> %shttp://%s:30080%s" % (ATTENTION, ip, END)
     print "==> To initialize admin user: %s./mistctl dbinit%s" % (ATTENTION, END)
 
     if monitoring:
         print "==> Visit graphite-web interface:"
-        print "==> %shttp://%s:30082%s" % (ATTENTION, IP, END)
+        print "==> %shttp://%s:30082%s" % (ATTENTION, ip, END)
     print FOOTER
 
     sys.exit(0)
@@ -141,9 +141,9 @@ def restart_rc(rc):
     subprocess.call("./kubectl scale rc %s --replicas=1" % rc, shell=True)
 
 
-def status():
+def status(env):
     import telnetlib
-    host = IP
+    host = get_ipaddr(env)
     port = 8080
     t = telnetlib.Telnet()
     try:
@@ -167,7 +167,7 @@ def main():
 
     # INITIALIZATION OF ENVIRONMENTS
     available_environments = [
-        'xhyve/kube-solo',
+        'corectl/single-node',
         'vagrant/single-node',
         'vagrant/multi-node',
         'azure/single-node',
@@ -226,12 +226,13 @@ def main():
     group.add_argument('rc', help="Which ReplicationController to restart", choices=choices)
     args = main_parser.parse_args()
 
+    corectl_path = which('corectl')
+
     if not args.env:
-        if os.path.isfile(HOME + '/kube-solo/settings/k8solo-01.toml'):
-            args.env = 'xhyve/kube-solo'
+        if corectl_path:
+            args.env = 'corectl/single-node'
         else:
             args.env = 'vagrant/single-node'
-
     if argcomplete_present:
         argcomplete.autocomplete(main_parser)
     if args.action == 'init':
@@ -240,12 +241,10 @@ def main():
         uwsgi_pod = find_pod_id('uwsgi')
         dbinit(uwsgi_pod)
     elif args.action == 'ui':
-        open_ui()
+        open_ui(args.env)
     elif args.action == 'buildjs':
         build_js(force=args.force)
     elif args.action == 'vagrant':
-        if 'kube-solo' in args.env:
-            args.env = 'vagrant/single-node'
         vagrant_params = " ".join(args.vagrant_params)
         vagrant(args.env, vagrant_params)
     elif args.action == 'update':
@@ -258,7 +257,7 @@ def main():
         else:
             restart_rc(args.rc)
     elif args.action == 'status':
-        status()
+        status(args.env)
     elif args.action == 'logs':
         logs(args.pod, args.p)
     elif args.action == 'pdb':
