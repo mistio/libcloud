@@ -1811,10 +1811,21 @@ def add_cronjob_entry(request):
 
     pt_args = {k: v for k, v in params.items() if k in UserPeriodicTask.api_fields}
 
+    if pget('cronForActionsOrScripts') == 'actions':
+        pt_args.update({
+            'task': 'mist.core.tasks.group_machines_actions',
+            'args': [user.email, pget('action'), pget('machines_per_cloud')],
+        })
+    else:
+        pt_args.update({
+            'task': 'mist.core.tasks.group_run_script',
+            'args': [user.email, pget('script_id'), pget('machines_per_cloud')],
+        })
+
     pt_args.update({
         'user': user.email,
-        'task': 'mist.core.tasks.group_run_script',
-        'args': [user.email, pget('script_id'), pget('machines_per_cloud')],
+        # 'task': 'mist.core.tasks.group_run_script',
+        # 'args': [user.email, pget('script_id'), pget('machines_per_cloud')],
         'kwargs': {},
         'enabled': pget('enabled'),
         })
