@@ -441,9 +441,10 @@ if __name__ == '__main__':
                                            syncing_stuff['results'], 0)
 
     print """Final results are:
-    {0} feature passed, {1} failed, {2} skipped
+    {0} features passed, {1} failed, {2} skipped
     {3} scenarios passed, {4} failed, {5} skipped
     {6} steps passed, {7} failed, {8} skipped, {9} undefined
+    {10} containers failed
     """.format(final_results['features']['passed'],
                final_results['features']['failed'],
                final_results['features']['skipped'],
@@ -453,7 +454,12 @@ if __name__ == '__main__':
                final_results['steps']['passed'],
                final_results['steps']['failed'],
                final_results['steps']['skipped'],
-               final_results['steps']['undefined'])
+               final_results['steps']['undefined'],
+               len(filter(lambda x: x['return_value'] != 0 and
+                                    x['features']['passed'] == 0 and
+                                    x['features']['failed'] == 0 and
+                                    x['features']['skipped'] == 0,
+                          syncing_stuff['results'])))
 
     if final_results['return_value'] != 0:
         sys.exit(final_results['return_value'])
