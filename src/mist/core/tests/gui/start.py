@@ -1,3 +1,4 @@
+import re
 import os
 import sys
 import json
@@ -8,6 +9,7 @@ from time import sleep, time
 from shlex import split
 from threading import Thread, Lock
 
+results = list()
 processes = list()
 threads = list()
 
@@ -15,12 +17,58 @@ lock = Lock()
 last_thread_print = ''
 
 
+def get_result_dict():
+    return {
+        'return_value': 0,
+        'features': {
+            'passed': 0,
+            'failed': 0,
+            'skipped': 0
+        },
+        'scenarios': {
+            'passed': 0,
+            'failed': 0,
+            'skipped': 0
+        },
+        'steps': {
+            'passed': 0,
+            'failed': 0,
+            'skipped': 0,
+            'undefined': 0
+        }
+    }
+
+
 def handle_proc_output(proc, fps=list(), close_stream=True,
                        tail_output=False, identifier=None):
     global last_thread_print
+    process_result = get_result_dict()
     while True:
         output = proc.stdout.readline()
         if output:
+            match = re.search("(\d)+ features? passed, "
+                              "(\d)+ failed, "
+                              "(\d)+ skipped", output)
+            if match:
+                process_result['features']['passed'] += int(match.group(1))
+                process_result['features']['failed'] += int(match.group(2))
+                process_result['features']['skipped'] += int(match.group(3))
+            match = re.search("(\d)+ scenarios? passed, "
+                              "(\d)+ failed, "
+                              "(\d)+ skipped", output)
+            if match:
+                process_result['scenarios']['passed'] += int(match.group(1))
+                process_result['scenarios']['failed'] += int(match.group(2))
+                process_result['scenarios']['skipped'] += int(match.group(3))
+            match = re.search("(\d)+ steps? passed, "
+                              "(\d)+ failed, "
+                              "(\d)+ skipped, "
+                              "(\d)+ undefined", output)
+            if match:
+                process_result['steps']['passed'] += int(match.group(1))
+                process_result['steps']['failed'] += int(match.group(2))
+                process_result['steps']['skipped'] += int(match.group(3))
+                process_result['steps']['undefined'] += int(match.group(4))
             if tail_output:
                 lock.acquire()
                 if last_thread_print != identifier:
@@ -36,11 +84,16 @@ def handle_proc_output(proc, fps=list(), close_stream=True,
                 fp.write(output)
                 fp.flush()
         if proc.poll() is not None:
+            process_result['return_value'] = proc.poll()
             break
     proc.stdout.close()
     if close_stream:
         for fp in fps:
             fp.close()
+    lock.acquire()
+    global results
+    results.append(process_result)
+    lock.release()
 
 
 def prepare_docker_command(docker_image_name, mist_dir,
@@ -99,7 +152,7 @@ def prepare_docker_command(docker_image_name, mist_dir,
     if prepare_environment:
         command += '-e PREP_ENV="%s" ' % prepare_environment
 
-    command += '-it %s' % docker_image_name
+    command += '-t %s' % docker_image_name
 
     return command
 
@@ -197,6 +250,8 @@ def subprocess_pipeline(commands, print_pipeline_steps=False):
 
 if __name__ == '__main__':
 
+    global results
+
     parser = argparse.ArgumentParser(description="Start multiple containerized"
                                                  " behave tests")
 
@@ -242,6 +297,8 @@ if __name__ == '__main__':
                              "can be missing except the email")
     parser.add_argument('--tail-output', required=False, default=False,
                         action='store_true')
+    parser.add_argument('--executors', required=False, default=-1,
+                        action='store_true')
 
     params = parser.parse_known_args(sys.argv[1:])[0]
 
@@ -275,6 +332,10 @@ if __name__ == '__main__':
             email, password1, password2, name = [''] * 4
         tags = params.tags.split(',')
         xvfb = 1
+        if params.executors:
+            executors = int(params.executors)
+        else:
+            executors = -1
         for tag in tags:
             if params.tail_output:
                 test_output_log = os.path.join(params.log_dir,
@@ -349,7 +410,36 @@ if __name__ == '__main__':
     for t in threads:
         t.join()
 
-    # if params.run_tags_in_parallel and params.tail_output:
-    #     sys.stdout.close()
+    final_results = get_result_dict()
+    categories = ['passed', 'skipped', 'failed']
+    for thingie1 in ['features', 'scenarios', 'steps']:
+        if thingie1 == 'steps':
+            categories.append('undefined')
+        for thingie2 in categories:
+            final_results[thingie1][thingie2] = reduce(lambda x, y: x + y.get(thingie1, {}).get(thingie2, 0),
+                                                       results, 0)
+    final_results['return_value'] = reduce(lambda x, y: x + y.get('return_value', 0),
+                                           results, 0)
 
-    sys.exit(0)
+    print """Final results are:
+    {0} feature passed, {1} failed, {2} skipped
+    {3} scenarios passed, {4} failed, {5} skipped
+    {6} steps passed, {7} failed, {8} skipped, {9} undefined
+    """.format(final_results['features']['passed'],
+               final_results['features']['failed'],
+               final_results['features']['skipped'],
+               final_results['scenarios']['passed'],
+               final_results['scenarios']['failed'],
+               final_results['scenarios']['skipped'],
+               final_results['steps']['passed'],
+               final_results['steps']['failed'],
+               final_results['steps']['skipped'],
+               final_results['steps']['undefined'])
+
+    if final_results['return_value'] != 0:
+        sys.exit(final_results['return_value'])
+
+    sys.exit(final_results['features']['failed'] +
+             final_results['scenarios']['failed'] +
+             final_results['steps']['failed'] +
+             final_results['steps']['undefined'])
