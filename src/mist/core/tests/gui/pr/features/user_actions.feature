@@ -1,4 +1,4 @@
-@user-access
+@user-actions
 Feature: Login Scenarios
 
   @api-token-test

@@ -1,6 +1,7 @@
-@signup
+@user-init
 Feature: Login Scenarios
 
+  @signup
   Scenario: Sign Up success
     Given I am not logged in to mist.core
     When I open the signup popup
