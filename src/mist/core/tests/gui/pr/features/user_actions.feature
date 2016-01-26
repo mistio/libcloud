@@ -1,9 +1,6 @@
 @user-access
 Feature: Login Scenarios
 
-  Background:
-    When I visit mist.core
-
   @multiple-login
   Scenario: Launch two browsers and try to login from both
     Given I am logged in to mist.core
@@ -52,6 +49,8 @@ Feature: Login Scenarios
 
   @check-error-messages
   Scenario: Make sure that the error messages appear
+    When I visit mist.core
+
     When I open the login popup
     Then I click the email button in the landing page popup
     And I enter my alt credentials for login
