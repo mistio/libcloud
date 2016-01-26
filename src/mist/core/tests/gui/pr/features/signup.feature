@@ -2,7 +2,6 @@
 Feature: Login Scenarios
 
   Scenario: Sign Up success
-    When I visit mist.core
     Given I am not logged in to mist.core
     When I open the signup popup
     Then I click the email button in the landing page popup
@@ -15,18 +14,29 @@ Feature: Login Scenarios
     And I wait for the mist.io splash page to load
     Then I logout
 
-  @login-logout
-  Scenario: Try to login and logout
+  @multiple-login
+  Scenario: Launch two browsers and try to login from both
+    Given I am logged in to mist.core
+    When I launch a second browser
+    And I switch browser
     When I visit mist.core
-    When I open the login popup
-    Then I click the email button in the landing page popup
-    And I enter my alt credentials for login
-    And I click the sign in button in the landing page popup
-    And I wait for the mist.io splash page to load
-    And I logout
+    Given I am logged in to mist.core
+    When I visit the Account page
+    Then I wait for the mist.io splash page to load
+    When I focus on the "Create Token" button
+    And I revoke all sessions
+    Then I wait for 2 seconds
+    When I switch browser
+    And I refresh the current page
+    Then I should see the landing page within 10 seconds
+    Then I switch browser
+    When I focus on the "Home" button
+    Then I logout
+    And I quit the second browser
 
   @forgot-password
   Scenario: Forgot password
+    When I visit mist.core
     When I open the login popup
     Then I click the email button in the landing page popup
     And I click the forgot password button in the landing page popup
