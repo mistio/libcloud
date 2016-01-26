@@ -5,25 +5,25 @@ Feature: Add second-tier clouds
   Scenario Outline:
     Given I am logged in to mist.core
     When I click the button "Add cloud"
-    Then I expect for "new-cloud-provider" panel to appear within max 2 seconds
+    Then I expect for "new-cloud-provider" panel to appear within max 4 seconds
     And I click the button "<provider>"
-    And I expect for "new-cloud-provider" panel to disappear within max 2 seconds
-    Then I expect for "cloud-add-fields" to be visible within max 2 seconds
+    And I expect for "new-cloud-provider" panel to disappear within max 4 seconds
+    Then I expect for "cloud-add-fields" to be visible within max 4 seconds
     And I wait for 1 seconds
     When I use my "<credentials>" credentials
     And I click the button "Add"
-    Then the "<provider>" cloud should be added within 60 seconds
+    Then the "<provider>" cloud should be added within 100 seconds
 
     Examples: Providers
     | provider              | credentials  |
     | Azure                 | AZURE        |
     | DigitalOcean          | DIGITALOCEAN |
-#    | GCE                   | GCE          |
+    | GCE                   | GCE          |
     | NephoScale            | NEPHOSCALE   |
     | Rackspace             | RACKSPACE    |
     | SoftLayer             | SOFTLAYER    |
-    | EC2                   | EC2          |
-#    | Linode                | LINODE       |
+    | Linode                | LINODE       |
+#    | EC2                   | EC2          |
 #    | VMware vCloud         | VMWARE       |
 #    | Indonesian Cloud      | INDONESIAN   |
 #    | KVM (via libvirt)     | LIBVIRT      |
