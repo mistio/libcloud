@@ -9,13 +9,6 @@ from time import sleep, time
 from shlex import split
 from threading import Thread, Lock
 
-results = list()
-processes = list()
-threads = list()
-
-lock = Lock()
-last_thread_print = ''
-
 
 def get_result_dict():
     return {
@@ -39,9 +32,8 @@ def get_result_dict():
     }
 
 
-def handle_proc_output(proc, fps=list(), close_stream=True,
+def handle_proc_output(proc, syncing_stuff, fps=list(), close_stream=True,
                        tail_output=False, identifier=None):
-    global last_thread_print
     process_result = get_result_dict()
     while True:
         output = proc.stdout.readline()
@@ -70,16 +62,16 @@ def handle_proc_output(proc, fps=list(), close_stream=True,
                 process_result['steps']['skipped'] += int(match.group(3))
                 process_result['steps']['undefined'] += int(match.group(4))
             if tail_output:
-                lock.acquire()
-                if last_thread_print != identifier:
-                    last_thread_print = identifier
+                syncing_stuff['lock'].acquire()
+                if syncing_stuff['last_thread_print'] != identifier:
+                    syncing_stuff['last_thread_print'] = identifier
                     sys.stdout.write('\n\nOutput from %s container:\n' % identifier)
                     # Strip the Cursor Up characters to fix file printing
                     sys.stdout.write(output.replace("\x1B[2A", ''))
                 else:
                     sys.stdout.write(output)
                 sys.stdout.flush()
-                lock.release()
+                syncing_stuff['lock'].release()
             for fp in fps:
                 fp.write(output)
                 fp.flush()
@@ -90,10 +82,10 @@ def handle_proc_output(proc, fps=list(), close_stream=True,
     if close_stream:
         for fp in fps:
             fp.close()
-    lock.acquire()
-    global results
-    results.append(process_result)
-    lock.release()
+    syncing_stuff['lock'].acquire()
+    syncing_stuff['results'].append(process_result)
+    syncing_stuff['active_threads'] -= 1
+    syncing_stuff['lock'].release()
 
 
 def prepare_docker_command(docker_image_name, mist_dir,
@@ -157,25 +149,35 @@ def prepare_docker_command(docker_image_name, mist_dir,
     return command
 
 
-def execute_command(command, fps=list(), tail_output=False, identifier=None):
-
+def execute_command(command, syncing_stuff, fps=list(), tail_output=False,
+                    identifier=None):
+    syncing_stuff['lock'].acquire()
+    syncing_stuff['last_thread_print'] = identifier
     print "\nExecuting :\n%s" % command
+    syncing_stuff['lock'].release()
 
     proc = subprocess.Popen(split(command),
                             stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT,
                             bufsize=0)
 
-    processes.append(proc)
+    syncing_stuff['lock'].acquire()
+    syncing_stuff['processes'].append(proc)
+    syncing_stuff['lock'].release()
 
     if len(fps) != 0 or tail_output:
+        syncing_stuff['lock'].acquire()
+        syncing_stuff['active_threads'] += 1
+        syncing_stuff['lock'].release()
         thr = Thread(target=handle_proc_output,
-                     args=[proc],
+                     args=[proc, syncing_stuff],
                      kwargs={'fps': fps, 'tail_output': tail_output,
                              'identifier': identifier})
         thr.daemon = True
         thr.start()
-        threads.append(thr)
+        syncing_stuff['lock'].acquire()
+        syncing_stuff['threads'].append(thr)
+        syncing_stuff['lock'].release()
 
 
 def check_user_file(path_to_json, min_num_of_users):
@@ -250,8 +252,6 @@ def subprocess_pipeline(commands, print_pipeline_steps=False):
 
 if __name__ == '__main__':
 
-    global results
-
     parser = argparse.ArgumentParser(description="Start multiple containerized"
                                                  " behave tests")
 
@@ -297,8 +297,7 @@ if __name__ == '__main__':
                              "can be missing except the email")
     parser.add_argument('--tail-output', required=False, default=False,
                         action='store_true')
-    parser.add_argument('--executors', required=False, default=-1,
-                        action='store_true')
+    parser.add_argument('--executors', required=False, default=-1)
 
     params = parser.parse_known_args(sys.argv[1:])[0]
 
@@ -324,6 +323,15 @@ if __name__ == '__main__':
             sys.exit(-1)
 
     print "\nDocker image %s is ready!" % params.docker_img
+
+    syncing_stuff = {
+        'results': list(),
+        'processes': list(),
+        'threads': list(),
+        'last_thread_print': '',
+        'lock': Lock(),
+        'active_threads': 0
+    }
 
     if params.run_tags_in_parallel:
         if params.user:
@@ -366,9 +374,20 @@ if __name__ == '__main__':
                 fps.append(open(test_output_log, 'a'))
             xvfb += 1
             execute_command(command,
+                            syncing_stuff,
                             fps,
                             tail_output=params.tail_output,
                             identifier=tag)
+            if executors > 0:
+                while True:
+                    syncing_stuff['lock'].acquire()
+                    check = syncing_stuff['active_threads'] >= executors
+                    syncing_stuff['lock'].release()
+                    if check:
+                        sleep(1)
+                    else:
+                        break
+
 
 
     # users = {}
@@ -403,11 +422,11 @@ if __name__ == '__main__':
     #     process.wait()
     #
     print "Waiting for processes to exit"
-    for p in processes:
+    for p in syncing_stuff['processes']:
         p.wait()
 
     print "Waiting for threads to join"
-    for t in threads:
+    for t in syncing_stuff['threads']:
         t.join()
 
     final_results = get_result_dict()
@@ -417,9 +436,9 @@ if __name__ == '__main__':
             categories.append('undefined')
         for thingie2 in categories:
             final_results[thingie1][thingie2] = reduce(lambda x, y: x + y.get(thingie1, {}).get(thingie2, 0),
-                                                       results, 0)
+                                                       syncing_stuff['results'], 0)
     final_results['return_value'] = reduce(lambda x, y: x + y.get('return_value', 0),
-                                           results, 0)
+                                           syncing_stuff['results'], 0)
 
     print """Final results are:
     {0} feature passed, {1} failed, {2} skipped
