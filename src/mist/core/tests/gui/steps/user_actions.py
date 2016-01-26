@@ -224,7 +224,7 @@ def clear_input_and_send_keys(input_field, text):
             break
         input_field.send_keys(text)
         if input_field.get_attribute('value') != text:
-            assert time() + 1 > end_time, "Could value %s in input" % text
+            assert time() + 1 > end_time, "Could not input value %s" % text
             sleep(1)
         else:
             break
