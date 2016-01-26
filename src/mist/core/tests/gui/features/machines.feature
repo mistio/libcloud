@@ -236,7 +236,8 @@ Feature: Machines
     Then I expect for "key-generate-loader" loader to finish within max 10 seconds
     When I click the "Add" button inside the "Add key" popup
     Then I expect for "key-add-popup" popup to disappear within max 4 seconds
-    When I click the "Launch" button inside the "Create Machine" panel
+    When I click the "Enable Monitoring" button inside the "Create Machine" panel
+    And I click the "Launch" button inside the "Create Machine" panel
     Then I expect for "create-machine" panel to disappear within max 4 seconds
     Then I search for the "first" Machine
     Then I should see the "first" machine added within 30 seconds
