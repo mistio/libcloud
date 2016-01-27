@@ -67,7 +67,7 @@ def handle_proc_output(proc, syncing_stuff, fps=list(), close_stream=True,
                     syncing_stuff['last_thread_print'] = identifier
                     sys.stdout.write('\n\nOutput from %s container:\n' % identifier)
                     # Strip the Cursor Up characters to fix file printing
-                    sys.stdout.write(output.replace("\x1B[2A", ''))
+                    sys.stdout.write(re.sub("\\x1b\[\d*A", "", output))
                 else:
                     sys.stdout.write(output)
                 sys.stdout.flush()
@@ -417,10 +417,6 @@ if __name__ == '__main__':
     #     if params.timeout:
     #         sleep(int(params.timeout))
 
-    # print "Waiting for test processes to finish"
-    # for process in processes:
-    #     process.wait()
-    #
     print "Waiting for processes to exit"
     for p in syncing_stuff['processes']:
         p.wait()
