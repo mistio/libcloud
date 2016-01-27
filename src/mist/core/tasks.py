@@ -115,6 +115,7 @@ def undeploy_collectd(email, cloud_id, machine_id):
 @app.task
 def group_machines_actions(user_email, action, machines_per_cloud):
     glist = []
+
     for cloud_id, machine_id in machines_per_cloud:
         glist.append(run_machine_action.s(user_email, action, cloud_id, machine_id))
     return group(glist)()
@@ -124,7 +125,6 @@ def group_machines_actions(user_email, action, machines_per_cloud):
 def run_machine_action(email, action, cloud_id, machine_id):
     user = mist.core.helpers.user_from_email(email)
 
-    # if action in ('start', 'stop', 'reboot', 'destroy', 'resize', 'rename', 'undefine', 'suspend', 'resume'):
     if action in ('start', 'stop', 'reboot', 'destroy'):
         if action == 'start':
             mist.io.methods.start_machine(user, cloud_id, machine_id)
@@ -134,16 +134,6 @@ def run_machine_action(email, action, cloud_id, machine_id):
             mist.io.methods.reboot_machine(user, cloud_id, machine_id)
         elif action == 'destroy':
             mist.io.methods.destroy_machine(user, cloud_id, machine_id)
-        # elif action == 'resize':
-        #     mist.methods.resize_machine(user, cloud_id, machine_id, plan_id)
-        # elif action == 'rename':
-        #     mist.methods.rename_machine(user, cloud_id, machine_id, name)
-        # elif action == 'undefine':
-        #     mist.methods.undefine_machine(user, cloud_id, machine_id)
-        # elif action == 'resume':
-        #     mist.methods.resume_machine(user, cloud_id, machine_id)
-        # elif action == 'suspend':
-        #     mist.methods.suspend_machine(user, cloud_id, machine_id)
 
 
 @app.task
