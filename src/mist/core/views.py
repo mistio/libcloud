@@ -1824,8 +1824,6 @@ def add_cronjob_entry(request):
 
     pt_args.update({
         'user': user.email,
-        # 'task': 'mist.core.tasks.group_run_script',
-        # 'args': [user.email, pget('script_id'), pget('machines_per_cloud')],
         'kwargs': {},
         'enabled': pget('enabled'),
         })
@@ -1845,7 +1843,6 @@ def add_cronjob_entry(request):
     ptask = UserPeriodicTask(**pt_args)
 
     # Check if the action succeeded
-
     try:
         ptask.save()
     except ValidationError as e:
@@ -1940,28 +1937,19 @@ def edit_cronjob_entry(request):
 
     pt_args = {k: v for k, v in params.items() if k in UserPeriodicTask.api_fields}
 
-    if pget('script_id') or pget('machines_per_cloud'):
-        pt_args.update({'args': [user.email, pget('script_id', ptask.script_id),
-                                pget('machines_per_cloud', ptask.machines_per_cloud)]})
+    if pget('name'):
+        pt_args.update({'name': pget('name')})
+    if pget('enabled'):
+        pt_args.update({'enabled': pget('enabled')})
+    if pget('expires'):
+       pt_args.update({'expires': pget('expires')})
 
     if pget('action') or pget('machines_per_cloud'):
         pt_args.update({'args': [user.email, pget('action', ptask.action),
                                 pget('machines_per_cloud', ptask.machines_per_cloud)]})
-
-    if pget('enabled'):
-        pt_args.update({'enabled': pget('enabled')})
-    # if pget('expires'):
-    #     pt_args.update({'expires': pget('expires')})
-    if pget('scriptOrAction') == 'actions':
-        pt_args.update({
-            'task': 'mist.core.tasks.group_machines_actions',
-            'args': [user.email, pget('action'), pget('machines_per_cloud')],
-        })
-    else:
-        pt_args.update({
-            'task': 'mist.core.tasks.group_run_script',
-            'args': [user.email, pget('script_id'), pget('machines_per_cloud')],
-        })
+    if pget('script_id') or pget('machines_per_cloud'):
+        pt_args.update({'args': [user.email, pget('script_id', ptask.script_id),
+                                pget('machines_per_cloud', ptask.machines_per_cloud)]})
 
     if pget('cronjob_type') == 'crontab':
         cronj_entry = json.loads(pget('cronjob_entry','[]'))
