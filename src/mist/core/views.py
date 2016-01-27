@@ -1811,7 +1811,7 @@ def add_cronjob_entry(request):
 
     pt_args = {k: v for k, v in params.items() if k in UserPeriodicTask.api_fields}
 
-    if pget('cronForActionsOrScripts') == 'actions':
+    if pget('action'):
         pt_args.update({
             'task': 'mist.core.tasks.group_machines_actions',
             'args': [user.email, pget('action'), pget('machines_per_cloud')],
@@ -1943,10 +1943,26 @@ def edit_cronjob_entry(request):
     if pget('script_id') or pget('machines_per_cloud'):
         pt_args.update({'args': [user.email, pget('script_id', ptask.script_id),
                                 pget('machines_per_cloud', ptask.machines_per_cloud)]})
+
+    if pget('action') or pget('machines_per_cloud'):
+        pt_args.update({'args': [user.email, pget('action', ptask.action),
+                                pget('machines_per_cloud', ptask.machines_per_cloud)]})
+
     if pget('enabled'):
         pt_args.update({'enabled': pget('enabled')})
     # if pget('expires'):
     #     pt_args.update({'expires': pget('expires')})
+    if pget('scriptOrAction') == 'actions':
+        pt_args.update({
+            'task': 'mist.core.tasks.group_machines_actions',
+            'args': [user.email, pget('action'), pget('machines_per_cloud')],
+        })
+    else:
+        pt_args.update({
+            'task': 'mist.core.tasks.group_run_script',
+            'args': [user.email, pget('script_id'), pget('machines_per_cloud')],
+        })
+
     if pget('cronjob_type') == 'crontab':
         cronj_entry = json.loads(pget('cronjob_entry','[]'))
         pt_args.update({'interval': None, 'crontab': CronjobType(**cronj_entry),
