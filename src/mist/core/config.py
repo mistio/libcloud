@@ -162,6 +162,8 @@ CELERY_SETTINGS = {
     'CELERY_ROUTES': {
         'mist.core.tasks.group_run_script': {'queue': 'scripts'},
         'mist.core.tasks.run_script': {'queue': 'scripts'},
+        'mist.core.tasks.group_machines_actions': {'queue': 'scripts'}, # actions
+        'mist.core.tasks.machine_action': {'queue': 'scripts'},
         'mist.io.tasks.ssh_command': {'queue': 'command'},
         'mist.io.tasks.ListMachines': {'queue': 'machines'},
         'mist.io.tasks.ProbeSSH': {'queue': 'probe'},
