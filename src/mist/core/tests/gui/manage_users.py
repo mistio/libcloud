@@ -50,8 +50,11 @@ def clean_user(email):
 
 def delete_user(email):
     log.info("Deleting user %s" % email)
-    user = user_from_email(email)
-    user.delete()
+    try:
+        user = user_from_email(email)
+        user.delete()
+    except:
+        pass
 
 
 class FixCreateUsersAction(argparse.Action):
