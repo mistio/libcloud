@@ -69,6 +69,7 @@ def handle_proc_output(proc, syncing_stuff, fps=list(), close_stream=True,
                     # Strip the Cursor Up characters to fix file printing
                     sys.stdout.write(re.sub("\\x1b\[\d*A", "", output))
                 else:
+                    # sys.stdout.write(re.sub("\\x1b\[\d*A", "\x1b[1A", output))
                     sys.stdout.write(output)
                 sys.stdout.flush()
                 syncing_stuff['lock'].release()
@@ -265,8 +266,12 @@ if __name__ == '__main__':
                              "If it is empty then all the tests in the "
                              "directory will be executed")
     parser.add_argument('--run-tags-in-parallel', required=False,
-                        default=False, action='store_true',
+                        default=True, action='store_true',
                         help="Run each tag in it's own container")
+    parser.add_argument('--run-users-in-parallel', required=False,
+                        default=False,
+                        help="For each user create a container and run all the"
+                             " tags")
     parser.add_argument('--docker-img', default='docker-behave', required=False,
                         help="Tag of the docker image to be executed")
     parser.add_argument('--mount-dir', default=os.getcwd(), required=False,
@@ -334,88 +339,84 @@ if __name__ == '__main__':
     }
 
     if params.run_tags_in_parallel:
+        if params.users or params.run_users_in_parallel:
+            print "You cannot run tags in parallel for more than one users!"
+            sys.exit(1)
         if params.user:
             email, password1, password2, name = params.user.split(':')
         else:
             email, password1, password2, name = [''] * 4
         tags = params.tags.split(',')
         xvfb = 1
-        if params.executors:
-            executors = int(params.executors)
-        else:
-            executors = -1
-        for tag in tags:
-            if params.tail_output:
-                test_output_log = os.path.join(params.log_dir,
-                                               'docker_test_%s.log' % tag)
-            kwargs = {
-                'network_type': 'host',
-                'tags': tag,
-                'email': email,
-                'user_password1': password1,
-                'user_password2': password2,
-                'name': name,
-                'mist_url': params.mist_url,
-                'js_console_log': os.path.join(params.log_dir,
-                                               'js.console.%s.log' % tag),
-                'webdriver_log': os.path.join(params.log_dir,
-                                              'webdriver.%s.log' % tag),
-                'test_output_log': test_output_log if not params.tail_output else '',
-                'screenshot_path': os.path.join(params.log_dir,
-                                                'test.%s.png' % tag),
-                'browser_flavor': '',
-                'xvfb': xvfb
-            }
-            command = prepare_docker_command(params.docker_img,
-                                             params.mount_dir,
-                                             **kwargs)
-            fps = list()
-            if params.tail_output:
-                fps.append(open(test_output_log, 'a'))
+        identifiers = tags
+
+    if params.run_users_in_parallel:
+        users = {}
+        if params.users:
+            for user in params.users:
+                email, password1, password2, first_name, last_name = user.split(':')
+                users[email]['password1'] = password1
+                users[email]['password2'] = password2
+                users[email]['first_name'] = first_name
+                users[email]['last_name'] = last_name
+        if params.user_json_path:
+            users = check_user_file(params.user_json_path, params.test_users)
+        identifiers = users.keys()
+        xvfb = None
+
+    if params.executors:
+        executors = int(params.executors)
+    else:
+        executors = -1
+
+    for identifier in identifiers:
+        if params.run_users_in_parallel:
+            email = users[identifier]['email']
+            password1 = users[identifier]['password1']
+            password2 = users[identifier]['password2']
+            name = users[identifier]['name']
+
+        test_output_log = os.path.join(params.log_dir,
+                                       'docker_test_%s.log' % identifier)
+        kwargs = {
+            'network_type': 'host' if params.run_tags_in_parallel else 'bridge',
+            'tags': identifier if params.run_tags_in_parallel else params.tags,
+            'email': email,
+            'user_password1': password1,
+            'user_password2': password2,
+            'name': name,
+            'mist_url': params.mist_url,
+            'js_console_log': os.path.join(params.log_dir,
+                                           'js.console.%s.log' % identifier),
+            'webdriver_log': os.path.join(params.log_dir,
+                                          'webdriver.%s.log' % identifier),
+            'screenshot_path': os.path.join(params.log_dir,
+                                            'test.%s.png' % identifier),
+            'browser_flavor': '',
+            'xvfb': xvfb,
+            'test_type': 'pr' if params.run_tags_in_parallel else 'stress'
+        }
+        command = prepare_docker_command(params.docker_img,
+                                         params.mount_dir,
+                                         **kwargs)
+        fps = list()
+        fps.append(open(test_output_log, 'a'))
+        if params.run_tags_in_parallel:
             xvfb += 1
-            execute_command(command,
-                            syncing_stuff,
-                            fps,
-                            tail_output=params.tail_output,
-                            identifier=tag)
-            if executors > 0:
-                while True:
-                    syncing_stuff['lock'].acquire()
-                    check = syncing_stuff['active_threads'] >= executors
-                    syncing_stuff['lock'].release()
-                    if check:
-                        sleep(1)
-                    else:
-                        break
-
-
-
-    # users = {}
-    #
-    # if params.users:
-    #     for user in params.users:
-    #         email, password1, password2, first_name, last_name = user.split(':')
-    #         users[email]['password1'] = password1
-    #         users[email]['password2'] = password2
-    #         users[email]['first_name'] = first_name
-    #         users[email]['last_name'] = last_name
-
-    # print users
-
-    # if params.user_json_path:
-    #     user_json = check_user_file(params.user_json_path, params.test_users)
-    #
-    # for i in range(params.test_users):
-    #     user_email = 'pavlos-test-%d@mist.io' % i
-    #     start_docker_container(params.docker_img,
-    #                            user_email,
-    #                            params.user_pass1,
-    #                            params.mist_url,
-    #                            params.tags,
-    #                            params.mount_dir,
-    #                            outfile=os.path.join(params.log_dir, 'docker_test_%s.log' % user_email))
-    #     if params.timeout:
-    #         sleep(int(params.timeout))
+        execute_command(command,
+                        syncing_stuff,
+                        fps,
+                        tail_output=params.tail_output,
+                        identifier=identifier)
+        if executors > 0:
+            while True:
+                syncing_stuff['lock'].acquire()
+                check = syncing_stuff['active_threads'] >= executors
+                syncing_stuff['lock'].release()
+                if check:
+                    sleep(1)
+                else:
+                    break
 
     print "Waiting for processes to exit"
     for p in syncing_stuff['processes']:
