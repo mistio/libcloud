@@ -17,12 +17,13 @@ Feature: Add second-tier clouds
     Examples: Providers
     | provider              | credentials  |
     | Azure                 | AZURE        |
-    | DigitalOcean          | DIGITALOCEAN |
     | GCE                   | GCE          |
-    | NephoScale            | NEPHOSCALE   |
+    | DigitalOcean          | DIGITALOCEAN |
     | Rackspace             | RACKSPACE    |
     | SoftLayer             | SOFTLAYER    |
+    | NephoScale            | NEPHOSCALE   |
     | Linode                | LINODE       |
+    | Packet.net            | PACKET       |
 #    | EC2                   | EC2          |
 #    | VMware vCloud         | VMWARE       |
 #    | Indonesian Cloud      | INDONESIAN   |
