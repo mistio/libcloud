@@ -37,7 +37,7 @@ from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_secure_rand_token
 from mist.core.helpers import has_beta_access
-+from mist.core.helpers import transform_resource_properties
+from mist.core.helpers import transform_resource_properties
 
 
 from mist.core.model import User, Promo, Plan, Cloud

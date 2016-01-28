@@ -80,12 +80,6 @@ def main(global_config, **settings):
     config.add_route('machine_rdp',
                      '/clouds/{cloud}/machines/{machine}/rdp')
 
-    config.add_route('machine_tags',
-                     '/clouds/{cloud}/machines/{machine}/tags')
-
-    config.add_route('machine_tag',
-                     '/clouds/{cloud}/machines/{machine}/tags/{tag}')
-
     config.add_route('rules', '/rules')
     config.add_route('rule', '/rules/{rule}')
     config.add_route('rule_triggered', '/rule_triggered')
