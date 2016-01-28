@@ -138,6 +138,7 @@ Feature: Machines
     Then I expect for "dialog-popup" modal to appear within max 4 seconds
     When I click the button "Yes"
     Then I expect for "dialog-popup" modal to disappear within max 4 seconds
+    And I wait for 1 seconds
     When I choose the "first" machine
 
     When I clear the machines search bar
@@ -149,6 +150,7 @@ Feature: Machines
     Then I expect for "dialog-popup" modal to appear within max 4 seconds
     When I click the button "Yes"
     Then I expect for "dialog-popup" modal to disappear within max 4 seconds
+    And I wait for 1 seconds
     When I choose the "second" machine
 
     When I clear the machines search bar
