@@ -109,11 +109,40 @@ def main(global_config, **settings):
     config.add_route('check_auth', '/auth')
     config.add_route('su', '/su')
     config.add_route('stripe', '/stripe')
+    config.add_route('tags', '/tags')
+    config.add_route('tag', '/tags/{tag_key}')
 
     config.add_route('scripts', '/scripts')
     config.add_route('script', '/scripts/{script_id}')
     config.add_route('job', '/jobs/{job_id}')
     config.add_route('story', '/stories/{story_id}')
+
+    config.add_route('script_tags', '/scripts/{script_id}/tags')
+    config.add_route('template_tags', '/templates/{template_id}/tags')
+    config.add_route('image_tags', '/clouds/{cloud_id}/images/{image:.*}/tags')
+    config.add_route('location_tags',
+                     '/clouds/{cloud}/locations/{location_id}/tags')
+    config.add_route('network_tags',
+                     '/clouds/{cloud}/networks/{network_id}/tags')
+    config.add_route('key_tags', '/keys/{key_id}/tags')
+    config.add_route('stack_tags', '/stacks/{stack_id}/tags')
+    config.add_route('cloud_tags', '/clouds/{cloud_id}/tags')
+    config.add_route('machine_tags',
+                     '/clouds/{cloud_id}/machines/{machine_id}/tags')
+
+    config.add_route('script_tag', '/scripts/{script_id}/tag/{tag_key}')
+    config.add_route('template_tag', '/templates/{template_id}/tag/{tag_key}')
+    config.add_route('image_tag',
+                     '/clouds/{cloud_id}/images/{image:.*}/tag/{tag_key}')
+    config.add_route('location_tag',
+                     '/clouds/{cloud}/locations/{location_id}/tag/{tag_key}')
+    config.add_route('network_tag',
+                     '/clouds/{cloud}/networks/{network_id}/tag/{tag_key}')
+    config.add_route('key_tag', '/keys/{key_id}/tag/{tag_key}')
+    config.add_route('stack_tag', '/stacks/{stack_id}/tag/{tag_key}')
+    config.add_route('cloud_tag', '/clouds/{cloud_id}/tag/{tag_key}')
+    config.add_route('machine_tag',
+                     '/clouds/{cloud_id}/machines/{machine_id}/tag/{tag_key}')
 
     config.add_route('social.auth.login', '/social_auth/login/{backend}')
     config.add_route('social.auth.complete', '/social_auth/complete/{backend}')
