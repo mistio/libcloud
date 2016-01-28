@@ -17,8 +17,8 @@ Feature: Machines
     Then I expect for "select-machines-popup-popup" popup to appear within max 5 seconds
     When I click the button "State"
     And I click the button "None"
-    And I check the sorting by "state"
     And I wait for 1 seconds
+    And I check the sorting by "state"
     Then I expect for "select-machines-btn" to be clickable within max 10 seconds
     When I click the button by "select-machines-btn" id_name
     Then I expect for "select-machines-popup-popup" popup to appear within max 5 seconds
@@ -95,9 +95,9 @@ Feature: Machines
     And I click the button "Actions"
     Then I expect for "machine-power-popup-popup" popup to appear within max 4 seconds
     When I click the "Reboot" button inside the "Actions" popup
-    Then I expect for "dialog-popup" popup to appear within max 4 seconds
+    Then I expect for "dialog-popup" modal to appear within max 4 seconds
     When I click the button "Yes"
-    Then I expect for "dialog-popup" popup to disappear within max 4 seconds
+    Then I expect for "dialog-popup" modal to disappear within max 4 seconds
 
     When I clear the machines search bar
     Then I search for the "first" Machine
@@ -135,9 +135,9 @@ Feature: Machines
     And I click the button "Actions"
     Then I expect for "machine-power-popup-popup" popup to appear within max 4 seconds
     When I click the "Destroy" button inside the "Actions" popup
-    Then I expect for "dialog-popup" popup to appear within max 4 seconds
+    Then I expect for "dialog-popup" modal to appear within max 4 seconds
     When I click the button "Yes"
-    Then I expect for "dialog-popup" popup to disappear within max 4 seconds
+    Then I expect for "dialog-popup" modal to disappear within max 4 seconds
     When I choose the "first" machine
 
     When I clear the machines search bar
@@ -146,9 +146,9 @@ Feature: Machines
     And I click the button "Actions"
     Then I expect for "machine-power-popup-popup" popup to appear within max 4 seconds
     When I click the "Destroy" button inside the "Actions" popup
-    Then I expect for "dialog-popup" popup to appear within max 4 seconds
+    Then I expect for "dialog-popup" modal to appear within max 4 seconds
     When I click the button "Yes"
-    Then I expect for "dialog-popup" popup to disappear within max 4 seconds
+    Then I expect for "dialog-popup" modal to disappear within max 4 seconds
     When I choose the "second" machine
 
     When I clear the machines search bar
@@ -165,16 +165,16 @@ Feature: Machines
     When I click the button "first_machine_key"
     Then I expect for "single-key-page" page to appear within max 4 seconds
     When I click the button "Delete"
-    Then I expect for "dialog-popup" popup to appear within max 4 seconds
+    Then I expect for "dialog-popup" modal to appear within max 4 seconds
     When I click the button "Yes"
-    Then I expect for "dialog-popup" popup to disappear within max 4 seconds
+    Then I expect for "dialog-popup" modal to disappear within max 4 seconds
     And "first_machine_key" key should be deleted
     When I click the button "second_machine_key"
     Then I expect for "single-key-page" page to appear within max 4 seconds
     When I click the button "Delete"
-    Then I expect for "dialog-popup" popup to appear within max 4 seconds
+    Then I expect for "dialog-popup" modal to appear within max 4 seconds
     When I click the button "Yes"
-    Then I expect for "dialog-popup" popup to disappear within max 4 seconds
+    Then I expect for "dialog-popup" modal to disappear within max 4 seconds
     And "second_machine_key" key should be deleted
 
     When I wait for 4 seconds
