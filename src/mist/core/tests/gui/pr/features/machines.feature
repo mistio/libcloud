@@ -4,6 +4,30 @@ Feature: Machines
   Scenario: Create machine from Panel and from Image
     Given I am logged in to mist.core
     Given "EC2" cloud has been added
+
+    When I visit the Machines page after the Images counter has loaded
+    When I click the button by "select-machines-btn" id_name
+    Then I expect for "select-machines-popup-popup" popup to appear within max 5 seconds
+    When I click the button "Name"
+    And I click the button "None"
+    And I wait for 1 seconds
+    And I check the sorting by "name"
+    Then I expect for "select-machines-btn" to be clickable within max 2 seconds
+    When I click the button by "select-machines-btn" id_name
+    Then I expect for "select-machines-popup-popup" popup to appear within max 5 seconds
+    When I click the button "State"
+    And I click the button "None"
+    And I check the sorting by "state"
+    And I wait for 1 seconds
+    Then I expect for "select-machines-btn" to be clickable within max 10 seconds
+    When I click the button by "select-machines-btn" id_name
+    Then I expect for "select-machines-popup-popup" popup to appear within max 5 seconds
+    When I click the button "Cloud"
+    And I click the button "None"
+    And I wait for 1 seconds
+    And I check the sorting by "cloud"
+    Then I click the button "Home"
+
     When I visit the Images page after the counter has loaded
     Then there should be starred Images
     When I search for the "ubuntu" Image
@@ -36,26 +60,8 @@ Feature: Machines
     When I visit the Machines page after the counter has loaded
     And I search for the "second" Machine
     Then I should see the "second" machine added within 30 seconds
+
     When I clear the machines search bar
-
-    And I click the button by "select-machines-btn" id_name
-    Then I expect for "select-machines-popup-popup" popup to appear within max 5 seconds
-    When I click the button "Name"
-    And I click the button "None"
-    And I check the sorting by "name"
-    Then I expect for "select-machines-btn" to be clickable within max 2 seconds
-    When I click the button by "select-machines-btn" id_name
-    Then I expect for "select-machines-popup-popup" popup to appear within max 5 seconds
-    When I click the button "STATE"
-    And I click the button "NONE"
-    And I check the sorting by "state"
-    Then I expect for "select-machines-btn" to be clickable within max 10 seconds
-    When I click the button by "select-machines-btn" id_name
-    Then I expect for "select-machines-popup-popup" popup to appear within max 5 seconds
-    When I click the button "Cloud"
-    And I click the button "None"
-    And I check the sorting by "cloud"
-
     And I click the button "Create Machine"
     Then I expect for "create-machine" panel to appear within max 4 seconds
     When I fill in a "random first" machine name
