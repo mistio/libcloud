@@ -2,6 +2,7 @@ import re
 import os
 import sys
 import json
+import shutil
 import argparse
 import subprocess
 
@@ -302,9 +303,17 @@ if __name__ == '__main__':
                              "can be missing except the email")
     parser.add_argument('--tail-output', required=False, default=False,
                         action='store_true')
-    parser.add_argument('--executors', required=False, default=-1)
+    parser.add_argument('--executors', required=False, default=-1,
+                        help="Max number of containers that will be running"
+                             " in parallel")
+    parser.add_argument('--clean-dir', required=False, default=[],
+                        help="Clean some directory because containers can't "
+                             "do that", nargs='*')
 
     params = parser.parse_known_args(sys.argv[1:])[0]
+
+    for folder in params.clean_dir:
+        shutil.rmtree(folder, ignore_errors=True)
 
     dkr_images = subprocess_pipeline(['docker images',
                                       'grep "%s"' % params.docker_img,
