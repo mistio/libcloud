@@ -201,10 +201,10 @@ def poll_until_timeout(command, proc, timeout=10):
     while return_code is None and time() < timeout:
         sleep(1)
         return_code = proc.poll()
-        if time() + 1 > timeout and return_code is None:
-            print("Waited for too long(%s) for command %s to finish. "
-                  "Exiting\n" % (command, timeout))
-            sys.exit(1)
+    if return_code is None:
+        print("Waited for too long(%s) for command %s to finish\n. "
+              "Exiting\n" % (command, timeout))
+        sys.exit(1)
     return return_code
 
 
@@ -317,7 +317,7 @@ if __name__ == '__main__':
         build_process = subprocess.Popen(split(dkr_com),
                                          stdout=sys.stdout,
                                          stderr=subprocess.STDOUT)
-        poll_until_timeout(dkr_com, build_process)
+        poll_until_timeout(dkr_com, build_process, 200)
 
         dkr_images = subprocess_pipeline(['docker images',
                                           'grep "%s"' % params.docker_img,
