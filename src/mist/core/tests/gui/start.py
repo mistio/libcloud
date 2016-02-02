@@ -39,29 +39,29 @@ def handle_proc_output(proc, syncing_stuff, fps=list(), close_stream=True,
     while True:
         output = proc.stdout.readline()
         if output:
-            match = re.search("(\d)+ features? passed, "
-                              "(\d)+ failed, "
-                              "(\d)+ skipped", output)
+            match = re.search("(?P<passed>\d+) features? passed, "
+                              "(?P<failed>\d+) failed, "
+                              "(?P<skipped>\d+) skipped", output)
             if match:
-                process_result['features']['passed'] += int(match.group(1))
-                process_result['features']['failed'] += int(match.group(2))
-                process_result['features']['skipped'] += int(match.group(3))
-            match = re.search("(\d)+ scenarios? passed, "
-                              "(\d)+ failed, "
-                              "(\d)+ skipped", output)
+                process_result['features']['passed'] += int(match.group('passed'))
+                process_result['features']['failed'] += int(match.group('failed'))
+                process_result['features']['skipped'] += int(match.group('skipped'))
+            match = re.search("(?P<passed>\d+) scenarios? passed, "
+                              "(?P<failed>\d+) failed, "
+                              "(?P<skipped>\d+) skipped", output)
             if match:
-                process_result['scenarios']['passed'] += int(match.group(1))
-                process_result['scenarios']['failed'] += int(match.group(2))
-                process_result['scenarios']['skipped'] += int(match.group(3))
-            match = re.search("(\d)+ steps? passed, "
-                              "(\d)+ failed, "
-                              "(\d)+ skipped, "
-                              "(\d)+ undefined", output)
+                process_result['scenarios']['passed'] += int(match.group('passed'))
+                process_result['scenarios']['failed'] += int(match.group('failed'))
+                process_result['scenarios']['skipped'] += int(match.group('skipped'))
+            match = re.search("(?P<passed>\d+) steps? passed, "
+                              "(?P<failed>\d+) failed, "
+                              "(?P<skipped>\d+) skipped, "
+                              "(?P<undefined>\d+) undefined", output)
             if match:
-                process_result['steps']['passed'] += int(match.group(1))
-                process_result['steps']['failed'] += int(match.group(2))
-                process_result['steps']['skipped'] += int(match.group(3))
-                process_result['steps']['undefined'] += int(match.group(4))
+                process_result['steps']['passed'] += int(match.group('passed'))
+                process_result['steps']['failed'] += int(match.group('failed'))
+                process_result['steps']['skipped'] += int(match.group('skipped'))
+                process_result['steps']['undefined'] += int(match.group('undefined'))
             if tail_output:
                 syncing_stuff['lock'].acquire()
                 if syncing_stuff['last_thread_print'] != identifier:
@@ -77,8 +77,12 @@ def handle_proc_output(proc, syncing_stuff, fps=list(), close_stream=True,
             for fp in fps:
                 fp.write(output)
                 fp.flush()
-        if proc.poll() is not None:
+        process_result['return_value'] = proc.poll()
+        if process_result['return_value'] is not None:
+            syncing_stuff['lock'].acquire()
             process_result['return_value'] = proc.poll()
+            print("Return code of container %s is %s" % (identifier, process_result['return_value']))
+            syncing_stuff['lock'].release()
             break
     proc.stdout.close()
     if close_stream:
@@ -96,7 +100,7 @@ def prepare_docker_command(docker_image_name, mist_dir,
                            name=None, mist_url=None, js_console_log=None,
                            webdriver_log=None, test_output_log=None,
                            screenshot_path=None, browser_flavor=None,
-                           test_type='pr', xvfb=1):
+                           test_type='pr', xvfb=1, local=False):
     command = 'docker run -v=%s:/mnt/mist.core ' \
               '--net="%s" ' % (mist_dir, network_type)
 
@@ -104,8 +108,11 @@ def prepare_docker_command(docker_image_name, mist_dir,
         command += '-e TAGS=\"--tags=%s\" ' % tags
 
     sed_dir = mist_dir.replace('/', '\/').replace('.', '\.').replace(' ', '\ ')
-    command += "-e SED_REGEX=\"'s/%s/\/mnt\/mist\.core/g'\" " % sed_dir
+    command += "-e SED_REGEX=\"%s\" " % sed_dir
     prepare_environment = ''
+
+    if local is not None:
+        prepare_environment += '--local %s ' % local
 
     if email:
         prepare_environment += '--email %s ' % email
@@ -466,6 +473,8 @@ if __name__ == '__main__':
                                     x['features']['failed'] == 0 and
                                     x['features']['skipped'] == 0,
                           syncing_stuff['results'])))
+
+    print "Exit codes of the containers are: %s" % str(map(lambda x: x['return_value'], syncing_stuff['results']))
 
     if final_results['return_value'] != 0:
         sys.exit(final_results['return_value'])
