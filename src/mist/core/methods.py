@@ -47,7 +47,6 @@ from mist.core.exceptions import ScriptNameExistsError
 import mist.io.methods
 from mist.io.methods import ssh_command
 from mist.io.methods import reboot_machine, destroy_machine
-from mist.io.methods import notify_admin
 from mist.io.helpers import trigger_session_update
 from mist.io.inventory import MistInventory
 

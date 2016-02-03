@@ -140,7 +140,14 @@ COMMAND_TIMEOUT = settings.get("COMMAND_TIMEOUT", 20)
 JOBQUEUE_LIMIT = settings.get("JOBQUEUE_LIMIT", 200)
 DEFAULT_POLL_INTERVAL = settings.get("DEFAULT_POLL_INTERVAL", 10000)
 NOTIFICATION_LEVEL = settings.get("NOTIFICATION_LEVEL", 0)
-NOTIFICATION_EMAIL = settings.get("NOTIFICATION_EMAIL", "team@mist.io")
+
+NOTIFICATION_EMAIL = {
+    'all': settings.get("NOTIFICATION_EMAIL", "team@mist.io"),
+    'dev': settings.get("NOTIFICATION_EMAIL_DEV", "dev@mist.io"),
+    'ops': settings.get("NOTIFICATION_EMAIL_OPS", "ops@mist.io"),
+    'sales': settings.get("NOTIFICATION_EMAIL_SALES", "sales@mist.io"),
+    'support':  settings.get("NOTIFICATION_EMAIL_SUPPORT", "support@mist.io"),
+    }
 
 CUSTOMERIO_SITEID = settings.get("CUSTOMERIO_SITEID", "cfbfb51ae14ccdaaa06d")
 CUSTOMERIO_APIKEY = settings.get("CUSTOMERIO_APIKEY", "7272c8f71c2652a09eb1")

@@ -118,7 +118,7 @@ def email_plan(users):
     print "Sending email to admins..."
     subject = "Plans status (from manage_users script)"
     body = msg
-    send_email(subject, body, config.NOTIFICATION_EMAIL)
+    send_email(subject, body, config.NOTIFICATION_EMAIL['sales'])
     print
 
 
@@ -155,7 +155,7 @@ def email_status(users):
     print "Sending email to admins..."
     subject = "Pending users status (from manage_users script)"
     body = msg
-    send_email(subject, body, config.NOTIFICATION_EMAIL)
+    send_email(subject, body, config.NOTIFICATION_EMAIL['sales'])
     print
 
 
