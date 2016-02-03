@@ -838,14 +838,18 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
     username = mail_settings.get('mail.username')
     password = mail_settings.get('mail.password')
     tls = mail_settings.get('mail.tls')
+    starttls = mail_settings.get('mail.starttls')
 
     # try 3 times to circumvent network issues
     for attempt in range(attempts):
         try:
-            server = smtplib.SMTP(host, port)
-            if tls:
+            if tls and not starttls:
+                server = smtplib.SMTP_SSL(host, port)
+            else:
+                server = smtplib.SMTP_SSL(host, port)
+            if tls and starttls:
                 server.starttls()
-                server.login(username, password)
+            server.login(username, password)
             ret = server.sendmail(sender, recipients, message)
             server.quit()
             return True

@@ -112,6 +112,7 @@ MAILER_SETTINGS = settings.get(
     {
         'mail.host': 'localhost',
         'mail.port': '8025',
+        'mail.starttls': True
     }
 )
 
