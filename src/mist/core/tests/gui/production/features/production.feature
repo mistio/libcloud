@@ -1,7 +1,7 @@
 @production
 Feature: Production
 
-  @alert
+  @graph
   Scenario: Production monitor/alert testing
     Given I am logged in to mist.core
     Then I wait for the links in homepage to appear
@@ -9,10 +9,7 @@ Feature: Production
     When I visit the Machines page after the counter has loaded
     And I click the button "jenkinsmaster"
     Then I expect for "single-machine-page" page to appear within max 10 seconds
-
     Then I wait for the graphs to appear
-    When I remove previous rules
-
     When I focus on the "Add Graph" button
     And I click the button "Add Graph"
     Then I expect for "metric-add-popup" popup to appear within max 30 seconds
@@ -23,19 +20,37 @@ Feature: Production
     Then "entropy" graph should have value > 0 within 30 seconds
     And I delete the "entropy" graph
 
+  @alert
+  Scenario: Production monitor/alert testing
+    Given I am logged in to mist.core
+    Then I wait for the links in homepage to appear
+    When I ensure "NephoScale" cloud is enabled
+    When I visit the Machines page after the counter has loaded
+    And I click the button "jenkinsmaster"
+    Then I expect for "single-machine-page" page to appear within max 10 seconds
+    Then I wait for the graphs to appear
+    When I remove previous rules
     When I delete old emails
-    When I focus on the "Add Graph" button
-    When I click the button "Add Rule"
+    When I focus on the "Add Rule" button
+    And I click the button "Add Rule"
     Then I expect for "basic-condition" to be visible within max 20 seconds
-    Then I expect for buttons inside "basic-condition" to be clickable within max 20 seconds
+    And I expect for buttons inside "basic-condition" to be clickable within max 20 seconds
     And I click the button "Load"
     And I click the button "pi"
     When I fill "0" as rule value
     Then I should receive an email within 200 seconds
     When I remove previous rules
 
-    And I test the ssh connection 2 times for max 200 seconds each time
-
+  @ssh
+  Scenario: Production monitor/alert testing
+    Given I am logged in to mist.core
+    Then I wait for the links in homepage to appear
+    When I ensure "NephoScale" cloud is enabled
+    When I visit the Machines page after the counter has loaded
+    And I click the button "jenkinsmaster"
+    Then I expect for "single-machine-page" page to appear within max 10 seconds
+    Then I wait for the graphs to appear
+    When I test the ssh connection 2 times for max 200 seconds each time
 
   @celery
   Scenario: Celery test with rebooting machine
