@@ -58,8 +58,8 @@ EXCLUDED = {
 }
 
 USERS = []
-NEW_LEADS = []
-OLD_LEADS =[]
+NEW_CONTACTS = []
+OLD_CONTACTS =[]
 ZOHO_TOKEN='9ce99b95e12f0e80e41a0076231f57d9'
 
 crm = CRM(authtoken=ZOHO_TOKEN, scope="crmapi")
@@ -76,7 +76,7 @@ def nice_date(tstamp):
         return 'ERROR'
 
 def getRecordbyEmail(email):
-    return crm.search_records('Email', email, selectColumns='leads(First Name,Last Name,Email,Action Score,Events)')
+    return crm.search_records('Email', email, selectColumns='contacts(First Name,Last Name,Email,Action Score,Events)')
 
 
 def push_people(pushall=False):
@@ -86,7 +86,7 @@ def push_people(pushall=False):
     for user in get_all_users():
         if pushall:
             try:
-                push_user(user)
+                push_user(user,pushall)
             except Exception as exc:
                 log.error("Exception while pushing people info: %r", exc)
                 continue
@@ -95,13 +95,18 @@ def push_people(pushall=False):
             if user.email in USERS:
                 push_user(user)
                 count += 1
-    if NEW_LEADS:
-        crm.insert_records('Leads', NEW_LEADS)
+
+    if NEW_CONTACTS and (len(NEW_CONTACTS) < 100):
+        crm.insert_records('Contacts', NEW_CONTACTS)
+    elif NEW_CONTACTS and (len(NEW_CONTACTS) > 100):
+        splitlist = [NEW_CONTACTS[x:x+100] for x in range(0, len(NEW_CONTACTS),100)]
+        for contacts in splitlist:
+            crm.insert_records('Contacts', contacts, {'duplicateCheck':'2'})
     log.info("Pushed info for %d users in %.2f seconds.",
              count, time.time() - started)
 
 
-def push_user(user):
+def push_user(user,pushall=False):
 
     if not user.first_name:
         first_name = '.'
@@ -113,28 +118,31 @@ def push_user(user):
     else:
         last_name = user.last_name
 
-    lead = {
+    contact = {
             u"First Name" : first_name,
             u"Last Name" : last_name,
             u"Email" : user.email,
-            u"Registration Date" : nice_date(user.registration_date),
+            u"Registration Date" : nice_date(user.registration_date) or nice_date(time.time()),
             u"Source": 'SaaS',
             u"Clouds": len(user.clouds),
-            u"Last Seen": nice_date(user.last_login),
+            u"Last Seen": nice_date(user.last_login) or nice_date(time.time()),
             u"Machines": user.total_machine_count,
             u"Monitored": sum([machine.hasMonitoring
                           for cloud in user.clouds.values()
                           for machine in cloud.machines.values()])
     }
 
-    zoho_user = getRecordbyEmail(user.email)
-    if not zoho_user:
-        NEW_LEADS.append(lead)
-    else:
-        zoho_id = zoho_user[0]['LEADID']
-        crm.update_record('Leads',zoho_id, lead)
+    if not pushall:
+        zoho_user = getRecordbyEmail(user.email)
+        if not zoho_user:
+            NEW_CONTACTS.append(contact)
+        else:
+            zoho_id = zoho_user[0]['LEADID']
+            crm.update_record('Contacts',zoho_id, contact)
 
-    log.debug("Appended info for %s.", user.email)
+    else: 
+        NEW_CONTACTS.append(contact)
+    log.debug("Processed info for %s.", user.email)
 
 
 def push_events(start=0, end=0):
@@ -213,15 +221,16 @@ def main():
     else:
         end = time.time()
 
-    try:
-        stop = push_events(start,end)
-    except Exception as exc:
-        log.critical("Error pushing events: %r", exc)
-    else:
+    if not pushall:
         try:
-            open("zoho_last_run", "w").write(str(stop))
+            stop = push_events(start,end)
         except Exception as exc:
-            log.error("Error saving last run timestamp: %r", exc)
+            log.critical("Error pushing events: %r", exc)
+        else:
+            try:
+                open("zoho_last_run", "w").write(str(stop))
+            except Exception as exc:
+                log.error("Error saving last run timestamp: %r", exc)
 
     try:
         push_people(pushall)

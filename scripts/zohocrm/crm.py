@@ -216,7 +216,7 @@ class CRM(Connection):
         
         return parsed[0] if len(parsed) else None
     
-    def search_records(self, searchColumn, searchCondition, selectColumns='leads(First Name,Last Name,Company)'):
+    def search_records(self, searchColumn, searchCondition, selectColumns='contacts(First Name,Last Name,Company)'):
         """
         
         https://www.zoho.com/crm/help/api/getsearchrecords.html
@@ -238,7 +238,7 @@ class CRM(Connection):
             "newFormat" : 2
         }
         
-        response = self.do_call("https://crm.zoho.com/crm/private/json/Leads/getSearchRecords", post_params)
+        response = self.do_call("https://crm.zoho.com/crm/private/json/Contacts/getSearchRecords", post_params)
         
         # raw data looks like {'response': {'result': {'Leads': {'row': [{'FL': [{'content': '177376000000142085', 'val': 'LEADID'}, ...
         data =  decode_json(response)
