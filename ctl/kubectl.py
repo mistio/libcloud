@@ -184,3 +184,12 @@ def pdb(pod):
         sys.exit(1)
 
     subprocess.call('./kubectl exec -it %s -- /usr/bin/telnet 127.0.0.1 4444' % pod, shell=True)
+
+
+def bash(pod):
+    pod = find_pod_id(pod)
+    if not pod:
+        print "==> Pod not found"
+        sys.exit(1)
+
+    subprocess.call('./kubectl exec -it %s -- /bin/bash' % pod, shell=True)

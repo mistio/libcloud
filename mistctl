@@ -16,7 +16,7 @@ from ctl.corectl import corectl, check_corectl
 from ctl.kubectl import kubectl_context, kubernetes_check_status, check_initialized_pods
 from ctl.kubectl import kubernetes_delete_old, kubernetes_create_new
 from ctl.kubectl import check_kubectl_command, initialize_mist_services, find_pod_id, logs, pdb
-from ctl.kubectl import initialize_monitoring_services
+from ctl.kubectl import initialize_monitoring_services, bash
 from ctl.azure import azure_check
 
 
@@ -203,6 +203,9 @@ def main():
     p_pdb = subparsers.add_parser('pdb', description="Open pdb shell into container")
     p_pdb.add_argument('pod', help="Which pod to follow", choices=available_pods, default='uwsgi')
 
+    p_bash = subparsers.add_parser('bash', description="Open bash inside container")
+    p_bash.add_argument('--pod', help="Which pod to open bash", choices=available_pods, default='uwsgi')
+
     p_ui = subparsers.add_parser('ui', description="Open ui")
 
     # BUILD JS OPTION
@@ -264,6 +267,8 @@ def main():
         pdb(args.pod)
     elif args.action == 'ssh':
         ssh(args.env)
+    elif args.action == 'bash':
+        bash(args.pod)
 
 if __name__ == "__main__":
     main()
