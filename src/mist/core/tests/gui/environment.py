@@ -1,7 +1,10 @@
+import sys
 import json
 import random
 
 from mist.io.tests.helpers.selenium_utils import choose_driver
+
+from selenium.webdriver.remote.errorhandler import NoSuchWindowException
 
 
 def before_all(context):
@@ -18,6 +21,8 @@ def before_all(context):
     context.mist_config['PASSWORD2'] = settings.PASSWORD2
     context.mist_config['LOCAL'] = settings.LOCAL
     context.mist_config['DEBUG'] = settings.DEBUG
+    context.mist_config['NON_STOP'] = '--stop' not in sys.argv
+    context.mist_config['ERROR_NUM'] = 0
     context.mist_config['MIST_URL'] = settings.MIST_URL
     context.mist_config['MP_DB_DIR'] = settings.MP_DB_DIR
     context.mist_config['MAIL_PATH'] = settings.MAIL_PATH
@@ -44,13 +49,19 @@ def before_all(context):
         behaving_mail.before_all(context)
 
 
-def after_step(context, step):
-    if step.status == 'failed':
-        if context.mist_config['DEBUG']:
-            import pdb
-            pdb.set_trace()
+def after_scenario(context, scenario):
+    if scenario.status == 'failed':
+        if context.mist_config['NON_STOP']:
+            num = context.mist_config['ERROR_NUM'] = context.mist_config['ERROR_NUM'] + 1
+            try:
+                context.browser.get_screenshot_as_file(context.mist_config['SCREENSHOT_PATH'] + '.{0}.png'.format(str(num)))
+            except NoSuchWindowException:
+                pass
         else:
-            context.browser.get_screenshot_as_file(context.mist_config['SCREENSHOT_PATH'])
+            try:
+                context.browser.get_screenshot_as_file(context.mist_config['SCREENSHOT_PATH'] + '.png')
+            except NoSuchWindowException:
+                pass
 
 
 def after_all(context):
