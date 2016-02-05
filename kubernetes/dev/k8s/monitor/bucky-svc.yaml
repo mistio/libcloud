@@ -9,7 +9,7 @@ spec:
   type: NodePort
   ports:
     - port: 25826
-      nodePort: 25826
+      nodePort: 30081
       protocol: UDP
   selector:
     app: bucky

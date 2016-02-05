@@ -1,5 +1,9 @@
 import logging
 import urlparse
+import etcd
+import ast
+import socket
+import struct
 
 
 # import constants from io
@@ -22,18 +26,76 @@ except IOError:
 except Exception as exc:
     log.error("Error parsing settings py: %r", exc)
 
-CORE_URI = settings.get("CORE_URI", "http://localhost:8000")
-AMQP_URI = settings.get("AMQP_URI", "localhost:5672")
-BROKER_URL = settings.get("BROKER_URL", "amqp://guest:guest@127.0.0.1/")
-# SSL_VERIFY mainly affects the io app. The only time (currently) that also
-# affects core is to pass the --no-check-certificate to the wget command
-# to deploy collectd (in io code but used from core)
-SSL_VERIFY = settings.get("SSL_VERIFY", True)
-MONGO_URI = settings.get("MONGO_URI", "localhost:27017")
-MONITOR_URI = settings.get("MONITOR_URI", "http://monitor.mist.io:6545")
-COLLECTD_HOST = settings.get("COLLECTD_HOST",
-                             urlparse.urlparse(MONITOR_URI).hostname)
-MEMCACHED_HOST = settings.get("MEMCACHED_HOST", ["127.0.0.1:11211"])
+ETCD_BACKEND = settings.get("ETCD_BACKEND", False)
+
+def get_default_gateway_ip():
+    with open("/proc/net/route") as fh:
+        for line in fh:
+            fields = line.strip().split()
+            if fields[1] != '00000000' or not int(fields[3], 16) & 2:
+                continue
+
+            return socket.inet_ntoa(struct.pack("<L", int(fields[2], 16)))
+
+def etcd_get(client, key, default_value, type='string'):
+    try:
+        key = client.read('/settings/core/%s' % key).value
+        if type is 'string':
+            key = str(key)
+        elif type is 'integer':
+            key = int(key)
+        elif type is 'boolean':
+            key = ast.literal_eval(key)
+        elif type is 'list':
+            key = [key]
+    except etcd.EtcdKeyNotFound:
+        key = default_value
+
+    return key
+
+if ETCD_BACKEND:
+    ETCD_URI = get_default_gateway_ip()
+    try:
+        client = etcd.Client(ETCD_URI, port=2379)
+        machines = client.machines
+        ETCD_EXISTS = True
+    except:
+        ETCD_EXISTS = False
+        pass
+else:
+    ETCD_EXISTS = False
+
+if ETCD_EXISTS:
+    CORE_URI = etcd_get(client, 'CORE_URI', "http://localhost:8000")
+    AMQP_URI = etcd_get(client, 'AMQP_URI', "http://localhost:8000")
+    BROKER_URL = etcd_get(client, 'BROKER_URL', "amqp://guest:guest@127.0.0.1/")
+    SSL_VERIFY = etcd_get(client, 'SSL_VERIFY', True, type='boolean')
+    MONGO_URI = etcd_get(client, 'MONGO_URI', "localhost:27017")
+    MONITOR_URI = etcd_get(client, 'MONITOR_URI', "http://monitor.mist.io:6545")
+    COLLECTD_HOST = etcd_get(client, 'COLLECTD_HOST', urlparse.urlparse(MONITOR_URI).hostname)
+    COLLECTD_PORT = etcd_get(client, 'COLLECTD_PORT', "25826")
+    MEMCACHED_HOST = etcd_get(client, 'MEMCACHED_HOST', ["127.0.0.1:11211"], type='list')
+    CSS_BUILD = etcd_get(client, 'CSS_BUILD', False, type='boolean')
+    JS_BUILD = etcd_get(client, 'JS_BUILD', False, type='boolean')
+
+else:
+    CORE_URI = settings.get("CORE_URI", "http://localhost:8000")
+    AMQP_URI = settings.get("AMQP_URI", "localhost:5672")
+    BROKER_URL = settings.get("BROKER_URL", "amqp://guest:guest@127.0.0.1/")
+    # SSL_VERIFY mainly affects the io app. The only time (currently) that also
+    # affects core is to pass the --no-check-certificate to the wget command
+    # to deploy collectd (in io code but used from core)
+    SSL_VERIFY = settings.get("SSL_VERIFY", True)
+    MONGO_URI = settings.get("MONGO_URI", "localhost:27017")
+    MONITOR_URI = settings.get("MONITOR_URI", "http://monitor.mist.io:6545")
+    COLLECTD_HOST = settings.get("COLLECTD_HOST",
+                                 urlparse.urlparse(MONITOR_URI).hostname)
+    COLLECTD_PORT = settings.get("COLLECTD_PORT", "25826")
+    MEMCACHED_HOST = settings.get("MEMCACHED_HOST", ["127.0.0.1:11211"])
+    CSS_BUILD = settings.get("CSS_BUILD", False)
+    JS_BUILD = settings.get("JS_BUILD", False)
+
+
 DOCKERHOST_URL = settings.get("DOCKERHOST_URL", "")
 DOCKERHOST_AUTH_TOKEN = settings.get("DOCKERHOST_AUTH_TOKEN", "")
 ALLOW_CONNECT_LOCALHOST = settings.get('ALLOW_CONNECT_LOCALHOST', True)
@@ -50,6 +112,7 @@ MAILER_SETTINGS = settings.get(
     {
         'mail.host': 'localhost',
         'mail.port': '8025',
+        'mail.starttls': True
     }
 )
 
@@ -78,7 +141,14 @@ COMMAND_TIMEOUT = settings.get("COMMAND_TIMEOUT", 20)
 JOBQUEUE_LIMIT = settings.get("JOBQUEUE_LIMIT", 200)
 DEFAULT_POLL_INTERVAL = settings.get("DEFAULT_POLL_INTERVAL", 10000)
 NOTIFICATION_LEVEL = settings.get("NOTIFICATION_LEVEL", 0)
-NOTIFICATION_EMAIL = settings.get("NOTIFICATION_EMAIL", "team@mist.io")
+
+NOTIFICATION_EMAIL = {
+    'all': settings.get("NOTIFICATION_EMAIL", "team@mist.io"),
+    'dev': settings.get("NOTIFICATION_EMAIL_DEV", "dev@mist.io"),
+    'ops': settings.get("NOTIFICATION_EMAIL_OPS", "ops@mist.io"),
+    'sales': settings.get("NOTIFICATION_EMAIL_SALES", "sales@mist.io"),
+    'support':  settings.get("NOTIFICATION_EMAIL_SUPPORT", "support@mist.io"),
+    }
 
 CUSTOMERIO_SITEID = settings.get("CUSTOMERIO_SITEID", "cfbfb51ae14ccdaaa06d")
 CUSTOMERIO_APIKEY = settings.get("CUSTOMERIO_APIKEY", "7272c8f71c2652a09eb1")
@@ -92,8 +162,6 @@ MIXPANEL_TOKEN = settings.get("MIXPANEL_TOKEN", "")
 
 GOOGLE_ANALYTICS_ID = settings.get("GOOGLE_ANALYTICS_ID", "")
 
-CSS_BUILD = settings.get("CSS_BUILD", False)
-JS_BUILD = settings.get("JS_BUILD", False)
 JS_LOG_LEVEL = settings.get("JS_LOG_LEVEL", 3)
 LAST_BUILD = settings.get("LAST_BUILD", '')
 

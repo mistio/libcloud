@@ -5,25 +5,31 @@ import subprocess
 
 from time import sleep
 
-from general import yes_no_input
-from general import WARNING, OKGREEN, K8S_VERSION, OS_SYSTEM, ATTENTION, END, IP
+from general import yes_no_input, get_ipaddr
+from general import WARNING, OKGREEN, K8S_VERSION, OS_SYSTEM, ATTENTION, END
 from general import HOME
 
 
 def kubectl_context(env):
-    if env not in ['vagrant/single-node', 'vagrant/multi-node', 'xhyve/kube-solo']:
+    if env not in ['vagrant/single-node', 'vagrant/multi-node', 'corectl/single-node']:
         print "==> Environment not supported yet", WARNING
         sys.exit(1)
     else:
-        print "==> Setting kubectl context for environment %s" % env, OKGREEN
+        print "==> Setting kubectl context for environment %s, %s" % (env, get_ipaddr(env)), OKGREEN
 
     if env == 'vagrant/single-node':
-        subprocess.call("./kubectl config set-cluster vagrant-single --server=http://%s:8080" % IP, shell=True)
+        subprocess.call("./kubectl config set-cluster vagrant-single --server=http://%s:8080" % get_ipaddr(env), shell=True)
         subprocess.call("./kubectl config set-credentials vagrant-admin --username=admin --password=admin", shell=True)
         subprocess.call("./kubectl config set-context vagrant-single --cluster=vagrant-single --user=vagrant-admin",
                         shell=True)
         subprocess.call("./kubectl config use-context vagrant-single", shell=True)
 
+    if env == 'corectl/single-node':
+        subprocess.call("./kubectl config set-cluster corectl-single --server=http://%s:8080" % get_ipaddr(env), shell=True)
+        subprocess.call("./kubectl config set-credentials corectl-admin --username=admin --password=admin", shell=True)
+        subprocess.call("./kubectl config set-context corectl-single --cluster=corectl-single --user=vagrant-admin",
+                        shell=True)
+        subprocess.call("./kubectl config use-context corectl-single", shell=True)
 
 def kubernetes_check_status():
     result = 1
@@ -59,6 +65,14 @@ def kubernetes_check_status():
     print
     print "==> Sky-DNS is up and running", OKGREEN
 
+
+def kubernetes_delete_old():
+    print "==> Destroying old kubernetes deployment..."
+    subprocess.call("./kubectl delete -f kubernetes/dev/k8s/core", shell=True)
+
+def kubernetes_create_new():
+    print "==> Initializing new kubernetes deployment..."
+    subprocess.call("./kubectl create -f kubernetes/dev/k8s/core", shell=True)
 
 def check_initialized_pods():
     pods = os.popen("./kubectl get pods").read()
@@ -121,6 +135,24 @@ def initialize_mist_services(interactive=False):
         print "==> Mist pods and services initialized", OKGREEN
 
 
+def initialize_monitoring_services(interactive=False):
+    initialize = False
+
+    initialized_pods = os.popen('./kubectl get pods').read()
+    if 'bucky' not in initialized_pods:
+        initialize = True
+    if interactive:
+        initialize = yes_no_input("==> Start mist.monitor services (%sno if already initialized%s)" % (ATTENTION, END))
+
+    if initialize:
+        print "==> Creating monitoring pods and services..."
+        subprocess.call("./kubectl create -f kubernetes/dev/k8s/monitor/", shell=True, stderr=subprocess.PIPE,
+                        stdout=subprocess.PIPE)
+        print "==> Mist pods and services initialized", OKGREEN
+    else:
+        print "==> Mist pods and services initialized", OKGREEN
+
+
 def find_pod_id(pod):
     pods = os.popen('./kubectl get pods').read()
     found = re.search('%s-(?<=-)\w+' % pod, pods)
@@ -152,3 +184,12 @@ def pdb(pod):
         sys.exit(1)
 
     subprocess.call('./kubectl exec -it %s -- /usr/bin/telnet 127.0.0.1 4444' % pod, shell=True)
+
+
+def bash(pod):
+    pod = find_pod_id(pod)
+    if not pod:
+        print "==> Pod not found"
+        sys.exit(1)
+
+    subprocess.call('./kubectl exec -it %s -- /bin/bash' % pod, shell=True)

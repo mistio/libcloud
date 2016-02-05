@@ -1,4 +1,4 @@
-"""This files configures bucky"""
+"""This file configures bucky"""
 log_level = "INFO"  # DEBUG adds a considerable ammount of load
 log_fmt = "%(asctime)s [%(levelname)s] %(module)s - %(message)s"
 full_trace = True

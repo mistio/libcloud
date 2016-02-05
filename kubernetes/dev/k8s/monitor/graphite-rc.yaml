@@ -18,18 +18,22 @@ spec:
           emptyDir: {}
       containers:
         - name: carbon-cache
-          image: quay.io/mistops/carbon_cache
+          image: quay.io/mistops/graphite
+          command: ["sh", "/carbon-cache.sh"]
           ports:
             - containerPort: 2003
             - containerPort: 2004
             - containerPort: 7002
           volumeMounts:
             - name: storage
-              mountPath: /opt/graphite/storage/whisper
+              mountPath: /var/lib/graphite/whisper
         - name: graphite-web
-          image: quay.io/mistops/graphite_web
+          image: quay.io/mistops/graphite
+          command: ["sh", "/graphite-web.sh"]
           ports:
-            - containerPort: 80
+            - containerPort: 8000
           volumeMounts:
             - name: storage
-              mountPath: /opt/graphite/storage/whisper
+              mountPath: /var/lib/graphite/whisper
+      imagePullSecrets:
+        - name: quaykey
