@@ -53,4 +53,5 @@ class Script(me.Document):
             "location_type": self.location_type,
             "entrypoint": self.entrypoint,
             "extra": self.extra,
+            "script": self.script
         }
