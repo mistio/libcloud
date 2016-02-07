@@ -29,8 +29,9 @@ from mist.core.helpers import get_rand_token, curr_plan_as_dict
 from mist.core.helpers import mac_sign, mac_verify
 from mist.core.helpers import tarball_from_files
 from mist.core.model import Machine, Rule, Plan, Promo, Metric
-from mist.core.model import Script, Tag
+from mist.core.model import Tag
 from mist.core.model import InstallationStatus
+from mist.core.script.models import Script
 
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
@@ -1298,10 +1299,15 @@ def delete_tag(user, tag, resource_type, **kwargs):
 def add_script(user, name, script, location_type,
                exec_type='executable', entrypoint='', description='',
                **kwargs):
+    user_id = user.get_id()
     if not name:
         raise RequiredParameterMissingError('name')
-    if name in [script_obj.name for script_obj in user.get_scripts()]:
+    if Script.objects(user_id=user_id, name=name, deleted=False):
         raise ConflictError("Script with same name '%s' exists" % name)
+
+    # if name in [script_obj.name for script_obj in user.get_scripts()]:
+    #
+    #     raise ConflictError("Script with same name '%s' exists" % name)
     if not script:
         raise RequiredParameterMissingError('script')
     if not location_type:
@@ -1341,9 +1347,7 @@ def add_script(user, name, script, location_type,
     if exec_type == 'collectd_python_plugin' and location_type != 'inline':
         raise BadRequestError("When 'exec_type' is 'collectd_python_plugin', "
                               "only allowed 'location_type' is 'inline'.")
-    script_obj = Script()
-    script_obj.script_id = uuid.uuid4().hex
-    script_obj.user = user.email
+    script_obj = Script(user_id=user_id)
     script_obj.name = name
     script_obj.description = description
     script_obj.location_type = location_type
@@ -1351,11 +1355,11 @@ def add_script(user, name, script, location_type,
     script_obj.entrypoint = entrypoint
     script_obj.script = script
     script_obj.extra = kwargs
-    script_obj.create()
-    with user.lock_n_load():
-        user.script_ids.append(script_obj.script_id)
-        user.save()
-    return script_obj.script_id
+    script_obj.save()
+    # with user.lock_n_load():
+    #     user.script_ids.append(script_obj.id)
+    #     user.save()
+    return script_obj.id
 
 
 def add_collectd_python_plugin_as_script(user, name, read_function,
@@ -1386,8 +1390,6 @@ def edit_script(user, script_id, new_name, new_description):
             raise ScriptNameExistsError(new_name)
 
     script.name = new_name
-    if new_description.__class__ is str or new_description.__class__ is unicode:
-        script.description = new_description
     script.save()
     log.info("Renamed script '%s' to '%s'.", script_id, new_name)
     # trigger_session_update(user.email, ['scripts'])
