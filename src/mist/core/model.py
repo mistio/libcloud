@@ -412,7 +412,8 @@ class User(mist.io.model.User):
                     }
                     Script(**kwargs).save()
                     self.script_ids.remove(script.script_id)
-            self.save()
+            with self.lock_n_load():
+                self.save()
         scripts = Script.objects(user_id=self.get_id(), deleted=deleted)
 
         # scripts = []
