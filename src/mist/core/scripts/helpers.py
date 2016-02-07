@@ -154,3 +154,69 @@ def update_metrics():
     # save to mongo
     metric['time'] = time()
     db.metrics.save(metric)
+
+
+def generate_swagger():
+    """Swagger generation based on pyramid views and docstrings."""
+    from mist.core.__init__ import main
+    from mist.core.helpers import method_from_view_fun, mongo_view
+    from mist.core.swagger.models import Swagger
+    import mist.core.views
+    import mist.io.views
+
+    from pyramid.config.views import MultiView
+    from pyramid.interfaces import IRouteRequest
+    from pyramid.interfaces import IRoutesMapper
+    from pyramid.interfaces import IView
+    from pyramid.interfaces import IViewClassifier
+
+    from zope.interface import Interface
+
+    app = main({})
+    registries = {}
+    registries["io"] = app.app.app.app_io.app.registry
+    registries["core"] = app.app.app.app_core.registry
+
+    try:
+        swag = Swagger.objects.get(version="latest")
+        exists = True
+    except:
+        swag = Swagger()
+        exists = False
+    for cont in registries:
+        registry = registries[cont]
+        mapper = registry.queryUtility(IRoutesMapper)
+        routes = mapper.get_routes()
+
+        for route in routes:
+            request_iface = registry.queryUtility(IRouteRequest,
+                                                  name=route.name)
+            if request_iface is not None:
+                view_fun = registry.adapters.lookup((IViewClassifier,
+                                                     request_iface, Interface),
+                                                    IView, name='',
+                                                    default=None)
+                funs = []
+                if isinstance(view_fun, MultiView):
+                    for v in view_fun.views:
+                        funs.append(v[1])
+                else:
+                    funs.append(view_fun)
+                for view_fun in funs:
+                    try:
+                        if cont == "io":
+                            if hasattr(mist.io.views, view_fun.__name__):
+                                view_fun = getattr(mist.io.views,
+                                                   view_fun.__name__)
+                        else:
+                            if hasattr(mist.core.views, view_fun.__name__):
+                                view_fun = getattr(mist.core.views,
+                                                   view_fun.__name__)
+                        method = method_from_view_fun(view_fun)
+                        if method:
+                            mongo_view(swag, view_fun, route.path, method)
+                    except:
+                        pass
+
+    print("Swagger spec generated")
+    swag.save()

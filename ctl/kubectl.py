@@ -193,3 +193,11 @@ def bash(pod):
         sys.exit(1)
 
     subprocess.call('./kubectl exec -it %s -- /bin/bash' % pod, shell=True)
+
+def generate_swagger():
+    pod = find_pod_id("uwsgi")
+    if not pod:
+        print "==> Pod not found"
+        sys.exit(1)
+
+    subprocess.call('./kubectl exec -it %s -- python -c "from mist.core.scripts.helpers import generate_swagger; generate_swagger()"' % pod, shell=True)

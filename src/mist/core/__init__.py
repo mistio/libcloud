@@ -1,27 +1,15 @@
 import logging
-import inspect
-import json
 
-from zope.interface import Interface
 from pyramid.config import Configurator
-from pyramid.config.views import MultiView
 from pyramid.request import Request
 from pyramid.renderers import JSON
-from pyramid.interfaces import IRouteRequest
-from pyramid.interfaces import IRoutesMapper
-from pyramid.interfaces import IViewClassifier
-from pyramid.interfaces import IView
 
-import mist.core.views
-import mist.io.views
 from mist.io import main as iomain
 from mist.core.cache import CacheMiddleware
 # from mist.io import add_routes as add_routes_io
 from mist.core.config import SESSION_OPTS, SOCIAL_AUTH_SETTINGS
 from mist.core.config import SOCIAL_AUTH_KEYS
 from mist.core.helpers import log_event, ip_from_request, params_from_request
-from mist.core.helpers import user_from_email, method_from_view_fun
-from mist.core.helpers import mongo_view
 
 
 from mist.core.exceptions import UserUnauthorizedError
@@ -30,7 +18,6 @@ from mist.core.exceptions import UserNotFoundError
 from mist.core.auth.middleware import AuthMiddleware
 from mist.core.auth.models import SessionToken
 
-from mist.core.swagger.models import Swagger, Operation
 
 log = logging.getLogger(__name__)
 
@@ -147,61 +134,18 @@ def main(global_config, **settings):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(msg)s")
 
     # make the core app
-    registries = {}
     app_core = config.make_wsgi_app()
-    registries["core"] = app_core.registry
     app_io = iomain(global_config)
-    # mist.io app should be wrapped by CacheMiddleware
-    registries["io"] = app_io.registry
 
+    # mist.io app should be wrapped by CacheMiddleware
     app_io = CacheMiddleware(app_io)
+
     # mist middleware bridges the core and io apps
     app = MistMiddleware(app_core, app_io)
 
     app = CsrfMiddleware(app)
 
     app = AuthMiddleware(app)
-    try:
-        swag = Swagger.objects.get(version = "latest")
-        exists = True
-    except:
-        swag = Swagger()
-        exists = False
-    if not exists:
-        for cont in registries:
-            registry = registries[cont]
-            mapper = registry.queryUtility(IRoutesMapper)
-            routes = mapper.get_routes()
-
-            for route in routes:
-                request_iface = registry.queryUtility(IRouteRequest,
-                                                      name=route.name)
-                if request_iface is not None:
-                    view_fun = registry.adapters.lookup(
-                                    (IViewClassifier, request_iface, Interface),
-                                    IView, name='', default=None)
-                    funs = []
-                    if isinstance(view_fun, MultiView):
-                        for v in view_fun.views:
-                            funs.append(v[1])
-                    else:
-                        funs.append(view_fun)
-                    for view_fun in funs:
-                        try:
-                            if cont == "io":
-                                if hasattr(mist.io.views,view_fun.__name__):
-                                    view_fun = getattr(mist.io.views,view_fun.__name__)
-                            else:
-                                if hasattr(mist.core.views,view_fun.__name__):
-                                    view_fun = getattr(mist.core.views,view_fun.__name__)
-                            method = method_from_view_fun(view_fun)
-                            if method:
-                                mongo_view(swag, view_fun, route.path,method)
-                        except:
-                            print view_fun
-                            print "error"*10
-                            pass
-        swag.save()
 
     return app
 
