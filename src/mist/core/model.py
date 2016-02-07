@@ -396,23 +396,24 @@ class User(mist.io.model.User):
 
     def get_scripts(self, deleted=False):
         if self.script_ids:
-            scripts = OldScript(mongo_client=self._mongo_client)
             for script_id in self.script_ids:
-                script = scripts.get_from_field('script_id', script_id)
+                script = OldScript(mongo_client=self._mongo_client)
+                script.get_from_field('script_id', script_id)
+                script = script.as_dict()
                 if script:
                     kwargs = {
                         "user_id": self.get_id(),
-                        "id": script.script_id,
-                        "name": script.name,
-                        "description": script.description,
-                        "exec_type": script.exec_type,
-                        "location_type": script.location_type,
-                        "entrypoint": script.entrypoint,
-                        "extra": script.extra
+                        "name": script["name"],
+                        "description": script["description"],
+                        "script": script["script"],
+                        "exec_type": script["exec_type"],
+                        "location_type": script["location_type"],
+                        "entrypoint": script["entrypoint"],
+                        "extra": script["extra"]
                     }
                     Script(**kwargs).save()
-                    self.script_ids.remove(script.script_id)
             with self.lock_n_load():
+                self.script_ids = []
                 self.save()
         scripts = Script.objects(user_id=self.get_id(), deleted=deleted)
 
