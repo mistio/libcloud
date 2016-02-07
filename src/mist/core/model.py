@@ -13,6 +13,9 @@ from time import time
 from datetime import date
 from bson.objectid import ObjectId
 
+
+from mongoengine import DoesNotExist
+
 from pymongo import MongoClient
 from memcache import Client as MemcacheClient
 from passlib.context import CryptContext
@@ -28,6 +31,7 @@ from mist.io.exceptions import MachineNotFoundError
 from mist.io.exceptions import NotFoundError
 from mist.core.exceptions import SocialAuthUserNotFound
 from mist.io.model import Keypair
+from mist.core.script.models import Script
 
 import mist.io.model
 import mist.core.helpers
@@ -384,22 +388,41 @@ class User(mist.io.model.User):
         raise MachineNotFoundError("uuid:%s" % uuid)
 
     def get_script(self, script_id):
-        if script_id in self.script_ids:
-            script = Script(mongo_client=self._mongo_client)
-            script.get_from_field('script_id', script_id)
-            if script:
-                return script
-        raise NotFoundError("Script: '%s'" % script_id)
+        try:
+            script = Script.objects.get(script_id=script_id, user_id=self.get_id())
+        except DoesNotExist:
+            raise NotFoundError("Script: '%s'" % script_id)
+        return script
 
     def get_scripts(self, deleted=False):
-        scripts = []
-        for script_id in self.script_ids:
-            try:
-                script = self.get_script(script_id)
-                if deleted or not script.deleted:
-                    scripts.append(script)
-            except NotFoundError:
-                pass
+        if self.script_ids:
+            scripts = OldScript(mongo_client=self._mongo_client)
+            for script_id in self.script_ids:
+                script = scripts.get_from_field('script_id', script_id)
+                if script:
+                    kwargs = {
+                        "user_id": self.get_id(),
+                        "id": script.script_id,
+                        "name": script.name,
+                        "description": script.description,
+                        "exec_type": script.exec_type,
+                        "location_type": script.location_type,
+                        "entrypoint": script.entrypoint,
+                        "extra": script.extra
+                    }
+                    Script(**kwargs).save()
+                    self.script_ids.remove(script.script_id)
+            self.save()
+        scripts = Script.objects(user_id=self.get_id(), deleted=deleted)
+
+        # scripts = []
+        # for script_id in self.script_ids:
+        #     try:
+        #         script = self.get_script(script_id)
+        #         if deleted or not script.deleted:
+        #             scripts.append(script)
+        #     except NotFoundError:
+        #         pass
         return scripts
 
     def get_tags_for_resource_type(self, resource_type, **kwargs):
@@ -593,7 +616,7 @@ def get_all_promos():
     return promos
 
 
-class Script(OODictMongo):
+class OldScript(OODictMongo):
     script_id = StrField()
 
     name = StrField()
@@ -613,7 +636,7 @@ class Script(OODictMongo):
     deleted = BoolField()
 
     def __init__(self, _dict=None, mongo_client=None):
-        return super(Script, self).__init__(
+        return super(OldScript, self).__init__(
             mongo_uri=config.MONGO_URI,
             mongo_db='mist',
             mongo_coll='scripts',
