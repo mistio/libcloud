@@ -389,7 +389,7 @@ class User(mist.io.model.User):
 
     def get_script(self, script_id):
         try:
-            script = Script.objects.get(script_id=script_id, user_id=self.get_id())
+            script = Script.objects.get(id=script_id, user_id=self.get_id())
         except DoesNotExist:
             raise NotFoundError("Script: '%s'" % script_id)
         return script

@@ -1718,7 +1718,6 @@ def list_scripts(request):
     scripts = []
     for script in user.get_scripts():
         sdict = script.as_dict()
-        sdict.pop('deleted')
         scripts.append(sdict)
     return scripts
 
