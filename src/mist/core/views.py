@@ -1763,15 +1763,16 @@ def delete_script(request):
 def edit_script(request):
     """Edit script (rename only as for now)"""
     script_id = request.matchdict['script_id']
-    new_name = params_from_request(request).get('new_name')
-    new_description = params_from_request(request).get('new_description')
+    params = params_from_request(request)
+    new_name = params.get('new_name')
+    new_description = params.get('new_description')
     if not new_name:
         raise RequiredParameterMissingError("new_name")
 
     user = user_from_request(request)
     mist.core.methods.edit_script(user, script_id, new_name, new_description)
     ret = {'new_name': new_name}
-    if new_description.__class__ is str or new_description.__class__ is unicode:
+    if isinstance(new_description, basestring):
         ret['new_description'] = new_description
     return ret
 
@@ -1786,7 +1787,7 @@ def run_script(request):
         if key not in params:
             raise RequiredParameterMissingError(key)
     job_id = mist.core.methods.run_script(
-        user, request.matchdict['script_id'],
+        user, script_id,
         params['cloud_id'], params['machine_id'], params.get('params', '')
     )
     return {'job_id': job_id}
