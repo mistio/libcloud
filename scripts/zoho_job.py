@@ -132,16 +132,7 @@ def push_user(user,pushall=False):
                           for machine in cloud.machines.values()])
     }
 
-    if not pushall:
-        zoho_user = getRecordbyEmail(user.email)
-        if not zoho_user:
-            NEW_CONTACTS.append(contact)
-        else:
-            zoho_id = zoho_user[0]['LEADID']
-            crm.update_record('Contacts',zoho_id, contact)
-
-    else: 
-        NEW_CONTACTS.append(contact)
+    NEW_CONTACTS.append(contact)
     log.debug("Processed info for %s.", user.email)
 
 
