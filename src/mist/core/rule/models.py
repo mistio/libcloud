@@ -1,0 +1,27 @@
+"""Rule entity model."""
+import mongoengine as me
+
+from mist.core import config
+
+try:
+    me.connect(db='mist2', host=config.MONGO_URI)
+except:
+    pass
+
+
+class Rule(me.Document):
+    """The basic Rule Model."""
+
+    rule_action = me.StringField()
+    metric = me.StringField()  # metric_id for builtin or custom metric
+    value = me.StringField()
+    machine = me.StringField()  # should be machine_id
+    cloud = me.StringField()  # should be cloud_id
+    ## machine_password = StrField()
+    operator = me.StringField()
+    command = me.StringField()
+    action = me.StringField()
+    aggregate = me.StringField(default='all')  # must be in ('all', 'avg', 'any')
+    reminder_offset = me.IntField()  # seconds to wait
+    # before sending notifications
+
