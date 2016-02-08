@@ -31,7 +31,10 @@ class CRM(Connection):
         
         # Sanify output data to more Python-like format
         output = []
-        rows = data["response"]["result"]["Leads"]["row"]
+        try:
+            rows = data["response"]["result"]["Leads"]["row"]
+        except:
+            rows = data["response"]["result"]["Accounts"]["row"]
         # If single item returned
         if type(rows) == dict:
             rows = [rows]
@@ -139,11 +142,10 @@ class CRM(Connection):
         
         post_params.update(parameters)
         
-        response = self.do_call("https://crm.zoho.com/crm/private/json/Leads/getRecords", post_params)
+        response = self.do_call("https://crm.zoho.com/crm/private/json/Accounts/getRecords", post_params)
         
         # raw data looks like {'response': {'result': {'Leads': {'row': [{'FL': [{'content': '177376000000142085', 'val': 'LEADID'}, ...
         data =  decode_json(response)
-        
         return self._parse_json_response(data)
     
     def delete_record(self, id, parameters={}):

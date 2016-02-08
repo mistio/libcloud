@@ -59,7 +59,7 @@ EXCLUDED = {
 
 USERS = []
 NEW_CONTACTS = []
-OLD_CONTACTS =[]
+ACCOUNTS =[]
 ZOHO_TOKEN='9ce99b95e12f0e80e41a0076231f57d9'
 
 crm = CRM(authtoken=ZOHO_TOKEN, scope="crmapi")
@@ -95,6 +95,21 @@ def push_people(pushall=False):
             if user.email in USERS:
                 push_user(user)
                 count += 1
+    if ACCOUNTS and (len(ACCOUNTS) < 100):
+        crm.insert_records('Accounts', ACCOUNTS)
+        
+    elif ACCOUNTS and (len(ACCOUNTS) > 100):
+        splitlist = [ACCOUNTS[x:x+100] for x in range(0, len(ACCOUNTS),100)]
+        for accounts in splitlist:
+            crm.insert_records('Accounts', accounts, {'duplicateCheck':'2'})
+    log.info("Accounts: Pushed info for %d users in %.2f seconds.",
+             count, time.time() - started)
+
+    zoho_accounts = crm.get_records('(Account Name,Account Site)')
+    for zoho_account in zoho_accounts:
+        for contact in NEW_CONTACTS:
+            if zoho_account['Account Name'] == contact['First Name'] + ' ' + contact['Last Name']:
+                contact['ACCOUNTID'] = zoho_account['ACCOUNTID']
 
     if NEW_CONTACTS and (len(NEW_CONTACTS) < 100):
         crm.insert_records('Contacts', NEW_CONTACTS)
@@ -102,7 +117,7 @@ def push_people(pushall=False):
         splitlist = [NEW_CONTACTS[x:x+100] for x in range(0, len(NEW_CONTACTS),100)]
         for contacts in splitlist:
             crm.insert_records('Contacts', contacts, {'duplicateCheck':'2'})
-    log.info("Pushed info for %d users in %.2f seconds.",
+    log.info("Contacts: Pushed info for %d users in %.2f seconds.",
              count, time.time() - started)
 
 
@@ -132,7 +147,13 @@ def push_user(user,pushall=False):
                           for machine in cloud.machines.values()])
     }
 
+    account = {
+        u"Account Name" : first_name + ' ' + last_name,
+        u"Account Site" : user.email 
+    }
+
     NEW_CONTACTS.append(contact)
+    ACCOUNTS.append(account)
     log.debug("Processed info for %s.", user.email)
 
 
