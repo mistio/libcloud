@@ -2,7 +2,7 @@
 Feature: Production
 
   @graph
-  Scenario: Production monitor/alert testing
+  Scenario: Production monitor and graph testing
     Given I am logged in to mist.core
     Then I wait for the links in homepage to appear
     When I ensure "NephoScale" cloud is enabled
@@ -22,7 +22,7 @@ Feature: Production
     And I delete the "entropy" graph
 
   @alert
-  Scenario: Production monitor/alert testing
+  Scenario: Production rule and alert testing
     Given I am logged in to mist.core
     Then I wait for the links in homepage to appear
     When I ensure "NephoScale" cloud is enabled
@@ -44,7 +44,7 @@ Feature: Production
     When I remove previous rules
 
   @ssh
-  Scenario: Production monitor/alert testing
+  Scenario: Production ssh testing
     Given I am logged in to mist.core
     Then I wait for the links in homepage to appear
     When I ensure "NephoScale" cloud is enabled
@@ -56,7 +56,7 @@ Feature: Production
     When I test the ssh connection 2 times for max 100 seconds each time
 
   @celery
-  Scenario: Celery test with rebooting machine
+  Scenario: Production machine reboot testing
     Given I am logged in to mist.core
     Then I wait for the links in homepage to appear
     When I visit the Machines page after the counter has loaded
@@ -72,7 +72,7 @@ Feature: Production
     Then "testingmachine" machine state should be "running" within 200 seconds
 
   @google_sso_signin
-  Scenario: Test google authentication sign in
+  Scenario: Production sign in testing with google oauth2
     Given I am not logged in to mist.core
     When I open the login popup
     Then I click the google button in the landing page popup
@@ -81,7 +81,7 @@ Feature: Production
     Then I logout
 
   @github_sso_signin
-  Scenario: Test google authentication sign in
+  Scenario: Production sign in testing with google oauth2
     Given I am not logged in to mist.core
     When I open the login popup
     Then I click the github button in the landing page popup
