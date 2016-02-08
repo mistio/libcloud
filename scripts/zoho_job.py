@@ -95,6 +95,7 @@ def push_people(pushall=False):
             if user.email in USERS:
                 push_user(user)
                 count += 1
+
     if ACCOUNTS and (len(ACCOUNTS) < 100):
         crm.insert_records('Accounts', ACCOUNTS)
         
@@ -133,6 +134,11 @@ def push_user(user,pushall=False):
     else:
         last_name = user.last_name
 
+    try:
+        plan = user.plans.get_curr_plan().title
+    except:
+        plan = ''
+
     contact = {
             u"First Name" : first_name,
             u"Last Name" : last_name,
@@ -144,7 +150,8 @@ def push_user(user,pushall=False):
             u"Machines": user.total_machine_count,
             u"Monitored": sum([machine.hasMonitoring
                           for cloud in user.clouds.values()
-                          for machine in cloud.machines.values()])
+                          for machine in cloud.machines.values()]),
+            u"Plan": plan
     }
 
     account = {
