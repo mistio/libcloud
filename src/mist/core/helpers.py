@@ -1046,6 +1046,7 @@ def transform_resource_properties(params):
         "template": ["template_id"],
         "stack": ["stack_id"]
     }
+    kwargs = {}
     for resource_type in resource_type_params:
         valid = True
         for param in resource_type_params[resource_type]:
