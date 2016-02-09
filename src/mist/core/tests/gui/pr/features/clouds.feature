@@ -49,5 +49,5 @@ Feature: Add second-tier clouds
     Then I expect for "cloud-edit-popup" popup to appear within max 4 seconds
     And I click the button "Delete"
     And I click the button "Yes"
-    Then I expect for "cloud-edit-popup" popup to disappear within max 4 seconds
+    Then I expect for "cloud-edit-popup" popup to disappear within max 8 seconds
     Then the "GCE" cloud should be deleted
