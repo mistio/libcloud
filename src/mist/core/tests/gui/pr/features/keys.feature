@@ -50,7 +50,6 @@ Feature: Actions for Keys
     And I click the button "Yes"
     And I expect for "dialog-popup" modal to disappear within max 4 seconds
     Then "RenamedFirstKey" key should be deleted
-    Then I click the button "Keys"
     And I wait for 2 seconds
     Then I click the button "Home"
     And I wait for 2 seconds
