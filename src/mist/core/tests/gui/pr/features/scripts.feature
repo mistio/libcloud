@@ -42,5 +42,6 @@ Feature: Scripts
     And I click the button "Yes"
     Then I expect for "dialog-popup" modal to disappear within max 4 seconds
     Then there should be no script called "dummyscriptrenamed"
+    And I wait for 2 seconds
     Then I click the button "Home"
-    And I wait for 1 seconds
+    And I wait for 2 seconds
