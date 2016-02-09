@@ -1231,7 +1231,8 @@ def list_tags(user, key=None, value=None, resource_types=[], resources=[]):
                 "primary_id": tag["cloud_id"],
                 "secondary_id": tag["machine_id"]
             }
-            tag = Tag.objects(user_id, tag["tag_id"], tag["value"])
+            tag = Tag.objects(user_id=user_id, key=tag["tag_id"],
+                              value=tag["value"])
             tag.modify(upsert=True, new=True,
                        add_to_set__resources=resource)
         user.remove_tags("machine")
@@ -1313,8 +1314,8 @@ def set_resource_tags(user, tags, resource_type, primary_id, secondary_id=None,
     "Set tags on a resource"
     user_id = user.get_id()
     resource = {
-        "resource_type":resource_type,
-        "primary_id":primary_id,
+        "resource_type": resource_type,
+        "primary_id": primary_id,
     }
     if secondary_id:
         resource["secondary_id"] = secondary_id
@@ -1344,8 +1345,8 @@ def delete_resource_tags(user, key, value, resource_type, primary_id,
     "Delete tag on a resource"
     user_id = user.get_id()
     resource = {
-        "resource_type":resource_type,
-        "primary_id":primary_id,
+        "resource_type": resource_type,
+        "primary_id": primary_id,
     }
     if secondary_id:
         resource["secondary_id"] = secondary_id
