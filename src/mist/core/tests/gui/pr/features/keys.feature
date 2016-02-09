@@ -19,6 +19,8 @@ Feature: Actions for Keys
     And I expect for "home-page" page to appear within max 4 seconds
     When I visit the Keys page after the counter has loaded
     Then "FirstKey" key should be added within 15 seconds
+    Then I click the button "Home"
+    And I wait for 1 seconds
 
   @key-renaming
   Scenario: Rename Key
@@ -35,6 +37,8 @@ Feature: Actions for Keys
     And I expect for "home-page" page to appear within max 4 seconds
     When I visit the Keys page after the counter has loaded
     Then "RenamedFirstKey" key should be added within 5 seconds
+    Then I click the button "Home"
+    And I wait for 1 seconds
 
   @key-deletion
   Scenario: Delete Key
@@ -46,3 +50,5 @@ Feature: Actions for Keys
     And I click the button "Yes"
     And I expect for "dialog-popup" modal to disappear within max 4 seconds
     Then "RenamedFirstKey" key should be deleted
+    Then I click the button "Home"
+    And I wait for 1 seconds
