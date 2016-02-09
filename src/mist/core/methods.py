@@ -1231,6 +1231,8 @@ def list_tags(user, key=None, value=None, resource_types=[], resources=[]):
                 "primary_id": tag["cloud_id"],
                 "secondary_id": tag["machine_id"]
             }
+            if not tag["value"]:
+                tag["value"] = None
             tag = Tag.objects(user_id=user_id, key=tag["tag_id"],
                               value=tag["value"])
             tag.modify(upsert=True, new=True,
