@@ -1217,12 +1217,7 @@ def remove_enterprise_plan(user):
         user.save()
 
 
-def list_tags(user, key=None, value=None, resource_types=[], resources=[]):
-    "List tags"
-    # check deprecated tagging system
-    user_id = user.get_id()
-    if isinstance(resource_types, basestring):
-        resource_types = [resource_types]
+def migrate_tags(user):
     tags = user.get_tags_for_resource_type(resource_type="machine")
     if tags:
         for tag in tags:
@@ -1233,11 +1228,20 @@ def list_tags(user, key=None, value=None, resource_types=[], resources=[]):
             }
             if not tag["value"]:
                 tag["value"] = None
-            tag = Tag.objects(user_id=user_id, key=tag["tag_id"],
+            tag = Tag.objects(user_id=user.get_id(), key=tag["tag_id"],
                               value=tag["value"])
             tag.modify(upsert=True, new=True,
                        add_to_set__resources=resource)
         user.remove_tags("machine")
+
+
+def list_tags(user, key=None, value=None, resource_types=[], resources=[]):
+    "List tags"
+    # check deprecated tagging system
+    user_id = user.get_id()
+    migrate_tags(user)
+    if isinstance(resource_types, basestring):
+        resource_types = [resource_types]
     query = {}
     if key:
         query["key"] = key
@@ -1286,9 +1290,10 @@ def delete_tags(user, key=None, value=None, resource_types=[], resources=[]):
 
 def get_resource_tags(user, resource_type, primary_id, secondary_id=None):
     user_id = user.get_id()
+    migrate_tags(user)
     resource = {
-        "resource_type":resource_type,
-        "primary_id":primary_id,
+        "resource_type": resource_type,
+        "primary_id": primary_id
     }
     if secondary_id:
         resource["secondary_id"] = secondary_id
