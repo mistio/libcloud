@@ -19,6 +19,7 @@ Feature: Scripts
     Then I expect for "add-script" panel to disappear within max 4 seconds
     And I should see a script called "dummyscript"
     Then I click the button "Home"
+    And I wait for 1 seconds
 
   @rename-script
   Scenario: Rename script
@@ -30,13 +31,16 @@ Feature: Scripts
     Then I expect for "script-edit-popup-popup" popup to disappear within max 4 seconds
     And I click the button "Scripts"
     Then I should see a script called "dummyscriptrenamed"
-    And I click the button "Home"
+    Then I click the button "Home"
+    And I wait for 1 seconds
 
   @delete-script
   Scenario: Delete script
     And I click the button "dummyscriptrenamed"
     And I click the button "Delete"
-    Then I expect for "dialog-popup" popup to appear within max 4 seconds
+    Then I expect for "dialog-popup" modal to appear within max 4 seconds
     And I click the button "Yes"
-    Then I expect for "dialog-popup" popup to disappear within max 4 seconds
+    Then I expect for "dialog-popup" modal to disappear within max 4 seconds
     Then there should be no script called "dummyscriptrenamed"
+    Then I click the button "Home"
+    And I wait for 1 seconds
