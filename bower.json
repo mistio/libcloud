@@ -33,7 +33,7 @@
     "font-awesome": "~4.4.0",
     "masonry": "~3.3.2",
     "imagesloaded": "~3.1.8",
-    "swagger-ui": "~2.1.4"
+    "swagger-ui": "https://github.com/mistio/swagger-ui.git"
   },
   "resolutions": {
     "jquery": "~2.1.4",

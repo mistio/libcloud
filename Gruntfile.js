@@ -211,7 +211,7 @@ module.exports = function(grunt) {
                 }
             },
             swagger: {
-                target: '../bower_components/swagger-ui/dist',
+                target: '../bower_components/swagger-ui',
                 link: 'dist/swagger',
                 options: {
                     overwrite: true,
