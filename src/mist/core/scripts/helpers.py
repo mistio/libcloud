@@ -191,7 +191,7 @@ def generate_swagger():
         for route in routes:
             request_iface = registry.queryUtility(IRouteRequest,
                                                   name=route.name)
-            if request_iface is not None:
+            if request_iface is not None and route.path.startswith("/api/"):
                 view_fun = registry.adapters.lookup((IViewClassifier,
                                                      request_iface, Interface),
                                                     IView, name='',

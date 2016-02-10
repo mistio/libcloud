@@ -1048,15 +1048,11 @@ def tarball_from_files(files):
 
 
 def method_from_view_fun(fun):
-    def view_config(**kwargs):
-        return kwargs.get("request_method")
-    try:
-        view_conf_args = inspect.getsource(fun).split("def")[0]
-        if view_conf_args.startswith("@"):
-            meth = eval(view_conf_args[1:])
-            return meth
-    except:
-        pass
+    view_conf_args = inspect.getsource(fun).split("def")[0]
+    method_regx = re.compile("route_name='api_v.*request_method='(.*)',")
+    method = method_regx.findall(view_conf_args)
+    if method:
+        return method[0]
     return None
 
 
@@ -1094,7 +1090,6 @@ def mongo_view(swag,view,path,methods):
                 details = yaml.load(view.__doc__)
             except:
                 details = {}
-                print "$"*50
                 print "Not a yaml string on path {0} {1}".format(swagmethod, path)
         path_regex = re.compile(r'{(.*?)}')
         path_params = path_regex.findall(path)
