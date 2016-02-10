@@ -59,36 +59,46 @@ def main(global_config, **settings):
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
     config.add_route('ping', '/ping')
+    config.add_route('api_v1_tokens', '/api/v1/tokens')
     config.add_route('tokens', '/tokens')
+    config.add_route('api_v1_sessions', '/api/v1/sessions')
     config.add_route('sessions', '/sessions')
     config.add_route('confirm', '/confirm')
-    config.add_route('update_monitoring',
-                     '/clouds/{cloud}/machines/{machine}/monitoring')
+    config.add_route('api_v1_update_monitoring', '/api/v1/clouds/{cloud}/machines/{machine}/monitoring')
+    config.add_route('update_monitoring', '/clouds/{cloud}/machines/{machine}/monitoring')
+    config.add_route('api_v1_stats', '/api/v1/clouds/{cloud}/machines/{machine}/stats')
     config.add_route('stats', '/clouds/{cloud}/machines/{machine}/stats')
-    config.add_route('metrics',
-                     '/clouds/{cloud}/machines/{machine}/metrics')
+    config.add_route('api_v1_metrics', '/api/v1/clouds/{cloud}/machines/{machine}/metrics')
+    config.add_route('metrics', '/clouds/{cloud}/machines/{machine}/metrics')
+    config.add_route('api_v1_metric', '/api/v1/metrics/{metric}')
     config.add_route('metric', '/metrics/{metric}')
     # only monitor sends here autodiscovered new metrics
     config.add_route('new_metrics', '/new_metrics')
+    config.add_route('api_v1_monitoring', '/api/v1/monitoring')
     config.add_route('monitoring', '/monitoring')
-    config.add_route('deploy_plugin',
-                     '/clouds/{cloud}/machines/{machine}/plugins/{plugin}')
+    config.add_route('api_v1_deploy_plugin', '/api/v1/clouds/{cloud}/machines/{machine}/plugins/{plugin}')
+    config.add_route('deploy_plugin', '/clouds/{cloud}/machines/{machine}/plugins/{plugin}')
 
+    config.add_route('api_v1_machines', '/api/v1/clouds/{cloud}/machines')
     config.add_route('machines', '/clouds/{cloud}/machines')
+    config.add_route('api_v1_image', '/api/v1/clouds/{cloud}/images/{image}')
     config.add_route('image', '/clouds/{cloud}/images/{image}')
-    config.add_route('machine_rdp',
-                     '/clouds/{cloud}/machines/{machine}/rdp')
+    config.add_route('api_v1_machine_rdp', '/api/v1/clouds/{cloud}/machines/{machine}/rdp')
+    config.add_route('machine_rdp', '/clouds/{cloud}/machines/{machine}/rdp')
 
-    config.add_route('machine_tags',
-                     '/clouds/{cloud}/machines/{machine}/tags')
+    config.add_route('api_v1_machine_tags', '/api/v1/clouds/{cloud}/machines/{machine}/tags')
+    config.add_route('machine_tags', '/clouds/{cloud}/machines/{machine}/tags')
 
-    config.add_route('machine_tag',
-                     '/clouds/{cloud}/machines/{machine}/tags/{tag}')
+    config.add_route('api_v1_machine_tag', '/api/v1/clouds/{cloud}/machines/{machine}/tags/{tag}')
+    config.add_route('machine_tag', '/clouds/{cloud}/machines/{machine}/tags/{tag}')
 
+    config.add_route('api_v1_rules', '/api/v1/rules')
     config.add_route('rules', '/rules')
+    config.add_route('api_v1_rule', '/api/v1/rules/{rule}')
     config.add_route('rule', '/rules/{rule}')
     config.add_route('rule_triggered', '/rule_triggered')
 
+    config.add_route('api_v1_logs', '/api/v1/logs')
     config.add_route('logs', '/logs')
 
     config.add_route('manage', '/manage')
@@ -109,8 +119,11 @@ def main(global_config, **settings):
     config.add_route('su', '/su')
     config.add_route('stripe', '/stripe')
 
+    config.add_route('api_v1_scripts', '/api/v1/scripts')
     config.add_route('scripts', '/scripts')
+    config.add_route('api_v1_script', '/api/v1/scripts/{script_id}')
     config.add_route('script', '/scripts/{script_id}')
+    config.add_route('api_v1_job', '/api/v1/jobs/{job_id}')
     config.add_route('job', '/jobs/{job_id}')
     config.add_route('story', '/stories/{story_id}')
 

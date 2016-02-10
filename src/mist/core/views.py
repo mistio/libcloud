@@ -1141,6 +1141,7 @@ def set_password(request):
     return OK
 
 
+@view_config(route_name='api_v1_monitoring', request_method='GET', renderer='json')
 @view_config(route_name='monitoring', request_method='GET', renderer='json')
 def check_monitoring(request):
     """
@@ -1152,8 +1153,8 @@ def check_monitoring(request):
     return mist.core.methods.check_monitoring(user)
 
 
-@view_config(route_name='update_monitoring', request_method='POST',
-             renderer='json')
+@view_config(route_name='api_v1_update_monitoring', request_method='POST', renderer='json')
+@view_config(route_name='update_monitoring', request_method='POST', renderer='json')
 def update_monitoring(request):
     """
     Enable monitoring
@@ -1256,6 +1257,7 @@ def update_monitoring(request):
         return {}
 
 
+@view_config(route_name='api_v1_stats', request_method='GET', renderer='json')
 @view_config(route_name='stats', request_method='GET', renderer='json')
 def get_stats(request):
     """
@@ -1338,6 +1340,7 @@ def find_metrics(request):
     return mist.core.methods.find_metrics(user, cloud_id, machine_id)
 
 
+@view_config(route_name='api_v1_metrics', request_method='PUT', renderer='json')
 @view_config(route_name='metrics', request_method='PUT', renderer='json')
 def assoc_metric(request):
     """
@@ -1367,6 +1370,7 @@ def assoc_metric(request):
     return {}
 
 
+@view_config(route_name='api_v1_metrics', request_method='DELETE', renderer='json')
 @view_config(route_name='metrics', request_method='DELETE', renderer='json')
 def disassoc_metric(request):
     """
@@ -1396,6 +1400,7 @@ def disassoc_metric(request):
     return {}
 
 
+@view_config(route_name='api_v1_metric', request_method='PUT', renderer='json')
 @view_config(route_name='metric', request_method='PUT', renderer='json')
 def update_metric(request):
     """
@@ -1439,7 +1444,7 @@ def update_metric(request):
     return {}
 
 
-# @view_config(route_name='metric', request_method='DELETE', renderer='json')
+# @view_config(route_name='api_v1_metric', request_method='DELETE', renderer='json')
 # def remove_metric(request):
     # user = user_from_request(request)
     # metric_id = request.matchdict['metric']
@@ -1483,8 +1488,8 @@ def new_metrics(request):
     return OK
 
 
-@view_config(route_name='deploy_plugin', request_method='POST',
-             renderer='json')
+@view_config(route_name='api_v1_deploy_plugin', request_method='POST', renderer='json')
+@view_config(route_name='deploy_plugin', request_method='POST', renderer='json')
 def deploy_plugin(request):
     """
     Deploy a plugin on a machine.
@@ -1555,8 +1560,8 @@ def deploy_plugin(request):
         raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
 
 
-@view_config(route_name='deploy_plugin', request_method='DELETE',
-             renderer='json')
+@view_config(route_name='api_v1_deploy_plugin', request_method='DELETE', renderer='json')
+@view_config(route_name='deploy_plugin', request_method='DELETE', renderer='json')
 def undeploy_plugin(request):
     """
     Undeploy a plugin on a machine.
@@ -1605,6 +1610,7 @@ def undeploy_plugin(request):
         raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
 
 
+@view_config(route_name='api_v1_rules', request_method='POST', renderer='json')
 @view_config(route_name='rules', request_method='POST', renderer='json')
 def update_rule(request):
     """
@@ -1706,6 +1712,7 @@ def update_rule(request):
     return ret_dict
 
 
+@view_config(route_name='api_v1_rule', request_method='DELETE')
 @view_config(route_name='rule', request_method='DELETE')
 def delete_rule(request):
     """
@@ -1805,6 +1812,7 @@ def su(request):
     return HTTPFound('/')
 
 
+@view_config(route_name='api_v1_image', request_method='POST', renderer='json')
 @view_config(route_name='image', request_method='POST', renderer='json')
 def star_image(request):
     """
@@ -1831,6 +1839,7 @@ def star_image(request):
     return response
 
 
+@view_config(route_name='api_v1_machine_tags', request_method='GET', renderer='json')
 @view_config(route_name='machine_tags', request_method='GET', renderer='json')
 def list_machine_tags(request):
     """
@@ -1856,8 +1865,8 @@ def list_machine_tags(request):
     return tags
 
 
-@view_config(route_name='machine_tags', request_method='POST',
-             renderer='json')
+@view_config(route_name='api_v1_machine_tags', request_method='POST', renderer='json')
+@view_config(route_name='machine_tags', request_method='POST', renderer='json')
 def set_machine_tags(request):
     """
     Set tags on a machine
@@ -1895,8 +1904,8 @@ def set_machine_tags(request):
     return tags
 
 
-@view_config(route_name='machine_tag', request_method='PUT',
-             renderer='json')
+@view_config(route_name='api_v1_machine_tag', request_method='PUT', renderer='json')
+@view_config(route_name='machine_tag', request_method='PUT', renderer='json')
 def set_machine_tag(request):
     """
     Set a tag on the db
@@ -1935,8 +1944,8 @@ def set_machine_tag(request):
     return response
 
 
-@view_config(route_name='machine_tag', request_method='DELETE',
-             renderer='json')
+@view_config(route_name='api_v1_machine_tag', request_method='DELETE', renderer='json')
+@view_config(route_name='machine_tag', request_method='DELETE', renderer='json')
 def delete_machine_tag(request):
     """
     Delete a tag
@@ -1983,6 +1992,7 @@ def delete_machine_tag(request):
     return response
 
 
+@view_config(route_name='api_v1_machines', request_method='GET', renderer='json')
 @view_config(route_name='machines', request_method='GET', renderer='json')
 def list_machines(request):
     """
@@ -2020,6 +2030,7 @@ def list_machines(request):
     return machines
 
 
+@view_config(route_name='api_v1_machines', request_method='POST', renderer='json')
 @view_config(route_name='machines', request_method='POST', renderer='json')
 def create_machine(request):
     """
@@ -2124,6 +2135,7 @@ def create_machine(request):
     return mist.io.views.create_machine(request)
 
 
+@view_config(route_name='api_v1_machine_rdp', request_method='GET', renderer='json')
 @view_config(route_name='machine_rdp', request_method='GET', renderer='json')
 def machine_rdp(request):
     """
@@ -2151,6 +2163,7 @@ def machine_rdp(request):
     return mist.io.views.machine_rdp(request)
 
 
+@view_config(route_name='api_v1_scripts', request_method='GET', renderer='json')
 @view_config(route_name='scripts', request_method='GET', renderer='json')
 def list_scripts(request):
     """
@@ -2166,6 +2179,7 @@ def list_scripts(request):
     return scripts
 
 
+@view_config(route_name='api_v1_scripts', request_method='POST', renderer='json')
 @view_config(route_name='scripts', request_method='POST', renderer='json')
 def add_script(request):
     """
@@ -2197,6 +2211,7 @@ def add_script(request):
     return user.get_script(script_id).as_dict()
 
 
+@view_config(route_name='api_v1_script', request_method='GET', renderer='json')
 @view_config(route_name='script', request_method='GET', renderer='json')
 def show_script(request):
     """
@@ -2218,6 +2233,7 @@ def show_script(request):
     return ret_dict
 
 
+@view_config(route_name='api_v1_script', request_method='DELETE', renderer='json')
 @view_config(route_name='script', request_method='DELETE', renderer='json')
 def delete_script(request):
     """
@@ -2234,6 +2250,7 @@ def delete_script(request):
     return {}
 
 
+@view_config(route_name='api_v1_script', request_method='PUT', renderer='json')
 @view_config(route_name='script', request_method='PUT', renderer='json')
 def edit_script(request):
     """
@@ -2263,6 +2280,7 @@ def edit_script(request):
     return ret
 
 
+@view_config(route_name='api_v1_script', request_method='POST', renderer='json')
 @view_config(route_name='script', request_method='POST', renderer='json')
 def run_script(request):
     """
@@ -2294,6 +2312,7 @@ def run_script(request):
     return {'job_id': job_id}
 
 
+@view_config(route_name='api_v1_job', request_method='GET', renderer='json')
 @view_config(route_name='job', request_method='GET', renderer='json')
 def show_job(request):
     """
@@ -2323,6 +2342,7 @@ def close_story(request):
     return OK
 
 
+@view_config(route_name='api_v1_logs', request_method='GET', renderer='json')
 @view_config(route_name='logs', request_method='GET', renderer='json')
 def get_logs(request):
     """
@@ -2508,6 +2528,7 @@ def complete(request, *args, **kwargs):
     raise RedirectError('/')
 
 
+@view_config(route_name='api_v1_tokens', request_method='GET', renderer='json')
 @view_config(route_name='tokens', request_method='GET', renderer='json')
 def list_tokens(request):
     """
@@ -2526,6 +2547,7 @@ def list_tokens(request):
     return tokens_list
 
 
+@view_config(route_name='api_v1_tokens', request_method='POST', renderer='json')
 @view_config(route_name='tokens', request_method='POST', renderer='json')
 @view_config(route_name="check_auth", request_method='POST', renderer='json')
 def create_token(request):
@@ -2647,6 +2669,7 @@ def ping(request):
     return {'hello': user.email}
 
 
+@view_config(route_name='api_v1_sessions', request_method='GET', renderer='json')
 @view_config(route_name='sessions', request_method='GET', renderer='json')
 def list_sessions(request):
     """
@@ -2666,6 +2689,7 @@ def list_sessions(request):
     return sessions_list
 
 
+@view_config(route_name='api_v1_tokens', request_method='DELETE')
 @view_config(route_name='tokens', request_method='DELETE')
 def revoke_token(request):
     """
@@ -2677,6 +2701,7 @@ def revoke_token(request):
     return revoke_session(request)
 
 
+@view_config(route_name='api_v1_sessions', request_method='DELETE')
 @view_config(route_name='sessions', request_method='DELETE')
 def revoke_session(request):
     """
