@@ -1,6 +1,9 @@
 import sys
 import json
 import random
+import logging
+
+log = logging.getLogger(__name__)
 
 from mist.io.tests.helpers.selenium_utils import choose_driver
 
@@ -11,6 +14,7 @@ def before_all(context):
     """
     Load the configuration settings and setup the context
     """
+    log.info("Starting before all hook")
     import mist.io.tests.settings as settings
     context.mist_config = dict()
     context.mist_config['browser'] = choose_driver()
@@ -40,13 +44,15 @@ def before_all(context):
     context.mist_config['GOOGLE_REGISTRATION_TEST_PASSWORD'] = settings.GOOGLE_REGISTRATION_TEST_PASSWORD
     context.mist_config['GITHUB_REGISTRATION_TEST_EMAIL'] = settings.GITHUB_REGISTRATION_TEST_EMAIL
     context.mist_config['GITHUB_REGISTRATION_TEST_PASSWORD'] = settings.GITHUB_REGISTRATION_TEST_PASSWORD
-
+    log.info("Finished with the bulk of the test settings")
     if settings.LOCAL:
+        log.info("Initializing behaving mail")
         from behaving.mail import environment as behaving_mail
         # with this behaving will get the path to save and retrieve mails
         context.mail_path = settings.MAIL_PATH
         # calling behaving to setup it's context variables.
         behaving_mail.before_all(context)
+    log.info("Finished with before_all hook. Starting tests")
 
 
 def after_scenario(context, scenario):
