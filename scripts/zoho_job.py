@@ -9,6 +9,7 @@ from zohocrm.crm import CRM
 
 import httplib, urllib
 
+from mist.core import config
 from mist.core.model import get_all_users
 from mist.core.helpers import get_log_events
 from mist.core.helpers import user_from_email
@@ -60,7 +61,7 @@ EXCLUDED = {
 USERS = []
 NEW_CONTACTS = []
 ACCOUNTS =[]
-ZOHO_TOKEN='9ce99b95e12f0e80e41a0076231f57d9'
+ZOHO_TOKEN = config.ZOHO_TOKEN
 
 crm = CRM(authtoken=ZOHO_TOKEN, scope="crmapi")
 
