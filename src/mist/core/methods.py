@@ -1261,32 +1261,6 @@ def list_tags(user, key=None, value=None, resource_types=[], resources=[]):
     return clean_tags
 
 
-def delete_tags(user, key=None, value=None, resource_types=[], resources=[]):
-    "Delete tags"
-    # check deprecated tagging system
-    user_id = user.get_id()
-    query = {}
-    if key:
-        query["key"] = key
-    if value:
-        query["value"] = value
-    if resource_types:
-        query["resources__resource_type__in"] = resource_types
-    query["user_id"] = user_id
-    tags = Tag.objects(**query)
-    for tag in tags:
-        for resource_type in resource_types:
-            filtered_resources = tag.resources.filter(resource_type=resource_type)
-            filtered_resources.delete()
-    clean_tags = []
-    for tag in tags:
-        if not tag.resources:
-            tag.delete()
-        else:
-            tag = tag.to_json()
-            clean_tags.append(tag)
-    return clean_tags
-
 
 def get_resource_tags(user, resource_type, primary_id, secondary_id=None):
     user_id = user.get_id()
@@ -1306,18 +1280,7 @@ def get_resource_tags(user, resource_type, primary_id, secondary_id=None):
     return clean_tags
 
 
-def get_tag(user, key, value=None):
-    "Return tag from the db"
-    user_id = user.get_id()
-    try:
-        tag = Tag.objects.get(user_id=user_id, key=key, value=value)
-    except Exception, e:
-        raise NotFoundError("Get tag failed with error {0}".format(e))
-    return tag.to_json()
-
-
-def set_resource_tags(user, tags, resource_type, primary_id, secondary_id=None,
-                      replace=False):
+def set_resource_tags(user, tags, resource_type, primary_id, secondary_id=None):
     "Set tags on a resource"
     user_id = user.get_id()
     resource = {
@@ -1334,20 +1297,19 @@ def set_resource_tags(user, tags, resource_type, primary_id, secondary_id=None,
                                              tags)
         except:
             pass
-    if replace:
-        resource_tags = Tag.objects(user_id=user_id, resources__exact=resource)
-        while resource_tags.modify(pull__resources=resource):
-            pass
+    resource_tags = Tag.objects(user_id=user_id, resources__exact=resource)
+    while resource_tags.modify(pull__resources=resource):
+        pass
 
-    for tag_item in tags:
-        key, value = tag_item.popitem()
+    for key in tags:
+        value = tags[key]
         tag = Tag.objects(user_id=user_id, key=key, value=value)
         tag.modify(upsert=True, new=True, add_to_set__resources=resource)
 
     return {"ok": True}
 
 
-def delete_resource_tags(user, key, value, resource_type, primary_id,
+def delete_resource_tag(user, key, value, resource_type, primary_id,
                          secondary_id=None):
     "Delete tag on a resource"
     user_id = user.get_id()
@@ -1357,17 +1319,18 @@ def delete_resource_tags(user, key, value, resource_type, primary_id,
     }
     if secondary_id:
         resource["secondary_id"] = secondary_id
-    if config.SAVE_TAGS_ON_PROVIDER and resource_type == "machine":
-        try:
-            # try to set tag in the providers
-            mist.io.methods.set_machine_tags(user, primary_id, secondary_id,
-                                             tags)
-        except:
-            pass
     resource_tags = Tag.objects(user_id=user_id, key=key, value=value,
                                 resources__exact=resource)
     while resource_tags.modify(pull__resources=resource):
         pass
+    if config.SAVE_TAGS_ON_PROVIDER and resource_type == "machine":
+        try:
+            # try to set tag in the providers
+            tags = get_resource_tags(user, resource_type, primary_id, secondary_id)
+            mist.io.methods.set_machine_tags(user, primary_id, secondary_id,
+                                             tags)
+        except:
+            pass
 
     return {"ok": True}
 
@@ -1377,51 +1340,17 @@ def untag_resources(user, key, value, resources):
     user_id = user.get_id()
     tag = Tag.objects(user_id=user_id, key=key, value=value)
     tag.modify(pull_all__resources=resources)
-    return tag.to_json()
+    return {"ok": True}
 
 
 def tag_resources(user, key, value, resources):
     user_id = user.get_id()
+    tag = Tag.objects(user_id=user_id, key=key, resources__in=resources)
+    tag.modify(pull_all__resources=resources)
     tag = Tag.objects(user_id=user_id, key=key, value=value)
     tag.modify(push_all__resources=resources)
     return {"ok": True}
 
-
-def set_tag(user, key, value, resource_type, **kwargs):
-    "Saves tag in the db for specified resource_type"
-    user_id = user.get_id()
-    tag = Tag.objects(user_id=user_id, key=key, value=value)
-
-    try:
-        tag = Tag.objects.get(user_id=user_id, key=key, value=value)
-    except DoesNotExist:
-        tag = Tag(user_id=user.get_id(), key=key, value=value)
-    tag.add_resource(resource_type=resource_type, **kwargs)
-    tag.save()
-    tag = tag.to_json()
-    return tag
-
-
-def delete_tag(user, key, value=None, resource_type=None, **kwargs):
-    "Delete tag in the db for specified resource_type"
-    user_id = user.get_id()
-    resource = Resource(resource_type=resource_type, **kwargs)
-    resource_tags = Tag.objects(user_id=user_id, key=key, value=value,
-                                resources__exact=resource)
-    while resource_tags.modify(pull__resources=resource):
-        pass
-    try:
-        tag = Tag.objects.get(user_id=user_id, key=key, value=value)
-    except DoesNotExist:
-        raise NotFoundError("Tag key/value pair does not exist")
-    if not resource_type:
-        tag.delete()
-        return {"ok": True}
-    else:
-        tag.remove_resource()
-        tag.save()
-        tag = tag.to_json()
-        return tag
 
 
 def add_script(user, name, script, location_type,
