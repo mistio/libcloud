@@ -2225,12 +2225,11 @@ def set_script_tags(request):
     user = user_from_request(request)
     params = params_from_request(request)
     script_id = request.matchdict["script_id"]
-    replace = params.get("replace", False)
     tags = params.get("tags")
-    if type(tags) != list:
-        raise BadRequestError('tags should be list of tags')
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
     return mist.core.methods.set_resource_tags(user, tags, "script",
-                                               script_id, replace)
+                                               script_id)
 
 
 @view_config(route_name='cloud_tags', request_method='POST', renderer='json')
@@ -2238,12 +2237,11 @@ def set_cloud_tags(request):
     user = user_from_request(request)
     params = params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
-    replace = params.get("replace", False)
     tags = params.get("tags")
-    if type(tags) != list:
-        raise BadRequestError('tags should be list of tags')
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
     return mist.core.methods.set_resource_tags(user, tags, "cloud",
-                                               cloud_id, replace)
+                                               cloud_id)
 
 
 @view_config(route_name='template_tags', request_method='POST', renderer='json')
@@ -2251,12 +2249,11 @@ def set_template_tags(request):
     user = user_from_request(request)
     params = params_from_request(request)
     template_id = request.matchdict["template_id"]
-    replace = params.get("replace", False)
     tags = params.get("tags")
-    if type(tags) != list:
-        raise BadRequestError('tags should be list of tags')
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
     return mist.core.methods.set_resource_tags(user, tags, "template",
-                                               template_id, replace)
+                                               template_id)
 
 
 @view_config(route_name='image_tags', request_method='POST', renderer='json')
@@ -2265,12 +2262,11 @@ def set_image_tags(request):
     params = params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
     image_id = request.matchdict["image_id"]
-    replace = params.get("replace", False)
     tags = params.get("tags")
-    if type(tags) != list:
-        raise BadRequestError('tags should be list of tags')
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
     return mist.core.methods.set_resource_tags(user, tags, "image", cloud_id,
-                                               image_id, replace)
+                                               image_id)
 
 
 @view_config(route_name='location_tags', request_method='POST', renderer='json')
@@ -2279,12 +2275,11 @@ def set_location_tags(request):
     params = params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
     location_id = request.matchdict["location_id"]
-    replace = params.get("replace", False)
     tags = params.get("tags")
-    if type(tags) != list:
-        raise BadRequestError('tags should be list of tags')
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
     return mist.core.methods.set_resource_tags(user, tags, "location",
-                                               cloud_id, location_id, replace)
+                                               cloud_id, location_id)
 
 
 @view_config(route_name='network_tags', request_method='POST', renderer='json')
@@ -2293,12 +2288,11 @@ def set_network_tags(request):
     params = params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
     network_id = request.matchdict["network_id"]
-    replace = params.get("replace", False)
     tags = params.get("tags")
-    if type(tags) != list:
-        raise BadRequestError('tags should be list of tags')
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
     return mist.core.methods.set_resource_tags(user, tags, "network",
-                                               cloud_id, network_id, replace)
+                                               cloud_id, network_id)
 
 
 @view_config(route_name='key_tags', request_method='POST', renderer='json')
@@ -2306,12 +2300,10 @@ def set_key_tags(request):
     user = user_from_request(request)
     params = params_from_request(request)
     key_id = request.matchdict["key_id"]
-    replace = params.get("replace", False)
     tags = params.get("tags")
-    if type(tags) != list:
-        raise BadRequestError('tags should be list of tags')
-    return mist.core.methods.set_resource_tags(user, tags, "key", key_id,
-                                               replace)
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
+    return mist.core.methods.set_resource_tags(user, tags, "key", key_id)
 
 
 @view_config(route_name='stack_tags', request_method='POST', renderer='json')
@@ -2319,12 +2311,10 @@ def set_stack_tags(request):
     user = user_from_request(request)
     params = params_from_request(request)
     stack_id = request.matchdict["stack_id"]
-    replace = params.get("replace", False)
     tags = params.get("tags")
-    if type(tags) != list:
-        raise BadRequestError('tags should be list of tags')
-    return mist.core.methods.set_resource_tags(user, tags, "stack", stack_id,
-                                               replace)
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
+    return mist.core.methods.set_resource_tags(user, tags, "stack", stack_id)
 
 
 @view_config(route_name='machine_tags', request_method='POST', renderer='json')
@@ -2333,13 +2323,11 @@ def set_machine_tags(request):
     params = params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
     machine_id = request.matchdict["machine_id"]
-    replace = params.get("replace", False)
     tags = params.get("tags")
-    if type(tags) != list:
-        raise BadRequestError('tags should be list of tags')
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
     resource_tags = mist.core.methods.set_resource_tags(user, tags, "machine",
-                                                        cloud_id, machine_id,
-                                                        replace)
+                                                        cloud_id, machine_id)
     return resource_tags
 
 
@@ -2350,8 +2338,8 @@ def delete_script_tag(request):
     script_id = request.matchdict["script_id"]
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
-    return mist.core.methods.delete_resource_tags(user, tag_key, tag_value,
-                                                  "script", script_id)
+    return mist.core.methods.delete_resource_tag(user, tag_key, tag_value,
+                                                 "script", script_id)
 
 
 @view_config(route_name='cloud_tag', request_method='DELETE', renderer='json')
@@ -2361,8 +2349,8 @@ def delete_cloud_tag(request):
     cloud_id = request.matchdict["cloud_id"]
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
-    return mist.core.methods.delete_resource_tags(user, tag_key, tag_value,
-                                                  "cloud", cloud_id)
+    return mist.core.methods.delete_resource_tag(user, tag_key, tag_value,
+                                                 "cloud", cloud_id)
 
 
 @view_config(route_name='template_tag', request_method='DELETE', renderer='json')
@@ -2372,8 +2360,8 @@ def delete_template_tag(request):
     template_id = request.matchdict["template_id"]
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
-    return mist.core.methods.delete_resource_tags(user, tag_key, tag_value,
-                                                  "template", template_id)
+    return mist.core.methods.delete_resource_tag(user, tag_key, tag_value,
+                                                 "template", template_id)
 
 
 @view_config(route_name='image_tag', request_method='DELETE', renderer='json')
@@ -2384,8 +2372,8 @@ def delete_image_tag(request):
     image_id = request.matchdict["image_id"]
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
-    return mist.core.methods.delete_resource_tags(user, tag_key, tag_value,
-                                                  "image", cloud_id, image_id)
+    return mist.core.methods.delete_resource_tag(user, tag_key, tag_value,
+                                                 "image", cloud_id, image_id)
 
 
 @view_config(route_name='location_tag', request_method='DELETE', renderer='json')
@@ -2396,9 +2384,9 @@ def delete_location_tag(request):
     location_id = request.matchdict["location_id"]
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
-    return mist.core.methods.delete_resource_tags(user, tag_key, tag_value,
-                                                  "location", cloud_id,
-                                                  location_id)
+    return mist.core.methods.delete_resource_tag(user, tag_key, tag_value,
+                                                 "location", cloud_id,
+                                                 location_id)
 
 
 @view_config(route_name='network_tag', request_method='DELETE', renderer='json')
@@ -2409,9 +2397,9 @@ def delete_network_tag(request):
     network_id = request.matchdict["network_id"]
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
-    return mist.core.methods.delete_resource_tags(user, tag_key, tag_value,
-                                                  "network", cloud_id,
-                                                  network_id)
+    return mist.core.methods.delete_resource_tag(user, tag_key, tag_value,
+                                                 "network", cloud_id,
+                                                 network_id)
 
 
 @view_config(route_name='key_tag', request_method='DELETE', renderer='json')
@@ -2421,8 +2409,8 @@ def delete_key_tag(request):
     key_id = request.matchdict["key_id"]
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
-    return mist.core.methods.delete_resource_tags(user, tag_key, tag_value,
-                                                  "key", key_id)
+    return mist.core.methods.delete_resource_tag(user, tag_key, tag_value,
+                                                 "key", key_id)
 
 
 @view_config(route_name='stack_tag', request_method='DELETE', renderer='json')
@@ -2432,8 +2420,8 @@ def delete_stack_tag(request):
     stack_id = request.matchdict["stack_id"]
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
-    return mist.core.methods.delete_resource_tags(user, tag_key, tag_value,
-                                                  "stack", stack_id)
+    return mist.core.methods.delete_resource_tag(user, tag_key, tag_value,
+                                                 "stack", stack_id)
 
 
 @view_config(route_name='machine_tag', request_method='DELETE', renderer='json')
@@ -2444,6 +2432,6 @@ def delete_machine_tag(request):
     machine_id = request.matchdict["machine_id"]
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
-    return mist.core.methods.delete_resource_tags(user, tag_key, tag_value,
-                                                  "machine", cloud_id,
-                                                  machine_id)
+    return mist.core.methods.delete_resource_tag(user, tag_key, tag_value,
+                                                 "machine", cloud_id,
+                                                 machine_id)
