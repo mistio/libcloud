@@ -143,6 +143,8 @@ STRIPE_PUBLIC_APIKEY = settings.get("STRIPE_PUBLIC_APIKEY",
 
 MIXPANEL_TOKEN = settings.get("MIXPANEL_TOKEN", "")
 
+ZOHO_TOKEN = settings.get("ZOHO_TOKEN", "")
+
 GOOGLE_ANALYTICS_ID = settings.get("GOOGLE_ANALYTICS_ID", "")
 
 JS_LOG_LEVEL = settings.get("JS_LOG_LEVEL", 3)
