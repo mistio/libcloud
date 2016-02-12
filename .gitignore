@@ -56,3 +56,4 @@ kubernetes/dev/environments/azure/multi-node/nodeX.yaml
 .c9/
 user.json
 *.log
+test_settings.py
