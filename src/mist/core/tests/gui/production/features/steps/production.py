@@ -1,5 +1,8 @@
 import imaplib
 import requests
+import logging
+
+log = logging.getLogger(__name__)
 
 # from behave import *
 #
@@ -50,6 +53,7 @@ def receive_mail(context, seconds):
     error = ""
 
     while time() < end_time:
+        log.info("Looking if email has arrived\n\n")
         try:
             box = login_email(context)
             if not box:
@@ -57,16 +61,18 @@ def receive_mail(context, seconds):
                 continue
             inbox = box.select("INBOX")
         except Exception as e:
-            error = e
+            log.info("An exception occurred: %s\n\n" % str(e))
             continue
 
+        log.info("Searching in inbox for email\n\n")
         typ, data = box.search(None, 'ALL')
 
         if data[0].split():
             return
         else:
             logout_email(box)
-            sleep(10)
+            log.info("Email has not arrived yet. Sleeping for 15 seconds\n\n")
+            sleep(15)
 
     assert False, u'Did not receive an email within %s seconds. %s' % (seconds,
                                                                        error)
