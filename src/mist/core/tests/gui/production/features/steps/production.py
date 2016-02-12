@@ -1,12 +1,18 @@
-import logging
 import imaplib
 import requests
+import logging
 
-from mist.io.tests import config
+log = logging.getLogger(__name__)
 
 from mist.io.tests.gui.features.steps.ssh import *
 
-log = logging.getLogger(__name__)
+try:
+    from mist.io.tests.settings import GOOGLE_REGISTRATION_TEST_EMAIL, \
+                                       GOOGLE_REGISTRATION_TEST_PASSWORD, \
+                                       GITHUB_REGISTRATION_TEST_EMAIL, \
+                                       GITHUB_REGISTRATION_TEST_PASSWORD
+except ImportError:
+    pass
 
 
 @when(u'I fill my production credentials')
@@ -93,15 +99,11 @@ def delete_email_acount(context, email):
 @given(u'special {service} account for registration testing')
 def override_sso_creds(context, service):
     if service == 'Google':
-        context.mist_config['GOOGLE_TEST_EMAIL'] = \
-            config.GOOGLE_REGISTRATION_TEST_EMAIL
-        context.mist_config['GOOGLE_TEST_PASSWORD'] = \
-            config.GOOGLE_REGISTRATION_TEST_PASSWORD
+        context.mist_config['GOOGLE_TEST_EMAIL'] = GOOGLE_REGISTRATION_TEST_EMAIL
+        context.mist_config['GOOGLE_TEST_PASSWORD'] = GOOGLE_REGISTRATION_TEST_PASSWORD
     elif service == 'Github':
-        context.mist_config['GITHUB_TEST_EMAIL'] = \
-            config.GITHUB_REGISTRATION_TEST_EMAIL
-        context.mist_config['GITHUB_TEST_PASSWORD'] = \
-            config.GITHUB_REGISTRATION_TEST_PASSWORD
+        context.mist_config['GITHUB_TEST_EMAIL'] = GITHUB_REGISTRATION_TEST_EMAIL
+        context.mist_config['GITHUB_TEST_PASSWORD'] = GITHUB_REGISTRATION_TEST_PASSWORD
     else:
         raise ValueError("Unknown authentication provider")
 
