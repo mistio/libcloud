@@ -1,4 +1,5 @@
 from mist.io.tests.gui.features.steps.general import *
+from mist.io.tests.gui.features.steps.clouds import *
 
 
 @when(u'I ensure "{title}" cloud is enabled')
