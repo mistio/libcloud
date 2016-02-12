@@ -2,6 +2,8 @@ import os
 import sys
 import argparse
 
+from mist.io.tests import config
+
 
 def argument_cleanup_list(parser, arg_list, arg_name, *args, **kwargs):
     parser.add_argument(arg_name, *args, **kwargs)
@@ -32,13 +34,13 @@ def update_test_settings(arguments, cleanup_list):
     for attr_name in cleanup_list:
         argument_attr_name = arg_to_snake(attr_name)
         snake_attr_name = argument_attr_name.swapcase()
-        if hasattr(settings, snake_attr_name) and hasattr(arguments, argument_attr_name):
+        if hasattr(config, snake_attr_name) and hasattr(arguments, argument_attr_name):
             new_value = getattr(arguments, argument_attr_name)
             if new_value:
-                old_value = getattr(settings, snake_attr_name)
+                old_value = getattr(config, snake_attr_name)
                 if type(old_value) == bool:
                     new_value = strtobool(new_value)
-                setattr(settings, snake_attr_name, new_value)
+                setattr(config, snake_attr_name, new_value)
                 print("%s: %s -> %s" % (snake_attr_name, old_value, new_value))
 
 
@@ -57,8 +59,6 @@ def clean_args(arg_list, args_to_be_removed):
     clean_args(arg_list, args_to_be_removed)
 
 if __name__ == '__main__':
-
-    from mist.io.tests import settings
 
     parser = argparse.ArgumentParser(description='Will execute behavioral '
                                                  'tests and can also override '
