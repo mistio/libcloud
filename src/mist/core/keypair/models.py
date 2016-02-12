@@ -14,6 +14,7 @@ except:
 class Keypair(me.Document):
     """An ssh keypair."""
 
+    name = me.StringField()
     public = me.StringField()
     private = me.StringField()
     default = me.BooleanField()
@@ -57,7 +58,3 @@ class Keypair(me.Document):
             except:
                 pass
         return False
-
-    def __repr__(self):
-        return super(Keypair, self).__repr__(['default', 'machines'])
-

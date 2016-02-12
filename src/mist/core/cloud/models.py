@@ -49,10 +49,6 @@ class Cloud(me.Document):
     images_location = me.StringField()
 
 
-    def __repr__(self):
-        print_fields = ['title', 'provider', 'region']
-        return super(Cloud, self).__repr__(print_fields)
-
     def get_id(self):
         from mist.io.helpers import b58_encode
         if self.provider == 'docker':

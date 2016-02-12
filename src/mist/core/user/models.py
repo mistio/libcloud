@@ -56,6 +56,124 @@ class HtmlSafeStrField(me.StringField):
         return front_value
 
 
+
+
+class Metric(me.Document):
+    """A custom metric"""
+
+    name = me.StringField()
+    unit = me.StringField()
+
+    def format_value(self, value):
+        if self.unit in ('B', 'B/s'):
+            if value < 1024:
+                fval = "%d B" % int(value)
+            elif value < 1024 * 1024:
+                fval = "%.1f KB" % (float(value) / 1024)
+            else:
+                fval = "%.1f MB" % (float(value) / 1024 / 1024)
+            if self.unit == 'B/s':
+                fval += '/s'
+        elif self.unit in ('%',):
+            fval = "%.1f%%" % float(value)
+        else:
+            fval = "%s %s" % (value, self.unit)
+        return fval
+
+
+class Feedback(me.EmbeddedDocument):
+    company_name = me.StringField()
+    country = me.StringField()
+    number_of_people = me.StringField()
+    number_of_servers = me.StringField()
+
+    submitted = me.BooleanField()
+    alternatives = me.StringField()
+    discover = me.StringField()
+    follow_up = me.StringField()  # why not bool?
+    hosted = me.ListField()
+    improve = me.StringField()
+    satisfied = me.StringField()
+
+
+class Plan(me.Document):
+    title = me.StringField()
+    isTrial = me.BooleanField()
+    machine_limit = me.IntField()
+    started = me.FloatField()
+    expiration = me.FloatField()
+    promo_code = me.StringField()
+
+    def has_expired(self):
+        return bool(self.expiration and self.expiration < time())
+
+    def extend(self, days):
+        """Push expiration date that many days in the future.
+
+        If no expiration date is set, it sets it that many days in the future
+        from now.
+
+        """
+        if not self.expiration or self.expiration < time():
+            self.expiration = time()
+        self.expiration += 60 * 60 * 24 * days
+
+    def __str__(self):
+        return "\n".join([
+            "title: %s (trial=%s, promo=%s)" % (self.title, self.isTrial, self.promo_code),
+            "machine_limit: %s" % self.machine_limit,
+            "started: %s" % mist.core.helpers.ts_to_str(self.started),
+            "expires: %s" % mist.core.helpers.ts_to_str(self.expiration),
+        ])
+
+
+
+class SocialAuthUser(me.Document):
+    """
+    This class is used instead of the UserMixin so that there is better control
+    of what is changed and what not. Eventually all the changes are pushed to Memcached
+    """
+
+    secondary_id = me.StringField()
+    access_token = me.StringField()
+    provider_str = me.StringField()
+    uid_str = me.StringField()
+    extra_data = me.DictField()
+
+    # @staticmethod
+    # def get_user_with_social_auth_creds(uid=None, provider=None, email=None):
+    #     """Get SocialAuthUser using multiple keys if you have to"""
+
+    #     if not provider and not uid and not email:
+    #         raise ValueError('All parameters are None')
+    #     elif not uid:
+    #         raise ValueError('Uid is None')
+    #     elif not provider:
+    #         raise ValueError('Provider is None')
+
+    #     query = {'social_auth_users.%s.uid_str' % provider: uid}
+    #     if email:
+    #         query['email'] = email
+
+    #     log.info('Searching for SocialAuthUser with parameters %s, %s, %s and '
+    #              'query will be %s' % (uid, provider, email, query))
+    #     conn = MongoClient(config.MONGO_URI)
+    #     db = conn['mist']
+    #     cursor = db.users.find(query)
+    #     log.info('Size of mongo cursor is %s' % cursor.count())
+    #     if cursor.count() > 1:
+    #         raise SystemError(
+    #             'More than one users with the same external authentication '
+    #             'credentials %s exists!!!!' % query)
+    #     elif cursor.count() == 0:
+    #         raise UserNotFoundError
+    #     user_dict = cursor[0]
+    #     log.info('User returned is %s' % user_dict['email'])
+    #     return User(_dict=user_dict)
+
+
+
+
 class User(me.Document):
     """The basic model class is User. It contains all the methods
     necessary to find and save users in memcache and in mongo.
@@ -66,38 +184,37 @@ class User(me.Document):
 
     email = me.StringField()
     mist_api_token = me.StringField()
+
     clouds = me.ListField(me.ReferenceField(Cloud)) # make_field(Clouds)()
     keypairs = me.ListField(me.ReferenceField(Keypair)) # make_field(Keypairs)()
-
+    clouds = me.ListField(me.ReferenceField(Cloud)) # make_field(Clouds)()
+    last_name = HtmlSafeStrField()
+    feedback = me.EmbeddedDocumentField(Feedback)
+    plans = me.ListField(me.ReferenceField(Plan))
+    rules = me.ListField(me.ReferenceField(Rule)) # make_field(Rules)()
+    metrics = me.ListField(me.ReferenceField(Metric))
 
     activation_date = me.FloatField()
     activation_key = me.StringField()
-    clouds = me.ListField(me.ReferenceField(Cloud)) # make_field(Clouds)()
     customerId = me.StringField()
     email = HtmlSafeStrField()
-    # feedback = make_field(Feedback)() ToDo
     first_name = HtmlSafeStrField()
     invitation_accepted = me.FloatField()
     invitation_date = me.FloatField()
     last_login = me.FloatField()
-    last_name = HtmlSafeStrField()
     password = me.StringField()
     password_set_token = me.StringField()
     password_set_token_created = me.FloatField()
     password_set_user_agent = me.StringField()
-    # plans = make_field(Plans)() ToDo
     registration_date = me.FloatField()
     role = me.StringField()
-    rules = me.ListField(me.ReferenceField(Rule)) # make_field(Rules)()
     rule_counter = me.IntField()
     status = me.StringField()
     total_machine_count = me.IntField()
     card = me.StringField()
     selected_plan = me.StringField()
     promo_codes = me.ListField()
-    # metrics = make_field(Metrics)() ToDo
     enterprise_plan = me.DictField()
-    script_ids = me.ListField()
     is_ibm_user = me.BooleanField()
 
     open_id_url = HtmlSafeStrField()
@@ -108,11 +225,11 @@ class User(me.Document):
     password_reset_token = me.StringField()
     password_reset_token_created = me.FloatField()
     user_agent = me.StringField()
-    # social_auth_users = make_field(SocialAuthUsers)() ToDo
+    social_auth_users = me.ListField(me.ReferenceField(SocialAuthUser))
     username = me.StringField()
 
-    def __repr__(self):
-        return super(User, self).__repr__(['email'])
+    script_ids = me.ListField()
+
 
     def get_from_field(self, key, value, flush=False):
         super(User, self).get_from_field(key, value, flush)
@@ -286,23 +403,3 @@ class User(me.Document):
         return self.get_from_id(mist.core.helpers.decrypt2(
             oid, key_salt=service, no_iv=True
         ))
-
-
-def get_all_users(mongo_uri=None):
-    conn = MongoClient(mongo_uri or config.MONGO_URI)
-    db = conn['mist']
-    ret = []
-    users_cursor = db.users.find().sort('activation_date', -1)
-    cache = MemcacheClient(config.MEMCACHED_HOST)
-    return (User(user_dict, conn, cache) for user_dict in users_cursor)
-
-
-def get_users_count(mongo_uri=None, confirmed=False):
-    "return the number of all users, optionally confirmed only users"
-    conn = MongoClient(mongo_uri or config.MONGO_URI)
-    db = conn['mist']
-    if confirmed:
-        users_count = db.users.find({'status': 'confirmed'})
-    else:
-        users_count = db.users.find()
-    return users_count.count()
