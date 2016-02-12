@@ -1,3 +1,5 @@
+from time import sleep
+from mist.io.tests.gui.features.steps.clouds import *
 from mist.io.tests.gui.features.steps.general import *
 
 
