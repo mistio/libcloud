@@ -14,6 +14,7 @@ Feature: Add second-tier clouds
     And I click the button "Add"
     Then the "<provider>" cloud should be added within 100 seconds
 
+    
     Examples: Providers
     | provider              | credentials  |
     | Azure                 | AZURE        |
