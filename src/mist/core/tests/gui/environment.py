@@ -3,53 +3,54 @@ import json
 import random
 import logging
 
-log = logging.getLogger(__name__)
-
+from mist.io.tests import config
 from mist.io.tests.helpers.selenium_utils import choose_driver
 
 from selenium.webdriver.remote.errorhandler import NoSuchWindowException
 
+log = logging.getLogger(__name__)
+
 
 def before_all(context):
     """
-    Load the configuration settings and setup the context
+    Load the configuration config and setup the context
     """
     log.info("Starting before all hook")
-    import mist.io.tests.settings as settings
+
     context.mist_config = dict()
     context.mist_config['browser'] = choose_driver()
     context.browser = context.mist_config['browser']
-    context.mist_config['NAME'] = settings.NAME
-    context.mist_config['EMAIL'] = settings.EMAIL
-    context.mist_config['PASSWORD1'] = settings.PASSWORD1
-    context.mist_config['PASSWORD2'] = settings.PASSWORD2
-    context.mist_config['LOCAL'] = settings.LOCAL
-    context.mist_config['DEBUG'] = settings.DEBUG
+    context.mist_config['NAME'] = config.NAME
+    context.mist_config['EMAIL'] = config.EMAIL
+    context.mist_config['PASSWORD1'] = config.PASSWORD1
+    context.mist_config['PASSWORD2'] = config.PASSWORD2
+    context.mist_config['LOCAL'] = config.LOCAL
+    context.mist_config['DEBUG'] = config.DEBUG
     context.mist_config['NON_STOP'] = '--stop' not in sys.argv
     context.mist_config['ERROR_NUM'] = 0
-    context.mist_config['MIST_URL'] = settings.MIST_URL
-    context.mist_config['MP_DB_DIR'] = settings.MP_DB_DIR
-    context.mist_config['MAIL_PATH'] = settings.MAIL_PATH
-    context.mist_config['SCREENSHOT_PATH'] = settings.SCREENSHOT_PATH
-    context.mist_config['JS_CONSOLE_LOG'] = settings.JS_CONSOLE_LOG
-    context.mist_config['BROWSER_FLAVOR'] = settings.BROWSER_FLAVOR
-    context.mist_config['CREDENTIALS'] = settings.CREDENTIALS
+    context.mist_config['MIST_URL'] = config.MIST_URL
+    context.mist_config['MP_DB_DIR'] = config.MP_DB_DIR
+    context.mist_config['MAIL_PATH'] = config.MAIL_PATH
+    context.mist_config['SCREENSHOT_PATH'] = config.SCREENSHOT_PATH
+    context.mist_config['JS_CONSOLE_LOG'] = config.JS_CONSOLE_LOG
+    context.mist_config['BROWSER_FLAVOR'] = config.BROWSER_FLAVOR
+    context.mist_config['CREDENTIALS'] = config.CREDENTIALS
     context.mist_config['MACHINE_NAME'] = "TESTMACHINE" + str(random.randint(1, 10000))
     context.mist_config['KEY_NAME'] = "TESTKEY" + str(random.randint(1, 10000))
-    context.mist_config['GOOGLE_TEST_EMAIL'] = settings.GOOGLE_TEST_EMAIL
-    context.mist_config['GOOGLE_TEST_PASSWORD'] = settings.GOOGLE_TEST_PASSWORD
-    context.mist_config['GITHUB_TEST_EMAIL'] = settings.GITHUB_TEST_EMAIL
-    context.mist_config['GITHUB_TEST_PASSWORD'] = settings.GITHUB_TEST_PASSWORD
-    context.mist_config['GOOGLE_REGISTRATION_TEST_EMAIL'] = settings.GOOGLE_REGISTRATION_TEST_EMAIL
-    context.mist_config['GOOGLE_REGISTRATION_TEST_PASSWORD'] = settings.GOOGLE_REGISTRATION_TEST_PASSWORD
-    context.mist_config['GITHUB_REGISTRATION_TEST_EMAIL'] = settings.GITHUB_REGISTRATION_TEST_EMAIL
-    context.mist_config['GITHUB_REGISTRATION_TEST_PASSWORD'] = settings.GITHUB_REGISTRATION_TEST_PASSWORD
+    context.mist_config['GOOGLE_TEST_EMAIL'] = config.GOOGLE_TEST_EMAIL
+    context.mist_config['GOOGLE_TEST_PASSWORD'] = config.GOOGLE_TEST_PASSWORD
+    context.mist_config['GITHUB_TEST_EMAIL'] = config.GITHUB_TEST_EMAIL
+    context.mist_config['GITHUB_TEST_PASSWORD'] = config.GITHUB_TEST_PASSWORD
+    context.mist_config['GOOGLE_REGISTRATION_TEST_EMAIL'] = config.GOOGLE_REGISTRATION_TEST_EMAIL
+    context.mist_config['GOOGLE_REGISTRATION_TEST_PASSWORD'] = config.GOOGLE_REGISTRATION_TEST_PASSWORD
+    context.mist_config['GITHUB_REGISTRATION_TEST_EMAIL'] = config.GITHUB_REGISTRATION_TEST_EMAIL
+    context.mist_config['GITHUB_REGISTRATION_TEST_PASSWORD'] = config.GITHUB_REGISTRATION_TEST_PASSWORD
     log.info("Finished with the bulk of the test settings")
-    if settings.LOCAL:
+    if config.LOCAL:
         log.info("Initializing behaving mail")
         from behaving.mail import environment as behaving_mail
         # with this behaving will get the path to save and retrieve mails
-        context.mail_path = settings.MAIL_PATH
+        context.mail_path = config.MAIL_PATH
         # calling behaving to setup it's context variables.
         behaving_mail.before_all(context)
     log.info("Finished with before_all hook. Starting tests")
