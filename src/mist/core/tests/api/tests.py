@@ -15,7 +15,7 @@ from unittest import FunctionTestCase, TestCase, skip, TextTestRunner, \
 from mist.core.auth import oidstore
 from mist.core.tests.api.openidstoretest import testStore
 
-from mist.core.tests.gui.features.steps.user_access import given_user
+from mist.core.tests.gui.manage_users import add_user
 
 try:
     from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR, \
@@ -225,7 +225,7 @@ class MistCoreApiTokenTests(TestCase):
         print "\n>>>  POSTing /su with api token. Should get forbidden error"
         response = self.core.su(api_token=self.context['api_token']).get()
 
-        self.assertEqual(response.status_code, requests.codes.forbidden)
+        self.assertEqual(response.status_code, requests.codes.unauthorized)
         print "Response was %s" % response.content
         print "Success!!!!"
         print "============================================================"
@@ -1100,7 +1100,7 @@ def test_mist_openid_store():
 
 
 test_functions = [
-    # test_mist_openid_store
+    test_mist_openid_store
 ]
 
 test_classes = [
@@ -1118,13 +1118,9 @@ def mist_core_tests():
     return test_suite
 
 if __name__ == '__main__':
-    MockContext = collections.namedtuple('MockContext', ['mist_config'])
-    context = MockContext({'EMAIL': EMAIL, 'PASSWORD1': PASSWORD1})
-    given_user(context)
     suite = mist_core_tests()
     runner = TextTestRunner(failfast=True)
     result = runner.run(suite)
-    given_user(context)
     if result.wasSuccessful():
         sys.exit(0)
     else:

@@ -320,7 +320,7 @@ def receive_stripe_webhooks(request):
             subject = "Plan subscription expired (stripe webhook)"
             body = "User: %s\nMonitored machines: %d\nPlan:\n%s" % \
                    (user.email, user.count_mon_machines(), user.plans[-1])
-            send_email(subject, body, config.NOTIFICATION_EMAIL)
+            send_email(subject, body, config.NOTIFICATION_EMAIL['all'])
             # mist.core.methods.disable_monitoring_all(user, no_ssh=True)
     except Exception as e:
         action = 'stripeFailed%s' % hook_type
@@ -374,7 +374,7 @@ def update_user_settings(request):
                     (user.email, user.first_name, user.last_name)
                 for key, value in user.feedback.as_dict().items():
                     body += "%s: %s\n" % (key, value)
-                send_email(subject, body, config.NOTIFICATION_EMAIL)
+                send_email(subject, body, config.NOTIFICATION_EMAIL['all'])
             user.save()
         return {}
 
@@ -777,7 +777,7 @@ def login(request):
                     max_logins_period,
                     block_period
                 )
-                send_email(subject, body, config.NOTIFICATION_EMAIL)
+                send_email(subject, body, config.NOTIFICATION_EMAIL['ops'])
             raise UserUnauthorizedError()
     elif mist_api_token:
         if mist_api_token != user.mist_api_token:
@@ -1560,7 +1560,7 @@ def su(request):
     subject = "Some admin used su"
     body = "Admin: %s\nUser: %s\nServer: %s" % (real_email, user.email,
                                                 config.CORE_URI)
-    send_email(subject, body, config.NOTIFICATION_EMAIL)
+    send_email(subject, body, config.NOTIFICATION_EMAIL['ops'])
     return HTTPFound('/')
 
 
@@ -2050,7 +2050,7 @@ def create_token(request):
     if request.path == '/auth':
         requesting_user = session.get_user(effective=True)
     else:
-        requesting_user = user_from_request(request, admin=True)
+        requesting_user = user_from_request(request)
 
     params = params_from_request(request)
     email = params.get('email', '').lower()
