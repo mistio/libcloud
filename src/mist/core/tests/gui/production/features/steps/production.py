@@ -4,15 +4,6 @@ import logging
 
 log = logging.getLogger(__name__)
 
-# from behave import *
-#
-# from time import sleep, time
-#
-# from selenium.common.exceptions import NoSuchElementException
-from mist.core.tests.gui.steps.general import *
-from mist.core.tests.gui.steps.user_actions import *
-from mist.core.tests.gui.steps.sso import *
-from mist.core.tests.gui.steps.clouds import *
 from mist.io.tests.gui.features.steps.ssh import *
 
 try:
