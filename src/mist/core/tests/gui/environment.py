@@ -47,7 +47,7 @@ def before_all(context):
     context.mist_config['GITHUB_REGISTRATION_TEST_PASSWORD'] = config.GITHUB_REGISTRATION_TEST_PASSWORD
     log.info("Finished with the bulk of the test settings")
     if config.LOCAL:
-        log.info("Initializing behaving mail")
+        log.info("Initializing behaving mail for path: %s" % config.MAIL_PATH)
         from behaving.mail import environment as behaving_mail
         # with this behaving will get the path to save and retrieve mails
         context.mail_path = config.MAIL_PATH
