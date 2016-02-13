@@ -224,8 +224,9 @@ def delete_a_graph(context, graph_title):
         assert False, "Could not find X button in the graph with title %s" % graph_title
     x_button.click()
     context.execute_steps(u'''
-        Then I expect for "dialog-popup" popup to appear within max 10 seconds
-        When I click the "Yes" button inside the "Remove Graph" popup
+        Then I expect for "dialog-popup" modal to appear within max 10 seconds
+        When I click the "Yes" button inside the "Remove Graph" modal
+        Then I expect for "dialog-popup" modal to disappear within max 10 seconds
     ''')
     timeout = time() + 20
     while time() < timeout:
