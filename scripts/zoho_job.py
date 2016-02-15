@@ -80,6 +80,13 @@ def getRecordbyEmail(email):
     return crm.search_records('Email', email, selectColumns='contacts(First Name,Last Name,Email,Action Score,Events)')
 
 
+def clear_str(text):
+    for ch in [",`*_{}[]()>+-!$?"]:
+        if ch in text:
+            text = text.replace(ch,"")
+    return text
+
+
 def push_people(pushall=False):
     count = 0
     started = time.time()
@@ -110,7 +117,7 @@ def push_people(pushall=False):
     zoho_accounts = crm.get_records('(Account Name,Account Site)')
     for zoho_account in zoho_accounts:
         for contact in NEW_CONTACTS:
-            if zoho_account['Account Name'] == contact['First Name'] + ' ' + contact['Last Name']:
+            if zoho_account['Account Site'] == contact['Email']:
                 contact['ACCOUNTID'] = zoho_account['ACCOUNTID']
 
     if NEW_CONTACTS and (len(NEW_CONTACTS) < 100):
@@ -128,12 +135,12 @@ def push_user(user,pushall=False):
     if not user.first_name:
         first_name = '.'
     else:
-        first_name = user.first_name
+        first_name = clear_str(user.first_name)
 
     if not user.last_name:
         last_name = '.'
     else:
-        last_name = user.last_name
+        last_name = clear_str(user.last_name)
 
     try:
         plan = user.plans.get_curr_plan().title
