@@ -104,7 +104,7 @@ def push_people(pushall=False):
                 push_user(user)
                 count += 1
 
-    if ACCOUNTS and (len(ACCOUNTS) < 100):
+    if ACCOUNTS and (len(ACCOUNTS) <= 100):
         crm.insert_records('Accounts', ACCOUNTS)
         
     elif ACCOUNTS and (len(ACCOUNTS) > 100):
@@ -120,7 +120,7 @@ def push_people(pushall=False):
             if zoho_account['Account Site'] == contact['Email']:
                 contact['ACCOUNTID'] = zoho_account['ACCOUNTID']
 
-    if NEW_CONTACTS and (len(NEW_CONTACTS) < 100):
+    if NEW_CONTACTS and (len(NEW_CONTACTS) <= 100):
         crm.insert_records('Contacts', NEW_CONTACTS)
     elif NEW_CONTACTS and (len(NEW_CONTACTS) > 100):
         splitlist = [NEW_CONTACTS[x:x+100] for x in range(0, len(NEW_CONTACTS),100)]
