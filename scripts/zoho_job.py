@@ -129,7 +129,10 @@ def push_people(pushall=False):
     for user in get_all_users():
         if pushall:
             try:
-                push_user(user,pushall)
+                if not user.email in EXCLUDED:
+                    push_user(user,pushall)
+                else:
+                    continue
             except Exception as exc:
                 log.error("Exception while pushing people info: %r", exc)
                 continue
@@ -148,8 +151,14 @@ def push_people(pushall=False):
             crm.insert_records('Accounts', accounts, {'duplicateCheck':'2'})
     log.info("Accounts: Pushed info for %d users in %.2f seconds.",
              count, time.time() - started)
+    zoho_accounts = []
+    for y in range (1, 200001, 200):
+        tmp_accounts = crm.get_records('(Account Name,Account Site)', {'fromIndex':y,'toIndex':y+199})
+        if tmp_accounts == []:
+           break
+        for tmp_account in tmp_accounts:
+            zoho_accounts.append(tmp_account)
 
-    zoho_accounts = crm.get_records('(Account Name,Account Site)')
     for zoho_account in zoho_accounts:
         for contact in NEW_CONTACTS:
             if zoho_account['Account Site'] == contact['Email']:
