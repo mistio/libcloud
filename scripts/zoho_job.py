@@ -234,7 +234,7 @@ def main():
         except Exception as exc:
             log.warning("Couldn't read last run tstamp from file in cwd: %r",
                         exc)
-            start = time.time() - 3600
+            start = time.time() - 86400
 
     if args.end:
         end = args.end
