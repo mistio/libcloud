@@ -43,7 +43,7 @@ class Cloud(me.Document):
     ca_cert_file = me.StringField()
     ssh_port = me.IntField(default=22)
     docker_port = me.IntField(default=4243)
-    machines = me.ListField(me.ReferenceField(Machine))       # previous: make_field(Machines)()
+    machines = me.MapField(field=me.ReferenceField(Machine))
     starred = me.ListField()
     unstarred = me.ListField()
     images_location = me.StringField()

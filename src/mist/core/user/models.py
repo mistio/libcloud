@@ -48,12 +48,13 @@ except:
 class HtmlSafeStrField(me.StringField):
     """Escapes < and > when reading field."""
 
-    def cast2front(self, back_value=None):
-        front_value = super(HtmlSafeStrField, self).cast2front(back_value)
-        front_value.replace("&", "&amp;")
-        front_value.replace("<", "&lt;")
-        front_value.replace(">", "&gt;")
-        return front_value
+    def to_mongo(self, value):
+        if value is None:
+            return value
+        value = value.replace("&", "&amp;")
+        value = value.replace("<", "&lt;")
+        value = value.replace(">", "&gt;")
+        return value
 
 
 
@@ -182,17 +183,16 @@ class User(me.Document):
 
     """
 
-    email = me.StringField()
     mist_api_token = me.StringField()
 
-    clouds = me.ListField(me.ReferenceField(Cloud)) # make_field(Clouds)()
-    keypairs = me.ListField(me.ReferenceField(Keypair)) # make_field(Keypairs)()
-    clouds = me.ListField(me.ReferenceField(Cloud)) # make_field(Clouds)()
+    clouds = me.MapField(field=me.ReferenceField(Cloud)) # make_field(Clouds)()
+    keypairs = me.MapField(field=me.ReferenceField(Keypair)) # make_field(Keypairs)()
+    clouds = me.MapField(field=me.ReferenceField(Cloud)) # make_field(Clouds)()
     last_name = HtmlSafeStrField()
     feedback = me.EmbeddedDocumentField(Feedback)
-    plans = me.ListField(me.ReferenceField(Plan))
-    rules = me.ListField(me.ReferenceField(Rule)) # make_field(Rules)()
-    metrics = me.ListField(me.ReferenceField(Metric))
+    plans = me.MapField(field=me.ReferenceField(Plan))
+    rules = me.MapField(field=me.ReferenceField(Rule)) # make_field(Rules)()
+    metrics = me.MapField(field=me.ReferenceField(Metric))
 
     activation_date = me.FloatField()
     activation_key = me.StringField()
@@ -225,7 +225,7 @@ class User(me.Document):
     password_reset_token = me.StringField()
     password_reset_token_created = me.FloatField()
     user_agent = me.StringField()
-    social_auth_users = me.ListField(me.ReferenceField(SocialAuthUser))
+    social_auth_users = me.MapField(field=me.ReferenceField(SocialAuthUser))
     username = me.StringField()
 
     script_ids = me.ListField()
