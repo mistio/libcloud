@@ -1800,7 +1800,45 @@ def run_script(request):
 
 @view_config(route_name='cronjobs', request_method='POST', renderer='json')
 def add_cronjob_entry(request):
-    """Add an entry to the cronjobs"""
+    """
+    Add an entry to user cronjobs
+    ---
+    user:
+      required: true
+      type: string
+    script_id:
+      type: string
+    action:
+      type: string
+    machines_per_cloud
+      required: true
+      type: array
+      description: list of lists with first arg cloud_id, second arg machine_id
+    name:
+      required:true
+      type:string
+      description: cronjob name
+    enabled:
+      type: boolean
+      description: cronjob is ready to run
+    run_immediately:
+      type: boolean
+      description: run immediately only  the first time
+    expires:
+      type: string
+      description: expiration date
+    description:
+      type: string
+      description: describe cronjob
+    cronjob_type:
+      type: string
+      description: three different types, interval, crontab, one_off
+    cronjob_entry:
+      type: object
+      description: period of time
+    params:
+      type: string
+    """
 
     user = user_from_request(request)
     params = params_from_request(request)
@@ -1826,6 +1864,7 @@ def add_cronjob_entry(request):
         'user': user.email,
         'kwargs': {},
         'enabled': pget('enabled'),
+        'run_immediately': pget('run_immediately')
         })
     if pget('cronjob_type') == 'crontab' or pget('cronjob_type') == 'interval':
         cronj_entry = json.loads(pget('cronjob_entry','[]'))
@@ -1857,10 +1896,13 @@ def add_cronjob_entry(request):
 
 @view_config(route_name='cronjobs', request_method='GET', renderer='json')
 def list_cronjobs_entries(request):
-    """Show all cronjobs entries of one user, order by _id"""
-
-    # last_run_at attribute
-    # total_run_count
+    """
+    List user cronjobs entries, order by _id
+    ---
+    user:
+      required: true
+      type: string
+    """
 
     user = user_from_request(request)
     users_ptasks_sorted = UserPeriodicTask.objects(user=user.email).order_by('-_id')
@@ -1870,7 +1912,15 @@ def list_cronjobs_entries(request):
 
 @view_config(route_name='cronjob', request_method='GET', renderer='json')
 def show_cronjobs_entry(request):
-    """Show a cronjob entry of a user"""
+    """
+    Show a cronjob details of a user
+    ---
+    user:
+      required: true
+      type: string
+    cronjob_id:
+      type: string
+    """
 
     user = user_from_request(request)
     cronjob_id = request.matchdict['cronjob_id']
@@ -1890,7 +1940,14 @@ def show_cronjobs_entry(request):
 
 @view_config(route_name='cronjob',request_method='DELETE', renderer='json')
 def delete_cronjob(request):
-    """Delete a cronjob entry """
+    """Delete a cronjob entry of a user
+    ---
+    user:
+      required: true
+      type: string
+    cronjob_id:
+      type: string
+    """
 
     user = user_from_request(request)
     cronjob_id = request.matchdict['cronjob_id']
@@ -1914,7 +1971,46 @@ def delete_cronjob(request):
 
 @view_config(route_name='cronjob', request_method='PUT', renderer='json')
 def edit_cronjob_entry(request):
-    """Edit a cronjob entry"""
+    """Edit a cronjob entry
+    ---
+    user:
+      required: true
+      type: string
+    script_id:
+      type: string
+    action:
+      type: string
+    machines_per_cloud
+      required: true
+      type: array
+      description: list of lists with first arg cloud_id, second arg machine_id
+    name:
+      required:true
+      type:string
+      description: cronjob name
+    enabled:
+      type: boolean
+      description: cronjob is ready to run
+    run_immediately:
+      type: boolean
+      description: run immediately only  the first time
+    expires:
+      type: string
+      description: expiration date
+    description:
+      type: string
+      description: describe cronjob
+    cronjob_type:
+      type: string
+      description: three different types, interval, crontab, one_off
+    cronjob_entry:
+      type: object
+      description: period of time
+    cronjob_id:
+      type: string
+    params:
+      type: string
+    """
 
     user = user_from_request(request)
     params = params_from_request(request)
@@ -1939,8 +2035,12 @@ def edit_cronjob_entry(request):
 
     if pget('name'):
         pt_args.update({'name': pget('name')})
+    if pget('description'):
+        pt_args.update({'description': pget('description')})
     if pget('enabled'):
         pt_args.update({'enabled': pget('enabled')})
+    if pget('run_immediately'):
+        pt_args.update({'run_immediately': pget('run_immediately')})
     if pget('expires'):
        pt_args.update({'expires': pget('expires')})
 
