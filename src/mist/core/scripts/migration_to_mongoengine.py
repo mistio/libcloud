@@ -34,37 +34,37 @@ def migrate_users():
                 new_machine.monitor_server = MonitorServer(**monitor_server)
                 new_machine.provider_id = machine_id
                 new_machine.save()
-                new_cloud.machines.append(new_machine)
+                new_cloud.machines[machine_id] = new_machine
             new_cloud.save()
-            new_user.clouds.append(new_cloud)
+            new_user.clouds[cloud_id] = new_cloud
 
         for keypair_id in user.keypairs:
             keypair = user.keypairs[keypair_id].as_dict()
             new_keypair = Keypair(**keypair)
             new_keypair.name = keypair_id
             new_keypair.save()
-            new_user.keypairs.append(new_keypair)
+            new_user.keypairs[keypair_id] = new_keypair
 
         for metric_id in user.metrics:
             metric = user.metrics[metric_id].as_dict()
             new_metric = Metric(**metric)
             new_metric.id = metric_id
             new_metric.save()
-            new_user.metrics.append(new_metric)
+            new_user.metrics[metric_id] = new_metric
 
         for plan_id in user.plans:
             plan = user.plans[plan_id].as_dict()
             new_plan = Plan(**plan)
             new_plan.id = plan_id
             new_plan.save()
-            new_user.plans.append(new_plan)
+            new_user.plans[plan_id] = new_plan
 
         for social_auth_user_id in user.social_auth_users:
             social_auth_user = user.social_auth_users[social_auth_user_id].as_dict()
             new_social_auth_user = SocialAuthUser(**social_auth_user)
             new_social_auth_user.id = social_auth_user_id
             new_social_auth_user.save()
-            new_user.social_auth_users.append(new_social_auth_user)
+            new_user.social_auth_users[social_auth_user_id] = new_social_auth_user
 
         feedback = user.feedback.as_dict()
         new_user.feedback = Feedback(**feedback)
