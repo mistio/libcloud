@@ -6,6 +6,12 @@ from mist.io.tests import config
 
 from mist.io.tests.gui.features.steps.ssh import *
 
+from mist.core.tests.gui.steps.machines import *
+from mist.core.tests.gui.steps.user_actions import *
+from mist.core.tests.gui.steps.sso import *
+from mist.core.tests.gui.steps.clouds import *
+from mist.core.tests.gui.steps.general import *
+
 log = logging.getLogger(__name__)
 
 
