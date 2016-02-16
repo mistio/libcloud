@@ -22,7 +22,8 @@ try:
         MIST_URL, NAME, EMAIL, PASSWORD1, PASSWORD2, MAIL_PATH, \
         DUMMY_USER_DB_CHECK, BROWSER_FLAVOR, \
         GOOGLE_TEST_EMAIL, GOOGLE_TEST_PASSWORD, \
-        GITHUB_TEST_EMAIL, GITHUB_TEST_PASSWORD
+        GITHUB_TEST_EMAIL, GITHUB_TEST_PASSWORD, \
+        EXPIRES, SCRIPT_ID, MACHINES_PER_CLOUD, MACHINES_PER_CLOUD_1
 except ImportError:
     pass
 
@@ -392,6 +393,275 @@ class MistCoreApiTokenMigrationTests(TestCase):
 
         if token.get_user().get_id() != user.get_id():
             raise ValueError('ApiToken user is different than the actual user')
+
+        print "Success!!!!"
+        print "============================================================"
+
+
+class MistCoreApiSchedulerTests(TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        fp = open('api_tests_temp.json', 'w')
+        json.dump({}, fp)
+        fp.close()
+
+    def setUp(self):
+        fp = open('api_tests_temp.json', 'r')
+        self.context = json.load(fp)
+        fp.close()
+        self.core = MistCoreApi(MIST_URL)
+
+    def tearDown(self):
+        fp = open('api_tests_temp.json', 'w')
+        json.dump(self.context, fp)
+        fp.close()
+
+    def test_001_check_listCronjobs(self):
+        print "============================================================"
+        print "\n>>>  GETing /cronjobs to get a list of all cronjobs without token"
+        response = self.core.list_cronjobs_entries(api_token='').get()
+
+        self.assertEqual(response.status_code, 401, msg=response.content)
+
+        print "Success!!!!"
+        print "============================================================"
+        print "\n>>>  GETing /cronjobs to get a list of all Cronjobs, but first get a token"
+        response = self.core.check_auth(email=EMAIL, password=PASSWORD1).post()
+        self.assertEqual(response.status_code, requests.codes.ok,
+                         msg=response.content)
+        self.context['token'] = response.json().get('token', None)
+
+        response = self.core.list_cronjobs_entries(api_token=self.context['token']).get()
+        self.assertEqual(response.status_code, requests.codes.ok, msg=response.content)
+
+        print "Got a list of cronjobs: \n"
+        pprint.pprint(response.json(), indent=3, stream=sys.stdout)
+
+        print "Success!!!!"
+        print "============================================================"
+
+    def test_002_check_add_cronjob_entry(self):
+        print "============================================================"
+        print "\n>>>  POSTing /cronjobs to add a chronjob without name"
+        entry = {"every": 5,"period": "minutes"}
+
+        response = self.core.add_cronjob_entry(user=EMAIL, name=None,script_id=SCRIPT_ID,
+                                               machines_per_cloud=MACHINES_PER_CLOUD,
+                                               enabled=True, expires=EXPIRES,
+                                               cronjob_type='interval',cronjob_entry=json.dumps(entry),
+                                               api_token=self.context['token']).post()
+        print(response.status_code)
+        self.assertEqual(response.status_code,
+                         requests.codes.bad_request,
+                         msg=response.content)
+
+        print "Success!!!"
+        print "============================================================"
+        print "\n>>>  POSTing /cronjobs to add a chronjob without cronjob_type"
+        entry = {"every": 5,"period": "minutes"}
+
+        response = self.core.add_cronjob_entry(user=EMAIL, name='check',script_id=SCRIPT_ID,
+                                               machines_per_cloud=MACHINES_PER_CLOUD,
+                                               enabled=True, expires=EXPIRES,
+                                               cronjob_type='',cronjob_entry=json.dumps(entry),
+                                               api_token=self.context['token']).post()
+        print(response.status_code)
+        self.assertEqual(response.status_code,
+                         requests.codes.bad_request,
+                         msg=response.content)
+
+        print "Success!!!"
+        print "============================================================"
+        print "\n>>>  POSTing /cronjobs to add a chronjob with correct params, type interval"
+        entry = {"every": 5,"period": "minutes"}
+
+        response = self.core.add_cronjob_entry(user=EMAIL, name='check_add_interval',script_id=SCRIPT_ID,
+                                               machines_per_cloud=MACHINES_PER_CLOUD,
+                                               enabled=True, expires=EXPIRES,
+                                               cronjob_type='interval',cronjob_entry=json.dumps(entry),
+                                               api_token=self.context['token']).post()
+
+        self.assertEqual(response.status_code,
+                         requests.codes.ok,
+                         msg=response.content)
+
+        self.context['id_i'] = response.json().get('id', None)
+
+        self.assertIsNotNone(self.context['id_i'],
+                             "Did not get an id"
+                             "back in the response")
+
+        print('Response body')
+        print(response.json())
+        print "Got a cronjob id: %s" % self.context['id_i']
+        print "Success!!!"
+        print "============================================================"
+        print "\n>>>  POSTing /cronjobs to add a chronjob with correct params, type crontab"
+        entry = {'minute':'*/10'}
+
+        response = self.core.add_cronjob_entry(user=EMAIL, name='check_add_cron',script_id=SCRIPT_ID,
+                                               machines_per_cloud=MACHINES_PER_CLOUD,
+                                               enabled=True, expires=EXPIRES,
+                                               cronjob_type='crontab',cronjob_entry=json.dumps(entry),
+                                               api_token=self.context['token']).post()
+
+        self.assertEqual(response.status_code,
+                         requests.codes.ok,
+                         msg=response.content)
+
+        self.context['id_c'] = response.json().get('id', None)
+
+        self.assertIsNotNone(self.context['id_c'],
+                             "Did not get an id"
+                             "back in the response")
+
+        print('Response body')
+        print(response.json())
+        print "Got a cronjob id: %s" % self.context['id_c']
+        print "Success!!!"
+        print "============================================================"
+        print "\n>>>  POSTing /cronjobs to add a chronjob with correct params, type one-off"
+        response = self.core.add_cronjob_entry(user=EMAIL, name='check_add_one_off',
+                                               script_id=SCRIPT_ID,
+                                               machines_per_cloud=MACHINES_PER_CLOUD,
+                                               enabled=True,cronjob_type='one_off',
+                                               cronjob_entry=EXPIRES,
+                                               api_token=self.context['token']).post()
+
+        self.assertEqual(response.status_code,
+                         requests.codes.ok,
+                         msg=response.content)
+
+        self.context['id_o'] = response.json().get('id', None)
+
+        self.assertIsNotNone(self.context['id_o'],
+                             "Did not get an id"
+                             "back in the response")
+
+        print('Response body')
+        print(response.json())
+        print "Got a cronjob id: %s" % self.context['id_o']
+        print "Success!!!"
+        print "============================================================"
+        print "\n>>>  POSTing /cronjobs to add a chronjob with correct params, for an action"
+        response = self.core.add_cronjob_entry(user=EMAIL, name='check_add_action',
+                                               action='reboot',
+                                               machines_per_cloud=MACHINES_PER_CLOUD,
+                                               enabled=True, cronjob_type='one_off',
+                                               cronjob_entry=EXPIRES,
+                                               api_token=self.context['token']).post()
+
+        self.assertEqual(response.status_code,
+                         requests.codes.ok,
+                         msg=response.content)
+
+        self.context['id_a'] = response.json().get('id', None)
+
+        self.assertIsNotNone(self.context['id_o'],
+                             "Did not get an id"
+                             "back in the response")
+
+        print('Response body')
+        print(response.json())
+        print "Got a cronjob id: %s" % self.context['id_a']
+        print "Success!!!"
+
+    def test_003_check_edit_cronjob_entry(self):
+        print "============================================================"
+        print "\n>>>  PUTing /cronjobs to edit a chronjob, interval--> crontab"
+        entry = {'minute':'*/10','hour':'*/11'}
+
+        response = self.core.edit_cronjob_entry(user=EMAIL, name='check_edit_to cron',
+                                                script_id='99f87bf3928743ab8f7f2b27e651643b',
+                                                machines_per_cloud=MACHINES_PER_CLOUD_1,
+                                                enabled=True, expires='2016-2-20 16:20:00',
+                                                cronjob_type='crontab', cronjob_entry=json.dumps(entry),
+                                                cronjob_id=self.context['id_i'],
+                                                api_token=self.context['token']).put()
+        print(response)
+        self.assertEqual(response.status_code,
+                         requests.codes.ok,
+                         msg=response.content)
+
+        print('Response body')
+        print(response.json())
+
+        print "Success!!!"
+        print "============================================================"
+        print "\n>>>  PUTing /cronjobs to edit a chronjob, crontab--> one_off"
+        response = self.core.edit_cronjob_entry(user=EMAIL, name='check_edit_one_off',
+                                                script_id=SCRIPT_ID,
+                                                machines_per_cloud=MACHINES_PER_CLOUD_1,
+                                                enabled=True, cronjob_type='one_off',
+                                                cronjob_entry=EXPIRES,
+                                                cronjob_id=self.context['id_c'],
+                                                api_token=self.context['token']).put()
+        print(response)
+        self.assertEqual(response.status_code,
+                         requests.codes.ok,
+                         msg=response.content)
+
+        print('Response body')
+        print(response.json())
+
+        print "Success!!!"
+        print "============================================================"
+        print "\n>>>  PUTing /cronjobs to edit a chronjob, action--> script"
+        response = self.core.edit_cronjob_entry(user=EMAIL, name='check_edit_script',
+                                                script_id='99f87bf3928743ab8f7f2b27e651643b',
+                                                machines_per_cloud= MACHINES_PER_CLOUD_1,
+                                                enabled=True, cronjob_type='one_off',
+                                                cronjob_entry=EXPIRES,
+                                                cronjob_id=self.context['id_a'],
+                                                api_token=self.context['token']).put()
+        print(response)
+        self.assertEqual(response.status_code,
+                         requests.codes.ok,
+                         msg=response.content)
+
+        print('Response body')
+        print(response.json())
+
+        print "Success!!!"
+        print "============================================================"
+
+    def test_004_check_show_cronjob_entry(self):
+        print "\n============================================================"
+        print "\n>>>  GETing /cronjobs to show a cronjob with correct id"
+        response = self.core.show_cronjobs_entry(cronjob_id=self.context['id_i'], api_token=self.context['token']).get()
+        self.assertEqual(response.status_code, requests.codes.ok, msg=response.content)
+
+        print "Got a cronjob with id: %s" % self.context['id_i']
+        print('Response body')
+        print(response.json())
+        print "Success!!!!"
+        print "============================================================"
+
+    def test_005_check_delete_cronjob_entry(self):
+        print "\n============================================================"
+        print "\n>>>  DELETEing /clouds to delete a cloud with correct _id"
+        response = self.core.delete_cronjob(cronjob_id=self.context['id_i'], api_token=self.context['token']).delete()
+
+        self.assertEqual(response.status_code,
+                         requests.codes.ok,
+                         msg=response.content)
+        response = self.core.delete_cronjob(cronjob_id=self.context['id_c'], api_token=self.context['token']).delete()
+
+        self.assertEqual(response.status_code,
+                         requests.codes.ok,
+                         msg=response.content)
+        response = self.core.delete_cronjob(cronjob_id=self.context['id_o'], api_token=self.context['token']).delete()
+
+        self.assertEqual(response.status_code,
+                         requests.codes.ok,
+                         msg=response.content)
+
+        response = self.core.delete_cronjob(cronjob_id=self.context['id_a'], api_token=self.context['token']).delete()
+
+        self.assertEqual(response.status_code,
+                         requests.codes.ok,
+                         msg=response.content)
 
         print "Success!!!!"
         print "============================================================"
@@ -1104,8 +1374,10 @@ test_functions = [
 ]
 
 test_classes = [
+    MistCoreApiSchedulerTests,
+    MistCoreApiTokenMigrationTests,
     MistCoreApiTokenTests,
-    MistCoreApiTokenMigrationTests
+
 ]
 
 
