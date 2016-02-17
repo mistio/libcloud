@@ -1,4 +1,3 @@
-import re
 import pytest
 
 from mist.io.tests import config
