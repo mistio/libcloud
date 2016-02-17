@@ -46,10 +46,14 @@ kubectl
 src/mist/core/tests/api/tests_config.yaml
 api_tests_temp.json
 mp_db.json
-test.png
+test*.png
+error*.png
 screenshots
 .vagrant/
 kubernetes/dev/environments/azure/multi-node/node.yaml
 kubernetes/dev/environments/azure/multi-node/node1.yaml
 kubernetes/dev/environments/azure/multi-node/nodeX.yaml
 .c9/
+user.json
+*.log
+test_settings.py

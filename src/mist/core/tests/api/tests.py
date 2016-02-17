@@ -2,29 +2,22 @@ import sys
 import json
 import pprint
 import requests
-import collections
 
 from time import sleep
 from mist.core.helpers import user_from_email
 from mist.core.tests.api.core import MistCoreApi
-from mist.core.helpers import get_secure_rand_token
+
 from mist.core.auth.models import ApiToken
-from unittest import FunctionTestCase, TestCase, skip, TextTestRunner, \
-    TestSuite, makeSuite
+
+from mist.core.helpers import get_secure_rand_token
+
+from unittest import FunctionTestCase, TestCase, skip, TextTestRunner
+from unittest import TestSuite, makeSuite
 
 from mist.core.auth import oidstore
 from mist.core.tests.api.openidstoretest import testStore
 
-from mist.core.tests.gui.features.steps.user_access import given_user
-
-try:
-    from mist.io.tests.settings import CREDENTIALS, LOCAL, DEBUG, BASE_DIR, \
-        MIST_URL, NAME, EMAIL, PASSWORD1, PASSWORD2, MAIL_PATH, \
-        DUMMY_USER_DB_CHECK, BROWSER_FLAVOR, \
-        GOOGLE_TEST_EMAIL, GOOGLE_TEST_PASSWORD, \
-        GITHUB_TEST_EMAIL, GITHUB_TEST_PASSWORD
-except ImportError:
-    pass
+from mist.io.tests import config
 
 
 class MistCoreApiTokenTests(TestCase):
@@ -39,7 +32,7 @@ class MistCoreApiTokenTests(TestCase):
         fp = open('api_tests_temp.json', 'r')
         self.context = json.load(fp)
         fp.close()
-        self.core = MistCoreApi(MIST_URL)
+        self.core = MistCoreApi(config.MIST_URL)
 
     def tearDown(self):
         fp = open('api_tests_temp.json', 'w')
@@ -58,7 +51,7 @@ class MistCoreApiTokenTests(TestCase):
         print "Success!!!"
         print "\n============================================================"
         print "\n>>>  POSTing /auth to get a token with no password:"
-        response = self.core.check_auth(email=EMAIL, password='').post()
+        response = self.core.check_auth(email=config.EMAIL, password='').post()
 
         self.assertEqual(response.status_code,
                          requests.codes.bad_request,
@@ -67,7 +60,9 @@ class MistCoreApiTokenTests(TestCase):
         print "Success!!!"
         print "\n============================================================"
         print "\n>>>  POSTing /auth to get a token with good creds but wrong ttl:"
-        response = self.core.check_auth(email=EMAIL, password=PASSWORD1, ttl='bla').post()
+        response = self.core.check_auth(email=config.EMAIL,
+                                        password=config.PASSWORD1,
+                                        ttl='bla').post()
 
         self.assertEqual(response.status_code,
                          requests.codes.bad_request,
@@ -77,7 +72,9 @@ class MistCoreApiTokenTests(TestCase):
         print "\n============================================================"
         print "\n>>>  POSTing /auth to get a token with good creds but " \
               "wrong ttl:"
-        response = self.core.check_auth(email=EMAIL, password=PASSWORD1, ttl='10a').post()
+        response = self.core.check_auth(email=config.EMAIL,
+                                        password=config.PASSWORD1,
+                                        ttl='10a').post()
 
         self.assertEqual(response.status_code,
                          requests.codes.bad_request,
@@ -86,7 +83,8 @@ class MistCoreApiTokenTests(TestCase):
         print "Success!!!"
         print "\n>>>  POSTing /auth to get a token with correct creds:"
 
-        response = self.core.check_auth(email=EMAIL, password=PASSWORD1).post()
+        response = self.core.check_auth(email=config.EMAIL,
+                                        password=config.PASSWORD1).post()
 
         self.assertEqual(response.status_code, requests.codes.ok,
                          msg=response.content)
@@ -120,7 +118,7 @@ class MistCoreApiTokenTests(TestCase):
 
         email = response.json().get('hello', None)
 
-        self.assertEqual(email, EMAIL, msg=response.content)
+        self.assertEqual(email, config.EMAIL, msg=response.content)
         print "Success!!!!"
         print "============================================================"
 
@@ -129,7 +127,7 @@ class MistCoreApiTokenTests(TestCase):
         print "\n>>>  POSTing /tokens to see that there cannot be a second " \
               "token with same name as the one i got:"
 
-        response = self.core.check_auth(EMAIL, PASSWORD1,
+        response = self.core.check_auth(config.EMAIL, config.PASSWORD1,
                                         api_token_name=self.context[
                                             'api_token_name']).post()
         self.assertEqual(response.status_code,
@@ -164,7 +162,8 @@ class MistCoreApiTokenTests(TestCase):
     def test_005_createAShortLivedApiToken(self):
         print "\n============================================================"
         print "\n>>>  POSTing /tokens to create another short lived ApiToken"
-        response = self.core.create_token(email=EMAIL, password=PASSWORD1,
+        response = self.core.create_token(email=config.EMAIL,
+                                          password=config.PASSWORD1,
                                           api_token=self.context['api_token'],
                                           ttl=10).post()
         self.assertEqual(response.status_code, requests.codes.ok)
@@ -182,7 +181,7 @@ class MistCoreApiTokenTests(TestCase):
         response = self.core.ping(api_token=new_token['api_token']).post()
 
         self.assertEqual(response.status_code, requests.codes.ok)
-        self.assertEqual(EMAIL, response.json().get('hello'))
+        self.assertEqual(config.EMAIL, response.json().get('hello'))
 
         print "\n>>>  Sleeping for 10 secs"
         for _ in range(10):
@@ -212,7 +211,9 @@ class MistCoreApiTokenTests(TestCase):
     def test_007_checkAuthWithWrongToken(self):
         print "\n============================================================"
         print "\n>>>  POSTing /auth with wrong token but correct creds"
-        response = self.core.check_auth(email=EMAIL, password=PASSWORD1, ttl=10,
+        response = self.core.check_auth(email=config.EMAIL,
+                                        password=config.PASSWORD1,
+                                        ttl=10,
                                         api_token=self.context['api_token'][:-2]).post()
 
         self.assertEqual(response.status_code, requests.codes.ok)
@@ -225,21 +226,22 @@ class MistCoreApiTokenTests(TestCase):
         print "\n>>>  POSTing /su with api token. Should get forbidden error"
         response = self.core.su(api_token=self.context['api_token']).get()
 
-        self.assertEqual(response.status_code, requests.codes.forbidden)
+        self.assertEqual(response.status_code, requests.codes.unauthorized)
         print "Response was %s" % response.content
         print "Success!!!!"
         print "============================================================"
 
     def test_009_testApiTokenCreationForOauthUser(self):
         print "\n============================================================"
-        print "\n>>>  Removing password from user %s" % EMAIL
-        user = user_from_email(EMAIL)
+        print "\n>>>  Removing password from user %s" % config.EMAIL
+        user = user_from_email(config.EMAIL)
         with user.lock_n_load():
             user.password = ''
             user.save()
 
         print "\n>>>  POSTing /auth with password. Should fail"
-        response = self.core.check_auth(email=EMAIL, password=PASSWORD1,
+        response = self.core.check_auth(email=config.EMAIL,
+                                        password=config.PASSWORD1,
                                         ttl=10).post()
 
         self.assertEqual(response.status_code, requests.codes.bad_request)
@@ -248,14 +250,16 @@ class MistCoreApiTokenTests(TestCase):
         print "============================================================"
         print "\n>>>  POSTing /auth with no password and no api token. Should "\
               "fail"
-        response = self.core.check_auth(email=EMAIL, password='',
+        response = self.core.check_auth(email=config.EMAIL,
+                                        password='',
                                         ttl=10).post()
 
         self.assertEqual(response.status_code, requests.codes.bad_request)
         print "Success!!!!"
         print "============================================================"
         print "\n>>>  POSTing /auth with no password and api token. Should fail"
-        response = self.core.check_auth(email=EMAIL, password='',
+        response = self.core.check_auth(email=config.EMAIL,
+                                        password='',
                                         api_token=self.context['api_token'],
                                         ttl=10).post()
 
@@ -294,7 +298,8 @@ class MistCoreApiTokenTests(TestCase):
         print "\n============================================================"
         print "\n>>>  POSTing /tokens to make sure that token has been revoked"
 
-        response = self.core.create_token(email=EMAIL, password=PASSWORD1,
+        response = self.core.create_token(email=config.EMAIL,
+                                          password=config.PASSWORD1,
                                           api_token=self.context['api_token'],
                                           new_api_token_name='bla', ttl=0).post()
 
@@ -342,15 +347,15 @@ class MistCoreApiTokenMigrationTests(TestCase):
         print "\n============================================================"
         print "\n>>> Fixing user in the database first"
 
-        core = MistCoreApi(MIST_URL)
+        core = MistCoreApi(config.MIST_URL)
         mist_api_token = get_secure_rand_token()
 
-        user = user_from_email(EMAIL)
+        user = user_from_email(config.EMAIL)
         with user.lock_n_load():
             user.mist_api_token = mist_api_token
             user.save()
 
-        mist_api_token_string = "mist_1 " + EMAIL + ":" + mist_api_token
+        mist_api_token_string = "mist_1 " + config.EMAIL + ":" + mist_api_token
 
         print "\n>>>  Pinging core with old api token"
         response = core.ping(mist_api_token_string).post()
@@ -373,15 +378,15 @@ class MistCoreApiTokenMigrationTests(TestCase):
         print "\n============================================================"
         print "\n>>> Fixing user in the database first with short token"
 
-        core = MistCoreApi(MIST_URL)
+        core = MistCoreApi(config.MIST_URL)
         mist_api_token = get_secure_rand_token()[:-1]
 
-        user = user_from_email(EMAIL)
+        user = user_from_email(config.EMAIL)
         with user.lock_n_load():
             user.mist_api_token = mist_api_token
             user.save()
 
-        mist_api_token_string = "mist_1 " + EMAIL + ":" + mist_api_token
+        mist_api_token_string = "mist_1 " + config.EMAIL + ":" + mist_api_token
 
         print "\n>>>  Pinging core with old api token"
         response = core.ping(mist_api_token_string).post()
@@ -1100,7 +1105,7 @@ def test_mist_openid_store():
 
 
 test_functions = [
-    # test_mist_openid_store
+    test_mist_openid_store
 ]
 
 test_classes = [
@@ -1118,13 +1123,9 @@ def mist_core_tests():
     return test_suite
 
 if __name__ == '__main__':
-    MockContext = collections.namedtuple('MockContext', ['mist_config'])
-    context = MockContext({'EMAIL': EMAIL, 'PASSWORD1': PASSWORD1})
-    given_user(context)
     suite = mist_core_tests()
     runner = TextTestRunner(failfast=True)
     result = runner.run(suite)
-    given_user(context)
     if result.wasSuccessful():
         sys.exit(0)
     else:
