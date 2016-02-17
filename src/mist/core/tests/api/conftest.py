@@ -71,8 +71,8 @@ def user_with_api_token(request):
 
 
 @pytest.fixture
-def user_with_short_api_token():
-    _user_with_api_token = user_with_api_token()
+def user_with_short_api_token(request):
+    _user_with_api_token = user_with_api_token(request)
     print "\n>>> Shortening user's api token"
     with _user_with_api_token.lock_n_load():
         _user_with_api_token.mist_api_token = _user_with_api_token.mist_api_token[:-1]
