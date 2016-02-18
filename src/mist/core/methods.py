@@ -31,8 +31,8 @@ from mist.core.helpers import tarball_from_files
 from mist.core.model import Machine, Rule, Plan, Promo, Metric
 from mist.core.user.models import Rule, Plan, Promo, Metric
 from mist.core.cloud.models import Machine, InstallationStatus
-from mist.core.model import Tag
 from mist.core.script.models import Script
+from mist.core.tag.models import Tag, Resource
 
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
@@ -1215,85 +1215,140 @@ def remove_enterprise_plan(user):
     user.save()
 
 
-def list_tags(user, resource_type, **kwargs):
-    "List tags for specified resource_type"
-    cloud_id = kwargs.get('cloud_id')
-    machine_id = kwargs.get('machine_id')
-    tags = user.get_tags_for_resource_type(resource_type=resource_type, **kwargs)
-    tags = [{tag.get('tag_id'):tag.get('value')} for tag in tags]
+def migrate_tags(user):
+    tags = user.get_tags_for_resource_type(resource_type="machine")
+    if tags:
+        for tag in tags:
+            resource = {
+                "resource_type": "machine",
+                "primary_id": tag["cloud_id"],
+                "secondary_id": tag["machine_id"]
+            }
+            if not tag["value"]:
+                tag["value"] = None
+            tag = Tag.objects(user_id=user.get_id(), key=tag["tag_id"],
+                              value=tag["value"])
+            tag.modify(upsert=True, new=True,
+                       add_to_set__resources=resource)
+        user.remove_tags("machine")
 
-    return tags
 
-
-def get_tag(user, tag_key, resource_type, **kwargs):
-    "Return tag from the db"
-    tag = user.get_tag(tag_key=tag_key, resource_type=resource_type, **kwargs)
-    return tag
-
-
-def set_tags(user, tags, resource_type, **kwargs):
-    "Set tags in the db"
-    # remove existing tags
-    user.remove_tags(resource_type=resource_type, **kwargs)
-    # set tags
+def list_tags(user, key=None, value=None, resource_types=[], resources=[]):
+    "List tags"
+    # check deprecated tagging system
+    user_id = user.get_id()
+    migrate_tags(user)
+    if isinstance(resource_types, basestring):
+        resource_types = [resource_types]
+    query = {}
+    if key:
+        query["key"] = key
+    if value:
+        query["value"] = value
+    if resource_types:
+        query["resources__resource_type__in"] = resource_types
+    query["user_id"] = user_id
+    tags = Tag.objects(**query)
+    clean_tags = []
     for tag in tags:
-        # set in the db
-        for tag_key, tag_value in tag.items():
-            if type(tag_key) ==  unicode:
-                tag_key = tag_key.encode('utf-8')
-            if type(tag_value) ==  unicode:
-                tag_value = tag_value.encode('utf-8')
-            try:
-                set_tag(user, tag_key, tag_value, resource_type='machine', **kwargs)
-            except:
-                continue
+        if not tag.resources:
+            tag.delete()
+        else:
+            tag = tag.to_json()
+            clean_tags.append(tag)
+    return clean_tags
 
-    if config.SAVE_TAGS_ON_PROVIDER:
+
+
+def get_resource_tags(user, resource_type, primary_id, secondary_id=None):
+    user_id = user.get_id()
+    migrate_tags(user)
+    resource = {
+        "resource_type": resource_type,
+        "primary_id": primary_id
+    }
+    if secondary_id:
+        resource["secondary_id"] = secondary_id
+    resource_tags = Tag.objects(user_id=user_id, resources__exact=resource)
+    clean_tags = []
+    for tag in resource_tags:
+        clean_tags.append({
+            tag.key: tag.value
+        })
+    return clean_tags
+
+
+def set_resource_tags(user, tags, resource_type, primary_id, secondary_id=None):
+    "Set tags on a resource"
+    user_id = user.get_id()
+    resource = {
+        "resource_type": resource_type,
+        "primary_id": primary_id,
+    }
+    if secondary_id:
+        resource["secondary_id"] = secondary_id
+
+    if config.SAVE_TAGS_ON_PROVIDER and resource_type == "machine":
         try:
-        # set in the provider
-            mist.io.methods.set_machine_tags(user, kwargs.get('cloud_id'), kwargs.get('machine_id'), tags)
+            # try to set tag in the providers
+            mist.io.methods.set_machine_tags(user, primary_id, secondary_id,
+                                             tags)
         except:
             pass
-    tags = list_tags(user, resource_type='machine', **kwargs)
+    resource_tags = Tag.objects(user_id=user_id, resources__exact=resource)
+    while resource_tags.modify(pull__resources=resource):
+        pass
 
-    return tags
+    for key in tags:
+        value = tags[key]
+        tag = Tag.objects(user_id=user_id, key=key, value=value)
+        tag.modify(upsert=True, new=True, add_to_set__resources=resource)
 
-
-def set_tag(user, tag_key, tag_value, resource_type, **kwargs):
-    "Saves tag in the db for specified resource_type"
-    if not tag_key:
-        raise RequiredParameterMissingError('tag_key')
-    if not resource_type:
-        raise RequiredParameterMissingError('resource_type')
-    tag_obj = get_tag(user, tag_key, resource_type, **kwargs)
-
-    if tag_obj:
-        tag_obj.value = tag_value
-        tag_obj.save()
-    else:
-        tag_obj = Tag()
-        tag_obj.tag_id = tag_key
-        tag_obj.value = tag_value
-        tag_obj.email = user.email
-        tag_obj.resource_type = resource_type
-        tag_obj.machine_id = kwargs.get('machine_id')
-        tag_obj.cloud_id = kwargs.get('cloud_id')
-        tag_obj.create()
-    return {tag_obj.tag_id: tag_obj.value}
+    return {"ok": True}
 
 
-def delete_tag(user, tag, resource_type, **kwargs):
-    "Delete tag in the db for specified resource_type"
-    tag_obj = get_tag(user, tag, resource_type, **kwargs)
+def delete_resource_tag(user, key, value, resource_type, primary_id,
+                         secondary_id=None):
+    "Delete tag on a resource"
+    user_id = user.get_id()
+    resource = {
+        "resource_type": resource_type,
+        "primary_id": primary_id,
+    }
+    if secondary_id:
+        resource["secondary_id"] = secondary_id
+    resource_tags = Tag.objects(user_id=user_id, key=key, value=value,
+                                resources__exact=resource)
+    while resource_tags.modify(pull__resources=resource):
+        pass
+    if config.SAVE_TAGS_ON_PROVIDER and resource_type == "machine":
+        try:
+            # try to set tag in the providers
+            tags = get_resource_tags(user, resource_type, primary_id, secondary_id)
+            mist.io.methods.set_machine_tags(user, primary_id, secondary_id,
+                                             tags)
+        except:
+            pass
 
-    if tag_obj:
-        tag_obj.delete()
-    else:
-        raise BadRequestError("tag not found")
+    return {"ok": True}
 
-    tags = user.get_tags_for_resource_type(resource_type=resource_type, **kwargs)
-    tags = [{tag.get('tag_id'):tag.get('value')} for tag in tags]
-    return tags
+
+
+def untag_resources(user, key, value, resources):
+    user_id = user.get_id()
+    tag = Tag.objects(user_id=user_id, key=key, value=value)
+    tag.modify(pull_all__resources=resources)
+    return {"ok": True}
+
+
+def tag_resources(user, key, value, resources):
+    user_id = user.get_id()
+    tag = Tag.objects(user_id=user_id, key=key, resources__in=resources)
+    tag.modify(pull_all__resources=resources)
+    tag = Tag.objects(user_id=user_id, key=key, value=value)
+    tag.modify(push_all__resources=resources)
+    return {"ok": True}
+
 
 
 def add_script(user, name, script, location_type,
