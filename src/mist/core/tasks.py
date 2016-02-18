@@ -36,10 +36,11 @@ def send_email(self, subject, body, recipients, sender=None, bcc=None):
 def deploy_collectd(email, cloud_id, machine_id, extra_vars, job_id='',
                     plugins=None):
     user = mist.core.helpers.user_from_email(email)
-    with user.lock_n_load():
-        machine = user.clouds[cloud_id].machines[machine_id]
-        machine.installation_status.state = 'installing'
-        user.save()
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    machine.installation_status.state = 'installing'
+    user.clouds_dict[cloud_id].save()
+    user.save()
+
     mist.io.helpers.trigger_session_update(user.email, ['monitoring'])
 
     log_dict = {
@@ -78,16 +79,15 @@ def deploy_collectd(email, cloud_id, machine_id, extra_vars, job_id='',
                                 stdout=ret_dict['stdout'],
                                 **log_dict)
 
-    with user.lock_n_load():
-        machine = user.clouds[cloud_id].machines[machine_id]
-        if ret_dict['success']:
-            machine.installation_status.state = 'succeeded'
-        else:
-            machine.installation_status.state = 'failed'
-        machine.installation_status.finished_at = time.time()
-        machine.installation_status.stdout = ret_dict['stdout']
-        machine.installation_status.error_msg = ret_dict['error_msg']
-        user.save()
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    if ret_dict['success']:
+        machine.installation_status.state = 'succeeded'
+    else:
+        machine.installation_status.state = 'failed'
+    machine.installation_status.finished_at = time.time()
+    machine.installation_status.stdout = ret_dict['stdout']
+    machine.installation_status.error_msg = ret_dict['error_msg']
+    machine.save()
     mist.io.helpers.trigger_session_update(user.email, ['monitoring'])
 
 
@@ -137,7 +137,7 @@ def run_script(email, script_id, cloud_id, machine_id, params='', host='',
     try:
         user = mist.core.helpers.user_from_email(email)
         script = user.get_script(script_id)
-        cloud = user.clouds[cloud_id]
+        cloud = user.clouds_dict[cloud_id]
         if not host:
             for machine in mist.io.methods.list_machines(user, cloud_id):
                 if machine['id'] == machine_id:

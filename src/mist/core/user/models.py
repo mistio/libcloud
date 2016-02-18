@@ -10,7 +10,7 @@ from mist.io.exceptions import MachineNotFoundError, NotFoundError
 import mist.io.model
 
 import mist.core.helpers
-from mist.core.model import OldScript, User2UUID
+# from mist.core.model import OldScript, User2UUID
 
 from mist.core.script.models import Script
 from mist.core.cloud.models import Cloud
@@ -20,6 +20,7 @@ from mist.core.exceptions import UserNotFoundError
 
 from mist.core import config
 import logging
+import json
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
@@ -44,6 +45,7 @@ try:
     me.connect(db='mist2', host=config.MONGO_URI)
 except:
     pass
+
 
 class HtmlSafeStrField(me.StringField):
     """Escapes < and > when reading field."""
@@ -80,7 +82,11 @@ class Metric(me.Document):
         else:
             fval = "%s %s" % (value, self.unit)
         return fval
-
+    def as_dict(self):
+        return {
+            "name": self.name,
+            "unit": self.unit
+        }
 
 class Feedback(me.EmbeddedDocument):
     company_name = me.StringField()
@@ -95,6 +101,10 @@ class Feedback(me.EmbeddedDocument):
     hosted = me.ListField()
     improve = me.StringField()
     satisfied = me.StringField()
+
+    def as_dict(self):
+        return json.loads(self.to_json())
+
 
 
 class Plan(me.Document):
@@ -119,6 +129,9 @@ class Plan(me.Document):
             self.expiration = time()
         self.expiration += 60 * 60 * 24 * days
 
+    def as_dict(self):
+        return json.loads(self.to_json())
+
     def __str__(self):
         return "\n".join([
             "title: %s (trial=%s, promo=%s)" % (self.title, self.isTrial, self.promo_code),
@@ -140,6 +153,8 @@ class SocialAuthUser(me.Document):
     provider_str = me.StringField()
     uid_str = me.StringField()
     extra_data = me.DictField()
+
+    # TODO fix social_auth support
 
     # @staticmethod
     # def get_user_with_social_auth_creds(uid=None, provider=None, email=None):
@@ -171,6 +186,8 @@ class SocialAuthUser(me.Document):
     #     user_dict = cursor[0]
     #     log.info('User returned is %s' % user_dict['email'])
     #     return User(_dict=user_dict)
+    def as_dict(self):
+        return json.loads(self.to_json())
 
 
 
@@ -184,10 +201,12 @@ class User(me.Document):
     """
 
     mist_api_token = me.StringField()
-
-    clouds = me.MapField(field=me.ReferenceField(Cloud)) # make_field(Clouds)()
+    meta = {
+        'ordering': ['-activation_date']
+    }
+    id = me.StringField(primary_key=True)
     keypairs = me.MapField(field=me.ReferenceField(Keypair)) # make_field(Keypairs)()
-    clouds = me.MapField(field=me.ReferenceField(Cloud)) # make_field(Clouds)()
+    clouds = me.ListField(me.ReferenceField(Cloud)) # make_field(Clouds)()
     last_name = HtmlSafeStrField()
     feedback = me.EmbeddedDocumentField(Feedback)
     plans = me.MapField(field=me.ReferenceField(Plan))
@@ -230,38 +249,23 @@ class User(me.Document):
 
     script_ids = me.ListField()
 
-
-    def get_from_field(self, key, value, flush=False):
-        super(User, self).get_from_field(key, value, flush)
-        if not self:
-            raise UserNotFoundError("%r:%r" % (key, value))
-
-    def get_from_email(self, email):
-        self.get_from_field('email', email)
+    @property
+    def clouds_dict(self):
+        clouds = {}
+        for cloud in self.clouds:
+            clouds[cloud.id] = cloud
+        return clouds
 
     def count_mon_machines(self):
-        count = 0
-        for cloud_id in self.clouds:
-            cloud = self.clouds[cloud_id]
-            for machine_id in cloud.machines:
-                if cloud.machines[machine_id].hasMonitoring:
-                    count += 1
+        count = Machine.objects(owner_id=self.id, hasMonitoring=True).count()
         return count
-
-    def get_uuid_entry(self):
-        user2uuid = User2UUID(mongo_client=self._mongo_client)
-        user2uuid.get_from_email(self.email)
-        if not user2uuid:
-            user2uuid.email = self.email
-        return user2uuid
 
     def set_password(self, password):
         """Update user's password."""
         # could perform strength measuring first
         hashed_pwd = pwd_context.encrypt(password)
-        with self.lock_n_load():
-            self.password = hashed_pwd
-            self.save()
+        self.password = hashed_pwd
+        self.save()
 
     def check_password(self, password):
         """
@@ -279,56 +283,20 @@ class User(me.Document):
         if new_hash:
             # hashed password was using a deprecated scheme, update it
             log.info("Updating user's password.")
-            with self.lock_n_load():
-                self.password = new_hash
-                self.save()
+            self.password = new_hash
+            self.save()
         return True
 
-    def resolve_uuid(self, uuid):
-        for cloud_id, cloud in self.clouds.items():
-            for machine_id, machine in cloud.machines.items():
-                if machine.uuid == uuid:
-                    return cloud_id, machine_id
-        raise MachineNotFoundError("uuid:%s" % uuid)
 
     def get_script(self, script_id):
         try:
-            script = Script.objects.get(id=script_id, user_id=self.get_id())
+            script = Script.objects.get(id=script_id, user_id=self.id)
         except DoesNotExist:
             raise NotFoundError("Script: '%s'" % script_id)
         return script
 
     def get_scripts(self, deleted=False):
-        if self.script_ids:
-            for script_id in self.script_ids:
-                script = OldScript(mongo_client=self._mongo_client)
-                script.get_from_field('script_id', script_id)
-                script = script.as_dict()
-                if script:
-                    kwargs = {
-                        "user_id": self.get_id(),
-                        "name": script["name"],
-                        "description": script["description"],
-                        "script": script["script"],
-                        "exec_type": script["exec_type"],
-                        "location_type": script["location_type"],
-                        "entrypoint": script["entrypoint"],
-                        "extra": script["extra"]
-                    }
-                    Script(**kwargs).save()
-            with self.lock_n_load():
-                self.script_ids = []
-                self.save()
-        scripts = Script.objects(user_id=self.get_id(), deleted=deleted)
-
-        # scripts = []
-        # for script_id in self.script_ids:
-        #     try:
-        #         script = self.get_script(script_id)
-        #         if deleted or not script.deleted:
-        #             scripts.append(script)
-        #     except NotFoundError:
-        #         pass
+        scripts = Script.objects(user_id=self.id, deleted=deleted)
         return scripts
 
     def get_tags_for_resource_type(self, resource_type, **kwargs):
@@ -380,26 +348,62 @@ class User(me.Document):
 
         return True
 
-    def __eq__(self, other):
-        return isinstance(other, self.__class__) and \
-               self._dict['_id'] == other._dict['_id']
-
-    def __ne__(self, other):
-        return not self.__eq__(other)
 
     def get_id(self):
-        return str(self._dict['_id'])
-
-    def get_from_id(self, oid):
-        if isinstance(oid, basestring):
-            oid = ObjectId(oid)
-        return self.get_from_field('_id', oid)
+        return self.id
 
     def get_external_id(self, service):
-        return mist.core.helpers.encrypt2(self.get_id(), key_salt=service,
+        return mist.core.helpers.encrypt2(self.id, key_salt=service,
                                           no_iv=True)
+    def as_dict(self):
+        return json.loads(self.to_json())
 
-    def get_from_external_id(self, oid, service):
-        return self.get_from_id(mist.core.helpers.decrypt2(
-            oid, key_salt=service, no_iv=True
-        ))
+
+class Promo(me.Document):
+    code = me.StringField()
+    url_token = me.StringField()
+    plans = me.ListField()
+    users = me.ListField()
+    max_users = me.IntField()
+    discount = me.IntField()
+    duration = me.IntField()
+    expiration = me.FloatField()
+    stripe_coupon_id = me.StringField()
+    send_to_purchase = me.BooleanField()
+
+
+    def describe(self):
+        """Automatically creates a human readable description for promo."""
+        discount = self.discount
+        days = self.duration
+        duration = "%d days" % days
+        if days >= 30:
+            months = round(float(days) / 30)
+            duration = "%d month" % months
+            if months > 1:
+                duration += 's'
+            if not months % 12:
+                years = months / 12
+                duration = "%d year" % years
+                if years > 1:
+                    duration += 's'
+        return "%d%% off for %s" % (discount, duration)
+
+    def as_dict(self):
+        return json.loads(self.to_json())
+
+
+    def api_view(self):
+        return {
+            'plans': self.plans,
+            'title': self.code,
+            'users': self.users,
+            'maxUsers': self.max_users,
+            'discount': self.discount,
+            'duration': self.duration,
+            'expiration': date.fromtimestamp(self.expiration).isoformat(),
+            'urlToken': self.url_token,
+            'description': self.describe(),
+            'stripeCouponId': self.stripe_coupon_id,
+            'sendToPurchase': self.send_to_purchase
+        }

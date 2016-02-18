@@ -29,8 +29,9 @@ from mist.core.helpers import get_rand_token, curr_plan_as_dict
 from mist.core.helpers import mac_sign, mac_verify
 from mist.core.helpers import tarball_from_files
 from mist.core.model import Machine, Rule, Plan, Promo, Metric
+from mist.core.user.models import Rule, Plan, Promo, Metric
+from mist.core.cloud.models import Machine, InstallationStatus
 from mist.core.model import Tag
-from mist.core.model import InstallationStatus
 from mist.core.script.models import Script
 
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
@@ -44,6 +45,8 @@ from mist.core.exceptions import InternalServerError
 from mist.core.exceptions import ConflictError
 from mist.core.exceptions import ScriptNotFoundError
 from mist.core.exceptions import ScriptNameExistsError
+
+from mongoengine import DoesNotExist
 
 import mist.io.methods
 from mist.io.methods import ssh_command
@@ -110,39 +113,43 @@ def enable_monitoring(user, cloud_id, machine_id,
     if dry:
         return ret_dict
 
-    with user.lock_n_load():
-        machine = user.clouds[cloud_id].machines[machine_id]
-        # reset installation status field
-        machine.installation_status = InstallationStatus()
-        machine.installation_status.started_at = time()
-        machine.installation_status.state = 'preparing'
-        machine.installation_status.manual = no_ssh
-        machine.hasMonitoring = True
-        user.save()
+
+    """
+    machine = user.clouds_dict.get
+    """
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    # reset installation status field
+    machine.installation_status = InstallationStatus()
+    machine.installation_status.started_at = time()
+    machine.installation_status.state = 'preparing'
+    machine.installation_status.manual = no_ssh
+    machine.hasMonitoring = True
+    machine.save()
+    user.save()
     trigger_session_update(user.email, ['monitoring'])
 
     # attempt to contact monitor server and enable monitoring for the machine
     try:
         _enable_monitoring_monitor(user, cloud_id, machine_id)
     except Exception as exc:
-        with user.lock_n_load():
-            machine = user.clouds[cloud_id].machines[machine_id]
-            machine.installation_status.state = 'failed'
-            machine.installation_status.error_msg = repr(exc)
-            machine.installation_status.finished_at = time()
-            machine.hasMonitoring = False
-            user.save()
+        machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+        machine.installation_status.state = 'failed'
+        machine.installation_status.error_msg = repr(exc)
+        machine.installation_status.finished_at = time()
+        machine.hasMonitoring = False
+        machine.save()
+        user.save()
         trigger_session_update(user.email, ['monitoring'])
         raise
 
-    with user.lock_n_load():
-        machine = user.clouds[cloud_id].machines[machine_id]
-        if no_ssh:
-            machine.installation_status.state = 'installing'
-        else:
-            machine.installation_status.state = 'pending'
-        user.save()
-        trigger_session_update(user.email, ['monitoring'])
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    if no_ssh:
+        machine.installation_status.state = 'installing'
+    else:
+        machine.installation_status.state = 'pending'
+    machine.save()
+    user.save()
+    trigger_session_update(user.email, ['monitoring'])
 
     if not no_ssh:
         # install collectd to the machine
@@ -169,8 +176,8 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
              user.email, machine_id, cloud_id)
 
     # check if monitoring already enabled
-    if machine_id in user.clouds[cloud_id].machines:
-        machine = user.clouds[cloud_id].machines[machine_id]
+    if machine_id in user.clouds_dict[cloud_id].machines_dict:
+        machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
         if machine.hasMonitoring:
             raise BadRequestError("Machine already has monitoring enabled.")
 
@@ -193,10 +200,12 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
         # TODO: redirect to plans page?
 
     # if machine has an entry, just update it
-    if machine_id in user.clouds[cloud_id].machines:
-        machine = user.clouds[cloud_id].machines[machine_id]
+    if machine_id in user.clouds_dict[cloud_id].machines_dict:
+        machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     else:  # else create the machine object
         machine = Machine()
+
+    machine.owner_id = user.get_id()
 
     if not machine.monitor_server:
         machine.monitor_server = choose_monitor_server()
@@ -223,14 +232,9 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
     machine.hasMonitoring = False
 
     # save to db and create an entry in user2uuid
-    with user.lock_n_load():
-        user.clouds[cloud_id].machines[machine_id] = machine
-        uuid_entry = user.get_uuid_entry()
-        if machine.uuid not in uuid_entry.machine_list:
-            uuid_entry.machine_list.append(machine.uuid)
-            uuid_entry.save()
-        user.save()
-        log.debug("Updating user %s monitor information in mongo.", user.email)
+    user.clouds_dict[cloud_id].machines.append(machine)
+    user.save()
+    log.debug("Updating user %s monitor information in mongo.", user.email)
     return {
         'uuid': machine.uuid,
         'password': machine.collectd_password,
@@ -244,7 +248,7 @@ def _enable_monitoring_monitor(user, cloud_id, machine_id):
     have already taken place.
 
     """
-    machine = user.clouds[cloud_id].machines[machine_id]
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     # attempt to contact monitor server and enable monitoring for the machine
     payload = {'passwd': machine.collectd_password}
     try:
@@ -278,13 +282,13 @@ def check_monitoring(user):
         custom_metrics[metric_id] = metric_dict
     monitored_machines = []
     monitored_machines_2 = {}
-    for cloud_id, cloud in user.clouds.iteritems():
-        for machine_id, machine in cloud.machines.iteritems():
+    for cloud in user.clouds:
+        for machine in cloud.machines:
             if machine.hasMonitoring:
-                monitored_machines.append([cloud_id, machine_id])
-                monitored_machines_2[machine.uuid] = {
-                    'cloud_id': cloud_id,
-                    'machine_id': machine_id,
+                monitored_machines.append([cloud.id, machine.machine_id])
+                monitored_machines_2[machine.id] = {
+                    'cloud_id': cloud.id,
+                    'machine_id': machine.machine_id,
                     'installation_status':
                         machine.installation_status.as_dict(),
                 }
@@ -330,7 +334,7 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
              user.email, machine_id, cloud_id)
 
     # check if machine has monitoring enabled
-    machine = user.clouds[cloud_id].machines[machine_id]
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     if not machine.hasMonitoring:
         raise BadRequestError("Machine doesn't appear to have "
                               "monitoring enabled.")
@@ -356,21 +360,22 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
         # raise MonitorServerUnavailableError()
 
     # since we succesfully disabled in monitor server, update local database
-    with user.lock_n_load():
-        # delete rules
-        for rule_id, rule in user.rules.items():
-            if rule.cloud == cloud_id and rule.machine == machine_id:
-                del user.rules[rule_id]
-        # update monitoring information
-        user.clouds[cloud_id].machines[machine_id].hasMonitoring = False
-        user.save()
+    # delete rules
+    for rule_id, rule in user.rules.items():
+        if rule.cloud == cloud_id and rule.machine == machine_id:
+            user.rules[rule_id].delete()
+            del user.rules[rule_id]
+    # update monitoring information
+    user.clouds_dict[cloud_id].machines_dict[machine_id].hasMonitoring = False
+    user.clouds_dict[cloud_id].machines_dict[machine_id].save()
+    user.save()
 
     trigger_session_update(user.email, ['monitoring'])
 
 
 def disable_monitoring_cloud(user, cloud_id, no_ssh=False):
     """Disable monitoring for all machines of specified cloud."""
-    cloud = user.clouds[cloud_id]
+    cloud = user.clouds_dict[cloud_id]
     for machine_id, machine in cloud.machines.items():
         if machine.hasMonitoring:
             try:
@@ -383,7 +388,7 @@ def disable_monitoring_cloud(user, cloud_id, no_ssh=False):
 
 def disable_monitoring_all(user, no_ssh=False):
     """Disable monitoring for all machines of all clouds."""
-    for cloud_id in user.clouds:
+    for cloud_id in user.clouds_dict:
         disable_monitoring_cloud(user, cloud_id, no_ssh=no_ssh)
 
 
@@ -397,9 +402,8 @@ def cancel_plan(user):
         cancel = cu.cancel_subscription(at_period_end=True)
         period_end = cancel.get('current_period_end')
         # plan will be cancelled at end of period
-        with user.lock_n_load():
-            user.plans[-1].expiration = period_end
-            user.save()
+        user.plans[-1].expiration = period_end
+        user.save()
     except Exception as exc:
         raise ServiceUnavailableError("stripe error: %r" % exc)
     trigger_session_update(user.email, ['monitoring'])
@@ -417,11 +421,8 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
     plan = plans[plan_title]
 
     limit = plan['machine_limit']
-    mon_count = 0
-    for cloud in user.clouds.values():
-        for machine in cloud.machines.values():
-            if machine.hasMonitoring:
-                mon_count += 1
+    mon_count = user.count_mon_machines()
+
     if mon_count > limit:
         raise MethodNotAllowedError("You have %d monitored machines, but the "
                                     "new plan allows only %d."
@@ -433,9 +434,9 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
         if promo_code not in user.promo_codes:
             raise ForbiddenError("User doesn't have '%s' promo assigned.",
                                  promo_code)
-        promo = Promo()
-        promo.get_from_code(promo_code)
-        if not promo:
+        try:
+            promo = Promo.objects.get(code=promo_code)
+        except DoesNotExist:
             raise NotFoundError("promo code")
         if not promo.stripe_coupon_id:
             # no stripe only in case of non-stripe promo
@@ -451,9 +452,8 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
                 description=user.email,
                 email=user.email
             )
-            with user.lock_n_load():
-                user.customerId = customer.id
-                user.save()
+            user.customerId = customer.id
+            user.save()
         # retrieve user and update subscription
         subscription = {'plan': plan.get('stripe_plan_id', plan_title)}
         if card:
@@ -463,27 +463,26 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
         customer = stripe.Customer.retrieve(user.customerId)
         customer.update_subscription(**subscription)
         customer = stripe.Customer.retrieve(user.customerId)
-        with user.lock_n_load():
-            user.card = customer['cards']['data'][0]['last4']
-            user.save()
-
-    with user.lock_n_load():
-        # expire previous plan, if it exists
-        if user.plans:
-            user.plans[-1].expiration = time()
-        # create and append new plan
-        new_plan = Plan()
-        new_plan.title = plan['title']
-        new_plan.machine_limit = plan['machine_limit']
-        new_plan.started = time()
-        if no_stripe:
-            # 100% discount non-stripe promo
-            new_plan.expiration = time() + promo.duration * 24 * 60 * 60
-        if promo:
-            new_plan.promo_code = promo.code
-            user.promo_codes.remove(promo.code)
-        user.plans.append(new_plan)
+        user.card = customer['cards']['data'][0]['last4']
         user.save()
+
+    # expire previous plan, if it exists
+    if user.plans:
+        user.plans[-1].expiration = time()
+    # create and append new plan
+    new_plan = Plan()
+    new_plan.title = plan['title']
+    new_plan.machine_limit = plan['machine_limit']
+    new_plan.started = time()
+    if no_stripe:
+        # 100% discount non-stripe promo
+        new_plan.expiration = time() + promo.duration * 24 * 60 * 60
+    if promo:
+        new_plan.promo_code = promo.code
+        user.promo_codes.remove(promo.code)
+    new_plan.save()
+    user.plans.append(new_plan)
+    user.save()
     trigger_session_update(user.email, ['monitoring'])
 
     price = float(plan['price'])
@@ -500,9 +499,8 @@ def add_card(user, card):
         customer.card = card
         customer.save()
         card_last4 = customer['cards']['data'][0]['last4']
-        with user.lock_n_load():
-            user.card = card_last4
-            user.save()
+        user.card = card_last4
+        user.save()
         log.info("Updated credit card (%s) for %s.", user.card, user.email)
     else:
         raise BadRequestError("User doesn't have a customer id set.")
@@ -545,7 +543,7 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
     machine. We send tha data to the client to draw them (js).
 
     """
-    machine = user.clouds[cloud_id].machines[machine_id]
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     if not machine.hasMonitoring:
         raise MethodNotAllowedError("Machine doesn't have monitoring enabled.")
     if not machine.monitor_server:
@@ -576,13 +574,14 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
                     for point in item['datapoints']
                     if point[1] >= machine.installation_status.started_at):
             if val is not None:
-                with user.lock_n_load():
-                    machine = user.clouds[cloud_id].machines[machine_id]
-                    if not machine.installation_status.finished_at:
-                        machine.installation_status.finished_at = time()
-                    machine.installation_status.activated_at = time()
-                    machine.installation_status.state = 'succeeded'
-                    user.save()
+                machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+                if not machine.installation_status.finished_at:
+                    machine.installation_status.finished_at = time()
+                machine.installation_status.activated_at = time()
+                machine.installation_status.state = 'succeeded'
+                machine.save()
+                user.save()
+
                 trigger_session_update(user.email, ['monitoring'])
                 break
 
@@ -592,28 +591,28 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
 def update_metric(user, metric_id, name="", unit=""):
     if metric_id not in user.metrics:
         # create metric
-        with user.lock_n_load():
-            metric = Metric()
-            metric.name = name
-            metric.unit = unit
-            user.metrics[metric_id] = metric
-            user.save()
+        metric = Metric()
+        metric.name = name
+        metric.unit = unit
+        user.metrics[metric_id] = metric
+        metric.save()
+        user.save()
         return
     metric = user.metrics[metric_id]
     if (not name or name == metric.name) and (not unit or unit == metric.unit):
         return
-    with user.lock_n_load():
-        metric = user.metrics[metric_id]
-        if name:
-            metric.name = name
-        if unit:
-            metric.unit = unit
-        user.save()
+    metric = user.metrics[metric_id]
+    if name:
+        metric.name = name
+    if unit:
+        metric.unit = unit
+    metric.save()
+    user.save()
     trigger_session_update(user.email, ['monitoring'])
 
 
 def find_metrics(user, cloud_id, machine_id):
-    machine = user.clouds[cloud_id].machines[machine_id]
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled.")
     if not machine.monitor_server:
@@ -651,36 +650,34 @@ def find_metrics(user, cloud_id, machine_id):
 
 
 def assoc_metric(user, cloud_id, machine_id, metric_id):
-    machine = user.clouds[cloud_id].machines[machine_id]
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled")
     if metric_id in machine.metrics:
         return
     if metric_id not in user.metrics:
         update_metric(user, metric_id)
-    with user.lock_n_load():
-        machine = user.clouds[cloud_id].machines[machine_id]
-        machine.metrics.append(metric_id)
-        user.save()
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    machine.metrics.append(metric_id)
+    machine.save()
     trigger_session_update(user.email, ['monitoring'])
 
 
 def disassoc_metric(user, cloud_id, machine_id, metric_id):
-    with user.lock_n_load():
-        machine = user.clouds[cloud_id].machines[machine_id]
-        if not machine.hasMonitoring:
-            raise ForbiddenError("Machine doesn't have monitoring enabled")
-        if metric_id not in user.metrics:
-            raise NotFoundError("Invalid metric_id")
-        if metric_id not in machine.metrics:
-            raise NotFoundError("Metric isn't associated with this machine")
-        metric = user.metrics[metric_id]
-        for rule_id, rule in user.rules.items():
-            if rule.cloud == cloud_id and rule.machine == machine_id:
-                if rule.metric == metric_id:
-                    delete_rule(user, rule_id)
-        machine.metrics.remove(metric_id)
-        user.save()
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    if not machine.hasMonitoring:
+        raise ForbiddenError("Machine doesn't have monitoring enabled")
+    if metric_id not in user.metrics:
+        raise NotFoundError("Invalid metric_id")
+    if metric_id not in machine.metrics:
+        raise NotFoundError("Metric isn't associated with this machine")
+    metric = user.metrics[metric_id]
+    for rule_id, rule in user.rules.items():
+        if rule.cloud == cloud_id and rule.machine == machine_id:
+            if rule.metric == metric_id:
+                delete_rule(user, rule_id)
+    machine.metrics.remove(metric_id)
+    machine.save()
     trigger_session_update(user.email, ['monitoring'])
 
 
@@ -692,7 +689,7 @@ def disassoc_metric(user, cloud_id, machine_id, metric_id):
 #         for rule_id, rule in user.rules.items():
 #             if rule.metric == metric_id:
 #                 delete_rule(user, rule_id)
-#         for cloud_id, cloud in user.clouds.items():
+#         for cloud_id, cloud in user.clouds_dict.items():
 #             for machine_id, machine in cloud.machines.items():
 #                 if metric_id in machine.metrics:
 #                     machine.metrics.remove(metric_id)
@@ -707,7 +704,7 @@ def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
         rule = user.rules[rule_id]
         cloud_id = rule.cloud
         machine_id = rule.machine
-    machine = user.clouds[cloud_id].machines[machine_id]
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
 
     if value is None:
         # no data alert
@@ -834,7 +831,7 @@ def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
         rule = user.rules[rule_id]
         cloud_id = rule.cloud
         machine_id = rule.machine
-    machine = user.clouds[cloud_id].machines[machine_id]
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
 
     machine_link = "%s/#/machines/%s" % (config.CORE_URI, machine_id)
 
@@ -894,7 +891,7 @@ def _nodata_action(user, cloud_id, machine_id, triggered,
 def rule_triggered(user, cloud_id, machine_id, rule_id,
                    value, triggered, timestamp, notification_level,
                    incident_id):
-    machine = user.clouds[cloud_id].machines[machine_id]
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     if not machine.hasMonitoring:
         raise NotFoundError("Machine doesn't have monitoring enabled.")
     # Check for nodata alerts
@@ -986,7 +983,7 @@ def rule_triggered(user, cloud_id, machine_id, rule_id,
 def delete_rule(user, rule_id):
     """Delete a rule."""
     rule = user.rules[rule_id]
-    machine = user.clouds[rule.cloud].machines[rule.machine]
+    machine = user.clouds_dict[rule.cloud].machines_dict[rule.machine]
 
     # Remove from monitor server.
     uri = "%s/machines/%s/rules/%s" % \
@@ -995,16 +992,16 @@ def delete_rule(user, rule_id):
     # TODO: check response?
 
     # Delete rule from local mongo
-    with user.lock_n_load():
-        del user.rules[rule_id]
-        user.save()
+    user.rules[rule_id].delete()
+    del user.rules[rule_id]
+    user.save()
     trigger_session_update(user.email, ['monitoring'])
 
 
 def add_rule(user, cloud_id, machine_id, metric_id, operator, value, action,
              command='', aggregate='all', reminder_offset=0):
     """Create a new rule."""
-    machine = user.clouds[cloud_id].machines[machine_id]
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     # update rule locally
     rule = Rule()
     rule.cloud = cloud_id
@@ -1016,17 +1013,17 @@ def add_rule(user, cloud_id, machine_id, metric_id, operator, value, action,
     rule.action = action
     rule.aggregate = aggregate
     rule.reminder_offset = reminder_offset
-    with user.lock_n_load():
-        rule_id = 'rule%d' % user.rule_counter
-        rule.rule_id = rule_id
-        user.rules[rule_id] = rule
-        user.rule_counter += 1
-        user.save()
+    rule_id = 'rule%d' % user.rule_counter
+    rule.rule_id = rule_id
+    rule.save()
+    user.rules[rule_id] = rule
+    user.rule_counter += 1
+    user.save()
     # push rule to mist.monitor and remove it in case of error
     if not _push_rule(user, rule_id):
-        with user.lock_n_load():
-            del user.rules[rule_id]
-            user.save()
+        user.rules[rule_id].delete()
+        del user.rules[rule_id]
+        user.save()
         raise InternalServerError("Rule could not be saved")
     trigger_session_update(user.email, ['monitoring'])
     return rule_id
@@ -1052,10 +1049,9 @@ def update_rule(user, rule_id, metric_id='', operator='', value='',
         rule.reminder_offset = reminder_offset
     if not _push_rule(user, rule_id):
         raise InternalServerError("Rule could not be saved")
-    with user.lock_n_load():
-        # lock_n_load refreshes the user object so we set the rule again
-        user.rules[rule_id] = rule
-        user.save()
+    rule.save()
+    user.rules[rule_id] = rule
+    user.save()
     trigger_session_update(user.email, ['monitoring'])
 
 
@@ -1065,7 +1061,7 @@ def _push_rule(user, rule_id):
     This is called whenever updating or adding a new rule.
     """
     rule = user.rules[rule_id]
-    machine = user.clouds[rule.cloud].machines[rule.machine]
+    machine = user.clouds_dict[rule.cloud].machines_dict[rule.machine]
     payload = {
         'metric': rule.metric,  # aka metric_id
         'operator': rule.operator,
@@ -1165,7 +1161,14 @@ def assign_promo(user, promo_code='', promo_token='', force=False):
     """
     if not promo_code and not promo_token:
         raise RequiredParameterMissingError("promo_code or promo_token")
-    promo = Promo()
+    try:
+        promo = Promo.objects.get(code=promo_code)
+    except DoesNotExist:
+        pass
+    try:
+        promo = Promo.objects.get(url_token=promo_code)
+    except DoesNotExist:
+        pass
     if promo_code:
         promo.get_from_code(promo_code)
     else:
@@ -1174,9 +1177,8 @@ def assign_promo(user, promo_code='', promo_token='', force=False):
         raise NotFoundError("promo")
     if user.email in promo.users and not force:
         raise ForbiddenError("user has already been assigned the promo.")
-    with user.lock_n_load():
-        user.promo_codes.append(promo.code)
-        user.save()
+    user.promo_codes.append(promo.code)
+    user.save()
     promo.users.append(user.email)
     promo.save()
 
@@ -1189,15 +1191,14 @@ def assign_enterprise_plan(user, price, machine_limit):
         interval='month',
         currency='usd',
     )
-    with user.lock_n_load():
-        user.enterprise_plan = {
-            'title': 'Enterprise',
-            'description': '',
-            'price': price,
-            'machine_limit': machine_limit,
-            'stripe_plan_id': plan.id,
-        }
-        user.save()
+    user.enterprise_plan = {
+        'title': 'Enterprise',
+        'description': '',
+        'price': price,
+        'machine_limit': machine_limit,
+        'stripe_plan_id': plan.id,
+    }
+    user.save()
 
 
 def remove_enterprise_plan(user):
@@ -1210,9 +1211,8 @@ def remove_enterprise_plan(user):
         plan.delete()
     except:
         pass
-    with user.lock_n_load():
-        user.enterprise_plan.clear()
-        user.save()
+    user.enterprise_plan.clear()
+    user.save()
 
 
 def list_tags(user, resource_type, **kwargs):

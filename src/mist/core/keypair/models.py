@@ -58,3 +58,6 @@ class Keypair(me.Document):
             except:
                 pass
         return False
+
+    def as_dict(self):
+        return json.loads(self.to_json())

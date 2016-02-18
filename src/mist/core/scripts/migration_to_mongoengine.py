@@ -1,12 +1,13 @@
 from mist.core.model import get_all_users
 from mist.core.user.models import User, Metric, Feedback, Plan, SocialAuthUser
 from mist.core.keypair.models import Keypair
-from mist.core.machine.models import Machine, InstallationStatus, MonitorServer
+from mist.core.cloud.models import Machine, InstallationStatus, MonitorServer
 from mist.core.cloud.models import Cloud
-
+from mist.core.helpers import get_rand_token
 
 def migrate_users():
     users = get_all_users()
+    unique_cloud_ids = []
     for user in users:
         user_dict = user.as_dict()
         del user_dict["clouds"]
@@ -17,26 +18,36 @@ def migrate_users():
         del user_dict["rules"]
         del user_dict["social_auth_users"]
         new_user = User(**user_dict)
+        new_user.id = user.get_id()
         for cloud_id in user.clouds:
             cloud = user.clouds[cloud_id]
             cloud_dict = cloud.as_dict()
+            if cloud_id in unique_cloud_ids:
+                cloud_id = get_rand_token(128)
+            unique_cloud_ids.append(cloud_id)
             del cloud_dict["machines"]
+            cloud_dict["id"] = cloud_id
+            cloud_dict["owner_id"] = new_user.id
             new_cloud = Cloud(**cloud_dict)
             for machine_id in cloud.machines:
                 machine = cloud.machines[machine_id]
                 installation_status = machine.installation_status.as_dict()
                 monitor_server = machine.monitor_server.as_dict()
+                uuid = machine.uuid
                 machine = machine.as_dict()
                 del machine["installation_status"]
                 del machine["monitor_server"]
+                del machine["uuid"]
                 new_machine = Machine(**machine)
                 new_machine.installation_status = InstallationStatus(**installation_status)
                 new_machine.monitor_server = MonitorServer(**monitor_server)
-                new_machine.provider_id = machine_id
-                new_machine.save()
-                new_cloud.machines[machine_id] = new_machine
+                new_machine.machine_id = machine_id
+                new_machine.cloud_id = cloud_id
+                new_machine.id = uuid
+                new_machine.owner_id = new_user.id
+                new_cloud.machines.append(new_machine)
             new_cloud.save()
-            new_user.clouds[cloud_id] = new_cloud
+            new_user.clouds.append(new_cloud)
 
         for keypair_id in user.keypairs:
             keypair = user.keypairs[keypair_id].as_dict()

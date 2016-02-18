@@ -31,6 +31,7 @@ import mist.core.model
 from mist.core import config
 from mist.core.exceptions import *
 from mist.io.helpers import amqp_subscribe, amqp_publish
+from mist.core.user.models import User
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
@@ -259,22 +260,14 @@ def user_from_email(email):
     and find user by email.
 
     """
-    user = mist.core.model.User()
-    user.get_from_email(email)
+    user = User.objects.get(email=email)
     return user
 
 
 def user_from_field(key, value):
-    user = mist.core.model.User()
-    user.get_from_field(key, value)
+    user = User.objects.get(**{key:value})
     return user
 
-
-def user_from_uuid(uuid):
-    user2uuid = mist.core.model.User2UUID()
-    user2uuid.get_from_uuid(uuid)
-    user = user_from_email(user2uuid.email)
-    return user
 
 
 class CheckSumError(Exception):

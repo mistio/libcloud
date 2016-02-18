@@ -31,15 +31,15 @@ from mist.core.helpers import log_event, get_log_events
 
 from mist.core.helpers import view_config
 from mist.core.helpers import user_from_email
-from mist.core.helpers import user_from_field, user_from_uuid
+from mist.core.helpers import user_from_field
 from mist.core.helpers import params_from_request, ip_from_request
 from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_secure_rand_token
 from mist.core.helpers import has_beta_access
 
-from mist.core.model import User, Promo, Plan, Cloud
-from mist.core.model import get_all_users, get_users_count, get_all_promos
+from mist.core.user.models import User, Promo, Plan, Cloud
+from mist.core.user.methods import get_all_users, get_users_count, get_all_promos
 
 from mist.core.ibm_subscription import SubscriptionManager
 from mist.core.oid import OpenIdAuthentication
@@ -140,17 +140,14 @@ def get_all_user_plan_info(user):
             'send_to_purchase': promo.send_to_purchase
         }
     promos = []
-    for promo_code in user.promo_codes:
-        promo = Promo()
-        promo.get_from_code(promo_code)
-        if promo.expiration > time():
-            promos.append(promo_reduced_view(promo))
+    promo_objects = Promo.objects(code__in=user.promo_codes, expitation__gt=time())
+    for promo in promo_objects:
+        promos.append(promo_reduced_view(promo))
     curr_plan = curr_plan_as_dict(user)
     if curr_plan:
         if curr_plan.get('promo_code'):
             code = curr_plan['promo_code']
-            promo = Promo()
-            promo.get_from_code(code)
+            promo = Promo.objects.get(code=code)
             curr_plan['promo_code'] = promo_reduced_view(promo)
         else:
             curr_plan['promo_code'] = None
@@ -167,7 +164,7 @@ def account(request):
         return HTTPFound('/account#/feedback')
 
     monitored_machines = []
-    for cloud_id, cloud in user.clouds.iteritems():
+    for cloud_id, cloud in user.clouds_dict.iteritems():
         for machine_id, machine in cloud.machines.iteritems():
             if machine.hasMonitoring:
                 monitored_machines.append([cloud_id, machine_id])
@@ -403,8 +400,8 @@ def users(request):
     ret = []
     for user in get_all_users():
         clouds_ret = []
-        for cloud_id in user.clouds:
-            cloud = user.clouds[cloud_id]
+        for cloud_id in user.clouds_dict:
+            cloud = user.clouds_dict[cloud_id]
             clouds_ret.append({
                 'id': cloud_id,
                 'title': cloud.title,
@@ -562,11 +559,13 @@ def promo_codes(request):
 def promo_code(request):
     """Get promo by title or token"""
     code = request.matchdict['promo_code']
-    promo = Promo()
-    promo.get_from_code(code)
-    if not promo:
-        promo.get_from_token(code)
-    if not promo:
+    try:
+        promo = Promo.objects.get(code=code)
+    except DoesNotExist:
+        pass
+    try:
+        promo = Promo.objects.get(url_token=code)
+    except DoesNotExist:
         raise NotFoundError("promo '%s'" % code)
     return promo.api_view()
 
@@ -576,9 +575,9 @@ def delete_promo_code(request):
     """Delete specified promo code"""
     user = user_from_request(request, admin=True)
     code = request.matchdict['promo_code']
-    promo = Promo()
-    promo.get_from_code(code)
-    if not promo:
+    try:
+        promo = Promo.objects.get(code=code)
+    except DoesNotExist:
         raise NotFoundError("promo '%s'" % code)
     promo.delete()
     return OK
@@ -733,7 +732,6 @@ def login(request):
     if not email:
         raise RequiredParameterMissingError('email')
     email = email.lower()
-
     try:
         user = user_from_email(email)
     except UserNotFoundError:
@@ -786,10 +784,9 @@ def login(request):
         raise RequiredParameterMissingError("'password' or 'token'")
 
     reissue_cookie_session(request, user)
-    with user.lock_n_load():
-        user.last_login = time()
-        user.user_agent = request.user_agent
-        user.save()
+    user.last_login = time()
+    user.user_agent = request.user_agent
+    user.save()
 
     if not service:
         # TODO: check that return_to is a local url
@@ -1128,8 +1125,7 @@ def set_password(request):
         ret = {'selectedPlan': selected_plan}
         if user.promo_codes:
             promo_code = user.promo_codes[-1]
-            promo = Promo()
-            promo.get_from_code(promo_code)
+            promo = Promo.objects.get(code=promo_code)
             ret['hasPromo'] = True
             ret['sendToPurchase'] = promo.send_to_purchase
         return render_to_response('json', ret, request)
@@ -1169,7 +1165,7 @@ def update_monitoring(request):
     # cloud not found, perhaps standalone io is trying to enable monitoring
     # for a machine using the hosted service. in that case, we should have
     # cloud's info in params.
-    if cloud_id not in user.clouds:
+    if cloud_id not in user.clouds_dict:
         cloud = Cloud()
         for key in ('cloud_title', 'cloud_provider', 'cloud_apikey',
                     'cloud_apisecret'):
@@ -1212,7 +1208,7 @@ def update_monitoring(request):
             no_ssh=no_ssh,
             dry=dry,
         )
-        machine = user.clouds[cloud_id].machines[machine_id]
+        machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
         return ret_dict  # extra_vars, command
     else:
         log.debug("Disabling monitoring for %s, cloud %s, machine %s",
@@ -1315,10 +1311,9 @@ def new_metrics(request):
     uuid = payload['uuid']
     collectd_password = payload['collectd_password']
     metrics = payload['metrics']
-
-    user = user_from_uuid(uuid)
-    cloud_id, machine_id = user.resolve_uuid(uuid)
-    machine = user.clouds[cloud_id].machines[machine_id]
+    machine = Machine.objects.get(id=uuid)
+    cloud = machine.get_cloud()
+    user = cloud.get_owner()
     if not machine.hasMonitoring:
         raise BadRequestError("machine doesn't have monitoring enabled")
     # Making sure we get triggered by mist.monitor.
@@ -1328,7 +1323,7 @@ def new_metrics(request):
 
     for item in metrics:
         metric_id, name, unit = item['alias'], item['name'], item['unit']
-        mist.core.methods.assoc_metric(user, cloud_id, machine_id, metric_id)
+        mist.core.methods.assoc_metric(user, machine.cloud_id, machine.machine_id, metric_id)
         # save metric metadata if not already there (from other machine)
         metric = user.metrics[metric_id]
         if not metric.name and name and not metric.unit and unit:
@@ -1352,7 +1347,7 @@ def deploy_plugin(request):
     params = params_from_request(request)
     plugin_type = params.get('plugin_type')
     host = params.get('host')
-    machine = user.clouds[cloud_id].machines[machine_id]
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     if not host:
         host = machine.dns_name
     if not machine.hasMonitoring:
@@ -1387,7 +1382,7 @@ def undeploy_plugin(request):
     params = params_from_request(request)
     plugin_type = params.get('plugin_type')
     host = params.get('host')
-    machine = user.clouds[cloud_id].machines[machine_id]
+    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     if not host:
         host = machine.dns_name
     if not machine.hasMonitoring:
@@ -1513,10 +1508,10 @@ def rule_triggered(request):
     timestamp = int(float(params['since']))
     notification_level = int(params['notification_level'])
     incident_id = str(params['incident_id'])
-
-    user = user_from_uuid(machine_uuid)
-    cloud_id, machine_id = user.resolve_uuid(machine_uuid)
-    machine = user.clouds[cloud_id].machines[machine_id]
+    machine = Machine.objects.get(id=uuid)
+    cloud = machine.get_cloud()
+    user = cloud.get_owner()
+    machine = user.clouds_dict[machine.cloud_id].machines_dict[machine.machine_id]
     if not machine.hasMonitoring:
         raise BadRequestError("machine doesn't have monitoring enabled")
 
@@ -1526,8 +1521,8 @@ def rule_triggered(request):
     if machine_password != machine.collectd_password:
         raise UnauthorizedError()
 
-    mist.core.methods.rule_triggered(user, cloud_id, machine_id, rule_id,
-                                     value, triggered, timestamp,
+    mist.core.methods.rule_triggered(user, machine.cloud_id, machine.machine_id,
+                                     rule_id, value, triggered, timestamp,
                                      notification_level,
                                      incident_id=incident_id)
     return OK
@@ -1680,7 +1675,7 @@ def list_machines(request):
     user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machines = mist.io.methods.list_machines(user, cloud_id)
-    if user.clouds[cloud_id].machine_count != len(machines):
+    if user.clouds_dict[cloud_id].machine_count != len(machines):
         try:
             from mist.io.tasks import update_machine_count
             update_machine_count.delay(user.email, cloud_id, len(machines))

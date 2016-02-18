@@ -25,3 +25,5 @@ class Rule(me.Document):
     reminder_offset = me.IntField()  # seconds to wait
     # before sending notifications
 
+    def as_dict(self):
+        return json.loads(self.to_json())
