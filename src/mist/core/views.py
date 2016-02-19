@@ -1776,6 +1776,44 @@ def edit_script(request):
     return ret
 
 
+@view_config(route_name='scripts', request_method='DELETE', renderer='json')
+def delete_scripts(request):
+    user = user_from_request(request)
+    log.info("Request is %s" % str(request))
+    params = params_from_request(request)
+    script_ids = []
+    log.info("Params are %s" % str(params))
+    for param in params:
+        if not re.match('string_id\d+$', param):
+            raise BadRequestError('All string id parameters must be in '
+                                  'string_id\d+ format')
+        script_ids.append(param)
+    log.info("Script ids are %s" % str(script_ids))
+    if len(script_ids) == 0:
+        raise RequiredParameterMissingError('No script ids provided')
+    # remove duplicate ids if there are any
+    script_ids = sorted(script_ids)
+    i = 1
+    while i < len(script_ids):
+        if script_ids[i] == script_ids[i-1]:
+            script_ids = script_ids[:i] + script_ids[i+1:]
+        else:
+            i += 1
+    log.info("Script ids now are %s" % script_ids)
+    report = {}
+    for script_id in script_ids:
+        try:
+            mist.core.methods.delete_script(user, script_id)
+        except NotFoundError:
+            report[script_id] = 'not_found'
+        else:
+            report[script_id] = 'deleted'
+    # if no script id was valid raise exception
+    if len(filter(lambda x: x == 'not_found'), report) == len(script_ids):
+        raise NotFoundError('No valid script id provided')
+    return report
+
+
 @view_config(route_name='script', request_method='POST', renderer='json')
 def run_script(request):
     """Start a script job to run the script"""
