@@ -2,7 +2,6 @@ import os
 import sys
 import argparse
 
-from mist.io.tests import settings
 
 
 def argument_cleanup_list(parser, arg_list, arg_name, *args, **kwargs):
@@ -60,6 +59,7 @@ def clean_args(arg_list, args_to_be_removed):
 
 if __name__ == '__main__':
 
+    from mist.io.tests import settings
     parser = argparse.ArgumentParser(description='Will execute behavioral '
                                                  'tests and can also override '
                                                  'some of the test user data')
