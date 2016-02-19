@@ -1350,7 +1350,7 @@ def add_script(user, name, script, location_type,
     if exec_type == 'ansible':
         try:
             yaml.load(script)
-        except (YamlParserError, YamlScannerError) as e:
+        except (YamlParserError, YamlScannerError):
             raise ScriptFormatError
     script_obj = Script()
     script_obj.script_id = uuid.uuid4().hex
