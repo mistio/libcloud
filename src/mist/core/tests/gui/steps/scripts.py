@@ -1,4 +1,3 @@
-from behave import *
 from mist.io.tests.gui.features.steps.general import *
 
 

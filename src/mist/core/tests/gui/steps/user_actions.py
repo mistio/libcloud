@@ -1,13 +1,4 @@
-from time import sleep, time
-
-from behave import *
 from behaving.mail.steps import *
-
-from selenium.common.exceptions import NoSuchElementException
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException
 
 from mist.io.tests.gui.features.steps.general import *
 from mist.io.tests.helpers.selenium_utils import choose_driver

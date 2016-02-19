@@ -1,5 +1,4 @@
 import time
-import urllib
 import mongoengine as me
 from mist.core import config
 
@@ -8,9 +7,6 @@ from mongoengine import DoesNotExist
 from openid.store import nonce
 from openid.association import Association
 from openid.store.interface import OpenIDStore
-
-from mist.core.tests.api.openidstoretest import testStore
-
 
 try:
     me.connect(db='mist2', host=config.MONGO_URI)
