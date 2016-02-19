@@ -5,6 +5,7 @@ from mongoengine import DoesNotExist
 from pymongo import MongoClient
 from memcache import Client as MemcacheClient
 from passlib.context import CryptContext
+from bson.dbref import DBRef
 
 from mist.io.exceptions import MachineNotFoundError, NotFoundError
 import mist.io.model
@@ -362,6 +363,44 @@ class User(me.Document):
     def as_dict(self):
         return json.loads(self.to_json())
 
+    def cascade_save(self, *args, **kwargs):
+        """Recursively saves any references /
+           generic references on the document"""
+        _refs = kwargs.get('_refs', []) or []
+
+        ReferenceField = me.common._import_class('ReferenceField')
+        GenericReferenceField = me.common._import_class('GenericReferenceField')
+        MapField = me.common._import_class('MapField')
+        ListField = me.common._import_class('ListField')
+
+        for name, cls in self._fields.items():
+            if not isinstance(cls, (me.ReferenceField,
+                                    me.GenericReferenceField,
+                                    me.MapField, me.ListField)):
+                continue
+            if isinstance(cls, me.MapField):
+                refs = self._data.get(name).values()
+            if isinstance(cls, me.ListField):
+                refs = self._data.get(name)
+            if isinstance(cls, (me.ReferenceField,
+                                me.GenericReferenceField)):
+                refs = [self._data.get(name)]
+
+            for ref in refs:
+                if not ref or isinstance(ref, DBRef):
+                    continue
+
+                if not getattr(ref, '_changed_fields', True):
+                    continue
+
+                ref_id = "%s,%s" % (ref.__class__.__name__, str(ref._data))
+                if ref and ref_id not in _refs:
+                    _refs.append(ref_id)
+                    kwargs["_refs"] = _refs
+                    ref.save(**kwargs)
+                    ref._changed_fields = []
+        self.save()
+
 
 class Promo(me.Document):
     code = me.StringField()
@@ -411,3 +450,5 @@ class Promo(me.Document):
             'stripeCouponId': self.stripe_coupon_id,
             'sendToPurchase': self.send_to_purchase
         }
+
+
