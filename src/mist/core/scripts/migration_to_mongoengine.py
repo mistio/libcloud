@@ -3,6 +3,7 @@ from mist.core.user.models import User, Metric, Feedback, Plan, SocialAuthUser
 from mist.core.keypair.models import Keypair
 from mist.core.cloud.models import Machine, InstallationStatus, MonitorServer
 from mist.core.cloud.models import Cloud
+from mist.core.tag.models import Tag
 from mist.core.helpers import get_rand_token
 
 def migrate_users():
@@ -76,6 +77,22 @@ def migrate_users():
             new_social_auth_user.id = social_auth_user_id
             new_social_auth_user.save()
             new_user.social_auth_users[social_auth_user_id] = new_social_auth_user
+            tags = user.get_tags_for_resource_type(resource_type="machine")
+
+        tags = user.get_tags_for_resource_type(resource_type="machine")
+        if tags:
+            for tag in tags:
+                resource = {
+                    "resource_type": "machine",
+                    "primary_id": tag["cloud_id"],
+                    "secondary_id": tag["machine_id"]
+                }
+                if not tag["value"]:
+                    tag["value"] = None
+                tag = Tag.objects(user_id=user.get_id(), key=tag["tag_id"],
+                                  value=tag["value"])
+                tag.modify(upsert=True, new=True,
+                           add_to_set__resources=resource)
 
         feedback = user.feedback.as_dict()
         new_user.feedback = Feedback(**feedback)

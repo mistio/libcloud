@@ -1237,7 +1237,6 @@ def list_tags(user, key=None, value=None, resource_types=[], resources=[]):
     "List tags"
     # check deprecated tagging system
     user_id = user.get_id()
-    migrate_tags(user)
     if isinstance(resource_types, basestring):
         resource_types = [resource_types]
     query = {}
@@ -1262,7 +1261,6 @@ def list_tags(user, key=None, value=None, resource_types=[], resources=[]):
 
 def get_resource_tags(user, resource_type, primary_id, secondary_id=None):
     user_id = user.get_id()
-    migrate_tags(user)
     resource = {
         "resource_type": resource_type,
         "primary_id": primary_id

@@ -300,20 +300,24 @@ class User(me.Document):
         return scripts
 
     def get_tags_for_resource_type(self, resource_type, **kwargs):
-        conn = MongoClient(config.MONGO_URI)
-        db = conn['mist']
-        query_dict = {}
-        query_dict['resource_type'] = resource_type
-        query_dict['email'] = self.email
-
-        for key in kwargs:
-            if key in ('cloud_id', 'machine_id'):
-                query_dict[key] = kwargs[key]
-        tags_cursor = db.tags.find(query_dict)
-
-        tags = [tag for tag in tags_cursor]
-
-        return tags
+        user_id = self.get_id()
+        query = {}
+        query["user_id"] = user_id
+        res_type , properties = mist.core.helpers.transform_resource_properties(kwargs)
+        if res_type:
+            properties["resource_type"] = res_type
+            query["resources__exact"] = Resource(**resource_kwargs)
+        else:
+            query["resources__resource_type__in"] = resource_type
+        tags = Tag.objects(**query)
+        clean_tags = []
+        for tag in tags:
+            if not tag.resources:
+                tag.delete()
+            else:
+                tag = tag.to_json()
+                clean_tags.append(tag)
+        return clean_tags
 
     def get_tag(self, tag_key, resource_type, **kwargs):
         conn = MongoClient(config.MONGO_URI)

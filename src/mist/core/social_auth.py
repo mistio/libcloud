@@ -168,10 +168,9 @@ def monadic_login_user(request):
         session = request.environ['session']
         session.set_user(user)
         session.save()
-        with user.lock_n_load():
-            user.last_login = time.time()
-            user.user_agent = request.user_agent
-            user.save()
+        user.last_login = time.time()
+        user.user_agent = request.user_agent
+        user.save()
 
         if backend.name != "google-oauth2":
             authentication_provider = backend.name
@@ -420,9 +419,8 @@ class MistUserMixin(UserMixin):
         social_auth_user_wrapper = SocialAuthUserWrapper(social_auth_user, user)
         social_auth_user_wrapper.provider = provider
         social_auth_user_wrapper.uid = uid
-        with user.lock_n_load():
-            user.social_auth_users[social_auth_user.provider_str] = social_auth_user
-            user.save()
+        user.social_auth_users[social_auth_user.provider_str] = social_auth_user
+        user.save()
 
         return social_auth_user_wrapper
 

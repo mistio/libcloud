@@ -313,9 +313,8 @@ def receive_stripe_webhooks(request):
                 raise NotFoundError(msg)
         if hook_type == "customer.subscription.deleted":
             # stripe has tried 3 times to update subscription and has failed
-            with user.lock_n_load():
-                user.plans[-1].expiration = time()
-                user.save()
+            user.plans[-1].expiration = time()
+            user.save()
             # Currently we don't disable monitoring, we simply notify admins
             subject = "Plan subscription expired (stripe webhook)"
             body = "User: %s\nMonitored machines: %d\nPlan:\n%s" % \
@@ -355,27 +354,26 @@ def update_user_settings(request):
         }
 
     if action == 'update_details':
-        with user.lock_n_load():
-            user.first_name = params.get('first_name')
-            user.last_name = params.get('last_name')
-            user.feedback.company_name = params.get('company_name')
-            user.feedback.country = params.get('country')
-            user.feedback.number_of_servers = params.get('number_of_servers')
-            user.feedback.number_of_people = params.get('number_of_people')
-            user.feedback.hosted = params.get('hosted')
-            user.feedback.discover = params.get('discover')
-            user.feedback.satisfied = params.get('satisfied')
-            user.feedback.alternatives = params.get('alternatives')
-            user.feedback.improve = params.get('improve')
-            if params.get('feedback'):
-                user.feedback.submitted = True
-                subject = "User submitted feedback"
-                body = "User %s (%s %s) submitted feedback\n" % \
-                    (user.email, user.first_name, user.last_name)
-                for key, value in user.feedback.as_dict().items():
-                    body += "%s: %s\n" % (key, value)
-                send_email(subject, body, config.NOTIFICATION_EMAIL['all'])
-            user.save()
+        user.first_name = params.get('first_name')
+        user.last_name = params.get('last_name')
+        user.feedback.company_name = params.get('company_name')
+        user.feedback.country = params.get('country')
+        user.feedback.number_of_servers = params.get('number_of_servers')
+        user.feedback.number_of_people = params.get('number_of_people')
+        user.feedback.hosted = params.get('hosted')
+        user.feedback.discover = params.get('discover')
+        user.feedback.satisfied = params.get('satisfied')
+        user.feedback.alternatives = params.get('alternatives')
+        user.feedback.improve = params.get('improve')
+        if params.get('feedback'):
+            user.feedback.submitted = True
+            subject = "User submitted feedback"
+            body = "User %s (%s %s) submitted feedback\n" % \
+                (user.email, user.first_name, user.last_name)
+            for key, value in user.feedback.as_dict().items():
+                body += "%s: %s\n" % (key, value)
+            send_email(subject, body, config.NOTIFICATION_EMAIL['all'])
+        user.save()
         return {}
 
     if action == 'update_password':
@@ -479,23 +477,19 @@ def update_user(request):
 
     # change status
     if change_status and change_status in ['pending', 'confirmed']:
-        print change_status
-        with user.lock_n_load():
-            print user.status
-            if user.status == 'pending':
-                user.activation_date = time()
-            user.status = change_status
-            user.save()
+        if user.status == 'pending':
+            user.activation_date = time()
+        user.status = change_status
+        user.save()
         return OK
 
     # make or revent admin role
     if grant_admin and grant_admin in ["0", "1"]:
-        with user.lock_n_load():
-            if grant_admin == "1":
-                user.role = 'Admin'
-            elif grant_admin == "0":
-                user.role = ''
-            user.save()
+        if grant_admin == "1":
+            user.role = 'Admin'
+        elif grant_admin == "0":
+            user.role = ''
+        user.save()
         log.debug("will now save (make or revert)")
         return OK
 
@@ -505,10 +499,9 @@ def update_user(request):
             raise RequiredParameterMissingError("days")
         if not user.plans:
             raise BadRequestError("User doesn't have any plans.")
-        with user.lock_n_load():
-            user.plans[-1].extend(float(days))
-            user.save()
-            return OK
+        user.plans[-1].extend(float(days))
+        user.save()
+        return OK
 
     # create and assign custom enterprise plan
     if action == "assign_enterprise_plan":
@@ -954,12 +947,11 @@ def confirm(request):
 
     token = get_secure_rand_token()
     key = encrypt("%s:%s" % (token, user.email), config.SECRET)
-    with user.lock_n_load():
-        user.password_set_token = token
-        user.password_set_token_created = time()
-        user.password_set_user_agent = request.user_agent
-        log.debug("will now save (register)")
-        user.save()
+    user.password_set_token = token
+    user.password_set_token_created = time()
+    user.password_set_user_agent = request.user_agent
+    log.debug("will now save (register)")
+    user.save()
 
     return HTTPFound('/set_password?key=%s' % key)
 
@@ -983,12 +975,11 @@ def forgot_password(request):
         raise MethodNotAllowedError()
 
     token = get_secure_rand_token()
-    with user.lock_n_load():
-        user.password_reset_token = token
-        user.password_reset_token_created = time()
-        user.password_reset_token_ip_addr = ip_from_request(request)
-        log.debug("will now save (forgot)")
-        user.save()
+    user.password_reset_token = token
+    user.password_reset_token_created = time()
+    user.password_reset_token_ip_addr = ip_from_request(request)
+    log.debug("will now save (forgot)")
+    user.save()
 
     subject = config.RESET_PASSWORD_EMAIL_SUBJECT
     body = config.RESET_PASSWORD_EMAIL_BODY
@@ -1049,9 +1040,8 @@ def reset_password(request):
             raise RequiredParameterMissingError('password')
         # change password
         user.set_password(password)
-        with user.lock_n_load():
-            user.password_reset_token_created = 0
-            user.save()
+        user.password_reset_token_created = 0
+        user.save()
         reissue_cookie_session(request, email)
         return OK
     raise BadRequestError("Bad method %s" % request.method)
@@ -1098,25 +1088,24 @@ def set_password(request):
             raise RequiredParameterMissingError('password')
         # set password
         user.set_password(password)
-        with user.lock_n_load():
-            user.status = 'confirmed'
-            user.activation_date = time()
-            user.password_set_token = ""
-            selected_plan = user.selected_plan
-            user.selected_plan = ''
-            user.last_login = time()
+        user.status = 'confirmed'
+        user.activation_date = time()
+        user.password_set_token = ""
+        selected_plan = user.selected_plan
+        user.selected_plan = ''
+        user.last_login = time()
 
-            # activate trial
-            plan = Plan()
-            plan.title = 'Startup'
-            plan.machine_limit = 20
-            plan.started = time()
-            plan.expiration = time() + 60 * 60 * 24 * 15
-            plan.isTrial = True
-            user.plans = []
-            user.plans.append(plan)
+        # activate trial
+        plan = Plan()
+        plan.title = 'Startup'
+        plan.machine_limit = 20
+        plan.started = time()
+        plan.expiration = time() + 60 * 60 * 24 * 15
+        plan.isTrial = True
+        user.plans = []
+        user.plans.append(plan)
 
-            user.save()
+        user.save()
 
         body = "one step closer to world domination!\n%s/%s confirmed" \
             % (get_users_count(confirmed=True), get_users_count())

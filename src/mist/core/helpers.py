@@ -27,7 +27,6 @@ from base64 import urlsafe_b64encode
 
 from pyramid.view import view_config as pyramid_view_config
 
-import mist.core.model
 from mist.core import config
 from mist.core.exceptions import *
 from mist.io.helpers import amqp_subscribe, amqp_publish
