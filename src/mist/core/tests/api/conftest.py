@@ -1,4 +1,5 @@
 import pytest
+import requests
 
 from mist.io.tests import config
 
@@ -96,3 +97,24 @@ def user_with_empty_password(request):
             _user.save()
     request.addfinalizer(fin)
     return _user
+
+
+@pytest.fixture(scope='module')
+def valid_api_token(request):
+    _mist_core = mist_core()
+    _email = email()
+    _password = password1()
+    response = _mist_core.check_auth(email=_email, password=_password).post()
+    assert response.status_code == requests.codes.ok, response.content
+    assert response.json().get('token', None) is not None
+    assert response.json().get('id', None) is not None
+    api_token = response.json().get('token', None)
+    api_token_id = response.json().get('id', None)
+
+    def fin():
+        response = _mist_core.revoke_token(api_token=api_token,
+                                           api_token_id=api_token_id).delete()
+        assert response.status_code == requests.codes.ok
+
+    request.addfinalizer(fin)
+    return api_token
