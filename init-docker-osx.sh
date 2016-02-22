@@ -11,6 +11,6 @@ SUBNET=`echo $GATEWAY|rev|sed s/1/0/|rev`
 grep -v $SRC /etc/exports > exports && echo $SRC -network $SUBNET -mask 255.255.255.0 -alldirs -mapall=501:20 >> exports
 sudo mv exports /etc/exports && sudo nfsd restart
 docker-machine ssh default sudo /usr/local/etc/init.d/nfs-client restart
-docker-machine ssh default sudo mkdir -p /mist.core
+docker-machine ssh default sudo mkdir -p /mist.core /data/mongodb
 docker-machine ssh default sudo mount $GATEWAY:$SRC /mist.core
 eval $(docker-machine env default)
