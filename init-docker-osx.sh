@@ -13,3 +13,4 @@ sudo mv exports /etc/exports && sudo nfsd restart
 docker-machine ssh default sudo /usr/local/etc/init.d/nfs-client restart
 docker-machine ssh default sudo mkdir -p /mist.core
 docker-machine ssh default sudo mount $GATEWAY:$SRC /mist.core
+eval $(docker-machine env default)

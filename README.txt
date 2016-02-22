@@ -113,6 +113,7 @@ https://cloud.google.com/sdk/#linux
 
 Authenticate with your mist.io email to get pull access to the fullstack image
 
+    gcloud auth login
     gcloud docker -a
 
 Pull the latest fullstack image
