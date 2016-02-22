@@ -47,7 +47,7 @@ def test_005_add_key(pretty_print, cache, mist_core, valid_api_token):
     assert response.status_code == requests.codes.ok, response.content
     response = mist_core.list_keys(api_token=valid_api_token).get()
     assert response.status_code == requests.codes.ok, response.content
-    script = get_keys_with_name(cache.get('keys_tests/key_id', ''),
+    script = get_keys_with_id(cache.get('keys_tests/key_id', ''),
                                 json.loads(response.content))
     assert len(script) > 0, "Key was added through the api but is not " \
                             "visible in the list of keys"
@@ -64,7 +64,7 @@ def test_006_add_key_with_duplicate_id(pretty_print, cache, mist_core,
 
 
 def test_007_edit_key(pretty_print, cache, mist_core, valid_api_token):
-    response = mist_core.list_keys().get()
+    response = mist_core.list_keys(api_token=valid_api_token).get()
     assert response.status_code == requests.codes.ok, response.content
     new_key_id = get_random_key_id(json.loads(response.content))
     response = mist_core.edit_key(id=cache.get('keys_tests/key_id', ''),
@@ -73,7 +73,7 @@ def test_007_edit_key(pretty_print, cache, mist_core, valid_api_token):
     assert response.status_code == requests.codes.ok, response.content
     response = mist_core.list_keys(api_token=valid_api_token).get()
     assert response.status_code == requests.codes.ok, response.content
-    script = get_keys_with_name(new_key_id,
+    script = get_keys_with_id(new_key_id,
                                 json.loads(response.content))
     assert len(script) > 0, "Key was added through the api but is not " \
                             "visible in the list of keys"
@@ -141,9 +141,9 @@ def test_014_add_second_key_and_set_default(pretty_print, cache, mist_core,
                                  private=private_key,
                                  api_token=valid_api_token).put()
     assert response.status_code == requests.codes.ok, response.content
-    response = mist_core.list_keys().get()
+    response = mist_core.list_keys(api_token=valid_api_token).get()
     assert response.status_code == requests.codes.ok, response.content
-    script = get_keys_with_name(cache.get('keys_tests/other_key_id', ''),
+    script = get_keys_with_id(cache.get('keys_tests/other_key_id', ''),
                                 json.loads(response.content))
     assert len(script) > 0, "Key was added through the api but is not " \
                             "visible in the list of keys"
@@ -153,7 +153,7 @@ def test_014_add_second_key_and_set_default(pretty_print, cache, mist_core,
     assert response.status_code == requests.codes.ok, response.content
     response = mist_core.list_keys(api_token=valid_api_token).get()
     assert response.status_code == requests.codes.ok, response.content
-    script = get_keys_with_name(cache.get('keys_tests/other_key_id', ''),
+    script = get_keys_with_id(cache.get('keys_tests/other_key_id', ''),
                                 json.loads(response.content))
     assert len(script) > 0, "Key was added through the api but is not " \
                             "visible in the list of keys"
