@@ -3,12 +3,16 @@ MAINTAINER mist.io <support@mist.io>
 
 ENV DEBIAN_FRONTEND noninteractive
 
+# Add nodejs repos
+RUN curl -sL https://deb.nodesource.com/setup_5.x | bash
+
 # Install apt dependencies & clean them up
 RUN apt-get update -y && \
     apt-get install -y python-dev build-essential git erlang erlang-nox libvirt-bin libvirt-dev libpcre3 libpcre3-dev && \
     apt-get install -y libffi-dev libssl-dev telnet libcairo2 libcairo2-dev python-cairo pkg-config && \
-    apt-get install -y memcached rabbitmq-server mongodb-server haproxy nginx && \
-    apt-get install -y htop vim && \
+    apt-get install -y memcached rabbitmq-server mongodb-server nginx && \
+    apt-get install -y htop vim less nodejs && \
+    npm install -g bower grunt-cli && \
     rm -rf /etc/uwsgi/* && \
     rm -rf /var/lib/apt/lists/* && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
@@ -23,10 +27,10 @@ RUN chmod 700 /root/.ssh/id_rsa && \
     chown -R root:root /root/.ssh && \
     ssh-keyscan -H github.com > /root/.ssh/known_hosts
 
-# Get the source
-RUN git clone git@github.com:mistio/mist.core.git --recursive /mist.core && \
-    cd /mist.core && \
-    git submodule update
+# Get the source, get js deps, minify js & css
+RUN git clone git@github.com:mistio/mist.core.git --recursive /mist.core
+
+RUN cd /mist.core && git submodule update && npm install && bower install --allow-root && grunt
 
 # Install Graphite in virtualenv
 ADD graphite-requirements.txt /graphite-requirements.txt
@@ -65,5 +69,10 @@ RUN virtualenv core.env && \
     /core.env/bin/pip install -e /mist.core/src/mist.io && \
     /core.env/bin/pip install -e /mist.core
 
-# Configure supervisor
 ADD supervisord.conf /etc/supervisord.conf
+ADD nginx.conf /etc/nginx/nginx.conf
+
+EXPOSE 80
+EXPOSE 25826
+
+CMD service nginx start && ( supervisord -c /mist.core/conf/supervisord.conf | supervisord ) && /bin/bash

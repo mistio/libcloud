@@ -16,7 +16,7 @@ eggs in the system's Python.
 
 To install the basic requirements in a Debian based distro do:
 
-    sudo aptitude install python-dev build-essential git erlang libpcre3 libpcre3-dev 
+    sudo aptitude install python-dev build-essential git erlang libpcre3 libpcre3-dev
 
 If you wish to install it in a virtual environment you'll also need:
 
@@ -76,7 +76,7 @@ is in src/mist/core/views.py, function login().
 Mist.core comes with two web servers, uwsgi for production environments and
 paster for development. By default, when you start supervisord it brings online
 the production version. To go into development mode you have to stop uwsgi
-and start paster in the foreground. To do that: 
+and start paster in the foreground. To do that:
 
     ./bin/supervisorctl stop uwsgi
     ./bin/paster serve development.ini --reload
@@ -85,14 +85,43 @@ With the --reload flag, whenever there are changes in Python code and templates
 the server will automatically restart to load the new version. Changes in css
 and javascript don't need a restart to show up. For the moment this only works
 for changes in mist.core and not in mist.io. For the latter case you'll need to
-manually stop paster with CTRL+C and then restart it.  
+manually stop paster with CTRL+C and then restart it.
 
-To visit the service, point your browser and to http://127.0.0.1:6543 were you 
-should see the landing page. Login with the credentials mentiond above. 
+To visit the service, point your browser and to http://127.0.0.1:6543 were you
+should see the landing page. Login with the credentials mentiond above.
 
 To completely shutdown everything do:
 
     ./bin/supervisorctl shutdown
+
+
+Docker Development Installation
+===================================
+
+You need Docker running in your machine. If you're running OS X, the following
+command should get you rolling
+
+    ./init-docker-osx.sh
+
+It will install Docker & gcloud dependencies using brew and will then create a
+Docker host VM using xhyve, with 2GB RAM & 40 GB disk. It will also mount your
+current working mist.core source directory to the Docker VM using NFS at
+/mist.core
+
+If you're running Linux you'll need to install Docker and gcloud on your own
+https://cloud.google.com/sdk/#linux
+
+Authenticate with your mist.io email to get pull access to the fullstack image
+
+    gcloud docker -a
+
+Pull the latest fullstack image
+
+    docker pull gcr.io/mist-ops/fullstack
+
+Start the full stack mist container
+
+    docker run -it -p 80:80 -v /mist.core:/mist.core gcr.io/mist-ops/fullstack
 
 
 Kubernetes Development Installation
