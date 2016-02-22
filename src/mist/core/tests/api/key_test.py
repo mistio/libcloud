@@ -1,7 +1,8 @@
 import json
 import requests
 
-from mist.io.tests.api.keys_test import private_key, public_key, get_random_key_id, get_keys_with_id
+from mist.io.tests.api.keys_test import private_key, public_key, \
+    get_random_key_id, get_keys_with_id
 
 
 def test_001_list_keys(pretty_print, mist_core, valid_api_token):
@@ -173,4 +174,21 @@ def test_015_set_default_key_with_wrong_key_id(pretty_print, cache, mist_core,
 def test_016_test_generate_keypair(pretty_print, mist_core, valid_api_token):
     response = mist_core.generate_keypair(api_token=valid_api_token).post()
     assert response.status_code == requests.codes.ok, response.content
+    print "Success!!!"
+
+
+def test_017_delete_key(pretty_print, cache, mist_core, valid_api_token):
+    response = mist_core.delete_key(
+        key_id=cache.get('keys_tests/key_id', ''), api_token=valid_api_token).delete()
+    assert response.status_code == requests.codes.ok, response.content
+    response = mist_core.delete_key(
+        key_id=cache.get('keys_tests/other_key_id', ''), api_token=valid_api_token).delete()
+    assert response.status_code == requests.codes.ok, response.content
+    print "Success!!!"
+
+
+def test_018_delete_key(pretty_print, cache, mist_core, valid_api_token):
+    response = mist_core.delete_key(
+        key_id=cache.get('keys_tests/other_key_id', '')[:-2], api_token=valid_api_token).delete()
+    assert response.status_code == requests.codes.not_found, response.content
     print "Success!!!"
