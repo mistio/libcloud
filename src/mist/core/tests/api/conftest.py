@@ -1,38 +1,10 @@
-import pytest
 import requests
 
-from mist.io.tests import config
+from mist.io.tests.api.conftest import *
 
 from mist.core.tests.api.core import MistCoreApi
 
 from mist.core.helpers import get_secure_rand_token, user_from_email
-
-
-@pytest.fixture
-def pretty_print(request):
-    print "\n============================================================"
-    print " ".join([word.capitalize() for word in request.function.__name__.split('_')])
-
-    def fin():
-        print "\n============================================================"
-
-    request.addfinalizer(fin)
-    return 'bla'
-
-
-@pytest.fixture
-def email():
-    return config.EMAIL
-
-
-@pytest.fixture
-def password1():
-    return config.PASSWORD1
-
-
-@pytest.fixture
-def password2():
-    return config.PASSWORD2
 
 
 @pytest.fixture
