@@ -1,6 +1,8 @@
 #!/bin/bash
 which gcloud || ( curl https://sdk.cloud.google.com | bash && exec -l $SHELL && gcloud init )
 brew install docker-machine-driver-xhyve
+sudo chown root:wheel $(brew --prefix)/opt/docker-machine-driver-xhyve/bin/docker-machine-driver-xhyve
+sudo chmod u+s $(brew --prefix)/opt/docker-machine-driver-xhyve/bin/docker-machine-driver-xhyve
 docker-machine inspect default || docker-machine create -d xhyve --xhyve-cpu-count=2 --xhyve-memory-size=2048 --xhyve-disk-size=40000 --xhyve-experimental-nfs-share default
 IP=`docker-machine inspect -f '{{prettyjson .Driver.IPAddress}}' default|sed s/\"//g`
 SRC=`pwd`
