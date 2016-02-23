@@ -327,3 +327,74 @@ def test_021_delete_script(pretty_print, cache, mist_core, valid_api_token):
     assert response.status_code == requests.codes.ok, response.content
     print "Success!!!"
 
+
+def test_022_delete_multiple_scripts_with_wrong_api_token(pretty_print, cache,
+                                                          mist_core,
+                                                          valid_api_token):
+    response = mist_core.delete_scripts(api_token='00' + valid_api_token[:-2],
+                                        script_ids=[]).delete()
+    assert response.status_code == requests.codes.unauthorized, response.content
+    print "Success!!!"
+
+
+def test_023_delete_multiple_scripts_with_no_script_ids(pretty_print, cache,
+                                                        mist_core,
+                                                        valid_api_token):
+    response = mist_core.delete_scripts(api_token=valid_api_token,
+                                        script_ids=[]).delete()
+    assert response.status_code == requests.codes.bad_request, response.content
+    print "Success!!!"
+
+
+def test_024_delete_multiple_wrong_script_ids(pretty_print, cache,
+                                              mist_core,
+                                              valid_api_token):
+    response = mist_core.delete_scripts(api_token=valid_api_token,
+                                        script_ids=['bla', 'bla2']).delete()
+    assert response.status_code == requests.codes.not_found, response.content
+    print "Success!!!"
+
+
+def test_025_delete_multiple_scripts(pretty_print, cache,
+                                     mist_core,
+                                     valid_api_token):
+    script_ids = [cache.get('script_tests/bash_script_id', ''),
+                  cache.get('script_tests/bash_script_id', '')]
+    # add 3 more scripts and then delete them along with the scripts
+    # created previously
+    for i in range(3):
+        response = mist_core.list_scripts(api_token=valid_api_token).get()
+        assert response.status_code == requests.codes.ok, response.content
+        new_script_name = get_random_script_name(json.loads(response.content))
+        response = mist_core.add_script(api_token=valid_api_token,
+                                        name=new_script_name,
+                                        location_type='inline',
+                                        exec_type='executable',
+                                        script=bash_script).post()
+        assert response.status_code == requests.codes.ok, response.content
+        response = mist_core.list_scripts(api_token=valid_api_token).get()
+        assert response.status_code == requests.codes.ok, response.content
+        script = get_scripts_with_name(new_script_name,
+                                       json.loads(response.content))
+        assert len(script) > 0, \
+            "Script was added but is not visible in the list of scripts"
+        script_ids.append(script[0]['script_id'])
+
+    script_ids.append('bla')
+    script_ids.append('bla2')
+
+    script_ids.append(cache.get('script_tests/ansible_script_id', ''))
+    script_ids.append(cache.get('script_tests/ansible_script_id', ''))
+
+    response = mist_core.delete_scripts(api_token=valid_api_token,
+                                        script_ids=script_ids).delete()
+    assert response.status_code == requests.codes.ok, response.content
+    report = json.loads(response.content)
+    for script_id in script_ids:
+        if 'bla' not in script_id:
+            assert report.get(script_id, '') == 'deleted', report
+        if 'bla' in script_id:
+            assert report.get(script_id, '') == 'not_found', report
+
+    print "Success!!!"
+
