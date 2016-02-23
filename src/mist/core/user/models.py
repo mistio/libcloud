@@ -3,7 +3,6 @@ import mongoengine as me
 from mongoengine import DoesNotExist
 
 from pymongo import MongoClient
-from memcache import Client as MemcacheClient
 from passlib.context import CryptContext
 from bson.dbref import DBRef
 
@@ -108,7 +107,7 @@ class Feedback(me.EmbeddedDocument):
 
 
 
-class Plan(me.Document):
+class Plan(me.EmbeddedDocument):
     title = me.StringField()
     isTrial = me.BooleanField()
     machine_limit = me.IntField()
@@ -210,7 +209,7 @@ class User(me.Document):
     clouds = me.ListField(me.ReferenceField(Cloud)) # make_field(Clouds)()
     last_name = HtmlSafeStrField()
     feedback = me.EmbeddedDocumentField(Feedback)
-    plans = me.MapField(field=me.ReferenceField(Plan))
+    plans = me.EmbeddedDocumentListField(Plan)
     rules = me.MapField(field=me.ReferenceField(Rule)) # make_field(Rules)()
     metrics = me.MapField(field=me.ReferenceField(Metric))
 

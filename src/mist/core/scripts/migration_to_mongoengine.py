@@ -64,12 +64,11 @@ def migrate_users():
             new_metric.save()
             new_user.metrics[metric_id] = new_metric
 
-        for plan_id in user.plans:
-            plan = user.plans[plan_id].as_dict()
+        for plan in user.plans:
+            plan = plan.as_dict()
             new_plan = Plan(**plan)
-            new_plan.id = plan_id
             new_plan.save()
-            new_user.plans[plan_id] = new_plan
+            new_user.plans.append(new_plan)
 
         for social_auth_user_id in user.social_auth_users:
             social_auth_user = user.social_auth_users[social_auth_user_id].as_dict()
