@@ -13,7 +13,7 @@ import mist.core.helpers
 # from mist.core.model import OldScript, User2UUID
 
 from mist.core.script.models import Script
-from mist.core.cloud.models import Cloud
+from mist.core.cloud.models import Cloud, Machine
 from mist.core.keypair.models import Keypair
 from mist.core.rule.models import Rule
 from mist.core.exceptions import UserNotFoundError

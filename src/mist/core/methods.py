@@ -486,7 +486,6 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
     if promo:
         new_plan.promo_code = promo.code
         user.promo_codes.remove(promo.code)
-    new_plan.save()
     user.plans.append(new_plan)
     user.save()
     trigger_session_update(user.email, ['monitoring'])
