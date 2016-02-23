@@ -84,9 +84,9 @@ def valid_api_token(request):
     api_token_id = response.json().get('id', None)
 
     def fin():
-        response = _mist_core.revoke_token(api_token=api_token,
-                                           api_token_id=api_token_id).delete()
-        assert response.status_code == requests.codes.ok
+        _response = _mist_core.revoke_token(api_token=api_token,
+                                            api_token_id=api_token_id).delete()
+        assert _response.status_code == requests.codes.ok, _response.content
 
     request.addfinalizer(fin)
     return api_token
