@@ -1762,15 +1762,18 @@ def delete_script(request):
 
 @view_config(route_name='scripts', request_method='DELETE', renderer='json')
 def delete_scripts(request):
+    """
+    Delete multiple scripts.
+    ---
+    script_ids:
+      in: body
+      required: true
+      type: list
+    """
     user = user_from_request(request)
     params = params_from_request(request)
-    script_ids = []
-    for param in params:
-        if re.match('script_id\d+$', param) is None:
-            raise BadRequestError('All script id parameters must be in '
-                                  'script_id\d+ format')
-        script_ids.append(params[param])
-    if len(script_ids) == 0:
+    script_ids = params.get('script_ids', [])
+    if type(script_ids) != list or len(script_ids) == 0:
         raise RequiredParameterMissingError('No script ids provided')
     # remove duplicate ids if there are any
     script_ids = sorted(script_ids)
