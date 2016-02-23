@@ -8,6 +8,8 @@ from mist.core.helpers import get_rand_token
 
 
 def migrate_users():
+    Cloud.drop_collection()
+    User.drop_collection()
     users = get_all_users()
     unique_cloud_ids = []
     for user in users:
