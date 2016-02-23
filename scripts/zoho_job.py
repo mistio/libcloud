@@ -55,7 +55,42 @@ EVENTS = {
 
 #Users to be exluded
 EXCLUDED = {
-
+    'clopy@mist.io',
+    'tester.mist.io@gmail.com',
+    'muzurakis@gmail.com',
+    'clopy@unweb.me',
+    'mgogoulos@gmail.com',
+    'mgogoulos@mist.io',
+    'mgogoulos@unweb.me',
+    'commixon@gmail.com',
+    'bluebusforever@gmail.com',
+    'loukasc@mist.io',
+    'youtsop@gmail.com',
+    'gtsop.junk@gmail.com',
+    'dimrozakis@gmail.com',
+    'dimrozakis@mist.io',
+    'dr@mist.io',
+    'screwdriver@riseup.net',
+    'zorid@riseup.net',
+    'igua@riseup.net',
+    'el06077@mail.ntua.gr',
+    'demo@mist.io',
+    'cpsaltis@mist.io',
+    'chpsaltis@gmail.com',
+    'ananos.priv@mist.io',
+    'ananos@cc.ece.ntua.gr',
+    'ananos@ece.ntua.gr',
+    'ananos@cslab.ece.ntua.gr',
+    'ananos@unweb.me',
+    'ananos@mist.io',
+    'dimo@unweb.me',
+    'dimo@mist.io',
+    'dimo@timebit.io',
+    'dimo@indy.gr',
+    'gtsop@mist.io',
+    'd@tsiou.gr',
+    'info@peroulaki.gr',
+    'pr.tester.mist.io@gmail',
 }
 
 USERS = []
@@ -80,6 +115,13 @@ def getRecordbyEmail(email):
     return crm.search_records('Email', email, selectColumns='contacts(First Name,Last Name,Email,Action Score,Events)')
 
 
+def clear_str(text):
+    for ch in [",`*_{}[]()>+-!$?"]:
+        if ch in text:
+            text = text.replace(ch,"")
+    return text
+
+
 def push_people(pushall=False):
     count = 0
     started = time.time()
@@ -87,7 +129,10 @@ def push_people(pushall=False):
     for user in get_all_users():
         if pushall:
             try:
-                push_user(user,pushall)
+                if not user.email in EXCLUDED:
+                    push_user(user,pushall)
+                else:
+                    continue
             except Exception as exc:
                 log.error("Exception while pushing people info: %r", exc)
                 continue
@@ -97,7 +142,7 @@ def push_people(pushall=False):
                 push_user(user)
                 count += 1
 
-    if ACCOUNTS and (len(ACCOUNTS) < 100):
+    if ACCOUNTS and (len(ACCOUNTS) <= 100):
         crm.insert_records('Accounts', ACCOUNTS)
         
     elif ACCOUNTS and (len(ACCOUNTS) > 100):
@@ -106,14 +151,20 @@ def push_people(pushall=False):
             crm.insert_records('Accounts', accounts, {'duplicateCheck':'2'})
     log.info("Accounts: Pushed info for %d users in %.2f seconds.",
              count, time.time() - started)
+    zoho_accounts = []
+    for y in range (1, 200001, 200):
+        tmp_accounts = crm.get_records('(Account Name,Account Site)', {'fromIndex':y,'toIndex':y+199})
+        if tmp_accounts == []:
+           break
+        for tmp_account in tmp_accounts:
+            zoho_accounts.append(tmp_account)
 
-    zoho_accounts = crm.get_records('(Account Name,Account Site)')
     for zoho_account in zoho_accounts:
         for contact in NEW_CONTACTS:
-            if zoho_account['Account Name'] == contact['First Name'] + ' ' + contact['Last Name']:
+            if zoho_account['Account Site'] == contact['Email']:
                 contact['ACCOUNTID'] = zoho_account['ACCOUNTID']
 
-    if NEW_CONTACTS and (len(NEW_CONTACTS) < 100):
+    if NEW_CONTACTS and (len(NEW_CONTACTS) <= 100):
         crm.insert_records('Contacts', NEW_CONTACTS)
     elif NEW_CONTACTS and (len(NEW_CONTACTS) > 100):
         splitlist = [NEW_CONTACTS[x:x+100] for x in range(0, len(NEW_CONTACTS),100)]
@@ -128,12 +179,12 @@ def push_user(user,pushall=False):
     if not user.first_name:
         first_name = '.'
     else:
-        first_name = user.first_name
+        first_name = clear_str(user.first_name)
 
     if not user.last_name:
         last_name = '.'
     else:
-        last_name = user.last_name
+        last_name = clear_str(user.last_name)
 
     try:
         plan = user.plans.get_curr_plan().title
