@@ -1842,55 +1842,7 @@ def add_cronjob_entry(request):
 
     user = user_from_request(request)
     params = params_from_request(request)
-    pget = params.get
-
-    # Prepare data
-    CronjobType = UserPeriodicTask.UserCrontab if pget('cronjob_type','') =='crontab' else UserPeriodicTask.UserInterval
-
-    pt_args = {k: v for k, v in params.items() if k in UserPeriodicTask.api_fields}
-
-    if pget('action'):
-        pt_args.update({
-            'task': 'mist.core.tasks.group_machines_actions',
-            'args': [user.email, pget('action'), pget('machines_per_cloud')],
-        })
-    else:
-        pt_args.update({
-            'task': 'mist.core.tasks.group_run_script',
-            'args': [user.email, pget('script_id'), pget('machines_per_cloud')],
-        })
-
-    pt_args.update({
-        'user': user.email,
-        'kwargs': {},
-        'enabled': pget('enabled'),
-        'run_immediately': pget('run_immediately')
-        })
-    if pget('cronjob_type') == 'crontab' or pget('cronjob_type') == 'interval':
-        cronj_entry = json.loads(pget('cronjob_entry','[]'))
-        pt_args.update({pget('cronjob_type',''): CronjobType(**cronj_entry),
-                       'expires': pget('expires')})
-    elif pget('cronjob_type') == 'one_off':
-        future_date = pget('cronjob_entry')
-        future_d = datetime.strptime(future_date, '%Y-%m-%d %H:%M:%S')
-        delta = future_d - datetime.now()
-        expires_datetime = datetime.now()+delta+timedelta(minutes=1)
-        pt_args.update({'interval': CronjobType(**{'period': 'seconds','every': delta.seconds}),
-                        'expires': expires_datetime.strftime('%Y-%m-%d %H:%M:%S')
-                        })
-
-    ptask = UserPeriodicTask(**pt_args)
-
-    # Check if the action succeeded
-    try:
-        ptask.save()
-    except ValidationError as e:
-        request.response.status = 400  # Bad Request
-        return {"msg": e.message, "errors": e.to_dict()}
-    except NotUniqueError:
-        raise CronjobNameExistsError
-    except OperationError:
-        raise CronjobOperationError
+    ptask = mist.core.methods.add_cronjob_entry(user, params)
     return ptask
 
 
@@ -2014,63 +1966,8 @@ def edit_cronjob_entry(request):
 
     user = user_from_request(request)
     params = params_from_request(request)
-    pget = params.get
     cronjob_id = request.matchdict['cronjob_id']
-
-    # Check if entry exists
-    try:
-        ptask = UserPeriodicTask.objects.get(id=cronjob_id)
-    except UserPeriodicTask.DoesNotExist:
-        raise PeriodicTaskNotFound
-
-    # Check if the user is authorized
-    user_ptasks = UserPeriodicTask.objects(user=user.email)
-    if ptask not in user_ptasks:
-        raise PeriodicTaskAuthorizationFailure
-
-    # Prepare data
-    CronjobType = UserPeriodicTask.UserCrontab if pget('cronjob_type','') == 'crontab' else UserPeriodicTask.UserInterval
-
-    pt_args = {k: v for k, v in params.items() if k in UserPeriodicTask.api_fields}
-
-    if pget('name'):
-        pt_args.update({'name': pget('name')})
-    if pget('description'):
-        pt_args.update({'description': pget('description')})
-    if pget('enabled'):
-        pt_args.update({'enabled': pget('enabled')})
-    if pget('run_immediately'):
-        pt_args.update({'run_immediately': pget('run_immediately')})
-    if pget('expires'):
-       pt_args.update({'expires': pget('expires')})
-
-    if pget('action') or pget('machines_per_cloud'):
-        pt_args.update({'args': [user.email, pget('action', ptask.action),
-                                pget('machines_per_cloud', ptask.machines_per_cloud)]})
-    if pget('script_id') or pget('machines_per_cloud'):
-        pt_args.update({'args': [user.email, pget('script_id', ptask.script_id),
-                                pget('machines_per_cloud', ptask.machines_per_cloud)]})
-
-    if pget('cronjob_type') == 'crontab':
-        cronj_entry = json.loads(pget('cronjob_entry','[]'))
-        pt_args.update({'interval': None, 'crontab': CronjobType(**cronj_entry),
-                        'expires': pget('expires')})
-    elif pget('cronjob_type') == 'interval':
-        cronj_entry = json.loads(pget('cronjob_entry','[]'))
-        pt_args.update({'crontab': None, 'interval': CronjobType(**cronj_entry),
-                        'expires': pget('expires')})
-    elif pget('cronjob_type') == 'one_off':
-        future_date = pget('cronjob_entry')
-        future_d = datetime.strptime(future_date, '%Y-%m-%d %H:%M:%S')
-        delta = future_d - datetime.now()
-        expires_datetime = datetime.now()+delta+timedelta(minutes=1)
-        pt_args.update({'crontab': None, 'interval': CronjobType(**{'period': 'seconds', 'every': delta.seconds}),
-                        'expires': expires_datetime.strftime('%Y-%m-%d %H:%M:%S')})
-    try:
-        ptask.update_validate(pt_args)
-    except ValidationError as e:
-        request.response.status = 400  # Bad Request
-        return {"msg": e.message, "errors": e.to_dict()}
+    ptask = mist.core.methods.edit_cronjob_entry(user, cronjob_id, params)
     return ptask
 
 
