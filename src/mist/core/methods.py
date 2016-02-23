@@ -22,6 +22,9 @@ import datetime
 from time import time
 
 import stripe
+from mongoengine import ValidationError, NotUniqueError, OperationError
+
+
 
 from mist.core import config
 from mist.core.helpers import send_email, log_event, choose_monitor_server
@@ -43,6 +46,10 @@ from mist.core.exceptions import InternalServerError
 from mist.core.exceptions import ConflictError
 from mist.core.exceptions import ScriptNotFoundError
 from mist.core.exceptions import ScriptNameExistsError
+from mist.core.exceptions import CronjobNameExistsError
+from mist.core.exceptions import CronjobOperationError
+from mist.core.exceptions import PeriodicTaskAuthorizationFailure
+from mist.core.exceptions import PeriodicTaskNotFound
 
 import mist.io.methods
 from mist.io.methods import ssh_command
@@ -63,6 +70,9 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
                     datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
+
+from mist.io.exceptions import BadRequestError
+from mist.core.cronjobs.models import UserPeriodicTask
 
 
 def enable_monitoring(user, cloud_id, machine_id,
@@ -1462,3 +1472,130 @@ def fetch_xml_field(route, xml_fragment):
             for element in elements:
                 texts += fetch_xml_field(next_route, element)
         return texts
+
+
+def add_cronjob_entry(user, params):
+    """Add an entry to user cronjobs in the db"""
+
+    # Prepare data
+    CronjobType = UserPeriodicTask.UserCrontab \
+        if params.get('cronjob_type','') =='crontab' \
+        else UserPeriodicTask.UserInterval
+
+    pt_args = {k: v for k, v in params.items()
+               if k in UserPeriodicTask.api_fields}
+
+    if params.get('action'):
+        pt_args.update({
+            'task': 'mist.core.tasks.group_machines_actions',
+            'args': [user.email, params.get('action'),
+                     params.get('machines_per_cloud')],
+        })
+    else:
+        pt_args.update({
+            'task': 'mist.core.tasks.group_run_script',
+            'args': [user.email, params.get('script_id'),
+                     params.get('machines_per_cloud')],
+        })
+
+    pt_args.update({
+        'user': user.email,
+        'kwargs': {},
+        'enabled': params.get('enabled'),
+        'run_immediately': params.get('run_immediately')
+        })
+    if params.get('cronjob_type') == 'crontab' \
+            or params.get('cronjob_type') == 'interval':
+        cronj_entry = json.loads(params.get('cronjob_entry','[]'))
+        pt_args.update({params.get('cronjob_type',''): CronjobType(**cronj_entry),
+                       'expires': params.get('expires')})
+    elif params.get('cronjob_type') == 'one_off':
+        future_date = params.get('cronjob_entry')
+        future_d = datetime.datetime.strptime(future_date, '%Y-%m-%d %H:%M:%S')
+        delta = future_d - datetime.datetime.now()
+        expires_datetime = \
+            datetime.datetime.now()+delta+datetime.timedelta(minutes=1)
+        pt_args.update({'interval': CronjobType(**{'period': 'seconds',
+                                                   'every': delta.seconds}),
+                        'expires': expires_datetime.strftime('%Y-%m-%d %H:%M:%S')
+                        })
+
+    ptask = UserPeriodicTask(**pt_args)
+
+    # Check if the action succeeded and saved
+    try:
+        ptask.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except NotUniqueError:
+        raise CronjobNameExistsError
+    except OperationError:
+        raise CronjobOperationError
+    return ptask
+
+
+def edit_cronjob_entry(user, cronjob_id, params):
+    """Edit a cronjob entry in the db"""
+
+    # Check if entry exists
+    try:
+        ptask = UserPeriodicTask.objects.get(id=cronjob_id)
+    except UserPeriodicTask.DoesNotExist:
+        raise PeriodicTaskNotFound
+
+    # Check if the user is authorized
+    user_ptasks = UserPeriodicTask.objects(user=user.email)
+    if ptask not in user_ptasks:
+        raise PeriodicTaskAuthorizationFailure
+
+    # Prepare data
+    CronjobType = UserPeriodicTask.UserCrontab \
+        if params.get('cronjob_type','') == 'crontab' \
+        else UserPeriodicTask.UserInterval
+
+    pt_args = {k: v for k, v in params.items()
+               if k in UserPeriodicTask.api_fields}
+
+    if params.get('name'):
+        pt_args.update({'name': params.get('name')})
+    if params.get('description'):
+        pt_args.update({'description': params.get('description')})
+    if params.get('enabled'):
+        pt_args.update({'enabled': params.get('enabled')})
+    if params.get('run_immediately'):
+        pt_args.update({'run_immediately': params.get('run_immediately')})
+    if params.get('expires'):
+       pt_args.update({'expires': params.get('expires')})
+
+    if params.get('action') or params.get('machines_per_cloud'):
+        pt_args.update({'args': [user.email, params.get('action', ptask.action),
+                                    params.get('machines_per_cloud',
+                                           ptask.machines_per_cloud)]})
+    if params.get('script_id') or params.get('machines_per_cloud'):
+        pt_args.update({'args': [user.email, params.get('script_id',
+                                                        ptask.script_id),
+                                params.get('machines_per_cloud',
+                                           ptask.machines_per_cloud)]})
+
+    if params.get('cronjob_type') == 'crontab':
+        cronj_entry = json.loads(params.get('cronjob_entry','[]'))
+        pt_args.update({'interval': None, 'crontab': CronjobType(**cronj_entry),
+                        'expires': params.get('expires')})
+    elif params.get('cronjob_type') == 'interval':
+        cronj_entry = json.loads(params.get('cronjob_entry','[]'))
+        pt_args.update({'crontab': None, 'interval': CronjobType(**cronj_entry),
+                        'expires': params.get('expires')})
+    elif params.get('cronjob_type') == 'one_off':
+        future_date = params.get('cronjob_entry')
+        future_d = datetime.datetime.strptime(future_date, '%Y-%m-%d %H:%M:%S')
+        delta = future_d - datetime.datetime.now()
+        expires_datetime = \
+            datetime.datetime.now()+delta+datetime.timedelta(minutes=1)
+        pt_args.update({'crontab': None, 'interval':
+            CronjobType(**{'period': 'seconds', 'every': delta.seconds}),
+                        'expires': expires_datetime.strftime('%Y-%m-%d %H:%M:%S')})
+    try:
+        ptask.update_validate(pt_args)
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    return ptask
