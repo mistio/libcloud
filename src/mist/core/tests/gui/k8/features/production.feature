@@ -49,14 +49,14 @@ Feature: Production
     And I wait for 4 seconds
     Then "k8testingmachine2" machine state should be "running" within 200 seconds
 
-#  @google_sso_signin
-#  Scenario: Production sign in testing with google oauth2
-#    Given I am not logged in to mist.core
-#    When I open the login popup
-#    Then I click the google button in the landing page popup
-#    Then I do the Google login
-#    And I wait for the links in homepage to appear
-#    Then I logout
+  @google_sso_signin
+  Scenario: Production sign in testing with google oauth2
+    Given I am not logged in to mist.core
+    When I open the login popup
+    Then I click the google button in the landing page popup
+    Then I do the Google login
+    And I wait for the links in homepage to appear
+    Then I logout
 #
 #  @github_sso_signin
 #  Scenario: Production sign in testing with google oauth2

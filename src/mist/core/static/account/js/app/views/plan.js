@@ -21,14 +21,14 @@ define('app/views/plan', ['app/views/templated'],
              */
 
             priceText: function() {
-                return this.plan.price != null ? '$' + this.plan.price + '/month' : '';
+                return this.plan.price != null ? '$' + this.plan.price + '/month' : 'Contact us';
             }.property('plan.price'),
 
 
             discountedPriceText: function() {
                 if (this.plan.promo) {
-                    var newPrice = Math.round(this.plan.price * (1 - (this.plan.promo.discount/100)));
-                    return '$' +  newPrice + '/month';
+                    var newPrice = Math.round(this.plan.price * (1 - (this.plan.promo.discount / 100)));
+                    return '$' + newPrice + '/month';
                 }
                 return '';
             }.property('plan.promo'),

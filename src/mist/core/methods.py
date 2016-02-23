@@ -23,6 +23,10 @@ from time import time
 
 import stripe
 
+import yaml
+from yaml.parser import ParserError as YamlParserError
+from yaml.scanner import ScannerError as YamlScannerError
+
 from mist.core import config
 from mist.core.helpers import send_email, log_event, choose_monitor_server
 from mist.core.helpers import get_rand_token, curr_plan_as_dict
@@ -45,6 +49,7 @@ from mist.core.exceptions import InternalServerError
 from mist.core.exceptions import ConflictError
 from mist.core.exceptions import ScriptNotFoundError
 from mist.core.exceptions import ScriptNameExistsError
+from mist.core.exceptions import ScriptFormatError
 
 from mongoengine import DoesNotExist
 
@@ -57,6 +62,7 @@ from mist.io.inventory import MistInventory
 from mist.io.shell import Shell
 
 from mist.io.tasks import ssh_command as async_ssh_command
+
 import mist.core.tasks
 import mist.io.tasks
 
@@ -1400,13 +1406,19 @@ def add_script(user, name, script, location_type,
     if exec_type == 'collectd_python_plugin' and location_type != 'inline':
         raise BadRequestError("When 'exec_type' is 'collectd_python_plugin', "
                               "only allowed 'location_type' is 'inline'.")
+    if exec_type == 'ansible':
+        try:
+            yaml.load(script)
+        except (YamlParserError, YamlScannerError):
+            raise ScriptFormatError
+
     script_obj = Script(user_id=user_id)
     script_obj.name = name
     script_obj.description = description
-    script_obj.location_type = location_type
     script_obj.exec_type = exec_type
-    script_obj.entrypoint = entrypoint
+    script_obj.location_type = location_type
     script_obj.script = script
+    script_obj.entrypoint = entrypoint
     script_obj.extra = kwargs
     script_obj.save()
     # with user.lock_n_load():

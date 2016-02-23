@@ -54,7 +54,8 @@ class MistCoreApi(MistIoApi):
         return req
 
     def revoke_token(self, api_token, api_token_id):
-        req = MistRequests(uri=self.uri + '/tokens', data={'id': api_token_id},
+        req = MistRequests(uri=self.uri + '/tokens',
+                           params={'id': api_token_id},
                            api_token=api_token)
         req.get = req.unavailable_api_call
         req.post = req.unavailable_api_call
@@ -76,5 +77,70 @@ class MistCoreApi(MistIoApi):
         req = MistRequests(uri=self.uri + '/su', api_token=api_token)
         req.post = req.unavailable_api_call
         req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def list_scripts(self, api_token):
+        req = MistRequests(uri=self.uri + '/scripts', api_token=api_token)
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def add_script(self, api_token, name, exec_type, location_type, script=None,
+                   entrypoint=None, description=None):
+        data = {
+            'name': name,
+            'exec_type': exec_type,
+            'location_type': location_type
+        }
+        if script is not None:
+            data['script'] = script
+        if entrypoint is not None:
+            data['entrypoint'] = entrypoint
+        if description is not None:
+            data['description'] = description
+        req = MistRequests(uri=self.uri + '/scripts', api_token=api_token,
+                           data=data)
+        req.get = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def show_script(self, api_token, script_id):
+        req = MistRequests(uri=self.uri + '/scripts/%s' % script_id,
+                           api_token=api_token)
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def edit_script(self, api_token, script_id, new_name, new_description=''):
+        data = {'new_name': new_name}
+        if new_description:
+            data.update({'new_description': new_description})
+
+        req = MistRequests(uri=self.uri + '/scripts/%s' % script_id,
+                           api_token=api_token, data=data)
+        req.get = req.unavailable_api_call
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        return req
+
+    def delete_script(self, api_token, script_id):
+        req = MistRequests(uri=self.uri + '/scripts/%s' % script_id,
+                           api_token=api_token)
+        req.get = req.unavailable_api_call
+        req.post = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def delete_scripts(self, api_token, script_ids):
+        req = MistRequests(uri=self.uri + '/scripts',
+                           json={'script_ids': script_ids},
+                           api_token=api_token)
+
+        req.get = req.unavailable_api_call
+        req.post = req.unavailable_api_call
         req.put = req.unavailable_api_call
         return req
