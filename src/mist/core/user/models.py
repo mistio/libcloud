@@ -210,7 +210,7 @@ class User(me.Document):
     clouds = me.ListField(me.ReferenceField(Cloud)) # make_field(Clouds)()
     last_name = HtmlSafeStrField()
     feedback = me.EmbeddedDocumentField(Feedback)
-    plans = me.MapField(field=me.ReferenceField(Plan))
+    plans = me.ListField(field=me.ReferenceField(Plan))
     rules = me.MapField(field=me.ReferenceField(Rule)) # make_field(Rules)()
     metrics = me.MapField(field=me.ReferenceField(Metric))
 
