@@ -54,7 +54,8 @@ class MistCoreApi(MistIoApi):
         return req
 
     def revoke_token(self, api_token, api_token_id):
-        req = MistRequests(uri=self.uri + '/tokens', data={'id': api_token_id},
+        req = MistRequests(uri=self.uri + '/tokens',
+                           params={'id': api_token_id},
                            api_token=api_token)
         req.get = req.unavailable_api_call
         req.post = req.unavailable_api_call
@@ -135,17 +136,10 @@ class MistCoreApi(MistIoApi):
         return req
 
     def delete_scripts(self, api_token, script_ids):
-        i = 1
-        script_id_params = ""
-        for script_id in script_ids:
-            if i != 1:
-                script_id_params += "&"
-            else:
-                script_id_params += "?"
-            script_id_params += "script_id{0}={1}".format(i, script_id)
-            i += 1
-        req = MistRequests(uri=self.uri + '/scripts%s' % script_id_params,
+        req = MistRequests(uri=self.uri + '/scripts',
+                           json={'script_ids': script_ids},
                            api_token=api_token)
+
         req.get = req.unavailable_api_call
         req.post = req.unavailable_api_call
         req.put = req.unavailable_api_call
