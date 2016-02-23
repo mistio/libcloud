@@ -1,0 +1,252 @@
+from mist.io.tests.gui.features.steps.tags import *
+from mist.io.tests.gui.features.steps.machines import *
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import TimeoutException
+
+
+comparisons = {"==": lambda x,y: x == y,
+               ">": lambda x,y: x > y,
+               "<": lambda x,y: x < y,
+               ">=": lambda x,y: x >= y,
+               "<=": lambda x,y: x <= y,
+               "!=": lambda x,y: x != y,
+               }
+
+
+@step(u'I fill "{value}" as rule value')
+def rule_value(context, value):
+    value_input = context.browser.find_element_by_class_name("rule-value")
+    value_input.send_keys(u'\ue003')
+    value_input.send_keys(value)
+
+
+@step(u"I enable monitoring if it's not enabled")
+def enable_monitoring(context):
+    try:
+        button = context.browser.find_element_by_id("enable-monitoring-btn")
+        clicketi_click(context, button)
+        try:
+            dialog = WebDriverWait(context.browser, 4).until(EC.visibility_of_element_located((By.ID, "dialog")))
+            button_collection = dialog.find_elements_by_class_name('ui-btn')
+            click_button_from_collection(context, "yes", button_collection)
+        except TimeoutException:
+            raise TimeoutException("Dialog for enabling deployment did not "
+                                   "appear after 4 seconds")
+    except NoSuchElementException:
+        pass
+
+
+@step(u'I wait for the graphs to appear')
+def wait_graphs_to_appear(context):
+    try:
+        WebDriverWait(context.browser, 400).until(EC.presence_of_element_located((By.CLASS_NAME, "graph")))
+    except TimeoutException:
+        raise TimeoutException("No graphs have appeared after 200 seconds")
+
+
+@step(u'I focus on the "{graph_title}" graph')
+def focus_on_a_graph(context, graph_title):
+    graphs = context.browser.find_elements_by_class_name('graph')
+    graph_title = graph_title.lower()
+    for graph in graphs:
+        if graph_title in safe_get_element_text(graph.find_element_by_class_name('title')).lower():
+            position = graph.location['y']
+            context.browser.execute_script("window.scrollTo(0, %s)" % position)
+            return
+    assert False, "Could not find graph with title %s" % graph_title
+
+
+@step(u'I expect the metric buttons to appear within {seconds} seconds')
+def wait_metric_buttons(context, seconds):
+    metrics_popup = context.browser.find_element_by_id('metric-add-popup')
+    timeout = time() + int(seconds)
+    while time() < timeout:
+        try:
+            metrics_popup.find_element_by_class_name('nest')
+            return
+        except NoSuchElementException:
+            sleep(1)
+    assert False, "Metric buttons inside popup did not appear after %s " \
+                  "seconds" % seconds
+
+
+@step(u'"{graph_title}" graph should be added within {seconds} seconds')
+def wait_for_graph_to_appear(context, graph_title, seconds):
+    timeout = time() + int(seconds)
+    graph_title = graph_title.lower()
+    while time() < timeout:
+        graphs = context.browser.find_elements_by_class_name('graph')
+        for graph in graphs:
+            graph = graph.find_element_by_class_name('title')
+            graph_text = safe_get_element_text(graph)
+            if graph_title in graph_text.lower():
+                return
+        sleep(1)
+    assert False, "Graph with title %s has not appeared after %s seconds"\
+                  % (graph_title, seconds)
+
+
+@step(u'"{graph_title}" graph should have value {operator} {target_value} '
+      u'within {seconds} seconds')
+def watch_graph_value(context, graph_title, operator, target_value, seconds):
+    """
+     Clicks the last point of a cpu graph and takes the value of the tooltip container
+     and compare it with zero
+    """
+    if operator not in comparisons.keys():
+        raise ValueError("Operator must be one of these: %s" % comparisons.keys())
+    graph_title = graph_title.lower()
+    graph_to_watch = None
+    graphs = context.browser.find_elements_by_class_name('graph')
+    for graph in graphs:
+        graph_title_text = safe_get_element_text(graph.find_element_by_class_name('title'))
+        if graph_title in graph_title_text.lower():
+            graph_to_watch = graph
+            break
+    assert graph_to_watch, "Graph with title %s has not appeared after %s " \
+                           "seconds" % (graph_title, seconds)
+
+    timeout = time() + int(seconds)
+    target_value = float(target_value)
+    while time() < timeout:
+        try:
+            check_point = graph_to_watch.find_element_by_css_selector(".c3-event-rects .c3-event-rect:nth-last-child(2)")
+            check_point.click()
+            tooltip = graph_to_watch.find_element_by_css_selector(".c3-tooltip-container td.value")
+            tooltip_text = safe_get_element_text(tooltip)
+            tooltip_value = tooltip_text.strip()
+            if tooltip_value:
+                if '%' == tooltip_value[-1]:
+                    tooltip_value = tooltip_value[:-1]
+                if comparisons[operator](tooltip_value, target_value):
+                    return
+        except NoSuchElementException:
+            pass
+        sleep(1)
+    assert False, 'Graph did not get a valid value after %s seconds' % seconds
+
+
+@step(u'I give a "{name}" name for my custom metric')
+def fill_metric_mame(context,name):
+    textfield = context.browser.find_element_by_id("custom-plugin-name")
+    my_metric_name = name
+    for letter in my_metric_name:
+        textfield.send_keys(letter)
+
+
+@step(u'I give a default script for python script')
+def fill_default_script(context):
+    textfield = context.browser.find_element_by_id("custom-plugin-script")
+    textfield.clear()
+    my_script ="import time\n\ntry:\n    from urllib2 import urlopen \n\n" \
+               "except ImportError:\n    from urllib import urlopen\n" \
+               "URL = 'https://mist.io'\n\n" \
+               "TEXT = 'GOVERN YOUR CLOUDS'\nCHECK_TIMES = 10\nRESULT = -1\n\n" \
+               "def read():\n    global CHECK_TIMES\n    global RESULT\n" \
+               "    if CHECK_TIMES < 10:\n        CHECK_TIMES += 1\n        return RESULT\n" \
+               "    CHECK_TIMES = 0\n\n    start=time.time()\n    try:\n" \
+               "        nf=urlopen(URL)\n    except:\n        RESULT = -1\n" \
+               "        return RESULT\n    page=nf.read()\n    end=time.time()\n" \
+               "    nf.close()\n    if TEXT in page:\n        RESULT = end - start\n" \
+               "    else:\n        RESULT =  -1\n    return RESULT"
+    for letter in my_script:
+        textfield.send_keys(letter)
+
+
+@step(u'I remove previous rules')
+def remove_previous_rules(context):
+    previous_rules = context.browser.find_elements_by_class_name('rule-box')
+    rule_length = len(previous_rules)
+    if rule_length > 0:
+        context.execute_steps(u'Then I expect for buttons inside '
+                              u'"basic-condition" to be clickable within max '
+                              u'20 seconds')
+        position = previous_rules[0].location['y']
+        context.browser.execute_script("window.scrollTo(0, %s)" % position)
+    while rule_length > 0:
+        rule = previous_rules.pop()
+        delete_rule_button = rule.find_element_by_class_name('delete-rule-button')
+        clicketi_click(context, delete_rule_button)
+        previous_rules = context.browser.find_elements_by_class_name('rule-box')
+        sleeps = 0
+        while len(previous_rules) == rule_length:
+            assert sleeps != 10, "Rule hasn't been deleted after 10 seconds"
+            sleep(1)
+            sleeps += 1
+            previous_rules = context.browser.find_elements_by_class_name('rule-box')
+        rule_length = len(previous_rules)
+
+
+@step(u'there should be a gap in the "{graph_title}" graph within {seconds}'
+      u' seconds')
+def check_for_data_gaps(context, graph_title, seconds):
+    graph_title = graph_title.lower()
+    graph_to_watch = None
+    graphs = context.browser.find_elements_by_class_name('graph')
+    for graph in graphs:
+        if graph_title in safe_get_element_text(graph.find_element_by_class_name('title')).lower():
+            graph_to_watch = graph
+            break
+    assert graph_to_watch, "Could not find graph with title %s" % graph_title
+    timeout = time() + int(seconds)
+    gap_found = False
+    tooltip = graph_to_watch.find_element_by_css_selector(".c3-tooltip-container")
+    import ipdb
+    ipdb.set_trace()
+    while time() < timeout:
+        for i in range(1,10):
+            check_point = graph_to_watch.find_element_by_css_selector(".c3-event-rects .c3-event-rect:nth-last-child(%s)" % i)
+            check_point.click()
+            if not tooltip.is_displayed():
+                gap_found = True
+                break
+        if gap_found:
+            break
+        sleep(10)
+    assert gap_found, "No gap in data after %s seconds" % seconds
+
+
+@step(u'I delete the "{graph_title}" graph')
+def delete_a_graph(context, graph_title):
+    graph_title = graph_title.lower()
+    graph_to_watch = None
+    graphs = context.browser.find_elements_by_class_name('graph')
+    for graph in graphs:
+        if graph_title in safe_get_element_text(graph.find_element_by_class_name('title')).lower():
+            graph_to_watch = graph
+            break
+    assert graph_to_watch, "Could not find graph with title %s" % graph_title
+    try:
+        x_button = graph_to_watch.find_element_by_class_name('icon-xx')
+    except NoSuchElementException:
+        assert False, "Could not find X button in the graph with title %s" % graph_title
+    x_button.click()
+    context.execute_steps(u'''
+        Then I expect for "dialog-popup" modal to appear within max 10 seconds
+        When I click the "Yes" button inside the "Remove Graph" modal
+        Then I expect for "dialog-popup" modal to disappear within max 10 seconds
+    ''')
+    timeout = time() + 20
+    while time() < timeout:
+        try:
+            graph_to_watch.is_displayed()
+        except Exception:
+            return
+    assert False, "Graph %s has not disappeared after 20 seconds" % graph_title
+
+
+@step(u'I wait for max {seconds} seconds for "{name}" machine from "{provider}"'
+      u' to disappear')
+def check_machine_deletion(context, name, provider, seconds):
+    if provider == "EC2":
+        context.execute_steps(u'Then %s machine state should be "terminated"'
+                              u' within %s seconds' % (name, seconds))
+    else:
+        machines_elements = context.browser.find_elements_by_css_selector('#machine-list-container li .machine-name')
+        machines_names_list = [safe_get_element_text(machine_element) for machine_element in machines_elements]
+        end_time = time() + int(seconds)
+        while time() < end_time:
+            if name not in machines_names_list:
+                break

@@ -26,6 +26,10 @@ from mongoengine import ValidationError, NotUniqueError, OperationError
 
 
 
+import yaml
+from yaml.parser import ParserError as YamlParserError
+from yaml.scanner import ScannerError as YamlScannerError
+
 from mist.core import config
 from mist.core.helpers import send_email, log_event, choose_monitor_server
 from mist.core.helpers import get_rand_token, curr_plan_as_dict
@@ -50,17 +54,19 @@ from mist.core.exceptions import CronjobNameExistsError
 from mist.core.exceptions import CronjobOperationError
 from mist.core.exceptions import PeriodicTaskAuthorizationFailure
 from mist.core.exceptions import PeriodicTaskNotFound
+from mist.core.exceptions import ScriptFormatError
+
 
 import mist.io.methods
 from mist.io.methods import ssh_command
 from mist.io.methods import reboot_machine, destroy_machine
-from mist.io.methods import notify_admin
 from mist.io.helpers import trigger_session_update
 from mist.io.inventory import MistInventory
 
 from mist.io.shell import Shell
 
 from mist.io.tasks import ssh_command as async_ssh_command
+
 import mist.core.tasks
 import mist.io.tasks
 
@@ -1352,6 +1358,11 @@ def add_script(user, name, script, location_type,
     if exec_type == 'collectd_python_plugin' and location_type != 'inline':
         raise BadRequestError("When 'exec_type' is 'collectd_python_plugin', "
                               "only allowed 'location_type' is 'inline'.")
+    if exec_type == 'ansible':
+        try:
+            yaml.load(script)
+        except (YamlParserError, YamlScannerError):
+            raise ScriptFormatError
     script_obj = Script()
     script_obj.script_id = uuid.uuid4().hex
     script_obj.user = user.email

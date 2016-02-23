@@ -24,21 +24,23 @@
                 {{view.priceText}}
             {{/if}}
         </div>
+        {{#if view.discountedPriceText}}
         <div class="plan-discount-price">
             {{view.discountedPriceText}}
         </div>
-        <div class="plan-description">
+        {{/if}}
+        <!-- <div class="plan-description">
             {{#if view.plan.description}}
                 {{view.plan.description}}
             {{else}}
                 {{view.plan.machine_limit}} monitored servers
             {{/if}}
-        </div>
+        </div> -->
+        {{#if view.plan.promo}}
         <div class="plan-discount-description">
-            {{#if view.plan.promo}}
-                {{view.plan.promo.description}}
-            {{/if}}
+            {{view.plan.promo.description}}
         </div>
+        {{/if}}
     </div>
     <div class="plan-button">
 
