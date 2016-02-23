@@ -30,15 +30,13 @@ def user_with_api_token(request):
     _user = user()
     _fresh_api_token = fresh_api_token()
     print "\n>>> Adding new api token to user in the db"
-    with _user.lock_n_load():
-        _user.mist_api_token = _fresh_api_token
-        _user.save()
+    _user.mist_api_token = _fresh_api_token
+    _user.save()
 
     def fin():
         print "\n>>> Cleaning up user's token"
-        with _user.lock_n_load():
-            _user.mist_api_token = ""
-            _user.save()
+        _user.mist_api_token = ""
+        _user.save()
     request.addfinalizer(fin)
     return _user
 
@@ -47,9 +45,8 @@ def user_with_api_token(request):
 def user_with_short_api_token(request):
     _user_with_api_token = user_with_api_token(request)
     print "\n>>> Shortening user's api token"
-    with _user_with_api_token.lock_n_load():
-        _user_with_api_token.mist_api_token = _user_with_api_token.mist_api_token[:-1]
-        _user_with_api_token.save()
+    _user_with_api_token.mist_api_token = _user_with_api_token.mist_api_token[:-1]
+    _user_with_api_token.save()
     return _user_with_api_token
 
 
@@ -58,15 +55,13 @@ def user_with_empty_password(request):
     _user = user()
     _password1 = password1()
     print "\n>>>  Removing password from user %s" % _user.email
-    with _user.lock_n_load():
-        _user.password = ''
-        _user.save()
+    _user.password = ''
+    _user.save()
 
     def fin():
         print "\n>>>  Readding password to user %s" % _user.email
-        with _user.lock_n_load():
-            _user.set_password(_password1)
-            _user.save()
+        _user.set_password(_password1)
+        _user.save()
     request.addfinalizer(fin)
     return _user
 

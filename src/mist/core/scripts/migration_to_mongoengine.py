@@ -6,6 +6,7 @@ from mist.core.cloud.models import Cloud
 from mist.core.tag.models import Tag
 from mist.core.helpers import get_rand_token
 
+
 def migrate_users():
     users = get_all_users()
     unique_cloud_ids = []
