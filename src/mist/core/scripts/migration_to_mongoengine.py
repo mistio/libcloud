@@ -6,6 +6,7 @@ from mist.core.cloud.models import Cloud
 from mist.core.tag.models import Tag
 from mist.core.helpers import get_rand_token
 
+
 def migrate_users():
     users = get_all_users()
     unique_cloud_ids = []
@@ -67,7 +68,6 @@ def migrate_users():
         for plan in user.plans:
             plan = plan.as_dict()
             new_plan = Plan(**plan)
-            new_plan.save()
             new_user.plans.append(new_plan)
 
         for social_auth_user_id in user.social_auth_users:
