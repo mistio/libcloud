@@ -1766,9 +1766,11 @@ def delete_scripts(request):
     Delete multiple scripts.
     ---
     script_ids:
-      in: body
       required: true
-      type: list
+      type: array
+      items:
+        type: string
+        name: script_ids
     """
     user = user_from_request(request)
     params = params_from_request(request)
