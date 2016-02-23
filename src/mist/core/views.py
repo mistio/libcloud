@@ -1775,6 +1775,7 @@ def delete_scripts(request):
       type: array
       items:
         type: string
+        name: script_id
     """
     user = user_from_request(request)
     params = params_from_request(request)
