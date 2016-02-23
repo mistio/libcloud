@@ -1764,13 +1764,17 @@ def delete_script(request):
 def delete_scripts(request):
     """
     Delete multiple scripts.
+    Provide a list of script ids to be deleted. The method will try to delete
+    all of them and then return a json that describes for each script id
+    whether or not it was deleted or the not_found if the script id could not
+    be located. If no script id was found then a 404(Not Found) response will
+    be returned.
     ---
     script_ids:
       required: true
       type: array
       items:
         type: string
-        name: script_ids
     """
     user = user_from_request(request)
     params = params_from_request(request)
