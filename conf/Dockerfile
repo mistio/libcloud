@@ -69,10 +69,14 @@ RUN virtualenv core.env && \
     /core.env/bin/pip install -e /mist.core/src/mist.io && \
     /core.env/bin/pip install -e /mist.core
 
+RUN /core.env/bin/pip install ipdb
+
 ADD supervisord.conf /etc/supervisord.conf
 ADD nginx.conf /etc/nginx/nginx.conf
+
+RUN mkdir -p /data/mongodb
 
 EXPOSE 80
 EXPOSE 25826
 
-CMD service nginx start && ( supervisord -c /mist.core/conf/supervisord.conf | supervisord ) && /bin/bash
+CMD service rabbitmq-server start && service nginx start && supervisord && /bin/bash

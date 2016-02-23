@@ -1,5 +1,6 @@
 """Parses user defined settings from settings.py in top level dir."""
 
+import os
 import logging
 import urlparse
 import etcd
@@ -78,7 +79,7 @@ if ETCD_EXISTS:
     JS_BUILD = etcd_get(client, 'JS_BUILD', False, type='boolean')
 
 else:
-    CORE_URI = settings.get("CORE_URI", "http://%s" % get_ip_address('eth0'))
+    CORE_URI = settings.get("CORE_URI", os.environ.get("CORE_URI", "http://%s" % get_ip_address('eth0')))
     AMQP_URI = settings.get("AMQP_URI", "localhost:5672")
     BROKER_URL = settings.get("BROKER_URL", "amqp://guest:guest@127.0.0.1/")
     # SSL_VERIFY mainly affects the io app. The only time (currently) that also
@@ -86,7 +87,7 @@ else:
     # to deploy collectd (in io code but used from core)
     SSL_VERIFY = settings.get("SSL_VERIFY", True)
     MONGO_URI = settings.get("MONGO_URI", "localhost:27017")
-    MONITOR_URI = settings.get("MONITOR_URI", "http://%s:6545" % get_ip_address('eth0'))
+    MONITOR_URI = settings.get("MONITOR_URI", CORE_URI + "/monitor")
     COLLECTD_HOST = settings.get("COLLECTD_HOST",
                                  urlparse.urlparse(MONITOR_URI).hostname)
     MEMCACHED_HOST = settings.get("MEMCACHED_HOST", ["127.0.0.1:11211"])
