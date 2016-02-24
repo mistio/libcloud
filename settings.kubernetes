@@ -4,14 +4,9 @@
 # URL of web app
 CORE_URI = "http://192.168.64.2:30080"
 
-COLLECTD_HOST = "192.168.64.2"
-COLLECTD_PORT = 30081
-
 AMQP_URI = "rabbitmq.default.svc.cluster.local:5672"
 BROKER_URL = "amqp://guest:guest@rabbitmq.default.svc.cluster.local/"
 
-# If ETCD_BACKEND == True, then it will try to get settings from etcd cluster
-ETCD_BACKEND = False
 # SSL_VERIFY mainly affects the io app. The only time (currently) that also
 # affects core is to pass the --no-check-certificate to the wget command
 # to deploy collectd (in io code but used from core)
