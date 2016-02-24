@@ -2,7 +2,7 @@
 import mongoengine as me
 
 from mist.core import config
-
+import random, string
 # from pymongo import MongoClient
 
 
@@ -11,9 +11,15 @@ try:
 except:
     pass
 
+def get_rand_token(num_of_chars=32):
+    token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
+                    for _ in range(num_of_chars))
+    return token
+
 
 class Script(me.Document):
     """The basic Script Model."""
+    id = me.StringField(primary_key=True, default=get_rand_token(128))
 
     name = me.StringField(required=True)
     description = me.StringField()

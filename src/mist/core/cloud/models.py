@@ -148,7 +148,8 @@ class Cloud(me.Document):
         return mist.core.user.models.User.objects.get(id=self.owner_id)
 
     def get_id(self):
-        self.id = get_rand_token(128)
+        if not self.id:
+            self.id = get_rand_token(128)
         return self.id
 
     def as_dict(self):

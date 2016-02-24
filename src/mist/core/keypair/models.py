@@ -2,7 +2,7 @@
 import mongoengine as me
 
 from Crypto.PublicKey import RSA
-
+import random, string
 
 from mist.core import config
 
@@ -11,8 +11,17 @@ try:
 except:
     pass
 
+
+def get_rand_token(num_of_chars=32):
+    token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
+                    for _ in range(num_of_chars))
+    return token
+
+
+
 class Keypair(me.Document):
     """An ssh keypair."""
+    id = me.StringField(primary_key=True, default=get_rand_token(128))
 
     name = me.StringField()
     public = me.StringField()
@@ -33,7 +42,7 @@ class Keypair(me.Document):
         from Crypto import Random
         Random.atfork()
         message = 'Message 1234567890'
-        if 'ssh-rsa' in self.public:
+        if self.public and 'ssh-rsa' in self.public:
             public_key_container = RSA.importKey(self.public)
             private_key_container = RSA.importKey(self.private)
             encr_message = public_key_container.encrypt(message, 0)

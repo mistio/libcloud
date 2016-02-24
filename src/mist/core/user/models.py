@@ -205,7 +205,7 @@ class User(me.Document):
     meta = {
         'ordering': ['-activation_date']
     }
-    id = me.StringField(primary_key=True)
+    id = me.StringField(primary_key=True, default=get_rand_token(128))
     keypairs = me.MapField(field=me.ReferenceField(Keypair)) # make_field(Keypairs)()
     clouds = me.ListField(me.ReferenceField(Cloud)) # make_field(Clouds)()
     last_name = HtmlSafeStrField()
@@ -355,6 +355,8 @@ class User(me.Document):
 
 
     def get_id(self):
+        if not self.id:
+            self.id = get_rand_token(128)
         return self.id
 
     def get_external_id(self, service):
