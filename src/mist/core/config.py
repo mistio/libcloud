@@ -95,14 +95,13 @@ else:
     JS_BUILD = settings.get("JS_BUILD", False)
     NO_VERIFY_HOSTS = settings.get("NO_VERIFY_HOSTS", [CORE_URI.strip("http://")])
 
-if NO_VERIFY_HOSTS:
-    def _new_verify_hostname(self, hostname, cert, no_verify_hosts=NO_VERIFY_HOSTS):
-        if hostname in no_verify_hosts:
-            return True
-        return self._real_verify_hostname(self, hostname, cert)
-    from libcloud.httplib_ssl import LibcloudHTTPSConnection
-    LibcloudHTTPSConnection._real_verify_hostname = LibcloudHTTPSConnection._verify_hostname
-    LibcloudHTTPSConnection._verify_hostname = _new_verify_hostname
+def _new_verify_hostname(self, hostname, cert, no_verify_hosts=NO_VERIFY_HOSTS):
+    if hostname in no_verify_hosts:
+        return True
+    return self._real_verify_hostname(self, hostname, cert)
+from libcloud.httplib_ssl import LibcloudHTTPSConnection
+LibcloudHTTPSConnection._real_verify_hostname = LibcloudHTTPSConnection._verify_hostname
+LibcloudHTTPSConnection._verify_hostname = _new_verify_hostname
 
 DOCKERHOST_URL = settings.get("DOCKERHOST_URL", "")
 DOCKERHOST_AUTH_TOKEN = settings.get("DOCKERHOST_AUTH_TOKEN", "")
