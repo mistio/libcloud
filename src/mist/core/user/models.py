@@ -191,30 +191,62 @@ class SocialAuthUser(me.Document):
         return json.loads(self.to_json())
 
 
-
-
-class User(me.Document):
-    """The basic model class is User. It contains all the methods
-    necessary to find and save users in memcache and in mongo.
-    It transforms the user dict into an object with consistent
-    attributes instead of inconsistent dict with missing keys.
-
-    """
-
-    mist_api_token = me.StringField()
-    meta = {
-        'ordering': ['-activation_date']
-    }
+class Owner(me.Document):
     id = me.StringField(primary_key=True, default=get_rand_token(128))
-    keypairs = me.MapField(field=me.ReferenceField(Keypair)) # make_field(Keypairs)()
-    clouds = me.ListField(me.ReferenceField(Cloud)) # make_field(Clouds)()
+
+    keypairs = me.MapField(field=me.ReferenceField(Keypair))
+    clouds = me.ListField(me.ReferenceField(Cloud))
+    rules = me.MapField(field=me.ReferenceField(Rule))
+    metrics = me.MapField(field=me.ReferenceField(Metric))
+
+    activation_date = me.FloatField()  # TODO: Use datetime object
+    rule_counter = me.IntField()
+    total_machine_count = me.IntField()
+
+    script_ids = me.ListField()  # FIXME: This should be a list of RefFields
+
+    meta = {
+        'allow_inheritance': True,
+        'ordering': ['-activation_date'],
+    }
+
+    @property
+    def clouds_dict(self):
+        # TODO: This must be deprecated
+        clouds = {}
+        for cloud in self.clouds:
+            clouds[cloud.id] = cloud
+        return clouds
+
+    def count_mon_machines(self):
+        # TODO: This must be deprecated
+        return Machine.objects(owner_id=self.id, hasMonitoring=True).count()
+
+    def get_id(self):
+        # TODO: This must be deprecated
+        if not self.id:
+            self.id = get_rand_token(128)
+        return self.id
+
+    def get_external_id(self, service):
+        return mist.core.helpers.encrypt2(self.id, key_salt=service,
+                                          no_iv=True)
+
+    def as_dict(self):
+        # FIXME: Now, this is just silly
+        return json.loads(self.to_json())
+
+
+class Organization(Owner):
+    name = me.StringField()
+
+
+class User(Owner):
+    mist_api_token = me.StringField()
     last_name = HtmlSafeStrField()
     feedback = me.EmbeddedDocumentField(Feedback)
     plans = me.EmbeddedDocumentListField(Plan)
-    rules = me.MapField(field=me.ReferenceField(Rule)) # make_field(Rules)()
-    metrics = me.MapField(field=me.ReferenceField(Metric))
 
-    activation_date = me.FloatField()
     activation_key = me.StringField()
     customerId = me.StringField()
     email = HtmlSafeStrField()
@@ -228,9 +260,7 @@ class User(me.Document):
     password_set_user_agent = me.StringField()
     registration_date = me.FloatField()
     role = me.StringField()
-    rule_counter = me.IntField()
     status = me.StringField()
-    total_machine_count = me.IntField()
     card = me.StringField()
     selected_plan = me.StringField()
     promo_codes = me.ListField()
@@ -247,19 +277,6 @@ class User(me.Document):
     user_agent = me.StringField()
     social_auth_users = me.MapField(field=me.ReferenceField(SocialAuthUser))
     username = me.StringField()
-
-    script_ids = me.ListField()
-
-    @property
-    def clouds_dict(self):
-        clouds = {}
-        for cloud in self.clouds:
-            clouds[cloud.id] = cloud
-        return clouds
-
-    def count_mon_machines(self):
-        count = Machine.objects(owner_id=self.id, hasMonitoring=True).count()
-        return count
 
     def set_password(self, password):
         """Update user's password."""
@@ -352,18 +369,6 @@ class User(me.Document):
         tags_cursor = db.tags.remove(query_dict)
 
         return True
-
-
-    def get_id(self):
-        if not self.id:
-            self.id = get_rand_token(128)
-        return self.id
-
-    def get_external_id(self, service):
-        return mist.core.helpers.encrypt2(self.id, key_salt=service,
-                                          no_iv=True)
-    def as_dict(self):
-        return json.loads(self.to_json())
 
     def cascade_save(self, *args, **kwargs):
         """Recursively saves any references /
