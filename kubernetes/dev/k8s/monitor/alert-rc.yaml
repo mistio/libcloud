@@ -24,5 +24,3 @@ spec:
           volumeMounts:
             - name: src
               mountPath: /mist.monitor
-      imagePullSecrets:
-        - name: quaykey

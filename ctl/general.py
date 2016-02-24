@@ -3,7 +3,7 @@ import sys
 import subprocess
 
 
-DEFAULT_IP = '192.168.64.2'
+IP = '192.168.64.2'
 
 OKGREEN = '\033[92mOK\033[0m'
 WARNING = '\033[91mFailed\033[0m'
@@ -38,19 +38,6 @@ OS_SYSTEM = 'linux' if 'linux' in sys.platform else sys.platform
 K8S_VERSION = 'v1.1.2'
 
 HOME = os.path.expanduser("~")
-
-
-def get_ipaddr(env):
-    if 'corectl' in env:
-        query = os.popen("sudo corectl query mist-01 -a").read()
-        try:
-            ret = query.split('\n')[1].split(' ')[4]
-        except:
-            ret = False
-    else:
-        ret = DEFAULT_IP
-    return ret
-
 
 def yes_no_input(question):
     while True:
@@ -127,9 +114,6 @@ def handle_settings(interactive=False):
                 if 'KUBERNETES_SETTINGS' not in settings:
                     subprocess.call("cp settings.kubernetes settings.py", shell=True)
                     print "==> Settings.py successfully updated", OKGREEN
-                elif 'COLLECTD_PORT' not in settings:
-                    subprocess.call("cp settings.kubernetes settings.py", shell=True)
-                    print "==> Settings.py successfully updated", OKGREEN
                 else:
                     print "==> Settings.py checked and ok", OKGREEN
     else:
@@ -141,8 +125,8 @@ def dbinit(uwsgi_id):
     subprocess.call('./kubectl exec -it %s dbinit' % uwsgi_id, shell=True)
 
 
-def open_ui(env):
-    url = "http://%s:8080/api/v1/proxy/namespaces/kube-system/services/kube-ui" % get_ipaddr(env)
+def open_ui():
+    url = "http://%s:8080/api/v1/proxy/namespaces/kube-system/services/kube-ui" % IP
     if sys.platform == 'darwin':
         subprocess.call("open %s" % url, shell=True)
     else:
@@ -150,25 +134,7 @@ def open_ui(env):
 
 
 def ssh(env):
-    if 'corectl' in env:
-        subprocess.call("corectl ssh mist-01", shell=True)
+    if 'kube-solo' in env:
+        subprocess.call("`cat ~/kube-solo/.env/resouces_path`/ssh.command", shell=True)
     else:
-        subprocess.call("ssh -i ~/.vagrant.d/insecure_private_key core@%s" % get_ipaddr(env), shell=True)
-
-
-def which(program):
-    def is_exe(fpath):
-        return os.path.isfile(fpath) and os.access(fpath, os.X_OK)
-
-    fpath, fname = os.path.split(program)
-    if fpath:
-        if is_exe(program):
-            return program
-    else:
-        for path in os.environ["PATH"].split(os.pathsep):
-            path = path.strip('"')
-            exe_file = os.path.join(path, program)
-            if is_exe(exe_file):
-                return exe_file
-
-    return None
+        subprocess.call("ssh -i ~/.vagrant.d/insecure_private_key core@%s" % IP, shell=True)
