@@ -50,6 +50,13 @@ def main(global_config, **settings):
     # core app routes
     config.add_static_view('core', 'static', cache_max_age=3600)
     config.add_static_view('docs', path='../../mist.io/docs/build/')
+
+    # polymer resources
+    config.add_static_view('bower_components', path='../../../bower_components')
+    config.add_static_view('elements', path='../../mist.io/app/elements')
+    config.add_static_view('images', path='../../mist.io/app/images')
+    config.add_static_view('styles', path='../../mist.io/app/styles')
+
     config.add_route('home', '/')
     config.add_route('about', '/about')
     config.add_route('pledge', '/pledge')

@@ -668,6 +668,7 @@ def home(request):
     """
     params = params_from_request(request)
     token = params.get('p', '')
+
     try:
         user = user_from_request(request)
     except UserUnauthorizedError:
@@ -684,8 +685,12 @@ def home(request):
             'last_build': config.LAST_BUILD
         }
 
+    if params.get('poly', ''):
+        template = 'poly.pt'
+    else:
+        template = 'home.pt'
     return render_to_response(
-        '../../mist.io/src/mist/io/templates/home.pt',
+        '../../mist.io/src/mist/io/templates/%s' % template,
         {
             'project': 'mist.io',
             'email': json.dumps(user.email),
