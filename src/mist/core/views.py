@@ -1,3 +1,4 @@
+import re
 import json
 import yaml
 import urllib
@@ -625,16 +626,18 @@ def pledge(request):
 @view_config(route_name='pricing', renderer='templates/pricing.pt')
 def pricing(request):
     """User visits pricing page."""
-    return {
-        'layout': splash_layout(),
-        'privacy_policy': config.PRIVACY_POLICY,
-        'tos': config.TOS,
-        'csrf_token': json.dumps(get_csrf_token(request)),
-        'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
-        'css_build': config.CSS_BUILD,
-        'js_build': config.JS_BUILD,
-        'last_build': config.LAST_BUILD
-    }
+
+    return HTTPFound('/')
+    # return {
+    #     'layout': splash_layout(),
+    #     'privacy_policy': config.PRIVACY_POLICY,
+    #     'tos': config.TOS,
+    #     'csrf_token': json.dumps(get_csrf_token(request)),
+    #     'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
+    #     'css_build': config.CSS_BUILD,
+    #     'js_build': config.JS_BUILD,
+    #     'last_build': config.LAST_BUILD
+    # }
 
 
 @view_config(route_name='plans', renderer='json')
@@ -2278,6 +2281,52 @@ def edit_script(request):
     if new_description.__class__ is str or new_description.__class__ is unicode:
         ret['new_description'] = new_description
     return ret
+
+
+@view_config(route_name='api_v1_scripts', request_method='DELETE', renderer='json')
+@view_config(route_name='scripts', request_method='DELETE', renderer='json')
+def delete_scripts(request):
+    """
+    Delete multiple scripts.
+    Provide a list of script ids to be deleted. The method will try to delete
+    all of them and then return a json that describes for each script id
+    whether or not it was deleted or the not_found if the script id could not
+    be located. If no script id was found then a 404(Not Found) response will
+    be returned.
+    ---
+    script_ids:
+      required: true
+      type: array
+      items:
+        type: string
+        name: script_id
+    """
+    user = user_from_request(request)
+    params = params_from_request(request)
+    script_ids = params.get('script_ids', [])
+    if type(script_ids) != list or len(script_ids) == 0:
+        raise RequiredParameterMissingError('No script ids provided')
+    # remove duplicate ids if there are any
+    script_ids = sorted(script_ids)
+    i = 1
+    while i < len(script_ids):
+        if script_ids[i] == script_ids[i - 1]:
+            script_ids = script_ids[:i] + script_ids[i + 1:]
+        else:
+            i += 1
+    report = {}
+    for script_id in script_ids:
+        try:
+            mist.core.methods.delete_script(user, script_id)
+        except NotFoundError:
+            report[script_id] = 'not_found'
+        else:
+            report[script_id] = 'deleted'
+    # if no script id was valid raise exception
+    if len(filter(lambda script_id: report[script_id] == 'not_found',
+                  report)) == len(script_ids):
+        raise NotFoundError('No valid script id provided')
+    return report
 
 
 @view_config(route_name='api_v1_script', request_method='POST', renderer='json')
