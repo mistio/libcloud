@@ -95,34 +95,37 @@ To completely shutdown everything do:
     ./bin/supervisorctl shutdown
 
 
-Docker Development Installation
-===================================
+Docker Fullstack Development Installation
+=========================================
 
-You need Docker running in your machine. If you're running OS X, the following
-command should get you rolling
+Start by installing gcloud, which you'll use to authenticate to the Google
+Container Registry using your mist.io email.
+
+    curl https://sdk.cloud.google.com | bash && exec -l $SHELL
+    gcloud auth login
+
+Next step is to install Docker. If you're running OS X, the following command
+should get you rolling.
 
     ./init-docker-osx.sh
 
-It will install Docker & gcloud dependencies using brew and will then create a
-Docker host VM using xhyve, with 2GB RAM & 40 GB disk. It will also mount your
-current working mist.core source directory to the Docker VM using NFS at
-/mist.core
+It will install Docker using brew and will then create a Docker host VM using
+xhyve, with 3GB RAM & 40 GB disk. It will also mount your current working
+mist.core source directory to the Docker VM using NFS at /mist.core and then
+run a fullstack mist.io container.
 
-If you're running Linux you'll need to install Docker and gcloud on your own
-https://cloud.google.com/sdk/#linux
+On Linux you should install Docker manually. In order to pull the 2.2GB
+fullstack image you'll need temporary access to the gcr.io service
 
-Authenticate with your mist.io email to get pull access to the fullstack image
-
-    gcloud auth login
     gcloud docker -a
-
-Pull the latest fullstack image
-
     docker pull gcr.io/mist-ops/fullstack
 
-Start the full stack mist container
+Start the full stack mist container. The following command will expose port 80
+of the container to port 80 of the Docker host. It will also mount the host's
+/mist.core and /data directories to the container at the same path. You may
+want to customize the command depending on your setup:
 
-    docker run -it -p 80:80 -v /mist.core:/mist.core gcr.io/mist-ops/fullstack
+    docker run -it -p 8000:80 -v ~/mist.core:/mist.core -v ~/mist.core/data:/data -e "CORE_URI=http://127.0.0.1:8000" gcr.io/mist-ops/fullstack
 
 
 Kubernetes Development Installation

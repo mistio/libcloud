@@ -1,13 +1,13 @@
 GRAPHITE_ROOT = '/srv/graphite'
 CONF_DIR = '/srv/graphite/conf'
-STORAGE_DIR = '/svr/graphite/storage/'
+STORAGE_DIR = '/data/'
 CONTENT_DIR = '/srv/graphite/webapp/content'
-WHISPER_DIR = '/svr/graphite/storage/whisper'
-LOG_DIR = '/srv/graphite/storage/log/'
-INDEX_FILE = '/srv/graphite/storage/search_index'  # Search index file
+WHISPER_DIR = '/data/whisper'
+LOG_DIR = '/var/log/'
+INDEX_FILE = '/data/search_index'  # Search index file
 DATABASES = {
     'default': {
-        'NAME': '/srv/graphite/storage/graphite.db',
+        'NAME': '/data/graphite.db',
         'ENGINE': 'django.db.backends.sqlite3',
         'USER': '',
         'PASSWORD': '',

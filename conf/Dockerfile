@@ -38,6 +38,7 @@ RUN pip install -r /graphite-requirements.txt && \
     pip install carbon --install-option="--prefix=/srv/graphite" --install-option="--install-lib=/srv/graphite/lib" && \
     pip install graphite-web --install-option="--prefix=/srv/graphite" --install-option="--install-lib=/srv/graphite/webapp" && \
     pip install whisper
+RUN mkdir -p /data/whisper /data/mongodb
 
 # Initialize Graphite
 ADD carbon.conf /srv/graphite/conf/carbon.conf
@@ -54,7 +55,7 @@ RUN virtualenv monitor.env && \
 RUN touch /mist.core/src/mist.monitor/conf/collectd.passwd
 
 # Initialize data dir & move conf files
-RUN mkdir -p /mist.core/var/data/ /mist.core/conf
+RUN mkdir -p /mist.core/conf
 ADD bucky_conf.py /mist.core/conf/bucky_conf.py
 ADD carbon.conf /mist.core/conf/carbon.conf
 ADD graphite.wsgi /mist.core/conf/graphite.wsgi
@@ -67,16 +68,13 @@ RUN virtualenv core.env && \
     /core.env/bin/pip install -r /mist.core/requirements.txt && \
     /core.env/bin/pip install -e /mist.core/src/libcloud && \
     /core.env/bin/pip install -e /mist.core/src/mist.io && \
-    /core.env/bin/pip install -e /mist.core
-
-RUN /core.env/bin/pip install ipdb
+    /core.env/bin/pip install -e /mist.core ipdb
 
 ADD supervisord.conf /etc/supervisord.conf
 ADD nginx.conf /etc/nginx/nginx.conf
 
-RUN mkdir -p /data/mongodb
-
 EXPOSE 80
+EXPOSE 9000
 EXPOSE 25826
 
-CMD service rabbitmq-server start && service nginx start && supervisord && /bin/bash
+CMD DJANGO_SETTINGS_MODULE=graphite.settings PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" django-admin.py syncdb --noinput && service rabbitmq-server start && service nginx start && supervisord -c /etc/supervisord.conf && /bin/bash

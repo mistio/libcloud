@@ -77,7 +77,7 @@ if ETCD_EXISTS:
     MEMCACHED_HOST = etcd_get(client, 'MEMCACHED_HOST', ["127.0.0.1:11211"], type='list')
     CSS_BUILD = etcd_get(client, 'CSS_BUILD', False, type='boolean')
     JS_BUILD = etcd_get(client, 'JS_BUILD', False, type='boolean')
-
+    NO_VERIFY_HOSTS = etcd_get(client, 'NO_VERIFY_HOSTS', [], type='list')
 else:
     CORE_URI = settings.get("CORE_URI", os.environ.get("CORE_URI", "http://%s" % get_ip_address('eth0')))
     AMQP_URI = settings.get("AMQP_URI", "localhost:5672")
@@ -93,7 +93,16 @@ else:
     MEMCACHED_HOST = settings.get("MEMCACHED_HOST", ["127.0.0.1:11211"])
     CSS_BUILD = settings.get("CSS_BUILD", False)
     JS_BUILD = settings.get("JS_BUILD", False)
+    NO_VERIFY_HOSTS = settings.get("NO_VERIFY_HOSTS", [CORE_URI.strip("http://")])
 
+if NO_VERIFY_HOSTS:
+    def _new_verify_hostname(self, hostname, cert, no_verify_hosts=NO_VERIFY_HOSTS):
+        if hostname in no_verify_hosts:
+            return True
+        return self._real_verify_hostname(self, hostname, cert)
+    from libcloud.httplib_ssl import LibcloudHTTPSConnection
+    LibcloudHTTPSConnection._real_verify_hostname = LibcloudHTTPSConnection._verify_hostname
+    LibcloudHTTPSConnection._verify_hostname = _new_verify_hostname
 
 DOCKERHOST_URL = settings.get("DOCKERHOST_URL", "")
 DOCKERHOST_AUTH_TOKEN = settings.get("DOCKERHOST_AUTH_TOKEN", "")
