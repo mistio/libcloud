@@ -53,6 +53,10 @@ class ScriptNotFoundError(NotFoundError):
     msg = "Script not found"
 
 
+class ScriptFormatError(MistError):
+    msg = "Script was not formatted properly"
+
+
 # FORBIDDEN (translated as 403 in views)
 class LoginThrottledError(ForbiddenError):
     msg = "Maximum number of failed login attempts reached"
