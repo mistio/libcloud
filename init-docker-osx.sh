@@ -16,5 +16,5 @@ docker-machine ssh default sudo mount $GATEWAY:$SRC /mist.core
 eval $(docker-machine env default)
 gcloud docker -a
 docker pull gcr.io/mist-ops/fullstack
-echo docker run -it -p 80:80 -p 9000:9000 -v /mist.core:/mist.core -v /mnt/sda1/data:/data -e "CORE_URI=http://$IP" gcr.io/mist-ops/fullstack
-docker run -it -p 80:80 -p 9000:9000 -v /mist.core:/mist.core -v /mnt/sda1/data:/data -e "CORE_URI=http://$IP" gcr.io/mist-ops/fullstack
+echo docker run -it -p 80:80 -p 9000:9000 -p 25826:25826/udp -v /mist.core:/mist.core -v /mnt/sda1/data:/data -e "CORE_URI=http://$IP" gcr.io/mist-ops/fullstack
+docker run -it -p 80:80 -p 9000:9000 -p 25826:25826/udp -v /mist.core:/mist.core -v /mnt/sda1/data:/data -e "CORE_URI=http://$IP" gcr.io/mist-ops/fullstack
