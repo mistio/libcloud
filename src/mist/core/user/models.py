@@ -237,10 +237,6 @@ class Owner(me.Document):
         return json.loads(self.to_json())
 
 
-class Organization(Owner):
-    name = me.StringField()
-
-
 class User(Owner):
     mist_api_token = me.StringField()
     last_name = HtmlSafeStrField()
@@ -457,5 +453,3 @@ class Promo(me.Document):
             'stripeCouponId': self.stripe_coupon_id,
             'sendToPurchase': self.send_to_purchase
         }
-
-
