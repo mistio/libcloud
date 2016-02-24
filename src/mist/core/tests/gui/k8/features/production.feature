@@ -7,8 +7,8 @@ Feature: Production
     Then I wait for the links in homepage to appear
     When I ensure "Azure" cloud is enabled
     When I visit the Machines page after the counter has loaded
-    Then I search for the "k8testingmachine2" Machine
-    When I click the button "k8testingmachine2"
+    Then I search for the "k8testingmachine1" Machine
+    When I click the button "k8testingmachine1"
     Then I expect for "single-machine-page" page to appear within max 10 seconds
     Then I wait for the graphs to appear
     When I focus on the "Add Graph" button
@@ -27,8 +27,8 @@ Feature: Production
     Then I wait for the links in homepage to appear
     When I ensure "Azure" cloud is enabled
     When I visit the Machines page after the counter has loaded
-    Then I search for the "k8testingmachine2" Machine
-    When I click the button "k8testingmachine2"
+    Then I search for the "k8testingmachine1" Machine
+    When I click the button "k8testingmachine1"
     Then I expect for "single-machine-page" page to appear within max 10 seconds
     Then I wait for the graphs to appear
     When I test the ssh connection 2 times for max 100 seconds each time
@@ -38,8 +38,8 @@ Feature: Production
     Given I am logged in to mist.core
     Then I wait for the links in homepage to appear
     When I visit the Machines page after the counter has loaded
-    Then I search for the "kubetestingmachine" Machine
-    When I choose the "kubetestingmachine" machine
+    Then I search for the "k8testingmachine2" Machine
+    When I choose the "k8testingmachine2" machine
     And I click the button "Actions"
     Then I expect for "machine-power-popup-popup" popup to appear within max 4 seconds
     When I click the "Reboot" button inside the "Actions" popup
@@ -47,7 +47,7 @@ Feature: Production
     And I click the button "Yes"
     Then I expect for "dialog-popup" modal to disappear within max 4 seconds
     And I wait for 4 seconds
-    Then "kubetestingmachine" machine state should be "running" within 200 seconds
+    Then "k8testingmachine2" machine state should be "running" within 200 seconds
 
   @google_sso_signin
   Scenario: Production sign in testing with google oauth2
@@ -57,12 +57,12 @@ Feature: Production
     Then I do the Google login
     And I wait for the links in homepage to appear
     Then I logout
-
-  @github_sso_signin
-  Scenario: Production sign in testing with google oauth2
-    Given I am not logged in to mist.core
-    When I open the login popup
-    Then I click the github button in the landing page popup
-    Then I do the Github login
-    And I wait for the links in homepage to appear
-    Then I logout
+#
+#  @github_sso_signin
+#  Scenario: Production sign in testing with google oauth2
+#    Given I am not logged in to mist.core
+#    When I open the login popup
+#    Then I click the github button in the landing page popup
+#    Then I do the Github login
+#    And I wait for the links in homepage to appear
+#    Then I logout
