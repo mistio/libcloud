@@ -31,7 +31,7 @@ netaddr==0.7.18
 names==0.3.0
 oauth2==1.5.211
 oauthlib==0.7.2
-paramiko==1.15.1
+paramiko==1.16.0
 parse==1.6.6
 parse-type==0.3.4
 passlib==1.6.5
