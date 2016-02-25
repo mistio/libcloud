@@ -857,7 +857,8 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
                 server = smtplib.SMTP(host, port)
             if tls and starttls:
                 server.starttls()
-            server.login(username, password)
+            if username:
+                server.login(username, password)
             ret = server.sendmail(sender, recipients, message)
             server.quit()
             return True
