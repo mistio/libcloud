@@ -2782,13 +2782,14 @@ def revoke_session(request):
 
 @view_config(route_name='swagger', request_method='GET', renderer='json')
 def swagger(request):
+    protocol, host = config.CORE_URI.split('://')
     swag = Swagger.objects.get(version="latest")
     spec = {
         "produces": ["application/json"],
-        "schemes": ["http"],
+        "schemes": [protocol],
         "swagger": "2.0",
         "basePath": "/",
-        "host": "192.168.64.2:30080",
+        "host": host,
         "info": {
             "description": "Manage your clouds",
             "title": "Mist.io",
@@ -2814,3 +2815,8 @@ def swagger(request):
         return yaml.safe_dump(spec,  allow_unicode=True,
                               default_flow_style=False)
     return spec
+
+
+@view_config(route_name='swaggerui', request_method='GET', renderer='templates/swaggerui.pt')
+def swaggerui(request):
+    return {}

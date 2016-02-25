@@ -1,3 +1,4 @@
+import os
 import logging
 import urlparse
 import etcd
@@ -64,7 +65,7 @@ if ETCD_EXISTS:
     JS_BUILD = etcd_get(client, 'JS_BUILD', False, type='boolean')
 
 else:
-    CORE_URI = settings.get("CORE_URI", "http://localhost:8000")
+    CORE_URI = settings.get("CORE_URI", os.environ.get("CORE_URI", "http://localhost:8000"))
     AMQP_URI = settings.get("AMQP_URI", "localhost:5672")
     BROKER_URL = settings.get("BROKER_URL", "amqp://guest:guest@127.0.0.1/")
     # SSL_VERIFY mainly affects the io app. The only time (currently) that also

@@ -1158,4 +1158,3 @@ def swagIt(request,response,func):
     if valid:
         op.add_response(response.status_code,response.body)
         op.save()
-

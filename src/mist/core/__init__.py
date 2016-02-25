@@ -140,6 +140,7 @@ def main(global_config, **settings):
     config.add_route('open_id_login_success', '/open_id_login/success')
 
     config.add_route('swagger', '/swagger')
+    config.add_route('swaggerui', '/swagger/ui')
 
     config.scan()
 
