@@ -109,8 +109,8 @@ def logging_view_decorator(func):
         # log user
         session = request.environ['session']
         user = session.get_user(effective=False)
-        if user.email == "tester.mist.io@gmail.com":
-            swagIt(request,response,func)
+        #if user.email == "tester.mist.io@gmail.com":
+        #    swagIt(request,response,func)
         if user is not None:
             log_dict['email'] = user.email
             sudoer = session.get_user()
@@ -854,7 +854,7 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
             if tls and not starttls:
                 server = smtplib.SMTP_SSL(host, port)
             else:
-                server = smtplib.SMTP_SSL(host, port)
+                server = smtplib.SMTP(host, port)
             if tls and starttls:
                 server.starttls()
             server.login(username, password)
