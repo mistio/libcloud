@@ -1,5 +1,5 @@
 #!/bin/bash
-brew install docker docker-machine-driver-xhyve
+brew install docker docker-machine docker-machine-driver-xhyve
 sudo chown root:wheel $(brew --prefix)/opt/docker-machine-driver-xhyve/bin/docker-machine-driver-xhyve
 sudo chmod u+s $(brew --prefix)/opt/docker-machine-driver-xhyve/bin/docker-machine-driver-xhyve
 docker-machine inspect default > /dev/null || docker-machine create -d xhyve --xhyve-cpu-count=2 --xhyve-memory-size=3072 --xhyve-disk-size=40000 --xhyve-experimental-nfs-share default
@@ -16,5 +16,5 @@ docker-machine ssh default sudo mount $GATEWAY:$SRC /mist.core
 eval $(docker-machine env default)
 gcloud docker -a
 docker pull gcr.io/mist-ops/fullstack
-echo docker run -it -p 80:80 -p 9000:9000 -p 25826:25826/udp -v /mist.core:/mist.core -v /mnt/sda1/data:/data -e "CORE_URI=http://$IP" gcr.io/mist-ops/fullstack
-docker run -it -p 80:80 -p 9000:9000 -p 25826:25826/udp -v /mist.core:/mist.core -v /mnt/sda1/data:/data -e "CORE_URI=http://$IP" gcr.io/mist-ops/fullstack
+echo docker run -it -p 80:80 -p 9000:9000 -p 25826:25826/udp -v /mist.core:/mist.core -v /mnt/sda1/data:/data -e "DOCKERHOST=$IP" gcr.io/mist-ops/fullstack
+docker run -it -p 80:80 -p 9000:9000 -p 25826:25826/udp -v /mist.core:/mist.core -v /mnt/sda1/data:/data -e "DOCKERHOST=$IP" gcr.io/mist-ops/fullstack

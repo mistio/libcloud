@@ -86,17 +86,21 @@ else:
     # affects core is to pass the --no-check-certificate to the wget command
     # to deploy collectd (in io code but used from core)
     SSL_VERIFY = settings.get("SSL_VERIFY", True)
-    MONGO_URI = settings.get("MONGO_URI", "localhost:27017")
-    MONITOR_URI = settings.get("MONITOR_URI", CORE_URI + "/monitor")
+    MONGO_URI = settings.get("MONGO_URI", os.environ.get("MONGO_URI", "localhost:27017"))
+    MONITOR_URI = settings.get("MONITOR_URI", os.environ.get("MONITOR_URI", ""))
     COLLECTD_HOST = settings.get("COLLECTD_HOST",
-                                 urlparse.urlparse(MONITOR_URI).hostname)
+                        os.environ.get("COLLECTD_HOST",
+                                    urlparse.urlparse(MONITOR_URI).hostname))
     MEMCACHED_HOST = settings.get("MEMCACHED_HOST", ["127.0.0.1:11211"])
     CSS_BUILD = settings.get("CSS_BUILD", False)
     JS_BUILD = settings.get("JS_BUILD", False)
-    NO_VERIFY_HOSTS = settings.get("NO_VERIFY_HOSTS", [CORE_URI.strip("http://")])
+    NO_VERIFY_HOSTS = settings.get("NO_VERIFY_HOSTS", [])
+    if os.environ.get("DOCKERHOST"):
+        NO_VERIFY_HOSTS.append(os.environ.get("DOCKERHOST"))
 
 if NO_VERIFY_HOSTS:
-    def _new_verify_hostname(self, hostname, cert, no_verify_hosts=NO_VERIFY_HOSTS):
+    def _new_verify_hostname(self, hostname, cert,
+                             no_verify_hosts=NO_VERIFY_HOSTS):
         if hostname in no_verify_hosts:
             return True
         return self._real_verify_hostname(hostname, cert)
@@ -104,8 +108,6 @@ if NO_VERIFY_HOSTS:
     httplib_ssl.LibcloudHTTPSConnection._real_verify_hostname = httplib_ssl.LibcloudHTTPSConnection._verify_hostname
     httplib_ssl.LibcloudHTTPSConnection._verify_hostname = _new_verify_hostname
 
-DOCKERHOST_URL = settings.get("DOCKERHOST_URL", "")
-DOCKERHOST_AUTH_TOKEN = settings.get("DOCKERHOST_AUTH_TOKEN", "")
 ALLOW_CONNECT_LOCALHOST = settings.get('ALLOW_CONNECT_LOCALHOST', True)
 ALLOW_CONNECT_PRIVATE = settings.get('ALLOW_CONNECT_PRIVATE', True)
 SAVE_TAGS_ON_PROVIDER = settings.get('SAVE_TAGS_ON_PROVIDER', True)

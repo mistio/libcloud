@@ -3,11 +3,9 @@ MAINTAINER mist.io <support@mist.io>
 
 ENV DEBIAN_FRONTEND noninteractive
 
-# Add nodejs repos
-RUN curl -sL https://deb.nodesource.com/setup_5.x | bash
-
-# Install apt dependencies & clean them up
-RUN apt-get update -y && \
+# Make data dirs, install node, install apt dependencies & clean them up
+RUN mkdir -p /data/whisper /data/mongodb && \
+    (curl -sL https://deb.nodesource.com/setup_5.x | bash) && \
     apt-get install -y python-dev build-essential git erlang erlang-nox libvirt-bin libvirt-dev libpcre3 libpcre3-dev && \
     apt-get install -y libffi-dev libssl-dev telnet libcairo2 libcairo2-dev python-cairo pkg-config && \
     apt-get install -y memcached rabbitmq-server mongodb-server nginx && \
@@ -16,6 +14,7 @@ RUN apt-get update -y && \
     rm -rf /etc/uwsgi/* && \
     rm -rf /var/lib/apt/lists/* && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+
 
 # Install Python dev tools
 RUN pip install -U pip ipython ipdb supervisor uwsgi libvirt-python==1.2.20
@@ -38,7 +37,6 @@ RUN pip install -r /graphite-requirements.txt && \
     pip install carbon --install-option="--prefix=/srv/graphite" --install-option="--install-lib=/srv/graphite/lib" && \
     pip install graphite-web --install-option="--prefix=/srv/graphite" --install-option="--install-lib=/srv/graphite/webapp" && \
     pip install whisper
-RUN mkdir -p /data/whisper /data/mongodb
 
 # Initialize Graphite
 ADD carbon.conf /srv/graphite/conf/carbon.conf
@@ -72,9 +70,10 @@ RUN virtualenv core.env && \
 
 ADD supervisord.conf /etc/supervisord.conf
 ADD nginx.conf /etc/nginx/nginx.conf
+ADD entry.sh /entry.sh
 
 EXPOSE 80
 EXPOSE 9000
 EXPOSE 25826
 
-CMD DJANGO_SETTINGS_MODULE=graphite.settings PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" django-admin.py syncdb --noinput && service rabbitmq-server start && service nginx start && supervisord -c /etc/supervisord.conf && /bin/bash
+CMD /bin/bash entry.sh

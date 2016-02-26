@@ -9,7 +9,7 @@ collectd_port = 25826
 collectd_enabled = True
 collectd_counter_eq_derive = True
 collectd_workers = 4
-collectd_auth_file = "/mist.core/src/mist.monitor/conf/collectd.passwd"
+collectd_auth_file = "/data/collectd.passwd"
 collectd_security_level = 1  # 0: None, 1: Sign, 2: Encrypt
 collectd_types = ["/mist.core/src/mist.monitor/conf/types.db",
                   "/mist.core/src/mist.monitor/conf/types-perfwatcher.db"]
