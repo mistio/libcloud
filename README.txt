@@ -125,7 +125,7 @@ of the container to port 80 of the Docker host. It will also mount the host's
 /mist.core and /data directories to the container at the same path. You may
 want to customize the command depending on your setup:
 
-    docker run -it -p 8000:80 -v ~/mist.core:/mist.core -v ~/mist.core/data:/data -e "CORE_URI=http://127.0.0.1:8000" gcr.io/mist-ops/fullstack
+docker run -it -p 80:80 -p 9000:9000 -p 25826:25826/udp -v /mist.core:/mist.core -v /mnt/sda1/data:/data -e "DOCKERHOST=$IP" gcr.io/mist-ops/fullstack
 
 
 Kubernetes Development Installation
