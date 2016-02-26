@@ -215,7 +215,7 @@ var Mist = {
                     .find('.input-field').removeClass('has-error has-success').end()
                     .find('label').removeClass('active').end()
                     .find('.help-block').remove();
-
+                console.log('i run');
                 // Reset Sign Up steps
                 $('#modalRegister')
                     .find('.step2, .step3').hide(0).end()
