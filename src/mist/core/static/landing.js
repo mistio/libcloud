@@ -204,6 +204,7 @@ var Mist = {
         // Manipulate forms according to modals lifecycle
         $('.modal-trigger').leanModal({
             // Force focus on first input before modal opens
+            // useful only for modals without steps
             ready: function() {
                 $('.modal').each(function() {
                     if ($(this).is(':visible')) {
@@ -239,7 +240,7 @@ var Mist = {
             opacity: 0
         });
 
-        // Hide error message on top of our forms
+        // Hide generic error message on top of our forms
         $('.error-msg').on('click', 'a', function() {
             $(this).closest('.error-msg').hide(0);
         });
