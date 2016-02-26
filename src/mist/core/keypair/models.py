@@ -27,7 +27,6 @@ class Keypair(me.Document):
     public = me.StringField(required=True)
     private = me.StringField(required=True)
     default = me.BooleanField(default=False)
-    machines = me.ListField()
     owner = me.ReferenceField(Owner)
 
     def generate(self):

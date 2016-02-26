@@ -30,7 +30,7 @@ from pyramid.view import view_config as pyramid_view_config
 from mist.core import config
 from mist.core.exceptions import *
 from mist.io.helpers import amqp_subscribe, amqp_publish
-from mist.core.user.models import User
+import mist.core.user
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
@@ -255,16 +255,16 @@ def params_from_request(request):
 
 
 def user_from_email(email):
-    """Given request and email, initiate User from request settings
+    """Given request and email, initiate mist.core.user.models.User from request settings
     and find user by email.
 
     """
-    user = User.objects.get(email=email)
+    user = mist.core.user.models.User.objects.get(email=email)
     return user
 
 
 def user_from_field(key, value):
-    user = User.objects.get(**{key:value})
+    user = mist.core.user.models.User.objects.get(**{key:value})
     return user
 
 

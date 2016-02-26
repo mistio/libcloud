@@ -3,7 +3,9 @@ import mongoengine as me
 from hashlib import sha1
 import random, string
 from mist.core import config
+from mist.core.keypair.models import Keypair
 from mist.core.user.models import Owner
+
 
 def get_rand_token(num_of_chars=32):
     token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
@@ -109,6 +111,13 @@ class Cloud(me.Document):
         return json.loads(self.to_json())
 
 
+class KeyAssociation(me.EmbeddedDocument):
+    keypair = me.ReferenceField(Keypair)
+    last_used = me.IntField()
+    ssh_user = me.StringField()
+    sudo = me.BooleanField()
+    port = me.IntField()
+
 class Machine(me.Document):
     """The basic Machine Model.
     A saved machine in the machines list of some cloud.
@@ -116,24 +125,22 @@ class Machine(me.Document):
     we get the machine list from the provider.
     """
 
-    ## hasMonitoring = BoolField()
     uuid = me.StringField()
-    ## monitor_server = make_field(MonitorServer)()
     dns_name = me.StringField()
     public_ips = me.ListField()
-    ## collectd_password = StrField()
-    name = me.StringField(required=True, unique_with="cloud")
+    name = me.StringField(required=True)
     ssh_port = me.IntField(default=22)
     os_type = me.StringField(default='unix')
     remote_desktop_port = me.IntField(default=3389)
-    machine_id = me.StringField()
+    machine_id = me.StringField(required=True, unique_with="cloud")
     hasMonitoring = me.BooleanField()
 
     monitor_server = me.EmbeddedDocumentField(MonitorServer)
     collectd_password = me.StringField()
     metrics = me.ListField()  # list of metric_id's
     installation_status = me.EmbeddedDocumentField(InstallationStatus)
-    cloud = me.ReferenceField(Cloud)
+    key_associations = me.EmbeddedDocumentListField(KeyAssociation)
+    cloud = me.ReferenceField(Cloud, required=True)
 
 
 

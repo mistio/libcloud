@@ -10,8 +10,6 @@ from mist.core.cache import CacheMiddleware
 # from mist.io import add_routes as add_routes_io
 from mist.core.config import SESSION_OPTS, SOCIAL_AUTH_SETTINGS
 from mist.core.config import SOCIAL_AUTH_KEYS
-from mist.core.helpers import log_event, ip_from_request, params_from_request
-from mist.core.helpers import user_from_email
 
 from mist.core.exceptions import UserUnauthorizedError
 from mist.core.exceptions import UserNotFoundError
@@ -200,6 +198,8 @@ class CsrfMiddleware(object):
         # when someone is POSTing to /auth (check_auth) then he is trying
         # to authenticate and does not have a csrf token in the SessionToken
         # which has been produced by default
+        from mist.core.helpers import log_event, ip_from_request, params_from_request
+        from mist.core.helpers import user_from_email
         if request.path not in self.exempt:
             if isinstance(session, SessionToken):
                 if request.method in ('POST', 'PUT', 'PATCH', 'DELETE'):

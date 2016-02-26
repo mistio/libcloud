@@ -8,15 +8,8 @@ from bson.dbref import DBRef
 
 from mist.io.exceptions import MachineNotFoundError, NotFoundError
 
-import mist.core.helpers
+from mist.core.helpers import get_rand_token, ts_to_str, encrypt2
 
-import mist.core.script.models
-import mist.core.rule.models
-import mist.core.keypair.models
-# from mist.core.script.models import Script
-# from mist.core.cloud.models import Cloud, Machine, helpers.get_rand_token
-# import mist.core.keypair.models.Keypair as Keypair
-# from mist.core.rule.models import Rule
 from mist.core.exceptions import UserNotFoundError
 
 from mist.core import config
@@ -61,32 +54,7 @@ class HtmlSafeStrField(me.StringField):
         return value
 
 
-class Metric(me.Document):
-    """A custom metric"""
 
-    name = me.StringField()
-    unit = me.StringField()
-    owner = me.ReferenceField(Owner)
-    def format_value(self, value):
-        if self.unit in ('B', 'B/s'):
-            if value < 1024:
-                fval = "%d B" % int(value)
-            elif value < 1024 * 1024:
-                fval = "%.1f KB" % (float(value) / 1024)
-            else:
-                fval = "%.1f MB" % (float(value) / 1024 / 1024)
-            if self.unit == 'B/s':
-                fval += '/s'
-        elif self.unit in ('%',):
-            fval = "%.1f%%" % float(value)
-        else:
-            fval = "%s %s" % (value, self.unit)
-        return fval
-    def as_dict(self):
-        return {
-            "name": self.name,
-            "unit": self.unit
-        }
 
 
 class Feedback(me.EmbeddedDocument):
@@ -136,8 +104,8 @@ class Plan(me.EmbeddedDocument):
         return "\n".join([
             "title: %s (trial=%s, promo=%s)" % (self.title, self.isTrial, self.promo_code),
             "machine_limit: %s" % self.machine_limit,
-            "started: %s" % helpers.ts_to_str(self.started),
-            "expires: %s" % helpers.ts_to_str(self.expiration),
+            "started: %s" % ts_to_str(self.started),
+            "expires: %s" % ts_to_str(self.expiration),
         ])
 
 
@@ -191,7 +159,7 @@ class SocialAuthUser(me.Document):
 
 class Owner(me.Document):
 
-    id = me.StringField(primary_key=True, default=helpers.get_rand_token(128))
+    id = me.StringField(primary_key=True, default=get_rand_token(128))
 
     activation_date = me.FloatField()  # TODO: Use datetime object
     rule_counter = me.IntField()
@@ -207,33 +175,16 @@ class Owner(me.Document):
     plans = me.EmbeddedDocumentListField(Plan)
 
 
-    def get_keypair(self, name):
-        keypair_ids = self.to_mongo()["keypairs"]
-        try:
-            keypair = Keypair.objects.get(id__in=keypair_ids, name=name)
-            return keypair
-        except:
-            return False
-
-
-    def get_default_keypair(self):
-        keypair_ids = self.to_mongo()["keypairs"]
-        try:
-            keypair = Keypair.objects.get(id__in=keypair_ids, default=True)
-            return keypair
-        except:
-            return False
-
 
 
     def get_id(self):
         # TODO: This must be deprecated
         if not self.id:
-            self.id = helpers.get_rand_token(128)
+            self.id = get_rand_token(128)
         return self.id
 
     def get_external_id(self, service):
-        return helpers.encrypt2(self.id, key_salt=service,
+        return encrypt2(self.id, key_salt=service,
                                           no_iv=True)
 
     def as_dict(self):
@@ -246,6 +197,7 @@ class Organization(Owner):
 
 
 class User(Owner):
+    id = me.StringField(primary_key=True, default=get_rand_token(128))
     mist_api_token = me.StringField()
     last_name = HtmlSafeStrField()
     feedback = me.EmbeddedDocumentField(Feedback)
@@ -316,22 +268,12 @@ class User(Owner):
         return True
 
 
-    def get_script(self, script_id):
-        try:
-            script = Script.objects.get(id=script_id, user_id=self.id)
-        except DoesNotExist:
-            raise NotFoundError("Script: '%s'" % script_id)
-        return script
-
-    def get_scripts(self, deleted=False):
-        scripts = Script.objects(user_id=self.id, deleted=deleted)
-        return scripts
 
     def get_tags_for_resource_type(self, resource_type, **kwargs):
         user_id = self.get_id()
         query = {}
         query["user_id"] = user_id
-        res_type , properties = helpers.transform_resource_properties(kwargs)
+        res_type , properties = mist.core.helpers.transform_resource_properties(kwargs)
         if res_type:
             properties["resource_type"] = res_type
             query["resources__exact"] = Resource(**resource_kwargs)
@@ -469,3 +411,29 @@ class Promo(me.Document):
         }
 
 
+class Metric(me.Document):
+    """A custom metric"""
+
+    name = me.StringField()
+    unit = me.StringField()
+    owner = me.ReferenceField(Owner)
+    def format_value(self, value):
+        if self.unit in ('B', 'B/s'):
+            if value < 1024:
+                fval = "%d B" % int(value)
+            elif value < 1024 * 1024:
+                fval = "%.1f KB" % (float(value) / 1024)
+            else:
+                fval = "%.1f MB" % (float(value) / 1024 / 1024)
+            if self.unit == 'B/s':
+                fval += '/s'
+        elif self.unit in ('%',):
+            fval = "%.1f%%" % float(value)
+        else:
+            fval = "%s %s" % (value, self.unit)
+        return fval
+    def as_dict(self):
+        return {
+            "name": self.name,
+            "unit": self.unit
+        }
