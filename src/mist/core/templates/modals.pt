@@ -133,46 +133,49 @@
         </div>
     </div>
     <div class="modal-content">
-        <div class="social-statement center">
-            <p>Sign in with <a href="javascript:void(0)" class="signin-gl">Google</a> or <a
-                    href="javascript:void(0)" class="signin-gt">Github</a></p>
+        <div class="step1">
+            <div class="social-buttons">
+                <a href="javascript:void(0)" class="btn-large btn-block social-btn signin-gl gl">
+                    <span class="modal-txt wide">Sign in with Google</span>
+                    <span class="modal-txt small">Google sign in</span>
+                </a>
+                <a href="javascript:void(0)" class="btn-large btn-block social-btn signin-gt gt">
+                    <span class="modal-txt wide">Sign in with Github</span>
+                    <span class="modal-txt small">Github sign in</span>
+                </a>
+            </div>
+
+            <p class="hr-or center">OR</p>
+
+            <a href="javascript:void(0)" class="btn-large btn-block email-btn">Sign in with your Email</a>
         </div>
 
-        <div class="social-buttons">
-            <a href="javascript:void(0)" class="btn-large btn-block social-btn signin-gl gl">
-                <span class="modal-txt wide">Sign in with Google</span>
-                <span class="modal-txt small">Google sign in</span>
-            </a>
-            <a href="javascript:void(0)" class="btn-large btn-block social-btn signin-gt gt">
-                <span class="modal-txt wide">Sign in with Github</span>
-                <span class="modal-txt small">Github sign in</span>
-            </a>
+        <div class="step2">
+            <div class="social-statement center">
+                <p>Sign in with <a href="javascript:void(0)" class="signin-gl">Google</a> or <a href="javascript:void(0)" class="signin-gt">Github</a></p>
+            </div>
+
+            <form id="loginForm" novalidate>
+                <div class="error-msg">
+                    <p class="center"></p>
+                    <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                </div>
+                <div class="input-field">
+                    <label for="signin-email">Email</label>
+                    <input type="email" id="signin-email" name="email">
+                </div>
+                <div class="input-field">
+                    <label for="signin-password">Password</label>
+                    <input type="password" id="signin-password" name="password">
+                </div>
+                <div class="input-field right-align">
+                    <button type="submit" class="btn-large black white-text">Sign In</button>
+                </div>
+                <div class="input-field center terms forgot-password ">
+                    <a href="#modalPasswordRequest" class="modal-action modal-close modal-trigger">Forgot Password</a>
+                </div>
+            </form>
         </div>
-
-        <p class="or center">OR</p>
-
-        <a href="javascript:void(0)" class="btn-large btn-block email-btn">Sign in with your Email</a>
-
-        <form id="loginForm" novalidate>
-            <div class="error-msg">
-                <p class="center"></p>
-                <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
-            </div>
-            <div class="input-field">
-                <label for="signin-email">Email</label>
-                <input type="email" id="signin-email" name="email">
-            </div>
-            <div class="input-field">
-                <label for="signin-password">Password</label>
-                <input type="password" id="signin-password" name="password">
-            </div>
-            <div class="input-field right-align">
-                <button type="submit" class="btn-large black white-text">Sign In</button>
-            </div>
-            <div class="input-field center terms forgot-password ">
-                <a href="#modalPasswordRequest" class="modal-action modal-close modal-trigger">Forgot Password</a>
-            </div>
-        </form>
     </div>
 </div>
 

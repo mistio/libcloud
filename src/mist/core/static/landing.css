@@ -479,7 +479,7 @@ footer.page-footer .footer-logo {
 .modal .vr-or {
     font-size: .9rem;
     position: relative;
-    top: 50px;
+    top: 55px;
 }
 .modal .vr-or:before, .modal .vr-or:after {
     content: '';
@@ -624,7 +624,7 @@ footer.page-footer .footer-logo {
 
 /* Steps */
 
-.step2, .step2 > *, .step3 {
+.step2, .step2 .account, .step2 .demo, .step3 {
     display: none;
 }
 .step1 a {

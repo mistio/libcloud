@@ -184,9 +184,17 @@ var Mist = {
 
         // Manipulate Step 2 options
         // Manipulate Sign Up with Email Btn
-        $('.step2').on('click', 'a.email-btn', function(e) {
-            $('.step2').hide(0);
-            $('.step3').show(0);
+        $('#modalRegister').on('click', '.email-btn', function(e) {
+            $(this).closest('.modal-content')
+                .find('.step2').hide(0).end()
+                .find('.step3').show(0);
+        });
+
+        // Manipulate Sign In with Email Btn
+        $('#modalLogin').on('click', '.email-btn', function(e) {
+            $(this).closest('.modal-content')
+                .find('.step1').hide(0).end()
+                .find('.step2').show(0);
         });
 
         // Manipulate forms according to modals lifecycle
@@ -200,14 +208,22 @@ var Mist = {
 
             // Reset Everything after modal closes
             complete: function() {
+                // Reset forms errors / inputs / info messages
                 $('.modal-content')
-                    .find('.step2, .step3').hide(0).end()
-                    .find('#loginForm, form .progress').hide(0).end()
+                    .find('.progress, .error-msg').hide(0).end()
                     .find('input').val('').removeClass('valid').end()
                     .find('.input-field').removeClass('has-error has-success').end()
                     .find('label').removeClass('active').end()
-                    .find('.help-block').remove().end()
-                    .find('.error-msg').hide(0).end()
+                    .find('.help-block').remove();
+
+                // Reset Sign Up steps
+                $('#modalRegister')
+                    .find('.step2, .step3').hide(0).end()
+                    .find('.step1').show(0);
+
+                // Reset Sign In steps
+                $('#modalLogin')
+                    .find('.step2').hide(0).end()
                     .find('.step1').show(0);
             }
         });
