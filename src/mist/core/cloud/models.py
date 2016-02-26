@@ -71,13 +71,12 @@ class MonitorServer(me.EmbeddedDocument):
         return json.loads(self.to_json())
 
 
-class Machine(me.EmbeddedDocument):
+class Machine(me.Document):
     """The basic Machine Model.
     A saved machine in the machines list of some cloud.
     For the time being, only bare metal machines are saved, for API clouds
     we get the machine list from the provider.
     """
-    provider_id = me.StringField()
 
     ## hasMonitoring = BoolField()
     uuid = me.StringField()
@@ -85,11 +84,10 @@ class Machine(me.EmbeddedDocument):
     dns_name = me.StringField()
     public_ips = me.ListField()
     ## collectd_password = StrField()
-    name = me.StringField()
+    name = me.StringField(required=True, unique_with="cloud")
     ssh_port = me.IntField(default=22)
     os_type = me.StringField(default='unix')
     remote_desktop_port = me.IntField(default=3389)
-    cloud_id = me.StringField()
     machine_id = me.StringField()
     hasMonitoring = me.BooleanField()
 
@@ -97,14 +95,9 @@ class Machine(me.EmbeddedDocument):
     collectd_password = me.StringField()
     metrics = me.ListField()  # list of metric_id's
     installation_status = me.EmbeddedDocumentField(InstallationStatus)
-    owner_id = me.StringField()
+    cloud = me.ReferenceField(Cloud)
 
-    def get_owner(self):
-        import mist.core.user.models.User
-        return mist.core.user.models.User.objects.get(id=self.owner_id)
 
-    def get_cloud(self):
-        return mist.core.cloud.models.Cloud.objects.get(id=self.cloud_id)
 
     def as_dict(self):
         return json.loads(self.to_json())
@@ -113,12 +106,14 @@ class Machine(me.EmbeddedDocument):
 class Cloud(me.Document):
     """The basic Cloud Model.A cloud vm provider cloud"""
     id = me.StringField(primary_key=True, default=get_rand_token(128))
+    title = me.StringField(required=True, unique_with="owner")
+    owner = me.ReferenceField(Owner, required=True)
+
     enabled = me.BooleanField()
     machine_count = me.IntField()
     apiurl = me.StringField()
     apikey = HtmlSafeStrField()
     apisecret = me.StringField()
-    title = HtmlSafeStrField()
     tenant_name = HtmlSafeStrField()
     auth_version = HtmlSafeStrField()
     region = HtmlSafeStrField()
@@ -130,11 +125,10 @@ class Cloud(me.Document):
     ca_cert_file = me.StringField()
     ssh_port = me.IntField(default=22)
     docker_port = me.IntField(default=4243)
-    machines = me.EmbeddedDocumentListField(Machine)
     starred = me.ListField()
     unstarred = me.ListField()
     images_location = me.StringField()
-    owner_id = me.StringField()
+
 
     @property
     def machines_dict(self):
@@ -143,9 +137,6 @@ class Cloud(me.Document):
             machines[machine.machine_id] = machine
         return machines
 
-    def get_owner(self):
-
-        return mist.core.user.models.User.objects.get(id=self.owner_id)
 
     def get_id(self):
         if not self.id:

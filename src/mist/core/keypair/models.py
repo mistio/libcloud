@@ -23,11 +23,12 @@ class Keypair(me.Document):
     """An ssh keypair."""
     id = me.StringField(primary_key=True, default=get_rand_token(128))
 
-    name = me.StringField()
-    public = me.StringField()
-    private = me.StringField()
-    default = me.BooleanField()
+    name = me.StringField(required=True, unique_with="owner")
+    public = me.StringField(required=True)
+    private = me.StringField(required=True)
+    default = me.BooleanField(default=False)
     machines = me.ListField()
+    owner = me.ReferenceField(Owner)
 
     def generate(self):
         """Generates a new RSA keypair and assignes to self."""
